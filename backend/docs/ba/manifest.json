@@ -1,0 +1,93 @@
+{
+  "archive": "SE Project-20261111T155939Z-1-001.zip",
+  "archiveSha256": "e3420755f7275b6c2038c13036152b2adac9c01681e441e958a213644504a573",
+  "selectionPolicy": "Consolidated original and current; current wins for overlapping document paths. Earlier copies remain in Git history.",
+  "files": [
+    {
+      "path": "Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+      "bytes": 52615,
+      "sha256": "1fe9d13e9d743f7c98a7a8501a2a83a537bbb8a7b9e136aa7f121a1c0d4f46eb",
+      "previousLocation": "current/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+      "supersedesSha256": "4fc4e7304a8de79a233e703461dfda5ecca0071c7e8eb6d7537e226b1a5cd1ab"
+    },
+    {
+      "path": "Business Process Specification/BSP-examplar-template.md.docx",
+      "bytes": 27370,
+      "sha256": "406064d32d5d6d492d1edd0572622722d5a5ca4d50927511f03b41cc6e5d43af",
+      "previousLocation": "current/Business Process Specification/BSP-examplar-template.md.docx",
+      "supersedesSha256": "14014abc0adbd34ea71e1947058182af34f864f821619c64419809e62f10da35"
+    },
+    {
+      "path": "Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+      "bytes": 41808,
+      "sha256": "e6e6b24045a239d0d62649ec5d5715dabad45b506648fb6d59ef0435f84ca216",
+      "previousLocation": "original/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md"
+    },
+    {
+      "path": "Diagram/system architecture diagram.png",
+      "bytes": 424915,
+      "sha256": "4e82a7c2a2a93ef9c16fced2af171dd72487bbb5b9640fdc4a4f54cc2e1424fb",
+      "previousLocation": "original/Diagram/system architecture diagram.png"
+    },
+    {
+      "path": "Diagram/system context diagram.png",
+      "bytes": 108758,
+      "sha256": "a96f1cf64ac80d7b90d1ca75797eba538064c8745418395aa40ee0f2a6987362",
+      "previousLocation": "original/Diagram/system context diagram.png"
+    },
+    {
+      "path": "ERD/ERD_account_management.png",
+      "bytes": 717718,
+      "sha256": "7dc088c2f820422663c16aab7260be814aa1db57fbf07f2c7a3bc94fe44ddbcc",
+      "previousLocation": "original/ERD/ERD_account_management.png"
+    },
+    {
+      "path": "ERD/ERD_room_management.png",
+      "bytes": 298113,
+      "sha256": "2b85572f64252f1ece205407a9945e37a299a11e1dce0a8dbc964713331e1dff",
+      "previousLocation": "original/ERD/ERD_room_management.png"
+    },
+    {
+      "path": "ERD/erd_dormitory_hust.png",
+      "bytes": 678156,
+      "sha256": "175802ab835ca3986941ee5454dbc7caa05093840d9b6ce92c240255550cd653",
+      "previousLocation": "original/ERD/erd_dormitory_hust.png"
+    },
+    {
+      "path": "HUST_DMS_Access_Control_Matrix.xlsx",
+      "bytes": 13763,
+      "sha256": "4cd9d24df96013af242e93677f553c72d841fcf3ec8ad21e19c0d2b692439d5b",
+      "previousLocation": "original/HUST_DMS_Access_Control_Matrix.xlsx"
+    },
+    {
+      "path": "HUST_Dormitory_Management_Project_Charter_v0.4.md",
+      "bytes": 19264,
+      "sha256": "7f9718fd1f4d4b1123d96c1b4c422bdc8ff62af11a85ee801a9f1804db4b246b",
+      "previousLocation": "original/HUST_Dormitory_Management_Project_Charter_v0.4.md"
+    },
+    {
+      "path": "Resources.xlsx",
+      "bytes": 1695511,
+      "sha256": "dc6d27a752ce413d52cee1ec70071b29410347b5ab863f03b4b8916359bed17d",
+      "previousLocation": "original/Resources.xlsx"
+    },
+    {
+      "path": "access-control-matrix.md",
+      "bytes": 4856,
+      "sha256": "584547e3eb6ef81a5543f3063cf7a500cf1c660dd68cd8ae3e48cf304151f93c",
+      "previousLocation": "current/access-control-matrix.md"
+    },
+    {
+      "path": "../conventions/api-specification.md",
+      "bytes": 75250,
+      "sha256": "d39c3a60a4039c6fc00d7e36fafcd4297ed49c8c6116c133426cfd8592308528",
+      "previousLocation": "original/api-specification.md"
+    },
+    {
+      "path": "software-architecture-overview.md",
+      "bytes": 199552,
+      "sha256": "ac7d4d922c46959fcc5f9fc326a1eb67fa8f8429183cbb67ce3c68785ee1b86f",
+      "previousLocation": "original/software-architecture-overview.md"
+    }
+  ]
+}
