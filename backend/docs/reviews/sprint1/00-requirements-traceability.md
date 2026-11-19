@@ -14,7 +14,7 @@
 
 | Abbreviation | Path |
 | --- | --- |
-| CSV | `backend/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv` |
+| CSV | `backend/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv` (never committed; no longer on disk after preparation; see the inventory status update) |
 | AUTH | `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` |
 | ROOM | `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` |
 | CHARTER | `backend/docs/ba/HUST_Dormitory_Management_Project_Charter_v0.4.md` |

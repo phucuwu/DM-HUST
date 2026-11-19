@@ -4,6 +4,8 @@
 **Prepared:** 2026-11-19, against `main` at `d9eb69e` plus the uncommitted working tree.
 **Companion reports:** [traceability](00-requirements-traceability.md), [conflicts and authority](00-source-conflicts.md), [proposed scope](00-proposed-scope.md).
 
+> **Status update (2026-11-19, after preparation).** The user deleted the three untracked `.drawio` ERDs (D-06–D-08). The three ERD PNGs (D-03–D-05) were restored to the working tree from `origin/main`, and their sha256 values match the manifest. The Sprint CSV (SRC-01) is also no longer on disk; its content was read in full before removal. Statements below that describe D-06–D-08 as present, or D-03–D-05 as deleted, record the state at preparation time.
+
 ## 0 Location and method
 
 - The request named `docs/`. The repository has **no root `docs/` folder**. All project documentation is under `backend/docs/`, so these reports are in `backend/docs/reviews/sprint1/`. No `reviews/` folder existed before, so no earlier generated report was used as input.
@@ -170,7 +172,7 @@ The repository contains no PlantUML, standalone Mermaid (`.mmd`), SVG, JPG, PDF,
 
 ### 4.4 Prerequisites for the adversarial diagram review
 
-1. Export D-06, D-07 and D-08 to PNG or SVG from diagrams.net, or install the draw.io desktop CLI. Until then their visual layout is **UNVERIFIED**.
+1. ~~Export D-06, D-07 and D-08 to PNG or SVG.~~ No longer applicable: the user deleted them. Their visual layout was never verified.
 2. Render the SRC-09 §2 Mermaid block. The embedded `image2` is the wrong image.
-3. The owner should confirm whether deleting D-03–D-05 from the working tree is intentional, and whether D-06–D-08 are meant to replace them (Q-14 in the conflicts report).
-4. D-01, D-02 and D-05 have no editable source in the repository. Only visual review is possible for them.
+3. D-03–D-05 are restored and are now the only ERDs. The owner should decide how ERD v1 is produced from them (Q-14 in the conflicts report).
+4. D-01–D-05 are all raster images with no editable source in the repository. Only visual review is possible for them.

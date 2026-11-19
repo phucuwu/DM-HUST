@@ -65,7 +65,7 @@ These are pure domain types and unit tests, with no persistence and no HTTP. The
 ## 3 Proposed sequence
 
 1. **Owner answers** the blocking questions: Q-01, Q-02, Q-03, Q-04, Q-05, Q-08 and Q-14, then Q-06, Q-07, Q-11, Q-12, Q-13 and Q-15.
-2. **Adversarial diagram review** (next prompt). Before it starts, export D-06–D-08 to PNG or SVG and render the ARCHOV §2 Mermaid (inventory §4.4). Its outcome selects or repairs the ERD v1 baseline (DEC-27).
+2. **Adversarial diagram review** (next prompt). Before it starts, render the ARCHOV §2 Mermaid (inventory §4.4). The `.drawio` ERDs were deleted, so the review covers the restored PNG ERDs D-03–D-05. Its outcome decides how the ERD v1 baseline is produced (DEC-27).
 3. **Ratify the Spec Kit constitution.** `.specify/memory/constitution.md` is still an unfilled template, so `/speckit-plan` gates have nothing to check against (§5).
 4. **Spec Kit features**, in this order:
 
@@ -83,7 +83,7 @@ These are pure domain types and unit tests, with no persistence and no HTTP. The
 
 | Gate | Blocks | Condition to clear | Decisions and questions |
 | --- | --- | --- | --- |
-| **G-0: ERD v1 baseline** | Every business migration: T-04a–T-04g; features 002, 003 and 005 at the persistence layer | Diagram review done; the owner chooses or repairs the PNG or `.drawio` ERDs; schema reconciled with Room v0.4 and Auth v0.3 | DEC-27, Q-14 |
+| **G-0: ERD v1 baseline** | Every business migration: T-04a–T-04g; features 002, 003 and 005 at the persistence layer | Diagram review done; the owner decides how ERD v1 is derived from the restored PNG ERDs (the `.drawio` candidates were deleted); schema reconciled with Room v0.4 and Auth v0.3 | DEC-27, Q-14 |
 | **G-1: Identity linking** | PR-AUTH-01, 03, 07 and 08 (the identity field) | Allowed Google domain or domains; how a "verified" identity is captured before the first sign-in; rule for binding `iss` and `sub` | DEC-02, DEC-03, Q-02 |
 | **G-2: Session and token mechanism** | PR-AUTH-01 and 02; enabling any protected route | Session state model satisfying BR-AUTH-16–24, 26 and 31; token transport; whether refresh tokens exist; CSRF and CORS; definition of "meaningful activity"; initial-admin mechanism | DEC-07, DEC-31, Q-03, Q-04, Q-16 |
 | **G-3: Building and floor** | PR-RM-01 (its precondition) | A minimal process, or approval to seed buildings and floors as reference data | DEC-10, Q-08 |
@@ -124,7 +124,8 @@ These are pure domain types and unit tests, with no persistence and no HTTP. The
   - The texts of BR-AUTH-147–149, 151–153 and 162–174.
   - Whether HUST users sign in with a specific Google Workspace domain.
   - Whether the documented skeleton exists outside this repository.
-  - The visual layout of D-06–D-08.
+  - The visual layout of D-06–D-08 (never rendered; since deleted by the user).
+- **Update:** after preparation, D-03–D-05 were restored from `origin/main` (checksums match the manifest), and D-06–D-08 and the Sprint CSV were removed from disk by the user.
 
 ## 7 Readiness statement
 
@@ -132,7 +133,7 @@ These are pure domain types and unit tests, with no persistence and no HTTP. The
 
 - Every source in the repository was located and opened, and its authority classified.
 - Conflicts are recorded, with evidence for each decision.
-- Three `.drawio` ERDs were parsed but **not visually inspected**. They must be exported before the diagram review.
+- Three `.drawio` ERDs were parsed but never visually inspected. The user has since deleted them, and the three PNG ERDs were restored, so every remaining ERD can be viewed.
 - **Implementation readiness is not established.**
   - Only foundation tasks F-01–F-07 and the domain-only work in §2.1 are unblocked.
   - Every business migration waits on G-0.

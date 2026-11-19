@@ -47,7 +47,7 @@ Status values used below:
 | DEC-24 | Room status → Available without maintenance data | SRC-05 BR-RM-50/51 require completion of blocking maintenance. Maintenance is not in Sprint 1. D-08 adds MAINTENANCE_REQUEST.`is_blocking`. | The rule is fixed (T2); its data source does not exist in Sprint 1. | **OPEN** | Q-12 |
 | DEC-25 | Check-in to a room that is not Available | SRC-07 §6.3.3 → "A student cannot check in to a room that is no longer Available." SRC-05 BR-RM-08/09 keep existing assignments when a room is UnderMaintenance; BR-RM-52 says "subject to room check-in rules", which are not defined. | Two T2 drafts are not explicitly reconciled. | **DISPUTED** | Q-15 |
 | DEC-26 | Rent value type | SRC-05 BR-RT-02 → "positive integer". D-04 → `rent_price decimal`. SRC-01 2.02 → "decimal money defined". | T2 fixes validation. Storage type is a design choice. | **RESOLVED** (positive integer). Storage **OPEN** (minor). | — |
-| DEC-27 | ERD baseline | D-03–D-05: manifest-listed, deleted in the working tree. D-06–D-08: untracked, titled "(Auth v0.3)" and "(Room v0.4)", not in the manifest, no approval record. SRC-10 → "Do not generate tables from preliminary ERD images without reconciling current process rules." | Neither set is approved. | **DISPUTED** | Q-14 |
+| DEC-27 | ERD baseline | D-03–D-05: manifest-listed; deleted in the working tree at preparation time, since restored. D-06–D-08: untracked, titled "(Auth v0.3)" and "(Room v0.4)", not in the manifest, no approval record; since deleted by the user. SRC-10 → "Do not generate tables from preliminary ERD images without reconciling current process rules." | No ERD is approved. The only remaining set (D-03–D-05) contains conflicts with T1 rules already recorded (CF-08, CF-17). | **OPEN** | Q-14 |
 | DEC-28 | Module inventory | SRC-09 §2 → seven candidate modules, "not approved final inventory". D-02 and SRC-15 → six modules ("6 module trong backend"). SRC-10 → "still preliminary". | T3 says it is preliminary. | **OPEN** | — |
 | DEC-29 | Stack and tooling | SRC-10: Java 21, Spring Boot 3.5, PostgreSQL, Liquibase, Hibernate validate. SRC-12: Spotless with Google Java Format, Testcontainers (no H2). SRC-08: springdoc (TD-020), `.env` (TD-025). D-02: React + TypeScript frontend. | T3. TD register contents **UNVERIFIED**. The React + TypeScript frontend appears only in D-02. | **RESOLVED** (backend) | — |
 | DEC-30 | How OpenAPI is produced | SRC-01 1.03 → "OpenAPI (auth/student/room)" as a design deliverable. SRC-08 TD-020 → code-first springdoc, plus the §12 per-endpoint contract template. | T3 governs technology. These fit together: contract records first, then generated OpenAPI. | **RESOLVED** | — |
@@ -185,6 +185,7 @@ Status values used below:
 - D-06–D-08 are untracked (file time 2026-11-17), not in the manifest, and claim alignment with "(Auth v0.3)" and "(Room v0.4)". No approval is recorded.
 - They differ materially, including: room capacity and rent stored on the room (D-04) or derived (D-08); ROOM_ASSIGNMENT with no status (D-04) or a full lifecycle (D-08); `sso_tenant_id` and `auth_version` (D-03) against `last_activity_at` and SYSTEM_BOOTSTRAP (D-06); student attributes.
 - No verdict is given here. They go to the adversarial diagram review.
+- **Update:** the user later deleted D-06–D-08, and D-03–D-05 were restored from `origin/main`. Only D-03–D-05 remain for the review.
 
 ### CF-18 Module inventory (DEC-28)
 
@@ -219,7 +220,7 @@ Ordered by how much Sprint 1 work each one blocks.
 | Q-11 | Defer PR-RT-01 (rent schedule) and PR-RM-05 (type reassignment) to Sprint 2, alongside payment obligations? | WBS 1.08 scope | DEC-21 |
 | Q-12 | Without a maintenance module, should transitions to Available be blocked, or is "no recorded blocking maintenance" acceptable as resolved? | PR-RM-03 completeness | DEC-24 |
 | Q-13 | Read permissions per role for the room and room-type directory, details and price history, including Students. | Read endpoints and the dashboard | DEC-34 |
-| Q-14 | Is deleting the PNG ERDs intentional? Are the untracked `.drawio` ERDs the intended ERD v1 candidates? | Migrations (WBS 1.04) | DEC-27 |
+| Q-14 | *(Updated: the `.drawio` candidates were deleted and the PNG ERDs restored.)* How should ERD v1 be produced: revise the restored PNG ERDs (D-03–D-05) to match Room v0.4 and Auth v0.3, or redraw them? Known recorded conflicts include ROOM.`capacity` and `rent_price` with no ROOM_TYPE (D-04, CF-08), ROOM_ASSIGNMENT with no status (D-04), and `sso_tenant_id` (D-03, CF-03). | Migrations (WBS 1.04) | DEC-27 |
 | Q-15 | Is allocation, check-in or checkout in Sprint 1 at all, given there is no process specification? Can a student check in to an UnderMaintenance room? | WBS 1.08 "capacity never exceeded" demonstration | DEC-25, DEC-36 |
 | Q-16 | Freeze the envelope DTO fields with the frontend, and list the allowed CORS origins. | Shipping any endpoint | DEC-12 |
 | Q-17 | Which timezone defines a billing month? | Rent and reassignment scheduling | DEC-23 |
