@@ -672,3 +672,42 @@ Each finding uses the same fields, in this order:
 | C6 | A human reviewer checks FND-28–43, which come from AI self-review plus same-family independent review | §5 |
 
 Legacy diagrams D-03–D-05 and D-01–D-02 on their own would be **REJECT PENDING DESIGN DECISIONS** as implementation references.
+
+## 11 Post-review resolution (2026-11-21)
+
+Condition C1 was applied in three commits on branch `docs/sprint1-preflight`:
+
+| Commit | Content |
+| --- | --- |
+| `fc34e4b` | ERD v1 revision 2 |
+| `52928bb` | 01-ba-decisions §4.1 session design |
+| `b1a889c` | ERD v1 revision 2.1, fixing issues found when revision 2 was re-checked |
+
+The same independent subagent that ran §5 re-checked revision 2; its report was verified here before use. **None of this is human approval.** Condition C6 remains open, and revision 2.1 has not itself been re-checked independently.
+
+The re-check report numbered its findings F1–F11. The second column maps them to this audit's FND IDs.
+
+| Finding | Re-check of revision 2 | Revision 2.1 action | Status now |
+| --- | --- | --- | --- |
+| FND-27 initial association date | Resolved (F11, part) | — | Addressed in text |
+| FND-28 capacity-revision race | **Resolved** (F1): `room_type` FOR UPDATE against FOR SHARE, with a re-read | — | Addressed in text |
+| FND-29 building races | **Partial** (F2): delete, deactivate and `floor_count` races closed; the PR-RM-03 building lock checks nothing (N2) | The PR-RM-03 building check is made conditional on OQ-1 | Waiting for the BA (OQ-1) |
+| FND-30 Inactive check | **Resolved** (F3). The predicate is deliberately stricter than BR-RM-06 (no-show ALLOCATED rows block). | Strictness documented in ERD1 §8 | Addressed; Sprint 2 item (cancellation and no-show) |
+| FND-31 last administrator | **Partial** (F8): lock order, READ COMMITTED and a fresh count are stated; no Sprint 1 recovery if the single administrator is wrongly bound | Recorded as OQ-3 | Waiting for the BA (OQ-3) |
+| FND-32 non-account actors | **Resolved** (F10) | Documented that `SYSTEM` also covers declines by unauthenticated people | Addressed |
+| FND-37 sign-in against deactivation | **Resolved** (F4). The per-request `is_active` check alone would not suffice, because a reactivated account would revive the race-created session; both mechanisms are needed. | — | Addressed |
+| FND-38 optimistic version on session and token tables | **Resolved** (F5) | Refresh now checks the session first; logout and revoke also mark refresh tokens; refreshes are single-flight (N4) | Addressed |
+| FND-39 rejected-audit rollback | **Resolved** (F6). A nested transaction could exhaust the connection pool (N4). | REJECTED rows are written after the rollback, not nested | Addressed |
+| FND-40 floor comparison | **Resolved** (F7) | — | Addressed |
+| FND-41 Sprint 2 lock rules | **Resolved** (F9) | — | Addressed |
+| FND-42 application-only invariants | **Partial** (F11): partial-month rent is undecided | Recorded as OQ-2 | Waiting for the BA (OQ-2, Sprint 2) |
+| FND-43 identity status | **Partial** (N3): REVOKED had no approved procedure | REVOKED marked reserved and unused | Addressed |
+| N1 bootstrap insert order (new) | Found in revision 2: the foreign key fails if `system_bootstrap` is inserted first | The account is inserted first | Addressed |
+
+**Open questions for the BA** (also in ERD1 §12):
+
+- **OQ-1.** May a room in an Inactive building leave Inactive?
+- **OQ-2.** Which rent applies to a creation-month partial period?
+- **OQ-3.** What is the Sprint 1 recovery if the single bootstrap administrator is wrongly bound?
+
+**C1 status:** addressed in text, except the parts waiting on OQ-1 and OQ-3. Conditions C2–C6 are unchanged.
