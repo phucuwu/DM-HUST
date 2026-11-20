@@ -9,6 +9,7 @@
 | 1 (2026-11-20) | Q-01–Q-17 from the [conflicts report §3](00-source-conflicts.md) | `ask.md` |
 | 2 (2026-11-21) | BQ-01–BQ-11, the follow-ups raised by this record | `ask2.md` |
 | 3 (2026-11-21) | BQ-08 and BQ-12–BQ-15, plus a new platform requirement for soft deletes | Chat message; quoted in §2.1 |
+| 4 (2026-11-21) | BQ-16, BQ-17 | Chat message; quoted in §2.2 |
 
 **Authority.** These answers are the latest explicit stakeholder decisions and supersede older draft text. Where an answer departs from an owner-confirmed decision or a security rule in the Auth or Room specification, it is recorded as an **accepted risk or exception** in §5, never applied silently.
 
@@ -66,6 +67,13 @@
 | BQ-14 | "Hiện tại chúng tôi dự tính sẽ chạy localhost, deploy để sau" | Sprint 1 runs on localhost only. Shared-dev and production hosting, and the real domain, are deferred. | **DEFERRED** (§3.3) |
 | BQ-15 | "lúc checkin ở Sprint 2, hãy đề xuất cho chúng tôi cách xử lý khi phát hiện liên kết sai" | Identity is verified at check-in in Sprint 2. A correction procedure is proposed in §4.9. | **PROPOSAL**; approval is BQ-16 |
 | PLAT-1 | "làm 1 method để tất cả các query vào db tự động filter các row IsDeleted = True, và 1 method để bypass. 2 method này sẽ nằm trong 1 folder tên là platform. Folder này dành cho những thứ gì dùng chung được cho toàn bộ codebase. Nó sẽ na ná như là helper function ấy. Tất cả module gọi hàm/class tỏng platform được, nhưng platform không phụ thuộc vào bất kì module nào" | A shared soft-delete mechanism in `platform`: one part makes every query skip deleted rows automatically, the other is an explicit bypass. `platform` depends on no business module, which matches the existing rule in `architecture.md` ("Platform code must not depend on business modules"). | **REQUIREMENT** (§4.8); scope question BQ-17 |
+
+### 2.2 Round 4 (2026-11-21)
+
+| ID | BA answer (verbatim) | Interpretation | Status |
+| --- | --- | --- | --- |
+| BQ-16 | "Duyệt ! Thêm màn hình xác nhận ở lần đăng nhập đầu" | The wrong-binding procedure in §4.9 is approved as the exceptional handling of BR-AUTH-155 and 156. The first-sign-in confirmation screen is adopted (§4.1). | **CONFIRMED** |
+| BQ-17 | "Đúng, bắt đầu vẽ ERDv1 đi" | Only entities with an approved delete operation carry `is_deleted` (BUILDING today). ERD v1 can start. | **CONFIRMED**; ERD v1 drafted (§4.6) |
 
 ## 3 Research: CSRF, CORS and Google SSO (delegated in Q-03 and Q-16)
 
@@ -130,7 +138,7 @@ These are **proposals** built on the decisions above. The BA may override any of
 | Element | Design |
 | --- | --- |
 | Sign-in | The frontend sends the browser, as a top-level navigation, to `https://api.<domain>/oauth2/authorization/google`. Spring OAuth2 Login requests the scopes `openid email profile` with `state`, `nonce` and PKCE. The callback is `https://api.<domain>/login/oauth2/code/google` (query-mode GET), registered in the Google console for each environment. A short HttpSession exists only for this exchange; its cookie is `HttpOnly; Secure; SameSite=Lax` and the session is invalidated after success. On success, DMS redirects to the configured `DMS_FRONTEND_BASE_URL` only, never to a redirect target supplied in the request. |
-| Account resolution | First look up the account by (`iss`, `sub`). If none is found, match the email case-insensitively against accounts with no Google identity bound yet, and **require `email_verified=true`** (BQ-01 does not distinguish Gmail from Workspace). The account must be Active and have at least one role. The binding is atomic, under a unique (`iss`, `sub`) constraint, and is audited as an identity-binding event. Never create an account (BR-AUTH-88). |
+| Account resolution | First look up the account by (`iss`, `sub`). If none is found, match the email case-insensitively against accounts with no Google identity bound yet, and **require `email_verified=true`** (BQ-01 does not distinguish Gmail from Workspace). The account must be Active and have at least one role. **First-sign-in confirmation (BQ-16):** before binding, DMS keeps the pending binding only in the short login session and redirects to a frontend confirmation page showing the account's name and student ID (or staff display name). *Yes* (`POST`, CSRF-protected) writes the binding, which is atomic under a unique (`iss`, `sub`) constraint and audited, then opens the DMS session. *No* discards the pending binding, audits `IDENTITY_BINDING_DECLINED` and signs the user out. An unconfirmed binding expires with the login session. Never create an account (BR-AUTH-88). |
 | DMS session record | A server-side row: `sid`, account, `created_at`, `last_activity_at`, `revoked_at`, reason. |
 | Access JWT | Signed by DMS, valid for about 10 minutes, carrying the account id and `sid`. Cookie `access_token`: host-only, `HttpOnly; Secure; SameSite=Lax; Path=/api`. |
 | Per-request check | Validate the JWT, then look up `sid`. Reject the request if the session is revoked or idle for more than 30 minutes. Otherwise update `last_activity_at` (at most once a minute), **unless** the request carries `X-Background-Request: true` (BQ-02). |
@@ -203,7 +211,7 @@ These are **proposals** built on the decisions above. The BA may override any of
 
 ### 4.6 ERD v1 (Q-14)
 
-ERD v1 is redrawn directly from Room v0.4, Auth v0.3 and this record, as a **Mermaid `erDiagram` in the repository**. The Liquibase migrations follow it.
+ERD v1 is redrawn directly from Room v0.4, Auth v0.3 and this record, as a **Mermaid `erDiagram` in the repository**. The Liquibase migrations follow it. **Drafted:** [erd-v1.md](../../design/erd-v1.md).
 
 It must include ROOM_ASSIGNMENT with the full status lifecycle even though allocation is Sprint 2, because two Sprint 1 features already read it:
 
@@ -283,15 +291,15 @@ Known limits, to be documented in code:
 - BR-AUTH-155 forbids changing an identity binding "through normal DMS operations".
 - BR-AUTH-156 sends replaced identities to "exceptional administrative handling outside normal DMS workflows".
 - This proposal is that exceptional handling, as a restricted and audited operation. It is preferred over a database script run by a technical operator, which would leave no audit trail and is easy to get wrong.
-- The BA must confirm this reading (BQ-16).
+- **Approved by the BA (BQ-16).**
 
-**Optional prevention, cheap to add.** On the first sign-in before binding, show "This DMS account belongs to <name>, student ID <id>. Is this you?" Answering *No* signs the user out without binding. This catches honest mistakes, not deliberate misuse.
+**First-sign-in confirmation (adopted, BQ-16).** Before binding, DMS shows "This DMS account belongs to <name>, student ID <id>. Is this you?" Answering *No* signs the user out without binding. The flow is in §4.1. This catches honest mistakes, not deliberate misuse; the check-in procedure above covers the rest.
 
 ## 5 Accepted risks and exceptions
 
 | ID | Decision | Rule affected | Risk | Mitigation kept |
 | --- | --- | --- | --- | --- |
-| AR-1 | BQ-01: any Google account binds by email | R-5 (Google guidance) and BR-AUTH-05/42/92 ("verified" identity) | If Google is not authoritative for an address, for example a non-Gmail consumer account whose mailbox has changed hands, someone other than the student could bind first to a provisioned account. | `email_verified=true` is required; binding happens once and is audited; administrators can see binding status and time; identity is verified at check-in in Sprint 2 (BQ-15); the proposed correction procedure is §4.9, pending BQ-16. |
+| AR-1 | BQ-01: any Google account binds by email | R-5 (Google guidance) and BR-AUTH-05/42/92 ("verified" identity) | If Google is not authoritative for an address, for example a non-Gmail consumer account whose mailbox has changed hands, someone other than the student could bind first to a provisioned account. | `email_verified=true` is required; binding happens once and is audited; administrators can see binding status and time; identity is verified at check-in in Sprint 2 (BQ-15); the correction procedure in §4.9 is approved (BQ-16); the first-sign-in confirmation screen catches honest mistakes. |
 | AR-2 | BQ-05: block transitions to Available | BR-RM-50, 51 | Any room moved to UnderMaintenance or Inactive in Sprint 1 stays there until the maintenance module exists. | Code marked `TODO(maintenance)`. Use disposable rooms in demos. |
 | AR-3 | Q-05 and BQ-10: seed staff accounts | BR-AUTH-41 | Bypasses administrator provisioning. | Restricted to `local` and `shared-dev` profiles and audited as `SEED`. |
 | AR-4 | BQ-06a: buildings can be deleted | No prior BA rule; the general no-delete posture (BR-RM-13, BR-RT-27, BR-AUTH-68) | History loss if deletion is too permissive. | Soft delete, only for buildings that never had a room, with no restore (confirmed, BQ-12). Uses the platform filter (§4.8). |
@@ -300,21 +308,20 @@ Known limits, to be documented in code:
 
 | ID | Question | Blocks |
 | --- | --- | --- |
-BQ-08 and BQ-12–BQ-15 were answered in round 3 (§2.1). Still open:
+Every BQ is answered (§2–§2.2). Still open:
 
-| ID | Question | Blocks |
-| --- | --- | --- |
-| BQ-16 | Approve the wrong-binding procedure in §4.9 as the "exceptional administrative handling" of BR-AUTH-155 and 156: a restricted, audited System Administrator operation. Also, add the optional first-sign-in confirmation screen? | Sprint 2 check-in. ERD v1 already includes `ACCOUNT_IDENTITY`. |
-| BQ-17 | Confirm that only entities with an approved delete operation carry `is_deleted` (today BUILDING only), while rooms, room types and accounts keep their no-delete rules. The platform filter applies automatically to any entity that opts in later. | ERD v1 columns |
-| — | Texts of BR-AUTH-147–149, 151–153 and 162–174 (the BA is reviewing them). | Final wording of student-profile rules |
-| — | Real domain and hosting (BQ-14, deferred) | Shared-dev and production only |
+| Item | Blocks |
+| --- | --- |
+| Texts of BR-AUTH-147–149, 151–153 and 162–174 (the BA is reviewing them). | Final wording of student-profile rules |
+| Real domain and hosting (BQ-14, deferred) | Shared-dev and production only |
+| Team review of the ERD v1 assumptions A-1 to A-6 ([erd-v1.md §10](../../design/erd-v1.md)) | The first Liquibase migration |
 
 ## 7 Current Sprint 1 scope
 
 | Area | Sprint 1 | Notes |
 | --- | --- | --- |
 | Platform foundation (F-01–F-07), including CORS, CSRF and cookie configuration and the soft-delete filter | **IN** | §3.3, §4.1, §4.8. Local environment only (BQ-14). |
-| ERD v1 (Mermaid) and migrations, including ROOM_ASSIGNMENT | **IN** | §4.6. This is the next task. |
+| ERD v1 (Mermaid) and migrations, including ROOM_ASSIGNMENT | **IN** | ERD drafted in `backend/docs/design/erd-v1.md`; migrations are next |
 | Sign-in, session and logout (PR-AUTH-01, 02) | **IN** | §4.1, on localhost (§3.3) |
 | Initial administrator (PR-AUTH-07) and staff seed (dev only) | **IN** | §4.5 |
 | Manual student creation (PR-AUTH-08 A); student search and edit | **IN** | §4.3 |
