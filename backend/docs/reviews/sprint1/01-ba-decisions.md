@@ -1,13 +1,14 @@
 # Sprint 1: BA decisions on the pre-flight questions
 
-**Type:** A decision record plus proposals. First prepared 2026-11-20, **updated 2026-11-21**.
+**Type:** A decision record plus proposals. First prepared 2026-11-20, **updated 2026-11-21 (rounds 2 and 3)**.
 
-**Inputs.** Both files sit at the repository root and are untracked. Answers are quoted verbatim in Vietnamese below.
+**Inputs.** Rounds 1 and 2 came as files at the repository root, both untracked. Round 3 was relayed by the user in chat. All answers are quoted verbatim in Vietnamese below.
 
-| Round | Questions answered | File |
+| Round | Questions answered | Source |
 | --- | --- | --- |
 | 1 (2026-11-20) | Q-01–Q-17 from the [conflicts report §3](00-source-conflicts.md) | `ask.md` |
 | 2 (2026-11-21) | BQ-01–BQ-11, the follow-ups raised by this record | `ask2.md` |
+| 3 (2026-11-21) | BQ-08 and BQ-12–BQ-15, plus a new platform requirement for soft deletes | Chat message; quoted in §2.1 |
 
 **Authority.** These answers are the latest explicit stakeholder decisions and supersede older draft text. Where an answer departs from an owner-confirmed decision or a security rule in the Auth or Room specification, it is recorded as an **accepted risk or exception** in §5, never applied silently.
 
@@ -50,10 +51,21 @@
 | BQ-06d | Is the address required? | "có" | As proposed | **CONFIRMED** |
 | BQ-06e | Are floors numbered from 1? | "có, nhưng DB lưu là VARCHAR, không phải INT (phòng trường hợp như Tầng Hầm)" | Floors are numbered from 1, but stored as text so labels such as a basement are possible later. | **DECIDED** (§4.4). Basement rules are BQ-13. |
 | BQ-07 | Capacity-only dashboard in Sprint 1, or move it to Sprint 2? | "Làm ngay tại Sprint 1" | Build the full dashboard in Sprint 1. Reserved counts are 0 until allocation exists in Sprint 2. | **DECIDED** (§4.7) |
-| BQ-08 | Student reactivation (PR-AUTH-05) in Sprint 1? | *(no answer)* | — | **OPEN** (§6) |
+| BQ-08 | Student reactivation (PR-AUTH-05) in Sprint 1? | *(not answered in `ask2.md`; answered in round 3)* | See §2.1 | **CONFIRMED** (§2.1) |
 | BQ-09 | Keep optional `gender` for Sprint 2 allocation? | "Có" | As proposed | **CONFIRMED** |
 | BQ-10 | Seed staff accounts only in dev and demo? | "Xác nhận !" | As proposed | **CONFIRMED**, AR-3 |
 | BQ-11 | Does the Charter §6.3.2 rule against overlapping assignments per student still apply from Sprint 2? | "Đúng !" | Yes, for the Sprint 2 allocation design | **CONFIRMED** |
+
+### 2.1 Round 3 (2026-11-21)
+
+| ID | BA answer (verbatim) | Interpretation | Status |
+| --- | --- | --- | --- |
+| BQ-08 | "có" | Student reactivation (PR-AUTH-05) is in Sprint 1. | **CONFIRMED** |
+| BQ-12 | "soft delete, đúng, chỉ xóa tòa chưa từng có phòng nào" | As proposed: soft delete, only for a building that never had a room, with no restore. | **CONFIRMED** (§4.4) |
+| BQ-13 | "không nhận thêm nhãn nào khác nhé, tạm chỉ nhận từ 1 đến số tầng" | A floor must be an integer string from `1` to `floor_count`. The column stays VARCHAR. | **CONFIRMED** |
+| BQ-14 | "Hiện tại chúng tôi dự tính sẽ chạy localhost, deploy để sau" | Sprint 1 runs on localhost only. Shared-dev and production hosting, and the real domain, are deferred. | **DEFERRED** (§3.3) |
+| BQ-15 | "lúc checkin ở Sprint 2, hãy đề xuất cho chúng tôi cách xử lý khi phát hiện liên kết sai" | Identity is verified at check-in in Sprint 2. A correction procedure is proposed in §4.9. | **PROPOSAL**; approval is BQ-16 |
+| PLAT-1 | "làm 1 method để tất cả các query vào db tự động filter các row IsDeleted = True, và 1 method để bypass. 2 method này sẽ nằm trong 1 folder tên là platform. Folder này dành cho những thứ gì dùng chung được cho toàn bộ codebase. Nó sẽ na ná như là helper function ấy. Tất cả module gọi hàm/class tỏng platform được, nhưng platform không phụ thuộc vào bất kì module nào" | A shared soft-delete mechanism in `platform`: one part makes every query skip deleted rows automatically, the other is an explicit bypass. `platform` depends on no business module, which matches the existing rule in `architecture.md` ("Platform code must not depend on business modules"). | **REQUIREMENT** (§4.8); scope question BQ-17 |
 
 ## 3 Research: CSRF, CORS and Google SSO (delegated in Q-03 and Q-16)
 
@@ -69,6 +81,9 @@ All checks were made on 2026-11-20 and 2026-11-21 against official sources.
 | R-6 | Confidential clients can enable PKCE through `requireProofKey` or a request customizer. | Spring Security 6.5, Authorization Grant Support |
 | R-7 | `CookieCsrfTokenRepository.setCookieCustomizer(Consumer<ResponseCookieBuilder>)` is available. `setCookieDomain` has been deprecated since 6.1. | Spring Security 6.5 API, `CookieCsrfTokenRepository` |
 | R-8 | "Cookies do not provide isolation by port." | RFC 6265 §8.5 |
+| R-9 | Spring Boot 3.5 uses Hibernate 6.6 (`hibernate-core` 6.6.x). Hibernate 6.6 supports `@FilterDef(autoEnabled = true)`, which makes a filter active in every session. Filters apply to entity queries "but not to direct fetching, unless otherwise configured using the `applyToLoadByKey` flag", so `applyToLoadByKey = true` is needed for loads by id. Entities already held in the persistence context are returned without the filter. | Hibernate ORM 6.6 User Guide, Filters; Spring Boot 3.5 dependency versions |
+| R-10 | Hibernate's built-in `@SoftDelete` (since 6.4) is the recommended native soft delete, but the 6.6 guide describes no runtime way to read deleted rows. It therefore cannot provide the bypass the BA requires. | Hibernate ORM 6.6 User Guide, Soft Delete |
+| R-11 | Redirect URIs must use HTTPS, but "Localhost URIs (including localhost IP address URIs) are exempt from this rule." | Google, OAuth 2.0 for Web Server Applications, redirect URI validation |
 
 ### 3.1 How cookie and CSRF settings can break SSO
 
@@ -95,8 +110,16 @@ All checks were made on 2026-11-20 and 2026-11-21 against official sources.
   - `localhost:5173` and `localhost:8080` are the same site.
   - Cookies are shared across ports (R-8), so no cookie domain is needed.
   - CORS lists `http://localhost:5173`.
-- **Shared dev and production** both need the real parent domain, with `api.*` and `app.*` DNS records (BQ-14).
+- **Shared dev and production** are deferred (BQ-14). When they arrive they need the real parent domain, with `api.*` and `app.*` DNS records.
   - A bare `*.onrender.com` backend cannot share cookies with a frontend on another host (R-1).
+
+### 3.3 Local-only setup for Sprint 1 (BQ-14)
+
+- The frontend dev server (for example `http://localhost:5173`) and the backend (`http://localhost:8080`) are the same site, and cookies are shared across ports (R-8). No cookie domain is set.
+- CORS allows `http://localhost:5173` with credentials.
+- The `Secure` cookie attribute comes from configuration (`DMS_COOKIE_SECURE`): `false` in the `local` profile, `true` everywhere else. This avoids relying on whether each browser accepts `Secure` cookies from `http://localhost` (**UNVERIFIED** per browser).
+- The Google OAuth client registers `http://localhost:8080/login/oauth2/code/google`. Google exempts localhost from its HTTPS rule (R-11).
+- Deployment to Render and Neon (F-08) is deferred.
 
 ## 4 Designs under delegated authority (current version)
 
@@ -115,7 +138,7 @@ These are **proposals** built on the decisions above. The BA may override any of
 | CSRF | `CookieCsrfTokenRepository.withHttpOnlyFalse()` with a domain customizer and `SpaCsrfTokenRequestHandler` (§3.2). The frontend sends `X-XSRF-TOKEN` on every unsafe method. |
 | Logout | `POST /api/auth/logout` revokes the current session only, clears the cookies and returns 204. The Google session is left alone. |
 | Deactivation and role change | Revoke every session of the account (BR-AUTH-26, 31). |
-| Configuration | `DMS_JWT_SIGNING_KEY`, `DMS_FRONTEND_BASE_URL`, `DMS_CORS_ALLOWED_ORIGINS`, `DMS_COOKIE_DOMAIN`, `DMS_BUSINESS_TIMEZONE` (default `Asia/Ho_Chi_Minh`) and the Google client id and secret. Startup fails if a required secret is missing. |
+| Configuration | `DMS_JWT_SIGNING_KEY`, `DMS_FRONTEND_BASE_URL`, `DMS_CORS_ALLOWED_ORIGINS`, `DMS_COOKIE_DOMAIN` (unset locally), `DMS_COOKIE_SECURE` (`false` only in `local`), `DMS_BUSINESS_TIMEZONE` (default `Asia/Ho_Chi_Minh`) and the Google client id and secret. Startup fails if a required secret is missing. |
 
 ### 4.2 Read permissions (Q-13)
 
@@ -134,7 +157,7 @@ These are **proposals** built on the decisions above. The BA may override any of
 
 **Fields**
 
-- Account: login email, which per Q-02 and BQ-01 is the email of the Google account used to sign in; it is unique and compared case-insensitively. Also classification, status, and Google `iss` and `sub` (null until bound, then immutable).
+- Account: login email, which per Q-02 and BQ-01 is the email of the Google account used to sign in; it is unique and compared case-insensitively. Also classification, status, and at most one active Google binding (`iss`, `sub`), kept in the `ACCOUNT_IDENTITY` table (§4.9).
 - Profile: `student_id` (required, unique, immutable), `full_name` (required), `phone`, `faculty`, `academic_program`, `enrollment_status` (STUDYING, ON_LEAVE, GRADUATED or WITHDRAWN) and `gender` (optional; **confirmed**, BQ-09).
 - `dob` and `address` are excluded.
 
@@ -157,13 +180,13 @@ These are **proposals** built on the decisions above. The BA may override any of
 
 | Item | Design |
 | --- | --- |
-| Attributes | `code`: required, unique case-insensitively among **non-deleted** buildings, both Active and Inactive. `address`: **required**. `floor_count`: a positive integer. |
-| Statuses | Active or Inactive, plus a separate soft-deleted marker (BQ-06a). |
+| Attributes | `code`: required, unique case-insensitively among **non-deleted** buildings, both Active and Inactive. Enforced by a partial unique index on `lower(code)` where `is_deleted = false`. `address`: **required**. `floor_count`: a positive integer. |
+| Statuses | Active or Inactive, plus a separate soft-delete marker: `is_deleted`, `deleted_at`, `deleted_by` (BQ-06a; platform filter in §4.8). |
 | Edit | All three attributes are editable (Housing Manager). A new code must stay unique. `floor_count` cannot drop below the highest numbered floor that has a room. |
 | Deactivate | Allowed only when every room in the building is Inactive (BQ-06b). An Inactive building receives no new rooms. |
 | Reactivate | Allowed (BQ-06c). The code stays reserved while the building is Inactive, so reactivation never collides. |
-| Delete *(proposed, BQ-12)* | A soft delete (`deleted_at`, `deleted_by`) by Housing Manager, allowed **only if the building has never had a room**. Rooms are never deleted (BR-RM-13) and must belong to an existing building (BR-RM-02). A deleted building disappears from every list, frees its code for reuse, and cannot be restored. |
-| Floors | No separately managed floor entity. A room stores its floor as **VARCHAR** (BQ-06e). In Sprint 1 the value must be an integer string from `1` to `floor_count`. Basement and other labels wait on BQ-13, and need no schema change because the column is text. The floor stays immutable on the room (BR-RM-35). |
+| Delete *(confirmed, BQ-12)* | A soft delete (`deleted_at`, `deleted_by`) by Housing Manager, allowed **only if the building has never had a room**. Rooms are never deleted (BR-RM-13) and must belong to an existing building (BR-RM-02). A deleted building disappears from every list, frees its code for reuse, and cannot be restored. |
+| Floors | No separately managed floor entity. A room stores its floor as **VARCHAR** (BQ-06e). The value must be an integer string from `1` to `floor_count`. No other labels are accepted (confirmed, BQ-13); the column stays text so a later change needs no migration. The floor stays immutable on the room (BR-RM-35). |
 | Audit | Every mutation records actor, time, and old and new values. |
 
 ### 4.5 Initial administrator and staff seed (Q-04, Q-05, BQ-10)
@@ -187,6 +210,11 @@ It must include ROOM_ASSIGNMENT with the full status lifecycle even though alloc
 - PR-RM-03 must refuse Inactive while capacity-reserving assignments exist (BR-RM-06);
 - the dashboard counts reservations (§4.7).
 
+It should also include:
+
+- an `ACCOUNT_IDENTITY` table that holds Google bindings with their history (§4.9), instead of `iss` and `sub` columns on the account, so the Sprint 2 correction procedure needs no schema migration;
+- the soft-delete columns, on BUILDING only (§4.8).
+
 The restored PNGs remain only as history.
 
 ### 4.7 Occupancy dashboard (Q-07, BQ-07)
@@ -200,36 +228,98 @@ The restored PNGs remain only as history.
 - Filters: building, room status.
 - Reserved is 0 until allocation arrives in Sprint 2. Tests must still cover non-zero cases with fixture data.
 
+### 4.8 Platform soft-delete filter (PLAT-1)
+
+Location: `vn.edu.hust.dmhust.platform.persistence.softdelete`, inside the `platform` folder. Every module may use it; `platform` imports no business module, and the ArchUnit rule from `architecture.md` enforces that.
+
+| Part | Design |
+| --- | --- |
+| Base entity | `SoftDeletableEntity`, a `@MappedSuperclass` with `is_deleted` (`NOT NULL DEFAULT false`), `deleted_at` and `deleted_by`. It has a `markDeleted(actorId, Instant)` method and **no** undelete method (BQ-12: no restore). |
+| Filter definition | One `@FilterDef(name = "softDelete", defaultCondition = "is_deleted = false", autoEnabled = true, applyToLoadByKey = true)` in the platform package (R-9). |
+| Entity opt-in | Each soft-deletable entity extends the base class and carries `@Filter(name = "softDelete")`. Whether `@Filter` is inherited from a `@MappedSuperclass` is **UNVERIFIED**, so each entity annotates it explicitly, and an ArchUnit rule checks that every `SoftDeletableEntity` subclass has the annotation. |
+| **Method 1: automatic filter** | Nothing to call. The filter is active in every Hibernate session (`autoEnabled`), so every JPQL, Criteria and Spring Data derived query, and every load by id (`applyToLoadByKey`), excludes deleted rows. |
+| **Method 2: bypass** | `SoftDeleteBypass.includingDeleted(Supplier<T>)`: disables the filter on the current session, runs the supplier, and re-enables the filter in `finally`, including when an exception is thrown. It is meant for audit and history reads. It runs in its own read-only transaction, so deleted entities loaded during the bypass do not stay in a shared persistence context (R-9 caveat). |
+| Deletion | Repositories for soft-deletable entities extend a platform base repository that exposes no `delete*` methods. Use cases call `markDeleted`, so a hard delete is impossible through repositories. |
+| Database | Partial unique indexes skip deleted rows, for example the building code (§4.4). |
+| Tests | A PostgreSQL Testcontainers test proves that a JPQL list excludes deleted rows, `findById` excludes deleted rows, the bypass includes them, and the filter is re-enabled after the bypass even on an exception. |
+
+Known limits, to be documented in code:
+
+- Native SQL queries are not filtered. Any native query must add `is_deleted = false` itself.
+- `@ManyToOne` associations are not filtered: a live row that references a deleted row still loads it. This is acceptable now, because a building with rooms cannot be deleted.
+
+**Rejected alternatives:**
+
+- Hibernate `@SoftDelete` has no bypass (R-10).
+- `@SQLRestriction` is static and cannot be switched off.
+
+**Scope.** Only entities with an approved delete operation carry `is_deleted`; today that is BUILDING only. Rooms, room types and accounts keep their no-delete rules (BR-RM-13, BR-RT-27, BR-AUTH-68). See BQ-17.
+
+### 4.9 Correcting a wrong identity binding (proposal for BQ-15)
+
+**Context.** Under BQ-01, the first person who signs in with a matching, verified Google email binds the account. The BA will verify identity at check-in in Sprint 2. A wrong binding means someone other than the student holds the account.
+
+**Detection, at check-in (Sprint 2).**
+
+- Accommodation Staff check the student's physical ID against the DMS profile (`student_id`, `full_name`).
+- The screen also shows the Google email currently bound and when it was bound.
+- The student confirms that the email is theirs. If not, staff record an *identity mismatch report* on the account and do not complete check-in.
+
+**Correction steps:**
+
+1. **Contain.** The System Administrator deactivates the account (PR-AUTH-04). This revokes every session at once (BR-AUTH-26), so the wrong holder loses access.
+2. **Unbind.** The System Administrator runs a separate **exceptional operation**, "Reset identity binding". It requires its own permission and a mandatory reason, and it does not appear in the normal account-edit screen.
+   - The current binding is closed (`unbound_at`, `unbound_by`, `reason`) and is kept, never deleted.
+   - That (`iss`, `sub`) is marked *blocked* for this account so it cannot bind again.
+   - If the login email was wrong, it is corrected (uniqueness rules BR-AUTH-143–146 apply).
+3. **Restore.** The administrator reactivates the account (PR-AUTH-05). The real student then signs in with their own Google account, and the normal binding rule applies.
+4. **Review.** The administrator reviews the audit events the account produced between the wrong binding time and the reset (for example phone changes, and in Sprint 2 applications or payment uploads), reverts what is needed, and records an incident note.
+5. **Audit.** Every step is audited with actor, time and reason (BR-AUTH-157, 161).
+
+**Data model.** `ACCOUNT_IDENTITY` (`account_id`, `iss`, `sub`, `email_at_binding`, `bound_at`, `unbound_at`, `unbound_by`, `reason`, `status` ACTIVE / REVOKED / BLOCKED). A unique index on (`iss`, `sub`) covers ACTIVE rows, and each account has at most one ACTIVE row. ERD v1 includes this table (§4.6).
+
+**Rule alignment.**
+
+- BR-AUTH-155 forbids changing an identity binding "through normal DMS operations".
+- BR-AUTH-156 sends replaced identities to "exceptional administrative handling outside normal DMS workflows".
+- This proposal is that exceptional handling, as a restricted and audited operation. It is preferred over a database script run by a technical operator, which would leave no audit trail and is easy to get wrong.
+- The BA must confirm this reading (BQ-16).
+
+**Optional prevention, cheap to add.** On the first sign-in before binding, show "This DMS account belongs to <name>, student ID <id>. Is this you?" Answering *No* signs the user out without binding. This catches honest mistakes, not deliberate misuse.
+
 ## 5 Accepted risks and exceptions
 
 | ID | Decision | Rule affected | Risk | Mitigation kept |
 | --- | --- | --- | --- | --- |
-| AR-1 | BQ-01: any Google account binds by email | R-5 (Google guidance) and BR-AUTH-05/42/92 ("verified" identity) | If Google is not authoritative for an address, for example a non-Gmail consumer account whose mailbox has changed hands, someone other than the student could bind first to a provisioned account. | `email_verified=true` is required; binding happens once and is audited; administrators can see binding status and time; the BA will add identity verification later (BQ-15). Recovering from a wrong binding is outside normal operations (BR-AUTH-155, 156; GAP-AUTH-08). |
+| AR-1 | BQ-01: any Google account binds by email | R-5 (Google guidance) and BR-AUTH-05/42/92 ("verified" identity) | If Google is not authoritative for an address, for example a non-Gmail consumer account whose mailbox has changed hands, someone other than the student could bind first to a provisioned account. | `email_verified=true` is required; binding happens once and is audited; administrators can see binding status and time; identity is verified at check-in in Sprint 2 (BQ-15); the proposed correction procedure is §4.9, pending BQ-16. |
 | AR-2 | BQ-05: block transitions to Available | BR-RM-50, 51 | Any room moved to UnderMaintenance or Inactive in Sprint 1 stays there until the maintenance module exists. | Code marked `TODO(maintenance)`. Use disposable rooms in demos. |
 | AR-3 | Q-05 and BQ-10: seed staff accounts | BR-AUTH-41 | Bypasses administrator provisioning. | Restricted to `local` and `shared-dev` profiles and audited as `SEED`. |
-| AR-4 | BQ-06a: buildings can be deleted | No prior BA rule; the general no-delete posture (BR-RM-13, BR-RT-27, BR-AUTH-68) | History loss if deletion is too permissive. | Proposed: soft delete, only for buildings that never had a room (BQ-12). |
+| AR-4 | BQ-06a: buildings can be deleted | No prior BA rule; the general no-delete posture (BR-RM-13, BR-RT-27, BR-AUTH-68) | History loss if deletion is too permissive. | Soft delete, only for buildings that never had a room, with no restore (confirmed, BQ-12). Uses the platform filter (§4.8). |
 
 ## 6 Remaining open questions for the BA
 
 | ID | Question | Blocks |
 | --- | --- | --- |
-| BQ-08 | *(Not answered.)* Should student reactivation (PR-AUTH-05) be in Sprint 1? Without it, an archived student cannot be restored. | The archive feature |
-| BQ-12 | Building deletion: confirm a **soft** delete, allowed **only when the building has never had a room**, with no restore. | Building API |
-| BQ-13 | Floor labels beyond numbers, such as a basement: which labels are allowed ("Hầm", "B1", "Trệt"…)? Do they count toward `floor_count`? Sprint 1 accepts only `1` to `floor_count`. | Basement support (not Sprint 1) |
-| BQ-14 | What is the real parent domain (for example `app.<domain>` and `api.<domain>`), and who registers and pays for it? `deployment.business.md` declares no paid resources. Shared dev on a bare `*.onrender.com` host cannot share cookies with the frontend (R-1). | Shared-dev and production sign-in |
-| BQ-15 | "Sẽ xác minh danh tính sinh viên sau": when and how (for example at check-in in Sprint 2)? What happens when a binding is found to be wrong? | Closing AR-1; the exceptional recovery procedure |
+BQ-08 and BQ-12–BQ-15 were answered in round 3 (§2.1). Still open:
+
+| ID | Question | Blocks |
+| --- | --- | --- |
+| BQ-16 | Approve the wrong-binding procedure in §4.9 as the "exceptional administrative handling" of BR-AUTH-155 and 156: a restricted, audited System Administrator operation. Also, add the optional first-sign-in confirmation screen? | Sprint 2 check-in. ERD v1 already includes `ACCOUNT_IDENTITY`. |
+| BQ-17 | Confirm that only entities with an approved delete operation carry `is_deleted` (today BUILDING only), while rooms, room types and accounts keep their no-delete rules. The platform filter applies automatically to any entity that opts in later. | ERD v1 columns |
+| — | Texts of BR-AUTH-147–149, 151–153 and 162–174 (the BA is reviewing them). | Final wording of student-profile rules |
+| — | Real domain and hosting (BQ-14, deferred) | Shared-dev and production only |
 
 ## 7 Current Sprint 1 scope
 
 | Area | Sprint 1 | Notes |
 | --- | --- | --- |
-| Platform foundation (F-01–F-07), including CORS, CSRF and cookie configuration | **IN** | §3.2, §4.1 |
+| Platform foundation (F-01–F-07), including CORS, CSRF and cookie configuration and the soft-delete filter | **IN** | §3.3, §4.1, §4.8. Local environment only (BQ-14). |
 | ERD v1 (Mermaid) and migrations, including ROOM_ASSIGNMENT | **IN** | §4.6. This is the next task. |
-| Sign-in, session and logout (PR-AUTH-01, 02) | **IN** | §4.1. The real domain is BQ-14. |
+| Sign-in, session and logout (PR-AUTH-01, 02) | **IN** | §4.1, on localhost (§3.3) |
 | Initial administrator (PR-AUTH-07) and staff seed (dev only) | **IN** | §4.5 |
 | Manual student creation (PR-AUTH-08 A); student search and edit | **IN** | §4.3 |
-| Student archive = deactivation (PR-AUTH-04) | **IN** | Reactivation is BQ-08 |
-| Buildings: create, edit, deactivate, reactivate, delete | **IN** | §4.4. Delete rules are BQ-12. |
+| Student archive = deactivation (PR-AUTH-04) and reactivation (PR-AUTH-05) | **IN** | BQ-08 |
+| Buildings: create, edit, deactivate, reactivate, soft delete | **IN** | §4.4. Delete rules confirmed (BQ-12). |
 | Room types (PR-RT-02, 03, 04, 05) | **IN** | — |
 | Rooms (PR-RM-01, 02, 03) | **IN** | Transitions to Available are blocked (AR-2) |
 | Occupancy dashboard | **IN** | §4.7 |
@@ -237,3 +327,5 @@ The restored PNGs remain only as history.
 | Rent schedule and type reassignment (PR-RT-01, PR-RM-05) | OUT, Sprint 2 | Q-11 |
 | Allocation, check-in, checkout (including the BQ-11 rule) | OUT, Sprint 2 | Q-15 |
 | Staff provisioning and roles (PR-AUTH-03, 06); bulk import | OUT, Sprint 2 | Q-05 |
+| Identity verification at check-in and the wrong-binding correction | OUT, Sprint 2 | BQ-15, §4.9 |
+| Shared-dev and production deployment (F-08) | OUT, deferred | BQ-14 |
