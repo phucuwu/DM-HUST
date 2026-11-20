@@ -7,19 +7,45 @@
 | `US-S1-F01-001` | `AC-S1-F01-001-01` | TECHNICAL | draft | `specs/001-platform-foundation/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F01-001` | `AC-S1-F01-001-02` | TECHNICAL | draft | `specs/001-platform-foundation/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F01-001` | `AC-S1-F01-001-03` | TECHNICAL | draft | `specs/001-platform-foundation/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F01-001` | `AC-S1-F01-001-04` | TECHNICAL | draft | `specs/001-platform-foundation/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F01-001` | `AC-S1-F01-001-05` | TECHNICAL | draft | `specs/001-platform-foundation/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F01-001` | `AC-S1-F01-001-06` | TECHNICAL | draft | `specs/001-platform-foundation/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F01-002` | `AC-S1-F01-002-01` | TECHNICAL | draft | `specs/001-platform-foundation/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F01-002` | `AC-S1-F01-002-02` | TECHNICAL | draft | `specs/001-platform-foundation/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F01-002` | `AC-S1-F01-002-03` | TECHNICAL | draft | `specs/001-platform-foundation/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F01-002` | `AC-S1-F01-002-04` | TECHNICAL | draft | `specs/001-platform-foundation/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F01-002` | `AC-S1-F01-002-05` | TECHNICAL | draft | `specs/001-platform-foundation/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F01-003` | `AC-S1-F01-003-01` | TECHNICAL | draft | `specs/001-platform-foundation/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F01-003` | `AC-S1-F01-003-02` | TECHNICAL | draft | `specs/001-platform-foundation/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F01-003` | `AC-S1-F01-003-03` | TECHNICAL | draft | `specs/001-platform-foundation/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F01-003` | `AC-S1-F01-003-04` | TECHNICAL | draft | `specs/001-platform-foundation/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F01-003` | `AC-S1-F01-003-05` | TECHNICAL | draft | `specs/001-platform-foundation/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F01-003` | `AC-S1-F01-003-06` | TECHNICAL | draft | `specs/001-platform-foundation/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F01-003` | `AC-S1-F01-003-07` | DECISION | draft | `specs/001-platform-foundation/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F01-004` | `AC-S1-F01-004-01` | DECISION | draft | `specs/001-platform-foundation/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F01-004` | `AC-S1-F01-004-02` | DECISION | draft | `specs/001-platform-foundation/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F01-004` | `AC-S1-F01-004-03` | DECISION | draft | `specs/001-platform-foundation/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F01-005` | `AC-S1-F01-005-01` | BR-RM-38, BR-RT-10, BR-AUTH-47, BR-AUTH-96, BR-AUTH-40 | draft | `specs/001-platform-foundation/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F01-005` | `AC-S1-F01-005-02` | BR-RT-10, BR-AUTH-86 | draft | `specs/001-platform-foundation/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F01-005` | `AC-S1-F01-005-03` | DECISION | draft | `specs/001-platform-foundation/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F01-006` | `AC-S1-F01-006-01` | DECISION | draft | `specs/001-platform-foundation/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F01-007` | `AC-S1-F01-007-01` | TECHNICAL | draft | `specs/001-platform-foundation/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F01-007` | `AC-S1-F01-007-02` | TECHNICAL | draft | `specs/001-platform-foundation/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F01-007` | `AC-S1-F01-007-03` | TECHNICAL | draft | `specs/001-platform-foundation/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F01-007` | `AC-S1-F01-007-04` | TECHNICAL | draft | `specs/001-platform-foundation/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F01-007` | `AC-S1-F01-007-05` | TECHNICAL | draft | `specs/001-platform-foundation/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F01-008` | `AC-S1-F01-008-01` | TECHNICAL | draft | `specs/001-platform-foundation/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F01-008` | `AC-S1-F01-008-02` | TECHNICAL | draft | `specs/001-platform-foundation/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F01-008` | `AC-S1-F01-008-03` | TECHNICAL | draft | `specs/001-platform-foundation/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F01-008` | `AC-S1-F01-008-04` | TECHNICAL | draft | `specs/001-platform-foundation/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F01-008` | `AC-S1-F01-008-05` | TECHNICAL | draft | `specs/001-platform-foundation/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F01-008` | `AC-S1-F01-008-06` | TECHNICAL | draft | `specs/001-platform-foundation/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F01-009` | `AC-S1-F01-009-01` | TECHNICAL | draft | `specs/001-platform-foundation/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F01-009` | `AC-S1-F01-009-02` | TECHNICAL | draft | `specs/001-platform-foundation/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F01-009` | `AC-S1-F01-009-03` | TECHNICAL | draft | `specs/001-platform-foundation/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F01-009` | `AC-S1-F01-009-04` | TECHNICAL | draft | `specs/001-platform-foundation/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F01-010` | `AC-S1-F01-010-01` | TECHNICAL | draft | `specs/001-platform-foundation/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F01-010` | `AC-S1-F01-010-02` | TECHNICAL | deferred | `specs/001-platform-foundation/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-001` | `AC-S1-F02-001-01` | BR-AUTH-83, BR-AUTH-85, BR-AUTH-86 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-001` | `AC-S1-F02-001-02` | BR-AUTH-85, BR-AUTH-86 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-001` | `AC-S1-F02-001-03` | BR-AUTH-85 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |

@@ -98,6 +98,11 @@ The full Given/When/Then text of each AC is in `registry.json` and `TRACEABILITY
 
 ### S1-F01: Platform foundation and cross-cutting conventions (WBS 1.03, 1.04, 1.05, 1.09)
 
+> **Superseded on 2026-11-21.** S1-F01 is now specified in [specs/001-platform-foundation/spec.md](../../specs/001-platform-foundation/spec.md), which owns its US and AC wording.
+>
+> - The registry now holds 10 stories and 42 ACs for S1-F01: 41 draft and 1 deferred (AC-S1-F01-010-02, BQ-14).
+> - The table below is the original 00C candidate list, kept for history. Its IDs are unchanged.
+
 | Story | Title | Persona | ACs (draft / blocked / deferred) |
 | --- | --- | --- | --- |
 | US-S1-F01-001 | Buildable, testable backend skeleton with CI | Developer | 3 / 0 / 0 |

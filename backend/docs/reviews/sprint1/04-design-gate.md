@@ -77,3 +77,4 @@ No P0 finding has been raised. P1 findings:
 | Date | Change |
 | --- | --- |
 | 2026-11-21 | Register created with Constitution 1.0.0, seeded from 01-diagram-audit (findings, C1–C6, §11) and the candidate baseline. |
+| 2026-11-21 | S1-F01 specified (`specs/001-platform-foundation/spec.md`). Verdict unchanged: OPEN WITH CONDITIONS. The context and architecture diagrams were re-checked for S1-F01; no new finding (FND-18, 19, 21, 22 restated). |
