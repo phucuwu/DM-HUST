@@ -26,7 +26,7 @@ The PNG ERDs in `backend/docs/ba/ERD/` predate Room v0.4 and are kept only as hi
 | Money | `bigint`, whole VND. Rent must be a positive integer (BR-RT-02). |
 | Common columns | Every mutable table also has `created_at`, `created_by`, `updated_at`, `updated_by` and `version`. **These columns are omitted from the diagrams.** Details below the table. |
 | Transactions | READ COMMITTED isolation (the PostgreSQL default). Cross-row invariants use the row-lock protocol in §11; optimistic `version` never guards them. |
-| Audit writes | A successful operation writes its `audit_event` row in the same transaction. A **rejected** operation writes its REJECTED row in an **independent transaction** that commits before the error propagates (§11). |
+| Audit writes | A successful operation writes its `audit_event` row in the same transaction. A **rejected** operation writes its REJECTED row in a **new transaction after the business transaction has rolled back**, before the error reaches the caller. Doing it afterwards, not nested, avoids holding a second pooled connection (§11). |
 | Soft delete | Only BUILDING has `is_deleted`, `deleted_at` and `deleted_by` (BQ-17). The platform filter excludes deleted rows from every query automatically (01-ba-decisions §4.8). |
 | No hard deletes | Accounts, rooms, room types and every history table are never deleted (BR-AUTH-68, BR-RM-13, BR-RT-27). |
 | Cross-module foreign keys | Allowed at database level (ARCHOV §3). The platform table (AUDIT_EVENT) has none, so `platform` stays independent of business modules. |
@@ -248,7 +248,7 @@ erDiagram
 | `account_identity` | Partial unique index on (`provider_issuer`, `provider_subject`) where `status = 'ACTIVE'` | BR-AUTH-05, 72 |
 | `account_identity` | Partial unique index on (`account_id`) where `status = 'ACTIVE'`: at most one live binding per account | BR-AUTH-05 |
 | `account_identity` | `CHECK`: status is ACTIVE, REVOKED or BLOCKED. If ACTIVE, then `unbound_at`, `unbound_by` and `reason` are all NULL. Otherwise `unbound_at` and `reason` are NOT NULL. | BR-AUTH-157 |
-| `account_identity` | Status meanings (rows are never deleted): **REVOKED** ended for a legitimate replacement (BR-AUTH-156), so that (`iss`, `sub`) may bind another account later. **BLOCKED** ended because the binding was wrong (01-ba-decisions §4.9), so it may never bind this account again. The BLOCKED check runs on **both** sign-in paths (§12). | 01-ba-decisions §4.9 |
+| `account_identity` | Status meanings (rows are never deleted). **BLOCKED** ended because the binding was wrong; the approved §4.9 procedure (BQ-16) produces it, and that (`iss`, `sub`) may never bind this account again. **REVOKED** is **reserved and unused**: it is meant for a legitimate identity replacement (BR-AUTH-156), but no procedure for that has been approved. The BLOCKED check runs on **both** sign-in paths (§12). | 01-ba-decisions §4.9; BR-AUTH-155, 156 |
 | `role` | Six reference rows inserted by a migration: `STUDENT`, `HOUSING_MANAGER`, `ACCOMMODATION_STAFF`, `FINANCE_STAFF`, `MAINTENANCE_STAFF`, `SYSTEM_ADMINISTRATOR`. `UNIQUE (code, classification)`. | Auth §1.4 |
 | `account_role` | Primary key (`account_id`, `role_code`) prevents duplicate roles. `assigned_by` is nullable (bootstrap, seed). | BR-AUTH-51 |
 | `account_role` | Composite foreign keys (`account_id`, `classification`) → `user_account` and (`role_code`, `classification`) → `role`. The database itself refuses a staff role on a student account and the reverse. | BR-AUTH-53, 60, 61 |
@@ -285,6 +285,7 @@ None of these values is stored; each is computed from the history tables. "Today
 - **Latest capacity version:** the greatest `version_number` of the type. New associations always use it, re-read under the `room_type` lock (BR-RT-19; §11).
 - **Reserved today** (dashboard only): ROOM_ASSIGNMENT rows with status ALLOCATED or CHECKED_IN, `start_date ≤ today`, and `expected_end_date` null or `≥ today`. Free = capacity − reserved.
 - **Blocks Inactive** (PR-RM-03): **any** ROOM_ASSIGNMENT row of the room with status ALLOCATED or CHECKED_IN, whatever its dates. This covers current reservations, future ones, and CHECKED_IN rows past `expected_end_date` that were never checked out (overstay semantics are open, Room v0.4 §4). It is evaluated after locking the room row (§11). It is **not** the dashboard query. (BR-RM-06, BR-RM-49)
+  - It is **deliberately stricter** than BR-RM-06 ("remain in effect"). An ALLOCATED row whose period ended without check-in (a no-show) also blocks, until Sprint 2 defines cancellation and no-show handling (Room v0.4 §4). Such a room may show a free bed on the dashboard and still be impossible to make Inactive.
 - **Highest numbered floor of a building:** the maximum of `floor` cast to integer over its rooms. Never compare the text values.
 - **Building can be deleted:** no `room` row references it. Rooms are never deleted, so this equals "never had a room" (BQ-12).
 - **Type capacity can be revised:** no room's current or pending association references the type (BR-RT-18), evaluated under the `room_type` lock.
@@ -337,22 +338,22 @@ These are choices made under the Q-14 delegation. Each can be changed before the
 | PR-RT-05 Deactivate or reactivate a type | `room_type` FOR UPDATE | Deactivate: no pending **incoming** association (`effective_from > today`) targets the type. A rejection is audited in an independent transaction. | BR-RT-21–23, 10 |
 | PR-RM-01 Create room | `building` FOR SHARE, then `room_type` FOR SHARE | The building is Active and not deleted; the floor is ≤ `floor_count`; the type is Active. Re-read the latest capacity version, then insert the room **and its initial association effective today** in the same transaction. | BR-RM-02, 03, 52; BR-RT-19, 34 |
 | PR-RM-02 Update room metadata | `room` FOR UPDATE | Room-number uniqueness (index). Reject any change to building, floor, type, capacity or rent. | BR-RM-03, 35, 39 |
-| PR-RM-03 Change room status | `building` FOR SHARE, then `room` FOR UPDATE | The transition is allowed by the Room v0.4 §1.3 table. To INACTIVE: no row satisfies "blocks Inactive" (§8). To AVAILABLE: rejected in Sprint 1 (BQ-05, `TODO(maintenance)`). | BR-RM-05, 06, 49–51 |
+| PR-RM-03 Change room status | `building` FOR SHARE, then `room` FOR UPDATE | The transition is allowed by the Room v0.4 §1.3 table. To INACTIVE: no row satisfies "blocks Inactive" (§8). To AVAILABLE: rejected in Sprint 1 (BQ-05, `TODO(maintenance)`). **Building check pending OQ-1:** if a room in an Inactive building may not leave Inactive, also check that the building is Active; if it may, drop the building lock. | BR-RM-05, 06, 49–51 |
 | Building create | None (code uniqueness by index) | — | 01-ba-decisions §4.4 |
 | Building edit | `building` FOR UPDATE | Code uniqueness (index); the new `floor_count` is ≥ the highest numbered floor (§8) | 01-ba-decisions §4.4 |
 | Building deactivate | `building` FOR UPDATE | Every room of the building is INACTIVE | BQ-06b |
 | Building reactivate | `building` FOR UPDATE | No other non-deleted building has the same `lower(code)` (index) | BQ-06c |
 | Building soft delete | `building` FOR UPDATE | No room references the building | BQ-12 |
-| PR-AUTH-07 Bootstrap | None. Insert into `system_bootstrap` **first**, so its primary key serialises concurrent starts, then the account, its role and the audit row, in one transaction. On a key conflict, write a REJECTED audit row in an independent transaction. | — | BR-AUTH-83–86 |
+| PR-AUTH-07 Bootstrap | None. In one transaction, insert the account and its role **first** (so the foreign key from `system_bootstrap.account_id` is satisfied), then `system_bootstrap`, then the audit row. The unique `lower(login_email)` index serialises starts that use the same email; the bootstrap primary key rejects a second bootstrap with any email. On a key conflict the transaction rolls back and a REJECTED audit row is written afterwards (§1). | — | BR-AUTH-83–86 |
 | PR-AUTH-08 Create student | None. Insert the account, its Student role and the `student` row in one transaction. Uniqueness is enforced by the indexes. | — | BR-AUTH-90–96, 138–146 |
 | PR-AUTH-04 Deactivate account | `role` row `SYSTEM_ADMINISTRATOR` FOR UPDATE, then `user_account` FOR UPDATE | If the target holds SYSTEM_ADMINISTRATOR: a fresh count shows at least one **other** Active administrator. Set `is_active = false`, then revoke all its sessions (conditional update), in the same transaction. | BR-AUTH-26, 63, 64, 67 |
 | PR-AUTH-05 Reactivate account | `user_account` FOR UPDATE | The account is Inactive | BR-AUTH-36–40 |
 | Session creation (PR-AUTH-01, including the BQ-16 confirmation) | `user_account` FOR SHARE | The account is Active and has at least one role. For a first binding, also: no ACTIVE binding exists for the account, and no BLOCKED row exists for this (`iss`, `sub`) and account. Then insert the binding (if any), `dms_session` and `refresh_token`. A concurrent deactivation (FOR UPDATE) therefore waits, or is seen. | BR-AUTH-03, 27, 88 |
 | Per-request check | None | One query: the session is not revoked, `last_activity_at` is within 30 minutes, **and** the account `is_active` | BR-AUTH-14, 16, 27 |
 | Activity touch | None | Conditional update of `last_activity_at` where `id = sid AND revoked_at IS NULL`, throttled to once a minute. Skipped for background requests (BQ-02). | BR-AUTH-16, 17 |
-| Refresh | None | Conditional update setting `rotated_at` where `token_hash = h AND rotated_at IS NULL AND revoked_at IS NULL`. **0 rows updated** means reuse: revoke the session. Otherwise insert the new token. A refresh does not touch activity. | 01-ba-decisions Q-03, BQ-02 |
-| Logout | None | Conditional update setting `revoked_at` where `id = sid AND revoked_at IS NULL` | BR-AUTH-12, 23 |
-| Revoke all sessions | Within the caller's transaction | Conditional bulk update where `account_id = ? AND revoked_at IS NULL`. Sessions are never loaded and re-flushed as whole entities. | BR-AUTH-26, 31 |
+| Refresh | None | First, the same session checks as the per-request check (not revoked, not idle for 30 minutes, account Active). If any fails, refuse with 401 and issue nothing. Then a conditional update setting `rotated_at` where `token_hash = h AND rotated_at IS NULL AND revoked_at IS NULL`. **0 rows updated** means reuse: revoke the session. Otherwise insert the new token. A refresh does not touch activity. The frontend must issue refreshes one at a time (single-flight); two tabs refreshing in parallel would otherwise log the user out. | 01-ba-decisions Q-03, BQ-02 |
+| Logout | None | Conditional update setting `revoked_at` where `id = sid AND revoked_at IS NULL`, and set `refresh_token.revoked_at` for that session's unrotated tokens | BR-AUTH-12, 23 |
+| Revoke all sessions | Within the caller's transaction | Conditional bulk update where `account_id = ? AND revoked_at IS NULL`, plus the same `refresh_token.revoked_at` update for those sessions. Sessions are never loaded and re-flushed as whole entities. | BR-AUTH-26, 31 |
 
 ### 11.2 Sprint 2 operations (recorded now so the protocol stays complete)
 
@@ -367,7 +368,7 @@ These are choices made under the Q-14 delegation. Each can be changed before the
 
 - PR-RT-04 with PR-RM-01;
 - building edit, deactivate or delete with PR-RM-01;
-- building deactivate with PR-RM-03;
+- building deactivate with PR-RM-03 (its pass condition depends on OQ-1);
 - PR-AUTH-04 with PR-AUTH-04 on two administrators;
 - session creation with PR-AUTH-04;
 - logout or revoke with an activity touch;
@@ -394,12 +395,32 @@ These cannot be database constraints. Each needs a dedicated test.
 - **The BLOCKED-binding check runs on both sign-in paths**: lookup by (`iss`, `sub`) and lookup by email.
 - **Login email is trimmed and compared in lower case** everywhere (BR-AUTH-146).
 
+**Open questions affecting this model** (raised with the BA; see the audit, `01-diagram-audit.md` §11):
+
+| ID | Question | Affects |
+| --- | --- | --- |
+| OQ-1 | May a room in an Inactive building leave Inactive (for example Inactive → UnderMaintenance, which Room v0.4 §1.3 allows with condition "None")? | The PR-RM-03 building check (§11.1) |
+| OQ-2 | Which rent applies to the partial month in which a room type or room is created? Room v0.4 §4 leaves Finance partial-month rules open. | Sprint 2 billing |
+| OQ-3 | Sprint 1 has a single bootstrap administrator. If the wrong person binds that email (AR-1), BR-AUTH-64 blocks deactivating them and the §4.9 procedure is Sprint 2. What technical-operator recovery procedure applies? The first-sign-in confirmation (BQ-16) reduces the risk but does not remove it. | Sprint 1 operations |
+
 ## 13 Revision history
 
 | Revision | Date | Changes |
 | --- | --- | --- |
 | 1 | 2026-11-21 | First draft (Q-14 delegation) |
 | 2 | 2026-11-21 | Design-audit condition C1 applied, listed below. **Pending human check (C6).** |
+| 2.1 | 2026-11-21 | Fixes from the independent re-check of revision 2. **Pending human check (C6).** |
+
+Revision 2.1 changes:
+
+| ID | Change |
+| --- | --- |
+| N1 | Bootstrap inserts the account before `system_bootstrap`, so the foreign key is satisfied |
+| N2 | The PR-RM-03 building check is made conditional on OQ-1 |
+| N3 | REVOKED is marked reserved and unused |
+| N4 | Refresh checks the session before rotating; logout and revoke also mark refresh tokens; refreshes are single-flight; REJECTED audit rows are written after rollback rather than nested |
+| — | "Blocks Inactive" is documented as deliberately stricter than BR-RM-06 |
+| — | Open questions OQ-1 to OQ-3 added in §12 |
 
 Revision 2 changes, by finding:
 
