@@ -1,0 +1,372 @@
+# HUST Dormitory Management System (DMS) Backend Constitution
+
+This constitution governs the backend in `backend/` and the traceability assets in `docs/traceability/`
+and `tools/traceability/`. Original BA sources live under `backend/docs/`; repository-root `docs/`
+holds traceability only (layout TRC-LAYOUT option B).
+
+Every rule carries a provenance label (defined in §Source Authority and Provenance Labels).
+`[ENG]` marks an engineering policy: binding on contributors through this constitution, but **not**
+an approved BA requirement, and never citable as a BR.
+
+## Core Principles
+
+### I. Source Provenance and Bounded Authority
+
+- Every approved behavior MUST trace to at least one of: an actual repo-relative source path plus
+  heading or rule locator; a business process or rule ID (`PR-*`, `BR-AUTH-*`, `BR-RM-*`,
+  `BR-RT-*`); a Sprint WBS item from the original Sprint CSV; or an explicit, recorded, authorized
+  decision (owner decision in `backend/docs/ba/README.md` or `access-control-matrix.md`, or a BA
+  decision in `backend/docs/reviews/sprint1/01-ba-decisions.md`). `[ENG]`
+- Each source statement MUST be classified as AUTHORITATIVE, CONFIRMED DECISION, DRAFT, PROPOSAL,
+  CONFLICT, OPEN, FUTURE or RETIRED (definitions in §Source Authority). `[ENG]`
+- A later, recorded owner or BA reconciliation resolves the historical conflict it names, and only
+  that conflict. Draft prose and diagram labels MUST NOT be treated as approved by default.
+  `[OWNER]` (`ba/README.md`: "The source specifications remain drafts.")
+- Contributors and agents MUST NOT invent APIs, role grants, student fields, tables, enum values or
+  state transitions. A gap is recorded as OPEN with the question to ask, never filled silently.
+  `[ENG]`
+- A missing rule text (today BR-AUTH-147–149, 151–153, 162–174) MUST NOT be paraphrased into
+  existence; ACs that need it stay `blocked`. `[ENG]`
+
+### II. Design-Diagram Skepticism (Hard Gate)
+
+Original draw.io/XML, PNG ERDs, sequence, context, architecture and deployment diagrams are
+evidence to audit, not blueprints. The three PNG ERDs in `backend/docs/ba/ERD/` are historical and
+MUST NOT be used as a schema source (audit `01-diagram-audit.md` FND-01, 02, 03, 06, 15). `[DEC]`
+(Q-14 delegation; audit condition C3)
+
+Before planning a feature that a diagram affects, an agent MUST:
+
+1. inspect the actual source diagrams structurally (Mermaid or XML parse) and visually where a
+   rendering exists, and say which of the two was possible;
+2. challenge entities, keys (including weak and composite keys), cardinality, participation,
+   temporal constraints, relationships, lifecycle states, concurrency, RBAC, security, source
+   precedence and cross-diagram consistency;
+3. separate conceptual or derived attributes from persisted columns (for example, room capacity
+   and rent are derived, BR-RM-39);
+4. record each finding with counterexample, supporting source evidence, a false-positive check
+   and a proposed correction;
+5. update `backend/docs/reviews/sprint1/04-design-gate.md` with the feature's gate verdict.
+
+`[ENG]` for steps 1–5.
+
+- Any unresolved P0 or P1 finding, or any unapproved irreversible choice (schema shape, identity
+  binding, data deletion), that affects an area BLOCKS schema, migration and code for that area.
+  Independent, unaffected tasks MAY proceed and MUST be listed as such in the gate. `[ENG]`
+- A finding resolved only by AI self-review or same-family review is "addressed in text", not
+  closed, until a human reviewer confirms it (audit condition C6). `[ENG]`
+- Source diagrams and BA documents MUST NOT be overwritten or "corrected" without explicit owner
+  authorization. Corrections go into new design artifacts (for example `backend/docs/design/`).
+  `[ENG]`
+
+### III. Security, Data Ownership and Least Privilege
+
+**Identity.**
+
+- Google OpenID Connect is the external identity provider; the backend issues its own DMS JWTs for
+  protected APIs. `[OWNER]` (`ba/README.md`, 2026-11-11; APISPEC TD-021)
+- Only a pre-provisioned local DMS account that is Active and holds at least one valid role MAY
+  receive DMS credentials. Successful SSO MUST NOT create an account. `[BA]` BR-AUTH-56, 88;
+  `[OWNER]`
+- A bound account MUST be resolved by provider issuer plus stable subject (`iss`, `sub`), never by
+  email alone. `[BA]` BR-AUTH-05, 72
+- **Exception (accepted risk AR-1).** The first binding of an unbound account matches the
+  provisioned email case-insensitively, requires `email_verified=true` and an explicit first-sign-in
+  confirmation, and is atomic and audited. After binding, email is never an identity key. `[DEC]`
+  Q-02, BQ-01, BQ-16. BR-AUTH-42, 84 and 92 ("verified identity") stay disputed until the BA
+  settles their wording (FND-35).
+- Staff roles and permissions MUST come only from DMS records, never from provider claims. `[ENG]`
+  (ARCH §HTTP and security)
+- There MUST be no local password, password-change or password-reset endpoint. `[DEC]` Q-01
+
+**Accounts and roles.**
+
+- Account classification (Student or Staff) is set at creation and MUST NOT change through normal
+  operations. `[BA]` BR-AUTH-58, 59
+- A Student account holds only the Student role; Student and staff roles MUST NOT coexist on one
+  account; duplicate role assignments are rejected. `[BA]` BR-AUTH-51, 53, 55, 61
+- System Administrator MUST NOT implicitly inherit Housing Manager, Accommodation Staff or finance
+  permissions. Effective permissions are the union of explicitly assigned roles. `[OWNER]`
+  (`access-control-matrix.md`); `[BA]` BR-AUTH-49
+- Every write and every sensitive read MUST enforce both the operation permission and the record
+  scope (ownership or resource filter), not only authentication. `[BA]` APISPEC TD-023
+- Read grants not written in an approved source follow the delegated table in DEC §4.2 and default
+  to deny for anything sensitive. `[DEC]` Q-13 (delegated)
+
+**Sessions.**
+
+- A session expires after 30 consecutive minutes without meaningful authenticated activity; each
+  session has its own timer; concurrent sessions are allowed. `[BA]` BR-AUTH-16, 17, 21, 22, 24
+- Background requests and silent refresh MUST NOT reset the timer. `[DEC]` BQ-02
+- Logout terminates only the current DMS session and never the Google session. `[BA]` BR-AUTH-12,
+  13, 23
+- Deactivation and every actual role change MUST invalidate all of the account's sessions, in the
+  same transaction as the account change. `[BA]` BR-AUTH-26, 31; transaction rule `[ENG]`
+- Token model: access JWT plus rotating refresh token, both in HttpOnly cookies, with CSRF
+  protection. `[DEC]` Q-03. Lifetimes, cookie attributes, reuse detection, CORS allowlist and the
+  per-request session check in DEC §4.1 and §3.2–3.3 are `[DELEGATED]` designs: they become
+  binding for an AC only when that AC reaches `ready` with an approval reference.
+
+**Last administrator.**
+
+- An operation that would leave no Active System Administrator MUST be rejected. `[BA]` BR-AUTH-64,
+  65
+- The protection MUST be atomic under concurrency: lock order `role` row, then `user_account`,
+  READ COMMITTED, count re-run after locking, proven by a concurrent integration test. `[ENG]`
+  (ERD v1 §11; FND-31)
+
+**Bootstrap and seeds.**
+
+- The initial System Administrator is created once, from environment variables, audited, and never
+  re-created. `[DEC]` Q-04; `[BA]` BR-AUTH-85, 86
+- Staff seeds exist only in the `local` and `shared-dev` profiles, audited as `SEED`. `[DEC]` Q-05,
+  BQ-10 (accepted risk AR-3)
+- No other bootstrap path, default credential, debug login or backdoor may exist in any profile.
+  `[ENG]`
+
+### IV. Modular Monolith
+
+The following are `[ENG]` unless marked otherwise:
+
+- Java 21, Spring Boot 3.5, Maven Wrapper, one PostgreSQL schema, Liquibase. Modular monolith with
+  one schema: `[BA]` ARCHOV §1–3.
+- Root package `vn.edu.hust.dmhust`; business modules under `modules.<name>`; shared code under
+  `platform`.
+- Each business module owns `api`, `application`, `domain` and `infrastructure`; HTTP controllers
+  and DTOs live in `infrastructure.web`. `[BA]` ARCHOV §3, APISPEC TD-005, TD-007
+- A module MUST reach another module only through that module's public Java `api`. `platform`
+  MUST NOT import any business module. `[DEC]` PLAT-1 (for `platform`)
+- `domain` MUST NOT depend on HTTP, Spring or JPA. API responses MUST NOT expose JPA entities.
+- ArchUnit tests MUST enforce these boundaries.
+- Modules and tables MUST NOT be created for behavior that is not approved for the current
+  sprint. The single sanctioned exception is the Sprint 1 `room_assignment` table, read-only in
+  Sprint 1 (`[DEC]` Q-14 delegation; FND-33).
+
+### V. Data Integrity and Temporality
+
+**Schema discipline.** `[ENG]` unless marked.
+
+- Liquibase is the only schema writer; Hibernate runs with schema validation and never creates or
+  updates schema. `[BA]` ARCHOV ("Liquibase creates/changes the schema")
+- An applied changeset MUST NEVER be edited or deleted; corrections are new changesets.
+- Approved FK, NOT NULL, UNIQUE and CHECK constraints are enforced in the database. Invariants that
+  cannot be expressed declaratively are listed (ERD v1 §12), enforced in the application under a
+  stated lock, and covered by tests.
+- Before the first Liquibase changeset of an area, the proposed entities MUST be re-checked against
+  the source drawings, Room v0.4, Auth v0.3, the BA decisions and the design gate.
+
+**Housing rules.**
+
+- Room numbers are unique within a building; building and floor are immutable once a room exists.
+  `[BA]` BR-RM-03, 35. Case-insensitive uniqueness is assumption A-2 `[DELEGATED]`.
+- Rooms MUST NOT store capacity or rent and MUST NOT accept overrides of either. `[BA]` BR-RM-39;
+  `[OWNER]`
+- Room-type capacity versions are immutable and separate from the effective-dated rent history of
+  the logical type. `[BA]` BR-RT-05, 18, 30; `[OWNER]`
+- Initial effective records (created with the room or type) MUST NOT be conflated with scheduled
+  future changes. `[ENG]` (FND-27, FND-36)
+- Historical associations and reservations MUST be preserved; rooms, room types and accounts are
+  never hard-deleted. `[BA]` BR-RM-13, BR-RT-27, BR-AUTH-68
+- Only entities with an approved delete operation are soft-deletable (today: BUILDING only, and
+  only if it never had a room). Soft-delete filtering and its explicit bypass live in `platform`.
+  `[DEC]` BQ-12, BQ-17, PLAT-1
+- Already-generated payment obligations, paid or unpaid, including future billed months after
+  gaps, MUST be preserved by any schedule or reassignment. `[BA]` BR-RT-15, 16, BR-RM-55; FUTURE
+  for Sprint 1 (schedules are Sprint 2, Q-11)
+
+**Capacity and concurrency.**
+
+- Allocated and CheckedIn assignments both reserve capacity for overlapping periods; only
+  CheckedIn counts as physical occupancy. `[BA]` BR-RM-01, 40; Room v0.4 §"Assignment and
+  occupancy definitions"
+- Every capacity-affecting write MUST take the agreed database row locks in the global order
+  `building` -> `room_type` -> `room` (and `role` -> `user_account` for accounts) under READ
+  COMMITTED, then re-check before writing. `[ENG]` (ERD v1 §11)
+- Concurrency safety MUST be demonstrated by a real concurrent PostgreSQL test; it MUST NOT be
+  claimed from a read-only view, a single-threaded test or a code review.
+- Timestamps are stored in UTC through an injected `Clock`; business dates use the configured
+  business timezone, default `Asia/Ho_Chi_Minh`. `[DEC]` Q-17; `Clock` rule `[ENG]`
+
+### VI. HTTP and Contracts
+
+- Business routes use `/api` with no version prefix. `[BA]` APISPEC TD-016
+- Ordinary JSON uses the shared success and error envelopes; redirects, `204 No Content` and binary
+  or streamed responses are exempt. `[BA]` APISPEC TD-015
+- Envelope field names and the endpoint inventory (APISPEC §12) are illustrative until frozen with
+  the frontend; DTO details are agreed with the frontend. `[DEC]` Q-16 (delegated)
+- Validation happens at the API, application/domain and database layers; invalid input is 400.
+  `[BA]` APISPEC TD-018; development conventions
+- Collections use zero-based offset pagination in SQL, default size 20, maximum 100, whitelisted
+  sort keys and a stable unique tie-breaker. `[BA]` APISPEC TD-019; tie-breaker `[ENG]`
+- 401, 403, 404, 409 and 400 MUST be used as APISPEC §5 maps them. Error bodies MUST NOT leak SQL,
+  stack traces, tokens, credentials or existence of records the caller cannot see. `[BA]` APISPEC
+  §5; existence-hiding `[ENG]`
+- OpenAPI (springdoc, code-first) documents only implemented, agreed behavior. `[BA]` APISPEC
+  TD-020; "only agreed behavior" `[ENG]`
+
+### VII. Quality and Independent Challenge
+
+All rules in this principle are `[ENG]`.
+
+- Implementation of a feature MUST NOT start until these exist and are linked: source inventory;
+  adjudicated diagram findings with a gate verdict in `04-design-gate.md`; registry entries;
+  recorded decisions; an accepted `spec.md`; `plan.md`; a checklist; `tasks.md`; and a
+  `/speckit.analyze` report.
+- `/speckit.analyze` checks only Spec Kit artifacts. It does not replace the Principle II design
+  gate unless explicitly extended with a source and diagram review.
+- Required tests: unit tests for domain rules; HTTP and security tests for contracts and
+  permissions; Testcontainers PostgreSQL integration tests (never H2) for constraints, migrations
+  and queries; concurrency tests for every locked path; ArchUnit for module boundaries.
+- CI MUST be reproducible from a clean checkout with `./mvnw verify`.
+- It is forbidden to fake green tests, skip or disable failing tests to pass a gate, ignore build
+  errors, weaken security to make a test pass, commit secrets, or claim production readiness
+  without evidence.
+- Repository-state claims in design documents MUST be verified against the actual tree before use.
+  As of 2026-11-21, `backend/` contains only `README.md` and `docs/`; the scaffolding described in
+  `backend/docs/architecture.md`, `auth/README.md` and `deployment.technical.md` does not exist.
+
+### VIII. Scope Control and Learning Loop
+
+- Sprint 1 MUST NOT silently absorb Sprint 2 workflows: allocation, check-in, checkout, rent
+  schedules, type reassignment, staff provisioning and roles, bulk import, and identity
+  correction. `[DEC]` Q-05, Q-11, Q-15, BQ-15 (scope table, DEC §7)
+- When sources disagree: log the dispute with both locators, propose the minimal viable options,
+  ask an authorized human for high-risk forks (identity, deletion, money, irreversible schema),
+  and continue safe, unaffected tasks. `[ENG]`
+- When implementation reveals a flaw, return to the source-traced spec and design review. A
+  business specification, BA document or original diagram MUST NOT be rewritten to match code.
+  `[ENG]`
+- Every reported check is one of: **PASS** (verified by executed evidence), **BLOCKED** (cannot
+  proceed; blocker named) or **NOT TESTED** (not executed; reason named). A skip is never a pass.
+  `[ENG]`
+
+### IX. Executable Bidirectional Requirements Traceability
+
+All rules in this principle are `[ENG]`, adopted from `docs/traceability/TRACEABILITY_CONTRACT.md`.
+
+- Every implementation-relevant feature MUST maintain the chain: source WBS/PR/BR -> canonical US
+  -> testable AC -> task -> code symbol, API or DB asset -> JUnit test method -> CI outcome. The
+  reverse graph is generated by `tools/traceability/traceability/trace.py`; no hand-written reverse
+  index is allowed.
+- Ownership:
+  - `specs/<feature>/spec.md` owns US and AC wording.
+  - `docs/traceability/registry.json` owns the links.
+  - The original BA files under `backend/docs/` own the BR wording, which is never duplicated or
+    rewritten.
+  - `docs/traceability/source-lock.json` holds hashes of human-reviewed sources.
+- IDs `US-S1-Fnn-NNN` and `AC-S1-Fnn-NNN-NN` are immutable once published, and original BR IDs
+  never change. AC-to-BR links are many-to-many.
+- An AC with no applicable BR declares basis `WBS`, `TECHNICAL` or `DECISION` with a reason.
+  Inventing a BR to satisfy a metric is forbidden.
+- Every evidence link MUST point to an existing repo-relative file and specific locator or symbol.
+- AC statuses `draft`, `ready`, `in_progress`, `implemented`, `blocked`, `deferred` and `superseded`
+  are distinct. `ready` and later require an `approval_ref` to a verifiable human decision. An AI
+  MUST NOT approve its own requirement or fabricate an approval or review ID.
+- An unresolved material design, BA or security issue sets the affected AC to `blocked`, with the
+  blocker named; it is never hidden.
+- Code markers:
+  - Relevant use-case methods carry a grep-able `// TRACE: US-… AC-… BR-…` marker.
+  - Test methods carry method-level `@Tag("AC-…")` and the applicable `@Tag("BR-…")`.
+  - Class-wide tags MUST NOT claim coverage.
+- `implemented` requires a code link, a meaningful executable test and a successful real CI run
+  whose JUnit XML records that test as passed. FAILED, SKIPPED, NOT_RUN or a missing report is
+  never PASS.
+- The gate is `trace.py validate --strict` and `trace.py evidence --strict` (each with
+  `--source-prefix backend/docs/`) against a clean `./mvnw verify`. A human reviewer still judges
+  whether the assertions are semantically adequate.
+- Any change to approved AC/BR semantics, a referenced source file, a security or data invariant,
+  or a migration MUST run `trace.py impact`, update the affected specs, registry and tests, and
+  obtain authorized review.
+- Tests MUST NOT be "fixed" by editing BA sources, disabling security, skipping tests or relabeling
+  unapproved decisions.
+
+## Source Authority and Provenance Labels
+
+**Status categories** (apply to every source statement and design element):
+
+| Category | Meaning |
+| --- | --- |
+| AUTHORITATIVE | Owns the normative wording (BR texts in Auth v0.3 and Room v0.4; owner decisions). Approval of each BR is tracked separately in the registry. |
+| CONFIRMED DECISION | An explicit owner or BA answer recorded verbatim (`ba/README.md`, `access-control-matrix.md`, DEC rounds 1–4). |
+| DRAFT | Source prose not individually confirmed. Evidence, not approval. |
+| PROPOSAL | A design under delegated authority or by a contributor, awaiting acceptance. |
+| CONFLICT | Two sources disagree and no recorded reconciliation covers it. |
+| OPEN | A question the sources do not answer (for example OQ-1–OQ-3). |
+| FUTURE | Valid, but outside the current sprint. |
+| RETIRED | Superseded by a later recorded decision; kept for history. |
+
+**Precedence**, highest first:
+
+1. A recorded owner decision.
+2. A recorded BA decision in DEC, which records any departure from a BR as an accepted risk (AR-1–AR-4).
+3. The current BA specifications (Auth v0.3, Room v0.4), then the Charter v0.4 and APISPEC "Approved" items.
+4. ARCHOV and repository conventions.
+5. Delegated designs (DEC §4, ERD v1).
+6. Original diagrams, which are always below text.
+
+**Provenance labels used in this file:**
+
+| Label | Meaning |
+| --- | --- |
+| `[BA]` | Stated in an AUTHORITATIVE BA source or an APISPEC "Approved" item. |
+| `[OWNER]` | Owner-confirmed decision (`backend/docs/ba/README.md`, `access-control-matrix.md`). |
+| `[DEC]` | BA decision in `backend/docs/reviews/sprint1/01-ba-decisions.md`. |
+| `[DELEGATED]` | Design made under BA-delegated authority; PROPOSAL until an AC that uses it is approved. |
+| `[ENG]` | Engineering policy. Binding as process; not BA-approved; not a requirement source. |
+
+## Quality Gates and Development Workflow
+
+**Gate sequence for each feature** (each step is PASS, BLOCKED or NOT TESTED):
+
+| # | Gate | Evidence |
+| --- | --- | --- |
+| G1 | Source inventory and conflicts current | `backend/docs/reviews/sprint1/00-*.md` |
+| G2 | Design gate for the feature (Principle II) | `04-design-gate.md` entry, no open P0/P1 on the feature's area |
+| G3 | Registry validates | `trace.py validate --source-prefix backend/docs/` |
+| G4 | Spec accepted; ACs to be built are `ready` with `approval_ref` | `specs/<feature>/spec.md`, registry |
+| G5 | Plan, checklist, tasks, analyze report | `specs/<feature>/` |
+| G6 | Schema re-check before the first changeset of an area | Gate entry citing ERD v1 and sources |
+| G7 | Build and tests green from a clean checkout | `./mvnw verify` JUnit XML |
+| G8 | Strict trace evidence | `trace.py validate --strict` and `evidence --strict` |
+| G9 | Human review of semantics, security and invariants | PR review by an authorized human |
+
+**Design-review artifacts** (`backend/docs/reviews/sprint1/`):
+
+- `00-source-inventory.md`
+- `00-source-conflicts.md`
+- `01-ba-decisions.md`
+- `01-diagram-audit.md`
+- `01-design-invariants.md`
+- `01-diagram-to-schema-risks.md`
+- `04-design-gate.md`
+- `04-constitution-audit.md`
+- `backend/docs/design/erd-v1.md`
+
+The files `02-independent-counter-review.md` and `03-design-decisions.md` do not exist. Their roles
+are filled by `01-diagram-audit.md` §5 and §11, and by `01-ba-decisions.md`.
+
+**Workflow.** `[ENG]`
+
+- Work on topic branches with Conventional Commit subjects and small PRs.
+- Each PR cites rule IDs and test evidence.
+- Pull requests are opened by the repository owner.
+
+## Governance
+
+- This constitution supersedes conflicting engineering practice in the repository. It never
+  supersedes BA or owner authority on business behavior. If it contradicts a later recorded owner
+  or BA decision, the decision wins and this file MUST be amended.
+- Amendments are made by PR. Each PR states the version bump, the rationale and the provenance
+  label of each changed rule, and needs approval by the repository owner. An AI agent may draft an
+  amendment but cannot approve or ratify it.
+- Versioning:
+  - MAJOR: removing or redefining a principle or gate.
+  - MINOR: adding a principle, section or materially expanded rule.
+  - PATCH: wording only.
+- Every `/speckit.plan` MUST include a Constitution Check against Principles I–IX and gates G1–G9.
+  Every PR review MUST confirm compliance or record a justified, approved deviation.
+- Runtime guidance: `backend/docs/conventions/development.md`, `api-specification.md` and
+  `docs/traceability/TRACEABILITY_CONTRACT.md`. Where they conflict with this file, raise an
+  amendment rather than choosing silently.
+
+**Version**: 1.0.0 | **Ratified**: 2026-11-21 | **Last Amended**: 2026-11-21
