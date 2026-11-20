@@ -1,6 +1,8 @@
 # Sprint 1 pre-flight: proposed scope
 
-**Type:** Read-only audit output and **proposal**. Nothing here is approved until the owner accepts it. Prepared 2026-11-19. IDs refer to the [inventory](00-source-inventory.md), [traceability](00-requirements-traceability.md) and [conflicts](00-source-conflicts.md) reports. Source abbreviations (ROOM, ARCH, ARCHOV, APISPEC, DEV, MATRIX, CSV) follow [traceability §0](00-requirements-traceability.md).
+**Type:** Read-only audit output and **proposal**. Nothing here is approved until the owner accepts it. Prepared 2026-11-19.
+
+> **Update 2026-11-20.** The BA answered Q-01–Q-17. The updated Sprint 1 scope, decision statuses and remaining follow-up questions are in [01-ba-decisions.md](01-ba-decisions.md) §5, which supersedes §1 and §4 below where they differ. IDs refer to the [inventory](00-source-inventory.md), [traceability](00-requirements-traceability.md) and [conflicts](00-source-conflicts.md) reports. Source abbreviations (ROOM, ARCH, ARCHOV, APISPEC, DEV, MATRIX, CSV) follow [traceability §0](00-requirements-traceability.md).
 
 ## 1 Sprint 1 backend boundary
 

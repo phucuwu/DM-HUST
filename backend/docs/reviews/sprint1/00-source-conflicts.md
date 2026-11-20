@@ -203,6 +203,8 @@ Status values used below:
 
 ## 3 Open questions for the owner
 
+> **Answered 2026-11-20.** The BA's answers, their consequences and the follow-up questions (BQ-01–BQ-11) are in [01-ba-decisions.md](01-ba-decisions.md), which supersedes the statuses below where they differ.
+
 Ordered by how much Sprint 1 work each one blocks.
 
 | ID | Question | Blocks | Decisions |
