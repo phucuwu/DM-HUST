@@ -6,6 +6,8 @@
 
 > **Status update (2026-11-19, after preparation).** The user deleted the three untracked `.drawio` ERDs (D-06–D-08). The three ERD PNGs (D-03–D-05) were restored to the working tree from `origin/main`, and their sha256 values match the manifest. The Sprint CSV (SRC-01) is also no longer on disk; its content was read in full before removal. Statements below that describe D-06–D-08 as present, or D-03–D-05 as deleted, record the state at preparation time.
 
+> **Update 2026-11-21.** The user restored the Sprint CSV at `backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv`, and it is now committed. Its WBS 1.01–1.09 rows match the content read on 2026-11-19. The file is now **Windows-1252** encoded, not UTF-8. Its only non-ASCII byte is `0x96`, an en dash in row WBS 3.04 ("1,000–3,000"); that is the character that was lost as U+FFFD in the earlier copy.
+
 ## 0 Location and method
 
 - The request named `docs/`. The repository has **no root `docs/` folder**. All project documentation is under `backend/docs/`, so these reports are in `backend/docs/reviews/sprint1/`. No `reviews/` folder existed before, so no earlier generated report was used as input.

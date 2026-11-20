@@ -127,7 +127,7 @@ These are pure domain types and unit tests, with no persistence and no HTTP. The
   - Whether HUST users sign in with a specific Google Workspace domain.
   - Whether the documented skeleton exists outside this repository.
   - The visual layout of D-06–D-08 (never rendered; since deleted by the user).
-- **Update:** after preparation, D-03–D-05 were restored from `origin/main` (checksums match the manifest), and D-06–D-08 and the Sprint CSV were removed from disk by the user.
+- **Update:** after preparation, D-03–D-05 were restored from `origin/main` (checksums match the manifest), and D-06–D-08 and the Sprint CSV were removed from disk by the user. The CSV was later restored at `backend/docs/` and committed.
 
 ## 7 Readiness statement
 
