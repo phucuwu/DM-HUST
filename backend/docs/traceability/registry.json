@@ -2884,15 +2884,15 @@
       ],
       "spec_path": "specs/001-platform-foundation/spec.md",
       "status": "draft",
-      "wbs_evidence": "ORIGINAL_CSV_MISSING: WBS mapping taken from the derived 00-requirements-traceability.md; the original Sprint CSV is not in the repository.",
+      "wbs_evidence": "Original Sprint CSV row(s) cited in source_refs (committed 2026-11-21).",
       "source_refs": [
         {
-          "path": "docs/reviews/sprint1/00-requirements-traceability.md",
-          "locator": "## WBS 1.05: Repository, CI and deployable skeleton"
+          "path": "docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.05,"
         },
         {
-          "path": "docs/reviews/sprint1/00-requirements-traceability.md",
-          "locator": "## WBS 1.09: Test, integrate and sprint review"
+          "path": "docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.09,"
         },
         {
           "path": "docs/conventions/development.md",
@@ -2914,11 +2914,11 @@
       ],
       "spec_path": "specs/001-platform-foundation/spec.md",
       "status": "draft",
-      "wbs_evidence": "ORIGINAL_CSV_MISSING: WBS mapping taken from the derived 00-requirements-traceability.md; the original Sprint CSV is not in the repository.",
+      "wbs_evidence": "Original Sprint CSV row(s) cited in source_refs (committed 2026-11-21).",
       "source_refs": [
         {
-          "path": "docs/reviews/sprint1/00-requirements-traceability.md",
-          "locator": "## WBS 1.03: Architecture, API contracts and RBAC"
+          "path": "docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.03,"
         },
         {
           "path": "docs/architecture.md",
@@ -2936,11 +2936,11 @@
       ],
       "spec_path": "specs/001-platform-foundation/spec.md",
       "status": "draft",
-      "wbs_evidence": "ORIGINAL_CSV_MISSING: WBS mapping taken from the derived 00-requirements-traceability.md; the original Sprint CSV is not in the repository.",
+      "wbs_evidence": "Original Sprint CSV row(s) cited in source_refs (committed 2026-11-21).",
       "source_refs": [
         {
-          "path": "docs/reviews/sprint1/00-requirements-traceability.md",
-          "locator": "## WBS 1.03: Architecture, API contracts and RBAC"
+          "path": "docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.03,"
         },
         {
           "path": "docs/conventions/api-specification.md",
@@ -2958,11 +2958,11 @@
       ],
       "spec_path": "specs/001-platform-foundation/spec.md",
       "status": "draft",
-      "wbs_evidence": "ORIGINAL_CSV_MISSING: WBS mapping taken from the derived 00-requirements-traceability.md; the original Sprint CSV is not in the repository.",
+      "wbs_evidence": "Original Sprint CSV row(s) cited in source_refs (committed 2026-11-21).",
       "source_refs": [
         {
-          "path": "docs/reviews/sprint1/00-requirements-traceability.md",
-          "locator": "## WBS 1.04: ERD v1 and database migrations"
+          "path": "docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.04,"
         },
         {
           "path": "docs/reviews/sprint1/01-ba-decisions.md",
@@ -2986,19 +2986,19 @@
       ],
       "spec_path": "specs/001-platform-foundation/spec.md",
       "status": "draft",
-      "wbs_evidence": "ORIGINAL_CSV_MISSING: WBS mapping taken from the derived 00-requirements-traceability.md; the original Sprint CSV is not in the repository.",
+      "wbs_evidence": "Original Sprint CSV row(s) cited in source_refs (committed 2026-11-21).",
       "source_refs": [
         {
-          "path": "docs/reviews/sprint1/00-requirements-traceability.md",
-          "locator": "## WBS 1.04: ERD v1 and database migrations"
+          "path": "docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.04,"
         },
         {
-          "path": "docs/reviews/sprint1/00-requirements-traceability.md",
-          "locator": "## WBS 1.08: Administrator manages buildings, rooms, beds and occupancy"
+          "path": "docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.08,"
         },
         {
-          "path": "docs/reviews/sprint1/00-requirements-traceability.md",
-          "locator": "## WBS 1.07: Administrator manages student profiles"
+          "path": "docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.07,"
         },
         {
           "path": "docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
@@ -3020,11 +3020,11 @@
       ],
       "spec_path": "specs/001-platform-foundation/spec.md",
       "status": "draft",
-      "wbs_evidence": "ORIGINAL_CSV_MISSING: WBS mapping taken from the derived 00-requirements-traceability.md; the original Sprint CSV is not in the repository.",
+      "wbs_evidence": "Original Sprint CSV row(s) cited in source_refs (committed 2026-11-21).",
       "source_refs": [
         {
-          "path": "docs/reviews/sprint1/00-requirements-traceability.md",
-          "locator": "## WBS 1.04: ERD v1 and database migrations"
+          "path": "docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.04,"
         },
         {
           "path": "docs/reviews/sprint1/01-ba-decisions.md",
@@ -3042,11 +3042,11 @@
       ],
       "spec_path": "specs/002-identity-session/spec.md",
       "status": "draft",
-      "wbs_evidence": "ORIGINAL_CSV_MISSING: WBS mapping taken from the derived 00-requirements-traceability.md; the original Sprint CSV is not in the repository.",
+      "wbs_evidence": "Original Sprint CSV row(s) cited in source_refs (committed 2026-11-21).",
       "source_refs": [
         {
-          "path": "docs/reviews/sprint1/00-requirements-traceability.md",
-          "locator": "## WBS 1.06: Login, change password and role-based home"
+          "path": "docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.06,"
         },
         {
           "path": "docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
@@ -3068,11 +3068,11 @@
       ],
       "spec_path": "specs/002-identity-session/spec.md",
       "status": "draft",
-      "wbs_evidence": "ORIGINAL_CSV_MISSING: WBS mapping taken from the derived 00-requirements-traceability.md; the original Sprint CSV is not in the repository.",
+      "wbs_evidence": "Original Sprint CSV row(s) cited in source_refs (committed 2026-11-21).",
       "source_refs": [
         {
-          "path": "docs/reviews/sprint1/00-requirements-traceability.md",
-          "locator": "## WBS 1.06: Login, change password and role-based home"
+          "path": "docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.06,"
         },
         {
           "path": "docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
@@ -3094,11 +3094,11 @@
       ],
       "spec_path": "specs/002-identity-session/spec.md",
       "status": "draft",
-      "wbs_evidence": "ORIGINAL_CSV_MISSING: WBS mapping taken from the derived 00-requirements-traceability.md; the original Sprint CSV is not in the repository.",
+      "wbs_evidence": "Original Sprint CSV row(s) cited in source_refs (committed 2026-11-21).",
       "source_refs": [
         {
-          "path": "docs/reviews/sprint1/00-requirements-traceability.md",
-          "locator": "## WBS 1.06: Login, change password and role-based home"
+          "path": "docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.06,"
         },
         {
           "path": "docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
@@ -3121,15 +3121,15 @@
       ],
       "spec_path": "specs/002-identity-session/spec.md",
       "status": "draft",
-      "wbs_evidence": "ORIGINAL_CSV_MISSING: WBS mapping taken from the derived 00-requirements-traceability.md; the original Sprint CSV is not in the repository.",
+      "wbs_evidence": "Original Sprint CSV row(s) cited in source_refs (committed 2026-11-21).",
       "source_refs": [
         {
-          "path": "docs/reviews/sprint1/00-requirements-traceability.md",
-          "locator": "## WBS 1.06: Login, change password and role-based home"
+          "path": "docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.06,"
         },
         {
-          "path": "docs/reviews/sprint1/00-requirements-traceability.md",
-          "locator": "## WBS 1.08: Administrator manages buildings, rooms, beds and occupancy"
+          "path": "docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.08,"
         },
         {
           "path": "docs/reviews/sprint1/01-ba-decisions.md",
@@ -3152,15 +3152,15 @@
       ],
       "spec_path": "specs/002-identity-session/spec.md",
       "status": "draft",
-      "wbs_evidence": "ORIGINAL_CSV_MISSING: WBS mapping taken from the derived 00-requirements-traceability.md; the original Sprint CSV is not in the repository.",
+      "wbs_evidence": "Original Sprint CSV row(s) cited in source_refs (committed 2026-11-21).",
       "source_refs": [
         {
-          "path": "docs/reviews/sprint1/00-requirements-traceability.md",
-          "locator": "## WBS 1.06: Login, change password and role-based home"
+          "path": "docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.06,"
         },
         {
-          "path": "docs/reviews/sprint1/00-requirements-traceability.md",
-          "locator": "## WBS 1.03: Architecture, API contracts and RBAC"
+          "path": "docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.03,"
         },
         {
           "path": "docs/ba/access-control-matrix.md",
@@ -3179,15 +3179,15 @@
       ],
       "spec_path": "specs/002-identity-session/spec.md",
       "status": "draft",
-      "wbs_evidence": "ORIGINAL_CSV_MISSING: WBS mapping taken from the derived 00-requirements-traceability.md; the original Sprint CSV is not in the repository.",
+      "wbs_evidence": "Original Sprint CSV row(s) cited in source_refs (committed 2026-11-21).",
       "source_refs": [
         {
-          "path": "docs/reviews/sprint1/00-requirements-traceability.md",
-          "locator": "## WBS 1.06: Login, change password and role-based home"
+          "path": "docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.06,"
         },
         {
-          "path": "docs/reviews/sprint1/00-requirements-traceability.md",
-          "locator": "## WBS 1.07: Administrator manages student profiles"
+          "path": "docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.07,"
         },
         {
           "path": "docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
@@ -3205,11 +3205,11 @@
       ],
       "spec_path": "specs/002-identity-session/spec.md",
       "status": "draft",
-      "wbs_evidence": "ORIGINAL_CSV_MISSING: WBS mapping taken from the derived 00-requirements-traceability.md; the original Sprint CSV is not in the repository.",
+      "wbs_evidence": "Original Sprint CSV row(s) cited in source_refs (committed 2026-11-21).",
       "source_refs": [
         {
-          "path": "docs/reviews/sprint1/00-requirements-traceability.md",
-          "locator": "## WBS 1.06: Login, change password and role-based home"
+          "path": "docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.06,"
         },
         {
           "path": "docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
@@ -3231,11 +3231,11 @@
       ],
       "spec_path": "specs/003-student-accounts/spec.md",
       "status": "draft",
-      "wbs_evidence": "ORIGINAL_CSV_MISSING: WBS mapping taken from the derived 00-requirements-traceability.md; the original Sprint CSV is not in the repository.",
+      "wbs_evidence": "Original Sprint CSV row(s) cited in source_refs (committed 2026-11-21).",
       "source_refs": [
         {
-          "path": "docs/reviews/sprint1/00-requirements-traceability.md",
-          "locator": "## WBS 1.07: Administrator manages student profiles"
+          "path": "docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.07,"
         },
         {
           "path": "docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
@@ -3254,15 +3254,15 @@
       ],
       "spec_path": "specs/003-student-accounts/spec.md",
       "status": "draft",
-      "wbs_evidence": "ORIGINAL_CSV_MISSING: WBS mapping taken from the derived 00-requirements-traceability.md; the original Sprint CSV is not in the repository.",
+      "wbs_evidence": "Original Sprint CSV row(s) cited in source_refs (committed 2026-11-21).",
       "source_refs": [
         {
-          "path": "docs/reviews/sprint1/00-requirements-traceability.md",
-          "locator": "## WBS 1.07: Administrator manages student profiles"
+          "path": "docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.07,"
         },
         {
-          "path": "docs/reviews/sprint1/00-requirements-traceability.md",
-          "locator": "## WBS 1.06: Login, change password and role-based home"
+          "path": "docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.06,"
         },
         {
           "path": "docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
@@ -3280,11 +3280,11 @@
       ],
       "spec_path": "specs/003-student-accounts/spec.md",
       "status": "draft",
-      "wbs_evidence": "ORIGINAL_CSV_MISSING: WBS mapping taken from the derived 00-requirements-traceability.md; the original Sprint CSV is not in the repository.",
+      "wbs_evidence": "Original Sprint CSV row(s) cited in source_refs (committed 2026-11-21).",
       "source_refs": [
         {
-          "path": "docs/reviews/sprint1/00-requirements-traceability.md",
-          "locator": "## WBS 1.07: Administrator manages student profiles"
+          "path": "docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.07,"
         },
         {
           "path": "docs/reviews/sprint1/01-ba-decisions.md",
@@ -3306,11 +3306,11 @@
       ],
       "spec_path": "specs/003-student-accounts/spec.md",
       "status": "draft",
-      "wbs_evidence": "ORIGINAL_CSV_MISSING: WBS mapping taken from the derived 00-requirements-traceability.md; the original Sprint CSV is not in the repository.",
+      "wbs_evidence": "Original Sprint CSV row(s) cited in source_refs (committed 2026-11-21).",
       "source_refs": [
         {
-          "path": "docs/reviews/sprint1/00-requirements-traceability.md",
-          "locator": "## WBS 1.07: Administrator manages student profiles"
+          "path": "docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.07,"
         },
         {
           "path": "docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
@@ -3336,11 +3336,11 @@
       ],
       "spec_path": "specs/004-housing/spec.md",
       "status": "draft",
-      "wbs_evidence": "ORIGINAL_CSV_MISSING: WBS mapping taken from the derived 00-requirements-traceability.md; the original Sprint CSV is not in the repository.",
+      "wbs_evidence": "Original Sprint CSV row(s) cited in source_refs (committed 2026-11-21).",
       "source_refs": [
         {
-          "path": "docs/reviews/sprint1/00-requirements-traceability.md",
-          "locator": "## WBS 1.08: Administrator manages buildings, rooms, beds and occupancy"
+          "path": "docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.08,"
         },
         {
           "path": "docs/reviews/sprint1/01-ba-decisions.md",
@@ -3362,11 +3362,11 @@
       ],
       "spec_path": "specs/004-housing/spec.md",
       "status": "draft",
-      "wbs_evidence": "ORIGINAL_CSV_MISSING: WBS mapping taken from the derived 00-requirements-traceability.md; the original Sprint CSV is not in the repository.",
+      "wbs_evidence": "Original Sprint CSV row(s) cited in source_refs (committed 2026-11-21).",
       "source_refs": [
         {
-          "path": "docs/reviews/sprint1/00-requirements-traceability.md",
-          "locator": "## WBS 1.08: Administrator manages buildings, rooms, beds and occupancy"
+          "path": "docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.08,"
         },
         {
           "path": "docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
@@ -3384,11 +3384,11 @@
       ],
       "spec_path": "specs/004-housing/spec.md",
       "status": "draft",
-      "wbs_evidence": "ORIGINAL_CSV_MISSING: WBS mapping taken from the derived 00-requirements-traceability.md; the original Sprint CSV is not in the repository.",
+      "wbs_evidence": "Original Sprint CSV row(s) cited in source_refs (committed 2026-11-21).",
       "source_refs": [
         {
-          "path": "docs/reviews/sprint1/00-requirements-traceability.md",
-          "locator": "## WBS 1.08: Administrator manages buildings, rooms, beds and occupancy"
+          "path": "docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.08,"
         },
         {
           "path": "docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
@@ -3406,11 +3406,11 @@
       ],
       "spec_path": "specs/004-housing/spec.md",
       "status": "draft",
-      "wbs_evidence": "ORIGINAL_CSV_MISSING: WBS mapping taken from the derived 00-requirements-traceability.md; the original Sprint CSV is not in the repository.",
+      "wbs_evidence": "Original Sprint CSV row(s) cited in source_refs (committed 2026-11-21).",
       "source_refs": [
         {
-          "path": "docs/reviews/sprint1/00-requirements-traceability.md",
-          "locator": "## WBS 1.08: Administrator manages buildings, rooms, beds and occupancy"
+          "path": "docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.08,"
         },
         {
           "path": "docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
@@ -3428,11 +3428,11 @@
       ],
       "spec_path": "specs/004-housing/spec.md",
       "status": "draft",
-      "wbs_evidence": "ORIGINAL_CSV_MISSING: WBS mapping taken from the derived 00-requirements-traceability.md; the original Sprint CSV is not in the repository.",
+      "wbs_evidence": "Original Sprint CSV row(s) cited in source_refs (committed 2026-11-21).",
       "source_refs": [
         {
-          "path": "docs/reviews/sprint1/00-requirements-traceability.md",
-          "locator": "## WBS 1.08: Administrator manages buildings, rooms, beds and occupancy"
+          "path": "docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.08,"
         },
         {
           "path": "docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
@@ -3450,11 +3450,11 @@
       ],
       "spec_path": "specs/004-housing/spec.md",
       "status": "draft",
-      "wbs_evidence": "ORIGINAL_CSV_MISSING: WBS mapping taken from the derived 00-requirements-traceability.md; the original Sprint CSV is not in the repository.",
+      "wbs_evidence": "Original Sprint CSV row(s) cited in source_refs (committed 2026-11-21).",
       "source_refs": [
         {
-          "path": "docs/reviews/sprint1/00-requirements-traceability.md",
-          "locator": "## WBS 1.08: Administrator manages buildings, rooms, beds and occupancy"
+          "path": "docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.08,"
         },
         {
           "path": "docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
@@ -3472,11 +3472,11 @@
       ],
       "spec_path": "specs/004-housing/spec.md",
       "status": "draft",
-      "wbs_evidence": "ORIGINAL_CSV_MISSING: WBS mapping taken from the derived 00-requirements-traceability.md; the original Sprint CSV is not in the repository.",
+      "wbs_evidence": "Original Sprint CSV row(s) cited in source_refs (committed 2026-11-21).",
       "source_refs": [
         {
-          "path": "docs/reviews/sprint1/00-requirements-traceability.md",
-          "locator": "## WBS 1.08: Administrator manages buildings, rooms, beds and occupancy"
+          "path": "docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.08,"
         },
         {
           "path": "docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
@@ -3494,11 +3494,11 @@
       ],
       "spec_path": "specs/004-housing/spec.md",
       "status": "draft",
-      "wbs_evidence": "ORIGINAL_CSV_MISSING: WBS mapping taken from the derived 00-requirements-traceability.md; the original Sprint CSV is not in the repository.",
+      "wbs_evidence": "Original Sprint CSV row(s) cited in source_refs (committed 2026-11-21).",
       "source_refs": [
         {
-          "path": "docs/reviews/sprint1/00-requirements-traceability.md",
-          "locator": "## WBS 1.08: Administrator manages buildings, rooms, beds and occupancy"
+          "path": "docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.08,"
         },
         {
           "path": "docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
@@ -3516,11 +3516,11 @@
       ],
       "spec_path": "specs/004-housing/spec.md",
       "status": "draft",
-      "wbs_evidence": "ORIGINAL_CSV_MISSING: WBS mapping taken from the derived 00-requirements-traceability.md; the original Sprint CSV is not in the repository.",
+      "wbs_evidence": "Original Sprint CSV row(s) cited in source_refs (committed 2026-11-21).",
       "source_refs": [
         {
-          "path": "docs/reviews/sprint1/00-requirements-traceability.md",
-          "locator": "## WBS 1.08: Administrator manages buildings, rooms, beds and occupancy"
+          "path": "docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.08,"
         },
         {
           "path": "docs/reviews/sprint1/01-ba-decisions.md",
@@ -3542,11 +3542,11 @@
       ],
       "spec_path": "specs/005-occupancy-read-access/spec.md",
       "status": "draft",
-      "wbs_evidence": "ORIGINAL_CSV_MISSING: WBS mapping taken from the derived 00-requirements-traceability.md; the original Sprint CSV is not in the repository.",
+      "wbs_evidence": "Original Sprint CSV row(s) cited in source_refs (committed 2026-11-21).",
       "source_refs": [
         {
-          "path": "docs/reviews/sprint1/00-requirements-traceability.md",
-          "locator": "## WBS 1.08: Administrator manages buildings, rooms, beds and occupancy"
+          "path": "docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.08,"
         },
         {
           "path": "docs/reviews/sprint1/01-ba-decisions.md",
@@ -3569,15 +3569,15 @@
       ],
       "spec_path": "specs/005-occupancy-read-access/spec.md",
       "status": "draft",
-      "wbs_evidence": "ORIGINAL_CSV_MISSING: WBS mapping taken from the derived 00-requirements-traceability.md; the original Sprint CSV is not in the repository.",
+      "wbs_evidence": "Original Sprint CSV row(s) cited in source_refs (committed 2026-11-21).",
       "source_refs": [
         {
-          "path": "docs/reviews/sprint1/00-requirements-traceability.md",
-          "locator": "## WBS 1.08: Administrator manages buildings, rooms, beds and occupancy"
+          "path": "docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.08,"
         },
         {
-          "path": "docs/reviews/sprint1/00-requirements-traceability.md",
-          "locator": "## WBS 1.03: Architecture, API contracts and RBAC"
+          "path": "docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.03,"
         },
         {
           "path": "docs/reviews/sprint1/01-ba-decisions.md",
@@ -3605,6 +3605,10 @@
         {
           "path": "docs/conventions/development.md",
           "locator": "## Tests and checks"
+        },
+        {
+          "path": "docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "Clean build and repeatable startup"
         }
       ]
     },
@@ -3622,6 +3626,10 @@
         {
           "path": "docs/conventions/development.md",
           "locator": "Configure the GitHub `verify` job as a required check"
+        },
+        {
+          "path": "docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "tests run on every pull request"
         }
       ]
     },
@@ -4267,7 +4275,7 @@
       "id": "AC-S1-F02-002-10",
       "story_id": "US-S1-F02-002",
       "kind": "security",
-      "given_when_then": "Given the DMS API, When it is inspected, Then no local username/password login, password change or password fallback exists.",
+      "given_when_then": "Given the DMS API, When it is inspected, Then no local username/password login, password change or password fallback exists (the WBS 1.06 clauses \"change password\" and \"Passwords hashed\" are superseded by decision Q-01).",
       "status": "draft",
       "basis": "BR",
       "br_ids": [
@@ -4277,6 +4285,14 @@
       "approval_ref": null,
       "design_findings": [],
       "source_refs": [
+        {
+          "path": "docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "Passwords hashed"
+        },
+        {
+          "path": "docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Q-01 |"
+        },
         {
           "path": "docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
           "locator": "| BR-AUTH-78 |"
@@ -4531,6 +4547,10 @@
       "design_findings": [],
       "source_refs": [
         {
+          "path": "docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "Student cannot call Admin's APIs or see other students' data"
+        },
+        {
           "path": "docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
           "locator": "| BR-AUTH-04 |"
         }
@@ -4549,6 +4569,10 @@
       "approval_ref": null,
       "design_findings": [],
       "source_refs": [
+        {
+          "path": "docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "Student cannot call Admin's APIs or see other students' data"
+        },
         {
           "path": "docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
           "locator": "| BR-AUTH-04 |"
@@ -4975,6 +4999,10 @@
       "design_findings": [],
       "source_refs": [
         {
+          "path": "docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "duplicate student ID rejected"
+        },
+        {
           "path": "docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
           "locator": "| BR-AUTH-142 |"
         }
@@ -5284,6 +5312,10 @@
         {
           "path": "docs/reviews/sprint1/01-ba-decisions.md",
           "locator": "| Q-09 |"
+        },
+        {
+          "path": "docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "archive keeps history"
         },
         {
           "path": "docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
@@ -6482,6 +6514,14 @@
           "locator": "A student cannot have overlapping Allocated or CheckedIn room assignments for the same period."
         },
         {
+          "path": "docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "one active bed per student enforced by DB constraint"
+        },
+        {
+          "path": "docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-11 |"
+        },
+        {
           "path": "docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
           "locator": "| BR-RM-01 |"
         },
@@ -6521,6 +6561,10 @@
         {
           "path": "docs/reviews/sprint1/01-ba-decisions.md",
           "locator": "| BQ-07 |"
+        },
+        {
+          "path": "docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "free-bed counts match DB"
         },
         {
           "path": "docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",

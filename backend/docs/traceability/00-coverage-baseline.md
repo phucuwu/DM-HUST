@@ -21,7 +21,7 @@
 | Missing or unreadable item | Effect on this baseline |
 | --- | --- |
 | `02-independent-counter-review.md`, `03-design-decisions.md` and `04-design-gate.md` (named in the request) **do not exist** | The closest equivalents are: 01-diagram-audit §5 and §11 (counter-review by an AI subagent, **not** a human); 01-ba-decisions (BA answers relayed by the user, whose originals `ask.md` and `ask2.md` are untracked at the repository root); and 01-diagram-audit §10 (gate recommendation ACCEPT WITH CONDITIONS, **not** owner approval). With no approved design gate, **no AC can be `ready`.** |
-| Original Sprint CSV `backend/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv` **deleted from the working tree and never committed** | WBS IDs on stories come from the derived `00-requirements-traceability.md`, which quotes the CSV. Each story is marked `wbs_evidence: ORIGINAL_CSV_MISSING`. No AC behaviour depends on the CSV alone, so no AC is blocked for this reason; the WBS mapping itself is **unverifiable** until the CSV is committed. |
+| Original Sprint CSV: **resolved.** Restored by the user and committed (`3b8f255`) at `docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv` | Each story now cites its original CSV row (locator `2,<WBS>,`), and ACs cite the CSV acceptance clauses they implement. The file is Windows-1252 encoded; every locator is ASCII and verified. |
 | Texts of BR-AUTH-147–149, 151–153 and 162–174 (cited in Auth §10.4) | Not registered: they cannot be invented. ACs AC-S1-F03-002-02 and AC-S1-F03-002-03 are **blocked** (`SRC-MISSING-BR-AUTH-147-174`). |
 | Decision registers DMS 1–8, RT-01–RT-27, TD-001–TD-025 | Not referenced as evidence; their content is UNVERIFIED |
 | BR-AUTH-08–10, defined only in the DOCX exemplar | Not registered: illustrative template, not the corrected specification |
@@ -75,13 +75,25 @@ Either option is a mechanical path rewrite of the registry, and the IDs do not c
 | --- | --- | --- |
 | 1.01 | — | BA deliverable; outside the backend scope; no story |
 | 1.02 | — | UX deliverable; outside the backend scope; no story |
-| 1.03 | US-S1-F01-002, US-S1-F01-003, US-S1-F02-005, US-S1-F05-002 | Original CSV missing; mapping derived |
-| 1.04 | US-S1-F01-004, US-S1-F01-005, US-S1-F01-006 | Original CSV missing; mapping derived |
-| 1.05 | US-S1-F01-001 | Original CSV missing; mapping derived |
-| 1.06 | US-S1-F02-001, US-S1-F02-002, US-S1-F02-003, US-S1-F02-004, US-S1-F02-005, US-S1-F02-006, US-S1-F02-007, US-S1-F03-002 | Original CSV missing; mapping derived |
-| 1.07 | US-S1-F01-005, US-S1-F02-006, US-S1-F03-001, US-S1-F03-002, US-S1-F03-003, US-S1-F03-004 | Original CSV missing; mapping derived |
-| 1.08 | US-S1-F01-005, US-S1-F02-004, US-S1-F04-001, US-S1-F04-002, US-S1-F04-003, US-S1-F04-004, US-S1-F04-005, US-S1-F04-006, US-S1-F04-007, US-S1-F04-008, US-S1-F04-009, US-S1-F05-001, US-S1-F05-002 | Original CSV missing; mapping derived |
+| 1.03 | US-S1-F01-002, US-S1-F01-003, US-S1-F02-005, US-S1-F05-002 | Original CSV row `2,1.03,` |
+| 1.04 | US-S1-F01-004, US-S1-F01-005, US-S1-F01-006 | Original CSV row `2,1.04,` |
+| 1.05 | US-S1-F01-001 | Original CSV row `2,1.05,` |
+| 1.06 | US-S1-F02-001, US-S1-F02-002, US-S1-F02-003, US-S1-F02-004, US-S1-F02-005, US-S1-F02-006, US-S1-F02-007, US-S1-F03-002 | Original CSV row `2,1.06,` |
+| 1.07 | US-S1-F01-005, US-S1-F02-006, US-S1-F03-001, US-S1-F03-002, US-S1-F03-003, US-S1-F03-004 | Original CSV row `2,1.07,` |
+| 1.08 | US-S1-F01-005, US-S1-F02-004, US-S1-F04-001, US-S1-F04-002, US-S1-F04-003, US-S1-F04-004, US-S1-F04-005, US-S1-F04-006, US-S1-F04-007, US-S1-F04-008, US-S1-F04-009, US-S1-F05-001, US-S1-F05-002 | Original CSV row `2,1.08,` |
 | 1.09 | US-S1-F01-001 | Cross-cutting QA; covered by the test obligations of every AC and by US-S1-F01-001 |
+
+### CSV clauses superseded by later decisions
+
+The CSV sets the desired scope, but later decisions take precedence (00-source-conflicts §0). These clauses are traced to the decision that replaced them; none is silently dropped.
+
+| WBS | CSV clause | Superseded by | Traced in |
+| --- | --- | --- | --- |
+| 1.06 | "change password", "Passwords hashed" | Q-01 / DEC-01: Google OIDC only, no local password | AC-S1-F02-002-10 |
+| 1.06 | "Students see their own profile and room" (own room) | Q-15: allocation is Sprint 2 | AC-S1-F05-002-04 (deferred) |
+| 1.04, 1.08 | "Bed", "beds", "one active bed per student enforced by DB constraint" | Q-06 (capacity only, no BED entity); BQ-11 (per-student non-overlap from Sprint 2) | AC-S1-F04-009-03 (deferred) |
+| 1.07 | "Administrator manages student profiles (CRUD, search, archive)" | DEC-08 role mapping; Q-09 (archive = deactivation); BR-AUTH-68 (no delete) | AC-S1-F03-004-01, AC-S1-F03-004-06 |
+| 1.08 | "Administrator manages buildings, rooms, beds and occupancy"; "rooms under maintenance accept no residents" | DEC-08 (Housing Manager and Accommodation Staff); allocation is Sprint 2 (Q-15) | US-S1-F04-*, AC-S1-F04-009-03 (deferred) |
 
 ## 4 Proposed user stories and acceptance criteria
 
@@ -375,7 +387,7 @@ Open audit conditions C2–C6 and open questions OQ-1 to OQ-3 apply to the whole
 | # | Request | To |
 | --- | --- | --- |
 | 1 | Review and sign off this candidate baseline (stories, ACs, BR status rules, scope exclusions), then record a verifiable `approval_ref` (PR or decision ID) per approved AC | BA / PO |
-| 2 | Commit the original Sprint CSV, under `backend/docs/` so it can be cited, and the BA answer files (`ask.md`, `ask2.md`), so WBS and DECISION evidence becomes verifiable | Owner |
+| 2 | Commit the BA answer files (`ask.md`, `ask2.md`, and the later chat answers) under `backend/docs/`, so DECISION evidence points at the original answers rather than the derived 01-ba-decisions.md. The Sprint CSV is already committed. | Owner / BA |
 | 3 | Choose layout option A or B for TRC-LAYOUT (§1) | Architect / owner |
 | 4 | Resolve the blockers in §5: BR-AUTH-42/84/92 wording (FND-35), the missing BR-AUTH-147–174 texts, ERD v1 assumptions A-2 and A-4, and OQ-1 | BA |
 | 5 | After items 1–4, have a human review the exact source set and **then** run `trace.py lock --review-id <that PR or decision>`. **No source lock was created here**, because no reviewed baseline exists. | PO / BA / Architect |
@@ -407,7 +419,7 @@ Derived matrix written: …/backend/docs/traceability/TRACEABILITY.md   (then `-
 ## 14 Handoff checklist
 
 1. **01-constitution.** Ratify `.specify/memory/constitution.md`, which is still the template. Include: source-authority order; no invented BR or approval; trace rules (registry canonical, `TRACE:` markers, method-level `@Tag`); the ERD v1 §11 concurrency protocol; no hard deletes; `/api`; 400 for invalid input; UTC clock with a business calendar.
-2. **TRC-LAYOUT and evidence.** Decide option A or B (§1), and commit the Sprint CSV and the BA answer files (§12 item 2) before the first `/speckit.specify`.
+2. **TRC-LAYOUT and evidence.** Decide option A or B (§1), and commit the BA answer files (§12 item 2) before the first `/speckit.specify`. The Sprint CSV is already committed.
 3. **`/speckit.specify` per feature (S1-F01 to S1-F05).**
    - Copy the US and AC IDs and Given/When/Then text from `registry.json` into `spec.md` without renumbering.
    - List the BR IDs and source paths, and keep BR wording in the BA files.
