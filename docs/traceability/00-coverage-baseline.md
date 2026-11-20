@@ -12,7 +12,7 @@
 
 **Wording ownership.** BR wording stays in the original BA files. US and AC wording here is *proposed*; it becomes canonical only when copied into each feature's Spec Kit `spec.md`.
 
-**Paths.** All paths in the registry are relative to `backend/`, the trace root (§1).
+**Paths.** All paths in the registry are relative to the repository root. Original sources are under `backend/docs/` (§1).
 
 ## 0 Inputs read, and missing evidence
 
@@ -26,29 +26,26 @@
 | Decision registers DMS 1–8, RT-01–RT-27, TD-001–TD-025 | Not referenced as evidence; their content is UNVERIFIED |
 | BR-AUTH-08–10, defined only in the DOCX exemplar | Not registered: illustrative template, not the corrected specification |
 
-## 1 Trace layout (decision TRC-LAYOUT, needs approval)
+## 1 Trace layout (TRC-LAYOUT: option B, chosen by the user on 2026-11-21)
 
-**Constraints:**
+**Layout:**
 
-- `trace.py` requires every source path to start with `docs/` and to stay inside `--root`.
-- The original BA sources live in `backend/docs/`, and must not be moved.
-- Spec Kit hard-codes feature folders at `<repo>/specs/`.
+- The registry, the generated matrix and this document live in the repository-root `docs/traceability/`, next to `TRACEABILITY_CONTRACT.md`.
+- Spec Kit features live in the repository-root `specs/`.
+- Original BA sources stay where they are, in `backend/docs/`.
+- Future code and test links will be `backend/src/...`; JUnit reports will be `backend/target/...`.
 
-**This baseline uses `--root backend`.** The registry is at `backend/docs/traceability/registry.json`, and future code and test links resolve to `backend/src/...` and `backend/target/...`. Commands, run from the repository root:
+**Tool change.** `tools/traceability/traceability/trace.py` gained an opt-in, repeatable `--source-prefix` flag. Its default stays `docs/`, so forgetting the flag fails loudly instead of loosening the check. Prefixes must be relative folders ending in `/` and cannot escape `--root`. Existence checks and literal-locator checks are unchanged. Three new tests in `tests/test_trace.py` cover it.
+
+**Commands**, run from the repository root:
 
 ```text
-python tools/traceability/traceability/trace.py validate --root backend --registry docs/traceability/registry.json
-python tools/traceability/traceability/trace.py matrix   --root backend --registry docs/traceability/registry.json --out docs/traceability
+python tools/traceability/traceability/trace.py validate --source-prefix backend/docs/
+python tools/traceability/traceability/trace.py matrix   --source-prefix backend/docs/ --out docs/traceability
+python tools/traceability/traceability/trace.py impact   --source-prefix backend/docs/ --br BR-RM-03
 ```
 
-**Unresolved consequence.** Each story's `spec_path` (for example `specs/004-housing/spec.md`) resolves to `backend/specs/…`, but `/speckit.specify` will create `specs/…` at the repository root. Before the first feature specification, choose one option:
-
-| Option | Approach | Trade-off |
-| --- | --- | --- |
-| A | Keep `--root backend` and move each new Spec Kit feature folder under `backend/specs/` (pointing Spec Kit there through `SPECIFY_FEATURE_DIRECTORY` or `.specify/feature.json`) | No tool change; extra step per feature |
-| B (recommended) | Run `trace.py` from the repository root with an opt-in source prefix so sources under `backend/docs/` are accepted, and keep the registry in the root `docs/traceability/`, next to `TRACEABILITY_CONTRACT.md` | One small additive change to `trace.py`, which must be approved because `trace.py` is the gate tool |
-
-Either option is a mechanical path rewrite of the registry, and the IDs do not change. The root `docs/traceability/TRACEABILITY_CONTRACT.md` and `tools/traceability/` are the user's untracked files and were not modified. The contract's test path `tools/traceability/tests` does not match the actual `tools/traceability/traceability/tests`.
+The contract's own examples (`TRACEABILITY_CONTRACT.md` §6) omit the flag and use the path `tools/traceability/trace.py`. The actual script is at `tools/traceability/traceability/trace.py`, and the flag is required in this repository.
 
 ## 2 Counts
 
@@ -388,26 +385,26 @@ Open audit conditions C2–C6 and open questions OQ-1 to OQ-3 apply to the whole
 | --- | --- | --- |
 | 1 | Review and sign off this candidate baseline (stories, ACs, BR status rules, scope exclusions), then record a verifiable `approval_ref` (PR or decision ID) per approved AC | BA / PO |
 | 2 | Commit the BA answer files (`ask.md`, `ask2.md`, and the later chat answers) under `backend/docs/`, so DECISION evidence points at the original answers rather than the derived 01-ba-decisions.md. The Sprint CSV is already committed. | Owner / BA |
-| 3 | Choose layout option A or B for TRC-LAYOUT (§1) | Architect / owner |
+| 3 | TRC-LAYOUT is **decided** (option B, §1). Review the `trace.py` `--source-prefix` change, because `trace.py` is the gate tool. | Architect |
 | 4 | Resolve the blockers in §5: BR-AUTH-42/84/92 wording (FND-35), the missing BR-AUTH-147–174 texts, ERD v1 assumptions A-2 and A-4, and OQ-1 | BA |
 | 5 | After items 1–4, have a human review the exact source set and **then** run `trace.py lock --review-id <that PR or decision>`. **No source lock was created here**, because no reviewed baseline exists. | PO / BA / Architect |
 
 ## 13 Validation results (this commit)
 
-All commands were run from the repository root on Windows with Python 3.13.
+All commands were run from the repository root on Windows with Python 3.13, with layout option B.
 
 ```text
 $ python -m unittest discover -s tools/traceability/traceability/tests -p "test_*.py"
-Ran 14 tests ... OK
+Ran 17 tests ... OK
 
-$ python tools/traceability/traceability/trace.py validate --root backend --registry docs/traceability/registry.json
+$ python tools/traceability/traceability/trace.py validate --source-prefix backend/docs/
 TRACE VALIDATION PASSED (structural links only; semantic review still required)
 
-$ python tools/traceability/traceability/trace.py validate --strict --root backend --registry docs/traceability/registry.json
+$ python tools/traceability/traceability/trace.py validate --strict --source-prefix backend/docs/
 TRACE VALIDATION FAILED  (148 errors: 147 'file missing: specs/<feature>/spec.md' + 1 'Missing source lock')
 
-$ python tools/traceability/traceability/trace.py matrix --root backend --registry docs/traceability/registry.json --out docs/traceability
-Derived matrix written: …/backend/docs/traceability/TRACEABILITY.md   (then `--check`: Matrix matches registry)
+$ python tools/traceability/traceability/trace.py matrix --source-prefix backend/docs/ --out docs/traceability
+Derived matrix written: …/docs/traceability/TRACEABILITY.md   (then `--check`: Matrix matches registry)
 ```
 
 **Limitations:**
@@ -419,7 +416,7 @@ Derived matrix written: …/backend/docs/traceability/TRACEABILITY.md   (then `-
 ## 14 Handoff checklist
 
 1. **01-constitution.** Ratify `.specify/memory/constitution.md`, which is still the template. Include: source-authority order; no invented BR or approval; trace rules (registry canonical, `TRACE:` markers, method-level `@Tag`); the ERD v1 §11 concurrency protocol; no hard deletes; `/api`; 400 for invalid input; UTC clock with a business calendar.
-2. **TRC-LAYOUT and evidence.** Decide option A or B (§1), and commit the BA answer files (§12 item 2) before the first `/speckit.specify`. The Sprint CSV is already committed.
+2. **Evidence.** Commit the BA answer files (§12 item 2) before the first `/speckit.specify`. The Sprint CSV is already committed, and TRC-LAYOUT is decided (option B). CI must always pass `--source-prefix backend/docs/`.
 3. **`/speckit.specify` per feature (S1-F01 to S1-F05).**
    - Copy the US and AC IDs and Given/When/Then text from `registry.json` into `spec.md` without renumbering.
    - List the BR IDs and source paths, and keep BR wording in the BA files.
