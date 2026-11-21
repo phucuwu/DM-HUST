@@ -560,6 +560,21 @@ description: "Task list for S1-F01: backend foundation, reliable database bootst
 >   - Step 8: the `SPRING_PROFILES_ACTIVE=local` line in `.env` does **not** activate the profile; the default profile was active. `.env.example` now says so; the profile must come from the shell or container environment.
 > - **T065**: change-log entries added to `backend/docs/reviews/sprint1/04-design-gate.md` (not source-locked): the implementation status, with no CI run URL and no AC moved to `implemented`. A G6 re-check of `audit_event` against ERD v1 §6–§7 is also recorded, late: G6 required it before the changeset was written. No mismatch was found.
 
+> **Decisions after implementation** (`backend/docs/reviews/sprint1/06-approval-record.md`, verbatim answers to `ask7.md`, 2026-11-21)
+>
+> - Q1 A: `DB_USERNAME` is not a secret. The contract, `RepositoryHygieneTest` and `SecretLeakIT` were changed (only the password is checked in logs), and the logger pins were removed. Resolves the T064 step 12 finding.
+> - Q2: AC-S1-F01-003-05 reworded in the spec and the registry: 401, or 403 `CSRF_INVALID` for a state-changing request without a CSRF token. The sentence "The JSON body of this 401 is OPEN until the authentication contract" is now outdated too (SD-06 approved the envelope), but it was not part of Q2 and is left unchanged.
+> - Q3: the `audit_event` lengths are confirmed; no longer `[ENG]`.
+> - Q4a: review reference 211126 given for the Charter, the BA README, `01-ba-decisions.md` and Auth v0.4. The registry moved to v0.4 wherever v0.4 keeps the cited text (314 references); 59 rules are marked `retired` as v0.4 §14.1 lists them; 43 references of S1-F02 and S1-F03 stay on v0.3 until those specs are re-mapped. The source lock was rewritten with 211126.
+> - Q4b A: `architecture.md` and `development.md` corrected (closes T063's content). Both are in the source lock, so `check-lock` now reports drift on them until a review reference is given.
+> - Q5: C3 approved. AC-S1-F01-001-04 and 001-05 become `implemented` with the passing `CiWorkflowTest` plus a delivery link to a real failing CI run (T018 and the `docker-unavailable` job).
+> - Q6 A: `trace.py` accepts a delivery or db link instead of a code link for a non-BR AC; four self-tests added. Links were added so that all 41 non-deferred S1-F01 ACs have an implementation link and a test. A dry run with all 41 set to `implemented` passed `validate` and local `evidence`; the registry keeps them `ready` until CI evidence exists.
+> - Q7: the production readiness timeout is a deployment task (BQ-14).
+> - Q8: the seven engineering rules are confirmed, including the late G6 entry. Rule 6 (an ArchUnit ban on `LocalDate.now()` in business code) is to be added with the first business module.
+> - Q9: FND-28 and FND-29 reviewed and confirmed by the PO; closed in the design gate.
+> - T018: the throwaway branch `test/s1-f01-ci-must-fail` (this branch plus one commit adding `CiMustFailProbeTest`) is pushed. Opening a pull request from it, recording the run URL and closing it unmerged is the user's step.
+> - Incident: while these decisions were applied, another session switched the shared working tree to `docs/s1-f03-spec`, so four commits first landed there. They were re-applied here: the registry changes were regenerated, not merged. `docs/s1-f03-spec` still contains the first copies.
+
 ---
 
 ## Dependencies and execution order
