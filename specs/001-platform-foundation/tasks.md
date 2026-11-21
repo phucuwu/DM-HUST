@@ -140,7 +140,7 @@ description: "Task list for S1-F01: backend foundation, reliable database bootst
   - job `verify`: Temurin 21 with the Maven cache; `working-directory: backend`; `./mvnw -B verify`; upload `backend/target/surefire-reports` and `failsafe-reports` as `junit-${{ github.sha }}` with `if: always()`; upload the JAR as `app-${{ github.sha }}` only on success; run `python tools/traceability/traceability/trace.py --source-prefix backend/docs/ validate`;
   - job `docker-unavailable`: run `./mvnw -B -Dit.test=ApplicationContextIT failsafe:integration-test failsafe:verify` with `DOCKER_HOST=tcp://127.0.0.1:1`; the job succeeds **only if** Maven exits non-zero.
 - [X] T017 [P] [US1] Create `backend/compose.yaml`: one `postgres:17` service; port `127.0.0.1:5432:5432`; `POSTGRES_DB`, `POSTGRES_USER` and `POSTGRES_PASSWORD` from `.env`; a named volume (research R13).
-- [ ] T018 [US1] Prove AC-S1-F01-001-04 once on a throwaway branch with `.github/workflows/backend-ci.yml`: add a test asserting `false`, open a pull request, and confirm `verify` fails, names the test, and uploads no `app-` artifact. Record the run URL in the PR description, then delete the branch. Never merge it.
+- [X] T018 [US1] Prove AC-S1-F01-001-04 once on a throwaway branch with `.github/workflows/backend-ci.yml`: add a test asserting `false`, open a pull request, and confirm `verify` fails, names the test, and uploads no `app-` artifact. Record the run URL in the PR description, then delete the branch. Never merge it.
 
 **Checkpoint**: CI is green on the feature branch and red on the throwaway branch.
 
@@ -559,6 +559,13 @@ description: "Task list for S1-F01: backend foundation, reliable database bootst
 >   - Step 10: an origin outside the allowlist gets 403 with Spring's plain-text body "Invalid CORS request", not the error envelope. AC-S1-F01-008-05 (no `Access-Control-Allow-Origin`) holds.
 >   - Step 8: the `SPRING_PROFILES_ACTIVE=local` line in `.env` does **not** activate the profile; the default profile was active. `.env.example` now says so; the profile must come from the shell or container environment.
 > - **T065**: change-log entries added to `backend/docs/reviews/sprint1/04-design-gate.md` (not source-locked): the implementation status, with no CI run URL and no AC moved to `implemented`. A G6 re-check of `audit_event` against ERD v1 §6–§7 is also recorded, late: G6 required it before the changeset was written. No mismatch was found.
+
+> **CI evidence (2026-11-21)**
+>
+> - T018: PR #3 (`test/s1-f01-ci-must-fail`, commit `a050ffe`) ran https://github.com/phucuwu/DM-HUST/actions/runs/44881074365: `verify` failed and named `CiMustFailProbeTest#deliberatelyFailingTestMustFailTheCiRun`; only the `junit-` artifact was uploaded, no `app-` artifact; `image-smoke` was skipped. The PR was closed unmerged and the branch deleted.
+> - The first run on PR #2 failed on a test defect (Liquibase scope shared by two in-process instances), fixed in `4f12086`. The run on `f18ac2e`, https://github.com/phucuwu/DM-HUST/actions/runs/44882132281, succeeded: `verify`, `docker-unavailable` and `image-smoke`. Its JUnit XML (102 cases) gives all 99 S1-F01 test links PASSED.
+> - All 41 non-deferred S1-F01 ACs moved to `implemented`, with the runs above as delivery links (C3 for AC-S1-F01-001-04 and 001-05). AC-S1-F01-010-02 stays `deferred`.
+> - AC-S1-F01-001-06 note: on a pull request, GitHub builds a merge commit, so `github.sha` (the artifact label) is that merge commit's SHA, the commit actually built, not the branch head.
 
 > **Decisions after implementation** (`backend/docs/reviews/sprint1/06-approval-record.md`, verbatim answers to `ask7.md`, 2026-11-21)
 >
