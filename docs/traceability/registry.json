@@ -85,12 +85,12 @@
   "business_rules": [
     {
       "id": "BR-AUTH-01",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 2.5 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-01 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-01, 46, 73 |"
         }
       ],
       "notes": "Disputed 2026-11-21: owner decision BQ-25 (email and password sign-in, self-registration) contradicts it; waits for the BA's revision of Auth v0.3 (01-ba-decisions §5.1)."
@@ -101,7 +101,7 @@
       "source_section": "### 2.5 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-02 |"
         }
       ],
@@ -113,7 +113,7 @@
       "source_section": "### 2.5 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-03 |"
         },
         {
@@ -129,7 +129,7 @@
       "source_section": "### 2.5 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-04 |"
         },
         {
@@ -141,11 +141,11 @@
     },
     {
       "id": "BR-AUTH-05",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 2.5 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-05 |"
         }
       ],
@@ -157,7 +157,7 @@
       "source_section": "### 2.5 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-06 |"
         }
       ],
@@ -169,8 +169,8 @@
       "source_section": "retirement table",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-07 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "Version 0.3's earlier retirements (BR-AUTH-07, 11, 50, 52, 57, 150) remain retired."
         }
       ],
       "notes": "Retired in the source; ID must not be reused."
@@ -181,8 +181,8 @@
       "source_section": "retirement table",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-11 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "Version 0.3's earlier retirements (BR-AUTH-07, 11, 50, 52, 57, 150) remain retired."
         }
       ],
       "notes": "Retired in the source; ID must not be reused."
@@ -193,7 +193,7 @@
       "source_section": "### 3.6 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-12 |"
         },
         {
@@ -209,7 +209,7 @@
       "source_section": "### 3.6 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-13 |"
         },
         {
@@ -225,7 +225,7 @@
       "source_section": "### 3.6 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-14 |"
         },
         {
@@ -241,7 +241,7 @@
       "source_section": "### 3.6 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-15 |"
         },
         {
@@ -257,7 +257,7 @@
       "source_section": "### 3.6 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-16 |"
         },
         {
@@ -273,7 +273,7 @@
       "source_section": "### 3.6 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-17 |"
         },
         {
@@ -289,7 +289,7 @@
       "source_section": "### 3.6 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-18 |"
         },
         {
@@ -305,7 +305,7 @@
       "source_section": "### 3.6 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-19 |"
         },
         {
@@ -321,7 +321,7 @@
       "source_section": "### 3.6 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-20 |"
         },
         {
@@ -337,7 +337,7 @@
       "source_section": "### 3.6 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-21 |"
         },
         {
@@ -353,7 +353,7 @@
       "source_section": "### 3.6 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-22 |"
         },
         {
@@ -369,7 +369,7 @@
       "source_section": "### 3.6 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-23 |"
         },
         {
@@ -385,7 +385,7 @@
       "source_section": "### 3.6 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-24 |"
         },
         {
@@ -401,7 +401,7 @@
       "source_section": "### 5.5 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-25 |"
         }
       ],
@@ -413,7 +413,7 @@
       "source_section": "### 5.5 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-26 |"
         },
         {
@@ -429,7 +429,7 @@
       "source_section": "### 5.5 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-27 |"
         },
         {
@@ -445,7 +445,7 @@
       "source_section": "### 5.5 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-28 |"
         }
       ],
@@ -457,7 +457,7 @@
       "source_section": "### 5.5 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-29 |"
         }
       ],
@@ -469,7 +469,7 @@
       "source_section": "### 7.5 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-30 |"
         },
         {
@@ -485,7 +485,7 @@
       "source_section": "### 7.5 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-31 |"
         }
       ],
@@ -497,7 +497,7 @@
       "source_section": "### 7.5 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-32 |"
         }
       ],
@@ -509,7 +509,7 @@
       "source_section": "### 7.5 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-33 |"
         }
       ],
@@ -521,7 +521,7 @@
       "source_section": "### 7.5 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-34 |"
         }
       ],
@@ -533,7 +533,7 @@
       "source_section": "### 7.5 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-35 |"
         }
       ],
@@ -545,7 +545,7 @@
       "source_section": "### 6.5 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-36 |"
         }
       ],
@@ -557,7 +557,7 @@
       "source_section": "### 6.5 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-37 |"
         }
       ],
@@ -569,7 +569,7 @@
       "source_section": "### 6.5 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-38 |"
         }
       ],
@@ -581,7 +581,7 @@
       "source_section": "### 6.5 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-39 |"
         }
       ],
@@ -593,7 +593,7 @@
       "source_section": "### 6.5 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-40 |"
         },
         {
@@ -609,7 +609,7 @@
       "source_section": "### 4.6 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-41 |"
         }
       ],
@@ -617,12 +617,12 @@
     },
     {
       "id": "BR-AUTH-42",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 4.6 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-42 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-42, 44 |"
         }
       ],
       "notes": "Disputed 2026-11-21: owner decision BQ-25 (email and password sign-in, self-registration) contradicts it; waits for the BA's revision of Auth v0.3 (01-ba-decisions §5.1)."
@@ -633,7 +633,7 @@
       "source_section": "### 4.6 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-43 |"
         },
         {
@@ -645,12 +645,12 @@
     },
     {
       "id": "BR-AUTH-44",
-      "status": "draft",
+      "status": "retired",
       "source_section": "### 4.6 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-44 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-42, 44 |"
         }
       ],
       "notes": "Source document status is Draft; BR wording is owned by the BA file."
@@ -661,7 +661,7 @@
       "source_section": "### 4.6 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-45 |"
         }
       ],
@@ -669,12 +669,12 @@
     },
     {
       "id": "BR-AUTH-46",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 4.6 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-46 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-01, 46, 73 |"
         }
       ],
       "notes": "Disputed 2026-11-21: owner decision BQ-25 (email and password sign-in, self-registration) contradicts it; waits for the BA's revision of Auth v0.3 (01-ba-decisions §5.1)."
@@ -685,7 +685,7 @@
       "source_section": "### 4.6 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-47 |"
         },
         {
@@ -701,7 +701,7 @@
       "source_section": "### 7.5 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-48 |"
         }
       ],
@@ -713,7 +713,7 @@
       "source_section": "### 7.5 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-49 |"
         },
         {
@@ -729,8 +729,8 @@
       "source_section": "retirement table",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-50 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "Version 0.3's earlier retirements (BR-AUTH-07, 11, 50, 52, 57, 150) remain retired."
         }
       ],
       "notes": "Retired in the source; ID must not be reused."
@@ -741,7 +741,7 @@
       "source_section": "### 7.5 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-51 |"
         },
         {
@@ -757,8 +757,8 @@
       "source_section": "retirement table",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-52 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "Version 0.3's earlier retirements (BR-AUTH-07, 11, 50, 52, 57, 150) remain retired."
         }
       ],
       "notes": "Retired in the source; ID must not be reused."
@@ -769,7 +769,7 @@
       "source_section": "### 7.5 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-53 |"
         },
         {
@@ -785,7 +785,7 @@
       "source_section": "### 7.5 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-54 |"
         },
         {
@@ -801,7 +801,7 @@
       "source_section": "### 7.5 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-55 |"
         },
         {
@@ -817,7 +817,7 @@
       "source_section": "### 7.5 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-56 |"
         },
         {
@@ -833,8 +833,8 @@
       "source_section": "retirement table",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-57 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "Version 0.3's earlier retirements (BR-AUTH-07, 11, 50, 52, 57, 150) remain retired."
         }
       ],
       "notes": "Retired in the source; ID must not be reused."
@@ -845,7 +845,7 @@
       "source_section": "### 7.5 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-58 |"
         },
         {
@@ -861,7 +861,7 @@
       "source_section": "### 7.5 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-59 |"
         },
         {
@@ -877,7 +877,7 @@
       "source_section": "### 7.5 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-60 |"
         },
         {
@@ -893,7 +893,7 @@
       "source_section": "### 7.5 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-61 |"
         },
         {
@@ -909,7 +909,7 @@
       "source_section": "### 7.5 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-62 |"
         }
       ],
@@ -921,7 +921,7 @@
       "source_section": "### 5.5 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-63 |"
         },
         {
@@ -937,7 +937,7 @@
       "source_section": "### 5.5 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-64 |"
         },
         {
@@ -953,7 +953,7 @@
       "source_section": "### 7.5 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-65 |"
         }
       ],
@@ -965,7 +965,7 @@
       "source_section": "### 7.5 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-66 |"
         }
       ],
@@ -977,7 +977,7 @@
       "source_section": "### 5.5 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-67 |"
         },
         {
@@ -993,7 +993,7 @@
       "source_section": "### 10.1 Account retention",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-68 |"
         }
       ],
@@ -1005,7 +1005,7 @@
       "source_section": "### 10.1 Account retention",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-69 |"
         }
       ],
@@ -1017,7 +1017,7 @@
       "source_section": "### 10.1 Account retention",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-70 |"
         }
       ],
@@ -1029,7 +1029,7 @@
       "source_section": "### 10.1 Account retention",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-71 |"
         }
       ],
@@ -1041,7 +1041,7 @@
       "source_section": "### 10.1 Account retention",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-72 |"
         }
       ],
@@ -1049,12 +1049,12 @@
     },
     {
       "id": "BR-AUTH-73",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 10.2 University SSO availability and account changes",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-73 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-01, 46, 73 |"
         }
       ],
       "notes": "Disputed 2026-11-21: owner decision BQ-25 (email and password sign-in, self-registration) contradicts it; waits for the BA's revision of Auth v0.3 (01-ba-decisions §5.1)."
@@ -1065,7 +1065,7 @@
       "source_section": "### 10.2 University SSO availability and account changes",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-74 |"
         }
       ],
@@ -1077,7 +1077,7 @@
       "source_section": "### 10.2 University SSO availability and account changes",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-75 |"
         },
         {
@@ -1093,7 +1093,7 @@
       "source_section": "### 10.2 University SSO availability and account changes",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-76 |"
         }
       ],
@@ -1105,7 +1105,7 @@
       "source_section": "### 10.2 University SSO availability and account changes",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-77 |"
         }
       ],
@@ -1113,35 +1113,35 @@
     },
     {
       "id": "BR-AUTH-78",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 10.2 University SSO availability and account changes",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-78 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-78, 79 |"
         }
       ],
       "notes": "Disputed 2026-11-21: owner decision BQ-25 (email and password sign-in, self-registration) contradicts it; waits for the BA's revision of Auth v0.3 (01-ba-decisions §5.1)."
     },
     {
       "id": "BR-AUTH-79",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 10.2 University SSO availability and account changes",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-79 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-78, 79 |"
         }
       ],
       "notes": "Disputed 2026-11-21: owner decision BQ-25 (email and password sign-in, self-registration) contradicts it; waits for the BA's revision of Auth v0.3 (01-ba-decisions §5.1)."
     },
     {
       "id": "BR-AUTH-80",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 10.2 University SSO availability and account changes",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-80 |"
         }
       ],
@@ -1153,7 +1153,7 @@
       "source_section": "### 10.2 University SSO availability and account changes",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-81 |"
         }
       ],
@@ -1165,7 +1165,7 @@
       "source_section": "### 10.2 University SSO availability and account changes",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-82 |"
         }
       ],
@@ -1177,7 +1177,7 @@
       "source_section": "### 8.5 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-83 |"
         },
         {
@@ -1189,11 +1189,11 @@
     },
     {
       "id": "BR-AUTH-84",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 8.5 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-84 |"
         }
       ],
@@ -1205,7 +1205,7 @@
       "source_section": "### 8.5 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-85 |"
         },
         {
@@ -1221,7 +1221,7 @@
       "source_section": "### 8.5 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-86 |"
         },
         {
@@ -1237,7 +1237,7 @@
       "source_section": "### 2.5 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-87 |"
         },
         {
@@ -1253,7 +1253,7 @@
       "source_section": "### 2.5 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-88 |"
         }
       ],
@@ -1265,7 +1265,7 @@
       "source_section": "### 2.5 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-89 |"
         }
       ],
@@ -1273,36 +1273,36 @@
     },
     {
       "id": "BR-AUTH-90",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-90 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-90, 91, 92, 94 |"
         }
       ],
       "notes": "Disputed 2026-11-21: owner decision BQ-25 (email and password sign-in, self-registration) contradicts it; waits for the BA's revision of Auth v0.3 (01-ba-decisions §5.1)."
     },
     {
       "id": "BR-AUTH-91",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-91 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-90, 91, 92, 94 |"
         }
       ],
       "notes": "Disputed 2026-11-21: owner decision BQ-25 (email and password sign-in, self-registration) contradicts it; waits for the BA's revision of Auth v0.3 (01-ba-decisions §5.1)."
     },
     {
       "id": "BR-AUTH-92",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-92 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-90, 91, 92, 94 |"
         }
       ],
       "notes": "Disputed 2026-11-21: owner decision BQ-25 (email and password sign-in, self-registration) contradicts it; waits for the BA's revision of Auth v0.3 (01-ba-decisions §5.1)."
@@ -1313,7 +1313,7 @@
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-93 |"
         },
         {
@@ -1325,24 +1325,24 @@
     },
     {
       "id": "BR-AUTH-94",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-94 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-90, 91, 92, 94 |"
         }
       ],
       "notes": "Disputed 2026-11-21: owner decision BQ-25 (email and password sign-in, self-registration) contradicts it; waits for the BA's revision of Auth v0.3 (01-ba-decisions §5.1)."
     },
     {
       "id": "BR-AUTH-95",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-95 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-95, 97–137 |"
         }
       ],
       "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
@@ -1353,7 +1353,7 @@
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-96 |"
         },
         {
@@ -1365,528 +1365,528 @@
     },
     {
       "id": "BR-AUTH-97",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-97 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-95, 97–137 |"
         }
       ],
       "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-98",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-98 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-95, 97–137 |"
         }
       ],
       "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-99",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-99 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-95, 97–137 |"
         }
       ],
       "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-100",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-100 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-95, 97–137 |"
         }
       ],
       "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-101",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-101 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-95, 97–137 |"
         }
       ],
       "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-102",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-102 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-95, 97–137 |"
         }
       ],
       "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-103",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-103 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-95, 97–137 |"
         }
       ],
       "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-104",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-104 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-95, 97–137 |"
         }
       ],
       "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-105",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-105 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-95, 97–137 |"
         }
       ],
       "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-106",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-106 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-95, 97–137 |"
         }
       ],
       "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-107",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-107 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-95, 97–137 |"
         }
       ],
       "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-108",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-108 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-95, 97–137 |"
         }
       ],
       "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-109",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-109 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-95, 97–137 |"
         }
       ],
       "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-110",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-110 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-95, 97–137 |"
         }
       ],
       "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-111",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-111 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-95, 97–137 |"
         }
       ],
       "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-112",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-112 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-95, 97–137 |"
         }
       ],
       "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-113",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-113 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-95, 97–137 |"
         }
       ],
       "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-114",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-114 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-95, 97–137 |"
         }
       ],
       "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-115",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-115 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-95, 97–137 |"
         }
       ],
       "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-116",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-116 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-95, 97–137 |"
         }
       ],
       "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-117",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-117 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-95, 97–137 |"
         }
       ],
       "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-118",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-118 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-95, 97–137 |"
         }
       ],
       "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-119",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-119 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-95, 97–137 |"
         }
       ],
       "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-120",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-120 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-95, 97–137 |"
         }
       ],
       "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-121",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-121 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-95, 97–137 |"
         }
       ],
       "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-122",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-122 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-95, 97–137 |"
         }
       ],
       "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-123",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-123 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-95, 97–137 |"
         }
       ],
       "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-124",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-124 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-95, 97–137 |"
         }
       ],
       "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-125",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-125 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-95, 97–137 |"
         }
       ],
       "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-126",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-126 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-95, 97–137 |"
         }
       ],
       "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-127",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-127 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-95, 97–137 |"
         }
       ],
       "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-128",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-128 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-95, 97–137 |"
         }
       ],
       "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-129",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-129 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-95, 97–137 |"
         }
       ],
       "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-130",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-130 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-95, 97–137 |"
         }
       ],
       "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-131",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-131 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-95, 97–137 |"
         }
       ],
       "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-132",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-132 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-95, 97–137 |"
         }
       ],
       "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-133",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-133 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-95, 97–137 |"
         }
       ],
       "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-134",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-134 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-95, 97–137 |"
         }
       ],
       "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-135",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-135 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-95, 97–137 |"
         }
       ],
       "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-136",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-136 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-95, 97–137 |"
         }
       ],
       "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-137",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-137 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-95, 97–137 |"
         }
       ],
       "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-138",
-      "status": "disputed",
+      "status": "retired",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-138 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-138, 139, 140 |"
         }
       ],
       "notes": "Disputed 2026-11-21: owner decision BQ-25 (email and password sign-in, self-registration) contradicts it; waits for the BA's revision of Auth v0.3 (01-ba-decisions §5.1)."
     },
     {
       "id": "BR-AUTH-139",
-      "status": "draft",
+      "status": "retired",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-139 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-138, 139, 140 |"
         }
       ],
       "notes": "Source document status is Draft; BR wording is owned by the BA file."
     },
     {
       "id": "BR-AUTH-140",
-      "status": "draft",
+      "status": "retired",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-140 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-138, 139, 140 |"
         }
       ],
       "notes": "Source document status is Draft; BR wording is owned by the BA file."
@@ -1897,7 +1897,7 @@
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-141 |"
         },
         {
@@ -1913,7 +1913,7 @@
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-142 |"
         },
         {
@@ -1929,7 +1929,7 @@
       "source_section": "### 4.6 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-143 |"
         },
         {
@@ -1945,7 +1945,7 @@
       "source_section": "### 4.6 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-144 |"
         },
         {
@@ -1961,7 +1961,7 @@
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-145 |"
         },
         {
@@ -1977,7 +1977,7 @@
       "source_section": "### 4.6 Business rules",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-146 |"
         },
         {
@@ -1993,8 +1993,8 @@
       "source_section": "retirement table",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-150 |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "Version 0.3's earlier retirements (BR-AUTH-07, 11, 50, 52, 57, 150) remain retired."
         }
       ],
       "notes": "Retired in the source; ID must not be reused."
@@ -2005,7 +2005,7 @@
       "source_section": "### 10.3 Student account identity restrictions",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-154 |"
         }
       ],
@@ -2017,7 +2017,7 @@
       "source_section": "### 10.3 Student account identity restrictions",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-155 |"
         }
       ],
@@ -2029,7 +2029,7 @@
       "source_section": "### 10.3 Student account identity restrictions",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-156 |"
         }
       ],
@@ -2041,7 +2041,7 @@
       "source_section": "### 10.3 Student account identity restrictions",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-157 |"
         }
       ],
@@ -2053,7 +2053,7 @@
       "source_section": "### 10.3 Student account identity restrictions",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-158 |"
         },
         {
@@ -2069,7 +2069,7 @@
       "source_section": "### 10.3 Student account identity restrictions",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-159 |"
         },
         {
@@ -2085,7 +2085,7 @@
       "source_section": "### 10.3 Student account identity restrictions",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-160 |"
         }
       ],
@@ -2097,7 +2097,7 @@
       "source_section": "### 10.3 Student account identity restrictions",
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-161 |"
         }
       ],
@@ -3358,7 +3358,7 @@
           "locator": "2,1.06,"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "## 8 PR-AUTH-07: Initial System Administrator"
         },
         {
@@ -3556,11 +3556,11 @@
           "locator": "## 5 PR-AUTH-04: Account Deactivation"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-63 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-67 |"
         }
       ]
@@ -3582,7 +3582,7 @@
           "locator": "2,1.06,"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-86 |"
         },
         {
@@ -4624,11 +4624,11 @@
           "locator": "| BR-RT-10 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-47 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-96 |"
         },
         {
@@ -4658,7 +4658,7 @@
           "locator": "| BR-RT-10 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-86 |"
         },
         {
@@ -5131,15 +5131,15 @@
           "locator": "| Q-04 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-83 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-85 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-86 |"
         },
         {
@@ -5163,11 +5163,11 @@
       "design_findings": [],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-85 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-86 |"
         },
         {
@@ -5192,7 +5192,7 @@
       ],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-85 |"
         },
         {
@@ -5217,7 +5217,7 @@
       ],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-84 |"
         },
         {
@@ -5248,7 +5248,7 @@
       "design_findings": [],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-85 |"
         },
         {
@@ -5281,11 +5281,11 @@
           "locator": "| SSO identity already registered | Reject conflicting account creation. |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-86 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-146 |"
         },
         {
@@ -5346,7 +5346,7 @@
           "locator": "| BR-AUTH-01 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-03 |"
         },
         {
@@ -5385,19 +5385,19 @@
       "design_findings": [],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-02 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-87 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-88 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-89 |"
         },
         {
@@ -5422,11 +5422,11 @@
       "design_findings": [],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-03 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-27 |"
         },
         {
@@ -5455,11 +5455,11 @@
       "design_findings": [],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-06 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-76 |"
         },
         {
@@ -5494,7 +5494,7 @@
           "locator": "| BQ-16 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-05 |"
         },
         {
@@ -5527,7 +5527,7 @@
       ],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-72 |"
         },
         {
@@ -5583,11 +5583,11 @@
       ],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-26 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-27 |"
         },
         {
@@ -5616,15 +5616,15 @@
       "design_findings": [],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-80 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-81 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-82 |"
         },
         {
@@ -5700,7 +5700,7 @@
       "design_findings": [],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-06 |"
         },
         {
@@ -5728,7 +5728,7 @@
       "design_findings": [],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-06 |"
         },
         {
@@ -5756,7 +5756,7 @@
       "design_findings": [],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-06 |"
         },
         {
@@ -5816,7 +5816,7 @@
           "locator": "| User cancels SSO authentication | Return to the login page. |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-76 |"
         },
         {
@@ -5843,11 +5843,11 @@
       ],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-154 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-155 |"
         },
         {
@@ -5878,11 +5878,11 @@
       ],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-02 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-49 |"
         },
         {
@@ -5962,11 +5962,11 @@
       "design_findings": [],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-81 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-82 |"
         },
         {
@@ -5994,19 +5994,19 @@
       "design_findings": [],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-16 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-18 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-19 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-20 |"
         },
         {
@@ -6037,7 +6037,7 @@
           "locator": "| BQ-02 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-17 |"
         },
         {
@@ -6070,15 +6070,15 @@
       "design_findings": [],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-21 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-22 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-24 |"
         },
         {
@@ -6105,19 +6105,19 @@
       "design_findings": [],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-12 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-13 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-14 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-15 |"
         },
         {
@@ -6175,11 +6175,11 @@
       ],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-14 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-26 |"
         },
         {
@@ -6265,11 +6265,11 @@
       "design_findings": [],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-12 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-14 |"
         },
         {
@@ -6300,7 +6300,7 @@
           "locator": "| Session invalidation fails | Do not report successful logout; handle the failure securely. |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-12 |"
         },
         {
@@ -6328,11 +6328,11 @@
           "locator": "| Session already invalidated | Do not restore the session. |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-14 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-19 |"
         },
         {
@@ -6359,7 +6359,7 @@
           "locator": "No absolute maximum session lifetime is currently required."
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-17 |"
         },
         {
@@ -6442,15 +6442,15 @@
       "design_findings": [],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-51 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-59 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-30 |"
         },
         {
@@ -6477,7 +6477,7 @@
           "locator": "Student cannot call Admin's APIs or see other students' data"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-04 |"
         },
         {
@@ -6504,7 +6504,7 @@
           "locator": "Student cannot call Admin's APIs or see other students' data"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-04 |"
         },
         {
@@ -6578,11 +6578,11 @@
           "locator": "permissions combine subject to the applicable restrictions"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-49 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-54 |"
         },
         {
@@ -6664,19 +6664,19 @@
       ],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-53 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-55 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-60 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-61 |"
         },
         {
@@ -6699,7 +6699,7 @@
       "design_findings": [],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-51 |"
         },
         {
@@ -6723,11 +6723,11 @@
       "design_findings": [],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-58 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-59 |"
         },
         {
@@ -6759,19 +6759,19 @@
       ],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-143 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-144 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-145 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-146 |"
         },
         {
@@ -6795,11 +6795,11 @@
       "design_findings": [],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-43 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-56 |"
         },
         {
@@ -6823,11 +6823,11 @@
       "design_findings": [],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-154 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-155 |"
         },
         {
@@ -6860,7 +6860,7 @@
       "design_findings": [],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-41 |"
         },
         {
@@ -6868,7 +6868,7 @@
           "locator": "| BR-AUTH-42 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-43 |"
         },
         {
@@ -6901,19 +6901,19 @@
       "design_findings": [],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-30 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-31 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-32 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-33 |"
         }
       ],
@@ -7026,19 +7026,19 @@
           "locator": "| BQ-16 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-156 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-157 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-160 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-161 |"
         },
         {
@@ -7066,19 +7066,19 @@
       "design_findings": [],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-31 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-32 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-33 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-34 |"
         },
         {
@@ -7105,11 +7105,11 @@
       ],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-65 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-67 |"
         }
       ],
@@ -7132,11 +7132,11 @@
       ],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-63 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-64 |"
         },
         {
@@ -7167,15 +7167,15 @@
       ],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-63 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-64 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-67 |"
         },
         {
@@ -7205,7 +7205,7 @@
       ],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-64 |"
         },
         {
@@ -7213,7 +7213,7 @@
           "locator": "| AR-5 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-156 |"
         },
         {
@@ -7244,7 +7244,7 @@
       ],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-86 |"
         },
         {
@@ -7307,15 +7307,15 @@
           "locator": "| BQ-26 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-58 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-93 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-96 |"
         },
         {
@@ -7343,19 +7343,19 @@
       ],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-143 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-144 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-145 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-146 |"
         },
         {
@@ -7400,11 +7400,11 @@
       "design_findings": [],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-58 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-60 |"
         },
         {
@@ -7431,7 +7431,7 @@
       "design_findings": [],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-141 |"
         },
         {
@@ -7480,7 +7480,7 @@
       "design_findings": [],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-144 |"
         },
         {
@@ -7492,7 +7492,7 @@
           "locator": "| AR-6 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-143 |"
         },
         {
@@ -7609,11 +7609,11 @@
           "locator": "| BQ-25 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-03 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-87 |"
         },
         {
@@ -7658,11 +7658,11 @@
       "design_findings": [],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-03 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-27 |"
         },
         {
@@ -7805,11 +7805,11 @@
       ],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-26 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-27 |"
         },
         {
@@ -8013,7 +8013,7 @@
       "design_findings": [],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-142 |"
         },
         {
@@ -8137,11 +8137,11 @@
       "design_findings": [],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-158 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-159 |"
         },
         {
@@ -8239,7 +8239,7 @@
           "locator": "| BQ-28 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-72 |"
         }
       ],
@@ -8264,11 +8264,11 @@
           "locator": "| BQ-28 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-154 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-155 |"
         }
       ],
@@ -8301,11 +8301,11 @@
           "locator": "| BR-AUTH-91 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-93 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-96 |"
         },
         {
@@ -8347,7 +8347,7 @@
           "locator": "| BR-AUTH-139 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-141 |"
         },
         {
@@ -8379,7 +8379,7 @@
           "locator": "duplicate student ID rejected"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-142 |"
         },
         {
@@ -8409,19 +8409,19 @@
       "design_findings": [],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-143 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-144 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-145 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-146 |"
         },
         {
@@ -8552,7 +8552,7 @@
           "locator": "### 10.4 Student information access policies"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-04 |"
         }
       ]
@@ -8620,19 +8620,19 @@
       ],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-154 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-155 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-158 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-159 |"
         }
       ]
@@ -8655,7 +8655,7 @@
           "locator": "| Q-10 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-71 |"
         }
       ]
@@ -8739,19 +8739,19 @@
           "locator": "archive keeps history"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-25 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-26 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-27 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-28 |"
         }
       ]
@@ -8774,7 +8774,7 @@
           "locator": "Account is already Inactive"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-25 |"
         }
       ]
@@ -8801,19 +8801,19 @@
           "locator": "| BQ-08 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-36 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-37 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-38 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-39 |"
         }
       ]
@@ -8833,11 +8833,11 @@
       "design_findings": [],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-25 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-36 |"
         }
       ]
@@ -8864,15 +8864,15 @@
           "locator": "## 11 Concurrency and transaction protocol"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-63 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-64 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-67 |"
         },
         {
@@ -8899,7 +8899,7 @@
       "design_findings": [],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-68 |"
         }
       ]
