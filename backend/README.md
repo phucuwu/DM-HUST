@@ -17,7 +17,10 @@ Maven is provided by the wrapper (`./mvnw`); no separate installation is needed.
    cd backend
    cp .env.example .env
    # edit .env: set POSTGRES_USER and POSTGRES_PASSWORD, and the same values in DB_USERNAME and DB_PASSWORD
+   # set DMS_JWT_SIGNING_KEY to a fresh key, for example the output of: openssl rand -base64 32
    ```
+
+   The service does not start without `DMS_JWT_SIGNING_KEY` (at least 256 bits, Base64).
 
 2. Start PostgreSQL. It listens on `127.0.0.1:5432` only.
 

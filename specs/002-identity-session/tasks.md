@@ -207,19 +207,29 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
 >
 > - `[ENG]` cookie lifetimes: `access_token` has `Max-Age` equal to the token lifetime (10 minutes); `refresh_token` is a session cookie (no `Max-Age`), because a refresh token is valid only while its DMS session is and SD-03 sets no separate lifetime. `dms.cookie.domain` (`DMS_COOKIE_DOMAIN`) was added to `application.yml`; empty means host-only.
 > - `IdentityErrorCode` holds exactly the 14 SD-06 codes; the test fails on any extra, missing or re-mapped code. `IdentityExceptionHandler` runs before the platform catch-all, answers in the S1-F01 envelope with a generic message per code, and sets `Retry-After` for `RATE_LIMITED`.
-- [ ] T027 Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/SessionGuard.java` and `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/SessionAuthenticationFilter.java` (SD-04):
+- [X] T027 Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/SessionGuard.java` and `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/SessionAuthenticationFilter.java` (SD-04):
   - read and verify the `access_token` cookie with `DmsJwtCodec`;
   - for an ordinary request, run **one** statement that touches and checks at once: `UPDATE dms_session s SET last_activity_at = :now FROM user_account a WHERE s.id = :sid AND s.revoked_at IS NULL AND s.last_activity_at > :now - interval '30 minutes' AND a.id = s.account_id AND a.is_active`;
   - one row means authenticated; zero rows means 401 `AUTH_REQUIRED`;
   - `X-Background-Request: true` runs the same predicate as a SELECT, without updating;
   - load the roles from `account_role` on each request; never read roles from claims.
-- [ ] T028 Define the SPI `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/api/StudentAccessGate.java` (`ProfileGateState stateFor(UUID accountId)`). Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/PreApprovalAllowlistFilter.java`: a Student-classified account whose state is not APPROVED may call only `getMe`, `getOwnStudentProfile`, `submitOwnStudentProfile`, `changePassword`, `logout` and `getCsrfToken`; everything else is 403 `PROFILE_NOT_APPROVED`. It fails closed when no gate bean exists (research B6).
-- [ ] T029 Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/IdentitySecurityConfig.java` (SD-05):
+- [X] T028 Define the SPI `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/api/StudentAccessGate.java` (`ProfileGateState stateFor(UUID accountId)`). Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/PreApprovalAllowlistFilter.java`: a Student-classified account whose state is not APPROVED may call only `getMe`, `getOwnStudentProfile`, `submitOwnStudentProfile`, `changePassword`, `logout` and `getCsrfToken`; everything else is 403 `PROFILE_NOT_APPROVED`. It fails closed when no gate bean exists (research B6).
+- [X] T029 Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/IdentitySecurityConfig.java` (SD-05):
   - CSRF through a readable `XSRF-TOKEN` cookie, the SPA request handler, and the `X-XSRF-TOKEN` header on every unsafe method, **including** `/api/auth/login` and `/api/auth/register`;
   - CORS allowlist from `DMS_CORS_ALLOWED_ORIGINS` with credentials; methods GET, POST, PUT, PATCH, DELETE, OPTIONS; headers `Content-Type`, `X-XSRF-TOKEN`, `X-Background-Request`; never `*`; default `http://localhost:5173` only in `local`;
   - the filter order: CSRF, session authentication, then the forced-change filter (added in T046), then the pre-approval filter;
   - extend, never weaken, the S1-F01 deny-by-default baseline.
-- [ ] T030 Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/api/IdentityQueries.java` (current account id, classification, roles) for other modules.
+- [X] T030 Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/api/IdentityQueries.java` (current account id, classification, roles) for other modules.
+
+> **T027 to T030 (2026-11-21).** `IdentityStatementsIT` (10), `PreApprovalAllowlistFilterTest` (4), `SessionAuthenticationIT` (9), through the real chain with a test-only probe (`vn.edu.hust.probe.WhoAmIProbeController`).
+>
+> - The touch statement also requires `s.account_id = :account` (the token's `sub`), so a token cannot borrow another account's session. The idle bound is `SessionRules.IDLE_TIMEOUT` (30 minutes), passed as seconds.
+> - A missing or invalid token leaves the request anonymous; the S1-F01 entry point then answers 401 `AUTH_REQUIRED`. No HTTP session is created.
+> - The filters are built inside the identity `PlatformSecurityContribution` (T024 SPI), not as beans, so servlet auto-registration and `@WebMvcTest` slices do not pick them up. Order: CSRF, session authentication, pre-approval (T046 inserts the forced-change filter between the last two).
+> - Public endpoints: GET `/api/auth/csrf`, POST `/api/auth/register`, POST `/api/auth/login`, POST `/api/auth/refresh` (refresh authenticates by its own cookie, US3). CSRF still applies to the three POSTs. CORS and CSRF are the S1-F01 platform settings, which already match SD-05.
+> - `StudentAccessGate` has no implementation until US13, so every Student is held to the six allowlisted operations (fails closed, B6).
+> - `DmsJwtCodec` is now a bean of web applications only; startup fails without `DMS_JWT_SIGNING_KEY`. Keys: a test-only key in `application-test.yml` (`TestKeys`), a random key in `AppRunner.startWeb` and `ContainerImageIT`, and a per-run masked key in the CI `image-smoke` job (checked by `CiWorkflowTest`). `backend/README.md` says how to set it locally.
+> - **Not done (needs review):** `backend/docs/deployment.technical.md` is a locked source and does not yet list `DMS_JWT_SIGNING_KEY`; a hosted deployment of this branch fails at startup until the variable is set there.
 
 **Checkpoint**: `./mvnw verify` green with T009–T014 passing. Foundation ready.
 

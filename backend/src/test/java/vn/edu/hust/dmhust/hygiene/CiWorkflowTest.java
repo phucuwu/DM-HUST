@@ -111,6 +111,11 @@ class CiWorkflowTest {
         .contains("/api/anything")
         .contains("401")
         .contains("id -u");
+    // S1-F02: the service needs a signing key; it is generated per run and masked, never stored.
+    assertThat(runs)
+        .contains("JWTKEY=\"$(openssl rand -base64 32)\"")
+        .contains("::add-mask::$JWTKEY")
+        .contains("-e DMS_JWT_SIGNING_KEY=\"$JWTKEY\"");
   }
 
   @Test

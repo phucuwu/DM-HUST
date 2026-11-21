@@ -92,18 +92,21 @@ jobs:
         uses: actions/checkout@v4
       - name: Build the image
         run: docker build -t dms-backend:${{ github.sha }} backend
-      # PostgreSQL runs with a password generated for this run only, so no credential is committed.
+      # PostgreSQL runs with a password, and the service with a JWT signing key, generated for this
+      # run only, so no credential is committed.
       - name: Start PostgreSQL and the image
         run: |
           PGPASS="$(openssl rand -hex 16)"
           echo "::add-mask::$PGPASS"
+          JWTKEY="$(openssl rand -base64 32)"
+          echo "::add-mask::$JWTKEY"
           docker network create dms-smoke
           docker run -d --name db --network dms-smoke             -e POSTGRES_DB=dms -e POSTGRES_USER=dms -e POSTGRES_PASSWORD="$PGPASS" postgres:17
           for i in $(seq 1 30); do
             docker exec db pg_isready -h 127.0.0.1 -U dms -d dms && break
             sleep 2
           done
-          docker run -d --name app --network dms-smoke -p 8080:8080             -e DB_URL=jdbc:postgresql://db:5432/dms -e DB_USERNAME=dms -e DB_PASSWORD="$PGPASS"             dms-backend:${{ github.sha }}
+          docker run -d --name app --network dms-smoke -p 8080:8080             -e DB_URL=jdbc:postgresql://db:5432/dms -e DB_USERNAME=dms -e DB_PASSWORD="$PGPASS" -e DMS_JWT_SIGNING_KEY="$JWTKEY"             dms-backend:${{ github.sha }}
       - name: Readiness is UP, /api is 401, and the process is not root
         run: |
           body=""

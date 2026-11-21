@@ -1,0 +1,71 @@
+package vn.edu.hust.dmhust.modules.identity.infrastructure.security;
+
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.filter.OncePerRequestFilter;
+import vn.edu.hust.dmhust.modules.identity.application.SessionGuard;
+
+/**
+ * Authenticates a request from its {@code access_token} cookie (research SD-03, SD-04): the token
+ * must be a valid DMS token, and its session must pass {@link SessionGuard}. A request marked
+ * {@code X-Background-Request: true} is checked without extending the session.
+ *
+ * <p>A missing or invalid credential leaves the request anonymous, so that sign-in and registration
+ * still work with a stale cookie; the authorization rules then answer 401 {@code AUTH_REQUIRED} on
+ * protected routes. No HTTP session is created.
+ */
+// TRACE: US-S1-F02-003 AC-S1-F02-003-01 AC-S1-F02-003-02 AC-S1-F02-003-09
+public final class SessionAuthenticationFilter extends OncePerRequestFilter {
+
+  static final String BACKGROUND_HEADER = "X-Background-Request";
+
+  private final DmsJwtCodec codec;
+  private final SessionGuard guard;
+
+  public SessionAuthenticationFilter(DmsJwtCodec codec, SessionGuard guard) {
+    this.codec = codec;
+    this.guard = guard;
+  }
+
+  @Override
+  protected void doFilterInternal(
+      HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+      throws ServletException, IOException {
+    String token = accessToken(request);
+    if (token != null) {
+      try {
+        DmsJwtCodec.AccessToken access = codec.decode(token);
+        boolean background = "true".equalsIgnoreCase(request.getHeader(BACKGROUND_HEADER));
+        guard
+            .authenticate(access.accountId(), access.sessionId(), background)
+            .ifPresent(account -> {
+              SecurityContext context = SecurityContextHolder.createEmptyContext();
+              context.setAuthentication(new DmsAuthentication(account));
+              SecurityContextHolder.setContext(context);
+            });
+      } catch (DmsJwtCodec.InvalidTokenException ignored) {
+        // Anonymous: protected routes answer 401.
+      }
+    }
+    chain.doFilter(request, response);
+  }
+
+  private static String accessToken(HttpServletRequest request) {
+    Cookie[] cookies = request.getCookies();
+    if (cookies == null) {
+      return null;
+    }
+    for (Cookie cookie : cookies) {
+      if (AuthCookies.ACCESS.equals(cookie.getName()) && !cookie.getValue().isBlank()) {
+        return cookie.getValue();
+      }
+    }
+    return null;
+  }
+}

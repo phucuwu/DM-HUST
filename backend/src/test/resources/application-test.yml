@@ -2,3 +2,6 @@
 spring:
   liquibase:
     change-log: classpath:db/changelog/test-fixtures.xml
+
+# Test-only signing key (support/TestKeys.JWT_SIGNING_KEY); it signs nothing outside the tests.
+DMS_JWT_SIGNING_KEY: Rcd+d7PVi29THUQ/Ra6YnJB2ygBpHQB0XjUongUkMWo=
