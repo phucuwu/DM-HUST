@@ -38,8 +38,8 @@ import vn.edu.hust.dmhust.platform.audit.AuditedOperations;
  *       BOOTSTRAP_REJECTED} row is written in a new one (FND-39).
  * </ul>
  */
-// TRACE: US-S1-F02-001 AC-S1-F02-001-01 AC-S1-F02-001-02 AC-S1-F02-001-03 BR-AUTH-83 BR-AUTH-85
-// BR-AUTH-86
+// TRACE: US-S1-F02-001 AC-S1-F02-001-01 AC-S1-F02-001-02 AC-S1-F02-001-03
+// TRACE: US-S1-F02-001 BR-AUTH-83 BR-AUTH-85 BR-AUTH-86
 @Service
 public class BootstrapAdministrator {
 

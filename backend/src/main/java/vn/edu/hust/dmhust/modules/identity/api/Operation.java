@@ -1,0 +1,42 @@
+package vn.edu.hust.dmhust.modules.identity.api;
+
+/**
+ * The operations whose permission depends on the role, with their source. Operations not listed are
+ * either self-service (a student's own records, decided by ownership) or still without an approved
+ * grant ({@code access-control-matrix.md}, "Permissions still outside this reconciliation"); they
+ * are added here with their source when a feature implements them.
+ */
+public enum Operation {
+  // access-control-matrix.md, reconciled operation grants: Housing Manager
+  ROOM_CREATE,
+  ROOM_UPDATE_METADATA,
+  ROOM_CHANGE_STATUS,
+  ROOM_TYPE_CREATE,
+  ROOM_TYPE_EDIT,
+  ROOM_TYPE_REVISE_CAPACITY,
+  ROOM_TYPE_SCHEDULE_RENT,
+  ROOM_TYPE_CHANGE_ACTIVATION,
+  ROOM_SCHEDULE_TYPE_REASSIGNMENT,
+  // access-control-matrix.md: Accommodation Staff (Sprint 2 workflows)
+  ACCOMMODATION_APPLICATION_REVIEW,
+  ROOM_ALLOCATE,
+  CHECK_IN_RECORD,
+  CHECK_OUT_RECORD,
+  // 01-ba-decisions.md Q-08 (DEC-10), BQ-06, BQ-12: Housing Manager
+  BUILDING_MANAGE,
+  // 01-ba-decisions.md §4.2 (Q-13)
+  BUILDING_ROOM_DIRECTORY_READ,
+  ROOM_TYPE_DETAILS_READ,
+  CURRENT_RENT_READ,
+  RENT_HISTORY_READ,
+  CAPACITY_HISTORY_READ,
+  OCCUPANCY_DASHBOARD_READ,
+  ROOM_AUDIT_READ,
+  ACCOUNT_AUDIT_READ,
+  // 01-ba-decisions.md §4.3: every staff role (Finance and Maintenance see fewer fields)
+  STUDENT_SEARCH,
+  // DEC BQ-29b: Housing Manager
+  STUDENT_PROFILE_REVIEW,
+  // DEC BQ-27c: System Administrator
+  PASSWORD_RESET
+}

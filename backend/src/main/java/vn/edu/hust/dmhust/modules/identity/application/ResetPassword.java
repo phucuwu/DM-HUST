@@ -12,7 +12,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.server.ResponseStatusException;
 import vn.edu.hust.dmhust.modules.identity.api.CurrentAccount;
 import vn.edu.hust.dmhust.modules.identity.api.IdentityQueries;
-import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
+import vn.edu.hust.dmhust.modules.identity.api.Operation;
+import vn.edu.hust.dmhust.modules.identity.domain.OperationPermissions;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.IdentityStatements;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.PasswordHasher;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.web.IdentityErrorCode;
@@ -66,7 +67,8 @@ public class ResetPassword {
         identity
             .current()
             .orElseThrow(() -> new IdentityException(IdentityErrorCode.AUTH_REQUIRED));
-    if (!admin.hasRole(RoleCode.SYSTEM_ADMINISTRATOR) || admin.accountId().equals(targetId)) {
+    if (!OperationPermissions.allows(admin.roles(), Operation.PASSWORD_RESET)
+        || admin.accountId().equals(targetId)) {
       throw new IdentityException(IdentityErrorCode.FORBIDDEN);
     }
     String temporary = generator.generate();

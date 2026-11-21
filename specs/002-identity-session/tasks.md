@@ -513,7 +513,7 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
 
 ### Tests for User Story 5 ⚠️
 
-- [ ] T075 [P] [US5] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/domain/OperationPermissionsTest.java`:
+- [X] T075 [P] [US5] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/domain/OperationPermissionsTest.java`:
   - STUDENT has no staff or administrator operation [AC-S1-F02-005-01; BR-AUTH-04];
   - SYSTEM_ADMINISTRATOR alone has no room, room-type, building mutation, dashboard, rent-history or capacity-history permission [AC-S1-F02-005-03, 005-06];
   - ACCOMMODATION_STAFF alone cannot create rooms or types or change room status, and HOUSING_MANAGER can [AC-S1-F02-005-04];
@@ -522,13 +522,19 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
   - the role matrix of T075 over HTTP [AC-S1-F02-005-01, 005-03, 005-04, 005-05, 005-06];
   - student A requesting student B's profile gets 403 without B's data or existence, and A's own data is returned [AC-S1-F02-005-02; BR-AUTH-04].
   - **Run after those features exist.**
-- [ ] T077 [P] [US5] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/SecurityErrorBodyTest.java`:
+- [X] T077 [P] [US5] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/SecurityErrorBodyTest.java`:
   - 401 and 403 bodies are the agreed envelope with `code` and a generic message, with no stack trace, SQL, identifier or token [AC-S1-F02-005-07];
   - a Google-format or self-signed JWT in the cookie or an `Authorization` header gets 401 [AC-S1-F02-002-18].
 
 ### Implementation for User Story 5
 
-- [ ] T078 [US5] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/domain/OperationPermissions.java`: an immutable role-to-operation map from `backend/docs/ba/access-control-matrix.md` and `01-ba-decisions.md` §4.2, plus profile review for HOUSING_MANAGER (BQ-29b) and password reset for SYSTEM_ADMINISTRATOR. Expose `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/api/Permissions.java` for other modules' method-security checks. Marker: `// TRACE: US-S1-F02-005 AC-S1-F02-005-01 AC-S1-F02-005-03 AC-S1-F02-005-04 AC-S1-F02-005-05 BR-AUTH-04 BR-AUTH-49`.
+- [X] T078 [US5] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/domain/OperationPermissions.java`: an immutable role-to-operation map from `backend/docs/ba/access-control-matrix.md` and `01-ba-decisions.md` §4.2, plus profile review for HOUSING_MANAGER (BQ-29b) and password reset for SYSTEM_ADMINISTRATOR. Expose `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/api/Permissions.java` for other modules' method-security checks. Marker: `// TRACE: US-S1-F02-005 AC-S1-F02-005-01 AC-S1-F02-005-03 AC-S1-F02-005-04 AC-S1-F02-005-05 BR-AUTH-04 BR-AUTH-49`.
+
+> **T075, T077, T078 (2026-11-21).** `OperationPermissionsTest` (5), `SecurityErrorBodyTest` (2). **T076 stays open:** it needs the S1-F03, S1-F04 and S1-F05 endpoints, as the task says.
+>
+> - `identity.api.Operation` lists only operations with an approved grant, each with its source: the reconciled matrix, Q-08 (buildings: Housing Manager), §4.2 reads, §4.3 student search (every staff role), BQ-29b profile review and BQ-27c password reset. Account administration and other reads are deliberately absent until a feature brings their source ("Permissions still outside this reconciliation").
+> - `identity.api.Permissions` (`RolePermissions`) checks the current request's roles; `ReviewProfile` and `ResetPassword` now use the map instead of naming roles.
+> - `SecurityErrorBodyTest` also checks that a Google-shaped RS256 token, a self-signed HS256 token and an `Authorization: Bearer` header (even with a valid DMS token) all get 401: only the `access_token` cookie authenticates.
 
 ---
 

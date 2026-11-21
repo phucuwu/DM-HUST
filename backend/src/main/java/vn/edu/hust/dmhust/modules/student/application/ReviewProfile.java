@@ -14,6 +14,8 @@ import org.springframework.web.server.ResponseStatusException;
 import vn.edu.hust.dmhust.modules.identity.api.AccountDirectory;
 import vn.edu.hust.dmhust.modules.identity.api.CurrentAccount;
 import vn.edu.hust.dmhust.modules.identity.api.IdentityQueries;
+import vn.edu.hust.dmhust.modules.identity.api.Operation;
+import vn.edu.hust.dmhust.modules.identity.api.Permissions;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileStatus;
 import vn.edu.hust.dmhust.modules.student.infrastructure.persistence.StudentStatements;
 import vn.edu.hust.dmhust.modules.student.infrastructure.persistence.StudentStatements.ProfileRow;
@@ -30,10 +32,10 @@ import vn.edu.hust.dmhust.platform.audit.AuditRecorder;
 @Service
 public class ReviewProfile {
 
-  static final String REVIEWER_ROLE = "HOUSING_MANAGER";
   static final int REASON_MAX = 500;
 
   private final IdentityQueries identity;
+  private final Permissions permissions;
   private final AccountDirectory directory;
   private final StudentStatements statements;
   private final AuditRecorder audit;
@@ -42,12 +44,14 @@ public class ReviewProfile {
 
   public ReviewProfile(
       IdentityQueries identity,
+      Permissions permissions,
       AccountDirectory directory,
       StudentStatements statements,
       AuditRecorder audit,
       PlatformTransactionManager transactions,
       Clock clock) {
     this.identity = identity;
+    this.permissions = permissions;
     this.directory = directory;
     this.statements = statements;
     this.audit = audit;
@@ -82,9 +86,7 @@ public class ReviewProfile {
   /** The caller, who must hold the Housing Manager role. */
   CurrentAccount reviewer() {
     CurrentAccount account = identity.current().orElseThrow(ProfileErrors::notSignedIn);
-    if (!account.hasRole(REVIEWER_ROLE)) {
-      throw ProfileErrors.forbidden("Only a Housing Manager reviews student profiles");
-    }
+    permissions.require(Operation.STUDENT_PROFILE_REVIEW);
     return account;
   }
 
