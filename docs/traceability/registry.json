@@ -11439,6 +11439,18 @@
         "AC-S1-F01-005-03"
       ],
       "br_ids": []
+    },
+    {
+      "id": "DB-S1-F01-002",
+      "path": "backend/src/main/resources/db/changelog/db.changelog-master.xml",
+      "kind": "liquibase-master-changelog",
+      "ac_ids": [
+        "AC-S1-F01-007-01",
+        "AC-S1-F01-007-02",
+        "AC-S1-F01-007-03",
+        "AC-S1-F01-007-05"
+      ],
+      "br_ids": []
     }
   ],
   "design_links": [
@@ -11794,7 +11806,10 @@
         "AC-S1-F01-008-03",
         "AC-S1-F01-008-04",
         "AC-S1-F01-009-02",
-        "AC-S1-F01-009-04"
+        "AC-S1-F01-009-04",
+        "AC-S1-F01-007-01",
+        "AC-S1-F01-007-02",
+        "AC-S1-F01-007-03"
       ],
       "br_ids": []
     },
@@ -11824,6 +11839,38 @@
       "ac_ids": [
         "AC-S1-F01-009-01",
         "AC-S1-F01-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DELIVERY-S1-F01-008",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/architecture/ArchitectureRulesTest.java",
+      "kind": "architecture-rules (run in every build)",
+      "ac_ids": [
+        "AC-S1-F01-002-01",
+        "AC-S1-F01-002-02",
+        "AC-S1-F01-002-03",
+        "AC-S1-F01-002-04",
+        "AC-S1-F01-002-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DELIVERY-S1-F01-009",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/web/RoutingConventionTest.java",
+      "kind": "routing-convention-rule (run in every build)",
+      "ac_ids": [
+        "AC-S1-F01-003-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DELIVERY-S1-F01-010",
+      "path": "backend/src/main/resources/db/changelog/README.md",
+      "kind": "migration-rules",
+      "ac_ids": [
+        "AC-S1-F01-007-03",
+        "AC-S1-F01-007-05"
       ],
       "br_ids": []
     }
