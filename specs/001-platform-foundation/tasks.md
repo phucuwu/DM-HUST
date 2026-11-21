@@ -23,7 +23,7 @@ description: "Task list for S1-F01: backend foundation, reliable database bootst
 
 ## Entry gate
 
-- [ ] T001 Confirm the gates in `backend/docs/reviews/sprint1/04-design-gate.md` and `docs/traceability/registry.json`:
+- [X] T001 Confirm the gates in `backend/docs/reviews/sprint1/04-design-gate.md` and `docs/traceability/registry.json`:
   - S1-F01 is OPEN;
   - all 41 S1-F01 ACs are `ready` with an `approval_ref`;
   - this `tasks.md` has a `/speckit.analyze` report (Constitution VII; gate G5).
@@ -50,21 +50,21 @@ description: "Task list for S1-F01: backend foundation, reliable database bootst
 
 **Purpose**: An empty, formatted, buildable Maven project (research R1, R16).
 
-- [ ] T002 Create `backend/pom.xml`:
+- [X] T002 Create `backend/pom.xml`:
   - parent Spring Boot 3.5.x (pin the patch version);
   - `maven.compiler.release=21`;
   - dependencies: `spring-boot-starter-web`, `-security`, `-data-jpa`, `-validation` and `-actuator`; `liquibase-core`; `org.postgresql:postgresql`; springdoc-openapi webmvc UI (pinned, compatible with Boot 3.5);
   - test dependencies: `spring-boot-starter-test`, `spring-security-test`, `org.testcontainers:postgresql` and `junit-jupiter`, `com.tngtech.archunit:archunit-junit5` (pinned).
 
   Record each pinned version and licence in the PR description.
-- [ ] T003 Add the Maven Wrapper (`backend/mvnw`, `backend/mvnw.cmd`, `backend/.mvn/wrapper/maven-wrapper.properties`), pinned to a Maven 3.9.x release.
-- [ ] T004 Configure the plugins in `backend/pom.xml`:
+- [X] T003 Add the Maven Wrapper (`backend/mvnw`, `backend/mvnw.cmd`, `backend/.mvn/wrapper/maven-wrapper.properties`), pinned to a Maven 3.9.x release.
+- [X] T004 Configure the plugins in `backend/pom.xml`:
   - Spotless with google-java-format, `check` bound to `validate`;
   - Surefire for `**/*Test.java`;
   - Failsafe for `**/*IT.java` with `integration-test` and `verify` goals;
   - both set to fail when no tests run (verify the exact parameter names for the resolved 3.x versions; research R1).
-- [ ] T005 [P] Create `backend/src/main/java/vn/edu/hust/dmhust/DmsApplication.java` (Spring Boot entry point), and `package-info.java` files describing `vn.edu.hust.dmhust.platform` and `vn.edu.hust.dmhust.modules`.
-- [ ] T006 [P] Create `backend/.gitignore` (at least `target/`, `.env`, IDE folders) and add `backend/.env` to the repository-root `.gitignore`.
+- [X] T005 [P] Create `backend/src/main/java/vn/edu/hust/dmhust/DmsApplication.java` (Spring Boot entry point), and `package-info.java` files describing `vn.edu.hust.dmhust.platform` and `vn.edu.hust.dmhust.modules`.
+- [X] T006 [P] Create `backend/.gitignore` (at least `target/`, `.env`, IDE folders) and add `backend/.env` to the repository-root `.gitignore`.
 
 ---
 
@@ -72,15 +72,15 @@ description: "Task list for S1-F01: backend foundation, reliable database bootst
 
 **Purpose**: Profiles, a test database base class and an empty changelog, so every story can boot the application.
 
-- [ ] T007 Write `backend/src/test/java/vn/edu/hust/dmhust/support/PostgresIT.java`:
+- [X] T007 Write `backend/src/test/java/vn/edu/hust/dmhust/support/PostgresIT.java`:
   - an abstract base for integration tests;
   - one shared `PostgreSQLContainer` with the `postgres:17` image;
   - `@DynamicPropertySource` for `DB_URL`, `DB_USERNAME` and `DB_PASSWORD`;
   - active profile `test`.
 
   It must **not** catch or skip on Docker failure.
-- [ ] T008 Write `backend/src/test/java/vn/edu/hust/dmhust/ApplicationContextIT.java`, extending `PostgresIT`: the context starts. This is the first test, and it fails until T009–T011 exist.
-- [ ] T009 Create `backend/src/main/resources/application.yml` with:
+- [X] T008 Write `backend/src/test/java/vn/edu/hust/dmhust/ApplicationContextIT.java`, extending `PostgresIT`: the context starts. This is the first test, and it fails until T009–T011 exist.
+- [X] T009 Create `backend/src/main/resources/application.yml` with:
   - `spring.datasource.url: ${DB_URL}`, `username: ${DB_USERNAME}`, `password: ${DB_PASSWORD}` (no defaults);
   - `spring.jpa.hibernate.ddl-auto: validate`; `spring.jpa.open-in-view: false`;
   - `spring.liquibase.change-log: classpath:db/changelog/db.changelog-master.xml`;
@@ -92,21 +92,26 @@ description: "Task list for S1-F01: backend foundation, reliable database bootst
   - `management.endpoint.health.probes.enabled: true`;
   - `management.endpoint.health.group.readiness.include: readinessState,db`;
   - `spring.config.import: optional:file:.env[.properties]` (research R3; if this extension hint fails, document the fallback in quickstart).
-- [ ] T010 [P] Create the profile files:
+- [X] T010 [P] Create the profile files:
   - `backend/src/main/resources/application-local.yml`: `dms.docs.public: true`, CORS default `http://localhost:5173`, `dms.cookie.secure: false`;
   - `backend/src/main/resources/application-shared-dev.yml`: `dms.docs.public: true`;
   - `backend/src/test/resources/application-test.yml`.
 
   None of these files may contain a secret value.
-- [ ] T011 Create `backend/src/main/resources/db/changelog/db.changelog-master.xml`, including `platform/` changesets in order (empty until T050), and `backend/src/test/resources/db/changelog/test-fixtures.xml`, which includes the master changelog plus the test-only changesets (data-model.md).
+- [X] T011 Create `backend/src/main/resources/db/changelog/db.changelog-master.xml`, including `platform/` changesets in order (empty until T050), and `backend/src/test/resources/db/changelog/test-fixtures.xml`, which includes the master changelog plus the test-only changesets (data-model.md).
 
-- [ ] T012 [P] Create the shared HTTP test fixtures (test sources only), used by US9, US3 and US5:
+- [X] T012 [P] Create the shared HTTP test fixtures (test sources only), used by US9, US3 and US5:
   - `backend/src/test/java/vn/edu/hust/dmhust/fixture/FixtureItemController.java`, under `/api/fixtures/items`: GET paginated, GET by id, POST with validation, POST conflict, GET that throws;
   - `FixtureItem.java` entity;
   - the `fixture_item` changeset (`id`, `name`, `version`) in `backend/src/test/resources/db/changelog/test-fixtures.xml`;
   - `FixtureSecurityConfig.java`, providing a test-only authenticated principal.
 
 **Checkpoint**: `./mvnw verify` passes with T008 green.
+
+> **Implementation notes (2026-11-21).**
+> - The host JVM zone `Asia/Saigon` is rejected by PostgreSQL 17, so the JVM runs in UTC: test `argLine`, `spring-boot:run` arguments and `DmsApplication.main` (Constitution V).
+> - T012: the test principal is `FixtureSecurity.testUser()` (a MockMvc post-processor), not a security configuration. The fixture controller is registered only when `dms.test.fixtures.enabled=true`, so the OpenAPI emptiness test (T038) can boot without it.
+> - Verified: Surefire fails the build when no unit test exists (`No tests were executed!`).
 
 ---
 

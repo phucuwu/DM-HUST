@@ -1,0 +1,8 @@
+# Automated tests only. The database comes from Testcontainers (PostgresIT).
+spring:
+  liquibase:
+    change-log: classpath:db/changelog/test-fixtures.xml
+dms:
+  test:
+    fixtures:
+      enabled: true

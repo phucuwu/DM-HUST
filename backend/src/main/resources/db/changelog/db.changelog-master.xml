@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TRACE: US-S1-F01-007 AC-S1-F01-007-01 AC-S1-F01-007-02 AC-S1-F01-007-03
+     Append-only. Never edit or delete an applied changeset; corrections are new changesets. -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <includeAll path="platform/" relativeToChangelogFile="true" errorIfMissingOrEmpty="false"/>
+
+</databaseChangeLog>

@@ -1,0 +1,4 @@
+# Shared development hosting (deferred, BQ-14). No secret values here.
+dms:
+  docs:
+    public: true

@@ -1,0 +1,7 @@
+# Local secrets: never commit
+backend/.env
+.env
+
+# Python bytecode from the traceability tool
+__pycache__/
+*.pyc
