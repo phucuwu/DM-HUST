@@ -1,0 +1,101 @@
+package vn.edu.hust.dmhust.modules.identity.domain;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import vn.edu.hust.dmhust.modules.identity.api.Operation;
+
+/** The role-to-operation map against the reconciled matrix and the BA decisions (US-S1-F02-005). */
+class OperationPermissionsTest {
+
+  private static final Set<Operation> ROOM_AND_TYPE_MUTATIONS =
+      EnumSet.of(
+          Operation.ROOM_CREATE,
+          Operation.ROOM_UPDATE_METADATA,
+          Operation.ROOM_CHANGE_STATUS,
+          Operation.ROOM_TYPE_CREATE,
+          Operation.ROOM_TYPE_EDIT,
+          Operation.ROOM_TYPE_REVISE_CAPACITY,
+          Operation.ROOM_TYPE_SCHEDULE_RENT,
+          Operation.ROOM_TYPE_CHANGE_ACTIVATION,
+          Operation.ROOM_SCHEDULE_TYPE_REASSIGNMENT);
+
+  @Test
+  @Tag("AC-S1-F02-005-01")
+  void aStudentHoldsNoStaffOrAdministratorOperation() {
+    assertThat(OperationPermissions.of(RoleCode.STUDENT)).isEmpty();
+  }
+
+  @Test
+  @Tag("AC-S1-F02-005-03")
+  @Tag("AC-S1-F02-005-06")
+  void aSystemAdministratorAloneInheritsNoHousingOrAccommodationPermission() {
+    Set<Operation> admin = OperationPermissions.of(RoleCode.SYSTEM_ADMINISTRATOR);
+    assertThat(admin).doesNotContainAnyElementsOf(ROOM_AND_TYPE_MUTATIONS);
+    assertThat(admin)
+        .doesNotContain(
+            Operation.BUILDING_MANAGE,
+            Operation.OCCUPANCY_DASHBOARD_READ,
+            Operation.RENT_HISTORY_READ,
+            Operation.CAPACITY_HISTORY_READ,
+            Operation.STUDENT_PROFILE_REVIEW,
+            Operation.ROOM_ALLOCATE);
+    assertThat(admin)
+        .containsExactlyInAnyOrder(Operation.ACCOUNT_AUDIT_READ, Operation.PASSWORD_RESET);
+  }
+
+  @Test
+  @Tag("AC-S1-F02-005-04")
+  void accommodationStaffAloneCannotConfigureRoomsButAHousingManagerCan() {
+    Set<Operation> accommodation = OperationPermissions.of(RoleCode.ACCOMMODATION_STAFF);
+    assertThat(accommodation)
+        .doesNotContain(
+            Operation.ROOM_CREATE, Operation.ROOM_TYPE_CREATE, Operation.ROOM_CHANGE_STATUS);
+    assertThat(OperationPermissions.of(RoleCode.HOUSING_MANAGER))
+        .containsAll(ROOM_AND_TYPE_MUTATIONS)
+        .contains(Operation.BUILDING_MANAGE)
+        .doesNotContain(Operation.ROOM_ALLOCATE, Operation.CHECK_IN_RECORD);
+  }
+
+  @Test
+  @Tag("AC-S1-F02-005-05")
+  void combinedRolesHaveTheUnion() {
+    Set<Operation> both =
+        OperationPermissions.union(List.of(RoleCode.HOUSING_MANAGER, RoleCode.ACCOMMODATION_STAFF));
+    Set<Operation> expected = EnumSet.noneOf(Operation.class);
+    expected.addAll(OperationPermissions.of(RoleCode.HOUSING_MANAGER));
+    expected.addAll(OperationPermissions.of(RoleCode.ACCOMMODATION_STAFF));
+    assertThat(both).isEqualTo(expected);
+    assertThat(both).contains(Operation.ROOM_CREATE, Operation.ROOM_ALLOCATE);
+  }
+
+  @Test
+  @Tag("AC-S1-F02-005-06")
+  void theReadGrantsFollowSection42() {
+    assertThat(holders(Operation.RENT_HISTORY_READ))
+        .containsExactlyInAnyOrder(RoleCode.HOUSING_MANAGER, RoleCode.FINANCE_STAFF);
+    assertThat(holders(Operation.CAPACITY_HISTORY_READ)).containsExactly(RoleCode.HOUSING_MANAGER);
+    assertThat(holders(Operation.OCCUPANCY_DASHBOARD_READ))
+        .containsExactlyInAnyOrder(RoleCode.HOUSING_MANAGER, RoleCode.ACCOMMODATION_STAFF);
+    assertThat(holders(Operation.BUILDING_ROOM_DIRECTORY_READ))
+        .containsExactlyInAnyOrder(
+            RoleCode.HOUSING_MANAGER,
+            RoleCode.ACCOMMODATION_STAFF,
+            RoleCode.FINANCE_STAFF,
+            RoleCode.MAINTENANCE_STAFF);
+    assertThat(holders(Operation.ACCOUNT_AUDIT_READ))
+        .containsExactly(RoleCode.SYSTEM_ADMINISTRATOR);
+    assertThat(holders(Operation.STUDENT_PROFILE_REVIEW)).containsExactly(RoleCode.HOUSING_MANAGER);
+    assertThat(holders(Operation.PASSWORD_RESET)).containsExactly(RoleCode.SYSTEM_ADMINISTRATOR);
+  }
+
+  private static List<RoleCode> holders(Operation operation) {
+    return EnumSet.allOf(RoleCode.class).stream()
+        .filter(role -> OperationPermissions.of(role).contains(operation))
+        .toList();
+  }
+}

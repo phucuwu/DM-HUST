@@ -40,6 +40,8 @@ public final class AppRunner {
   public static ConfigurableApplicationContext startWeb(Map<String, String> props, String profile) {
     Map<String, String> all = new LinkedHashMap<>(props);
     all.put("server.port", "0");
+    // A web application needs a signing key (S1-F02); a test may pass its own.
+    all.putIfAbsent("DMS_JWT_SIGNING_KEY", TestKeys.randomJwtKey());
     return run(WebApplicationType.SERVLET, all, profile);
   }
 

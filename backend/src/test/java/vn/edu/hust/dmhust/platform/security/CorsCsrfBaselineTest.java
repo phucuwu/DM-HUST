@@ -29,7 +29,9 @@ import vn.edu.hust.probe.ProbeController;
  * An allowlist is configured, so the test proves that a listed origin does not open the door to an
  * unlisted one.
  */
-@WebMvcTest(properties = "dms.cors.allowed-origins=http://localhost:5173")
+@WebMvcTest(
+    controllers = ProbeController.class,
+    properties = "dms.cors.allowed-origins=http://localhost:5173")
 @Import({PlatformSecurityConfig.class, ProbeController.class})
 class CorsCsrfBaselineTest {
 

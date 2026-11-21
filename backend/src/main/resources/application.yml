@@ -30,6 +30,14 @@ dms:
     allowed-origins: ${DMS_CORS_ALLOWED_ORIGINS:}
   cookie:
     secure: ${DMS_COOKIE_SECURE:true}
+    # Shared parent domain once hosting exists (BQ-14); empty means host-only cookies.
+    domain: ${DMS_COOKIE_DOMAIN:}
+  # Registrations per source address and window (research B5, DEC BQ-35). X-Forwarded-For counts
+  # only when the direct peer is one of the trusted proxies (comma-separated exact addresses).
+  registration:
+    rate-limit: ${DMS_REGISTRATION_RATE_LIMIT:10}
+    rate-window: ${DMS_REGISTRATION_RATE_WINDOW:PT1H}
+    trusted-proxies: ${DMS_TRUSTED_PROXIES:}
 
 springdoc:
   api-docs:

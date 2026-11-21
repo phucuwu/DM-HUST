@@ -10,8 +10,15 @@ import org.testcontainers.containers.PostgreSQLContainer;
 /** One PostgreSQL 17 container for the whole test run, plus fresh empty databases on demand. */
 public final class SharedPostgres {
 
+  /**
+   * Every cached Spring test context keeps its own connection pool open, so the default limit of
+   * 100 connections runs out as test contexts multiply; fsync stays off as Testcontainers' default.
+   */
   public static final PostgreSQLContainer<?> CONTAINER =
-      new PostgreSQLContainer<>("postgres:17").withDatabaseName("dms").withUsername("dms");
+      new PostgreSQLContainer<>("postgres:17")
+          .withDatabaseName("dms")
+          .withUsername("dms")
+          .withCommand("postgres", "-c", "fsync=off", "-c", "max_connections=300");
 
   static {
     CONTAINER.start();

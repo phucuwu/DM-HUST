@@ -14,6 +14,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.images.builder.ImageFromDockerfile;
 import vn.edu.hust.dmhust.support.Http;
+import vn.edu.hust.dmhust.support.TestKeys;
 
 /**
  * AC-S1-F01-010-01: the documented image, built from {@code backend/Dockerfile}, runs as a non-root
@@ -43,6 +44,7 @@ class ContainerImageIT {
               .withEnv("DB_URL", "jdbc:postgresql://db:5432/dms")
               .withEnv("DB_USERNAME", database.getUsername())
               .withEnv("DB_PASSWORD", database.getPassword())
+              .withEnv("DMS_JWT_SIGNING_KEY", TestKeys.randomJwtKey())
               .withExposedPorts(8080)
               .waitingFor(
                   Wait.forHttp("/actuator/health/readiness")

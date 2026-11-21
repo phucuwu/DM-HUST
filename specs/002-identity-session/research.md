@@ -160,7 +160,8 @@ SD-01 and SD-02 concern the Google flow, which is Sprint 2 (BQ-30). They are not
 
 - **Decision** (revised 2026-11-21 after analysis finding A1).
   - **While locked** (`locked_until > now`): the attempt is refused with the generic 401, after the dummy hash (B3). The counter is **not** incremented and the lock is **not** extended.
-  - **Wrong password while open:** one conditional statement, `UPDATE user_account SET failed_login_count = CASE WHEN locked_until IS NOT NULL AND locked_until <= :now THEN 1 ELSE failed_login_count + 1 END, locked_until = CASE WHEN (CASE WHEN locked_until IS NOT NULL AND locked_until <= :now THEN 1 ELSE failed_login_count + 1 END) >= 5 AND (locked_until IS NULL OR locked_until <= :now) THEN :now + interval '15 minutes' ELSE locked_until END WHERE id = :id RETURNING failed_login_count, locked_until`.
+  - **Wrong password while open:** one conditional statement, `UPDATE user_account SET failed_login_count = CASE WHEN locked_until IS NOT NULL AND locked_until <= :now THEN 1 ELSE failed_login_count + 1 END, locked_until = CASE WHEN (CASE WHEN locked_until IS NOT NULL AND locked_until <= :now THEN 1 ELSE failed_login_count + 1 END) >= 5 AND (locked_until IS NULL OR locked_until <= :now) THEN :now + interval '15 minutes' WHEN locked_until IS NOT NULL AND locked_until <= :now THEN NULL ELSE locked_until END WHERE id = :id RETURNING failed_login_count, locked_until`.
+  - **Corrected 2026-11-21 (T012).** The first version ended with `ELSE locked_until END`, which kept an expired `locked_until`. Every later failure then looked like "the first after a lock" again, reset the count to 1, and the account could never be locked a second time. `LockoutPolicyTest.afterTheLockExpiresTheCountStartsAgain` found it. The first failure after an expired lock now also clears `locked_until`.
   - The first failure after a lock has expired starts a new count at 1, so "five consecutive failures" always means five since the last success or the last lock.
   - **Success:** the count is reset to 0 and `locked_until` to NULL.
 - **Boundary.** The lock covers `[T, T+15 min)`. The instant `T+15:00` is unlocked.
@@ -247,6 +248,18 @@ SD-01 and SD-02 concern the Google flow, which is Sprint 2 (BQ-30). They are not
 | Secret leakage | A log-capture appender plus a scan of audit rows and response bodies | Sentinel passwords, hashes and tokens never appear (AC-S1-F02-009-02) |
 
 Every test method carries `@Tag("AC-…")` and its `@Tag("BR-…")` tags (Constitution IX).
+
+### B13. Verification of the UNVERIFIED facts (T005, 2026-11-21)
+
+Checked against the versions the build resolves (Spring Boot 3.5.16 BOM: Spring Security 6.5.11, Nimbus JOSE + JWT 9.37.4; Bouncy Castle 1.86 pinned). Library facts were read from the resolved JARs themselves (`javap`), which is more exact than prose documentation for a given patch version.
+
+| Fact | Outcome | Evidence |
+| --- | --- | --- |
+| `Argon2PasswordEncoder` needs Bouncy Castle | **Confirmed.** It calls `org.bouncycastle.crypto.generators.Argon2BytesGenerator` and `org.bouncycastle.crypto.params.Argon2Parameters`. | `spring-security-crypto-6.5.11.jar`; API: https://docs.spring.io/spring-security/reference/6.5/features/authentication/password-storage.html#authentication-password-storage-argon2 |
+| Its defaults meet the OWASP minimum | **No.** `defaultsForSpringSecurity_v5_8()` is salt 16 B, hash 32 B, parallelism 1, memory 16,384 KiB (16 MiB), iterations 2. Use the constructor `(16, 32, 1, 19456, 2)`. | same JAR |
+| OWASP Argon2id minimum | **Confirmed:** "a minimum configuration of 19 MiB of memory, an iteration count of 2, and 1 degree of parallelism" (`m=19456, t=2, p=1`). B1 stands. | https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html |
+| Spring Security 6.5 has no `csrf.spa()` | **Confirmed.** `CsrfConfigurer` 6.5.11 has no `spa` method; `CsrfTokenRequestAttributeHandler` and `XorCsrfTokenRequestAttributeHandler` exist, so the S1-F01 `SpaCsrfTokenRequestHandler` is the right mechanism. | `spring-security-config-6.5.11.jar`, `spring-security-web-6.5.11.jar`; https://docs.spring.io/spring-security/reference/6.5/servlet/exploits/csrf.html#csrf-integration-javascript-spa |
+| Nimbus HS256 with `kid` | **Confirmed, with a constraint.** `NimbusJwtDecoder.withSecretKey(SecretKey)` takes one key only, so it cannot pick between the current and the previous key. Rotation needs `new NimbusJwtDecoder(JWTProcessor)` with a `DefaultJWTProcessor` whose `JWSVerificationKeySelector` allows only `HS256` over an `ImmutableJWKSet` of `OctetSequenceKey`s with `kid`. Signing uses `new NimbusJwtEncoder(JWKSource)`, which goes through `DefaultJWSSignerFactory` and supports octet keys (`MACSigner`). | `spring-security-oauth2-jose-6.5.11.jar`, `nimbus-jose-jwt-9.37.4.jar`; https://docs.spring.io/spring-security/reference/6.5/servlet/oauth2/resource-server/jwt.html |
 
 ## Part C: Unknowns resolved
 

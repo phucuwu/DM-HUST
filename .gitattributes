@@ -2,3 +2,6 @@
 backend/mvnw text eol=lf
 *.sh text eol=lf
 *.cmd text eol=crlf
+
+# The digest recorded in common-passwords.LICENSE.md must hold on every checkout
+backend/src/main/resources/security/common-passwords.txt text eol=lf
