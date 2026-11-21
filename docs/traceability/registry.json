@@ -4583,11 +4583,11 @@
       "id": "AC-S1-F01-003-05",
       "story_id": "US-S1-F01-003",
       "kind": "security",
-      "given_when_then": "Given the bootstrap security policy, When an unauthenticated client calls any `/api` route with any method, including with HTTP Basic credentials or a form-login style post, Then the response is 401. No built-in login mechanism, generated default user or generated password exists. The JSON body of this 401 is OPEN until the authentication contract (S1-F02).",
+      "given_when_then": "Given the bootstrap security policy, When an unauthenticated client calls any `/api` route with any method, including with HTTP Basic credentials or a form-login style post, Then the response is 401, or 403 `CSRF_INVALID` for a state-changing request (POST, PUT, PATCH or DELETE) without a CSRF token. No built-in login mechanism, generated default user or generated password exists. The JSON body of this 401 is OPEN until the authentication contract (S1-F02).",
       "status": "ready",
       "basis": "TECHNICAL",
       "br_ids": [],
-      "approval_ref": "backend/docs/reviews/sprint1/05-approval-record.md item 9 (\"Tất cả đều ok\", relayed 2026-11-21)",
+      "approval_ref": "backend/docs/reviews/sprint1/05-approval-record.md item 9 (\"Tất cả đều ok\", relayed 2026-11-21); wording amended per backend/docs/reviews/sprint1/06-approval-record.md Q2 (2026-11-21)",
       "design_findings": [],
       "source_refs": [
         {
