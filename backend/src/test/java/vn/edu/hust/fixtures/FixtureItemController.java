@@ -1,4 +1,4 @@
-package vn.edu.hust.dmhust.fixture;
+package vn.edu.hust.fixtures;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -6,7 +6,6 @@ import jakarta.validation.constraints.Size;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -18,12 +17,11 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 /**
- * Test-only endpoints that exercise the shared HTTP conventions. Registered only when {@code
- * dms.test.fixtures.enabled=true}, so the OpenAPI emptiness test can boot without them.
+ * Test-only endpoints that exercise the shared HTTP conventions. Registered only by tests that
+ * import {@link FixtureConfig}, so the OpenAPI emptiness test boots without them.
  */
 @RestController
 @RequestMapping("/api/fixtures/items")
-@ConditionalOnProperty(name = "dms.test.fixtures.enabled", havingValue = "true")
 public class FixtureItemController {
 
   public record CreateItem(@NotBlank @Size(max = 200) String name) {}

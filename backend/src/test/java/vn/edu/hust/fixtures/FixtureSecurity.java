@@ -1,4 +1,4 @@
-package vn.edu.hust.dmhust.fixture;
+package vn.edu.hust.fixtures;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 

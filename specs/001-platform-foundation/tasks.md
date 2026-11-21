@@ -110,7 +110,7 @@ description: "Task list for S1-F01: backend foundation, reliable database bootst
 
 > **Implementation notes (2026-11-21).**
 > - The host JVM zone `Asia/Saigon` is rejected by PostgreSQL 17, so the JVM runs in UTC: test `argLine`, `spring-boot:run` arguments and `DmsApplication.main` (Constitution V).
-> - T012: the test principal is `FixtureSecurity.testUser()` (a MockMvc post-processor), not a security configuration. The fixture controller is registered only when `dms.test.fixtures.enabled=true`, so the OpenAPI emptiness test (T038) can boot without it.
+> - T012: the test principal is `FixtureSecurity.testUser()` (a MockMvc post-processor), not a security configuration. The fixtures live in `vn.edu.hust.fixtures`, outside the scanned `vn.edu.hust.dmhust` package, and a test loads them with `@Import(FixtureConfig.class)`. Contexts that do not import them (the OpenAPI emptiness test T038, every non-test profile) never see the fixture entity or controller. The `fixture_item` table comes from the test-only changelog `src/test/resources/db/changelog/test-fixtures.xml`.
 > - Verified: Surefire fails the build when no unit test exists (`No tests were executed!`).
 
 ---
@@ -190,22 +190,22 @@ description: "Task list for S1-F01: backend foundation, reliable database bootst
 
 ### Tests
 
-- [ ] T022 [P] [US9] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/config/StartupFailureIT.java`:
+- [X] T022 [P] [US9] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/config/StartupFailureIT.java`:
   - wrong `DB_PASSWORD` makes the context fail to start with a database connection error, and the password value appears in no captured log line [AC-S1-F01-009-02];
   - unset `DB_PASSWORD` makes it fail on an unresolved placeholder that names the variable [AC-S1-F01-009-02].
-- [ ] T023 [P] [US9] Write `backend/src/test/java/vn/edu/hust/dmhust/hygiene/RepositoryHygieneTest.java`. It fails when:
+- [X] T023 [P] [US9] Write `backend/src/test/java/vn/edu/hust/dmhust/hygiene/RepositoryHygieneTest.java`. It fails when:
   - `git ls-files` lists any `.env` file;
   - `backend/.env.example` has a value that is neither empty nor of the form `<…>`;
   - any `application*.yml` gives `DB_PASSWORD`, `DB_USERNAME` or a `DMS_*` secret a `${NAME:default}` default;
   - any profile sets `ddl-auto` other than `validate`.
 
   Tags: AC-S1-F01-009-03.
-- [ ] T024 [P] [US9] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/config/SecretLeakIT.java`:
+- [X] T024 [P] [US9] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/config/SecretLeakIT.java`:
   - with sentinel values for `DB_USERNAME` and `DB_PASSWORD` (the secrets S1-F01 actually reads), start the app, call a fixture success endpoint and a fixture endpoint that throws, and capture logs at DEBUG for `org.springframework`, `org.hibernate` and `vn.edu.hust`;
   - assert no sentinel appears in any log line or response body.
 
   Tags: AC-S1-F01-009-04.
-- [ ] T025 [P] [US9] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/config/CleanSetupIT.java`:
+- [X] T025 [P] [US9] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/config/CleanSetupIT.java`:
   - parse `backend/.env.example`; build the environment from it, replacing placeholders with the Testcontainers database values;
   - start the application with profile `local` and only that environment; readiness reports UP;
   - stop it, start a second time with the same environment; readiness again reports UP and zero changesets are applied;
@@ -215,8 +215,14 @@ description: "Task list for S1-F01: backend foundation, reliable database bootst
 
 ### Implementation
 
-- [ ] T026 [US9] Create `backend/.env.example` with every variable in `contracts/configuration.md`. Secrets get an empty value or `<placeholder>`; non-secrets get their documented default.
-- [ ] T027 [US9] Write the developer setup section in `backend/README.md`: copy `.env.example`, start Compose, run with `SPRING_PROFILES_ACTIVE=local`, and check readiness. These are the exact quickstart §2 steps 1–4 (AC-S1-F01-009-01).
+- [X] T026 [US9] Create `backend/.env.example` with every variable in `contracts/configuration.md`. Secrets get an empty value or `<placeholder>`; non-secrets get their documented default.
+- [X] T027 [US9] Write the developer setup section in `backend/README.md`: copy `.env.example`, start Compose, run with `SPRING_PROFILES_ACTIVE=local`, and check readiness. These are the exact quickstart §2 steps 1–4 (AC-S1-F01-009-01).
+
+> **Implementation notes (US9)**
+>
+> - T022: Spring resolves an unset `${DB_PASSWORD}` to the literal text, so startup failed with a generic authentication error that did not name the variable. `platform/config/RequiredSettingsCheck` (a `BeanFactoryPostProcessor`, run before any datasource bean) now stops startup with `Missing required setting(s) DB_PASSWORD…`. It names variables, never values. An `EnvironmentPostProcessor` was tried first and rejected: it runs before `@DynamicPropertySource` values exist, so it broke every `@SpringBootTest`.
+> - T024: the first run failed honestly. At DEBUG, `com.zaxxer.hikari.HikariConfig`, `liquibase.database` and `liquibase.configuration` print the database user name, which `contracts/configuration.md` classifies as a secret. `application.yml` now pins those three loggers at INFO, so a global DEBUG level cannot leak it. The test runs with `logging.level.root=DEBUG`, stricter than the packages the task lists. Residual risk: an operator who sets one of those three loggers to DEBUG by name will see the user name; the password was never logged.
+> - T024: fixtures moved out of the scanned package (see the T012 note); before the move the fixture entity broke `ddl-auto: validate` in non-test profiles.
 
 ---
 

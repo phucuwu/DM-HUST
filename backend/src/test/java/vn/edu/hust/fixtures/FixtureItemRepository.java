@@ -1,4 +1,4 @@
-package vn.edu.hust.dmhust.fixture;
+package vn.edu.hust.fixtures;
 
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;

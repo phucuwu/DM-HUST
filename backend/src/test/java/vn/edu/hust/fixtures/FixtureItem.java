@@ -1,4 +1,4 @@
-package vn.edu.hust.dmhust.fixture;
+package vn.edu.hust.fixtures;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
