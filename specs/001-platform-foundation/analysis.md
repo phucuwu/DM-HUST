@@ -16,7 +16,7 @@
 | I1 | Wrong reference | MEDIUM | T020 named T029 as the creator of `RepositoryHygieneTest` | **Fixed** (now T021, pointing to T023 after renumbering) |
 | I2 | Inconsistency | MEDIUM | The data model claimed every `audit_event` length came from A-5 | **Fixed**: `event_type` 100, `target_type` 50 and `target_id` 100 are labelled `[ENG]`; **to confirm** (below) |
 | U1 | Coverage | MEDIUM | The "migration fails halfway" edge case had no test | **Fixed**: a case added to `MigrationIT` (T019) |
-| U2 | Test design | MEDIUM | `HealthProbeIT` would pause the shared database container and disturb other tests | **Fixed**: the test uses its own container (T028) |
+| U2 | Test design | MEDIUM | `HealthProbeIT` would pause the shared database container and disturb other tests | **Fixed**: the test uses its own container (T029) |
 | U3 | Dependency | MEDIUM | The P1 leak test depended on a P2 fixture task | **Fixed**: the shared fixtures moved to Phase 2 (T012) |
 | D1 | Constitution VII | MEDIUM | No saved analysis report for G5 | **Fixed**: this file |
 | I3 | Wording | LOW | AC-S1-F01-003-07 still mentions the open list OI-1, now resolved | Open (no effect: T038 asserts that no field is PROVISIONAL) |
