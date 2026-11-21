@@ -190,6 +190,17 @@ The answered document is kept verbatim as [07-approval-record.md](07-approval-re
 | D-4 Student Profile Management processes | "Hãy gợi ý cho chúng tôi quy trình cho các việc trên" | The BA asks the team to propose the processes. Proposal in §4.11, sent for approval as `ask9.md`. | **PROPOSAL pending** |
 | D-5 Duplicate AC | "A" | AC-S1-F03-002-02 superseded by AC-S1-F02-013-08 | **CONFIRMED** |
 
+### 2.10 Student Profile Management processes (2026-11-21, `ask9.md`)
+
+The answered document is kept verbatim as [08-approval-record.md](08-approval-record.md). Approver: "PO xác nhận".
+
+| Item | Answer (verbatim) | Effect | Status |
+| --- | --- | --- | --- |
+| P-1 Correction request | "A" | §4.11 P-1 as proposed; reviewed by a System Administrator | **APPROVED** |
+| P-2 Own change history | "A" | §4.11 P-2 as proposed; actor shown by role only | **APPROVED** |
+| P-3 Notice of administrator changes | "A" | Home notice in Sprint 1; in-app and email notices in Sprint 2 | **APPROVED** |
+| P-4 Sprint placement | "B" | **P-1 is also built in Sprint 1**, together with P-2 and the Sprint 1 part of P-3. Only the Sprint 2 notices stay in Sprint 2. | **APPROVED** |
+
 ## 3 Research: CSRF, CORS and Google SSO (delegated in Q-03 and Q-16)
 
 All checks were made on 2026-11-20 and 2026-11-21 against official sources.
@@ -440,9 +451,9 @@ Built on BQ-25–BQ-30. Items marked *proposal* need confirmation; the rest rest
 | Google linking (Sprint 2) | A signed-in user links a personal Google account from the profile page. The Google email need not match. (`iss`, `sub`) is unique across accounts. Users cannot unlink (BQ-28). Google sign-in works only for linked identities and never creates an account (BR-AUTH-88). |
 | Audit | Registration, sign-in lockout, password change, administrator reset, profile submission, approval and rejection, and (Sprint 2) linking are audited |
 
-### 4.11 Student Profile Management processes (proposal for D-4, `ask9.md`)
+### 4.11 Student Profile Management processes (approved 2026-11-21, §2.10)
 
-Requested by the BA in D-4 ("Hãy gợi ý cho chúng tôi quy trình cho các việc trên"). **Proposal only**; nothing here is built until approved. It fills GAP-AUTH-07 without assigning text to the missing BR-AUTH-147–174.
+Requested by the BA in D-4 ("Hãy gợi ý cho chúng tôi quy trình cho các việc trên"). **Approved by the PO** (§2.10), with P-1 moved into Sprint 1 (P-4 B). It fills GAP-AUTH-07 without assigning text to the missing BR-AUTH-147–174.
 
 **P-1 Correction request (student asks the administrator to correct a field).**
 
@@ -463,7 +474,7 @@ Requested by the BA in D-4 ("Hãy gợi ý cho chúng tôi quy trình cho các v
 - Sprint 1: the student home shows "Your profile was changed by an administrator on <date>" until the student opens the change history.
 - Sprint 2: in-app notifications (WBS 2.08) and, once an email service exists, an email.
 
-**Proposed sprint placement:** P-2 and the Sprint 1 part of P-3 in Sprint 1 (read-only, no new table); P-1 and notifications in Sprint 2.
+**Sprint placement (P-4 B):** P-1, P-2 and the Sprint 1 part of P-3 in Sprint 1; in-app and email notices in Sprint 2.
 
 ## 5 Accepted risks and exceptions
 

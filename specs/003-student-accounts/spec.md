@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-21
 
-**Status**: Approved by the PO on 2026-11-21 (`backend/docs/reviews/sprint1/07-approval-record.md`, D-1f). ACs are `ready`, `blocked` (AC-S1-F03-007-02, waiting on the D-4 process proposal) or `superseded`.
+**Status**: Approved by the PO on 2026-11-21 (`backend/docs/reviews/sprint1/07-approval-record.md`, D-1f), revised the same day with US-S1-F03-008 to 010 from the approved processes (`08-approval-record.md`). The 33 earlier ACs are `ready`. The 18 new ACs are `draft` until their wording is approved (D-6); one more (AC-S1-F03-010-04) is `deferred`.
 
 **Input**: User description: "Specify feature S1-F03, Student provisioning-compatible profile and safe self-service/admin viewing." The brief's title assumed administrator provisioning; the current sources replace it (see CF-F03-1), so this spec covers what remains of S1-F03 once accounts and profiles are created by S1-F02.
 
@@ -320,6 +320,116 @@ An approved student's home shows their own profile summary and their room situat
 
 ---
 
+### US-S1-F03-008 - Student correction request (Priority: P2)
+
+An approved student who finds a wrong value in a field only an administrator may change asks for a correction, with a reason. A System Administrator accepts or refuses it, and the student sees the outcome.
+
+**Why this priority**: Approved by the PO for Sprint 1 (DEC §2.10, P-1 A, P-4 B). It fills part of GAP-AUTH-07 without assigning text to BR-AUTH-147–174. Sources: DEC §4.11 P-1; `08-approval-record.md` P-1; AUTH4 §10.5; BR-AUTH-160.
+
+**Independent Test**: An approved student submits a request for name and email; a second submission is refused; an administrator rejects, the student resubmits, an administrator approves; one approval fails on a taken email.
+
+**Acceptance Scenarios**:
+
+##### AC-S1-F03-008-01 (positive · DECISION)
+
+**Given** a student with an APPROVED profile and no open request, **When** they submit a request naming one or more of full name, email, faculty, academic program, enrollment status and gender, a proposed value for each, and a reason, **Then** an Open request is stored and audited, and the profile itself is unchanged.
+
+##### AC-S1-F03-008-02 (negative · BR)
+
+**Given** an approved student, **When** a request names the Student ID or the phone number, names no field, has no reason, or proposes a value that breaks the field's rules (length A-5, allowed values A-4, email format), **Then** it is rejected, each problem is identified, and nothing is stored. The Student ID is corrected only by exceptional handling outside normal workflows. (BR-AUTH-160; DEC §4.11 P-1)
+
+##### AC-S1-F03-008-03 (concurrency · DECISION)
+
+**Given** a student with no open request, **When** two requests are submitted at the same moment, **Then** exactly one is stored as Open and the other is rejected; **and Given** an Open request exists, **When** the student submits another, **Then** it is rejected. (DEC §4.11 P-1 "At most one open request per student")
+
+##### AC-S1-F03-008-04 (security · DECISION)
+
+**Given** a student whose profile is not submitted, PENDING or REJECTED, **When** they submit a correction request, **Then** 403; before approval the student edits the profile directly. (AUTH4 §10.4 BR-AUTH-195)
+
+##### AC-S1-F03-008-05 (positive · DECISION)
+
+**Given** Open requests from several students, **When** a System Administrator opens the request list, **Then** the Open requests are listed oldest first and paginated; any other role gets 403. (DEC §4.11 P-1 step 3)
+
+##### AC-S1-F03-008-06 (positive · DECISION)
+
+**Given** an Open request, **When** a System Administrator approves it, **Then** the proposed values are applied through the administrator correction rules (AC-S1-F03-002-03, 002-05), the request becomes Approved, both the request decision and the profile change are audited, and the student sees the new state. (DEC §4.11 P-1 step 4)
+
+##### AC-S1-F03-008-07 (negative · BR)
+
+**Given** an Open request proposing an email that another account now uses, **When** a System Administrator approves it, **Then** no value of the request is applied, the request stays Open, and the administrator sees why. (BR-AUTH-143, 144, 146; DEC §4.11 P-1 step 4)
+
+##### AC-S1-F03-008-08 (negative · DECISION)
+
+**Given** an Open request, **When** a System Administrator rejects it without a reason, **Then** the rejection is refused; **When** with a reason, **Then** the request becomes Rejected, the student sees the reason, and the student may submit a new request. (DEC §4.11 P-1 step 3, 5)
+
+##### AC-S1-F03-008-09 (security · BR)
+
+**Given** students A and B with requests, **When** A views requests, **Then** A sees only A's requests and no operation available to A takes another student's request identifier; **and** a staff role other than System Administrator that tries to decide a request gets 403. (BR-AUTH-04)
+
+##### AC-S1-F03-008-10 (concurrency · DECISION)
+
+**Given** an Open request, **When** two System Administrators decide it at the same moment, **Then** exactly one decision takes effect and the other is refused as a state conflict.
+
+---
+
+### US-S1-F03-009 - Own change history (Priority: P2)
+
+A student sees what changed in their profile, when, and by which role, without ever learning which staff member made the change.
+
+**Why this priority**: Approved for Sprint 1 (DEC §2.10, P-2 A). Sources: DEC §4.11 P-2; `08-approval-record.md` P-2.
+
+**Independent Test**: Submit, reject, resubmit and approve a profile, correct it as an administrator, update the phone, and file a correction request; read the history and compare it with the audit trail.
+
+**Acceptance Scenarios**:
+
+##### AC-S1-F03-009-01 (positive · DECISION)
+
+**Given** a student whose profile has been submitted, reviewed, corrected and updated, **When** they open their change history, **Then** they see, newest first, every submission, approval or rejection (with its reason), administrator correction, own phone update, correction request and request decision, each with time, field, old and new value, and the role of the person who made it at that time. (DEC §4.11 P-2)
+
+##### AC-S1-F03-009-02 (security · DECISION)
+
+**Given** changes made by staff, **When** the student reads the history, **Then** no staff name, email or account identifier appears; only the role (Student, Housing Manager, System Administrator). (DEC §4.11 P-2 "by role only")
+
+##### AC-S1-F03-009-03 (negative · DECISION)
+
+**Given** the account has failed sign-ins, a lockout, a password change or reset, or session revocations, **When** the student reads the history, **Then** none of these appears. (DEC §4.11 P-2 "credentials and security events are not shown")
+
+##### AC-S1-F03-009-04 (security · BR)
+
+**Given** students A and B, **When** A reads the history, including with B's identifier added as a parameter, **Then** only A's entries appear. (BR-AUTH-04)
+
+##### AC-S1-F03-009-05 (boundary · DECISION)
+
+**Given** a registered student who has not submitted a profile, **When** they open the history, **Then** it is empty, not an error. Students in any profile state may read their own history, as part of viewing their own profile (AUTH4 BR-AUTH-195).
+
+---
+
+### US-S1-F03-010 - Notice of administrator changes (Priority: P3)
+
+A student notices when an administrator has changed their profile.
+
+**Why this priority**: Approved (DEC §2.10, P-3 A). Sprint 1 uses a home notice; real notifications wait for WBS 2.08.
+
+**Acceptance Scenarios**:
+
+##### AC-S1-F03-010-01 (positive · DECISION)
+
+**Given** a System Administrator changed the student's profile (directly or by approving a correction request), **When** the student opens the home, **Then** it shows "Your profile was changed by an administrator on <date>" with the date of the latest such change. (DEC §4.11 P-3)
+
+##### AC-S1-F03-010-02 (positive · DECISION)
+
+**Given** the notice is shown, **When** the student opens their change history, **Then** the notice no longer appears, until a later administrator change. (DEC §4.11 P-3)
+
+##### AC-S1-F03-010-03 (negative · DECISION)
+
+**Given** only the student's own edits and the Housing Manager's approval or rejection, **When** the student opens the home, **Then** no administrator-change notice appears.
+
+##### AC-S1-F03-010-04 (deferred)
+
+**Given** an administrator change, **When** it is saved, **Then** the student receives an in-app notification, and an email once an email service exists. *Deferred:* Sprint 2 (WBS 2.08; DEC §2.10 P-3).
+
+---
+
 ### US-S1-F03-007 - Profile management decisions still pending (Priority: P3)
 
 Records what this feature cannot specify until the owner, the frontend and the BA decide.
@@ -330,9 +440,9 @@ Records what this feature cannot specify until the owner, the frontend and the B
 
 **Given** the S1-F03 operations, **When** the frontend integrates them, **Then** their routes and error codes are those approved under SD-07, and their field names are those the frontend lead accepts in the plan's OpenAPI file.
 
-##### AC-S1-F03-007-02 (negative · DECISION, **blocked** by D-4)
+##### AC-S1-F03-007-02 (superseded)
 
-**Given** a student who wants a correction of a field they cannot edit, or wants to see the history of changes to their profile, **When** they ask DMS, **Then** the expected behavior is undefined: no Student Profile Management process exists and BR-AUTH-147–149, 151–153 and 162–174 have no text (BQ-21). The BA asked the team to propose the processes (D-4); the proposal is DEC §4.11, sent as `ask9.md`. Until it is approved no such operation exists.
+**Given** a student who wants a correction of a field they cannot edit, or wants to see the history of changes to their profile, **When** they ask DMS, **Then** the expected behavior is undefined: no Student Profile Management process exists and BR-AUTH-147–149, 151–153 and 162–174 have no text (BQ-21). *Superseded* by US-S1-F03-008 to 010: the PO approved the team's process proposal (DEC §2.10, `08-approval-record.md`).
 
 ---
 
@@ -391,7 +501,10 @@ Superseded by AC-S1-F02-010-01.
 - **FR-006**: Search MUST support combined filters, accent-insensitive names and pagination, return only student profiles visible to the role, and never accept a filter on a field the role cannot see. *(AC-S1-F03-003-01 to 003-07)*
 - **FR-007**: Archive MUST be account deactivation; reactivation MUST restore access; nothing is deleted and reservations of email and Student ID survive. *(AC-S1-F03-004-01 to 004-04, 004-06 to 004-08)*
 - **FR-008**: The student home MUST show the own profile and an honest room state ("unassigned" in Sprint 1). *(AC-S1-F03-006-01, 006-02)*
-- **FR-009**: Operations without an approved contract (SD-07) or source process (GAP-AUTH-07) MUST NOT be built. *(AC-S1-F03-007-01, 007-02)*
+- **FR-009**: Operations without an approved contract (SD-07) MUST NOT be built. *(AC-S1-F03-007-01)*
+- **FR-010**: An approved student MUST be able to request corrections of administrator-only fields; a System Administrator MUST decide each request with the same checks as a direct correction, and only one request per student may be open. *(AC-S1-F03-008-01 to 008-10)*
+- **FR-011**: A student MUST be able to read the history of their own profile, with the actor's role only and without security events. *(AC-S1-F03-009-01 to 009-05)*
+- **FR-012**: The student home MUST show a notice of administrator changes until the student opens the history. *(AC-S1-F03-010-01 to 010-04)*
 
 ### Key Entities
 
@@ -423,7 +536,7 @@ Superseded by AC-S1-F02-010-01.
 
 - Creating student accounts or profiles (S1-F02); bulk import (removed).
 - Staff account management, role changes (Sprint 2).
-- Student-initiated correction requests, profile change history for students, notifications (no source process; AC-S1-F03-007-02).
+- In-app and email notifications of profile changes (Sprint 2, AC-S1-F03-010-04).
 - Showing room details when an assignment exists (AC-S1-F05-002-04, Sprint 2).
 - Linked Google identity display (Sprint 2).
 
@@ -431,7 +544,8 @@ Superseded by AC-S1-F02-010-01.
 
 - S1-F01 (implemented): envelope, pagination, security baseline, audit, business calendar, ArchUnit rules.
 - S1-F02 (ready): accounts, sessions, profile states, Housing Manager review, deactivation-related session revocation and last-administrator protection.
-- Decisions: D-4 (process proposal, `ask9.md`). SD-07 and the ACs are approved.
+- Decisions: D-6 (wording of the new ACs). SD-07, the earlier ACs and the processes are approved.
+- Schema: P-1 needs a correction-request table, P-2 the actor's role at the time of each audited profile change, P-3 a per-student "history last opened" time. ERD v1 must be revised and re-checked (G6) before their changesets.
 
 ## Owner decisions
 
@@ -442,7 +556,8 @@ All answered on 2026-11-21 (`07-approval-record.md`, summarized in DEC §2.9):
 | D-1 | Approve the US and AC wording and the proposals | **Approved by the PO** (D-1a to D-1f) |
 | D-2 | SD-07 contract | **Approved by the PO** (A); field names with the frontend lead at plan time |
 | D-3 | No administrator student creation | **Confirmed** (A) |
-| D-4 | Student Profile Management processes | **Open.** The BA asked the team for a proposal: DEC §4.11, sent as `ask9.md`. Blocks AC-S1-F03-007-02. |
+| D-4 | Student Profile Management processes | **Approved** (P-1 to P-3 A; P-4 B: P-1 also in Sprint 1). DEC §2.10, `08-approval-record.md`. |
+| D-6 | Approve the wording of the new ACs AC-S1-F03-008-01 to 010-03 | **Open** |
 | D-5 | Supersede AC-S1-F03-002-02 by AC-S1-F02-013-08 | **Confirmed** (A) |
 
 ## Traceability
@@ -458,7 +573,10 @@ All answered on 2026-11-21 (`07-approval-record.md`, summarized in DEC §2.9):
 | US-S1-F03-004 | 1.07 | PR-AUTH-04, 05; BR-AUTH-25–29, 36–40, 68–70, 142, 144 | DEC Q-09, BQ-08 | BR |
 | US-S1-F03-005 | 1.07 | BR-AUTH-04, 71 | AUTH4 §10.5; DEC §4.2, §4.3; BQ-04 | BR, DECISION |
 | US-S1-F03-006 | 1.06 | BR-AUTH-04 | DEC Q-15; ERD1 §8 | DECISION, BR |
-| US-S1-F03-007 | 1.07 | — | AUTH4 GAP-AUTH-07; DEC BQ-21 | DECISION (blocked) |
+| US-S1-F03-007 | 1.07 | — | AUTH4 GAP-AUTH-07; DEC BQ-21 | DECISION |
+| US-S1-F03-008 | 1.07 | BR-AUTH-04, 143, 144, 146, 160 | DEC §2.10, §4.11 P-1 | DECISION, BR |
+| US-S1-F03-009 | 1.07 | BR-AUTH-04 | DEC §2.10, §4.11 P-2 | DECISION, BR |
+| US-S1-F03-010 | 1.07 | — | DEC §2.10, §4.11 P-3; WBS 2.08 | DECISION |
 | US-S1-F03-001 | 1.07 | (retired PR-AUTH-08) | AUTH4 §14.1 | superseded |
 
 No BR ID was invented.
