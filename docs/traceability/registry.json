@@ -4699,10 +4699,15 @@
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
           "locator": "| BR-AUTH-84 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 5.1 Unresolved conflict CF-21: sign-in method (BQ-20)"
         }
       ],
       "blocked_by": [
-        "FND-35"
+        "FND-35",
+        "CF-21"
       ]
     },
     {
@@ -4761,8 +4766,8 @@
       "id": "AC-S1-F02-002-01",
       "story_id": "US-S1-F02-002",
       "kind": "positive",
-      "given_when_then": "Given an Active account that holds at least one valid role and has an ACTIVE Google binding, When the user signs in through Google, Then: a new DMS session is created for that account; DMS issues its own credential for that session (delivery per SD-03 and SD-05); the user is redirected to the configured frontend; the permissions of the session are those of the account's DMS roles. (PR-AUTH-01 main flow steps 7–13; BR-AUTH-01, 03, 46, 73)",
-      "status": "draft",
+      "given_when_then": "Given an Active account that holds at least one valid role and has an ACTIVE Google binding, When the user signs in through Google, Then: a new DMS session is created for that account; DMS issues its own credential for that session (delivery per SD-03 and SD-05); the user is redirected to the configured frontend; the permissions of the session are those of the account's DMS roles. (PR-AUTH-01 main flow steps 7–13; BR-AUTH-01, 03, 46, 73) *Blocked:* CF-21 changes the main sign-in method and adds profile approval before a student gets permissions.",
+      "status": "blocked",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-01",
@@ -4794,7 +4799,14 @@
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
           "locator": "| BR-AUTH-73 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 5.1 Unresolved conflict CF-21: sign-in method (BQ-20)"
         }
+      ],
+      "blocked_by": [
+        "CF-21"
       ]
     },
     {
@@ -4910,10 +4922,15 @@
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
           "locator": "| BR-AUTH-05 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 5.1 Unresolved conflict CF-21: sign-in method (BQ-20)"
         }
       ],
       "blocked_by": [
-        "FND-35"
+        "FND-35",
+        "CF-21"
       ]
     },
     {
@@ -4946,8 +4963,8 @@
       "id": "AC-S1-F02-002-07",
       "story_id": "US-S1-F02-002",
       "kind": "negative",
-      "given_when_then": "Given the Google response reports `email_verified=false`, When a first binding is attempted, Then nothing is bound and access is denied. (DEC §4.1)",
-      "status": "draft",
+      "given_when_then": "Given the Google response reports `email_verified=false`, When a first binding is attempted, Then nothing is bound and access is denied. (DEC §4.1) *Blocked:* under CF-21 a Google account may instead be linked from a signed-in session (BQ-28).",
+      "status": "blocked",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": null,
@@ -4956,7 +4973,14 @@
         {
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
           "locator": "### 4.1 Session and token model"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 5.1 Unresolved conflict CF-21: sign-in method (BQ-20)"
         }
+      ],
+      "blocked_by": [
+        "CF-21"
       ]
     },
     {
@@ -4993,8 +5017,8 @@
       "id": "AC-S1-F02-002-09",
       "story_id": "US-S1-F02-002",
       "kind": "negative",
-      "given_when_then": "Given Google sign-in is unavailable, When a user tries to sign in, Then an appropriate error is shown and no session is created. And existing DMS sessions keep working, subject to the normal logout, expiry and deactivation rules. (BR-AUTH-80, 81, 82)",
-      "status": "draft",
+      "given_when_then": "Given Google sign-in is unavailable, When a user tries to sign in, Then an appropriate error is shown and no session is created. And existing DMS sessions keep working, subject to the normal logout, expiry and deactivation rules. (BR-AUTH-80, 81, 82) *Blocked:* with password sign-in, a Google outage would not block every new sign-in (CF-21).",
+      "status": "blocked",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-80",
@@ -5015,15 +5039,22 @@
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
           "locator": "| BR-AUTH-82 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 5.1 Unresolved conflict CF-21: sign-in method (BQ-20)"
         }
+      ],
+      "blocked_by": [
+        "CF-21"
       ]
     },
     {
       "id": "AC-S1-F02-002-10",
       "story_id": "US-S1-F02-002",
       "kind": "security",
-      "given_when_then": "Given the DMS API and its OpenAPI document, When they are inspected, Then no local username/password login, password change, password reset or password fallback exists. The WBS 1.06 clauses \"change password\" and \"Passwords hashed\" are superseded by DEC Q-01. (BR-AUTH-78, 79)",
-      "status": "draft",
+      "given_when_then": "Given the DMS API and its OpenAPI document, When they are inspected, Then no local username/password login, password change, password reset or password fallback exists. The WBS 1.06 clauses \"change password\" and \"Passwords hashed\" are superseded by DEC Q-01. (BR-AUTH-78, 79) *Blocked:* the BA's BQ-20 answer asks for email and password sign-in, which reverses Q-01 (CF-21).",
+      "status": "blocked",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-78",
@@ -5047,7 +5078,14 @@
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
           "locator": "| BR-AUTH-79 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 5.1 Unresolved conflict CF-21: sign-in method (BQ-20)"
         }
+      ],
+      "blocked_by": [
+        "CF-21"
       ]
     },
     {
@@ -6341,11 +6379,12 @@
       "id": "AC-S1-F02-008-03",
       "story_id": "US-S1-F02-008",
       "kind": "security",
-      "given_when_then": "Given the single bootstrap administrator account was bound by the wrong person (AR-1), When the operator must recover, Then the recovery procedure is undefined. BR-AUTH-64 forbids deactivating the only administrator, and the correction procedure is Sprint 2. (FND-31; ERD1 §12 OQ-3; `ask3.md` BQ-19)",
-      "status": "blocked",
+      "given_when_then": "Given the single bootstrap administrator account was bound by the wrong person, When the operator recovers it on a shared deployment, Then a written operator runbook removes the wrong binding and records who did it, when and why. *Deferred:* BQ-19 answer A, accepted risk AR-5. On localhost in Sprint 1 the recovery is recreating the database; the runbook is due before any shared deployment, which is itself deferred (BQ-14). (BR-AUTH-64, 156; FND-31)",
+      "status": "deferred",
       "basis": "BR",
       "br_ids": [
-        "BR-AUTH-64"
+        "BR-AUTH-64",
+        "BR-AUTH-156"
       ],
       "approval_ref": null,
       "design_findings": [
@@ -6357,14 +6396,15 @@
           "locator": "| BR-AUTH-64 |"
         },
         {
-          "path": "backend/docs/design/erd-v1.md",
-          "locator": "| OQ-3 |"
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| AR-5 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-156 |"
         }
       ],
-      "blocked_by": [
-        "OQ-3",
-        "FND-31"
-      ]
+      "reason": "BQ-19 answer A (accepted risk AR-5): on localhost the recovery is recreating the database; a written operator runbook is due before any shared deployment (BQ-14 deferred)."
     },
     {
       "id": "AC-S1-F02-009-01",
@@ -6417,7 +6457,7 @@
       "story_id": "US-S1-F03-001",
       "kind": "positive",
       "given_when_then": "Given a System Administrator, When a student is created with Student ID, full name and university (login) email, Then an Active Student account with the Student role and its profile exist in one transaction, the creation is audited and no session is created.",
-      "status": "draft",
+      "status": "blocked",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-90",
@@ -6445,7 +6485,14 @@
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
           "locator": "| BR-AUTH-96 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 5.1 Unresolved conflict CF-21: sign-in method (BQ-20)"
         }
+      ],
+      "blocked_by": [
+        "CF-21"
       ]
     },
     {
@@ -6558,7 +6605,7 @@
       "story_id": "US-S1-F03-001",
       "kind": "boundary",
       "given_when_then": "Given optional profile fields, When `enrollment_status` or `gender` is supplied, Then only the agreed enumeration values are accepted.",
-      "status": "blocked",
+      "status": "draft",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": null,
@@ -6573,11 +6620,11 @@
         {
           "path": "backend/docs/design/erd-v1.md",
           "locator": "## 10 Assumptions for team review"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-22d |"
         }
-      ],
-      "blocked_by": [
-        "ERD1-A-4",
-        "FND-34"
       ]
     },
     {
@@ -6603,10 +6650,15 @@
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
           "locator": "| BR-AUTH-94 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 5.1 Unresolved conflict CF-21: sign-in method (BQ-20)"
         }
       ],
       "blocked_by": [
-        "FND-35"
+        "FND-35",
+        "CF-21"
       ]
     },
     {
@@ -7532,7 +7584,7 @@
       "story_id": "US-S1-F04-006",
       "kind": "negative",
       "given_when_then": "Given room A101 exists in building B1, When a101 is created in B1, Then it is rejected (case-insensitive uniqueness).",
-      "status": "blocked",
+      "status": "draft",
       "basis": "DECISION",
       "br_ids": [
         "BR-RM-03"
@@ -7549,11 +7601,11 @@
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
           "locator": "| BR-RM-03 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-22b |"
         }
-      ],
-      "blocked_by": [
-        "ERD1-A-2",
-        "FND-34"
       ]
     },
     {
@@ -7803,8 +7855,8 @@
       "id": "AC-S1-F04-008-04",
       "story_id": "US-S1-F04-008",
       "kind": "positive",
-      "given_when_then": "Given an Inactive room, When it is set to UnderMaintenance, Then the change is saved.",
-      "status": "blocked",
+      "given_when_then": "Given an Inactive room in an Active building, When it is set to UnderMaintenance, Then the change is saved. Given an Inactive room in an Inactive building, When any transition out of Inactive is requested, Then it is rejected and the room stays Inactive.",
+      "status": "draft",
       "basis": "BR",
       "br_ids": [
         "BR-RM-38"
@@ -7821,10 +7873,11 @@
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
           "locator": "| BR-RM-38 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-18 |"
         }
-      ],
-      "blocked_by": [
-        "OQ-1"
       ]
     },
     {

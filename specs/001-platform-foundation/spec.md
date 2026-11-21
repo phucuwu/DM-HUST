@@ -516,7 +516,7 @@ These are out of scope for S1-F01:
 | --- | --- | --- | --- |
 | D-1 | Review and approve this spec's US and AC wording, and record a verifiable `approval_ref` (PR or decision ID) per AC | All ACs | PO / BA, architect |
 | D-2 | Freeze the envelope field names and optional fields with the frontend (Q-16 delegation) | AC-S1-F01-003-02, AC-S1-F01-003-07 | Backend + frontend leads |
-| D-3 | Confirm assumption A-5 (column lengths) via BQ-22e | US-S1-F01-005 audit table | BA / team (C2) |
+| D-3 | ~~Confirm assumption A-5 (column lengths) via BQ-22e~~ **Answered 2026-11-21: confirmed (BQ-22e).** | US-S1-F01-005 audit table | BA / team (C2) |
 | D-4 | Confirm the engineering choices in §Assumptions (stack, CI branches, profile semantics) as accepted engineering policy | US-S1-F01-001, 007, 008, 009, 010 | Architect |
 | D-5 | Review the `trace.py --source-prefix` change, because it is the gate tool | Strict gate G8 for every AC | Architect |
 | D-6 | Lift the BQ-14 deferral and provision hosting | AC-S1-F01-010-02 | Owner |

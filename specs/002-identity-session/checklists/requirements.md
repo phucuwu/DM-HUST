@@ -49,5 +49,5 @@
 
 - **Implementation-detail exception.** The feature is a security boundary, and the owner-confirmed decision names the protocol (Google OpenID Connect) and the credential type (DMS-issued JWT). Testable security ACs must therefore name issuer, audience, signature, `state`, `nonce`, PKCE and (`iss`, `sub`). No library, framework class or token algorithm is chosen. Mechanism choices stay in SD-01 to SD-06 as BLOCKED decisions, and route paths are marked PROPOSAL.
 - **Audience exception.** The user stories and SCs are written for students, staff and administrators. The source-and-gate section, the ERD challenge and the security decisions are for the architect, BA and security reviewer, because the brief requires them in the spec.
-- **Not ready.** Of 64 ACs, 47 are `draft`, 11 `blocked` and 6 `deferred`. Owner decisions D-1 to D-8 block `ready`.
+- **Not ready.** Of 64 ACs, 43 are `draft`, 14 `blocked` and 7 `deferred` (after BA round 5, 2026-11-21: CF-21 blocks six sign-in ACs; AC-S1-F02-008-03 deferred by BQ-19). Owner decisions D-1, D-3, D-4, D-6, D-7 and D-9 block `ready`.
 - `/speckit-plan` may proceed (gate: spec and plan allowed). No schema or sign-in code may be written until FND-37 and FND-38 pass human review and SD-01 to SD-06 are approved.

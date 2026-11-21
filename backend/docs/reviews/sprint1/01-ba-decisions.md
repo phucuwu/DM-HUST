@@ -1,6 +1,6 @@
 # Sprint 1: BA decisions on the pre-flight questions
 
-**Type:** A decision record plus proposals. First prepared 2026-11-20, **updated 2026-11-21 (rounds 2 and 3)**.
+**Type:** A decision record plus proposals. First prepared 2026-11-20, **updated 2026-11-21 (rounds 2 to 5)**.
 
 **Inputs.** Rounds 1 and 2 came as files at the repository root, both untracked. Round 3 was relayed by the user in chat. All answers are quoted verbatim in Vietnamese below.
 
@@ -10,6 +10,7 @@
 | 2 (2026-11-21) | BQ-01–BQ-11, the follow-ups raised by this record | `ask2.md` |
 | 3 (2026-11-21) | BQ-08 and BQ-12–BQ-15, plus a new platform requirement for soft deletes | Chat message; quoted in §2.1 |
 | 4 (2026-11-21) | BQ-16, BQ-17 | Chat message; quoted in §2.2 |
+| 5 (2026-11-21) | BQ-18–BQ-22 | `ask3.md`; quoted in §2.3 |
 
 **Authority.** These answers are the latest explicit stakeholder decisions and supersede older draft text. Where an answer departs from an owner-confirmed decision or a security rule in the Auth or Room specification, it is recorded as an **accepted risk or exception** in §5, never applied silently.
 
@@ -74,6 +75,21 @@
 | --- | --- | --- | --- |
 | BQ-16 | "Duyệt ! Thêm màn hình xác nhận ở lần đăng nhập đầu" | The wrong-binding procedure in §4.9 is approved as the exceptional handling of BR-AUTH-155 and 156. The first-sign-in confirmation screen is adopted (§4.1). | **CONFIRMED** |
 | BQ-17 | "Đúng, bắt đầu vẽ ERDv1 đi" | Only entities with an approved delete operation carry `is_deleted` (BUILDING today). ERD v1 can start. | **CONFIRMED**; ERD v1 drafted (§4.6) |
+
+### 2.3 Round 5 (2026-11-21, `ask3.md`)
+
+| ID | BA answer (verbatim) | Interpretation | Status |
+| --- | --- | --- | --- |
+| BQ-18 | "A" | A room in an Inactive building stays Inactive until the building is reactivated. Resolves OQ-1. | **CONFIRMED** |
+| BQ-19 | "A" | Accept the risk of a wrongly bound sole administrator in Sprint 1 (localhost only). Recovery is to recreate the database. A written operator runbook (BR-AUTH-156) is required before any shared deployment. Resolves OQ-3. | **CONFIRMED**, accepted risk AR-5 |
+| BQ-20 | "Tôi nghĩ rằng chỗ này bạn đã hiểu sai vấn đề, tôi cần phương thức đăng nhập chính vẫn là sử dụng email và mật khẩu như các trang web bình thường, tài khoản google chỉ là để làm phương thức đăng nhập bổ sung HOẶC sẽ liên kết tải khoản Google sau và tài khoản google này hoàn toàn là tài khoản cá nhân, không liên quan gì đến trường hết, cái gọi là xác minh danh tính mà tôi muốn nói đó là sau khi đăng nhập lần đầu xong, sẽ hiện 1 pop up để user nhập hồ sơ sinh viên vào, người quản lý sẽ duyệt hồ sơ và user đó mới được có quyền để tiếp tục thao tác" | See CF-21 (§5.1). The BA rejects the premise of the question. Sign-in is to be **email and password first**; a personal Google account is an additional method or is linked later; "identity verification" means that after the first sign-in the user fills in a student-profile form and a manager approves it before the user gets any further permission. | **CONFLICT CF-21.** Not applied. Follow-up questions BQ-25–BQ-30 (`ask4.md`). |
+| BQ-21 | "BA vẫn chưa có thông tin" | The texts of BR-AUTH-147–149, 151–153 and 162–174 are still unavailable. | **OPEN** |
+| BQ-22a | "Đồng ý" | A-1 confirmed | **CONFIRMED** |
+| BQ-22b | "Đồng ý" | A-2 confirmed | **CONFIRMED** |
+| BQ-22c | "Không, tên hiển thị là họ và tên, không dùng nickname" | A-3 rejected as worded. The name DMS shows for an account is the person's full name, never a nickname or free-form display name. | **DECIDED**; ERD1 identity revision follows CF-21 |
+| BQ-22d | "Đống ý, không cần thêm" | A-4 confirmed; no extra values | **CONFIRMED** |
+| BQ-22e | "Đồng ý" | A-5 confirmed | **CONFIRMED** |
+| BQ-22f | "Đồng ý" | A-6 confirmed; settled again in Sprint 2 | **CONFIRMED** |
 
 ## 3 Research: CSRF, CORS and Google SSO (delegated in Q-03 and Q-16)
 
@@ -302,19 +318,43 @@ Known limits, to be documented in code:
 | AR-1 | BQ-01: any Google account binds by email | R-5 (Google guidance) and BR-AUTH-05/42/92 ("verified" identity) | If Google is not authoritative for an address, for example a non-Gmail consumer account whose mailbox has changed hands, someone other than the student could bind first to a provisioned account. | `email_verified=true` is required; binding happens once and is audited; administrators can see binding status and time; identity is verified at check-in in Sprint 2 (BQ-15); the correction procedure in §4.9 is approved (BQ-16); the first-sign-in confirmation screen catches honest mistakes. |
 | AR-2 | BQ-05: block transitions to Available | BR-RM-50, 51 | Any room moved to UnderMaintenance or Inactive in Sprint 1 stays there until the maintenance module exists. | Code marked `TODO(maintenance)`. Use disposable rooms in demos. |
 | AR-3 | Q-05 and BQ-10: seed staff accounts | BR-AUTH-41 | Bypasses administrator provisioning. | Restricted to `local` and `shared-dev` profiles and audited as `SEED`. |
+| AR-5 | BQ-19: no in-application recovery if the sole bootstrap administrator is wrongly bound in Sprint 1 | BR-AUTH-64, 156 | Nobody can remove a wrong holder of the only administrator account. | Sprint 1 runs on localhost only (BQ-14); recovery is recreating the database; an audited operator runbook is required before any shared deployment. |
 | AR-4 | BQ-06a: buildings can be deleted | No prior BA rule; the general no-delete posture (BR-RM-13, BR-RT-27, BR-AUTH-68) | History loss if deletion is too permissive. | Soft delete, only for buildings that never had a room, with no restore (confirmed, BQ-12). Uses the platform filter (§4.8). |
+
+### 5.1 Unresolved conflict CF-21: sign-in method (BQ-20)
+
+The BQ-20 answer is **not** an exception that can be recorded as an accepted risk. It reverses the sign-in model, so it is recorded as a conflict and applied nowhere until the owner confirms it and the follow-up questions are answered.
+
+| Item it contradicts | Source |
+| --- | --- |
+| BA's own round-1 answer "Có" to removing change-password and password hashing (DEC-01) | §1 Q-01 |
+| Owner decision of 2026-11-11: "Google OpenID Connect is the identity provider/protocol choice … Provider selection is settled." | `backend/docs/ba/README.md` §Confirmed decisions |
+| Auth v0.3 out of scope: "Local username/password authentication."; BR-AUTH-01, 46, 73, 78 ("University SSO is DMS's only supported normal authentication method"), 79 ("must not provide local-password fallback") | Auth v0.3 §1.2, §2.5, §10.2 |
+| Account provisioning: students are created by a System Administrator with their profile data (PR-AUTH-08, BR-AUTH-138); BQ-20 introduces self-entered profiles approved by "người quản lý" | Auth v0.3 §9 |
+| Decisions built on Google-only sign-in: Q-02 binding by email, BQ-01, BQ-16 first-sign-in confirmation, BQ-15 identity check at check-in, AR-1, the §4.9 correction procedure | §1, §2, §4.1, §4.9 |
+| Constitution 1.0.0 Principle III: "There MUST be no local password, password-change or password-reset endpoint." | `.specify/memory/constitution.md` |
+
+**What it agrees with.** WBS 1.06 ("Login, change password … Passwords hashed") and WBS 2.03 ("password change works") in the original Sprint CSV.
+
+**Effect until resolved.**
+
+- Session rules (BR-AUTH-12–31), authorization, classification and last-administrator rules are independent of the sign-in method and stay valid.
+- Sign-in, first binding, password absence, outage behavior and student provisioning acceptance criteria are `blocked` by CF-21 in the trace registry.
+- AR-1 and FND-35 would disappear if Google is linked only from an already signed-in session (BQ-28 option A).
+- If confirmed, the constitution needs a governed amendment (MAJOR change to Principle III), and the BA must revise Auth v0.3 (PR-AUTH-01, 03, 07, 08 and the BRs above).
 
 ## 6 Remaining open questions for the BA
 
 | ID | Question | Blocks |
 | --- | --- | --- |
-Every BQ is answered (§2–§2.2). Still open:
+Rounds 1–5 are answered (§1–§2.3), except as listed. Still open:
 
 | Item | Blocks |
 | --- | --- |
 | Texts of BR-AUTH-147–149, 151–153 and 162–174 (the BA is reviewing them). | Final wording of student-profile rules |
 | Real domain and hosting (BQ-14, deferred) | Shared-dev and production only |
-| Team review of the ERD v1 assumptions A-1 to A-6 ([erd-v1.md §10](../../design/erd-v1.md)) | The first Liquibase migration |
+| CF-21 follow-ups BQ-25–BQ-30 and owner confirmation of the BQ-20 reversal (`ask4.md`) | Sign-in, account provisioning, the identity tables of ERD v1 |
+| BQ-23 (Staff provisioning in Sprint 1) and BQ-24 (owner of the last-administrator race AC) (`ask4.md`) | S1-F02 scope |
 
 ## 7 Current Sprint 1 scope
 
@@ -322,9 +362,9 @@ Every BQ is answered (§2–§2.2). Still open:
 | --- | --- | --- |
 | Platform foundation (F-01–F-07), including CORS, CSRF and cookie configuration and the soft-delete filter | **IN** | §3.3, §4.1, §4.8. Local environment only (BQ-14). |
 | ERD v1 (Mermaid) and migrations, including ROOM_ASSIGNMENT | **IN** | ERD drafted in `backend/docs/design/erd-v1.md`; migrations are next |
-| Sign-in, session and logout (PR-AUTH-01, 02) | **IN** | §4.1, on localhost (§3.3) |
+| Sign-in, session and logout (PR-AUTH-01, 02) | **IN**; sign-in method **BLOCKED** by CF-21 | §4.1, on localhost (§3.3); §5.1 |
 | Initial administrator (PR-AUTH-07) and staff seed (dev only) | **IN** | §4.5 |
-| Manual student creation (PR-AUTH-08 A); student search and edit | **IN** | §4.3 |
+| Manual student creation (PR-AUTH-08 A); student search and edit | **IN**; the creation model is **BLOCKED** by CF-21 (self-entered profile plus approval) | §4.3; §5.1 |
 | Student archive = deactivation (PR-AUTH-04) and reactivation (PR-AUTH-05) | **IN** | BQ-08 |
 | Buildings: create, edit, deactivate, reactivate, soft delete | **IN** | §4.4. Delete rules confirmed (BQ-12). |
 | Room types (PR-RT-02, 03, 04, 05) | **IN** | — |

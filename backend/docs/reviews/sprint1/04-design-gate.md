@@ -34,9 +34,9 @@ Feature IDs follow the candidate baseline. No AC is `ready` yet, so constitution
 | Feature | Design-gate verdict | Blocking items | May proceed now |
 | --- | --- | --- | --- |
 | **S1-F01** Platform foundation (skeleton, module rules, HTTP conventions, soft-delete filter, audit, business calendar) | **OPEN WITH CONDITIONS** | (a) The `audit_event` changeset needs condition C2 (assumption A-5, column lengths). (b) Whether `@Filter` inherits from a `@MappedSuperclass` is UNVERIFIED (DEC §4.8); the plan must keep the explicit per-entity annotation plus the ArchUnit check. (c) FND-32 and FND-39 (P2) are addressed in text only. | `/speckit.specify`, `/speckit.plan`; Maven skeleton, CI, ArchUnit rules, HTTP envelope and error handling, `Clock`. None of these need a business table. |
-| **S1-F02** Google login, local account eligibility, DMS sessions and minimum administrator provisioning ([spec](../../../../specs/002-identity-session/spec.md)) | **BLOCKED** for the session, token and identity schema and the sign-in code | FND-37 and FND-38 (P1) need human review (C6). FND-35 (P2) blocks first-sign-in binding, so no provisioned user can sign in until the BA settles BR-AUTH-42/84/92 (BQ-20). Security decisions SD-01 to SD-06 (§5.1) are unapproved. FND-25 (P2) needs the PR-AUTH-01 feature sequence approved (C4; a proposal is in the spec). FND-31 (P2), with OQ-3, affects the last-administrator paths. FND-44 and FND-45 (§3.1). | Spec and plan. No changeset for `refresh_token` until SD-03. |
-| **S1-F03** Student accounts and profiles | **BLOCKED** for student search fields and profile-edit rules; **OPEN WITH CONDITIONS** for manual creation | Missing texts BR-AUTH-147–149, 151–153, 162–174. C2 assumptions A-1 and A-4. FND-35 for AC-S1-F03-001-07. | Spec and plan for creation, deactivation and reactivation |
-| **S1-F04** Buildings, room types, rooms | **BLOCKED** for the room-status change (PR-RM-03) building check; **OPEN WITH CONDITIONS** elsewhere | FND-29 (P1) is partial, waiting on OQ-1. FND-28 (P1) needs human review (C6). C2 assumption A-2. FND-27, 30 and 40 (P2) are addressed in text. | Spec and plan; building create, edit and soft delete once C2 and C6 are met |
+| **S1-F02** Google login, local account eligibility, DMS sessions and minimum administrator provisioning ([spec](../../../../specs/002-identity-session/spec.md)) | **BLOCKED** for the session, token and identity schema and the sign-in code | **CF-21 (BA round 5, BQ-20): the BA asks for email and password sign-in with Google as an extra or linked method, reversing Q-01, the owner decision and Constitution III. Not applied; owner confirmation and BQ-25–BQ-30 pending.** FND-37 and FND-38 (P1) need human review (C6). FND-35 (P2) blocks first-sign-in binding, so no provisioned user can sign in until the BA settles BR-AUTH-42/84/92 (BQ-20). Security decisions SD-01 to SD-06 (§5.1) are unapproved. FND-25 (P2) needs the PR-AUTH-01 feature sequence approved (C4; a proposal is in the spec). FND-31 (P2), with OQ-3, affects the last-administrator paths. FND-44 and FND-45 (§3.1). | Spec and plan. No changeset for `refresh_token` until SD-03. |
+| **S1-F03** Student accounts and profiles | **BLOCKED** for the account-creation model, student search fields and profile-edit rules | CF-21: the BA's BQ-20 answer adds self-entered profiles approved by a manager, which changes PR-AUTH-08 manual creation. Missing texts BR-AUTH-147–149, 151–153, 162–174 (BQ-21: "BA vẫn chưa có thông tin"). A-1 and A-4 confirmed (BQ-22). | Spec and plan for deactivation and reactivation |
+| **S1-F04** Buildings, room types, rooms | **OPEN WITH CONDITIONS** | OQ-1 answered (BQ-18 A): a room in an Inactive building stays Inactive; ERD1 §11 fixed. FND-28 and FND-29 (P1) are addressed in text and need human review (C6). A-2 confirmed (BQ-22b). FND-27, 30 and 40 (P2) are addressed in text. | Spec and plan; schema and code once C6 is met |
 | **S1-F05** Occupancy dashboard and read access | **OPEN WITH CONDITIONS** | Depends on the S1-F04 schema. FND-33 (P2): `room_assignment` exists in Sprint 1 only for reads (the constitution's Principle IV exception). FND-30 (P2) defines "reserved". | Spec and plan |
 
 ## 3 P0 and P1 register
@@ -49,7 +49,7 @@ No P0 finding has been raised. P1 findings:
 | FND-15 | Legacy ERD D-05: no type history or capacity version | S1-F04 | Addressed, as above | As above |
 | FND-06 | Legacy ERD D-03: Google subject not unique | S1-F02 | Addressed by ERD v1 (`account_identity` partial unique index on `iss`, `sub`) | Human review of ERD v1 §4 (C6) |
 | FND-28 | Capacity revision racing room creation | S1-F04 | Addressed in text (ERD v1 §11, re-check F1) | Human review (C6) |
-| FND-29 | Building delete, deactivate and `floor_count` racing room creation; PR-RM-03 building check | S1-F04 | **Partial.** The PR-RM-03 check waits on OQ-1. | BA answers OQ-1; human review (C6) |
+| FND-29 | Building delete, deactivate and `floor_count` racing room creation; PR-RM-03 building check | S1-F04 | Addressed in text. OQ-1 answered (BQ-18 A); ERD1 revision 2.2 checks the building under its lock. | Human review (C6) |
 | FND-37 | Session created for an account deactivated during sign-in | S1-F02 | Addressed in text (DEC §4.1, ERD v1 §11; re-check F4) | Human review (C6) |
 | FND-38 | Optimistic `version` on session and token tables | S1-F02 | Addressed in text (re-check F5, N4) | Human review (C6) |
 
@@ -67,7 +67,7 @@ Raised by the ERD challenge in the S1-F02 spec (2026-11-21, AI review, not appro
 | Condition | State |
 | --- | --- |
 | C1 Amend ERD v1 and DEC §4.1 | Addressed in text, except the parts waiting on OQ-1 and OQ-3 ([01-diagram-audit §11](01-diagram-audit.md)) |
-| C2 Team or BA confirms assumptions A-1 to A-6 | **Open.** Blocks the first business changeset. |
+| C2 Team or BA confirms assumptions A-1 to A-6 | **Closed for A-1, A-2, A-4, A-5, A-6** (BQ-22, 2026-11-21). **A-3 rejected**: the account shows the person's full name, never a nickname; the identity tables are revised after CF-21. |
 | C3 Mark legacy PNG ERDs as historical | Stated in Constitution Principle II; effective when the owner merges it |
 | C4 PR-AUTH-01 feature sequence; BR-AUTH-84 wording | **Open.** Blocks sign-in work. |
 | C5 Decide the registry location | **Closed.** TRC-LAYOUT option B was chosen by the user on 2026-11-21. |
@@ -77,9 +77,10 @@ Raised by the ERD challenge in the S1-F02 spec (2026-11-21, AI review, not appro
 
 | ID | Question | Blocks |
 | --- | --- | --- |
-| OQ-1 | May a room in an Inactive building leave Inactive? | PR-RM-03 building check (S1-F04) |
+| OQ-1 | May a room in an Inactive building leave Inactive? | **Answered (BQ-18 A): no.** |
 | OQ-2 | Rent for a partial creation month | Sprint 2 billing; nothing in Sprint 1 |
-| OQ-3 | Sprint 1 recovery if the single bootstrap administrator is wrongly bound | Last-administrator and bootstrap paths (S1-F02) |
+| OQ-3 | Sprint 1 recovery if the single bootstrap administrator is wrongly bound | **Answered (BQ-19 A): accepted risk AR-5; runbook before any shared deployment.** |
+| CF-21 | Sign-in method: email and password first, Google extra or linked, profile approval (BQ-20) | S1-F02 sign-in, S1-F03 account creation; follow-ups BQ-25–BQ-30 in `ask4.md` |
 
 ### 5.1 Security decisions that block sign-in (S1-F02)
 
@@ -101,3 +102,4 @@ The owner confirmed Google OpenID Connect and DMS-issued JWTs, and deferred ever
 | 2026-11-21 | Register created with Constitution 1.0.0, seeded from 01-diagram-audit (findings, C1–C6, §11) and the candidate baseline. |
 | 2026-11-21 | S1-F01 specified (`specs/001-platform-foundation/spec.md`). Verdict unchanged: OPEN WITH CONDITIONS. The context and architecture diagrams were re-checked for S1-F01; no new finding (FND-18, 19, 21, 22 restated). |
 | 2026-11-21 | S1-F02 specified (`specs/002-identity-session/spec.md`). Verdict unchanged: BLOCKED for schema and sign-in code. ERD challenge of D-03 (N-/E- IDs assigned in the spec) added FND-44 (P3) and FND-45 (P2). Security decisions SD-01 to SD-06 registered as BLOCKED. AC-S1-F02-002-08 and 003-06 set to `blocked` (FND-37, FND-38 not human-reviewed). |
+| 2026-11-21 | BA round 5 (`ask3.md`) applied. OQ-1 and OQ-3 answered; C2 closed except A-3 (rejected). S1-F04 moved to OPEN WITH CONDITIONS. New conflict CF-21 (BQ-20 reverses the Google-only sign-in): S1-F02 sign-in ACs and S1-F03 creation ACs blocked; not applied pending owner confirmation. |

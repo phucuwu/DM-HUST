@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-21
 
-**Status**: Draft. ACs are `draft`, `blocked` or `deferred`. **No AC is `ready`**: no human approval reference exists, and the security decisions SD-01 to SD-06 below are unapproved.
+**Status**: Draft. ACs are `draft`, `blocked` or `deferred`. **No AC is `ready`**: no human approval reference exists, and the security decisions SD-01 to SD-06 below are unapproved. **Updated 2026-11-21 after BA round 5:** the sign-in method is in conflict (CF-21, see §BA round 5), so every AC that depends on Google-only sign-in is `blocked`.
 
 **Input**: User description: "Specify feature S1-F02, Google login, local account eligibility, DMS application sessions and minimum administrator provisioning. Trace every statement to PR-AUTH and BR-AUTH IDs."
 
@@ -59,9 +59,21 @@ The audit prompts were already run (AUDIT §1–§11). The remaining step, a hum
 
 | ID | Conflict | Sources | Handling |
 | --- | --- | --- | --- |
-| CF-F02-1 | The brief and APISPEC TD-021 require resolving the account by issuer plus stable subject, "not by email alone", and BR-AUTH-42, 84 and 92 require a **verified SSO identity at provisioning**. The BA instead decided that administrators provision by email and DMS binds (`iss`, `sub`) at the user's first sign-in (accepted risk AR-1). | AUTH §4.6, §8.5, §9.9; APISPEC §8.1 step 4; DEC Q-02, BQ-01, BQ-16, §5 AR-1; Constitution III exception | Recorded as FND-35, sent to the BA as BQ-20 (`ask3.md`). After binding, (`iss`, `sub`) is the only key (AC-S1-F02-002-16). The first-binding AC is `blocked`. **Consequence: until FND-35 is settled, no provisioned user can complete a first sign-in.** |
+| CF-F02-1 | The brief and APISPEC TD-021 require resolving the account by issuer plus stable subject, "not by email alone", and BR-AUTH-42, 84 and 92 require a **verified SSO identity at provisioning**. The BA instead decided that administrators provision by email and DMS binds (`iss`, `sub`) at the user's first sign-in (accepted risk AR-1). | AUTH §4.6, §8.5, §9.9; APISPEC §8.1 step 4; DEC Q-02, BQ-01, BQ-16, §5 AR-1; Constitution III exception | Recorded as FND-35, sent to the BA as BQ-20 (`ask3.md`). **Superseded by CF-21:** the BA rejected the premise and asked for email and password sign-in (§BA round 5). After binding, (`iss`, `sub`) is the only key (AC-S1-F02-002-16). The first-binding AC is `blocked`. |
 | CF-F02-2 | The brief asks for a minimal administrator workflow that provisions Student **and Staff** accounts. The BA placed Staff provisioning (PR-AUTH-03) and role management (PR-AUTH-06) in Sprint 2 and seeds Sprint 1 staff in development profiles only. | DEC Q-05, BQ-10, §7; AR-3 | Student manual provisioning is in S1-F03 (US-S1-F03-001). Staff provisioning stays `deferred` (AC-S1-F02-007-01). Owner decision D-6. |
 | CF-F02-3 | WBS 1.06 says "change password" and "Passwords hashed"; WBS 2.03 says "password change works" | CSV `2,1.06,`, `2,2.03,`; DEC Q-01; AUTH BR-AUTH-78, 79 | Superseded by DEC-01: no local password anywhere (AC-S1-F02-002-10) |
+
+### BA round 5 (2026-11-21): effect on this spec
+
+Answers are recorded verbatim in DEC §2.3.
+
+- **BQ-20 → conflict CF-21 (DEC §5.1).** The BA rejected the premise of CF-F02-1. The BA wants **email and password as the main sign-in method**, a personal Google account only as an additional method or linked later, and a "verification" step in which the user fills in a student-profile form after the first sign-in and a manager approves it before the user gets further permission. This contradicts Q-01, the owner decision of 2026-11-11, Auth v0.3 (BR-AUTH-01, 46, 73, 78, 79; PR-AUTH-08) and Constitution Principle III. It is **not applied**. Until the owner confirms it and BQ-25–BQ-30 (`ask4.md`) are answered:
+  - AC-S1-F02-001-04, 002-01, 002-05, 002-07, 002-09 and 002-10 are `blocked` by CF-21;
+  - the Google-response checks (002-04, 002-11 to 002-19), session rules (US-S1-F02-003), authorization (US-S1-F02-005), account invariants (US-S1-F02-006) and last-administrator rules (US-S1-F02-008) do not depend on the sign-in method and stay as written;
+  - if CF-21 is confirmed, this spec gains password sign-in, password change, Google linking and profile-approval stories, and AC-S1-F02-002-10 is superseded.
+- **BQ-19 → A.** Accepted risk AR-5. AC-S1-F02-008-03 is now `deferred`: a runbook is due before any shared deployment.
+- **BQ-22.** A-5 is confirmed. A-3 is rejected: the name shown for an account is the person's full name, never a nickname.
+- **BQ-18 → A** (S1-F04 only). OQ-1 is closed.
 
 ### Adversarial check of the account-management ERD
 
@@ -99,7 +111,7 @@ Conceptual notation is not a physical schema. A crow's-foot "UK" or an entity bo
 | --- | --- | --- | --- | --- | --- |
 | 1 | Student or Staff classification | N-01 `account_type` is an unconstrained string. E-05 and E-04 put no classification guard on N-05. E-09 lets any account hold a STUDENT row. | A Student account holds HOUSING_MANAGER through N-05, or a Staff account gets an N-08 row. BR-AUTH-53, 60 and 61 are broken with nothing structural to stop it (FND-08, FND-09). | `account_role` composite foreign keys on (`account_id`, `classification`) and (`role_code`, `classification`); `student.classification = 'STUDENT'` | **D-03 fails. ERD1 passes on paper** (C6 pending). AC-S1-F02-006-01. |
 | 2 | Uniqueness of the external identity | N-01 `sso_subject` has no UK; only the email is UK (FND-06, P1). | Two accounts carry the same subject. Sign-in resolves an arbitrary one, possibly mixing a Student with a Staff account. | `account_identity` partial unique (`iss`, `sub`) where ACTIVE; at most one ACTIVE row per account | **D-03 fails. ERD1 passes on paper.** AC-S1-F02-002-06, 002-16. |
-| 3 | Verified identity at provisioning | N-01 `sso_verified_at` assumes the identity is verified **before** the account is used, which matches BR-AUTH-42, 84 and 92. | Under AR-1 nothing is verified at provisioning, so `sso_verified_at` would be NULL or misleading for every account. | `account_identity.bound_at` records the first-sign-in binding instead | **Conflict CF-F02-1 / FND-35.** Neither diagram decides it. AC-S1-F02-001-04 and 002-05 are `blocked`. |
+| 3 | Verified identity at provisioning | N-01 `sso_verified_at` assumes the identity is verified **before** the account is used, which matches BR-AUTH-42, 84 and 92. | Under AR-1 nothing is verified at provisioning, so `sso_verified_at` would be NULL or misleading for every account. | `account_identity.bound_at` records the first-sign-in binding instead | **Conflict CF-F02-1 / FND-35, now CF-21.** Neither diagram decides it. If CF-21 is confirmed, N-01 also needs a password credential, and BQ-28 decides when a Google identity is linked. AC-S1-F02-001-04 and 002-05 are `blocked`. |
 | 4 | Role-assignment history and revocation semantics | N-05 keeps history through `assigned_at` and `revoked_at`, but has no uniqueness rule. | Two live N-05 rows for one role; or a query that forgets `revoked_at IS NULL` keeps a revoked role effective. A role revoked and re-granted leaves no way to tell which row is current. | `account_role` primary key (`account_id`, `role_code`). A revocation deletes the row. History lives only in `audit_event` old and new values (BR-AUTH-35). | **New finding FND-44 (P3).** ERD1's choice removes the "forgotten filter" class of bug. The price: "who held System Administrator on date X" can only be answered by replaying audit. Nothing in Sprint 1 changes roles (AC-S1-F02-004-03), so it blocks nothing now. |
 | 5 | Role-permission many-to-many and revocation | E-01 and E-02 make permissions runtime data, with no revocation timestamp on N-04. | A role or permission is removed while a still-valid DMS access credential carries the old role or permission as a claim. The holder keeps acting with the revoked right until the credential expires. | No PERMISSION or ROLE_PERMISSION tables; the role-to-permission map lives in code (ERD1 §9). Sessions are revoked on deactivation and role change. | **New finding FND-45 (P2).** Neither diagram says where authorization reads roles from. Requirement: DMS records are the only authority for roles; credential claims never are (AC-S1-F02-002-17). The claim content is part of SD-03. |
 | 6 | Session identity | E-03 to N-06 gives a per-session row. N-01 `auth_version` allows a global "revoke everything" counter. | If logout were done only by bumping `auth_version`, it would end **all** sessions, against BR-AUTH-23. If done by `expires_at` alone with no server-side check, logout would not take effect until expiry, against BR-AUTH-12 and 14. | `dms_session` row per session; per-request check of revoked, idle and account Active (ERD1 §11) | **Pass**, provided every request is checked server-side (AC-S1-F02-003-09). |
@@ -170,7 +182,7 @@ A student or staff member who already has a DMS account signs in with Google and
 
 **Acceptance Scenarios**:
 
-##### AC-S1-F02-002-01 (positive · BR)
+##### AC-S1-F02-002-01 (positive · BR, **blocked** by CF-21)
 
 **Given** an Active account that holds at least one valid role and has an ACTIVE Google binding, **When** the user signs in through Google, **Then**:
 
@@ -180,6 +192,8 @@ A student or staff member who already has a DMS account signs in with Google and
 - the permissions of the session are those of the account's DMS roles.
 
 (PR-AUTH-01 main flow steps 7–13; BR-AUTH-01, 03, 46, 73)
+
+*Blocked:* CF-21 changes the main sign-in method and adds profile approval before a student gets permissions.
 
 ##### AC-S1-F02-002-02 (negative · BR)
 
@@ -196,7 +210,7 @@ Two separate cases, each with a bound Google identity:
 
 **Given** a Google authentication result that is expired, or an authorization code that is invalid or already used, **When** the callback is processed, **Then** sign-in is rejected and no session is created. (BR-AUTH-06, 76)
 
-##### AC-S1-F02-002-05 (positive · DECISION, **blocked** by FND-35)
+##### AC-S1-F02-002-05 (positive · DECISION, **blocked** by FND-35 and CF-21)
 
 **Given** a provisioned account with no Google binding, whose login email equals the Google account's verified email (case-insensitive), **When** the user confirms "this is me" on the first-sign-in screen, **Then** the (`iss`, `sub`) binding is written atomically and audited, and a session opens. When the user declines, nothing is bound, the decline is audited, and the user is signed out.
 
@@ -206,9 +220,9 @@ Two separate cases, each with a bound Google identity:
 
 **Given** a Google identity (`iss`, `sub`) already bound to another account, Active or Inactive, **When** a second account would bind it, **Then** the binding is refused and both accounts are unchanged. (BR-AUTH-05, 72)
 
-##### AC-S1-F02-002-07 (negative · DECISION)
+##### AC-S1-F02-002-07 (negative · DECISION, **blocked** by CF-21)
 
-**Given** the Google response reports `email_verified=false`, **When** a first binding is attempted, **Then** nothing is bound and access is denied. (DEC §4.1)
+**Given** the Google response reports `email_verified=false`, **When** a first binding is attempted, **Then** nothing is bound and access is denied. (DEC §4.1) *Blocked:* under CF-21 a Google account may instead be linked from a signed-in session (BQ-28).
 
 ##### AC-S1-F02-002-08 (concurrency · BR, **blocked** by FND-37 and C6)
 
@@ -219,13 +233,13 @@ Two separate cases, each with a bound Google identity:
 
 The test pauses sign-in after the account read, deactivates, then resumes. (BR-AUTH-26, 27; AUDIT FND-37)
 
-##### AC-S1-F02-002-09 (negative · BR)
+##### AC-S1-F02-002-09 (negative · BR, **blocked** by CF-21)
 
-**Given** Google sign-in is unavailable, **When** a user tries to sign in, **Then** an appropriate error is shown and no session is created. **And** existing DMS sessions keep working, subject to the normal logout, expiry and deactivation rules. (BR-AUTH-80, 81, 82)
+**Given** Google sign-in is unavailable, **When** a user tries to sign in, **Then** an appropriate error is shown and no session is created. **And** existing DMS sessions keep working, subject to the normal logout, expiry and deactivation rules. (BR-AUTH-80, 81, 82) *Blocked:* with password sign-in, a Google outage would not block every new sign-in (CF-21).
 
-##### AC-S1-F02-002-10 (security · BR)
+##### AC-S1-F02-002-10 (security · BR, **blocked** by CF-21)
 
-**Given** the DMS API and its OpenAPI document, **When** they are inspected, **Then** no local username/password login, password change, password reset or password fallback exists. The WBS 1.06 clauses "change password" and "Passwords hashed" are superseded by DEC Q-01. (BR-AUTH-78, 79)
+**Given** the DMS API and its OpenAPI document, **When** they are inspected, **Then** no local username/password login, password change, password reset or password fallback exists. The WBS 1.06 clauses "change password" and "Passwords hashed" are superseded by DEC Q-01. (BR-AUTH-78, 79) *Blocked:* the BA's BQ-20 answer asks for email and password sign-in, which reverses Q-01 (CF-21).
 
 ##### AC-S1-F02-002-11 (security · BR)
 
@@ -362,7 +376,7 @@ A technical operator sets one environment variable before the first start, and D
 
 **Given** an empty database, **When** two instances start concurrently with the variable set, **Then** exactly one bootstrap succeeds and exactly one administrator exists. (BR-AUTH-85; ERD1 §11 "PR-AUTH-07 Bootstrap")
 
-##### AC-S1-F02-001-04 (security · BR, **blocked** by FND-35)
+##### AC-S1-F02-001-04 (security · BR, **blocked** by FND-35 and CF-21)
 
 **Given** the initial administrator is provisioned, **When** BR-AUTH-84's requirement for a verified SSO identity at provisioning is evaluated, **Then** the expected behavior is undefined until the BA reconciles BR-AUTH-84 with binding at first sign-in (CF-F02-1).
 
@@ -476,9 +490,9 @@ A System Administrator can never, alone or racing another administrator, leave D
 
 **Given** exactly two Active System Administrators (test fixture), **When** each deactivates the other at the same moment, **Then** exactly one deactivation succeeds, the other is rejected as a conflict, and at least one Active System Administrator remains. The test repeats the race at least 50 times. (BR-AUTH-63, 64, 67; AUTH §5.4 "Concurrent administrative changes"; ERD1 §11; FND-31)
 
-##### AC-S1-F02-008-03 (security · BR, **blocked** by OQ-3)
+##### AC-S1-F02-008-03 (security · BR, **deferred**)
 
-**Given** the single bootstrap administrator account was bound by the wrong person (AR-1), **When** the operator must recover, **Then** the recovery procedure is undefined. BR-AUTH-64 forbids deactivating the only administrator, and the correction procedure is Sprint 2. (FND-31; ERD1 §12 OQ-3; `ask3.md` BQ-19)
+**Given** the single bootstrap administrator account was bound by the wrong person, **When** the operator recovers it on a shared deployment, **Then** a written operator runbook removes the wrong binding and records who did it, when and why. *Deferred:* BQ-19 answer A, accepted risk AR-5. On localhost in Sprint 1 the recovery is recreating the database; the runbook is due before any shared deployment, which is itself deferred (BQ-14). (BR-AUTH-64, 156; FND-31)
 
 ---
 
@@ -637,7 +651,7 @@ Full account administration outside the minimal Sprint 1 slice. These are record
 
 ## Assumptions
 
-- **Provider.** Google OpenID Connect stands in for the university SSO (GAP-AUTH-01: "Use Google SSO for now as proof of concept"; BAREADME). FND-18 (diagrams say "HUST SSO") is not an instruction.
+- **Provider.** Pending CF-21. Until then, Google OpenID Connect stands in for the university SSO (GAP-AUTH-01: "Use Google SSO for now as proof of concept"; BAREADME). FND-18 (diagrams say "HUST SSO") is not an instruction.
 - **Technology** follows Constitution Principle IV (`[ENG]`). This spec names no library. The DEC §4.1 references to specific framework classes are proposals for SD-01 to SD-05.
 - **Student manual creation and deactivation/reactivation** are specified in S1-F03 (US-S1-F03-001, US-S1-F03-004). This feature owns only the cross-cutting identity, session, last-administrator and role invariants they rely on.
 - **Meaningful activity** means an authenticated request that is not marked as background and is not a credential refresh (DEC BQ-02). The marking mechanism is SD-04.
@@ -661,20 +675,21 @@ Out of scope for S1-F02:
 
 - **Upstream**: S1-F01 (HTTP conventions, security baseline that denies everything, migrations, audit, business calendar, module rules).
 - **Sibling**: S1-F03 uses this feature's sign-in, sessions, deactivation-revocation and last-administrator protection.
-- **Decisions**: SD-01 to SD-06; FND-35 (BQ-20); OQ-3 (BQ-19); C2 (A-3, A-5); C4 (this spec's sequence proposal); C6 (human review of FND-37, 38 and of ERD1 revision 2.1).
+- **Decisions**: SD-01 to SD-06; CF-21 (BQ-20 reversal; follow-ups BQ-25–BQ-30); C2 (A-3 rejected, needs the identity revision); C4 (this spec's sequence proposal); C6 (human review of FND-37, 38 and of ERD1 revision 2.1).
 
 ## Owner decisions preventing `ready`
 
 | # | Decision needed | Affects | Owner |
 | --- | --- | --- | --- |
 | D-1 | Review and approve this spec's US and AC wording, and record a verifiable `approval_ref` per AC | All ACs | PO / BA, architect |
-| D-2 | Settle BR-AUTH-42, 84 and 92 against first-sign-in binding (FND-35, BQ-20 in `ask3.md`). **Without it no provisioned user can complete a first sign-in.** | AC-S1-F02-001-04, 002-05; in practice every sign-in demo | BA |
+| D-2 | ~~Settle BR-AUTH-42, 84 and 92 against first-sign-in binding~~ **Answered 2026-11-21 (BQ-20): premise rejected; replaced by D-9.** | — | BA |
 | D-3 | Approve or replace the delegated proposals for SD-01 to SD-06, including owner sign-off on refresh credentials (FND-24) | AC-S1-F02-002-14, 002-19, 003-05, 003-07, 003-08, 005-07; all sign-in, session and credential code | Owner, architect, frontend lead |
 | D-4 | Human review (C6) of FND-37, FND-38 and ERD1 revision 2.1 identity tables and §11 protocol | AC-S1-F02-002-08, 003-06; the identity changesets | Human reviewer |
-| D-5 | Define the Sprint 1 recovery for a wrongly bound sole administrator (OQ-3, BQ-19) | AC-S1-F02-008-03 | BA, owner |
+| D-5 | ~~Define the Sprint 1 recovery for a wrongly bound sole administrator~~ **Answered (BQ-19 A, AR-5).** | AC-S1-F02-008-03 (now deferred) | BA, owner |
 | D-6 | Confirm that Staff provisioning and role management stay in Sprint 2 (DEC Q-05) despite the brief's request for a minimal Staff workflow; or pull PR-AUTH-03 into Sprint 1, which would add a new story and supersede AC-S1-F02-007-01 | AC-S1-F02-007-01 | Owner, BA |
 | D-7 | Approve moving the two-administrator race from AC-S1-F03-004-05 to AC-S1-F02-008-02 (same behavior, now owned by the identity feature), or keep both | AC-S1-F03-004-05, AC-S1-F02-008-02 | PO / BA |
-| D-8 | Confirm assumptions A-3 (display name) and A-5 (column lengths) of ERD1 (C2, BQ-22) | Identity changesets | BA / team |
+| D-8 | ~~Confirm A-3 and A-5~~ **Answered (BQ-22):** A-5 confirmed; A-3 rejected (full name, never a nickname) | Identity changesets | BA / team |
+| D-9 | Owner confirms or rejects the BQ-20 reversal (CF-21: email and password sign-in, Google as an extra or linked method, profile approval), and the BA answers BQ-25–BQ-30 in `ask4.md`. A confirmation also needs a Constitution III amendment and an Auth v0.3 revision. | AC-S1-F02-001-04, 002-01, 002-05, 002-07, 002-09, 002-10; AC-S1-F03-001-01, 001-07; every sign-in story | Owner, BA |
 
 ## Open items (not solved here)
 

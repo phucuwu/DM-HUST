@@ -52,16 +52,16 @@
 | `US-S1-F02-001` | `AC-S1-F02-001-04` | BR-AUTH-84 | blocked | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-001` | `AC-S1-F02-001-05` | BR-AUTH-85 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-001` | `AC-S1-F02-001-06` | BR-AUTH-86, BR-AUTH-146, BR-AUTH-61 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
-| `US-S1-F02-002` | `AC-S1-F02-002-01` | BR-AUTH-01, BR-AUTH-03, BR-AUTH-46, BR-AUTH-73 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F02-002` | `AC-S1-F02-002-01` | BR-AUTH-01, BR-AUTH-03, BR-AUTH-46, BR-AUTH-73 | blocked | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-002` | `AC-S1-F02-002-02` | BR-AUTH-02, BR-AUTH-87, BR-AUTH-88, BR-AUTH-89 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-002` | `AC-S1-F02-002-03` | BR-AUTH-03, BR-AUTH-27 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-002` | `AC-S1-F02-002-04` | BR-AUTH-06, BR-AUTH-76 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-002` | `AC-S1-F02-002-05` | BR-AUTH-05 | blocked | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-002` | `AC-S1-F02-002-06` | BR-AUTH-05, BR-AUTH-72 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
-| `US-S1-F02-002` | `AC-S1-F02-002-07` | DECISION | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F02-002` | `AC-S1-F02-002-07` | DECISION | blocked | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-002` | `AC-S1-F02-002-08` | BR-AUTH-26, BR-AUTH-27 | blocked | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
-| `US-S1-F02-002` | `AC-S1-F02-002-09` | BR-AUTH-80, BR-AUTH-81, BR-AUTH-82 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
-| `US-S1-F02-002` | `AC-S1-F02-002-10` | BR-AUTH-78, BR-AUTH-79 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F02-002` | `AC-S1-F02-002-09` | BR-AUTH-80, BR-AUTH-81, BR-AUTH-82 | blocked | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F02-002` | `AC-S1-F02-002-10` | BR-AUTH-78, BR-AUTH-79 | blocked | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-002` | `AC-S1-F02-002-11` | BR-AUTH-06 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-002` | `AC-S1-F02-002-12` | BR-AUTH-06 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-002` | `AC-S1-F02-002-13` | BR-AUTH-06 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
@@ -107,15 +107,15 @@
 | `US-S1-F02-007` | `AC-S1-F02-007-06` | BR-AUTH-65, BR-AUTH-67 | deferred | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-008` | `AC-S1-F02-008-01` | BR-AUTH-63, BR-AUTH-64 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-008` | `AC-S1-F02-008-02` | BR-AUTH-63, BR-AUTH-64, BR-AUTH-67 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
-| `US-S1-F02-008` | `AC-S1-F02-008-03` | BR-AUTH-64 | blocked | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F02-008` | `AC-S1-F02-008-03` | BR-AUTH-64, BR-AUTH-156 | deferred | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-009` | `AC-S1-F02-009-01` | BR-AUTH-86 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-009` | `AC-S1-F02-009-02` | TECHNICAL | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
-| `US-S1-F03-001` | `AC-S1-F03-001-01` | BR-AUTH-90, BR-AUTH-91, BR-AUTH-93, BR-AUTH-96, BR-AUTH-138, BR-AUTH-140 | draft | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F03-001` | `AC-S1-F03-001-01` | BR-AUTH-90, BR-AUTH-91, BR-AUTH-93, BR-AUTH-96, BR-AUTH-138, BR-AUTH-140 | blocked | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F03-001` | `AC-S1-F03-001-02` | BR-AUTH-138, BR-AUTH-139, BR-AUTH-141 | draft | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F03-001` | `AC-S1-F03-001-03` | BR-AUTH-142 | draft | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F03-001` | `AC-S1-F03-001-04` | BR-AUTH-143, BR-AUTH-144, BR-AUTH-145, BR-AUTH-146 | draft | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F03-001` | `AC-S1-F03-001-05` | BR-AUTH-90 | draft | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
-| `US-S1-F03-001` | `AC-S1-F03-001-06` | DECISION | blocked | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F03-001` | `AC-S1-F03-001-06` | DECISION | draft | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F03-001` | `AC-S1-F03-001-07` | BR-AUTH-92, BR-AUTH-94 | blocked | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F03-002` | `AC-S1-F03-002-01` | BR-AUTH-04 | draft | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F03-002` | `AC-S1-F03-002-02` | DECISION | blocked | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
@@ -154,7 +154,7 @@
 | `US-S1-F04-005` | `AC-S1-F04-005-05` | BR-RT-27 | draft | `specs/004-housing/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F04-006` | `AC-S1-F04-006-01` | BR-RM-02, BR-RM-03, BR-RM-38, BR-RM-39, BR-RT-19 | draft | `specs/004-housing/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F04-006` | `AC-S1-F04-006-02` | BR-RM-03 | draft | `specs/004-housing/spec.md` | NOT_LINKED | NOT_LINKED |
-| `US-S1-F04-006` | `AC-S1-F04-006-03` | BR-RM-03 | blocked | `specs/004-housing/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F04-006` | `AC-S1-F04-006-03` | BR-RM-03 | draft | `specs/004-housing/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F04-006` | `AC-S1-F04-006-04` | BR-RM-39, BR-RM-47, BR-RT-09, BR-RT-11 | draft | `specs/004-housing/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F04-006` | `AC-S1-F04-006-05` | BR-RM-52, BR-RT-34 | draft | `specs/004-housing/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F04-006` | `AC-S1-F04-006-06` | BR-RM-02 | draft | `specs/004-housing/spec.md` | NOT_LINKED | NOT_LINKED |
@@ -164,7 +164,7 @@
 | `US-S1-F04-008` | `AC-S1-F04-008-01` | BR-RM-08, BR-RM-09, BR-RM-38 | draft | `specs/004-housing/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F04-008` | `AC-S1-F04-008-02` | BR-RM-06, BR-RM-49 | draft | `specs/004-housing/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F04-008` | `AC-S1-F04-008-03` | BR-RM-50, BR-RM-51 | draft | `specs/004-housing/spec.md` | NOT_LINKED | NOT_LINKED |
-| `US-S1-F04-008` | `AC-S1-F04-008-04` | BR-RM-38 | blocked | `specs/004-housing/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F04-008` | `AC-S1-F04-008-04` | BR-RM-38 | draft | `specs/004-housing/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F04-008` | `AC-S1-F04-008-05` | BR-RM-38 | draft | `specs/004-housing/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F04-008` | `AC-S1-F04-008-06` | BR-RM-23 | draft | `specs/004-housing/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F04-008` | `AC-S1-F04-008-07` | BR-RM-13, BR-RM-15 | draft | `specs/004-housing/spec.md` | NOT_LINKED | NOT_LINKED |
@@ -243,7 +243,7 @@
 - **BR-AUTH-150** [retired]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-150 |) -> UNMAPPED
 - **BR-AUTH-154** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-154 |) -> AC-S1-F02-002-16 (US-S1-F02-002), AC-S1-F02-006-06 (US-S1-F02-006), AC-S1-F03-002-04 (US-S1-F03-002)
 - **BR-AUTH-155** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-155 |) -> AC-S1-F02-002-16 (US-S1-F02-002), AC-S1-F02-006-06 (US-S1-F02-006), AC-S1-F03-002-04 (US-S1-F03-002)
-- **BR-AUTH-156** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-156 |) -> AC-S1-F02-006-06 (US-S1-F02-006), AC-S1-F02-007-04 (US-S1-F02-007)
+- **BR-AUTH-156** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-156 |) -> AC-S1-F02-006-06 (US-S1-F02-006), AC-S1-F02-007-04 (US-S1-F02-007), AC-S1-F02-008-03 (US-S1-F02-008)
 - **BR-AUTH-157** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-157 |) -> AC-S1-F02-007-04 (US-S1-F02-007)
 - **BR-AUTH-158** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-158 |) -> AC-S1-F03-002-04 (US-S1-F03-002)
 - **BR-AUTH-159** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-159 |) -> AC-S1-F03-002-04 (US-S1-F03-002)

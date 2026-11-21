@@ -1,6 +1,6 @@
 # ERD v1: Sprint 1 data model
 
-**Status:** Draft for team review, **revision 2** (2026-11-21).
+**Status:** Draft for team review, **revision 2.2** (2026-11-21). **The identity tables (§4) are on hold** until conflict CF-21 (sign-in method, `01-ba-decisions.md` §5.1) is resolved.
 
 - First prepared 2026-11-21 under the BA's delegation on Q-14 ("Sửa theo hướng nào dễ dev hơn thì sửa").
 - Revision 2 applies design-audit condition C1 ([01-diagram-audit.md](../reviews/sprint1/01-diagram-audit.md) §10: FND-27–32, FND-37–43). See §13.
@@ -308,12 +308,12 @@ These are choices made under the Q-14 delegation. Each can be changed before the
 
 | ID | Assumption | Why |
 | --- | --- | --- |
-| A-1 | STUDENT is keyed by `account_id`, with `student_id` as a unique business key. This departs from the representative mapping in ARCHOV §3 ("PK = university-issued `student_id`"). APIs still address students by `student_id`. | The 1:1 link to the account is enforced by the key, and an exceptional Student ID correction (BR-AUTH-160) does not cascade through foreign keys. |
-| A-2 | `room_number` is unique case-insensitively within a building. | BR-RM-03 does not specify case sensitivity. |
-| A-3 | `display_name` on `user_account` is optional and meant for staff. | Shows staff in the UI, the audit log and the first-sign-in confirmation. |
-| A-4 | Enum values for `enrollment_status` and `gender` are as listed. | Proposed in 01-ba-decisions §4.3; not yet confirmed by the BA |
-| A-5 | Column lengths: email 254, codes and numbers 20, names 200, address 500. | Common defaults. Sprint 1 has no import file schema yet (GAP-AUTH-05). |
-| A-6 | `expected_end_date` is nullable. | Open-ended assignment periods are unresolved (Room v0.4 §4); to be fixed in Sprint 2. |
+| A-1 | **Confirmed (BQ-22a).** STUDENT is keyed by `account_id`, with `student_id` as a unique business key. This departs from the representative mapping in ARCHOV §3 ("PK = university-issued `student_id`"). APIs still address students by `student_id`. | The 1:1 link to the account is enforced by the key, and an exceptional Student ID correction (BR-AUTH-160) does not cascade through foreign keys. |
+| A-2 | **Confirmed (BQ-22b).** `room_number` is unique case-insensitively within a building. | BR-RM-03 does not specify case sensitivity. |
+| A-3 | **Rejected (BQ-22c):** "tên hiển thị là họ và tên, không dùng nickname". The name shown for an account is the person's full name, never a nickname. `display_name` is to be replaced in the identity revision that follows CF-21. | Shows staff in the UI, the audit log and the first-sign-in confirmation. |
+| A-4 | **Confirmed (BQ-22d).** Enum values for `enrollment_status` and `gender` are as listed. | Proposed in 01-ba-decisions §4.3; not yet confirmed by the BA |
+| A-5 | **Confirmed (BQ-22e).** Column lengths: email 254, codes and numbers 20, names 200, address 500. | Common defaults. Sprint 1 has no import file schema yet (GAP-AUTH-05). |
+| A-6 | **Confirmed (BQ-22f).** `expected_end_date` is nullable. | Open-ended assignment periods are unresolved (Room v0.4 §4); to be fixed in Sprint 2. |
 
 ## 11 Concurrency and transaction protocol
 
@@ -338,7 +338,7 @@ These are choices made under the Q-14 delegation. Each can be changed before the
 | PR-RT-05 Deactivate or reactivate a type | `room_type` FOR UPDATE | Deactivate: no pending **incoming** association (`effective_from > today`) targets the type. A rejection is audited in an independent transaction. | BR-RT-21–23, 10 |
 | PR-RM-01 Create room | `building` FOR SHARE, then `room_type` FOR SHARE | The building is Active and not deleted; the floor is ≤ `floor_count`; the type is Active. Re-read the latest capacity version, then insert the room **and its initial association effective today** in the same transaction. | BR-RM-02, 03, 52; BR-RT-19, 34 |
 | PR-RM-02 Update room metadata | `room` FOR UPDATE | Room-number uniqueness (index). Reject any change to building, floor, type, capacity or rent. | BR-RM-03, 35, 39 |
-| PR-RM-03 Change room status | `building` FOR SHARE, then `room` FOR UPDATE | The transition is allowed by the Room v0.4 §1.3 table. To INACTIVE: no row satisfies "blocks Inactive" (§8). To AVAILABLE: rejected in Sprint 1 (BQ-05, `TODO(maintenance)`). **Building check pending OQ-1:** if a room in an Inactive building may not leave Inactive, also check that the building is Active; if it may, drop the building lock. | BR-RM-05, 06, 49–51 |
+| PR-RM-03 Change room status | `building` FOR SHARE, then `room` FOR UPDATE | The transition is allowed by the Room v0.4 §1.3 table. To INACTIVE: no row satisfies "blocks Inactive" (§8). To AVAILABLE: rejected in Sprint 1 (BQ-05, `TODO(maintenance)`). **Building check (OQ-1 answered, BQ-18 A):** a transition **out of** INACTIVE requires the building to be Active; the check runs under the building FOR SHARE lock, so it cannot race building deactivation. | BR-RM-05, 06, 49–51 |
 | Building create | None (code uniqueness by index) | — | 01-ba-decisions §4.4 |
 | Building edit | `building` FOR UPDATE | Code uniqueness (index); the new `floor_count` is ≥ the highest numbered floor (§8) | 01-ba-decisions §4.4 |
 | Building deactivate | `building` FOR UPDATE | Every room of the building is INACTIVE | BQ-06b |
@@ -368,7 +368,7 @@ These are choices made under the Q-14 delegation. Each can be changed before the
 
 - PR-RT-04 with PR-RM-01;
 - building edit, deactivate or delete with PR-RM-01;
-- building deactivate with PR-RM-03 (its pass condition depends on OQ-1);
+- building deactivate with PR-RM-03 (OQ-1 answered: leaving INACTIVE requires an Active building);
 - PR-AUTH-04 with PR-AUTH-04 on two administrators;
 - session creation with PR-AUTH-04;
 - logout or revoke with an activity touch;
@@ -399,9 +399,9 @@ These cannot be database constraints. Each needs a dedicated test.
 
 | ID | Question | Affects |
 | --- | --- | --- |
-| OQ-1 | May a room in an Inactive building leave Inactive (for example Inactive → UnderMaintenance, which Room v0.4 §1.3 allows with condition "None")? | The PR-RM-03 building check (§11.1) |
+| OQ-1 | **Answered 2026-11-21 (BQ-18 A): no.** May a room in an Inactive building leave Inactive (for example Inactive → UnderMaintenance, which Room v0.4 §1.3 allows with condition "None")? | The PR-RM-03 building check (§11.1) |
 | OQ-2 | Which rent applies to the partial month in which a room type or room is created? Room v0.4 §4 leaves Finance partial-month rules open. | Sprint 2 billing |
-| OQ-3 | Sprint 1 has a single bootstrap administrator. If the wrong person binds that email (AR-1), BR-AUTH-64 blocks deactivating them and the §4.9 procedure is Sprint 2. What technical-operator recovery procedure applies? The first-sign-in confirmation (BQ-16) reduces the risk but does not remove it. | Sprint 1 operations |
+| OQ-3 | **Answered 2026-11-21 (BQ-19 A): accepted risk AR-5; recreate the database on localhost; written runbook before any shared deployment.** Sprint 1 has a single bootstrap administrator. If the wrong person binds that email (AR-1), BR-AUTH-64 blocks deactivating them and the §4.9 procedure is Sprint 2. What technical-operator recovery procedure applies? The first-sign-in confirmation (BQ-16) reduces the risk but does not remove it. | Sprint 1 operations |
 
 ## 13 Revision history
 
@@ -410,6 +410,7 @@ These cannot be database constraints. Each needs a dedicated test.
 | 1 | 2026-11-21 | First draft (Q-14 delegation) |
 | 2 | 2026-11-21 | Design-audit condition C1 applied, listed below. **Pending human check (C6).** |
 | 2.1 | 2026-11-21 | Fixes from the independent re-check of revision 2. **Pending human check (C6).** |
+| 2.2 | 2026-11-21 | BA round 5: A-1, A-2, A-4–A-6 confirmed; A-3 rejected; OQ-1 and OQ-3 answered; PR-RM-03 building check fixed. Identity tables put on hold by CF-21. **Pending human check (C6).** |
 
 Revision 2.1 changes:
 
