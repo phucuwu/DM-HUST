@@ -47,7 +47,7 @@ T002 and T003 require decisions from the named owners. A recorded answer about a
 
 - [ ] T020 For each delivered slice, register actual symbols, changesets if any, and method-level test IDs in `docs/traceability/registry.json`. Run clean Maven verification and strict trace validation/evidence against the real CI JUnit reports. Check reverse lookup from changed ACs and BRs. Record CI references and submit the results for human review. [WBS 1.08]
 
-T020 is partially complete. The registry contains the real dashboard symbols, fixture and contract paths, and method-level tests. Full CI evidence and human review are outstanding.
+T020 is partially complete. Local verification of commit `47151f6` on 2026-11-22 used a clean Git checkout, Java 21 and a real, disposable PostgreSQL 17.12 database. Maven Wrapper ran all 131 unit tests and the 10 integration tests in DashboardDenialIT, StaffReadScopeIT, OccupancyHttpIT and OccupancyReconciliationIT. The JUnit reports contained zero failures, errors or skips. Strict registry validation and matrix consistency passed. `trace.py evidence` matched all 16 registered S1-F05 test methods to passing local JUnit cases. Reverse queries by BR, US, AC and test method reached the dashboard artifacts. The full repository integration suite and its CI run are outstanding. The existing backend workflow runs on pull requests and pushes to main or develop; human review follows CI.
 ## Dependencies and parallel work
 
 | Work | Order and opportunities |
