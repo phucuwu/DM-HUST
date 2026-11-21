@@ -16,7 +16,7 @@ Created 05/11/2026
 | Group number | 6 |
 | Status | Draft |
 | Created date | 05/11/2026 |
-| Last updated | 09/11/2026 |
+| Last updated | 21/11/2026 (identity and sign-in update; see below) |
 
 ## Table of contents
 
@@ -44,6 +44,14 @@ Created 05/11/2026
   - 6.3.5 Maintenance request handling
 
 **Version 0.4 reconciliation (09/11/2026):** Consolidates DMS Decisions 1–8 and Room Type decisions RT-01–RT-27. Room types define capacity through immutable versions and monthly rent through separate effective-dated prices; a type can receive a new capacity version only when no current room or pending incoming reassignment references it. Room type deactivation blocks new associations and allocations without cancelling existing reservations. Scheduled rent changes and room-type reassignments are immutable and must preserve all already-generated future bills. Staff and SSO scope remain unchanged. Detailed rules appear in Room Management v0.4; the original creation date is unchanged.
+
+**Update 21/11/2026 (identity and sign-in):**
+
+- Users sign in with email and password. A personal Google account may be linked later. University SSO is not used.
+- Students register themselves, and a Housing Manager approves each student profile before the student can use student services. That approval is the student identity verification; there is no separate identity check at check-in.
+- Bulk import of student accounts is removed.
+- The authoritative Auth source is Auth v0.4. Decisions: `backend/docs/reviews/sprint1/01-ba-decisions.md` §2.3–§2.8.
+- The wording changed by this update is in §4 (ST-01), §5.1 "Student services" and "System administration", §5.2 and §6.3.3.
 
 ## 1 Introduction
 
@@ -106,7 +114,7 @@ The proposed system will provide a centralized platform for dormitory administra
 
 | ID | Stakeholder | Responsibilities | Main interests |
 | --- | --- | --- | --- |
-| ST-01 | Housing Manager | Oversees dormitory operations and accommodation policies; administers room records and statuses, room types, their capacity definitions, and rent prices. | Operational efficiency, occupancy, policy compliance |
+| ST-01 | Housing Manager | Oversees dormitory operations and accommodation policies; administers room records and statuses, room types, their capacity definitions, and rent prices; approves or rejects student profiles. | Operational efficiency, occupancy, policy compliance |
 | ST-02 | System Administrator | Manages user accounts, roles, and technical configuration. | Secure access control, system stability, correct role configuration |
 | ST-03 | Accommodation Staff | Reviews applications, allocates accommodation, and manages resident check-in, checkout, and assignment records; does not administer room records or pricing. | Accurate records, efficient application processing |
 | ST-04 | Finance Staff | Manages accommodation fees and verifies payments. | Accurate billing, payment reconciliation |
@@ -119,6 +127,7 @@ The proposed system will provide a centralized platform for dormitory administra
 
 #### Student services
 
+- Register an account and submit a student profile for approval.
 - View and manage personal student information relevant to dormitory services.
 - Submit accommodation applications.
 - View application status and results.
@@ -150,14 +159,14 @@ The proposed system will provide a centralized platform for dormitory administra
 
 #### System administration
 
-- Provision staff and student accounts before their first login; student accounts may be created manually or imported from CSV/XLSX files.
+- Provision staff accounts; students register themselves and their profiles are approved by a Housing Manager.
 - Manage account activation, deactivation, roles, and authorized access to system functions.
-- Integrate with an external identity provider for SSO-based authentication, independently of any student information system integration.
-- Maintain account, bulk-import, and important-operation audit records.
+- Authenticate users with email and password; allow a personal Google account to be linked as an alternative sign-in method.
+- Maintain account, credential, profile-approval, and important-operation audit records.
 
 ### 5.2 Out of scope
 
-- Integration with HUST’s existing student information system (the external SSO identity provider is separate and is in scope).
+- Integration with HUST’s existing student information system or a university SSO service. A personal Google account used for sign-in is in scope.
 - Direct integration with banks or payment gateways.
 - Automated bank transaction verification.
 - Staff management.
@@ -280,7 +289,7 @@ Student   |   Accommodation Staff
 Check-in
 
 1. The student arrives at the dormitory after receiving a room assignment.
-2. Accommodation staff verify the student’s identity and assignment.
+2. Accommodation staff verify the student’s assignment. The student’s identity was verified when the Housing Manager approved the profile.
 3. Staff record the check-in date.
 4. The student’s assignment changes from Allocated to CheckedIn; its bed reservation remains in place.
 5. The student becomes a current resident.

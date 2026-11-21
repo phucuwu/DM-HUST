@@ -4,15 +4,39 @@ This directory contains the consolidated BA documents. The former `current` and 
 
 ## Confirmed decisions
 
-Confirmed by the project owner on 2026-11-11:
+### Update 2026-11-21 (identity and sign-in)
+
+These decisions supersede the 2026-11-11 items marked *(superseded)* below. The records are in [`../reviews/sprint1/01-ba-decisions.md`](../reviews/sprint1/01-ba-decisions.md) §2.3–§2.8 and [`05-approval-record.md`](../reviews/sprint1/05-approval-record.md).
+
+**Sign-in and accounts**
+
+- **Sign-in** is by email and password. A personal Google account may be linked later from a signed-in session and then used to sign in (planned for Sprint 2). The backend issues DMS JWTs for protected APIs. Owner decision BQ-25.
+- **Student accounts** are created only by **self-registration**. A Housing Manager approves each student profile before the student can use student services. Administrator creation of students and CSV/XLSX import are removed (BQ-26, BQ-29, BQ-34).
+- **Staff accounts** are created by a System Administrator (planned for Sprint 2), by the initial provisioning procedure, or by a seed in non-production environments only (BQ-23).
+
+**Security decisions** (owner-approved; the frontend lead also approved SD-06):
+
+- SD-03: token model;
+- SD-04: session check;
+- SD-05: cookie delivery, CSRF and CORS;
+- SD-06: API contract and error codes, including HTTP 429.
+
+These replace the "deferred" note below for token delivery, revocation, CORS and the identity endpoint contracts.
+
+**Source documents**
+
+- The authoritative Auth source is now [Auth v0.4](Business%20Process%20Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md), written by the backend team under the BA's delegation and authorized by the BA for official use. Auth v0.3 is kept unchanged as history.
+- Backend constitution 2.0.1 approved by the owner (`.specify/memory/constitution.md`).
+
+### Confirmed by the project owner on 2026-11-11
 
 - Housing Manager and Accommodation Staff are separate roles. Housing Manager owns room records, room types, capacity versions, status, and rent schedules. Accommodation Staff owns applications, allocations, check-in, and checkout. The workbook's combined role column must not grant both sets of permissions to either role by default. A person may hold both staff roles through explicit assignment.
 - Room v0.4 owns room and pricing behavior. Rooms have no capacity or rent overrides; capacity revisions create immutable type versions when eligible; rent changes and room-type reassignments are immutable schedules. Preserve overlapping reservations, effective history, and already-generated bills.
-- All users require administrator-provisioned local DMS accounts. Students may be provisioned individually or by CSV/XLSX import. Successful SSO authentication never creates an account.
-- Google OpenID Connect is the identity provider/protocol choice. The backend issues DMS JWTs for protected APIs. Provider selection is settled.
-- The corrected Auth source replaces the truncated archive version. It declares version 0.3 internally; the archived overview declared 0.3.2. The replacement is authoritative despite the lower version label.
+- *(Superseded 2026-11-21: students self-register; import removed.)* All users require administrator-provisioned local DMS accounts. Students may be provisioned individually or by CSV/XLSX import. Successful SSO authentication never creates an account.
+- *(Superseded 2026-11-21: email and password sign-in; Google only as a linked personal account.)* Google OpenID Connect is the identity provider/protocol choice. The backend issues DMS JWTs for protected APIs. Provider selection is settled.
+- *(Superseded 2026-11-21 by Auth v0.4.)* The corrected Auth source replaces the truncated archive version. It declares version 0.3 internally; the archived overview declared 0.3.2. The replacement is authoritative despite the lower version label.
 - Decision-register retrieval is deferred. Keep the missing-register note below for reference.
-- Envelope fields, token delivery/storage, revocation mechanisms, CORS, tracing, and endpoint contracts are deferred from this reconciliation. No additional choices about them are made here. Existing explicit Auth business policies, including logout and session invalidation, still apply.
+- *(Partly superseded 2026-11-21: envelope fields, token delivery and storage, revocation, CORS and the identity endpoint contracts are decided by SD-03–SD-06 and the approval record; tracing is still deferred.)* Envelope fields, token delivery/storage, revocation mechanisms, CORS, tracing, and endpoint contracts are deferred from this reconciliation. No additional choices about them are made here. Existing explicit Auth business policies, including logout and session invalidation, still apply.
 
 ## Reading order
 
@@ -20,7 +44,7 @@ Confirmed by the project owner on 2026-11-11:
 2. [Architecture overview](software-architecture-overview.md), approved principles and preliminary module list.
 3. [API specification](../conventions/api-specification.md), API conventions and draft contract details.
 4. [Room specification v0.4](Business%20Process%20Specification/HUST_Room_Management_Process_Specification_v0.4.md), room and room-type rules.
-5. [Corrected Auth specification](Business%20Process%20Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md), complete account, session, provisioning, import, and audit processes. This supersedes the earlier truncated overview in Git history.
+5. [Auth specification v0.4](Business%20Process%20Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md): sign-in, registration, profile approval, sessions, passwords, account administration and audit. It supersedes [v0.3](Business%20Process%20Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md), which remains for history.
 6. [Current working permission matrix](access-control-matrix.md), approved room/type configuration and accommodation responsibilities with separate roles.
 7. [Supplied access-control workbook](HUST_DMS_Access_Control_Matrix.xlsx), historical proposals. For the reconciled operations, use the current matrix instead.
 
