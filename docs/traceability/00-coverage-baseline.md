@@ -186,6 +186,8 @@ The full Given/When/Then text of each AC is in `registry.json` and `TRACEABILITY
 
 ### S1-F03: Student accounts and profiles (WBS 1.07)
 
+> **Superseded on 2026-11-21.** S1-F03 is now specified in [specs/003-student-accounts/spec.md](../../specs/003-student-accounts/spec.md), which owns its US and AC wording (7 stories, 43 ACs). The registry and `TRACEABILITY.md` hold the current statuses; the table below is the original baseline.
+
 | Story | Title | Persona | ACs (draft / blocked / deferred) |
 | --- | --- | --- | --- |
 | US-S1-F03-001 | Provision a student account manually | System Administrator | 5 / 2 / 0 |

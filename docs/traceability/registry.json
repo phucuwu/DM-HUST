@@ -57,9 +57,10 @@
     },
     {
       "id": "S1-F03",
-      "title": "Student accounts and profiles",
+      "title": "Student profile viewing, corrections, search and archive",
       "wbs": [
-        "1.07"
+        "1.07",
+        "1.06"
       ],
       "spec_path": "specs/003-student-accounts/spec.md"
     },
@@ -3756,7 +3757,7 @@
     {
       "id": "US-S1-F03-002",
       "feature": "S1-F03",
-      "title": "View and edit a student profile",
+      "title": "View and correct a student profile",
       "persona": "Student / System Administrator",
       "wbs": [
         "1.07",
@@ -3833,6 +3834,80 @@
         {
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
           "locator": "| BQ-08 |"
+        }
+      ]
+    },
+    {
+      "id": "US-S1-F03-005",
+      "feature": "S1-F03",
+      "title": "Staff view a student's profile by role",
+      "persona": "Housing Manager / Accommodation Staff / Finance Staff / Maintenance Staff / System Administrator",
+      "wbs": [
+        "1.07"
+      ],
+      "spec_path": "specs/003-student-accounts/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row(s) cited in source_refs (committed 2026-11-21).",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "Housing Managers and Accommodation Staff may view student profiles for authorized accommodation operations"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-04 |"
+        }
+      ]
+    },
+    {
+      "id": "US-S1-F03-006",
+      "feature": "S1-F03",
+      "title": "Student home: own profile and room state",
+      "persona": "Student",
+      "wbs": [
+        "1.06"
+      ],
+      "spec_path": "specs/003-student-accounts/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row(s) cited in source_refs (committed 2026-11-21).",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.06,"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Q-15 |"
+        }
+      ]
+    },
+    {
+      "id": "US-S1-F03-007",
+      "feature": "S1-F03",
+      "title": "Profile management decisions still pending",
+      "persona": "System Administrator / Student",
+      "wbs": [
+        "1.07"
+      ],
+      "spec_path": "specs/003-student-accounts/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row(s) cited in source_refs (committed 2026-11-21).",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "GAP-AUTH-07"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-21 |"
         }
       ]
     },
@@ -8278,7 +8353,7 @@
       "id": "AC-S1-F03-001-01",
       "story_id": "US-S1-F03-001",
       "kind": "positive",
-      "given_when_then": "Given a System Administrator, When a student is created with Student ID, full name and university (login) email, Then an Active Student account with the Student role and its profile exist in one transaction, the creation is audited and no session is created.",
+      "given_when_then": "Superseded by AC-S1-F02-010-01 and AC-S1-F02-013-02.",
       "status": "superseded",
       "basis": "BR",
       "br_ids": [
@@ -8327,7 +8402,7 @@
       "id": "AC-S1-F03-001-02",
       "story_id": "US-S1-F03-001",
       "kind": "negative",
-      "given_when_then": "Given a creation request missing a required field or with an invalid email format, When it is submitted, Then it is rejected and nothing is created.",
+      "given_when_then": "Superseded by AC-S1-F02-010-05 and AC-S1-F02-013-04.",
       "status": "superseded",
       "basis": "BR",
       "br_ids": [
@@ -8365,7 +8440,7 @@
       "id": "AC-S1-F03-001-03",
       "story_id": "US-S1-F03-001",
       "kind": "negative",
-      "given_when_then": "Given a student with Student ID S exists, When another student with Student ID S is created, Then it is rejected.",
+      "given_when_then": "Superseded by AC-S1-F02-013-03.",
       "status": "superseded",
       "basis": "BR",
       "br_ids": [
@@ -8396,7 +8471,7 @@
       "id": "AC-S1-F03-001-04",
       "story_id": "US-S1-F03-001",
       "kind": "negative",
-      "given_when_then": "Given an Inactive account with email `a@x.com` exists, When a student with ` A@X.com ` is created, Then it is rejected (case-insensitive, trimmed, Inactive included).",
+      "given_when_then": "Superseded by AC-S1-F02-010-02.",
       "status": "superseded",
       "basis": "BR",
       "br_ids": [
@@ -8438,7 +8513,7 @@
       "id": "AC-S1-F03-001-05",
       "story_id": "US-S1-F03-001",
       "kind": "security",
-      "given_when_then": "Given a signed-in account that is not a System Administrator, When it creates a student, Then 403.",
+      "given_when_then": "Superseded by AC-S1-F02-010-01.",
       "status": "superseded",
       "basis": "BR",
       "br_ids": [
@@ -8465,7 +8540,7 @@
       "id": "AC-S1-F03-001-06",
       "story_id": "US-S1-F03-001",
       "kind": "boundary",
-      "given_when_then": "Given optional profile fields, When `enrollment_status` or `gender` is supplied, Then only the agreed enumeration values are accepted.",
+      "given_when_then": "Superseded by AC-S1-F02-013-04.",
       "status": "superseded",
       "basis": "DECISION",
       "br_ids": [],
@@ -8500,7 +8575,7 @@
       "id": "AC-S1-F03-001-07",
       "story_id": "US-S1-F03-001",
       "kind": "security",
-      "given_when_then": "Given a student is provisioned, When BR-AUTH-92/94 (verified, unique SSO identity at provisioning) are evaluated, Then the expected behavior is undefined until the BA reconciles them with first-sign-in binding.",
+      "given_when_then": "Superseded by AC-S1-F02-010-01.",
       "status": "superseded",
       "basis": "BR",
       "br_ids": [
@@ -8538,7 +8613,7 @@
       "id": "AC-S1-F03-002-01",
       "story_id": "US-S1-F03-002",
       "kind": "security",
-      "given_when_then": "Given a signed-in student, When they open their own profile Then it is shown; When they request another student's profile Then access is refused.",
+      "given_when_then": "Given approved students A and B, When A reads their own profile, Then A receives A's fields as the matrix allows. And no operation available to a Student takes another student's identifier: A calling the staff profile operation with B's id, A's own id or an unknown id receives the same 403, issued before any lookup, and no data of B. (BR-AUTH-04; ARCHOV §4 \"Student profile access must compare the requested student record with the authenticated account-to-student association\")",
       "status": "draft",
       "basis": "BR",
       "br_ids": [
@@ -8554,6 +8629,14 @@
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
           "locator": "| BR-AUTH-04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "### 10.5 Student information access after approval"
+        },
+        {
+          "path": "backend/docs/ba/software-architecture-overview.md",
+          "locator": "Student profile access must compare the requested student record with the authenticated account-to-student association"
         }
       ]
     },
@@ -8561,8 +8644,8 @@
       "id": "AC-S1-F03-002-02",
       "story_id": "US-S1-F03-002",
       "kind": "negative",
-      "given_when_then": "Given a signed-in student, When they update their own phone Then it is saved; When they try to change any other field Then the change is rejected.",
-      "status": "draft",
+      "given_when_then": "Student updates own phone; other fields rejected. *Superseded by AC-S1-F02-013-08*, which states the same behavior and is `ready`.",
+      "status": "superseded",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": null,
@@ -8577,13 +8660,17 @@
           "locator": "### 12. Nội dung các quy tắc BR-AUTH-147–149, 151–153, 162–174"
         }
       ],
-      "notes": "BR-AUTH-147–174 texts still missing; the BA allowed working from Auth v0.3 §10.4 meanwhile (approval record item 12)."
+      "notes": "BR-AUTH-147–174 texts still missing; the BA allowed working from Auth v0.3 §10.4 meanwhile (approval record item 12).",
+      "superseded_by": [
+        "AC-S1-F02-013-08"
+      ],
+      "reason": "Same behavior as AC-S1-F02-013-08 (ready); kept once to avoid duplicate tests. Needs PO/BA confirmation (S1-F03 spec D-5)."
     },
     {
       "id": "AC-S1-F03-002-03",
       "story_id": "US-S1-F03-002",
       "kind": "positive",
-      "given_when_then": "Given a System Administrator, When they correct a student's full name or email, or update faculty, academic program or enrollment status, Then the change is saved and audited.",
+      "given_when_then": "Given an APPROVED profile, When a System Administrator corrects the full name or email, or updates the faculty, academic program or enrollment status, Then: the change is saved; the Student ID and profile state are unchanged; one audit event records the actor, time, target, and old and new values. (AUTH4 §10.5; APPROVAL item 12)",
       "status": "draft",
       "basis": "DECISION",
       "br_ids": [],
@@ -8597,6 +8684,18 @@
         {
           "path": "backend/docs/reviews/sprint1/05-approval-record.md",
           "locator": "### 12. Nội dung các quy tắc BR-AUTH-147–149, 151–153, 162–174"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "### 10.5 Student information access after approval"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| Full name | View only | May correct |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| Email | View only | May correct |"
         }
       ],
       "notes": "BR-AUTH-147–174 texts still missing; the BA allowed working from Auth v0.3 §10.4 meanwhile (approval record item 12)."
@@ -8605,14 +8704,14 @@
       "id": "AC-S1-F03-002-04",
       "story_id": "US-S1-F03-002",
       "kind": "negative",
-      "given_when_then": "Given an existing student, When any request (by the student or a System Administrator) tries to change the Student ID or the Google identity binding, Then it is rejected and nothing changes.",
+      "given_when_then": "Given an APPROVED profile, When a System Administrator's correction includes a different Student ID (or, from Sprint 2, a linked Google identity), Then the whole request is rejected with an error naming the field, and nothing is persisted, including the other fields of the same request. (BR-AUTH-158, 159, 154, 155)",
       "status": "draft",
       "basis": "BR",
       "br_ids": [
-        "BR-AUTH-154",
-        "BR-AUTH-155",
         "BR-AUTH-158",
-        "BR-AUTH-159"
+        "BR-AUTH-159",
+        "BR-AUTH-154",
+        "BR-AUTH-155"
       ],
       "approval_ref": null,
       "design_findings": [
@@ -8634,6 +8733,168 @@
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
           "locator": "| BR-AUTH-159 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-159 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F03-002-05",
+      "story_id": "US-S1-F03-002",
+      "kind": "positive",
+      "given_when_then": "Given an APPROVED profile, When a System Administrator updates the gender to an allowed value (A-4), Then it is saved and audited; a value outside the list is rejected. (DEC §4.3; BQ-09; BQ-22d)",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 4.3 Students (Q-10, BQ-04, BQ-09)"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-09 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-22d |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F03-002-06",
+      "story_id": "US-S1-F03-002",
+      "kind": "negative",
+      "given_when_then": "Given account B with email `b@x.com`, Active or Inactive, When a System Administrator corrects A's email to ` B@X.com `, Then the correction is rejected as an email already in use, and neither account changes. (BR-AUTH-143, 144, 146)",
+      "status": "draft",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-143",
+        "BR-AUTH-144",
+        "BR-AUTH-146"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-143 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-144 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-146 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F03-002-07",
+      "story_id": "US-S1-F03-002",
+      "kind": "concurrency",
+      "given_when_then": "Given accounts A and B, When two System Administrators concurrently correct A to `new@x.com` and B to `NEW@x.com`, Then exactly one succeeds, the other is rejected as an email already in use, and only one account holds the email. (BR-AUTH-143, 146; ERD1 §7 `lower(login_email)` index)",
+      "status": "draft",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-143",
+        "BR-AUTH-146"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-143 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-146 |"
+        },
+        {
+          "path": "backend/docs/design/erd-v1.md",
+          "locator": "| `user_account` | Unique index on `lower(login_email)`"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F03-002-08",
+      "story_id": "US-S1-F03-002",
+      "kind": "negative",
+      "given_when_then": "Given a profile that is not submitted, PENDING or REJECTED, When a System Administrator tries to correct it, Then the request is rejected as a state conflict and nothing changes. Before approval the student owns the content and the Housing Manager decides (AUTH4 §10.2). *Proposal.*",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "### 10.2 Main flow"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "### 10.5 Student information access after approval"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F03-002-09",
+      "story_id": "US-S1-F03-002",
+      "kind": "negative",
+      "given_when_then": "Given an APPROVED profile, When a System Administrator's correction includes a phone number, Then the request is rejected and nothing changes. (AUTH4 §10.5 \"Phone number | May update own | View only\"; CF-F03-3)",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| Phone number | May update own | View only |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F03-002-10",
+      "story_id": "US-S1-F03-002",
+      "kind": "concurrency",
+      "given_when_then": "Given an APPROVED profile at version V, When the student updates the phone and a System Administrator submits a correction, both based on version V, Then the first to commit is saved, the second is rejected as stale, and no change is lost silently. (DEC §4.10 versioning; ERD1 §11)",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/design/erd-v1.md",
+          "locator": "## 11 Concurrency and transaction protocol"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "### 10.5 Student information access after approval"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F03-002-11",
+      "story_id": "US-S1-F03-002",
+      "kind": "positive",
+      "given_when_then": "Given a System Administrator corrected an account's email, When the student next signs in, Then the new email works, the old one is treated as unknown, the password is unchanged, and existing sessions are not revoked (*proposal*). This is the email step of the AUTH4 BR-AUTH-206 recovery procedure. (AUTH4 §9.4 BR-AUTH-206)",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-206 |"
         }
       ]
     },
@@ -8641,7 +8902,7 @@
       "id": "AC-S1-F03-003-01",
       "story_id": "US-S1-F03-003",
       "kind": "positive",
-      "given_when_then": "Given students exist, When a staff user filters by several fields, Then different fields combine with AND, multiple values of one field combine with OR, results are paginated, and Inactive (archived) students can be included by an explicit status filter.",
+      "given_when_then": "Given students exist, When a staff user filters by several fields, Then different fields combine with AND, several values of one field combine with OR, results are paginated, and Inactive (archived) students appear only with an explicit account-status filter. (DEC Q-10, §4.3; BR-AUTH-71)",
       "status": "draft",
       "basis": "DECISION",
       "br_ids": [
@@ -8664,7 +8925,7 @@
       "id": "AC-S1-F03-003-02",
       "story_id": "US-S1-F03-003",
       "kind": "security",
-      "given_when_then": "Given a Finance Staff or Maintenance Staff user, When they search students, Then each result contains only Student ID, full name and email.",
+      "given_when_then": "Given a Finance Staff or Maintenance Staff user, When they search students, Then each result contains only Student ID, full name and email. (BQ-04)",
       "status": "draft",
       "basis": "DECISION",
       "br_ids": [],
@@ -8681,7 +8942,7 @@
       "id": "AC-S1-F03-003-03",
       "story_id": "US-S1-F03-003",
       "kind": "security",
-      "given_when_then": "Given a Student-classified account, When it calls the student search, Then 403.",
+      "given_when_then": "Given a Student-classified account, When it calls the student search, Then 403. (DEC Q-10 \"Miễn là ko phải sinh viên thì được tìm kiếm\")",
       "status": "draft",
       "basis": "DECISION",
       "br_ids": [],
@@ -8698,7 +8959,7 @@
       "id": "AC-S1-F03-003-04",
       "story_id": "US-S1-F03-003",
       "kind": "positive",
-      "given_when_then": "Given a student named \"Nguyễn Văn Đức\", When a staff user searches for \"nguyen van duc\", Then that student is found.",
+      "given_when_then": "Given a student named \"Nguyễn Văn Đức\", When a staff user searches for \"nguyen van duc\", Then that student is found. (DEC §4.3 \"case- and accent-insensitive\")",
       "status": "draft",
       "basis": "DECISION",
       "br_ids": [],
@@ -8708,6 +8969,73 @@
         {
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
           "locator": "### 4.3 Students"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 4.3 Students (Q-10, BQ-04, BQ-09)"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F03-003-05",
+      "story_id": "US-S1-F03-003",
+      "kind": "boundary",
+      "given_when_then": "Given filters that match no student, When a staff user searches, Then the response is a successful page with no items and a total of 0, never 404. (APISPEC §7; APPROVAL item 8b)",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/conventions/api-specification.md",
+          "locator": "## 7\\. Collection queries, filtering, sorting, and pagination"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/05-approval-record.md",
+          "locator": "### 8"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F03-003-06",
+      "story_id": "US-S1-F03-003",
+      "kind": "security",
+      "given_when_then": "Given a Finance Staff or Maintenance Staff user, When they filter by a field they cannot see (phone, faculty, academic program, enrollment status, gender or account status), Then the request is rejected with 403 and returns no results, so filters cannot be used to infer hidden values. (BQ-04; Constitution VI)",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "Finance and Maintenance roles do not receive unrestricted access to complete student profiles."
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F03-003-07",
+      "story_id": "US-S1-F03-003",
+      "kind": "negative",
+      "given_when_then": "Given Staff accounts and students without a submitted profile, When any staff user searches, Then only Student accounts with a submitted profile are returned, in the states the role may see (US-S1-F03-005). (ERD1 §7 composite FK; AUTH4 §1.4)",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "### 1.4 Account classifications"
+        },
+        {
+          "path": "backend/docs/design/erd-v1.md",
+          "locator": "| `student` | `classification = 'STUDENT'` (CHECK)"
         }
       ]
     },
@@ -8715,7 +9043,7 @@
       "id": "AC-S1-F03-004-01",
       "story_id": "US-S1-F03-004",
       "kind": "positive",
-      "given_when_then": "Given an Active student with an open session, When a System Administrator archives (deactivates) the account, Then it becomes Inactive, the very next API call on that session returns 401, sign-in is refused, history and roles are kept, the user's Google account is unaffected and the action is audited.",
+      "given_when_then": "Given an Active student with an open session, When a System Administrator archives (deactivates) the account, Then it becomes Inactive, the very next API call on that session returns 401, sign-in is refused, history and roles are kept, any linked Google account is unaffected, and the action is audited. (BR-AUTH-25–29, 69, 70; DEC Q-09)",
       "status": "draft",
       "basis": "BR",
       "br_ids": [
@@ -8760,7 +9088,7 @@
       "id": "AC-S1-F03-004-02",
       "story_id": "US-S1-F03-004",
       "kind": "negative",
-      "given_when_then": "Given an already Inactive account, When it is deactivated again, Then the administrator is informed and nothing changes.",
+      "given_when_then": "Given an already Inactive account, When it is deactivated again, Then the administrator is informed and nothing changes. (BR-AUTH-25; AUTH4 §5 \"Already Inactive\")",
       "status": "draft",
       "basis": "BR",
       "br_ids": [
@@ -8783,7 +9111,7 @@
       "id": "AC-S1-F03-004-03",
       "story_id": "US-S1-F03-004",
       "kind": "positive",
-      "given_when_then": "Given an Inactive student, When a System Administrator reactivates it, Then it becomes Active with its roles, binding and history preserved, no session is created and the action is audited.",
+      "given_when_then": "Given an Inactive student, When a System Administrator reactivates it, Then it becomes Active with its roles, profile, profile state and history preserved, no session is created, and the action is audited. (BR-AUTH-36–40; DEC BQ-08)",
       "status": "draft",
       "basis": "BR",
       "br_ids": [
@@ -8822,7 +9150,7 @@
       "id": "AC-S1-F03-004-04",
       "story_id": "US-S1-F03-004",
       "kind": "security",
-      "given_when_then": "Given a signed-in account that is not a System Administrator, When it deactivates or reactivates an account, Then 403.",
+      "given_when_then": "Given a signed-in account that is not a System Administrator, When it deactivates or reactivates an account, Then 403. (BR-AUTH-25, 36)",
       "status": "draft",
       "basis": "BR",
       "br_ids": [
@@ -8846,7 +9174,7 @@
       "id": "AC-S1-F03-004-05",
       "story_id": "US-S1-F03-004",
       "kind": "concurrency",
-      "given_when_then": "Given exactly two Active System Administrators, When each is deactivated concurrently, Then exactly one deactivation succeeds; and Given one remaining administrator, When it is deactivated, Then it is rejected.",
+      "given_when_then": "Two administrators deactivating each other. *Superseded by AC-S1-F02-008-02* (BQ-24 A).",
       "status": "superseded",
       "basis": "BR",
       "br_ids": [
@@ -8889,7 +9217,7 @@
       "id": "AC-S1-F03-004-06",
       "story_id": "US-S1-F03-004",
       "kind": "negative",
-      "given_when_then": "Given the API, When it is inspected, Then no operation permanently deletes an account.",
+      "given_when_then": "Given the API, When it is inspected, Then no operation permanently deletes an account or a student profile; archive has no DELETE form. (BR-AUTH-68)",
       "status": "draft",
       "basis": "BR",
       "br_ids": [
@@ -8902,6 +9230,272 @@
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
           "locator": "| BR-AUTH-68 |"
         }
+      ]
+    },
+    {
+      "id": "AC-S1-F03-004-07",
+      "story_id": "US-S1-F03-004",
+      "kind": "positive",
+      "given_when_then": "Given an archived student with an APPROVED profile, When another person registers with the same email, or another student submits the same Student ID, Then both are rejected: the archived account keeps its email and Student ID reserved, and its profile fields and state are unchanged. (BR-AUTH-28, 70, 142, 144)",
+      "status": "draft",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-28",
+        "BR-AUTH-70",
+        "BR-AUTH-142",
+        "BR-AUTH-144"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-28 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-70 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-142 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-144 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F03-004-08",
+      "story_id": "US-S1-F03-004",
+      "kind": "negative",
+      "given_when_then": "Given an archived student whose profile is PENDING, When a Housing Manager opens the review list, Then that profile is not listed, and it reappears unchanged after reactivation. *Proposal.* (AUTH4 §10.2)",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "### 10.2 Main flow"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F03-005-01",
+      "story_id": "US-S1-F03-005",
+      "kind": "positive",
+      "given_when_then": "Given an APPROVED student, When a Housing Manager or an Accommodation Staff member reads the profile, Then every matrix field for that role is returned, including the account status. (AUTH4 §10.5 \"Housing Managers and Accommodation Staff may view student profiles for authorized accommodation operations\"; DEC §4.3)",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "Housing Managers and Accommodation Staff may view student profiles for authorized accommodation operations"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 4.3 Students (Q-10, BQ-04, BQ-09)"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F03-005-02",
+      "story_id": "US-S1-F03-005",
+      "kind": "security",
+      "given_when_then": "Given an APPROVED student, When a Finance Staff or Maintenance Staff member reads the profile, Then the response contains only Student ID, full name and email; other fields are absent, not masked. (BQ-04; AUTH4 §10.5 \"Finance and Maintenance roles do not receive unrestricted access to complete student profiles.\")",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "Finance and Maintenance roles do not receive unrestricted access to complete student profiles."
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F03-005-03",
+      "story_id": "US-S1-F03-005",
+      "kind": "positive",
+      "given_when_then": "Given a student account, Active or Inactive, in any profile state, When a System Administrator reads it, Then the full profile, profile state and account status are returned. (BR-AUTH-71; AUTH4 §10.5 \"System Administrators may view profiles for account administration.\")",
+      "status": "draft",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-71"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-71 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "System Administrators may view profiles for account administration."
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F03-005-04",
+      "story_id": "US-S1-F03-005",
+      "kind": "security",
+      "given_when_then": "Given any Student-classified account, When it calls the staff profile operation, Then 403, before any lookup, for any target id. (BR-AUTH-04)",
+      "status": "draft",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-04"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-04 |"
+        },
+        {
+          "path": "backend/docs/ba/software-architecture-overview.md",
+          "locator": "Student profile access must compare the requested student record with the authenticated account-to-student association"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F03-005-05",
+      "story_id": "US-S1-F03-005",
+      "kind": "negative",
+      "given_when_then": "Given a staff role allowed to read profiles, When the target id is unknown, or belongs to a Staff account, Then 404 with the same body in both cases. (Constitution VI existence hiding; APISPEC §5)",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/conventions/api-specification.md",
+          "locator": "### 5.1 Status mapping"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F03-005-06",
+      "story_id": "US-S1-F03-005",
+      "kind": "security",
+      "given_when_then": "Given a PENDING, REJECTED or not-submitted profile, When an Accommodation Staff, Finance Staff or Maintenance Staff member reads it, Then 404, as for an unknown id. Housing Managers and System Administrators can read it. *Proposal (default deny).*",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "Housing Managers and Accommodation Staff may view student profiles for authorized accommodation operations"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F03-006-01",
+      "story_id": "US-S1-F03-006",
+      "kind": "positive",
+      "given_when_then": "Given an approved student with no ALLOCATED or CHECKED_IN assignment covering today (business calendar), When they open their home, Then it shows their own profile summary and a room state of \"unassigned\", documented as such; no room, building or rent is invented. (CSV 1.06; DEC Q-15; ERD1 §8 \"Reserved today\")",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "Students see their own profile and room"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Q-15 |"
+        },
+        {
+          "path": "backend/docs/design/erd-v1.md",
+          "locator": "- **Reserved today**"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F03-006-02",
+      "story_id": "US-S1-F03-006",
+      "kind": "security",
+      "given_when_then": "Given student B has a fixture assignment, When student A opens the home, including with B's account id or Student ID added as a path or query parameter, Then A's home is unchanged: no field of B and no room of B appears, and an unexpected parameter is rejected or ignored without effect. (BR-AUTH-04; ARCHOV §4)",
+      "status": "draft",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-04"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-04 |"
+        },
+        {
+          "path": "backend/docs/ba/software-architecture-overview.md",
+          "locator": "Student profile access must compare the requested student record with the authenticated account-to-student association"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F03-007-01",
+      "story_id": "US-S1-F03-007",
+      "kind": "security",
+      "given_when_then": "Given the S1-F03 operations, When the frontend integrates them, Then their routes, DTO names and error codes follow an agreed contract. Undefined until SD-07 is approved by the owner and the frontend lead.",
+      "status": "blocked",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Q-16 |"
+        }
+      ],
+      "blocked_by": [
+        "SD-07"
+      ]
+    },
+    {
+      "id": "AC-S1-F03-007-02",
+      "story_id": "US-S1-F03-007",
+      "kind": "negative",
+      "given_when_then": "Given a student who wants a correction of a field they cannot edit, or wants to see the history of changes to their profile, When they ask DMS, Then the expected behavior is undefined: no Student Profile Management process exists and BR-AUTH-147–149, 151–153 and 162–174 have no text (BQ-21). Until then no such operation exists.",
+      "status": "blocked",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "GAP-AUTH-07"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-21 |"
+        }
+      ],
+      "blocked_by": [
+        "GAP-AUTH-07",
+        "SRC-MISSING-BR-AUTH-147-174"
       ]
     },
     {
