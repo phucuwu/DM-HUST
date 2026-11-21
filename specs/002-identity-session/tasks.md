@@ -100,13 +100,13 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
   - the `student` partial unique on `student_id` "where `profile_status IN ('PENDING','APPROVED')`" [AC-S1-F02-013-03; BR-AUTH-142];
   - "`rejection_reason` NOT NULL exactly when REJECTED";
   - `student.classification = 'STUDENT'`.
-- [ ] T011 [P] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/domain/PasswordPolicyTest.java`:
+- [X] T011 [P] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/domain/PasswordPolicyTest.java`:
   - lengths 7 and 65 rejected, 8 and 64 accepted;
   - a list entry is rejected case-insensitively after NFC normalisation;
   - a lower-case-only 8-character non-list password is accepted;
   - 64 Vietnamese characters (more than 72 UTF-8 bytes) are accepted.
   - Tags: AC-S1-F02-010-03, AC-S1-F02-012-03.
-- [ ] T012 [P] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/domain/LockoutPolicyTest.java` with an injected `Clock`:
+- [X] T012 [P] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/domain/LockoutPolicyTest.java` with an injected `Clock`:
   - the fifth consecutive failure at T locks until T+15 min;
   - T+14:59 is locked; T+15:00 and T+15:01 are open;
   - a success resets the count to 0;
@@ -167,7 +167,11 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
 > - The master changelog includes `identity/` then `student/` with `errorIfMissingOrEmpty="true"`.
 > - S1-F01 test adapted: `MigrationIT.defaultMigrationsCreateNoSampleRows` now allows the six `role` reference rows, which ERD v1 §7 requires a migration to insert, and still requires every other table to be empty. Reference data is not sample or seed data (AC-S1-F01-007-05).
 > - Full suite: 43 unit, 113 integration tests pass (`ContainerImageIT` left to CI).
-- [ ] T020 [P] Implement `Classification`, `RoleCode`, `PasswordPolicy` (reads `security/common-passwords.txt`) and `LockoutPolicy` in `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/domain/`, with no Spring or JPA imports. Makes T011 and T012 pass.
+- [X] T020 [P] Implement `Classification`, `RoleCode`, `PasswordPolicy` (reads `security/common-passwords.txt`) and `LockoutPolicy` in `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/domain/`, with no Spring or JPA imports. Makes T011 and T012 pass.
+
+> **T011, T012, T020 (2026-11-21).** `PasswordPolicyTest` (6) and `LockoutPolicyTest` (5) failed to compile first, then passed. `PasswordPolicy` counts code points of the NFC form, compares the list case-insensitively after NFC, and fails at startup if the bundled list is missing. `LockoutPolicy` is the reference model of the B4 statement.
+>
+> - **Design defect found and fixed:** the B4 SQL kept an expired `locked_until`, so an account could never be locked twice. The model and research B4 now clear it on the first failure after expiry; T021 must use the corrected statement.
 - [ ] T021 [P] Implement the JPA mappings and repositories in `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/`:
   - entities `UserAccountEntity` and `AccountRoleEntity`;
   - `DmsSessionEntity` and `RefreshTokenEntity`, both **without `@Version`**;
