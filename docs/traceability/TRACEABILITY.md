@@ -151,13 +151,31 @@
 | `US-S1-F02-013` | `AC-S1-F02-013-11` | DECISION | implemented | `specs/002-identity-session/spec.md` | backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/ListPendingProfiles.java::ListPendingProfiles#ListPendingProfiles; backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/ProfileReviewController.java::ProfileReviewController#list; .github/workflows/backend-ci.yml::ci-run: green on PR #4 | TC-S1-F02-013-17 vn.edu.hust.dmhust.modules.student.application.ProfileReviewIT#theListHasOnlyPendingProfilesOldestFirstInPagesOfTwentyByDefault |
 | `US-S1-F02-014` | `AC-S1-F02-014-01` | BR-AUTH-72 | deferred | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-014` | `AC-S1-F02-014-02` | BR-AUTH-154, BR-AUTH-155 | deferred | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F05-001` | `AC-S1-F05-001-01` | BR-RM-40, BR-RM-52, BR-RM-56 | blocked | `specs/005-occupancy-read-access/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F05-001` | `AC-S1-F05-001-02` | BR-RM-40 | draft | `specs/005-occupancy-read-access/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F05-001` | `AC-S1-F05-001-03` | BR-AUTH-04, BR-AUTH-49 | draft | `specs/005-occupancy-read-access/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F05-001` | `AC-S1-F05-001-04` | BR-RM-01, BR-RM-40, BR-RM-52, BR-RM-56 | draft | `specs/005-occupancy-read-access/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F05-001` | `AC-S1-F05-001-05` | BR-RM-01, BR-RM-40 | blocked | `specs/005-occupancy-read-access/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F05-001` | `AC-S1-F05-001-06` | BR-RM-01, BR-RM-39, BR-RM-43, BR-RM-56, BR-RT-11, BR-RT-19 | blocked | `specs/005-occupancy-read-access/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F05-001` | `AC-S1-F05-001-07` | BR-RM-05, BR-RM-09, BR-RM-15, BR-RM-40, BR-RM-52, BR-RM-53, BR-RT-22 | draft | `specs/005-occupancy-read-access/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F05-001` | `AC-S1-F05-001-08` | BR-RM-40, BR-RM-56 | draft | `specs/005-occupancy-read-access/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F05-001` | `AC-S1-F05-001-09` | BR-RM-40, BR-RM-56 | blocked | `specs/005-occupancy-read-access/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F05-002` | `AC-S1-F05-002-01` | BR-AUTH-04, BR-AUTH-49 | blocked | `specs/005-occupancy-read-access/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F05-002` | `AC-S1-F05-002-02` | BR-AUTH-04, BR-AUTH-49 | deferred | `specs/005-occupancy-read-access/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F05-002` | `AC-S1-F05-002-03` | BR-AUTH-04, BR-AUTH-49 | deferred | `specs/005-occupancy-read-access/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F05-002` | `AC-S1-F05-002-04` | BR-AUTH-04, BR-AUTH-195, BR-RM-40, BR-RT-09 | deferred | `specs/005-occupancy-read-access/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F05-002` | `AC-S1-F05-002-05` | BR-AUTH-04, BR-AUTH-49 | blocked | `specs/005-occupancy-read-access/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F05-002` | `AC-S1-F05-002-06` | BR-AUTH-04, BR-AUTH-195, BR-RM-40 | deferred | `specs/005-occupancy-read-access/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F05-003` | `AC-S1-F05-003-01` | BR-RM-39, BR-RM-40, BR-RT-11 | deferred | `specs/005-occupancy-read-access/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F05-003` | `AC-S1-F05-003-02` | BR-RM-01, BR-RM-40, BR-RM-43, BR-RM-52, BR-RM-56 | deferred | `specs/005-occupancy-read-access/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F05-003` | `AC-S1-F05-003-03` | BR-RM-01, BR-RM-40, BR-RM-56 | deferred | `specs/005-occupancy-read-access/spec.md` | NOT_LINKED | NOT_LINKED |
 
 ## BR -> AC -> US reverse index
 
 - **BR-AUTH-01** [retired]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md` (| BR-AUTH-01, 46, 73 |) -> AC-S1-F02-002-01 (US-S1-F02-002)
 - **BR-AUTH-02** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md` (| BR-AUTH-02 |) -> AC-S1-F02-002-02 (US-S1-F02-002), AC-S1-F02-002-17 (US-S1-F02-002)
 - **BR-AUTH-03** [confirmed]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md` (| BR-AUTH-03 |), `backend/docs/reviews/sprint1/05-approval-record.md` (==> Người xác nhận PO, mã xác nhận 211126) -> AC-S1-F02-002-01 (US-S1-F02-002), AC-S1-F02-002-03 (US-S1-F02-002), AC-S1-F02-011-01 (US-S1-F02-011), AC-S1-F02-011-03 (US-S1-F02-011)
-- **BR-AUTH-04** [confirmed]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md` (| BR-AUTH-04 |), `backend/docs/reviews/sprint1/05-approval-record.md` (==> Người xác nhận PO, mã xác nhận 211126) -> AC-S1-F02-005-01 (US-S1-F02-005), AC-S1-F02-005-02 (US-S1-F02-005)
+- **BR-AUTH-04** [confirmed]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md` (| BR-AUTH-04 |), `backend/docs/reviews/sprint1/05-approval-record.md` (==> Người xác nhận PO, mã xác nhận 211126) -> AC-S1-F02-005-01 (US-S1-F02-005), AC-S1-F02-005-02 (US-S1-F02-005), AC-S1-F05-001-03 (US-S1-F05-001), AC-S1-F05-002-01 (US-S1-F05-002), AC-S1-F05-002-02 (US-S1-F05-002), AC-S1-F05-002-03 (US-S1-F05-002), AC-S1-F05-002-04 (US-S1-F05-002), AC-S1-F05-002-05 (US-S1-F05-002), AC-S1-F05-002-06 (US-S1-F05-002)
 - **BR-AUTH-05** [retired]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md` (| BR-AUTH-05 |) -> AC-S1-F02-002-05 (US-S1-F02-002)
 - **BR-AUTH-06** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md` (| BR-AUTH-06 |) -> AC-S1-F02-002-04 (US-S1-F02-002), AC-S1-F02-002-11 (US-S1-F02-002), AC-S1-F02-002-12 (US-S1-F02-002), AC-S1-F02-002-13 (US-S1-F02-002), AC-S1-F02-002-14 (US-S1-F02-002)
 - **BR-AUTH-07** [retired]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md` (Version 0.3's earlier retirements (BR-AUTH-07, 11, 50, 52, 57, 150) remain retired.) -> UNMAPPED
@@ -226,6 +244,7 @@
 - **BR-AUTH-17** [confirmed]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md` (| BR-AUTH-17 |), `backend/docs/reviews/sprint1/05-approval-record.md` (==> Người xác nhận PO, mã xác nhận 211126) -> AC-S1-F02-003-02 (US-S1-F02-003), AC-S1-F02-003-12 (US-S1-F02-003)
 - **BR-AUTH-18** [confirmed]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md` (| BR-AUTH-18 |), `backend/docs/reviews/sprint1/05-approval-record.md` (==> Người xác nhận PO, mã xác nhận 211126) -> AC-S1-F02-003-01 (US-S1-F02-003)
 - **BR-AUTH-19** [confirmed]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md` (| BR-AUTH-19 |), `backend/docs/reviews/sprint1/05-approval-record.md` (==> Người xác nhận PO, mã xác nhận 211126) -> AC-S1-F02-003-01 (US-S1-F02-003), AC-S1-F02-003-11 (US-S1-F02-003)
+- **BR-AUTH-195** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md` (| BR-AUTH-195 |) -> AC-S1-F05-002-04 (US-S1-F05-002), AC-S1-F05-002-06 (US-S1-F05-002)
 - **BR-AUTH-20** [confirmed]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md` (| BR-AUTH-20 |), `backend/docs/reviews/sprint1/05-approval-record.md` (==> Người xác nhận PO, mã xác nhận 211126) -> AC-S1-F02-003-01 (US-S1-F02-003)
 - **BR-AUTH-21** [confirmed]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md` (| BR-AUTH-21 |), `backend/docs/reviews/sprint1/05-approval-record.md` (==> Người xác nhận PO, mã xác nhận 211126) -> AC-S1-F02-003-03 (US-S1-F02-003)
 - **BR-AUTH-22** [confirmed]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md` (| BR-AUTH-22 |), `backend/docs/reviews/sprint1/05-approval-record.md` (==> Người xác nhận PO, mã xác nhận 211126) -> AC-S1-F02-003-03 (US-S1-F02-003)
@@ -255,7 +274,7 @@
 - **BR-AUTH-46** [retired]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md` (| BR-AUTH-01, 46, 73 |) -> AC-S1-F02-002-01 (US-S1-F02-002)
 - **BR-AUTH-47** [confirmed]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md` (| BR-AUTH-47 |), `backend/docs/reviews/sprint1/05-approval-record.md` (==> Người xác nhận PO, mã xác nhận 211126) -> AC-S1-F01-005-01 (US-S1-F01-005), AC-S1-F02-007-01 (US-S1-F02-007)
 - **BR-AUTH-48** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md` (| BR-AUTH-48 |) -> AC-S1-F02-007-02 (US-S1-F02-007)
-- **BR-AUTH-49** [confirmed]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md` (| BR-AUTH-49 |), `backend/docs/reviews/sprint1/05-approval-record.md` (==> Người xác nhận PO, mã xác nhận 211126) -> AC-S1-F02-002-17 (US-S1-F02-002), AC-S1-F02-005-05 (US-S1-F02-005)
+- **BR-AUTH-49** [confirmed]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md` (| BR-AUTH-49 |), `backend/docs/reviews/sprint1/05-approval-record.md` (==> Người xác nhận PO, mã xác nhận 211126) -> AC-S1-F02-002-17 (US-S1-F02-002), AC-S1-F02-005-05 (US-S1-F02-005), AC-S1-F05-001-03 (US-S1-F05-001), AC-S1-F05-002-01 (US-S1-F05-002), AC-S1-F05-002-02 (US-S1-F05-002), AC-S1-F05-002-03 (US-S1-F05-002), AC-S1-F05-002-05 (US-S1-F05-002)
 - **BR-AUTH-50** [retired]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md` (Version 0.3's earlier retirements (BR-AUTH-07, 11, 50, 52, 57, 150) remain retired.) -> UNMAPPED
 - **BR-AUTH-51** [confirmed]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md` (| BR-AUTH-51 |), `backend/docs/reviews/sprint1/05-approval-record.md` (==> Người xác nhận PO, mã xác nhận 211126) -> AC-S1-F02-004-03 (US-S1-F02-004), AC-S1-F02-006-02 (US-S1-F02-006)
 - **BR-AUTH-52** [retired]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md` (Version 0.3's earlier retirements (BR-AUTH-07, 11, 50, 52, 57, 150) remain retired.) -> UNMAPPED
@@ -306,15 +325,16 @@
 - **BR-AUTH-97** [retired]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md` (| BR-AUTH-95, 97–137 |) -> AC-S1-F02-007-03 (US-S1-F02-007)
 - **BR-AUTH-98** [retired]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md` (| BR-AUTH-95, 97–137 |) -> AC-S1-F02-007-03 (US-S1-F02-007)
 - **BR-AUTH-99** [retired]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md` (| BR-AUTH-95, 97–137 |) -> AC-S1-F02-007-03 (US-S1-F02-007)
+- **BR-RM-01** [confirmed]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RM-01 |), `backend/docs/ba/access-control-matrix.md` (BR-RM-01) -> AC-S1-F05-001-04 (US-S1-F05-001), AC-S1-F05-001-05 (US-S1-F05-001), AC-S1-F05-001-06 (US-S1-F05-001), AC-S1-F05-003-02 (US-S1-F05-003), AC-S1-F05-003-03 (US-S1-F05-003)
 - **BR-RM-02** [draft]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RM-02 |) -> UNMAPPED
 - **BR-RM-03** [draft]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RM-03 |) -> UNMAPPED
 - **BR-RM-04** [retired]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RM-04 |) -> UNMAPPED
-- **BR-RM-05** [draft]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RM-05 |) -> UNMAPPED
+- **BR-RM-05** [draft]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RM-05 |) -> AC-S1-F05-001-07 (US-S1-F05-001)
 - **BR-RM-06** [draft]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RM-06 |) -> UNMAPPED
 - **BR-RM-07** [retired]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RM-07 |) -> UNMAPPED
 - **BR-RM-08** [draft]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RM-08 |) -> UNMAPPED
-- **BR-RM-09** [draft]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RM-09 |) -> UNMAPPED
-- **BR-RM-15** [draft]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RM-15 |) -> UNMAPPED
+- **BR-RM-09** [draft]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RM-09 |) -> AC-S1-F05-001-07 (US-S1-F05-001)
+- **BR-RM-15** [draft]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RM-15 |) -> AC-S1-F05-001-07 (US-S1-F05-001)
 - **BR-RM-16** [retired]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (BR-RM-16 through BR-RM-21) -> UNMAPPED
 - **BR-RM-17** [retired]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (BR-RM-16 through BR-RM-21) -> UNMAPPED
 - **BR-RM-18** [retired]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (BR-RM-16 through BR-RM-21) -> UNMAPPED
@@ -326,14 +346,18 @@
 - **BR-RM-36** [retired]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RM-36 |) -> UNMAPPED
 - **BR-RM-37** [retired]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RM-37 |) -> UNMAPPED
 - **BR-RM-38** [confirmed]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RM-38 |), `backend/docs/reviews/sprint1/05-approval-record.md` (==> Người xác nhận PO, mã xác nhận 211126) -> AC-S1-F01-005-01 (US-S1-F01-005)
+- **BR-RM-39** [confirmed]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RM-39 |), `backend/docs/ba/access-control-matrix.md` (BR-RM-39) -> AC-S1-F05-001-06 (US-S1-F05-001), AC-S1-F05-003-01 (US-S1-F05-003)
+- **BR-RM-40** [confirmed]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RM-40 |), `backend/docs/ba/access-control-matrix.md` (BR-RM-40) -> AC-S1-F05-001-01 (US-S1-F05-001), AC-S1-F05-001-02 (US-S1-F05-001), AC-S1-F05-001-04 (US-S1-F05-001), AC-S1-F05-001-05 (US-S1-F05-001), AC-S1-F05-001-07 (US-S1-F05-001), AC-S1-F05-001-08 (US-S1-F05-001), AC-S1-F05-001-09 (US-S1-F05-001), AC-S1-F05-002-04 (US-S1-F05-002), AC-S1-F05-002-06 (US-S1-F05-002), AC-S1-F05-003-01 (US-S1-F05-003), AC-S1-F05-003-02 (US-S1-F05-003), AC-S1-F05-003-03 (US-S1-F05-003)
 - **BR-RM-41** [retired]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RM-41 (provisional v0.2) |) -> UNMAPPED
+- **BR-RM-43** [confirmed]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RM-43 |), `backend/docs/ba/access-control-matrix.md` (BR-RM-43) -> AC-S1-F05-001-06 (US-S1-F05-001), AC-S1-F05-003-02 (US-S1-F05-003)
 - **BR-RM-44** [draft]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RM-44 |) -> UNMAPPED
 - **BR-RM-46** [draft]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RM-46 |) -> UNMAPPED
 - **BR-RM-49** [draft]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RM-49 |) -> UNMAPPED
 - **BR-RM-50** [draft]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RM-50 |) -> UNMAPPED
 - **BR-RM-51** [draft]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RM-51 |) -> UNMAPPED
-- **BR-RM-53** [draft]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RM-53 |) -> UNMAPPED
-- **BR-RM-56** [draft]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RM-56 |) -> UNMAPPED
+- **BR-RM-52** [confirmed]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RM-52 |), `backend/docs/ba/access-control-matrix.md` (BR-RM-52) -> AC-S1-F05-001-01 (US-S1-F05-001), AC-S1-F05-001-04 (US-S1-F05-001), AC-S1-F05-001-07 (US-S1-F05-001), AC-S1-F05-003-02 (US-S1-F05-003)
+- **BR-RM-53** [draft]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RM-53 |) -> AC-S1-F05-001-07 (US-S1-F05-001)
+- **BR-RM-56** [draft]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RM-56 |) -> AC-S1-F05-001-01 (US-S1-F05-001), AC-S1-F05-001-04 (US-S1-F05-001), AC-S1-F05-001-06 (US-S1-F05-001), AC-S1-F05-001-08 (US-S1-F05-001), AC-S1-F05-001-09 (US-S1-F05-001), AC-S1-F05-003-02 (US-S1-F05-003), AC-S1-F05-003-03 (US-S1-F05-003)
 - **BR-RT-01** [draft]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RT-01 |) -> UNMAPPED
 - **BR-RT-02** [draft]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RT-02 |) -> UNMAPPED
 - **BR-RT-04** [draft]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RT-04 |) -> UNMAPPED
@@ -341,13 +365,15 @@
 - **BR-RT-06** [draft]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RT-06 |) -> UNMAPPED
 - **BR-RT-07** [draft]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RT-07 |) -> UNMAPPED
 - **BR-RT-08** [retired]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RT-08 (v0.3) |) -> UNMAPPED
+- **BR-RT-09** [confirmed]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RT-09 |), `backend/docs/ba/access-control-matrix.md` (BR-RT-09) -> AC-S1-F05-002-04 (US-S1-F05-002)
 - **BR-RT-10** [confirmed]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RT-10 |), `backend/docs/reviews/sprint1/05-approval-record.md` (==> Người xác nhận PO, mã xác nhận 211126) -> AC-S1-F01-005-01 (US-S1-F01-005), AC-S1-F01-005-02 (US-S1-F01-005)
-- **BR-RT-11** [draft]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RT-11 |) -> UNMAPPED
+- **BR-RT-11** [draft]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RT-11 |) -> AC-S1-F05-001-06 (US-S1-F05-001), AC-S1-F05-003-01 (US-S1-F05-003)
 - **BR-RT-12** [retired]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RT-12 (v0.3) |) -> UNMAPPED
 - **BR-RT-13** [retired]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RT-13 (v0.3) |) -> UNMAPPED
+- **BR-RT-19** [confirmed]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RT-19 |), `backend/docs/ba/access-control-matrix.md` (BR-RT-19) -> AC-S1-F05-001-06 (US-S1-F05-001)
 - **BR-RT-20** [draft]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RT-20 |) -> UNMAPPED
 - **BR-RT-21** [draft]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RT-21 |) -> UNMAPPED
-- **BR-RT-22** [draft]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RT-22 |) -> UNMAPPED
+- **BR-RT-22** [draft]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RT-22 |) -> AC-S1-F05-001-07 (US-S1-F05-001)
 - **BR-RT-23** [draft]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RT-23 |) -> UNMAPPED
 - **BR-RT-24** [draft]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RT-24 |) -> UNMAPPED
 - **BR-RT-25** [draft]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RT-25 |) -> UNMAPPED

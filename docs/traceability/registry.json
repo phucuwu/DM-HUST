@@ -74,8 +74,9 @@
     },
     {
       "id": "S1-F05",
-      "title": "Occupancy dashboard and read access",
+      "title": "Read-only room occupancy/free-capacity reporting and future-safe reservation integration",
       "wbs": [
+        "1.04",
         "1.08",
         "1.03"
       ],
@@ -2722,6 +2723,130 @@
         }
       ],
       "notes": "Source document status is Draft; BR wording is owned by the BA file."
+    },
+    {
+      "id": "BR-RM-40",
+      "status": "confirmed",
+      "source_section": "#### General business rules",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-40 |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "BR-RM-40"
+        }
+      ],
+      "notes": "Confirmed through the owner-approved Room v0.4 reconciliation (docs/ba/README.md, docs/ba/access-control-matrix.md; dated 2026-11-11; signer not independently verifiable)."
+    },
+    {
+      "id": "BR-RM-52",
+      "status": "confirmed",
+      "source_section": "#### General business rules",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-52 |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "BR-RM-52"
+        }
+      ],
+      "notes": "Confirmed through the owner-approved Room v0.4 reconciliation (docs/ba/README.md, docs/ba/access-control-matrix.md; dated 2026-11-11; signer not independently verifiable)."
+    },
+    {
+      "id": "BR-RM-01",
+      "status": "confirmed",
+      "source_section": "#### Business rules",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-01 |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "BR-RM-01"
+        }
+      ],
+      "notes": "Confirmed through the owner-approved Room v0.4 reconciliation (docs/ba/README.md, docs/ba/access-control-matrix.md; dated 2026-11-11; signer not independently verifiable)."
+    },
+    {
+      "id": "BR-RM-39",
+      "status": "confirmed",
+      "source_section": "#### General business rules",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-39 |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "BR-RM-39"
+        }
+      ],
+      "notes": "Confirmed through the owner-approved Room v0.4 reconciliation (docs/ba/README.md, docs/ba/access-control-matrix.md; dated 2026-11-11; signer not independently verifiable)."
+    },
+    {
+      "id": "BR-RM-43",
+      "status": "confirmed",
+      "source_section": "#### Business rules",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-43 |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "BR-RM-43"
+        }
+      ],
+      "notes": "Confirmed through the owner-approved Room v0.4 reconciliation (docs/ba/README.md, docs/ba/access-control-matrix.md; dated 2026-11-11; signer not independently verifiable)."
+    },
+    {
+      "id": "BR-RT-19",
+      "status": "confirmed",
+      "source_section": "### 2.6 Cross-process business rules",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-19 |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "BR-RT-19"
+        }
+      ],
+      "notes": "Confirmed through the owner-approved Room v0.4 reconciliation (docs/ba/README.md, docs/ba/access-control-matrix.md; dated 2026-11-11; signer not independently verifiable)."
+    },
+    {
+      "id": "BR-AUTH-195",
+      "status": "draft",
+      "source_section": "### 10.4 Business rules",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-195 |"
+        }
+      ],
+      "notes": "Auth v0.4 owns this rule. No new human approval is asserted here."
+    },
+    {
+      "id": "BR-RT-09",
+      "status": "confirmed",
+      "source_section": "### 2.6 Cross-process business rules",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-09 |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "BR-RT-09"
+        }
+      ],
+      "notes": "Confirmed through the owner-approved Room v0.4 reconciliation (docs/ba/README.md, docs/ba/access-control-matrix.md; dated 2026-11-11; signer not independently verifiable)."
     }
   ],
   "stories": [
@@ -3371,6 +3496,130 @@
         {
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
           "locator": "| BQ-30 |"
+        }
+      ]
+    },
+    {
+      "id": "US-S1-F05-001",
+      "feature": "S1-F05",
+      "title": "Occupancy dashboard",
+      "persona": "Housing Manager or Accommodation Staff with scoped dashboard access",
+      "wbs": [
+        "1.04",
+        "1.08"
+      ],
+      "spec_path": "specs/005-occupancy-read-access/spec.md",
+      "status": "draft",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.04,"
+        },
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.08,"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 4.7 Occupancy dashboard (Q-07, BQ-07)"
+        },
+        {
+          "path": "backend/docs/ba/HUST_Dormitory_Management_Project_Charter_v0.4.md",
+          "locator": "#### Accommodation management"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "#### Assignment and occupancy definitions"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "### 2.7 Effective-dated interpretation"
+        }
+      ]
+    },
+    {
+      "id": "US-S1-F05-002",
+      "feature": "S1-F05",
+      "title": "Read access to buildings, rooms and room types",
+      "persona": "Staff with an explicit read grant or a student viewing their own room",
+      "wbs": [
+        "1.03",
+        "1.06",
+        "1.08"
+      ],
+      "spec_path": "specs/005-occupancy-read-access/spec.md",
+      "status": "draft",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.03,"
+        },
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.06,"
+        },
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.08,"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "## Reconciled operation grants"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "## Permissions still outside this reconciliation"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Building and room directory |"
+        },
+        {
+          "path": "backend/docs/ba/HUST_Dormitory_Management_Project_Charter_v0.4.md",
+          "locator": "#### Student services"
+        }
+      ]
+    },
+    {
+      "id": "US-S1-F05-003",
+      "feature": "S1-F05",
+      "title": "Preserve reservations when accommodation writes arrive",
+      "persona": "Accommodation Staff",
+      "wbs": [
+        "1.04",
+        "1.08",
+        "2.05"
+      ],
+      "spec_path": "specs/005-occupancy-read-access/spec.md",
+      "status": "deferred",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.04,"
+        },
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.08,"
+        },
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.05,"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Q-15 |"
+        },
+        {
+          "path": "backend/docs/ba/HUST_Dormitory_Management_Project_Charter_v0.4.md",
+          "locator": "#### 6.3.2 Application review and room allocation"
+        },
+        {
+          "path": "backend/docs/ba/HUST_Dormitory_Management_Project_Charter_v0.4.md",
+          "locator": "#### 6.3.3 Student check-in and checkout"
+        },
+        {
+          "path": "backend/docs/architecture.md",
+          "locator": "## Persistence and concurrency"
         }
       ]
     }
@@ -7548,6 +7797,916 @@
         }
       ],
       "reason": "Google linking is Sprint 2 (BQ-30)."
+    },
+    {
+      "id": "AC-S1-F05-001-01",
+      "story_id": "US-S1-F05-001",
+      "kind": "positive",
+      "given_when_then": "Given accessible rooms in two buildings, when an authorized reader opens or refreshes the report, then each room shows its building, floor, number, operational status, effective type and type status, total beds, reserved beds, physical occupants, free capacity and allocation eligibility at the same stated reference. Building and room-status filters narrow the visible rooms and their building totals. Each total sums the visible rooms’ corresponding counts, including each room’s clamped free capacity. Refresh reads the latest effective facts.",
+      "status": "blocked",
+      "basis": "DECISION",
+      "br_ids": [
+        "BR-RM-40",
+        "BR-RM-52",
+        "BR-RM-56"
+      ],
+      "approval_ref": null,
+      "design_findings": [
+        "F05-TIME",
+        "F05-SCOPE"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.08,"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 4.7 Occupancy dashboard (Q-07, BQ-07)"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Q-07 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Q-17 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-07 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "#### Assignment and occupancy definitions"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "### 2.7 Effective-dated interpretation"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-40 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-52 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-56 |"
+        }
+      ],
+      "blocked_by": [
+        "F05-TIME",
+        "F05-SCOPE",
+        "S1-F04 housing inputs"
+      ]
+    },
+    {
+      "id": "AC-S1-F05-001-02",
+      "story_id": "US-S1-F05-001",
+      "kind": "boundary",
+      "given_when_then": "Given four beds, one continuing CheckedIn stay, an Allocated stay starting tomorrow, a completed checkout and an effective cancellation, when evaluated now, then reserved = 1, physical = 1 and freeCapacity = 3. Tomorrow while both continuing stays are effective and the second is still Allocated, the same measures are 2, 1 and 2.",
+      "status": "draft",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-40"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "#### Assignment and occupancy definitions"
+        },
+        {
+          "path": "backend/docs/ba/HUST_Dormitory_Management_Project_Charter_v0.4.md",
+          "locator": "#### 6.3.3 Student check-in and checkout"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 4.7 Occupancy dashboard (Q-07, BQ-07)"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-40 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F05-001-03",
+      "story_id": "US-S1-F05-001",
+      "kind": "security",
+      "given_when_then": "Given a signed-in account holding only Finance Staff, Maintenance Staff, System Administrator or Student, when it requests the staff dashboard without the dashboard read grant, then it receives 403 and sees no room data or aggregate counts.",
+      "status": "draft",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "## Reconciled operation grants"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Occupancy dashboard | ✓"
+        },
+        {
+          "path": "backend/docs/conventions/api-specification.md",
+          "locator": "| Authorization | HTTP, operation-permission, and resource-specific checks | TD-023 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-49 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F05-001-04",
+      "story_id": "US-S1-F05-001",
+      "kind": "boundary",
+      "given_when_then": "Given a two-bed Available room with an Active type and a complete source, when no reservations are effective, then reserved / physical / free are 0 / 0 / 2 and allocatableNow is true. With one overlapping Allocated stay and one CheckedIn stay the counts are 2 / 1 / 0, the room remains Available and allocatableNow is false. A deliberately inconsistent three-reservation input reports all three and freeCapacity = 0.",
+      "status": "draft",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-01",
+        "BR-RM-40",
+        "BR-RM-52",
+        "BR-RM-56"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "#### Room statuses"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "#### Assignment and occupancy definitions"
+        },
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.08,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-01 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-40 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-52 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-56 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F05-001-05",
+      "story_id": "US-S1-F05-001",
+      "kind": "boundary",
+      "given_when_then": "Given an Allocated stay A with a date-only expected end of 21 November, no check-in and no cancellation, and a replacement stay B starting at 00:00 on 22 November in the business timezone, when the report is evaluated just before midnight, then A alone reserves. At midnight B alone reserves. A period touching both stays counts each only while it is effective. Given one Allocated stay that checks in and later checks out, its reserved/physical counts are 1/0 before arrival, 1/1 from check-in and 0/0 from effective checkout. A pre-arrival cancellation releases its reservation at effective cancellation and adds no physical occupant. Reading an earlier reference reproduces the state then effective when the source supports that history.",
+      "status": "blocked",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-01",
+        "BR-RM-40"
+      ],
+      "approval_ref": null,
+      "design_findings": [
+        "F05-TIME"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "#### Assignment and occupancy definitions"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "## 4 Outstanding process details"
+        },
+        {
+          "path": "backend/docs/ba/HUST_Dormitory_Management_Project_Charter_v0.4.md",
+          "locator": "#### 6.3.2 Application review and room allocation"
+        },
+        {
+          "path": "backend/docs/ba/HUST_Dormitory_Management_Project_Charter_v0.4.md",
+          "locator": "#### 6.3.3 Student check-in and checkout"
+        },
+        {
+          "path": "backend/docs/design/erd-v1.md",
+          "locator": "## 8 Derived values"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-22f |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-01 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-40 |"
+        }
+      ],
+      "blocked_by": [
+        "F05-TIME"
+      ]
+    },
+    {
+      "id": "AC-S1-F05-001-06",
+      "story_id": "US-S1-F05-001",
+      "kind": "boundary",
+      "given_when_then": "Given two continuing reservations and a room changing from a three-bed type version to a four-bed type version at B, when evaluated immediately before B, at B and after B, then total/free are 3/1, 4/2 and 4/2. A period spanning B uses the applicable version on each side. A later version of either type cannot change the earlier result.",
+      "status": "blocked",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-01",
+        "BR-RM-39",
+        "BR-RM-43",
+        "BR-RM-56",
+        "BR-RT-11",
+        "BR-RT-19"
+      ],
+      "approval_ref": null,
+      "design_findings": [
+        "F05-TIME"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.04,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "#### Room type and pricing definitions"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "### 1.4 Schedule Room Type Reassignment"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "### 2.7 Effective-dated interpretation"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-01 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-39 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-43 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-56 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-11 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-19 |"
+        }
+      ],
+      "blocked_by": [
+        "F05-TIME",
+        "S1-F04 effective room/type association"
+      ]
+    },
+    {
+      "id": "AC-S1-F05-001-07",
+      "story_id": "US-S1-F05-001",
+      "kind": "negative",
+      "given_when_then": "Given four beds and one CheckedIn stay in an UnderMaintenance room, when read, then freeCapacity = 3, physical = 1 and allocatableNow is false. An Inactive room with only completed stays shows four free beds, keeps its history and is ineligible. An Available room using an Inactive type is also ineligible, even with a future switch to an Active type pending. Reservations made before type deactivation persist, including future ones.",
+      "status": "draft",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-05",
+        "BR-RM-09",
+        "BR-RM-15",
+        "BR-RM-40",
+        "BR-RM-52",
+        "BR-RM-53",
+        "BR-RT-22"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "#### Room statuses"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "### 2.5 Deactivate or Reactivate Room Type"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "### 2.7 Effective-dated interpretation"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "## Business constraints on granted operations"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-05 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-09 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-15 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-40 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-52 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-53 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-22 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F05-001-08",
+      "story_id": "US-S1-F05-001",
+      "kind": "positive",
+      "given_when_then": "Given isolated SYNTHETIC + DEV-ONLY PostgreSQL fixture records with explicit effective facts, when the report is opened and refreshed, then each room count and filtered building total equals an independent tally of those records at the same reference and scope. Cover zero, full, overlapping, mixed-status, future and type-switch cases. Both reads leave the housing, association and assignment records unchanged.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [
+        "BR-RM-40",
+        "BR-RM-56"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.04,"
+        },
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.08,"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 4.7 Occupancy dashboard (Q-07, BQ-07)"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "#### Assignment and occupancy definitions"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "### 2.7 Effective-dated interpretation"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-40 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-56 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F05-001-09",
+      "story_id": "US-S1-F05-001",
+      "kind": "negative",
+      "given_when_then": "Given a room and reference covered by the production source, when the source confirms there are no effective reservations or occupants, then both counts are zero. If a needed source or historical fact is unavailable, the affected measure and dependent totals or eligibility are unavailable. A live report never substitutes demonstration records.",
+      "status": "blocked",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-40",
+        "BR-RM-56"
+      ],
+      "approval_ref": null,
+      "design_findings": [
+        "F05-TIME"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.08,"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 4.7 Occupancy dashboard (Q-07, BQ-07)"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "#### Assignment and occupancy definitions"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "### 2.7 Effective-dated interpretation"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-40 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-56 |"
+        }
+      ],
+      "blocked_by": [
+        "F05-TIME",
+        "S1-F04 housing inputs",
+        "Sprint 2 assignment source"
+      ]
+    },
+    {
+      "id": "AC-S1-F05-002-01",
+      "story_id": "US-S1-F05-002",
+      "kind": "security",
+      "given_when_then": "Given the delegated room/building directory proposal for Housing Manager, Accommodation Staff, Finance Staff and Maintenance Staff, when a user requests the list, then a caller with an approved directory grant receives only the records in that grant’s scope. A caller without it is denied. System Administrator or Student alone receives no list. The directory stays closed pending the grant and scope decision.",
+      "status": "blocked",
+      "basis": "DECISION",
+      "br_ids": [
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ],
+      "approval_ref": null,
+      "design_findings": [
+        "F05-SCOPE"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.03,"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "## Permissions still outside this reconciliation"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Q-13 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Building and room directory |"
+        },
+        {
+          "path": "backend/docs/conventions/api-specification.md",
+          "locator": "| Authorization | HTTP, operation-permission, and resource-specific checks | TD-023 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-49 |"
+        }
+      ],
+      "blocked_by": [
+        "F05-SCOPE"
+      ]
+    },
+    {
+      "id": "AC-S1-F05-002-02",
+      "story_id": "US-S1-F05-002",
+      "kind": "security",
+      "given_when_then": "Given the proposed rent-history and pending-schedule read for Housing Manager or Finance Staff, when someone requests that history, then a reader with the approved operation and record scope receives the permitted history and schedules. An out-of-scope reader or another role alone is denied. An occupancy read confers no pricing-history access.",
+      "status": "deferred",
+      "basis": "DECISION",
+      "br_ids": [
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Rent history and pending schedules |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "## Permissions still outside this reconciliation"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-49 |"
+        }
+      ],
+      "reason": "Separate pricing-history operation outside this reporting delivery. The role table is a proposal."
+    },
+    {
+      "id": "AC-S1-F05-002-03",
+      "story_id": "US-S1-F05-002",
+      "kind": "security",
+      "given_when_then": "Given the proposed capacity-version-history read for Housing Manager, when someone requests the history, then a reader with the approved operation and record scope receives the permitted versions. An out-of-scope reader or another role alone is denied. Reading the effective room capacity confers no general history access.",
+      "status": "deferred",
+      "basis": "DECISION",
+      "br_ids": [
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Capacity-version history |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "## Permissions still outside this reconciliation"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-49 |"
+        }
+      ],
+      "reason": "Separate history operation outside this reporting delivery. The role table is a proposal."
+    },
+    {
+      "id": "AC-S1-F05-002-04",
+      "story_id": "US-S1-F05-002",
+      "kind": "positive",
+      "given_when_then": "Given a signed-in student whose account has one approved student profile and a valid assignment effective at the lookup reference, when the student views their room, then the lookup follows that account to its profile and that profile to its assignment. Only the assigned room and its applicable current rent are returned.",
+      "status": "deferred",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-04",
+        "BR-AUTH-195",
+        "BR-RM-40",
+        "BR-RT-09"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.06,"
+        },
+        {
+          "path": "backend/docs/ba/HUST_Dormitory_Management_Project_Charter_v0.4.md",
+          "locator": "#### Student services"
+        },
+        {
+          "path": "backend/docs/ba/HUST_Dormitory_Management_Project_Charter_v0.4.md",
+          "locator": "| Room assignment |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Building and room directory |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Current rent of a room type |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Q-15 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-22a |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-195 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-40 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-09 |"
+        }
+      ],
+      "reason": "DEC §4.2 places own-room details in Sprint 2. Requires the accommodation assignment source."
+    },
+    {
+      "id": "AC-S1-F05-002-05",
+      "story_id": "US-S1-F05-002",
+      "kind": "security",
+      "given_when_then": "Given a staff reader with an explicit dashboard grant for building A, when the reader opens, refreshes or filters the report, then only permitted rooms in A contribute to detail and totals. Selecting B reveals none of B’s data or existence. A second role contributes only its actual grants. A room-management or allocation grant alone gives no dashboard access. An unauthenticated request returns no report.",
+      "status": "blocked",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ],
+      "approval_ref": null,
+      "design_findings": [
+        "F05-SCOPE"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "## Reconciled operation grants"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "## Permissions still outside this reconciliation"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 4.7 Occupancy dashboard (Q-07, BQ-07)"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Occupancy dashboard | ✓"
+        },
+        {
+          "path": "backend/docs/conventions/api-specification.md",
+          "locator": "| Authorization | HTTP, operation-permission, and resource-specific checks | TD-023 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-49 |"
+        }
+      ],
+      "blocked_by": [
+        "F05-SCOPE"
+      ]
+    },
+    {
+      "id": "AC-S1-F05-002-06",
+      "story_id": "US-S1-F05-002",
+      "kind": "security",
+      "given_when_then": "Given students A and B, when A supplies B’s student, assignment or room identifier, then A receives no information about B or the existence of B’s assignment. A missing, unapproved or ambiguous profile, or multiple conflicting assignments, reveals no current room. For an authorized student with no effective assignment, including a future-only, cancelled or completed stay, the result is unassigned.",
+      "status": "deferred",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-04",
+        "BR-AUTH-195",
+        "BR-RM-40"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.06,"
+        },
+        {
+          "path": "backend/docs/ba/HUST_Dormitory_Management_Project_Charter_v0.4.md",
+          "locator": "#### Student services"
+        },
+        {
+          "path": "backend/docs/ba/HUST_Dormitory_Management_Project_Charter_v0.4.md",
+          "locator": "| Room assignment |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Building and room directory |"
+        },
+        {
+          "path": "backend/docs/conventions/api-specification.md",
+          "locator": "| Authorization | HTTP, operation-permission, and resource-specific checks | TD-023 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "#### Assignment and occupancy definitions"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-195 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-40 |"
+        }
+      ],
+      "reason": "Requires Sprint 2 own-room service and agreed assignment validity at the lookup reference."
+    },
+    {
+      "id": "AC-S1-F05-003-01",
+      "story_id": "US-S1-F05-003",
+      "kind": "deferred",
+      "given_when_then": "Given a report showing free capacity, when staff need to allocate, move, check in or check out a student, then the Sprint 1 report offers only a read. Sprint 2 owns production commands and their lifecycle. Bed count is a unit of type capacity. The CSV provides no physical BED, numbered-bed interface, active-bed index, assignment creation contract or payment model.",
+      "status": "deferred",
+      "basis": "WBS",
+      "br_ids": [
+        "BR-RM-39",
+        "BR-RM-40",
+        "BR-RT-11"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.04,"
+        },
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.08,"
+        },
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.05,"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Q-06 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Q-15 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 4.6 ERD v1 (Q-14)"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "## 4 Outstanding process details"
+        },
+        {
+          "path": "backend/docs/ba/HUST_Dormitory_Management_Project_Charter_v0.4.md",
+          "locator": "#### 6.3.2 Application review and room allocation"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-39 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-40 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-11 |"
+        }
+      ],
+      "reason": "Production accommodation belongs to WBS 2.05. The BED proposal was rejected by Q-06."
+    },
+    {
+      "id": "AC-S1-F05-003-02",
+      "story_id": "US-S1-F05-003",
+      "kind": "concurrency",
+      "given_when_then": "Given approved future writers, when an assignment, check-in, move, checkout or scheduling command affects capacity, then it executes in one transaction and locks the affected ROOM row before checking every overlapping Allocated and CheckedIn reservation. A move locks both rooms in the same deterministic order across callers. With all locks held, re-read the facts, apply the command-specific preconditions and check each effective capacity interval before committing. A failed command leaves the prior state intact.",
+      "status": "deferred",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-01",
+        "BR-RM-40",
+        "BR-RM-43",
+        "BR-RM-52",
+        "BR-RM-56"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.05,"
+        },
+        {
+          "path": "backend/docs/architecture.md",
+          "locator": "## Persistence and concurrency"
+        },
+        {
+          "path": "backend/docs/design/erd-v1.md",
+          "locator": "## 11 Concurrency and transaction protocol"
+        },
+        {
+          "path": "backend/docs/design/erd-v1.md",
+          "locator": "### 11.2 Sprint 2 operations"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "### 2.7 Effective-dated interpretation"
+        },
+        {
+          "path": "backend/docs/ba/HUST_Dormitory_Management_Project_Charter_v0.4.md",
+          "locator": "#### 6.3.2 Application review and room allocation"
+        },
+        {
+          "path": "backend/docs/ba/HUST_Dormitory_Management_Project_Charter_v0.4.md",
+          "locator": "#### 6.3.3 Student check-in and checkout"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-01 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-40 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-43 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-52 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-56 |"
+        }
+      ],
+      "reason": "Requires approved Sprint 2 writers and their command-specific lifecycle and effective-time rules."
+    },
+    {
+      "id": "AC-S1-F05-003-03",
+      "story_id": "US-S1-F05-003",
+      "kind": "concurrency",
+      "given_when_then": "Given real PostgreSQL and two independently transacting, otherwise valid allocation commands competing for the same last bed over the same period, when they contend, then exactly one commits and the other is refused after rechecking. Verify final committed reservations in each affected interval. Exercise opposite-direction moves, checkout against allocation and a type schedule against an overlapping reservation, checking that failed operations leave no partial updates.",
+      "status": "deferred",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-01",
+        "BR-RM-40",
+        "BR-RM-56"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.08,"
+        },
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.05,"
+        },
+        {
+          "path": "backend/docs/architecture.md",
+          "locator": "## Persistence and concurrency"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "### 2.7 Effective-dated interpretation"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-01 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-40 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-56 |"
+        }
+      ],
+      "reason": "Requires real Sprint 2 writing paths and contention tests. Read fixtures provide no concurrency evidence."
     }
   ],
   "code_links": [
@@ -11698,6 +12857,301 @@
         "BR-AUTH-04"
       ],
       "notes": "Design invariants (INV-xx) with enforcement and negative tests: review output, not approval."
+    },
+    {
+      "id": "DESIGN-S1-F05-001",
+      "path": "backend/docs/ba/ERD/ERD_room_management.png",
+      "locator": "D-04, ROOM and ROOM_ASSIGNMENT",
+      "kind": "historical ERD",
+      "status": "superseded",
+      "ac_ids": [
+        "AC-S1-F05-001-01",
+        "AC-S1-F05-001-02",
+        "AC-S1-F05-001-04",
+        "AC-S1-F05-001-05",
+        "AC-S1-F05-001-06",
+        "AC-S1-F05-001-07",
+        "AC-S1-F05-001-08",
+        "AC-S1-F05-001-09",
+        "AC-S1-F05-003-01",
+        "AC-S1-F05-003-02",
+        "AC-S1-F05-003-03"
+      ],
+      "br_ids": [
+        "BR-RM-01",
+        "BR-RM-39",
+        "BR-RM-40",
+        "BR-RM-56"
+      ],
+      "notes": "FND-01/02/03. The original ROOM attributes and stateless assignment cannot supply versioned capacity or distinguish reserved from occupied."
+    },
+    {
+      "id": "DESIGN-S1-F05-002",
+      "path": "backend/docs/ba/ERD/erd_dormitory_hust.png",
+      "locator": "D-05, reassign_type, assignment and has_acc",
+      "kind": "conceptual ERD",
+      "status": "partial",
+      "ac_ids": [
+        "AC-S1-F05-001-01",
+        "AC-S1-F05-001-02",
+        "AC-S1-F05-001-04",
+        "AC-S1-F05-001-05",
+        "AC-S1-F05-001-06",
+        "AC-S1-F05-001-07",
+        "AC-S1-F05-001-08",
+        "AC-S1-F05-001-09",
+        "AC-S1-F05-002-04",
+        "AC-S1-F05-002-06",
+        "AC-S1-F05-003-01",
+        "AC-S1-F05-003-02",
+        "AC-S1-F05-003-03"
+      ],
+      "br_ids": [
+        "BR-RM-39",
+        "BR-RM-40",
+        "BR-RM-56",
+        "BR-RT-11",
+        "BR-RT-19"
+      ],
+      "notes": "FND-15/16. Period and status labels and the account/student relationship are conceptual. Historical version selection, repeated stays and physical schema need separate evidence."
+    },
+    {
+      "id": "DESIGN-S1-F05-003",
+      "path": "backend/docs/design/erd-v1.md",
+      "locator": "## 8 Derived values",
+      "kind": "ERD and derived measures",
+      "status": "partial",
+      "ac_ids": [
+        "AC-S1-F05-001-01",
+        "AC-S1-F05-001-02",
+        "AC-S1-F05-001-04",
+        "AC-S1-F05-001-05",
+        "AC-S1-F05-001-06",
+        "AC-S1-F05-001-07",
+        "AC-S1-F05-001-08",
+        "AC-S1-F05-001-09",
+        "AC-S1-F05-002-04",
+        "AC-S1-F05-002-06",
+        "AC-S1-F05-003-01",
+        "AC-S1-F05-003-02",
+        "AC-S1-F05-003-03"
+      ],
+      "br_ids": [
+        "BR-RM-01",
+        "BR-RM-39",
+        "BR-RM-40",
+        "BR-RM-52",
+        "BR-RM-56",
+        "BR-RT-11",
+        "BR-RT-19"
+      ],
+      "notes": "Sections 5, 8 and 10 A-6. FND-30/33 and F05-TIME limit reuse of the read-only assignment model. WBS 2.05 owns the lifecycle."
+    },
+    {
+      "id": "DESIGN-S1-F05-004",
+      "path": "backend/docs/reviews/sprint1/01-diagram-audit.md",
+      "locator": "F05-TIME · P1 OPEN",
+      "kind": "diagram audit",
+      "status": "blocked",
+      "ac_ids": [
+        "AC-S1-F05-001-01",
+        "AC-S1-F05-001-05",
+        "AC-S1-F05-001-06",
+        "AC-S1-F05-001-09",
+        "AC-S1-F05-002-04",
+        "AC-S1-F05-002-06",
+        "AC-S1-F05-003-02",
+        "AC-S1-F05-003-03"
+      ],
+      "br_ids": [
+        "BR-RM-01",
+        "BR-RM-40",
+        "BR-RM-43",
+        "BR-RM-56"
+      ],
+      "notes": "Section 12. Production mapping of as-of, equal end/start, period and historical readings needs a human disposition."
+    },
+    {
+      "id": "DESIGN-S1-F05-005",
+      "path": "backend/docs/reviews/sprint1/01-diagram-audit.md",
+      "locator": "F05-SCOPE · P1 OPEN",
+      "kind": "diagram audit",
+      "status": "blocked",
+      "ac_ids": [
+        "AC-S1-F05-001-01",
+        "AC-S1-F05-002-01",
+        "AC-S1-F05-002-05"
+      ],
+      "br_ids": [
+        "BR-RM-40",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ],
+      "notes": "Section 12. No positive exposure of dashboard or directory records or aggregates without approved operation and record scope."
+    },
+    {
+      "id": "DESIGN-S1-F05-006",
+      "path": "backend/docs/reviews/sprint1/02-independent-counter-review.md",
+      "locator": "## Limits of prior approvals",
+      "kind": "independent counter-review",
+      "status": "blocked",
+      "ac_ids": [
+        "AC-S1-F05-001-01",
+        "AC-S1-F05-001-05",
+        "AC-S1-F05-001-06",
+        "AC-S1-F05-001-09",
+        "AC-S1-F05-002-04",
+        "AC-S1-F05-002-06",
+        "AC-S1-F05-003-02",
+        "AC-S1-F05-003-03",
+        "AC-S1-F05-002-01",
+        "AC-S1-F05-002-05"
+      ],
+      "br_ids": [
+        "BR-RM-01",
+        "BR-RM-40",
+        "BR-RM-52",
+        "BR-RM-56",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ],
+      "notes": "Independent challenges to boundary mapping, visibility, type history and shared lock versus command-specific eligibility. Human disposition remains outstanding."
+    },
+    {
+      "id": "DESIGN-S1-F05-007",
+      "path": "backend/docs/reviews/sprint1/03-design-decisions.md",
+      "locator": "F05-TIME · P1 OPEN",
+      "kind": "design decision",
+      "status": "blocked",
+      "ac_ids": [
+        "AC-S1-F05-001-01",
+        "AC-S1-F05-001-05",
+        "AC-S1-F05-001-06",
+        "AC-S1-F05-001-09",
+        "AC-S1-F05-002-04",
+        "AC-S1-F05-002-06",
+        "AC-S1-F05-003-02",
+        "AC-S1-F05-003-03"
+      ],
+      "br_ids": [
+        "BR-RM-01",
+        "BR-RM-40",
+        "BR-RM-43",
+        "BR-RM-56"
+      ],
+      "notes": "The 2026-11-21 clarification settles the date-only end of an Allocated stay without check-in or cancellation. Other effective times and historical coverage remain open."
+    },
+    {
+      "id": "DESIGN-S1-F05-008",
+      "path": "backend/docs/reviews/sprint1/03-design-decisions.md",
+      "locator": "F05-SCOPE · P1 OPEN",
+      "kind": "design decision",
+      "status": "blocked",
+      "ac_ids": [
+        "AC-S1-F05-001-01",
+        "AC-S1-F05-002-01",
+        "AC-S1-F05-002-05"
+      ],
+      "br_ids": [
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ],
+      "notes": "Role proposals require approved operation and record scope for staff access."
+    },
+    {
+      "id": "DESIGN-S1-F05-009",
+      "path": "backend/docs/reviews/sprint1/04-design-gate.md",
+      "locator": "| **S1-F05**",
+      "kind": "design gate",
+      "status": "blocked",
+      "ac_ids": [
+        "AC-S1-F05-001-01",
+        "AC-S1-F05-001-05",
+        "AC-S1-F05-001-06",
+        "AC-S1-F05-001-09",
+        "AC-S1-F05-002-04",
+        "AC-S1-F05-002-06",
+        "AC-S1-F05-003-02",
+        "AC-S1-F05-003-03",
+        "AC-S1-F05-002-01",
+        "AC-S1-F05-002-05",
+        "AC-S1-F05-003-01"
+      ],
+      "br_ids": [
+        "BR-RM-01",
+        "BR-RM-40",
+        "BR-RM-52",
+        "BR-RM-56",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ],
+      "notes": "Section 2, S1-F05. Blocks dependent production design and implementation, with WBS 2.05 writes deferred."
+    },
+    {
+      "id": "DESIGN-S1-F05-010",
+      "path": "backend/docs/architecture.md",
+      "locator": "## Persistence and concurrency",
+      "kind": "locking protocol",
+      "status": "deferred",
+      "ac_ids": [
+        "AC-S1-F05-003-02",
+        "AC-S1-F05-003-03"
+      ],
+      "br_ids": [
+        "BR-RM-01",
+        "BR-RM-40",
+        "BR-RM-43",
+        "BR-RM-52",
+        "BR-RM-56"
+      ],
+      "notes": "Sprint 2 command transactions, shared room-row locks, deterministic moves and actual PostgreSQL contention evidence. ERD v1 §11.2 remains partial until command semantics are settled."
+    },
+    {
+      "id": "DESIGN-S1-F05-011",
+      "path": "specs/005-occupancy-read-access/plan.md",
+      "locator": "## Project structure and verification scope",
+      "kind": "planning gate review",
+      "status": "blocked",
+      "ac_ids": [
+        "AC-S1-F05-001-01",
+        "AC-S1-F05-001-02",
+        "AC-S1-F05-001-03",
+        "AC-S1-F05-001-04",
+        "AC-S1-F05-001-05",
+        "AC-S1-F05-001-06",
+        "AC-S1-F05-001-07",
+        "AC-S1-F05-001-08",
+        "AC-S1-F05-001-09",
+        "AC-S1-F05-002-01",
+        "AC-S1-F05-002-02",
+        "AC-S1-F05-002-03",
+        "AC-S1-F05-002-04",
+        "AC-S1-F05-002-05",
+        "AC-S1-F05-002-06",
+        "AC-S1-F05-003-01",
+        "AC-S1-F05-003-02",
+        "AC-S1-F05-003-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-04",
+        "BR-AUTH-195",
+        "BR-AUTH-49",
+        "BR-RM-01",
+        "BR-RM-05",
+        "BR-RM-09",
+        "BR-RM-15",
+        "BR-RM-39",
+        "BR-RM-40",
+        "BR-RM-43",
+        "BR-RM-52",
+        "BR-RM-53",
+        "BR-RM-56",
+        "BR-RT-09",
+        "BR-RT-11",
+        "BR-RT-19",
+        "BR-RT-22"
+      ],
+      "notes": "Pre-design review and evidence requirements for F05. F05-TIME and F05-SCOPE require human disposition."
     }
   ],
   "delivery_links": [
