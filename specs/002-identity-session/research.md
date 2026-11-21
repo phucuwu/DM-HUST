@@ -248,6 +248,18 @@ SD-01 and SD-02 concern the Google flow, which is Sprint 2 (BQ-30). They are not
 
 Every test method carries `@Tag("AC-…")` and its `@Tag("BR-…")` tags (Constitution IX).
 
+### B13. Verification of the UNVERIFIED facts (T005, 2026-11-21)
+
+Checked against the versions the build resolves (Spring Boot 3.5.16 BOM: Spring Security 6.5.11, Nimbus JOSE + JWT 9.37.4; Bouncy Castle 1.86 pinned). Library facts were read from the resolved JARs themselves (`javap`), which is more exact than prose documentation for a given patch version.
+
+| Fact | Outcome | Evidence |
+| --- | --- | --- |
+| `Argon2PasswordEncoder` needs Bouncy Castle | **Confirmed.** It calls `org.bouncycastle.crypto.generators.Argon2BytesGenerator` and `org.bouncycastle.crypto.params.Argon2Parameters`. | `spring-security-crypto-6.5.11.jar`; API: https://docs.spring.io/spring-security/reference/6.5/features/authentication/password-storage.html#authentication-password-storage-argon2 |
+| Its defaults meet the OWASP minimum | **No.** `defaultsForSpringSecurity_v5_8()` is salt 16 B, hash 32 B, parallelism 1, memory 16,384 KiB (16 MiB), iterations 2. Use the constructor `(16, 32, 1, 19456, 2)`. | same JAR |
+| OWASP Argon2id minimum | **Confirmed:** "a minimum configuration of 19 MiB of memory, an iteration count of 2, and 1 degree of parallelism" (`m=19456, t=2, p=1`). B1 stands. | https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html |
+| Spring Security 6.5 has no `csrf.spa()` | **Confirmed.** `CsrfConfigurer` 6.5.11 has no `spa` method; `CsrfTokenRequestAttributeHandler` and `XorCsrfTokenRequestAttributeHandler` exist, so the S1-F01 `SpaCsrfTokenRequestHandler` is the right mechanism. | `spring-security-config-6.5.11.jar`, `spring-security-web-6.5.11.jar`; https://docs.spring.io/spring-security/reference/6.5/servlet/exploits/csrf.html#csrf-integration-javascript-spa |
+| Nimbus HS256 with `kid` | **Confirmed, with a constraint.** `NimbusJwtDecoder.withSecretKey(SecretKey)` takes one key only, so it cannot pick between the current and the previous key. Rotation needs `new NimbusJwtDecoder(JWTProcessor)` with a `DefaultJWTProcessor` whose `JWSVerificationKeySelector` allows only `HS256` over an `ImmutableJWKSet` of `OctetSequenceKey`s with `kid`. Signing uses `new NimbusJwtEncoder(JWKSource)`, which goes through `DefaultJWSSignerFactory` and supports octet keys (`MACSigner`). | `spring-security-oauth2-jose-6.5.11.jar`, `nimbus-jose-jwt-9.37.4.jar`; https://docs.spring.io/spring-security/reference/6.5/servlet/oauth2/resource-server/jwt.html |
+
 ## Part C: Unknowns resolved
 
 | Technical Context item | Resolution |
