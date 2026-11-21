@@ -1,0 +1,74 @@
+# Housing API contract (S1-F04)
+
+**Status: PROPOSAL.** Routes, field names and error codes must be agreed with the frontend lead before code (Constitution VI; decision D-2 in [plan.md](../plan.md)). The envelope, status mapping, `error.details` shape and pagination follow the agreed platform contract (`specs/001-platform-foundation/contracts/platform-http.md`; SD-06; approval record item 8).
+
+**Common rules.**
+
+- **Authentication.** Every route requires an authenticated DMS session (401 otherwise).
+- **Authorization.** Every route below is a mutation for **Housing Manager only**. Any other role gets 403 `FORBIDDEN`, and nothing changes (research R2).
+- **CSRF.** Every route is an unsafe method, so it needs the `X-XSRF-TOKEN` header (SD-05).
+- **Unknown fields.** A JSON field the DTO does not declare gives 400 `VALIDATION_FAILED` (research R3, step 2).
+- **Forbidden fields.** A forbidden field that is present gives 400 `VALIDATION_FAILED` with a detail whose code is `FIELD_NOT_EDITABLE` (research R3, step 1).
+- **No-op.** A request that changes nothing gives 200, the current record and `"message": "No change"`, and writes no audit row (DA-11).
+- **Edit conflicts.** Edits carry `version`. A stale value gives 409 `VERSION_CONFLICT` (research R10).
+- **Missing records.** A missing or soft-deleted target gives 404 `NOT_FOUND`. A missing or deleted reference in the body gives 400 `VALIDATION_FAILED` with detail code `REFERENCE_NOT_FOUND`.
+- **Reads.** Lists, details and price history are S1-F05. Every response below returns the record it created or changed.
+
+## Buildings (US-S1-F04-001)
+
+| Method and route | Body | Success | Errors |
+| --- | --- | --- | --- |
+| `POST /api/buildings` | `code`, `address`, `floorCount` | 201 `Building` | 400 (missing or invalid value); 409 `BUILDING_CODE_TAKEN` |
+| `PATCH /api/buildings/{buildingId}` | `version`; any of `code`, `address`, `floorCount` | 200 `Building` | 409 `BUILDING_CODE_TAKEN`, `FLOOR_COUNT_BELOW_USED_FLOOR`, `VERSION_CONFLICT` |
+| `POST /api/buildings/{buildingId}/deactivate` | — | 200 `Building` | 409 `BUILDING_HAS_ACTIVE_ROOMS` |
+| `POST /api/buildings/{buildingId}/reactivate` | — | 200 `Building` | — |
+| `DELETE /api/buildings/{buildingId}` | — | 204 (soft delete) | 409 `BUILDING_HAS_ROOMS` |
+
+`Building`: `id`, `code`, `address`, `floorCount`, `status` (`ACTIVE`, `INACTIVE`), `version`.
+
+## Room types (US-S1-F04-002 to 005)
+
+| Method and route | Body | Success | Errors |
+| --- | --- | --- | --- |
+| `POST /api/room-types` | `name`, `description`?, `bedCapacity`, `monthlyRent` (positive integers) | 201 `RoomType` | 400; 409 `ROOM_TYPE_NAME_TAKEN` |
+| `PATCH /api/room-types/{roomTypeId}` | `version`; `name`? and `description`? only. `bedCapacity` and `monthlyRent` are forbidden fields; their message names the capacity-revision and rent-scheduling operations. | 200 `RoomType` | 409 `ROOM_TYPE_NAME_TAKEN`, `VERSION_CONFLICT` |
+| `POST /api/room-types/{roomTypeId}/capacity-versions` | `bedCapacity` | 201 `RoomType` with the new version, or 200 no-op if unchanged | 409 `ROOM_TYPE_IN_USE` |
+| `POST /api/room-types/{roomTypeId}/deactivate` | — | 200 `RoomType` | 409 `ROOM_TYPE_HAS_PENDING_REASSIGNMENT` (REJECTED audit row) |
+| `POST /api/room-types/{roomTypeId}/reactivate` | — | 200 `RoomType` | — |
+
+`RoomType`: `id`, `name`, `description`, `status`, `capacityVersion` (number), `bedCapacity`, `monthlyRent`, `rentEffectiveFrom` (date), `version`.
+
+There is **no** `DELETE` route for room types (BR-RT-27) and no rent route (PR-RT-01 is Sprint 2).
+
+## Rooms (US-S1-F04-006 to 008)
+
+| Method and route | Body | Success | Errors |
+| --- | --- | --- | --- |
+| `POST /api/rooms` | `buildingId`, `floor` (text), `roomNumber`, `roomTypeId`. Forbidden fields: `bedCapacity`, `capacity`, `monthlyRent`, `rent`. | 201 `Room` | 400 (floor format, `FLOOR_OUT_OF_RANGE`, `REFERENCE_NOT_FOUND`); 409 `ROOM_NUMBER_TAKEN`, `BUILDING_INACTIVE`, `ROOM_TYPE_INACTIVE` |
+| `PATCH /api/rooms/{roomId}` | `version`, `roomNumber`. Forbidden fields: `buildingId`, `floor`, `roomTypeId`, `status`, `bedCapacity`, `capacity`, `monthlyRent`, `rent`. | 200 `Room` | 409 `ROOM_NUMBER_TAKEN`, `VERSION_CONFLICT` |
+| `POST /api/rooms/{roomId}/status` | `status`: `AVAILABLE`, `UNDER_MAINTENANCE` or `INACTIVE` | 200 `Room` (or no-op) | 400 (other value); 409 `ROOM_HAS_RESERVATIONS`, `MAINTENANCE_COMPLETION_REQUIRED`, `BUILDING_INACTIVE` |
+
+`Room`: `id`, `buildingId`, `buildingCode`, `floor`, `roomNumber`, `status`, `roomTypeId`, `roomTypeName`, `capacityVersion`, `bedCapacity`, `monthlyRent`, `version`. `bedCapacity` and `monthlyRent` are **derived** read-only values (BR-RM-39).
+
+There is **no** `DELETE` route for rooms (BR-RM-13).
+
+## Error codes declared by the housing module
+
+| Code | Status | Meaning |
+| --- | --- | --- |
+| `BUILDING_CODE_TAKEN` | 409 | Another non-deleted building has this code, ignoring case |
+| `FLOOR_COUNT_BELOW_USED_FLOOR` | 409 | A room uses a floor above the requested count |
+| `BUILDING_HAS_ACTIVE_ROOMS` | 409 | Deactivation while a room is not Inactive |
+| `BUILDING_HAS_ROOMS` | 409 | Deletion of a building that has a room |
+| `BUILDING_INACTIVE` | 409 | Room creation, or leaving Inactive, in an Inactive building |
+| `ROOM_TYPE_NAME_TAKEN` | 409 | Another type, Active or Inactive, has this name, ignoring case |
+| `ROOM_TYPE_IN_USE` | 409 | Capacity revision of a type with a current or pending room association |
+| `ROOM_TYPE_HAS_PENDING_REASSIGNMENT` | 409 | Deactivation while a pending incoming association targets the type |
+| `ROOM_TYPE_INACTIVE` | 409 | Room creation with an Inactive type |
+| `ROOM_NUMBER_TAKEN` | 409 | The building has this room number, ignoring case |
+| `ROOM_HAS_RESERVATIONS` | 409 | Inactive while a current or future reservation exists |
+| `MAINTENANCE_COMPLETION_REQUIRED` | 409 | Transition to Available in Sprint 1 (AR-2) |
+| `VERSION_CONFLICT` | 409 | Stale `version` on an edit |
+| `FIELD_NOT_EDITABLE`, `FLOOR_OUT_OF_RANGE`, `REFERENCE_NOT_FOUND` | 400 detail codes | Inside `error.details` of `VALIDATION_FAILED` |
+
+Messages never reveal another record's data (Constitution VI). For example, `ROOM_NUMBER_TAKEN` names the number the caller sent, not the existing room's id.
