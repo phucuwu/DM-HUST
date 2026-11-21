@@ -63,21 +63,29 @@ Before planning a feature that a diagram affects, an agent MUST:
 
 **Identity.**
 
-- Google OpenID Connect is the external identity provider; the backend issues its own DMS JWTs for
-  protected APIs. `[OWNER]` (`ba/README.md`, 2026-11-11; APISPEC TD-021)
-- Only a pre-provisioned local DMS account that is Active and holds at least one valid role MAY
-  receive DMS credentials. Successful SSO MUST NOT create an account. `[BA]` BR-AUTH-56, 88;
-  `[OWNER]`
-- A bound account MUST be resolved by provider issuer plus stable subject (`iss`, `sub`), never by
-  email alone. `[BA]` BR-AUTH-05, 72
-- **Exception (accepted risk AR-1).** The first binding of an unbound account matches the
-  provisioned email case-insensitively, requires `email_verified=true` and an explicit first-sign-in
-  confirmation, and is atomic and audited. After binding, email is never an identity key. `[DEC]`
-  Q-02, BQ-01, BQ-16. BR-AUTH-42, 84 and 92 ("verified identity") stay disputed until the BA
-  settles their wording (FND-35).
+- Email and password is the main sign-in method. A personal Google account may be linked later
+  from a signed-in session and then used to sign in. The backend issues its own DMS JWTs for
+  protected APIs. `[OWNER]` BQ-25 (2026-11-21), replacing the 2026-11-11 identity-provider
+  decision; `[DEC]` BQ-28, BQ-30 (Google linking is Sprint 2)
+- Student accounts are created only by self-registration; staff accounts only by an administrator
+  (Sprint 2) or the development seed. A self-registered account is always Student-classified.
+  `[DEC]` BQ-26, BQ-23
+- Only an Active account that holds at least one valid role MAY receive DMS credentials. A Student
+  whose profile is not yet approved MAY only view and edit its own profile, change its password and
+  sign out. `[BA]` BR-AUTH-03, 56; `[DEC]` BQ-29c
+- Passwords MUST be stored only as a salted, adaptive one-way hash, and MUST never appear in logs,
+  audit rows or responses. Policy: 8–64 characters, common passwords rejected; five consecutive
+  failures lock password sign-in for 15 minutes; unknown email and wrong password give the same
+  response. `[DEC]` BQ-27; WBS 1.06
+- A linked Google identity MUST be resolved by issuer plus stable subject (`iss`, `sub`), never by
+  email. Linking happens only from a signed-in session; there is no binding by email and no user
+  unlinking. Successful Google sign-in MUST NOT create an account. `[BA]` BR-AUTH-72, 88, 154, 155;
+  `[DEC]` BQ-28
 - Staff roles and permissions MUST come only from DMS records, never from provider claims. `[ENG]`
   (ARCH §HTTP and security)
-- There MUST be no local password, password-change or password-reset endpoint. `[DEC]` Q-01
+- Rules of Auth v0.3 that assume SSO-only sign-in or administrator provisioning of students
+  (BR-AUTH-01, 05, 42, 46, 73, 78–80, 84, 90–92, 94, 138) are `disputed` until the BA revises
+  Auth v0.3. `[OWNER]` BQ-25
 
 **Accounts and roles.**
 
@@ -98,7 +106,7 @@ Before planning a feature that a diagram affects, an agent MUST:
 - A session expires after 30 consecutive minutes without meaningful authenticated activity; each
   session has its own timer; concurrent sessions are allowed. `[BA]` BR-AUTH-16, 17, 21, 22, 24
 - Background requests and silent refresh MUST NOT reset the timer. `[DEC]` BQ-02
-- Logout terminates only the current DMS session and never the Google session. `[BA]` BR-AUTH-12,
+- Logout terminates only the current DMS session and never a linked Google session. `[BA]` BR-AUTH-12,
   13, 23
 - Deactivation and every actual role change MUST invalidate all of the account's sessions, in the
   same transaction as the account change. `[BA]` BR-AUTH-26, 31; transaction rule `[ENG]`
@@ -118,9 +126,12 @@ Before planning a feature that a diagram affects, an agent MUST:
 **Bootstrap and seeds.**
 
 - The initial System Administrator is created once, from environment variables, audited, and never
-  re-created. `[DEC]` Q-04; `[BA]` BR-AUTH-85, 86
-- Staff seeds exist only in the `local` and `shared-dev` profiles, audited as `SEED`. `[DEC]` Q-05,
-  BQ-10 (accepted risk AR-3)
+  re-created. Its initial password MUST be changed at first sign-in. `[DEC]` Q-04; `[BA]` BR-AUTH-85,
+  86; initial-password rule pending BQ-33
+- A password set by an administrator reset is temporary: until it is changed, the account may only
+  change its password and sign out. `[DEC]` BQ-27c
+- Staff seeds exist only in the `local` and `shared-dev` profiles, audited as `SEED`, with passwords
+  taken from the environment. `[DEC]` Q-05, BQ-10, BQ-23 (accepted risk AR-3)
 - No other bootstrap path, default credential, debug login or backdoor may exist in any profile.
   `[ENG]`
 
@@ -298,7 +309,7 @@ All rules in this principle are `[ENG]`, adopted from `docs/traceability/TRACEAB
 **Precedence**, highest first:
 
 1. A recorded owner decision.
-2. A recorded BA decision in DEC, which records any departure from a BR as an accepted risk (AR-1–AR-4).
+2. A recorded BA decision in DEC, which records any departure from a BR as an accepted risk (AR-2–AR-4; AR-1 and AR-5 retired).
 3. The current BA specifications (Auth v0.3, Room v0.4), then the Charter v0.4 and APISPEC "Approved" items.
 4. ARCHOV and repository conventions.
 5. Delegated designs (DEC §4, ERD v1).
@@ -369,4 +380,4 @@ are filled by `01-diagram-audit.md` §5 and §11, and by `01-ba-decisions.md`.
   `docs/traceability/TRACEABILITY_CONTRACT.md`. Where they conflict with this file, raise an
   amendment rather than choosing silently.
 
-**Version**: 1.0.0 | **Ratified**: 2026-11-21 | **Last Amended**: 2026-11-21
+**Version**: 2.0.0 (draft amendment, pending owner approval by PR) | **Ratified**: 2026-11-21 | **Last Amended**: 2026-11-21

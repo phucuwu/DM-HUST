@@ -101,3 +101,16 @@ The **Label** column uses the constitution's provenance labels:
 | Principles | I Source provenance; II Design-diagram skepticism; III Security; IV Modular monolith; V Data integrity; VI HTTP and contracts; VII Quality; VIII Scope control; IX Traceability |
 | Templates | `.specify/templates/*` were not modified. `/speckit.plan` fills its generic "Constitution Check" from the constitution's gates G1–G9. |
 | Deferred | TODO(OWNER_REVIEW): adaptations A1–A7 (§3). Ratification records the owner's instruction of 2026-11-21, not that review. |
+
+## 5 Amendment 2.0.0 (drafted 2026-11-21, pending owner approval by PR)
+
+| Item | Value |
+| --- | --- |
+| Version | 1.0.0 to **2.0.0**. MAJOR, because Principle III's identity rules are redefined. |
+| Trigger | Owner decision BQ-25 (`ask4.md`, round 6) and BA decisions BQ-23–BQ-30. Governance: "If it contradicts a later recorded owner or BA decision, the decision wins and this file MUST be amended." |
+| Changed rules | Principle III **Identity**: Google-only sign-in replaced by email and password plus later Google linking; self-registration of Student accounts; profile-approval gate; password storage and lockout; no binding by email (exception AR-1 removed); "no local password" rule removed. **Bootstrap and seeds**: initial password and temporary-password rules added. **Sessions**: "Google session" wording. **Source Authority**: AR-1 and AR-5 retired. |
+| Provenance | `[OWNER]` BQ-25; `[DEC]` BQ-23, 26–30; `[BA]` BR-AUTH-03, 56, 72, 85, 86, 88, 154, 155 (still valid) |
+| Disputed until the BA revises Auth v0.3 | BR-AUTH-01, 05, 42, 46, 73, 78, 79, 80, 84, 90, 91, 92, 94, 138 |
+| Open | BQ-33 (initial administrator password) |
+| Approval | An AI drafted this amendment. It takes effect when the owner approves the PR that contains it. |
+

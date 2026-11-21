@@ -1,6 +1,6 @@
 # Sprint 1: BA decisions on the pre-flight questions
 
-**Type:** A decision record plus proposals. First prepared 2026-11-20, **updated 2026-11-21 (rounds 2 to 5)**.
+**Type:** A decision record plus proposals. First prepared 2026-11-20, **updated 2026-11-21 (rounds 2 to 6)**.
 
 **Inputs.** Rounds 1 and 2 came as files at the repository root, both untracked. Round 3 was relayed by the user in chat. All answers are quoted verbatim in Vietnamese below.
 
@@ -11,6 +11,7 @@
 | 3 (2026-11-21) | BQ-08 and BQ-12–BQ-15, plus a new platform requirement for soft deletes | Chat message; quoted in §2.1 |
 | 4 (2026-11-21) | BQ-16, BQ-17 | Chat message; quoted in §2.2 |
 | 5 (2026-11-21) | BQ-18–BQ-22 | `ask3.md`; quoted in §2.3 |
+| 6 (2026-11-21) | BQ-23–BQ-30, including the owner's confirmation of BQ-25 | `ask4.md`; quoted in §2.4 |
 
 **Authority.** These answers are the latest explicit stakeholder decisions and supersede older draft text. Where an answer departs from an owner-confirmed decision or a security rule in the Auth or Room specification, it is recorded as an **accepted risk or exception** in §5, never applied silently.
 
@@ -20,8 +21,8 @@
 
 | Q | BA answer (verbatim) | Interpretation | Status |
 | --- | --- | --- | --- |
-| Q-01 | "Có" | Remove change-password and password hashing from WBS 1.06, and "password change works" from WBS 2.03. Sign-in is Google OIDC with a DMS-issued JWT. | DEC-01 **CONFIRMED** |
-| Q-02 | "Mọi tk + (a)" | Any Google account may sign in. The administrator provisions an account by email. On the user's first sign-in with a matching email, DMS binds (`iss`, `sub`). | DEC-02/03 **RESOLVED**. BQ-01 refined it (§2). |
+| Q-01 | "Có" **(superseded by BQ-25, 2026-11-21)** | Remove change-password and password hashing from WBS 1.06, and "password change works" from WBS 2.03. Sign-in is Google OIDC with a DMS-issued JWT. | DEC-01 **CONFIRMED** |
+| Q-02 | "Mọi tk + (a)" **(superseded by BQ-26 and BQ-28)** | Any Google account may sign in. The administrator provisions an account by email. On the user's first sign-in with a matching email, DMS binds (`iss`, `sub`). | DEC-02/03 **RESOLVED**. BQ-01 refined it (§2). |
 | Q-03 | "Dùng JWT, có refresh token, có rotate refresh token, có CSRF token / Cookie HttpOnly / Có request đến các endpoint cần authenticated / Not sure … check kĩ" | Access JWT plus a rotating refresh token, both in HttpOnly cookies, with CSRF protection. Authenticated requests count as activity. CSRF, CORS and SSO research is delegated (§3). | DEC-07 **RESOLVED**. BQ-02 and BQ-03 refined it. |
 | Q-04 | "Biến môi trường, trong .env ấy" | The initial System Administrator comes from environment variables (§4.5). | DEC-31 **RESOLVED** |
 | Q-05 | "Seed" | Housing Manager and Accommodation Staff accounts are seeded for Sprint 1. | DEC-32 **RESOLVED**, with exception AR-3 |
@@ -42,7 +43,7 @@
 
 | BQ | Question (short) | BA answer (verbatim) | Interpretation | Status |
 | --- | --- | --- | --- | --- |
-| BQ-01 | Bind only when Google is authoritative for the email (Gmail or Workspace)? | "Không, sinh viên chỉ đăng nhập bằng acc google bình thường, không phân biệt account của workspace, sẽ xác minh danh tính sinh viên sau" | Any Google account may bind by email, with no Gmail or Workspace restriction. Student identity will be verified later by another means. | **DECIDED**, accepted risk AR-1. The later verification step is BQ-15. |
+| BQ-01 | **(Superseded by BQ-28.)** Bind only when Google is authoritative for the email (Gmail or Workspace)? | "Không, sinh viên chỉ đăng nhập bằng acc google bình thường, không phân biệt account của workspace, sẽ xác minh danh tính sinh viên sau" | Any Google account may bind by email, with no Gmail or Workspace restriction. Student identity will be verified later by another means. | **DECIDED**, accepted risk AR-1. The later verification step is BQ-15. |
 | BQ-02 | Background requests and silent refresh do not reset the 30-minute timer? | "Đồng ý" | As proposed | **CONFIRMED** |
 | BQ-03 | Where is the frontend hosted? | "Cùng parent domain, khác subdomain. Ví dụ: backend ở api.example.com, frontend ở app.example.com" | Frontend and API share one registrable domain on different subdomains. They are the same *site* but different *origins*. | **DECIDED** (§3.2). The actual domain is open (BQ-14). |
 | BQ-04 | Finance and Maintenance see only student ID, name and email? | "Đồng ý" | As proposed | **CONFIRMED** |
@@ -66,14 +67,14 @@
 | BQ-12 | "soft delete, đúng, chỉ xóa tòa chưa từng có phòng nào" | As proposed: soft delete, only for a building that never had a room, with no restore. | **CONFIRMED** (§4.4) |
 | BQ-13 | "không nhận thêm nhãn nào khác nhé, tạm chỉ nhận từ 1 đến số tầng" | A floor must be an integer string from `1` to `floor_count`. The column stays VARCHAR. | **CONFIRMED** |
 | BQ-14 | "Hiện tại chúng tôi dự tính sẽ chạy localhost, deploy để sau" | Sprint 1 runs on localhost only. Shared-dev and production hosting, and the real domain, are deferred. | **DEFERRED** (§3.3) |
-| BQ-15 | "lúc checkin ở Sprint 2, hãy đề xuất cho chúng tôi cách xử lý khi phát hiện liên kết sai" | Identity is verified at check-in in Sprint 2. A correction procedure is proposed in §4.9. | **PROPOSAL**; approval is BQ-16 |
+| BQ-15 | **(Superseded by BQ-29g.)** "lúc checkin ở Sprint 2, hãy đề xuất cho chúng tôi cách xử lý khi phát hiện liên kết sai" | Identity is verified at check-in in Sprint 2. A correction procedure is proposed in §4.9. | **PROPOSAL**; approval is BQ-16 |
 | PLAT-1 | "làm 1 method để tất cả các query vào db tự động filter các row IsDeleted = True, và 1 method để bypass. 2 method này sẽ nằm trong 1 folder tên là platform. Folder này dành cho những thứ gì dùng chung được cho toàn bộ codebase. Nó sẽ na ná như là helper function ấy. Tất cả module gọi hàm/class tỏng platform được, nhưng platform không phụ thuộc vào bất kì module nào" | A shared soft-delete mechanism in `platform`: one part makes every query skip deleted rows automatically, the other is an explicit bypass. `platform` depends on no business module, which matches the existing rule in `architecture.md` ("Platform code must not depend on business modules"). | **REQUIREMENT** (§4.8); scope question BQ-17 |
 
 ### 2.2 Round 4 (2026-11-21)
 
 | ID | BA answer (verbatim) | Interpretation | Status |
 | --- | --- | --- | --- |
-| BQ-16 | "Duyệt ! Thêm màn hình xác nhận ở lần đăng nhập đầu" | The wrong-binding procedure in §4.9 is approved as the exceptional handling of BR-AUTH-155 and 156. The first-sign-in confirmation screen is adopted (§4.1). | **CONFIRMED** |
+| BQ-16 | **(Superseded by BQ-28 and BQ-29g.)** "Duyệt ! Thêm màn hình xác nhận ở lần đăng nhập đầu" | The wrong-binding procedure in §4.9 is approved as the exceptional handling of BR-AUTH-155 and 156. The first-sign-in confirmation screen is adopted (§4.1). | **CONFIRMED** |
 | BQ-17 | "Đúng, bắt đầu vẽ ERDv1 đi" | Only entities with an approved delete operation carry `is_deleted` (BUILDING today). ERD v1 can start. | **CONFIRMED**; ERD v1 drafted (§4.6) |
 
 ### 2.3 Round 5 (2026-11-21, `ask3.md`)
@@ -82,7 +83,7 @@
 | --- | --- | --- | --- |
 | BQ-18 | "A" | A room in an Inactive building stays Inactive until the building is reactivated. Resolves OQ-1. | **CONFIRMED** |
 | BQ-19 | "A" | Accept the risk of a wrongly bound sole administrator in Sprint 1 (localhost only). Recovery is to recreate the database. A written operator runbook (BR-AUTH-156) is required before any shared deployment. Resolves OQ-3. | **CONFIRMED**, accepted risk AR-5 |
-| BQ-20 | "Tôi nghĩ rằng chỗ này bạn đã hiểu sai vấn đề, tôi cần phương thức đăng nhập chính vẫn là sử dụng email và mật khẩu như các trang web bình thường, tài khoản google chỉ là để làm phương thức đăng nhập bổ sung HOẶC sẽ liên kết tải khoản Google sau và tài khoản google này hoàn toàn là tài khoản cá nhân, không liên quan gì đến trường hết, cái gọi là xác minh danh tính mà tôi muốn nói đó là sau khi đăng nhập lần đầu xong, sẽ hiện 1 pop up để user nhập hồ sơ sinh viên vào, người quản lý sẽ duyệt hồ sơ và user đó mới được có quyền để tiếp tục thao tác" | See CF-21 (§5.1). The BA rejects the premise of the question. Sign-in is to be **email and password first**; a personal Google account is an additional method or is linked later; "identity verification" means that after the first sign-in the user fills in a student-profile form and a manager approves it before the user gets any further permission. | **CONFLICT CF-21.** Not applied. Follow-up questions BQ-25–BQ-30 (`ask4.md`). |
+| BQ-20 | "Tôi nghĩ rằng chỗ này bạn đã hiểu sai vấn đề, tôi cần phương thức đăng nhập chính vẫn là sử dụng email và mật khẩu như các trang web bình thường, tài khoản google chỉ là để làm phương thức đăng nhập bổ sung HOẶC sẽ liên kết tải khoản Google sau và tài khoản google này hoàn toàn là tài khoản cá nhân, không liên quan gì đến trường hết, cái gọi là xác minh danh tính mà tôi muốn nói đó là sau khi đăng nhập lần đầu xong, sẽ hiện 1 pop up để user nhập hồ sơ sinh viên vào, người quản lý sẽ duyệt hồ sơ và user đó mới được có quyền để tiếp tục thao tác" | See CF-21 (§5.1). The BA rejects the premise of the question. Sign-in is to be **email and password first**; a personal Google account is an additional method or is linked later; "identity verification" means that after the first sign-in the user fills in a student-profile form and a manager approves it before the user gets any further permission. | **CONFLICT CF-21**, **resolved in round 6** (BQ-25: owner confirmed). See §2.4 and §5.1. |
 | BQ-21 | "BA vẫn chưa có thông tin" | The texts of BR-AUTH-147–149, 151–153 and 162–174 are still unavailable. | **OPEN** |
 | BQ-22a | "Đồng ý" | A-1 confirmed | **CONFIRMED** |
 | BQ-22b | "Đồng ý" | A-2 confirmed | **CONFIRMED** |
@@ -90,6 +91,29 @@
 | BQ-22d | "Đống ý, không cần thêm" | A-4 confirmed; no extra values | **CONFIRMED** |
 | BQ-22e | "Đồng ý" | A-5 confirmed | **CONFIRMED** |
 | BQ-22f | "Đồng ý" | A-6 confirmed; settled again in Sprint 2 | **CONFIRMED** |
+
+### 2.4 Round 6 (2026-11-21, `ask4.md`)
+
+| ID | BA answer (verbatim) | Interpretation | Status |
+| --- | --- | --- | --- |
+| BQ-23 | "A" | Sprint 1 staff come from development-only seeds. Staff provisioning and role management (PR-AUTH-03, 06) are Sprint 2, and are required before any shared deployment. Seeded staff get their initial password from the environment, in development profiles only. | **CONFIRMED** |
+| BQ-24 | "A" | AC-S1-F03-004-05 is superseded by AC-S1-F02-008-02. | **CONFIRMED** |
+| BQ-25 | "A. Chấp nhận cách mới (\"Chủ dự án\")" | The owner confirms the BQ-20 model: email and password is the main sign-in method; a personal Google account is linked later; a student gets permissions only after a manager approves the profile. This replaces the owner decision of 2026-11-11 on the identity provider and Q-01. The BA is to revise Auth v0.3. | **CONFIRMED by the owner** (relayed by the user). Resolves CF-21. |
+| BQ-26 | "B" | People **register themselves** with email and password. No administrator pre-provisioning of student accounts. BR-AUTH-87/88 must be revised by the BA. The sub-question (anyone, or only certain email domains) was not answered: BQ-31. | **DECIDED**; eligibility open (BQ-31) |
+| BQ-27a | "Đồng ý" | Password of 8–64 characters, no composition rules, common passwords rejected | **CONFIRMED** |
+| BQ-27b | "Đồng ý" | Change in the profile page with the current password; other sessions are signed out, the current one stays | **CONFIRMED** |
+| BQ-27c | "Đồng ý" | Sprint 1: a System Administrator sets a temporary password, which must be changed at the next sign-in. Self-service reset by email is later. | **CONFIRMED** |
+| BQ-27d | "Đồng ý" | Five consecutive failures lock password sign-in for that account for 15 minutes. The same error for an unknown email and a wrong password. | **CONFIRMED** |
+| BQ-27e | "Đồng ý" | All session rules (BR-AUTH-12–31) are unchanged | **CONFIRMED** |
+| BQ-28 | "Chọn A, và người dùng không được gỡ liên kết" | A signed-in user links a personal Google account from the profile page; the Google email need not match. Users cannot unlink. No binding by email. | **CONFIRMED**; AR-1 retired |
+| BQ-29a | "Chỉ tài khoản sinh viên" | Only Student accounts go through profile approval | **CONFIRMED** |
+| BQ-29b | "Housing Manager" | Housing Manager approves or rejects student profiles | **DECIDED** (a new grant outside MATRIX) |
+| BQ-29c | "Chỉ xem và sửa hồ sơ của mình, đổi mật khẩu, đăng xuất." | Before approval a student may only view and edit their own profile, change their password and sign out | **CONFIRMED** |
+| BQ-29d | "Đồng ý" | A rejection needs a reason; the student edits and resubmits, without limit | **CONFIRMED** |
+| BQ-29e | "Không hiện tại cơ chế như trên tôi đã cho đổi thành B.Người dùng **tự đăng ký** bằng email và mật khẩu nên không cần phần này nữa" | Administrators do not create student accounts or enter student data. The student enters the profile after registering. PR-AUTH-08 Method A is replaced. | **DECIDED**. The fate of CSV import (Method B, Sprint 2) is BQ-34. |
+| BQ-29f | "Đồng ý" | After approval: the Student ID never changes (BR-AUTH-158, 159); only a System Administrator corrects name and email (Auth §10.4); the student edits only the phone number | **CONFIRMED** |
+| BQ-29g | "Đồng ý, bỏ kiểm tra danh tính khi nhận phòng (chính sửa file csv với phần sprint 2)" | Profile approval replaces the identity check at check-in. BQ-15, the §4.9 correction procedure and BQ-16 are superseded. The original Sprint CSV has no row about an identity check at check-in, so there is nothing to edit there. | **CONFIRMED** |
+| BQ-30 | "A" | Sprint 1: password sign-in, password change, administrator reset to a temporary password, profile submission and approval, session rules. Sprint 2: Google linking and Google sign-in, self-service reset by email. | **CONFIRMED** |
 
 ## 3 Research: CSRF, CORS and Google SSO (delegated in Q-03 and Q-16)
 
@@ -150,6 +174,8 @@ All checks were made on 2026-11-20 and 2026-11-21 against official sources.
 These are **proposals** built on the decisions above. The BA may override any of them.
 
 ### 4.1 Session and token model (BR-AUTH-12–24, 26, 31; Q-03, BQ-01–03)
+
+> **Round 6 (2026-11-21).** The "Sign-in" and "Account resolution" rows below describe Google-only sign-in and are **superseded** for Sprint 1 by password sign-in (§4.10). They remain the starting point for Google linking in Sprint 2, minus binding by email (BQ-28). The session, JWT, refresh, CSRF, logout and revocation rows still apply.
 
 | Element | Design |
 | --- | --- |
@@ -214,6 +240,8 @@ These are **proposals** built on the decisions above. The BA may override any of
 | Audit | Every mutation records actor, time, and old and new values. |
 
 ### 4.5 Initial administrator and staff seed (Q-04, Q-05, BQ-10)
+
+> **Round 6.** The bootstrap administrator and seeded staff now also need an initial password. Proposal in §4.10; the administrator part is BQ-33.
 
 - **Initial administrator.**
   - `DMS_BOOTSTRAP_ADMIN_EMAIL` (plus an optional name) is read once at startup.
@@ -281,6 +309,8 @@ Known limits, to be documented in code:
 
 ### 4.9 Correcting a wrong identity binding (proposal for BQ-15)
 
+> **Superseded 2026-11-21 (BQ-28, BQ-29g).** Google is linked only by the signed-in owner of the account, and profile approval replaces the check-in identity check. Kept as history.
+
 **Context.** Under BQ-01, the first person who signs in with a matching, verified Google email binds the account. The BA will verify identity at check-in in Sprint 2. A wrong binding means someone other than the student holds the account.
 
 **Detection, at check-in (Sprint 2).**
@@ -311,19 +341,43 @@ Known limits, to be documented in code:
 
 **First-sign-in confirmation (adopted, BQ-16).** Before binding, DMS shows "This DMS account belongs to <name>, student ID <id>. Is this you?" Answering *No* signs the user out without binding. The flow is in §4.1. This catches honest mistakes, not deliberate misuse; the check-in procedure above covers the rest.
 
+### 4.10 Password sign-in, registration and profile approval (proposal, round 6)
+
+Built on BQ-25–BQ-30. Items marked *proposal* need confirmation; the rest restate decisions.
+
+| Element | Design |
+| --- | --- |
+| Registration | Anyone may register with an email and a password (BQ-26; eligibility BQ-31). The account is classified **Student**, holds the Student role and is Active (BR-AUTH-58, 61, 93). Email is trimmed and unique case-insensitively across all accounts, Active and Inactive (BR-AUTH-143–146). Registration does not open a session (*proposal*). Staff accounts are never self-registered. |
+| Password storage | Only a salted, adaptive one-way hash is stored (WBS 1.06 "Passwords hashed"). The algorithm is an engineering choice made in the plan. Passwords never appear in logs, audit rows or responses. |
+| Password policy | 8–64 characters; no composition rules; common passwords rejected (BQ-27a) |
+| Sign-in | Email and password. Unknown email and wrong password give the same response (BQ-27d). The account must be Active and hold a valid role (BR-AUTH-03). A session is then created exactly as in §4.1. |
+| Lockout | Five consecutive failures lock password sign-in for the account for 15 minutes on the injectable clock; a success resets the counter (BQ-27d). The failure count is updated atomically. During a lock the response is the same generic error (*proposal*). |
+| Password change | Needs the current password; revokes all the account's other sessions and keeps the current one (BQ-27b) |
+| Administrator reset | A System Administrator sets a generated temporary password, shown once. The account must change it at its next sign-in; until then only change-password and logout are allowed. All the account's sessions are revoked by the reset (*proposal*). |
+| Initial administrator | `DMS_BOOTSTRAP_ADMIN_EMAIL` plus `DMS_BOOTSTRAP_ADMIN_PASSWORD`, read once; the password must be changed at first sign-in (*proposal*, BQ-33) |
+| Seeded staff | Passwords from the environment, development profiles only (BQ-23) |
+| Profile approval state | A Student account's profile is NOT_SUBMITTED, PENDING, APPROVED or REJECTED. Until APPROVED the student may only view and edit their own profile, submit it, change the password and sign out (BQ-29c). Staff accounts have no approval state (BQ-29a). |
+| Profile submission | Required: Student ID and full name. Optional: phone, faculty, academic program, enrollment status, gender (values per A-4). Student ID is unique across Student profiles that are PENDING or APPROVED (*proposal*; BR-AUTH-142). |
+| Review | Only a Housing Manager approves or rejects (BQ-29b). A rejection needs a reason; the student may edit and resubmit without limit (BQ-29d). An approval applies only to the version the reviewer saw: a stale approval is refused (*proposal*). Approval takes effect on the student's next request; no new sign-in is needed (*proposal*). |
+| After approval | The Student ID is immutable; name and email are corrected only by a System Administrator; the student edits only the phone number (BQ-29f; BR-AUTH-158, 159) |
+| Google linking (Sprint 2) | A signed-in user links a personal Google account from the profile page. The Google email need not match. (`iss`, `sub`) is unique across accounts. Users cannot unlink (BQ-28). Google sign-in works only for linked identities and never creates an account (BR-AUTH-88). |
+| Audit | Registration, sign-in lockout, password change, administrator reset, profile submission, approval and rejection, and (Sprint 2) linking are audited |
+
 ## 5 Accepted risks and exceptions
 
 | ID | Decision | Rule affected | Risk | Mitigation kept |
 | --- | --- | --- | --- | --- |
-| AR-1 | BQ-01: any Google account binds by email | R-5 (Google guidance) and BR-AUTH-05/42/92 ("verified" identity) | If Google is not authoritative for an address, for example a non-Gmail consumer account whose mailbox has changed hands, someone other than the student could bind first to a provisioned account. | `email_verified=true` is required; binding happens once and is audited; administrators can see binding status and time; identity is verified at check-in in Sprint 2 (BQ-15); the correction procedure in §4.9 is approved (BQ-16); the first-sign-in confirmation screen catches honest mistakes. |
+| AR-1 | **Retired 2026-11-21 (BQ-28):** BQ-01: any Google account binds by email | R-5 (Google guidance) and BR-AUTH-05/42/92 ("verified" identity) | If Google is not authoritative for an address, for example a non-Gmail consumer account whose mailbox has changed hands, someone other than the student could bind first to a provisioned account. | `email_verified=true` is required; binding happens once and is audited; administrators can see binding status and time; identity is verified at check-in in Sprint 2 (BQ-15); the correction procedure in §4.9 is approved (BQ-16); the first-sign-in confirmation screen catches honest mistakes. |
 | AR-2 | BQ-05: block transitions to Available | BR-RM-50, 51 | Any room moved to UnderMaintenance or Inactive in Sprint 1 stays there until the maintenance module exists. | Code marked `TODO(maintenance)`. Use disposable rooms in demos. |
 | AR-3 | Q-05 and BQ-10: seed staff accounts | BR-AUTH-41 | Bypasses administrator provisioning. | Restricted to `local` and `shared-dev` profiles and audited as `SEED`. |
-| AR-5 | BQ-19: no in-application recovery if the sole bootstrap administrator is wrongly bound in Sprint 1 | BR-AUTH-64, 156 | Nobody can remove a wrong holder of the only administrator account. | Sprint 1 runs on localhost only (BQ-14); recovery is recreating the database; an audited operator runbook is required before any shared deployment. |
+| AR-5 | **Retired 2026-11-21 (BQ-28):** BQ-19: no in-application recovery if the sole bootstrap administrator is wrongly bound in Sprint 1 | BR-AUTH-64, 156 | Nobody can remove a wrong holder of the only administrator account. | Sprint 1 runs on localhost only (BQ-14); recovery is recreating the database; an audited operator runbook is required before any shared deployment. |
 | AR-4 | BQ-06a: buildings can be deleted | No prior BA rule; the general no-delete posture (BR-RM-13, BR-RT-27, BR-AUTH-68) | History loss if deletion is too permissive. | Soft delete, only for buildings that never had a room, with no restore (confirmed, BQ-12). Uses the platform filter (§4.8). |
 
-### 5.1 Unresolved conflict CF-21: sign-in method (BQ-20)
+### 5.1 Conflict CF-21: sign-in method (BQ-20), resolved 2026-11-21
 
-The BQ-20 answer is **not** an exception that can be recorded as an accepted risk. It reverses the sign-in model, so it is recorded as a conflict and applied nowhere until the owner confirms it and the follow-up questions are answered.
+**Resolved by BQ-25 (owner confirmation, round 6).** The rows below record what the decision replaces. Constitution Principle III needs an amendment (drafted as 2.0.0, pending owner approval by PR), and the BA must revise Auth v0.3. Until the BA revises it, the affected BR-AUTH rules are marked `disputed` in the trace registry.
+
+Original analysis: the BQ-20 answer was not an exception that could be recorded as an accepted risk. It reversed the sign-in model, so it was recorded as a conflict and applied nowhere until the owner confirmed it.
 
 | Item it contradicts | Source |
 | --- | --- |
@@ -353,8 +407,12 @@ Rounds 1–5 are answered (§1–§2.3), except as listed. Still open:
 | --- | --- |
 | Texts of BR-AUTH-147–149, 151–153 and 162–174 (the BA is reviewing them). | Final wording of student-profile rules |
 | Real domain and hosting (BQ-14, deferred) | Shared-dev and production only |
-| CF-21 follow-ups BQ-25–BQ-30 and owner confirmation of the BQ-20 reversal (`ask4.md`) | Sign-in, account provisioning, the identity tables of ERD v1 |
-| BQ-23 (Staff provisioning in Sprint 1) and BQ-24 (owner of the last-administrator race AC) (`ask4.md`) | S1-F02 scope |
+| BQ-31 Who may register (any email, or certain domains) | Registration eligibility |
+| BQ-32 Someone registers with another person's email (no email verification in Sprint 1) | Registration |
+| BQ-33 Initial password of the bootstrap administrator | Bootstrap |
+| BQ-34 Fate of administrator student creation and CSV import (PR-AUTH-08) | Sprint 2 scope |
+| BQ-35 Registration reveals that an email is already used | Registration error wording |
+| BA revision of Auth v0.3 for BQ-25–BQ-30 | `disputed` BRs in the trace registry |
 
 ## 7 Current Sprint 1 scope
 
@@ -362,9 +420,12 @@ Rounds 1–5 are answered (§1–§2.3), except as listed. Still open:
 | --- | --- | --- |
 | Platform foundation (F-01–F-07), including CORS, CSRF and cookie configuration and the soft-delete filter | **IN** | §3.3, §4.1, §4.8. Local environment only (BQ-14). |
 | ERD v1 (Mermaid) and migrations, including ROOM_ASSIGNMENT | **IN** | ERD drafted in `backend/docs/design/erd-v1.md`; migrations are next |
-| Sign-in, session and logout (PR-AUTH-01, 02) | **IN**; sign-in method **BLOCKED** by CF-21 | §4.1, on localhost (§3.3); §5.1 |
-| Initial administrator (PR-AUTH-07) and staff seed (dev only) | **IN** | §4.5 |
-| Manual student creation (PR-AUTH-08 A); student search and edit | **IN**; the creation model is **BLOCKED** by CF-21 (self-entered profile plus approval) | §4.3; §5.1 |
+| Registration, password sign-in, password change, administrator reset, session and logout | **IN** (BQ-25–BQ-30) | §4.1 session rows, §4.10 |
+| Student profile submission and Housing Manager approval | **IN** (BQ-29) | §4.10 |
+| Google linking and Google sign-in; self-service password reset by email | OUT, Sprint 2 (BQ-30) | §4.10 |
+| Initial administrator (PR-AUTH-07) and staff seed (dev only) | **IN**; administrator initial password BQ-33 | §4.5, §4.10 |
+| Manual student creation by an administrator (PR-AUTH-08 A) | **REPLACED** by self-registration and profile approval (BQ-26, BQ-29e) | §4.10 |
+| Student search and edit | **IN** | §4.3 |
 | Student archive = deactivation (PR-AUTH-04) and reactivation (PR-AUTH-05) | **IN** | BQ-08 |
 | Buildings: create, edit, deactivate, reactivate, soft delete | **IN** | §4.4. Delete rules confirmed (BQ-12). |
 | Room types (PR-RT-02, 03, 04, 05) | **IN** | — |
@@ -374,5 +435,5 @@ Rounds 1–5 are answered (§1–§2.3), except as listed. Still open:
 | Rent schedule and type reassignment (PR-RT-01, PR-RM-05) | OUT, Sprint 2 | Q-11 |
 | Allocation, check-in, checkout (including the BQ-11 rule) | OUT, Sprint 2 | Q-15 |
 | Staff provisioning and roles (PR-AUTH-03, 06); bulk import | OUT, Sprint 2 | Q-05 |
-| Identity verification at check-in and the wrong-binding correction | OUT, Sprint 2 | BQ-15, §4.9 |
+| Identity verification at check-in and the wrong-binding correction | **DROPPED** (BQ-29g) | §4.9 superseded |
 | Shared-dev and production deployment (F-08) | OUT, deferred | BQ-14 |
