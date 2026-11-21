@@ -19694,9 +19694,9 @@
       "id": "DELIVERY-S1-F03-001",
       "path": ".github/workflows/backend-ci.yml",
       "kind": "ci-run: green on PR #7",
-      "evidence_url": "https://github.com/phucuwu/DM-HUST/actions/runs/44921350860",
-      "commit": "030542b (built as PR merge commit f0f41ff)",
-      "evidence": "verify (with validate --strict and evidence --strict), docker-unavailable and image-smoke succeeded; every test linked to these ACs PASSED in the run's JUnit XML; moved to implemented per 12-approval-record.md L-2",
+      "evidence_url": "https://github.com/phucuwu/DM-HUST/actions/runs/44923053110",
+      "commit": "5ea5a04, after merging main with S1-F04 (built as PR merge commit 6c485b2); first green run 44921350860 on 030542b",
+      "evidence": "verify (with validate --strict and evidence --strict), docker-unavailable and image-smoke succeeded on the merged code; every test linked to these ACs PASSED in the run's JUnit XML (evidence --strict: 216 ACs PASSED); moved to implemented per 12-approval-record.md L-2",
       "ac_ids": [
         "AC-S1-F03-002-01",
         "AC-S1-F03-002-03",
