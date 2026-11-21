@@ -398,15 +398,19 @@
     },
     {
       "id": "BR-AUTH-25",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 5.5 Business rules",
       "source_refs": [
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-25 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/07-approval-record.md",
+          "locator": "==> PO duyệt"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Confirmed 2026-11-21 through the PO's approval of the S1-F03 ACs that cite it (07-approval-record.md D-1f)."
     },
     {
       "id": "BR-AUTH-26",
@@ -442,27 +446,35 @@
     },
     {
       "id": "BR-AUTH-28",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 5.5 Business rules",
       "source_refs": [
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-28 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/07-approval-record.md",
+          "locator": "==> PO duyệt"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Confirmed 2026-11-21 through the PO's approval of the S1-F03 ACs that cite it (07-approval-record.md D-1f)."
     },
     {
       "id": "BR-AUTH-29",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 5.5 Business rules",
       "source_refs": [
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-29 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/07-approval-record.md",
+          "locator": "==> PO duyệt"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Confirmed 2026-11-21 through the PO's approval of the S1-F03 ACs that cite it (07-approval-record.md D-1f)."
     },
     {
       "id": "BR-AUTH-30",
@@ -542,51 +554,67 @@
     },
     {
       "id": "BR-AUTH-36",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 6.5 Business rules",
       "source_refs": [
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-36 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/07-approval-record.md",
+          "locator": "==> PO duyệt"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Confirmed 2026-11-21 through the PO's approval of the S1-F03 ACs that cite it (07-approval-record.md D-1f)."
     },
     {
       "id": "BR-AUTH-37",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 6.5 Business rules",
       "source_refs": [
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-37 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/07-approval-record.md",
+          "locator": "==> PO duyệt"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Confirmed 2026-11-21 through the PO's approval of the S1-F03 ACs that cite it (07-approval-record.md D-1f)."
     },
     {
       "id": "BR-AUTH-38",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 6.5 Business rules",
       "source_refs": [
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-38 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/07-approval-record.md",
+          "locator": "==> PO duyệt"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Confirmed 2026-11-21 through the PO's approval of the S1-F03 ACs that cite it (07-approval-record.md D-1f)."
     },
     {
       "id": "BR-AUTH-39",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 6.5 Business rules",
       "source_refs": [
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-39 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/07-approval-record.md",
+          "locator": "==> PO duyệt"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Confirmed 2026-11-21 through the PO's approval of the S1-F03 ACs that cite it (07-approval-record.md D-1f)."
     },
     {
       "id": "BR-AUTH-40",
@@ -990,51 +1018,67 @@
     },
     {
       "id": "BR-AUTH-68",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 10.1 Account retention",
       "source_refs": [
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-68 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/07-approval-record.md",
+          "locator": "==> PO duyệt"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Confirmed 2026-11-21 through the PO's approval of the S1-F03 ACs that cite it (07-approval-record.md D-1f)."
     },
     {
       "id": "BR-AUTH-69",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 10.1 Account retention",
       "source_refs": [
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-69 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/07-approval-record.md",
+          "locator": "==> PO duyệt"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Confirmed 2026-11-21 through the PO's approval of the S1-F03 ACs that cite it (07-approval-record.md D-1f)."
     },
     {
       "id": "BR-AUTH-70",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 10.1 Account retention",
       "source_refs": [
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-70 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/07-approval-record.md",
+          "locator": "==> PO duyệt"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Confirmed 2026-11-21 through the PO's approval of the S1-F03 ACs that cite it (07-approval-record.md D-1f)."
     },
     {
       "id": "BR-AUTH-71",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 10.1 Account retention",
       "source_refs": [
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-71 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/07-approval-record.md",
+          "locator": "==> PO duyệt"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Confirmed 2026-11-21 through the PO's approval of the S1-F03 ACs that cite it (07-approval-record.md D-1f)."
     },
     {
       "id": "BR-AUTH-72",
@@ -2002,27 +2046,35 @@
     },
     {
       "id": "BR-AUTH-154",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 10.3 Student account identity restrictions",
       "source_refs": [
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-154 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/07-approval-record.md",
+          "locator": "==> PO duyệt"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Confirmed 2026-11-21 through the PO's approval of the S1-F03 ACs that cite it (07-approval-record.md D-1f)."
     },
     {
       "id": "BR-AUTH-155",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 10.3 Student account identity restrictions",
       "source_refs": [
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-155 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/07-approval-record.md",
+          "locator": "==> PO duyệt"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Confirmed 2026-11-21 through the PO's approval of the S1-F03 ACs that cite it (07-approval-record.md D-1f)."
     },
     {
       "id": "BR-AUTH-156",
@@ -4531,11 +4583,11 @@
       "id": "AC-S1-F01-003-05",
       "story_id": "US-S1-F01-003",
       "kind": "security",
-      "given_when_then": "Given the bootstrap security policy, When an unauthenticated client calls any `/api` route with any method, including with HTTP Basic credentials or a form-login style post, Then the response is 401, or 403 `CSRF_INVALID` for a state-changing request (POST, PUT, PATCH or DELETE) without a CSRF token. No built-in login mechanism, generated default user or generated password exists. The JSON body of this 401 is OPEN until the authentication contract (S1-F02).",
+      "given_when_then": "Given the bootstrap security policy, When an unauthenticated client calls any `/api` route with any method, including with HTTP Basic credentials or a form-login style post, Then the response is 401. No built-in login mechanism, generated default user or generated password exists. The JSON body of this 401 is OPEN until the authentication contract (S1-F02).",
       "status": "ready",
       "basis": "TECHNICAL",
       "br_ids": [],
-      "approval_ref": "backend/docs/reviews/sprint1/05-approval-record.md item 9 (\"Tất cả đều ok\", relayed 2026-11-21); wording amended per backend/docs/reviews/sprint1/06-approval-record.md Q2 (2026-11-21)",
+      "approval_ref": "backend/docs/reviews/sprint1/05-approval-record.md item 9 (\"Tất cả đều ok\", relayed 2026-11-21)",
       "design_findings": [],
       "source_refs": [
         {
@@ -8614,12 +8666,12 @@
       "story_id": "US-S1-F03-002",
       "kind": "security",
       "given_when_then": "Given approved students A and B, When A reads their own profile, Then A receives A's fields as the matrix allows. And no operation available to a Student takes another student's identifier: A calling the staff profile operation with B's id, A's own id or an unknown id receives the same 403, issued before any lookup, and no data of B. (BR-AUTH-04; ARCHOV §4 \"Student profile access must compare the requested student record with the authenticated account-to-student association\")",
-      "status": "draft",
+      "status": "ready",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-04"
       ],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint1/07-approval-record.md D-1f (\"Đồng ý\", PO duyệt, relayed 2026-11-21)",
       "design_findings": [],
       "source_refs": [
         {
@@ -8658,23 +8710,27 @@
         {
           "path": "backend/docs/reviews/sprint1/05-approval-record.md",
           "locator": "### 12. Nội dung các quy tắc BR-AUTH-147–149, 151–153, 162–174"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/07-approval-record.md",
+          "locator": "## D-5. Gộp một tiêu chí bị trùng"
         }
       ],
       "notes": "BR-AUTH-147–174 texts still missing; the BA allowed working from Auth v0.3 §10.4 meanwhile (approval record item 12).",
       "superseded_by": [
         "AC-S1-F02-013-08"
       ],
-      "reason": "Same behavior as AC-S1-F02-013-08 (ready); kept once to avoid duplicate tests. Needs PO/BA confirmation (S1-F03 spec D-5)."
+      "reason": "Same behavior as AC-S1-F02-013-08; supersession confirmed by the PO/BA (07-approval-record.md D-5 A)."
     },
     {
       "id": "AC-S1-F03-002-03",
       "story_id": "US-S1-F03-002",
       "kind": "positive",
       "given_when_then": "Given an APPROVED profile, When a System Administrator corrects the full name or email, or updates the faculty, academic program or enrollment status, Then: the change is saved; the Student ID and profile state are unchanged; one audit event records the actor, time, target, and old and new values. (AUTH4 §10.5; APPROVAL item 12)",
-      "status": "draft",
+      "status": "ready",
       "basis": "DECISION",
       "br_ids": [],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint1/07-approval-record.md D-1f (\"Đồng ý\", PO duyệt, relayed 2026-11-21)",
       "design_findings": [],
       "source_refs": [
         {
@@ -8705,7 +8761,7 @@
       "story_id": "US-S1-F03-002",
       "kind": "negative",
       "given_when_then": "Given an APPROVED profile, When a System Administrator's correction includes a different Student ID (or, from Sprint 2, a linked Google identity), Then the whole request is rejected with an error naming the field, and nothing is persisted, including the other fields of the same request. (BR-AUTH-158, 159, 154, 155)",
-      "status": "draft",
+      "status": "ready",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-158",
@@ -8713,7 +8769,7 @@
         "BR-AUTH-154",
         "BR-AUTH-155"
       ],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint1/07-approval-record.md D-1f (\"Đồng ý\", PO duyệt, relayed 2026-11-21)",
       "design_findings": [
         "FND-42"
       ],
@@ -8745,10 +8801,10 @@
       "story_id": "US-S1-F03-002",
       "kind": "positive",
       "given_when_then": "Given an APPROVED profile, When a System Administrator updates the gender to an allowed value (A-4), Then it is saved and audited; a value outside the list is rejected. (DEC §4.3; BQ-09; BQ-22d)",
-      "status": "draft",
+      "status": "ready",
       "basis": "DECISION",
       "br_ids": [],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint1/07-approval-record.md D-1f (\"Đồng ý\", PO duyệt, relayed 2026-11-21)",
       "design_findings": [],
       "source_refs": [
         {
@@ -8770,14 +8826,14 @@
       "story_id": "US-S1-F03-002",
       "kind": "negative",
       "given_when_then": "Given account B with email `b@x.com`, Active or Inactive, When a System Administrator corrects A's email to ` B@X.com `, Then the correction is rejected as an email already in use, and neither account changes. (BR-AUTH-143, 144, 146)",
-      "status": "draft",
+      "status": "ready",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-143",
         "BR-AUTH-144",
         "BR-AUTH-146"
       ],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint1/07-approval-record.md D-1f (\"Đồng ý\", PO duyệt, relayed 2026-11-21)",
       "design_findings": [],
       "source_refs": [
         {
@@ -8799,13 +8855,13 @@
       "story_id": "US-S1-F03-002",
       "kind": "concurrency",
       "given_when_then": "Given accounts A and B, When two System Administrators concurrently correct A to `new@x.com` and B to `NEW@x.com`, Then exactly one succeeds, the other is rejected as an email already in use, and only one account holds the email. (BR-AUTH-143, 146; ERD1 §7 `lower(login_email)` index)",
-      "status": "draft",
+      "status": "ready",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-143",
         "BR-AUTH-146"
       ],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint1/07-approval-record.md D-1f (\"Đồng ý\", PO duyệt, relayed 2026-11-21)",
       "design_findings": [],
       "source_refs": [
         {
@@ -8826,11 +8882,11 @@
       "id": "AC-S1-F03-002-08",
       "story_id": "US-S1-F03-002",
       "kind": "negative",
-      "given_when_then": "Given a profile that is not submitted, PENDING or REJECTED, When a System Administrator tries to correct it, Then the request is rejected as a state conflict and nothing changes. Before approval the student owns the content and the Housing Manager decides (AUTH4 §10.2). *Proposal.*",
-      "status": "draft",
+      "given_when_then": "Given a profile that is not submitted, PENDING or REJECTED, When a System Administrator tries to correct it, Then the request is rejected as a state conflict and nothing changes. Before approval the student owns the content and the Housing Manager decides (AUTH4 §10.2). *Approved: D-1b.*",
+      "status": "ready",
       "basis": "DECISION",
       "br_ids": [],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint1/07-approval-record.md D-1f (\"Đồng ý\", PO duyệt, relayed 2026-11-21)",
       "design_findings": [],
       "source_refs": [
         {
@@ -8848,10 +8904,10 @@
       "story_id": "US-S1-F03-002",
       "kind": "negative",
       "given_when_then": "Given an APPROVED profile, When a System Administrator's correction includes a phone number, Then the request is rejected and nothing changes. (AUTH4 §10.5 \"Phone number | May update own | View only\"; CF-F03-3)",
-      "status": "draft",
+      "status": "ready",
       "basis": "DECISION",
       "br_ids": [],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint1/07-approval-record.md D-1f (\"Đồng ý\", PO duyệt, relayed 2026-11-21)",
       "design_findings": [],
       "source_refs": [
         {
@@ -8865,10 +8921,10 @@
       "story_id": "US-S1-F03-002",
       "kind": "concurrency",
       "given_when_then": "Given an APPROVED profile at version V, When the student updates the phone and a System Administrator submits a correction, both based on version V, Then the first to commit is saved, the second is rejected as stale, and no change is lost silently. (DEC §4.10 versioning; ERD1 §11)",
-      "status": "draft",
+      "status": "ready",
       "basis": "DECISION",
       "br_ids": [],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint1/07-approval-record.md D-1f (\"Đồng ý\", PO duyệt, relayed 2026-11-21)",
       "design_findings": [],
       "source_refs": [
         {
@@ -8885,11 +8941,11 @@
       "id": "AC-S1-F03-002-11",
       "story_id": "US-S1-F03-002",
       "kind": "positive",
-      "given_when_then": "Given a System Administrator corrected an account's email, When the student next signs in, Then the new email works, the old one is treated as unknown, the password is unchanged, and existing sessions are not revoked (*proposal*). This is the email step of the AUTH4 BR-AUTH-206 recovery procedure. (AUTH4 §9.4 BR-AUTH-206)",
-      "status": "draft",
+      "given_when_then": "Given a System Administrator corrected an account's email, When the student next signs in, Then the new email works, the old one is treated as unknown, the password is unchanged, and existing sessions are not revoked (*approved: D-1c*). This is the email step of the AUTH4 BR-AUTH-206 recovery procedure. (AUTH4 §9.4 BR-AUTH-206)",
+      "status": "ready",
       "basis": "DECISION",
       "br_ids": [],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint1/07-approval-record.md D-1f (\"Đồng ý\", PO duyệt, relayed 2026-11-21)",
       "design_findings": [],
       "source_refs": [
         {
@@ -8903,12 +8959,12 @@
       "story_id": "US-S1-F03-003",
       "kind": "positive",
       "given_when_then": "Given students exist, When a staff user filters by several fields, Then different fields combine with AND, several values of one field combine with OR, results are paginated, and Inactive (archived) students appear only with an explicit account-status filter. (DEC Q-10, §4.3; BR-AUTH-71)",
-      "status": "draft",
+      "status": "ready",
       "basis": "DECISION",
       "br_ids": [
         "BR-AUTH-71"
       ],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint1/07-approval-record.md D-1f (\"Đồng ý\", PO duyệt, relayed 2026-11-21)",
       "design_findings": [],
       "source_refs": [
         {
@@ -8926,10 +8982,10 @@
       "story_id": "US-S1-F03-003",
       "kind": "security",
       "given_when_then": "Given a Finance Staff or Maintenance Staff user, When they search students, Then each result contains only Student ID, full name and email. (BQ-04)",
-      "status": "draft",
+      "status": "ready",
       "basis": "DECISION",
       "br_ids": [],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint1/07-approval-record.md D-1f (\"Đồng ý\", PO duyệt, relayed 2026-11-21)",
       "design_findings": [],
       "source_refs": [
         {
@@ -8943,10 +8999,10 @@
       "story_id": "US-S1-F03-003",
       "kind": "security",
       "given_when_then": "Given a Student-classified account, When it calls the student search, Then 403. (DEC Q-10 \"Miễn là ko phải sinh viên thì được tìm kiếm\")",
-      "status": "draft",
+      "status": "ready",
       "basis": "DECISION",
       "br_ids": [],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint1/07-approval-record.md D-1f (\"Đồng ý\", PO duyệt, relayed 2026-11-21)",
       "design_findings": [],
       "source_refs": [
         {
@@ -8960,10 +9016,10 @@
       "story_id": "US-S1-F03-003",
       "kind": "positive",
       "given_when_then": "Given a student named \"Nguyễn Văn Đức\", When a staff user searches for \"nguyen van duc\", Then that student is found. (DEC §4.3 \"case- and accent-insensitive\")",
-      "status": "draft",
+      "status": "ready",
       "basis": "DECISION",
       "br_ids": [],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint1/07-approval-record.md D-1f (\"Đồng ý\", PO duyệt, relayed 2026-11-21)",
       "design_findings": [],
       "source_refs": [
         {
@@ -8981,10 +9037,10 @@
       "story_id": "US-S1-F03-003",
       "kind": "boundary",
       "given_when_then": "Given filters that match no student, When a staff user searches, Then the response is a successful page with no items and a total of 0, never 404. (APISPEC §7; APPROVAL item 8b)",
-      "status": "draft",
+      "status": "ready",
       "basis": "DECISION",
       "br_ids": [],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint1/07-approval-record.md D-1f (\"Đồng ý\", PO duyệt, relayed 2026-11-21)",
       "design_findings": [],
       "source_refs": [
         {
@@ -9002,10 +9058,10 @@
       "story_id": "US-S1-F03-003",
       "kind": "security",
       "given_when_then": "Given a Finance Staff or Maintenance Staff user, When they filter by a field they cannot see (phone, faculty, academic program, enrollment status, gender or account status), Then the request is rejected with 403 and returns no results, so filters cannot be used to infer hidden values. (BQ-04; Constitution VI)",
-      "status": "draft",
+      "status": "ready",
       "basis": "DECISION",
       "br_ids": [],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint1/07-approval-record.md D-1f (\"Đồng ý\", PO duyệt, relayed 2026-11-21)",
       "design_findings": [],
       "source_refs": [
         {
@@ -9023,10 +9079,10 @@
       "story_id": "US-S1-F03-003",
       "kind": "negative",
       "given_when_then": "Given Staff accounts and students without a submitted profile, When any staff user searches, Then only Student accounts with a submitted profile are returned, in the states the role may see (US-S1-F03-005). (ERD1 §7 composite FK; AUTH4 §1.4)",
-      "status": "draft",
+      "status": "ready",
       "basis": "DECISION",
       "br_ids": [],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint1/07-approval-record.md D-1f (\"Đồng ý\", PO duyệt, relayed 2026-11-21)",
       "design_findings": [],
       "source_refs": [
         {
@@ -9044,7 +9100,7 @@
       "story_id": "US-S1-F03-004",
       "kind": "positive",
       "given_when_then": "Given an Active student with an open session, When a System Administrator archives (deactivates) the account, Then it becomes Inactive, the very next API call on that session returns 401, sign-in is refused, history and roles are kept, any linked Google account is unaffected, and the action is audited. (BR-AUTH-25–29, 69, 70; DEC Q-09)",
-      "status": "draft",
+      "status": "ready",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-25",
@@ -9055,7 +9111,7 @@
         "BR-AUTH-69",
         "BR-AUTH-70"
       ],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint1/07-approval-record.md D-1f (\"Đồng ý\", PO duyệt, relayed 2026-11-21)",
       "design_findings": [],
       "source_refs": [
         {
@@ -9089,12 +9145,12 @@
       "story_id": "US-S1-F03-004",
       "kind": "negative",
       "given_when_then": "Given an already Inactive account, When it is deactivated again, Then the administrator is informed and nothing changes. (BR-AUTH-25; AUTH4 §5 \"Already Inactive\")",
-      "status": "draft",
+      "status": "ready",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-25"
       ],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint1/07-approval-record.md D-1f (\"Đồng ý\", PO duyệt, relayed 2026-11-21)",
       "design_findings": [],
       "source_refs": [
         {
@@ -9112,7 +9168,7 @@
       "story_id": "US-S1-F03-004",
       "kind": "positive",
       "given_when_then": "Given an Inactive student, When a System Administrator reactivates it, Then it becomes Active with its roles, profile, profile state and history preserved, no session is created, and the action is audited. (BR-AUTH-36–40; DEC BQ-08)",
-      "status": "draft",
+      "status": "ready",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-36",
@@ -9121,7 +9177,7 @@
         "BR-AUTH-39",
         "BR-AUTH-40"
       ],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint1/07-approval-record.md D-1f (\"Đồng ý\", PO duyệt, relayed 2026-11-21)",
       "design_findings": [],
       "source_refs": [
         {
@@ -9151,13 +9207,13 @@
       "story_id": "US-S1-F03-004",
       "kind": "security",
       "given_when_then": "Given a signed-in account that is not a System Administrator, When it deactivates or reactivates an account, Then 403. (BR-AUTH-25, 36)",
-      "status": "draft",
+      "status": "ready",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-25",
         "BR-AUTH-36"
       ],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint1/07-approval-record.md D-1f (\"Đồng ý\", PO duyệt, relayed 2026-11-21)",
       "design_findings": [],
       "source_refs": [
         {
@@ -9218,12 +9274,12 @@
       "story_id": "US-S1-F03-004",
       "kind": "negative",
       "given_when_then": "Given the API, When it is inspected, Then no operation permanently deletes an account or a student profile; archive has no DELETE form. (BR-AUTH-68)",
-      "status": "draft",
+      "status": "ready",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-68"
       ],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint1/07-approval-record.md D-1f (\"Đồng ý\", PO duyệt, relayed 2026-11-21)",
       "design_findings": [],
       "source_refs": [
         {
@@ -9237,7 +9293,7 @@
       "story_id": "US-S1-F03-004",
       "kind": "positive",
       "given_when_then": "Given an archived student with an APPROVED profile, When another person registers with the same email, or another student submits the same Student ID, Then both are rejected: the archived account keeps its email and Student ID reserved, and its profile fields and state are unchanged. (BR-AUTH-28, 70, 142, 144)",
-      "status": "draft",
+      "status": "ready",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-28",
@@ -9245,7 +9301,7 @@
         "BR-AUTH-142",
         "BR-AUTH-144"
       ],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint1/07-approval-record.md D-1f (\"Đồng ý\", PO duyệt, relayed 2026-11-21)",
       "design_findings": [],
       "source_refs": [
         {
@@ -9270,11 +9326,11 @@
       "id": "AC-S1-F03-004-08",
       "story_id": "US-S1-F03-004",
       "kind": "negative",
-      "given_when_then": "Given an archived student whose profile is PENDING, When a Housing Manager opens the review list, Then that profile is not listed, and it reappears unchanged after reactivation. *Proposal.* (AUTH4 §10.2)",
-      "status": "draft",
+      "given_when_then": "Given an archived student whose profile is PENDING, When a Housing Manager opens the review list, Then that profile is not listed, and it reappears unchanged after reactivation. *Approved: D-1d.* (AUTH4 §10.2)",
+      "status": "ready",
       "basis": "DECISION",
       "br_ids": [],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint1/07-approval-record.md D-1f (\"Đồng ý\", PO duyệt, relayed 2026-11-21)",
       "design_findings": [],
       "source_refs": [
         {
@@ -9288,10 +9344,10 @@
       "story_id": "US-S1-F03-005",
       "kind": "positive",
       "given_when_then": "Given an APPROVED student, When a Housing Manager or an Accommodation Staff member reads the profile, Then every matrix field for that role is returned, including the account status. (AUTH4 §10.5 \"Housing Managers and Accommodation Staff may view student profiles for authorized accommodation operations\"; DEC §4.3)",
-      "status": "draft",
+      "status": "ready",
       "basis": "DECISION",
       "br_ids": [],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint1/07-approval-record.md D-1f (\"Đồng ý\", PO duyệt, relayed 2026-11-21)",
       "design_findings": [],
       "source_refs": [
         {
@@ -9309,10 +9365,10 @@
       "story_id": "US-S1-F03-005",
       "kind": "security",
       "given_when_then": "Given an APPROVED student, When a Finance Staff or Maintenance Staff member reads the profile, Then the response contains only Student ID, full name and email; other fields are absent, not masked. (BQ-04; AUTH4 §10.5 \"Finance and Maintenance roles do not receive unrestricted access to complete student profiles.\")",
-      "status": "draft",
+      "status": "ready",
       "basis": "DECISION",
       "br_ids": [],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint1/07-approval-record.md D-1f (\"Đồng ý\", PO duyệt, relayed 2026-11-21)",
       "design_findings": [],
       "source_refs": [
         {
@@ -9330,12 +9386,12 @@
       "story_id": "US-S1-F03-005",
       "kind": "positive",
       "given_when_then": "Given a student account, Active or Inactive, in any profile state, When a System Administrator reads it, Then the full profile, profile state and account status are returned. (BR-AUTH-71; AUTH4 §10.5 \"System Administrators may view profiles for account administration.\")",
-      "status": "draft",
+      "status": "ready",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-71"
       ],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint1/07-approval-record.md D-1f (\"Đồng ý\", PO duyệt, relayed 2026-11-21)",
       "design_findings": [],
       "source_refs": [
         {
@@ -9353,12 +9409,12 @@
       "story_id": "US-S1-F03-005",
       "kind": "security",
       "given_when_then": "Given any Student-classified account, When it calls the staff profile operation, Then 403, before any lookup, for any target id. (BR-AUTH-04)",
-      "status": "draft",
+      "status": "ready",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-04"
       ],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint1/07-approval-record.md D-1f (\"Đồng ý\", PO duyệt, relayed 2026-11-21)",
       "design_findings": [],
       "source_refs": [
         {
@@ -9376,10 +9432,10 @@
       "story_id": "US-S1-F03-005",
       "kind": "negative",
       "given_when_then": "Given a staff role allowed to read profiles, When the target id is unknown, or belongs to a Staff account, Then 404 with the same body in both cases. (Constitution VI existence hiding; APISPEC §5)",
-      "status": "draft",
+      "status": "ready",
       "basis": "DECISION",
       "br_ids": [],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint1/07-approval-record.md D-1f (\"Đồng ý\", PO duyệt, relayed 2026-11-21)",
       "design_findings": [],
       "source_refs": [
         {
@@ -9392,11 +9448,11 @@
       "id": "AC-S1-F03-005-06",
       "story_id": "US-S1-F03-005",
       "kind": "security",
-      "given_when_then": "Given a PENDING, REJECTED or not-submitted profile, When an Accommodation Staff, Finance Staff or Maintenance Staff member reads it, Then 404, as for an unknown id. Housing Managers and System Administrators can read it. *Proposal (default deny).*",
-      "status": "draft",
+      "given_when_then": "Given a PENDING, REJECTED or not-submitted profile, When an Accommodation Staff, Finance Staff or Maintenance Staff member reads it, Then 404, as for an unknown id. Housing Managers and System Administrators can read it. *Approved: D-1e.*",
+      "status": "ready",
       "basis": "DECISION",
       "br_ids": [],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint1/07-approval-record.md D-1f (\"Đồng ý\", PO duyệt, relayed 2026-11-21)",
       "design_findings": [],
       "source_refs": [
         {
@@ -9410,10 +9466,10 @@
       "story_id": "US-S1-F03-006",
       "kind": "positive",
       "given_when_then": "Given an approved student with no ALLOCATED or CHECKED_IN assignment covering today (business calendar), When they open their home, Then it shows their own profile summary and a room state of \"unassigned\", documented as such; no room, building or rent is invented. (CSV 1.06; DEC Q-15; ERD1 §8 \"Reserved today\")",
-      "status": "draft",
+      "status": "ready",
       "basis": "DECISION",
       "br_ids": [],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint1/07-approval-record.md D-1f (\"Đồng ý\", PO duyệt, relayed 2026-11-21)",
       "design_findings": [],
       "source_refs": [
         {
@@ -9435,12 +9491,12 @@
       "story_id": "US-S1-F03-006",
       "kind": "security",
       "given_when_then": "Given student B has a fixture assignment, When student A opens the home, including with B's account id or Student ID added as a path or query parameter, Then A's home is unchanged: no field of B and no room of B appears, and an unexpected parameter is rejected or ignored without effect. (BR-AUTH-04; ARCHOV §4)",
-      "status": "draft",
+      "status": "ready",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-04"
       ],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint1/07-approval-record.md D-1f (\"Đồng ý\", PO duyệt, relayed 2026-11-21)",
       "design_findings": [],
       "source_refs": [
         {
@@ -9457,27 +9513,28 @@
       "id": "AC-S1-F03-007-01",
       "story_id": "US-S1-F03-007",
       "kind": "security",
-      "given_when_then": "Given the S1-F03 operations, When the frontend integrates them, Then their routes, DTO names and error codes follow an agreed contract. Undefined until SD-07 is approved by the owner and the frontend lead.",
-      "status": "blocked",
+      "given_when_then": "Given the S1-F03 operations, When the frontend integrates them, Then their routes and error codes are those approved under SD-07, and their field names are those the frontend lead accepts in the plan's OpenAPI file.",
+      "status": "ready",
       "basis": "DECISION",
       "br_ids": [],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint1/07-approval-record.md D-2 (\"A\", PO duyệt, relayed 2026-11-21)",
       "design_findings": [],
       "source_refs": [
         {
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
           "locator": "| Q-16 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/07-approval-record.md",
+          "locator": "## D-2. Danh sách API của S1-F03 (SD-07)"
         }
-      ],
-      "blocked_by": [
-        "SD-07"
       ]
     },
     {
       "id": "AC-S1-F03-007-02",
       "story_id": "US-S1-F03-007",
       "kind": "negative",
-      "given_when_then": "Given a student who wants a correction of a field they cannot edit, or wants to see the history of changes to their profile, When they ask DMS, Then the expected behavior is undefined: no Student Profile Management process exists and BR-AUTH-147–149, 151–153 and 162–174 have no text (BQ-21). Until then no such operation exists.",
+      "given_when_then": "Given a student who wants a correction of a field they cannot edit, or wants to see the history of changes to their profile, When they ask DMS, Then the expected behavior is undefined: no Student Profile Management process exists and BR-AUTH-147–149, 151–153 and 162–174 have no text (BQ-21). The BA asked the team to propose the processes (D-4); the proposal is DEC §4.11, sent as `ask9.md`. Until it is approved no such operation exists.",
       "status": "blocked",
       "basis": "DECISION",
       "br_ids": [],
@@ -9491,11 +9548,14 @@
         {
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
           "locator": "| BQ-21 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/07-approval-record.md",
+          "locator": "## D-4. Quy trình quản lý hồ sơ sinh viên"
         }
       ],
       "blocked_by": [
-        "GAP-AUTH-07",
-        "SRC-MISSING-BR-AUTH-147-174"
+        "D-4"
       ]
     },
     {

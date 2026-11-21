@@ -44,6 +44,6 @@
 
 ## Notes
 
-- **Exception.** Security ACs name status codes (403, 404) and the route-before-lookup rule, because the brief requires tests that discriminate privacy behavior. Routes and DTOs are only proposals (SD-07).
+- **Exception.** Security ACs name status codes (403, 404) and the route-before-lookup rule, because the brief requires tests that discriminate privacy behavior. Routes and error codes were approved under SD-07 (D-2); field names follow at plan time.
 - **Audience.** The ERD challenge and field matrix are for the architect, BA and security reviewer.
-- **Not ready.** 43 ACs: 32 `draft`, 2 `blocked`, 9 `superseded`. Owner decisions D-1 to D-5 block `ready`.
+- **Approved 2026-11-21** (`backend/docs/reviews/sprint1/07-approval-record.md`). 43 ACs: 33 `ready`, 1 `blocked` (AC-S1-F03-007-02, D-4 process proposal in `ask9.md`), 9 `superseded`.

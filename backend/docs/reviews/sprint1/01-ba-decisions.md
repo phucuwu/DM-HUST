@@ -173,6 +173,23 @@ The full answered document is kept verbatim as [05-approval-record.md](05-approv
 - The content was written by an AI under delegation. No human has read it yet, so the BA should still read it.
 - The trace registry still cites v0.3 until a human gives a review reference for v0.4. The source lock (`docs/traceability/source-lock.json`) may only cover reviewed sources, and v0.3's wording of every rule that Sprint 1 ACs cite is unchanged in meaning in v0.4.
 
+### 2.9 S1-F03 approvals (2026-11-21, `ask8.md`)
+
+The answered document is kept verbatim as [07-approval-record.md](07-approval-record.md).
+
+| Item | Answer (verbatim) | Effect | Status |
+| --- | --- | --- | --- |
+| D-1a Field matrix | "A" | The S1-F03 field-level authorization matrix is approved, including the cells marked proposal | **APPROVED** |
+| D-1b Corrections only on approved profiles | "A" | AC-S1-F03-002-08 | **APPROVED** |
+| D-1c Email correction keeps sessions | "A" | AC-S1-F03-002-11 | **APPROVED** |
+| D-1d Archived pending profile hidden from the review queue | "A" | AC-S1-F03-004-08 | **APPROVED** |
+| D-1e Unapproved profiles visible only to Housing Manager and System Administrator | "A" | AC-S1-F03-005-06 | **APPROVED** |
+| D-1f S1-F03 ACs | "Đồng ý"; approver "PO duyệt" | Draft ACs set to `ready` | **APPROVED by the PO** |
+| D-2 SD-07 contract | "A"; approver "PO duyệt" | Routes and error codes approved; the frontend lead fixes field names when the OpenAPI file is sent with the plan | **APPROVED by the PO**; frontend field-name review pending |
+| D-3 No administrator student creation | "A" | CF-F03-1 stays resolved by Auth v0.4 | **CONFIRMED** |
+| D-4 Student Profile Management processes | "Hãy gợi ý cho chúng tôi quy trình cho các việc trên" | The BA asks the team to propose the processes. Proposal in §4.11, sent for approval as `ask9.md`. | **PROPOSAL pending** |
+| D-5 Duplicate AC | "A" | AC-S1-F03-002-02 superseded by AC-S1-F02-013-08 | **CONFIRMED** |
+
 ## 3 Research: CSRF, CORS and Google SSO (delegated in Q-03 and Q-16)
 
 All checks were made on 2026-11-20 and 2026-11-21 against official sources.
@@ -422,6 +439,31 @@ Built on BQ-25–BQ-30. Items marked *proposal* need confirmation; the rest rest
 | After approval | The Student ID is immutable; name and email are corrected only by a System Administrator; the student edits only the phone number (BQ-29f; BR-AUTH-158, 159) |
 | Google linking (Sprint 2) | A signed-in user links a personal Google account from the profile page. The Google email need not match. (`iss`, `sub`) is unique across accounts. Users cannot unlink (BQ-28). Google sign-in works only for linked identities and never creates an account (BR-AUTH-88). |
 | Audit | Registration, sign-in lockout, password change, administrator reset, profile submission, approval and rejection, and (Sprint 2) linking are audited |
+
+### 4.11 Student Profile Management processes (proposal for D-4, `ask9.md`)
+
+Requested by the BA in D-4 ("Hãy gợi ý cho chúng tôi quy trình cho các việc trên"). **Proposal only**; nothing here is built until approved. It fills GAP-AUTH-07 without assigning text to the missing BR-AUTH-147–174.
+
+**P-1 Correction request (student asks the administrator to correct a field).**
+
+1. A student with an APPROVED profile opens "Request a correction" and chooses one or more fields that only a System Administrator may change: full name, email, faculty, academic program, enrollment status, gender. Student ID and phone are excluded (Student ID: exceptional handling, BR-AUTH-160; phone: the student edits it directly).
+2. The student enters the proposed value for each field and a reason (required), and submits. At most one open request per student.
+3. A System Administrator sees open requests, oldest first, and approves or rejects each one with a reason.
+4. Approval applies the values through the normal correction operation, with all its checks (for example email uniqueness). If a check fails, the request stays open and the administrator sees why.
+5. The student sees the request state (Open, Approved, Rejected) and the reason. Every step is audited.
+
+**P-2 Own change history.**
+
+- A student sees the changes to their own profile, newest first: time, field, old and new value, and who made the change **by role only** (the student, a Housing Manager, a System Administrator), never the staff member's name.
+- It covers submission, approval or rejection (with reason), administrator corrections, phone updates and correction requests.
+- It is read from the existing audit trail; credentials and security events are not shown.
+
+**P-3 Notice of administrator changes.**
+
+- Sprint 1: the student home shows "Your profile was changed by an administrator on <date>" until the student opens the change history.
+- Sprint 2: in-app notifications (WBS 2.08) and, once an email service exists, an email.
+
+**Proposed sprint placement:** P-2 and the Sprint 1 part of P-3 in Sprint 1 (read-only, no new table); P-1 and notifications in Sprint 2.
 
 ## 5 Accepted risks and exceptions
 

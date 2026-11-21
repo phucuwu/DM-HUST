@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-21
 
-**Status**: Draft. ACs are `draft`, `blocked` or `superseded`. **No AC is `ready`**: no human approval reference exists for this spec.
+**Status**: Approved by the PO on 2026-11-21 (`backend/docs/reviews/sprint1/07-approval-record.md`, D-1f). ACs are `ready`, `blocked` (AC-S1-F03-007-02, waiting on the D-4 process proposal) or `superseded`.
 
 **Input**: User description: "Specify feature S1-F03, Student provisioning-compatible profile and safe self-service/admin viewing." The brief's title assumed administrator provisioning; the current sources replace it (see CF-F03-1), so this spec covers what remains of S1-F03 once accounts and profiles are created by S1-F02.
 
@@ -59,7 +59,7 @@ This spec is the canonical owner of the US and AC wording below. BR and PR wordi
 
 | ID | Brief says | Current source | Handling |
 | --- | --- | --- | --- |
-| CF-F03-1 | Student creation is a System Administrator operation (PR-AUTH-08), not public registration | AUTH4 §9: "PR-AUTH-08 (administrator provisioning and bulk import of students) is retired."; owner decision BQ-25, BA decisions BQ-26, BQ-29e, BQ-34 | Follows AUTH4. Student accounts come only from self-registration (S1-F02). US-S1-F03-001 stays `superseded`. Reverting needs a new owner decision. |
+| CF-F03-1 | Student creation is a System Administrator operation (PR-AUTH-08), not public registration | AUTH4 §9: "PR-AUTH-08 (administrator provisioning and bulk import of students) is retired."; owner decision BQ-25, BA decisions BQ-26, BQ-29e, BQ-34 | Follows AUTH4, **confirmed by the owner (D-3 A, 2026-11-21)**. Student accounts come only from self-registration (S1-F02). US-S1-F03-001 stays `superseded`. |
 | CF-F03-2 | Reject duplicate provider identities at student creation | AUTH4 §12: Google linking is Sprint 2 and optional; no identity exists at creation | Owned by S1-F02 (deferred ACs above) |
 | CF-F03-3 | Auth 10.4: administrator enters the phone "at provisioning only" | AUTH4 §10.5: System Administrator phone "View only"; there is no provisioning step | Follows AUTH4 (AC-S1-F03-002-09) |
 | CF-F03-4 | Student may "view identity" | AUTH4 §10.5: linked Google identity view only; nothing to show until Sprint 2 | Field shown as absent in Sprint 1 |
@@ -86,7 +86,7 @@ Diagrams and notes: D-03 (`ERD_account_management.png`; N-/E- IDs from the S1-F0
 
 ### Field-level authorization matrix
 
-"Approved" means an AUTH4 rule or table, an owner or BA decision, or the approval record. "Proposal" means this spec's default, which needs approval with the ACs. Everything not listed is **denied**.
+"Approved" means an AUTH4 rule or table, an owner or BA decision, or the approval record. Cells marked "proposal" were the team's defaults; **the whole matrix was approved by the PO (D-1a, 2026-11-21)**. Everything not listed is **denied**.
 
 | Field | Student, own, after approval | Student, own, before approval | System Administrator | Housing Manager | Accommodation Staff | Finance / Maintenance | Source |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -102,15 +102,15 @@ Diagrams and notes: D-03 (`ERD_account_management.png`; N-/E- IDs from the S1-F0
 | Linked Google identity | View (Sprint 2) | View (Sprint 2) | View (Sprint 2) | — | — | — | AUTH4 §10.5 |
 | Own room | View own state (US-S1-F03-006) | — | — | — | — | — | CSV 1.06; F05 |
 
-Visibility by profile state (proposal, default deny): Accommodation Staff, Finance and Maintenance see only APPROVED profiles; Housing Manager and System Administrator see every state.
+Visibility by profile state (approved, D-1e): Accommodation Staff, Finance and Maintenance see only APPROVED profiles; Housing Manager and System Administrator see every state.
 
-### Security decision pending
+### Security decision SD-07 (approved)
 
 | ID | Decision | Proposal on file | Blocks |
 | --- | --- | --- | --- |
-| SD-07 | S1-F03 API contract: routes, DTO names, error codes (as SD-06 did for S1-F02), agreed by the owner and the frontend lead | Routes below | AC-S1-F03-007-01 |
+| SD-07 | S1-F03 API contract: routes, DTO names, error codes (as SD-06 did for S1-F02) | Routes and error codes below | **Approved by the PO (D-2 A, 2026-11-21).** The frontend lead fixes the field names when the OpenAPI file is sent with the plan. |
 
-**Route proposals (BLOCKED by SD-07; not approved):** `GET /api/me` and `GET /api/me/student-profile` (from S1-F02); `GET /api/me/home`; `GET /api/students` (search); `GET /api/students/{accountId}`; `PATCH /api/admin/students/{accountId}` (corrections); `POST /api/admin/accounts/{accountId}/deactivate` and `/reactivate`.
+**Routes (approved under SD-07; field names pending the frontend lead):** `GET /api/me` and `GET /api/me/student-profile` (from S1-F02); `GET /api/me/home`; `GET /api/students` (search); `GET /api/students/{accountId}`; `PATCH /api/admin/students/{accountId}` (corrections); `POST /api/admin/accounts/{accountId}/deactivate` and `/reactivate`.
 
 **Error choice (403 vs 404).** Role checks run **before** any lookup: a caller without the operation permission gets 403 whether the target exists or not, so 403 reveals nothing. A caller with the permission gets 404 for an unknown account, a Staff account, or a profile outside its visible states, so 404 does not separate "does not exist" from "not visible to you" (Constitution VI existence hiding).
 
@@ -164,7 +164,7 @@ Student updates own phone; other fields rejected. *Superseded by AC-S1-F02-013-0
 
 ##### AC-S1-F03-002-08 (negative · DECISION)
 
-**Given** a profile that is not submitted, PENDING or REJECTED, **When** a System Administrator tries to correct it, **Then** the request is rejected as a state conflict and nothing changes. Before approval the student owns the content and the Housing Manager decides (AUTH4 §10.2). *Proposal.*
+**Given** a profile that is not submitted, PENDING or REJECTED, **When** a System Administrator tries to correct it, **Then** the request is rejected as a state conflict and nothing changes. Before approval the student owns the content and the Housing Manager decides (AUTH4 §10.2). *Approved: D-1b.*
 
 ##### AC-S1-F03-002-09 (negative · DECISION)
 
@@ -176,7 +176,7 @@ Student updates own phone; other fields rejected. *Superseded by AC-S1-F02-013-0
 
 ##### AC-S1-F03-002-11 (positive · DECISION)
 
-**Given** a System Administrator corrected an account's email, **When** the student next signs in, **Then** the new email works, the old one is treated as unknown, the password is unchanged, and existing sessions are not revoked (*proposal*). This is the email step of the AUTH4 BR-AUTH-206 recovery procedure. (AUTH4 §9.4 BR-AUTH-206)
+**Given** a System Administrator corrected an account's email, **When** the student next signs in, **Then** the new email works, the old one is treated as unknown, the password is unchanged, and existing sessions are not revoked (*approved: D-1c*). This is the email step of the AUTH4 BR-AUTH-206 recovery procedure. (AUTH4 §9.4 BR-AUTH-206)
 
 ---
 
@@ -212,7 +212,7 @@ Staff who need a student's details for their work see exactly the fields their r
 
 ##### AC-S1-F03-005-06 (security · DECISION)
 
-**Given** a PENDING, REJECTED or not-submitted profile, **When** an Accommodation Staff, Finance Staff or Maintenance Staff member reads it, **Then** 404, as for an unknown id. Housing Managers and System Administrators can read it. *Proposal (default deny).*
+**Given** a PENDING, REJECTED or not-submitted profile, **When** an Accommodation Staff, Finance Staff or Maintenance Staff member reads it, **Then** 404, as for an unknown id. Housing Managers and System Administrators can read it. *Approved: D-1e.*
 
 ---
 
@@ -296,7 +296,7 @@ Two administrators deactivating each other. *Superseded by AC-S1-F02-008-02* (BQ
 
 ##### AC-S1-F03-004-08 (negative · DECISION)
 
-**Given** an archived student whose profile is PENDING, **When** a Housing Manager opens the review list, **Then** that profile is not listed, and it reappears unchanged after reactivation. *Proposal.* (AUTH4 §10.2)
+**Given** an archived student whose profile is PENDING, **When** a Housing Manager opens the review list, **Then** that profile is not listed, and it reappears unchanged after reactivation. *Approved: D-1d.* (AUTH4 §10.2)
 
 ---
 
@@ -326,13 +326,13 @@ Records what this feature cannot specify until the owner, the frontend and the B
 
 **Acceptance Scenarios**:
 
-##### AC-S1-F03-007-01 (security · DECISION, **blocked** by SD-07)
+##### AC-S1-F03-007-01 (security · DECISION)
 
-**Given** the S1-F03 operations, **When** the frontend integrates them, **Then** their routes, DTO names and error codes follow an agreed contract. Undefined until SD-07 is approved by the owner and the frontend lead.
+**Given** the S1-F03 operations, **When** the frontend integrates them, **Then** their routes and error codes are those approved under SD-07, and their field names are those the frontend lead accepts in the plan's OpenAPI file.
 
-##### AC-S1-F03-007-02 (negative · DECISION, **blocked** by GAP-AUTH-07)
+##### AC-S1-F03-007-02 (negative · DECISION, **blocked** by D-4)
 
-**Given** a student who wants a correction of a field they cannot edit, or wants to see the history of changes to their profile, **When** they ask DMS, **Then** the expected behavior is undefined: no Student Profile Management process exists and BR-AUTH-147–149, 151–153 and 162–174 have no text (BQ-21). Until then no such operation exists.
+**Given** a student who wants a correction of a field they cannot edit, or wants to see the history of changes to their profile, **When** they ask DMS, **Then** the expected behavior is undefined: no Student Profile Management process exists and BR-AUTH-147–149, 151–153 and 162–174 have no text (BQ-21). The BA asked the team to propose the processes (D-4); the proposal is DEC §4.11, sent as `ask9.md`. Until it is approved no such operation exists.
 
 ---
 
@@ -417,7 +417,7 @@ Superseded by AC-S1-F02-010-01.
 - The S1-F02 profile model (states, versioning, Housing Manager review) is the base; S1-F03 adds no new state.
 - Gender handling follows DEC §4.3 (BA-delegated design), because AUTH4 §10.5 does not list gender.
 - Room state uses the S1-F01 business calendar.
-- Proposals marked in ACs (002-08, 002-11, 004-08, 005-06, matrix "proposal" cells) need approval with this spec.
+- The team's proposals (002-08, 002-11, 004-08, 005-06, matrix "proposal" cells) were approved by the PO (D-1b to D-1e).
 
 ## Non-goals
 
@@ -431,17 +431,19 @@ Superseded by AC-S1-F02-010-01.
 
 - S1-F01 (implemented): envelope, pagination, security baseline, audit, business calendar, ArchUnit rules.
 - S1-F02 (ready): accounts, sessions, profile states, Housing Manager review, deactivation-related session revocation and last-administrator protection.
-- Decisions: SD-07; approval of this spec's ACs and proposals; human review reference for AUTH4 (registry migration).
+- Decisions: D-4 (process proposal, `ask9.md`). SD-07 and the ACs are approved.
 
-## Owner decisions preventing `ready`
+## Owner decisions
 
-| # | Decision needed | Affects | Owner |
-| --- | --- | --- | --- |
-| D-1 | Review and approve this spec's US and AC wording, including the proposals (002-08, 002-11, 004-08, 005-06, matrix cells), with a verifiable `approval_ref` | All draft ACs | PO / BA |
-| D-2 | SD-07: agree the S1-F03 contract with the frontend lead | AC-S1-F03-007-01; all routes | Owner, frontend lead |
-| D-3 | Confirm that CF-F03-1 stays resolved by AUTH4 (no administrator student creation), since the brief asked for it | US-S1-F03-001 | Owner |
-| D-4 | BA supplies BR-AUTH-147–149, 151–153, 162–174 or a Student Profile Management process | AC-S1-F03-007-02 | BA |
-| D-5 | Approve the supersession of AC-S1-F03-002-02 by AC-S1-F02-013-08 | AC-S1-F03-002-02 | PO / BA |
+All answered on 2026-11-21 (`07-approval-record.md`, summarized in DEC §2.9):
+
+| # | Decision | Answer |
+| --- | --- | --- |
+| D-1 | Approve the US and AC wording and the proposals | **Approved by the PO** (D-1a to D-1f) |
+| D-2 | SD-07 contract | **Approved by the PO** (A); field names with the frontend lead at plan time |
+| D-3 | No administrator student creation | **Confirmed** (A) |
+| D-4 | Student Profile Management processes | **Open.** The BA asked the team for a proposal: DEC §4.11, sent as `ask9.md`. Blocks AC-S1-F03-007-02. |
+| D-5 | Supersede AC-S1-F03-002-02 by AC-S1-F02-013-08 | **Confirmed** (A) |
 
 ## Traceability
 
