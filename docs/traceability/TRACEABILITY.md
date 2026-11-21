@@ -79,8 +79,8 @@
 | `US-S1-F02-003` | `AC-S1-F02-003-04` | BR-AUTH-12, BR-AUTH-13, BR-AUTH-14, BR-AUTH-15, BR-AUTH-23 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-003` | `AC-S1-F02-003-05` | DECISION | blocked | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-003` | `AC-S1-F02-003-06` | BR-AUTH-14, BR-AUTH-26 | blocked | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
-| `US-S1-F02-003` | `AC-S1-F02-003-07` | DECISION | blocked | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
-| `US-S1-F02-003` | `AC-S1-F02-003-08` | DECISION | blocked | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F02-003` | `AC-S1-F02-003-07` | DECISION | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F02-003` | `AC-S1-F02-003-08` | DECISION | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-003` | `AC-S1-F02-003-09` | BR-AUTH-12, BR-AUTH-14 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-003` | `AC-S1-F02-003-10` | BR-AUTH-12 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-003` | `AC-S1-F02-003-11` | BR-AUTH-14, BR-AUTH-19 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
@@ -94,7 +94,7 @@
 | `US-S1-F02-005` | `AC-S1-F02-005-04` | DECISION | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-005` | `AC-S1-F02-005-05` | BR-AUTH-49, BR-AUTH-54 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-005` | `AC-S1-F02-005-06` | DECISION | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
-| `US-S1-F02-005` | `AC-S1-F02-005-07` | DECISION | blocked | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F02-005` | `AC-S1-F02-005-07` | DECISION | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-006` | `AC-S1-F02-006-01` | BR-AUTH-53, BR-AUTH-55, BR-AUTH-60, BR-AUTH-61 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-006` | `AC-S1-F02-006-02` | BR-AUTH-51 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-006` | `AC-S1-F02-006-03` | BR-AUTH-58, BR-AUTH-59 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |

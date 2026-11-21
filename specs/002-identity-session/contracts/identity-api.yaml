@@ -1,12 +1,12 @@
 openapi: 3.1.0
 info:
   title: DMS identity API (S1-F02)
-  version: 0.1.0-proposal
+  version: 0.2.0
   description: |
-    CONTRACT PROPOSAL for decision SD-06. Not agreed with the frontend (DEC Q-16).
-    Every operation carries x-status: PROPOSAL and x-ac with the acceptance criteria
-    it serves (specs/002-identity-session/spec.md).
-    Envelope fields follow APISPEC section 4 and stay PROVISIONAL (S1-F01 OI-1).
+    AGREED 2026-11-21 (decision SD-06: owner and frontend lead, 01-ba-decisions section 2.6).
+    Every operation carries x-status and x-ac with the acceptance criteria it serves
+    (specs/002-identity-session/spec.md). Envelope fields follow APISPEC section 4;
+    only the field-level validation details shape stays PROVISIONAL (S1-F01 OI-1).
     Credentials travel only in HttpOnly cookies (SD-05); no operation returns a token
     in a body. Unsafe methods require the X-XSRF-TOKEN header (SD-05), including
     register and login.
@@ -24,7 +24,7 @@ paths:
       tags: [auth]
       operationId: getCsrfToken
       summary: Issue the XSRF-TOKEN cookie before the first unsafe request
-      x-status: PROPOSAL
+      x-status: AGREED
       x-ac: [AC-S1-F02-003-07]
       security: []
       responses:
@@ -35,7 +35,7 @@ paths:
       tags: [auth]
       operationId: register
       summary: Self-register a Student account (no session is opened)
-      x-status: PROPOSAL
+      x-status: AGREED
       x-ac: [AC-S1-F02-010-01, AC-S1-F02-010-02, AC-S1-F02-010-03, AC-S1-F02-010-04,
              AC-S1-F02-010-05, AC-S1-F02-010-06, AC-S1-F02-010-08, AC-S1-F02-010-09,
              AC-S1-F02-010-11]
@@ -71,7 +71,7 @@ paths:
             application/json:
               schema: {$ref: '#/components/schemas/ErrorEnvelope'}
         '429':
-          description: RATE_LIMITED; deviation from APISPEC section 5, needs SD-06 approval
+          description: RATE_LIMITED; approved addition to APISPEC section 5 (SD-06)
           headers:
             Retry-After: {schema: {type: integer}}
           content:
@@ -82,7 +82,7 @@ paths:
       tags: [auth]
       operationId: login
       summary: Sign in with email and password; sets the access and refresh cookies
-      x-status: PROPOSAL
+      x-status: AGREED
       x-ac: [AC-S1-F02-011-01, AC-S1-F02-011-02, AC-S1-F02-011-03, AC-S1-F02-011-04,
              AC-S1-F02-011-05, AC-S1-F02-011-08]
       security: []
@@ -125,7 +125,7 @@ paths:
       tags: [auth]
       operationId: refresh
       summary: Rotate the refresh cookie and issue a new access cookie
-      x-status: PROPOSAL, blocked by SD-03
+      x-status: AGREED
       x-ac: [AC-S1-F02-003-05]
       parameters:
         - $ref: '#/components/parameters/Xsrf'
@@ -137,7 +137,7 @@ paths:
       tags: [auth]
       operationId: logout
       summary: End the current session only
-      x-status: PROPOSAL
+      x-status: AGREED
       x-ac: [AC-S1-F02-003-04, AC-S1-F02-003-09, AC-S1-F02-003-10, AC-S1-F02-003-11]
       parameters:
         - $ref: '#/components/parameters/Xsrf'
@@ -154,7 +154,7 @@ paths:
       tags: [me]
       operationId: getMe
       summary: Current account, roles and gates (role-based home, WBS 1.06)
-      x-status: PROPOSAL
+      x-status: AGREED
       x-ac: [AC-S1-F02-011-01, AC-S1-F02-013-01]
       parameters:
         - $ref: '#/components/parameters/Background'
@@ -174,7 +174,7 @@ paths:
       tags: [me]
       operationId: changePassword
       summary: Change own password; revokes the other sessions
-      x-status: PROPOSAL
+      x-status: AGREED
       x-ac: [AC-S1-F02-012-01, AC-S1-F02-012-02, AC-S1-F02-012-03, AC-S1-F02-011-07]
       parameters:
         - $ref: '#/components/parameters/Xsrf'
@@ -197,7 +197,7 @@ paths:
     get:
       tags: [me]
       operationId: getOwnStudentProfile
-      x-status: PROPOSAL
+      x-status: AGREED
       x-ac: [AC-S1-F02-013-01, AC-S1-F02-013-06]
       responses:
         '200':
@@ -214,7 +214,7 @@ paths:
       tags: [me]
       operationId: submitOwnStudentProfile
       summary: Create or edit and (re)submit own profile; after approval only phone may change
-      x-status: PROPOSAL
+      x-status: AGREED
       x-ac: [AC-S1-F02-013-02, AC-S1-F02-013-03, AC-S1-F02-013-04, AC-S1-F02-013-06, AC-S1-F02-013-08]
       parameters:
         - $ref: '#/components/parameters/Xsrf'
@@ -241,7 +241,7 @@ paths:
       tags: [profile-review]
       operationId: listProfilesForReview
       summary: Housing Manager review queue, oldest submission first
-      x-status: PROPOSAL
+      x-status: AGREED
       x-ac: [AC-S1-F02-013-11, AC-S1-F02-013-07]
       parameters:
         - {name: status, in: query, schema: {type: string, enum: [PENDING]}, required: true}
@@ -254,7 +254,7 @@ paths:
     post:
       tags: [profile-review]
       operationId: approveProfile
-      x-status: PROPOSAL
+      x-status: AGREED
       x-ac: [AC-S1-F02-013-05, AC-S1-F02-013-07, AC-S1-F02-013-09]
       parameters:
         - $ref: '#/components/parameters/AccountId'
@@ -277,7 +277,7 @@ paths:
     post:
       tags: [profile-review]
       operationId: rejectProfile
-      x-status: PROPOSAL
+      x-status: AGREED
       x-ac: [AC-S1-F02-013-06, AC-S1-F02-013-07, AC-S1-F02-013-09]
       parameters:
         - $ref: '#/components/parameters/AccountId'
@@ -303,7 +303,7 @@ paths:
       tags: [admin]
       operationId: resetPassword
       summary: System Administrator sets a temporary password, shown once
-      x-status: PROPOSAL
+      x-status: AGREED
       x-ac: [AC-S1-F02-012-04, AC-S1-F02-012-05]
       parameters:
         - $ref: '#/components/parameters/AccountId'

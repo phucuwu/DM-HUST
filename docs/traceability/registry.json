@@ -5612,6 +5612,10 @@
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
           "locator": "| BR-AUTH-20 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| SD-04 |"
         }
       ]
     },
@@ -5639,6 +5643,10 @@
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
           "locator": "Automatic background requests must not indefinitely extend session validity."
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| SD-04 |"
         }
       ]
     },
@@ -5723,11 +5731,15 @@
         {
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
           "locator": "| Q-03 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| SD-03 |"
         }
       ],
       "blocked_by": [
-        "SD-03",
-        "FND-24"
+        "FND-38",
+        "C6"
       ]
     },
     {
@@ -5765,7 +5777,7 @@
       "story_id": "US-S1-F02-003",
       "kind": "security",
       "given_when_then": "Given a credential-bearing state-changing request (POST, PUT, PATCH or DELETE) without a valid CSRF token, When it is received, Then it is rejected with 403. The protection also covers sign-in and registration requests as SD-05 decides. (DEC Q-03, §3.2)",
-      "status": "blocked",
+      "status": "draft",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": null,
@@ -5778,10 +5790,11 @@
         {
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
           "locator": "### 3.2 Cookie, CSRF and CORS setup"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| SD-05 |"
         }
-      ],
-      "blocked_by": [
-        "SD-05"
       ]
     },
     {
@@ -5789,7 +5802,7 @@
       "story_id": "US-S1-F02-003",
       "kind": "security",
       "given_when_then": "Given a cross-origin request with credentials, When its origin is in the configured allowlist, Then it is allowed; otherwise the browser receives no permissive cross-origin headers. A wildcard origin is never used. (DEC BQ-03, §3.2, §3.3)",
-      "status": "blocked",
+      "status": "draft",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": null,
@@ -5802,10 +5815,11 @@
         {
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
           "locator": "### 3.3 Local-only setup for Sprint 1"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| SD-05 |"
         }
-      ],
-      "blocked_by": [
-        "SD-05"
       ]
     },
     {
@@ -5829,6 +5843,10 @@
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
           "locator": "| BR-AUTH-14 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| SD-04 |"
         }
       ]
     },
@@ -6123,7 +6141,7 @@
       "story_id": "US-S1-F02-005",
       "kind": "security",
       "given_when_then": "Given an unauthenticated request (401) or a forbidden request (403), When the response is returned, Then its JSON body follows the agreed security envelope, and it contains no stack trace, internal identifier or credential. (ARCH §HTTP and security \"Replace this with the agreed JSON security envelope\"; S1-F01 OI-3)",
-      "status": "blocked",
+      "status": "draft",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": null,
@@ -6136,10 +6154,11 @@
         {
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
           "locator": "| Q-16 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| SD-06 |"
         }
-      ],
-      "blocked_by": [
-        "SD-06"
       ]
     },
     {

@@ -110,10 +110,10 @@ Before planning a feature that a diagram affects, an agent MUST:
   13, 23
 - Deactivation and every actual role change MUST invalidate all of the account's sessions, in the
   same transaction as the account change. `[BA]` BR-AUTH-26, 31; transaction rule `[ENG]`
-- Token model: access JWT plus rotating refresh token, both in HttpOnly cookies, with CSRF
-  protection. `[DEC]` Q-03. Lifetimes, cookie attributes, reuse detection, CORS allowlist and the
-  per-request session check in DEC §4.1 and §3.2–3.3 are `[DELEGATED]` designs: they become
-  binding for an AC only when that AC reaches `ready` with an approval reference.
+- Token model: an HS256 access JWT (10 minutes, no roles in claims) plus a rotating refresh token
+  bound to the session, both in HttpOnly cookies; CSRF on every unsafe request, including sign-in
+  and registration; a CORS allowlist; a server-side session check and touch on every request with
+  no throttle. `[OWNER]` SD-03–SD-05 (DEC §2.6, 2026-11-21); `[DEC]` Q-03
 
 **Last administrator.**
 
@@ -380,4 +380,4 @@ are filled by `01-diagram-audit.md` §5 and §11, and by `01-ba-decisions.md`.
   `docs/traceability/TRACEABILITY_CONTRACT.md`. Where they conflict with this file, raise an
   amendment rather than choosing silently.
 
-**Version**: 2.0.0 (draft amendment, pending owner approval by PR) | **Ratified**: 2026-11-21 | **Last Amended**: 2026-11-21
+**Version**: 2.0.0 (accepted by the owner 2026-11-21, DEC §2.6; formal PR approval when the code is complete) | **Ratified**: 2026-11-21 | **Last Amended**: 2026-11-21

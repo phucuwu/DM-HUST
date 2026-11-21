@@ -4,13 +4,13 @@
 
 **Created**: 2026-11-21. **Revised**: 2026-11-21 (revision 2 after BA rounds 5 and 6; revision 2.1 after round 7).
 
-**Status**: Draft. ACs are `draft`, `blocked`, `deferred` or `superseded`. **No AC is `ready`**: no human approval reference exists, and the security decisions SD-03 to SD-06 below are unapproved.
+**Status**: Draft. ACs are `draft`, `blocked`, `deferred` or `superseded`. **No AC is `ready`**: no per-AC approval reference exists yet. Security decisions SD-03 to SD-06 were **approved by the owner** on 2026-11-21 (DEC §2.6).
 
 **Input**: User description: "Specify feature S1-F02, Google login, local account eligibility, DMS application sessions and minimum administrator provisioning. Trace every statement to PR-AUTH and BR-AUTH IDs." Revised after the owner replaced Google-only sign-in with email and password (BQ-25).
 
 **Governing documents**:
 
-- Constitution: `.specify/memory/constitution.md`. Version 1.0.0 is in force; the draft amendment 2.0.0 (Principle III, for this revision) waits for the owner's approval by PR.
+- Constitution: `.specify/memory/constitution.md`, version 2.0.0, accepted by the owner on 2026-11-21 (formal PR approval when the code is complete).
 - Design gate: `backend/docs/reviews/sprint1/04-design-gate.md` (S1-F02 row; §3.1; §5.1)
 - Trace registry: `docs/traceability/registry.json`
 
@@ -123,7 +123,7 @@ Conceptual notation is not a physical schema. A crow's-foot "UK" or an entity bo
 
 ### Security decisions that block executable sign-in
 
-DEC §3–§4.1 holds BA-delegated **proposals**. Under the constitution they become binding only when the owner approves them. **They are BLOCKED, not approved.** The owner's choice of password sign-in (BQ-25) approves none of them.
+**Update 2026-11-21: SD-03 to SD-06 are APPROVED by the owner (DEC §2.6), as written in [research.md](research.md) Part A; SD-06 also by the frontend lead.** SD-01 and SD-02 remain open for Sprint 2. Original text: DEC §3–§4.1 held BA-delegated proposals, binding only once the owner approved them.
 
 | ID | Decision needed | Proposal on file (not approved) | Blocks |
 | --- | --- | --- | --- |
@@ -148,21 +148,21 @@ Business-level; every mechanism step names the SD item that decides it. It super
 6. A Housing Manager approves the profile; the student's full Student permissions apply from the next request.
 7. Sprint 2: the signed-in user links a Google account and may then sign in with Google (US-S1-F02-014, 002).
 
-### User-facing routes: contract proposals only
+### User-facing routes
 
-Not agreed with the frontend (SD-06). The plan must not treat them as fixed.
+**Agreed 2026-11-21** with the owner and the frontend lead (SD-06, DEC §2.6). The authoritative contract is [contracts/identity-api.yaml](contracts/identity-api.yaml); the table below is a summary.
 
-| Purpose | Proposed route | Status |
+| Purpose | Route | Status |
 | --- | --- | --- |
-| Register a student account | `POST /api/auth/register` | PROPOSAL |
-| Sign in with email and password | `POST /api/auth/login` | PROPOSAL |
-| Log out of the current session | `POST /api/auth/logout` → 204 | PROPOSAL |
-| Change own password | `POST /api/me/password` | PROPOSAL |
-| Administrator reset to a temporary password | `POST /api/admin/accounts/{accountId}/password-reset` | PROPOSAL |
-| Current account, roles and profile state | `GET /api/me` | PROPOSAL |
-| View, edit and submit own student profile | `GET`, `PUT /api/me/student-profile` | PROPOSAL |
-| List pending profiles; approve; reject | `GET /api/student-profiles?status=PENDING`; `POST …/{accountId}/approve`; `POST …/{accountId}/reject` | PROPOSAL |
-| Refresh the DMS credential | `POST /api/auth/refresh` | PROPOSAL, blocked by SD-03 |
+| Register a student account | `POST /api/auth/register` | AGREED |
+| Sign in with email and password | `POST /api/auth/login` | AGREED |
+| Log out of the current session | `POST /api/auth/logout` → 204 | AGREED |
+| Change own password | `POST /api/me/password` | AGREED |
+| Administrator reset to a temporary password | `POST /api/admin/accounts/{accountId}/password-reset` | AGREED |
+| Current account, roles and profile state | `GET /api/me` | AGREED |
+| View, edit and submit own student profile | `GET`, `PUT /api/me/student-profile` | AGREED |
+| List pending profiles; approve; reject | `GET /api/student-profiles?status=PENDING`; `POST …/{accountId}/approve`; `POST …/{accountId}/reject` | AGREED |
+| Refresh the DMS credential | `POST /api/auth/refresh` | AGREED |
 | Google linking and sign-in | Sprint 2 | — |
 
 ## User Scenarios & Testing *(mandatory)*
@@ -428,7 +428,7 @@ A signed-in user stays signed in while they are actively using DMS and is signed
 
 (BR-AUTH-12, 13, 14, 15, 23)
 
-##### AC-S1-F02-003-05 (security · DECISION, **blocked** by SD-03 and FND-24)
+##### AC-S1-F02-003-05 (security · DECISION, **blocked** by FND-38 and C6)
 
 **Given** a refresh credential that has already been rotated, **When** it is presented again, **Then** the request is rejected and the whole session is revoked. **When** a refresh is attempted on a revoked, idle or Inactive-account session, **Then** it is refused and nothing new is issued. (DEC Q-03; ERD1 §11 "Refresh")
 
@@ -436,11 +436,11 @@ A signed-in user stays signed in while they are actively using DMS and is signed
 
 **Given** a request that is recording session activity, **When** an administrator revokes the account's sessions concurrently, **Then** the session stays revoked whatever the interleaving. (BR-AUTH-14, 26; AUDIT FND-38)
 
-##### AC-S1-F02-003-07 (security · DECISION, **blocked** by SD-05)
+##### AC-S1-F02-003-07 (security · DECISION)
 
 **Given** a credential-bearing state-changing request (POST, PUT, PATCH or DELETE) without a valid CSRF token, **When** it is received, **Then** it is rejected with 403. The protection also covers sign-in and registration requests as SD-05 decides. (DEC Q-03, §3.2)
 
-##### AC-S1-F02-003-08 (security · DECISION, **blocked** by SD-05)
+##### AC-S1-F02-003-08 (security · DECISION)
 
 **Given** a cross-origin request with credentials, **When** its origin is in the configured allowlist, **Then** it is allowed; **otherwise** the browser receives no permissive cross-origin headers. A wildcard origin is never used. (DEC BQ-03, §3.2, §3.3)
 
@@ -549,7 +549,7 @@ Every signed-in user can do exactly what their DMS roles allow and see only the 
 
 **Given** an account holding only System Administrator, **When** it calls a building mutation, reads the occupancy dashboard, or reads rent or capacity history, **Then** 403. (DEC §4.2, System Administrator column; MATRIX)
 
-##### AC-S1-F02-005-07 (security · DECISION, **blocked** by SD-06)
+##### AC-S1-F02-005-07 (security · DECISION)
 
 **Given** an unauthenticated request (401) or a forbidden request (403), **When** the response is returned, **Then** its JSON body follows the agreed security envelope, and it contains no stack trace, internal identifier or credential. (ARCH §HTTP and security "Replace this with the agreed JSON security envelope"; S1-F01 OI-3)
 
@@ -913,7 +913,7 @@ Out of scope for S1-F02 in Sprint 1:
 
 - **Upstream**: S1-F01 (HTTP conventions, security baseline, migrations, audit, business calendar, module rules).
 - **Sibling**: S1-F03 uses this feature's sign-in, sessions, deactivation revocation, last-administrator protection and the approved student profile.
-- **Decisions**: SD-03 to SD-06; owner approval of constitution 2.0.0; BA revision of Auth v0.3; C4 (this spec's sequence proposal); C6 (human review of FND-37, 38 and of ERD1 revisions 2.1 to 3).
+- **Decisions**: BA revision of Auth v0.3; C4 (this spec's sequence proposal); C6 (human review of FND-37, 38 and of ERD1 revisions 2.1 to 3).
 
 ## Owner decisions preventing `ready`
 
@@ -921,7 +921,7 @@ Out of scope for S1-F02 in Sprint 1:
 | --- | --- | --- | --- |
 | D-1 | Review and approve this spec's US and AC wording, and record a verifiable `approval_ref` per AC | All ACs | PO / BA, architect |
 | D-2 | ~~BR-AUTH-42, 84, 92 against first-sign-in binding~~ **Answered (BQ-20, BQ-25).** | — | — |
-| D-3 | Approve or replace the delegated proposals for SD-03 to SD-06, including refresh credentials (FND-24). SD-01 and SD-02 wait for Sprint 2. | AC-S1-F02-003-05, 003-07, 003-08, 005-07; all sign-in, session and credential code | Owner, architect, frontend lead |
+| D-3 | ~~SD-03 to SD-06~~ **Approved 2026-11-21 (DEC §2.6).** SD-01 and SD-02 wait for Sprint 2. | — | — |
 | D-4 | Human review (C6) of FND-37, FND-38 and ERD1 revisions 2.1 to 3 (identity tables and §11) | AC-S1-F02-011-09, 003-06; identity changesets | Human reviewer |
 | D-5 | ~~Recovery for a wrongly bound sole administrator~~ **Answered (BQ-19), then superseded (BQ-28).** | — | — |
 | D-6 | ~~Staff provisioning in Sprint 1~~ **Answered (BQ-23 A).** | — | — |
@@ -929,7 +929,7 @@ Out of scope for S1-F02 in Sprint 1:
 | D-8 | ~~A-3 and A-5~~ **Answered (BQ-22).** | — | — |
 | D-9 | ~~Confirm the BQ-20 reversal~~ **Answered (BQ-25, owner).** | — | — |
 | D-10 | ~~BQ-31 to BQ-35~~ **Answered (round 7).** | — | — |
-| D-11 | Approve constitution amendment 2.0.0 by PR | All password and registration ACs (Principle III) | Owner |
+| D-11 | ~~Approve constitution 2.0.0~~ **Accepted by the owner 2026-11-21**; formal PR approval when the code is complete | — | Owner |
 | D-12 | Revise Auth v0.3 for BQ-25 to BQ-35, so the `disputed` BRs can be confirmed, revised or retired | Every AC citing a disputed BR | BA |
 
 ## Open items (not solved here)
@@ -938,7 +938,7 @@ Out of scope for S1-F02 in Sprint 1:
 | --- | --- | --- | --- |
 | OI-1 | Messages shown for denied sign-in, lock and registration | DEC BQ-27d; BQ-35; SD-06 | Generic until decided |
 | OI-2 | GAP-AUTH-06: an active DMS session has no absolute lifetime | AUTH §12 | Accepted provisional risk |
-| OI-3 | Whether `GET /api/me` and the profile routes are the agreed contract | WBS 1.06; SD-06 | PROPOSAL |
+| OI-3 | Field-level validation `details` shape in the error envelope | SD-06; S1-F01 OI-1 | PROVISIONAL; everything else in the contract is agreed |
 | OI-4 | Whether a Housing Manager can see the student's email and registration time when reviewing | DEC BQ-29b | Plan proposes yes; confirm with the BA |
 
 ## Traceability

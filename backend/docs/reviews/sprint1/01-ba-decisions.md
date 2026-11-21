@@ -1,6 +1,6 @@
 # Sprint 1: BA decisions on the pre-flight questions
 
-**Type:** A decision record plus proposals. First prepared 2026-11-20, **updated 2026-11-21 (rounds 2 to 7)**.
+**Type:** A decision record plus proposals. First prepared 2026-11-20, **updated 2026-11-21 (rounds 2 to 8)**.
 
 **Inputs.** Rounds 1 and 2 came as files at the repository root, both untracked. Round 3 was relayed by the user in chat. All answers are quoted verbatim in Vietnamese below.
 
@@ -13,6 +13,7 @@
 | 5 (2026-11-21) | BQ-18–BQ-22 | `ask3.md`; quoted in §2.3 |
 | 6 (2026-11-21) | BQ-23–BQ-30, including the owner's confirmation of BQ-25 | `ask4.md`; quoted in §2.4 |
 | 7 (2026-11-21) | BQ-31–BQ-35 | `ask5.md`; quoted in §2.5 |
+| 8 (2026-11-21) | SD-03–SD-06 and the constitution amendment (owner) | `ask6.md`; quoted in §2.6 |
 
 **Authority.** These answers are the latest explicit stakeholder decisions and supersede older draft text. Where an answer departs from an owner-confirmed decision or a security rule in the Auth or Room specification, it is recorded as an **accepted risk or exception** in §5, never applied silently.
 
@@ -126,6 +127,16 @@
 | BQ-34 | "A" | Both administrator student creation and CSV/XLSX import (PR-AUTH-08 Methods A and B) are dropped. Students get accounts only by self-registration. The "import" in WBS 2.03 is not built. | **CONFIRMED** |
 | BQ-35 | "A" | Registration states plainly that the email is already used (accepted risk AR-7). Registrations from one source address are rate-limited over a time window. | **CONFIRMED** |
 
+### 2.6 Round 8 (2026-11-21, `ask6.md`): owner approval of security decisions
+
+| ID | Answer (verbatim) | Interpretation | Status |
+| --- | --- | --- | --- |
+| SD-03 | "A" | HS256 access JWT (10 minutes, no roles in claims, `kid` rotation) plus a rotating opaque refresh token bound to the session; reuse revokes the session (S1-F02 research.md SD-03). Also closes FND-24 (owner sign-off on refresh tokens). | **APPROVED by the owner** |
+| SD-04 | "Đồng ý SD-04" | One-statement check and touch per meaningful request, no throttle; background requests checked but never extend the session. Replaces the throttle in §4.1. | **APPROVED by the owner** |
+| SD-05 | "Đồng ý" | HttpOnly cookies; CSRF on every unsafe request including sign-in and registration; CORS allowlist from the environment | **APPROVED by the owner** |
+| SD-06 | "A (chủ dự án và trưởng nhóm FE)" | The S1-F02 contract (`specs/002-identity-session/contracts/identity-api.yaml`), its error codes, and HTTP 429 for the registration rate limit, an approved addition to APISPEC §5 | **APPROVED by the owner and the frontend lead** |
+| Constitution 2.0.0 | "Chủ dự án chấp nhận (chủ dự án sẽ duyệt PR sau cùng khi đã hoàn thành code)" | The owner accepts the amendment now; formal PR approval follows when the code is complete | **ACCEPTED by the owner**; PR approval pending |
+
 ## 3 Research: CSRF, CORS and Google SSO (delegated in Q-03 and Q-16)
 
 All checks were made on 2026-11-20 and 2026-11-21 against official sources.
@@ -186,6 +197,8 @@ These are **proposals** built on the decisions above. The BA may override any of
 
 ### 4.1 Session and token model (BR-AUTH-12–24, 26, 31; Q-03, BQ-01–03)
 
+> **Round 8 (2026-11-21).** The owner approved SD-03 to SD-06 (§2.6). Where they differ from this table, they win: no roles in the access JWT; no once-a-minute activity throttle; CSRF also on sign-in and registration.
+>
 > **Round 6 (2026-11-21).** The "Sign-in" and "Account resolution" rows below describe Google-only sign-in and are **superseded** for Sprint 1 by password sign-in (§4.10). They remain the starting point for Google linking in Sprint 2, minus binding by email (BQ-28). The session, JWT, refresh, CSRF, logout and revocation rows still apply.
 
 | Element | Design |

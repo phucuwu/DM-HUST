@@ -112,5 +112,6 @@ The **Label** column uses the constitution's provenance labels:
 | Provenance | `[OWNER]` BQ-25; `[DEC]` BQ-23, 26–30; `[BA]` BR-AUTH-03, 56, 72, 85, 86, 88, 154, 155 (still valid) |
 | Disputed until the BA revises Auth v0.3 | BR-AUTH-01, 05, 42, 46, 73, 78, 79, 80, 84, 90, 91, 92, 94, 138 |
 | Open | None. BQ-33 answered in round 7 (`DMS_BOOTSTRAP_ADMIN_PASSWORD`). |
-| Approval | An AI drafted this amendment. It takes effect when the owner approves the PR that contains it. |
+| Approval | An AI drafted this amendment. The owner accepted it on 2026-11-21 (`ask6.md`, DEC §2.6) and will approve the PR formally when the code is complete. |
+| Later edit | Sessions bullet updated to the owner-approved SD-03 to SD-05 (DEC §2.6). |
 

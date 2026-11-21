@@ -4,7 +4,7 @@
 
 **Input**: Feature specification from `specs/002-identity-session/spec.md` (revision 2.1)
 
-**Status: plan only. Implementation is gated.** No code, migration or test may be written for S1-F02 until the gates in §Constitution Check marked BLOCKED are cleared. This plan proposes SD-03 to SD-06 for the owner's approval; it does not approve them.
+**Status: plan only. Implementation is gated.** No code, migration or test may be written for S1-F02 until the gates in §Constitution Check marked BLOCKED are cleared. **Update 2026-11-21:** the owner approved SD-03 to SD-06 (DEC §2.6) and accepted constitution 2.0.0; the remaining blockers are C6 and per-AC approval.
 
 ## Summary
 
@@ -60,13 +60,13 @@ All versions come from the Spring Boot 3.5 BOM. API details marked UNVERIFIED in
 - No absolute session lifetime.
 - A single instance in Sprint 1, because the in-memory registration rate limit is per instance.
 
-**Scale/Scope**: 14 stories; 105 ACs, of which 67 are in Sprint 1 and draft, 6 blocked, 23 deferred and 9 superseded. 12 proposed operations.
+**Scale/Scope**: 14 stories; 105 ACs: 70 draft, 3 blocked, 23 deferred and 9 superseded. 12 proposed operations.
 
 ## Constitution Check
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-Constitution in force: **1.0.0**. Draft amendment **2.0.0** (Principle III, owner decision BQ-25) waits for the owner's approval by PR.
+Constitution: **2.0.0**, accepted by the owner on 2026-11-21 (DEC §2.6); formal PR approval when the code is complete. The 1.0.0 Principle III conflict below is therefore resolved.
 
 ### Gates G1–G9
 
@@ -75,7 +75,7 @@ Constitution in force: **1.0.0**. Draft amendment **2.0.0** (Principle III, owne
 | G1 Source inventory and conflicts | **PASS** | `00-source-inventory.md`; `01-ba-decisions.md` rounds 1–7; CF-21 resolved |
 | G2 Design gate | **PASS for planning; BLOCKED for implementation** | `04-design-gate.md` S1-F02: BLOCKED for identity and session schema and sign-in code. FND-37, FND-38 (P1) and ERD1 revisions 2.1 to 3 await human review (C6). |
 | G3 Registry validates | **PASS** | `trace.py --source-prefix backend/docs/ validate` passed on 2026-11-21 (commit `556dc87`) |
-| G4 ACs `ready` with `approval_ref` | **BLOCKED** | No AC is `ready`. Spec decisions D-1, D-3, D-4, D-11 and D-12 are open. |
+| G4 ACs `ready` with `approval_ref` | **BLOCKED** | No AC is `ready`. Spec decisions D-1, D-4 and D-12 are open; D-3 and D-11 answered (DEC §2.6). |
 | G5 Plan, checklist, tasks, analyze | **PARTIAL** | Plan and checklist exist; `tasks.md` and the `/speckit.analyze` report are not yet produced |
 | G6 Schema re-check before the first changeset | **BLOCKED** | ERD1 revision 3 identity tables are not human-reviewed (C6) |
 | G7 Build and tests green | **NOT TESTED** | No code; S1-F01 not implemented |
@@ -88,16 +88,16 @@ Constitution in force: **1.0.0**. Draft amendment **2.0.0** (Principle III, owne
 | --- | --- | --- |
 | I Provenance | Every design choice is labelled `[ENG]`, `[DELEGATED]` or `[PROPOSAL→OWNER]` in research.md; no BR is invented | PASS |
 | II Diagram skepticism | Uses ERD1 revision 3, not the legacy PNGs; D-03 walked in the spec | PASS |
-| III Security (1.0.0 text) | **Conflict.** 1.0.0 says "There MUST be no local password … endpoint". This plan adds password sign-in, change and reset. | **JUSTIFIED DEVIATION** (Complexity Tracking): owner decision BQ-25 wins under Governance; amendment 2.0.0 drafted. Implementation waits for the owner to approve it. |
+| III Security (1.0.0 text) | 1.0.0 said "There MUST be no local password … endpoint". | **RESOLVED**: amendment 2.0.0 accepted by the owner (DEC §2.6) |
 | III Security (2.0.0 draft text) | Password hashing, lockout, identical responses, no roles from claims, session revocation, no backdoor, bootstrap and seeds | PASS against the draft |
 | IV Modular monolith | `identity` and `student` modules; `student → identity.api`; SPI for the approval gate; no `platform` → module import; ArchUnit rules | PASS |
 | V Data integrity | Liquibase only; DB constraints for email, classification, Student-ID reservation; lock order `role` → `user_account` → `student`; READ COMMITTED; concurrency tests named | PASS (design) |
-| VI HTTP | `/api` without version; envelope provisional; statuses per APISPEC §5, **except 429** | **JUSTIFIED DEVIATION** (Complexity Tracking), submitted for approval as part of SD-06 |
+| VI HTTP | `/api` without version; envelope per APISPEC §4; statuses per APISPEC §5 plus 429 | PASS: 429 approved by the owner and the frontend lead (SD-06, DEC §2.6) |
 | VII Quality | Required test layers planned (research B12); no H2; no skipped tests | PASS (plan) |
 | VIII Scope | Google, email reset, email verification, Staff provisioning, role management excluded; import dropped (BQ-34) | PASS |
 | IX Traceability | Contract operations carry `x-ac`; tests to carry method-level `@Tag`; `TRACE:` markers planned; no `ready` without approval | PASS |
 
-**Gate decision:** planning may complete (Phase 0 and Phase 1 below). **Implementation MUST NOT start** while G2, G4 or G6 is BLOCKED, or before constitution 2.0.0 is approved.
+**Gate decision:** planning is complete. **Implementation MUST NOT start** while G2, G4 or G6 is BLOCKED (C6 human review; per-AC approval).
 
 ### Post-design re-check (after Phase 1)
 
@@ -166,21 +166,21 @@ backend/
 - `identity` replaces the "auth" name used by `backend/docs/auth/README.md`, which describes stubs that do not exist.
 - Profile approval lives in `student`, because it changes the `student` row. Identity enforces the gate through the SPI.
 
-## Approval requested from the owner
+## Owner approvals (received 2026-11-21, DEC §2.6)
 
-| ID | Proposal (research.md) | Choice needed |
+| ID | Proposal (research.md) | Outcome |
 | --- | --- | --- |
-| SD-03 | HS256 access JWT, 10 minutes, no roles in claims, rotating opaque refresh token bound to the session; *or* drop JWT and refresh for an opaque session cookie | Approve, or choose the alternative |
-| SD-04 | One-statement check and touch per request, no throttle, background header | Approve |
-| SD-05 | HttpOnly cookies, CSRF including sign-in and registration, CORS allowlist | Approve |
-| SD-06 | Contract, error codes and HTTP 429 | Approve with the frontend lead |
+| SD-03 | HS256 access JWT, 10 minutes, no roles in claims, rotating opaque refresh token bound to the session | **Approved (option A)** |
+| SD-04 | One-statement check and touch per request, no throttle, background header | **Approved** |
+| SD-05 | HttpOnly cookies, CSRF including sign-in and registration, CORS allowlist | **Approved** |
+| SD-06 | Contract, error codes and HTTP 429 | **Approved (option A), owner and frontend lead** |
 
-The Vietnamese request for these approvals is `ask6.md` at the repository root (not committed, like earlier rounds).
+Source: `ask6.md` at the repository root (not committed, like earlier rounds), quoted verbatim in DEC §2.6.
 
 ## Complexity Tracking
 
 | Violation | Why needed | Simpler alternative rejected because |
 | --- | --- | --- |
-| Constitution 1.0.0 Principle III forbids password endpoints | The owner replaced Google-only sign-in with email and password (BQ-25). Governance: "If it contradicts a later recorded owner or BA decision, the decision wins and this file MUST be amended." Amendment 2.0.0 is drafted. | Keeping 1.0.0 would mean building against an owner decision. Implementation still waits for the amendment's approval. |
-| HTTP 429 is not in APISPEC §5 (Constitution VI) | A rate limit on registration is required (BQ-35), and 429 with `Retry-After` is the standard signal | 400 `RATE_LIMITED` misleads clients and proxies about retryability |
-| DEC §4.1 throttled activity touch replaced by an unthrottled touch | A once-a-minute throttle can end a session up to 59 seconds early, breaking BR-AUTH-16 and AC-S1-F02-003-01 | One extra indexed single-row update per request is negligible at this scale |
+| (Resolved) Constitution 1.0.0 Principle III forbade password endpoints | The owner replaced Google-only sign-in with email and password (BQ-25). Governance: "If it contradicts a later recorded owner or BA decision, the decision wins and this file MUST be amended." Amendment 2.0.0 is drafted. | Keeping 1.0.0 would mean building against an owner decision. Implementation still waits for the amendment's approval. |
+| (Approved, SD-06) HTTP 429 is not in APISPEC §5 (Constitution VI) | A rate limit on registration is required (BQ-35), and 429 with `Retry-After` is the standard signal | 400 `RATE_LIMITED` misleads clients and proxies about retryability |
+| (Approved, SD-04) DEC §4.1 throttled activity touch replaced by an unthrottled touch | A once-a-minute throttle can end a session up to 59 seconds early, breaking BR-AUTH-16 and AC-S1-F02-003-01 | One extra indexed single-row update per request is negligible at this scale |

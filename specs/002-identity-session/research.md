@@ -14,6 +14,8 @@ Each item gives the decision, the rationale and the alternatives considered.
 
 ## Part A: Security decisions for owner approval (SD-03 to SD-06)
 
+> **APPROVED 2026-11-21** by the owner (SD-03 option A, SD-04, SD-05; SD-06 option A with the frontend lead). Record: `backend/docs/reviews/sprint1/01-ba-decisions.md` §2.6. Read `[PROPOSAL→OWNER]` below as approved.
+
 SD-01 and SD-02 concern the Google flow, which is Sprint 2 (BQ-30). They are not proposed here.
 
 ### SD-03. DMS credential and refresh `[PROPOSAL→OWNER]`

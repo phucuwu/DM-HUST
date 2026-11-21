@@ -51,5 +51,6 @@
 - **Audience exception.** The user stories and SCs are written for students, staff and administrators. The source-and-gate section, the ERD challenge and the security decisions are for the architect, BA and security reviewer, because the brief requires them in the spec.
 - **Revision 2 (2026-11-21, after BA round 6).** The owner replaced Google-only sign-in with email and password (BQ-25). The spec was rewritten: new stories US-S1-F02-010 to 014; Google ACs `deferred` to Sprint 2; eight ACs `superseded` with `superseded_by`. All IDs are kept. The checklist items above were re-run against revision 2 and still pass. The implementation-detail exception now covers password policy numbers, lockout timing and hashing, which the BA decided explicitly (BQ-27).
 - **Revision 2.1 (BA round 7).** BQ-31 to BQ-35 answered; AC-S1-F02-010-06 to 010-08 and 001-07 unblocked and rewritten; 010-10 (deferred) and 010-11 added; 007-03 superseded (import dropped).
-- **Not ready.** Of 105 ACs, 67 are `draft`, 6 `blocked`, 23 `deferred` and 9 `superseded`. Owner decisions D-1, D-3, D-4, D-11 and D-12 block `ready`.
+- **Round 8 (owner approved SD-03 to SD-06).** AC-S1-F02-003-07, 003-08 and 005-07 unblocked; 003-05 now blocked only by FND-38 (C6).
+- **Not ready.** Of 105 ACs, 70 are `draft`, 3 `blocked`, 23 `deferred` and 9 `superseded`. Owner decisions D-1, D-4 and D-12 block `ready`.
 - `/speckit-plan` may proceed (gate: spec and plan allowed). No schema or sign-in code may be written until FND-37 and FND-38 pass human review and SD-01 to SD-06 are approved.
