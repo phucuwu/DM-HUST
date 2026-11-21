@@ -10750,6 +10750,537 @@
         "AC-S1-F02-005-07"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F03-001",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/AccountEmailCorrection.java",
+      "symbol": "AccountEmailCorrection#correctEmail",
+      "ac_ids": [
+        "AC-S1-F03-002-06",
+        "AC-S1-F03-002-07",
+        "AC-S1-F03-002-11"
+      ],
+      "br_ids": [
+        "BR-AUTH-143",
+        "BR-AUTH-144"
+      ]
+    },
+    {
+      "id": "CODE-S1-F03-002",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/AdministratorGuard.java",
+      "symbol": "AdministratorGuard#reactivate",
+      "ac_ids": [
+        "AC-S1-F03-004-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-36",
+        "BR-AUTH-37",
+        "BR-AUTH-38",
+        "BR-AUTH-39",
+        "BR-AUTH-40"
+      ]
+    },
+    {
+      "id": "CODE-S1-F03-003",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/ArchiveAccount.java",
+      "symbol": "ArchiveAccount#deactivate",
+      "ac_ids": [
+        "AC-S1-F03-004-07"
+      ],
+      "br_ids": [
+        "BR-AUTH-28",
+        "BR-AUTH-70",
+        "BR-AUTH-142",
+        "BR-AUTH-144"
+      ]
+    },
+    {
+      "id": "CODE-S1-F03-004",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/ArchiveAccount.java",
+      "symbol": "ArchiveAccount#deactivate",
+      "ac_ids": [
+        "AC-S1-F03-004-01",
+        "AC-S1-F03-004-02",
+        "AC-S1-F03-004-04"
+      ],
+      "br_ids": [
+        "BR-AUTH-25"
+      ]
+    },
+    {
+      "id": "CODE-S1-F03-005",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/ArchiveAccount.java",
+      "symbol": "ArchiveAccount#reactivate",
+      "ac_ids": [
+        "AC-S1-F03-004-03",
+        "AC-S1-F03-004-04"
+      ],
+      "br_ids": [
+        "BR-AUTH-36"
+      ]
+    },
+    {
+      "id": "CODE-S1-F03-006",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/correction/DecideCorrectionRequest.java",
+      "symbol": "DecideCorrectionRequest#approve",
+      "ac_ids": [
+        "AC-S1-F03-008-06",
+        "AC-S1-F03-008-07",
+        "AC-S1-F03-008-10"
+      ],
+      "br_ids": [
+        "BR-AUTH-143",
+        "BR-AUTH-146"
+      ]
+    },
+    {
+      "id": "CODE-S1-F03-007",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/correction/DecideCorrectionRequest.java",
+      "symbol": "DecideCorrectionRequest#reject",
+      "ac_ids": [
+        "AC-S1-F03-008-08",
+        "AC-S1-F03-008-10"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F03-008",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/correction/ListCorrectionRequests.java",
+      "symbol": "ListCorrectionRequests#own",
+      "ac_ids": [
+        "AC-S1-F03-008-09"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "CODE-S1-F03-009",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/correction/ListCorrectionRequests.java",
+      "symbol": "ListCorrectionRequests#open",
+      "ac_ids": [
+        "AC-S1-F03-008-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F03-010",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/correction/SubmitCorrectionRequest.java",
+      "symbol": "SubmitCorrectionRequest#submit",
+      "ac_ids": [
+        "AC-S1-F03-008-01",
+        "AC-S1-F03-008-02",
+        "AC-S1-F03-008-03",
+        "AC-S1-F03-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F03-011",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/CorrectProfile.java",
+      "symbol": "CorrectProfile#correct",
+      "ac_ids": [
+        "AC-S1-F03-002-03",
+        "AC-S1-F03-002-04",
+        "AC-S1-F03-002-05",
+        "AC-S1-F03-002-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F03-012",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/CorrectProfile.java",
+      "symbol": "CorrectProfile#correct",
+      "ac_ids": [
+        "AC-S1-F03-002-08",
+        "AC-S1-F03-002-09",
+        "AC-S1-F03-002-10"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F03-013",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/ReadOwnHistory.java",
+      "symbol": "ReadOwnHistory#read",
+      "ac_ids": [
+        "AC-S1-F03-009-01",
+        "AC-S1-F03-009-02",
+        "AC-S1-F03-009-03",
+        "AC-S1-F03-009-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F03-014",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/ReadOwnHistory.java",
+      "symbol": "ReadOwnHistory#read",
+      "ac_ids": [
+        "AC-S1-F03-009-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F03-015",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/ReadOwnHistory.java",
+      "symbol": "ReadOwnHistory#read",
+      "ac_ids": [
+        "AC-S1-F03-010-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F03-016",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/ReadStudentProfile.java",
+      "symbol": "ReadStudentProfile#read",
+      "ac_ids": [
+        "AC-S1-F03-005-01",
+        "AC-S1-F03-005-02",
+        "AC-S1-F03-005-03",
+        "AC-S1-F03-005-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F03-017",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/ReadStudentProfile.java",
+      "symbol": "ReadStudentProfile#read",
+      "ac_ids": [
+        "AC-S1-F03-005-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F03-018",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/SearchStudents.java",
+      "symbol": "SearchStudents#search",
+      "ac_ids": [
+        "AC-S1-F03-003-01",
+        "AC-S1-F03-003-02",
+        "AC-S1-F03-003-03",
+        "AC-S1-F03-003-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F03-019",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/SearchStudents.java",
+      "symbol": "SearchStudents#search",
+      "ac_ids": [
+        "AC-S1-F03-003-05",
+        "AC-S1-F03-003-06",
+        "AC-S1-F03-003-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F03-020",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/StudentHome.java",
+      "symbol": "StudentHome#home",
+      "ac_ids": [
+        "AC-S1-F03-006-01",
+        "AC-S1-F03-006-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "CODE-S1-F03-021",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/StudentHome.java",
+      "symbol": "StudentHome#notice",
+      "ac_ids": [
+        "AC-S1-F03-010-01",
+        "AC-S1-F03-010-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F03-022",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/StudentProfileView.java",
+      "symbol": "StudentProfileView#of",
+      "ac_ids": [
+        "AC-S1-F03-005-01",
+        "AC-S1-F03-005-02",
+        "AC-S1-F03-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F03-023",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/domain/CorrectionRequestRules.java",
+      "symbol": "CorrectionRequestRules#check",
+      "ac_ids": [
+        "AC-S1-F03-008-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-160"
+      ]
+    },
+    {
+      "id": "CODE-S1-F03-024",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/domain/ProfileVisibility.java",
+      "symbol": "ProfileVisibility#forStaff",
+      "ac_ids": [
+        "AC-S1-F03-005-01",
+        "AC-S1-F03-005-02",
+        "AC-S1-F03-005-03",
+        "AC-S1-F03-005-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F03-025",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/domain/StudentSearchCriteria.java",
+      "symbol": "StudentSearchCriteria",
+      "ac_ids": [
+        "AC-S1-F03-003-01",
+        "AC-S1-F03-003-05",
+        "AC-S1-F03-003-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F03-026",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/domain/StudentSearchCriteria.java",
+      "symbol": "StudentSearchCriteria#parse",
+      "ac_ids": [
+        "AC-S1-F03-003-01",
+        "AC-S1-F03-003-05",
+        "AC-S1-F03-003-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F03-027",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/persistence/StudentDirectoryStatements.java",
+      "symbol": "StudentDirectoryStatements#find",
+      "ac_ids": [
+        "AC-S1-F03-005-03",
+        "AC-S1-F03-005-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F03-028",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/persistence/StudentDirectoryStatements.java",
+      "symbol": "StudentDirectoryStatements#search",
+      "ac_ids": [
+        "AC-S1-F03-003-01",
+        "AC-S1-F03-003-04",
+        "AC-S1-F03-003-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F03-029",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/persistence/StudentStatements.java",
+      "symbol": "StudentStatements#correct",
+      "ac_ids": [
+        "AC-S1-F03-002-03",
+        "AC-S1-F03-002-05",
+        "AC-S1-F03-002-10"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F03-030",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/persistence/StudentStatements.java",
+      "symbol": "StudentStatements#markHistoryViewed",
+      "ac_ids": [
+        "AC-S1-F03-010-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F03-031",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/persistence/StudentStatements.java",
+      "symbol": "StudentStatements#pending",
+      "ac_ids": [
+        "AC-S1-F03-004-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F03-032",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/AccountArchiveController.java",
+      "symbol": "AccountArchiveController#deactivate",
+      "ac_ids": [
+        "AC-S1-F03-004-06"
+      ],
+      "br_ids": [
+        "BR-AUTH-68"
+      ]
+    },
+    {
+      "id": "CODE-S1-F03-033",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/AccountArchiveController.java",
+      "symbol": "AccountArchiveController#deactivate",
+      "ac_ids": [
+        "AC-S1-F03-004-01",
+        "AC-S1-F03-004-02",
+        "AC-S1-F03-004-04"
+      ],
+      "br_ids": [
+        "BR-AUTH-25"
+      ]
+    },
+    {
+      "id": "CODE-S1-F03-034",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/AccountArchiveController.java",
+      "symbol": "AccountArchiveController#reactivate",
+      "ac_ids": [
+        "AC-S1-F03-004-03",
+        "AC-S1-F03-004-04"
+      ],
+      "br_ids": [
+        "BR-AUTH-36"
+      ]
+    },
+    {
+      "id": "CODE-S1-F03-035",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/AdminStudentController.java",
+      "symbol": "AdminStudentController#correct",
+      "ac_ids": [
+        "AC-S1-F03-007-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F03-036",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/AdminStudentController.java",
+      "symbol": "AdminStudentController#correct",
+      "ac_ids": [
+        "AC-S1-F03-002-03",
+        "AC-S1-F03-002-04",
+        "AC-S1-F03-002-09"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F03-037",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/CorrectionRequestController.java",
+      "symbol": "CorrectionRequestController#submit",
+      "ac_ids": [
+        "AC-S1-F03-008-01",
+        "AC-S1-F03-008-02",
+        "AC-S1-F03-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F03-038",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/CorrectionRequestController.java",
+      "symbol": "CorrectionRequestController#own",
+      "ac_ids": [
+        "AC-S1-F03-008-09"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "CODE-S1-F03-039",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/CorrectionRequestController.java",
+      "symbol": "CorrectionRequestController#open",
+      "ac_ids": [
+        "AC-S1-F03-008-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F03-040",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/CorrectionRequestController.java",
+      "symbol": "CorrectionRequestController#approve",
+      "ac_ids": [
+        "AC-S1-F03-008-06",
+        "AC-S1-F03-008-07",
+        "AC-S1-F03-008-10"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F03-041",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/CorrectionRequestController.java",
+      "symbol": "CorrectionRequestController#reject",
+      "ac_ids": [
+        "AC-S1-F03-008-08",
+        "AC-S1-F03-008-10"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F03-042",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/StudentDirectoryController.java",
+      "symbol": "StudentDirectoryController#search",
+      "ac_ids": [
+        "AC-S1-F03-007-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F03-043",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/StudentDirectoryController.java",
+      "symbol": "StudentDirectoryController#search",
+      "ac_ids": [
+        "AC-S1-F03-003-01",
+        "AC-S1-F03-003-03",
+        "AC-S1-F03-003-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F03-044",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/StudentDirectoryController.java",
+      "symbol": "StudentDirectoryController#get",
+      "ac_ids": [
+        "AC-S1-F03-005-04",
+        "AC-S1-F03-005-05",
+        "AC-S1-F03-002-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F03-045",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/StudentHistoryController.java",
+      "symbol": "StudentHistoryController#history",
+      "ac_ids": [
+        "AC-S1-F03-009-04",
+        "AC-S1-F03-009-05"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "CODE-S1-F03-046",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/StudentHomeController.java",
+      "symbol": "StudentHomeController#home",
+      "ac_ids": [
+        "AC-S1-F03-006-01",
+        "AC-S1-F03-006-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "CODE-S1-F03-047",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/audit/AuditQuery.java",
+      "symbol": "AuditQuery#forTarget",
+      "ac_ids": [
+        "AC-S1-F03-009-01",
+        "AC-S1-F03-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F03-048",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/audit/AuditQuery.java",
+      "symbol": "AuditQuery#latest",
+      "ac_ids": [
+        "AC-S1-F03-010-01"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -12829,7 +13360,7 @@
       "id": "TC-S1-F02-013-02",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/PreApprovalAllowlistFilterTest.java",
       "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.security.PreApprovalAllowlistFilterTest",
-      "method": "aStudentAwaitingApprovalReachesOnlyTheSixAllowedOperations",
+      "method": "aStudentAwaitingApprovalReachesOnlyTheSevenAllowedOperations",
       "ac_ids": [
         "AC-S1-F02-013-01"
       ],
@@ -13454,6 +13985,784 @@
         "AC-S1-F02-013-07"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-005-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/domain/OperationPermissionsTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.domain.OperationPermissionsTest",
+      "method": "everyStaffRoleReadsAndSearchesStudentsAndNoStudentDoes",
+      "ac_ids": [
+        "AC-S1-F03-005-04",
+        "AC-S1-F03-003-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "TC-S1-F03-004-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/domain/OperationPermissionsTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.domain.OperationPermissionsTest",
+      "method": "onlyASystemAdministratorCorrectsArchivesReactivatesAndDecidesRequests",
+      "ac_ids": [
+        "AC-S1-F03-004-04"
+      ],
+      "br_ids": [
+        "BR-AUTH-25",
+        "BR-AUTH-36"
+      ]
+    },
+    {
+      "id": "TC-S1-F03-004-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/AccountArchiveIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.AccountArchiveIT",
+      "method": "archivingEndsTheSessionRefusesSignInAndKeepsRolesProfileAndHistory",
+      "ac_ids": [
+        "AC-S1-F03-004-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-25",
+        "BR-AUTH-26",
+        "BR-AUTH-27",
+        "BR-AUTH-28",
+        "BR-AUTH-69",
+        "BR-AUTH-70"
+      ]
+    },
+    {
+      "id": "TC-S1-F03-004-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/AccountArchiveIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.AccountArchiveIT",
+      "method": "archivingAnInactiveAccountAgainChangesNothing",
+      "ac_ids": [
+        "AC-S1-F03-004-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-25"
+      ]
+    },
+    {
+      "id": "TC-S1-F03-004-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/AccountArchiveIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.AccountArchiveIT",
+      "method": "reactivationRestoresTheAccountWithItsRolesAndProfileAndOpensNoSession",
+      "ac_ids": [
+        "AC-S1-F03-004-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-36",
+        "BR-AUTH-37",
+        "BR-AUTH-38",
+        "BR-AUTH-39",
+        "BR-AUTH-40"
+      ]
+    },
+    {
+      "id": "TC-S1-F03-004-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/AccountArchiveIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.AccountArchiveIT",
+      "method": "anArchivedStudentKeepsItsEmailAndStudentIdReserved",
+      "ac_ids": [
+        "AC-S1-F03-004-07"
+      ],
+      "br_ids": [
+        "BR-AUTH-28",
+        "BR-AUTH-70",
+        "BR-AUTH-142",
+        "BR-AUTH-144"
+      ]
+    },
+    {
+      "id": "TC-S1-F03-004-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/AccountArchiveIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.AccountArchiveIT",
+      "method": "anEmailCorrectedWhileInactiveSignsInAfterReactivation",
+      "ac_ids": [
+        "AC-S1-F03-004-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-004-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/AccountArchiveIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.AccountArchiveIT",
+      "method": "everyoneButASystemAdministratorIsForbiddenToArchiveOrReactivate",
+      "ac_ids": [
+        "AC-S1-F03-004-04"
+      ],
+      "br_ids": [
+        "BR-AUTH-25",
+        "BR-AUTH-36"
+      ]
+    },
+    {
+      "id": "TC-S1-F03-004-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/AccountArchiveIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.AccountArchiveIT",
+      "method": "aPendingProfileLeavesTheReviewQueueWhileArchivedAndReturnsUnchanged",
+      "ac_ids": [
+        "AC-S1-F03-004-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-010-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/AdminChangeNoticeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.AdminChangeNoticeIT",
+      "method": "theHomeShowsTheDateOfTheLatestAdministratorChange",
+      "ac_ids": [
+        "AC-S1-F03-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-010-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/AdminChangeNoticeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.AdminChangeNoticeIT",
+      "method": "openingTheHistoryClearsTheNoticeUntilTheNextChange",
+      "ac_ids": [
+        "AC-S1-F03-010-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-010-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/AdminChangeNoticeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.AdminChangeNoticeIT",
+      "method": "ownEditsAndTheHousingManagersDecisionsRaiseNoNotice",
+      "ac_ids": [
+        "AC-S1-F03-010-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-002-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/CorrectEmailIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.CorrectEmailIT",
+      "method": "anEmailAnotherAccountUsesInAnyCaseIsRefusedEvenWhenThatAccountIsInactive",
+      "ac_ids": [
+        "AC-S1-F03-002-06"
+      ],
+      "br_ids": [
+        "BR-AUTH-143",
+        "BR-AUTH-144",
+        "BR-AUTH-146"
+      ]
+    },
+    {
+      "id": "TC-S1-F03-002-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/CorrectEmailIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.CorrectEmailIT",
+      "method": "afterACorrectionTheNewEmailSignsInTheOldDoesNotAndSessionsAndPasswordStay",
+      "ac_ids": [
+        "AC-S1-F03-002-11"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-002-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/CorrectEmailIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.CorrectEmailIT",
+      "method": "aChangeOfLetterCaseOnTheSameAccountIsAccepted",
+      "ac_ids": [
+        "AC-S1-F03-002-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-002-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/CorrectEmailIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.CorrectEmailIT",
+      "method": "aMalformedEmailIsRefused",
+      "ac_ids": [
+        "AC-S1-F03-002-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-002-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/CorrectionConcurrencyIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.CorrectionConcurrencyIT",
+      "method": "twoAdministratorsGivingTwoAccountsTheSameEmailCannotBothSucceed",
+      "ac_ids": [
+        "AC-S1-F03-002-07"
+      ],
+      "br_ids": [
+        "BR-AUTH-143",
+        "BR-AUTH-146"
+      ]
+    },
+    {
+      "id": "TC-S1-F03-002-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/CorrectionConcurrencyIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.CorrectionConcurrencyIT",
+      "method": "thePhoneUpdateAndACorrectionOfOneVersionEndAsOneSerialOrder",
+      "ac_ids": [
+        "AC-S1-F03-002-10"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-008-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/CorrectionRequestConcurrencyIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.CorrectionRequestConcurrencyIT",
+      "method": "ofTwoParallelSubmissionsExactlyOneIsStoredAndAThirdIsRefused",
+      "ac_ids": [
+        "AC-S1-F03-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-008-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/CorrectionRequestConcurrencyIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.CorrectionRequestConcurrencyIT",
+      "method": "ofTwoParallelDecisionsExactlyOneTakesEffect",
+      "ac_ids": [
+        "AC-S1-F03-008-10"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-008-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/CorrectionRequestIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.CorrectionRequestIT",
+      "method": "anApprovedStudentFilesAnOpenRequestAndTheProfileIsUnchanged",
+      "ac_ids": [
+        "AC-S1-F03-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-008-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/CorrectionRequestIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.CorrectionRequestIT",
+      "method": "anInvalidRequestNamesEachProblemAndStoresNothing",
+      "ac_ids": [
+        "AC-S1-F03-008-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-160"
+      ]
+    },
+    {
+      "id": "TC-S1-F03-008-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/CorrectionRequestIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.CorrectionRequestIT",
+      "method": "aStudentWhoseProfileIsNotApprovedIsForbidden",
+      "ac_ids": [
+        "AC-S1-F03-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-008-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/CorrectionRequestIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.CorrectionRequestIT",
+      "method": "theAdministratorQueueListsOpenRequestsOldestFirstAndOtherRolesAreForbidden",
+      "ac_ids": [
+        "AC-S1-F03-008-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-008-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/CorrectionRequestIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.CorrectionRequestIT",
+      "method": "anApprovalAppliesTheValuesAndAuditsTheDecisionAndTheChange",
+      "ac_ids": [
+        "AC-S1-F03-008-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-008-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/CorrectionRequestIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.CorrectionRequestIT",
+      "method": "anApprovalWhoseEmailIsNowTakenAppliesNothingAndLeavesTheRequestOpen",
+      "ac_ids": [
+        "AC-S1-F03-008-07"
+      ],
+      "br_ids": [
+        "BR-AUTH-143",
+        "BR-AUTH-144",
+        "BR-AUTH-146"
+      ]
+    },
+    {
+      "id": "TC-S1-F03-008-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/CorrectionRequestIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.CorrectionRequestIT",
+      "method": "aRejectionNeedsAReasonWhichTheStudentSeesAndThenMayAskAgain",
+      "ac_ids": [
+        "AC-S1-F03-008-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-008-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/CorrectionRequestIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.CorrectionRequestIT",
+      "method": "aStudentSeesOnlyTheirOwnRequestsAndOtherStaffCannotDecide",
+      "ac_ids": [
+        "AC-S1-F03-008-09"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "TC-S1-F03-002-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/CorrectProfileIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.CorrectProfileIT",
+      "method": "anAdministratorCorrectsNameFacultyProgramAndEnrollmentWithOneFieldLevelAudit",
+      "ac_ids": [
+        "AC-S1-F03-002-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-002-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/CorrectProfileIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.CorrectProfileIT",
+      "method": "theGenderTakesAnAllowedValueOnly",
+      "ac_ids": [
+        "AC-S1-F03-002-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-002-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/CorrectProfileIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.CorrectProfileIT",
+      "method": "aStudentIdInTheCorrectionRefusesTheWholeRequest",
+      "ac_ids": [
+        "AC-S1-F03-002-04"
+      ],
+      "br_ids": [
+        "BR-AUTH-154",
+        "BR-AUTH-155",
+        "BR-AUTH-158",
+        "BR-AUTH-159"
+      ]
+    },
+    {
+      "id": "TC-S1-F03-002-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/CorrectProfileIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.CorrectProfileIT",
+      "method": "aPhoneInTheCorrectionIsRefusedAndNothingChanges",
+      "ac_ids": [
+        "AC-S1-F03-002-09"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-002-11",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/CorrectProfileIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.CorrectProfileIT",
+      "method": "aProfileNotApprovedCannotBeCorrected",
+      "ac_ids": [
+        "AC-S1-F03-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-002-12",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/CorrectProfileIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.CorrectProfileIT",
+      "method": "aCorrectionThatChangesNothingIsAcceptedWithoutAnAuditRow",
+      "ac_ids": [
+        "AC-S1-F03-002-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-009-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/OwnHistoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.OwnHistoryIT",
+      "method": "theHistoryListsEveryProfileEventNewestFirstWithFieldsValuesAndRoles",
+      "ac_ids": [
+        "AC-S1-F03-009-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-009-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/OwnHistoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.OwnHistoryIT",
+      "method": "noStaffNameEmailOrAccountIdAppearsOnlyTheRole",
+      "ac_ids": [
+        "AC-S1-F03-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-009-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/OwnHistoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.OwnHistoryIT",
+      "method": "signInLockoutPasswordAndSessionEventsNeverAppear",
+      "ac_ids": [
+        "AC-S1-F03-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-009-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/OwnHistoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.OwnHistoryIT",
+      "method": "anotherStudentsIdentifierIsRefusedAndOnlyOwnEntriesAreReturned",
+      "ac_ids": [
+        "AC-S1-F03-009-04"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "TC-S1-F03-009-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/OwnHistoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.OwnHistoryIT",
+      "method": "aStudentWithoutAProfileGetsAnEmptyPageAndAnyStateMayRead",
+      "ac_ids": [
+        "AC-S1-F03-009-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-009-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/OwnHistoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.OwnHistoryIT",
+      "method": "everyProfileAuditRowCarriesTheActorRoleAndFieldLevelValues",
+      "ac_ids": [
+        "AC-S1-F03-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-005-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/StaffProfileReadIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.StaffProfileReadIT",
+      "method": "housingManagersAndAccommodationStaffReadEveryMatrixFieldOfAnApprovedStudent",
+      "ac_ids": [
+        "AC-S1-F03-005-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-005-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/StaffProfileReadIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.StaffProfileReadIT",
+      "method": "financeAndMaintenanceReceiveOnlyStudentIdFullNameAndEmail",
+      "ac_ids": [
+        "AC-S1-F03-005-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-005-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/StaffProfileReadIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.StaffProfileReadIT",
+      "method": "anAdministratorReadsActiveAndInactiveStudentsInEveryState",
+      "ac_ids": [
+        "AC-S1-F03-005-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-71"
+      ]
+    },
+    {
+      "id": "TC-S1-F03-005-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/StaffProfileReadIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.StaffProfileReadIT",
+      "method": "anUnknownIdAndAStaffAccountGiveTheSameNotFound",
+      "ac_ids": [
+        "AC-S1-F03-005-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-005-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/StaffProfileReadIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.StaffProfileReadIT",
+      "method": "profilesBeforeApprovalAreNotFoundForAccommodationFinanceAndMaintenance",
+      "ac_ids": [
+        "AC-S1-F03-005-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-006-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/StudentHomeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.StudentHomeIT",
+      "method": "anApprovedStudentWithoutAnAssignmentSeesTheirSummaryAndAnUnassignedRoom",
+      "ac_ids": [
+        "AC-S1-F03-006-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-006-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/StudentHomeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.StudentHomeIT",
+      "method": "anotherStudentsAssignmentOrIdentifierNeverReachesTheHome",
+      "ac_ids": [
+        "AC-S1-F03-006-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "TC-S1-F03-003-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/StudentSearchIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.StudentSearchIT",
+      "method": "filtersCombineWithAndValuesWithOrAndArchivedStudentsNeedTheStatusFilter",
+      "ac_ids": [
+        "AC-S1-F03-003-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-71"
+      ]
+    },
+    {
+      "id": "TC-S1-F03-003-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/StudentSearchIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.StudentSearchIT",
+      "method": "aNameIsFoundWithoutAccentsOrCase",
+      "ac_ids": [
+        "AC-S1-F03-003-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-003-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/StudentSearchIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.StudentSearchIT",
+      "method": "nothingFoundIsAnEmptyPageNeverNotFound",
+      "ac_ids": [
+        "AC-S1-F03-003-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-003-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/StudentSearchIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.StudentSearchIT",
+      "method": "onlySubmittedStudentsInTheStatesTheRoleSeesAreReturned",
+      "ac_ids": [
+        "AC-S1-F03-003-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-003-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/StudentSearchIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.StudentSearchIT",
+      "method": "wildcardsInTheInputAreMatchedLiterallyAndAnUnknownSortIsRefused",
+      "ac_ids": [
+        "AC-S1-F03-003-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-003-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/StudentSearchIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.StudentSearchIT",
+      "method": "financeAndMaintenanceResultsCarryOnlyStudentIdFullNameAndEmail",
+      "ac_ids": [
+        "AC-S1-F03-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-003-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/StudentSearchIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.StudentSearchIT",
+      "method": "financeAndMaintenanceCannotFilterByFieldsTheyCannotSee",
+      "ac_ids": [
+        "AC-S1-F03-003-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-003-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/domain/AccentFoldingTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.domain.AccentFoldingTest",
+      "method": "vietnameseNamesFoldToPlainLowerCase",
+      "ac_ids": [
+        "AC-S1-F03-003-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-005-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/domain/ProfileVisibilityTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.domain.ProfileVisibilityTest",
+      "method": "financeAndMaintenanceSeeOnlyStudentIdFullNameAndEmail",
+      "ac_ids": [
+        "AC-S1-F03-005-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-005-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/domain/ProfileVisibilityTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.domain.ProfileVisibilityTest",
+      "method": "housingManagerAndAccommodationStaffSeeEveryProfileFieldAndTheAccountStatus",
+      "ac_ids": [
+        "AC-S1-F03-005-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-005-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/domain/ProfileVisibilityTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.domain.ProfileVisibilityTest",
+      "method": "aSystemAdministratorSeesEverythingIncludingTheVersionInEveryState",
+      "ac_ids": [
+        "AC-S1-F03-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-005-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/domain/ProfileVisibilityTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.domain.ProfileVisibilityTest",
+      "method": "onlyHousingManagersAndAdministratorsSeeProfilesBeforeApproval",
+      "ac_ids": [
+        "AC-S1-F03-005-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-005-11",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/domain/ProfileVisibilityTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.domain.ProfileVisibilityTest",
+      "method": "severalRolesSeeTheUnionAndNoRoleSeesNothing",
+      "ac_ids": [
+        "AC-S1-F03-005-02",
+        "AC-S1-F03-005-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-007-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/StudentContractConformanceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.infrastructure.web.StudentContractConformanceIT",
+      "method": "theSameOperationsWithTheSameIds",
+      "ac_ids": [
+        "AC-S1-F03-007-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-007-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/StudentContractConformanceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.infrastructure.web.StudentContractConformanceIT",
+      "method": "theSameResponseStatusCodes",
+      "ac_ids": [
+        "AC-S1-F03-007-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-007-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/StudentContractConformanceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.infrastructure.web.StudentContractConformanceIT",
+      "method": "theSameRequestBodyFields",
+      "ac_ids": [
+        "AC-S1-F03-007-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-007-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/StudentContractConformanceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.infrastructure.web.StudentContractConformanceIT",
+      "method": "everyRaisedErrorCodeIsAgreed",
+      "ac_ids": [
+        "AC-S1-F03-007-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-002-13",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/StudentCrossAccessIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.infrastructure.web.StudentCrossAccessIT",
+      "method": "aStudentCallingTheStaffReadGetsOneForbiddenForAnyIdBeforeAnyLookup",
+      "ac_ids": [
+        "AC-S1-F03-002-01",
+        "AC-S1-F03-005-04"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "TC-S1-F03-002-14",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/StudentCrossAccessIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.infrastructure.web.StudentCrossAccessIT",
+      "method": "aStudentReadsTheirOwnProfileWithTheStudentFields",
+      "ac_ids": [
+        "AC-S1-F03-002-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "TC-S1-F03-003-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/StudentCrossAccessIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.infrastructure.web.StudentCrossAccessIT",
+      "method": "aStudentCallingTheSearchIsForbiddenBeforeAnyQuery",
+      "ac_ids": [
+        "AC-S1-F03-003-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-004-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/NoDeleteOperationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.NoDeleteOperationIT",
+      "method": "theApiHasNoDeleteForStudentsOrAccounts",
+      "ac_ids": [
+        "AC-S1-F03-004-06"
+      ],
+      "br_ids": [
+        "BR-AUTH-68"
+      ]
+    },
+    {
+      "id": "TC-S1-F03-004-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/NoDeleteOperationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.NoDeleteOperationIT",
+      "method": "noRepositoryDeclaresADeleteOfAccountsOrProfiles",
+      "ac_ids": [
+        "AC-S1-F03-004-06"
+      ],
+      "br_ids": [
+        "BR-AUTH-68"
+      ]
+    },
+    {
+      "id": "TC-S1-F03-009-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditQueryIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.audit.AuditQueryIT",
+      "method": "onlyTheTargetsRowsOfTheNamedEventsNewestFirstInPages",
+      "ac_ids": [
+        "AC-S1-F03-009-01",
+        "AC-S1-F03-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-009-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditQueryIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.audit.AuditQueryIT",
+      "method": "aReaderNeverReceivesTheActorsAccountId",
+      "ac_ids": [
+        "AC-S1-F03-009-02"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
@@ -13530,6 +14839,52 @@
       "kind": "liquibase-changeset",
       "ac_ids": [
         "AC-S1-F02-013-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S1-F03-001",
+      "path": "backend/src/main/resources/db/changelog/identity/004-account-directory-view.xml",
+      "changeset": "identity-004-account-directory-view",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S1-F03-003-01",
+        "AC-S1-F03-003-07",
+        "AC-S1-F03-005-03",
+        "AC-S1-F03-004-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S1-F03-002",
+      "path": "backend/src/main/resources/db/changelog/student/002-history-last-viewed.xml",
+      "changeset": "student-002-history-last-viewed",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S1-F03-010-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S1-F03-003",
+      "path": "backend/src/main/resources/db/changelog/student/003-profile-correction-request.xml",
+      "changeset": "student-003-profile-correction-request",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S1-F03-008-01",
+        "AC-S1-F03-008-03",
+        "AC-S1-F03-008-10"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S1-F03-004",
+      "path": "backend/src/main/resources/db/changelog/student/004-search-indexes.xml",
+      "changeset": "student-004-search-indexes",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S1-F03-003-01",
+        "AC-S1-F03-003-04"
       ],
       "br_ids": []
     }
@@ -13681,6 +15036,20 @@
         "BR-AUTH-04"
       ],
       "notes": "Design invariants (INV-xx) with enforcement and negative tests: review output, not approval."
+    },
+    {
+      "id": "DESIGN-S1-F03-001",
+      "path": "backend/docs/design/erd-v1.md",
+      "kind": "erd",
+      "status": "approved",
+      "ac_ids": [
+        "AC-S1-F03-003-01",
+        "AC-S1-F03-004-08",
+        "AC-S1-F03-008-03",
+        "AC-S1-F03-010-02"
+      ],
+      "br_ids": [],
+      "notes": "ERD v1 revision 4 (account_directory view, student.history_last_viewed_at, profile_correction_request), approved by the PO: 10-approval-record.md K-1, K-2."
     }
   ],
   "delivery_links": [

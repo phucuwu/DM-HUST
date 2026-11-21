@@ -20,8 +20,9 @@ import vn.edu.hust.dmhust.modules.identity.domain.Classification;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 
 /**
- * Research B6: a Student whose profile is not APPROVED may call only six operations; everything
- * else is 403 {@code PROFILE_NOT_APPROVED}. Without a gate the filter fails closed.
+ * Research B6: a Student whose profile is not APPROVED may call only seven operations (the own
+ * history added by 11-approval-record.md R-1); everything else is 403 {@code PROFILE_NOT_APPROVED}.
+ * Without a gate the filter fails closed.
  */
 class PreApprovalAllowlistFilterTest {
 
@@ -29,6 +30,7 @@ class PreApprovalAllowlistFilterTest {
       List.of(
           new String[] {"GET", "/api/me"},
           new String[] {"GET", "/api/me/student-profile"},
+          new String[] {"GET", "/api/me/student-profile/history"},
           new String[] {"PUT", "/api/me/student-profile"},
           new String[] {"POST", "/api/me/password"},
           new String[] {"POST", "/api/auth/logout"},
@@ -41,7 +43,7 @@ class PreApprovalAllowlistFilterTest {
 
   @Test
   @Tag("AC-S1-F02-013-01")
-  void aStudentAwaitingApprovalReachesOnlyTheSixAllowedOperations() throws Exception {
+  void aStudentAwaitingApprovalReachesOnlyTheSevenAllowedOperations() throws Exception {
     for (ProfileGateState state :
         List.of(
             ProfileGateState.NOT_SUBMITTED, ProfileGateState.PENDING, ProfileGateState.REJECTED)) {
@@ -52,7 +54,10 @@ class PreApprovalAllowlistFilterTest {
       }
       assertThat(passes(filter, "GET", "/api/student-profiles")).isFalse();
       assertThat(passes(filter, "DELETE", "/api/me")).as("only the declared method").isFalse();
-      assertThat(passes(filter, "GET", "/api/me/student-profile/history")).isFalse();
+      assertThat(passes(filter, "GET", "/api/me/home")).as("home needs approval").isFalse();
+      assertThat(passes(filter, "POST", "/api/me/student-profile/correction-requests"))
+          .as("correction requests need approval")
+          .isFalse();
       assertThat(passes(filter, "GET", "/api/anything-new"))
           .as("new endpoints fail closed")
           .isFalse();

@@ -21,10 +21,11 @@ import vn.edu.hust.dmhust.platform.web.ApiErrorResponse;
 /**
  * The pre-approval gate (research B6; AC-S1-F02-013-01). A Student-classified account whose profile
  * is not APPROVED may call only {@code getMe}, {@code getOwnStudentProfile}, {@code
- * submitOwnStudentProfile}, {@code changePassword}, {@code logout} and {@code getCsrfToken};
- * anything else is 403 {@code PROFILE_NOT_APPROVED}. The list is an allowlist, so an endpoint added
- * later is blocked until it is listed. Without a {@link StudentAccessGate} the filter fails closed:
- * every Student is treated as not approved.
+ * getOwnProfileHistory}, {@code submitOwnStudentProfile}, {@code changePassword}, {@code logout}
+ * and {@code getCsrfToken}; reading one's own history is part of viewing one's own profile ({@code
+ * 11-approval-record.md} R-1, S1-F02 T100). Anything else is 403 {@code PROFILE_NOT_APPROVED}. The
+ * list is an allowlist, so an endpoint added later is blocked until it is listed. Without a {@link
+ * StudentAccessGate} the filter fails closed: every Student is treated as not approved.
  */
 // TRACE: US-S1-F02-013 AC-S1-F02-013-01
 public final class PreApprovalAllowlistFilter extends OncePerRequestFilter {
@@ -33,6 +34,7 @@ public final class PreApprovalAllowlistFilter extends OncePerRequestFilter {
       Set.of(
           "GET /api/me",
           "GET /api/me/student-profile",
+          "GET /api/me/student-profile/history",
           "PUT /api/me/student-profile",
           "POST /api/me/password",
           "POST /api/auth/logout",

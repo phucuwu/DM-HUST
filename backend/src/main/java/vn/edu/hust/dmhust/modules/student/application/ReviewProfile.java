@@ -2,9 +2,7 @@ package vn.edu.hust.dmhust.modules.student.application;
 
 import java.time.Clock;
 import java.time.Instant;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -19,8 +17,6 @@ import vn.edu.hust.dmhust.modules.identity.api.Permissions;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileStatus;
 import vn.edu.hust.dmhust.modules.student.infrastructure.persistence.StudentStatements;
 import vn.edu.hust.dmhust.modules.student.infrastructure.persistence.StudentStatements.ProfileRow;
-import vn.edu.hust.dmhust.platform.audit.AuditEntry;
-import vn.edu.hust.dmhust.platform.audit.AuditRecorder;
 
 /**
  * A Housing Manager approves or rejects a PENDING profile (DEC BQ-29b, BQ-29d; research B10). Only
@@ -38,7 +34,7 @@ public class ReviewProfile {
   private final Permissions permissions;
   private final AccountDirectory directory;
   private final StudentStatements statements;
-  private final AuditRecorder audit;
+  private final ProfileAudit audit;
   private final TransactionTemplate transaction;
   private final Clock clock;
 
@@ -48,7 +44,7 @@ public class ReviewProfile {
       Permissions permissions,
       AccountDirectory directory,
       StudentStatements statements,
-      AuditRecorder audit,
+      ProfileAudit audit,
       PlatformTransactionManager transactions,
       Clock clock) {
     this.identity = identity;
@@ -111,19 +107,7 @@ public class ReviewProfile {
           }
           Instant now = clock.instant();
           statements.review(accountId, decision, reviewer.accountId(), reason, now);
-          Map<String, Object> values = new LinkedHashMap<>();
-          values.put("status", decision.name());
-          if (reason != null) {
-            values.put("reason", reason);
-          }
-          audit.record(
-              AuditEntry.byUser(
-                  reviewer.accountId(),
-                  decision == ProfileStatus.APPROVED ? "PROFILE_APPROVED" : "PROFILE_REJECTED",
-                  "STUDENT_PROFILE",
-                  accountId.toString(),
-                  Map.of("status", ProfileStatus.PENDING.name()),
-                  values));
+          audit.reviewed(reviewer.accountId(), accountId, decision, reason);
           return statements.find(accountId).orElseThrow();
         });
     return ProfileView.of(row, directory.emailsOf(List.of(accountId)).get(accountId));

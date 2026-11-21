@@ -2,9 +2,7 @@ package vn.edu.hust.dmhust.modules.student.application;
 
 import java.time.Clock;
 import java.time.Instant;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -14,14 +12,12 @@ import org.springframework.transaction.support.TransactionTemplate;
 import vn.edu.hust.dmhust.modules.identity.api.AccountDirectory;
 import vn.edu.hust.dmhust.modules.identity.api.CurrentAccount;
 import vn.edu.hust.dmhust.modules.identity.api.IdentityQueries;
-import vn.edu.hust.dmhust.modules.student.domain.FullNameSearch;
+import vn.edu.hust.dmhust.modules.student.domain.AccentFolding;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileFieldRules;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileInput;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileStatus;
 import vn.edu.hust.dmhust.modules.student.infrastructure.persistence.StudentStatements;
 import vn.edu.hust.dmhust.modules.student.infrastructure.persistence.StudentStatements.ProfileRow;
-import vn.edu.hust.dmhust.platform.audit.AuditEntry;
-import vn.edu.hust.dmhust.platform.audit.AuditRecorder;
 
 /**
  * A student submits, edits or resubmits their own profile (US-S1-F02-013; DEC BQ-29e, BQ-29f):
@@ -40,12 +36,10 @@ import vn.edu.hust.dmhust.platform.audit.AuditRecorder;
 @Service
 public class SubmitProfile {
 
-  static final String EVENT = "PROFILE_SUBMITTED";
-
   private final IdentityQueries identity;
   private final AccountDirectory directory;
   private final StudentStatements statements;
-  private final AuditRecorder audit;
+  private final ProfileAudit audit;
   private final TransactionTemplate transaction;
   private final Clock clock;
 
@@ -54,7 +48,7 @@ public class SubmitProfile {
       IdentityQueries identity,
       AccountDirectory directory,
       StudentStatements statements,
-      AuditRecorder audit,
+      ProfileAudit audit,
       PlatformTransactionManager transactions,
       Clock clock) {
     this.identity = identity;
@@ -96,8 +90,8 @@ public class SubmitProfile {
     Instant now = clock.instant();
     Optional<ProfileRow> current = statements.lock(id);
     if (current.isEmpty()) {
-      statements.insertPending(id, input, FullNameSearch.of(input.fullName()), now);
-      audited(id, input);
+      statements.insertPending(id, input, AccentFolding.fold(input.fullName()), now);
+      audit.submitted(id, null, null, input);
     } else if (current.get().status() == ProfileStatus.APPROVED) {
       List<String> forbidden =
           ProfileFieldRules.forbiddenChangesAfterApproval(
@@ -105,20 +99,15 @@ public class SubmitProfile {
       if (!forbidden.isEmpty()) {
         throw ProfileErrors.forbidden("After approval only the phone may change: " + forbidden);
       }
-      if (!java.util.Objects.equals(current.get().fields().phone(), input.phone())) {
+      String phone = current.get().fields().phone();
+      if (!java.util.Objects.equals(phone, input.phone())) {
         statements.updatePhone(id, input.phone(), now);
+        audit.phoneUpdated(id, phone, input.phone());
       }
     } else {
-      statements.resubmit(id, input, FullNameSearch.of(input.fullName()), now);
-      audited(id, input);
+      statements.resubmit(id, input, AccentFolding.fold(input.fullName()), now);
+      audit.submitted(id, current.get().fields(), current.get().status(), input);
     }
     return statements.find(id).orElseThrow();
-  }
-
-  private void audited(UUID id, ProfileInput input) {
-    Map<String, Object> values = new LinkedHashMap<>();
-    values.put("status", ProfileStatus.PENDING.name());
-    values.put("studentId", input.studentId());
-    audit.record(AuditEntry.byUser(id, EVENT, "STUDENT_PROFILE", id.toString(), null, values));
   }
 }

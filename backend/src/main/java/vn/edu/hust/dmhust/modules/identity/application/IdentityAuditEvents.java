@@ -27,6 +27,7 @@ public class IdentityAuditEvents {
   public static final String BOOTSTRAP_REJECTED = "BOOTSTRAP_REJECTED";
   public static final String ACCOUNT_SEEDED = "ACCOUNT_SEEDED";
   public static final String ACCOUNT_DEACTIVATED = "ACCOUNT_DEACTIVATED";
+  public static final String ACCOUNT_REACTIVATED = "ACCOUNT_REACTIVATED";
 
   private static final Pattern SECRET_NAME =
       Pattern.compile("password|hash|token|secret", Pattern.CASE_INSENSITIVE);

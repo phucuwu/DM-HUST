@@ -1,6 +1,6 @@
 # Quickstart validation: S1-F03
 
-**Status: NOT RUNNABLE YET.** S1-F03 depends on S1-F02 code (accounts, sessions, the `student` table, `identity.api`), which is not implemented, ERD v1 revision 4 and the new routes are approved (`10-approval-record.md`). Nothing here may be reported as PASS until it has run (Constitution VIII).
+**Status (2026-11-21): automated proof runnable; manual walkthrough NOT TESTED.** S1-F03 is implemented on `feat/s1-f03-student-profiles`. The automated proof below runs locally; the strict gates need the source lock renewed with a PO review reference first. The manual walkthrough has not been run. Nothing here may be reported as PASS until it has run (Constitution VIII).
 
 ## Prerequisites
 
