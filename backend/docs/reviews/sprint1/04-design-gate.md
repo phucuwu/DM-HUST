@@ -34,8 +34,8 @@ Feature IDs follow the candidate baseline. No AC is `ready` yet, so constitution
 | Feature | Design-gate verdict | Blocking items | May proceed now |
 | --- | --- | --- | --- |
 | **S1-F01** Platform foundation (skeleton, module rules, HTTP conventions, soft-delete filter, audit, business calendar) | **OPEN WITH CONDITIONS** | (a) The `audit_event` changeset needs condition C2 (assumption A-5, column lengths). (b) Whether `@Filter` inherits from a `@MappedSuperclass` is UNVERIFIED (DEC §4.8); the plan must keep the explicit per-entity annotation plus the ArchUnit check. (c) FND-32 and FND-39 (P2) are addressed in text only. | `/speckit.specify`, `/speckit.plan`; Maven skeleton, CI, ArchUnit rules, HTTP envelope and error handling, `Clock`. None of these need a business table. |
-| **S1-F02** Google login, local account eligibility, DMS sessions and minimum administrator provisioning ([spec](../../../../specs/002-identity-session/spec.md)) | **BLOCKED** for the session, token and identity schema and the sign-in code | **CF-21 (BA round 5, BQ-20): the BA asks for email and password sign-in with Google as an extra or linked method, reversing Q-01, the owner decision and Constitution III. Not applied; owner confirmation and BQ-25–BQ-30 pending.** FND-37 and FND-38 (P1) need human review (C6). FND-35 (P2) blocks first-sign-in binding, so no provisioned user can sign in until the BA settles BR-AUTH-42/84/92 (BQ-20). Security decisions SD-01 to SD-06 (§5.1) are unapproved. FND-25 (P2) needs the PR-AUTH-01 feature sequence approved (C4; a proposal is in the spec). FND-31 (P2), with OQ-3, affects the last-administrator paths. FND-44 and FND-45 (§3.1). | Spec and plan. No changeset for `refresh_token` until SD-03. |
-| **S1-F03** Student accounts and profiles | **BLOCKED** for the account-creation model, student search fields and profile-edit rules | CF-21: the BA's BQ-20 answer adds self-entered profiles approved by a manager, which changes PR-AUTH-08 manual creation. Missing texts BR-AUTH-147–149, 151–153, 162–174 (BQ-21: "BA vẫn chưa có thông tin"). A-1 and A-4 confirmed (BQ-22). | Spec and plan for deactivation and reactivation |
+| **S1-F02** Registration, password sign-in, profile approval, DMS sessions and minimum administrator provisioning ([spec](../../../../specs/002-identity-session/spec.md), revision 2) | **BLOCKED** for the identity and session schema and the sign-in code | FND-37 and FND-38 (P1) need human review (C6), as do ERD1 revisions 2.1 to 3. Security decisions SD-03 to SD-06 (§5.1) are unapproved; SD-01 and SD-02 wait for Sprint 2 (Google). Constitution amendment 2.0.0 (owner decision BQ-25) needs owner approval by PR. BQ-31 to BQ-35 open. FND-25 needs the sign-in sequence approved (C4; proposal in the spec). FND-44, FND-45 (§3.1). | Spec and plan. No changeset for `refresh_token` until SD-03. |
+| **S1-F03** Student accounts and profiles | **OPEN WITH CONDITIONS** for deactivation and reactivation; **BLOCKED** for profile-edit rules | US-S1-F03-001 (administrator creation) is superseded by self-registration and profile approval in S1-F02 (BQ-26, BQ-29). Missing texts BR-AUTH-147–149, 151–153, 162–174 (BQ-21). | Spec and plan |
 | **S1-F04** Buildings, room types, rooms | **OPEN WITH CONDITIONS** | OQ-1 answered (BQ-18 A): a room in an Inactive building stays Inactive; ERD1 §11 fixed. FND-28 and FND-29 (P1) are addressed in text and need human review (C6). A-2 confirmed (BQ-22b). FND-27, 30 and 40 (P2) are addressed in text. | Spec and plan; schema and code once C6 is met |
 | **S1-F05** Occupancy dashboard and read access | **OPEN WITH CONDITIONS** | Depends on the S1-F04 schema. FND-33 (P2): `room_assignment` exists in Sprint 1 only for reads (the constitution's Principle IV exception). FND-30 (P2) defines "reserved". | Spec and plan |
 
@@ -80,7 +80,7 @@ Raised by the ERD challenge in the S1-F02 spec (2026-11-21, AI review, not appro
 | OQ-1 | May a room in an Inactive building leave Inactive? | **Answered (BQ-18 A): no.** |
 | OQ-2 | Rent for a partial creation month | Sprint 2 billing; nothing in Sprint 1 |
 | OQ-3 | Sprint 1 recovery if the single bootstrap administrator is wrongly bound | **Answered (BQ-19 A): accepted risk AR-5; runbook before any shared deployment.** |
-| CF-21 | Sign-in method: email and password first, Google extra or linked, profile approval (BQ-20) | S1-F02 sign-in, S1-F03 account creation; follow-ups BQ-25–BQ-30 in `ask4.md` |
+| CF-21 | Sign-in method (BQ-20) | **Resolved (BQ-25, owner, 2026-11-21).** Follow-ups BQ-31–BQ-35 open. |
 
 ### 5.1 Security decisions that block sign-in (S1-F02)
 
@@ -88,11 +88,11 @@ The owner confirmed Google OpenID Connect and DMS-issued JWTs, and deferred ever
 
 | ID | Decision | Blocks |
 | --- | --- | --- |
-| SD-01 | Callback route and response mode; `state`, `nonce`, PKCE | AC-S1-F02-002-14; every sign-in endpoint |
-| SD-02 | Post-login redirect policy; registered redirect URIs | AC-S1-F02-002-19 |
-| SD-03 | DMS credential algorithm, keys, claims, lifetime; refresh credential and rotation (FND-24) | AC-S1-F02-003-05; `refresh_token` changeset; credential-issuing code |
+| SD-01 | Callback route and response mode; `state`, `nonce`, PKCE | Google sign-in and linking (Sprint 2); AC-S1-F02-002-14 |
+| SD-02 | Post-login redirect policy for the Google flow | AC-S1-F02-002-19 (Sprint 2) |
+| SD-03 | DMS credential algorithm, keys, claims, lifetime; refresh credential and rotation (FND-24) | AC-S1-F02-003-05; `refresh_token` changeset; credential-issuing code, including password sign-in |
 | SD-04 | Server-side session model for 30-minute inactivity and immediate revocation; background-request marking | Session code for US-S1-F02-003 |
-| SD-05 | Browser credential transport and storage; CSRF; CORS allowlist | AC-S1-F02-003-07, 003-08 |
+| SD-05 | Browser credential transport and storage; CSRF, including sign-in and registration; CORS allowlist | AC-S1-F02-003-07, 003-08 |
 | SD-06 | API and frontend contract: routes, DTOs, error codes, 401/403 bodies | AC-S1-F02-005-07 |
 
 ## 6 Change log
@@ -103,3 +103,4 @@ The owner confirmed Google OpenID Connect and DMS-issued JWTs, and deferred ever
 | 2026-11-21 | S1-F01 specified (`specs/001-platform-foundation/spec.md`). Verdict unchanged: OPEN WITH CONDITIONS. The context and architecture diagrams were re-checked for S1-F01; no new finding (FND-18, 19, 21, 22 restated). |
 | 2026-11-21 | S1-F02 specified (`specs/002-identity-session/spec.md`). Verdict unchanged: BLOCKED for schema and sign-in code. ERD challenge of D-03 (N-/E- IDs assigned in the spec) added FND-44 (P3) and FND-45 (P2). Security decisions SD-01 to SD-06 registered as BLOCKED. AC-S1-F02-002-08 and 003-06 set to `blocked` (FND-37, FND-38 not human-reviewed). |
 | 2026-11-21 | BA round 5 (`ask3.md`) applied. OQ-1 and OQ-3 answered; C2 closed except A-3 (rejected). S1-F04 moved to OPEN WITH CONDITIONS. New conflict CF-21 (BQ-20 reverses the Google-only sign-in): S1-F02 sign-in ACs and S1-F03 creation ACs blocked; not applied pending owner confirmation. |
+| 2026-11-21 | BA round 6 (`ask4.md`) applied. Owner confirmed BQ-25: CF-21 resolved (email and password sign-in, self-registration, Housing Manager profile approval, Google linking in Sprint 2). S1-F02 spec revision 2; ERD1 revision 3; constitution 2.0.0 drafted. US-S1-F03-001 and AC-S1-F03-004-05 superseded. S1-F03 moved to OPEN WITH CONDITIONS for deactivation and reactivation. |

@@ -1,79 +1,77 @@
-# Feature Specification: S1-F02 Google login, local account eligibility, DMS application sessions and minimum administrator provisioning
+# Feature Specification: S1-F02 Registration, password sign-in, profile approval, DMS sessions and minimum administrator provisioning
 
 **Feature Branch**: `docs/sprint1-preflight` (spec directory `specs/002-identity-session`; the registry's `spec_path` already points here)
 
-**Created**: 2026-11-21
+**Created**: 2026-11-21. **Revised**: 2026-11-21 (revision 2, after BA rounds 5 and 6).
 
-**Status**: Draft. ACs are `draft`, `blocked` or `deferred`. **No AC is `ready`**: no human approval reference exists, and the security decisions SD-01 to SD-06 below are unapproved. **Updated 2026-11-21 after BA round 5:** the sign-in method is in conflict (CF-21, see §BA round 5), so every AC that depends on Google-only sign-in is `blocked`.
+**Status**: Draft. ACs are `draft`, `blocked`, `deferred` or `superseded`. **No AC is `ready`**: no human approval reference exists, and the security decisions SD-03 to SD-06 below are unapproved.
 
-**Input**: User description: "Specify feature S1-F02, Google login, local account eligibility, DMS application sessions and minimum administrator provisioning. Trace every statement to PR-AUTH and BR-AUTH IDs."
+**Input**: User description: "Specify feature S1-F02, Google login, local account eligibility, DMS application sessions and minimum administrator provisioning. Trace every statement to PR-AUTH and BR-AUTH IDs." Revised after the owner replaced Google-only sign-in with email and password (BQ-25).
 
 **Governing documents**:
 
-- Constitution 1.0.0: `.specify/memory/constitution.md` (Principle III governs this feature)
-- Design gate: `backend/docs/reviews/sprint1/04-design-gate.md` (S1-F02 row and §7 below)
+- Constitution: `.specify/memory/constitution.md`. Version 1.0.0 is in force; the draft amendment 2.0.0 (Principle III, for this revision) waits for the owner's approval by PR.
+- Design gate: `backend/docs/reviews/sprint1/04-design-gate.md` (S1-F02 row; §3.1; §5.1)
 - Trace registry: `docs/traceability/registry.json`
 
-This spec is the canonical owner of the US and AC wording below. BR and PR wording stays in the original BA file, cited here by ID only.
+This spec is the canonical owner of the US and AC wording below. BR and PR wording stays in the original BA file, cited by ID only.
 
 **Abbreviations used for sources** (all paths repository-relative):
 
 | Short name | Path |
 | --- | --- |
-| AUTH | `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (v0.3, "Draft, pending BA review"; owner-endorsed as the authoritative Auth source) |
+| AUTH | `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (v0.3, "Draft, pending BA review") |
 | BAREADME | `backend/docs/ba/README.md` §Confirmed decisions (owner, 2026-11-11) |
 | MATRIX | `backend/docs/ba/access-control-matrix.md` (owner-approved) |
 | APISPEC | `backend/docs/conventions/api-specification.md` |
 | ARCH | `backend/docs/architecture.md` |
-| DEC | `backend/docs/reviews/sprint1/01-ba-decisions.md` |
+| DEC | `backend/docs/reviews/sprint1/01-ba-decisions.md` (rounds 1–6) |
 | AUDIT | `backend/docs/reviews/sprint1/01-diagram-audit.md` |
-| ERD1 | `backend/docs/design/erd-v1.md` (revision 2.1, draft) |
+| ERD1 | `backend/docs/design/erd-v1.md` (revision 3, draft) |
 | CSV | `backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv` |
 
 ## Source and design gate
 
-**Source discovery.** The Auth source was located through `backend/docs/reviews/sprint1/00-source-inventory.md` (SRC-06). There is no root `docs/` copy and no `docs/spec-kit-inputs/`. The applicable confirmed-decisions README is BAREADME (SRC-02, tier T1). WBS rows come from the committed CSV: `2,1.06,` (in scope) and `2,2.03,` (boundary only).
+**Source discovery.** The Auth source was located through `backend/docs/reviews/sprint1/00-source-inventory.md` (SRC-06). There is no root `docs/` copy and no `docs/spec-kit-inputs/`. WBS rows come from the committed CSV: `2,1.06,` (in scope), `2,1.07,` (student profiles) and `2,2.03,` (boundary).
 
-**Repository state.** No backend code exists (`00-source-inventory.md` §1.1). `backend/docs/auth/README.md` and ARCH describe Auth stub classes (`LoginStubService.java` and others) and bootstrap security code. **None of them exist.** This spec does not claim, keep or rename any stub; every behavior below is new.
+**Repository state.** No backend code exists (`00-source-inventory.md` §1.1). `backend/docs/auth/README.md` and ARCH describe Auth stub classes and bootstrap security code. **None of them exist.** This spec does not claim, keep or rename any stub.
 
 **Required gate inputs.**
 
 | Input | State |
 | --- | --- |
 | AUDIT | Present |
-| `02-independent-counter-review.md` | **Absent.** Its role is filled by AUDIT §5 (independent check) and §11 (re-check of ERD1 revision 2). Revision 2.1 has **not** been re-checked. |
+| `02-independent-counter-review.md` | **Absent.** Its role is filled by AUDIT §5 and §11. ERD1 revisions 2.1 to 3 have **not** been re-checked independently. |
 | `03-design-decisions.md` | **Absent.** Its role is filled by DEC. |
-| Gate verdict for S1-F02 | `04-design-gate.md` §2: **BLOCKED** for the session, token and identity schema and for the sign-in code. Spec and plan may proceed. |
+| Gate verdict for S1-F02 | `04-design-gate.md` §2: **BLOCKED** for the identity and session schema and the sign-in code. Spec and plan may proceed. |
 
-**P0 and P1 findings affecting this feature.** No P0 exists. The P1 findings are **not approved or resolved**: each is "addressed in text" by AI self-review plus a same-family check, which keeps it open (audit condition C6).
+**P0 and P1 findings.** No P0 exists. FND-37 and FND-38 (P1) are "addressed in text" by AI self-review plus a same-family check, which keeps them open (condition C6). AC-S1-F02-011-09 and AC-S1-F02-003-06 are `blocked` by them. FND-06 (P1, the legacy ERD does not make the Google subject unique) applies only to Google linking, which is now Sprint 2.
 
-| Finding | Subject | Effect in this spec |
+### Decision history that shapes this revision
+
+| Round | Decision | Effect |
 | --- | --- | --- |
-| FND-37 | A session created for an account deactivated during sign-in | AC-S1-F02-002-08 is `blocked` |
-| FND-38 | Optimistic `version` on session and token tables undoes revocation | AC-S1-F02-003-06 is `blocked` |
-| FND-06 | Legacy ERD D-03 does not make the Google subject unique | Legacy ERD rejected as a schema source; the requirement itself is BR-AUTH-05 (AC-S1-F02-002-06) |
+| 1 (Q-01, Q-02) | Google-only sign-in, binding by email at first sign-in | **Superseded** by round 6 |
+| 5 (BQ-20) | The BA rejected the premise of the binding question and asked for email and password sign-in, a personal Google account as an extra or linked method, and manager-approved student profiles (conflict CF-21) | Resolved in round 6 |
+| 6 (BQ-25) | **The owner confirmed the BQ-20 model** ("A. Chấp nhận cách mới", "Chủ dự án") | Replaces the 2026-11-11 identity-provider decision and Q-01 |
+| 6 (BQ-26) | Students **register themselves** with email and password; administrators do not pre-create student accounts | Replaces PR-AUTH-08 Method A |
+| 6 (BQ-27) | Password policy, change, administrator reset, lockout; session rules unchanged | US-S1-F02-011, 012 |
+| 6 (BQ-28) | Google is linked later from a signed-in session; any Google email; no unlinking | US-S1-F02-014 (Sprint 2); AR-1 retired |
+| 6 (BQ-29) | Profile approval for Student accounts only, by a Housing Manager; before approval only own profile, password change and logout | US-S1-F02-013 |
+| 6 (BQ-29g) | Profile approval replaces the identity check at check-in | AC-S1-F02-007-04 superseded |
+| 6 (BQ-30) | Sprint 1: password sign-in, change, administrator reset, profile approval, sessions. Sprint 2: Google linking and sign-in, reset by email | US-S1-F02-002, 014 deferred |
+| 6 (BQ-23, BQ-24) | Staff seeds stay; Staff provisioning is Sprint 2. The last-administrator race moves here from S1-F03 | AC-S1-F02-007-01 deferred; AC-S1-F03-004-05 superseded |
 
-The audit prompts were already run (AUDIT §1–§11). The remaining step, a human review, cannot be done by an AI. The affected work therefore stays BLOCKED rather than re-running the audit.
+**Auth v0.3 is not yet revised.** BR-AUTH-01, 05, 42, 46, 73, 78, 79, 80, 84, 90, 91, 92, 94 and 138 assume SSO-only sign-in or administrator provisioning of students. They are `disputed` in the registry until the BA revises Auth v0.3. ACs below cite them only where the rule still holds in substance, and new behavior is cited to its DEC decision (basis DECISION). No BR ID is invented.
 
-**Source conflicts recorded, not resolved here.**
+**Source conflicts.**
 
-| ID | Conflict | Sources | Handling |
-| --- | --- | --- | --- |
-| CF-F02-1 | The brief and APISPEC TD-021 require resolving the account by issuer plus stable subject, "not by email alone", and BR-AUTH-42, 84 and 92 require a **verified SSO identity at provisioning**. The BA instead decided that administrators provision by email and DMS binds (`iss`, `sub`) at the user's first sign-in (accepted risk AR-1). | AUTH §4.6, §8.5, §9.9; APISPEC §8.1 step 4; DEC Q-02, BQ-01, BQ-16, §5 AR-1; Constitution III exception | Recorded as FND-35, sent to the BA as BQ-20 (`ask3.md`). **Superseded by CF-21:** the BA rejected the premise and asked for email and password sign-in (§BA round 5). After binding, (`iss`, `sub`) is the only key (AC-S1-F02-002-16). The first-binding AC is `blocked`. |
-| CF-F02-2 | The brief asks for a minimal administrator workflow that provisions Student **and Staff** accounts. The BA placed Staff provisioning (PR-AUTH-03) and role management (PR-AUTH-06) in Sprint 2 and seeds Sprint 1 staff in development profiles only. | DEC Q-05, BQ-10, §7; AR-3 | Student manual provisioning is in S1-F03 (US-S1-F03-001). Staff provisioning stays `deferred` (AC-S1-F02-007-01). Owner decision D-6. |
-| CF-F02-3 | WBS 1.06 says "change password" and "Passwords hashed"; WBS 2.03 says "password change works" | CSV `2,1.06,`, `2,2.03,`; DEC Q-01; AUTH BR-AUTH-78, 79 | Superseded by DEC-01: no local password anywhere (AC-S1-F02-002-10) |
-
-### BA round 5 (2026-11-21): effect on this spec
-
-Answers are recorded verbatim in DEC §2.3.
-
-- **BQ-20 → conflict CF-21 (DEC §5.1).** The BA rejected the premise of CF-F02-1. The BA wants **email and password as the main sign-in method**, a personal Google account only as an additional method or linked later, and a "verification" step in which the user fills in a student-profile form after the first sign-in and a manager approves it before the user gets further permission. This contradicts Q-01, the owner decision of 2026-11-11, Auth v0.3 (BR-AUTH-01, 46, 73, 78, 79; PR-AUTH-08) and Constitution Principle III. It is **not applied**. Until the owner confirms it and BQ-25–BQ-30 (`ask4.md`) are answered:
-  - AC-S1-F02-001-04, 002-01, 002-05, 002-07, 002-09 and 002-10 are `blocked` by CF-21;
-  - the Google-response checks (002-04, 002-11 to 002-19), session rules (US-S1-F02-003), authorization (US-S1-F02-005), account invariants (US-S1-F02-006) and last-administrator rules (US-S1-F02-008) do not depend on the sign-in method and stay as written;
-  - if CF-21 is confirmed, this spec gains password sign-in, password change, Google linking and profile-approval stories, and AC-S1-F02-002-10 is superseded.
-- **BQ-19 → A.** Accepted risk AR-5. AC-S1-F02-008-03 is now `deferred`: a runbook is due before any shared deployment.
-- **BQ-22.** A-5 is confirmed. A-3 is rejected: the name shown for an account is the person's full name, never a nickname.
-- **BQ-18 → A** (S1-F04 only). OQ-1 is closed.
+| ID | Conflict | Handling |
+| --- | --- | --- |
+| CF-F02-1 | Verified SSO identity at provisioning (BR-AUTH-42, 84, 92) against binding at first sign-in (FND-35) | **Resolved** by BQ-25 and BQ-28: there is no SSO identity at provisioning; identity verification is profile approval. AC-S1-F02-001-04 and 002-05 are `superseded`. |
+| CF-F02-2 | The brief asked for minimal Staff provisioning in Sprint 1 | **Resolved** by BQ-23 A: development seeds in Sprint 1; PR-AUTH-03 in Sprint 2, required before any shared deployment. |
+| CF-F02-3 | WBS 1.06 "change password", "Passwords hashed"; WBS 2.03 "password change works" | **Reversed** by BQ-25: these clauses are now in scope (US-S1-F02-011, 012). AC-S1-F02-002-10 is `superseded`. |
+| CF-21 | Google-only sign-in against email and password | **Resolved** by the owner (BQ-25). Constitution amendment 2.0.0 drafted. |
 
 ### Adversarial check of the account-management ERD
 
@@ -103,195 +101,297 @@ Answers are recorded verbatim in DEC §2.3.
 | E-11 | STUDENT_IMPORT_BATCH → STUDENT_IMPORT_ERROR "contains" | one to zero-or-many |
 | E-12 | STUDENT_IMPORT_BATCH → AUDIT_EVENT "referenced by" | zero-or-one to zero-or-many |
 
-ERD1 relationships used below: "holds" (USER_ACCOUNT–ACCOUNT_ROLE), "granted as" (ROLE–ACCOUNT_ROLE), "has bindings" (USER_ACCOUNT–ACCOUNT_IDENTITY), "opens" (USER_ACCOUNT–DMS_SESSION), "issues" (DMS_SESSION–REFRESH_TOKEN), "initial admin" (USER_ACCOUNT–SYSTEM_BOOTSTRAP), "student profile" (USER_ACCOUNT–STUDENT).
+Conceptual notation is not a physical schema. A crow's-foot "UK" or an entity box does not by itself fix a column, an index or a lock. ERD1 §7 and §11 state the physical rules; they are a draft pending C6.
 
-Conceptual notation is not a physical schema. A crow's-foot "UK" or an entity box does not by itself fix a column, an index or a lock. ERD1 §7 and §11 state the physical rules; they are a draft pending C2 and C6.
-
-| # | Topic | D-03 walk | Counterexample | ERD1 | Verdict |
+| # | Topic | D-03 walk | Counterexample | ERD1 revision 3 | Verdict |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Student or Staff classification | N-01 `account_type` is an unconstrained string. E-05 and E-04 put no classification guard on N-05. E-09 lets any account hold a STUDENT row. | A Student account holds HOUSING_MANAGER through N-05, or a Staff account gets an N-08 row. BR-AUTH-53, 60 and 61 are broken with nothing structural to stop it (FND-08, FND-09). | `account_role` composite foreign keys on (`account_id`, `classification`) and (`role_code`, `classification`); `student.classification = 'STUDENT'` | **D-03 fails. ERD1 passes on paper** (C6 pending). AC-S1-F02-006-01. |
-| 2 | Uniqueness of the external identity | N-01 `sso_subject` has no UK; only the email is UK (FND-06, P1). | Two accounts carry the same subject. Sign-in resolves an arbitrary one, possibly mixing a Student with a Staff account. | `account_identity` partial unique (`iss`, `sub`) where ACTIVE; at most one ACTIVE row per account | **D-03 fails. ERD1 passes on paper.** AC-S1-F02-002-06, 002-16. |
-| 3 | Verified identity at provisioning | N-01 `sso_verified_at` assumes the identity is verified **before** the account is used, which matches BR-AUTH-42, 84 and 92. | Under AR-1 nothing is verified at provisioning, so `sso_verified_at` would be NULL or misleading for every account. | `account_identity.bound_at` records the first-sign-in binding instead | **Conflict CF-F02-1 / FND-35, now CF-21.** Neither diagram decides it. If CF-21 is confirmed, N-01 also needs a password credential, and BQ-28 decides when a Google identity is linked. AC-S1-F02-001-04 and 002-05 are `blocked`. |
-| 4 | Role-assignment history and revocation semantics | N-05 keeps history through `assigned_at` and `revoked_at`, but has no uniqueness rule. | Two live N-05 rows for one role; or a query that forgets `revoked_at IS NULL` keeps a revoked role effective. A role revoked and re-granted leaves no way to tell which row is current. | `account_role` primary key (`account_id`, `role_code`). A revocation deletes the row. History lives only in `audit_event` old and new values (BR-AUTH-35). | **New finding FND-44 (P3).** ERD1's choice removes the "forgotten filter" class of bug. The price: "who held System Administrator on date X" can only be answered by replaying audit. Nothing in Sprint 1 changes roles (AC-S1-F02-004-03), so it blocks nothing now. |
-| 5 | Role-permission many-to-many and revocation | E-01 and E-02 make permissions runtime data, with no revocation timestamp on N-04. | A role or permission is removed while a still-valid DMS access credential carries the old role or permission as a claim. The holder keeps acting with the revoked right until the credential expires. | No PERMISSION or ROLE_PERMISSION tables; the role-to-permission map lives in code (ERD1 §9). Sessions are revoked on deactivation and role change. | **New finding FND-45 (P2).** Neither diagram says where authorization reads roles from. Requirement: DMS records are the only authority for roles; credential claims never are (AC-S1-F02-002-17). The claim content is part of SD-03. |
-| 6 | Session identity | E-03 to N-06 gives a per-session row. N-01 `auth_version` allows a global "revoke everything" counter. | If logout were done only by bumping `auth_version`, it would end **all** sessions, against BR-AUTH-23. If done by `expires_at` alone with no server-side check, logout would not take effect until expiry, against BR-AUTH-12 and 14. | `dms_session` row per session; per-request check of revoked, idle and account Active (ERD1 §11) | **Pass**, provided every request is checked server-side (AC-S1-F02-003-09). |
-| 7 | Refresh token | E-10 to N-07 is drawn as if decided. | Adopting N-07 because it is drawn would fix a token lifecycle that the owner deferred (BAREADME: "token delivery/storage, revocation mechanisms … are deferred"). | `refresh_token`, from DEC Q-03 (BA level only; owner sign-off UNVERIFIED, FND-24) | **PROVISIONAL.** No changeset for `refresh_token` and no refresh endpoint until SD-03 is approved. AC-S1-F02-003-05 is `blocked`. |
-| 8 | Actorless initial bootstrap audit | E-07 is zero-or-one at USER_ACCOUNT, verified in a crop (AUDIT R-01). The bootstrap has no completion marker (FND-10). | A repeat bootstrap cannot be detected reliably without a marker. A NOT NULL actor would force a fake self-reference. | `system_bootstrap` single row; `audit_event.actor_type = BOOTSTRAP` with a CHECK tying `actor_account_id` to `actor_type = USER` (FND-32 addressed) | **D-03 partial; ERD1 passes on paper.** AC-S1-F02-001-01, 001-02, 009-01. |
-| 9 | Import-error retention | E-11 to N-10 with `created_at` lets a 90-day purge be derived. N-09 has no "errors expired" state (FND-11). | After the purge, Import History cannot say whether errors expired or never existed (BR-AUTH-137). | Not in ERD1 (Sprint 2, ERD v2) | **Out of Sprint 1.** AC-S1-F02-007-03 is `deferred`. |
-| 10 | Atomic last-administrator protection | Not expressible in any ERD. D-03 shows nothing. | Two administrators deactivate each other at the same moment. Each check sees another Active administrator, and both commit (BR-AUTH-67). | ERD1 §11: lock the `role` row SYSTEM_ADMINISTRATOR, then the account row; READ COMMITTED; fresh count after locking | **Design text only** (FND-31 partial, OQ-3 open). AC-S1-F02-008-02. |
-| 11 | Microsoft-era attribute | N-01 `sso_tenant_id` | — | Absent | Legacy (FND-14). Not adopted. |
+| 1 | Student or Staff classification | N-01 `account_type` is unconstrained. E-05 and E-04 put no classification guard on N-05. E-09 lets any account hold a STUDENT row. | A self-registered account receives HOUSING_MANAGER through N-05, or a Staff account gets an N-08 row (FND-08, FND-09). | Composite foreign keys on `account_role`; `student.classification = 'STUDENT'`; registration always creates STUDENT (§12) | **D-03 fails. ERD1 passes on paper** (C6). AC-S1-F02-006-01, 010-04. |
+| 2 | Password credential | N-01 has **no password column**. D-03 was drawn for SSO-only sign-in. | Using D-03 leaves nowhere to store a hash, a failure count or a forced-change flag. | `password_hash`, `failed_login_count`, `locked_until`, `must_change_password`, `password_changed_at` | **D-03 is obsolete for this model.** US-S1-F02-011, 012. |
+| 3 | Identity verification | N-01 `sso_verified_at` assumes verification of an SSO identity before use (BR-AUTH-42, 84, 92). N-08 has no state. | Under BQ-29, verification means a Housing Manager approves the profile. D-03 cannot tell a pending profile from an approved one, so a student would get full access at once. | `student.profile_status` PENDING, APPROVED, REJECTED, with reviewer and reason | **D-03 fails. ERD1 passes on paper.** US-S1-F02-013. |
+| 4 | Uniqueness of a linked Google identity (Sprint 2) | N-01 `sso_subject` has no UK (FND-06, P1). | Two accounts share one Google subject; a Google sign-in resolves an arbitrary one. | `account_identity` unique (`iss`, `sub`) and unique `account_id`; rows never updated (no unlinking) | **D-03 fails. ERD1 passes on paper.** AC-S1-F02-002-06, 014-01. |
+| 5 | Role-assignment history and revocation | N-05 keeps `assigned_at` and `revoked_at` but has no uniqueness rule. | Two live N-05 rows for one role, or a query that forgets `revoked_at IS NULL` and keeps a revoked role effective. | `account_role` primary key (`account_id`, `role_code`); revocation deletes the row; history only in `audit_event` (BR-AUTH-35) | **FND-44 (P3).** No Sprint 1 path changes roles (AC-S1-F02-004-03). |
+| 6 | Role-permission map and revocation | E-01, E-02 make permissions runtime data with no revocation time on N-04. | A revoked role stays usable while a credential that carries it as a claim is still valid. | No PERMISSION tables; map in code (ERD1 §9) | **FND-45 (P2).** DMS records are the only authority for roles (AC-S1-F02-005-01, 006-01); claim content is SD-03. |
+| 7 | Session identity | E-03 to N-06 gives a per-session row; N-01 `auth_version` allows a global revoke counter. | Logout by bumping `auth_version` ends **all** sessions (against BR-AUTH-23); logout by expiry alone does not take effect until expiry (against BR-AUTH-12, 14). | `dms_session` per session, checked on every request | **Pass**, provided every request is checked server-side (AC-S1-F02-003-09). |
+| 8 | Refresh token | E-10 to N-07 is drawn as if decided. | Adopting N-07 because it is drawn fixes a lifecycle the owner deferred. | `refresh_token` (DEC Q-03; owner sign-off UNVERIFIED, FND-24) | **PROVISIONAL** until SD-03. AC-S1-F02-003-05 is `blocked`. |
+| 9 | Actorless bootstrap and anonymous registration audit | E-07 is zero-or-one at USER_ACCOUNT (AUDIT R-01). No bootstrap marker (FND-10). | A NOT NULL actor forces a fake self-reference for bootstrap; a registration has no signed-in actor either. | `system_bootstrap`; `audit_event.actor_type` BOOTSTRAP, SEED, SYSTEM, USER with a CHECK (FND-32) | **ERD1 passes on paper.** AC-S1-F02-001-01, 009-01. |
+| 10 | Import-error retention | E-11 to N-10; N-09 has no "errors expired" state (FND-11). | Import History cannot say whether errors expired or never existed (BR-AUTH-137). | Not in ERD1 | **Out of Sprint 1; fate open (BQ-34).** AC-S1-F02-007-03. |
+| 11 | Atomic last-administrator protection | Not expressible in any ERD. | Two administrators deactivate each other at the same moment and both commit (BR-AUTH-67). | ERD1 §11 lock order; READ COMMITTED; fresh count | **Design text only** (FND-31). AC-S1-F02-008-02. |
+| 12 | Login lockout under concurrency | Not in D-03. | Ten parallel wrong passwords each read count 4 and each write 5, so the lock arrives late or never. | One conditional increment that returns the new count (ERD1 §11) | **ERD1 passes on paper.** AC-S1-F02-011-05. |
 
-**Gate ID.** Every verdict above is registered in `04-design-gate.md` (S1-F02 row; findings FND-44 and FND-45; security decisions SD-01 to SD-06).
+**Gate ID.** These verdicts are registered in `04-design-gate.md` (S1-F02 row; FND-44, FND-45; SD-01 to SD-06).
 
 ### Security decisions that block executable sign-in
 
-The owner confirmed the provider (Google OpenID Connect) and that DMS issues its own JWT (BAREADME). The owner explicitly **deferred** everything below. DEC §3–§4.1 holds BA-delegated **proposals** for each item. Under Constitution III these become binding only when the owner approves them. **They are BLOCKED, not approved.** Approving the provider choice does not approve any of them.
+DEC §3–§4.1 holds BA-delegated **proposals**. Under the constitution they become binding only when the owner approves them. **They are BLOCKED, not approved.** The owner's choice of password sign-in (BQ-25) approves none of them.
 
 | ID | Decision needed | Proposal on file (not approved) | Blocks |
 | --- | --- | --- | --- |
-| SD-01 | Google callback route and response mode; `state`, `nonce` and PKCE; where the authorization request is kept during the exchange | DEC §4.1 "Sign-in"; §3.1 items 1–3 | AC-S1-F02-002-14; every sign-in endpoint |
-| SD-02 | Redirect policy: which post-login destinations are allowed; registered redirect URIs per environment | DEC §4.1 (configured frontend base URL only); §3.3 | AC-S1-F02-002-19 |
-| SD-03 | DMS credential: signing algorithm and allowlist, key storage and rotation, key identifier, claims, access lifetime; whether a refresh credential exists and how it rotates and is revoked | DEC Q-03, §4.1 "Access JWT", "Refresh"; ERD1 §11 | AC-S1-F02-003-05; the `refresh_token` changeset; every credential-issuing endpoint |
-| SD-04 | Session model that meets the 30-minute inactivity rule with immediate revocation: server-side session check per request; how a client marks a request as background | DEC §4.1 "DMS session record", "Per-request check"; BQ-02 | Implementation of US-S1-F02-003. The business ACs stay `draft`, but no session code is written before SD-04. |
-| SD-05 | Browser transport and storage of credentials; CSRF protection; CORS allowlist | DEC Q-03, §3.2, §3.3 | AC-S1-F02-003-07, 003-08 |
-| SD-06 | API and frontend contract: routes, request and response DTOs, error codes, 401 and 403 bodies, confirmation-screen data | DEC Q-16 (agree with frontend); the route proposals below | AC-S1-F02-005-07 |
+| SD-01 | Google callback route and response mode; `state`, `nonce`, PKCE | DEC §4.1 "Sign-in" | Google sign-in and linking (Sprint 2); AC-S1-F02-002-14 |
+| SD-02 | Post-login redirect policy for the Google flow | DEC §4.1 | AC-S1-F02-002-19 (Sprint 2) |
+| SD-03 | DMS credential: algorithm and allowlist, key storage and rotation, claims, access lifetime; refresh credential and its rotation and revocation | DEC Q-03, §4.1 "Access JWT", "Refresh"; ERD1 §11 | AC-S1-F02-003-05; the `refresh_token` changeset; every credential-issuing endpoint, including password sign-in |
+| SD-04 | Server-side session model for the 30-minute rule with immediate revocation; marking background requests | DEC §4.1; BQ-02 | Session code for US-S1-F02-003 |
+| SD-05 | Browser transport and storage of credentials; CSRF, including for the sign-in and registration requests; CORS allowlist | DEC Q-03, §3.2, §3.3 | AC-S1-F02-003-07, 003-08 |
+| SD-06 | API and frontend contract: routes, DTOs, error codes, 401 and 403 bodies | DEC Q-16; route proposals below | AC-S1-F02-005-07 |
 
-**Rejected interpretation.** A purely stateless JWT, where logout only deletes the client's copy and the server accepts the credential until it expires, does **not** satisfy BR-AUTH-12, 14, 16, 26 or 31. Any SD-03 or SD-04 proposal must pass AC-S1-F02-003-09 and AC-S1-F02-003-01.
+**Rejected interpretation.** A purely stateless JWT, where logout only deletes the client's copy and the server accepts the credential until it expires, does **not** satisfy BR-AUTH-12, 14, 16, 26 or 31, nor BQ-27b (sign out other sessions on password change). Any SD-03 or SD-04 proposal must pass AC-S1-F02-003-09 and AC-S1-F02-012-01.
 
 ### Feature-level sign-in sequence (proposal for condition C4)
 
-This replaces diagrams D-11 and D-12 (FND-25) as the reference for implementation **once a human approves it**. It is business-level: every mechanism step names the SD item that decides it.
+Business-level; every mechanism step names the SD item that decides it. It supersedes diagrams D-11 and D-12 (FND-25) once a human approves it.
 
-1. The user chooses Sign in. DMS starts a Google OpenID Connect authorization request (SD-01).
-2. Google authenticates the user, or the user cancels, or Google is unavailable.
-   - Cancel → back to the login page; no session (AC-S1-F02-002-15).
-   - Unavailable → error message; no session; existing sessions unaffected (AC-S1-F02-002-09).
-3. DMS validates the response: issuer, audience, signature, expiry and request integrity (AC-S1-F02-002-04, 002-11 to 002-14). Any failure → reject; no session.
-4. DMS resolves the local account:
-   - by (`iss`, `sub`) if a binding exists (AC-S1-F02-002-16);
-   - otherwise by the first-binding rule, **blocked** by FND-35 (AC-S1-F02-002-05).
-   - No account → deny; nothing is created (AC-S1-F02-002-02).
-5. DMS re-reads the account: it must be Active and hold at least one valid role (AC-S1-F02-002-03, 002-08).
-6. DMS creates a server-side session and issues its own credential (SD-03, SD-04). It never forwards or accepts the Google token as a DMS credential (AC-S1-F02-002-18).
-7. DMS redirects to the configured frontend only (SD-02, AC-S1-F02-002-19).
+1. **Register** (students only): email and password → Student account, Active, Student role, profile not submitted (US-S1-F02-010).
+2. **Sign in**: email and password. Unknown email and wrong password get the same answer; five consecutive failures lock password sign-in for 15 minutes (US-S1-F02-011).
+3. DMS checks the account is Active and holds a valid role, then creates a server-side session and issues its own credential (SD-03, SD-04).
+4. If the password is temporary (bootstrap or administrator reset), the user may only change it or sign out (AC-S1-F02-011-07).
+5. A student whose profile is not APPROVED may only view, edit and submit their own profile, change the password and sign out (US-S1-F02-013).
+6. A Housing Manager approves the profile; the student's full Student permissions apply from the next request.
+7. Sprint 2: the signed-in user links a Google account and may then sign in with Google (US-S1-F02-014, 002).
 
 ### User-facing routes: contract proposals only
 
-These come from DEC §4.1 and are **not agreed with the frontend** (SD-06). The plan must not treat them as fixed.
+Not agreed with the frontend (SD-06). The plan must not treat them as fixed.
 
 | Purpose | Proposed route | Status |
 | --- | --- | --- |
-| Start Google sign-in (top-level navigation) | `GET /oauth2/authorization/google` | PROPOSAL |
-| Google callback | `GET /login/oauth2/code/google` | PROPOSAL |
-| Confirm or decline the first binding | `POST` route to be named | PROPOSAL, blocked by FND-35 |
+| Register a student account | `POST /api/auth/register` | PROPOSAL |
+| Sign in with email and password | `POST /api/auth/login` | PROPOSAL |
 | Log out of the current session | `POST /api/auth/logout` → 204 | PROPOSAL |
+| Change own password | `POST /api/me/password` | PROPOSAL |
+| Administrator reset to a temporary password | `POST /api/admin/accounts/{accountId}/password-reset` | PROPOSAL |
+| Current account, roles and profile state | `GET /api/me` | PROPOSAL |
+| View, edit and submit own student profile | `GET`, `PUT /api/me/student-profile` | PROPOSAL |
+| List pending profiles; approve; reject | `GET /api/student-profiles?status=PENDING`; `POST …/{accountId}/approve`; `POST …/{accountId}/reject` | PROPOSAL |
 | Refresh the DMS credential | `POST /api/auth/refresh` | PROPOSAL, blocked by SD-03 |
-| Current account and roles, for the role-based home (WBS 1.06) | `GET /api/me` | PROPOSAL (new in this spec) |
+| Google linking and sign-in | Sprint 2 | — |
 
 ## User Scenarios & Testing *(mandatory)*
 
-Personas: **Student**; **Staff** (Housing Manager, Accommodation Staff, Finance Staff, Maintenance Staff); **System Administrator**; **Technical Operator** (AUTH §1.3); **Security reviewer**; **Developer** (seed data). Test-only fixtures may create states that no Sprint 1 operation can reach, such as two System Administrators. Every such case says so.
+Personas: **Prospective student** (not yet registered); **Student**; **Staff** (Housing Manager, Accommodation Staff, Finance Staff, Maintenance Staff); **System Administrator**; **Technical Operator** (AUTH §1.3); **Security reviewer**; **Developer** (seed data). Test-only fixtures may create states that no Sprint 1 operation can reach, such as two System Administrators. Every such case says so. All time-dependent cases use the injectable clock of S1-F01.
 
-### US-S1-F02-002 - Sign in with Google to a pre-provisioned account (Priority: P1)
+### US-S1-F02-010 - Student self-registration (Priority: P1)
 
-A student or staff member who already has a DMS account signs in with Google and lands on the home view for their role. A person with no DMS account, an Inactive account or no valid role gets no access, even when Google accepts them.
+A student creates their own DMS account with an email address and a password, without waiting for an administrator.
 
-**Why this priority**: Without it nobody can use DMS, and it is the main security boundary. Sources: PR-AUTH-01 (AUTH §2); BR-AUTH-01–06, 73, 76, 78–82, 87–89; WBS 1.06 ("role-based home").
+**Why this priority**: It is the only way a student account comes into existence (BQ-26). Sources: DEC BQ-26, BQ-27a, §4.10; BR-AUTH-58, 61, 93, 96, 141, 143–146.
 
-**Independent Test**: With a Google test identity bound to an Active Student account, sign in and call the current-account route. Repeat with an unknown identity, an Inactive account and each tampered response; none may yield a session.
+**Independent Test**: Register with a fresh email; register again with the same email in another case; register with weak passwords and with forged fields; check accounts, roles and audit rows.
 
 **Acceptance Scenarios**:
 
-##### AC-S1-F02-002-01 (positive · BR, **blocked** by CF-21)
+##### AC-S1-F02-010-01 (positive · DECISION)
 
-**Given** an Active account that holds at least one valid role and has an ACTIVE Google binding, **When** the user signs in through Google, **Then**:
+**Given** no account uses email E, **When** a person registers with E and a password that meets the policy, **Then**:
 
-- a new DMS session is created for that account;
-- DMS issues its own credential for that session (delivery per SD-03 and SD-05);
-- the user is redirected to the configured frontend;
-- the permissions of the session are those of the account's DMS roles.
+- one account is created, classified Student, Active, holding only the Student role;
+- its profile is not submitted, so it has only the pre-approval permissions (AC-S1-F02-013-01);
+- the password is stored only as a one-way hash;
+- the registration is audited.
 
-(PR-AUTH-01 main flow steps 7–13; BR-AUTH-01, 03, 46, 73)
+(DEC BQ-26; BR-AUTH-58, 61, 93, 96)
 
-*Blocked:* CF-21 changes the main sign-in method and adds profile approval before a student gets permissions.
+##### AC-S1-F02-010-02 (negative · BR)
 
-##### AC-S1-F02-002-02 (negative · BR)
+**Given** an account, Active or Inactive, with email `a@x.com`, **When** someone registers with ` A@X.com `, **Then** registration is rejected and no account is created or changed. The database also refuses a direct insert that differs only in case. (BR-AUTH-143, 144, 145, 146)
 
-**Given** no DMS account matches the Google identity, **When** sign-in completes at Google, **Then** access is denied, and no account, binding or session is created. This holds whatever the user's university affiliation or Google domain. (BR-AUTH-02, 87, 88, 89; AUTH §2.4 "Local account does not exist")
+##### AC-S1-F02-010-03 (negative · DECISION)
 
-##### AC-S1-F02-002-03 (negative · BR)
+**Given** a registration, **When** the password has fewer than 8 or more than 64 characters, or is on the common-password list, **Then** registration is rejected. A password without upper case, digits or symbols but of valid length is accepted. (DEC BQ-27a)
 
-Two separate cases, each with a bound Google identity:
+##### AC-S1-F02-010-04 (negative · BR)
 
-- **Given** the account is Inactive, **When** the user signs in, **Then** access is denied and no session is created. The account stays Inactive. (BR-AUTH-03, 27; AUTH §2.6 "No local account is automatically created or reactivated")
+**Given** a registration request, **When** it tries to set the classification, a role, the account status or the profile-approval state, **Then** the request is rejected with an error and nothing is created. A self-registered account is never Staff. (BR-AUTH-58, 60; DEC BQ-26)
+
+##### AC-S1-F02-010-05 (negative · BR)
+
+**Given** a registration with a missing or malformed email or a missing password, **When** it is submitted, **Then** it is rejected and nothing is created. (BR-AUTH-141)
+
+##### AC-S1-F02-010-06 (security · DECISION, **blocked** by BQ-31)
+
+**Given** a registration, **When** its email belongs to a domain outside an allowed list, **Then** the expected behavior is undefined until the BA decides whether anyone may register or only certain email domains (BQ-31).
+
+##### AC-S1-F02-010-07 (security · DECISION, **blocked** by BQ-32)
+
+**Given** Sprint 1 has no email verification, **When** someone registers with another person's email, **Then** the procedure that lets the real owner recover that email is undefined until BQ-32 is answered. Email uniqueness covers Inactive accounts (BR-AUTH-144), so deactivating the impostor alone does not free the email.
+
+##### AC-S1-F02-010-08 (security · DECISION, **blocked** by BQ-35)
+
+**Given** an email already in use, **When** someone tries to register with it, **Then** the wording of the rejection, and whether it reveals that the email is taken, is undefined until BQ-35 is answered.
+
+##### AC-S1-F02-010-09 (positive · DECISION)
+
+**Given** a successful registration, **When** it completes, **Then** no session is opened; the person signs in with the new credentials. (DEC §4.10)
+
+---
+
+### US-S1-F02-011 - Sign in with email and password (Priority: P1)
+
+A registered user signs in with their email and password and reaches the home view for their role. Guessing is slowed down, and nobody can learn from the answers which emails have accounts.
+
+**Why this priority**: The main sign-in method (BQ-25). Sources: DEC BQ-25, BQ-27d, §4.10; WBS 1.06 ("Login", "Passwords hashed"); BR-AUTH-03, 27, 87.
+
+**Independent Test**: Sign in with a correct password, a wrong one, an unknown email, an Inactive account and a role-less account; fail five times in a row and move the clock.
+
+**Acceptance Scenarios**:
+
+##### AC-S1-F02-011-01 (positive · DECISION)
+
+**Given** an Active account holding a valid role, **When** the user signs in with its email (any letter case, surrounding spaces trimmed) and the correct password, **Then** a new DMS session is created, DMS issues its own credential for it (SD-03, SD-05), and the session's permissions are those of the account's DMS roles and, for a student, its profile state. (DEC BQ-25; BR-AUTH-03, 87)
+
+##### AC-S1-F02-011-02 (negative · DECISION)
+
+**Given** an unknown email, or a known email with a wrong password, **When** the user signs in, **Then** no session is created, and both cases return the same status code and the same body. (DEC BQ-27d)
+
+##### AC-S1-F02-011-03 (negative · BR)
+
+Two separate cases, each with the correct password:
+
+- **Given** the account is Inactive, **When** the user signs in, **Then** access is denied, no session is created and the account stays Inactive. (BR-AUTH-27)
 - **Given** the account is Active but holds no valid role, **When** the user signs in, **Then** access is denied and no session is created. (BR-AUTH-03; AUTH §2.4 "Local account has no valid assigned role")
 
-##### AC-S1-F02-002-04 (security · BR)
+##### AC-S1-F02-011-04 (boundary · DECISION)
 
-**Given** a Google authentication result that is expired, or an authorization code that is invalid or already used, **When** the callback is processed, **Then** sign-in is rejected and no session is created. (BR-AUTH-06, 76)
+**Given** an account with four consecutive failed sign-ins, **When** the fifth fails at time T, **Then**:
 
-##### AC-S1-F02-002-05 (positive · DECISION, **blocked** by FND-35 and CF-21)
+- sign-in with the **correct** password is refused at T+14:59 with the same generic response;
+- it succeeds at T+15:01;
+- a successful sign-in resets the failure count, so four more failures do not lock.
 
-**Given** a provisioned account with no Google binding, whose login email equals the Google account's verified email (case-insensitive), **When** the user confirms "this is me" on the first-sign-in screen, **Then** the (`iss`, `sub`) binding is written atomically and audited, and a session opens. When the user declines, nothing is bound, the decline is audited, and the user is signed out.
+(DEC BQ-27d)
 
-*Blocked:* BR-AUTH-05, 42, 84 and 92 require a verified identity at provisioning; the BA decision binds at first sign-in (CF-F02-1). Sources: DEC BQ-01, BQ-16, §4.1.
+##### AC-S1-F02-011-05 (concurrency · DECISION)
 
-##### AC-S1-F02-002-06 (negative · BR)
+**Given** an account with no failures, **When** ten wrong-password attempts arrive in parallel, **Then** the account is locked, and no sign-in with the correct password succeeds until 15 minutes after the fifth failure is recorded. (DEC BQ-27d; ERD1 §11 "Password sign-in failure")
 
-**Given** a Google identity (`iss`, `sub`) already bound to another account, Active or Inactive, **When** a second account would bind it, **Then** the binding is refused and both accounts are unchanged. (BR-AUTH-05, 72)
+##### AC-S1-F02-011-06 (security · WBS)
 
-##### AC-S1-F02-002-07 (negative · DECISION, **blocked** by CF-21)
+**Given** any account, **When** the database, logs, audit rows and every API response are inspected, **Then** the password appears only as a salted, adaptive one-way hash in the account record, and the hash itself is never returned by any API. (CSV `2,1.06,` "Passwords hashed"; DEC §4.10)
 
-**Given** the Google response reports `email_verified=false`, **When** a first binding is attempted, **Then** nothing is bound and access is denied. (DEC §4.1) *Blocked:* under CF-21 a Google account may instead be linked from a signed-in session (BQ-28).
+##### AC-S1-F02-011-07 (security · DECISION)
 
-##### AC-S1-F02-002-08 (concurrency · BR, **blocked** by FND-37 and C6)
+**Given** an account whose password is temporary (bootstrap or administrator reset), **When** it signs in, **Then** every operation except changing the password and logging out returns 403 until the password is changed. (DEC BQ-27c)
 
-**Given** a sign-in, or a first-sign-in confirmation, is in progress after the account was read as Active, **When** a System Administrator deactivates the account and commits first, **Then**:
+##### AC-S1-F02-011-08 (negative · DECISION)
 
-- no session usable on the Inactive account results;
-- the first API call with any credential from that sign-in returns 401.
+**Given** a locked account, **When** an unknown email is also tried, **Then** both answers are identical, so the lock does not reveal that the account exists. (DEC BQ-27d)
 
-The test pauses sign-in after the account read, deactivates, then resumes. (BR-AUTH-26, 27; AUDIT FND-37)
+##### AC-S1-F02-011-09 (concurrency · BR, **blocked** by FND-37 and C6)
 
-##### AC-S1-F02-002-09 (negative · BR, **blocked** by CF-21)
+**Given** a sign-in has read the account as Active, **When** a System Administrator deactivates the account and commits first, **Then** no usable session results, and the first API call with any credential from that sign-in returns 401. The test pauses sign-in after the account read, deactivates, then resumes. Supersedes AC-S1-F02-002-08. (BR-AUTH-26, 27; AUDIT FND-37)
 
-**Given** Google sign-in is unavailable, **When** a user tries to sign in, **Then** an appropriate error is shown and no session is created. **And** existing DMS sessions keep working, subject to the normal logout, expiry and deactivation rules. (BR-AUTH-80, 81, 82) *Blocked:* with password sign-in, a Google outage would not block every new sign-in (CF-21).
+---
 
-##### AC-S1-F02-002-10 (security · BR, **blocked** by CF-21)
+### US-S1-F02-012 - Password change and administrator reset (Priority: P1)
 
-**Given** the DMS API and its OpenAPI document, **When** they are inspected, **Then** no local username/password login, password change, password reset or password fallback exists. The WBS 1.06 clauses "change password" and "Passwords hashed" are superseded by DEC Q-01. (BR-AUTH-78, 79) *Blocked:* the BA's BQ-20 answer asks for email and password sign-in, which reverses Q-01 (CF-21).
+A user changes their own password, and a System Administrator can give a user who forgot theirs a temporary password.
 
-##### AC-S1-F02-002-11 (security · BR)
+**Why this priority**: WBS 1.06 "change password"; Sprint 1 has no email reset (BQ-27c). Sources: DEC BQ-27b, BQ-27c, §4.10.
 
-**Given** an otherwise valid ID token whose issuer is not Google's (`https://accounts.google.com` or `accounts.google.com`), **When** the callback is processed, **Then** sign-in is rejected and no session is created. A token from a different issuer with the same `sub` as a bound account is never matched to that account. (BR-AUTH-06; APISPEC §8.1 step 3)
+**Independent Test**: Change a password with two sessions open; reset one as an administrator; try both as an unauthorized user.
 
-##### AC-S1-F02-002-12 (security · BR)
+**Acceptance Scenarios**:
 
-**Given** an ID token issued by Google for a different OAuth client (wrong audience), **When** the callback is processed, **Then** sign-in is rejected and no session is created. (BR-AUTH-06; APISPEC §8.1 step 3)
+##### AC-S1-F02-012-01 (positive · DECISION)
 
-##### AC-S1-F02-002-13 (security · BR)
+**Given** a signed-in user with sessions A (current) and B, **When** they change the password giving the correct current password and a valid new one, **Then** the new password works, the old one does not, session B is rejected on its next request, session A keeps working, and the change is audited. (DEC BQ-27b)
 
-**Given** an ID token with an invalid signature, or signed by a key that Google did not publish, **When** the callback is processed, **Then** sign-in is rejected and no session is created. (BR-AUTH-06; APISPEC §8.1 step 3)
+##### AC-S1-F02-012-02 (negative · DECISION)
 
-##### AC-S1-F02-002-14 (security · DECISION, **blocked** by SD-01)
+**Given** a signed-in user, **When** they give a wrong current password, **Then** the change is rejected, nothing changes and no session is revoked. (DEC BQ-27b)
 
-**Given** a callback whose `state` is missing, does not match, or has already been used, or whose `nonce` or PKCE verifier does not match the request DMS started, **When** it is processed, **Then** sign-in is rejected and no session is created. (BR-AUTH-06; APISPEC §8.1 "CSRF/state protection, PKCE applicability" listed as open)
+##### AC-S1-F02-012-03 (negative · DECISION)
 
-##### AC-S1-F02-002-15 (negative · BR)
+**Given** a signed-in user, **When** the new password breaks the policy of AC-S1-F02-010-03, **Then** the change is rejected and nothing changes. (DEC BQ-27a)
 
-**Given** the user cancels at Google, so the callback carries an error instead of a code, **When** it is processed, **Then** the user returns to the login page, no session is created and no account is changed. (AUTH §2.4 "User cancels SSO authentication"; BR-AUTH-76)
+##### AC-S1-F02-012-04 (positive · DECISION)
 
-##### AC-S1-F02-002-16 (security · BR)
+**Given** a System Administrator and a target account with open sessions, **When** the administrator resets the target's password, **Then**:
 
-**Given** account A is bound to (`iss`, `sub1`), **When** a different Google account (`iss`, `sub2`) signs in with the same verified email as A's login email, **Then** access is denied, A's binding is unchanged, and no second binding is created. Email is never the key once an account is bound. (BR-AUTH-05, 154, 155; APISPEC §8.1 step 4)
+- DMS generates a temporary password and shows it once to the administrator;
+- every session of the target is revoked;
+- the target must change the password at its next sign-in (AC-S1-F02-011-07);
+- the reset is audited without the password.
 
-##### AC-S1-F02-002-17 (security · BR)
+(DEC BQ-27c, §4.10)
 
-**Given** a Google response carrying claims such as `hd`, group, role or email domain, **When** a session is created, **Then** the session's permissions equal exactly the account's DMS-assigned roles. No role is added, removed or inferred from provider claims. Authorization decisions read DMS records, not role claims inside a credential. (BR-AUTH-02, 49; ARCH §HTTP and security; FND-45)
+##### AC-S1-F02-012-05 (security · DECISION)
 
-##### AC-S1-F02-002-18 (security · DECISION)
+**Given** an account that is not a System Administrator, **When** it calls the reset operation for any account, **Then** 403. No operation lets anyone read an existing password. (DEC BQ-27c)
 
-**Given** a valid Google ID token or Google access token, **When** it is presented to any `/api` route as the request credential, **Then** the response is 401. Only a DMS-issued credential authenticates API requests. (APISPEC §8.1 step 6, TD-021)
+##### AC-S1-F02-012-06 (deferred)
 
-##### AC-S1-F02-002-19 (security · DECISION, **blocked** by SD-02)
+**Given** a user who forgot the password, **When** they request a reset by email, **Then** a single-use, expiring reset link is sent. *Deferred:* Sprint 2 (BQ-27c, BQ-30); needs an email service.
 
-**Given** a sign-in started with a caller-supplied redirect target (absolute URL, other host or scheme-relative path), **When** sign-in succeeds, **Then** DMS redirects only to the configured frontend base URL, never to the supplied target. (DEC §4.1 "Sign-in")
+---
+
+### US-S1-F02-013 - Student profile submission and Housing Manager approval (Priority: P1)
+
+After registering, a student fills in their profile. A Housing Manager checks it and approves or rejects it. Until approval, the student can do nothing else in DMS.
+
+**Why this priority**: This is the identity verification the BA asked for (BQ-20, BQ-29); it replaces administrator provisioning and the check-in identity check. Sources: DEC BQ-29a–g, §4.10; BR-AUTH-142, 158, 159; AUTH §10.4; WBS 1.07.
+
+**Independent Test**: Register, sign in, try a forbidden call, submit a profile, reject it, resubmit, approve it, then repeat the forbidden call and an edit of the Student ID.
+
+**Acceptance Scenarios**:
+
+##### AC-S1-F02-013-01 (security · DECISION)
+
+**Given** a signed-in student whose profile is not submitted, PENDING or REJECTED, **When** they call anything other than viewing, editing or submitting their own profile, changing their password or logging out, **Then** 403. (DEC BQ-29c)
+
+##### AC-S1-F02-013-02 (positive · DECISION)
+
+**Given** a student without an approved profile, **When** they submit Student ID and full name (required) and optionally phone, faculty, academic program, enrollment status and gender, **Then** the profile is saved as PENDING with its submission time, and the submission is audited. (DEC BQ-29e, §4.10)
+
+##### AC-S1-F02-013-03 (negative · BR)
+
+**Given** another student's profile that is PENDING or APPROVED with Student ID S, **When** a student submits S, **Then** the submission is rejected and nothing changes. A REJECTED profile does not reserve its Student ID. (BR-AUTH-142; DEC §4.10)
+
+##### AC-S1-F02-013-04 (negative · DECISION)
+
+**Given** a profile submission, **When** a required field is missing, a field exceeds its agreed length (A-5), or the enrollment status or gender is outside the agreed values (A-4), **Then** it is rejected and identifies each invalid field. (DEC BQ-22d, BQ-22e)
+
+##### AC-S1-F02-013-05 (positive · DECISION)
+
+**Given** a PENDING profile, **When** a Housing Manager approves it, **Then** it becomes APPROVED with reviewer and time recorded, the approval is audited, and the student's next request has full Student permissions without signing in again. (DEC BQ-29b, §4.10)
+
+##### AC-S1-F02-013-06 (negative · DECISION)
+
+**Given** a PENDING profile, **When** a Housing Manager rejects it without a reason, **Then** the rejection is refused. **When** they reject it with a reason, **Then** it becomes REJECTED, the student sees the reason, and the student may edit and resubmit, which makes it PENDING again, with no limit on attempts. (DEC BQ-29d)
+
+##### AC-S1-F02-013-07 (security · DECISION)
+
+**Given** an account holding no Housing Manager role (System Administrator, Accommodation Staff, Finance Staff, Maintenance Staff or Student), **When** it approves or rejects a profile, **Then** 403. (DEC BQ-29b; MATRIX "System Administrator does not automatically inherit")
+
+##### AC-S1-F02-013-08 (negative · BR)
+
+**Given** an APPROVED profile, **When** the student changes anything but the phone number, **Then** the request is rejected and the profile is unchanged; a phone change is saved. **And** no normal operation, by anyone, changes an approved Student ID. (BR-AUTH-158, 159; DEC BQ-29f; AUTH §10.4)
+
+##### AC-S1-F02-013-09 (concurrency · DECISION)
+
+**Given** a Housing Manager opened version V of a PENDING profile, **When** the student edits it (version V+1) before the approval is sent, **Then** the approval of V is refused as stale, and the profile stays PENDING. (DEC §4.10)
+
+##### AC-S1-F02-013-10 (positive · DECISION)
+
+**Given** a Staff account, **When** it signs in, **Then** it is never subject to profile approval. (DEC BQ-29a)
+
+##### AC-S1-F02-013-11 (positive · DECISION)
+
+**Given** a Housing Manager, **When** they open the review list, **Then** they see the PENDING profiles, oldest submission first, paginated, and can open each one. Other roles get 403. (DEC BQ-29b; APISPEC §7)
 
 ---
 
 ### US-S1-F02-003 - Session lifetime and logout (Priority: P1)
 
-A signed-in user stays signed in while they are actively using DMS and is signed out after 30 minutes without meaningful activity. Logging out ends only the session in that browser, never the Google session and never the user's other sessions.
+A signed-in user stays signed in while they are actively using DMS and is signed out after 30 minutes without meaningful activity. Logging out ends only the session in that browser.
 
-**Why this priority**: These are explicit BA rules (PR-AUTH-02, AUTH §3.5), and they are where a careless token design fails silently. Sources: BR-AUTH-12–24, 75; DEC BQ-02.
+**Why this priority**: Explicit BA rules (PR-AUTH-02, AUTH §3.5), unchanged by round 6 (BQ-27e). Sources: BR-AUTH-12–24, 75; DEC BQ-02.
 
-**Independent Test**: With an injectable clock, open two sessions, advance time, make requests, log out of one, and check every acceptance and rejection.
+**Independent Test**: With the injectable clock, open two sessions, advance time, make requests, log out of one, and check every acceptance and rejection.
 
 **Acceptance Scenarios**:
 
 ##### AC-S1-F02-003-01 (boundary · BR)
 
-**Given** a session whose last meaningful activity was at time T on the injectable clock, **When** a request arrives at T+29:59, **Then** it is accepted. **When** a request arrives at T+30:01 with no activity in between, **Then** it returns 401, and the session can never be used again; the user must sign in anew. Expiry does not touch the Google session. (BR-AUTH-16, 18, 19, 20, 75)
+**Given** a session whose last meaningful activity was at time T on the injectable clock, **When** a request arrives at T+29:59, **Then** it is accepted. **When** a request arrives at T+30:01 with no activity in between, **Then** it returns 401, and the session can never be used again; the user must sign in anew. (BR-AUTH-16, 18, 19, 20, 75)
 
 ##### AC-S1-F02-003-02 (negative · DECISION)
 
@@ -309,7 +409,7 @@ A signed-in user stays signed in while they are actively using DMS and is signed
 - A is rejected on every later request;
 - B still works;
 - the account, its roles and its records are unchanged;
-- DMS makes no call that ends the Google session.
+- DMS makes no call that ends a linked Google session.
 
 (BR-AUTH-12, 13, 14, 15, 23)
 
@@ -323,7 +423,7 @@ A signed-in user stays signed in while they are actively using DMS and is signed
 
 ##### AC-S1-F02-003-07 (security · DECISION, **blocked** by SD-05)
 
-**Given** a credential-bearing state-changing request (POST, PUT, PATCH or DELETE) without a valid CSRF token, **When** it is received, **Then** it is rejected with 403. The Google callback still succeeds. (DEC Q-03, §3.2)
+**Given** a credential-bearing state-changing request (POST, PUT, PATCH or DELETE) without a valid CSRF token, **When** it is received, **Then** it is rejected with 403. The protection also covers sign-in and registration requests as SD-05 decides. (DEC Q-03, §3.2)
 
 ##### AC-S1-F02-003-08 (security · DECISION, **blocked** by SD-05)
 
@@ -331,29 +431,29 @@ A signed-in user stays signed in while they are actively using DMS and is signed
 
 ##### AC-S1-F02-003-09 (security · BR)
 
-**Given** a user logged out of session A, **When** a credential of A that has not yet reached its own expiry time is presented, **Then** the response is 401. Logout takes effect on the very next request; it does not wait for credential expiry. (BR-AUTH-12, 14; rejected stateless interpretation above)
+**Given** a user logged out of session A, **When** a credential of A that has not yet reached its own expiry time is presented, **Then** the response is 401. Logout takes effect on the very next request. (BR-AUTH-12, 14)
 
 ##### AC-S1-F02-003-10 (negative · BR)
 
-**Given** the session's invalidation cannot be recorded (for example, the database is unavailable), **When** the user logs out, **Then** DMS does not report a successful logout, and the session is not treated as ended by the client-facing response. (AUTH §3.4 "Session invalidation fails"; BR-AUTH-12)
+**Given** the session's invalidation cannot be recorded (for example, the database is unavailable), **When** the user logs out, **Then** DMS does not report a successful logout. (AUTH §3.4 "Session invalidation fails"; BR-AUTH-12)
 
 ##### AC-S1-F02-003-11 (negative · BR)
 
-**Given** a session that has already expired or been invalidated, **When** the user logs out or calls a protected route with it, **Then** the user is treated as unauthenticated (401 or the login page), and the session is never restored. (AUTH §3.4; BR-AUTH-14, 19)
+**Given** a session that has already expired or been invalidated, **When** the user logs out or calls a protected route with it, **Then** the user is treated as unauthenticated (401), and the session is never restored. (AUTH §3.4; BR-AUTH-14, 19)
 
 ##### AC-S1-F02-003-12 (boundary · BR)
 
-**Given** a session with meaningful activity at least every 29 minutes, **When** 12 hours of simulated time pass, **Then** it is still valid. No absolute session lifetime is imposed. (AUTH §3.5 "No absolute maximum session lifetime is currently required."; BR-AUTH-17; GAP-AUTH-06 accepted provisional risk)
+**Given** a session with meaningful activity at least every 29 minutes, **When** 12 hours of simulated time pass, **Then** it is still valid. No absolute session lifetime is imposed. (AUTH §3.5 "No absolute maximum session lifetime is currently required."; BR-AUTH-17; GAP-AUTH-06)
 
 ---
 
 ### US-S1-F02-001 - Initial System Administrator bootstrap (Priority: P1)
 
-A technical operator sets one environment variable before the first start, and DMS creates exactly one initial System Administrator, through a controlled, audited, non-public procedure that can never run again.
+A technical operator sets environment variables before the first start, and DMS creates exactly one initial System Administrator, through a controlled, audited, non-public procedure that can never run again.
 
-**Why this priority**: Without an administrator no other account can be provisioned. Sources: PR-AUTH-07 (AUTH §8); BR-AUTH-83–86; DEC Q-04, §4.5.
+**Why this priority**: Without an administrator nobody can reset passwords or manage accounts. Sources: PR-AUTH-07 (AUTH §8); BR-AUTH-83, 85, 86; DEC Q-04, §4.5, §4.10.
 
-**Independent Test**: Start against an empty database with the variable set; restart with it set again; start two instances at once. Check accounts, the bootstrap marker and audit rows.
+**Independent Test**: Start against an empty database with the variables set; restart with them set again; start two instances at once; start after a student has registered with the same email.
 
 **Acceptance Scenarios**:
 
@@ -361,7 +461,7 @@ A technical operator sets one environment variable before the first start, and D
 
 **Given** an empty database and `DMS_BOOTSTRAP_ADMIN_EMAIL` set, **When** the application starts, **Then**:
 
-- exactly one Active Staff account with the System Administrator role exists;
+- exactly one Active Staff account with the System Administrator role exists, with the credential of AC-S1-F02-001-07;
 - bootstrap is marked complete;
 - a BOOTSTRAP audit event with outcome SUCCESS exists;
 - no session is created.
@@ -370,35 +470,39 @@ A technical operator sets one environment variable before the first start, and D
 
 ##### AC-S1-F02-001-02 (negative · BR)
 
-**Given** bootstrap is complete, **When** the application restarts with the variable set, to the same or a different email, **Then** no account is created or changed, and a REJECTED audit event is recorded even though the attempt failed. (BR-AUTH-85, 86; AUTH §8.4 "Initialization already completed"; FND-39)
+**Given** bootstrap is complete, **When** the application restarts with the variables set, to the same or a different email, **Then** no account is created or changed, and a REJECTED audit event is recorded even though the attempt failed. (BR-AUTH-85, 86; AUTH §8.4 "Initialization already completed"; FND-39)
 
 ##### AC-S1-F02-001-03 (concurrency · BR)
 
-**Given** an empty database, **When** two instances start concurrently with the variable set, **Then** exactly one bootstrap succeeds and exactly one administrator exists. (BR-AUTH-85; ERD1 §11 "PR-AUTH-07 Bootstrap")
+**Given** an empty database, **When** two instances start concurrently with the variables set, **Then** exactly one bootstrap succeeds and exactly one administrator exists. (BR-AUTH-85; ERD1 §11 "PR-AUTH-07 Bootstrap")
 
-##### AC-S1-F02-001-04 (security · BR, **blocked** by FND-35 and CF-21)
+##### AC-S1-F02-001-04 (security · BR, **superseded**)
 
-**Given** the initial administrator is provisioned, **When** BR-AUTH-84's requirement for a verified SSO identity at provisioning is evaluated, **Then** the expected behavior is undefined until the BA reconciles BR-AUTH-84 with binding at first sign-in (CF-F02-1).
+**Given** the initial administrator is provisioned, **When** BR-AUTH-84's requirement for a verified SSO identity at provisioning is evaluated, **Then** the expected behavior was undefined. *Superseded:* there is no SSO identity at provisioning under BQ-25 and BQ-28; the initial credential is AC-S1-F02-001-07.
 
 ##### AC-S1-F02-001-05 (security · BR)
 
 **Given** any profile, **When** the API, the configuration and the startup paths are inspected and exercised, **Then**:
 
-- bootstrap runs only from the start-up environment variable;
+- bootstrap runs only from the start-up environment variables;
 - no HTTP route, request parameter, header, profile flag or default value can create or promote an administrator;
-- with the variable unset on an empty database, no account is created and the absence is logged without inventing a default email.
+- no default email or default password exists; with the variables unset on an empty database, no account is created.
 
 (BR-AUTH-85; AUTH §8.4 "Technical Operator unauthorized"; Constitution III "no backdoor")
 
 ##### AC-S1-F02-001-06 (negative · BR)
 
-**Given** bootstrap is not complete, and `DMS_BOOTSTRAP_ADMIN_EMAIL` equals (case-insensitively) the email of an existing account, **When** the application starts, **Then** bootstrap is rejected, no role is added to the existing account, bootstrap stays incomplete, and a REJECTED audit event is recorded. (AUTH §8.4 "SSO identity already registered"; BR-AUTH-86, 146, 61)
+**Given** bootstrap is not complete, and `DMS_BOOTSTRAP_ADMIN_EMAIL` equals (case-insensitively) the email of an existing account, for example a student who registered first, **When** the application starts, **Then** bootstrap is rejected, no role is added to the existing account, bootstrap stays incomplete, and a REJECTED audit event is recorded. (AUTH §8.4 "SSO identity already registered"; BR-AUTH-86, 146, 61)
+
+##### AC-S1-F02-001-07 (security · DECISION, **blocked** by BQ-33)
+
+**Given** an empty database, **When** bootstrap runs, **Then** the initial administrator's first credential comes from the environment and must be changed at first sign-in (AC-S1-F02-011-07). Missing credential → no administrator is created. *Blocked:* the initial-password mechanism is BQ-33. (DEC §4.10)
 
 ---
 
 ### US-S1-F02-005 - Operation-level and resource-level authorization (Priority: P1)
 
-Every signed-in user can do exactly what their DMS roles allow and see only the records they are entitled to: a student never reaches staff operations or another student's data, and a System Administrator does not inherit housing or accommodation rights.
+Every signed-in user can do exactly what their DMS roles allow and see only the records they are entitled to.
 
 **Why this priority**: WBS 1.06 acceptance ("Student cannot call Admin's APIs or see other students' data") and the owner-approved MATRIX. Sources: BR-AUTH-04, 49, 54; MATRIX; DEC §4.2.
 
@@ -408,7 +512,7 @@ Every signed-in user can do exactly what their DMS roles allow and see only the 
 
 ##### AC-S1-F02-005-01 (security · BR)
 
-**Given** a Student-classified account, **When** it calls any staff or administrator operation, **Then** the response is 403. (BR-AUTH-04; CSV `2,1.06,`)
+**Given** a Student-classified account, approved or not, **When** it calls any staff or administrator operation, **Then** the response is 403. (BR-AUTH-04; CSV `2,1.06,`)
 
 ##### AC-S1-F02-005-02 (security · BR)
 
@@ -436,11 +540,11 @@ Every signed-in user can do exactly what their DMS roles allow and see only the 
 
 ---
 
-### US-S1-F02-006 - Account classification, identity and role invariants (Priority: P1)
+### US-S1-F02-006 - Account classification and role invariants (Priority: P1)
 
-Whatever path creates or changes an account (bootstrap, seed, student creation, later administration), the classification, identity and role rules always hold, so no shortcut can produce an invalid account.
+Whatever path creates or changes an account (registration, bootstrap, seed, later administration), the classification and role rules always hold.
 
-**Why this priority**: These are cross-process rules (AUTH §11.3: "Implementations must enforce the relevant rules regardless of which interface or process triggers the operation"). Sources: BR-AUTH-43, 51, 53, 55, 56, 58–61, 143–146, 154, 155.
+**Why this priority**: Cross-process rules (AUTH §11.3: "Implementations must enforce the relevant rules regardless of which interface or process triggers the operation"). Sources: BR-AUTH-43, 51, 53, 55, 56, 58–61, 143–146, 154–156.
 
 **Independent Test**: Through every Sprint 1 creation path, and directly against the database, attempt each forbidden combination.
 
@@ -448,7 +552,7 @@ Whatever path creates or changes an account (bootstrap, seed, student creation, 
 
 ##### AC-S1-F02-006-01 (negative · BR)
 
-**Given** a Student account, **When** any path (provisioning, seed, fixture) would give it a staff role, or would give a Staff account the Student role, **Then** both the application and the database reject it. (BR-AUTH-53, 55, 60, 61; FND-08)
+**Given** a Student account, **When** any path (registration, seed, fixture) would give it a staff role, or would give a Staff account the Student role, **Then** both the application and the database reject it. (BR-AUTH-53, 55, 60, 61; FND-08)
 
 ##### AC-S1-F02-006-02 (negative · BR)
 
@@ -460,15 +564,15 @@ Whatever path creates or changes an account (bootstrap, seed, student creation, 
 
 ##### AC-S1-F02-006-04 (negative · BR)
 
-**Given** an Inactive account with login email `a@x.com`, **When** bootstrap or the development seed would create an account with ` A@X.com `, **Then** it is rejected, and the database also refuses a direct insert that differs only in case. (BR-AUTH-143, 144, 145, 146. Student creation has its own case in AC-S1-F03-001-04.)
+**Given** an Inactive account with login email `a@x.com`, **When** bootstrap or the development seed would create an account with ` A@X.com `, **Then** it is rejected. Registration has its own case in AC-S1-F02-010-02. (BR-AUTH-143, 144, 145, 146)
 
 ##### AC-S1-F02-006-05 (negative · BR)
 
 **Given** any Sprint 1 creation path, **When** it would create a Staff account with no role, or leave an Active account with no role, **Then** it is rejected. (BR-AUTH-43, 56)
 
-##### AC-S1-F02-006-06 (negative · BR)
+##### AC-S1-F02-006-06 (negative · BR, **deferred**)
 
-**Given** an account with an ACTIVE Google binding, **When** any normal operation (account edit, seed re-run, sign-in with another identity) tries to replace or remove that binding, **Then** it is rejected and the binding is unchanged. Only the approved exceptional procedure (Sprint 2, AC-S1-F02-007-04) may end a binding. (BR-AUTH-154, 155, 156)
+**Given** an account with a linked Google account, **When** any normal operation tries to replace or remove the link, **Then** it is rejected and the link is unchanged. *Deferred:* linking is Sprint 2 (BQ-30). (BR-AUTH-154, 155; DEC BQ-28)
 
 ---
 
@@ -476,7 +580,7 @@ Whatever path creates or changes an account (bootstrap, seed, student creation, 
 
 A System Administrator can never, alone or racing another administrator, leave DMS without an Active System Administrator.
 
-**Why this priority**: BR-AUTH-63–67 are explicit, and a lockout has no in-application recovery in Sprint 1 (OQ-3). In Sprint 1 only one administrator exists, so the race is reachable only with test fixtures. The protection lives in the shared deactivation use case (PR-AUTH-04), which S1-F03 also uses.
+**Why this priority**: BR-AUTH-63–67 are explicit. In Sprint 1 only one administrator exists, so the race is reachable only with test fixtures. The protection lives in the shared deactivation use case (PR-AUTH-04), which S1-F03 also uses. This story owns the race since BQ-24 (AC-S1-F03-004-05 is superseded).
 
 **Independent Test**: With fixtures for one and for two Active administrators, deactivate in sequence and concurrently, many times, and count Active administrators.
 
@@ -488,31 +592,31 @@ A System Administrator can never, alone or racing another administrator, leave D
 
 ##### AC-S1-F02-008-02 (concurrency · BR)
 
-**Given** exactly two Active System Administrators (test fixture), **When** each deactivates the other at the same moment, **Then** exactly one deactivation succeeds, the other is rejected as a conflict, and at least one Active System Administrator remains. The test repeats the race at least 50 times. (BR-AUTH-63, 64, 67; AUTH §5.4 "Concurrent administrative changes"; ERD1 §11; FND-31)
+**Given** exactly two Active System Administrators (test fixture), **When** each deactivates the other at the same moment, **Then** exactly one deactivation succeeds, the other is rejected as a conflict, and at least one Active System Administrator remains. The test repeats the race at least 50 times. Supersedes AC-S1-F03-004-05 (BQ-24). (BR-AUTH-63, 64, 67; ERD1 §11; FND-31)
 
-##### AC-S1-F02-008-03 (security · BR, **deferred**)
+##### AC-S1-F02-008-03 (security · BR, **superseded**)
 
-**Given** the single bootstrap administrator account was bound by the wrong person, **When** the operator recovers it on a shared deployment, **Then** a written operator runbook removes the wrong binding and records who did it, when and why. *Deferred:* BQ-19 answer A, accepted risk AR-5. On localhost in Sprint 1 the recovery is recreating the database; the runbook is due before any shared deployment, which is itself deferred (BQ-14). (BR-AUTH-64, 156; FND-31)
+**Given** the single bootstrap administrator account was bound to the wrong Google identity, **When** the operator recovers it, **Then** a runbook removes the wrong binding. *Superseded:* under BQ-28 there is no binding by email, so a wrong binding cannot happen; AR-5 is retired. A leaked initial password is covered by AC-S1-F02-001-07 and 011-07.
 
 ---
 
 ### US-S1-F02-009 - Security audit of identity events without leaking secrets (Priority: P2)
 
-A security reviewer can reconstruct who was provisioned, bound, denied or revoked, and when, without the audit trail or the logs ever holding a credential.
+A security reviewer can reconstruct who registered, signed in, was locked out, changed or reset a password, was approved or rejected, or was revoked, and when, without the audit trail or the logs ever holding a password or a credential.
 
-**Why this priority**: BR-AUTH-86 requires auditing of bootstrap and repeat attempts. The binding flow is audited by decision (DEC §4.1). The no-leak rule protects every other control. Sources: BR-AUTH-86; DEC §4.1; APISPEC §11.
+**Why this priority**: BR-AUTH-86 requires auditing of bootstrap and repeat attempts; DEC §4.10 lists the new events; the no-leak rule protects every other control. Sources: BR-AUTH-86, 96; DEC §4.10; APISPEC §11.
 
-**Independent Test**: Run the whole S1-F02 test suite with sentinel values for every secret and token, then scan the audit table, the captured logs and every response body.
+**Independent Test**: Run the whole S1-F02 test suite with sentinel values for every password, secret and token, then scan the audit table, the captured logs and every response body.
 
 **Acceptance Scenarios**:
 
 ##### AC-S1-F02-009-01 (positive · BR)
 
-**Given** the operations of this feature (bootstrap success and rejection, seed creation, identity binding and decline, session revocation caused by deactivation), **When** each runs, **Then** one audit event records its actor type (USER, SYSTEM, SEED or BOOTSTRAP), the actor account only when the actor type is USER, the target, the outcome and the time. (BR-AUTH-86; DEC §4.1, §4.5; ERD1 §7 `audit_event`; FND-32)
+**Given** the operations of this feature (bootstrap success and rejection, seed creation, registration, lockout, password change, administrator reset, profile submission, approval and rejection, session revocation caused by deactivation or password change), **When** each runs, **Then** one audit event records its actor type (USER, SYSTEM, SEED or BOOTSTRAP), the actor account only when the actor type is USER, the target, the outcome and the time. (BR-AUTH-86, 96; DEC §4.10; ERD1 §7 `audit_event`; FND-32)
 
 ##### AC-S1-F02-009-02 (security · TECHNICAL)
 
-**Given** sentinel values for the Google client secret, authorization code, ID token, PKCE verifier, DMS credential, refresh credential and signing key, **When** the full test suite runs, **Then** none of these values appears in any audit row, captured log line (at every level enabled in `local` and `default`) or response body. (APISPEC §11 "Do not log OAuth client secrets, DMS tokens, signing keys or database passwords.")
+**Given** sentinel values for user passwords, temporary passwords, password hashes, DMS credentials, refresh credentials, the signing key and the bootstrap password, **When** the full test suite runs, **Then** none of these values appears in any audit row, captured log line (at every level enabled in `local` and `default`) or response body, except the one-time display of a temporary password to the administrator who reset it. (APISPEC §11 "Do not log OAuth client secrets, DMS tokens, signing keys or database passwords.")
 
 ---
 
@@ -520,7 +624,7 @@ A security reviewer can reconstruct who was provisioned, bound, denied or revoke
 
 A developer running locally gets ready-made Housing Manager and Accommodation Staff accounts for demos. Production never receives them, and seeding can never change an existing account.
 
-**Why this priority**: The BA chose seeds over Staff provisioning for Sprint 1 (DEC Q-05, BQ-10). The seed is an accepted bypass of BR-AUTH-41 (AR-3), so its limits must be tested.
+**Why this priority**: The BA kept seeds for Sprint 1 (DEC Q-05, BQ-10, BQ-23). The seed is an accepted bypass of BR-AUTH-41 (AR-3), so its limits must be tested.
 
 **Independent Test**: Start under `local` with the seed variables, then under `default` with the same variables, and restart each.
 
@@ -528,7 +632,7 @@ A developer running locally gets ready-made Housing Manager and Accommodation St
 
 ##### AC-S1-F02-004-01 (positive · DECISION)
 
-**Given** the `local` or `shared-dev` profile and the seed variables, **When** the application starts, **Then** the Housing Manager and Accommodation Staff accounts exist, Active and with their roles, and each creation is audited as SEED. (DEC BQ-10, §4.5)
+**Given** the `local` or `shared-dev` profile and the seed variables (emails, full names and passwords), **When** the application starts, **Then** the Housing Manager and Accommodation Staff accounts exist, Active, with their roles and the given passwords, and each creation is audited as SEED. (DEC BQ-10, BQ-23, §4.5)
 
 ##### AC-S1-F02-004-02 (security · DECISION)
 
@@ -536,19 +640,127 @@ A developer running locally gets ready-made Housing Manager and Accommodation St
 
 ##### AC-S1-F02-004-03 (negative · BR)
 
-**Given** a seeded account already exists, **When** the application restarts with the same email but different seed roles, **Then** the account's roles, classification and binding are unchanged, and no duplicate is created. No Sprint 1 path changes the roles of an existing account. (BR-AUTH-51, 59, 30; AC-S1-F02-007-05)
+**Given** a seeded account already exists, **When** the application restarts with the same email but different seed roles or password, **Then** the account's roles, classification and password are unchanged, and no duplicate is created. No Sprint 1 path changes the roles of an existing account. (BR-AUTH-51, 59, 30; AC-S1-F02-007-05)
+
+---
+
+### US-S1-F02-002 - Sign in with a linked Google account (Priority: P3, Sprint 2)
+
+From Sprint 2, a user who has linked a personal Google account can sign in with it instead of the password. A Google account that is not linked gets no access and creates nothing.
+
+**Why this priority**: Sprint 2 (BQ-30). The Google-response checks are kept so the Sprint 2 work starts from tested requirements. Sources: PR-AUTH-01 (AUTH §2) where it still applies; BR-AUTH-02, 06, 72, 76, 88, 89; APISPEC §8.1; DEC BQ-28.
+
+**Acceptance Scenarios**:
+
+##### AC-S1-F02-002-01 (positive · BR, **deferred**)
+
+**Given** an Active account that holds a valid role and has a linked Google account, **When** the user signs in through Google, **Then** a new DMS session is created, DMS issues its own credential, and the session's permissions are those of the account's DMS roles and profile state. *Deferred:* Sprint 2 (BQ-30). (PR-AUTH-01 main flow steps 7–13; BR-AUTH-01, 03, 46, 73)
+
+##### AC-S1-F02-002-02 (negative · BR, **deferred**)
+
+**Given** no DMS account is linked to the Google identity, **When** sign-in completes at Google, **Then** access is denied, and no account, link or session is created, even if the Google email equals an account's email. *Deferred:* Sprint 2. (BR-AUTH-02, 87, 88, 89)
+
+##### AC-S1-F02-002-03 (negative · BR, **deferred**)
+
+**Given** a linked account that is Inactive, or Active with no valid role, **When** the user signs in with Google, **Then** access is denied and no session is created. *Deferred:* Sprint 2. (BR-AUTH-03, 27)
+
+##### AC-S1-F02-002-04 (security · BR, **deferred**)
+
+**Given** a Google authentication result that is expired, or an authorization code that is invalid or already used, **When** the callback is processed, **Then** sign-in is rejected and no session is created. *Deferred:* Sprint 2. (BR-AUTH-06, 76)
+
+##### AC-S1-F02-002-05 (positive · DECISION, **superseded**)
+
+First-sign-in binding of a provisioned account by matching email, with a confirmation screen. *Superseded:* BQ-28 links Google only from a signed-in session (AC-S1-F02-014-01); BQ-16 is superseded.
+
+##### AC-S1-F02-002-06 (negative · BR, **deferred**)
+
+**Given** a Google identity (`iss`, `sub`) already linked to another account, Active or Inactive, **When** a second account tries to link it, **Then** the link is refused and both accounts are unchanged. *Deferred:* Sprint 2. (BR-AUTH-72)
+
+##### AC-S1-F02-002-07 (negative · DECISION, **superseded**)
+
+Binding refused when Google reports `email_verified=false`. *Superseded:* linking no longer uses the email (BQ-28).
+
+##### AC-S1-F02-002-08 (concurrency · BR, **superseded**)
+
+Sign-in racing deactivation. *Superseded by AC-S1-F02-011-09*, which states the same rule for every sign-in method in Sprint 1.
+
+##### AC-S1-F02-002-09 (negative · BR, **superseded**)
+
+Google outage blocks every new sign-in. *Superseded by AC-S1-F02-002-20:* with password sign-in, a Google outage blocks only Google sign-in.
+
+##### AC-S1-F02-002-10 (security · BR, **superseded**)
+
+No local password of any kind. *Superseded:* the owner chose email and password sign-in (BQ-25); see US-S1-F02-011 and 012.
+
+##### AC-S1-F02-002-11 (security · BR, **deferred**)
+
+**Given** an otherwise valid ID token whose issuer is not Google's (`https://accounts.google.com` or `accounts.google.com`), **When** the callback is processed, **Then** sign-in is rejected and no session is created. A token from a different issuer with the same `sub` as a linked account is never matched to that account. *Deferred:* Sprint 2. (BR-AUTH-06; APISPEC §8.1 step 3)
+
+##### AC-S1-F02-002-12 (security · BR, **deferred**)
+
+**Given** an ID token issued by Google for a different OAuth client (wrong audience), **When** the callback is processed, **Then** sign-in is rejected and no session is created. *Deferred:* Sprint 2. (BR-AUTH-06; APISPEC §8.1 step 3)
+
+##### AC-S1-F02-002-13 (security · BR, **deferred**)
+
+**Given** an ID token with an invalid signature, or signed by a key that Google did not publish, **When** the callback is processed, **Then** sign-in is rejected and no session is created. *Deferred:* Sprint 2. (BR-AUTH-06; APISPEC §8.1 step 3)
+
+##### AC-S1-F02-002-14 (security · DECISION, **deferred**)
+
+**Given** a callback whose `state` is missing, does not match, or has already been used, or whose `nonce` or PKCE verifier does not match the request DMS started, **When** it is processed, **Then** sign-in is rejected and no session is created. *Deferred:* Sprint 2, and still needs SD-01. (BR-AUTH-06; APISPEC §8.1 "CSRF/state protection, PKCE applicability")
+
+##### AC-S1-F02-002-15 (negative · BR, **deferred**)
+
+**Given** the user cancels at Google, **When** the callback carries an error instead of a code, **Then** the user returns to the sign-in page, no session is created and no account is changed. *Deferred:* Sprint 2. (AUTH §2.4 "User cancels SSO authentication"; BR-AUTH-76)
+
+##### AC-S1-F02-002-16 (security · BR, **deferred**)
+
+**Given** account A is linked to (`iss`, `sub1`), **When** a different Google account (`iss`, `sub2`) with the same email signs in, **Then** access is denied and A's link is unchanged. Email is never a key. *Deferred:* Sprint 2. (BR-AUTH-154, 155; APISPEC §8.1 step 4)
+
+##### AC-S1-F02-002-17 (security · BR, **deferred**)
+
+**Given** a Google response carrying claims such as `hd`, group, role or email domain, **When** a session is created, **Then** the session's permissions equal exactly the account's DMS roles; nothing is inferred from provider claims. *Deferred:* Sprint 2. (BR-AUTH-02, 49; ARCH §HTTP and security; FND-45)
+
+##### AC-S1-F02-002-18 (security · DECISION)
+
+**Given** a Google ID token or Google access token, or any token not issued by DMS, **When** it is presented to any `/api` route as the request credential, **Then** the response is 401. Only a DMS-issued credential authenticates API requests. (APISPEC §8.1 step 6, TD-021)
+
+##### AC-S1-F02-002-19 (security · DECISION, **deferred**)
+
+**Given** a Google sign-in started with a caller-supplied redirect target, **When** sign-in succeeds, **Then** DMS redirects only to the configured frontend base URL. *Deferred:* Sprint 2, and still needs SD-02. (DEC §4.1 "Sign-in")
+
+##### AC-S1-F02-002-20 (negative · DECISION, **deferred**)
+
+**Given** Google is unavailable, **When** users sign in, **Then** Google sign-in fails with an appropriate error, password sign-in keeps working, and existing sessions are unaffected. *Deferred:* Sprint 2. (BR-AUTH-81, 82; DEC BQ-25)
+
+---
+
+### US-S1-F02-014 - Link a personal Google account (Priority: P3, Sprint 2)
+
+A signed-in user links their personal Google account so they can sign in with Google later.
+
+**Why this priority**: BQ-28 A; Sprint 2 (BQ-30).
+
+**Acceptance Scenarios**:
+
+##### AC-S1-F02-014-01 (positive · DECISION, **deferred**)
+
+**Given** a signed-in user with no linked Google account, **When** they link a Google account from the profile page and Google authenticates them, **Then** the (`iss`, `sub`) pair is linked to their account, whatever the Google email, and the link is audited. A user with a link cannot link a second one. *Deferred:* Sprint 2 (BQ-30). (DEC BQ-28; BR-AUTH-72)
+
+##### AC-S1-F02-014-02 (negative · BR, **deferred**)
+
+**Given** a user with a linked Google account, **When** they look for a way to unlink it, **Then** none exists, and any attempt through the API is rejected. *Deferred:* Sprint 2. (DEC BQ-28 "người dùng không được gỡ liên kết"; BR-AUTH-154, 155)
 
 ---
 
 ### US-S1-F02-007 - Identity processes deferred to Sprint 2 (Priority: P3, tag SPRINT-2-CANDIDATE)
 
-Full account administration outside the minimal Sprint 1 slice. These are recorded so they are not claimed as done in Sprint 1. Sources: DEC Q-05, §7; CSV `2,2.03,`.
+Account administration outside the Sprint 1 slice. Recorded so it is not claimed as done in Sprint 1. Sources: DEC Q-05, BQ-23, BQ-30, §7; CSV `2,2.03,`.
 
 **Acceptance Scenarios**:
 
 ##### AC-S1-F02-007-01 (deferred)
 
-**Given** a System Administrator, **When** a Staff account is provisioned through the application, **Then** the PR-AUTH-03 rules apply. *Deferred:* PR-AUTH-03 is Sprint 2 (DEC Q-05); CF-F02-2. (BR-AUTH-41–47)
+**Given** a System Administrator, **When** a Staff account is provisioned through the application, **Then** the PR-AUTH-03 rules apply. *Deferred:* Sprint 2 (BQ-23 A); required before any shared deployment. (BR-AUTH-41–47)
 
 ##### AC-S1-F02-007-02 (deferred)
 
@@ -556,15 +768,15 @@ Full account administration outside the minimal Sprint 1 slice. These are record
 
 ##### AC-S1-F02-007-03 (deferred)
 
-**Given** a CSV or XLSX student import, **When** it runs, **Then** PR-AUTH-08 Method B applies: partial success, duplicate handling, history, and 90-day error-detail purge. *Deferred:* bulk import, import history and the 90-day retention are Sprint 2 candidates. (BR-AUTH-95, 97–137)
+**Given** a CSV or XLSX student import, **When** it runs, **Then** PR-AUTH-08 Method B applies: partial success, duplicate handling, history, and 90-day error-detail purge. *Deferred:* Sprint 2 candidate; whether import survives self-registration is BQ-34. (BR-AUTH-95, 97–137)
 
-##### AC-S1-F02-007-04 (deferred)
+##### AC-S1-F02-007-04 (superseded)
 
-**Given** a wrong identity binding is detected at check-in, **When** the approved correction procedure runs, **Then** the binding becomes BLOCKED, the account is restored to its rightful owner, and every step is audited. *Deferred:* Sprint 2 (DEC BQ-15, BQ-16, §4.9). (BR-AUTH-156, 157, 160, 161)
+Wrong-binding correction at check-in. *Superseded:* BQ-29g drops the check-in identity check, and BQ-28 removes binding by email.
 
 ##### AC-S1-F02-007-05 (deferred)
 
-**Given** an account with two open sessions, **When** an actual role change commits, **Then** both sessions are rejected on their next request and the user must sign in again with the new permissions. **When** the requested roles equal the current roles, **Then** no session is invalidated. *Deferred:* no Sprint 1 path changes an existing account's roles (AC-S1-F02-004-03); PR-AUTH-06 is Sprint 2. (BR-AUTH-31, 32, 33, 34; AUTH §7.4 "Requested roles are unchanged")
+**Given** an account with two open sessions, **When** an actual role change commits, **Then** both sessions are rejected on their next request and the user must sign in again with the new permissions. **When** the requested roles equal the current roles, **Then** no session is invalidated. *Deferred:* no Sprint 1 path changes an existing account's roles (AC-S1-F02-004-03). (BR-AUTH-31, 32, 33, 34; AUTH §7.4 "Requested roles are unchanged")
 
 ##### AC-S1-F02-007-06 (deferred)
 
@@ -574,158 +786,178 @@ Full account administration outside the minimal Sprint 1 slice. These are record
 
 ### Edge Cases
 
-- **Google returns a different email for a bound user** (the user renamed their Google address). The binding by (`iss`, `sub`) still resolves the account. The login email is not silently updated.
-- **Clock skew** between DMS and Google when checking ID-token expiry. The tolerance is part of SD-01; it must be small and fixed, never unlimited.
-- **Two browser tabs refreshing at once** would trip refresh-reuse detection (ERD1 §11). Handled under SD-03; until then no refresh exists.
-- **Sign-in completes after the account is reactivated.** A session created in a race with deactivation must not revive (AUDIT §11, FND-37 re-check F4).
-- **Callback replay** (the same authorization response used twice). Rejected under AC-S1-F02-002-04 and 002-14.
-- **Bootstrap email with surrounding spaces or different case.** Trimmed and compared case-insensitively (AC-S1-F02-001-06, 006-04).
-- **Deactivating an account that holds System Administrator and another staff role.** Last-administrator protection still applies (AC-S1-F02-008-01).
-- **Background polling only.** The session expires at 30 minutes (AC-S1-F02-003-02).
-- **Error wording on denied sign-in.** Whether the message distinguishes "no account", "Inactive" and "no role" is a UX and enumeration decision under SD-06. Until it is decided, all three show the same generic denial.
+- **Email with surrounding spaces or different case** at registration and sign-in: trimmed and compared case-insensitively (AC-S1-F02-010-02, 011-01).
+- **Lock expiry exactly at 15:00**: the plan fixes whether the boundary instant is locked; tests use ±1 second (AC-S1-F02-011-04).
+- **Password change while a refresh is in flight**: the other session must stay revoked (SD-03, FND-38).
+- **Administrator resets their own password**: allowed only through the normal change; the reset operation targets other accounts (plan to confirm).
+- **A student edits a PENDING profile** while a Housing Manager reviews it: stale approval refused (AC-S1-F02-013-09).
+- **Rejected profile with a Student ID another student then claims**: allowed, because a REJECTED profile reserves nothing (AC-S1-F02-013-03).
+- **Background polling only**: the session expires at 30 minutes (AC-S1-F02-003-02).
+- **Deactivating an account that holds System Administrator and another staff role**: last-administrator protection still applies (AC-S1-F02-008-01).
+- **Registration with someone else's email**: open (BQ-32).
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-**Sign-in and eligibility (PR-AUTH-01)**
+**Registration**
 
-- **FR-001**: New DMS sessions MUST be established only through Google sign-in followed by resolution of a pre-existing local account. No account is ever created by sign-in. *(AC-S1-F02-002-01, 002-02; BR-AUTH-01, 02, 73, 87–89)*
-- **FR-002**: Only Active accounts with at least one valid role MUST receive a session. The check MUST hold even when deactivation races sign-in. *(AC-S1-F02-002-03, 002-08; BR-AUTH-03, 27)*
-- **FR-003**: DMS MUST validate the Google response's issuer, audience, signature, expiry and request integrity, and reject cancellations and failures without a session. *(AC-S1-F02-002-04, 002-11 to 002-15; BR-AUTH-06, 76)*
-- **FR-004**: A bound account MUST be resolved only by (`iss`, `sub`). One identity MUST belong to at most one account, including Inactive accounts. The first-binding rule is blocked (FND-35). *(AC-S1-F02-002-05 to 002-07, 002-16; BR-AUTH-05, 72, 154, 155)*
-- **FR-005**: Roles MUST come only from DMS records. A Google token MUST never be accepted as a DMS credential. *(AC-S1-F02-002-17, 002-18; BR-AUTH-02, 49)*
-- **FR-006**: There MUST be no local password mechanism of any kind, including during a Google outage. A Google outage MUST block new sign-ins but MUST NOT end existing sessions. *(AC-S1-F02-002-09, 002-10; BR-AUTH-78–82)*
+- **FR-001**: A person MUST be able to register a Student account with an email and a password. The account MUST be Student-classified, Active, hold only the Student role and start without an approved profile. Duplicate emails, ignoring case and including Inactive accounts, MUST be rejected. *(AC-S1-F02-010-01 to 010-05, 010-09)*
+- **FR-002**: Registration eligibility, recovery of an email registered by someone else, and the duplicate-email message are decided by BQ-31, BQ-32 and BQ-35. *(AC-S1-F02-010-06 to 010-08)*
+
+**Password sign-in and passwords**
+
+- **FR-003**: Users MUST sign in with email and password. Only Active accounts with a valid role get a session. Unknown email and wrong password MUST look identical. *(AC-S1-F02-011-01 to 011-03; BR-AUTH-03, 27)*
+- **FR-004**: Five consecutive failures MUST lock password sign-in for the account for 15 minutes, counted exactly under concurrency, without revealing whether the account exists. *(AC-S1-F02-011-04, 011-05, 011-08)*
+- **FR-005**: Passwords MUST be stored only as salted, adaptive one-way hashes and never exposed. A temporary password MUST be changed before any other operation. *(AC-S1-F02-011-06, 011-07)*
+- **FR-006**: Users MUST be able to change their password with the current one; this MUST revoke their other sessions. System Administrators MUST be able to reset a password to a temporary one, which revokes all the account's sessions. *(AC-S1-F02-012-01 to 012-05)*
+- **FR-007**: Sign-in racing deactivation MUST NOT leave a usable session. *(AC-S1-F02-011-09)*
+
+**Profile approval**
+
+- **FR-008**: Until a Housing Manager approves its profile, a Student account MUST be limited to its own profile, password change and logout. *(AC-S1-F02-013-01, 013-10)*
+- **FR-009**: Students MUST be able to submit and resubmit their profile; Housing Managers MUST be able to list, approve and reject (with a reason) pending profiles; stale approvals MUST be refused. *(AC-S1-F02-013-02 to 013-07, 013-09, 013-11)*
+- **FR-010**: After approval the Student ID MUST never change through normal operations, and the student MAY change only the phone number. *(AC-S1-F02-013-08; BR-AUTH-158, 159)*
 
 **Sessions and logout (PR-AUTH-02)**
 
-- **FR-007**: Each session MUST expire after 30 consecutive minutes without meaningful activity, with its own timer. Background requests and refreshes MUST NOT extend it. No absolute lifetime is imposed. *(AC-S1-F02-003-01 to 003-03, 003-12; BR-AUTH-16–24)*
-- **FR-008**: Logout MUST end only the current session, take effect on the next request, leave the Google session alone, and never be reported as successful when it failed. *(AC-S1-F02-003-04, 003-09 to 003-11; BR-AUTH-12–15, 23)*
-- **FR-009**: Revocation MUST be durable against concurrent activity updates. *(AC-S1-F02-003-06; BR-AUTH-14, 26)*
-- **FR-010**: Refresh, CSRF and cross-origin rules MUST follow SD-03 and SD-05 once approved. *(AC-S1-F02-003-05, 003-07, 003-08)*
+- **FR-011**: Each session MUST expire after 30 consecutive minutes without meaningful activity, with its own timer. Background requests and refreshes MUST NOT extend it. No absolute lifetime is imposed. *(AC-S1-F02-003-01 to 003-03, 003-12; BR-AUTH-16–24)*
+- **FR-012**: Logout MUST end only the current session, take effect on the next request, and never be reported as successful when it failed. *(AC-S1-F02-003-04, 003-09 to 003-11)*
+- **FR-013**: Revocation MUST be durable against concurrent activity updates. Refresh, CSRF and cross-origin rules MUST follow SD-03 and SD-05 once approved. *(AC-S1-F02-003-05 to 003-08)*
 
 **Initial administrator and seeds (PR-AUTH-07)**
 
-- **FR-011**: Exactly one initial System Administrator MUST be created, once, from the start-up environment, audited, with no other path to create or promote an administrator. *(AC-S1-F02-001-01 to 001-06; BR-AUTH-83–86)*
-- **FR-012**: Staff seeds MUST exist only in `local` and `shared-dev`, MUST be audited, and MUST never change an existing account. *(AC-S1-F02-004-01 to 004-03)*
+- **FR-014**: Exactly one initial System Administrator MUST be created, once, from the start-up environment, audited, with no other path to create or promote an administrator and no default credential. *(AC-S1-F02-001-01 to 001-03, 001-05 to 001-07; BR-AUTH-83, 85, 86)*
+- **FR-015**: Staff seeds MUST exist only in `local` and `shared-dev`, MUST be audited, and MUST never change an existing account. *(AC-S1-F02-004-01 to 004-03)*
 
-**Authorization**
+**Authorization and invariants**
 
-- **FR-013**: Every operation MUST check both the operation permission and the record scope. System Administrator MUST NOT inherit housing or accommodation rights. *(AC-S1-F02-005-01 to 005-06; BR-AUTH-04, 49, 54; MATRIX)*
-- **FR-014**: Security error responses MUST follow the agreed envelope once SD-06 is decided. *(AC-S1-F02-005-07)*
-
-**Account invariants**
-
-- **FR-015**: Classification, role compatibility, role uniqueness, at-least-one-role, case-insensitive email uniqueness and identity immutability MUST hold on every path, enforced in the database wherever possible. *(AC-S1-F02-006-01 to 006-06)*
-- **FR-016**: No operation may leave DMS without an Active System Administrator, including under concurrency. *(AC-S1-F02-008-01 to 008-03; BR-AUTH-63–67)*
+- **FR-016**: Every operation MUST check both the operation permission and the record scope. System Administrator MUST NOT inherit housing or accommodation rights. Only DMS-issued credentials authenticate API requests. *(AC-S1-F02-005-01 to 005-07, 002-18)*
+- **FR-017**: Classification, role compatibility, role uniqueness, at-least-one-role and case-insensitive email uniqueness MUST hold on every path, enforced in the database wherever possible. *(AC-S1-F02-006-01 to 006-05)*
+- **FR-018**: No operation may leave DMS without an Active System Administrator, including under concurrency. *(AC-S1-F02-008-01, 008-02; BR-AUTH-63–67)*
 
 **Audit**
 
-- **FR-017**: Identity events MUST be audited with actor type, and no credential or secret may appear in audit, logs or responses. *(AC-S1-F02-009-01, 009-02)*
+- **FR-019**: Identity events MUST be audited with actor type, and no password, hash, credential or secret may appear in audit, logs or responses. *(AC-S1-F02-009-01, 009-02)*
 
 **Deferred (Sprint 2)**
 
-- **FR-018**: Staff provisioning, role management, bulk import, wrong-binding correction, role-change revocation and the mixed last-administrator race are deferred and MUST NOT be reported as done in Sprint 1. *(AC-S1-F02-007-01 to 007-06)*
+- **FR-020**: Google linking and Google sign-in, reset by email, Staff provisioning, role management, CSV import, role-change revocation and the mixed last-administrator race are deferred and MUST NOT be reported as done in Sprint 1. *(US-S1-F02-002, 014, 007; AC-S1-F02-006-06, 012-06)*
 
 ### Key Entities
 
-- **Local account**: login email (unique, case-insensitive, across all accounts), classification (Student or Staff, immutable), Active or Inactive state, optional display name. Never deleted (BR-AUTH-68).
-- **Identity binding**: the link between an account and a Google identity (`iss`, `sub`), with the email seen at binding and the binding time. At most one live binding per account and per identity. A binding is never edited (BR-AUTH-154, 155).
+- **Account**: login email (unique, case-insensitive, across all accounts), classification (Student or Staff, immutable; Student when self-registered), Active or Inactive state, full name for staff (BQ-22c), password credential. Never deleted (BR-AUTH-68).
+- **Password credential**: one-way hash, change time, consecutive-failure count, lock-until time, forced-change flag.
+- **Student profile**: Student ID, full name, optional contact and academic fields, approval state (PENDING, APPROVED, REJECTED; absent = not submitted), reviewer, review time, rejection reason.
 - **Role and role assignment**: six fixed roles (AUTH §1.4). An assignment links an account to a role compatible with its classification.
-- **DMS session**: one per sign-in, with its last meaningful activity time and revocation state. It is the server-side authority checked on every request.
-- **Refresh credential**: **PROVISIONAL** until SD-03 (FND-24; ERD analysis row 7).
+- **DMS session**: one per sign-in, with its last meaningful activity time and revocation state; the server-side authority checked on every request.
+- **Refresh credential**: **PROVISIONAL** until SD-03 (FND-24).
+- **Linked Google identity** (Sprint 2): (`iss`, `sub`), unique; one per account; never removed.
 - **Bootstrap marker**: records that initial administrator provisioning completed.
-- **Audit event**: actor type, optional actor account, target, outcome, reason, old and new values, time (shared with S1-F01).
+- **Audit event**: actor type, optional actor account, target, outcome, reason, old and new values, time.
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
-- **SC-001**: **0** sessions result from sign-in attempts by unknown, Inactive or role-less accounts, or from rejected Google responses, across every negative scenario in this spec.
-- **SC-002**: After logout, **0** requests made with that session's credential are accepted, while **100%** of requests on the user's other sessions still succeed.
-- **SC-003**: With simulated time, sessions are accepted at 29 minutes 59 seconds and rejected at 30 minutes 1 second of inactivity in **100%** of runs. Background-only traffic never keeps a session alive past 30 minutes.
-- **SC-004**: In at least 50 repeated runs of the two-administrator race, at least one Active System Administrator remains **every time**.
-- **SC-005**: **0** occurrences of any sentinel credential or secret in audit records, logs or responses across the full test suite.
-- **SC-006**: **0** password-related operations appear in the published API document.
-- **SC-007**: A provisioned and bound student goes from the login page to their own home view in **under 1 minute**, excluding the time spent at Google.
+- **SC-001**: A new student can register, sign in and submit a complete profile in **under 3 minutes**.
+- **SC-002**: **0** sessions result from sign-in attempts with a wrong password, an unknown email, an Inactive or role-less account, or a locked account, across every negative scenario.
+- **SC-003**: Responses for an unknown email, a wrong password and a locked account are **indistinguishable** in status and body in **100%** of tests.
+- **SC-004**: **0** operations outside the allowed list succeed for a student whose profile is not approved; **100%** of Student operations are available on the request after approval.
+- **SC-005**: After logout or password change, **0** requests made with a revoked session's credential are accepted, while **100%** of requests on the sessions that should survive still succeed.
+- **SC-006**: Sessions are accepted at 29 minutes 59 seconds and rejected at 30 minutes 1 second of inactivity in **100%** of runs.
+- **SC-007**: In at least 50 repeated runs of the two-administrator race, at least one Active System Administrator remains **every time**.
+- **SC-008**: **0** occurrences of any sentinel password, hash, credential or secret in audit records, logs or responses across the full test suite.
 
 ## Assumptions
 
-- **Provider.** Pending CF-21. Until then, Google OpenID Connect stands in for the university SSO (GAP-AUTH-01: "Use Google SSO for now as proof of concept"; BAREADME). FND-18 (diagrams say "HUST SSO") is not an instruction.
-- **Technology** follows Constitution Principle IV (`[ENG]`). This spec names no library. The DEC §4.1 references to specific framework classes are proposals for SD-01 to SD-05.
-- **Student manual creation and deactivation/reactivation** are specified in S1-F03 (US-S1-F03-001, US-S1-F03-004). This feature owns only the cross-cutting identity, session, last-administrator and role invariants they rely on.
-- **Meaningful activity** means an authenticated request that is not marked as background and is not a credential refresh (DEC BQ-02). The marking mechanism is SD-04.
-- **"Valid role"** (BR-AUTH-03) means a role compatible with the account's classification, from the six fixed roles.
-- **Local only.** Sprint 1 runs on localhost (BQ-14). Shared-dev and production apply later; the profile rules still hold.
-- **Two-administrator states** exist in Sprint 1 only as test fixtures, because no Sprint 1 operation creates a second administrator.
+- **Technology** follows Constitution Principle IV (`[ENG]`). The hashing algorithm and its parameters are chosen in the plan; the spec requires only a salted, adaptive one-way hash.
+- **Meaningful activity** means an authenticated request that is not marked as background and is not a credential refresh (DEC BQ-02).
+- **"Valid role"** (BR-AUTH-03) means a role compatible with the account's classification.
+- **Approval effect.** Approval takes effect on the student's next request without a new sign-in, because approval is not a role change (DEC §4.10 proposal).
+- **Student ID reservation.** A Student ID is unique among PENDING and APPROVED profiles; a REJECTED profile reserves nothing (DEC §4.10 proposal).
+- **Local only.** Sprint 1 runs on localhost (BQ-14).
+- **Two-administrator states** exist in Sprint 1 only as test fixtures.
+- **Auth v0.3** will be revised by the BA; until then the disputed BRs are cited only where their substance still holds.
 
 ## Non-goals
 
-Out of scope for S1-F02:
+Out of scope for S1-F02 in Sprint 1:
 
-- Staff provisioning (PR-AUTH-03) and role assignment or revocation (PR-AUTH-06) through the application: Sprint 2 (CF-F02-2).
-- Bulk CSV/XLSX import, import history and 90-day error retention: Sprint 2 candidates, **not** claimed in Sprint 1.
-- The wrong-binding correction procedure (DEC §4.9): Sprint 2.
-- Student profile search and editing (S1-F03) and building, room and dashboard behavior (S1-F04, S1-F05). This feature only states which roles may reach them.
-- University SSO account management, single logout from Google, and synchronization of Google account status (BR-AUTH-74, 77 are scope exclusions).
-- Choosing token algorithms, cookie attributes, CSRF or CORS details here. They are SD-01 to SD-06.
+- Google linking and Google sign-in (Sprint 2; US-S1-F02-002, 014).
+- Self-service password reset by email (Sprint 2; AC-S1-F02-012-06).
+- Staff provisioning and role management through the application (Sprint 2; BQ-23).
+- Administrator creation of student accounts and CSV/XLSX import (replaced by self-registration; fate of import is BQ-34).
+- Identity check at check-in (dropped, BQ-29g).
+- Student search and administrator profile edits (S1-F03), buildings, rooms and the dashboard (S1-F04, S1-F05).
+- Choosing token algorithms, cookie attributes, CSRF or CORS details here (SD-03 to SD-06).
 - Restoring, keeping or renaming the Auth stub classes described in `auth/README.md`. They do not exist.
 
 ## Dependencies
 
-- **Upstream**: S1-F01 (HTTP conventions, security baseline that denies everything, migrations, audit, business calendar, module rules).
-- **Sibling**: S1-F03 uses this feature's sign-in, sessions, deactivation-revocation and last-administrator protection.
-- **Decisions**: SD-01 to SD-06; CF-21 (BQ-20 reversal; follow-ups BQ-25–BQ-30); C2 (A-3 rejected, needs the identity revision); C4 (this spec's sequence proposal); C6 (human review of FND-37, 38 and of ERD1 revision 2.1).
+- **Upstream**: S1-F01 (HTTP conventions, security baseline, migrations, audit, business calendar, module rules).
+- **Sibling**: S1-F03 uses this feature's sign-in, sessions, deactivation revocation, last-administrator protection and the approved student profile.
+- **Decisions**: SD-03 to SD-06; BQ-31 to BQ-35; owner approval of constitution 2.0.0; BA revision of Auth v0.3; C4 (this spec's sequence proposal); C6 (human review of FND-37, 38 and of ERD1 revisions 2.1 to 3).
 
 ## Owner decisions preventing `ready`
 
 | # | Decision needed | Affects | Owner |
 | --- | --- | --- | --- |
 | D-1 | Review and approve this spec's US and AC wording, and record a verifiable `approval_ref` per AC | All ACs | PO / BA, architect |
-| D-2 | ~~Settle BR-AUTH-42, 84 and 92 against first-sign-in binding~~ **Answered 2026-11-21 (BQ-20): premise rejected; replaced by D-9.** | — | BA |
-| D-3 | Approve or replace the delegated proposals for SD-01 to SD-06, including owner sign-off on refresh credentials (FND-24) | AC-S1-F02-002-14, 002-19, 003-05, 003-07, 003-08, 005-07; all sign-in, session and credential code | Owner, architect, frontend lead |
-| D-4 | Human review (C6) of FND-37, FND-38 and ERD1 revision 2.1 identity tables and §11 protocol | AC-S1-F02-002-08, 003-06; the identity changesets | Human reviewer |
-| D-5 | ~~Define the Sprint 1 recovery for a wrongly bound sole administrator~~ **Answered (BQ-19 A, AR-5).** | AC-S1-F02-008-03 (now deferred) | BA, owner |
-| D-6 | Confirm that Staff provisioning and role management stay in Sprint 2 (DEC Q-05) despite the brief's request for a minimal Staff workflow; or pull PR-AUTH-03 into Sprint 1, which would add a new story and supersede AC-S1-F02-007-01 | AC-S1-F02-007-01 | Owner, BA |
-| D-7 | Approve moving the two-administrator race from AC-S1-F03-004-05 to AC-S1-F02-008-02 (same behavior, now owned by the identity feature), or keep both | AC-S1-F03-004-05, AC-S1-F02-008-02 | PO / BA |
-| D-8 | ~~Confirm A-3 and A-5~~ **Answered (BQ-22):** A-5 confirmed; A-3 rejected (full name, never a nickname) | Identity changesets | BA / team |
-| D-9 | Owner confirms or rejects the BQ-20 reversal (CF-21: email and password sign-in, Google as an extra or linked method, profile approval), and the BA answers BQ-25–BQ-30 in `ask4.md`. A confirmation also needs a Constitution III amendment and an Auth v0.3 revision. | AC-S1-F02-001-04, 002-01, 002-05, 002-07, 002-09, 002-10; AC-S1-F03-001-01, 001-07; every sign-in story | Owner, BA |
+| D-2 | ~~BR-AUTH-42, 84, 92 against first-sign-in binding~~ **Answered (BQ-20, BQ-25).** | — | — |
+| D-3 | Approve or replace the delegated proposals for SD-03 to SD-06, including refresh credentials (FND-24). SD-01 and SD-02 wait for Sprint 2. | AC-S1-F02-003-05, 003-07, 003-08, 005-07; all sign-in, session and credential code | Owner, architect, frontend lead |
+| D-4 | Human review (C6) of FND-37, FND-38 and ERD1 revisions 2.1 to 3 (identity tables and §11) | AC-S1-F02-011-09, 003-06; identity changesets | Human reviewer |
+| D-5 | ~~Recovery for a wrongly bound sole administrator~~ **Answered (BQ-19), then superseded (BQ-28).** | — | — |
+| D-6 | ~~Staff provisioning in Sprint 1~~ **Answered (BQ-23 A).** | — | — |
+| D-7 | ~~Owner of the two-administrator race~~ **Answered (BQ-24 A).** | — | — |
+| D-8 | ~~A-3 and A-5~~ **Answered (BQ-22).** | — | — |
+| D-9 | ~~Confirm the BQ-20 reversal~~ **Answered (BQ-25, owner).** | — | — |
+| D-10 | Answer BQ-31 (who may register), BQ-32 (email registered by someone else), BQ-33 (bootstrap password), BQ-34 (CSV import), BQ-35 (duplicate-email message) | AC-S1-F02-010-06 to 010-08, 001-07, 007-03 | BA |
+| D-11 | Approve constitution amendment 2.0.0 by PR | All password and registration ACs (Principle III) | Owner |
+| D-12 | Revise Auth v0.3 for BQ-25 to BQ-30, so the `disputed` BRs can be confirmed, revised or retired | Every AC citing a disputed BR | BA |
 
 ## Open items (not solved here)
 
 | ID | Item | Source | Handling |
 | --- | --- | --- | --- |
-| OI-1 | Whether denial messages distinguish unknown, Inactive and role-less accounts (enumeration risk against helpfulness) | AUTH §2.4 "Deny access"; SD-06 | Same generic denial until decided |
-| OI-2 | Exact meaning of "SSO identity cannot be verified" (AUTH §4.5, §8.4) under AR-1 | FND-35 | Waits on D-2 |
-| OI-3 | GAP-AUTH-06: an active DMS session may outlive a disabled Google account | AUTH §12 | Accepted provisional risk; security review required by the BA source |
-| OI-4 | Whether `GET /api/me` (role-based home) is the agreed contract | WBS 1.06; SD-06 | PROPOSAL |
+| OI-1 | Messages shown for denied sign-in, lock and registration | DEC BQ-27d; BQ-35; SD-06 | Generic until decided |
+| OI-2 | GAP-AUTH-06: an active DMS session has no absolute lifetime | AUTH §12 | Accepted provisional risk |
+| OI-3 | Whether `GET /api/me` and the profile routes are the agreed contract | WBS 1.06; SD-06 | PROPOSAL |
+| OI-4 | Whether a Housing Manager can see the student's email and registration time when reviewing | DEC BQ-29b | Plan proposes yes; confirm with the BA |
 
 ## Traceability
 
-**Registry.** `docs/traceability/registry.json` holds every US and AC above with the statuses shown: `draft`, `blocked` with `blocked_by`, or `deferred` with a `reason`. Code, test, database, design and delivery links are **empty**, because no asset exists. Story US-S1-F02-007 also carries WBS 2.03 as its boundary row.
+**Registry.** `docs/traceability/registry.json` holds every US and AC above with the statuses shown. Superseded ACs keep their IDs with `superseded_by`. Code, test, database, design and delivery links are **empty**, because no asset exists. US-S1-F02-007 also carries WBS 2.03; US-S1-F02-013 carries WBS 1.07.
 
 **Links to add only when each asset exists:**
 
 | Asset | AC |
 | --- | --- |
-| Identity changesets (`user_account`, `account_identity`, `role`, `account_role`, `dms_session`, `system_bootstrap`) | US-S1-F02-006, 008; AC-S1-F02-002-06, 001-03 |
+| Identity changesets (`user_account` with password columns, `role`, `account_role`, `dms_session`, `system_bootstrap`, `student` with approval) | US-S1-F02-006, 008, 010, 011, 013; AC-S1-F02-001-03 |
 | `refresh_token` changeset | AC-S1-F02-003-05, only after SD-03 |
-| Sign-in, session and logout code | US-S1-F02-002, 003 |
+| `account_identity` changeset | US-S1-F02-014 (Sprint 2) |
+| Registration, sign-in, password, session and logout code | US-S1-F02-003, 010, 011, 012 |
+| Profile submission and review code | US-S1-F02-013 |
 | Bootstrap and seed code, profile files | US-S1-F02-001, 004 |
-| Approved PR-AUTH-01 sequence (C4) | `design_links` for US-S1-F02-002 |
+| Approved sign-in sequence (C4) | `design_links` for US-S1-F02-011 |
 
 **Source map:**
 
 | Story | WBS (original CSV) | BA process and rules | Other sources | Basis |
 | --- | --- | --- | --- | --- |
-| US-S1-F02-001 | 1.06 | PR-AUTH-07; BR-AUTH-83–86 | DEC Q-04, §4.5; ERD1 §11 | BR |
-| US-S1-F02-002 | 1.06 | PR-AUTH-01; BR-AUTH-01–06, 49, 72, 73, 76, 78–82, 87–89, 154, 155 | APISPEC §8.1 (TD-021); DEC Q-01, BQ-01, BQ-16, §4.1 | BR, DECISION |
-| US-S1-F02-003 | 1.06 | PR-AUTH-02; BR-AUTH-12–24, 26, 75 | DEC Q-03, BQ-02, BQ-03, §3.2, §3.3; ERD1 §11 | BR, DECISION |
-| US-S1-F02-004 | 1.06, 1.08 | BR-AUTH-30, 51, 59 | DEC Q-05, BQ-10, §4.5, AR-3 | DECISION, BR |
+| US-S1-F02-010 | 1.06 | BR-AUTH-58, 60, 61, 93, 96, 141, 143–146 | DEC BQ-26, BQ-27a, §4.10 | DECISION, BR |
+| US-S1-F02-011 | 1.06 | BR-AUTH-03, 26, 27, 87 | DEC BQ-25, BQ-27c, BQ-27d, §4.10; ERD1 §11 | DECISION, BR, WBS |
+| US-S1-F02-012 | 1.06 | — | DEC BQ-27a–c, §4.10 | DECISION |
+| US-S1-F02-013 | 1.06, 1.07 | BR-AUTH-142, 158, 159; AUTH §10.4 | DEC BQ-22d, BQ-22e, BQ-29, §4.10 | DECISION, BR |
+| US-S1-F02-003 | 1.06 | PR-AUTH-02; BR-AUTH-12–24, 26, 75 | DEC Q-03, BQ-02, BQ-03, BQ-27e | BR, DECISION |
+| US-S1-F02-001 | 1.06 | PR-AUTH-07; BR-AUTH-83–86 | DEC Q-04, §4.5, §4.10 | BR, DECISION |
 | US-S1-F02-005 | 1.06, 1.03 | BR-AUTH-04, 49, 54 | MATRIX; DEC §4.2; ARCH | BR, DECISION |
-| US-S1-F02-006 | 1.06, 1.07 | BR-AUTH-43, 51, 53, 55, 56, 58–61, 143–146, 154–156 | ERD1 §7, §12 | BR |
-| US-S1-F02-007 | 1.06, 2.03 | PR-AUTH-03, 06, 08 (Method B); BR-AUTH-30–35, 41–48, 56, 65–67, 95, 97–137, 156–161 | DEC Q-05, §4.9, §7 | BR (deferred) |
-| US-S1-F02-008 | 1.06 | PR-AUTH-04; BR-AUTH-63, 64, 67 | ERD1 §11, §12; AUDIT FND-31 | BR |
-| US-S1-F02-009 | 1.06 | BR-AUTH-86 | DEC §4.1, §4.5; APISPEC §11; ERD1 §7 | BR, TECHNICAL |
+| US-S1-F02-006 | 1.06, 1.07 | BR-AUTH-43, 51, 53, 55, 56, 58–61, 143–146, 154, 155 | ERD1 §7, §12 | BR |
+| US-S1-F02-008 | 1.06 | PR-AUTH-04; BR-AUTH-63, 64, 67 | DEC BQ-24; ERD1 §11 | BR |
+| US-S1-F02-009 | 1.06 | BR-AUTH-86, 96 | DEC §4.10; APISPEC §11 | BR, TECHNICAL |
+| US-S1-F02-004 | 1.06, 1.08 | BR-AUTH-30, 51, 59 | DEC Q-05, BQ-10, BQ-23, AR-3 | DECISION, BR |
+| US-S1-F02-002 | 1.06 | PR-AUTH-01; BR-AUTH-02, 03, 06, 27, 72, 76, 81, 82, 87–89, 154, 155 | APISPEC §8.1; DEC BQ-28, BQ-30 | BR (deferred) |
+| US-S1-F02-014 | 1.06 | BR-AUTH-72, 154, 155 | DEC BQ-28 | DECISION (deferred) |
+| US-S1-F02-007 | 1.06, 2.03 | PR-AUTH-03, 06, 08 (Method B); BR-AUTH-30–35, 41–48, 56, 65–67, 95, 97–137 | DEC BQ-23, BQ-34 | BR (deferred) |
 
 No BR ID was invented. BR-AUTH-08 to 10 (defined only in the DOCX exemplar) and BR-AUTH-147 to 174 (texts missing) are not used.

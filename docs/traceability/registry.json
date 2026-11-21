@@ -48,7 +48,7 @@
     },
     {
       "id": "S1-F02",
-      "title": "Google login, local account eligibility, DMS application sessions and minimum administrator provisioning",
+      "title": "Registration, password sign-in, profile approval, DMS sessions and minimum administrator provisioning",
       "wbs": [
         "1.06",
         "1.03"
@@ -85,7 +85,7 @@
   "business_rules": [
     {
       "id": "BR-AUTH-01",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 2.5 Business rules",
       "source_refs": [
         {
@@ -93,7 +93,7 @@
           "locator": "| BR-AUTH-01 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: owner decision BQ-25 (email and password sign-in, self-registration) contradicts it; waits for the BA's revision of Auth v0.3 (01-ba-decisions §5.1)."
     },
     {
       "id": "BR-AUTH-02",
@@ -133,7 +133,7 @@
     },
     {
       "id": "BR-AUTH-05",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 2.5 Business rules",
       "source_refs": [
         {
@@ -141,7 +141,7 @@
           "locator": "| BR-AUTH-05 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: owner decision BQ-25 (email and password sign-in, self-registration) contradicts it; waits for the BA's revision of Auth v0.3 (01-ba-decisions §5.1)."
     },
     {
       "id": "BR-AUTH-06",
@@ -549,7 +549,7 @@
           "locator": "| BR-AUTH-42 |"
         }
       ],
-      "notes": "Wording conflicts with BA decisions Q-02/BQ-01 (identity bound at first sign-in); see design finding FND-35."
+      "notes": "Disputed 2026-11-21: owner decision BQ-25 (email and password sign-in, self-registration) contradicts it; waits for the BA's revision of Auth v0.3 (01-ba-decisions §5.1)."
     },
     {
       "id": "BR-AUTH-43",
@@ -589,7 +589,7 @@
     },
     {
       "id": "BR-AUTH-46",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 4.6 Business rules",
       "source_refs": [
         {
@@ -597,7 +597,7 @@
           "locator": "| BR-AUTH-46 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: owner decision BQ-25 (email and password sign-in, self-registration) contradicts it; waits for the BA's revision of Auth v0.3 (01-ba-decisions §5.1)."
     },
     {
       "id": "BR-AUTH-47",
@@ -913,7 +913,7 @@
     },
     {
       "id": "BR-AUTH-73",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 10.2 University SSO availability and account changes",
       "source_refs": [
         {
@@ -921,7 +921,7 @@
           "locator": "| BR-AUTH-73 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: owner decision BQ-25 (email and password sign-in, self-registration) contradicts it; waits for the BA's revision of Auth v0.3 (01-ba-decisions §5.1)."
     },
     {
       "id": "BR-AUTH-74",
@@ -973,7 +973,7 @@
     },
     {
       "id": "BR-AUTH-78",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 10.2 University SSO availability and account changes",
       "source_refs": [
         {
@@ -981,11 +981,11 @@
           "locator": "| BR-AUTH-78 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: owner decision BQ-25 (email and password sign-in, self-registration) contradicts it; waits for the BA's revision of Auth v0.3 (01-ba-decisions §5.1)."
     },
     {
       "id": "BR-AUTH-79",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 10.2 University SSO availability and account changes",
       "source_refs": [
         {
@@ -993,11 +993,11 @@
           "locator": "| BR-AUTH-79 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: owner decision BQ-25 (email and password sign-in, self-registration) contradicts it; waits for the BA's revision of Auth v0.3 (01-ba-decisions §5.1)."
     },
     {
       "id": "BR-AUTH-80",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 10.2 University SSO availability and account changes",
       "source_refs": [
         {
@@ -1005,7 +1005,7 @@
           "locator": "| BR-AUTH-80 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: owner decision BQ-25 (email and password sign-in, self-registration) contradicts it; waits for the BA's revision of Auth v0.3 (01-ba-decisions §5.1)."
     },
     {
       "id": "BR-AUTH-81",
@@ -1053,7 +1053,7 @@
           "locator": "| BR-AUTH-84 |"
         }
       ],
-      "notes": "Wording conflicts with BA decisions Q-02/BQ-01 (identity bound at first sign-in); see design finding FND-35."
+      "notes": "Disputed 2026-11-21: owner decision BQ-25 (email and password sign-in, self-registration) contradicts it; waits for the BA's revision of Auth v0.3 (01-ba-decisions §5.1)."
     },
     {
       "id": "BR-AUTH-85",
@@ -1117,7 +1117,7 @@
     },
     {
       "id": "BR-AUTH-90",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
@@ -1125,11 +1125,11 @@
           "locator": "| BR-AUTH-90 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: owner decision BQ-25 (email and password sign-in, self-registration) contradicts it; waits for the BA's revision of Auth v0.3 (01-ba-decisions §5.1)."
     },
     {
       "id": "BR-AUTH-91",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
@@ -1137,7 +1137,7 @@
           "locator": "| BR-AUTH-91 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: owner decision BQ-25 (email and password sign-in, self-registration) contradicts it; waits for the BA's revision of Auth v0.3 (01-ba-decisions §5.1)."
     },
     {
       "id": "BR-AUTH-92",
@@ -1149,7 +1149,7 @@
           "locator": "| BR-AUTH-92 |"
         }
       ],
-      "notes": "Wording conflicts with BA decisions Q-02/BQ-01 (identity bound at first sign-in); see design finding FND-35."
+      "notes": "Disputed 2026-11-21: owner decision BQ-25 (email and password sign-in, self-registration) contradicts it; waits for the BA's revision of Auth v0.3 (01-ba-decisions §5.1)."
     },
     {
       "id": "BR-AUTH-93",
@@ -1165,7 +1165,7 @@
     },
     {
       "id": "BR-AUTH-94",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
@@ -1173,7 +1173,7 @@
           "locator": "| BR-AUTH-94 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: owner decision BQ-25 (email and password sign-in, self-registration) contradicts it; waits for the BA's revision of Auth v0.3 (01-ba-decisions §5.1)."
     },
     {
       "id": "BR-AUTH-95",
@@ -1693,7 +1693,7 @@
     },
     {
       "id": "BR-AUTH-138",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
@@ -1701,7 +1701,7 @@
           "locator": "| BR-AUTH-138 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: owner decision BQ-25 (email and password sign-in, self-registration) contradicts it; waits for the BA's revision of Auth v0.3 (01-ba-decisions §5.1)."
     },
     {
       "id": "BR-AUTH-139",
@@ -3166,7 +3166,7 @@
     {
       "id": "US-S1-F02-002",
       "feature": "S1-F02",
-      "title": "Sign in with Google to a pre-provisioned account",
+      "title": "Sign in with a linked Google account (Sprint 2)",
       "persona": "Student / Staff",
       "wbs": [
         "1.06"
@@ -3276,7 +3276,7 @@
     {
       "id": "US-S1-F02-006",
       "feature": "S1-F02",
-      "title": "Account classification, identity and role invariants",
+      "title": "Account classification and role invariants",
       "persona": "System Administrator",
       "wbs": [
         "1.06",
@@ -3388,6 +3388,141 @@
       ]
     },
     {
+      "id": "US-S1-F02-010",
+      "feature": "S1-F02",
+      "title": "Student self-registration",
+      "persona": "Prospective student",
+      "wbs": [
+        "1.06"
+      ],
+      "spec_path": "specs/002-identity-session/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row(s) cited in source_refs (committed 2026-11-21).",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.06,"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-26 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 4.10 Password sign-in, registration and profile approval (proposal, round 6)"
+        }
+      ]
+    },
+    {
+      "id": "US-S1-F02-011",
+      "feature": "S1-F02",
+      "title": "Sign in with email and password",
+      "persona": "Student / Staff",
+      "wbs": [
+        "1.06"
+      ],
+      "spec_path": "specs/002-identity-session/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row(s) cited in source_refs (committed 2026-11-21).",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.06,"
+        },
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "Passwords hashed"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-25 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-27d |"
+        }
+      ]
+    },
+    {
+      "id": "US-S1-F02-012",
+      "feature": "S1-F02",
+      "title": "Password change and administrator reset",
+      "persona": "Student / Staff / System Administrator",
+      "wbs": [
+        "1.06"
+      ],
+      "spec_path": "specs/002-identity-session/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row(s) cited in source_refs (committed 2026-11-21).",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.06,"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-27b |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-27c |"
+        }
+      ]
+    },
+    {
+      "id": "US-S1-F02-013",
+      "feature": "S1-F02",
+      "title": "Student profile submission and Housing Manager approval",
+      "persona": "Student / Housing Manager",
+      "wbs": [
+        "1.06",
+        "1.07"
+      ],
+      "spec_path": "specs/002-identity-session/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row(s) cited in source_refs (committed 2026-11-21).",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.07,"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-29b |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-29c |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 4.10 Password sign-in, registration and profile approval (proposal, round 6)"
+        }
+      ]
+    },
+    {
+      "id": "US-S1-F02-014",
+      "feature": "S1-F02",
+      "title": "Link a personal Google account (Sprint 2)",
+      "persona": "Student / Staff",
+      "wbs": [
+        "1.06"
+      ],
+      "spec_path": "specs/002-identity-session/spec.md",
+      "status": "draft",
+      "wbs_evidence": "No CSV row; BA decision cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-28 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-30 |"
+        }
+      ]
+    },
+    {
       "id": "US-S1-F03-001",
       "feature": "S1-F03",
       "title": "Provision a student account manually",
@@ -3396,7 +3531,7 @@
         "1.07"
       ],
       "spec_path": "specs/003-student-accounts/spec.md",
-      "status": "draft",
+      "status": "superseded",
       "wbs_evidence": "Original Sprint CSV row(s) cited in source_refs (committed 2026-11-21).",
       "source_refs": [
         {
@@ -3407,7 +3542,12 @@
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
           "locator": "### 9.4 Method A: Manual Student Account Creation"
         }
-      ]
+      ],
+      "superseded_by": [
+        "US-S1-F02-010",
+        "US-S1-F02-013"
+      ],
+      "reason": "BQ-26 B and BQ-29e: students self-register and enter their own profile; administrators no longer create student accounts."
     },
     {
       "id": "US-S1-F03-002",
@@ -4607,7 +4747,7 @@
       "id": "AC-S1-F02-001-01",
       "story_id": "US-S1-F02-001",
       "kind": "positive",
-      "given_when_then": "Given an empty database and `DMS_BOOTSTRAP_ADMIN_EMAIL` set, When the application starts, Then: exactly one Active Staff account with the System Administrator role exists; bootstrap is marked complete; a BOOTSTRAP audit event with outcome SUCCESS exists; no session is created. (BR-AUTH-83, 85, 86; AUTH §8.6)",
+      "given_when_then": "Given an empty database and `DMS_BOOTSTRAP_ADMIN_EMAIL` set, When the application starts, Then: exactly one Active Staff account with the System Administrator role exists, with the credential of AC-S1-F02-001-07; bootstrap is marked complete; a BOOTSTRAP audit event with outcome SUCCESS exists; no session is created. (BR-AUTH-83, 85, 86; AUTH §8.6)",
       "status": "draft",
       "basis": "BR",
       "br_ids": [
@@ -4640,7 +4780,7 @@
       "id": "AC-S1-F02-001-02",
       "story_id": "US-S1-F02-001",
       "kind": "negative",
-      "given_when_then": "Given bootstrap is complete, When the application restarts with the variable set, to the same or a different email, Then no account is created or changed, and a REJECTED audit event is recorded even though the attempt failed. (BR-AUTH-85, 86; AUTH §8.4 \"Initialization already completed\"; FND-39)",
+      "given_when_then": "Given bootstrap is complete, When the application restarts with the variables set, to the same or a different email, Then no account is created or changed, and a REJECTED audit event is recorded even though the attempt failed. (BR-AUTH-85, 86; AUTH §8.4 \"Initialization already completed\"; FND-39)",
       "status": "draft",
       "basis": "BR",
       "br_ids": [
@@ -4664,7 +4804,7 @@
       "id": "AC-S1-F02-001-03",
       "story_id": "US-S1-F02-001",
       "kind": "concurrency",
-      "given_when_then": "Given an empty database, When two instances start concurrently with the variable set, Then exactly one bootstrap succeeds and exactly one administrator exists. (BR-AUTH-85; ERD1 §11 \"PR-AUTH-07 Bootstrap\")",
+      "given_when_then": "Given an empty database, When two instances start concurrently with the variables set, Then exactly one bootstrap succeeds and exactly one administrator exists. (BR-AUTH-85; ERD1 §11 \"PR-AUTH-07 Bootstrap\")",
       "status": "draft",
       "basis": "BR",
       "br_ids": [
@@ -4685,8 +4825,8 @@
       "id": "AC-S1-F02-001-04",
       "story_id": "US-S1-F02-001",
       "kind": "security",
-      "given_when_then": "Given the initial administrator is provisioned, When BR-AUTH-84's requirement for a verified SSO identity at provisioning is evaluated, Then the expected behavior is undefined until the BA reconciles BR-AUTH-84 with binding at first sign-in (CF-F02-1).",
-      "status": "blocked",
+      "given_when_then": "Given the initial administrator is provisioned, When BR-AUTH-84's requirement for a verified SSO identity at provisioning is evaluated, Then the expected behavior was undefined. *Superseded:* there is no SSO identity at provisioning under BQ-25 and BQ-28; the initial credential is AC-S1-F02-001-07.",
+      "status": "superseded",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-84"
@@ -4702,19 +4842,23 @@
         },
         {
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
-          "locator": "### 5.1 Unresolved conflict CF-21: sign-in method (BQ-20)"
+          "locator": "### 5.1 Conflict CF-21: sign-in method (BQ-20), resolved 2026-11-21"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-25 |"
         }
       ],
-      "blocked_by": [
-        "FND-35",
-        "CF-21"
-      ]
+      "superseded_by": [
+        "AC-S1-F02-001-07"
+      ],
+      "reason": "BQ-25, BQ-28: no SSO identity at provisioning."
     },
     {
       "id": "AC-S1-F02-001-05",
       "story_id": "US-S1-F02-001",
       "kind": "security",
-      "given_when_then": "Given any profile, When the API, the configuration and the startup paths are inspected and exercised, Then: bootstrap runs only from the start-up environment variable; no HTTP route, request parameter, header, profile flag or default value can create or promote an administrator; with the variable unset on an empty database, no account is created and the absence is logged without inventing a default email. (BR-AUTH-85; AUTH §8.4 \"Technical Operator unauthorized\"; Constitution III \"no backdoor\")",
+      "given_when_then": "Given any profile, When the API, the configuration and the startup paths are inspected and exercised, Then: bootstrap runs only from the start-up environment variables; no HTTP route, request parameter, header, profile flag or default value can create or promote an administrator; no default email or default password exists; with the variables unset on an empty database, no account is created. (BR-AUTH-85; AUTH §8.4 \"Technical Operator unauthorized\"; Constitution III \"no backdoor\")",
       "status": "draft",
       "basis": "BR",
       "br_ids": [
@@ -4737,7 +4881,7 @@
       "id": "AC-S1-F02-001-06",
       "story_id": "US-S1-F02-001",
       "kind": "negative",
-      "given_when_then": "Given bootstrap is not complete, and `DMS_BOOTSTRAP_ADMIN_EMAIL` equals (case-insensitively) the email of an existing account, When the application starts, Then bootstrap is rejected, no role is added to the existing account, bootstrap stays incomplete, and a REJECTED audit event is recorded. (AUTH §8.4 \"SSO identity already registered\"; BR-AUTH-86, 146, 61)",
+      "given_when_then": "Given bootstrap is not complete, and `DMS_BOOTSTRAP_ADMIN_EMAIL` equals (case-insensitively) the email of an existing account, for example a student who registered first, When the application starts, Then bootstrap is rejected, no role is added to the existing account, bootstrap stays incomplete, and a REJECTED audit event is recorded. (AUTH §8.4 \"SSO identity already registered\"; BR-AUTH-86, 146, 61)",
       "status": "draft",
       "basis": "BR",
       "br_ids": [
@@ -4763,11 +4907,35 @@
       ]
     },
     {
+      "id": "AC-S1-F02-001-07",
+      "story_id": "US-S1-F02-001",
+      "kind": "security",
+      "given_when_then": "Given an empty database, When bootstrap runs, Then the initial administrator's first credential comes from the environment and must be changed at first sign-in (AC-S1-F02-011-07). Missing credential → no administrator is created. *Blocked:* the initial-password mechanism is BQ-33. (DEC §4.10)",
+      "status": "blocked",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 4.10 Password sign-in, registration and profile approval (proposal, round 6)"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-33 Initial password"
+        }
+      ],
+      "blocked_by": [
+        "BQ-33"
+      ]
+    },
+    {
       "id": "AC-S1-F02-002-01",
       "story_id": "US-S1-F02-002",
       "kind": "positive",
-      "given_when_then": "Given an Active account that holds at least one valid role and has an ACTIVE Google binding, When the user signs in through Google, Then: a new DMS session is created for that account; DMS issues its own credential for that session (delivery per SD-03 and SD-05); the user is redirected to the configured frontend; the permissions of the session are those of the account's DMS roles. (PR-AUTH-01 main flow steps 7–13; BR-AUTH-01, 03, 46, 73) *Blocked:* CF-21 changes the main sign-in method and adds profile approval before a student gets permissions.",
-      "status": "blocked",
+      "given_when_then": "Given an Active account that holds a valid role and has a linked Google account, When the user signs in through Google, Then a new DMS session is created, DMS issues its own credential, and the session's permissions are those of the account's DMS roles and profile state. *Deferred:* Sprint 2 (BQ-30). (PR-AUTH-01 main flow steps 7–13; BR-AUTH-01, 03, 46, 73)",
+      "status": "deferred",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-01",
@@ -4802,19 +4970,21 @@
         },
         {
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
-          "locator": "### 5.1 Unresolved conflict CF-21: sign-in method (BQ-20)"
+          "locator": "### 5.1 Conflict CF-21: sign-in method (BQ-20), resolved 2026-11-21"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-30 |"
         }
       ],
-      "blocked_by": [
-        "CF-21"
-      ]
+      "reason": "Google sign-in and linking are Sprint 2 (BQ-30)."
     },
     {
       "id": "AC-S1-F02-002-02",
       "story_id": "US-S1-F02-002",
       "kind": "negative",
-      "given_when_then": "Given no DMS account matches the Google identity, When sign-in completes at Google, Then access is denied, and no account, binding or session is created. This holds whatever the user's university affiliation or Google domain. (BR-AUTH-02, 87, 88, 89; AUTH §2.4 \"Local account does not exist\")",
-      "status": "draft",
+      "given_when_then": "Given no DMS account is linked to the Google identity, When sign-in completes at Google, Then access is denied, and no account, link or session is created, even if the Google email equals an account's email. *Deferred:* Sprint 2. (BR-AUTH-02, 87, 88, 89)",
+      "status": "deferred",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-02",
@@ -4840,15 +5010,20 @@
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
           "locator": "| BR-AUTH-89 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-30 |"
         }
-      ]
+      ],
+      "reason": "Google sign-in and linking are Sprint 2 (BQ-30)."
     },
     {
       "id": "AC-S1-F02-002-03",
       "story_id": "US-S1-F02-002",
       "kind": "negative",
-      "given_when_then": "Two separate cases, each with a bound Google identity: Given the account is Inactive, When the user signs in, Then access is denied and no session is created. The account stays Inactive. (BR-AUTH-03, 27; AUTH §2.6 \"No local account is automatically created or reactivated\") Given the account is Active but holds no valid role, When the user signs in, Then access is denied and no session is created. (BR-AUTH-03; AUTH §2.4 \"Local account has no valid assigned role\")",
-      "status": "draft",
+      "given_when_then": "Given a linked account that is Inactive, or Active with no valid role, When the user signs in with Google, Then access is denied and no session is created. *Deferred:* Sprint 2. (BR-AUTH-03, 27)",
+      "status": "deferred",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-03",
@@ -4868,15 +5043,20 @@
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
           "locator": "| Local account has no valid assigned role | Deny access. |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-30 |"
         }
-      ]
+      ],
+      "reason": "Google sign-in and linking are Sprint 2 (BQ-30)."
     },
     {
       "id": "AC-S1-F02-002-04",
       "story_id": "US-S1-F02-002",
       "kind": "security",
-      "given_when_then": "Given a Google authentication result that is expired, or an authorization code that is invalid or already used, When the callback is processed, Then sign-in is rejected and no session is created. (BR-AUTH-06, 76)",
-      "status": "draft",
+      "given_when_then": "Given a Google authentication result that is expired, or an authorization code that is invalid or already used, When the callback is processed, Then sign-in is rejected and no session is created. *Deferred:* Sprint 2. (BR-AUTH-06, 76)",
+      "status": "deferred",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-06",
@@ -4892,15 +5072,20 @@
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
           "locator": "| BR-AUTH-76 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-30 |"
         }
-      ]
+      ],
+      "reason": "Google sign-in and linking are Sprint 2 (BQ-30)."
     },
     {
       "id": "AC-S1-F02-002-05",
       "story_id": "US-S1-F02-002",
       "kind": "positive",
-      "given_when_then": "Given a provisioned account with no Google binding, whose login email equals the Google account's verified email (case-insensitive), When the user confirms \"this is me\" on the first-sign-in screen, Then the (`iss`, `sub`) binding is written atomically and audited, and a session opens. When the user declines, nothing is bound, the decline is audited, and the user is signed out. *Blocked:* BR-AUTH-05, 42, 84 and 92 require a verified identity at provisioning; the BA decision binds at first sign-in (CF-F02-1). Sources: DEC BQ-01, BQ-16, §4.1.",
-      "status": "blocked",
+      "given_when_then": "First-sign-in binding of a provisioned account by matching email, with a confirmation screen. *Superseded:* BQ-28 links Google only from a signed-in session (AC-S1-F02-014-01); BQ-16 is superseded.",
+      "status": "superseded",
       "basis": "DECISION",
       "br_ids": [
         "BR-AUTH-05"
@@ -4925,23 +5110,26 @@
         },
         {
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
-          "locator": "### 5.1 Unresolved conflict CF-21: sign-in method (BQ-20)"
+          "locator": "### 5.1 Conflict CF-21: sign-in method (BQ-20), resolved 2026-11-21"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-28 |"
         }
       ],
-      "blocked_by": [
-        "FND-35",
-        "CF-21"
-      ]
+      "superseded_by": [
+        "AC-S1-F02-014-01"
+      ],
+      "reason": "BQ-28: Google is linked only from a signed-in session; no binding by email."
     },
     {
       "id": "AC-S1-F02-002-06",
       "story_id": "US-S1-F02-002",
       "kind": "negative",
-      "given_when_then": "Given a Google identity (`iss`, `sub`) already bound to another account, Active or Inactive, When a second account would bind it, Then the binding is refused and both accounts are unchanged. (BR-AUTH-05, 72)",
-      "status": "draft",
+      "given_when_then": "Given a Google identity (`iss`, `sub`) already linked to another account, Active or Inactive, When a second account tries to link it, Then the link is refused and both accounts are unchanged. *Deferred:* Sprint 2. (BR-AUTH-72)",
+      "status": "deferred",
       "basis": "BR",
       "br_ids": [
-        "BR-AUTH-05",
         "BR-AUTH-72"
       ],
       "approval_ref": null,
@@ -4951,20 +5139,21 @@
       "source_refs": [
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-05 |"
+          "locator": "| BR-AUTH-72 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-72 |"
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-30 |"
         }
-      ]
+      ],
+      "reason": "Google sign-in and linking are Sprint 2 (BQ-30)."
     },
     {
       "id": "AC-S1-F02-002-07",
       "story_id": "US-S1-F02-002",
       "kind": "negative",
-      "given_when_then": "Given the Google response reports `email_verified=false`, When a first binding is attempted, Then nothing is bound and access is denied. (DEC §4.1) *Blocked:* under CF-21 a Google account may instead be linked from a signed-in session (BQ-28).",
-      "status": "blocked",
+      "given_when_then": "Binding refused when Google reports `email_verified=false`. *Superseded:* linking no longer uses the email (BQ-28).",
+      "status": "superseded",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": null,
@@ -4976,19 +5165,24 @@
         },
         {
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
-          "locator": "### 5.1 Unresolved conflict CF-21: sign-in method (BQ-20)"
+          "locator": "### 5.1 Conflict CF-21: sign-in method (BQ-20), resolved 2026-11-21"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-28 |"
         }
       ],
-      "blocked_by": [
-        "CF-21"
-      ]
+      "superseded_by": [
+        "AC-S1-F02-014-01"
+      ],
+      "reason": "BQ-28: linking does not use the email."
     },
     {
       "id": "AC-S1-F02-002-08",
       "story_id": "US-S1-F02-002",
       "kind": "concurrency",
-      "given_when_then": "Given a sign-in, or a first-sign-in confirmation, is in progress after the account was read as Active, When a System Administrator deactivates the account and commits first, Then: no session usable on the Inactive account results; the first API call with any credential from that sign-in returns 401. The test pauses sign-in after the account read, deactivates, then resumes. (BR-AUTH-26, 27; AUDIT FND-37)",
-      "status": "blocked",
+      "given_when_then": "Sign-in racing deactivation. *Superseded by AC-S1-F02-011-09*, which states the same rule for every sign-in method in Sprint 1.",
+      "status": "superseded",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-26",
@@ -5006,19 +5200,23 @@
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
           "locator": "| BR-AUTH-27 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 4.10 Password sign-in, registration and profile approval (proposal, round 6)"
         }
       ],
-      "blocked_by": [
-        "FND-37",
-        "C6"
-      ]
+      "superseded_by": [
+        "AC-S1-F02-011-09"
+      ],
+      "reason": "Same rule restated for every sign-in method in Sprint 1."
     },
     {
       "id": "AC-S1-F02-002-09",
       "story_id": "US-S1-F02-002",
       "kind": "negative",
-      "given_when_then": "Given Google sign-in is unavailable, When a user tries to sign in, Then an appropriate error is shown and no session is created. And existing DMS sessions keep working, subject to the normal logout, expiry and deactivation rules. (BR-AUTH-80, 81, 82) *Blocked:* with password sign-in, a Google outage would not block every new sign-in (CF-21).",
-      "status": "blocked",
+      "given_when_then": "Google outage blocks every new sign-in. *Superseded by AC-S1-F02-002-20:* with password sign-in, a Google outage blocks only Google sign-in.",
+      "status": "superseded",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-80",
@@ -5042,19 +5240,24 @@
         },
         {
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
-          "locator": "### 5.1 Unresolved conflict CF-21: sign-in method (BQ-20)"
+          "locator": "### 5.1 Conflict CF-21: sign-in method (BQ-20), resolved 2026-11-21"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-25 |"
         }
       ],
-      "blocked_by": [
-        "CF-21"
-      ]
+      "superseded_by": [
+        "AC-S1-F02-002-20"
+      ],
+      "reason": "BQ-25: with password sign-in a Google outage blocks only Google sign-in."
     },
     {
       "id": "AC-S1-F02-002-10",
       "story_id": "US-S1-F02-002",
       "kind": "security",
-      "given_when_then": "Given the DMS API and its OpenAPI document, When they are inspected, Then no local username/password login, password change, password reset or password fallback exists. The WBS 1.06 clauses \"change password\" and \"Passwords hashed\" are superseded by DEC Q-01. (BR-AUTH-78, 79) *Blocked:* the BA's BQ-20 answer asks for email and password sign-in, which reverses Q-01 (CF-21).",
-      "status": "blocked",
+      "given_when_then": "No local password of any kind. *Superseded:* the owner chose email and password sign-in (BQ-25); see US-S1-F02-011 and 012.",
+      "status": "superseded",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-78",
@@ -5081,19 +5284,25 @@
         },
         {
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
-          "locator": "### 5.1 Unresolved conflict CF-21: sign-in method (BQ-20)"
+          "locator": "### 5.1 Conflict CF-21: sign-in method (BQ-20), resolved 2026-11-21"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-25 |"
         }
       ],
-      "blocked_by": [
-        "CF-21"
-      ]
+      "superseded_by": [
+        "AC-S1-F02-011-01",
+        "AC-S1-F02-012-01"
+      ],
+      "reason": "BQ-25: the owner chose email and password sign-in."
     },
     {
       "id": "AC-S1-F02-002-11",
       "story_id": "US-S1-F02-002",
       "kind": "security",
-      "given_when_then": "Given an otherwise valid ID token whose issuer is not Google's (`https://accounts.google.com` or `accounts.google.com`), When the callback is processed, Then sign-in is rejected and no session is created. A token from a different issuer with the same `sub` as a bound account is never matched to that account. (BR-AUTH-06; APISPEC §8.1 step 3)",
-      "status": "draft",
+      "given_when_then": "Given an otherwise valid ID token whose issuer is not Google's (`https://accounts.google.com` or `accounts.google.com`), When the callback is processed, Then sign-in is rejected and no session is created. A token from a different issuer with the same `sub` as a linked account is never matched to that account. *Deferred:* Sprint 2. (BR-AUTH-06; APISPEC §8.1 step 3)",
+      "status": "deferred",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-06"
@@ -5108,15 +5317,20 @@
         {
           "path": "backend/docs/conventions/api-specification.md",
           "locator": "including the expected issuer, audience, signature, expiration"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-30 |"
         }
-      ]
+      ],
+      "reason": "Google sign-in and linking are Sprint 2 (BQ-30)."
     },
     {
       "id": "AC-S1-F02-002-12",
       "story_id": "US-S1-F02-002",
       "kind": "security",
-      "given_when_then": "Given an ID token issued by Google for a different OAuth client (wrong audience), When the callback is processed, Then sign-in is rejected and no session is created. (BR-AUTH-06; APISPEC §8.1 step 3)",
-      "status": "draft",
+      "given_when_then": "Given an ID token issued by Google for a different OAuth client (wrong audience), When the callback is processed, Then sign-in is rejected and no session is created. *Deferred:* Sprint 2. (BR-AUTH-06; APISPEC §8.1 step 3)",
+      "status": "deferred",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-06"
@@ -5131,15 +5345,20 @@
         {
           "path": "backend/docs/conventions/api-specification.md",
           "locator": "including the expected issuer, audience, signature, expiration"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-30 |"
         }
-      ]
+      ],
+      "reason": "Google sign-in and linking are Sprint 2 (BQ-30)."
     },
     {
       "id": "AC-S1-F02-002-13",
       "story_id": "US-S1-F02-002",
       "kind": "security",
-      "given_when_then": "Given an ID token with an invalid signature, or signed by a key that Google did not publish, When the callback is processed, Then sign-in is rejected and no session is created. (BR-AUTH-06; APISPEC §8.1 step 3)",
-      "status": "draft",
+      "given_when_then": "Given an ID token with an invalid signature, or signed by a key that Google did not publish, When the callback is processed, Then sign-in is rejected and no session is created. *Deferred:* Sprint 2. (BR-AUTH-06; APISPEC §8.1 step 3)",
+      "status": "deferred",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-06"
@@ -5154,15 +5373,20 @@
         {
           "path": "backend/docs/conventions/api-specification.md",
           "locator": "including the expected issuer, audience, signature, expiration"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-30 |"
         }
-      ]
+      ],
+      "reason": "Google sign-in and linking are Sprint 2 (BQ-30)."
     },
     {
       "id": "AC-S1-F02-002-14",
       "story_id": "US-S1-F02-002",
       "kind": "security",
-      "given_when_then": "Given a callback whose `state` is missing, does not match, or has already been used, or whose `nonce` or PKCE verifier does not match the request DMS started, When it is processed, Then sign-in is rejected and no session is created. (BR-AUTH-06; APISPEC §8.1 \"CSRF/state protection, PKCE applicability\" listed as open)",
-      "status": "blocked",
+      "given_when_then": "Given a callback whose `state` is missing, does not match, or has already been used, or whose `nonce` or PKCE verifier does not match the request DMS started, When it is processed, Then sign-in is rejected and no session is created. *Deferred:* Sprint 2, and still needs SD-01. (BR-AUTH-06; APISPEC §8.1 \"CSRF/state protection, PKCE applicability\")",
+      "status": "deferred",
       "basis": "DECISION",
       "br_ids": [
         "BR-AUTH-06"
@@ -5177,18 +5401,20 @@
         {
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
           "locator": "### 4.1 Session and token model"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-30 |"
         }
       ],
-      "blocked_by": [
-        "SD-01"
-      ]
+      "reason": "Google sign-in and linking are Sprint 2 (BQ-30). Still needs SD-01."
     },
     {
       "id": "AC-S1-F02-002-15",
       "story_id": "US-S1-F02-002",
       "kind": "negative",
-      "given_when_then": "Given the user cancels at Google, so the callback carries an error instead of a code, When it is processed, Then the user returns to the login page, no session is created and no account is changed. (AUTH §2.4 \"User cancels SSO authentication\"; BR-AUTH-76)",
-      "status": "draft",
+      "given_when_then": "Given the user cancels at Google, When the callback carries an error instead of a code, Then the user returns to the sign-in page, no session is created and no account is changed. *Deferred:* Sprint 2. (AUTH §2.4 \"User cancels SSO authentication\"; BR-AUTH-76)",
+      "status": "deferred",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-76"
@@ -5203,18 +5429,22 @@
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
           "locator": "| BR-AUTH-76 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-30 |"
         }
-      ]
+      ],
+      "reason": "Google sign-in and linking are Sprint 2 (BQ-30)."
     },
     {
       "id": "AC-S1-F02-002-16",
       "story_id": "US-S1-F02-002",
       "kind": "security",
-      "given_when_then": "Given account A is bound to (`iss`, `sub1`), When a different Google account (`iss`, `sub2`) signs in with the same verified email as A's login email, Then access is denied, A's binding is unchanged, and no second binding is created. Email is never the key once an account is bound. (BR-AUTH-05, 154, 155; APISPEC §8.1 step 4)",
-      "status": "draft",
+      "given_when_then": "Given account A is linked to (`iss`, `sub1`), When a different Google account (`iss`, `sub2`) with the same email signs in, Then access is denied and A's link is unchanged. Email is never a key. *Deferred:* Sprint 2. (BR-AUTH-154, 155; APISPEC §8.1 step 4)",
+      "status": "deferred",
       "basis": "BR",
       "br_ids": [
-        "BR-AUTH-05",
         "BR-AUTH-154",
         "BR-AUTH-155"
       ],
@@ -5223,10 +5453,6 @@
         "FND-06"
       ],
       "source_refs": [
-        {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-05 |"
-        },
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
           "locator": "| BR-AUTH-154 |"
@@ -5238,15 +5464,20 @@
         {
           "path": "backend/docs/conventions/api-specification.md",
           "locator": "Email alone is not the permanent association key."
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-30 |"
         }
-      ]
+      ],
+      "reason": "Google sign-in and linking are Sprint 2 (BQ-30)."
     },
     {
       "id": "AC-S1-F02-002-17",
       "story_id": "US-S1-F02-002",
       "kind": "security",
-      "given_when_then": "Given a Google response carrying claims such as `hd`, group, role or email domain, When a session is created, Then the session's permissions equal exactly the account's DMS-assigned roles. No role is added, removed or inferred from provider claims. Authorization decisions read DMS records, not role claims inside a credential. (BR-AUTH-02, 49; ARCH §HTTP and security; FND-45)",
-      "status": "draft",
+      "given_when_then": "Given a Google response carrying claims such as `hd`, group, role or email domain, When a session is created, Then the session's permissions equal exactly the account's DMS roles; nothing is inferred from provider claims. *Deferred:* Sprint 2. (BR-AUTH-02, 49; ARCH §HTTP and security; FND-45)",
+      "status": "deferred",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-02",
@@ -5268,14 +5499,19 @@
         {
           "path": "backend/docs/architecture.md",
           "locator": "Never infer staff roles from arbitrary provider claims."
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-30 |"
         }
-      ]
+      ],
+      "reason": "Google sign-in and linking are Sprint 2 (BQ-30)."
     },
     {
       "id": "AC-S1-F02-002-18",
       "story_id": "US-S1-F02-002",
       "kind": "security",
-      "given_when_then": "Given a valid Google ID token or Google access token, When it is presented to any `/api` route as the request credential, Then the response is 401. Only a DMS-issued credential authenticates API requests. (APISPEC §8.1 step 6, TD-021)",
+      "given_when_then": "Given a Google ID token or Google access token, or any token not issued by DMS, When it is presented to any `/api` route as the request credential, Then the response is 401. Only a DMS-issued credential authenticates API requests. (APISPEC §8.1 step 6, TD-021)",
       "status": "draft",
       "basis": "DECISION",
       "br_ids": [],
@@ -5296,8 +5532,8 @@
       "id": "AC-S1-F02-002-19",
       "story_id": "US-S1-F02-002",
       "kind": "security",
-      "given_when_then": "Given a sign-in started with a caller-supplied redirect target (absolute URL, other host or scheme-relative path), When sign-in succeeds, Then DMS redirects only to the configured frontend base URL, never to the supplied target. (DEC §4.1 \"Sign-in\")",
-      "status": "blocked",
+      "given_when_then": "Given a Google sign-in started with a caller-supplied redirect target, When sign-in succeeds, Then DMS redirects only to the configured frontend base URL. *Deferred:* Sprint 2, and still needs SD-02. (DEC §4.1 \"Sign-in\")",
+      "status": "deferred",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": null,
@@ -5310,17 +5546,48 @@
         {
           "path": "backend/docs/conventions/api-specification.md",
           "locator": "CSRF/state protection, PKCE applicability and redirect validation"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-30 |"
         }
       ],
-      "blocked_by": [
-        "SD-02"
-      ]
+      "reason": "Google sign-in and linking are Sprint 2 (BQ-30). Still needs SD-02."
+    },
+    {
+      "id": "AC-S1-F02-002-20",
+      "story_id": "US-S1-F02-002",
+      "kind": "negative",
+      "given_when_then": "Given Google is unavailable, When users sign in, Then Google sign-in fails with an appropriate error, password sign-in keeps working, and existing sessions are unaffected. *Deferred:* Sprint 2. (BR-AUTH-81, 82; DEC BQ-25)",
+      "status": "deferred",
+      "basis": "DECISION",
+      "br_ids": [
+        "BR-AUTH-81",
+        "BR-AUTH-82"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-81 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-82 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-25 |"
+        }
+      ],
+      "reason": "Google sign-in is Sprint 2 (BQ-30)."
     },
     {
       "id": "AC-S1-F02-003-01",
       "story_id": "US-S1-F02-003",
       "kind": "boundary",
-      "given_when_then": "Given a session whose last meaningful activity was at time T on the injectable clock, When a request arrives at T+29:59, Then it is accepted. When a request arrives at T+30:01 with no activity in between, Then it returns 401, and the session can never be used again; the user must sign in anew. Expiry does not touch the Google session. (BR-AUTH-16, 18, 19, 20, 75)",
+      "given_when_then": "Given a session whose last meaningful activity was at time T on the injectable clock, When a request arrives at T+29:59, Then it is accepted. When a request arrives at T+30:01 with no activity in between, Then it returns 401, and the session can never be used again; the user must sign in anew. (BR-AUTH-16, 18, 19, 20, 75)",
       "status": "draft",
       "basis": "BR",
       "br_ids": [
@@ -5411,7 +5678,7 @@
       "id": "AC-S1-F02-003-04",
       "story_id": "US-S1-F02-003",
       "kind": "positive",
-      "given_when_then": "Given two sessions A and B of one account, When the user logs out of A, Then: the logout succeeds; A is rejected on every later request; B still works; the account, its roles and its records are unchanged; DMS makes no call that ends the Google session. (BR-AUTH-12, 13, 14, 15, 23)",
+      "given_when_then": "Given two sessions A and B of one account, When the user logs out of A, Then: the logout succeeds; A is rejected on every later request; B still works; the account, its roles and its records are unchanged; DMS makes no call that ends a linked Google session. (BR-AUTH-12, 13, 14, 15, 23)",
       "status": "draft",
       "basis": "BR",
       "br_ids": [
@@ -5500,7 +5767,7 @@
       "id": "AC-S1-F02-003-07",
       "story_id": "US-S1-F02-003",
       "kind": "security",
-      "given_when_then": "Given a credential-bearing state-changing request (POST, PUT, PATCH or DELETE) without a valid CSRF token, When it is received, Then it is rejected with 403. The Google callback still succeeds. (DEC Q-03, §3.2)",
+      "given_when_then": "Given a credential-bearing state-changing request (POST, PUT, PATCH or DELETE) without a valid CSRF token, When it is received, Then it is rejected with 403. The protection also covers sign-in and registration requests as SD-05 decides. (DEC Q-03, §3.2)",
       "status": "blocked",
       "basis": "DECISION",
       "br_ids": [],
@@ -5548,7 +5815,7 @@
       "id": "AC-S1-F02-003-09",
       "story_id": "US-S1-F02-003",
       "kind": "security",
-      "given_when_then": "Given a user logged out of session A, When a credential of A that has not yet reached its own expiry time is presented, Then the response is 401. Logout takes effect on the very next request; it does not wait for credential expiry. (BR-AUTH-12, 14; rejected stateless interpretation above)",
+      "given_when_then": "Given a user logged out of session A, When a credential of A that has not yet reached its own expiry time is presented, Then the response is 401. Logout takes effect on the very next request. (BR-AUTH-12, 14)",
       "status": "draft",
       "basis": "BR",
       "br_ids": [
@@ -5572,7 +5839,7 @@
       "id": "AC-S1-F02-003-10",
       "story_id": "US-S1-F02-003",
       "kind": "negative",
-      "given_when_then": "Given the session's invalidation cannot be recorded (for example, the database is unavailable), When the user logs out, Then DMS does not report a successful logout, and the session is not treated as ended by the client-facing response. (AUTH §3.4 \"Session invalidation fails\"; BR-AUTH-12)",
+      "given_when_then": "Given the session's invalidation cannot be recorded (for example, the database is unavailable), When the user logs out, Then DMS does not report a successful logout. (AUTH §3.4 \"Session invalidation fails\"; BR-AUTH-12)",
       "status": "draft",
       "basis": "BR",
       "br_ids": [
@@ -5595,7 +5862,7 @@
       "id": "AC-S1-F02-003-11",
       "story_id": "US-S1-F02-003",
       "kind": "negative",
-      "given_when_then": "Given a session that has already expired or been invalidated, When the user logs out or calls a protected route with it, Then the user is treated as unauthenticated (401 or the login page), and the session is never restored. (AUTH §3.4; BR-AUTH-14, 19)",
+      "given_when_then": "Given a session that has already expired or been invalidated, When the user logs out or calls a protected route with it, Then the user is treated as unauthenticated (401), and the session is never restored. (AUTH §3.4; BR-AUTH-14, 19)",
       "status": "draft",
       "basis": "BR",
       "br_ids": [
@@ -5623,7 +5890,7 @@
       "id": "AC-S1-F02-003-12",
       "story_id": "US-S1-F02-003",
       "kind": "boundary",
-      "given_when_then": "Given a session with meaningful activity at least every 29 minutes, When 12 hours of simulated time pass, Then it is still valid. No absolute session lifetime is imposed. (AUTH §3.5 \"No absolute maximum session lifetime is currently required.\"; BR-AUTH-17; GAP-AUTH-06 accepted provisional risk)",
+      "given_when_then": "Given a session with meaningful activity at least every 29 minutes, When 12 hours of simulated time pass, Then it is still valid. No absolute session lifetime is imposed. (AUTH §3.5 \"No absolute maximum session lifetime is currently required.\"; BR-AUTH-17; GAP-AUTH-06)",
       "status": "draft",
       "basis": "BR",
       "br_ids": [
@@ -5650,7 +5917,7 @@
       "id": "AC-S1-F02-004-01",
       "story_id": "US-S1-F02-004",
       "kind": "positive",
-      "given_when_then": "Given the `local` or `shared-dev` profile and the seed variables, When the application starts, Then the Housing Manager and Accommodation Staff accounts exist, Active and with their roles, and each creation is audited as SEED. (DEC BQ-10, §4.5)",
+      "given_when_then": "Given the `local` or `shared-dev` profile and the seed variables (emails, full names and passwords), When the application starts, Then the Housing Manager and Accommodation Staff accounts exist, Active, with their roles and the given passwords, and each creation is audited as SEED. (DEC BQ-10, BQ-23, §4.5)",
       "status": "draft",
       "basis": "DECISION",
       "br_ids": [],
@@ -5664,6 +5931,10 @@
         {
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
           "locator": "### 4.5 Initial administrator and staff seed"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-23 |"
         }
       ]
     },
@@ -5692,7 +5963,7 @@
       "id": "AC-S1-F02-004-03",
       "story_id": "US-S1-F02-004",
       "kind": "negative",
-      "given_when_then": "Given a seeded account already exists, When the application restarts with the same email but different seed roles, Then the account's roles, classification and binding are unchanged, and no duplicate is created. No Sprint 1 path changes the roles of an existing account. (BR-AUTH-51, 59, 30; AC-S1-F02-007-05)",
+      "given_when_then": "Given a seeded account already exists, When the application restarts with the same email but different seed roles or password, Then the account's roles, classification and password are unchanged, and no duplicate is created. No Sprint 1 path changes the roles of an existing account. (BR-AUTH-51, 59, 30; AC-S1-F02-007-05)",
       "status": "draft",
       "basis": "BR",
       "br_ids": [
@@ -5721,7 +5992,7 @@
       "id": "AC-S1-F02-005-01",
       "story_id": "US-S1-F02-005",
       "kind": "security",
-      "given_when_then": "Given a Student-classified account, When it calls any staff or administrator operation, Then the response is 403. (BR-AUTH-04; CSV `2,1.06,`)",
+      "given_when_then": "Given a Student-classified account, approved or not, When it calls any staff or administrator operation, Then the response is 403. (BR-AUTH-04; CSV `2,1.06,`)",
       "status": "draft",
       "basis": "BR",
       "br_ids": [
@@ -5878,7 +6149,7 @@
       "id": "AC-S1-F02-006-01",
       "story_id": "US-S1-F02-006",
       "kind": "negative",
-      "given_when_then": "Given a Student account, When any path (provisioning, seed, fixture) would give it a staff role, or would give a Staff account the Student role, Then both the application and the database reject it. (BR-AUTH-53, 55, 60, 61; FND-08)",
+      "given_when_then": "Given a Student account, When any path (registration, seed, fixture) would give it a staff role, or would give a Staff account the Student role, Then both the application and the database reject it. (BR-AUTH-53, 55, 60, 61; FND-08)",
       "status": "draft",
       "basis": "BR",
       "br_ids": [
@@ -5961,7 +6232,7 @@
       "id": "AC-S1-F02-006-04",
       "story_id": "US-S1-F02-006",
       "kind": "negative",
-      "given_when_then": "Given an Inactive account with login email `a@x.com`, When bootstrap or the development seed would create an account with ` A@X.com `, Then it is rejected, and the database also refuses a direct insert that differs only in case. (BR-AUTH-143, 144, 145, 146. Student creation has its own case in AC-S1-F03-001-04.)",
+      "given_when_then": "Given an Inactive account with login email `a@x.com`, When bootstrap or the development seed would create an account with ` A@X.com `, Then it is rejected. Registration has its own case in AC-S1-F02-010-02. (BR-AUTH-143, 144, 145, 146)",
       "status": "draft",
       "basis": "BR",
       "br_ids": [
@@ -6021,13 +6292,12 @@
       "id": "AC-S1-F02-006-06",
       "story_id": "US-S1-F02-006",
       "kind": "negative",
-      "given_when_then": "Given an account with an ACTIVE Google binding, When any normal operation (account edit, seed re-run, sign-in with another identity) tries to replace or remove that binding, Then it is rejected and the binding is unchanged. Only the approved exceptional procedure (Sprint 2, AC-S1-F02-007-04) may end a binding. (BR-AUTH-154, 155, 156)",
-      "status": "draft",
+      "given_when_then": "Given an account with a linked Google account, When any normal operation tries to replace or remove the link, Then it is rejected and the link is unchanged. *Deferred:* linking is Sprint 2 (BQ-30). (BR-AUTH-154, 155; DEC BQ-28)",
+      "status": "deferred",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-154",
-        "BR-AUTH-155",
-        "BR-AUTH-156"
+        "BR-AUTH-155"
       ],
       "approval_ref": null,
       "design_findings": [],
@@ -6041,16 +6311,21 @@
           "locator": "| BR-AUTH-155 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| BR-AUTH-156 |"
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-28 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-30 |"
         }
-      ]
+      ],
+      "reason": "Google sign-in and linking are Sprint 2 (BQ-30)."
     },
     {
       "id": "AC-S1-F02-007-01",
       "story_id": "US-S1-F02-007",
       "kind": "deferred",
-      "given_when_then": "Given a System Administrator, When a Staff account is provisioned through the application, Then the PR-AUTH-03 rules apply. *Deferred:* PR-AUTH-03 is Sprint 2 (DEC Q-05); CF-F02-2. (BR-AUTH-41–47)",
+      "given_when_then": "Given a System Administrator, When a Staff account is provisioned through the application, Then the PR-AUTH-03 rules apply. *Deferred:* Sprint 2 (BQ-23 A); required before any shared deployment. (BR-AUTH-41–47)",
       "status": "deferred",
       "basis": "BR",
       "br_ids": [
@@ -6081,7 +6356,7 @@
           "locator": "| BR-AUTH-44 |"
         }
       ],
-      "reason": "PR-AUTH-03 Staff provisioning is Sprint 2 (DEC Q-05); Sprint 1 staff come from dev-only seeds (AR-3). Conflict CF-F02-2, owner decision D-6."
+      "reason": "PR-AUTH-03 Staff provisioning is Sprint 2 (BQ-23 A); required before any shared deployment."
     },
     {
       "id": "AC-S1-F02-007-02",
@@ -6128,7 +6403,7 @@
       "id": "AC-S1-F02-007-03",
       "story_id": "US-S1-F02-007",
       "kind": "deferred",
-      "given_when_then": "Given a CSV or XLSX student import, When it runs, Then PR-AUTH-08 Method B applies: partial success, duplicate handling, history, and 90-day error-detail purge. *Deferred:* bulk import, import history and the 90-day retention are Sprint 2 candidates. (BR-AUTH-95, 97–137)",
+      "given_when_then": "Given a CSV or XLSX student import, When it runs, Then PR-AUTH-08 Method B applies: partial success, duplicate handling, history, and 90-day error-detail purge. *Deferred:* Sprint 2 candidate; whether import survives self-registration is BQ-34. (BR-AUTH-95, 97–137)",
       "status": "deferred",
       "basis": "BR",
       "br_ids": [
@@ -6199,14 +6474,14 @@
           "locator": "| BR-AUTH-99 |"
         }
       ],
-      "reason": "Bulk CSV/XLSX import, import history and 90-day error retention are Sprint 2 candidates (DEC Q-05, §7); not claimed in Sprint 1."
+      "reason": "Sprint 2 candidate; whether CSV import survives self-registration is BQ-34."
     },
     {
       "id": "AC-S1-F02-007-04",
       "story_id": "US-S1-F02-007",
       "kind": "deferred",
-      "given_when_then": "Given a wrong identity binding is detected at check-in, When the approved correction procedure runs, Then the binding becomes BLOCKED, the account is restored to its rightful owner, and every step is audited. *Deferred:* Sprint 2 (DEC BQ-15, BQ-16, §4.9). (BR-AUTH-156, 157, 160, 161)",
-      "status": "deferred",
+      "given_when_then": "Wrong-binding correction at check-in. *Superseded:* BQ-29g drops the check-in identity check, and BQ-28 removes binding by email.",
+      "status": "superseded",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-156",
@@ -6240,15 +6515,20 @@
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
           "locator": "| BR-AUTH-161 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-29g |"
         }
       ],
-      "reason": "Detection happens at Sprint 2 check-in (BQ-15); the procedure is approved (BQ-16) but scheduled with check-in."
+      "reason": "BQ-29g drops the check-in identity check; BQ-28 removes binding by email.",
+      "superseded_by": []
     },
     {
       "id": "AC-S1-F02-007-05",
       "story_id": "US-S1-F02-007",
       "kind": "deferred",
-      "given_when_then": "Given an account with two open sessions, When an actual role change commits, Then both sessions are rejected on their next request and the user must sign in again with the new permissions. When the requested roles equal the current roles, Then no session is invalidated. *Deferred:* no Sprint 1 path changes an existing account's roles (AC-S1-F02-004-03); PR-AUTH-06 is Sprint 2. (BR-AUTH-31, 32, 33, 34; AUTH §7.4 \"Requested roles are unchanged\")",
+      "given_when_then": "Given an account with two open sessions, When an actual role change commits, Then both sessions are rejected on their next request and the user must sign in again with the new permissions. When the requested roles equal the current roles, Then no session is invalidated. *Deferred:* no Sprint 1 path changes an existing account's roles (AC-S1-F02-004-03). (BR-AUTH-31, 32, 33, 34; AUTH §7.4 \"Requested roles are unchanged\")",
       "status": "deferred",
       "basis": "BR",
       "br_ids": [
@@ -6344,7 +6624,7 @@
       "id": "AC-S1-F02-008-02",
       "story_id": "US-S1-F02-008",
       "kind": "concurrency",
-      "given_when_then": "Given exactly two Active System Administrators (test fixture), When each deactivates the other at the same moment, Then exactly one deactivation succeeds, the other is rejected as a conflict, and at least one Active System Administrator remains. The test repeats the race at least 50 times. (BR-AUTH-63, 64, 67; AUTH §5.4 \"Concurrent administrative changes\"; ERD1 §11; FND-31)",
+      "given_when_then": "Given exactly two Active System Administrators (test fixture), When each deactivates the other at the same moment, Then exactly one deactivation succeeds, the other is rejected as a conflict, and at least one Active System Administrator remains. The test repeats the race at least 50 times. Supersedes AC-S1-F03-004-05 (BQ-24). (BR-AUTH-63, 64, 67; ERD1 §11; FND-31)",
       "status": "draft",
       "basis": "BR",
       "br_ids": [
@@ -6379,8 +6659,8 @@
       "id": "AC-S1-F02-008-03",
       "story_id": "US-S1-F02-008",
       "kind": "security",
-      "given_when_then": "Given the single bootstrap administrator account was bound by the wrong person, When the operator recovers it on a shared deployment, Then a written operator runbook removes the wrong binding and records who did it, when and why. *Deferred:* BQ-19 answer A, accepted risk AR-5. On localhost in Sprint 1 the recovery is recreating the database; the runbook is due before any shared deployment, which is itself deferred (BQ-14). (BR-AUTH-64, 156; FND-31)",
-      "status": "deferred",
+      "given_when_then": "Given the single bootstrap administrator account was bound to the wrong Google identity, When the operator recovers it, Then a runbook removes the wrong binding. *Superseded:* under BQ-28 there is no binding by email, so a wrong binding cannot happen; AR-5 is retired. A leaked initial password is covered by AC-S1-F02-001-07 and 011-07.",
+      "status": "superseded",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-64",
@@ -6402,19 +6682,28 @@
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
           "locator": "| BR-AUTH-156 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-28 |"
         }
       ],
-      "reason": "BQ-19 answer A (accepted risk AR-5): on localhost the recovery is recreating the database; a written operator runbook is due before any shared deployment (BQ-14 deferred)."
+      "reason": "BQ-28: no binding by email, so no wrong binding; AR-5 retired.",
+      "superseded_by": [
+        "AC-S1-F02-001-07",
+        "AC-S1-F02-011-07"
+      ]
     },
     {
       "id": "AC-S1-F02-009-01",
       "story_id": "US-S1-F02-009",
       "kind": "positive",
-      "given_when_then": "Given the operations of this feature (bootstrap success and rejection, seed creation, identity binding and decline, session revocation caused by deactivation), When each runs, Then one audit event records its actor type (USER, SYSTEM, SEED or BOOTSTRAP), the actor account only when the actor type is USER, the target, the outcome and the time. (BR-AUTH-86; DEC §4.1, §4.5; ERD1 §7 `audit_event`; FND-32)",
+      "given_when_then": "Given the operations of this feature (bootstrap success and rejection, seed creation, registration, lockout, password change, administrator reset, profile submission, approval and rejection, session revocation caused by deactivation or password change), When each runs, Then one audit event records its actor type (USER, SYSTEM, SEED or BOOTSTRAP), the actor account only when the actor type is USER, the target, the outcome and the time. (BR-AUTH-86, 96; DEC §4.10; ERD1 §7 `audit_event`; FND-32)",
       "status": "draft",
       "basis": "BR",
       "br_ids": [
-        "BR-AUTH-86"
+        "BR-AUTH-86",
+        "BR-AUTH-96"
       ],
       "approval_ref": null,
       "design_findings": [
@@ -6432,6 +6721,10 @@
         {
           "path": "backend/docs/design/erd-v1.md",
           "locator": "## 6 Platform"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 4.10 Password sign-in, registration and profile approval (proposal, round 6)"
         }
       ]
     },
@@ -6439,7 +6732,7 @@
       "id": "AC-S1-F02-009-02",
       "story_id": "US-S1-F02-009",
       "kind": "security",
-      "given_when_then": "Given sentinel values for the Google client secret, authorization code, ID token, PKCE verifier, DMS credential, refresh credential and signing key, When the full test suite runs, Then none of these values appears in any audit row, captured log line (at every level enabled in `local` and `default`) or response body. (APISPEC §11 \"Do not log OAuth client secrets, DMS tokens, signing keys or database passwords.\")",
+      "given_when_then": "Given sentinel values for user passwords, temporary passwords, password hashes, DMS credentials, refresh credentials, the signing key and the bootstrap password, When the full test suite runs, Then none of these values appears in any audit row, captured log line (at every level enabled in `local` and `default`) or response body, except the one-time display of a temporary password to the administrator who reset it. (APISPEC §11 \"Do not log OAuth client secrets, DMS tokens, signing keys or database passwords.\")",
       "status": "draft",
       "basis": "TECHNICAL",
       "br_ids": [],
@@ -6453,11 +6746,816 @@
       ]
     },
     {
+      "id": "AC-S1-F02-010-01",
+      "story_id": "US-S1-F02-010",
+      "kind": "positive",
+      "given_when_then": "Given no account uses email E, When a person registers with E and a password that meets the policy, Then: one account is created, classified Student, Active, holding only the Student role; its profile is not submitted, so it has only the pre-approval permissions (AC-S1-F02-013-01); the password is stored only as a one-way hash; the registration is audited. (DEC BQ-26; BR-AUTH-58, 61, 93, 96)",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [
+        "BR-AUTH-58",
+        "BR-AUTH-61",
+        "BR-AUTH-93",
+        "BR-AUTH-96"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-26 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-58 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-93 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-96 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F02-010-02",
+      "story_id": "US-S1-F02-010",
+      "kind": "negative",
+      "given_when_then": "Given an account, Active or Inactive, with email `a@x.com`, When someone registers with ` A@X.com `, Then registration is rejected and no account is created or changed. The database also refuses a direct insert that differs only in case. (BR-AUTH-143, 144, 145, 146)",
+      "status": "draft",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-143",
+        "BR-AUTH-144",
+        "BR-AUTH-145",
+        "BR-AUTH-146"
+      ],
+      "approval_ref": null,
+      "design_findings": [
+        "FND-07"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-143 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-144 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-145 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-146 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F02-010-03",
+      "story_id": "US-S1-F02-010",
+      "kind": "negative",
+      "given_when_then": "Given a registration, When the password has fewer than 8 or more than 64 characters, or is on the common-password list, Then registration is rejected. A password without upper case, digits or symbols but of valid length is accepted. (DEC BQ-27a)",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-27a |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F02-010-04",
+      "story_id": "US-S1-F02-010",
+      "kind": "negative",
+      "given_when_then": "Given a registration request, When it tries to set the classification, a role, the account status or the profile-approval state, Then the request is rejected with an error and nothing is created. A self-registered account is never Staff. (BR-AUTH-58, 60; DEC BQ-26)",
+      "status": "draft",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-58",
+        "BR-AUTH-60"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-58 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-60 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-26 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F02-010-05",
+      "story_id": "US-S1-F02-010",
+      "kind": "negative",
+      "given_when_then": "Given a registration with a missing or malformed email or a missing password, When it is submitted, Then it is rejected and nothing is created. (BR-AUTH-141)",
+      "status": "draft",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-141"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-141 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F02-010-06",
+      "story_id": "US-S1-F02-010",
+      "kind": "security",
+      "given_when_then": "Given a registration, When its email belongs to a domain outside an allowed list, Then the expected behavior is undefined until the BA decides whether anyone may register or only certain email domains (BQ-31).",
+      "status": "blocked",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-26 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-31 Who may register"
+        }
+      ],
+      "blocked_by": [
+        "BQ-31"
+      ]
+    },
+    {
+      "id": "AC-S1-F02-010-07",
+      "story_id": "US-S1-F02-010",
+      "kind": "security",
+      "given_when_then": "Given Sprint 1 has no email verification, When someone registers with another person's email, Then the procedure that lets the real owner recover that email is undefined until BQ-32 is answered. Email uniqueness covers Inactive accounts (BR-AUTH-144), so deactivating the impostor alone does not free the email.",
+      "status": "blocked",
+      "basis": "DECISION",
+      "br_ids": [
+        "BR-AUTH-144"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-144 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-32 Someone registers"
+        }
+      ],
+      "blocked_by": [
+        "BQ-32"
+      ]
+    },
+    {
+      "id": "AC-S1-F02-010-08",
+      "story_id": "US-S1-F02-010",
+      "kind": "security",
+      "given_when_then": "Given an email already in use, When someone tries to register with it, Then the wording of the rejection, and whether it reveals that the email is taken, is undefined until BQ-35 is answered.",
+      "status": "blocked",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-35 Registration reveals"
+        }
+      ],
+      "blocked_by": [
+        "BQ-35"
+      ]
+    },
+    {
+      "id": "AC-S1-F02-010-09",
+      "story_id": "US-S1-F02-010",
+      "kind": "positive",
+      "given_when_then": "Given a successful registration, When it completes, Then no session is opened; the person signs in with the new credentials. (DEC §4.10)",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 4.10 Password sign-in, registration and profile approval (proposal, round 6)"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F02-011-01",
+      "story_id": "US-S1-F02-011",
+      "kind": "positive",
+      "given_when_then": "Given an Active account holding a valid role, When the user signs in with its email (any letter case, surrounding spaces trimmed) and the correct password, Then a new DMS session is created, DMS issues its own credential for it (SD-03, SD-05), and the session's permissions are those of the account's DMS roles and, for a student, its profile state. (DEC BQ-25; BR-AUTH-03, 87)",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-87"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-25 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-03 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-87 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F02-011-02",
+      "story_id": "US-S1-F02-011",
+      "kind": "negative",
+      "given_when_then": "Given an unknown email, or a known email with a wrong password, When the user signs in, Then no session is created, and both cases return the same status code and the same body. (DEC BQ-27d)",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-27d |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F02-011-03",
+      "story_id": "US-S1-F02-011",
+      "kind": "negative",
+      "given_when_then": "Two separate cases, each with the correct password: Given the account is Inactive, When the user signs in, Then access is denied, no session is created and the account stays Inactive. (BR-AUTH-27) Given the account is Active but holds no valid role, When the user signs in, Then access is denied and no session is created. (BR-AUTH-03; AUTH §2.4 \"Local account has no valid assigned role\")",
+      "status": "draft",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-27"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-03 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-27 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| Local account has no valid assigned role | Deny access. |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F02-011-04",
+      "story_id": "US-S1-F02-011",
+      "kind": "boundary",
+      "given_when_then": "Given an account with four consecutive failed sign-ins, When the fifth fails at time T, Then: sign-in with the correct password is refused at T+14:59 with the same generic response; it succeeds at T+15:01; a successful sign-in resets the failure count, so four more failures do not lock. (DEC BQ-27d)",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-27d |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F02-011-05",
+      "story_id": "US-S1-F02-011",
+      "kind": "concurrency",
+      "given_when_then": "Given an account with no failures, When ten wrong-password attempts arrive in parallel, Then the account is locked, and no sign-in with the correct password succeeds until 15 minutes after the fifth failure is recorded. (DEC BQ-27d; ERD1 §11 \"Password sign-in failure\")",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-27d |"
+        },
+        {
+          "path": "backend/docs/design/erd-v1.md",
+          "locator": "| Password sign-in failure |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F02-011-06",
+      "story_id": "US-S1-F02-011",
+      "kind": "security",
+      "given_when_then": "Given any account, When the database, logs, audit rows and every API response are inspected, Then the password appears only as a salted, adaptive one-way hash in the account record, and the hash itself is never returned by any API. (CSV `2,1.06,` \"Passwords hashed\"; DEC §4.10)",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "Passwords hashed"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 4.10 Password sign-in, registration and profile approval (proposal, round 6)"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F02-011-07",
+      "story_id": "US-S1-F02-011",
+      "kind": "security",
+      "given_when_then": "Given an account whose password is temporary (bootstrap or administrator reset), When it signs in, Then every operation except changing the password and logging out returns 403 until the password is changed. (DEC BQ-27c)",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-27c |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F02-011-08",
+      "story_id": "US-S1-F02-011",
+      "kind": "negative",
+      "given_when_then": "Given a locked account, When an unknown email is also tried, Then both answers are identical, so the lock does not reveal that the account exists. (DEC BQ-27d)",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-27d |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F02-011-09",
+      "story_id": "US-S1-F02-011",
+      "kind": "concurrency",
+      "given_when_then": "Given a sign-in has read the account as Active, When a System Administrator deactivates the account and commits first, Then no usable session results, and the first API call with any credential from that sign-in returns 401. The test pauses sign-in after the account read, deactivates, then resumes. Supersedes AC-S1-F02-002-08. (BR-AUTH-26, 27; AUDIT FND-37)",
+      "status": "blocked",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-26",
+        "BR-AUTH-27"
+      ],
+      "approval_ref": null,
+      "design_findings": [
+        "FND-37"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-26 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-27 |"
+        }
+      ],
+      "blocked_by": [
+        "FND-37",
+        "C6"
+      ]
+    },
+    {
+      "id": "AC-S1-F02-012-01",
+      "story_id": "US-S1-F02-012",
+      "kind": "positive",
+      "given_when_then": "Given a signed-in user with sessions A (current) and B, When they change the password giving the correct current password and a valid new one, Then the new password works, the old one does not, session B is rejected on its next request, session A keeps working, and the change is audited. (DEC BQ-27b)",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-27b |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F02-012-02",
+      "story_id": "US-S1-F02-012",
+      "kind": "negative",
+      "given_when_then": "Given a signed-in user, When they give a wrong current password, Then the change is rejected, nothing changes and no session is revoked. (DEC BQ-27b)",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-27b |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F02-012-03",
+      "story_id": "US-S1-F02-012",
+      "kind": "negative",
+      "given_when_then": "Given a signed-in user, When the new password breaks the policy of AC-S1-F02-010-03, Then the change is rejected and nothing changes. (DEC BQ-27a)",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-27a |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F02-012-04",
+      "story_id": "US-S1-F02-012",
+      "kind": "positive",
+      "given_when_then": "Given a System Administrator and a target account with open sessions, When the administrator resets the target's password, Then: DMS generates a temporary password and shows it once to the administrator; every session of the target is revoked; the target must change the password at its next sign-in (AC-S1-F02-011-07); the reset is audited without the password. (DEC BQ-27c, §4.10)",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-27c |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 4.10 Password sign-in, registration and profile approval (proposal, round 6)"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F02-012-05",
+      "story_id": "US-S1-F02-012",
+      "kind": "security",
+      "given_when_then": "Given an account that is not a System Administrator, When it calls the reset operation for any account, Then 403. No operation lets anyone read an existing password. (DEC BQ-27c)",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-27c |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F02-012-06",
+      "story_id": "US-S1-F02-012",
+      "kind": "deferred",
+      "given_when_then": "Given a user who forgot the password, When they request a reset by email, Then a single-use, expiring reset link is sent. *Deferred:* Sprint 2 (BQ-27c, BQ-30); needs an email service.",
+      "status": "deferred",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-27c |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-30 |"
+        }
+      ],
+      "reason": "Self-service reset by email is Sprint 2 (BQ-27c, BQ-30); needs an email service."
+    },
+    {
+      "id": "AC-S1-F02-013-01",
+      "story_id": "US-S1-F02-013",
+      "kind": "security",
+      "given_when_then": "Given a signed-in student whose profile is not submitted, PENDING or REJECTED, When they call anything other than viewing, editing or submitting their own profile, changing their password or logging out, Then 403. (DEC BQ-29c)",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-29c |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F02-013-02",
+      "story_id": "US-S1-F02-013",
+      "kind": "positive",
+      "given_when_then": "Given a student without an approved profile, When they submit Student ID and full name (required) and optionally phone, faculty, academic program, enrollment status and gender, Then the profile is saved as PENDING with its submission time, and the submission is audited. (DEC BQ-29e, §4.10)",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-29e |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 4.10 Password sign-in, registration and profile approval (proposal, round 6)"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F02-013-03",
+      "story_id": "US-S1-F02-013",
+      "kind": "negative",
+      "given_when_then": "Given another student's profile that is PENDING or APPROVED with Student ID S, When a student submits S, Then the submission is rejected and nothing changes. A REJECTED profile does not reserve its Student ID. (BR-AUTH-142; DEC §4.10)",
+      "status": "draft",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-142"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-142 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 4.10 Password sign-in, registration and profile approval (proposal, round 6)"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F02-013-04",
+      "story_id": "US-S1-F02-013",
+      "kind": "negative",
+      "given_when_then": "Given a profile submission, When a required field is missing, a field exceeds its agreed length (A-5), or the enrollment status or gender is outside the agreed values (A-4), Then it is rejected and identifies each invalid field. (DEC BQ-22d, BQ-22e)",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-22d |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-22e |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F02-013-05",
+      "story_id": "US-S1-F02-013",
+      "kind": "positive",
+      "given_when_then": "Given a PENDING profile, When a Housing Manager approves it, Then it becomes APPROVED with reviewer and time recorded, the approval is audited, and the student's next request has full Student permissions without signing in again. (DEC BQ-29b, §4.10)",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-29b |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 4.10 Password sign-in, registration and profile approval (proposal, round 6)"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F02-013-06",
+      "story_id": "US-S1-F02-013",
+      "kind": "negative",
+      "given_when_then": "Given a PENDING profile, When a Housing Manager rejects it without a reason, Then the rejection is refused. When they reject it with a reason, Then it becomes REJECTED, the student sees the reason, and the student may edit and resubmit, which makes it PENDING again, with no limit on attempts. (DEC BQ-29d)",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-29d |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F02-013-07",
+      "story_id": "US-S1-F02-013",
+      "kind": "security",
+      "given_when_then": "Given an account holding no Housing Manager role (System Administrator, Accommodation Staff, Finance Staff, Maintenance Staff or Student), When it approves or rejects a profile, Then 403. (DEC BQ-29b; MATRIX \"System Administrator does not automatically inherit\")",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-29b |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "System Administrator does not automatically inherit housing or accommodation privileges"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F02-013-08",
+      "story_id": "US-S1-F02-013",
+      "kind": "negative",
+      "given_when_then": "Given an APPROVED profile, When the student changes anything but the phone number, Then the request is rejected and the profile is unchanged; a phone change is saved. And no normal operation, by anyone, changes an approved Student ID. (BR-AUTH-158, 159; DEC BQ-29f; AUTH §10.4)",
+      "status": "draft",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-158",
+        "BR-AUTH-159"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-158 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-159 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-29f |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F02-013-09",
+      "story_id": "US-S1-F02-013",
+      "kind": "concurrency",
+      "given_when_then": "Given a Housing Manager opened version V of a PENDING profile, When the student edits it (version V+1) before the approval is sent, Then the approval of V is refused as stale, and the profile stays PENDING. (DEC §4.10)",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 4.10 Password sign-in, registration and profile approval (proposal, round 6)"
+        },
+        {
+          "path": "backend/docs/design/erd-v1.md",
+          "locator": "| Profile review |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F02-013-10",
+      "story_id": "US-S1-F02-013",
+      "kind": "positive",
+      "given_when_then": "Given a Staff account, When it signs in, Then it is never subject to profile approval. (DEC BQ-29a)",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-29a |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F02-013-11",
+      "story_id": "US-S1-F02-013",
+      "kind": "positive",
+      "given_when_then": "Given a Housing Manager, When they open the review list, Then they see the PENDING profiles, oldest submission first, paginated, and can open each one. Other roles get 403. (DEC BQ-29b; APISPEC §7)",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-29b |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F02-014-01",
+      "story_id": "US-S1-F02-014",
+      "kind": "positive",
+      "given_when_then": "Given a signed-in user with no linked Google account, When they link a Google account from the profile page and Google authenticates them, Then the (`iss`, `sub`) pair is linked to their account, whatever the Google email, and the link is audited. A user with a link cannot link a second one. *Deferred:* Sprint 2 (BQ-30). (DEC BQ-28; BR-AUTH-72)",
+      "status": "deferred",
+      "basis": "DECISION",
+      "br_ids": [
+        "BR-AUTH-72"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-28 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-72 |"
+        }
+      ],
+      "reason": "Google linking is Sprint 2 (BQ-30)."
+    },
+    {
+      "id": "AC-S1-F02-014-02",
+      "story_id": "US-S1-F02-014",
+      "kind": "negative",
+      "given_when_then": "Given a user with a linked Google account, When they look for a way to unlink it, Then none exists, and any attempt through the API is rejected. *Deferred:* Sprint 2. (DEC BQ-28 \"người dùng không được gỡ liên kết\"; BR-AUTH-154, 155)",
+      "status": "deferred",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-154",
+        "BR-AUTH-155"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-28 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-154 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-155 |"
+        }
+      ],
+      "reason": "Google linking is Sprint 2 (BQ-30)."
+    },
+    {
       "id": "AC-S1-F03-001-01",
       "story_id": "US-S1-F03-001",
       "kind": "positive",
       "given_when_then": "Given a System Administrator, When a student is created with Student ID, full name and university (login) email, Then an Active Student account with the Student role and its profile exist in one transaction, the creation is audited and no session is created.",
-      "status": "blocked",
+      "status": "superseded",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-90",
@@ -6488,19 +7586,25 @@
         },
         {
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
-          "locator": "### 5.1 Unresolved conflict CF-21: sign-in method (BQ-20)"
+          "locator": "### 5.1 Conflict CF-21: sign-in method (BQ-20), resolved 2026-11-21"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-26 |"
         }
       ],
-      "blocked_by": [
-        "CF-21"
-      ]
+      "superseded_by": [
+        "AC-S1-F02-010-01",
+        "AC-S1-F02-013-02"
+      ],
+      "reason": "BQ-26 B, BQ-29e: self-registration and self-entered profiles."
     },
     {
       "id": "AC-S1-F03-001-02",
       "story_id": "US-S1-F03-001",
       "kind": "negative",
       "given_when_then": "Given a creation request missing a required field or with an invalid email format, When it is submitted, Then it is rejected and nothing is created.",
-      "status": "draft",
+      "status": "superseded",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-138",
@@ -6521,15 +7625,24 @@
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
           "locator": "| BR-AUTH-141 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-26 |"
         }
-      ]
+      ],
+      "superseded_by": [
+        "AC-S1-F02-010-05",
+        "AC-S1-F02-013-04"
+      ],
+      "reason": "BQ-26 B, BQ-29e."
     },
     {
       "id": "AC-S1-F03-001-03",
       "story_id": "US-S1-F03-001",
       "kind": "negative",
       "given_when_then": "Given a student with Student ID S exists, When another student with Student ID S is created, Then it is rejected.",
-      "status": "draft",
+      "status": "superseded",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-142"
@@ -6544,15 +7657,23 @@
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
           "locator": "| BR-AUTH-142 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-29e |"
         }
-      ]
+      ],
+      "superseded_by": [
+        "AC-S1-F02-013-03"
+      ],
+      "reason": "BQ-29e: the Student ID is entered by the student."
     },
     {
       "id": "AC-S1-F03-001-04",
       "story_id": "US-S1-F03-001",
       "kind": "negative",
       "given_when_then": "Given an Inactive account with email `a@x.com` exists, When a student with ` A@X.com ` is created, Then it is rejected (case-insensitive, trimmed, Inactive included).",
-      "status": "draft",
+      "status": "superseded",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-143",
@@ -6578,15 +7699,23 @@
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
           "locator": "| BR-AUTH-146 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-26 |"
         }
-      ]
+      ],
+      "superseded_by": [
+        "AC-S1-F02-010-02"
+      ],
+      "reason": "BQ-26 B: email uniqueness is checked at registration."
     },
     {
       "id": "AC-S1-F03-001-05",
       "story_id": "US-S1-F03-001",
       "kind": "security",
       "given_when_then": "Given a signed-in account that is not a System Administrator, When it creates a student, Then 403.",
-      "status": "draft",
+      "status": "superseded",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-90"
@@ -6597,15 +7726,23 @@
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
           "locator": "| BR-AUTH-90 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-26 |"
         }
-      ]
+      ],
+      "superseded_by": [
+        "AC-S1-F02-010-01"
+      ],
+      "reason": "BQ-26 B: no administrator creation operation exists."
     },
     {
       "id": "AC-S1-F03-001-06",
       "story_id": "US-S1-F03-001",
       "kind": "boundary",
       "given_when_then": "Given optional profile fields, When `enrollment_status` or `gender` is supplied, Then only the agreed enumeration values are accepted.",
-      "status": "draft",
+      "status": "superseded",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": null,
@@ -6624,15 +7761,23 @@
         {
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
           "locator": "| BQ-22d |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-29e |"
         }
-      ]
+      ],
+      "superseded_by": [
+        "AC-S1-F02-013-04"
+      ],
+      "reason": "BQ-29e: enumeration values are checked at profile submission."
     },
     {
       "id": "AC-S1-F03-001-07",
       "story_id": "US-S1-F03-001",
       "kind": "security",
       "given_when_then": "Given a student is provisioned, When BR-AUTH-92/94 (verified, unique SSO identity at provisioning) are evaluated, Then the expected behavior is undefined until the BA reconciles them with first-sign-in binding.",
-      "status": "blocked",
+      "status": "superseded",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-92",
@@ -6653,13 +7798,17 @@
         },
         {
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
-          "locator": "### 5.1 Unresolved conflict CF-21: sign-in method (BQ-20)"
+          "locator": "### 5.1 Conflict CF-21: sign-in method (BQ-20), resolved 2026-11-21"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-25 |"
         }
       ],
-      "blocked_by": [
-        "FND-35",
-        "CF-21"
-      ]
+      "superseded_by": [
+        "AC-S1-F02-010-01"
+      ],
+      "reason": "BQ-25, BQ-28: no SSO identity at provisioning."
     },
     {
       "id": "AC-S1-F03-002-01",
@@ -6970,7 +8119,7 @@
       "story_id": "US-S1-F03-004",
       "kind": "concurrency",
       "given_when_then": "Given exactly two Active System Administrators, When each is deactivated concurrently, Then exactly one deactivation succeeds; and Given one remaining administrator, When it is deactivated, Then it is rejected.",
-      "status": "draft",
+      "status": "superseded",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-63",
@@ -6997,8 +8146,16 @@
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
           "locator": "| BR-AUTH-67 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-24 |"
         }
-      ]
+      ],
+      "superseded_by": [
+        "AC-S1-F02-008-02"
+      ],
+      "reason": "BQ-24 A: the last-administrator race is owned by S1-F02."
     },
     {
       "id": "AC-S1-F03-004-06",

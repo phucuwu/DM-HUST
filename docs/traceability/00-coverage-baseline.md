@@ -133,7 +133,7 @@ The full Given/When/Then text of each AC is in `registry.json` and `TRACEABILITY
 
 ### S1-F02: Identity, sign-in and sessions (WBS 1.06, 1.03)
 
-> **Superseded on 2026-11-21.** S1-F02 is now specified in [specs/002-identity-session/spec.md](../../specs/002-identity-session/spec.md), which owns its US and AC wording. The spec keeps every ID below, adds US-S1-F02-008 and 009 and 29 ACs (64 in total), and changes the status of AC-S1-F02-002-08, 003-05, 003-06, 003-07 and 003-08 to `blocked`. The registry and `TRACEABILITY.md` hold the current statuses; the table below is the original baseline.
+> **Superseded on 2026-11-21.** S1-F02 is now specified in [specs/002-identity-session/spec.md](../../specs/002-identity-session/spec.md), which owns its US and AC wording. The spec keeps every ID below, adds US-S1-F02-008 and 009 and 29 ACs (64 in total), and changes the status of AC-S1-F02-002-08, 003-05, 003-06, 003-07 and 003-08 to `blocked`. The registry and `TRACEABILITY.md` hold the current statuses; the table below is the original baseline. **Revision 2 (BA round 6):** password sign-in, self-registration and profile approval replaced Google-only sign-in; S1-F02 now has 14 stories and 103 ACs, and US-S1-F03-001 is superseded.
 
 | Story | Title | Persona | ACs (draft / blocked / deferred) |
 | --- | --- | --- | --- |
