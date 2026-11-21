@@ -30,12 +30,35 @@ public final class AppRunner {
    */
   public static ConfigurableApplicationContext start(
       Map<String, String> props, String profile, Class<?>... extraSources) {
+    return run(WebApplicationType.NONE, props, profile, extraSources);
+  }
+
+  /**
+   * Starts the real web server on a random free port, as {@link #start(Map, String, Class[])} does
+   * otherwise. {@link #baseUrl} gives its address.
+   */
+  public static ConfigurableApplicationContext startWeb(Map<String, String> props, String profile) {
+    Map<String, String> all = new LinkedHashMap<>(props);
+    all.put("server.port", "0");
+    return run(WebApplicationType.SERVLET, all, profile);
+  }
+
+  /** {@code http://localhost:<port>} of an application started with {@link #startWeb}. */
+  public static String baseUrl(ConfigurableApplicationContext app) {
+    return "http://localhost:" + app.getEnvironment().getProperty("local.server.port");
+  }
+
+  private static ConfigurableApplicationContext run(
+      WebApplicationType type,
+      Map<String, String> props,
+      String profile,
+      Class<?>... extraSources) {
     Map<String, String> all = new LinkedHashMap<>(props);
     all.putIfAbsent("spring.config.import", "");
     List<Class<?>> sources = new ArrayList<>(List.of(DmsApplication.class));
     sources.addAll(List.of(extraSources));
     SpringApplicationBuilder builder =
-        new SpringApplicationBuilder(sources.toArray(Class<?>[]::new)).web(WebApplicationType.NONE);
+        new SpringApplicationBuilder(sources.toArray(Class<?>[]::new)).web(type);
     if (profile != null) {
       builder.profiles(profile);
     }

@@ -234,22 +234,22 @@ description: "Task list for S1-F01: backend foundation, reliable database bootst
 
 ### Tests
 
-- [ ] T028 [P] [US8] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/security/DocumentationExposureIT.java`:
+- [X] T028 [P] [US8] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/security/DocumentationExposureIT.java`:
   - under the `local` profile, GET `/v3/api-docs` and `/swagger-ui/index.html` return 200 [AC-S1-F01-008-01];
   - under no profile and under an unknown profile name, both are denied with no documentation content [AC-S1-F01-008-02].
-- [ ] T029 [P] [US8] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/security/HealthProbeIT.java`:
+- [X] T029 [P] [US8] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/security/HealthProbeIT.java`:
   - GET `/actuator/health/readiness` without credentials returns 200 with a body of exactly `{"status":"UP"}`;
   - after **this test's own** PostgreSQL container is paused, it returns 503 with exactly `{"status":"DOWN"}`. The class uses a dedicated container, never the shared one from `PostgresIT`, so other tests are not disturbed;
   - neither body contains a host, version, exception or `components` [AC-S1-F01-008-03];
   - GET `/actuator/env`, `/actuator/beans`, `/actuator/configprops`, `/actuator/metrics` and `/actuator/loggers` are denied or 404 with no content [AC-S1-F01-008-04].
-- [ ] T030 [P] [US8] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/security/CorsCsrfBaselineTest.java` (MockMvc):
+- [X] T030 [P] [US8] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/security/CorsCsrfBaselineTest.java` (MockMvc):
   - a request with `Origin: https://evil.example` to `/api/anything` or `/v3/api-docs` gets no `Access-Control-Allow-Origin` header [AC-S1-F01-008-05];
   - POST, PUT, PATCH and DELETE to `/api/anything` without a CSRF token get 401 or 403 and no handler runs [AC-S1-F01-008-06];
   - startup fails when `DMS_CORS_ALLOWED_ORIGINS` contains `*`.
 
 ### Implementation
 
-- [ ] T031 [US8] Implement `backend/src/main/java/vn/edu/hust/dmhust/platform/security/PlatformSecurityConfig.java` (research R4):
+- [X] T031 [US8] Implement `backend/src/main/java/vn/edu/hust/dmhust/platform/security/PlatformSecurityConfig.java` (research R4):
   - one `SecurityFilterChain`;
   - permit GET `/actuator/health/readiness` and `/actuator/health/liveness`;
   - permit documentation GETs only when `dms.docs.public=true`;
@@ -257,7 +257,17 @@ description: "Task list for S1-F01: backend foundation, reliable database bootst
   - form login and HTTP Basic disabled; exclude the auto-configured `UserDetailsService`, so no generated password is logged;
   - CSRF through a cookie repository (readable `XSRF-TOKEN`) with the SPA request handler and the `X-XSRF-TOKEN` header;
   - CORS from `dms.cors.allowed-origins`: no headers when empty; `*` rejected at startup; credentials allowed; methods and headers as listed in research R4.
-- [ ] T032 [US8] Implement `backend/src/main/java/vn/edu/hust/dmhust/platform/security/EnvelopeAuthenticationEntryPoint.java` (401 `AUTH_REQUIRED`) and `EnvelopeAccessDeniedHandler.java` (403 `FORBIDDEN`; `CSRF_INVALID` for a CSRF failure), both writing the error envelope of `contracts/platform-http.md`.
+- [X] T032 [US8] Implement `backend/src/main/java/vn/edu/hust/dmhust/platform/security/EnvelopeAuthenticationEntryPoint.java` (401 `AUTH_REQUIRED`) and `EnvelopeAccessDeniedHandler.java` (403 `FORBIDDEN`; `CSRF_INVALID` for a CSRF failure), both writing the error envelope of `contracts/platform-http.md`.
+
+> **Implementation notes (US8)**
+>
+> - Before T031, readiness and liveness already passed: Boot's own management security permits the health endpoints. The documentation (T028) and management-path (T029) tests failed as expected.
+> - T028 and T029 start the real web server (`AppRunner.startWeb`) and call it over HTTP without credentials, under `local`, `shared-dev`, no profile and an unknown profile name.
+> - T029 pauses its own container. The JDBC URL used there bounds network waits (`socketTimeout=3`, `connectTimeout=2`) and Hikari's `connection-timeout` is 1 s, so a paused database turns readiness DOWN within seconds. Production uses the driver defaults, so a database that stops answering can hold the probe until the orchestrator's probe timeout. Bounding it in production is a deployment decision (BQ-14), not made here.
+> - T031: the CSRF cookie's `Secure` attribute follows `dms.cookie.secure` (`DMS_COOKIE_SECURE`, default `true`, `false` in `local`). The CORS allowlist applies to `/api/**` only. The default user is removed with `spring.autoconfigure.exclude` (Boot 3.5 class `UserDetailsServiceAutoConfiguration`), so it holds in test slices too. Logout and the request cache are disabled: a denied request creates no session.
+> - T031: `ERROR` dispatches are permitted, so an exception from a handler that was already authorized renders as an error rather than a second 401 or 403. A direct request to `/error` is still denied.
+> - T032 needed the error envelope, so `platform/web/ApiError` (with `details`) and `ApiErrorResponse` were created here. T039 adds `ApiResponse` and checks both against T034.
+> - T030: `MockHttpServletRequestBuilder.with()` changes the builder in place; the first draft of the CSRF loop therefore never sent the unauthenticated request. Each request now gets its own builder, and the test proves the probe handler is reachable at all.
 
 ---
 
