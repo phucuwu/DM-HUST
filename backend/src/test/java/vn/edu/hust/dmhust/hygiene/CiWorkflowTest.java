@@ -91,6 +91,45 @@ class CiWorkflowTest {
         });
   }
 
+  private static int indexOfRun(List<Map<String, Object>> steps, String... fragments) {
+    for (int i = 0; i < steps.size(); i++) {
+      String run = String.valueOf(steps.get(i).get("run"));
+      if (List.of(fragments).stream().allMatch(run::contains)) {
+        return i;
+      }
+    }
+    return -1;
+  }
+
+  @Test
+  @Tag("AC-S1-F01-001-02")
+  void strictTraceabilityGateRunsAfterTestsAndBeforeTheJarIsKept() throws Exception {
+    // Constitution G8: the gate is `validate --strict` and `evidence --strict`.
+    List<Map<String, Object>> steps = steps("verify");
+    int build = indexOfRun(steps, "./mvnw -B verify");
+    int validate = indexOfRun(steps, "trace.py validate", "--strict");
+    int evidence =
+        indexOfRun(
+            steps,
+            "trace.py evidence",
+            "--strict",
+            "backend/target/surefire-reports",
+            "backend/target/failsafe-reports");
+    int jar = -1;
+    for (int i = 0; i < steps.size(); i++) {
+      if (String.valueOf(steps.get(i).get("with")).contains("app-${{ github.sha }}")) {
+        jar = i;
+      }
+    }
+    assertThat(validate).as("strict validate step").isGreaterThan(build);
+    assertThat(evidence).as("strict evidence step").isGreaterThan(build);
+    assertThat(jar)
+        .as("JAR upload comes after the gate")
+        .isGreaterThan(Math.max(validate, evidence));
+    assertThat(steps.get(validate).get("if")).as("validate runs only after a green build").isNull();
+    assertThat(steps.get(evidence).get("if")).as("evidence runs only after a green build").isNull();
+  }
+
   @Test
   @Tag("AC-S1-F01-010-01")
   void imageSmokeJobBuildsAndChecksTheImageAfterVerify() throws Exception {
