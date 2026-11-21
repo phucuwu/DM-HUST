@@ -488,25 +488,32 @@ description: "Task list for S1-F01: backend foundation, reliable database bootst
 
 **Independent test**: Build and run the image locally next to PostgreSQL.
 
-- [ ] T057 [P] [US10] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/ContainerImageIT.java`:
+- [X] T057 [P] [US10] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/ContainerImageIT.java`:
   - build `backend/Dockerfile` with Testcontainers `ImageFromDockerfile`;
   - run it on a shared network with a `postgres:17` container, passing only `DB_URL`, `DB_USERNAME` and `DB_PASSWORD`;
   - assert `id -u` inside the container is not `0`, `/actuator/health/readiness` returns `{"status":"UP"}`, and `/api/anything` returns 401;
   - the build and run happen in JUnit, so the result is in the JUnit XML, not only in the CI job.
 
   Tags: AC-S1-F01-010-01.
-- [ ] T058 [P] [US10] Add job `image-smoke` to `.github/workflows/backend-ci.yml`, running after `verify` succeeds:
+- [X] T058 [P] [US10] Add job `image-smoke` to `.github/workflows/backend-ci.yml`, running after `verify` succeeds:
   - `docker build -t dms-backend:${{ github.sha }} backend`;
   - start a `postgres:17` service container, then run the image with `DB_URL`, `DB_USERNAME` and `DB_PASSWORD`;
   - assert readiness returns `{"status":"UP"}`, `/api/anything` returns 401, and `docker exec … id -u` is not `0`.
 
   Extend `CiWorkflowTest` (T014) to assert the job exists. Tags: AC-S1-F01-010-01.
-- [ ] T059 [US10] Create `backend/Dockerfile` (research R15):
+- [X] T059 [US10] Create `backend/Dockerfile` (research R15):
   - stage 1 `eclipse-temurin:21-jdk` runs `./mvnw -B -DskipTests package` (tests run in CI);
   - stage 2 `eclipse-temurin:21-jre` copies the JAR and runs as `USER 10001:10001`;
   - `EXPOSE 8080`; no secrets; `ENTRYPOINT ["java","-jar","/app/app.jar"]`.
 
   Add `backend/.dockerignore` (`target/`, `.env`).
+
+> **Implementation notes (US10)**
+>
+> - Local evidence only so far: `ContainerImageIT` passed on the developer machine (build plus run: about 6 minutes cold, about 70 s with cached layers). The process ran as uid 10001. The `image-smoke` shell steps were also run locally against the built image and passed. AC-S1-F01-010-01 stays unproven in CI until a real CI run (T018).
+> - T058 — **deviation**: PostgreSQL is started with `docker run`, not as a `services:` container. It gets a password generated for that run (`openssl rand`, masked in the log), so the workflow commits no credential. Readiness of PostgreSQL is checked over TCP: during initialization the image runs a temporary server on the Unix socket only.
+> - T059: the build stage also passes `-Dspotless.check.skip=true`. It only packages; tests and the format check run in the `verify` job. On a Windows working copy with CRLF line endings, Spotless inside the Linux build reported every file. The runtime stage copies the JAR owned by `10001:10001`. `.dockerignore` also excludes `.env.*` (except `.env.example`), logs, IDE files and `docs/`.
+> - `render.yaml` is not created: hosting is deferred (BQ-14; AC-S1-F01-010-02 deferred).
 
 ---
 

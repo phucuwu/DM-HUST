@@ -92,6 +92,28 @@ class CiWorkflowTest {
   }
 
   @Test
+  @Tag("AC-S1-F01-010-01")
+  void imageSmokeJobBuildsAndChecksTheImageAfterVerify() throws Exception {
+    Map<String, Object> job = job("image-smoke");
+    assertThat(job).as("job image-smoke").isNotNull();
+    assertThat(String.valueOf(job.get("needs"))).contains("verify");
+    String runs =
+        String.join(
+            "\n", steps("image-smoke").stream().map(s -> String.valueOf(s.get("run"))).toList());
+    assertThat(runs)
+        .contains("docker build -t dms-backend:${{ github.sha }} backend")
+        .contains("postgres:17")
+        .contains("DB_URL")
+        .contains("DB_USERNAME")
+        .contains("DB_PASSWORD")
+        .contains("/actuator/health/readiness")
+        .contains("{\"status\":\"UP\"}")
+        .contains("/api/anything")
+        .contains("401")
+        .contains("id -u");
+  }
+
+  @Test
   @Tag("AC-S1-F01-001-05")
   void integrationTestsMustFailWithoutDocker() throws Exception {
     // DOCKER_HOST alone does not disable Docker (Testcontainers falls back to the default socket),
