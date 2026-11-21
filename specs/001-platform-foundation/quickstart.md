@@ -1,6 +1,6 @@
 # Quickstart validation: S1-F01
 
-**Status:** NOT RUNNABLE YET; no backend code exists. This guide states how the feature will be proven. Nothing here may be reported as PASS until it has actually run (Constitution VIII).
+**Status:** runnable. §1–§3 were run by hand on 2026-11-21 on commit `6a0180b`; the results, including two adaptations and the findings, are in the T064 note of [tasks.md](tasks.md). §4 needs a real CI run (pull request), so it is NOT TESTED. Nothing here may be reported as PASS until it has actually run (Constitution VIII).
 
 ## Prerequisites
 

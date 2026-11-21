@@ -519,19 +519,46 @@ description: "Task list for S1-F01: backend foundation, reliable database bootst
 
 ## Phase 13: Polish and cross-cutting
 
-- [ ] T060 Run `./mvnw spotless:apply`, then `./mvnw -B verify` from a clean checkout. Record the result and the commit SHA in the PR description.
-- [ ] T061 Update `docs/traceability/registry.json`:
+- [X] T060 Run `./mvnw spotless:apply`, then `./mvnw -B verify` from a clean checkout. Record the result and the commit SHA in the PR description.
+- [X] T061 Update `docs/traceability/registry.json`:
   - `code_links` (path and `Class#method` with its `TRACE:` marker), `test_links` (`Class#method` with its method-level `@Tag`s), `db_links` (`platform-001-audit-event`), and `delivery_links` (`.github/workflows/backend-ci.yml`, `backend/Dockerfile`, `backend/compose.yaml`, the profile files);
   - move an AC to `implemented` only when its tests passed in a real CI run;
   - run `python tools/traceability/traceability/trace.py --source-prefix backend/docs/ --strict validate` and `… --strict evidence --reports backend/target/surefire-reports backend/target/failsafe-reports`.
-- [ ] T062 Regenerate `docs/traceability/TRACEABILITY.md` with `trace.py … matrix --out docs/traceability`, and confirm that `matrix --check` passes.
+- [X] T062 Regenerate `docs/traceability/TRACEABILITY.md` with `trace.py … matrix --out docs/traceability`, and confirm that `matrix --check` passes.
 - [ ] T063 Correct the repository-state statements that are now true or still false:
   - `backend/docs/architecture.md` and `backend/docs/conventions/development.md`: build, tests, Compose, CI, Dockerfile;
   - `backend/README.md`: replace "Temporary placeholder".
 
   Never edit BA files.
-- [ ] T064 Run `specs/001-platform-foundation/quickstart.md` §2–§4 by hand. Record each step as PASS, BLOCKED or NOT TESTED in the PR description, together with the SC-001 elapsed time.
-- [ ] T065 Append an S1-F01 implementation entry (commit SHA, CI run URL, ACs moved to `implemented`) to the change log of `backend/docs/reviews/sprint1/04-design-gate.md`.
+- [X] T064 Run `specs/001-platform-foundation/quickstart.md` §2–§4 by hand. Record each step as PASS, BLOCKED or NOT TESTED in the PR description, together with the SC-001 elapsed time.
+- [X] T065 Append an S1-F01 implementation entry (commit SHA, CI run URL, ACs moved to `implemented`) to the change log of `backend/docs/reviews/sprint1/04-design-gate.md`.
+
+> **Implementation notes (Polish)**
+>
+> - **T060**: `./mvnw -B clean verify` on a fresh `git clone` of commit `6a0180b`: 43 unit and 59 integration tests passed, BUILD SUCCESS, 170 s with cached Maven and Docker layers. The PR description draft carries this result; the user opens the PR.
+> - **T061**: the registry now has 99 test links (one per method carrying an `AC-S1-F01-*` `@Tag`), 32 code links (one per method-level `TRACE:` marker), 1 db link and 7 delivery links. **No AC status was changed**: `implemented` requires a passing real CI run (T018). `trace.py validate` (non-strict, as CI runs it) passes. `--strict validate` and `--strict evidence` fail with 86 pre-existing problems, exactly as before the links were added: 83 for the specs of S1-F03 to S1-F05, which do not exist yet, and 3 SOURCE_DRIFT entries for the files awaiting a human review reference. On the local JUnit XML, `trace.py evidence` reports all 99 S1-F01 test links PASSED.
+> - **T061 open point**: 21 ACs have tests but no code link, because what implements them is configuration, the CI workflow, the changelog or test-side rules (for example AC-S1-F01-002-*, 007-*, 001-02 to 001-06). Moving them to `implemented` will need either code links into those files or a contract decision that delivery or db links suffice.
+> - **T062**: `TRACEABILITY.md` regenerated; `matrix --check` passes.
+> - **T063 — NOT DONE, needs a human decision**: `backend/docs/architecture.md` and `backend/docs/conventions/development.md` are in the source lock and are source documents of several ACs, so they were not edited. Statements now outdated:
+>   - architecture.md §HTTP and security: "The temporary denial responses use Spring Security's HTTP status behavior" (401/403 now use the agreed envelope); "CSRF remains enabled while browser credential transport is undecided. No permissive CORS policy is installed" (the SD-05 cookie CSRF and the allowlist CORS are now installed).
+>   - architecture.md §Operational scope: "A Java 21 Dockerfile and Render Free Blueprint support shared development hosting" (the Dockerfile exists; no Render Blueprint exists, hosting is deferred, BQ-14).
+>   - development.md: "The billing timezone itself remains an open project decision" (Q-17: `DMS_BUSINESS_TIMEZONE`, default Asia/Ho_Chi_Minh); the optional hook `.githooks/pre-commit` does not exist; "Use the PR template" (no PR template exists).
+>
+>   `backend/README.md` no longer says "Temporary placeholder" (rewritten in T027).
+> - **T064**, run by hand on a fresh clone of `6a0180b`:
+>   - Adaptation 1: a PostgreSQL installed natively on this machine holds port 5432, so Compose ran with a local override mapping `127.0.0.1:55432` (`ports: !override`); `DB_URL` used that port. `compose.yaml` itself was not changed.
+>   - Adaptation 2 (§3): the image ran on the Compose network instead of `--network host`, which behaves differently on Docker Desktop for Windows.
+>   - §1: `verify` PASS (T060); `--strict validate` and `--strict evidence` FAIL on the pre-existing problems above.
+>   - §2 steps 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 and 12: PASS. Repeating steps 1–4 from a removed volume: PASS (one changeset applied, UP after 12 s).
+>   - **SC-001: 37 s** from `git clone` to readiness UP. Maven dependencies and Docker images were already cached, so this is not a cold-machine time.
+>   - §3: PASS (readiness UP, `/api/anything` 401, uid 10001).
+>   - §4: NOT TESTED (needs a pull request and real CI runs).
+> - **T064 findings**:
+>   - Step 11: readiness took **31 s** to answer 503 after the database stopped: Hikari's default `connection-timeout` is 30 s. This confirms the US8 note; bounding it in production is a deployment decision (BQ-14).
+>   - Step 12: no log line contained the wrong password, but PostgreSQL's own error message names the database user (`password authentication failed for user "…"`), and it is logged. `contracts/configuration.md` classifies `DB_USERNAME` as a secret, so a failed start reveals it. SecretLeakIT does not cover a failed start. Needs a decision: reclassify `DB_USERNAME`, or accept the leak on failure only.
+>   - Step 10: an origin outside the allowlist gets 403 with Spring's plain-text body "Invalid CORS request", not the error envelope. AC-S1-F01-008-05 (no `Access-Control-Allow-Origin`) holds.
+>   - Step 8: the `SPRING_PROFILES_ACTIVE=local` line in `.env` does **not** activate the profile; the default profile was active. `.env.example` now says so; the profile must come from the shell or container environment.
+> - **T065**: change-log entries added to `backend/docs/reviews/sprint1/04-design-gate.md` (not source-locked): the implementation status, with no CI run URL and no AC moved to `implemented`. A G6 re-check of `audit_event` against ERD v1 §6–§7 is also recorded, late: G6 required it before the changeset was written. No mismatch was found.
 
 ---
 
