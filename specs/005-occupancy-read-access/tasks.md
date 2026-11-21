@@ -46,6 +46,8 @@ T002 and T003 require decisions from the named owners. A recorded answer about a
 ## Phase 6 — Record evidence for each released increment
 
 - [ ] T020 For each delivered slice, register actual symbols, changesets if any, and method-level test IDs in `docs/traceability/registry.json`. Run clean Maven verification and strict trace validation/evidence against the real CI JUnit reports. Check reverse lookup from changed ACs and BRs. Record CI references and submit the results for human review. [WBS 1.08]
+
+T020 is partially complete. The registry contains the real dashboard symbols, fixture and contract paths, and method-level tests. Full CI evidence and human review are outstanding.
 ## Dependencies and parallel work
 
 | Work | Order and opportunities |

@@ -1,6 +1,6 @@
 # S1-F05 — Read-only room occupancy/free-capacity reporting and future-safe reservation integration
 
-**Created** 2026-11-21 · **Status** Draft for human review · **Feature directory** `specs/005-occupancy-read-access/`
+**Created** 2026-11-21 · **Status** Approved synthetic dashboard slice in progress · **Feature directory** `specs/005-occupancy-read-access/`
 
 Sprint 1 will report total beds, reserved beds, physical occupants, free capacity and eligibility for a new allocation. A fully reserved room can still have operational status Available. A maintenance room can have free beds while remaining ineligible. Production allocation, transfers, check-in and checkout belong principally to Sprint 2 WBS 2.05. [Sprint plan, WBS 1.04, 1.08 and 2.05][WBS] · [BA decisions, Q-06, Q-07, BQ-07 and Q-15][DEC]
 
@@ -28,13 +28,13 @@ Given accessible rooms in two buildings, when an authorized reader opens or refr
 
 Read-slice disposition and remaining live dependencies are recorded in the [user decision](../../backend/docs/reviews/sprint1/03-design-decisions.md). [Sprint plan, WBS 1.08][WBS] · [BA decisions, §4.7 Occupancy dashboard, Q-07, Q-17, BQ-07][DEC] · [Room v0.4, §1 Assignment and occupancy definitions, §2.7 Effective-dated interpretation, BR-RM-40, BR-RM-52, BR-RM-56][ROOM]
 
-#### AC-S1-F05-001-02 · Count a future reservation only when effective · `ready`
+#### AC-S1-F05-001-02 · Count a future reservation only when effective · `in_progress`
 
 Given four beds, one continuing CheckedIn stay, an Allocated stay starting tomorrow, a completed checkout and an effective cancellation, when evaluated now, then reserved = 1, physical = 1 and freeCapacity = 3. Tomorrow while both continuing stays are effective and the second is still Allocated, the same measures are 2, 1 and 2.
 
 [Room v0.4, §1 Assignment and occupancy definitions, BR-RM-40][ROOM] · [Charter v0.4, §6.3.3 Student check-in and checkout][CHARTER] · [BA decisions, §4.7 Occupancy dashboard][DEC]
 
-#### AC-S1-F05-001-03 · Deny the staff dashboard without a read grant · `ready`
+#### AC-S1-F05-001-03 · Deny the staff dashboard without a read grant · `in_progress`
 
 Given a signed-in account holding only Finance Staff, Maintenance Staff, System Administrator or Student, when it requests the staff dashboard without the dashboard read grant, then it receives 403 and sees no room data or aggregate counts.
 
@@ -46,7 +46,7 @@ Given a two-bed Available room with an Active type and a complete source, when n
 
 The clamp is the requested descriptive rule for inconsistent input. [Room v0.4, §1 Room statuses, §1 Assignment and occupancy definitions, BR-RM-01, BR-RM-40, BR-RM-52, BR-RM-56][ROOM] · [Sprint plan, WBS 1.08][WBS]
 
-#### AC-S1-F05-001-05 · Count reservations and physical presence at effective boundaries · `ready`
+#### AC-S1-F05-001-05 · Count reservations and physical presence at effective boundaries · `in_progress`
 
 Given an Allocated stay A with a date-only expected end of 21 November, no check-in and no cancellation, and a replacement stay B starting at 00:00 on 22 November in the business timezone, when the report is evaluated just before midnight, then A alone reserves. At midnight B alone reserves. A period touching both stays counts each only while it is effective. Given one Allocated stay that checks in and later checks out, its reserved/physical counts are 1/0 before arrival, 1/1 from check-in and 0/0 from effective checkout. A pre-arrival cancellation releases its reservation at effective cancellation and adds no physical occupant. Reading an earlier reference reproduces the state then effective when the source supports that history.
 
@@ -104,7 +104,7 @@ Given a signed-in student whose account has one approved student profile and a v
 
 DEC §4.2 places own-room details in Sprint 2. Requires the accommodation assignment source. [Sprint plan, WBS 1.06][WBS] · [Charter v0.4, §5.1 Student services, §6.2 Room assignment][CHARTER] · [BA decisions, §4.2 Building and room directory, §4.2 Current rent of a room type, Q-15, BQ-22a][DEC] · [Auth v0.4, BR-AUTH-04, BR-AUTH-195][AUTH] · [Room v0.4, BR-RM-40, BR-RT-09][ROOM]
 
-#### AC-S1-F05-002-05 · Scope every staff read before calculating totals · `ready`
+#### AC-S1-F05-002-05 · Scope every staff read before calculating totals · `in_progress`
 
 Given Accommodation Staff with the dashboard grant and assigned only building A, when the reader opens, refreshes or filters the report, then only permitted rooms in A contribute to detail and totals. Selecting B reveals none of B’s data or existence. Housing Manager has campus-wide scope. Other roles add only their actual grants. A room-management or allocation grant alone gives no dashboard access. An unauthenticated request returns no report.
 
@@ -174,7 +174,7 @@ A period can intersect two stays that never coincide. Use the simultaneous count
 
 **Reporting reference.** The current dashboard reads business today on open/refresh. Q-17 settles the configurable timezone, default `Asia/Ho_Chi_Minh`. For the date-only Allocated case, the accepted reporting cutoff is local midnight at the start of the day after the expected end date (clarification of 21 November, consistent with ERD v1 §8). This reporting cutoff does not change assignment status. Room §1 explicitly mentions an end *before* a new start. This feature defines equality for actual effective boundaries. The 22 November decision fixes these reporting semantics. The live source must establish effective times and historical coverage. Period examples exercise the rule without adding a historical-query UI or choosing a physical date/range representation. [Room v0.4, §§1, 2.7 and 4][ROOM] · [ERD v1, §§8 and 10 A-6][ERD] · [BA decisions, Q-17 and BQ-22f][DEC]
 
-**Read data.** The interface requires room status, effective association and type version, type status, and the effective reservation/presence facts for the reference. S1-F04 supplies housing facts. The accommodation owner must supply a production interpretation of assignment records, dependent on the Sprint 2 lifecycle. A7 permits an assignment table for Sprint 1 reads. F04's existing deactivation guard answers a different question. A demo or test may use isolated **SYNTHETIC + DEV-ONLY** PostgreSQL records carrying explicit effective facts. No database fixture is shipped by this specification. [BA decisions, §§4.6–4.7][DEC] · [PO record, item 2 A7](../../backend/docs/reviews/sprint1/05-approval-record.md)
+**Read data.** The interface requires room status, effective association and type version, type status, and the effective reservation/presence facts for the reference. S1-F04 supplies housing facts. The accommodation owner must supply a production interpretation of assignment records, dependent on the Sprint 2 lifecycle. A7 permits an assignment table for Sprint 1 reads. F04's existing deactivation guard answers a different question. A demo or test may use isolated **SYNTHETIC + DEV-ONLY** PostgreSQL records carrying explicit effective facts. The approved demo fixture is installed explicitly from `backend/dev/occupancy/fixture.sql`. Production has a separate unavailable response until real sources exist. [BA decisions, §§4.6–4.7][DEC] · [PO record, item 2 A7](../../backend/docs/reviews/sprint1/05-approval-record.md)
 
 **Verification after approval.** Unit scenarios cover counts, eligibility, end/start equality, status transitions and association boundaries. PostgreSQL integration covers independent record reconciliation. Access integration uses single-role and multi-role readers, missing grants, foreign buildings, building totals, two student accounts, and absent or ambiguous links. For the deferred writer, acquire any needed building and room-type locks before room locks in the established housing order. A move consistently orders both room locks. The rule barring new allocations does not by itself bar an otherwise valid checkout. Evaluate fresh facts after locking, including for allocation competing with checkout or scheduling. A read fixture can establish arithmetic only. [Architecture, Persistence and concurrency][ARCH] · [ERD v1, §§11–11.2][ERD]
 

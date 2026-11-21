@@ -1,6 +1,6 @@
 # S1-F05 design decisions and release conditions
 
-**2026-11-21 · Draft for the BA, accommodation owner and security reviewer.** Source discovery used the [inventory](00-source-inventory.md). The [primary audit §12](01-diagram-audit.md) and [counter-review](02-independent-counter-review.md) identify two material findings. Human approval of the affected ACs is outstanding.
+**2026-11-21 · Draft for the BA, accommodation owner and security reviewer.** Source discovery used the [inventory](00-source-inventory.md). The [primary audit §12](01-diagram-audit.md) and [counter-review](02-independent-counter-review.md) identify two material findings. The dispositions below release the synthetic dashboard slice and track its live-source dependencies.
 
 ## Decisions already on record
 

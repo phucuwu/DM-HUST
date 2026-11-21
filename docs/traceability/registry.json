@@ -7866,7 +7866,7 @@
       "story_id": "US-S1-F05-001",
       "kind": "boundary",
       "given_when_then": "Given four beds, one continuing CheckedIn stay, an Allocated stay starting tomorrow, a completed checkout and an effective cancellation, when evaluated now, then reserved = 1, physical = 1 and freeCapacity = 3. Tomorrow while both continuing stays are effective and the second is still Allocated, the same measures are 2, 1 and 2.",
-      "status": "ready",
+      "status": "in_progress",
       "basis": "BR",
       "br_ids": [
         "BR-RM-40"
@@ -7897,7 +7897,7 @@
       "story_id": "US-S1-F05-001",
       "kind": "security",
       "given_when_then": "Given a signed-in account holding only Finance Staff, Maintenance Staff, System Administrator or Student, when it requests the staff dashboard without the dashboard read grant, then it receives 403 and sees no room data or aggregate counts.",
-      "status": "ready",
+      "status": "in_progress",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-04",
@@ -7979,7 +7979,7 @@
       "story_id": "US-S1-F05-001",
       "kind": "boundary",
       "given_when_then": "Given an Allocated stay A with a date-only expected end of 21 November, no check-in and no cancellation, and a replacement stay B starting at 00:00 on 22 November in the business timezone, when the report is evaluated just before midnight, then A alone reserves. At midnight B alone reserves. A period touching both stays counts each only while it is effective. Given one Allocated stay that checks in and later checks out, its reserved/physical counts are 1/0 before arrival, 1/1 from check-in and 0/0 from effective checkout. A pre-arrival cancellation releases its reservation at effective cancellation and adds no physical occupant. Reading an earlier reference reproduces the state then effective when the source supports that history.",
-      "status": "ready",
+      "status": "in_progress",
       "basis": "BR",
       "br_ids": [
         "BR-RM-01",
@@ -8424,7 +8424,7 @@
       "story_id": "US-S1-F05-002",
       "kind": "security",
       "given_when_then": "Given Accommodation Staff with the dashboard grant and assigned only building A, when the reader opens, refreshes or filters the report, then only permitted rooms in A contribute to detail and totals. Selecting B reveals none of B’s data or existence. Housing Manager has campus-wide scope. Other roles add only their actual grants. A room-management or allocation grant alone gives no dashboard access. An unauthenticated request returns no report.",
-      "status": "ready",
+      "status": "in_progress",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-04",
@@ -9913,6 +9913,164 @@
         "AC-S1-F02-005-07"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F05-001",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/occupancy/domain/Occupancy.java",
+      "symbol": "Occupancy#count",
+      "ac_ids": [
+        "AC-S1-F05-001-02"
+      ],
+      "br_ids": [
+        "BR-RM-40"
+      ]
+    },
+    {
+      "id": "CODE-S1-F05-002",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/occupancy/domain/Occupancy.java",
+      "symbol": "Occupancy#count",
+      "ac_ids": [
+        "AC-S1-F05-001-04"
+      ],
+      "br_ids": [
+        "BR-RM-01",
+        "BR-RM-40",
+        "BR-RM-52"
+      ]
+    },
+    {
+      "id": "CODE-S1-F05-003",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/occupancy/domain/Occupancy.java",
+      "symbol": "Occupancy#count",
+      "ac_ids": [
+        "AC-S1-F05-001-05"
+      ],
+      "br_ids": [
+        "BR-RM-01",
+        "BR-RM-40"
+      ]
+    },
+    {
+      "id": "CODE-S1-F05-004",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/occupancy/domain/Occupancy.java",
+      "symbol": "Occupancy#count",
+      "ac_ids": [
+        "AC-S1-F05-001-07"
+      ],
+      "br_ids": [
+        "BR-RM-52",
+        "BR-RT-22"
+      ]
+    },
+    {
+      "id": "CODE-S1-F05-005",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/occupancy/domain/Occupancy.java",
+      "symbol": "Occupancy#count",
+      "ac_ids": [
+        "AC-S1-F05-001-09"
+      ],
+      "br_ids": [
+        "BR-RM-40",
+        "BR-RM-56"
+      ]
+    },
+    {
+      "id": "CODE-S1-F05-006",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/occupancy/application/ReadDashboard.java",
+      "symbol": "ReadDashboard#read",
+      "ac_ids": [
+        "AC-S1-F05-001-01"
+      ],
+      "br_ids": [
+        "BR-RM-40",
+        "BR-RM-52",
+        "BR-RM-56"
+      ]
+    },
+    {
+      "id": "CODE-S1-F05-007",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/occupancy/application/ReadDashboard.java",
+      "symbol": "ReadDashboard#read",
+      "ac_ids": [
+        "AC-S1-F05-001-08"
+      ],
+      "br_ids": [
+        "BR-RM-40",
+        "BR-RM-56"
+      ]
+    },
+    {
+      "id": "CODE-S1-F05-008",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/occupancy/application/ReadDashboard.java",
+      "symbol": "ReadDashboard#read",
+      "ac_ids": [
+        "AC-S1-F05-001-09"
+      ],
+      "br_ids": [
+        "BR-RM-40",
+        "BR-RM-56"
+      ]
+    },
+    {
+      "id": "CODE-S1-F05-009",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/occupancy/application/DashboardAccess.java",
+      "symbol": "DashboardAccess#current",
+      "ac_ids": [
+        "AC-S1-F05-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S1-F05-010",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/occupancy/application/DashboardAccess.java",
+      "symbol": "DashboardAccess#current",
+      "ac_ids": [
+        "AC-S1-F05-002-05"
+      ],
+      "br_ids": [
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S1-F05-011",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/occupancy/infrastructure/persistence/SyntheticOccupancySource.java",
+      "symbol": "SyntheticOccupancySource#rooms",
+      "ac_ids": [
+        "AC-S1-F05-001-06"
+      ],
+      "br_ids": [
+        "BR-RM-39",
+        "BR-RM-56",
+        "BR-RT-19"
+      ]
+    },
+    {
+      "id": "CODE-S1-F05-012",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/occupancy/infrastructure/persistence/SyntheticOccupancySource.java",
+      "symbol": "SyntheticOccupancySource#rooms",
+      "ac_ids": [
+        "AC-S1-F05-001-08"
+      ],
+      "br_ids": [
+        "BR-RM-40",
+        "BR-RM-56"
+      ]
+    },
+    {
+      "id": "CODE-S1-F05-013",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/occupancy/infrastructure/persistence/SyntheticOccupancySource.java",
+      "symbol": "SyntheticOccupancySource#rooms",
+      "ac_ids": [
+        "AC-S1-F05-002-05"
+      ],
+      "br_ids": [
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
     }
   ],
   "test_links": [
@@ -12617,6 +12775,229 @@
         "AC-S1-F02-013-07"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S1-F05-001-001",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/occupancy/DashboardDenialIT.java",
+      "class_name": "vn.edu.hust.dmhust.occupancy.DashboardDenialIT",
+      "method": "ungrantedRolesReceive403BeforeTheSourceIsRead",
+      "ac_ids": [
+        "AC-S1-F05-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "TC-S1-F05-001-002",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/occupancy/OccupancyBoundaryTest.java",
+      "class_name": "vn.edu.hust.dmhust.occupancy.OccupancyBoundaryTest",
+      "method": "releasesAtLocalMidnightAndReplacementStartsAtThatInstant",
+      "ac_ids": [
+        "AC-S1-F05-001-05"
+      ],
+      "br_ids": [
+        "BR-RM-01",
+        "BR-RM-40"
+      ]
+    },
+    {
+      "id": "TC-S1-F05-001-003",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/occupancy/OccupancyBoundaryTest.java",
+      "class_name": "vn.edu.hust.dmhust.occupancy.OccupancyBoundaryTest",
+      "method": "recordedDepartureUsesItsEffectiveInstantAndOverstayContinuesUntilThen",
+      "ac_ids": [
+        "AC-S1-F05-001-05"
+      ],
+      "br_ids": [
+        "BR-RM-40"
+      ]
+    },
+    {
+      "id": "TC-S1-F05-001-004",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/occupancy/OccupancyBoundaryTest.java",
+      "class_name": "vn.edu.hust.dmhust.occupancy.OccupancyBoundaryTest",
+      "method": "unknownFactsPropagateOnlyToDependentMeasures",
+      "ac_ids": [
+        "AC-S1-F05-001-09"
+      ],
+      "br_ids": [
+        "BR-RM-40",
+        "BR-RM-56"
+      ]
+    },
+    {
+      "id": "TC-S1-F05-001-005",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/occupancy/OccupancyHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.occupancy.OccupancyHttpIT",
+      "method": "signedInStaffUseOnlyTheirCurrentBuildingGrants",
+      "ac_ids": [
+        "AC-S1-F05-001-01",
+        "AC-S1-F05-002-05"
+      ],
+      "br_ids": [
+        "BR-AUTH-04",
+        "BR-AUTH-49",
+        "BR-RM-40",
+        "BR-RM-52",
+        "BR-RM-56"
+      ]
+    },
+    {
+      "id": "TC-S1-F05-001-006",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/occupancy/OccupancyMeasuresTest.java",
+      "class_name": "vn.edu.hust.dmhust.occupancy.OccupancyMeasuresTest",
+      "method": "futureArrivalStartsReservingAtItsStart",
+      "ac_ids": [
+        "AC-S1-F05-001-02"
+      ],
+      "br_ids": [
+        "BR-RM-40"
+      ]
+    },
+    {
+      "id": "TC-S1-F05-001-007",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/occupancy/OccupancyMeasuresTest.java",
+      "class_name": "vn.edu.hust.dmhust.occupancy.OccupancyMeasuresTest",
+      "method": "emptyFullAndOverReservedRoomsRetainTheirDescriptiveCounts",
+      "ac_ids": [
+        "AC-S1-F05-001-04"
+      ],
+      "br_ids": [
+        "BR-RM-01",
+        "BR-RM-40",
+        "BR-RM-52",
+        "BR-RM-56"
+      ]
+    },
+    {
+      "id": "TC-S1-F05-001-008",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/occupancy/OccupancyMeasuresTest.java",
+      "class_name": "vn.edu.hust.dmhust.occupancy.OccupancyMeasuresTest",
+      "method": "inactiveAndMaintenancePreserveCountsAndPreventAllocation",
+      "ac_ids": [
+        "AC-S1-F05-001-07"
+      ],
+      "br_ids": [
+        "BR-RM-05",
+        "BR-RM-09",
+        "BR-RM-15",
+        "BR-RM-40",
+        "BR-RM-52",
+        "BR-RM-53",
+        "BR-RT-22"
+      ]
+    },
+    {
+      "id": "TC-S1-F05-001-009",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/occupancy/OccupancyReconciliationIT.java",
+      "class_name": "vn.edu.hust.dmhust.occupancy.OccupancyReconciliationIT",
+      "method": "capacitySwitchChangesFreeCapacityWhileTheTwoResidentsContinue",
+      "ac_ids": [
+        "AC-S1-F05-001-06"
+      ],
+      "br_ids": [
+        "BR-RM-01",
+        "BR-RM-39",
+        "BR-RM-43",
+        "BR-RM-56",
+        "BR-RT-11",
+        "BR-RT-19"
+      ]
+    },
+    {
+      "id": "TC-S1-F05-001-010",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/occupancy/OccupancyReconciliationIT.java",
+      "class_name": "vn.edu.hust.dmhust.occupancy.OccupancyReconciliationIT",
+      "method": "compareTwoReadsWithIndependentFixtureRecords",
+      "ac_ids": [
+        "AC-S1-F05-001-01",
+        "AC-S1-F05-001-08"
+      ],
+      "br_ids": [
+        "BR-RM-40",
+        "BR-RM-52",
+        "BR-RM-56"
+      ]
+    },
+    {
+      "id": "TC-S1-F05-002-001",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/occupancy/OccupancyReconciliationIT.java",
+      "class_name": "vn.edu.hust.dmhust.occupancy.OccupancyReconciliationIT",
+      "method": "postgresRestrictsAssignedBuildingsBeforeTotals",
+      "ac_ids": [
+        "AC-S1-F05-002-05"
+      ],
+      "br_ids": [
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "TC-S1-F05-001-011",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/occupancy/OccupancyReconciliationIT.java",
+      "class_name": "vn.edu.hust.dmhust.occupancy.OccupancyReconciliationIT",
+      "method": "fullEmptyFutureAndUnknownBuildingTotalsStayDistinct",
+      "ac_ids": [
+        "AC-S1-F05-001-08",
+        "AC-S1-F05-001-09"
+      ],
+      "br_ids": [
+        "BR-RM-40",
+        "BR-RM-56"
+      ]
+    },
+    {
+      "id": "TC-S1-F05-001-012",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/occupancy/OccupancySourceProfileTest.java",
+      "class_name": "vn.edu.hust.dmhust.occupancy.OccupancySourceProfileTest",
+      "method": "fixtureRequiresDevProfileAndExplicitOptIn",
+      "ac_ids": [
+        "AC-S1-F05-001-09"
+      ],
+      "br_ids": [
+        "BR-RM-40",
+        "BR-RM-56"
+      ]
+    },
+    {
+      "id": "TC-S1-F05-002-002",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/occupancy/StaffReadScopeIT.java",
+      "class_name": "vn.edu.hust.dmhust.occupancy.StaffReadScopeIT",
+      "method": "trustedRoleDeterminesScopeAndForeignBuildingContributesNoTotals",
+      "ac_ids": [
+        "AC-S1-F05-002-05"
+      ],
+      "br_ids": [
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "TC-S1-F05-002-003",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/occupancy/StaffReadScopeIT.java",
+      "class_name": "vn.edu.hust.dmhust.occupancy.StaffReadScopeIT",
+      "method": "anonymousHasNoReport",
+      "ac_ids": [
+        "AC-S1-F05-002-05"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "TC-S1-F05-001-013",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/occupancy/StaffReadScopeIT.java",
+      "class_name": "vn.edu.hust.dmhust.occupancy.StaffReadScopeIT",
+      "method": "productionWithoutAReaderReturnsUnavailable",
+      "ac_ids": [
+        "AC-S1-F05-001-09"
+      ],
+      "br_ids": [
+        "BR-RM-40",
+        "BR-RM-56"
+      ]
     }
   ],
   "db_links": [
@@ -13731,6 +14112,28 @@
         "AC-S1-F02-013-09",
         "AC-S1-F02-013-10",
         "AC-S1-F02-013-11"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DELIVERY-S1-F05-001",
+      "path": "specs/005-occupancy-read-access/contracts/occupancy-api.yaml",
+      "kind": "http-contract",
+      "ac_ids": [
+        "AC-S1-F05-001-01",
+        "AC-S1-F05-001-03",
+        "AC-S1-F05-002-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DELIVERY-S1-F05-002",
+      "path": "backend/dev/occupancy/fixture.sql",
+      "kind": "synthetic-development-fixture",
+      "ac_ids": [
+        "AC-S1-F05-001-08",
+        "AC-S1-F05-001-06",
+        "AC-S1-F05-002-05"
       ],
       "br_ids": []
     }
