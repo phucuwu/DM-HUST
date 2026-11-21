@@ -158,18 +158,27 @@ description: "Task list for S1-F01: backend foundation, reliable database bootst
 
 ### Tests
 
-- [ ] T019 [P] [US7] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/persistence/MigrationIT.java`:
+- [X] T019 [P] [US7] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/persistence/MigrationIT.java`:
   - on an empty database every changeset is applied once, in order, and recorded in `databasechangelog`; readiness reports UP [AC-S1-F01-007-01];
   - a second context start applies zero changesets [AC-S1-F01-007-02];
   - after an applied changeset's content is edited (a copied changelog in a temporary directory), startup fails with a checksum error naming it, and the schema is unchanged [AC-S1-F01-007-03];
   - two contexts started in parallel against one empty database apply each changeset exactly once (spec edge case);
   - with the default profile, no table holds sample rows [AC-S1-F01-007-05];
   - a test-only changeset that fails halfway (valid DDL, then an invalid statement, in a copied changelog) makes startup fail; that changeset is **not** recorded in `databasechangelog`, and no partial table from it remains, because PostgreSQL DDL is transactional (spec edge case).
-- [ ] T020 [P] [US7] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/persistence/SchemaValidationIT.java`: a test-only `@Entity` mapped to a table that no changeset creates makes startup fail with a schema-validation error; afterwards the database has no new table. Tags: AC-S1-F01-007-04.
+- [X] T020 [P] [US7] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/persistence/SchemaValidationIT.java`: a test-only `@Entity` mapped to a table that no changeset creates makes startup fail with a schema-validation error; afterwards the database has no new table. Tags: AC-S1-F01-007-04.
 
 ### Implementation
 
-- [ ] T021 [US7] Make `ddl-auto: validate` impossible to override: no profile file may set `spring.jpa.hibernate.ddl-auto` to anything else, and `backend/src/test/java/vn/edu/hust/dmhust/hygiene/RepositoryHygieneTest.java` (created in T023) checks it. Document the Liquibase context `sample` (never enabled by default) in `backend/src/main/resources/db/changelog/README.md`.
+- [X] T021 [US7] Make `ddl-auto: validate` impossible to override: no profile file may set `spring.jpa.hibernate.ddl-auto` to anything else, and `backend/src/test/java/vn/edu/hust/dmhust/hygiene/RepositoryHygieneTest.java` (created in T023) checks it. Document the Liquibase context `sample` (never enabled by default) in `backend/src/main/resources/db/changelog/README.md`.
+
+---
+
+> **Implementation notes, US7 (2026-11-21).**
+> - **Concurrent first start.** Two instances starting together on an empty database can fail one instance: both create Liquibase's lock table. No changeset is applied twice, and a retry starts normally. The test asserts that, not that both start (documented in `db/changelog/README.md`).
+> - **The tests first passed for the wrong reasons** and were corrected:
+>   - properties given as builder defaults were overridden by `application-test.yml`, so they are now passed as command-line arguments;
+>   - the temporary changelogs lacked the XML schema declaration and failed at parsing, so they now declare it, and the assertions require `ValidationFailedException` or the failing SQL text.
+> - T021: the `ddl-auto` check itself is in `RepositoryHygieneTest` (T023).
 
 ---
 
