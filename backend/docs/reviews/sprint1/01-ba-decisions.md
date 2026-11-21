@@ -226,6 +226,16 @@ The answered document is kept verbatim as [10-approval-record.md](10-approval-re
 | K-4 Field names of the SD-07 routes | "A" (addressed to the frontend lead; no name given) | Field names in `specs/003-student-accounts/contracts/student-api.yaml` accepted |
 | K-5 Changes carried into S1-F02 | "A" | S1-F02 tasks T097 to T099 added: field-level profile audit with `actorRole`; review queue hides Inactive accounts; `AccountLifecycle#reactivate` and `AccountAdministration#correctEmail` |
 
+### 2.13 S1-F03 analysis findings (2026-11-21, `ask12.md`)
+
+The answered document is kept verbatim as [11-approval-record.md](11-approval-record.md). Approver: "PO".
+
+| Item | Answer (verbatim) | Effect |
+| --- | --- | --- |
+| R-1 History before approval | "A" | Reading one's own profile history is part of viewing one's own profile. AC-S1-F02-013-01 reworded (meaning unchanged); S1-F02 task T100 opens the history operation in the pre-approval allowlist. |
+| R-2 BR-AUTH-29 in Sprint 1 | "A" | BR-AUTH-29 is not applicable to AC-S1-F03-004-01 in Sprint 1 (no Google linking yet): removed from the AC's tested rules, to be re-added in Sprint 2. AC wording unchanged. |
+| R-3 Duplicate ACs | "A" | AC-S1-F03-002-01 and 005-04 both kept; one test covers both |
+
 ## 3 Research: CSRF, CORS and Google SSO (delegated in Q-03 and Q-16)
 
 All checks were made on 2026-11-20 and 2026-11-21 against official sources.

@@ -147,9 +147,8 @@ specs/003-student-accounts/
 backend/src/main/java/vn/edu/hust/dmhust/
 ├── platform/audit/AuditQuery.java                   # new read API by target and event types (R7)
 ├── modules/identity/
-│   ├── api/AccountLifecycle.java                    # + reactivate (S1-F02 provides deactivate)
-│   ├── api/AccountAdministration.java               # correctEmail
-│   └── application/{ReactivateAccount,CorrectEmail}.java
+│   ├── api/AccountLifecycle.java                    # provided by S1-F02 (T083 deactivate, T099 reactivate); used here
+│   └── api/AccountAdministration.java               # provided by S1-F02 (T099 correctEmail); used here
 └── modules/student/
     ├── api/CurrentRoomProvider.java                 # SPI for the room state (R10)
     ├── domain/{ProfileVisibility,StudentSearchCriteria,CorrectionRequestRules,AccentFolding}.java

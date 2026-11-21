@@ -350,7 +350,7 @@ After registering, a student fills in their profile. A Housing Manager checks it
 
 ##### AC-S1-F02-013-01 (security · DECISION)
 
-**Given** a signed-in student whose profile is not submitted, PENDING or REJECTED, **When** they call anything other than reading their own account summary (`GET /api/me`), obtaining a CSRF token, viewing, editing or submitting their own profile, changing their password or logging out, **Then** 403 `PROFILE_NOT_APPROVED`. The account summary and the CSRF token are technical necessities of the allowed actions, not extra permissions. (DEC BQ-29c)
+**Given** a signed-in student whose profile is not submitted, PENDING or REJECTED, **When** they call anything other than reading their own account summary (`GET /api/me`), obtaining a CSRF token, viewing (including its change history), editing or submitting their own profile, changing their password or logging out, **Then** 403 `PROFILE_NOT_APPROVED`. The account summary and the CSRF token are technical necessities of the allowed actions, not extra permissions. (DEC BQ-29c)
 
 ##### AC-S1-F02-013-02 (positive · DECISION)
 

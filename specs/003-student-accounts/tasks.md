@@ -55,7 +55,7 @@ All paths are repository-relative. In this file, `<pkg>` stands for `backend/src
 **Purpose**: Verify the gates and prepare the packages.
 
 - [ ] T001 Verify G4: run `python tools/traceability/traceability/trace.py --source-prefix backend/docs/ validate`. Then list, from `docs/traceability/registry.json`, the S1-F03 ACs that are `ready` with a non-null `approval_ref`. Only those may be implemented. Write the list into the PR description and never edit `status` or `approval_ref`.
-- [ ] T002 Verify the S1-F02 code listed in the entry gate. Check each class and changeset by path under `<pkg>/modules/identity/`, `<pkg>/modules/student/` and `backend/src/main/resources/db/changelog/{identity,student}/`, and check that `./mvnw verify` passes. If anything is missing, including T097–T099, mark this task BLOCKED and name the missing item. Record the commit SHA in the PR description.
+- [ ] T002 Verify the S1-F02 code listed in the entry gate. Check each class and changeset by path under `<pkg>/modules/identity/`, `<pkg>/modules/student/` and `backend/src/main/resources/db/changelog/{identity,student}/`, and check that `./mvnw verify` passes. If anything is missing, including T097–T100, mark this task BLOCKED and name the missing item. Record the commit SHA in the PR description.
 - [ ] T003 Verify the changeset numbering: list the files in `backend/src/main/resources/db/changelog/identity/` and `student/`, and pick the next free numbers for T005–T007. The plan's numbers (`identity/004`, `student/002`, `student/003`) are adjusted to what S1-F02 shipped. Never edit an applied changeset.
 - [ ] T004 [P] Add `package-info.java` files describing the new packages: `<pkg>/modules/student/api/` (SPI `CurrentRoomProvider`) and `<pkg>/modules/student/application/correction/`. Also update the package description in `<pkg>/platform/audit/package-info.java` for the new read API.
 
@@ -128,7 +128,7 @@ All paths are repository-relative. In this file, `<pkg>` stands for `backend/src
 
 ### Tests for User Story 2 ⚠️
 
-- [ ] T018 [P] [US2] Write `<tst>/modules/student/infrastructure/web/StudentCrossAccessTest.java` (MockMvc, mocked repositories). Student A calls `GET /api/students/{B}`, `/{A}` and `/{random}`. All three return 403 `FORBIDDEN` with identical bodies, and the repository is **never** invoked. Tags: AC-S1-F03-002-01, AC-S1-F03-005-04; BR-AUTH-04.
+- [ ] T018 [P] [US2] Write `<tst>/modules/student/infrastructure/web/StudentCrossAccessTest.java` (MockMvc, mocked repositories). Student A calls `GET /api/students/{B}`, `/{A}` and `/{random}`. All three return 403 `FORBIDDEN` with identical bodies, and the repository is **never** invoked. Also, student A calls `GET /api/me/student-profile` and receives A's own profile with the Student fields of the matrix (the positive half of AC-S1-F03-002-01). Tags: AC-S1-F03-002-01, AC-S1-F03-005-04; BR-AUTH-04.
 - [ ] T019 [P] [US2] Write `<tst>/modules/student/application/CorrectProfileIT.java`:
   - The administrator corrects full name, faculty, academic program and enrollment status. Expect 200; the Student ID and profile state are unchanged; exactly one `PROFILE_CORRECTED` audit row with field-level old and new values and `actorRole = SYSTEM_ADMINISTRATOR`. (AC-S1-F03-002-03)
   - Gender to an allowed value is saved; `UNKNOWN` gives 400. (002-05)
@@ -139,6 +139,7 @@ All paths are repository-relative. In this file, `<pkg>` stands for `backend/src
 - [ ] T020 [P] [US2] Write `<tst>/modules/student/application/CorrectEmailIT.java`:
   - Account B (Inactive) has `b@x.com`; correcting A to ` B@X.com ` gives 409 `EMAIL_ALREADY_USED`, and neither account changes. (AC-S1-F03-002-06; BR-AUTH-143, 144, 146)
   - After a successful correction, sign-in with the new email works, the old email gets `AUTH_INVALID_CREDENTIALS`, the password is unchanged, and an existing session still works. (002-11)
+  - Correcting A's email from `A@x.com` to `a@x.com` (same account, different case) succeeds with 200 and never gives `EMAIL_ALREADY_USED` (spec edge case).
 - [ ] T021 [P] [US2] Write `<tst>/modules/student/application/CorrectionConcurrencyIT.java`, latch based, 50 runs each:
   - Two administrators correct A to `new@x.com` and B to `NEW@x.com` together. Exactly one succeeds, the other gets `EMAIL_ALREADY_USED`, and only one account holds the email. (AC-S1-F03-002-07; BR-AUTH-143, 146)
   - The student's phone update and an administrator correction, both based on version V: the first to commit wins, the second gets `PROFILE_VERSION_CONFLICT`, and no change is lost. (002-10)
@@ -196,7 +197,7 @@ All paths are repository-relative. In this file, `<pkg>` stands for `backend/src
 - [ ] T027 [P] [US3] Write `<tst>/modules/student/application/StudentSearchIT.java`:
   - AND across filters and OR within one filter, paginated; Inactive students appear only with `accountStatus=INACTIVE`. (AC-S1-F03-003-01; BR-AUTH-71)
   - `name=nguyen van duc` finds "Nguyễn Văn Đức". (003-04)
-  - Filters matching nothing give 200 with `items=[]`, `totalElements=0`, never 404. (003-05)
+  - Filters matching nothing give 200 with `items=[]`, `totalElements=0`, never 404; a page beyond the last gives an empty page with the correct totals. (003-05)
   - Staff accounts and not-submitted students never appear, and the state visibility of US5 applies. (003-07)
   - `%` and `_` in input are matched literally.
   - An unknown `sort` value gives 400.
@@ -243,10 +244,11 @@ All paths are repository-relative. In this file, `<pkg>` stands for `backend/src
 ### Tests for User Story 4 ⚠️
 
 - [ ] T033 [P] [US4] Write `<tst>/modules/student/application/AccountArchiveIT.java`:
-  - Archive an Active student with a session. The account becomes Inactive, the next call on the session is 401, sign-in is refused, roles and history are kept, and an `ACCOUNT_DEACTIVATED` audit row exists. (AC-S1-F03-004-01; BR-AUTH-25, 26, 27, 28, 29, 69, 70)
+  - Archive an Active student with a session. The account becomes Inactive, the next call on the session is 401, sign-in is refused, roles and history are kept, and an `ACCOUNT_DEACTIVATED` audit row exists. (AC-S1-F03-004-01; BR-AUTH-25, 26, 27, 28, 69, 70. Do **not** tag BR-AUTH-29: not applicable in Sprint 1, `11-approval-record.md` R-2.)
   - Archive again: 200 with `changed=false`, no audit row. (004-02; BR-AUTH-25)
   - Reactivate: Active, with roles, profile and profile state unchanged, no session, an `ACCOUNT_REACTIVATED` row; reactivate again gives `changed=false`. (004-03; BR-AUTH-36, 37, 38, 39, 40)
   - While archived, registering the same email gives `EMAIL_ALREADY_USED` and submitting the same Student ID gives `STUDENT_ID_TAKEN`; the archived profile is byte-identical. (004-07; BR-AUTH-28, 70, 142, 144)
+  - An account whose email a System Administrator corrected while it was Inactive signs in with the corrected email after reactivation (spec edge case).
 - [ ] T034 [P] [US4] Write `<tst>/modules/student/infrastructure/web/AccountAdminSecurityTest.java`: every non-System-Administrator role calling deactivate or reactivate gets 403. Tags: AC-S1-F03-004-04; BR-AUTH-25, 36.
 - [ ] T035 [P] [US4] Write `<tst>/modules/student/NoDeleteOperationTest.java`:
   - the generated OpenAPI has no DELETE on any `/api/students…` or `/api/admin/accounts…` path;
@@ -372,7 +374,7 @@ All paths are repository-relative. In this file, `<pkg>` stands for `backend/src
   - `actorRole` comes from `new_values`, and `UNKNOWN` if absent.
 
   Marker: `// TRACE: US-S1-F03-009 AC-S1-F03-009-01 AC-S1-F03-009-02 AC-S1-F03-009-03 AC-S1-F03-009-04 AC-S1-F03-009-05 BR-AUTH-04`.
-- [ ] T053 [US9] Implement `GET /api/me/student-profile/history` in `<pkg>/modules/student/infrastructure/web/StudentHistoryController.java`. It takes only `page` and `size`; any other parameter gives 400. Available in every profile state (D-6d); add the operation to the S1-F02 pre-approval allowlist (`PreApprovalAllowlistFilter`, S1-F02 T028).
+- [ ] T053 [US9] Implement `GET /api/me/student-profile/history` in `<pkg>/modules/student/infrastructure/web/StudentHistoryController.java`. It takes only `page` and `size`; any other parameter gives 400. Available in every profile state (D-6d); the S1-F02 pre-approval allowlist admits it through S1-F02 task T100 (`11-approval-record.md` R-1).
 
 ---
 
@@ -427,10 +429,11 @@ All paths are repository-relative. In this file, `<pkg>` stands for `backend/src
   - US4 needs Phase 2. T036 also needs S1-F02 T098.
   - US6 needs Phase 2.
   - US8 needs US2 (T022 `CorrectProfile`).
-  - US9 needs Phase 2 (T013) and S1-F02 T097.
+  - US9 needs Phase 2 (T013) and S1-F02 T097 and T100.
   - US10 needs US6 and US9.
   - US7 needs every story whose routes it checks.
 - **Phase 12:** after the stories it touches.
+- **Edits to S1-F02 files:** T015 changes S1-F02's `OperationPermissions`; US9 relies on S1-F02 T100. Coordinate both with the S1-F02 implementation branch to avoid conflicting edits.
 
 ### Within each story
 

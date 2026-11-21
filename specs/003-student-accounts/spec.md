@@ -106,11 +106,11 @@ Visibility by profile state (approved, D-1e): Accommodation Staff, Finance and M
 
 ### Security decision SD-07 (approved)
 
-| ID | Decision | Proposal on file | Blocks |
+| ID | Decision | Content | Status |
 | --- | --- | --- | --- |
 | SD-07 | S1-F03 API contract: routes, DTO names, error codes (as SD-06 did for S1-F02) | Routes and error codes below | **Approved by the PO (D-2 A, 2026-11-21).** The frontend lead fixes the field names when the OpenAPI file is sent with the plan. |
 
-**Routes (approved under SD-07; field names pending the frontend lead):** `GET /api/me` and `GET /api/me/student-profile` (from S1-F02); `GET /api/me/home`; `GET /api/students` (search); `GET /api/students/{accountId}`; `PATCH /api/admin/students/{accountId}` (corrections); `POST /api/admin/accounts/{accountId}/deactivate` and `/reactivate`.
+**Routes (approved under SD-07; field names accepted, `10-approval-record.md` K-4):** `GET /api/me` and `GET /api/me/student-profile` (from S1-F02); `GET /api/me/home`; `GET /api/students` (search); `GET /api/students/{accountId}`; `PATCH /api/admin/students/{accountId}` (corrections); `POST /api/admin/accounts/{accountId}/deactivate` and `/reactivate`.
 
 **Error choice (403 vs 404).** Role checks run **before** any lookup: a caller without the operation permission gets 403 whether the target exists or not, so 403 reveals nothing. A caller with the permission gets 404 for an unknown account, a Staff account, or a profile outside its visible states, so 404 does not separate "does not exist" from "not visible to you" (Constitution VI existence hiding).
 
@@ -268,7 +268,7 @@ A System Administrator archives a student who leaves, which simply deactivates t
 
 ##### AC-S1-F03-004-01 (positive · BR)
 
-**Given** an Active student with an open session, **When** a System Administrator archives (deactivates) the account, **Then** it becomes Inactive, the very next API call on that session returns 401, sign-in is refused, history and roles are kept, any linked Google account is unaffected, and the action is audited. (BR-AUTH-25–29, 69, 70; DEC Q-09)
+**Given** an Active student with an open session, **When** a System Administrator archives (deactivates) the account, **Then** it becomes Inactive, the very next API call on that session returns 401, sign-in is refused, history and roles are kept, any linked Google account is unaffected, and the action is audited. (BR-AUTH-25–29, 69, 70; DEC Q-09) *BR-AUTH-29 is not applicable in Sprint 1, because no Google account can be linked yet; it is re-added in Sprint 2 (`11-approval-record.md` R-2).*
 
 ##### AC-S1-F03-004-02 (negative · BR)
 
@@ -430,9 +430,9 @@ A student notices when an administrator has changed their profile.
 
 ---
 
-### US-S1-F03-007 - Profile management decisions still pending (Priority: P3)
+### US-S1-F03-007 - Agreed contract and the superseded pending item (Priority: P3)
 
-Records what this feature cannot specify until the owner, the frontend and the BA decide.
+Holds the contract AC and the item that was pending until the profile processes were approved.
 
 **Acceptance Scenarios**:
 

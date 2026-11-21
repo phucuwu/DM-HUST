@@ -8170,11 +8170,11 @@
       "id": "AC-S1-F02-013-01",
       "story_id": "US-S1-F02-013",
       "kind": "security",
-      "given_when_then": "Given a signed-in student whose profile is not submitted, PENDING or REJECTED, When they call anything other than reading their own account summary (`GET /api/me`), obtaining a CSRF token, viewing, editing or submitting their own profile, changing their password or logging out, Then 403 `PROFILE_NOT_APPROVED`. The account summary and the CSRF token are technical necessities of the allowed actions, not extra permissions. (DEC BQ-29c)",
+      "given_when_then": "Given a signed-in student whose profile is not submitted, PENDING or REJECTED, When they call anything other than reading their own account summary (`GET /api/me`), obtaining a CSRF token, viewing (including its change history), editing or submitting their own profile, changing their password or logging out, Then 403 `PROFILE_NOT_APPROVED`. The account summary and the CSRF token are technical necessities of the allowed actions, not extra permissions. (DEC BQ-29c)",
       "status": "ready",
       "basis": "DECISION",
       "br_ids": [],
-      "approval_ref": "backend/docs/reviews/sprint1/05-approval-record.md item 10 (\"Tất cả đều ok\", relayed 2026-11-21)",
+      "approval_ref": "backend/docs/reviews/sprint1/05-approval-record.md item 10 (\"Tất cả đều ok\", relayed 2026-11-21); wording amended by backend/docs/reviews/sprint1/11-approval-record.md R-1 (\"A\", PO, relayed 2026-11-21)",
       "design_findings": [],
       "source_refs": [
         {
@@ -8184,6 +8184,10 @@
         {
           "path": "backend/docs/reviews/sprint1/05-approval-record.md",
           "locator": "### 10. S1-F02: đăng ký, đăng nhập, duyệt hồ sơ, phiên (73 AC) ==> Tất cả đều ok"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/11-approval-record.md",
+          "locator": "## R-1. Sinh viên chưa được duyệt có xem được lịch sử không: chỗ vướng với S1-F02"
         }
       ]
     },
@@ -9185,7 +9189,7 @@
       "id": "AC-S1-F03-004-01",
       "story_id": "US-S1-F03-004",
       "kind": "positive",
-      "given_when_then": "Given an Active student with an open session, When a System Administrator archives (deactivates) the account, Then it becomes Inactive, the very next API call on that session returns 401, sign-in is refused, history and roles are kept, any linked Google account is unaffected, and the action is audited. (BR-AUTH-25–29, 69, 70; DEC Q-09)",
+      "given_when_then": "Given an Active student with an open session, When a System Administrator archives (deactivates) the account, Then it becomes Inactive, the very next API call on that session returns 401, sign-in is refused, history and roles are kept, any linked Google account is unaffected, and the action is audited. (BR-AUTH-25–29, 69, 70; DEC Q-09) *BR-AUTH-29 is not applicable in Sprint 1, because no Google account can be linked yet; it is re-added in Sprint 2 (`11-approval-record.md` R-2).*",
       "status": "ready",
       "basis": "BR",
       "br_ids": [
@@ -9193,7 +9197,6 @@
         "BR-AUTH-26",
         "BR-AUTH-27",
         "BR-AUTH-28",
-        "BR-AUTH-29",
         "BR-AUTH-69",
         "BR-AUTH-70"
       ],
@@ -9223,6 +9226,17 @@
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-28 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/11-approval-record.md",
+          "locator": "## R-2. \"Tài khoản Google không bị ảnh hưởng khi lưu trữ\" (BR-AUTH-29) ở Sprint 1"
+        }
+      ],
+      "br_not_applicable": [
+        {
+          "br_id": "BR-AUTH-29",
+          "reason": "No Google account can be linked in Sprint 1; re-added in Sprint 2.",
+          "approval": "backend/docs/reviews/sprint1/11-approval-record.md R-2"
         }
       ]
     },
@@ -12917,7 +12931,6 @@
         "BR-AUTH-71",
         "BR-AUTH-25",
         "BR-AUTH-28",
-        "BR-AUTH-29",
         "BR-AUTH-69",
         "BR-AUTH-70",
         "BR-AUTH-36",
