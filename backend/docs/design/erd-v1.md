@@ -289,8 +289,11 @@ None of these values is stored; each is computed from the history tables. "Today
 - **Rent at *d*:** the `room_type_rent_price` row of the type with the greatest `effective_from ≤ d`. A row with `effective_from > today` is the single pending change (BR-RT-17).
 - **Latest capacity version:** the greatest `version_number` of the type. New associations always use it, re-read under the `room_type` lock (BR-RT-19; §11).
 - **Reserved today** (dashboard only): ROOM_ASSIGNMENT rows with status ALLOCATED or CHECKED_IN, `start_date ≤ today`, and `expected_end_date` null or `≥ today`. Free = capacity − reserved.
-- **Blocks Inactive** (PR-RM-03): **any** ROOM_ASSIGNMENT row of the room with status ALLOCATED or CHECKED_IN, whatever its dates. This covers current reservations, future ones, and CHECKED_IN rows past `expected_end_date` that were never checked out (overstay semantics are open, Room v0.4 §4). It is evaluated after locking the room row (§11). It is **not** the dashboard query. (BR-RM-06, BR-RM-49)
-  - It is **deliberately stricter** than BR-RM-06 ("remain in effect"). An ALLOCATED row whose period ended without check-in (a no-show) also blocks, until Sprint 2 defines cancellation and no-show handling (Room v0.4 §4). Such a room may show a free bed on the dashboard and still be impossible to make Inactive.
+- **Blocks Inactive** (PR-RM-03), revision 3.1 after DEC S4-7 ("B": follow BR-RM-06, current or future reservations only). A ROOM_ASSIGNMENT row of the room blocks when:
+  - its status is ALLOCATED and `expected_end_date` is null or `≥ today` (current or future reservation); an ALLOCATED row whose period has ended (a no-show) does **not** block;
+  - its status is CHECKED_IN, whatever its dates. *Confirmed by the BA (S4-9; AC-S1-F04-008-11):* a checked-in student stays a current resident until checkout is recorded (CHARTER §6.3.3 "Checkout must be recorded before the assignment is considered terminated"), so an overstay still blocks.
+  - It is evaluated after locking the room row (§11). It is **not** the dashboard query, which counts only rows covering today. (BR-RM-06, BR-RM-49)
+  - Revision 3 had made the guard deliberately stricter (any ALLOCATED row blocked); the BA rejected that on 2026-11-21 (S4-7).
 - **Highest numbered floor of a building:** the maximum of `floor` cast to integer over its rooms. Never compare the text values.
 - **Building can be deleted:** no `room` row references it. Rooms are never deleted, so this equals "never had a room" (BQ-12).
 - **Type capacity can be revised:** no room's current or pending association references the type (BR-RT-18), evaluated under the `room_type` lock.
@@ -428,6 +431,7 @@ These cannot be database constraints. Each needs a dedicated test.
 | 2.1 | 2026-11-21 | Fixes from the independent re-check of revision 2. **Pending human check (C6).** |
 | 2.2 | 2026-11-21 | BA round 5: A-1, A-2, A-4–A-6 confirmed; A-3 rejected; OQ-1 and OQ-3 answered; PR-RM-03 building check fixed. Identity tables put on hold by CF-21. **Pending human check (C6).** |
 | 3 | 2026-11-21 | BA round 6: identity rebuilt for password sign-in (password hash, lockout, forced change), self-registration, profile approval on `student`, `account_identity` simplified for Sprint 2 linking (no unlinking, no BLOCKED/REVOKED), `full_name` for staff (A-3). **Pending human check (C6).** |
+| 3.1 | 2026-11-21 | DEC round 11 (S1-F04): §8 "Blocks Inactive" follows BR-RM-06 (S4-7 "B"); FND-28 and FND-29 closed by PO review (S4-2), so the §11 housing lock protocol is accepted. |
 
 Revision 2.1 changes:
 

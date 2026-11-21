@@ -59,7 +59,22 @@ class OpenApiContentIT extends PostgresIT {
           "POST /api/student-profiles/{accountId}/reject",
           // S1-F02 US12 (T069, T070)
           "POST /api/me/password",
-          "POST /api/admin/accounts/{accountId}/password-reset");
+          "POST /api/admin/accounts/{accountId}/password-reset",
+          // S1-F04 (T068): the 13 routes of specs/004-housing/contracts/housing-api.md, all
+          // mutations. No read, rent, delete-room or delete-type route.
+          "POST /api/buildings",
+          "PATCH /api/buildings/{buildingId}",
+          "POST /api/buildings/{buildingId}/deactivate",
+          "POST /api/buildings/{buildingId}/reactivate",
+          "DELETE /api/buildings/{buildingId}",
+          "POST /api/room-types",
+          "PATCH /api/room-types/{roomTypeId}",
+          "POST /api/room-types/{roomTypeId}/capacity-versions",
+          "POST /api/room-types/{roomTypeId}/deactivate",
+          "POST /api/room-types/{roomTypeId}/reactivate",
+          "POST /api/rooms",
+          "PATCH /api/rooms/{roomId}",
+          "POST /api/rooms/{roomId}/status");
 
   @Test
   @Tag("AC-S1-F01-003-06")
