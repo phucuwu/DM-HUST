@@ -86,7 +86,8 @@ The CSV sets the desired scope, but later decisions take precedence (00-source-c
 
 | WBS | CSV clause | Superseded by | Traced in |
 | --- | --- | --- | --- |
-| 1.06 | "change password", "Passwords hashed" | Q-01 / DEC-01: Google OIDC only, no local password | AC-S1-F02-002-10 |
+| 1.06 | "change password", "Passwords hashed" | Q-01 / DEC-01: Google OIDC only, no local password. **Reinstated 2026-11-21 by BQ-25** (owner). | AC-S1-F02-011-06, AC-S1-F02-012-01 (AC-S1-F02-002-10 superseded) |
+| 2.03 | "admin CRUD/import" (the import part) | BQ-34: student CSV/XLSX import is dropped | AC-S1-F02-007-03 (superseded) |
 | 1.06 | "Students see their own profile and room" (own room) | Q-15: allocation is Sprint 2 | AC-S1-F05-002-04 (deferred) |
 | 1.04, 1.08 | "Bed", "beds", "one active bed per student enforced by DB constraint" | Q-06 (capacity only, no BED entity); BQ-11 (per-student non-overlap from Sprint 2) | AC-S1-F04-009-03 (deferred) |
 | 1.07 | "Administrator manages student profiles (CRUD, search, archive)" | DEC-08 role mapping; Q-09 (archive = deactivation); BR-AUTH-68 (no delete) | AC-S1-F03-004-01, AC-S1-F03-004-06 |

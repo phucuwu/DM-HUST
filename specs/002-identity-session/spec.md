@@ -2,7 +2,7 @@
 
 **Feature Branch**: `docs/sprint1-preflight` (spec directory `specs/002-identity-session`; the registry's `spec_path` already points here)
 
-**Created**: 2026-11-21. **Revised**: 2026-11-21 (revision 2, after BA rounds 5 and 6).
+**Created**: 2026-11-21. **Revised**: 2026-11-21 (revision 2 after BA rounds 5 and 6; revision 2.1 after round 7).
 
 **Status**: Draft. ACs are `draft`, `blocked`, `deferred` or `superseded`. **No AC is `ready`**: no human approval reference exists, and the security decisions SD-03 to SD-06 below are unapproved.
 
@@ -61,8 +61,9 @@ This spec is the canonical owner of the US and AC wording below. BR and PR wordi
 | 6 (BQ-29g) | Profile approval replaces the identity check at check-in | AC-S1-F02-007-04 superseded |
 | 6 (BQ-30) | Sprint 1: password sign-in, change, administrator reset, profile approval, sessions. Sprint 2: Google linking and sign-in, reset by email | US-S1-F02-002, 014 deferred |
 | 6 (BQ-23, BQ-24) | Staff seeds stay; Staff provisioning is Sprint 2. The last-administrator race moves here from S1-F03 | AC-S1-F02-007-01 deferred; AC-S1-F03-004-05 superseded |
+| 7 (BQ-31–BQ-35) | Anyone may register; recovery when someone registers with another person's email (AR-6); bootstrap password from the environment; student import dropped; duplicate email reported plainly with a rate limit (AR-7) | AC-S1-F02-010-06 to 010-08, 010-10, 010-11, 001-07; AC-S1-F02-007-03 superseded |
 
-**Auth v0.3 is not yet revised.** BR-AUTH-01, 05, 42, 46, 73, 78, 79, 80, 84, 90, 91, 92, 94 and 138 assume SSO-only sign-in or administrator provisioning of students. They are `disputed` in the registry until the BA revises Auth v0.3. ACs below cite them only where the rule still holds in substance, and new behavior is cited to its DEC decision (basis DECISION). No BR ID is invented.
+**Auth v0.3 is not yet revised.** BR-AUTH-01, 05, 42, 46, 73, 78, 79, 80, 84, 90, 91, 92, 94 and 138 assume SSO-only sign-in or administrator provisioning of students, and BR-AUTH-95 and 97–137 describe the dropped CSV import (BQ-34). They are `disputed` in the registry until the BA revises Auth v0.3. ACs below cite them only where the rule still holds in substance, and new behavior is cited to its DEC decision (basis DECISION). No BR ID is invented.
 
 **Source conflicts.**
 
@@ -172,7 +173,7 @@ Personas: **Prospective student** (not yet registered); **Student**; **Staff** (
 
 A student creates their own DMS account with an email address and a password, without waiting for an administrator.
 
-**Why this priority**: It is the only way a student account comes into existence (BQ-26). Sources: DEC BQ-26, BQ-27a, §4.10; BR-AUTH-58, 61, 93, 96, 141, 143–146.
+**Why this priority**: It is the only way a student account comes into existence (BQ-26). Sources: DEC BQ-26, BQ-27a, BQ-31, BQ-32, BQ-35, §4.10; BR-AUTH-58, 61, 93, 96, 141, 143–146.
 
 **Independent Test**: Register with a fresh email; register again with the same email in another case; register with weak passwords and with forged fields; check accounts, roles and audit rows.
 
@@ -205,21 +206,35 @@ A student creates their own DMS account with an email address and a password, wi
 
 **Given** a registration with a missing or malformed email or a missing password, **When** it is submitted, **Then** it is rejected and nothing is created. (BR-AUTH-141)
 
-##### AC-S1-F02-010-06 (security · DECISION, **blocked** by BQ-31)
+##### AC-S1-F02-010-06 (positive · DECISION)
 
-**Given** a registration, **When** its email belongs to a domain outside an allowed list, **Then** the expected behavior is undefined until the BA decides whether anyone may register or only certain email domains (BQ-31).
+**Given** an email in any domain, including personal mailboxes, **When** a person registers with it, **Then** registration is accepted subject to the other rules; no domain list is applied. (DEC BQ-31)
 
-##### AC-S1-F02-010-07 (security · DECISION, **blocked** by BQ-32)
+##### AC-S1-F02-010-07 (positive · DECISION)
 
-**Given** Sprint 1 has no email verification, **When** someone registers with another person's email, **Then** the procedure that lets the real owner recover that email is undefined until BQ-32 is answered. Email uniqueness covers Inactive accounts (BR-AUTH-144), so deactivating the impostor alone does not free the email.
+**Given** account X registered with email E by someone other than E's owner, **When**:
 
-##### AC-S1-F02-010-08 (security · DECISION, **blocked** by BQ-35)
+1. a Housing Manager rejects X's profile with a reason;
+2. a System Administrator changes X's email to an unusable value and deactivates X;
+3. the owner of E registers with E;
 
-**Given** an email already in use, **When** someone tries to register with it, **Then** the wording of the rejection, and whether it reveals that the email is taken, is undefined until BQ-35 is answered.
+**Then** step 3 succeeds, X keeps its history, and each step is audited with actor, time and reason. (DEC BQ-32, AR-6; BR-AUTH-143, 144; AUTH §10.4 "University email | View only | May correct")
+
+##### AC-S1-F02-010-08 (negative · DECISION)
+
+**Given** an email already used by any account, **When** someone registers with it, **Then** registration is rejected with a message stating that the email is already in use, and nothing is created or changed. (DEC BQ-35, AR-7)
 
 ##### AC-S1-F02-010-09 (positive · DECISION)
 
 **Given** a successful registration, **When** it completes, **Then** no session is opened; the person signs in with the new credentials. (DEC §4.10)
+
+##### AC-S1-F02-010-10 (deferred)
+
+**Given** a new registration, **When** it completes, **Then** the account cannot be used until the person proves ownership of the email through a code or link sent to it. *Deferred:* Sprint 2 (BQ-32).
+
+##### AC-S1-F02-010-11 (boundary · DECISION)
+
+**Given** the configured registration limit per source address and time window (*proposal:* 10 per hour), **When** a source address exceeds it, **Then** further registrations from that address are refused until the window passes on the injectable clock, and other addresses are unaffected. (DEC BQ-35)
 
 ---
 
@@ -494,9 +509,9 @@ A technical operator sets environment variables before the first start, and DMS 
 
 **Given** bootstrap is not complete, and `DMS_BOOTSTRAP_ADMIN_EMAIL` equals (case-insensitively) the email of an existing account, for example a student who registered first, **When** the application starts, **Then** bootstrap is rejected, no role is added to the existing account, bootstrap stays incomplete, and a REJECTED audit event is recorded. (AUTH §8.4 "SSO identity already registered"; BR-AUTH-86, 146, 61)
 
-##### AC-S1-F02-001-07 (security · DECISION, **blocked** by BQ-33)
+##### AC-S1-F02-001-07 (security · DECISION)
 
-**Given** an empty database, **When** bootstrap runs, **Then** the initial administrator's first credential comes from the environment and must be changed at first sign-in (AC-S1-F02-011-07). Missing credential → no administrator is created. *Blocked:* the initial-password mechanism is BQ-33. (DEC §4.10)
+**Given** an empty database, `DMS_BOOTSTRAP_ADMIN_EMAIL` and `DMS_BOOTSTRAP_ADMIN_PASSWORD`, **When** bootstrap runs, **Then** the initial administrator's password is that value, stored only as a hash, and must be changed at first sign-in (AC-S1-F02-011-07). **When** the password variable is missing or breaks the policy of AC-S1-F02-010-03, **Then** no administrator is created and the reason is logged without the value. (DEC BQ-33)
 
 ---
 
@@ -766,9 +781,9 @@ Account administration outside the Sprint 1 slice. Recorded so it is not claimed
 
 **Given** a System Administrator, **When** an account's roles are changed, **Then** PR-AUTH-06 applies, including last-administrator protection and auditing of previous and new roles. *Deferred:* PR-AUTH-06 is Sprint 2. (BR-AUTH-30–35, 48, 56, 65, 66)
 
-##### AC-S1-F02-007-03 (deferred)
+##### AC-S1-F02-007-03 (superseded)
 
-**Given** a CSV or XLSX student import, **When** it runs, **Then** PR-AUTH-08 Method B applies: partial success, duplicate handling, history, and 90-day error-detail purge. *Deferred:* Sprint 2 candidate; whether import survives self-registration is BQ-34. (BR-AUTH-95, 97–137)
+CSV or XLSX student import (PR-AUTH-08 Method B). *Superseded:* dropped by BQ-34; students get accounts only by self-registration. (BR-AUTH-95, 97–137 are disputed until the BA revises Auth v0.3.)
 
 ##### AC-S1-F02-007-04 (superseded)
 
@@ -794,7 +809,8 @@ Wrong-binding correction at check-in. *Superseded:* BQ-29g drops the check-in id
 - **Rejected profile with a Student ID another student then claims**: allowed, because a REJECTED profile reserves nothing (AC-S1-F02-013-03).
 - **Background polling only**: the session expires at 30 minutes (AC-S1-F02-003-02).
 - **Deactivating an account that holds System Administrator and another staff role**: last-administrator protection still applies (AC-S1-F02-008-01).
-- **Registration with someone else's email**: open (BQ-32).
+- **Registration with someone else's email**: accepted risk AR-6; recovery in AC-S1-F02-010-07.
+- **Bootstrap password that breaks the policy**: no administrator is created (AC-S1-F02-001-07).
 
 ## Requirements *(mandatory)*
 
@@ -803,7 +819,7 @@ Wrong-binding correction at check-in. *Superseded:* BQ-29g drops the check-in id
 **Registration**
 
 - **FR-001**: A person MUST be able to register a Student account with an email and a password. The account MUST be Student-classified, Active, hold only the Student role and start without an approved profile. Duplicate emails, ignoring case and including Inactive accounts, MUST be rejected. *(AC-S1-F02-010-01 to 010-05, 010-09)*
-- **FR-002**: Registration eligibility, recovery of an email registered by someone else, and the duplicate-email message are decided by BQ-31, BQ-32 and BQ-35. *(AC-S1-F02-010-06 to 010-08)*
+- **FR-002**: Any email domain MUST be accepted. A duplicate email MUST be reported plainly, and registrations per source address MUST be rate-limited. An email registered by someone else MUST be recoverable through the audited AR-6 procedure; email verification follows in Sprint 2. *(AC-S1-F02-010-06 to 010-08, 010-10, 010-11)*
 
 **Password sign-in and passwords**
 
@@ -842,7 +858,7 @@ Wrong-binding correction at check-in. *Superseded:* BQ-29g drops the check-in id
 
 **Deferred (Sprint 2)**
 
-- **FR-020**: Google linking and Google sign-in, reset by email, Staff provisioning, role management, CSV import, role-change revocation and the mixed last-administrator race are deferred and MUST NOT be reported as done in Sprint 1. *(US-S1-F02-002, 014, 007; AC-S1-F02-006-06, 012-06)*
+- **FR-020**: Google linking and Google sign-in, reset by email, email verification, Staff provisioning, role management, role-change revocation and the mixed last-administrator race are deferred and MUST NOT be reported as done in Sprint 1. *(US-S1-F02-002, 014, 007; AC-S1-F02-006-06, 010-10, 012-06)*
 
 ### Key Entities
 
@@ -885,9 +901,9 @@ Wrong-binding correction at check-in. *Superseded:* BQ-29g drops the check-in id
 Out of scope for S1-F02 in Sprint 1:
 
 - Google linking and Google sign-in (Sprint 2; US-S1-F02-002, 014).
-- Self-service password reset by email (Sprint 2; AC-S1-F02-012-06).
+- Self-service password reset by email and email verification at registration (Sprint 2; AC-S1-F02-012-06, 010-10).
 - Staff provisioning and role management through the application (Sprint 2; BQ-23).
-- Administrator creation of student accounts and CSV/XLSX import (replaced by self-registration; fate of import is BQ-34).
+- Administrator creation of student accounts and CSV/XLSX import (dropped, BQ-26 and BQ-34).
 - Identity check at check-in (dropped, BQ-29g).
 - Student search and administrator profile edits (S1-F03), buildings, rooms and the dashboard (S1-F04, S1-F05).
 - Choosing token algorithms, cookie attributes, CSRF or CORS details here (SD-03 to SD-06).
@@ -897,7 +913,7 @@ Out of scope for S1-F02 in Sprint 1:
 
 - **Upstream**: S1-F01 (HTTP conventions, security baseline, migrations, audit, business calendar, module rules).
 - **Sibling**: S1-F03 uses this feature's sign-in, sessions, deactivation revocation, last-administrator protection and the approved student profile.
-- **Decisions**: SD-03 to SD-06; BQ-31 to BQ-35; owner approval of constitution 2.0.0; BA revision of Auth v0.3; C4 (this spec's sequence proposal); C6 (human review of FND-37, 38 and of ERD1 revisions 2.1 to 3).
+- **Decisions**: SD-03 to SD-06; owner approval of constitution 2.0.0; BA revision of Auth v0.3; C4 (this spec's sequence proposal); C6 (human review of FND-37, 38 and of ERD1 revisions 2.1 to 3).
 
 ## Owner decisions preventing `ready`
 
@@ -912,9 +928,9 @@ Out of scope for S1-F02 in Sprint 1:
 | D-7 | ~~Owner of the two-administrator race~~ **Answered (BQ-24 A).** | — | — |
 | D-8 | ~~A-3 and A-5~~ **Answered (BQ-22).** | — | — |
 | D-9 | ~~Confirm the BQ-20 reversal~~ **Answered (BQ-25, owner).** | — | — |
-| D-10 | Answer BQ-31 (who may register), BQ-32 (email registered by someone else), BQ-33 (bootstrap password), BQ-34 (CSV import), BQ-35 (duplicate-email message) | AC-S1-F02-010-06 to 010-08, 001-07, 007-03 | BA |
+| D-10 | ~~BQ-31 to BQ-35~~ **Answered (round 7).** | — | — |
 | D-11 | Approve constitution amendment 2.0.0 by PR | All password and registration ACs (Principle III) | Owner |
-| D-12 | Revise Auth v0.3 for BQ-25 to BQ-30, so the `disputed` BRs can be confirmed, revised or retired | Every AC citing a disputed BR | BA |
+| D-12 | Revise Auth v0.3 for BQ-25 to BQ-35, so the `disputed` BRs can be confirmed, revised or retired | Every AC citing a disputed BR | BA |
 
 ## Open items (not solved here)
 
@@ -945,12 +961,12 @@ Out of scope for S1-F02 in Sprint 1:
 
 | Story | WBS (original CSV) | BA process and rules | Other sources | Basis |
 | --- | --- | --- | --- | --- |
-| US-S1-F02-010 | 1.06 | BR-AUTH-58, 60, 61, 93, 96, 141, 143–146 | DEC BQ-26, BQ-27a, §4.10 | DECISION, BR |
+| US-S1-F02-010 | 1.06 | BR-AUTH-58, 60, 61, 93, 96, 141, 143–146 | DEC BQ-26, BQ-27a, BQ-31, BQ-32, BQ-35, AR-6, AR-7, §4.10 | DECISION, BR |
 | US-S1-F02-011 | 1.06 | BR-AUTH-03, 26, 27, 87 | DEC BQ-25, BQ-27c, BQ-27d, §4.10; ERD1 §11 | DECISION, BR, WBS |
 | US-S1-F02-012 | 1.06 | — | DEC BQ-27a–c, §4.10 | DECISION |
 | US-S1-F02-013 | 1.06, 1.07 | BR-AUTH-142, 158, 159; AUTH §10.4 | DEC BQ-22d, BQ-22e, BQ-29, §4.10 | DECISION, BR |
 | US-S1-F02-003 | 1.06 | PR-AUTH-02; BR-AUTH-12–24, 26, 75 | DEC Q-03, BQ-02, BQ-03, BQ-27e | BR, DECISION |
-| US-S1-F02-001 | 1.06 | PR-AUTH-07; BR-AUTH-83–86 | DEC Q-04, §4.5, §4.10 | BR, DECISION |
+| US-S1-F02-001 | 1.06 | PR-AUTH-07; BR-AUTH-83–86 | DEC Q-04, BQ-33, §4.5, §4.10 | BR, DECISION |
 | US-S1-F02-005 | 1.06, 1.03 | BR-AUTH-04, 49, 54 | MATRIX; DEC §4.2; ARCH | BR, DECISION |
 | US-S1-F02-006 | 1.06, 1.07 | BR-AUTH-43, 51, 53, 55, 56, 58–61, 143–146, 154, 155 | ERD1 §7, §12 | BR |
 | US-S1-F02-008 | 1.06 | PR-AUTH-04; BR-AUTH-63, 64, 67 | DEC BQ-24; ERD1 §11 | BR |
@@ -958,6 +974,6 @@ Out of scope for S1-F02 in Sprint 1:
 | US-S1-F02-004 | 1.06, 1.08 | BR-AUTH-30, 51, 59 | DEC Q-05, BQ-10, BQ-23, AR-3 | DECISION, BR |
 | US-S1-F02-002 | 1.06 | PR-AUTH-01; BR-AUTH-02, 03, 06, 27, 72, 76, 81, 82, 87–89, 154, 155 | APISPEC §8.1; DEC BQ-28, BQ-30 | BR (deferred) |
 | US-S1-F02-014 | 1.06 | BR-AUTH-72, 154, 155 | DEC BQ-28 | DECISION (deferred) |
-| US-S1-F02-007 | 1.06, 2.03 | PR-AUTH-03, 06, 08 (Method B); BR-AUTH-30–35, 41–48, 56, 65–67, 95, 97–137 | DEC BQ-23, BQ-34 | BR (deferred) |
+| US-S1-F02-007 | 1.06, 2.03 | PR-AUTH-03, 06; BR-AUTH-30–35, 41–48, 56, 65–67 | DEC BQ-23, BQ-34 (import dropped) | BR (deferred) |
 
 No BR ID was invented. BR-AUTH-08 to 10 (defined only in the DOCX exemplar) and BR-AUTH-147 to 174 (texts missing) are not used.

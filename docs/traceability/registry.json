@@ -1177,7 +1177,7 @@
     },
     {
       "id": "BR-AUTH-95",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
@@ -1185,7 +1185,7 @@
           "locator": "| BR-AUTH-95 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-96",
@@ -1201,7 +1201,7 @@
     },
     {
       "id": "BR-AUTH-97",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
@@ -1209,11 +1209,11 @@
           "locator": "| BR-AUTH-97 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-98",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
@@ -1221,11 +1221,11 @@
           "locator": "| BR-AUTH-98 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-99",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
@@ -1233,11 +1233,11 @@
           "locator": "| BR-AUTH-99 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-100",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
@@ -1245,11 +1245,11 @@
           "locator": "| BR-AUTH-100 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-101",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
@@ -1257,11 +1257,11 @@
           "locator": "| BR-AUTH-101 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-102",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
@@ -1269,11 +1269,11 @@
           "locator": "| BR-AUTH-102 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-103",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
@@ -1281,11 +1281,11 @@
           "locator": "| BR-AUTH-103 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-104",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
@@ -1293,11 +1293,11 @@
           "locator": "| BR-AUTH-104 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-105",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
@@ -1305,11 +1305,11 @@
           "locator": "| BR-AUTH-105 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-106",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
@@ -1317,11 +1317,11 @@
           "locator": "| BR-AUTH-106 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-107",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
@@ -1329,11 +1329,11 @@
           "locator": "| BR-AUTH-107 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-108",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
@@ -1341,11 +1341,11 @@
           "locator": "| BR-AUTH-108 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-109",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
@@ -1353,11 +1353,11 @@
           "locator": "| BR-AUTH-109 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-110",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
@@ -1365,11 +1365,11 @@
           "locator": "| BR-AUTH-110 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-111",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
@@ -1377,11 +1377,11 @@
           "locator": "| BR-AUTH-111 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-112",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
@@ -1389,11 +1389,11 @@
           "locator": "| BR-AUTH-112 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-113",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
@@ -1401,11 +1401,11 @@
           "locator": "| BR-AUTH-113 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-114",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
@@ -1413,11 +1413,11 @@
           "locator": "| BR-AUTH-114 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-115",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
@@ -1425,11 +1425,11 @@
           "locator": "| BR-AUTH-115 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-116",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
@@ -1437,11 +1437,11 @@
           "locator": "| BR-AUTH-116 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-117",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
@@ -1449,11 +1449,11 @@
           "locator": "| BR-AUTH-117 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-118",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
@@ -1461,11 +1461,11 @@
           "locator": "| BR-AUTH-118 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-119",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
@@ -1473,11 +1473,11 @@
           "locator": "| BR-AUTH-119 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-120",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
@@ -1485,11 +1485,11 @@
           "locator": "| BR-AUTH-120 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-121",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
@@ -1497,11 +1497,11 @@
           "locator": "| BR-AUTH-121 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-122",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
@@ -1509,11 +1509,11 @@
           "locator": "| BR-AUTH-122 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-123",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
@@ -1521,11 +1521,11 @@
           "locator": "| BR-AUTH-123 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-124",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
@@ -1533,11 +1533,11 @@
           "locator": "| BR-AUTH-124 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-125",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
@@ -1545,11 +1545,11 @@
           "locator": "| BR-AUTH-125 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-126",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
@@ -1557,11 +1557,11 @@
           "locator": "| BR-AUTH-126 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-127",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
@@ -1569,11 +1569,11 @@
           "locator": "| BR-AUTH-127 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-128",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
@@ -1581,11 +1581,11 @@
           "locator": "| BR-AUTH-128 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-129",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
@@ -1593,11 +1593,11 @@
           "locator": "| BR-AUTH-129 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-130",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
@@ -1605,11 +1605,11 @@
           "locator": "| BR-AUTH-130 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-131",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
@@ -1617,11 +1617,11 @@
           "locator": "| BR-AUTH-131 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-132",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
@@ -1629,11 +1629,11 @@
           "locator": "| BR-AUTH-132 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-133",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
@@ -1641,11 +1641,11 @@
           "locator": "| BR-AUTH-133 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-134",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
@@ -1653,11 +1653,11 @@
           "locator": "| BR-AUTH-134 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-135",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
@@ -1665,11 +1665,11 @@
           "locator": "| BR-AUTH-135 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-136",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
@@ -1677,11 +1677,11 @@
           "locator": "| BR-AUTH-136 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-137",
-      "status": "draft",
+      "status": "disputed",
       "source_section": "### 9.9 Business rules",
       "source_refs": [
         {
@@ -1689,7 +1689,7 @@
           "locator": "| BR-AUTH-137 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Disputed 2026-11-21: BQ-34 drops student CSV/XLSX import; waits for the BA's revision of Auth v0.3 (01-ba-decisions §2.5)."
     },
     {
       "id": "BR-AUTH-138",
@@ -4910,8 +4910,8 @@
       "id": "AC-S1-F02-001-07",
       "story_id": "US-S1-F02-001",
       "kind": "security",
-      "given_when_then": "Given an empty database, When bootstrap runs, Then the initial administrator's first credential comes from the environment and must be changed at first sign-in (AC-S1-F02-011-07). Missing credential → no administrator is created. *Blocked:* the initial-password mechanism is BQ-33. (DEC §4.10)",
-      "status": "blocked",
+      "given_when_then": "Given an empty database, `DMS_BOOTSTRAP_ADMIN_EMAIL` and `DMS_BOOTSTRAP_ADMIN_PASSWORD`, When bootstrap runs, Then the initial administrator's password is that value, stored only as a hash, and must be changed at first sign-in (AC-S1-F02-011-07). When the password variable is missing or breaks the policy of AC-S1-F02-010-03, Then no administrator is created and the reason is logged without the value. (DEC BQ-33)",
+      "status": "draft",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": null,
@@ -4923,11 +4923,8 @@
         },
         {
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
-          "locator": "| BQ-33 Initial password"
+          "locator": "| BQ-33 |"
         }
-      ],
-      "blocked_by": [
-        "BQ-33"
       ]
     },
     {
@@ -6403,8 +6400,8 @@
       "id": "AC-S1-F02-007-03",
       "story_id": "US-S1-F02-007",
       "kind": "deferred",
-      "given_when_then": "Given a CSV or XLSX student import, When it runs, Then PR-AUTH-08 Method B applies: partial success, duplicate handling, history, and 90-day error-detail purge. *Deferred:* Sprint 2 candidate; whether import survives self-registration is BQ-34. (BR-AUTH-95, 97–137)",
-      "status": "deferred",
+      "given_when_then": "CSV or XLSX student import (PR-AUTH-08 Method B). *Superseded:* dropped by BQ-34; students get accounts only by self-registration. (BR-AUTH-95, 97–137 are disputed until the BA revises Auth v0.3.)",
+      "status": "superseded",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-95",
@@ -6472,9 +6469,14 @@
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
           "locator": "| BR-AUTH-99 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-34 |"
         }
       ],
-      "reason": "Sprint 2 candidate; whether CSV import survives self-registration is BQ-34."
+      "reason": "BQ-34 A: student CSV/XLSX import is dropped; students get accounts only by self-registration.",
+      "superseded_by": []
     },
     {
       "id": "AC-S1-F02-007-04",
@@ -6882,9 +6884,9 @@
     {
       "id": "AC-S1-F02-010-06",
       "story_id": "US-S1-F02-010",
-      "kind": "security",
-      "given_when_then": "Given a registration, When its email belongs to a domain outside an allowed list, Then the expected behavior is undefined until the BA decides whether anyone may register or only certain email domains (BQ-31).",
-      "status": "blocked",
+      "kind": "positive",
+      "given_when_then": "Given an email in any domain, including personal mailboxes, When a person registers with it, Then registration is accepted subject to the other rules; no domain list is applied. (DEC BQ-31)",
+      "status": "draft",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": null,
@@ -6896,21 +6898,19 @@
         },
         {
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
-          "locator": "| BQ-31 Who may register"
+          "locator": "| BQ-31 |"
         }
-      ],
-      "blocked_by": [
-        "BQ-31"
       ]
     },
     {
       "id": "AC-S1-F02-010-07",
       "story_id": "US-S1-F02-010",
-      "kind": "security",
-      "given_when_then": "Given Sprint 1 has no email verification, When someone registers with another person's email, Then the procedure that lets the real owner recover that email is undefined until BQ-32 is answered. Email uniqueness covers Inactive accounts (BR-AUTH-144), so deactivating the impostor alone does not free the email.",
-      "status": "blocked",
+      "kind": "positive",
+      "given_when_then": "Given account X registered with email E by someone other than E's owner, When: a Housing Manager rejects X's profile with a reason; a System Administrator changes X's email to an unusable value and deactivates X; the owner of E registers with E; Then step 3 succeeds, X keeps its history, and each step is audited with actor, time and reason. (DEC BQ-32, AR-6; BR-AUTH-143, 144; AUTH §10.4 \"University email | View only | May correct\")",
+      "status": "draft",
       "basis": "DECISION",
       "br_ids": [
+        "BR-AUTH-143",
         "BR-AUTH-144"
       ],
       "approval_ref": null,
@@ -6922,19 +6922,24 @@
         },
         {
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
-          "locator": "| BQ-32 Someone registers"
+          "locator": "| BQ-32 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| AR-6 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-143 |"
         }
-      ],
-      "blocked_by": [
-        "BQ-32"
       ]
     },
     {
       "id": "AC-S1-F02-010-08",
       "story_id": "US-S1-F02-010",
-      "kind": "security",
-      "given_when_then": "Given an email already in use, When someone tries to register with it, Then the wording of the rejection, and whether it reveals that the email is taken, is undefined until BQ-35 is answered.",
-      "status": "blocked",
+      "kind": "negative",
+      "given_when_then": "Given an email already used by any account, When someone registers with it, Then registration is rejected with a message stating that the email is already in use, and nothing is created or changed. (DEC BQ-35, AR-7)",
+      "status": "draft",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": null,
@@ -6942,11 +6947,12 @@
       "source_refs": [
         {
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
-          "locator": "| BQ-35 Registration reveals"
+          "locator": "| BQ-35 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| AR-7 |"
         }
-      ],
-      "blocked_by": [
-        "BQ-35"
       ]
     },
     {
@@ -6965,6 +6971,45 @@
           "locator": "### 4.10 Password sign-in, registration and profile approval (proposal, round 6)"
         }
       ]
+    },
+    {
+      "id": "AC-S1-F02-010-10",
+      "story_id": "US-S1-F02-010",
+      "given_when_then": "Given a new registration, When it completes, Then the account cannot be used until the person proves ownership of the email through a code or link sent to it. *Deferred:* Sprint 2 (BQ-32).",
+      "approval_ref": null,
+      "design_findings": [],
+      "kind": "deferred",
+      "basis": "DECISION",
+      "br_ids": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-32 |"
+        }
+      ],
+      "status": "deferred",
+      "reason": "Email verification is Sprint 2 (BQ-32 A)."
+    },
+    {
+      "id": "AC-S1-F02-010-11",
+      "story_id": "US-S1-F02-010",
+      "given_when_then": "Given the configured registration limit per source address and time window (*proposal:* 10 per hour), When a source address exceeds it, Then further registrations from that address are refused until the window passes on the injectable clock, and other addresses are unaffected. (DEC BQ-35)",
+      "approval_ref": null,
+      "design_findings": [],
+      "kind": "boundary",
+      "basis": "DECISION",
+      "br_ids": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-35 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| AR-7 |"
+        }
+      ],
+      "status": "draft"
     },
     {
       "id": "AC-S1-F02-011-01",

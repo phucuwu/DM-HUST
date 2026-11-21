@@ -127,7 +127,7 @@ Before planning a feature that a diagram affects, an agent MUST:
 
 - The initial System Administrator is created once, from environment variables, audited, and never
   re-created. Its initial password MUST be changed at first sign-in. `[DEC]` Q-04; `[BA]` BR-AUTH-85,
-  86; initial-password rule pending BQ-33
+  86; `[DEC]` BQ-33 (`DMS_BOOTSTRAP_ADMIN_PASSWORD`)
 - A password set by an administrator reset is temporary: until it is changed, the account may only
   change its password and sign out. `[DEC]` BQ-27c
 - Staff seeds exist only in the `local` and `shared-dev` profiles, audited as `SEED`, with passwords
@@ -309,7 +309,7 @@ All rules in this principle are `[ENG]`, adopted from `docs/traceability/TRACEAB
 **Precedence**, highest first:
 
 1. A recorded owner decision.
-2. A recorded BA decision in DEC, which records any departure from a BR as an accepted risk (AR-2–AR-4; AR-1 and AR-5 retired).
+2. A recorded BA decision in DEC, which records any departure from a BR as an accepted risk (AR-2–AR-4, AR-6, AR-7; AR-1 and AR-5 retired).
 3. The current BA specifications (Auth v0.3, Room v0.4), then the Charter v0.4 and APISPEC "Approved" items.
 4. ARCHOV and repository conventions.
 5. Delegated designs (DEC §4, ERD v1).

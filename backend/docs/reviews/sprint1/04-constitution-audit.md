@@ -111,6 +111,6 @@ The **Label** column uses the constitution's provenance labels:
 | Changed rules | Principle III **Identity**: Google-only sign-in replaced by email and password plus later Google linking; self-registration of Student accounts; profile-approval gate; password storage and lockout; no binding by email (exception AR-1 removed); "no local password" rule removed. **Bootstrap and seeds**: initial password and temporary-password rules added. **Sessions**: "Google session" wording. **Source Authority**: AR-1 and AR-5 retired. |
 | Provenance | `[OWNER]` BQ-25; `[DEC]` BQ-23, 26–30; `[BA]` BR-AUTH-03, 56, 72, 85, 86, 88, 154, 155 (still valid) |
 | Disputed until the BA revises Auth v0.3 | BR-AUTH-01, 05, 42, 46, 73, 78, 79, 80, 84, 90, 91, 92, 94, 138 |
-| Open | BQ-33 (initial administrator password) |
+| Open | None. BQ-33 answered in round 7 (`DMS_BOOTSTRAP_ADMIN_PASSWORD`). |
 | Approval | An AI drafted this amendment. It takes effect when the owner approves the PR that contains it. |
 
