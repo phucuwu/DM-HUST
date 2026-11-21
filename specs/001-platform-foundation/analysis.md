@@ -12,7 +12,7 @@
 | --- | --- | --- | --- | --- |
 | C1 | Coverage / Constitution IX | HIGH | AC-S1-F01-009-01 (clean setup, repeatable) had no automated test, so it could never become `implemented` | **Fixed**: task T025 `CleanSetupIT` boots from the variables of `.env.example` twice |
 | C2 | Coverage / Constitution IX | HIGH | AC-S1-F01-010-01 (non-root image) was proven only by a CI job; JUnit only checked the workflow file | **Fixed**: task T057 `ContainerImageIT` builds and runs the Dockerfile with Testcontainers |
-| C3 | Evidence | MEDIUM | AC-S1-F01-001-04 (a failing test fails CI) and 001-05 (Docker unavailable fails the build) can only be shown by a CI run; JUnit checks the workflow configuration | **Open: needs a human decision**. Proposal below. |
+| C3 | Evidence | MEDIUM | AC-S1-F01-001-04 (a failing test fails CI) and 001-05 (Docker unavailable fails the build) can only be shown by a CI run; JUnit checks the workflow configuration | **Decided** 2026-11-21: proposal below approved (`backend/docs/reviews/sprint1/06-approval-record.md` Q5). |
 | I1 | Wrong reference | MEDIUM | T020 named T029 as the creator of `RepositoryHygieneTest` | **Fixed** (now T021, pointing to T023 after renumbering) |
 | I2 | Inconsistency | MEDIUM | The data model claimed every `audit_event` length came from A-5 | **Fixed**: `event_type` 100, `target_type` 50 and `target_id` 100 are labelled `[ENG]`; **to confirm** (below) |
 | U1 | Coverage | MEDIUM | The "migration fails halfway" edge case had no test | **Fixed**: a case added to `MigrationIT` (T019) |
@@ -26,7 +26,7 @@
 
 Task numbers above are those after the remediation (65 tasks).
 
-## Proposal for C3 (needs approval)
+## Proposal for C3 (approved 2026-11-21, `06-approval-record.md` Q5)
 
 AC-S1-F01-001-04 and 001-05 count as `implemented` when **both** of these exist:
 
