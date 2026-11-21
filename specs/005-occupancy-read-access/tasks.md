@@ -4,7 +4,9 @@
 
 ## Phase 1 — Verify the starting point
 
-- [ ] T001 Verify the feature pointer, mandatory reviews, 3 stories and 18 ACs in `docs/traceability/registry.json`. Compare spec and registry statuses, check each task’s AC/BR links and run strict validation, matrix consistency and reverse lookup from this file. Record the baseline here. [WBS 1.04][WBS 1.08]
+- [x] T001 Verify the feature pointer, mandatory reviews, 3 stories and 18 ACs in `docs/traceability/registry.json`. Compare spec and registry statuses, check each task’s AC/BR links and run strict validation, matrix consistency and reverse lookup from this file. Record the baseline here. [WBS 1.04][WBS 1.08]
+
+**T001 evidence (2026-11-21).** The feature pointer and all five source/review files resolved. Spec and registry agreed on all 18 AC statuses. All 20 task lines passed format checks, and the task AC/BR links matched the registry. `trace.py impact --file` on this task list returned all three stories and 18 ACs. Strict validation and the generated matrix check passed. F05-TIME and F05-SCOPE both remain P1 OPEN.
 ## Phase 2 — Resolve prerequisites for the affected scope
 
 T002 and T003 require decisions from the named owners. A recorded answer about a date-only Allocated stay covers only that case.
