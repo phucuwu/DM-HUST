@@ -6,7 +6,7 @@ info:
     AGREED 2026-11-21 (decision SD-06: owner and frontend lead, 01-ba-decisions section 2.6).
     Every operation carries x-status and x-ac with the acceptance criteria it serves
     (specs/002-identity-session/spec.md). Envelope fields follow APISPEC section 4;
-    only the field-level validation details shape stays PROVISIONAL (S1-F01 OI-1).
+    error.details and pagination names agreed 2026-11-21 (approval record item 8).
     Credentials travel only in HttpOnly cookies (SD-05); no operation returns a token
     in a body. Unsafe methods require the X-XSRF-TOKEN header (SD-05), including
     register and login.
@@ -345,7 +345,7 @@ components:
       schema: {type: string, format: uuid}
   responses:
     ValidationFailed:
-      description: VALIDATION_FAILED with per-field details (shape PROVISIONAL)
+      description: VALIDATION_FAILED with per-field details
       content:
         application/json:
           schema: {$ref: '#/components/schemas/ErrorEnvelope'}
@@ -362,14 +362,14 @@ components:
   schemas:
     SuccessEnvelope:
       type: object
-      description: PROVISIONAL (APISPEC 4.1)
+      description: Agreed envelope (APISPEC 4.1, SD-06)
       properties:
         success: {const: true}
         data: {}
         message: {type: [string, 'null']}
     ErrorEnvelope:
       type: object
-      description: PROVISIONAL (APISPEC 4.2). message never contains SQL, stack traces, tokens or passwords.
+      description: Agreed envelope (APISPEC 4.2, SD-06). message never contains SQL, stack traces, tokens or passwords.
       properties:
         success: {const: false}
         data: {type: 'null'}
@@ -384,7 +384,15 @@ components:
                      STUDENT_ID_TAKEN, PROFILE_VERSION_CONFLICT, PROFILE_STATE_CONFLICT, LAST_ADMINISTRATOR,
                      RATE_LIMITED]
             message: {type: string}
-            details: {description: field-level errors; shape PROVISIONAL}
+            details:
+              type: array
+              items:
+                type: object
+                required: [field, code, message]
+                properties:
+                  field: {type: string}
+                  code: {type: string}
+                  message: {type: string}
     AccountSummary:
       type: object
       properties:

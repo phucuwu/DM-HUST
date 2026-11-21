@@ -1,6 +1,6 @@
 # Sprint 1: BA decisions on the pre-flight questions
 
-**Type:** A decision record plus proposals. First prepared 2026-11-20, **updated 2026-11-21 (rounds 2 to 8)**.
+**Type:** A decision record plus proposals. First prepared 2026-11-20, **updated 2026-11-21 (rounds 2 to 9)**.
 
 **Inputs.** Rounds 1 and 2 came as files at the repository root, both untracked. Round 3 was relayed by the user in chat. All answers are quoted verbatim in Vietnamese below.
 
@@ -14,6 +14,7 @@
 | 6 (2026-11-21) | BQ-23–BQ-30, including the owner's confirmation of BQ-25 | `ask4.md`; quoted in §2.4 |
 | 7 (2026-11-21) | BQ-31–BQ-35 | `ask5.md`; quoted in §2.5 |
 | 8 (2026-11-21) | SD-03–SD-06 and the constitution amendment (owner) | `ask6.md`; quoted in §2.6 |
+| 9 (2026-11-21) | Approvals of the constitution, reviews, engineering choices and all S1-F01 and S1-F02 ACs | `can-duyet.md`; [05-approval-record.md](05-approval-record.md); §2.7 |
 
 **Authority.** These answers are the latest explicit stakeholder decisions and supersede older draft text. Where an answer departs from an owner-confirmed decision or a security rule in the Auth or Room specification, it is recorded as an **accepted risk or exception** in §5, never applied silently.
 
@@ -136,6 +137,27 @@
 | SD-05 | "Đồng ý" | HttpOnly cookies; CSRF on every unsafe request including sign-in and registration; CORS allowlist from the environment | **APPROVED by the owner** |
 | SD-06 | "A (chủ dự án và trưởng nhóm FE)" | The S1-F02 contract (`specs/002-identity-session/contracts/identity-api.yaml`), its error codes, and HTTP 429 for the registration rate limit, an approved addition to APISPEC §5 | **APPROVED by the owner and the frontend lead** |
 | Constitution 2.0.0 | "Chủ dự án chấp nhận (chủ dự án sẽ duyệt PR sau cùng khi đã hoàn thành code)" | The owner accepts the amendment now; formal PR approval follows when the code is complete | **ACCEPTED by the owner**; PR approval pending |
+
+### 2.7 Round 9 (2026-11-21): approvals, `can-duyet.md`
+
+The full answered document is kept verbatim as [05-approval-record.md](05-approval-record.md). Summary:
+
+| Item | Answer (verbatim) | Effect |
+| --- | --- | --- |
+| 1 Constitution 2.0.0 and 2.0.1 | "Đồng ý" | Constitution 2.0.1 approved; formal PR merge follows |
+| 2 Adaptations A1, A2, A5, A6, A7 | "Đồng ý" | Confirmed |
+| 3 C6 | "Đã review FND-37, FND-38 và ERD v1 bản 3, chấp thuận, PO review, ngày 21/11/2026" | FND-37, FND-38 closed; ERD v1 revision 3 accepted. FND-28, 29 and the P2/P3 findings not covered |
+| 4 Sign-in sequence (C4) | "Đồng ý" | C4 and FND-25 closed |
+| 5 S1-F01 engineering choices (D-4) | "Đồng ý" | R1–R16 accepted, including HTTP 405 and 415 |
+| 6 `trace.py` change (D-5) | "Đồng ý" | Accepted |
+| 7 S1-F02 engineering choices | "Đồng ý" | B1–B12 accepted |
+| 8a `error.details` shape | "Đồng ý đề xuất" | `[{"field","code","message"}]` agreed |
+| 8b Pagination names | "Đồng ý đề xuất" | `items`, `page`, `size`, `totalElements`, `totalPages` agreed |
+| 9 S1-F01 ACs | "Tất cả đều ok" | 41 ACs `ready` |
+| 10 S1-F02 ACs, including the nine team proposals | "Tất cả đều ok" | 73 ACs `ready`; the nine proposals are accepted as part of the approved ACs |
+| 11 Revise Auth v0.3 | "Chấp nhận, hãy sửa lại đặc tả Auth v0.3" | The team drafts Auth v0.4 for BA review; v0.3 is kept unchanged as history |
+| 12 BR-AUTH-147–174 | "Đồng " (read as "Đồng ý") | Work from Auth v0.3 §10.4 until the texts arrive |
+| 13 Source set | "Người xác nhận PO, mã xác nhận 211126" | Source lock written with review ref 211126 |
 
 ## 3 Research: CSRF, CORS and Google SSO (delegated in Q-03 and Q-16)
 

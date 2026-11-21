@@ -3,7 +3,7 @@
 **Status:**
 
 - The envelope fields below are **agreed**: SD-06 was approved by the owner and the frontend lead on 2026-11-21 (`backend/docs/reviews/sprint1/01-ba-decisions.md` §2.6), because the S1-F02 contract uses them.
-- Items marked **PROVISIONAL** are not frozen. They must be described as `PROVISIONAL` in the generated OpenAPI (AC-S1-F01-003-07).
+- **Update 2026-11-21:** `error.details` and the pagination names were agreed as proposed (`backend/docs/reviews/sprint1/05-approval-record.md` item 8). No field remains PROVISIONAL, so AC-S1-F01-003-07 is satisfied by an OpenAPI document with no PROVISIONAL marker.
 
 **Sources**: APISPEC (`backend/docs/conventions/api-specification.md`) §3–§7 and §9; S1-F02 [identity-api.yaml](../../002-identity-session/contracts/identity-api.yaml).
 
@@ -30,8 +30,8 @@ Error (any non-2xx except the exemptions below):
 | --- | --- |
 | `success`, `data`, `error.code`, `error.message` | Agreed |
 | `message` (nullable on success) | Agreed |
-| `error.details` (field-level validation errors) | **PROVISIONAL** |
-| Pagination metadata names (below) | **PROVISIONAL** |
+| `error.details`: list of `{ "field", "code", "message" }` | Agreed (item 8a) |
+| Pagination metadata names (below) | Agreed (item 8b) |
 
 **Exempt from the envelope** (APISPEC §4.3): redirects, `204 No Content`, binary and streamed responses.
 
@@ -54,7 +54,7 @@ Error (any non-2xx except the exemptions below):
 
 Invalid input is never 422 (AC-S1-F01-003-03).
 
-**Deviation for decision D-4.** 405 and 415 are not in APISPEC §5. Keeping the standard statuses is proposed; the alternative is to map both to 400. The architect decides.
+**Deviation approved (D-4, approval record item 5).** 405 and 415 are kept although APISPEC §5 does not list them.
 
 ## Pagination (APISPEC §7, TD-019)
 
@@ -67,7 +67,7 @@ Invalid input is never 422 (AC-S1-F01-003-03).
 - Ties are broken by the entity's unique id, appended automatically (AC-S1-F01-003-04).
 - A page beyond the last returns an empty list with correct metadata, not an error.
 
-Paginated success body, **PROVISIONAL** metadata names:
+Paginated success body (agreed names):
 
 ```json
 { "success": true, "data": { "items": [ ], "page": 0, "size": 20, "totalElements": 0, "totalPages": 0 }, "message": null }

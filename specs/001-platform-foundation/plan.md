@@ -74,9 +74,9 @@ Constitution 2.0.1 (2.0.0 accepted by the owner on 2026-11-21; the 2.0.1 wording
 | G1 Source inventory and conflicts | **PASS** | `00-source-inventory.md`; `01-ba-decisions.md` rounds 1–8 |
 | G2 Design gate | **PASS (OPEN WITH CONDITIONS)** | `04-design-gate.md` S1-F01. (a) A-5 confirmed (BQ-22e), so the `audit_event` changeset may be written. (b) Explicit `@Filter` plus an ArchUnit rule are planned (research R8). (c) FND-32 and FND-39 (P2) are designed as ERD1 states (research R9). |
 | G3 Registry validates | **PASS** | `trace.py --source-prefix backend/docs/ validate` passed on 2026-11-21 |
-| G4 ACs `ready` with `approval_ref` | **BLOCKED** | No AC is `ready` (spec D-1). Only a human may set it. |
+| G4 ACs `ready` with `approval_ref` | **PASS** | All 41 ACs `ready` (approval record item 9) |
 | G5 Plan, checklist, tasks, analyze | **PARTIAL** | Plan and checklist exist; `tasks.md` and the analyze report are pending |
-| G6 Schema re-check before the first changeset | **PENDING** | A gate entry re-checking `audit_event` against ERD1 §6–§7 and the sources is required before the changeset (tasks will include it) |
+| G6 Schema re-check before the first changeset | **PASS** | ERD v1 revision 3, including §6 `audit_event`, reviewed by the PO (approval record item 3) |
 | G7 Build and tests green | **NOT TESTED** | No code yet |
 | G8 Strict trace evidence | **NOT TESTED** | — |
 | G9 Human review | **NOT TESTED** | — |
@@ -90,12 +90,12 @@ Constitution 2.0.1 (2.0.0 accepted by the owner on 2026-11-21; the 2.0.1 wording
 | III Security | Deny by default; no form login, HTTP Basic or generated user; SD-05 CSRF and CORS; no secret defaults; sentinel leak test | PASS |
 | IV Modular monolith | Only `platform`; no business module; ArchUnit rules with violating fixtures; `platform` imports no module | PASS |
 | V Data integrity | Liquibase only; `ddl-auto=validate`; append-only changesets; audit after rollback, not nested; UTC `Clock` and business calendar | PASS |
-| VI HTTP | `/api` without a version; agreed envelope with `PROVISIONAL` markers; APISPEC §5 statuses plus 429 (SD-06). **405 and 415** are outside APISPEC §5. | **JUSTIFIED DEVIATION** pending architect approval (D-4), see Complexity Tracking |
+| VI HTTP | `/api` without a version; agreed envelope; APISPEC §5 statuses plus 429 (SD-06) and 405, 415 | PASS: 405 and 415 approved (D-4, item 5) |
 | VII Quality | Every required test layer planned; Testcontainers, never H2; zero tests means failure; a Docker failure fails the build | PASS |
 | VIII Scope | No business behavior; shared-dev deployment deferred (BQ-14); no `render.yaml` | PASS |
 | IX Traceability | Method-level `@Tag("AC-S1-F01-…")`; CI runs `trace.py validate`; JUnit XML kept per SHA | PASS |
 
-**Gate decision:** the plan is complete. Implementation of an AC may start once that AC is `ready` (G4) and, for the `audit_event` changeset, once the G6 entry exists.
+**Gate decision:** the plan is complete and G4 and G6 pass. Before code, Constitution VII still requires `tasks.md` and a `/speckit.analyze` report (G5).
 
 ### Post-design re-check (after Phase 1)
 

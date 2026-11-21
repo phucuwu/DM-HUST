@@ -83,6 +83,8 @@ The **Label** column uses the constitution's provenance labels:
 
 ## 3 AI-drafted adaptations needing owner confirmation
 
+**Update 2026-11-21:** A1, A2, A5, A6 and A7 confirmed by the owner (`05-approval-record.md` item 2). A3 and A4 were superseded by later decisions (BQ-25, SD-03 to SD-05).
+
 | # | Adaptation |
 | --- | --- |
 | A1 | Traceability is renumbered from the second "VIII" to IX. |
@@ -123,4 +125,4 @@ The **Label** column uses the constitution's provenance labels:
 | D1 | Principle III said staff accounts come "only" from an administrator or the seed, contradicting the bootstrap rule in the same principle (PR-AUTH-07, Q-04). The bootstrap path is now listed. |
 | D2 | Principle VI forbade revealing record existence, contradicting accepted risk AR-7 (BQ-35: registration reports a used email) and the unavoidable uniqueness conflict on a submitted Student ID. Both are now named as the only exceptions; sign-in still hides existence (BQ-27d). 429 and the SD-06 codes are named as approved additions to APISPEC §5. |
 | Provenance | `[DEC]` BQ-26, BQ-23, Q-04, BQ-35, BQ-27d; `[BA]` BR-AUTH-83; `[OWNER]` SD-06; the Student-ID exception is `[ENG]` |
-| Approval | AI-drafted. Needs the owner's approval, together with 2.0.0, in the PR. |
+| Approval | AI-drafted. **Approved by the owner on 2026-11-21** together with 2.0.0 (`05-approval-record.md` item 1); the formal PR merge follows. |

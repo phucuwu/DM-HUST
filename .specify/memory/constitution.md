@@ -387,4 +387,4 @@ are filled by `01-diagram-audit.md` §5 and §11, and by `01-ba-decisions.md`.
   `docs/traceability/TRACEABILITY_CONTRACT.md`. Where they conflict with this file, raise an
   amendment rather than choosing silently.
 
-**Version**: 2.0.1 (2.0.0 accepted by the owner 2026-11-21, DEC §2.6; the 2.0.1 wording fixes need owner approval with the same PR) | **Ratified**: 2026-11-21 | **Last Amended**: 2026-11-21
+**Version**: 2.0.1 (approved by the owner 2026-11-21: `backend/docs/reviews/sprint1/05-approval-record.md` items 1 and 2; the formal PR merge follows) | **Ratified**: 2026-11-21 | **Last Amended**: 2026-11-21

@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-21
 
-**Status**: Draft. Every AC is `draft` or `deferred`. No AC is `ready`, because no human approval reference exists yet (§Owner decisions preventing ready).
+**Status**: Approved. Every AC is `ready` (approval record item 9, 2026-11-21), except AC-S1-F01-010-02, which is `deferred`.
 
 **Input**: User description: "Specify feature S1-F01, Backend foundation, reliable database bootstrap, shared API/security foundations and CI, for a repository with no backend implementation yet."
 
@@ -514,18 +514,18 @@ These are out of scope for S1-F01:
 
 | # | Decision needed | Affects | Owner |
 | --- | --- | --- | --- |
-| D-1 | Review and approve this spec's US and AC wording, and record a verifiable `approval_ref` (PR or decision ID) per AC | All ACs | PO / BA, architect |
-| D-2 | Freeze the envelope field names and optional fields with the frontend (Q-16 delegation). **Mostly resolved 2026-11-21 by SD-06** (DEC §2.6): `success`, `data`, `message`, `error.code`, `error.message` agreed; `error.details` and pagination metadata still open | AC-S1-F01-003-02, AC-S1-F01-003-07 | Backend + frontend leads |
+| D-1 | ~~Approve the ACs~~ **Approved 2026-11-21**: all ACs `ready` (`backend/docs/reviews/sprint1/05-approval-record.md` item 9) | — | — |
+| D-2 | ~~Freeze the envelope~~ **Resolved 2026-11-21**: core fields by SD-06; `error.details` shape and pagination names by approval record item 8 | — | — |
 | D-3 | ~~Confirm assumption A-5 (column lengths) via BQ-22e~~ **Answered 2026-11-21: confirmed (BQ-22e).** | US-S1-F01-005 audit table | BA / team (C2) |
-| D-4 | Confirm the engineering choices in §Assumptions (stack, CI branches, profile semantics) as accepted engineering policy | US-S1-F01-001, 007, 008, 009, 010 | Architect |
-| D-5 | Review the `trace.py --source-prefix` change, because it is the gate tool | Strict gate G8 for every AC | Architect |
+| D-4 | ~~Engineering choices~~ **Approved 2026-11-21** (approval record item 5), including HTTP 405 and 415 | — | — |
+| D-5 | ~~Review the `trace.py --source-prefix` change~~ **Approved 2026-11-21** (approval record item 6) | — | — |
 | D-6 | Lift the BQ-14 deferral and provision hosting | AC-S1-F01-010-02 | Owner |
 
 ## Open items (not solved here)
 
 | ID | Item | Source | Handling |
 | --- | --- | --- | --- |
-| OI-1 | Envelope: exact field presence, whether `message` is optional, how empty results are shown, the field-level validation error shape, and optional metadata | APISPEC §4.1, §4.2, §4.4 ("open") | Marked `PROVISIONAL` in OpenAPI (AC-S1-F01-003-07) |
+| OI-1 | Envelope details | APISPEC §4 | **Resolved 2026-11-21**: SD-06 plus approval record item 8; no field remains `PROVISIONAL` |
 | OI-2 | CORS allowlist, and cookie and CSRF token delivery to the SPA | APISPEC §11 ("Open"); DEC §3.2–3.3 (delegated design) | No permissive policy here (AC-S1-F01-008-05); decided in S1-F02 **Resolved 2026-11-21 by SD-05** (DEC §2.6); mechanism in S1-F01 (research R4). |
 | OI-3 | JSON body of security 401 and 403 responses | `architecture.md` §HTTP and security | S1-F02 **Resolved 2026-11-21 by SD-06** (DEC §2.6): `AUTH_REQUIRED`, `FORBIDDEN`, `CSRF_INVALID` in the envelope. |
 | OI-4 | Request tracing, rate limits, upload limits, idempotency | APISPEC §11 | Out of Sprint 1 scope |

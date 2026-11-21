@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-21. **Revised**: 2026-11-21 (revision 2 after BA rounds 5 and 6; revision 2.1 after round 7).
 
-**Status**: Draft. ACs are `draft`, `blocked`, `deferred` or `superseded`. **No AC is `ready`**: no per-AC approval reference exists yet. Security decisions SD-03 to SD-06 were **approved by the owner** on 2026-11-21 (DEC §2.6).
+**Status**: Approved. All 73 Sprint 1 ACs are `ready` (`backend/docs/reviews/sprint1/05-approval-record.md` item 10, 2026-11-21); the others are `deferred` or `superseded`. SD-03 to SD-06 approved by the owner (DEC §2.6).
 
 **Input**: User description: "Specify feature S1-F02, Google login, local account eligibility, DMS application sessions and minimum administrator provisioning. Trace every statement to PR-AUTH and BR-AUTH IDs." Revised after the owner replaced Google-only sign-in with email and password (BQ-25).
 
@@ -136,9 +136,9 @@ Conceptual notation is not a physical schema. A crow's-foot "UK" or an entity bo
 
 **Rejected interpretation.** A purely stateless JWT, where logout only deletes the client's copy and the server accepts the credential until it expires, does **not** satisfy BR-AUTH-12, 14, 16, 26 or 31, nor BQ-27b (sign out other sessions on password change). Any SD-03 or SD-04 proposal must pass AC-S1-F02-003-09 and AC-S1-F02-012-01.
 
-### Feature-level sign-in sequence (proposal for condition C4)
+### Feature-level sign-in sequence (condition C4)
 
-Business-level; every mechanism step names the SD item that decides it. It supersedes diagrams D-11 and D-12 (FND-25) once a human approves it.
+**Approved 2026-11-21** (approval record item 4). Business-level; every mechanism step names the SD item that decides it. It supersedes diagrams D-11 and D-12 (FND-25).
 
 1. **Register** (students only): email and password → Student account, Active, Student role, profile not submitted (US-S1-F02-010).
 2. **Sign in**: email and password. Unknown email and wrong password get the same answer; five consecutive failures lock password sign-in for 15 minutes (US-S1-F02-011).
@@ -289,7 +289,7 @@ Two separate cases, each with the correct password:
 
 **Given** a locked account, **When** an unknown email is also tried, **Then** both answers are identical, so the lock does not reveal that the account exists. (DEC BQ-27d)
 
-##### AC-S1-F02-011-09 (concurrency · BR, **blocked** by FND-37 and C6)
+##### AC-S1-F02-011-09 (concurrency · BR)
 
 **Given** a sign-in has read the account as Active, **When** a System Administrator deactivates the account and commits first, **Then** no usable session results, and the first API call with any credential from that sign-in returns 401. The test pauses sign-in after the account read, deactivates, then resumes. Supersedes AC-S1-F02-002-08. (BR-AUTH-26, 27; AUDIT FND-37)
 
@@ -428,11 +428,11 @@ A signed-in user stays signed in while they are actively using DMS and is signed
 
 (BR-AUTH-12, 13, 14, 15, 23)
 
-##### AC-S1-F02-003-05 (security · DECISION, **blocked** by FND-38 and C6)
+##### AC-S1-F02-003-05 (security · DECISION)
 
 **Given** a refresh credential that has already been rotated, **When** it is presented again, **Then** the request is rejected and the whole session is revoked. **When** a refresh is attempted on a revoked, idle or Inactive-account session, **Then** it is refused and nothing new is issued. (DEC Q-03; ERD1 §11 "Refresh")
 
-##### AC-S1-F02-003-06 (concurrency · BR, **blocked** by FND-38 and C6)
+##### AC-S1-F02-003-06 (concurrency · BR)
 
 **Given** a request that is recording session activity, **When** an administrator revokes the account's sessions concurrently, **Then** the session stays revoked whatever the interleaving. (BR-AUTH-14, 26; AUDIT FND-38)
 
@@ -919,22 +919,22 @@ Out of scope for S1-F02 in Sprint 1:
 
 | # | Decision needed | Affects | Owner |
 | --- | --- | --- | --- |
-| D-1 | Review and approve this spec's US and AC wording, and record a verifiable `approval_ref` per AC | All ACs | PO / BA, architect |
+| D-1 | ~~Approve the ACs~~ **Approved 2026-11-21**: all 73 Sprint 1 ACs `ready` (approval record item 10) | — | — |
 | D-2 | ~~BR-AUTH-42, 84, 92 against first-sign-in binding~~ **Answered (BQ-20, BQ-25).** | — | — |
 | D-3 | ~~SD-03 to SD-06~~ **Approved 2026-11-21 (DEC §2.6).** SD-01 and SD-02 wait for Sprint 2. | — | — |
-| D-4 | Human review (C6) of FND-37, FND-38 and ERD1 revisions 2.1 to 3 (identity tables and §11) | AC-S1-F02-011-09, 003-06; identity changesets | Human reviewer |
+| D-4 | ~~Human review (C6) of FND-37, FND-38 and ERD1~~ **Closed 2026-11-21** by the PO (approval record item 3) | — | — |
 | D-5 | ~~Recovery for a wrongly bound sole administrator~~ **Answered (BQ-19), then superseded (BQ-28).** | — | — |
 | D-6 | ~~Staff provisioning in Sprint 1~~ **Answered (BQ-23 A).** | — | — |
 | D-7 | ~~Owner of the two-administrator race~~ **Answered (BQ-24 A).** | — | — |
 | D-8 | ~~A-3 and A-5~~ **Answered (BQ-22).** | — | — |
 | D-9 | ~~Confirm the BQ-20 reversal~~ **Answered (BQ-25, owner).** | — | — |
 | D-10 | ~~BQ-31 to BQ-35~~ **Answered (round 7).** | — | — |
-| D-11 | ~~Approve constitution 2.0.0~~ **Accepted by the owner 2026-11-21**; formal PR approval when the code is complete | — | Owner |
-| D-12 | Revise Auth v0.3 for BQ-25 to BQ-35, so the `disputed` BRs can be confirmed, revised or retired. **Does not block any Sprint 1 S1-F02 AC:** none of them cites a disputed BR (checked 2026-11-21). | Every AC citing a disputed BR | BA |
+| D-11 | ~~Approve constitution 2.0.x~~ **Approved 2026-11-21** (approval record item 1); formal PR merge follows | — | — |
+| D-12 | Revise Auth v0.3 for BQ-25 to BQ-35. **The BA asked the team to draft it** (approval record item 11); the draft is Auth v0.4, pending BA review. Blocks no Sprint 1 S1-F02 AC. | Disputed BRs | BA |
 
 ### Items to confirm when approving the ACs (D-1)
 
-These AC details are team proposals (DEC §4.10 and research), not BA or owner decisions. Confirm or change each one when recording the AC's `approval_ref`:
+**Accepted 2026-11-21** as part of the approved ACs (approval record item 10). These AC details were team proposals (DEC §4.10 and research):
 
 | AC | Proposal |
 | --- | --- |
@@ -954,7 +954,7 @@ These AC details are team proposals (DEC §4.10 and research), not BA or owner d
 | --- | --- | --- | --- |
 | OI-1 | Messages shown for denied sign-in, lock and registration | DEC BQ-27d; BQ-35; SD-06 | Generic until decided |
 | OI-2 | GAP-AUTH-06: an active DMS session has no absolute lifetime | AUTH §12 | Accepted provisional risk |
-| OI-3 | Field-level validation `details` shape in the error envelope | SD-06; S1-F01 OI-1 | PROVISIONAL; everything else in the contract is agreed |
+| OI-3 | Field-level validation `details` shape | SD-06 | **Resolved 2026-11-21**: `[{field, code, message}]` (approval record item 8a) |
 | OI-4 | Whether a Housing Manager can see the student's email and registration time when reviewing | DEC BQ-29b | Plan proposes yes; confirm with the BA |
 
 ## Traceability

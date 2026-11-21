@@ -73,11 +73,11 @@ Constitution: **2.0.1** (2.0.0 accepted by the owner on 2026-11-21, DEC §2.6; t
 | Gate | Result | Evidence or blocker |
 | --- | --- | --- |
 | G1 Source inventory and conflicts | **PASS** | `00-source-inventory.md`; `01-ba-decisions.md` rounds 1–7; CF-21 resolved |
-| G2 Design gate | **PASS for planning; BLOCKED for implementation** | `04-design-gate.md` S1-F02: BLOCKED for identity and session schema and sign-in code. FND-37, FND-38 (P1) and ERD1 revisions 2.1 to 3 await human review (C6). |
+| G2 Design gate | **PASS** | `04-design-gate.md` S1-F02 OPEN since 2026-11-21: FND-37, FND-38 and ERD v1 revision 3 reviewed by the PO (approval record item 3) |
 | G3 Registry validates | **PASS** | `trace.py --source-prefix backend/docs/ validate` passed on 2026-11-21 (commit `556dc87`) |
-| G4 ACs `ready` with `approval_ref` | **BLOCKED** | No AC is `ready`. Spec decisions D-1 and D-4 are open; D-3 and D-11 answered (DEC §2.6). D-12 is open but blocks no Sprint 1 S1-F02 AC. |
+| G4 ACs `ready` with `approval_ref` | **PASS** | All 73 Sprint 1 ACs `ready` (approval record item 10) |
 | G5 Plan, checklist, tasks, analyze | **PARTIAL** | Plan, checklist, `tasks.md` (96 tasks) and the analysis report (`analysis.md`, all findings resolved or justified) exist; G5 PASS pending human acceptance |
-| G6 Schema re-check before the first changeset | **BLOCKED** | ERD1 revision 3 identity tables are not human-reviewed (C6) |
+| G6 Schema re-check before the first changeset | **PASS** | ERD v1 revision 3 reviewed by the PO (approval record item 3) |
 | G7 Build and tests green | **NOT TESTED** | No code; S1-F01 not implemented |
 | G8 Strict trace evidence | **NOT TESTED** | No tests or JUnit XML |
 | G9 Human review | **NOT TESTED** | — |
@@ -97,7 +97,7 @@ Constitution: **2.0.1** (2.0.0 accepted by the owner on 2026-11-21, DEC §2.6; t
 | VIII Scope | Google, email reset, email verification, Staff provisioning, role management excluded; import dropped (BQ-34) | PASS |
 | IX Traceability | Contract operations carry `x-ac`; tests to carry method-level `@Tag`; `TRACE:` markers planned; no `ready` without approval | PASS |
 
-**Gate decision:** planning is complete. **Implementation MUST NOT start** while G2, G4 or G6 is BLOCKED (C6 human review; per-AC approval).
+**Gate decision:** G2, G4, G5 and G6 pass. Implementation may start once S1-F01 is implemented (tasks.md T003).
 
 ### Post-design re-check (after Phase 1)
 

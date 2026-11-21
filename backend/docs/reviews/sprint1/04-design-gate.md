@@ -33,10 +33,10 @@ Feature IDs follow the candidate baseline. No AC is `ready` yet, so constitution
 
 | Feature | Design-gate verdict | Blocking items | May proceed now |
 | --- | --- | --- | --- |
-| **S1-F01** Platform foundation (skeleton, module rules, HTTP conventions, soft-delete filter, audit, business calendar) | **OPEN WITH CONDITIONS** | (a) The `audit_event` changeset needs condition C2 (assumption A-5, column lengths). (b) Whether `@Filter` inherits from a `@MappedSuperclass` is UNVERIFIED (DEC §4.8); the plan must keep the explicit per-entity annotation plus the ArchUnit check. (c) FND-32 and FND-39 (P2) are addressed in text only. | `/speckit.specify`, `/speckit.plan`; Maven skeleton, CI, ArchUnit rules, HTTP envelope and error handling, `Clock`. None of these need a business table. |
-| **S1-F02** Registration, password sign-in, profile approval, DMS sessions and minimum administrator provisioning ([spec](../../../../specs/002-identity-session/spec.md), revision 2.1; [plan](../../../../specs/002-identity-session/plan.md)) | **BLOCKED** for the identity and session schema and the code that depends on it | FND-37 and FND-38 (P1) and ERD1 revisions 2.1 to 3 need human review (C6). SD-03 to SD-06 **approved** by the owner (DEC §2.6). Constitution 2.0.0 accepted by the owner; formal PR approval at the end. No AC is `ready` yet (G4). FND-44, FND-45 (§3.1). | Spec, plan, tasks |
+| **S1-F01** Platform foundation ([spec](../../../../specs/001-platform-foundation/spec.md), [plan](../../../../specs/001-platform-foundation/plan.md)) | **OPEN** | Conditions met: (a) A-5 confirmed (BQ-22e); (b) explicit `@Filter` plus an ArchUnit rule planned; (c) FND-32 and FND-39 designed as ERD1 states. G6 for `audit_event`: ERD v1 revision 3 reviewed by the PO (`05-approval-record.md` item 3). All 41 ACs `ready` (item 9). Before code: `tasks.md` and `/speckit.analyze` (Constitution VII). | Everything in the spec |
+| **S1-F02** Registration, password sign-in, profile approval, DMS sessions and minimum administrator provisioning ([spec](../../../../specs/002-identity-session/spec.md), [plan](../../../../specs/002-identity-session/plan.md)) | **OPEN** | FND-37, FND-38 and ERD v1 revision 3 reviewed and accepted by the PO (`05-approval-record.md` item 3); sign-in sequence approved (item 4, C4); SD-03 to SD-06 approved (DEC §2.6); constitution 2.0.1 approved (item 1); all 73 ACs `ready` (item 10). Still depends on S1-F01 being implemented (task T003). | Everything in the spec |
 | **S1-F03** Student accounts and profiles | **OPEN WITH CONDITIONS** for deactivation and reactivation; **BLOCKED** for profile-edit rules | US-S1-F03-001 (administrator creation) is superseded by self-registration and profile approval in S1-F02 (BQ-26, BQ-29). Missing texts BR-AUTH-147–149, 151–153, 162–174 (BQ-21). | Spec and plan |
-| **S1-F04** Buildings, room types, rooms | **OPEN WITH CONDITIONS** | OQ-1 answered (BQ-18 A): a room in an Inactive building stays Inactive; ERD1 §11 fixed. FND-28 and FND-29 (P1) are addressed in text and need human review (C6). A-2 confirmed (BQ-22b). FND-27, 30 and 40 (P2) are addressed in text. | Spec and plan; schema and code once C6 is met |
+| **S1-F04** Buildings, room types, rooms | **OPEN WITH CONDITIONS** | OQ-1 answered (BQ-18 A). **FND-28 and FND-29 (P1) still need human review**: the PO review of 2026-11-21 (`05-approval-record.md` item 3) covered FND-37, FND-38 and ERD v1 revision 3 only. A-2 confirmed. FND-27, 30 and 40 (P2) addressed in text. No spec yet. | Spec and plan |
 | **S1-F05** Occupancy dashboard and read access | **OPEN WITH CONDITIONS** | Depends on the S1-F04 schema. FND-33 (P2): `room_assignment` exists in Sprint 1 only for reads (the constitution's Principle IV exception). FND-30 (P2) defines "reserved". | Spec and plan |
 
 ## 3 P0 and P1 register
@@ -50,8 +50,8 @@ No P0 finding has been raised. P1 findings:
 | FND-06 | Legacy ERD D-03: Google subject not unique | S1-F02 | Addressed by ERD v1 (`account_identity` partial unique index on `iss`, `sub`) | Human review of ERD v1 §4 (C6) |
 | FND-28 | Capacity revision racing room creation | S1-F04 | Addressed in text (ERD v1 §11, re-check F1) | Human review (C6) |
 | FND-29 | Building delete, deactivate and `floor_count` racing room creation; PR-RM-03 building check | S1-F04 | Addressed in text. OQ-1 answered (BQ-18 A); ERD1 revision 2.2 checks the building under its lock. | Human review (C6) |
-| FND-37 | Session created for an account deactivated during sign-in | S1-F02 | Addressed in text (DEC §4.1, ERD v1 §11; re-check F4) | Human review (C6) |
-| FND-38 | Optimistic `version` on session and token tables | S1-F02 | Addressed in text (re-check F5, N4) | Human review (C6) |
+| FND-37 | Session created for an account deactivated during sign-in | S1-F02 | **Closed** 2026-11-21: human review by the PO (`05-approval-record.md` item 3); previously addressed in text (DEC §4.1, ERD v1 §11; re-check F4) | Human review (C6) |
+| FND-38 | Optimistic `version` on session and token tables | S1-F02 | **Closed** 2026-11-21: human review by the PO (`05-approval-record.md` item 3); previously addressed in text (re-check F5, N4) | Human review (C6) |
 
 ### 3.1 Findings raised after the audit
 
@@ -69,9 +69,9 @@ Raised by the ERD challenge in the S1-F02 spec (2026-11-21, AI review, not appro
 | C1 Amend ERD v1 and DEC §4.1 | Addressed in text, except the parts waiting on OQ-1 and OQ-3 ([01-diagram-audit §11](01-diagram-audit.md)) |
 | C2 Team or BA confirms assumptions A-1 to A-6 | **Closed for A-1, A-2, A-4, A-5, A-6** (BQ-22, 2026-11-21). **A-3 rejected**: the account shows the person's full name, never a nickname; the identity tables are revised after CF-21. |
 | C3 Mark legacy PNG ERDs as historical | Stated in Constitution Principle II; effective when the owner merges it |
-| C4 PR-AUTH-01 feature sequence; BR-AUTH-84 wording | **Open.** Blocks sign-in work. |
+| C4 PR-AUTH-01 feature sequence; BR-AUTH-84 wording | **Closed** 2026-11-21: BR-AUTH-84 superseded by BQ-25; the S1-F02 sign-in sequence approved (`05-approval-record.md` item 4). FND-25 closed. |
 | C5 Decide the registry location | **Closed.** TRC-LAYOUT option B was chosen by the user on 2026-11-21. |
-| C6 Human review of FND-28–43 | **Open.** Revision 2.1 of ERD v1 has not been re-checked independently either. |
+| C6 Human review of FND-28–43 | **Partly closed** 2026-11-21: FND-37, FND-38 and ERD v1 revision 3 reviewed by the PO (`05-approval-record.md` item 3). **Still open:** FND-28, FND-29 (P1, S1-F04) and the P2/P3 findings FND-30–36, 39–45. Previously: Revision 2.1 of ERD v1 has not been re-checked independently either. |
 
 ## 5 Open questions that feed this gate
 
@@ -111,3 +111,4 @@ Raised by the ERD challenge in the S1-F02 spec (2026-11-21, AI review, not appro
 | 2026-11-21 | `/speckit.analyze` on S1-F02: CRITICAL D1–D3 and HIGH I1, A1 fixed. Constitution 2.0.1 drafted (bootstrap listed as a staff-creation path; existence-hiding exceptions AR-7 and submitted-value conflicts). Three concurrency test tasks added (96 tasks). Refresh tasks made mandatory: a 10-minute access JWT without refresh would break BR-AUTH-16. Lockout counting rule fixed (research B4). |
 | 2026-11-21 | S1-F02 MEDIUM and LOW analysis findings resolved; report saved as `specs/002-identity-session/analysis.md` (G5 evidence). |
 | 2026-11-21 | S1-F01 plan written (`specs/001-platform-foundation/plan.md`, research R1–R16, data model, contracts, quickstart). Verdict unchanged: OPEN WITH CONDITIONS; condition (a) met by BQ-22e; G6 entry for `audit_event` required before the changeset. |
+| 2026-11-21 | Approvals recorded (`05-approval-record.md`): constitution 2.0.1 and adaptations; C6 for FND-37, FND-38 and ERD v1 revision 3; C4; D-4, D-5 (S1-F01), B1–B12 (S1-F02); `error.details` and pagination names; all 41 S1-F01 and 73 S1-F02 ACs `ready`; source set confirmed (ref 211126). S1-F01 and S1-F02 moved to OPEN. FND-28 and FND-29 remain open for S1-F04. |

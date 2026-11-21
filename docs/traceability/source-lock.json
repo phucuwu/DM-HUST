@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "review_ref": "211126 (PO; backend/docs/reviews/sprint1/05-approval-record.md item 13)",
+  "files": {
+    "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv": "4a2bac1c6f9854fd4e2b03171b536933d0bef1ed81de143ee2fb72d7d3adf2ab",
+    "backend/docs/architecture.md": "435213af0cc7bcfbe117ee8dc6fc013cc80d73057fc0f1ea7fa351a790e03a4b",
+    "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md": "1d3e1327a1a5f6b37d5628e6c562e2eee316faf34974a78fc7e9a6d2f0f9d758",
+    "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md": "e8534f04dbfcf248e97d4d2af39b7f4b0a8dace8ffce0b61502c6fba0a4d3b8e",
+    "backend/docs/ba/HUST_Dormitory_Management_Project_Charter_v0.4.md": "caeaca5bd80f14841edf6b67694f48c063dace244f6ae2aede1c602abb05d29d",
+    "backend/docs/ba/README.md": "8560608085667a276992967638225bc83b11313e0eddf05db260d62fee6dee18",
+    "backend/docs/ba/access-control-matrix.md": "bac147749c4f1a8a6b4492f0f6b7ce6dba708c5a48fe7ba9d9858b17a7889aa7",
+    "backend/docs/ba/software-architecture-overview.md": "2999232ced28401aaf175a661980c8482cb3d1b076f64aa94b5256dec7a9aa05",
+    "backend/docs/conventions/api-specification.md": "ec90613f2f90cbeda82cc68470965fb275ebe7103d53b27b603437e847019a91",
+    "backend/docs/conventions/development.md": "7dba3442f6fe7c0411dfdb63bd12dfbc761df83c3a9d1e971441b7e811ca3c67",
+    "backend/docs/deployment.business.md": "c8f9a24ecf461ed2dc27ba217f1a5325d179a6c2ea82b7738953c7b9b1a854c8",
+    "backend/docs/deployment.technical.md": "434f36d38d5764f29e1f12a4669ab616cf678cf0dfda5651a3d66aadcd23f342",
+    "backend/docs/design/erd-v1.md": "63569ef38b60369caef7bb22eb8e2ed238a583b5b1e3747f37968a3be240113c",
+    "backend/docs/reviews/sprint1/01-ba-decisions.md": "d7a246ecc12f3e049846eae3ecf3ccb5e77e82cea2250931bd042816b53d2080",
+    "backend/docs/reviews/sprint1/05-approval-record.md": "57462eeba7a4cd8c8538cd5ec584ca0c02b951b339dd5afde81b1c2a0d9a4fab"
+  }
+}
