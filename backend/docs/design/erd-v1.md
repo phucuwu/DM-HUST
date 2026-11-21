@@ -1,6 +1,6 @@
 # ERD v1: Sprint 1 data model
 
-**Status:** Draft for team review, **revision 2.2** (2026-11-21). **The identity tables (§4) are on hold** until conflict CF-21 (sign-in method, `01-ba-decisions.md` §5.1) is resolved.
+**Status:** Draft for team review, **revision 3** (2026-11-21). Revision 3 rebuilds the identity tables for password sign-in, self-registration and profile approval (BA round 6, `01-ba-decisions.md` §2.4, §4.10).
 
 - First prepared 2026-11-21 under the BA's delegation on Q-14 ("Sửa theo hướng nào dễ dev hơn thì sửa").
 - Revision 2 applies design-audit condition C1 ([01-diagram-audit.md](../reviews/sprint1/01-diagram-audit.md) §10: FND-27–32, FND-37–43). See §13.
@@ -88,23 +88,24 @@ erDiagram
     }
     USER_ACCOUNT {
         uuid id PK
-        varchar login_email UK "Google sign-in email; unique on lower(), all accounts"
-        varchar classification "STUDENT or STAFF; immutable"
-        varchar display_name "optional; staff name for UI and audit"
+        varchar login_email UK "registration email; unique on lower(), all accounts"
+        varchar classification "STUDENT or STAFF; immutable; self-registration gives STUDENT"
+        varchar full_name "staff only (BQ-22c); students use student.full_name"
+        varchar password_hash "salted adaptive hash; never logged"
+        boolean must_change_password "true after bootstrap or administrator reset"
+        timestamptz password_changed_at
+        int failed_login_count "consecutive failures; reset on success"
+        timestamptz locked_until "password sign-in locked until this instant"
         boolean is_active "false = deactivated (archived)"
         timestamptz deactivated_at
     }
     ACCOUNT_IDENTITY {
-        uuid id PK
-        uuid account_id FK
+        uuid id PK "Sprint 2 (Google linking)"
+        uuid account_id FK, UK "at most one linked Google account"
         varchar provider_issuer "iss, e.g. https://accounts.google.com"
         varchar provider_subject "sub"
-        varchar email_at_binding
-        varchar status "ACTIVE, REVOKED or BLOCKED"
-        timestamptz bound_at
-        timestamptz unbound_at "null exactly when ACTIVE"
-        uuid unbound_by FK "null exactly when ACTIVE"
-        text reason "null exactly when ACTIVE"
+        varchar email_at_link "informational only; never a key"
+        timestamptz linked_at
     }
     DMS_SESSION {
         uuid id PK "sid claim in the access JWT; no version column"
@@ -130,7 +131,7 @@ erDiagram
     STUDENT {
         uuid account_id PK, FK
         varchar classification FK "always STUDENT"
-        varchar student_id UK "university-issued; immutable"
+        varchar student_id "unique among PENDING and APPROVED; immutable once APPROVED"
         varchar full_name
         varchar full_name_search "lower case, diacritics removed"
         varchar phone
@@ -138,6 +139,11 @@ erDiagram
         varchar academic_program
         varchar enrollment_status "STUDYING, ON_LEAVE, GRADUATED, WITHDRAWN"
         varchar gender "MALE, FEMALE, OTHER"
+        varchar profile_status "PENDING, APPROVED or REJECTED; no row = not submitted"
+        timestamptz submitted_at
+        timestamptz reviewed_at
+        uuid reviewed_by FK "Housing Manager"
+        text rejection_reason "required exactly when REJECTED"
     }
     ROLE ||--o{ ACCOUNT_ROLE : "granted as"
     USER_ACCOUNT ||--o{ ACCOUNT_ROLE : "holds"
@@ -245,10 +251,8 @@ erDiagram
 | `user_account` | Unique index on `lower(login_email)` over **all** rows, Active and Inactive. The application trims the email before every check. | BR-AUTH-143–146 |
 | `user_account` | `classification IN ('STUDENT','STAFF')`. A change request is **rejected** (§12). | BR-AUTH-58, 59 |
 | `user_account` | `UNIQUE (id, classification)`, the target of the composite foreign keys below | — |
-| `account_identity` | Partial unique index on (`provider_issuer`, `provider_subject`) where `status = 'ACTIVE'` | BR-AUTH-05, 72 |
-| `account_identity` | Partial unique index on (`account_id`) where `status = 'ACTIVE'`: at most one live binding per account | BR-AUTH-05 |
-| `account_identity` | `CHECK`: status is ACTIVE, REVOKED or BLOCKED. If ACTIVE, then `unbound_at`, `unbound_by` and `reason` are all NULL. Otherwise `unbound_at` and `reason` are NOT NULL. | BR-AUTH-157 |
-| `account_identity` | Status meanings (rows are never deleted). **BLOCKED** ended because the binding was wrong; the approved §4.9 procedure (BQ-16) produces it, and that (`iss`, `sub`) may never bind this account again. **REVOKED** is **reserved and unused**: it is meant for a legitimate identity replacement (BR-AUTH-156), but no procedure for that has been approved. The BLOCKED check runs on **both** sign-in paths (§12). | 01-ba-decisions §4.9; BR-AUTH-155, 156 |
+| `user_account` | `password_hash` NOT NULL; `failed_login_count >= 0`; `full_name` NOT NULL exactly when `classification = 'STAFF'` | BQ-22c, BQ-27 |
+| `account_identity` | **Sprint 2.** `UNIQUE (provider_issuer, provider_subject)` over all rows; `UNIQUE (account_id)`. Rows are never updated or deleted (no unlinking, BQ-28). | BR-AUTH-72, 154, 155; BQ-28 |
 | `role` | Six reference rows inserted by a migration: `STUDENT`, `HOUSING_MANAGER`, `ACCOMMODATION_STAFF`, `FINANCE_STAFF`, `MAINTENANCE_STAFF`, `SYSTEM_ADMINISTRATOR`. `UNIQUE (code, classification)`. | Auth §1.4 |
 | `account_role` | Primary key (`account_id`, `role_code`) prevents duplicate roles. `assigned_by` is nullable (bootstrap, seed). | BR-AUTH-51 |
 | `account_role` | Composite foreign keys (`account_id`, `classification`) → `user_account` and (`role_code`, `classification`) → `role`. The database itself refuses a staff role on a student account and the reverse. | BR-AUTH-53, 60, 61 |
@@ -257,7 +261,8 @@ erDiagram
 | `refresh_token` | `token_hash` unique. One new row per rotation. **No `version` column.** Rotation is a conditional update (§11). | 01-ba-decisions §4.1 |
 | `system_bootstrap` | A single row, `INITIAL_ADMIN`. Its primary key serialises concurrent bootstrap attempts; its existence means bootstrap is complete. | BR-AUTH-85, 86 |
 | `student` | `classification = 'STUDENT'` (CHECK) plus a composite foreign key to `user_account` (`id`, `classification`): a profile can exist only on a student account | BR-AUTH-61 |
-| `student` | `student_id` unique. A change request is **rejected**. A trigger blocking updates is optional; exceptional corrections are made outside the application. | BR-AUTH-142, 158–160 |
+| `student` | Partial unique index on `student_id` where `profile_status IN ('PENDING','APPROVED')`. Once APPROVED, a change request is **rejected**; exceptional corrections are made outside the application. | BR-AUTH-142, 158–160; BQ-29f |
+| `student` | `CHECK ((profile_status = 'REJECTED') = (rejection_reason IS NOT NULL))`; `reviewed_at` and `reviewed_by` set exactly when the status is APPROVED or REJECTED | BQ-29d |
 | `student` | `enrollment_status` and `gender` CHECK lists, both nullable | 01-ba-decisions §4.3 |
 | `building` | Partial unique index on `lower(code)` where `is_deleted = false` | BQ-06, BQ-12 |
 | `building` | `floor_count > 0`; `CHECK (NOT is_deleted OR deleted_at IS NOT NULL)` | BQ-06 |
@@ -271,7 +276,7 @@ erDiagram
 | `room_assignment` | `CHECK (expected_end_date IS NULL OR expected_end_date >= start_date)` | — |
 | `room_assignment` | **Sprint 2:** an exclusion constraint (`btree_gist`) against overlapping ALLOCATED or CHECKED_IN periods for one student. Room capacity is enforced through the room-row lock protocol, not a constraint. | BQ-11; BR-RM-01; ARCH §Persistence |
 | `audit_event` | `CHECK ((actor_type = 'USER') = (actor_account_id IS NOT NULL))`. A Google-authenticated person who has not bound an account (for example `IDENTITY_BINDING_DECLINED`) is recorded as `actor_type = SYSTEM`, with the attempted account as the target and the provider subject in `new_values`. | BR-AUTH-86; 01-ba-decisions §4.1 |
-| `audit_event` | Index on (`target_type`, `target_id`, `occurred_at`) and on (`actor_account_id`, `occurred_at`). The second supports the wrong-binding review (§4.9 step 4). Append-only. REJECTED rows are written in an independent transaction (§1). | BR-RM-38, BR-RT-10, BR-AUTH-35 |
+| `audit_event` | Index on (`target_type`, `target_id`, `occurred_at`) and on (`actor_account_id`, `occurred_at`). The second supports reviewing what an account did. Append-only. REJECTED rows are written in an independent transaction (§1). | BR-RM-38, BR-RT-10, BR-AUTH-35 |
 
 ## 8 Derived values
 
@@ -299,7 +304,8 @@ None of these values is stored; each is computed from the history tables. "Today
 | Capacity or rent on ROOM | Forbidden by BR-RM-39. Both are derived (§8). |
 | PERMISSION, ROLE_PERMISSION | Roles are fixed and grants follow the access-control matrix, so the role-to-permission map lives in code (identity module). Tables would add only runtime configurability, which nobody has asked for. ARCHOV §3 lists them only as representative. |
 | ROOM_STATUS_HISTORY | AUDIT_EVENT already records previous and new status (BR-RM-38). |
-| Pending identity confirmation | Kept in the short login session until the user confirms (BQ-16). It never reaches the database unconfirmed. |
+| Pending identity confirmation | Superseded (BQ-28): there is no binding by email, so nothing is pending. |
+| Password-reset token | Self-service reset by email is Sprint 2 (BQ-30). |
 | PAYMENT_OBLIGATION, APPLICATION, MAINTENANCE_REQUEST, identity-mismatch report, STUDENT_IMPORT_BATCH and STUDENT_IMPORT_ERROR | Sprint 2 or later, in ERD v2 (WBS 2.02) |
 
 ## 10 Assumptions for team review
@@ -310,7 +316,7 @@ These are choices made under the Q-14 delegation. Each can be changed before the
 | --- | --- | --- |
 | A-1 | **Confirmed (BQ-22a).** STUDENT is keyed by `account_id`, with `student_id` as a unique business key. This departs from the representative mapping in ARCHOV §3 ("PK = university-issued `student_id`"). APIs still address students by `student_id`. | The 1:1 link to the account is enforced by the key, and an exceptional Student ID correction (BR-AUTH-160) does not cascade through foreign keys. |
 | A-2 | **Confirmed (BQ-22b).** `room_number` is unique case-insensitively within a building. | BR-RM-03 does not specify case sensitivity. |
-| A-3 | **Rejected (BQ-22c):** "tên hiển thị là họ và tên, không dùng nickname". The name shown for an account is the person's full name, never a nickname. `display_name` is to be replaced in the identity revision that follows CF-21. | Shows staff in the UI, the audit log and the first-sign-in confirmation. |
+| A-3 | **Rejected (BQ-22c):** "tên hiển thị là họ và tên, không dùng nickname". The name shown for an account is the person's full name, never a nickname. Revision 3 replaces `display_name` with `user_account.full_name` for staff. | Shows staff in the UI, the audit log and the first-sign-in confirmation. |
 | A-4 | **Confirmed (BQ-22d).** Enum values for `enrollment_status` and `gender` are as listed. | Proposed in 01-ba-decisions §4.3; not yet confirmed by the BA |
 | A-5 | **Confirmed (BQ-22e).** Column lengths: email 254, codes and numbers 20, names 200, address 500. | Common defaults. Sprint 1 has no import file schema yet (GAP-AUTH-05). |
 | A-6 | **Confirmed (BQ-22f).** `expected_end_date` is nullable. | Open-ended assignment periods are unresolved (Room v0.4 §4); to be fixed in Sprint 2. |
@@ -348,7 +354,14 @@ These are choices made under the Q-14 delegation. Each can be changed before the
 | PR-AUTH-08 Create student | None. Insert the account, its Student role and the `student` row in one transaction. Uniqueness is enforced by the indexes. | — | BR-AUTH-90–96, 138–146 |
 | PR-AUTH-04 Deactivate account | `role` row `SYSTEM_ADMINISTRATOR` FOR UPDATE, then `user_account` FOR UPDATE | If the target holds SYSTEM_ADMINISTRATOR: a fresh count shows at least one **other** Active administrator. Set `is_active = false`, then revoke all its sessions (conditional update), in the same transaction. | BR-AUTH-26, 63, 64, 67 |
 | PR-AUTH-05 Reactivate account | `user_account` FOR UPDATE | The account is Inactive | BR-AUTH-36–40 |
-| Session creation (PR-AUTH-01, including the BQ-16 confirmation) | `user_account` FOR SHARE | The account is Active and has at least one role. For a first binding, also: no ACTIVE binding exists for the account, and no BLOCKED row exists for this (`iss`, `sub`) and account. Then insert the binding (if any), `dms_session` and `refresh_token`. A concurrent deactivation (FOR UPDATE) therefore waits, or is seen. | BR-AUTH-03, 27, 88 |
+| Registration | None. Insert the Student account and its Student role in one transaction; the `lower(login_email)` index rejects duplicates. | BR-AUTH-58, 61, 93, 143–146; BQ-26 |
+| Password sign-in failure | None. One conditional update: `failed_login_count = failed_login_count + 1`, and `locked_until = now + 15 min` when the new count reaches 5, returning the new values. Parallel failures therefore count exactly. | BQ-27d |
+| Session creation (password sign-in; Google sign-in from Sprint 2) | `user_account` FOR SHARE | Not locked (`locked_until` null or past); password matches; the account is Active and has at least one role. Reset `failed_login_count`. Then insert `dms_session` and `refresh_token`. A concurrent deactivation (FOR UPDATE) therefore waits, or is seen. | BR-AUTH-03, 27; BQ-27d |
+| Password change | `user_account` FOR UPDATE | The current password matches; the new one meets the policy. Update the hash, clear `must_change_password`, revoke every **other** session (conditional update). | BQ-27b |
+| Administrator password reset | `user_account` FOR UPDATE | Set a generated temporary hash and `must_change_password = true`; revoke all the account's sessions. | BQ-27c |
+| Profile submission or edit | `student` FOR UPDATE (insert on first submission) | Before approval: any field; the status becomes PENDING. After approval: only `phone`; any other change is rejected. Student-ID uniqueness by the partial index. | BQ-29c, 29f; BR-AUTH-142, 158 |
+| Profile review | `student` FOR UPDATE | Status is PENDING and `version` equals the version the reviewer saw, otherwise refused as stale. Reject needs a reason. | BQ-29b, 29d |
+| Google linking (Sprint 2) | `user_account` FOR UPDATE | No `account_identity` row for the account; insert; the unique (`iss`, `sub`) index rejects an identity linked elsewhere. | BQ-28; BR-AUTH-72 |
 | Per-request check | None | One query: the session is not revoked, `last_activity_at` is within 30 minutes, **and** the account `is_active` | BR-AUTH-14, 16, 27 |
 | Activity touch | None | Conditional update of `last_activity_at` where `id = sid AND revoked_at IS NULL`, throttled to once a minute. Skipped for background requests (BQ-02). | BR-AUTH-16, 17 |
 | Refresh | None | First, the same session checks as the per-request check (not revoked, not idle for 30 minutes, account Active). If any fails, refuse with 401 and issue nothing. Then a conditional update setting `rotated_at` where `token_hash = h AND rotated_at IS NULL AND revoked_at IS NULL`. **0 rows updated** means reuse: revoke the session. Otherwise insert the new token. A refresh does not touch activity. The frontend must issue refreshes one at a time (single-flight); two tabs refreshing in parallel would otherwise log the user out. | 01-ba-decisions Q-03, BQ-02 |
@@ -388,11 +401,14 @@ These cannot be database constraints. Each needs a dedicated test.
 - **Attempts to change immutable fields are rejected with an error, never silently ignored:**
   - account classification;
   - `student_id`;
-  - Google binding (except through the §4.9 procedure);
+  - Google link (no unlinking, BQ-28);
+  - Student ID and name after approval, except by the permitted administrator corrections (BQ-29f);
   - room `building_id` and `floor`;
   - room capacity and rent fields.
   - Applies PR-RM-02's alternative flows ("Reject the update").
-- **The BLOCKED-binding check runs on both sign-in paths**: lookup by (`iss`, `sub`) and lookup by email.
+- **A self-registered account is always STUDENT**, and a request that tries to set classification, role, status or profile approval at registration is rejected.
+- **Until the profile is APPROVED, a Student may only** read and edit its own profile, submit it, change its password and sign out (BQ-29c). This is an authorization rule, checked on every request.
+- **An account with `must_change_password` may only** change its password and sign out.
 - **Login email is trimmed and compared in lower case** everywhere (BR-AUTH-146).
 
 **Open questions affecting this model** (raised with the BA; see the audit, `01-diagram-audit.md` §11):
@@ -401,7 +417,7 @@ These cannot be database constraints. Each needs a dedicated test.
 | --- | --- | --- |
 | OQ-1 | **Answered 2026-11-21 (BQ-18 A): no.** May a room in an Inactive building leave Inactive (for example Inactive → UnderMaintenance, which Room v0.4 §1.3 allows with condition "None")? | The PR-RM-03 building check (§11.1) |
 | OQ-2 | Which rent applies to the partial month in which a room type or room is created? Room v0.4 §4 leaves Finance partial-month rules open. | Sprint 2 billing |
-| OQ-3 | **Answered 2026-11-21 (BQ-19 A): accepted risk AR-5; recreate the database on localhost; written runbook before any shared deployment.** Sprint 1 has a single bootstrap administrator. If the wrong person binds that email (AR-1), BR-AUTH-64 blocks deactivating them and the §4.9 procedure is Sprint 2. What technical-operator recovery procedure applies? The first-sign-in confirmation (BQ-16) reduces the risk but does not remove it. | Sprint 1 operations |
+| OQ-3 | **Superseded 2026-11-21 (BQ-28): no binding by email, so no wrong binding.** **Answered earlier (BQ-19 A): accepted risk AR-5; recreate the database on localhost; written runbook before any shared deployment.** Sprint 1 has a single bootstrap administrator. If the wrong person binds that email (AR-1), BR-AUTH-64 blocks deactivating them and the §4.9 procedure is Sprint 2. What technical-operator recovery procedure applies? The first-sign-in confirmation (BQ-16) reduces the risk but does not remove it. | Sprint 1 operations |
 
 ## 13 Revision history
 
@@ -411,6 +427,7 @@ These cannot be database constraints. Each needs a dedicated test.
 | 2 | 2026-11-21 | Design-audit condition C1 applied, listed below. **Pending human check (C6).** |
 | 2.1 | 2026-11-21 | Fixes from the independent re-check of revision 2. **Pending human check (C6).** |
 | 2.2 | 2026-11-21 | BA round 5: A-1, A-2, A-4–A-6 confirmed; A-3 rejected; OQ-1 and OQ-3 answered; PR-RM-03 building check fixed. Identity tables put on hold by CF-21. **Pending human check (C6).** |
+| 3 | 2026-11-21 | BA round 6: identity rebuilt for password sign-in (password hash, lockout, forced change), self-registration, profile approval on `student`, `account_identity` simplified for Sprint 2 linking (no unlinking, no BLOCKED/REVOKED), `full_name` for staff (A-3). **Pending human check (C6).** |
 
 Revision 2.1 changes:
 
