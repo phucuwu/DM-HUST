@@ -50,6 +50,8 @@
 | `US-S1-F02-001` | `AC-S1-F02-001-02` | BR-AUTH-85, BR-AUTH-86 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-001` | `AC-S1-F02-001-03` | BR-AUTH-85 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-001` | `AC-S1-F02-001-04` | BR-AUTH-84 | blocked | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F02-001` | `AC-S1-F02-001-05` | BR-AUTH-85 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F02-001` | `AC-S1-F02-001-06` | BR-AUTH-86, BR-AUTH-146, BR-AUTH-61 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-002` | `AC-S1-F02-002-01` | BR-AUTH-01, BR-AUTH-03, BR-AUTH-46, BR-AUTH-73 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-002` | `AC-S1-F02-002-02` | BR-AUTH-02, BR-AUTH-87, BR-AUTH-88, BR-AUTH-89 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-002` | `AC-S1-F02-002-03` | BR-AUTH-03, BR-AUTH-27 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
@@ -57,30 +59,57 @@
 | `US-S1-F02-002` | `AC-S1-F02-002-05` | BR-AUTH-05 | blocked | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-002` | `AC-S1-F02-002-06` | BR-AUTH-05, BR-AUTH-72 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-002` | `AC-S1-F02-002-07` | DECISION | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
-| `US-S1-F02-002` | `AC-S1-F02-002-08` | BR-AUTH-26, BR-AUTH-27 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F02-002` | `AC-S1-F02-002-08` | BR-AUTH-26, BR-AUTH-27 | blocked | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-002` | `AC-S1-F02-002-09` | BR-AUTH-80, BR-AUTH-81, BR-AUTH-82 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-002` | `AC-S1-F02-002-10` | BR-AUTH-78, BR-AUTH-79 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F02-002` | `AC-S1-F02-002-11` | BR-AUTH-06 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F02-002` | `AC-S1-F02-002-12` | BR-AUTH-06 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F02-002` | `AC-S1-F02-002-13` | BR-AUTH-06 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F02-002` | `AC-S1-F02-002-14` | BR-AUTH-06 | blocked | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F02-002` | `AC-S1-F02-002-15` | BR-AUTH-76 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F02-002` | `AC-S1-F02-002-16` | BR-AUTH-05, BR-AUTH-154, BR-AUTH-155 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F02-002` | `AC-S1-F02-002-17` | BR-AUTH-02, BR-AUTH-49 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F02-002` | `AC-S1-F02-002-18` | DECISION | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F02-002` | `AC-S1-F02-002-19` | DECISION | blocked | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-003` | `AC-S1-F02-003-01` | BR-AUTH-16, BR-AUTH-18, BR-AUTH-19, BR-AUTH-20, BR-AUTH-75 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-003` | `AC-S1-F02-003-02` | BR-AUTH-17 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-003` | `AC-S1-F02-003-03` | BR-AUTH-21, BR-AUTH-22, BR-AUTH-24 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-003` | `AC-S1-F02-003-04` | BR-AUTH-12, BR-AUTH-13, BR-AUTH-14, BR-AUTH-15, BR-AUTH-23 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
-| `US-S1-F02-003` | `AC-S1-F02-003-05` | DECISION | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
-| `US-S1-F02-003` | `AC-S1-F02-003-06` | BR-AUTH-14, BR-AUTH-26 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
-| `US-S1-F02-003` | `AC-S1-F02-003-07` | DECISION | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
-| `US-S1-F02-003` | `AC-S1-F02-003-08` | DECISION | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F02-003` | `AC-S1-F02-003-05` | DECISION | blocked | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F02-003` | `AC-S1-F02-003-06` | BR-AUTH-14, BR-AUTH-26 | blocked | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F02-003` | `AC-S1-F02-003-07` | DECISION | blocked | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F02-003` | `AC-S1-F02-003-08` | DECISION | blocked | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F02-003` | `AC-S1-F02-003-09` | BR-AUTH-12, BR-AUTH-14 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F02-003` | `AC-S1-F02-003-10` | BR-AUTH-12 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F02-003` | `AC-S1-F02-003-11` | BR-AUTH-14, BR-AUTH-19 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F02-003` | `AC-S1-F02-003-12` | BR-AUTH-17 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-004` | `AC-S1-F02-004-01` | DECISION | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F02-004` | `AC-S1-F02-004-02` | DECISION | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F02-004` | `AC-S1-F02-004-03` | BR-AUTH-51, BR-AUTH-59, BR-AUTH-30 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-005` | `AC-S1-F02-005-01` | BR-AUTH-04 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-005` | `AC-S1-F02-005-02` | BR-AUTH-04 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-005` | `AC-S1-F02-005-03` | DECISION | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-005` | `AC-S1-F02-005-04` | DECISION | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-005` | `AC-S1-F02-005-05` | BR-AUTH-49, BR-AUTH-54 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F02-005` | `AC-S1-F02-005-06` | DECISION | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F02-005` | `AC-S1-F02-005-07` | DECISION | blocked | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-006` | `AC-S1-F02-006-01` | BR-AUTH-53, BR-AUTH-55, BR-AUTH-60, BR-AUTH-61 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-006` | `AC-S1-F02-006-02` | BR-AUTH-51 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-006` | `AC-S1-F02-006-03` | BR-AUTH-58, BR-AUTH-59 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F02-006` | `AC-S1-F02-006-04` | BR-AUTH-143, BR-AUTH-144, BR-AUTH-145, BR-AUTH-146 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F02-006` | `AC-S1-F02-006-05` | BR-AUTH-43, BR-AUTH-56 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F02-006` | `AC-S1-F02-006-06` | BR-AUTH-154, BR-AUTH-155, BR-AUTH-156 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-007` | `AC-S1-F02-007-01` | BR-AUTH-41, BR-AUTH-42, BR-AUTH-43, BR-AUTH-44, BR-AUTH-45, BR-AUTH-47 | deferred | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-007` | `AC-S1-F02-007-02` | BR-AUTH-30, BR-AUTH-31, BR-AUTH-32, BR-AUTH-33, BR-AUTH-34, BR-AUTH-35, BR-AUTH-48, BR-AUTH-56, BR-AUTH-65, BR-AUTH-66 | deferred | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-007` | `AC-S1-F02-007-03` | BR-AUTH-95, BR-AUTH-97, BR-AUTH-98, BR-AUTH-99, BR-AUTH-100, BR-AUTH-101, BR-AUTH-102, BR-AUTH-103, BR-AUTH-104, BR-AUTH-105, BR-AUTH-106, BR-AUTH-107, BR-AUTH-108, BR-AUTH-109, BR-AUTH-110, BR-AUTH-111, BR-AUTH-112, BR-AUTH-113, BR-AUTH-114, BR-AUTH-115, BR-AUTH-116, BR-AUTH-117, BR-AUTH-118, BR-AUTH-119, BR-AUTH-120, BR-AUTH-121, BR-AUTH-122, BR-AUTH-123, BR-AUTH-124, BR-AUTH-125, BR-AUTH-126, BR-AUTH-127, BR-AUTH-128, BR-AUTH-129, BR-AUTH-130, BR-AUTH-131, BR-AUTH-132, BR-AUTH-133, BR-AUTH-134, BR-AUTH-135, BR-AUTH-136, BR-AUTH-137 | deferred | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-007` | `AC-S1-F02-007-04` | BR-AUTH-156, BR-AUTH-157, BR-AUTH-160, BR-AUTH-161 | deferred | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F02-007` | `AC-S1-F02-007-05` | BR-AUTH-31, BR-AUTH-32, BR-AUTH-33, BR-AUTH-34 | deferred | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F02-007` | `AC-S1-F02-007-06` | BR-AUTH-65, BR-AUTH-67 | deferred | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F02-008` | `AC-S1-F02-008-01` | BR-AUTH-63, BR-AUTH-64 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F02-008` | `AC-S1-F02-008-02` | BR-AUTH-63, BR-AUTH-64, BR-AUTH-67 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F02-008` | `AC-S1-F02-008-03` | BR-AUTH-64 | blocked | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F02-009` | `AC-S1-F02-009-01` | BR-AUTH-86 | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F02-009` | `AC-S1-F02-009-02` | TECHNICAL | draft | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F03-001` | `AC-S1-F03-001-01` | BR-AUTH-90, BR-AUTH-91, BR-AUTH-93, BR-AUTH-96, BR-AUTH-138, BR-AUTH-140 | draft | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F03-001` | `AC-S1-F03-001-02` | BR-AUTH-138, BR-AUTH-139, BR-AUTH-141 | draft | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F03-001` | `AC-S1-F03-001-03` | BR-AUTH-142 | draft | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
@@ -153,11 +182,11 @@
 ## BR -> AC -> US reverse index
 
 - **BR-AUTH-01** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-01 |) -> AC-S1-F02-002-01 (US-S1-F02-002)
-- **BR-AUTH-02** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-02 |) -> AC-S1-F02-002-02 (US-S1-F02-002)
+- **BR-AUTH-02** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-02 |) -> AC-S1-F02-002-02 (US-S1-F02-002), AC-S1-F02-002-17 (US-S1-F02-002)
 - **BR-AUTH-03** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-03 |) -> AC-S1-F02-002-01 (US-S1-F02-002), AC-S1-F02-002-03 (US-S1-F02-002)
 - **BR-AUTH-04** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-04 |) -> AC-S1-F02-005-01 (US-S1-F02-005), AC-S1-F02-005-02 (US-S1-F02-005), AC-S1-F03-002-01 (US-S1-F03-002)
-- **BR-AUTH-05** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-05 |) -> AC-S1-F02-002-05 (US-S1-F02-002), AC-S1-F02-002-06 (US-S1-F02-002)
-- **BR-AUTH-06** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-06 |) -> AC-S1-F02-002-04 (US-S1-F02-002)
+- **BR-AUTH-05** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-05 |) -> AC-S1-F02-002-05 (US-S1-F02-002), AC-S1-F02-002-06 (US-S1-F02-002), AC-S1-F02-002-16 (US-S1-F02-002)
+- **BR-AUTH-06** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-06 |) -> AC-S1-F02-002-04 (US-S1-F02-002), AC-S1-F02-002-11 (US-S1-F02-002), AC-S1-F02-002-12 (US-S1-F02-002), AC-S1-F02-002-13 (US-S1-F02-002), AC-S1-F02-002-14 (US-S1-F02-002)
 - **BR-AUTH-07** [retired]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-07 |) -> UNMAPPED
 - **BR-AUTH-100** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-100 |) -> AC-S1-F02-007-03 (US-S1-F02-007)
 - **BR-AUTH-101** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-101 |) -> AC-S1-F02-007-03 (US-S1-F02-007)
@@ -180,7 +209,7 @@
 - **BR-AUTH-117** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-117 |) -> AC-S1-F02-007-03 (US-S1-F02-007)
 - **BR-AUTH-118** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-118 |) -> AC-S1-F02-007-03 (US-S1-F02-007)
 - **BR-AUTH-119** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-119 |) -> AC-S1-F02-007-03 (US-S1-F02-007)
-- **BR-AUTH-12** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-12 |) -> AC-S1-F02-003-04 (US-S1-F02-003)
+- **BR-AUTH-12** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-12 |) -> AC-S1-F02-003-04 (US-S1-F02-003), AC-S1-F02-003-09 (US-S1-F02-003), AC-S1-F02-003-10 (US-S1-F02-003)
 - **BR-AUTH-120** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-120 |) -> AC-S1-F02-007-03 (US-S1-F02-007)
 - **BR-AUTH-121** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-121 |) -> AC-S1-F02-007-03 (US-S1-F02-007)
 - **BR-AUTH-122** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-122 |) -> AC-S1-F02-007-03 (US-S1-F02-007)
@@ -202,28 +231,28 @@
 - **BR-AUTH-137** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-137 |) -> AC-S1-F02-007-03 (US-S1-F02-007)
 - **BR-AUTH-138** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-138 |) -> AC-S1-F03-001-01 (US-S1-F03-001), AC-S1-F03-001-02 (US-S1-F03-001)
 - **BR-AUTH-139** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-139 |) -> AC-S1-F03-001-02 (US-S1-F03-001)
-- **BR-AUTH-14** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-14 |) -> AC-S1-F02-003-04 (US-S1-F02-003), AC-S1-F02-003-06 (US-S1-F02-003)
+- **BR-AUTH-14** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-14 |) -> AC-S1-F02-003-04 (US-S1-F02-003), AC-S1-F02-003-06 (US-S1-F02-003), AC-S1-F02-003-09 (US-S1-F02-003), AC-S1-F02-003-11 (US-S1-F02-003)
 - **BR-AUTH-140** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-140 |) -> AC-S1-F03-001-01 (US-S1-F03-001)
 - **BR-AUTH-141** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-141 |) -> AC-S1-F03-001-02 (US-S1-F03-001)
 - **BR-AUTH-142** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-142 |) -> AC-S1-F03-001-03 (US-S1-F03-001)
-- **BR-AUTH-143** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-143 |) -> AC-S1-F03-001-04 (US-S1-F03-001)
-- **BR-AUTH-144** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-144 |) -> AC-S1-F03-001-04 (US-S1-F03-001)
-- **BR-AUTH-145** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-145 |) -> AC-S1-F03-001-04 (US-S1-F03-001)
-- **BR-AUTH-146** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-146 |) -> AC-S1-F03-001-04 (US-S1-F03-001)
+- **BR-AUTH-143** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-143 |) -> AC-S1-F02-006-04 (US-S1-F02-006), AC-S1-F03-001-04 (US-S1-F03-001)
+- **BR-AUTH-144** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-144 |) -> AC-S1-F02-006-04 (US-S1-F02-006), AC-S1-F03-001-04 (US-S1-F03-001)
+- **BR-AUTH-145** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-145 |) -> AC-S1-F02-006-04 (US-S1-F02-006), AC-S1-F03-001-04 (US-S1-F03-001)
+- **BR-AUTH-146** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-146 |) -> AC-S1-F02-001-06 (US-S1-F02-001), AC-S1-F02-006-04 (US-S1-F02-006), AC-S1-F03-001-04 (US-S1-F03-001)
 - **BR-AUTH-15** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-15 |) -> AC-S1-F02-003-04 (US-S1-F02-003)
 - **BR-AUTH-150** [retired]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-150 |) -> UNMAPPED
-- **BR-AUTH-154** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-154 |) -> AC-S1-F03-002-04 (US-S1-F03-002)
-- **BR-AUTH-155** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-155 |) -> AC-S1-F03-002-04 (US-S1-F03-002)
-- **BR-AUTH-156** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-156 |) -> AC-S1-F02-007-04 (US-S1-F02-007)
+- **BR-AUTH-154** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-154 |) -> AC-S1-F02-002-16 (US-S1-F02-002), AC-S1-F02-006-06 (US-S1-F02-006), AC-S1-F03-002-04 (US-S1-F03-002)
+- **BR-AUTH-155** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-155 |) -> AC-S1-F02-002-16 (US-S1-F02-002), AC-S1-F02-006-06 (US-S1-F02-006), AC-S1-F03-002-04 (US-S1-F03-002)
+- **BR-AUTH-156** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-156 |) -> AC-S1-F02-006-06 (US-S1-F02-006), AC-S1-F02-007-04 (US-S1-F02-007)
 - **BR-AUTH-157** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-157 |) -> AC-S1-F02-007-04 (US-S1-F02-007)
 - **BR-AUTH-158** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-158 |) -> AC-S1-F03-002-04 (US-S1-F03-002)
 - **BR-AUTH-159** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-159 |) -> AC-S1-F03-002-04 (US-S1-F03-002)
 - **BR-AUTH-16** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-16 |) -> AC-S1-F02-003-01 (US-S1-F02-003)
 - **BR-AUTH-160** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-160 |) -> AC-S1-F02-007-04 (US-S1-F02-007)
 - **BR-AUTH-161** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-161 |) -> AC-S1-F02-007-04 (US-S1-F02-007)
-- **BR-AUTH-17** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-17 |) -> AC-S1-F02-003-02 (US-S1-F02-003)
+- **BR-AUTH-17** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-17 |) -> AC-S1-F02-003-02 (US-S1-F02-003), AC-S1-F02-003-12 (US-S1-F02-003)
 - **BR-AUTH-18** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-18 |) -> AC-S1-F02-003-01 (US-S1-F02-003)
-- **BR-AUTH-19** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-19 |) -> AC-S1-F02-003-01 (US-S1-F02-003)
+- **BR-AUTH-19** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-19 |) -> AC-S1-F02-003-01 (US-S1-F02-003), AC-S1-F02-003-11 (US-S1-F02-003)
 - **BR-AUTH-20** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-20 |) -> AC-S1-F02-003-01 (US-S1-F02-003)
 - **BR-AUTH-21** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-21 |) -> AC-S1-F02-003-03 (US-S1-F02-003)
 - **BR-AUTH-22** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-22 |) -> AC-S1-F02-003-03 (US-S1-F02-003)
@@ -234,11 +263,11 @@
 - **BR-AUTH-27** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-27 |) -> AC-S1-F02-002-03 (US-S1-F02-002), AC-S1-F02-002-08 (US-S1-F02-002), AC-S1-F03-004-01 (US-S1-F03-004)
 - **BR-AUTH-28** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-28 |) -> AC-S1-F03-004-01 (US-S1-F03-004)
 - **BR-AUTH-29** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-29 |) -> AC-S1-F03-004-01 (US-S1-F03-004)
-- **BR-AUTH-30** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-30 |) -> AC-S1-F02-007-02 (US-S1-F02-007)
-- **BR-AUTH-31** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-31 |) -> AC-S1-F02-007-02 (US-S1-F02-007)
-- **BR-AUTH-32** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-32 |) -> AC-S1-F02-007-02 (US-S1-F02-007)
-- **BR-AUTH-33** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-33 |) -> AC-S1-F02-007-02 (US-S1-F02-007)
-- **BR-AUTH-34** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-34 |) -> AC-S1-F02-007-02 (US-S1-F02-007)
+- **BR-AUTH-30** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-30 |) -> AC-S1-F02-004-03 (US-S1-F02-004), AC-S1-F02-007-02 (US-S1-F02-007)
+- **BR-AUTH-31** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-31 |) -> AC-S1-F02-007-02 (US-S1-F02-007), AC-S1-F02-007-05 (US-S1-F02-007)
+- **BR-AUTH-32** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-32 |) -> AC-S1-F02-007-02 (US-S1-F02-007), AC-S1-F02-007-05 (US-S1-F02-007)
+- **BR-AUTH-33** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-33 |) -> AC-S1-F02-007-02 (US-S1-F02-007), AC-S1-F02-007-05 (US-S1-F02-007)
+- **BR-AUTH-34** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-34 |) -> AC-S1-F02-007-02 (US-S1-F02-007), AC-S1-F02-007-05 (US-S1-F02-007)
 - **BR-AUTH-35** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-35 |) -> AC-S1-F02-007-02 (US-S1-F02-007)
 - **BR-AUTH-36** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-36 |) -> AC-S1-F03-004-03 (US-S1-F03-004), AC-S1-F03-004-04 (US-S1-F03-004)
 - **BR-AUTH-37** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-37 |) -> AC-S1-F03-004-03 (US-S1-F03-004)
@@ -247,31 +276,31 @@
 - **BR-AUTH-40** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-40 |) -> AC-S1-F01-005-01 (US-S1-F01-005), AC-S1-F03-004-03 (US-S1-F03-004)
 - **BR-AUTH-41** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-41 |) -> AC-S1-F02-007-01 (US-S1-F02-007)
 - **BR-AUTH-42** [disputed]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-42 |) -> AC-S1-F02-007-01 (US-S1-F02-007)
-- **BR-AUTH-43** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-43 |) -> AC-S1-F02-007-01 (US-S1-F02-007)
+- **BR-AUTH-43** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-43 |) -> AC-S1-F02-006-05 (US-S1-F02-006), AC-S1-F02-007-01 (US-S1-F02-007)
 - **BR-AUTH-44** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-44 |) -> AC-S1-F02-007-01 (US-S1-F02-007)
 - **BR-AUTH-45** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-45 |) -> AC-S1-F02-007-01 (US-S1-F02-007)
 - **BR-AUTH-46** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-46 |) -> AC-S1-F02-002-01 (US-S1-F02-002)
 - **BR-AUTH-47** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-47 |) -> AC-S1-F01-005-01 (US-S1-F01-005), AC-S1-F02-007-01 (US-S1-F02-007)
 - **BR-AUTH-48** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-48 |) -> AC-S1-F02-007-02 (US-S1-F02-007)
-- **BR-AUTH-49** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-49 |) -> AC-S1-F02-005-05 (US-S1-F02-005)
+- **BR-AUTH-49** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-49 |) -> AC-S1-F02-002-17 (US-S1-F02-002), AC-S1-F02-005-05 (US-S1-F02-005)
 - **BR-AUTH-50** [retired]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-50 |) -> UNMAPPED
-- **BR-AUTH-51** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-51 |) -> AC-S1-F02-006-02 (US-S1-F02-006)
+- **BR-AUTH-51** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-51 |) -> AC-S1-F02-004-03 (US-S1-F02-004), AC-S1-F02-006-02 (US-S1-F02-006)
 - **BR-AUTH-52** [retired]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-52 |) -> UNMAPPED
 - **BR-AUTH-53** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-53 |) -> AC-S1-F02-006-01 (US-S1-F02-006)
 - **BR-AUTH-54** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-54 |) -> AC-S1-F02-005-05 (US-S1-F02-005)
 - **BR-AUTH-55** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-55 |) -> AC-S1-F02-006-01 (US-S1-F02-006)
-- **BR-AUTH-56** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-56 |) -> AC-S1-F02-007-02 (US-S1-F02-007)
+- **BR-AUTH-56** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-56 |) -> AC-S1-F02-006-05 (US-S1-F02-006), AC-S1-F02-007-02 (US-S1-F02-007)
 - **BR-AUTH-57** [retired]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-57 |) -> UNMAPPED
 - **BR-AUTH-58** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-58 |) -> AC-S1-F02-006-03 (US-S1-F02-006)
-- **BR-AUTH-59** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-59 |) -> AC-S1-F02-006-03 (US-S1-F02-006)
+- **BR-AUTH-59** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-59 |) -> AC-S1-F02-004-03 (US-S1-F02-004), AC-S1-F02-006-03 (US-S1-F02-006)
 - **BR-AUTH-60** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-60 |) -> AC-S1-F02-006-01 (US-S1-F02-006)
-- **BR-AUTH-61** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-61 |) -> AC-S1-F02-006-01 (US-S1-F02-006)
+- **BR-AUTH-61** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-61 |) -> AC-S1-F02-001-06 (US-S1-F02-001), AC-S1-F02-006-01 (US-S1-F02-006)
 - **BR-AUTH-62** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-62 |) -> UNMAPPED
-- **BR-AUTH-63** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-63 |) -> AC-S1-F03-004-05 (US-S1-F03-004)
-- **BR-AUTH-64** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-64 |) -> AC-S1-F03-004-05 (US-S1-F03-004)
-- **BR-AUTH-65** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-65 |) -> AC-S1-F02-007-02 (US-S1-F02-007)
+- **BR-AUTH-63** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-63 |) -> AC-S1-F02-008-01 (US-S1-F02-008), AC-S1-F02-008-02 (US-S1-F02-008), AC-S1-F03-004-05 (US-S1-F03-004)
+- **BR-AUTH-64** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-64 |) -> AC-S1-F02-008-01 (US-S1-F02-008), AC-S1-F02-008-02 (US-S1-F02-008), AC-S1-F02-008-03 (US-S1-F02-008), AC-S1-F03-004-05 (US-S1-F03-004)
+- **BR-AUTH-65** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-65 |) -> AC-S1-F02-007-02 (US-S1-F02-007), AC-S1-F02-007-06 (US-S1-F02-007)
 - **BR-AUTH-66** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-66 |) -> AC-S1-F02-007-02 (US-S1-F02-007)
-- **BR-AUTH-67** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-67 |) -> AC-S1-F03-004-05 (US-S1-F03-004)
+- **BR-AUTH-67** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-67 |) -> AC-S1-F02-007-06 (US-S1-F02-007), AC-S1-F02-008-02 (US-S1-F02-008), AC-S1-F03-004-05 (US-S1-F03-004)
 - **BR-AUTH-68** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-68 |) -> AC-S1-F03-004-06 (US-S1-F03-004)
 - **BR-AUTH-69** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-69 |) -> AC-S1-F03-004-01 (US-S1-F03-004)
 - **BR-AUTH-70** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-70 |) -> AC-S1-F03-004-01 (US-S1-F03-004)
@@ -280,7 +309,7 @@
 - **BR-AUTH-73** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-73 |) -> AC-S1-F02-002-01 (US-S1-F02-002)
 - **BR-AUTH-74** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-74 |) -> UNMAPPED
 - **BR-AUTH-75** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-75 |) -> AC-S1-F02-003-01 (US-S1-F02-003)
-- **BR-AUTH-76** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-76 |) -> AC-S1-F02-002-04 (US-S1-F02-002)
+- **BR-AUTH-76** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-76 |) -> AC-S1-F02-002-04 (US-S1-F02-002), AC-S1-F02-002-15 (US-S1-F02-002)
 - **BR-AUTH-77** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-77 |) -> UNMAPPED
 - **BR-AUTH-78** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-78 |) -> AC-S1-F02-002-10 (US-S1-F02-002)
 - **BR-AUTH-79** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-79 |) -> AC-S1-F02-002-10 (US-S1-F02-002)
@@ -289,8 +318,8 @@
 - **BR-AUTH-82** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-82 |) -> AC-S1-F02-002-09 (US-S1-F02-002)
 - **BR-AUTH-83** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-83 |) -> AC-S1-F02-001-01 (US-S1-F02-001)
 - **BR-AUTH-84** [disputed]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-84 |) -> AC-S1-F02-001-04 (US-S1-F02-001)
-- **BR-AUTH-85** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-85 |) -> AC-S1-F02-001-01 (US-S1-F02-001), AC-S1-F02-001-02 (US-S1-F02-001), AC-S1-F02-001-03 (US-S1-F02-001)
-- **BR-AUTH-86** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-86 |) -> AC-S1-F01-005-02 (US-S1-F01-005), AC-S1-F02-001-01 (US-S1-F02-001), AC-S1-F02-001-02 (US-S1-F02-001)
+- **BR-AUTH-85** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-85 |) -> AC-S1-F02-001-01 (US-S1-F02-001), AC-S1-F02-001-02 (US-S1-F02-001), AC-S1-F02-001-03 (US-S1-F02-001), AC-S1-F02-001-05 (US-S1-F02-001)
+- **BR-AUTH-86** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-86 |) -> AC-S1-F01-005-02 (US-S1-F01-005), AC-S1-F02-001-01 (US-S1-F02-001), AC-S1-F02-001-02 (US-S1-F02-001), AC-S1-F02-001-06 (US-S1-F02-001), AC-S1-F02-009-01 (US-S1-F02-009)
 - **BR-AUTH-87** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-87 |) -> AC-S1-F02-002-02 (US-S1-F02-002)
 - **BR-AUTH-88** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-88 |) -> AC-S1-F02-002-02 (US-S1-F02-002)
 - **BR-AUTH-89** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md` (| BR-AUTH-89 |) -> AC-S1-F02-002-02 (US-S1-F02-002)

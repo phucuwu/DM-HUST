@@ -48,7 +48,7 @@
     },
     {
       "id": "S1-F02",
-      "title": "Identity, sign-in and sessions",
+      "title": "Google login, local account eligibility, DMS application sessions and minimum administrator provisioning",
       "wbs": [
         "1.06",
         "1.03"
@@ -3192,7 +3192,7 @@
     {
       "id": "US-S1-F02-003",
       "feature": "S1-F02",
-      "title": "Session lifetime, refresh and logout",
+      "title": "Session lifetime and logout",
       "persona": "Student / Staff",
       "wbs": [
         "1.06"
@@ -3276,7 +3276,7 @@
     {
       "id": "US-S1-F02-006",
       "feature": "S1-F02",
-      "title": "Account classification and role invariants",
+      "title": "Account classification, identity and role invariants",
       "persona": "System Administrator",
       "wbs": [
         "1.06",
@@ -3303,10 +3303,11 @@
     {
       "id": "US-S1-F02-007",
       "feature": "S1-F02",
-      "title": "Identity processes deferred to Sprint 2",
+      "title": "Identity processes deferred to Sprint 2 (SPRINT-2-CANDIDATE)",
       "persona": "System Administrator",
       "wbs": [
-        "1.06"
+        "1.06",
+        "2.03"
       ],
       "spec_path": "specs/002-identity-session/spec.md",
       "status": "draft",
@@ -3323,6 +3324,66 @@
         {
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
           "locator": "| Q-05 |"
+        },
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.03,"
+        }
+      ]
+    },
+    {
+      "id": "US-S1-F02-008",
+      "feature": "S1-F02",
+      "title": "Last System Administrator protection",
+      "persona": "System Administrator",
+      "wbs": [
+        "1.06"
+      ],
+      "spec_path": "specs/002-identity-session/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row(s) cited in source_refs (committed 2026-11-21).",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "## 5 PR-AUTH-04: Account Deactivation"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-63 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-67 |"
+        }
+      ]
+    },
+    {
+      "id": "US-S1-F02-009",
+      "feature": "S1-F02",
+      "title": "Security audit of identity events without leaking secrets",
+      "persona": "Security reviewer",
+      "wbs": [
+        "1.06"
+      ],
+      "spec_path": "specs/002-identity-session/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row(s) cited in source_refs (committed 2026-11-21).",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-86 |"
+        },
+        {
+          "path": "backend/docs/conventions/api-specification.md",
+          "locator": "Do not log OAuth client secrets, DMS tokens, signing keys or database passwords."
         }
       ]
     },
@@ -4546,7 +4607,7 @@
       "id": "AC-S1-F02-001-01",
       "story_id": "US-S1-F02-001",
       "kind": "positive",
-      "given_when_then": "Given an empty database and `DMS_BOOTSTRAP_ADMIN_EMAIL` set, When the application starts, Then exactly one Active Staff account with the System Administrator role exists, bootstrap is marked complete and the action is audited.",
+      "given_when_then": "Given an empty database and `DMS_BOOTSTRAP_ADMIN_EMAIL` set, When the application starts, Then: exactly one Active Staff account with the System Administrator role exists; bootstrap is marked complete; a BOOTSTRAP audit event with outcome SUCCESS exists; no session is created. (BR-AUTH-83, 85, 86; AUTH §8.6)",
       "status": "draft",
       "basis": "BR",
       "br_ids": [
@@ -4579,7 +4640,7 @@
       "id": "AC-S1-F02-001-02",
       "story_id": "US-S1-F02-001",
       "kind": "negative",
-      "given_when_then": "Given bootstrap is complete, When the application restarts with the variable set (same or different email), Then no account is created and a REJECTED audit record is written.",
+      "given_when_then": "Given bootstrap is complete, When the application restarts with the variable set, to the same or a different email, Then no account is created or changed, and a REJECTED audit event is recorded even though the attempt failed. (BR-AUTH-85, 86; AUTH §8.4 \"Initialization already completed\"; FND-39)",
       "status": "draft",
       "basis": "BR",
       "br_ids": [
@@ -4603,7 +4664,7 @@
       "id": "AC-S1-F02-001-03",
       "story_id": "US-S1-F02-001",
       "kind": "concurrency",
-      "given_when_then": "Given an empty database, When two instances start concurrently with the variable set, Then exactly one bootstrap succeeds and only one administrator exists.",
+      "given_when_then": "Given an empty database, When two instances start concurrently with the variable set, Then exactly one bootstrap succeeds and exactly one administrator exists. (BR-AUTH-85; ERD1 §11 \"PR-AUTH-07 Bootstrap\")",
       "status": "draft",
       "basis": "BR",
       "br_ids": [
@@ -4624,7 +4685,7 @@
       "id": "AC-S1-F02-001-04",
       "story_id": "US-S1-F02-001",
       "kind": "security",
-      "given_when_then": "Given the initial administrator is provisioned, When the BR-AUTH-84 requirement for a verified SSO identity at provisioning is evaluated, Then the expected behavior is undefined until the BA reconciles BR-AUTH-84 with the decision to bind the Google identity at first sign-in.",
+      "given_when_then": "Given the initial administrator is provisioned, When BR-AUTH-84's requirement for a verified SSO identity at provisioning is evaluated, Then the expected behavior is undefined until the BA reconciles BR-AUTH-84 with binding at first sign-in (CF-F02-1).",
       "status": "blocked",
       "basis": "BR",
       "br_ids": [
@@ -4645,10 +4706,62 @@
       ]
     },
     {
+      "id": "AC-S1-F02-001-05",
+      "story_id": "US-S1-F02-001",
+      "kind": "security",
+      "given_when_then": "Given any profile, When the API, the configuration and the startup paths are inspected and exercised, Then: bootstrap runs only from the start-up environment variable; no HTTP route, request parameter, header, profile flag or default value can create or promote an administrator; with the variable unset on an empty database, no account is created and the absence is logged without inventing a default email. (BR-AUTH-85; AUTH §8.4 \"Technical Operator unauthorized\"; Constitution III \"no backdoor\")",
+      "status": "draft",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-85"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-85 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| Technical Operator unauthorized | Deny initialization. |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F02-001-06",
+      "story_id": "US-S1-F02-001",
+      "kind": "negative",
+      "given_when_then": "Given bootstrap is not complete, and `DMS_BOOTSTRAP_ADMIN_EMAIL` equals (case-insensitively) the email of an existing account, When the application starts, Then bootstrap is rejected, no role is added to the existing account, bootstrap stays incomplete, and a REJECTED audit event is recorded. (AUTH §8.4 \"SSO identity already registered\"; BR-AUTH-86, 146, 61)",
+      "status": "draft",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-86",
+        "BR-AUTH-146",
+        "BR-AUTH-61"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| SSO identity already registered | Reject conflicting account creation. |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-86 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-146 |"
+        }
+      ]
+    },
+    {
       "id": "AC-S1-F02-002-01",
       "story_id": "US-S1-F02-002",
       "kind": "positive",
-      "given_when_then": "Given an Active account with a role and a bound Google identity, When the user signs in through Google, Then a DMS session is created and DMS-issued tokens are set as HttpOnly cookies; and When a Google token is presented to a protected API, Then it is rejected.",
+      "given_when_then": "Given an Active account that holds at least one valid role and has an ACTIVE Google binding, When the user signs in through Google, Then: a new DMS session is created for that account; DMS issues its own credential for that session (delivery per SD-03 and SD-05); the user is redirected to the configured frontend; the permissions of the session are those of the account's DMS roles. (PR-AUTH-01 main flow steps 7–13; BR-AUTH-01, 03, 46, 73)",
       "status": "draft",
       "basis": "BR",
       "br_ids": [
@@ -4688,7 +4801,7 @@
       "id": "AC-S1-F02-002-02",
       "story_id": "US-S1-F02-002",
       "kind": "negative",
-      "given_when_then": "Given no DMS account matches the Google identity or email, When sign-in completes at Google, Then access is denied and no account, binding or session is created.",
+      "given_when_then": "Given no DMS account matches the Google identity, When sign-in completes at Google, Then access is denied, and no account, binding or session is created. This holds whatever the user's university affiliation or Google domain. (BR-AUTH-02, 87, 88, 89; AUTH §2.4 \"Local account does not exist\")",
       "status": "draft",
       "basis": "BR",
       "br_ids": [
@@ -4722,7 +4835,7 @@
       "id": "AC-S1-F02-002-03",
       "story_id": "US-S1-F02-002",
       "kind": "negative",
-      "given_when_then": "Given the matching account is Inactive or has no role, When the user signs in, Then access is denied and no session is created.",
+      "given_when_then": "Two separate cases, each with a bound Google identity: Given the account is Inactive, When the user signs in, Then access is denied and no session is created. The account stays Inactive. (BR-AUTH-03, 27; AUTH §2.6 \"No local account is automatically created or reactivated\") Given the account is Active but holds no valid role, When the user signs in, Then access is denied and no session is created. (BR-AUTH-03; AUTH §2.4 \"Local account has no valid assigned role\")",
       "status": "draft",
       "basis": "BR",
       "br_ids": [
@@ -4739,6 +4852,10 @@
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
           "locator": "| BR-AUTH-27 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| Local account has no valid assigned role | Deny access. |"
         }
       ]
     },
@@ -4746,7 +4863,7 @@
       "id": "AC-S1-F02-002-04",
       "story_id": "US-S1-F02-002",
       "kind": "security",
-      "given_when_then": "Given an invalid, expired or tampered authentication response, or a mismatched `state`/nonce, When the callback is processed, Then sign-in is rejected and no session is created.",
+      "given_when_then": "Given a Google authentication result that is expired, or an authorization code that is invalid or already used, When the callback is processed, Then sign-in is rejected and no session is created. (BR-AUTH-06, 76)",
       "status": "draft",
       "basis": "BR",
       "br_ids": [
@@ -4770,7 +4887,7 @@
       "id": "AC-S1-F02-002-05",
       "story_id": "US-S1-F02-002",
       "kind": "positive",
-      "given_when_then": "Given a provisioned account with no bound Google identity whose login email equals the Google account's verified email, When the user confirms on the first-sign-in screen, Then the (issuer, subject) binding is recorded and audited and a session is created; When the user declines, Then nothing is bound, the decline is audited and the user is signed out.",
+      "given_when_then": "Given a provisioned account with no Google binding, whose login email equals the Google account's verified email (case-insensitive), When the user confirms \"this is me\" on the first-sign-in screen, Then the (`iss`, `sub`) binding is written atomically and audited, and a session opens. When the user declines, nothing is bound, the decline is audited, and the user is signed out. *Blocked:* BR-AUTH-05, 42, 84 and 92 require a verified identity at provisioning; the BA decision binds at first sign-in (CF-F02-1). Sources: DEC BQ-01, BQ-16, §4.1.",
       "status": "blocked",
       "basis": "DECISION",
       "br_ids": [
@@ -4803,7 +4920,7 @@
       "id": "AC-S1-F02-002-06",
       "story_id": "US-S1-F02-002",
       "kind": "negative",
-      "given_when_then": "Given a Google identity already bound to another account (Active or Inactive), When a second account would bind it, Then the binding is refused.",
+      "given_when_then": "Given a Google identity (`iss`, `sub`) already bound to another account, Active or Inactive, When a second account would bind it, Then the binding is refused and both accounts are unchanged. (BR-AUTH-05, 72)",
       "status": "draft",
       "basis": "BR",
       "br_ids": [
@@ -4811,7 +4928,9 @@
         "BR-AUTH-72"
       ],
       "approval_ref": null,
-      "design_findings": [],
+      "design_findings": [
+        "FND-06"
+      ],
       "source_refs": [
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
@@ -4827,7 +4946,7 @@
       "id": "AC-S1-F02-002-07",
       "story_id": "US-S1-F02-002",
       "kind": "negative",
-      "given_when_then": "Given the Google response reports `email_verified=false`, When first-sign-in binding is attempted, Then no binding is created and access is denied.",
+      "given_when_then": "Given the Google response reports `email_verified=false`, When a first binding is attempted, Then nothing is bound and access is denied. (DEC §4.1)",
       "status": "draft",
       "basis": "DECISION",
       "br_ids": [],
@@ -4844,8 +4963,8 @@
       "id": "AC-S1-F02-002-08",
       "story_id": "US-S1-F02-002",
       "kind": "concurrency",
-      "given_when_then": "Given a sign-in (or first-sign-in confirmation) in progress, When a System Administrator deactivates the account concurrently, Then no usable session results: the next API call returns 401, including after a later reactivation.",
-      "status": "draft",
+      "given_when_then": "Given a sign-in, or a first-sign-in confirmation, is in progress after the account was read as Active, When a System Administrator deactivates the account and commits first, Then: no session usable on the Inactive account results; the first API call with any credential from that sign-in returns 401. The test pauses sign-in after the account read, deactivates, then resumes. (BR-AUTH-26, 27; AUDIT FND-37)",
+      "status": "blocked",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-26",
@@ -4864,13 +4983,17 @@
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
           "locator": "| BR-AUTH-27 |"
         }
+      ],
+      "blocked_by": [
+        "FND-37",
+        "C6"
       ]
     },
     {
       "id": "AC-S1-F02-002-09",
       "story_id": "US-S1-F02-002",
       "kind": "negative",
-      "given_when_then": "Given Google sign-in is unavailable, When a user tries to sign in Then an appropriate error is shown and no session is created; and existing sessions keep following normal expiry, logout and revocation rules.",
+      "given_when_then": "Given Google sign-in is unavailable, When a user tries to sign in, Then an appropriate error is shown and no session is created. And existing DMS sessions keep working, subject to the normal logout, expiry and deactivation rules. (BR-AUTH-80, 81, 82)",
       "status": "draft",
       "basis": "BR",
       "br_ids": [
@@ -4899,7 +5022,7 @@
       "id": "AC-S1-F02-002-10",
       "story_id": "US-S1-F02-002",
       "kind": "security",
-      "given_when_then": "Given the DMS API, When it is inspected, Then no local username/password login, password change or password fallback exists (the WBS 1.06 clauses \"change password\" and \"Passwords hashed\" are superseded by decision Q-01).",
+      "given_when_then": "Given the DMS API and its OpenAPI document, When they are inspected, Then no local username/password login, password change, password reset or password fallback exists. The WBS 1.06 clauses \"change password\" and \"Passwords hashed\" are superseded by DEC Q-01. (BR-AUTH-78, 79)",
       "status": "draft",
       "basis": "BR",
       "br_ids": [
@@ -4928,10 +5051,238 @@
       ]
     },
     {
+      "id": "AC-S1-F02-002-11",
+      "story_id": "US-S1-F02-002",
+      "kind": "security",
+      "given_when_then": "Given an otherwise valid ID token whose issuer is not Google's (`https://accounts.google.com` or `accounts.google.com`), When the callback is processed, Then sign-in is rejected and no session is created. A token from a different issuer with the same `sub` as a bound account is never matched to that account. (BR-AUTH-06; APISPEC §8.1 step 3)",
+      "status": "draft",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-06"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-06 |"
+        },
+        {
+          "path": "backend/docs/conventions/api-specification.md",
+          "locator": "including the expected issuer, audience, signature, expiration"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F02-002-12",
+      "story_id": "US-S1-F02-002",
+      "kind": "security",
+      "given_when_then": "Given an ID token issued by Google for a different OAuth client (wrong audience), When the callback is processed, Then sign-in is rejected and no session is created. (BR-AUTH-06; APISPEC §8.1 step 3)",
+      "status": "draft",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-06"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-06 |"
+        },
+        {
+          "path": "backend/docs/conventions/api-specification.md",
+          "locator": "including the expected issuer, audience, signature, expiration"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F02-002-13",
+      "story_id": "US-S1-F02-002",
+      "kind": "security",
+      "given_when_then": "Given an ID token with an invalid signature, or signed by a key that Google did not publish, When the callback is processed, Then sign-in is rejected and no session is created. (BR-AUTH-06; APISPEC §8.1 step 3)",
+      "status": "draft",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-06"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-06 |"
+        },
+        {
+          "path": "backend/docs/conventions/api-specification.md",
+          "locator": "including the expected issuer, audience, signature, expiration"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F02-002-14",
+      "story_id": "US-S1-F02-002",
+      "kind": "security",
+      "given_when_then": "Given a callback whose `state` is missing, does not match, or has already been used, or whose `nonce` or PKCE verifier does not match the request DMS started, When it is processed, Then sign-in is rejected and no session is created. (BR-AUTH-06; APISPEC §8.1 \"CSRF/state protection, PKCE applicability\" listed as open)",
+      "status": "blocked",
+      "basis": "DECISION",
+      "br_ids": [
+        "BR-AUTH-06"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/conventions/api-specification.md",
+          "locator": "CSRF/state protection, PKCE applicability and redirect validation"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 4.1 Session and token model"
+        }
+      ],
+      "blocked_by": [
+        "SD-01"
+      ]
+    },
+    {
+      "id": "AC-S1-F02-002-15",
+      "story_id": "US-S1-F02-002",
+      "kind": "negative",
+      "given_when_then": "Given the user cancels at Google, so the callback carries an error instead of a code, When it is processed, Then the user returns to the login page, no session is created and no account is changed. (AUTH §2.4 \"User cancels SSO authentication\"; BR-AUTH-76)",
+      "status": "draft",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-76"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| User cancels SSO authentication | Return to the login page. |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-76 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F02-002-16",
+      "story_id": "US-S1-F02-002",
+      "kind": "security",
+      "given_when_then": "Given account A is bound to (`iss`, `sub1`), When a different Google account (`iss`, `sub2`) signs in with the same verified email as A's login email, Then access is denied, A's binding is unchanged, and no second binding is created. Email is never the key once an account is bound. (BR-AUTH-05, 154, 155; APISPEC §8.1 step 4)",
+      "status": "draft",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-05",
+        "BR-AUTH-154",
+        "BR-AUTH-155"
+      ],
+      "approval_ref": null,
+      "design_findings": [
+        "FND-06"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-05 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-154 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-155 |"
+        },
+        {
+          "path": "backend/docs/conventions/api-specification.md",
+          "locator": "Email alone is not the permanent association key."
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F02-002-17",
+      "story_id": "US-S1-F02-002",
+      "kind": "security",
+      "given_when_then": "Given a Google response carrying claims such as `hd`, group, role or email domain, When a session is created, Then the session's permissions equal exactly the account's DMS-assigned roles. No role is added, removed or inferred from provider claims. Authorization decisions read DMS records, not role claims inside a credential. (BR-AUTH-02, 49; ARCH §HTTP and security; FND-45)",
+      "status": "draft",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-02",
+        "BR-AUTH-49"
+      ],
+      "approval_ref": null,
+      "design_findings": [
+        "FND-45"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-02 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-49 |"
+        },
+        {
+          "path": "backend/docs/architecture.md",
+          "locator": "Never infer staff roles from arbitrary provider claims."
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F02-002-18",
+      "story_id": "US-S1-F02-002",
+      "kind": "security",
+      "given_when_then": "Given a valid Google ID token or Google access token, When it is presented to any `/api` route as the request credential, Then the response is 401. Only a DMS-issued credential authenticates API requests. (APISPEC §8.1 step 6, TD-021)",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/conventions/api-specification.md",
+          "locator": "Protected requests are authenticated using the DMS token, not a Google ID token used as if it were an API access token."
+        },
+        {
+          "path": "backend/docs/ba/README.md",
+          "locator": "The backend issues DMS JWTs for protected APIs."
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F02-002-19",
+      "story_id": "US-S1-F02-002",
+      "kind": "security",
+      "given_when_then": "Given a sign-in started with a caller-supplied redirect target (absolute URL, other host or scheme-relative path), When sign-in succeeds, Then DMS redirects only to the configured frontend base URL, never to the supplied target. (DEC §4.1 \"Sign-in\")",
+      "status": "blocked",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "never to a redirect target supplied in the request"
+        },
+        {
+          "path": "backend/docs/conventions/api-specification.md",
+          "locator": "CSRF/state protection, PKCE applicability and redirect validation"
+        }
+      ],
+      "blocked_by": [
+        "SD-02"
+      ]
+    },
+    {
       "id": "AC-S1-F02-003-01",
       "story_id": "US-S1-F02-003",
       "kind": "boundary",
-      "given_when_then": "Given a session whose last meaningful activity was at T, When a request arrives at T+29:59 Then it is accepted; When it arrives at T+30:01 Then 401 and a new sign-in is required; DMS expiry does not end the user's Google session.",
+      "given_when_then": "Given a session whose last meaningful activity was at time T on the injectable clock, When a request arrives at T+29:59, Then it is accepted. When a request arrives at T+30:01 with no activity in between, Then it returns 401, and the session can never be used again; the user must sign in anew. Expiry does not touch the Google session. (BR-AUTH-16, 18, 19, 20, 75)",
       "status": "draft",
       "basis": "BR",
       "br_ids": [
@@ -4966,7 +5317,7 @@
       "id": "AC-S1-F02-003-02",
       "story_id": "US-S1-F02-003",
       "kind": "negative",
-      "given_when_then": "Given a session, When only requests flagged as background (`X-Background-Request: true`) or silent refreshes occur for 30 minutes, Then the session expires.",
+      "given_when_then": "Given a session, When for 30 minutes only background requests (marked as background per SD-04) or credential refreshes occur, Then the session expires at the 30-minute mark exactly as if idle. (BR-AUTH-17; AUTH §3.5 \"Automatic background requests must not indefinitely extend session validity\"; DEC BQ-02)",
       "status": "draft",
       "basis": "BR",
       "br_ids": [
@@ -4982,6 +5333,10 @@
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
           "locator": "| BR-AUTH-17 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "Automatic background requests must not indefinitely extend session validity."
         }
       ]
     },
@@ -4989,7 +5344,7 @@
       "id": "AC-S1-F02-003-03",
       "story_id": "US-S1-F02-003",
       "kind": "positive",
-      "given_when_then": "Given two sessions of one account, When one expires, Then the other keeps its own timer and stays valid.",
+      "given_when_then": "Given two sessions of one account, When one expires, Then the other keeps its own timer and stays valid. (BR-AUTH-21, 22, 24)",
       "status": "draft",
       "basis": "BR",
       "br_ids": [
@@ -5018,7 +5373,7 @@
       "id": "AC-S1-F02-003-04",
       "story_id": "US-S1-F02-003",
       "kind": "positive",
-      "given_when_then": "Given two sessions, When the user logs out of session A, Then the response is 204, session A's tokens are rejected afterwards, session B still works, and the Google session and account data are unchanged.",
+      "given_when_then": "Given two sessions A and B of one account, When the user logs out of A, Then: the logout succeeds; A is rejected on every later request; B still works; the account, its roles and its records are unchanged; DMS makes no call that ends the Google session. (BR-AUTH-12, 13, 14, 15, 23)",
       "status": "draft",
       "basis": "BR",
       "br_ids": [
@@ -5053,12 +5408,13 @@
       "id": "AC-S1-F02-003-05",
       "story_id": "US-S1-F02-003",
       "kind": "security",
-      "given_when_then": "Given a refresh token that has already been rotated, When it is presented again, Then the request is rejected and the whole session is revoked; and When two refreshes with the same token race, Then at most one succeeds.",
-      "status": "draft",
+      "given_when_then": "Given a refresh credential that has already been rotated, When it is presented again, Then the request is rejected and the whole session is revoked. When a refresh is attempted on a revoked, idle or Inactive-account session, Then it is refused and nothing new is issued. (DEC Q-03; ERD1 §11 \"Refresh\")",
+      "status": "blocked",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": null,
       "design_findings": [
+        "FND-24",
         "FND-38"
       ],
       "source_refs": [
@@ -5066,14 +5422,18 @@
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
           "locator": "| Q-03 |"
         }
+      ],
+      "blocked_by": [
+        "SD-03",
+        "FND-24"
       ]
     },
     {
       "id": "AC-S1-F02-003-06",
       "story_id": "US-S1-F02-003",
       "kind": "concurrency",
-      "given_when_then": "Given a request updating session activity, When an administrator revokes the account's sessions concurrently, Then the session stays revoked.",
-      "status": "draft",
+      "given_when_then": "Given a request that is recording session activity, When an administrator revokes the account's sessions concurrently, Then the session stays revoked whatever the interleaving. (BR-AUTH-14, 26; AUDIT FND-38)",
+      "status": "blocked",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-14",
@@ -5092,14 +5452,18 @@
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
           "locator": "| BR-AUTH-26 |"
         }
+      ],
+      "blocked_by": [
+        "FND-38",
+        "C6"
       ]
     },
     {
       "id": "AC-S1-F02-003-07",
       "story_id": "US-S1-F02-003",
       "kind": "security",
-      "given_when_then": "Given a cookie-authenticated unsafe request (POST/PUT/PATCH/DELETE) without a valid `X-XSRF-TOKEN`, Then it is rejected with 403; and the Google callback (GET) still completes.",
-      "status": "draft",
+      "given_when_then": "Given a credential-bearing state-changing request (POST, PUT, PATCH or DELETE) without a valid CSRF token, When it is received, Then it is rejected with 403. The Google callback still succeeds. (DEC Q-03, §3.2)",
+      "status": "blocked",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": null,
@@ -5113,14 +5477,17 @@
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
           "locator": "### 3.2 Cookie, CSRF and CORS setup"
         }
+      ],
+      "blocked_by": [
+        "SD-05"
       ]
     },
     {
       "id": "AC-S1-F02-003-08",
       "story_id": "US-S1-F02-003",
       "kind": "security",
-      "given_when_then": "Given a cross-origin request with credentials, When its Origin is in the configured allowlist Then CORS headers allow it; Otherwise the browser receives no CORS permission; a wildcard origin is never used.",
-      "status": "draft",
+      "given_when_then": "Given a cross-origin request with credentials, When its origin is in the configured allowlist, Then it is allowed; otherwise the browser receives no permissive cross-origin headers. A wildcard origin is never used. (DEC BQ-03, §3.2, §3.3)",
+      "status": "blocked",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": null,
@@ -5134,13 +5501,118 @@
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
           "locator": "### 3.3 Local-only setup for Sprint 1"
         }
+      ],
+      "blocked_by": [
+        "SD-05"
+      ]
+    },
+    {
+      "id": "AC-S1-F02-003-09",
+      "story_id": "US-S1-F02-003",
+      "kind": "security",
+      "given_when_then": "Given a user logged out of session A, When a credential of A that has not yet reached its own expiry time is presented, Then the response is 401. Logout takes effect on the very next request; it does not wait for credential expiry. (BR-AUTH-12, 14; rejected stateless interpretation above)",
+      "status": "draft",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-12",
+        "BR-AUTH-14"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-12 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-14 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F02-003-10",
+      "story_id": "US-S1-F02-003",
+      "kind": "negative",
+      "given_when_then": "Given the session's invalidation cannot be recorded (for example, the database is unavailable), When the user logs out, Then DMS does not report a successful logout, and the session is not treated as ended by the client-facing response. (AUTH §3.4 \"Session invalidation fails\"; BR-AUTH-12)",
+      "status": "draft",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-12"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| Session invalidation fails | Do not report successful logout; handle the failure securely. |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-12 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F02-003-11",
+      "story_id": "US-S1-F02-003",
+      "kind": "negative",
+      "given_when_then": "Given a session that has already expired or been invalidated, When the user logs out or calls a protected route with it, Then the user is treated as unauthenticated (401 or the login page), and the session is never restored. (AUTH §3.4; BR-AUTH-14, 19)",
+      "status": "draft",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-14",
+        "BR-AUTH-19"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| Session already invalidated | Do not restore the session. |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-14 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-19 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F02-003-12",
+      "story_id": "US-S1-F02-003",
+      "kind": "boundary",
+      "given_when_then": "Given a session with meaningful activity at least every 29 minutes, When 12 hours of simulated time pass, Then it is still valid. No absolute session lifetime is imposed. (AUTH §3.5 \"No absolute maximum session lifetime is currently required.\"; BR-AUTH-17; GAP-AUTH-06 accepted provisional risk)",
+      "status": "draft",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-17"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "No absolute maximum session lifetime is currently required."
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-17 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "GAP-AUTH-06: Session security limitations"
+        }
       ]
     },
     {
       "id": "AC-S1-F02-004-01",
       "story_id": "US-S1-F02-004",
       "kind": "positive",
-      "given_when_then": "Given the `local` or `shared-dev` profile and seed variables, When the application starts, Then the Housing Manager and Accommodation Staff accounts exist with their roles and are audited as SEED; and Given any other profile, Then no staff account is seeded.",
+      "given_when_then": "Given the `local` or `shared-dev` profile and the seed variables, When the application starts, Then the Housing Manager and Accommodation Staff accounts exist, Active and with their roles, and each creation is audited as SEED. (DEC BQ-10, §4.5)",
       "status": "draft",
       "basis": "DECISION",
       "br_ids": [],
@@ -5158,10 +5630,60 @@
       ]
     },
     {
+      "id": "AC-S1-F02-004-02",
+      "story_id": "US-S1-F02-004",
+      "kind": "security",
+      "given_when_then": "Given the `default` profile, or no profile, with the seed variables set, When the application starts, Then no staff account is seeded. (DEC §4.5 \"Production never seeds staff\"; AR-3)",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "Production never seeds staff"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| AR-3 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F02-004-03",
+      "story_id": "US-S1-F02-004",
+      "kind": "negative",
+      "given_when_then": "Given a seeded account already exists, When the application restarts with the same email but different seed roles, Then the account's roles, classification and binding are unchanged, and no duplicate is created. No Sprint 1 path changes the roles of an existing account. (BR-AUTH-51, 59, 30; AC-S1-F02-007-05)",
+      "status": "draft",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-51",
+        "BR-AUTH-59",
+        "BR-AUTH-30"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-51 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-59 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-30 |"
+        }
+      ]
+    },
+    {
       "id": "AC-S1-F02-005-01",
       "story_id": "US-S1-F02-005",
       "kind": "security",
-      "given_when_then": "Given a Student-classified account, When it calls any staff operation, Then 403.",
+      "given_when_then": "Given a Student-classified account, When it calls any staff or administrator operation, Then the response is 403. (BR-AUTH-04; CSV `2,1.06,`)",
       "status": "draft",
       "basis": "BR",
       "br_ids": [
@@ -5184,7 +5706,7 @@
       "id": "AC-S1-F02-005-02",
       "story_id": "US-S1-F02-005",
       "kind": "security",
-      "given_when_then": "Given student A is signed in, When A requests student B's profile or room data, Then access is refused without revealing B's data.",
+      "given_when_then": "Given student A is signed in, When A requests student B's profile or room data, Then access is refused without revealing B's data or whether B exists. A's own data is returned. (BR-AUTH-04; CSV `2,1.06,`)",
       "status": "draft",
       "basis": "BR",
       "br_ids": [
@@ -5207,7 +5729,7 @@
       "id": "AC-S1-F02-005-03",
       "story_id": "US-S1-F02-005",
       "kind": "security",
-      "given_when_then": "Given an account holding only the System Administrator role, When it calls a room or room-type mutation, Then 403.",
+      "given_when_then": "Given an account holding only System Administrator, When it calls a room or room-type mutation, Then 403. (MATRIX \"System Administrator does not automatically inherit housing or accommodation privileges\")",
       "status": "draft",
       "basis": "DECISION",
       "br_ids": [],
@@ -5224,7 +5746,7 @@
       "id": "AC-S1-F02-005-04",
       "story_id": "US-S1-F02-005",
       "kind": "security",
-      "given_when_then": "Given an account holding only Accommodation Staff, When it creates a room or room type or changes room status, Then 403; and the same call by a Housing Manager is allowed.",
+      "given_when_then": "Given an account holding only Accommodation Staff, When it creates a room or room type or changes room status, Then 403; and the same call by a Housing Manager is allowed. (MATRIX reconciled operation grants)",
       "status": "draft",
       "basis": "DECISION",
       "br_ids": [],
@@ -5245,7 +5767,7 @@
       "id": "AC-S1-F02-005-05",
       "story_id": "US-S1-F02-005",
       "kind": "positive",
-      "given_when_then": "Given a Staff account holding both Housing Manager and Accommodation Staff, When it calls operations of either role, Then both are allowed.",
+      "given_when_then": "Given a Staff account holding both Housing Manager and Accommodation Staff, When it calls operations of either role, Then both are allowed. (BR-AUTH-49, 54; MATRIX)",
       "status": "draft",
       "basis": "BR",
       "br_ids": [
@@ -5270,10 +5792,55 @@
       ]
     },
     {
+      "id": "AC-S1-F02-005-06",
+      "story_id": "US-S1-F02-005",
+      "kind": "security",
+      "given_when_then": "Given an account holding only System Administrator, When it calls a building mutation, reads the occupancy dashboard, or reads rent or capacity history, Then 403. (DEC §4.2, System Administrator column; MATRIX)",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 4.2 Read permissions (Q-13)"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "System Administrator does not automatically inherit housing or accommodation privileges"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F02-005-07",
+      "story_id": "US-S1-F02-005",
+      "kind": "security",
+      "given_when_then": "Given an unauthenticated request (401) or a forbidden request (403), When the response is returned, Then its JSON body follows the agreed security envelope, and it contains no stack trace, internal identifier or credential. (ARCH §HTTP and security \"Replace this with the agreed JSON security envelope\"; S1-F01 OI-3)",
+      "status": "blocked",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/architecture.md",
+          "locator": "Replace this with the agreed JSON security envelope as part of the authentication contract."
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Q-16 |"
+        }
+      ],
+      "blocked_by": [
+        "SD-06"
+      ]
+    },
+    {
       "id": "AC-S1-F02-006-01",
       "story_id": "US-S1-F02-006",
       "kind": "negative",
-      "given_when_then": "Given a Student account, When any path (provisioning, seed) would give it a staff role, or a Staff account the Student role, Then the database and the application both refuse it.",
+      "given_when_then": "Given a Student account, When any path (provisioning, seed, fixture) would give it a staff role, or would give a Staff account the Student role, Then both the application and the database reject it. (BR-AUTH-53, 55, 60, 61; FND-08)",
       "status": "draft",
       "basis": "BR",
       "br_ids": [
@@ -5283,7 +5850,9 @@
         "BR-AUTH-61"
       ],
       "approval_ref": null,
-      "design_findings": [],
+      "design_findings": [
+        "FND-08"
+      ],
       "source_refs": [
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
@@ -5307,7 +5876,7 @@
       "id": "AC-S1-F02-006-02",
       "story_id": "US-S1-F02-006",
       "kind": "negative",
-      "given_when_then": "Given an account already holding a role, When the same role is assigned again, Then exactly one assignment exists.",
+      "given_when_then": "Given an account already holding a role, When the same role is assigned again, Then exactly one assignment exists and permissions are unchanged. (BR-AUTH-51)",
       "status": "draft",
       "basis": "BR",
       "br_ids": [
@@ -5326,7 +5895,7 @@
       "id": "AC-S1-F02-006-03",
       "story_id": "US-S1-F02-006",
       "kind": "negative",
-      "given_when_then": "Given an existing account, When any request tries to change its classification, Then the request is rejected and the classification is unchanged.",
+      "given_when_then": "Given an existing account, When any request tries to change its classification, Then the request is rejected with an error (not silently ignored) and the classification is unchanged. (BR-AUTH-58, 59; ERD1 §12)",
       "status": "draft",
       "basis": "BR",
       "br_ids": [
@@ -5343,6 +5912,99 @@
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
           "locator": "| BR-AUTH-59 |"
+        },
+        {
+          "path": "backend/docs/design/erd-v1.md",
+          "locator": "## 12 Invariants enforced only by the application"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F02-006-04",
+      "story_id": "US-S1-F02-006",
+      "kind": "negative",
+      "given_when_then": "Given an Inactive account with login email `a@x.com`, When bootstrap or the development seed would create an account with ` A@X.com `, Then it is rejected, and the database also refuses a direct insert that differs only in case. (BR-AUTH-143, 144, 145, 146. Student creation has its own case in AC-S1-F03-001-04.)",
+      "status": "draft",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-143",
+        "BR-AUTH-144",
+        "BR-AUTH-145",
+        "BR-AUTH-146"
+      ],
+      "approval_ref": null,
+      "design_findings": [
+        "FND-07"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-143 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-144 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-145 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-146 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F02-006-05",
+      "story_id": "US-S1-F02-006",
+      "kind": "negative",
+      "given_when_then": "Given any Sprint 1 creation path, When it would create a Staff account with no role, or leave an Active account with no role, Then it is rejected. (BR-AUTH-43, 56)",
+      "status": "draft",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-43",
+        "BR-AUTH-56"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-43 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-56 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F02-006-06",
+      "story_id": "US-S1-F02-006",
+      "kind": "negative",
+      "given_when_then": "Given an account with an ACTIVE Google binding, When any normal operation (account edit, seed re-run, sign-in with another identity) tries to replace or remove that binding, Then it is rejected and the binding is unchanged. Only the approved exceptional procedure (Sprint 2, AC-S1-F02-007-04) may end a binding. (BR-AUTH-154, 155, 156)",
+      "status": "draft",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-154",
+        "BR-AUTH-155",
+        "BR-AUTH-156"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-154 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-155 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-156 |"
         }
       ]
     },
@@ -5350,7 +6012,7 @@
       "id": "AC-S1-F02-007-01",
       "story_id": "US-S1-F02-007",
       "kind": "deferred",
-      "given_when_then": "Given a System Administrator, When a staff account is provisioned through the application, Then the PR-AUTH-03 rules apply.",
+      "given_when_then": "Given a System Administrator, When a Staff account is provisioned through the application, Then the PR-AUTH-03 rules apply. *Deferred:* PR-AUTH-03 is Sprint 2 (DEC Q-05); CF-F02-2. (BR-AUTH-41–47)",
       "status": "deferred",
       "basis": "BR",
       "br_ids": [
@@ -5381,13 +6043,13 @@
           "locator": "| BR-AUTH-44 |"
         }
       ],
-      "reason": "Moved to Sprint 2 (WBS 2.03); Sprint 1 seeds staff accounts in development only (Q-05, BQ-10)."
+      "reason": "PR-AUTH-03 Staff provisioning is Sprint 2 (DEC Q-05); Sprint 1 staff come from dev-only seeds (AR-3). Conflict CF-F02-2, owner decision D-6."
     },
     {
       "id": "AC-S1-F02-007-02",
       "story_id": "US-S1-F02-007",
       "kind": "deferred",
-      "given_when_then": "Given a System Administrator, When an account's roles are changed, Then PR-AUTH-06 applies, including revocation of all sessions on an actual change and last-administrator protection.",
+      "given_when_then": "Given a System Administrator, When an account's roles are changed, Then PR-AUTH-06 applies, including last-administrator protection and auditing of previous and new roles. *Deferred:* PR-AUTH-06 is Sprint 2. (BR-AUTH-30–35, 48, 56, 65, 66)",
       "status": "deferred",
       "basis": "BR",
       "br_ids": [
@@ -5428,7 +6090,7 @@
       "id": "AC-S1-F02-007-03",
       "story_id": "US-S1-F02-007",
       "kind": "deferred",
-      "given_when_then": "Given a CSV/XLSX student import, When it runs, Then PR-AUTH-08 Method B applies (partial success, duplicate handling, history, 90-day error purge).",
+      "given_when_then": "Given a CSV or XLSX student import, When it runs, Then PR-AUTH-08 Method B applies: partial success, duplicate handling, history, and 90-day error-detail purge. *Deferred:* bulk import, import history and the 90-day retention are Sprint 2 candidates. (BR-AUTH-95, 97–137)",
       "status": "deferred",
       "basis": "BR",
       "br_ids": [
@@ -5499,13 +6161,13 @@
           "locator": "| BR-AUTH-99 |"
         }
       ],
-      "reason": "Bulk import is Sprint 2 (WBS 2.03); file schema GAP-AUTH-05 is open."
+      "reason": "Bulk CSV/XLSX import, import history and 90-day error retention are Sprint 2 candidates (DEC Q-05, §7); not claimed in Sprint 1."
     },
     {
       "id": "AC-S1-F02-007-04",
       "story_id": "US-S1-F02-007",
       "kind": "deferred",
-      "given_when_then": "Given a wrong identity binding is detected at check-in, When the approved correction procedure runs, Then the binding is BLOCKED, the account is restored for the real student and every step is audited.",
+      "given_when_then": "Given a wrong identity binding is detected at check-in, When the approved correction procedure runs, Then the binding becomes BLOCKED, the account is restored to its rightful owner, and every step is audited. *Deferred:* Sprint 2 (DEC BQ-15, BQ-16, §4.9). (BR-AUTH-156, 157, 160, 161)",
       "status": "deferred",
       "basis": "BR",
       "br_ids": [
@@ -5543,6 +6205,212 @@
         }
       ],
       "reason": "Detection happens at Sprint 2 check-in (BQ-15); the procedure is approved (BQ-16) but scheduled with check-in."
+    },
+    {
+      "id": "AC-S1-F02-007-05",
+      "story_id": "US-S1-F02-007",
+      "kind": "deferred",
+      "given_when_then": "Given an account with two open sessions, When an actual role change commits, Then both sessions are rejected on their next request and the user must sign in again with the new permissions. When the requested roles equal the current roles, Then no session is invalidated. *Deferred:* no Sprint 1 path changes an existing account's roles (AC-S1-F02-004-03); PR-AUTH-06 is Sprint 2. (BR-AUTH-31, 32, 33, 34; AUTH §7.4 \"Requested roles are unchanged\")",
+      "status": "deferred",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-31",
+        "BR-AUTH-32",
+        "BR-AUTH-33",
+        "BR-AUTH-34"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-31 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-32 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-33 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-34 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| Requested roles are unchanged | Inform administrator; do not invalidate sessions. |"
+        }
+      ],
+      "reason": "PR-AUTH-06 role management is Sprint 2 (DEC Q-05); no Sprint 1 path changes an existing account's roles (AC-S1-F02-004-03)."
+    },
+    {
+      "id": "AC-S1-F02-007-06",
+      "story_id": "US-S1-F02-007",
+      "kind": "deferred",
+      "given_when_then": "Given two Active System Administrators, When one is deactivated while the other's System Administrator role is removed at the same moment, Then at least one Active System Administrator remains. *Deferred:* role removal is Sprint 2. (BR-AUTH-65, 67; FND-31 \"mixed test\")",
+      "status": "deferred",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-65",
+        "BR-AUTH-67"
+      ],
+      "approval_ref": null,
+      "design_findings": [
+        "FND-31"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-65 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-67 |"
+        }
+      ],
+      "reason": "Role removal (PR-AUTH-06) is Sprint 2 (DEC Q-05); the mixed race needs it."
+    },
+    {
+      "id": "AC-S1-F02-008-01",
+      "story_id": "US-S1-F02-008",
+      "kind": "negative",
+      "given_when_then": "Given exactly one Active System Administrator, When that administrator deactivates their own account, or any path tries to deactivate it, Then the operation is rejected, the account stays Active, its sessions stay valid, and a REJECTED audit event is recorded. (BR-AUTH-63, 64; AUTH §5.4 \"Account is the last Active System\")",
+      "status": "draft",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-63",
+        "BR-AUTH-64"
+      ],
+      "approval_ref": null,
+      "design_findings": [
+        "FND-39"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-63 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-64 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| Account is the last Active System | Reject deactivation. Administrator |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F02-008-02",
+      "story_id": "US-S1-F02-008",
+      "kind": "concurrency",
+      "given_when_then": "Given exactly two Active System Administrators (test fixture), When each deactivates the other at the same moment, Then exactly one deactivation succeeds, the other is rejected as a conflict, and at least one Active System Administrator remains. The test repeats the race at least 50 times. (BR-AUTH-63, 64, 67; AUTH §5.4 \"Concurrent administrative changes\"; ERD1 §11; FND-31)",
+      "status": "draft",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-63",
+        "BR-AUTH-64",
+        "BR-AUTH-67"
+      ],
+      "approval_ref": null,
+      "design_findings": [
+        "FND-31"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-63 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-64 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-67 |"
+        },
+        {
+          "path": "backend/docs/design/erd-v1.md",
+          "locator": "| PR-AUTH-04 Deactivate account |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F02-008-03",
+      "story_id": "US-S1-F02-008",
+      "kind": "security",
+      "given_when_then": "Given the single bootstrap administrator account was bound by the wrong person (AR-1), When the operator must recover, Then the recovery procedure is undefined. BR-AUTH-64 forbids deactivating the only administrator, and the correction procedure is Sprint 2. (FND-31; ERD1 §12 OQ-3; `ask3.md` BQ-19)",
+      "status": "blocked",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-64"
+      ],
+      "approval_ref": null,
+      "design_findings": [
+        "FND-31"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-64 |"
+        },
+        {
+          "path": "backend/docs/design/erd-v1.md",
+          "locator": "| OQ-3 |"
+        }
+      ],
+      "blocked_by": [
+        "OQ-3",
+        "FND-31"
+      ]
+    },
+    {
+      "id": "AC-S1-F02-009-01",
+      "story_id": "US-S1-F02-009",
+      "kind": "positive",
+      "given_when_then": "Given the operations of this feature (bootstrap success and rejection, seed creation, identity binding and decline, session revocation caused by deactivation), When each runs, Then one audit event records its actor type (USER, SYSTEM, SEED or BOOTSTRAP), the actor account only when the actor type is USER, the target, the outcome and the time. (BR-AUTH-86; DEC §4.1, §4.5; ERD1 §7 `audit_event`; FND-32)",
+      "status": "draft",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-86"
+      ],
+      "approval_ref": null,
+      "design_findings": [
+        "FND-32"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "| BR-AUTH-86 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 4.1 Session and token model"
+        },
+        {
+          "path": "backend/docs/design/erd-v1.md",
+          "locator": "## 6 Platform"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F02-009-02",
+      "story_id": "US-S1-F02-009",
+      "kind": "security",
+      "given_when_then": "Given sentinel values for the Google client secret, authorization code, ID token, PKCE verifier, DMS credential, refresh credential and signing key, When the full test suite runs, Then none of these values appears in any audit row, captured log line (at every level enabled in `local` and `default`) or response body. (APISPEC §11 \"Do not log OAuth client secrets, DMS tokens, signing keys or database passwords.\")",
+      "status": "draft",
+      "basis": "TECHNICAL",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/conventions/api-specification.md",
+          "locator": "Do not log OAuth client secrets, DMS tokens, signing keys or database passwords."
+        }
+      ]
     },
     {
       "id": "AC-S1-F03-001-01",

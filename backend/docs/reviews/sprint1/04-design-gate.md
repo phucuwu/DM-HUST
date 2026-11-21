@@ -34,7 +34,7 @@ Feature IDs follow the candidate baseline. No AC is `ready` yet, so constitution
 | Feature | Design-gate verdict | Blocking items | May proceed now |
 | --- | --- | --- | --- |
 | **S1-F01** Platform foundation (skeleton, module rules, HTTP conventions, soft-delete filter, audit, business calendar) | **OPEN WITH CONDITIONS** | (a) The `audit_event` changeset needs condition C2 (assumption A-5, column lengths). (b) Whether `@Filter` inherits from a `@MappedSuperclass` is UNVERIFIED (DEC §4.8); the plan must keep the explicit per-entity annotation plus the ArchUnit check. (c) FND-32 and FND-39 (P2) are addressed in text only. | `/speckit.specify`, `/speckit.plan`; Maven skeleton, CI, ArchUnit rules, HTTP envelope and error handling, `Clock`. None of these need a business table. |
-| **S1-F02** Identity, sign-in, sessions | **BLOCKED** for the session, token and identity schema and the sign-in code | FND-37 and FND-38 (P1) need human review (C6). FND-35 (P2) blocks the ACs that depend on BR-AUTH-42/84/92 wording. FND-25 (P2) needs the PR-AUTH-01 feature sequence (C4). FND-31 (P2), with OQ-3, affects the last-administrator paths. | Spec and plan; the PR-AUTH-01 sequence diagram as a new design artifact |
+| **S1-F02** Google login, local account eligibility, DMS sessions and minimum administrator provisioning ([spec](../../../../specs/002-identity-session/spec.md)) | **BLOCKED** for the session, token and identity schema and the sign-in code | FND-37 and FND-38 (P1) need human review (C6). FND-35 (P2) blocks first-sign-in binding, so no provisioned user can sign in until the BA settles BR-AUTH-42/84/92 (BQ-20). Security decisions SD-01 to SD-06 (§5.1) are unapproved. FND-25 (P2) needs the PR-AUTH-01 feature sequence approved (C4; a proposal is in the spec). FND-31 (P2), with OQ-3, affects the last-administrator paths. FND-44 and FND-45 (§3.1). | Spec and plan. No changeset for `refresh_token` until SD-03. |
 | **S1-F03** Student accounts and profiles | **BLOCKED** for student search fields and profile-edit rules; **OPEN WITH CONDITIONS** for manual creation | Missing texts BR-AUTH-147–149, 151–153, 162–174. C2 assumptions A-1 and A-4. FND-35 for AC-S1-F03-001-07. | Spec and plan for creation, deactivation and reactivation |
 | **S1-F04** Buildings, room types, rooms | **BLOCKED** for the room-status change (PR-RM-03) building check; **OPEN WITH CONDITIONS** elsewhere | FND-29 (P1) is partial, waiting on OQ-1. FND-28 (P1) needs human review (C6). C2 assumption A-2. FND-27, 30 and 40 (P2) are addressed in text. | Spec and plan; building create, edit and soft delete once C2 and C6 are met |
 | **S1-F05** Occupancy dashboard and read access | **OPEN WITH CONDITIONS** | Depends on the S1-F04 schema. FND-33 (P2): `room_assignment` exists in Sprint 1 only for reads (the constitution's Principle IV exception). FND-30 (P2) defines "reserved". | Spec and plan |
@@ -52,6 +52,15 @@ No P0 finding has been raised. P1 findings:
 | FND-29 | Building delete, deactivate and `floor_count` racing room creation; PR-RM-03 building check | S1-F04 | **Partial.** The PR-RM-03 check waits on OQ-1. | BA answers OQ-1; human review (C6) |
 | FND-37 | Session created for an account deactivated during sign-in | S1-F02 | Addressed in text (DEC §4.1, ERD v1 §11; re-check F4) | Human review (C6) |
 | FND-38 | Optimistic `version` on session and token tables | S1-F02 | Addressed in text (re-check F5, N4) | Human review (C6) |
+
+### 3.1 Findings raised after the audit
+
+Raised by the ERD challenge in the S1-F02 spec (2026-11-21, AI review, not approved). They extend AUDIT's FND numbering.
+
+| Finding | Severity | Subject | Feature | State |
+| --- | --- | --- | --- | --- |
+| FND-44 | P3 | ERD1 `account_role` keeps no assignment history; a revocation deletes the row, and "who held a role on date X" needs audit replay. D-03 USER_ROLE kept `revoked_at` but had no uniqueness rule, so a forgotten `revoked_at IS NULL` filter would keep a revoked role effective. | S1-F02 (Sprint 2 role management) | Open. ERD1's choice is kept; BR-AUTH-35 audit must hold previous and new roles. Blocks nothing in Sprint 1 (no role changes). |
+| FND-45 | P2 | Neither D-03 (PERMISSION, ROLE_PERMISSION) nor ERD1 states where authorization reads roles from. If a DMS credential carries role claims, a revoked role stays usable until the credential expires. | S1-F02 | Open. Requirement written as AC-S1-F02-002-17; the claim content is part of SD-03. |
 
 ## 4 Audit conditions C1–C6
 
@@ -72,9 +81,23 @@ No P0 finding has been raised. P1 findings:
 | OQ-2 | Rent for a partial creation month | Sprint 2 billing; nothing in Sprint 1 |
 | OQ-3 | Sprint 1 recovery if the single bootstrap administrator is wrongly bound | Last-administrator and bootstrap paths (S1-F02) |
 
+### 5.1 Security decisions that block sign-in (S1-F02)
+
+The owner confirmed Google OpenID Connect and DMS-issued JWTs, and deferred everything below (`ba/README.md`). DEC §3–§4.1 holds BA-delegated proposals. **All are BLOCKED, not approved.** Full text: S1-F02 spec, §Security decisions.
+
+| ID | Decision | Blocks |
+| --- | --- | --- |
+| SD-01 | Callback route and response mode; `state`, `nonce`, PKCE | AC-S1-F02-002-14; every sign-in endpoint |
+| SD-02 | Post-login redirect policy; registered redirect URIs | AC-S1-F02-002-19 |
+| SD-03 | DMS credential algorithm, keys, claims, lifetime; refresh credential and rotation (FND-24) | AC-S1-F02-003-05; `refresh_token` changeset; credential-issuing code |
+| SD-04 | Server-side session model for 30-minute inactivity and immediate revocation; background-request marking | Session code for US-S1-F02-003 |
+| SD-05 | Browser credential transport and storage; CSRF; CORS allowlist | AC-S1-F02-003-07, 003-08 |
+| SD-06 | API and frontend contract: routes, DTOs, error codes, 401/403 bodies | AC-S1-F02-005-07 |
+
 ## 6 Change log
 
 | Date | Change |
 | --- | --- |
 | 2026-11-21 | Register created with Constitution 1.0.0, seeded from 01-diagram-audit (findings, C1–C6, §11) and the candidate baseline. |
 | 2026-11-21 | S1-F01 specified (`specs/001-platform-foundation/spec.md`). Verdict unchanged: OPEN WITH CONDITIONS. The context and architecture diagrams were re-checked for S1-F01; no new finding (FND-18, 19, 21, 22 restated). |
+| 2026-11-21 | S1-F02 specified (`specs/002-identity-session/spec.md`). Verdict unchanged: BLOCKED for schema and sign-in code. ERD challenge of D-03 (N-/E- IDs assigned in the spec) added FND-44 (P3) and FND-45 (P2). Security decisions SD-01 to SD-06 registered as BLOCKED. AC-S1-F02-002-08 and 003-06 set to `blocked` (FND-37, FND-38 not human-reviewed). |
