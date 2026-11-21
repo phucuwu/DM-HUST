@@ -1,0 +1,110 @@
+package vn.edu.hust.dmhust.hygiene;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.Reader;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.yaml.snakeyaml.Yaml;
+
+/**
+ * Checks the CI workflow configuration. The behavior itself (a failing test fails the run; a
+ * missing Docker fails the build) is proven by real CI runs recorded as delivery evidence (analysis
+ * C3).
+ */
+class CiWorkflowTest {
+
+  private static final Path WORKFLOW = Path.of("..", ".github", "workflows", "backend-ci.yml");
+
+  @SuppressWarnings("unchecked")
+  private static Map<String, Object> workflow() throws Exception {
+    try (Reader reader = Files.newBufferedReader(WORKFLOW)) {
+      return new Yaml().load(reader);
+    }
+  }
+
+  @SuppressWarnings("unchecked")
+  private static Map<String, Object> job(String name) throws Exception {
+    return (Map<String, Object>) ((Map<String, Object>) workflow().get("jobs")).get(name);
+  }
+
+  @SuppressWarnings("unchecked")
+  private static List<Map<String, Object>> steps(String job) throws Exception {
+    return (List<Map<String, Object>>) job(job).get("steps");
+  }
+
+  @Test
+  @Tag("AC-S1-F01-001-02")
+  @SuppressWarnings("unchecked")
+  void runsOnPullRequestsAndProtectedBranches() throws Exception {
+    Map<String, Object> wf = workflow();
+    // YAML 1.1 reads the key "on" as boolean true.
+    Map<String, Object> triggers =
+        (Map<String, Object>) (wf.containsKey("on") ? wf.get("on") : wf.get(true));
+    assertThat(triggers).containsKey("pull_request");
+    Map<String, Object> push = (Map<String, Object>) triggers.get("push");
+    assertThat((List<String>) push.get("branches")).contains("main", "develop");
+  }
+
+  @Test
+  @Tag("AC-S1-F01-001-02")
+  void verifyJobRunsTheFullBuild() throws Exception {
+    assertThat(steps("verify"))
+        .anySatisfy(s -> assertThat(String.valueOf(s.get("run"))).contains("./mvnw -B verify"));
+  }
+
+  @Test
+  @Tag("AC-S1-F01-001-02")
+  void noStepIsAllowedToFailSilently() throws Exception {
+    @SuppressWarnings("unchecked")
+    Map<String, Object> jobs = (Map<String, Object>) workflow().get("jobs");
+    for (String name : jobs.keySet()) {
+      assertThat(steps(name))
+          .noneSatisfy(s -> assertThat(s.get("continue-on-error")).isEqualTo(true));
+    }
+  }
+
+  @Test
+  @Tag("AC-S1-F01-001-04")
+  @Tag("AC-S1-F01-001-06")
+  void junitReportsAreAlwaysKeptAndNamedWithTheCommit() throws Exception {
+    assertThat(steps("verify"))
+        .anySatisfy(s -> {
+          assertThat(String.valueOf(s.get("uses"))).startsWith("actions/upload-artifact");
+          assertThat(String.valueOf(s.get("if"))).isEqualTo("always()");
+          assertThat(String.valueOf(s.get("with"))).contains("junit-${{ github.sha }}");
+        });
+  }
+
+  @Test
+  @Tag("AC-S1-F01-001-04")
+  @Tag("AC-S1-F01-001-06")
+  void applicationJarIsKeptOnlyOnSuccess() throws Exception {
+    assertThat(steps("verify"))
+        .anySatisfy(s -> {
+          assertThat(String.valueOf(s.get("with"))).contains("app-${{ github.sha }}");
+          assertThat(String.valueOf(s.get("if"))).isEqualTo("success()");
+        });
+  }
+
+  @Test
+  @Tag("AC-S1-F01-001-05")
+  void integrationTestsMustFailWithoutDocker() throws Exception {
+    // DOCKER_HOST alone does not disable Docker (Testcontainers falls back to the default socket),
+    // so the daemon must be stopped and its absence checked before the tests run.
+    assertThat(steps("docker-unavailable"))
+        .anySatisfy(s -> {
+          assertThat(String.valueOf(s.get("run"))).contains("systemctl stop docker");
+          assertThat(String.valueOf(s.get("run"))).contains("docker info");
+        });
+    assertThat(steps("docker-unavailable"))
+        .anySatisfy(s -> {
+          assertThat(String.valueOf(s.get("env"))).contains("DOCKER_HOST");
+          assertThat(String.valueOf(s.get("run"))).contains("failsafe:integration-test");
+        });
+  }
+}
