@@ -12,6 +12,7 @@ import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 import vn.edu.hust.dmhust.modules.identity.domain.LockoutPolicy;
+import vn.edu.hust.dmhust.modules.identity.domain.SessionRules;
 
 /**
  * The conditional single-statement updates of identity (ERD v1 §11; research B4, B11, SD-03,
@@ -19,6 +20,7 @@ import vn.edu.hust.dmhust.modules.identity.domain.LockoutPolicy;
  * check and a write, and none of them can undo a revocation: they never clear {@code revoked_at}.
  */
 // TRACE: US-S1-F02-011 AC-S1-F02-011-04 AC-S1-F02-011-05
+// TRACE: US-S1-F02-003 AC-S1-F02-003-01 AC-S1-F02-003-02 AC-S1-F02-003-09
 @Repository
 public class IdentityStatements {
 
@@ -69,6 +71,33 @@ public class IdentityStatements {
       RETURNING session_id
       """;
 
+  /**
+   * Research SD-04: one statement checks and touches at once, so an expired or revoked session can
+   * never be revived by a request that read it just before; it never writes {@code revoked_at}.
+   */
+  private static final String TOUCH_SESSION =
+      """
+      UPDATE dms_session s SET last_activity_at = :now
+      FROM user_account a
+      WHERE s.id = :sid AND s.account_id = :account AND s.revoked_at IS NULL
+        AND s.last_activity_at > CAST(:now AS timestamptz) - make_interval(secs => :idleSeconds)
+        AND a.id = s.account_id AND a.is_active
+      RETURNING a.classification, a.must_change_password
+      """;
+
+  /** The same predicate as {@link #TOUCH_SESSION}, without the update (background requests). */
+  private static final String PEEK_SESSION =
+      """
+      SELECT a.classification, a.must_change_password
+      FROM dms_session s JOIN user_account a ON a.id = s.account_id
+      WHERE s.id = :sid AND s.account_id = :account AND s.revoked_at IS NULL
+        AND s.last_activity_at > CAST(:now AS timestamptz) - make_interval(secs => :idleSeconds)
+        AND a.is_active
+      """;
+
+  /** What the per-request check learns about the session's account. */
+  public record SessionAccount(String classification, boolean mustChangePassword) {}
+
   /** Never a real session id: lets {@link #revokeSessions} share the "except" statement. */
   private static final UUID NO_SESSION = new UUID(0, 0);
 
@@ -76,6 +105,35 @@ public class IdentityStatements {
 
   public IdentityStatements(NamedParameterJdbcTemplate jdbc) {
     this.jdbc = jdbc;
+  }
+
+  /** An ordinary request: checks the session and records the activity, in one statement. */
+  public Optional<SessionAccount> touchSession(UUID sessionId, UUID accountId, Instant now) {
+    return session(TOUCH_SESSION, sessionId, accountId, now);
+  }
+
+  /** A background request: the same check, without extending the session. */
+  public Optional<SessionAccount> peekSession(UUID sessionId, UUID accountId, Instant now) {
+    return session(PEEK_SESSION, sessionId, accountId, now);
+  }
+
+  private Optional<SessionAccount> session(
+      String sql, UUID sessionId, UUID accountId, Instant now) {
+    MapSqlParameterSource params =
+        new MapSqlParameterSource()
+            .addValue("sid", sessionId)
+            .addValue("account", accountId)
+            .addValue("now", at(now))
+            .addValue("idleSeconds", SessionRules.IDLE_TIMEOUT.toSeconds());
+    return jdbc
+        .query(
+            sql,
+            params,
+            (rs, i) ->
+                new SessionAccount(
+                    rs.getString("classification"), rs.getBoolean("must_change_password")))
+        .stream()
+        .findFirst();
   }
 
   /** Records a wrong password for an account that was not locked; returns the new state. */

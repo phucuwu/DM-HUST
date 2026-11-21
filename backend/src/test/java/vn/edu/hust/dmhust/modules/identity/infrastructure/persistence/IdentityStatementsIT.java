@@ -159,7 +159,86 @@ class IdentityStatementsIT extends PostgresIT {
     assertThat(statements.rotateRefreshToken(token, "d".repeat(64), T)).isEmpty();
   }
 
+  // Per-request session check (SD-04) -------------------------------------------------------------
+
+  @Test
+  @Tag("AC-S1-F02-003-01")
+  void anOrdinaryRequestTouchesALiveSessionAndReturnsItsAccount() {
+    UUID account = account();
+    UUID session = session(account);
+
+    Optional<IdentityStatements.SessionAccount> touched =
+        statements.touchSession(session, account, T);
+
+    assertThat(touched).isPresent();
+    assertThat(touched.get().classification()).isEqualTo("STUDENT");
+    assertThat(touched.get().mustChangePassword()).isFalse();
+    assertThat(lastActivity(session)).isEqualTo(T);
+  }
+
+  @Test
+  @Tag("AC-S1-F02-003-01")
+  void aSessionIdleForThirtyMinutesIsExpiredToTheSecond() {
+    UUID account = account();
+    UUID almost = session(account);
+    UUID exactly = session(account);
+    Instant lastActivity = T.minus(Duration.ofMinutes(1));
+
+    assertThat(
+            statements.touchSession(
+                almost, account, lastActivity.plus(Duration.ofMinutes(30)).minusSeconds(1)))
+        .as("29:59 after the last activity")
+        .isPresent();
+    assertThat(statements.touchSession(exactly, account, lastActivity.plus(Duration.ofMinutes(30))))
+        .as("30:00 after the last activity")
+        .isEmpty();
+    assertThat(lastActivity(exactly))
+        .as("an expired session is not revived")
+        .isEqualTo(lastActivity);
+  }
+
+  @Test
+  @Tag("AC-S1-F02-003-02")
+  void aBackgroundRequestChecksWithoutExtendingTheSession() {
+    UUID account = account();
+    UUID session = session(account);
+    Instant before = lastActivity(session);
+
+    assertThat(statements.peekSession(session, account, T)).isPresent();
+    assertThat(lastActivity(session)).isEqualTo(before);
+  }
+
+  @Test
+  @Tag("AC-S1-F02-003-09")
+  void aRevokedSessionAnInactiveAccountOrAnotherAccountsTokenIsRefused() {
+    UUID account = account();
+    UUID revoked = session(account);
+    statements.revokeSessions(account, "LOGOUT", T.minusSeconds(1));
+    assertThat(statements.touchSession(revoked, account, T)).isEmpty();
+    assertThat(statements.peekSession(revoked, account, T)).isEmpty();
+
+    UUID inactive = account();
+    UUID inactiveSession = session(inactive);
+    jdbc.update(
+        "UPDATE user_account SET is_active = false, deactivated_at = now() WHERE id = ?", inactive);
+    assertThat(statements.touchSession(inactiveSession, inactive, T)).isEmpty();
+
+    UUID owner = account();
+    UUID ownersSession = session(owner);
+    assertThat(statements.touchSession(ownersSession, account(), T))
+        .as("the token's subject must own the session")
+        .isEmpty();
+  }
+
   // helpers ---------------------------------------------------------------------------------------
+
+  private Instant lastActivity(UUID session) {
+    return jdbc.queryForObject(
+            "SELECT last_activity_at FROM dms_session WHERE id = ?",
+            java.sql.Timestamp.class,
+            session)
+        .toInstant();
+  }
 
   private UUID account() {
     UUID id = UUID.randomUUID();
