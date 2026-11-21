@@ -1,0 +1,66 @@
+openapi: 3.0.3
+info:
+  title: S1-F05 staff occupancy read
+  version: '1'
+paths:
+  /api/occupancy:
+    get:
+      operationId: readOccupancy
+      summary: Read the current staff member's scoped occupancy snapshot
+      parameters:
+        - {name: building, in: query, schema: {type: string}}
+        - {name: roomStatus, in: query, schema: {type: string}}
+      responses:
+        '200':
+          description: The standard success envelope contains the server reference instant, source, rooms and building totals. UNAVAILABLE identifies an absent source. SYNTHETIC_DEV_ONLY identifies development data. Individual unknown measures are null.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, data, message]
+                properties:
+                  success: {type: boolean}
+                  message: {type: string, nullable: true}
+                  data:
+                    type: object
+                    required: [reference, source, rooms, buildings]
+                    properties:
+                      reference: {type: string, format: date-time}
+                      source: {type: string, enum: [SYNTHETIC_DEV_ONLY, UNAVAILABLE]}
+                      rooms:
+                        type: array
+                        items: {$ref: '#/components/schemas/Room'}
+                      buildings:
+                        type: array
+                        items: {$ref: '#/components/schemas/Building'}
+        '401': {description: Sign-in required}
+        '403': {description: Dashboard operation required}
+components:
+  schemas:
+    Measures:
+      type: object
+      required: [totalBeds, reserved, physical, freeCapacity]
+      properties:
+        totalBeds: {type: integer, nullable: true}
+        reserved: {type: integer, nullable: true}
+        physical: {type: integer, nullable: true}
+        freeCapacity: {type: integer, nullable: true}
+    Building:
+      allOf:
+        - {$ref: '#/components/schemas/Measures'}
+        - type: object
+          required: [building]
+          properties:
+            building: {type: string}
+    Room:
+      allOf:
+        - {$ref: '#/components/schemas/Building'}
+        - type: object
+          required: [floor, roomNumber, roomStatus, roomType, typeStatus, allocatableNow]
+          properties:
+            floor: {type: integer}
+            roomNumber: {type: string}
+            roomStatus: {type: string}
+            roomType: {type: string, nullable: true}
+            typeStatus: {type: string, nullable: true}
+            allocatableNow: {type: boolean, nullable: true}
