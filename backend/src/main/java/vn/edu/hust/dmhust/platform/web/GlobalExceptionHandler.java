@@ -1,5 +1,7 @@
 package vn.edu.hust.dmhust.platform.web;
 
+import com.fasterxml.jackson.databind.JsonMappingException;
+import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException;
 import jakarta.validation.ConstraintViolationException;
 import java.util.ArrayList;
 import java.util.List;
@@ -13,6 +15,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.lang.Nullable;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AuthenticationTrustResolverImpl;
@@ -145,6 +148,43 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         ex instanceof MethodArgumentTypeMismatchException m ? m.getName() : ex.getPropertyName();
     return validationFailed(
         List.of(new ApiError.FieldError(field, "TYPE_MISMATCH", "Has the wrong type.")));
+  }
+
+  /**
+   * A body field the request type does not declare is 400 {@code VALIDATION_FAILED} naming it
+   * ({@code spring.jackson.deserialization.fail-on-unknown-properties}; S1-F04 decision D-3). Every
+   * other unreadable body keeps the standard answer, without parser text.
+   */
+  // TRACE: US-S1-F04-006 AC-S1-F04-006-04 BR-RM-39
+  @Override
+  protected ResponseEntity<Object> handleHttpMessageNotReadable(
+      HttpMessageNotReadableException ex,
+      HttpHeaders headers,
+      HttpStatusCode status,
+      WebRequest request) {
+    if (ex.getCause() instanceof UnrecognizedPropertyException unknown) {
+      return validationFailed(
+          List.of(
+              new ApiError.FieldError(
+                  fieldPath(unknown), "UNKNOWN_FIELD", "Is not a field of this request.")));
+    }
+    return super.handleHttpMessageNotReadable(ex, headers, status, request);
+  }
+
+  /** {@code bed_capacity}, or {@code items[0].bed_capacity} inside a nested body. */
+  private static String fieldPath(UnrecognizedPropertyException unknown) {
+    StringBuilder path = new StringBuilder();
+    for (JsonMappingException.Reference reference : unknown.getPath()) {
+      if (reference.getFieldName() != null) {
+        if (!path.isEmpty()) {
+          path.append('.');
+        }
+        path.append(reference.getFieldName());
+      } else if (reference.getIndex() >= 0) {
+        path.append('[').append(reference.getIndex()).append(']');
+      }
+    }
+    return path.isEmpty() ? unknown.getPropertyName() : path.toString();
   }
 
   @Override

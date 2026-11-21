@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TRACE: US-S1-F04-008 AC-S1-F04-008-02 AC-S1-F04-008-10 AC-S1-F04-008-11
+  room_assignment: ERD v1 revision 3.1 §5, §7; specs/004-housing/data-model.md §2. Owned by the
+  accommodation module and read only in Sprint 1 (Constitution IV exception, FND-33): housing's
+  Inactive guard reads it through RoomReservationProbe. The per-student exclusion constraint
+  (BQ-11) is Sprint 2.
+  G6 re-check recorded in backend/docs/reviews/sprint1/04-design-gate.md before this changeset.
+  Append only: never edit this file once applied; add a new changeset.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="accommodation-001-room-assignment" author="dms-accommodation">
+    <createTable tableName="room_assignment">
+      <column name="id" type="uuid">
+        <constraints primaryKey="true" primaryKeyName="pk_room_assignment" nullable="false"/>
+      </column>
+      <column name="room_id" type="uuid">
+        <constraints nullable="false"/>
+      </column>
+      <column name="student_account_id" type="uuid">
+        <constraints nullable="false"/>
+      </column>
+      <column name="status" type="varchar(20)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="start_date" type="date">
+        <constraints nullable="false"/>
+      </column>
+      <column name="expected_end_date" type="date"/>
+      <column name="checked_in_at" type="timestamptz"/>
+      <column name="checked_out_at" type="timestamptz"/>
+      <column name="cancelled_at" type="timestamptz"/>
+      <column name="created_at" type="timestamptz">
+        <constraints nullable="false"/>
+      </column>
+      <column name="created_by" type="uuid"/>
+      <column name="updated_at" type="timestamptz">
+        <constraints nullable="false"/>
+      </column>
+      <column name="updated_by" type="uuid"/>
+      <column name="version" type="bigint" defaultValueNumeric="0">
+        <constraints nullable="false"/>
+      </column>
+    </createTable>
+    <sql>
+      ALTER TABLE room_assignment ADD CONSTRAINT fk_room_assignment_room
+        FOREIGN KEY (room_id) REFERENCES room (id);
+      ALTER TABLE room_assignment ADD CONSTRAINT fk_room_assignment_student
+        FOREIGN KEY (student_account_id) REFERENCES student (account_id);
+      ALTER TABLE room_assignment ADD CONSTRAINT ck_room_assignment_status
+        CHECK (status IN ('ALLOCATED', 'CHECKED_IN', 'CHECKED_OUT', 'CANCELLED'));
+      ALTER TABLE room_assignment ADD CONSTRAINT ck_room_assignment_period
+        CHECK (expected_end_date IS NULL OR expected_end_date &gt;= start_date);
+      ALTER TABLE room_assignment ADD CONSTRAINT fk_room_assignment_created_by
+        FOREIGN KEY (created_by) REFERENCES user_account (id);
+      ALTER TABLE room_assignment ADD CONSTRAINT fk_room_assignment_updated_by
+        FOREIGN KEY (updated_by) REFERENCES user_account (id);
+      CREATE INDEX ix_room_assignment_room_status ON room_assignment (room_id, status);
+    </sql>
+  </changeSet>
+
+</databaseChangeLog>

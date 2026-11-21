@@ -306,6 +306,40 @@ class ArchitectureRulesTest {
         .noneMatch(d -> d.contains("AllowedRepository"));
   }
 
+  // S1-F04 research R1, decision D-4
+  // ---------------------------------------------------------------
+
+  /**
+   * Housing asks accommodation for reservations only through its own SPI ({@code
+   * housing.api.RoomReservationProbe}), which accommodation implements. A direct dependency, even
+   * on accommodation's api, would close a cycle once Sprint 2 accommodation calls housing.
+   */
+  static ArchRule housingNeverUsesAccommodation(String root) {
+    return noClasses()
+        .that()
+        .resideInAPackage(root + ".modules.housing..")
+        .should()
+        .dependOnClassesThat()
+        .resideInAPackage(root + ".modules.accommodation..")
+        .as("housing never depends on accommodation");
+  }
+
+  @Test
+  void productionHousingNeverUsesAccommodation() {
+    housingNeverUsesAccommodation(PRODUCTION).allowEmptyShould(true).check(production);
+  }
+
+  @Test
+  void housingUsingAccommodationFails() {
+    EvaluationResult result = housingNeverUsesAccommodation(FIXTURE).evaluate(fixtures);
+
+    assertThat(result.hasViolation()).isTrue();
+    assertThat(details(result))
+        .isNotEmpty()
+        .allMatch(d -> d.contains("UsesAccommodation"))
+        .anyMatch(d -> d.contains("ReservationLookup"));
+  }
+
   // Conditions ------------------------------------------------------------------------------------
 
   private static ArchCondition<JavaClass> useOtherModulesOnlyThroughTheirApi(String root) {

@@ -29,8 +29,8 @@ import vn.edu.hust.dmhust.modules.student.StudentApiIT;
  * S1-F03 T057: the generated OpenAPI document matches {@code
  * specs/003-student-accounts/contracts/student-api.yaml} for the S1-F03 operations: the same
  * operations with the same ids, response status codes and request-body fields. Every operation
- * outside the S1-F02 contract must be in this one, so an extra or a missing operation fails. Every
- * error code the student module raises is in the contract's list.
+ * outside the S1-F02 contract and the S1-F04 housing routes must be in this one, so an extra or a
+ * missing operation fails. Every error code the student module raises is in the contract's list.
  */
 @ActiveProfiles("local")
 class StudentContractConformanceIT extends StudentApiIT {
@@ -39,6 +39,8 @@ class StudentContractConformanceIT extends StudentApiIT {
       Path.of("..", "specs", "003-student-accounts", "contracts", "student-api.yaml");
   private static final Path IDENTITY_CONTRACT =
       Path.of("..", "specs", "002-identity-session", "contracts", "identity-api.yaml");
+  private static final List<String> HOUSING_PREFIXES =
+      List.of("/api/buildings", "/api/room-types", "/api/rooms");
   private static final Set<String> METHODS = Set.of("get", "post", "put", "patch", "delete");
   private static final Pattern RAISED =
       Pattern.compile("new (?:ConflictException|StudentForbiddenException)\\(\\s*\"([A-Z_]+)\"");
@@ -58,10 +60,18 @@ class StudentContractConformanceIT extends StudentApiIT {
                 .andReturn()
                 .getResponse()
                 .getContentAsString());
-    identity
-        .get("paths")
+    ObjectNode paths = (ObjectNode) generated.get("paths");
+    identity.get("paths").fieldNames().forEachRemaining(paths::remove);
+    // S1-F04 follows specs/004-housing/contracts/housing-api.md (listed in OpenApiContentIT).
+    List<String> housing = new ArrayList<>();
+    paths
         .fieldNames()
-        .forEachRemaining(((ObjectNode) generated.get("paths"))::remove);
+        .forEachRemaining(path -> {
+          if (HOUSING_PREFIXES.stream().anyMatch(path::startsWith)) {
+            housing.add(path);
+          }
+        });
+    paths.remove(housing);
   }
 
   @Test

@@ -18,6 +18,11 @@ spring:
   mvc:
     problemdetails:
       enabled: false
+  # A JSON field the request type does not declare is refused, never silently ignored
+  # (S1-F04 research R3 step 2, decision D-3; GlobalExceptionHandler answers UNKNOWN_FIELD).
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
   # No default user and no generated password (research R4, AC-S1-F01-003-05).
   autoconfigure:
     exclude: org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration

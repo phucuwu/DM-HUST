@@ -2158,7 +2158,7 @@
     },
     {
       "id": "BR-RM-02",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "#### Business rules",
       "source_refs": [
         {
@@ -2166,11 +2166,11 @@
           "locator": "| BR-RM-02 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Confirmed 2026-11-21 for Sprint 1: the source set was confirmed by the PO (ref 211126, 05-approval-record.md item 13) and every AC citing this rule was approved (06-approval-record-s1-f04.md items S4-1 and S4-8). The BR wording stays owned by the BA file."
     },
     {
       "id": "BR-RM-03",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "#### Business rules",
       "source_refs": [
         {
@@ -2178,7 +2178,7 @@
           "locator": "| BR-RM-03 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Confirmed 2026-11-21 for Sprint 1: the source set was confirmed by the PO (ref 211126, 05-approval-record.md item 13) and every AC citing this rule was approved (06-approval-record-s1-f04.md items S4-1 and S4-8). The BR wording stays owned by the BA file."
     },
     {
       "id": "BR-RM-04",
@@ -2206,7 +2206,7 @@
     },
     {
       "id": "BR-RM-06",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "#### Business rules",
       "source_refs": [
         {
@@ -2214,7 +2214,7 @@
           "locator": "| BR-RM-06 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Confirmed 2026-11-21 for Sprint 1: the source set was confirmed by the PO (ref 211126, 05-approval-record.md item 13) and every AC citing this rule was approved (06-approval-record-s1-f04.md items S4-1 and S4-8). The BR wording stays owned by the BA file."
     },
     {
       "id": "BR-RM-07",
@@ -2230,7 +2230,7 @@
     },
     {
       "id": "BR-RM-08",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "#### Business rules",
       "source_refs": [
         {
@@ -2238,11 +2238,11 @@
           "locator": "| BR-RM-08 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Confirmed 2026-11-21 for Sprint 1: the source set was confirmed by the PO (ref 211126, 05-approval-record.md item 13) and every AC citing this rule was approved (06-approval-record-s1-f04.md items S4-1 and S4-8). The BR wording stays owned by the BA file."
     },
     {
       "id": "BR-RM-09",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "#### Business rules",
       "source_refs": [
         {
@@ -2250,11 +2250,11 @@
           "locator": "| BR-RM-09 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Confirmed 2026-11-21 for Sprint 1: the source set was confirmed by the PO (ref 211126, 05-approval-record.md item 13) and every AC citing this rule was approved (06-approval-record-s1-f04.md items S4-1 and S4-8). The BR wording stays owned by the BA file."
     },
     {
       "id": "BR-RM-15",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "#### Business rules",
       "source_refs": [
         {
@@ -2262,7 +2262,7 @@
           "locator": "| BR-RM-15 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Confirmed 2026-11-21 for Sprint 1: the source set was confirmed by the PO (ref 211126, 05-approval-record.md item 13) and every AC citing this rule was approved (06-approval-record-s1-f04.md items S4-1 and S4-8). The BR wording stays owned by the BA file."
     },
     {
       "id": "BR-RM-16",
@@ -2338,7 +2338,7 @@
     },
     {
       "id": "BR-RM-23",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "#### Business rules",
       "source_refs": [
         {
@@ -2346,11 +2346,11 @@
           "locator": "| BR-RM-23 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Confirmed 2026-11-21 for Sprint 1: the source set was confirmed by the PO (ref 211126, 05-approval-record.md item 13) and every AC citing this rule was approved (06-approval-record-s1-f04.md items S4-1 and S4-8). The BR wording stays owned by the BA file."
     },
     {
       "id": "BR-RM-35",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "#### Business rules",
       "source_refs": [
         {
@@ -2358,7 +2358,7 @@
           "locator": "| BR-RM-35 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Confirmed 2026-11-21 for Sprint 1: the source set was confirmed by the PO (ref 211126, 05-approval-record.md item 13) and every AC citing this rule was approved (06-approval-record-s1-f04.md items S4-1 and S4-8). The BR wording stays owned by the BA file."
     },
     {
       "id": "BR-RM-36",
@@ -2438,7 +2438,7 @@
     },
     {
       "id": "BR-RM-49",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "#### General business rules",
       "source_refs": [
         {
@@ -2446,11 +2446,11 @@
           "locator": "| BR-RM-49 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Confirmed 2026-11-21 for Sprint 1: the source set was confirmed by the PO (ref 211126, 05-approval-record.md item 13) and every AC citing this rule was approved (06-approval-record-s1-f04.md items S4-1 and S4-8). The BR wording stays owned by the BA file."
     },
     {
       "id": "BR-RM-50",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "#### General business rules",
       "source_refs": [
         {
@@ -2458,11 +2458,11 @@
           "locator": "| BR-RM-50 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Confirmed 2026-11-21 for Sprint 1: the source set was confirmed by the PO (ref 211126, 05-approval-record.md item 13) and every AC citing this rule was approved (06-approval-record-s1-f04.md items S4-1 and S4-8). The BR wording stays owned by the BA file."
     },
     {
       "id": "BR-RM-51",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "#### General business rules",
       "source_refs": [
         {
@@ -2470,7 +2470,7 @@
           "locator": "| BR-RM-51 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Confirmed 2026-11-21 for Sprint 1: the source set was confirmed by the PO (ref 211126, 05-approval-record.md item 13) and every AC citing this rule was approved (06-approval-record-s1-f04.md items S4-1 and S4-8). The BR wording stays owned by the BA file."
     },
     {
       "id": "BR-RM-53",
@@ -2510,7 +2510,7 @@
     },
     {
       "id": "BR-RT-02",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 2.6 Cross-process business rules",
       "source_refs": [
         {
@@ -2518,7 +2518,7 @@
           "locator": "| BR-RT-02 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Confirmed 2026-11-21 for Sprint 1: the source set was confirmed by the PO (ref 211126, 05-approval-record.md item 13) and every AC citing this rule was approved (06-approval-record-s1-f04.md items S4-1 and S4-8). The BR wording stays owned by the BA file."
     },
     {
       "id": "BR-RT-04",
@@ -2534,7 +2534,7 @@
     },
     {
       "id": "BR-RT-05",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 2.6 Cross-process business rules",
       "source_refs": [
         {
@@ -2542,7 +2542,7 @@
           "locator": "| BR-RT-05 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Confirmed 2026-11-21 for Sprint 1: the source set was confirmed by the PO (ref 211126, 05-approval-record.md item 13) and every AC citing this rule was approved (06-approval-record-s1-f04.md items S4-1 and S4-8). The BR wording stays owned by the BA file."
     },
     {
       "id": "BR-RT-06",
@@ -2558,7 +2558,7 @@
     },
     {
       "id": "BR-RT-07",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 2.6 Cross-process business rules",
       "source_refs": [
         {
@@ -2566,7 +2566,7 @@
           "locator": "| BR-RT-07 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Confirmed 2026-11-21 for Sprint 1: the source set was confirmed by the PO (ref 211126, 05-approval-record.md item 13) and every AC citing this rule was approved (06-approval-record-s1-f04.md items S4-1 and S4-8). The BR wording stays owned by the BA file."
     },
     {
       "id": "BR-RT-08",
@@ -2598,7 +2598,7 @@
     },
     {
       "id": "BR-RT-11",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 2.6 Cross-process business rules",
       "source_refs": [
         {
@@ -2606,7 +2606,7 @@
           "locator": "| BR-RT-11 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Confirmed 2026-11-21 for Sprint 1: the source set was confirmed by the PO (ref 211126, 05-approval-record.md item 13) and every AC citing this rule was approved (06-approval-record-s1-f04.md items S4-1 and S4-8). The BR wording stays owned by the BA file."
     },
     {
       "id": "BR-RT-12",
@@ -2646,7 +2646,7 @@
     },
     {
       "id": "BR-RT-21",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 2.6 Cross-process business rules",
       "source_refs": [
         {
@@ -2654,11 +2654,11 @@
           "locator": "| BR-RT-21 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Confirmed 2026-11-21 for Sprint 1: the source set was confirmed by the PO (ref 211126, 05-approval-record.md item 13) and every AC citing this rule was approved (06-approval-record-s1-f04.md items S4-1 and S4-8). The BR wording stays owned by the BA file."
     },
     {
       "id": "BR-RT-22",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 2.6 Cross-process business rules",
       "source_refs": [
         {
@@ -2666,11 +2666,11 @@
           "locator": "| BR-RT-22 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Confirmed 2026-11-21 for Sprint 1: the source set was confirmed by the PO (ref 211126, 05-approval-record.md item 13) and every AC citing this rule was approved (06-approval-record-s1-f04.md items S4-1 and S4-8). The BR wording stays owned by the BA file."
     },
     {
       "id": "BR-RT-23",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 2.6 Cross-process business rules",
       "source_refs": [
         {
@@ -2678,7 +2678,7 @@
           "locator": "| BR-RT-23 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Confirmed 2026-11-21 for Sprint 1: the source set was confirmed by the PO (ref 211126, 05-approval-record.md item 13) and every AC citing this rule was approved (06-approval-record-s1-f04.md items S4-1 and S4-8). The BR wording stays owned by the BA file."
     },
     {
       "id": "BR-RT-24",
@@ -2694,7 +2694,7 @@
     },
     {
       "id": "BR-RT-25",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 2.6 Cross-process business rules",
       "source_refs": [
         {
@@ -2702,11 +2702,11 @@
           "locator": "| BR-RT-25 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Confirmed 2026-11-21 for Sprint 1: the source set was confirmed by the PO (ref 211126, 05-approval-record.md item 13) and every AC citing this rule was approved (06-approval-record-s1-f04.md items S4-1 and S4-8). The BR wording stays owned by the BA file."
     },
     {
       "id": "BR-RT-26",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 2.6 Cross-process business rules",
       "source_refs": [
         {
@@ -2714,11 +2714,11 @@
           "locator": "| BR-RT-26 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Confirmed 2026-11-21 for Sprint 1: the source set was confirmed by the PO (ref 211126, 05-approval-record.md item 13) and every AC citing this rule was approved (06-approval-record-s1-f04.md items S4-1 and S4-8). The BR wording stays owned by the BA file."
     },
     {
       "id": "BR-RT-28",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 2.6 Cross-process business rules",
       "source_refs": [
         {
@@ -2726,11 +2726,11 @@
           "locator": "| BR-RT-28 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Confirmed 2026-11-21 for Sprint 1: the source set was confirmed by the PO (ref 211126, 05-approval-record.md item 13) and every AC citing this rule was approved (06-approval-record-s1-f04.md items S4-1 and S4-8). The BR wording stays owned by the BA file."
     },
     {
       "id": "BR-RT-29",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 2.6 Cross-process business rules",
       "source_refs": [
         {
@@ -2738,11 +2738,11 @@
           "locator": "| BR-RT-29 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Confirmed 2026-11-21 for Sprint 1: the source set was confirmed by the PO (ref 211126, 05-approval-record.md item 13) and every AC citing this rule was approved (06-approval-record-s1-f04.md items S4-1 and S4-8). The BR wording stays owned by the BA file."
     },
     {
       "id": "BR-RT-31",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 2.6 Cross-process business rules",
       "source_refs": [
         {
@@ -2750,7 +2750,7 @@
           "locator": "| BR-RT-31 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Confirmed 2026-11-21 for Sprint 1: the source set was confirmed by the PO (ref 211126, 05-approval-record.md item 13) and every AC citing this rule was approved (06-approval-record-s1-f04.md items S4-1 and S4-8). The BR wording stays owned by the BA file."
     },
     {
       "id": "BR-RT-33",
@@ -2766,7 +2766,7 @@
     },
     {
       "id": "BR-RT-34",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 2.6 Cross-process business rules",
       "source_refs": [
         {
@@ -2774,7 +2774,359 @@
           "locator": "| BR-RT-34 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Confirmed 2026-11-21 for Sprint 1: the source set was confirmed by the PO (ref 211126, 05-approval-record.md item 13) and every AC citing this rule was approved (06-approval-record-s1-f04.md items S4-1 and S4-8). The BR wording stays owned by the BA file."
+    },
+    {
+      "id": "BR-RM-01",
+      "status": "confirmed",
+      "source_section": "#### Business rules",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-01 |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "BR-RM-01"
+        }
+      ],
+      "notes": "Confirmed through the owner-approved Room v0.4 reconciliation (docs/ba/README.md, docs/ba/access-control-matrix.md; dated 2026-11-11; signer not independently verifiable)."
+    },
+    {
+      "id": "BR-RM-13",
+      "status": "confirmed",
+      "source_section": "#### Business rules",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-13 |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "BR-RM-13"
+        }
+      ],
+      "notes": "Confirmed through the owner-approved Room v0.4 reconciliation (docs/ba/README.md, docs/ba/access-control-matrix.md; dated 2026-11-11; signer not independently verifiable)."
+    },
+    {
+      "id": "BR-RM-39",
+      "status": "confirmed",
+      "source_section": "#### General business rules",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-39 |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "BR-RM-39"
+        }
+      ],
+      "notes": "Confirmed through the owner-approved Room v0.4 reconciliation (docs/ba/README.md, docs/ba/access-control-matrix.md; dated 2026-11-11; signer not independently verifiable)."
+    },
+    {
+      "id": "BR-RM-40",
+      "status": "confirmed",
+      "source_section": "#### General business rules",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-40 |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "BR-RM-40"
+        }
+      ],
+      "notes": "Confirmed through the owner-approved Room v0.4 reconciliation (docs/ba/README.md, docs/ba/access-control-matrix.md; dated 2026-11-11; signer not independently verifiable)."
+    },
+    {
+      "id": "BR-RM-42",
+      "status": "confirmed",
+      "source_section": "#### Business rules",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-42 |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "BR-RM-42"
+        }
+      ],
+      "notes": "Confirmed through the owner-approved Room v0.4 reconciliation (docs/ba/README.md, docs/ba/access-control-matrix.md; dated 2026-11-11; signer not independently verifiable)."
+    },
+    {
+      "id": "BR-RM-43",
+      "status": "confirmed",
+      "source_section": "#### Business rules",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-43 |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "BR-RM-43"
+        }
+      ],
+      "notes": "Confirmed through the owner-approved Room v0.4 reconciliation (docs/ba/README.md, docs/ba/access-control-matrix.md; dated 2026-11-11; signer not independently verifiable)."
+    },
+    {
+      "id": "BR-RM-45",
+      "status": "confirmed",
+      "source_section": "#### Business rules",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-45 |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "BR-RM-45"
+        }
+      ],
+      "notes": "Confirmed through the owner-approved Room v0.4 reconciliation (docs/ba/README.md, docs/ba/access-control-matrix.md; dated 2026-11-11; signer not independently verifiable)."
+    },
+    {
+      "id": "BR-RM-47",
+      "status": "confirmed",
+      "source_section": "#### Business rules",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-47 |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "BR-RM-47"
+        }
+      ],
+      "notes": "Confirmed through the owner-approved Room v0.4 reconciliation (docs/ba/README.md, docs/ba/access-control-matrix.md; dated 2026-11-11; signer not independently verifiable)."
+    },
+    {
+      "id": "BR-RM-52",
+      "status": "confirmed",
+      "source_section": "#### General business rules",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-52 |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "BR-RM-52"
+        }
+      ],
+      "notes": "Confirmed through the owner-approved Room v0.4 reconciliation (docs/ba/README.md, docs/ba/access-control-matrix.md; dated 2026-11-11; signer not independently verifiable)."
+    },
+    {
+      "id": "BR-RM-54",
+      "status": "confirmed",
+      "source_section": "#### General business rules",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-54 |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "BR-RM-54"
+        }
+      ],
+      "notes": "Confirmed through the owner-approved Room v0.4 reconciliation (docs/ba/README.md, docs/ba/access-control-matrix.md; dated 2026-11-11; signer not independently verifiable)."
+    },
+    {
+      "id": "BR-RM-55",
+      "status": "confirmed",
+      "source_section": "#### General business rules",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-55 |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "BR-RM-55"
+        }
+      ],
+      "notes": "Confirmed through the owner-approved Room v0.4 reconciliation (docs/ba/README.md, docs/ba/access-control-matrix.md; dated 2026-11-11; signer not independently verifiable)."
+    },
+    {
+      "id": "BR-RT-03",
+      "status": "confirmed",
+      "source_section": "### 2.6 Cross-process business rules",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-03 |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "BR-RT-03"
+        }
+      ],
+      "notes": "Confirmed through the owner-approved Room v0.4 reconciliation (docs/ba/README.md, docs/ba/access-control-matrix.md; dated 2026-11-11; signer not independently verifiable)."
+    },
+    {
+      "id": "BR-RT-09",
+      "status": "confirmed",
+      "source_section": "### 2.6 Cross-process business rules",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-09 |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "BR-RT-09"
+        }
+      ],
+      "notes": "Confirmed through the owner-approved Room v0.4 reconciliation (docs/ba/README.md, docs/ba/access-control-matrix.md; dated 2026-11-11; signer not independently verifiable)."
+    },
+    {
+      "id": "BR-RT-14",
+      "status": "confirmed",
+      "source_section": "### 2.6 Cross-process business rules",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-14 |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "BR-RT-14"
+        }
+      ],
+      "notes": "Confirmed through the owner-approved Room v0.4 reconciliation (docs/ba/README.md, docs/ba/access-control-matrix.md; dated 2026-11-11; signer not independently verifiable)."
+    },
+    {
+      "id": "BR-RT-15",
+      "status": "confirmed",
+      "source_section": "### 2.6 Cross-process business rules",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-15 |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "BR-RT-15"
+        }
+      ],
+      "notes": "Confirmed through the owner-approved Room v0.4 reconciliation (docs/ba/README.md, docs/ba/access-control-matrix.md; dated 2026-11-11; signer not independently verifiable)."
+    },
+    {
+      "id": "BR-RT-16",
+      "status": "confirmed",
+      "source_section": "### 2.6 Cross-process business rules",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-16 |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "BR-RT-16"
+        }
+      ],
+      "notes": "Confirmed through the owner-approved Room v0.4 reconciliation (docs/ba/README.md, docs/ba/access-control-matrix.md; dated 2026-11-11; signer not independently verifiable)."
+    },
+    {
+      "id": "BR-RT-17",
+      "status": "confirmed",
+      "source_section": "### 2.6 Cross-process business rules",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-17 |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "BR-RT-17"
+        }
+      ],
+      "notes": "Confirmed through the owner-approved Room v0.4 reconciliation (docs/ba/README.md, docs/ba/access-control-matrix.md; dated 2026-11-11; signer not independently verifiable)."
+    },
+    {
+      "id": "BR-RT-18",
+      "status": "confirmed",
+      "source_section": "### 2.6 Cross-process business rules",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-18 |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "BR-RT-18"
+        }
+      ],
+      "notes": "Confirmed through the owner-approved Room v0.4 reconciliation (docs/ba/README.md, docs/ba/access-control-matrix.md; dated 2026-11-11; signer not independently verifiable)."
+    },
+    {
+      "id": "BR-RT-19",
+      "status": "confirmed",
+      "source_section": "### 2.6 Cross-process business rules",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-19 |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "BR-RT-19"
+        }
+      ],
+      "notes": "Confirmed through the owner-approved Room v0.4 reconciliation (docs/ba/README.md, docs/ba/access-control-matrix.md; dated 2026-11-11; signer not independently verifiable)."
+    },
+    {
+      "id": "BR-RT-27",
+      "status": "confirmed",
+      "source_section": "### 2.6 Cross-process business rules",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-27 |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "BR-RT-27"
+        }
+      ],
+      "notes": "Confirmed through the owner-approved Room v0.4 reconciliation (docs/ba/README.md, docs/ba/access-control-matrix.md; dated 2026-11-11; signer not independently verifiable)."
+    },
+    {
+      "id": "BR-RT-30",
+      "status": "confirmed",
+      "source_section": "### 2.6 Cross-process business rules",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-30 |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "BR-RT-30"
+        }
+      ],
+      "notes": "Confirmed through the owner-approved Room v0.4 reconciliation (docs/ba/README.md, docs/ba/access-control-matrix.md; dated 2026-11-11; signer not independently verifiable)."
+    },
+    {
+      "id": "BR-RT-32",
+      "status": "confirmed",
+      "source_section": "### 2.6 Cross-process business rules",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-32 |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "BR-RT-32"
+        }
+      ],
+      "notes": "Confirmed through the owner-approved Room v0.4 reconciliation (docs/ba/README.md, docs/ba/access-control-matrix.md; dated 2026-11-11; signer not independently verifiable)."
     }
   ],
   "stories": [
@@ -3424,6 +3776,212 @@
         {
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
           "locator": "| BQ-30 |"
+        }
+      ]
+    },
+    {
+      "id": "US-S1-F04-001",
+      "feature": "S1-F04",
+      "title": "Manage buildings",
+      "persona": "Housing Manager",
+      "wbs": [
+        "1.08"
+      ],
+      "spec_path": "specs/004-housing/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row(s) cited in source_refs (committed 2026-11-21).",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.08,"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 4.4 Buildings and floors"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Q-08 |"
+        }
+      ]
+    },
+    {
+      "id": "US-S1-F04-002",
+      "feature": "S1-F04",
+      "title": "Create a room type",
+      "persona": "Housing Manager",
+      "wbs": [
+        "1.08"
+      ],
+      "spec_path": "specs/004-housing/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row(s) cited in source_refs (committed 2026-11-21).",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.08,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "### 2.1 Create Room Type"
+        }
+      ]
+    },
+    {
+      "id": "US-S1-F04-003",
+      "feature": "S1-F04",
+      "title": "Edit room-type information",
+      "persona": "Housing Manager",
+      "wbs": [
+        "1.08"
+      ],
+      "spec_path": "specs/004-housing/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row(s) cited in source_refs (committed 2026-11-21).",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.08,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "### 2.2 Edit Room Type Information"
+        }
+      ]
+    },
+    {
+      "id": "US-S1-F04-004",
+      "feature": "S1-F04",
+      "title": "Revise room-type capacity",
+      "persona": "Housing Manager",
+      "wbs": [
+        "1.08"
+      ],
+      "spec_path": "specs/004-housing/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row(s) cited in source_refs (committed 2026-11-21).",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.08,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "### 2.3 Revise Room Type Capacity"
+        }
+      ]
+    },
+    {
+      "id": "US-S1-F04-005",
+      "feature": "S1-F04",
+      "title": "Deactivate or reactivate a room type",
+      "persona": "Housing Manager",
+      "wbs": [
+        "1.08"
+      ],
+      "spec_path": "specs/004-housing/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row(s) cited in source_refs (committed 2026-11-21).",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.08,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "### 2.5 Deactivate or Reactivate Room Type"
+        }
+      ]
+    },
+    {
+      "id": "US-S1-F04-006",
+      "feature": "S1-F04",
+      "title": "Create a room",
+      "persona": "Housing Manager",
+      "wbs": [
+        "1.08"
+      ],
+      "spec_path": "specs/004-housing/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row(s) cited in source_refs (committed 2026-11-21).",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.08,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "### 1.1 Create Room"
+        }
+      ]
+    },
+    {
+      "id": "US-S1-F04-007",
+      "feature": "S1-F04",
+      "title": "Update room information",
+      "persona": "Housing Manager",
+      "wbs": [
+        "1.08"
+      ],
+      "spec_path": "specs/004-housing/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row(s) cited in source_refs (committed 2026-11-21).",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.08,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "### 1.2 Update Room Information"
+        }
+      ]
+    },
+    {
+      "id": "US-S1-F04-008",
+      "feature": "S1-F04",
+      "title": "Change room status",
+      "persona": "Housing Manager",
+      "wbs": [
+        "1.08"
+      ],
+      "spec_path": "specs/004-housing/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row(s) cited in source_refs (committed 2026-11-21).",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.08,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "### 1.3 Change Room Status"
+        }
+      ]
+    },
+    {
+      "id": "US-S1-F04-009",
+      "feature": "S1-F04",
+      "title": "Housing processes deferred to Sprint 2",
+      "persona": "Housing Manager / Accommodation Staff",
+      "wbs": [
+        "1.08"
+      ],
+      "spec_path": "specs/004-housing/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row(s) cited in source_refs (committed 2026-11-21).",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.08,"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Q-11 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Q-15 |"
         }
       ]
     },
@@ -7873,6 +8431,1632 @@
       "reason": "Google linking is Sprint 2 (BQ-30)."
     },
     {
+      "id": "AC-S1-F04-001-01",
+      "story_id": "US-S1-F04-001",
+      "kind": "positive",
+      "given_when_then": "Given a Housing Manager, When a building is created with code, address and floor count > 0, Then it is Active; When the code equals a non-deleted building's code ignoring case, or the address is missing, or the floor count is ≤ 0, Then it is rejected.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/06-approval-record-s1-f04.md items S4-1 (\"A\") and S4-8 (\"Người duyệt: PO, ngày 21/11/2026\"), relayed 2026-11-21",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Q-08 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-06d |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-001-02",
+      "story_id": "US-S1-F04-001",
+      "kind": "boundary",
+      "given_when_then": "Given a building with rooms on floors 9 and 10, When its floor count is reduced to 9, Then it is rejected; When reduced to 10, Then it is saved and audited.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/06-approval-record-s1-f04.md items S4-1 (\"A\") and S4-8 (\"Người duyệt: PO, ngày 21/11/2026\"), relayed 2026-11-21",
+      "design_findings": [
+        "FND-40"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 4.4 Buildings and floors"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-001-03",
+      "story_id": "US-S1-F04-001",
+      "kind": "positive",
+      "given_when_then": "Given a building, When it is deactivated while any of its rooms is not Inactive Then it is rejected; When all rooms are Inactive Then it becomes Inactive; and When an Inactive building is reactivated Then it becomes Active and its rooms stay Inactive.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/06-approval-record-s1-f04.md items S4-1 (\"A\") and S4-8 (\"Người duyệt: PO, ngày 21/11/2026\"), relayed 2026-11-21",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-06b |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-06c |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-001-04",
+      "story_id": "US-S1-F04-001",
+      "kind": "positive",
+      "given_when_then": "Given a building that never had a room, When it is deleted Then it is soft-deleted, disappears from every query including load by id, its code can be reused and it cannot be restored; Given a building that has any room, When deletion is requested Then it is rejected.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/06-approval-record-s1-f04.md items S4-1 (\"A\") and S4-8 (\"Người duyệt: PO, ngày 21/11/2026\"), relayed 2026-11-21",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-12 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| PLAT-1 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-001-05",
+      "story_id": "US-S1-F04-001",
+      "kind": "security",
+      "given_when_then": "Given a System Administrator, Accommodation Staff, Finance Staff, Maintenance Staff or Student account without the Housing Manager role, When it creates, edits, deactivates, reactivates or deletes a building, Then 403 and nothing changes.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/06-approval-record-s1-f04.md items S4-1 (\"A\") and S4-8 (\"Người duyệt: PO, ngày 21/11/2026\"), relayed 2026-11-21",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Q-08 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-001-06",
+      "story_id": "US-S1-F04-001",
+      "kind": "concurrency",
+      "given_when_then": "Given room creation in a building, When the building is concurrently deleted, deactivated or has its floor count reduced, Then no room ends up in a deleted or Inactive building or above the floor count.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/06-approval-record-s1-f04.md items S4-1, S4-2 (\"A\": FND-28/29 handling approved) and S4-8 (\"Người duyệt: PO, ngày 21/11/2026\"), relayed 2026-11-21",
+      "design_findings": [
+        "FND-29"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/design/erd-v1.md",
+          "locator": "## 11 Concurrency and transaction protocol"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-001-07",
+      "story_id": "US-S1-F04-001",
+      "kind": "boundary",
+      "given_when_then": "Given building creation or edit, When the trimmed code has 21 characters or the address 501, Then 400 VALIDATION_FAILED naming the field and nothing is stored; 20 and 500 characters are accepted; a code with surrounding spaces is trimmed, so \" b1 \" conflicts with an existing \"B1\".",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/08-approval-record-s1-f04-analyze.md items A-1 (\"A\"), relayed 2026-11-21",
+      "design_findings": [
+        "ANALYZE-C1"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/design/erd-v1.md",
+          "locator": "| A-5 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-22e |"
+        },
+        {
+          "path": "backend/docs/conventions/api-specification.md",
+          "locator": "**Approved three-level validation (TD-018):**"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/08-approval-record-s1-f04-analyze.md",
+          "locator": "## Câu 1."
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-001-08",
+      "story_id": "US-S1-F04-001",
+      "kind": "negative",
+      "given_when_then": "Given a building edit, When the version is stale, Then 409 VERSION_CONFLICT and nothing changes; When a field is omitted, Then it stays unchanged; When code, address or floorCount is explicitly null, Then 400 and nothing changes.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/08-approval-record-s1-f04-analyze.md items A-1, A-2 (\"A\"), relayed 2026-11-21",
+      "design_findings": [
+        "ANALYZE-M1",
+        "ANALYZE-M2"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/design/erd-v1.md",
+          "locator": "`version` provides optimistic locking for single-row edit conflicts only."
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| D-2 |"
+        },
+        {
+          "path": "backend/docs/conventions/api-specification.md",
+          "locator": "patch/update semantics for omitted versus explicit-null values"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/08-approval-record-s1-f04-analyze.md",
+          "locator": "## Câu 1."
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-002-01",
+      "story_id": "US-S1-F04-002",
+      "kind": "positive",
+      "given_when_then": "Given a Housing Manager, When a room type is created with a unique name, positive integer capacity and positive integer rent, Then it is Active with a generated stable id, capacity version 1 and an initial rent effective on the creation business date (separate records), and the creation is audited.",
+      "status": "implemented",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RT-02",
+        "BR-RT-05",
+        "BR-RT-07",
+        "BR-RT-10",
+        "BR-RT-11",
+        "BR-RT-19",
+        "BR-RT-21",
+        "BR-RT-26"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/06-approval-record-s1-f04.md items S4-1 (\"A\") and S4-8 (\"Người duyệt: PO, ngày 21/11/2026\"), relayed 2026-11-21",
+      "design_findings": [
+        "FND-27"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-02 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-05 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-07 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-10 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-002-02",
+      "story_id": "US-S1-F04-002",
+      "kind": "negative",
+      "given_when_then": "Given a type named \"Standard\" exists (Active or Inactive), When a type named \"standard\" is created, Then it is rejected.",
+      "status": "implemented",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RT-25"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/06-approval-record-s1-f04.md items S4-1 (\"A\") and S4-8 (\"Người duyệt: PO, ngày 21/11/2026\"), relayed 2026-11-21",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-25 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-002-03",
+      "story_id": "US-S1-F04-002",
+      "kind": "boundary",
+      "given_when_then": "Given a creation request, When capacity or rent is 0, negative, non-integer (e.g. 4.5) or missing, or the name is missing, Then it is rejected and nothing is created.",
+      "status": "implemented",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RT-02",
+        "BR-RT-11",
+        "BR-RT-26"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/06-approval-record-s1-f04.md items S4-1 (\"A\") and S4-8 (\"Người duyệt: PO, ngày 21/11/2026\"), relayed 2026-11-21",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-02 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-11 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-26 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-002-04",
+      "story_id": "US-S1-F04-002",
+      "kind": "security",
+      "given_when_then": "Given a System Administrator or Accommodation Staff account (and likewise Finance, Maintenance, Student) without the Housing Manager role, When it creates a room type, Then 403 and nothing is created.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/06-approval-record-s1-f04.md items S4-1 (\"A\") and S4-8 (\"Người duyệt: PO, ngày 21/11/2026\"), relayed 2026-11-21",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| Create a room type |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-002-05",
+      "story_id": "US-S1-F04-002",
+      "kind": "boundary",
+      "given_when_then": "Given room-type creation, When the trimmed name has 201 characters, Then 400 VALIDATION_FAILED and nothing is created; 200 characters are accepted; a name with surrounding spaces is trimmed before the case-insensitive uniqueness check.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/08-approval-record-s1-f04-analyze.md items A-1 (\"A\"), relayed 2026-11-21",
+      "design_findings": [
+        "ANALYZE-C1"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/design/erd-v1.md",
+          "locator": "| A-5 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-22e |"
+        },
+        {
+          "path": "backend/docs/conventions/api-specification.md",
+          "locator": "**Approved three-level validation (TD-018):**"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/08-approval-record-s1-f04-analyze.md",
+          "locator": "## Câu 1."
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-003-01",
+      "story_id": "US-S1-F04-003",
+      "kind": "positive",
+      "given_when_then": "Given an Active or Inactive type, When its name or description is edited, Then it is saved without a new capacity version or rent change, and old and new values are audited.",
+      "status": "implemented",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RT-10",
+        "BR-RT-25",
+        "BR-RT-28",
+        "BR-RT-31"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/06-approval-record-s1-f04.md items S4-1 (\"A\") and S4-8 (\"Người duyệt: PO, ngày 21/11/2026\"), relayed 2026-11-21",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-10 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-25 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-28 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-31 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-003-02",
+      "story_id": "US-S1-F04-003",
+      "kind": "negative",
+      "given_when_then": "Given the edit-information operation, When capacity or rent is included, Then it is rejected (not silently ignored) and the user is directed to the capacity-revision or rent-scheduling operation.",
+      "status": "implemented",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RT-28"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/06-approval-record-s1-f04.md items S4-1 (\"A\") and S4-8 (\"Người duyệt: PO, ngày 21/11/2026\"), relayed 2026-11-21",
+      "design_findings": [
+        "FND-42"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| Attempt to edit capacity or rent in this process |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-28 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-003-03",
+      "story_id": "US-S1-F04-003",
+      "kind": "security",
+      "given_when_then": "Given a System Administrator or Accommodation Staff account (and likewise Finance, Maintenance, Student) without the Housing Manager role, When it edits a type's name or description, Then 403 and nothing changes.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/06-approval-record-s1-f04.md items S4-1 (\"A\") and S4-8 (\"Người duyệt: PO, ngày 21/11/2026\"), relayed 2026-11-21",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| Edit room-type name or description |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "Only Housing Managers may perform the following room-type management processes."
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-003-04",
+      "story_id": "US-S1-F04-003",
+      "kind": "negative",
+      "given_when_then": "Given a room-type edit, When the version is stale, Then 409 VERSION_CONFLICT; When a field is omitted, Then it stays unchanged; When name is explicitly null, Then 400; When description is explicitly null, Then the description is cleared (it is optional).",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/08-approval-record-s1-f04-analyze.md items A-1, A-2 (\"A\"), relayed 2026-11-21",
+      "design_findings": [
+        "ANALYZE-M1",
+        "ANALYZE-M2"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/design/erd-v1.md",
+          "locator": "`version` provides optimistic locking for single-row edit conflicts only."
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| D-2 |"
+        },
+        {
+          "path": "backend/docs/conventions/api-specification.md",
+          "locator": "patch/update semantics for omitted versus explicit-null values"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/08-approval-record-s1-f04-analyze.md",
+          "locator": "## Câu 1."
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-004-01",
+      "story_id": "US-S1-F04-004",
+      "kind": "positive",
+      "given_when_then": "Given a type not referenced by any current or pending room association, When its capacity is revised to a new positive value, Then the next immutable version is created immediately, earlier versions are unchanged and an Inactive type stays Inactive.",
+      "status": "implemented",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RT-18",
+        "BR-RT-19",
+        "BR-RT-29",
+        "BR-RT-30"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/06-approval-record-s1-f04.md items S4-1 (\"A\") and S4-8 (\"Người duyệt: PO, ngày 21/11/2026\"), relayed 2026-11-21",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-18 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-19 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-29 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-30 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-004-02",
+      "story_id": "US-S1-F04-004",
+      "kind": "negative",
+      "given_when_then": "Given a type referenced by any room, When its capacity revision is requested, Then it is rejected.",
+      "status": "implemented",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RT-18"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/06-approval-record-s1-f04.md items S4-1 (\"A\") and S4-8 (\"Người duyệt: PO, ngày 21/11/2026\"), relayed 2026-11-21",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-18 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-004-03",
+      "story_id": "US-S1-F04-004",
+      "kind": "boundary",
+      "given_when_then": "Given a type with capacity 4, When a revision to 4 is requested, Then no new version is created.",
+      "status": "implemented",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RT-18"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/06-approval-record-s1-f04.md items S4-1 (\"A\") and S4-8 (\"Người duyệt: PO, ngày 21/11/2026\"), relayed 2026-11-21",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| Requested capacity unchanged |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-18 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-004-04",
+      "story_id": "US-S1-F04-004",
+      "kind": "concurrency",
+      "given_when_then": "Given a type with version 1 and no rooms, When a capacity revision and a room creation using the type run concurrently, Then either the revision is rejected or the new room uses version 2; never a room on a superseded version.",
+      "status": "implemented",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RT-18",
+        "BR-RT-19"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/06-approval-record-s1-f04.md items S4-1, S4-2 (\"A\": FND-28/29 handling approved) and S4-8 (\"Người duyệt: PO, ngày 21/11/2026\"), relayed 2026-11-21",
+      "design_findings": [
+        "FND-28"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/design/erd-v1.md",
+          "locator": "## 11 Concurrency and transaction protocol"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-18 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-19 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-004-05",
+      "story_id": "US-S1-F04-004",
+      "kind": "security",
+      "given_when_then": "Given a System Administrator or Accommodation Staff account (and likewise Finance, Maintenance, Student) without the Housing Manager role, When it revises a type's capacity, Then 403 and no version is created.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/06-approval-record-s1-f04.md items S4-1 (\"A\") and S4-8 (\"Người duyệt: PO, ngày 21/11/2026\"), relayed 2026-11-21",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| Revise room-type capacity when eligible |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-005-01",
+      "story_id": "US-S1-F04-005",
+      "kind": "positive",
+      "given_when_then": "Given an Active type used by a room with an ALLOCATED fixture reservation, When the type is deactivated, Then the room keeps its association and status, the reservation is unchanged, and the type can no longer be chosen for a new room.",
+      "status": "implemented",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RT-21",
+        "BR-RT-22",
+        "BR-RT-34"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/06-approval-record-s1-f04.md items S4-1 (\"A\") and S4-8 (\"Người duyệt: PO, ngày 21/11/2026\"), relayed 2026-11-21",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-21 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-22 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-34 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-005-02",
+      "story_id": "US-S1-F04-005",
+      "kind": "negative",
+      "given_when_then": "Given a type that is the target of a pending incoming association (fixture row with a future effective_from), When deactivation is requested, Then it is rejected and the rejection is audited even though the transaction rolls back.",
+      "status": "implemented",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RT-23",
+        "BR-RT-10"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/06-approval-record-s1-f04.md items S4-1 (\"A\") and S4-8 (\"Người duyệt: PO, ngày 21/11/2026\"), relayed 2026-11-21",
+      "design_findings": [
+        "FND-39"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-23 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-10 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-005-03",
+      "story_id": "US-S1-F04-005",
+      "kind": "positive",
+      "given_when_then": "Given an Inactive type, When it is reactivated, Then it becomes Active without a separate approval step.",
+      "status": "implemented",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RT-21"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/06-approval-record-s1-f04.md items S4-1 (\"A\") and S4-8 (\"Người duyệt: PO, ngày 21/11/2026\"), relayed 2026-11-21",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-21 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-005-04",
+      "story_id": "US-S1-F04-005",
+      "kind": "boundary",
+      "given_when_then": "Given a type already in the requested status, When the same status is requested, Then nothing changes.",
+      "status": "implemented",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RT-21"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/06-approval-record-s1-f04.md items S4-1 (\"A\") and S4-8 (\"Người duyệt: PO, ngày 21/11/2026\"), relayed 2026-11-21",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| Room already in requested type status |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-21 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-005-05",
+      "story_id": "US-S1-F04-005",
+      "kind": "negative",
+      "given_when_then": "Given the API, When it is inspected, Then no operation deletes a room type, even an unused one.",
+      "status": "implemented",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RT-27"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/06-approval-record-s1-f04.md items S4-1 (\"A\") and S4-8 (\"Người duyệt: PO, ngày 21/11/2026\"), relayed 2026-11-21",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-27 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-005-06",
+      "story_id": "US-S1-F04-005",
+      "kind": "security",
+      "given_when_then": "Given a System Administrator or Accommodation Staff account (and likewise Finance, Maintenance, Student) without the Housing Manager role, When it deactivates or reactivates a type, Then 403 and nothing changes.",
+      "status": "implemented",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RT-21"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/06-approval-record-s1-f04.md items S4-1 (\"A\") and S4-8 (\"Người duyệt: PO, ngày 21/11/2026\"), relayed 2026-11-21",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-21 |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| Deactivate or reactivate a room type |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-006-01",
+      "story_id": "US-S1-F04-006",
+      "kind": "positive",
+      "given_when_then": "Given an Active building with floor count 5 and an Active room type, When a room is created on floor \"3\" with a new room number, Then it is Available, associated with the type's latest capacity version effective on the creation business date, its capacity and rent are resolvable today from that version and the type's applicable rent, and the creation is audited.",
+      "status": "implemented",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-02",
+        "BR-RM-03",
+        "BR-RM-38",
+        "BR-RM-39",
+        "BR-RT-19"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/06-approval-record-s1-f04.md items S4-1 (\"A\") and S4-8 (\"Người duyệt: PO, ngày 21/11/2026\"), relayed 2026-11-21",
+      "design_findings": [
+        "FND-27"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-02 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-03 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-38 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-39 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-006-02",
+      "story_id": "US-S1-F04-006",
+      "kind": "negative",
+      "given_when_then": "Given room A101 exists in building B1, When A101 is created again in B1 Then it is rejected; When A101 is created in B2 Then it is accepted.",
+      "status": "implemented",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-03"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/06-approval-record-s1-f04.md items S4-1 (\"A\") and S4-8 (\"Người duyệt: PO, ngày 21/11/2026\"), relayed 2026-11-21",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-03 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-006-03",
+      "story_id": "US-S1-F04-006",
+      "kind": "negative",
+      "given_when_then": "Given room A101 exists in building B1, When a101 is created in B1, Then it is rejected (case-insensitive uniqueness).",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [
+        "BR-RM-03"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/06-approval-record-s1-f04.md items S4-1 (\"A\") and S4-8 (\"Người duyệt: PO, ngày 21/11/2026\"), relayed 2026-11-21",
+      "design_findings": [
+        "FND-34"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/design/erd-v1.md",
+          "locator": "## 10 Assumptions for team review"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-03 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-22b |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-006-04",
+      "story_id": "US-S1-F04-006",
+      "kind": "negative",
+      "given_when_then": "Given a room creation or update payload that includes a capacity, bed-count or rent value, When it is submitted, Then it is rejected with 400 and nothing is stored.",
+      "status": "implemented",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-39",
+        "BR-RM-47",
+        "BR-RT-09",
+        "BR-RT-11"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/06-approval-record-s1-f04.md items S4-1 (\"A\") and S4-8 (\"Người duyệt: PO, ngày 21/11/2026\"), relayed 2026-11-21",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-39 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-47 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-09 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-11 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-006-05",
+      "story_id": "US-S1-F04-006",
+      "kind": "negative",
+      "given_when_then": "Given an Inactive or nonexistent room type, When a room is created with it, Then it is rejected.",
+      "status": "implemented",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-52",
+        "BR-RT-34"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/06-approval-record-s1-f04.md items S4-1 (\"A\") and S4-8 (\"Người duyệt: PO, ngày 21/11/2026\"), relayed 2026-11-21",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-52 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-34 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-006-06",
+      "story_id": "US-S1-F04-006",
+      "kind": "negative",
+      "given_when_then": "Given building B1 with floor count 3 and B2 with floor count 10, When a room is created in B1 on floor \"8\" (valid only for B2), \"0\", \"4\", \"01\" or \"Hầm\", or in an Inactive or deleted building, Then it is rejected.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [
+        "BR-RM-02"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/06-approval-record-s1-f04.md items S4-1 (\"A\") and S4-8 (\"Người duyệt: PO, ngày 21/11/2026\"), relayed 2026-11-21",
+      "design_findings": [
+        "FND-40"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-13 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-02 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-006-07",
+      "story_id": "US-S1-F04-006",
+      "kind": "security",
+      "given_when_then": "Given a System Administrator or Accommodation Staff account (and likewise Finance, Maintenance, Student) without the Housing Manager role, When it creates a room, Then 403 and nothing is created; Given an account holding both System Administrator and Housing Manager, When it creates a valid room, Then it succeeds.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/06-approval-record-s1-f04.md items S4-1 (\"A\") and S4-8 (\"Người duyệt: PO, ngày 21/11/2026\"), relayed 2026-11-21",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| Create a room |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "System Administrator does not automatically inherit housing or accommodation privileges."
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-006-08",
+      "story_id": "US-S1-F04-006",
+      "kind": "negative",
+      "given_when_then": "Given the migrated database, When the room table is inspected, Then it has no capacity, bed-count or rent column; and Given a room of type T, When its capacity and rent are read, Then they equal T's current capacity version and T's applicable rent.",
+      "status": "implemented",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-39",
+        "BR-RT-09",
+        "BR-RT-11"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/06-approval-record-s1-f04.md items S4-1 (\"A\") and S4-8 (\"Người duyệt: PO, ngày 21/11/2026\"), relayed 2026-11-21",
+      "design_findings": [
+        "FND-01"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-39 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-09 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-11 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-006-09",
+      "story_id": "US-S1-F04-006",
+      "kind": "boundary",
+      "given_when_then": "Given room creation, When the trimmed room number has 21 characters or the floor text 21, Then 400 VALIDATION_FAILED and nothing is created; a 20-character room number is accepted; a room number with surrounding spaces is trimmed, so \" a101 \" conflicts with an existing \"A101\" in the same building.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/08-approval-record-s1-f04-analyze.md items A-1 (\"A\"), relayed 2026-11-21",
+      "design_findings": [
+        "ANALYZE-C1"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/design/erd-v1.md",
+          "locator": "| A-5 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-22e |"
+        },
+        {
+          "path": "backend/docs/conventions/api-specification.md",
+          "locator": "**Approved three-level validation (TD-018):**"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/08-approval-record-s1-f04-analyze.md",
+          "locator": "## Câu 1."
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-007-01",
+      "story_id": "US-S1-F04-007",
+      "kind": "positive",
+      "given_when_then": "Given a room, When its room number is changed to one unused in its building, Then it is saved and old and new values are audited.",
+      "status": "implemented",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-03",
+        "BR-RM-38"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/06-approval-record-s1-f04.md items S4-1 (\"A\") and S4-8 (\"Người duyệt: PO, ngày 21/11/2026\"), relayed 2026-11-21",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-03 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-38 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-007-02",
+      "story_id": "US-S1-F04-007",
+      "kind": "negative",
+      "given_when_then": "Given a room, When a request changes its building or floor, Then the request is rejected (not silently ignored) and nothing changes.",
+      "status": "implemented",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-35"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/06-approval-record-s1-f04.md items S4-1 (\"A\") and S4-8 (\"Người duyệt: PO, ngày 21/11/2026\"), relayed 2026-11-21",
+      "design_findings": [
+        "FND-42"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| Housing Manager attempts to change the building or floor |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-35 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-007-03",
+      "story_id": "US-S1-F04-007",
+      "kind": "negative",
+      "given_when_then": "Given a room, When a metadata update tries to set capacity, rent, room type or operational status, Then it is rejected.",
+      "status": "implemented",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-39",
+        "BR-RM-42"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/06-approval-record-s1-f04.md items S4-1 (\"A\") and S4-8 (\"Người duyệt: PO, ngày 21/11/2026\"), relayed 2026-11-21",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-39 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-42 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-007-04",
+      "story_id": "US-S1-F04-007",
+      "kind": "security",
+      "given_when_then": "Given a System Administrator or Accommodation Staff account (and likewise Finance, Maintenance, Student) without the Housing Manager role, When it updates a room's information, Then 403 and nothing changes.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/06-approval-record-s1-f04.md items S4-1 (\"A\") and S4-8 (\"Người duyệt: PO, ngày 21/11/2026\"), relayed 2026-11-21",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| Update room physical metadata |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-007-05",
+      "story_id": "US-S1-F04-007",
+      "kind": "negative",
+      "given_when_then": "Given a room update, When the version is stale, Then 409 VERSION_CONFLICT and nothing changes; When roomNumber is explicitly null or longer than 20 characters after trimming, Then 400.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/08-approval-record-s1-f04-analyze.md items A-1, A-2 (\"A\"), relayed 2026-11-21",
+      "design_findings": [
+        "ANALYZE-M1",
+        "ANALYZE-M2"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/design/erd-v1.md",
+          "locator": "`version` provides optimistic locking for single-row edit conflicts only."
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| D-2 |"
+        },
+        {
+          "path": "backend/docs/conventions/api-specification.md",
+          "locator": "patch/update semantics for omitted versus explicit-null values"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/08-approval-record-s1-f04-analyze.md",
+          "locator": "## Câu 1."
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-008-01",
+      "story_id": "US-S1-F04-008",
+      "kind": "positive",
+      "given_when_then": "Given an Available room with a CHECKED_IN fixture reservation, When it is set to UnderMaintenance, Then the change is saved and audited and the reservation is unchanged.",
+      "status": "implemented",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-08",
+        "BR-RM-09",
+        "BR-RM-38"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/06-approval-record-s1-f04.md items S4-1 (\"A\") and S4-8 (\"Người duyệt: PO, ngày 21/11/2026\"), relayed 2026-11-21",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-08 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-09 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-38 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-008-02",
+      "story_id": "US-S1-F04-008",
+      "kind": "negative",
+      "given_when_then": "Given an Available room whose only reservation is ALLOCATED starting next semester, or an UnderMaintenance room with a current CHECKED_IN reservation (fixtures), When it is set to Inactive Then it is rejected; Given an Available or UnderMaintenance room with no current or future ALLOCATED or CHECKED_IN reservation, When it is set to Inactive Then it succeeds. The guard follows BR-RM-06 (current or future reservations), not the dashboard query.",
+      "status": "implemented",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-06",
+        "BR-RM-49"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/06-approval-record-s1-f04.md items S4-1, S4-7 (\"B\": follow BR-RM-06) and S4-8 (\"Người duyệt: PO, ngày 21/11/2026\"), relayed 2026-11-21",
+      "design_findings": [
+        "FND-30"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/design/erd-v1.md",
+          "locator": "## 8 Derived values"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-06 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-49 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| S4-7 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-008-03",
+      "story_id": "US-S1-F04-008",
+      "kind": "negative",
+      "given_when_then": "Given an UnderMaintenance or Inactive room, When it is set to Available in Sprint 1, Then it is rejected (no maintenance-completion data yet).",
+      "status": "implemented",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-50",
+        "BR-RM-51"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/06-approval-record-s1-f04.md items S4-1 (\"A\") and S4-8 (\"Người duyệt: PO, ngày 21/11/2026\"), relayed 2026-11-21",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-05 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-50 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-51 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-008-04",
+      "story_id": "US-S1-F04-008",
+      "kind": "positive",
+      "given_when_then": "Given an Inactive room in an Active building, When it is set to UnderMaintenance, Then the change is saved. Given an Inactive room in an Inactive building, When any transition out of Inactive is requested, Then it is rejected and the room stays Inactive. The building check runs under the building lock.",
+      "status": "implemented",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-38"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/06-approval-record-s1-f04.md items S4-1, S4-2 (\"A\": FND-28/29 handling approved) and S4-8 (\"Người duyệt: PO, ngày 21/11/2026\"), relayed 2026-11-21",
+      "design_findings": [
+        "FND-29"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| Inactive | UnderMaintenance | Yes | None. |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-38 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-18 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-008-05",
+      "story_id": "US-S1-F04-008",
+      "kind": "boundary",
+      "given_when_then": "Given a room already in the requested status, When the same status is requested, Then the user is informed, nothing changes and no audit row is written.",
+      "status": "implemented",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-38"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/06-approval-record-s1-f04.md items S4-1 (\"A\") and S4-8 (\"Người duyệt: PO, ngày 21/11/2026\"), relayed 2026-11-21",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| Room already has the requested status |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-38 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-008-06",
+      "story_id": "US-S1-F04-008",
+      "kind": "security",
+      "given_when_then": "Given a Maintenance Staff, System Administrator or Accommodation Staff account (and likewise Finance, Student) without the Housing Manager role, When it changes a room's status, Then 403 and nothing changes.",
+      "status": "implemented",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-23"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/06-approval-record-s1-f04.md items S4-1 (\"A\") and S4-8 (\"Người duyệt: PO, ngày 21/11/2026\"), relayed 2026-11-21",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-23 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-008-07",
+      "story_id": "US-S1-F04-008",
+      "kind": "negative",
+      "given_when_then": "Given the API, When it is inspected, Then no operation permanently deletes a room (no DELETE on rooms), and an Inactive room and its history stay readable.",
+      "status": "implemented",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-13",
+        "BR-RM-15"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/06-approval-record-s1-f04.md items S4-1 (\"A\") and S4-8 (\"Người duyệt: PO, ngày 21/11/2026\"), relayed 2026-11-21",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-13 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-15 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-008-08",
+      "story_id": "US-S1-F04-008",
+      "kind": "positive",
+      "given_when_then": "Given an Available room of capacity 2 with two ALLOCATED or CHECKED_IN fixture reservations covering today, When its status is read or any Sprint 1 operation runs, Then it stays Available; full reservation never changes the operational status.",
+      "status": "implemented",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-01",
+        "BR-RM-40"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/06-approval-record-s1-f04.md items S4-1 (\"A\") and S4-8 (\"Người duyệt: PO, ngày 21/11/2026\"), relayed 2026-11-21",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "A room remains Available even when every bed is reserved."
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "Room status is distinct from occupancy"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-01 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-40 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-008-09",
+      "story_id": "US-S1-F04-008",
+      "kind": "negative",
+      "given_when_then": "Given a status change request, When the target value is not Available, UnderMaintenance or Inactive, Then it is rejected with 400 and nothing changes. Basis TECHNICAL: input validation (APISPEC TD-018); no BR covers malformed input.",
+      "status": "implemented",
+      "basis": "TECHNICAL",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/06-approval-record-s1-f04.md items S4-1 (\"A\") and S4-8 (\"Người duyệt: PO, ngày 21/11/2026\"), relayed 2026-11-21",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/conventions/api-specification.md",
+          "locator": "**Approved three-level validation (TD-018):**"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "#### Room statuses"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-008-10",
+      "story_id": "US-S1-F04-008",
+      "kind": "boundary",
+      "given_when_then": "Given an Available room whose only reservation is an ALLOCATED fixture row whose expected end date is before today (a no-show, never checked in), When it is set to Inactive, Then it succeeds: a reservation that is neither current nor future does not block.",
+      "status": "implemented",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-06",
+        "BR-RM-49"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/06-approval-record-s1-f04.md items S4-1, S4-7 (\"B\": follow BR-RM-06) and S4-8 (\"Người duyệt: PO, ngày 21/11/2026\"), relayed 2026-11-21",
+      "design_findings": [
+        "FND-30"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-06 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-49 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| S4-7 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/06-approval-record-s1-f04.md",
+          "locator": "## Câu 7."
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-008-11",
+      "story_id": "US-S1-F04-008",
+      "kind": "boundary",
+      "given_when_then": "Given a room with a CHECKED_IN fixture row whose expected end date is before today and which was never checked out, When the room is set to Inactive, Then it is rejected: the student stays a current resident until checkout is recorded. Confirmed by the BA (S4-9).",
+      "status": "implemented",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-06",
+        "BR-RM-49"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/01-ba-decisions.md §2.9 item S4-9 (\"BA đồng ý AC-008-11\", relayed 2026-11-21)",
+      "design_findings": [
+        "FND-30"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-06 |"
+        },
+        {
+          "path": "backend/docs/ba/HUST_Dormitory_Management_Project_Charter_v0.4.md",
+          "locator": "Checkout must be recorded before the assignment is considered terminated."
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| S4-7 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| S4-9 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-009-01",
+      "story_id": "US-S1-F04-009",
+      "kind": "deferred",
+      "given_when_then": "Given an Active type, When a rent change is scheduled, Then PR-RT-01 applies (one immutable pending change, effective after the latest billed month, generated obligations untouched).",
+      "status": "deferred",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RT-01",
+        "BR-RT-03",
+        "BR-RT-04",
+        "BR-RT-06",
+        "BR-RT-14",
+        "BR-RT-15",
+        "BR-RT-16",
+        "BR-RT-17",
+        "BR-RT-20",
+        "BR-RT-24",
+        "BR-RT-32",
+        "BR-RT-33"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "### 2.4 Schedule Room Type Rent Price Change"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-01 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-03 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-06 |"
+        }
+      ],
+      "reason": "Moved to Sprint 2 with payment obligations (Q-11)."
+    },
+    {
+      "id": "AC-S1-F04-009-02",
+      "story_id": "US-S1-F04-009",
+      "kind": "deferred",
+      "given_when_then": "Given a room, When a reassignment to another type is scheduled, Then PR-RM-05 applies (one immutable pending reassignment, capacity validated for all overlapping reservations, billing protected).",
+      "status": "deferred",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-42",
+        "BR-RM-43",
+        "BR-RM-44",
+        "BR-RM-45",
+        "BR-RM-46",
+        "BR-RM-47",
+        "BR-RM-53",
+        "BR-RM-54",
+        "BR-RM-55",
+        "BR-RM-56"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "### 1.4 Schedule Room Type Reassignment"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-42 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-43 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-44 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-45 |"
+        }
+      ],
+      "reason": "Moved to Sprint 2 with payment obligations (Q-11)."
+    },
+    {
+      "id": "AC-S1-F04-009-03",
+      "story_id": "US-S1-F04-009",
+      "kind": "deferred",
+      "given_when_then": "Given an approved application, When a student is allocated, checked in or checked out, Then capacity over overlapping periods, room and type eligibility (UnderMaintenance accepts no new allocation) and the per-student non-overlap rule apply.",
+      "status": "deferred",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-01",
+        "BR-RM-05",
+        "BR-RM-40",
+        "BR-RM-52"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/HUST_Dormitory_Management_Project_Charter_v0.4.md",
+          "locator": "A student cannot have overlapping Allocated or CheckedIn room assignments for the same period."
+        },
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "one active bed per student enforced by DB constraint"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-11 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-01 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-05 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-40 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-52 |"
+        }
+      ],
+      "reason": "Allocation, check-in and checkout are Sprint 2 (Q-15, BQ-11)."
+    },
+    {
+      "id": "AC-S1-F04-009-04",
+      "story_id": "US-S1-F04-009",
+      "kind": "deferred",
+      "given_when_then": "Given type T with generated obligations for months 3 and 5 but not 4, When a rent change is requested in month 2, Then it takes effect on day 1 of month 6 and the paid and unpaid month-3 and month-5 obligations are unchanged.",
+      "status": "deferred",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RT-03",
+        "BR-RT-15",
+        "BR-RT-16",
+        "BR-RT-32"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "A gap in generated months cannot be used to make the change earlier than a later already-billed month."
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-32 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Q-11 |"
+        }
+      ],
+      "reason": "Sprint 2: no payment obligation exists in Sprint 1 (Q-11)."
+    },
+    {
+      "id": "AC-S1-F04-009-05",
+      "story_id": "US-S1-F04-009",
+      "kind": "deferred",
+      "given_when_then": "Given room R with generated obligations for months 3 and 5 but not 4, When a reassignment is requested in month 2, Then it takes effect on day 1 of month 6, even if both types have equal rents.",
+      "status": "deferred",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-44",
+        "BR-RM-45",
+        "BR-RM-46",
+        "BR-RM-55"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-55 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-44 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Q-11 |"
+        }
+      ],
+      "reason": "Sprint 2 with payment obligations (Q-11)."
+    },
+    {
+      "id": "AC-S1-F04-009-06",
+      "story_id": "US-S1-F04-009",
+      "kind": "deferred",
+      "given_when_then": "Given room R associated with type T version 1 until a reassignment took effect, When R's capacity at a date before the reassignment is computed, Then the historical version is used and the earlier association is unchanged.",
+      "status": "deferred",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-56",
+        "BR-RT-19"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-56 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-19 |"
+        }
+      ],
+      "reason": "Sprint 2: only a reassignment (PR-RM-05) can create a second association for a room."
+    },
+    {
+      "id": "AC-S1-F04-009-07",
+      "story_id": "US-S1-F04-009",
+      "kind": "deferred",
+      "given_when_then": "Given a pending rent change for type T (or a pending reassignment for room R), When a second change is submitted, including one equal to the current value, Then it is rejected; the pending schedule cannot be edited, replaced or cancelled.",
+      "status": "deferred",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RT-17",
+        "BR-RM-54"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-17 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-54 |"
+        },
+        {
+          "path": "backend/docs/ba/README.md",
+          "locator": "### Approved reconciliation"
+        }
+      ],
+      "reason": "Sprint 2 (Q-11)."
+    },
+    {
       "id": "AC-S1-F03-001-01",
       "story_id": "US-S1-F03-001",
       "kind": "positive",
@@ -10750,6 +12934,741 @@
         "AC-S1-F02-005-07"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-001",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/housing/RoomReservationProbeAdapter.java",
+      "symbol": "RoomReservationProbeAdapter#hasBlockingReservation",
+      "ac_ids": [
+        "AC-S1-F04-008-02"
+      ],
+      "br_ids": [
+        "BR-RM-06",
+        "BR-RM-49"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-002",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/housing/RoomReservationProbeAdapter.java",
+      "symbol": "RoomReservationProbeAdapter#hasBlockingReservation",
+      "ac_ids": [
+        "AC-S1-F04-008-10"
+      ],
+      "br_ids": [
+        "BR-RM-06",
+        "BR-RM-49"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-003",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/housing/RoomReservationProbeAdapter.java",
+      "symbol": "RoomReservationProbeAdapter#hasBlockingReservation",
+      "ac_ids": [
+        "AC-S1-F04-008-11"
+      ],
+      "br_ids": [
+        "BR-RM-06",
+        "BR-RM-49"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-004",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageBuildings.java",
+      "symbol": "ManageBuildings#create",
+      "ac_ids": [
+        "AC-S1-F04-001-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-005",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageBuildings.java",
+      "symbol": "ManageBuildings#create",
+      "ac_ids": [
+        "AC-S1-F04-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-006",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageBuildings.java",
+      "symbol": "ManageBuildings#create",
+      "ac_ids": [
+        "AC-S1-F04-001-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-007",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageBuildings.java",
+      "symbol": "ManageBuildings#edit",
+      "ac_ids": [
+        "AC-S1-F04-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-008",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageBuildings.java",
+      "symbol": "ManageBuildings#edit",
+      "ac_ids": [
+        "AC-S1-F04-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-009",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageBuildings.java",
+      "symbol": "ManageBuildings#edit",
+      "ac_ids": [
+        "AC-S1-F04-001-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-010",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageBuildings.java",
+      "symbol": "ManageBuildings#edit",
+      "ac_ids": [
+        "AC-S1-F04-001-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-011",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageBuildings.java",
+      "symbol": "ManageBuildings#deactivate",
+      "ac_ids": [
+        "AC-S1-F04-001-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-012",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageBuildings.java",
+      "symbol": "ManageBuildings#deactivate",
+      "ac_ids": [
+        "AC-S1-F04-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-013",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageBuildings.java",
+      "symbol": "ManageBuildings#deactivate",
+      "ac_ids": [
+        "AC-S1-F04-001-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-014",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageBuildings.java",
+      "symbol": "ManageBuildings#reactivate",
+      "ac_ids": [
+        "AC-S1-F04-001-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-015",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageBuildings.java",
+      "symbol": "ManageBuildings#reactivate",
+      "ac_ids": [
+        "AC-S1-F04-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-016",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageBuildings.java",
+      "symbol": "ManageBuildings#delete",
+      "ac_ids": [
+        "AC-S1-F04-001-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-017",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageBuildings.java",
+      "symbol": "ManageBuildings#delete",
+      "ac_ids": [
+        "AC-S1-F04-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-018",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageBuildings.java",
+      "symbol": "ManageBuildings#delete",
+      "ac_ids": [
+        "AC-S1-F04-001-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-019",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
+      "symbol": "ManageRooms#create",
+      "ac_ids": [
+        "AC-S1-F04-006-01"
+      ],
+      "br_ids": [
+        "BR-RM-02",
+        "BR-RM-03",
+        "BR-RM-38",
+        "BR-RM-39",
+        "BR-RT-19"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-020",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
+      "symbol": "ManageRooms#create",
+      "ac_ids": [
+        "AC-S1-F04-006-02"
+      ],
+      "br_ids": [
+        "BR-RM-03"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-021",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
+      "symbol": "ManageRooms#create",
+      "ac_ids": [
+        "AC-S1-F04-006-03"
+      ],
+      "br_ids": [
+        "BR-RM-03"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-022",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
+      "symbol": "ManageRooms#create",
+      "ac_ids": [
+        "AC-S1-F04-006-05"
+      ],
+      "br_ids": [
+        "BR-RM-52",
+        "BR-RT-34"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-023",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
+      "symbol": "ManageRooms#create",
+      "ac_ids": [
+        "AC-S1-F04-006-06"
+      ],
+      "br_ids": [
+        "BR-RM-02"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-024",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
+      "symbol": "ManageRooms#create",
+      "ac_ids": [
+        "AC-S1-F04-001-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-025",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
+      "symbol": "ManageRooms#create",
+      "ac_ids": [
+        "AC-S1-F04-006-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-026",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
+      "symbol": "ManageRooms#create",
+      "ac_ids": [
+        "AC-S1-F04-006-09"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-027",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
+      "symbol": "ManageRooms#update",
+      "ac_ids": [
+        "AC-S1-F04-007-01"
+      ],
+      "br_ids": [
+        "BR-RM-03",
+        "BR-RM-38"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-028",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
+      "symbol": "ManageRooms#update",
+      "ac_ids": [
+        "AC-S1-F04-007-02"
+      ],
+      "br_ids": [
+        "BR-RM-35"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-029",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
+      "symbol": "ManageRooms#update",
+      "ac_ids": [
+        "AC-S1-F04-007-03"
+      ],
+      "br_ids": [
+        "BR-RM-39",
+        "BR-RM-42"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-030",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
+      "symbol": "ManageRooms#update",
+      "ac_ids": [
+        "AC-S1-F04-007-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-031",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
+      "symbol": "ManageRooms#update",
+      "ac_ids": [
+        "AC-S1-F04-007-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-032",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
+      "symbol": "ManageRooms#changeStatus",
+      "ac_ids": [
+        "AC-S1-F04-008-01"
+      ],
+      "br_ids": [
+        "BR-RM-08",
+        "BR-RM-09",
+        "BR-RM-38"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-033",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
+      "symbol": "ManageRooms#changeStatus",
+      "ac_ids": [
+        "AC-S1-F04-008-02"
+      ],
+      "br_ids": [
+        "BR-RM-06",
+        "BR-RM-49"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-034",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
+      "symbol": "ManageRooms#changeStatus",
+      "ac_ids": [
+        "AC-S1-F04-008-03"
+      ],
+      "br_ids": [
+        "BR-RM-50",
+        "BR-RM-51"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-035",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
+      "symbol": "ManageRooms#changeStatus",
+      "ac_ids": [
+        "AC-S1-F04-008-04"
+      ],
+      "br_ids": [
+        "BR-RM-38"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-036",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
+      "symbol": "ManageRooms#changeStatus",
+      "ac_ids": [
+        "AC-S1-F04-008-05"
+      ],
+      "br_ids": [
+        "BR-RM-38"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-037",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
+      "symbol": "ManageRooms#changeStatus",
+      "ac_ids": [
+        "AC-S1-F04-008-08"
+      ],
+      "br_ids": [
+        "BR-RM-01",
+        "BR-RM-40"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-038",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
+      "symbol": "ManageRooms#changeStatus",
+      "ac_ids": [
+        "AC-S1-F04-008-10"
+      ],
+      "br_ids": [
+        "BR-RM-06",
+        "BR-RM-49"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-039",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
+      "symbol": "ManageRooms#changeStatus",
+      "ac_ids": [
+        "AC-S1-F04-008-11"
+      ],
+      "br_ids": [
+        "BR-RM-06",
+        "BR-RM-49"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-040",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
+      "symbol": "ManageRoomTypes#create",
+      "ac_ids": [
+        "AC-S1-F04-002-01"
+      ],
+      "br_ids": [
+        "BR-RT-02",
+        "BR-RT-05",
+        "BR-RT-07",
+        "BR-RT-10",
+        "BR-RT-11",
+        "BR-RT-19"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-041",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
+      "symbol": "ManageRoomTypes#create",
+      "ac_ids": [
+        "AC-S1-F04-002-01"
+      ],
+      "br_ids": [
+        "BR-RT-21",
+        "BR-RT-26"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-042",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
+      "symbol": "ManageRoomTypes#create",
+      "ac_ids": [
+        "AC-S1-F04-002-02"
+      ],
+      "br_ids": [
+        "BR-RT-25"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-043",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
+      "symbol": "ManageRoomTypes#create",
+      "ac_ids": [
+        "AC-S1-F04-002-03"
+      ],
+      "br_ids": [
+        "BR-RT-02",
+        "BR-RT-11",
+        "BR-RT-26"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-044",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
+      "symbol": "ManageRoomTypes#create",
+      "ac_ids": [
+        "AC-S1-F04-002-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-045",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
+      "symbol": "ManageRoomTypes#create",
+      "ac_ids": [
+        "AC-S1-F04-002-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-046",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
+      "symbol": "ManageRoomTypes#edit",
+      "ac_ids": [
+        "AC-S1-F04-003-01"
+      ],
+      "br_ids": [
+        "BR-RT-10",
+        "BR-RT-25",
+        "BR-RT-28",
+        "BR-RT-31"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-047",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
+      "symbol": "ManageRoomTypes#edit",
+      "ac_ids": [
+        "AC-S1-F04-003-02"
+      ],
+      "br_ids": [
+        "BR-RT-28"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-048",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
+      "symbol": "ManageRoomTypes#edit",
+      "ac_ids": [
+        "AC-S1-F04-003-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-049",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
+      "symbol": "ManageRoomTypes#edit",
+      "ac_ids": [
+        "AC-S1-F04-003-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-050",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
+      "symbol": "ManageRoomTypes#reviseCapacity",
+      "ac_ids": [
+        "AC-S1-F04-004-01"
+      ],
+      "br_ids": [
+        "BR-RT-18",
+        "BR-RT-19",
+        "BR-RT-29",
+        "BR-RT-30"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-051",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
+      "symbol": "ManageRoomTypes#reviseCapacity",
+      "ac_ids": [
+        "AC-S1-F04-004-02"
+      ],
+      "br_ids": [
+        "BR-RT-18"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-052",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
+      "symbol": "ManageRoomTypes#reviseCapacity",
+      "ac_ids": [
+        "AC-S1-F04-004-03"
+      ],
+      "br_ids": [
+        "BR-RT-18"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-053",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
+      "symbol": "ManageRoomTypes#reviseCapacity",
+      "ac_ids": [
+        "AC-S1-F04-004-04"
+      ],
+      "br_ids": [
+        "BR-RT-18",
+        "BR-RT-19"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-054",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
+      "symbol": "ManageRoomTypes#reviseCapacity",
+      "ac_ids": [
+        "AC-S1-F04-004-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-055",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
+      "symbol": "ManageRoomTypes#deactivate",
+      "ac_ids": [
+        "AC-S1-F04-005-01"
+      ],
+      "br_ids": [
+        "BR-RT-21",
+        "BR-RT-22",
+        "BR-RT-34"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-056",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
+      "symbol": "ManageRoomTypes#deactivate",
+      "ac_ids": [
+        "AC-S1-F04-005-02"
+      ],
+      "br_ids": [
+        "BR-RT-23",
+        "BR-RT-10"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-057",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
+      "symbol": "ManageRoomTypes#deactivate",
+      "ac_ids": [
+        "AC-S1-F04-005-04"
+      ],
+      "br_ids": [
+        "BR-RT-21"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-058",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
+      "symbol": "ManageRoomTypes#deactivate",
+      "ac_ids": [
+        "AC-S1-F04-005-06"
+      ],
+      "br_ids": [
+        "BR-RT-21"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-059",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
+      "symbol": "ManageRoomTypes#reactivate",
+      "ac_ids": [
+        "AC-S1-F04-005-03"
+      ],
+      "br_ids": [
+        "BR-RT-21"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-060",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
+      "symbol": "ManageRoomTypes#reactivate",
+      "ac_ids": [
+        "AC-S1-F04-005-06"
+      ],
+      "br_ids": [
+        "BR-RT-21"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-061",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/infrastructure/security/SpringSecurityHousingActor.java",
+      "symbol": "SpringSecurityHousingActor#requireHousingManager",
+      "ac_ids": [
+        "AC-S1-F04-006-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-062",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomController.java",
+      "symbol": "RoomController#RoomController",
+      "ac_ids": [
+        "AC-S1-F04-008-07"
+      ],
+      "br_ids": [
+        "BR-RM-13",
+        "BR-RM-15"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-063",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomController.java",
+      "symbol": "RoomController#create",
+      "ac_ids": [
+        "AC-S1-F04-006-04"
+      ],
+      "br_ids": [
+        "BR-RM-39",
+        "BR-RM-47",
+        "BR-RT-09",
+        "BR-RT-11"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-064",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomController.java",
+      "symbol": "RoomController#create",
+      "ac_ids": [
+        "AC-S1-F04-006-08"
+      ],
+      "br_ids": [
+        "BR-RM-39",
+        "BR-RT-09",
+        "BR-RT-11"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-065",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomController.java",
+      "symbol": "RoomController#changeStatus",
+      "ac_ids": [
+        "AC-S1-F04-008-06"
+      ],
+      "br_ids": [
+        "BR-RM-23"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-066",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomController.java",
+      "symbol": "RoomController#changeStatus",
+      "ac_ids": [
+        "AC-S1-F04-008-09"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-067",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomTypeController.java",
+      "symbol": "RoomTypeController#RoomTypeController",
+      "ac_ids": [
+        "AC-S1-F04-005-05"
+      ],
+      "br_ids": [
+        "BR-RT-27"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-068",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/web/GlobalExceptionHandler.java",
+      "symbol": "GlobalExceptionHandler#handleHttpMessageNotReadable",
+      "ac_ids": [
+        "AC-S1-F04-006-04"
+      ],
+      "br_ids": [
+        "BR-RM-39"
+      ]
     },
     {
       "id": "CODE-S1-F03-001",
@@ -13987,6 +16906,1255 @@
       "br_ids": []
     },
     {
+      "id": "TC-S1-F04-008-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/housing/RoomReservationProbeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.housing.RoomReservationProbeIT",
+      "method": "anOverstayingCheckedInRowBlocks_fixture",
+      "ac_ids": [
+        "AC-S1-F04-008-11"
+      ],
+      "br_ids": [
+        "BR-RM-06",
+        "BR-RM-49"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-008-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/housing/RoomReservationProbeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.housing.RoomReservationProbeIT",
+      "method": "aCurrentOrFutureAllocationBlocks_fixture",
+      "ac_ids": [
+        "AC-S1-F04-008-02"
+      ],
+      "br_ids": [
+        "BR-RM-06",
+        "BR-RM-49"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-008-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/housing/RoomReservationProbeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.housing.RoomReservationProbeIT",
+      "method": "aPastNoShowAllocationDoesNotBlock_fixture",
+      "ac_ids": [
+        "AC-S1-F04-008-10"
+      ],
+      "br_ids": [
+        "BR-RM-06",
+        "BR-RM-49"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-008-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/housing/RoomReservationProbeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.housing.RoomReservationProbeIT",
+      "method": "checkedOutAndCancelledRowsNeverBlock_fixture",
+      "ac_ids": [
+        "AC-S1-F04-008-02"
+      ],
+      "br_ids": [
+        "BR-RM-06",
+        "BR-RM-49"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-008-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/persistence/RoomAssignmentSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.persistence.RoomAssignmentSchemaIT",
+      "method": "onlyTheFourStatusesAreAccepted_fixture",
+      "ac_ids": [
+        "AC-S1-F04-008-02"
+      ],
+      "br_ids": [
+        "BR-RM-06"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-008-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/persistence/RoomAssignmentSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.persistence.RoomAssignmentSchemaIT",
+      "method": "anExpectedEndBeforeTheStartIsRefused_fixture",
+      "ac_ids": [
+        "AC-S1-F04-008-02"
+      ],
+      "br_ids": [
+        "BR-RM-06"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-008-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/persistence/RoomAssignmentSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.persistence.RoomAssignmentSchemaIT",
+      "method": "theRoomAndTheStudentMustExist_fixture",
+      "ac_ids": [
+        "AC-S1-F04-008-02"
+      ],
+      "br_ids": [
+        "BR-RM-06"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-001-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/domain/BuildingTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.domain.BuildingTest",
+      "method": "creationNeedsACodeAnAddressAndAPositiveFloorCount",
+      "ac_ids": [
+        "AC-S1-F04-001-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-001-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/domain/BuildingTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.domain.BuildingTest",
+      "method": "theFloorCountNeverDropsBelowTheHighestUsedFloorComparedAsIntegers",
+      "ac_ids": [
+        "AC-S1-F04-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-001-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/domain/BuildingTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.domain.BuildingTest",
+      "method": "anEditThatChangesNothingIsANoOp",
+      "ac_ids": [
+        "AC-S1-F04-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-001-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/domain/BuildingTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.domain.BuildingTest",
+      "method": "deactivationNeedsEveryRoomInactiveAndReactivationLeavesRoomsAlone",
+      "ac_ids": [
+        "AC-S1-F04-001-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-001-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/domain/BuildingTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.domain.BuildingTest",
+      "method": "deletionIsRefusedWhenTheBuildingHasAnyRoom",
+      "ac_ids": [
+        "AC-S1-F04-001-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-001-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/domain/BuildingTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.domain.BuildingTest",
+      "method": "codeAndAddressAreTrimmedAndLengthChecked",
+      "ac_ids": [
+        "AC-S1-F04-001-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-006-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/domain/FloorTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.domain.FloorTest",
+      "method": "aWholeNumberWithinTheFloorCountIsValid",
+      "ac_ids": [
+        "AC-S1-F04-006-06"
+      ],
+      "br_ids": [
+        "BR-RM-02"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-006-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/domain/FloorTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.domain.FloorTest",
+      "method": "aMalformedFloorIsInvalid",
+      "ac_ids": [
+        "AC-S1-F04-006-06"
+      ],
+      "br_ids": [
+        "BR-RM-02"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-006-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/domain/FloorTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.domain.FloorTest",
+      "method": "aFloorAboveTheFloorCountIsOutOfRangeComparedAsIntegers",
+      "ac_ids": [
+        "AC-S1-F04-006-06"
+      ],
+      "br_ids": [
+        "BR-RM-02"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-008-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/domain/RoomStatusTransitionTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.domain.RoomStatusTransitionTest",
+      "method": "availableToUnderMaintenanceIsAlwaysAllowed",
+      "ac_ids": [
+        "AC-S1-F04-008-01"
+      ],
+      "br_ids": [
+        "BR-RM-08",
+        "BR-RM-09",
+        "BR-RM-38"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-008-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/domain/RoomStatusTransitionTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.domain.RoomStatusTransitionTest",
+      "method": "inactiveIsRefusedWhileABlockingReservationExists",
+      "ac_ids": [
+        "AC-S1-F04-008-02"
+      ],
+      "br_ids": [
+        "BR-RM-06",
+        "BR-RM-49"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-008-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/domain/RoomStatusTransitionTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.domain.RoomStatusTransitionTest",
+      "method": "availableNeedsCompletedMaintenanceWhichSprintOneDoesNotHave",
+      "ac_ids": [
+        "AC-S1-F04-008-03"
+      ],
+      "br_ids": [
+        "BR-RM-50",
+        "BR-RM-51"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-008-11",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/domain/RoomStatusTransitionTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.domain.RoomStatusTransitionTest",
+      "method": "noRoomLeavesInactiveWhileItsBuildingIsInactive",
+      "ac_ids": [
+        "AC-S1-F04-008-04"
+      ],
+      "br_ids": [
+        "BR-RM-38"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-008-12",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/domain/RoomStatusTransitionTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.domain.RoomStatusTransitionTest",
+      "method": "theCurrentStatusAgainIsANoOp",
+      "ac_ids": [
+        "AC-S1-F04-008-05"
+      ],
+      "br_ids": [
+        "BR-RM-38"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-002-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/domain/RoomTypeTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.domain.RoomTypeTest",
+      "method": "creationYieldsAnActiveTypeVersionOneAndAnInitialRentAsSeparateRecords",
+      "ac_ids": [
+        "AC-S1-F04-002-01"
+      ],
+      "br_ids": [
+        "BR-RT-02",
+        "BR-RT-05",
+        "BR-RT-07",
+        "BR-RT-11",
+        "BR-RT-19",
+        "BR-RT-21",
+        "BR-RT-26"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-002-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/domain/RoomTypeTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.domain.RoomTypeTest",
+      "method": "creationNeedsANameAndPositiveCapacityAndRent",
+      "ac_ids": [
+        "AC-S1-F04-002-03"
+      ],
+      "br_ids": [
+        "BR-RT-02",
+        "BR-RT-11",
+        "BR-RT-26"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-002-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/domain/RoomTypeTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.domain.RoomTypeTest",
+      "method": "theNameIsTrimmedAndAtMost200Characters",
+      "ac_ids": [
+        "AC-S1-F04-002-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-001-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/persistence/BuildingRoomRaceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.BuildingRoomRaceIT",
+      "method": "roomCreationAgainstSoftDelete",
+      "ac_ids": [
+        "AC-S1-F04-001-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-001-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/persistence/BuildingRoomRaceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.BuildingRoomRaceIT",
+      "method": "roomCreationAgainstDeactivation",
+      "ac_ids": [
+        "AC-S1-F04-001-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-001-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/persistence/BuildingRoomRaceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.BuildingRoomRaceIT",
+      "method": "roomCreationAboveAFloorCountBeingReduced",
+      "ac_ids": [
+        "AC-S1-F04-001-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-001-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/persistence/BuildingSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.BuildingSchemaIT",
+      "method": "codesDifferingOnlyInCaseAreRefusedWhileBothAreNotDeleted",
+      "ac_ids": [
+        "AC-S1-F04-001-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-001-11",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/persistence/BuildingSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.BuildingSchemaIT",
+      "method": "aCodeIsFreeAgainOnceItsBuildingIsSoftDeleted",
+      "ac_ids": [
+        "AC-S1-F04-001-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-001-12",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/persistence/BuildingSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.BuildingSchemaIT",
+      "method": "aFloorCountOfZeroIsRefused",
+      "ac_ids": [
+        "AC-S1-F04-001-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-001-13",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/persistence/BuildingSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.BuildingSchemaIT",
+      "method": "aDeletedRowNeedsItsDeletionTime",
+      "ac_ids": [
+        "AC-S1-F04-001-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-004-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/persistence/CapacityRevisionRaceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.CapacityRevisionRaceIT",
+      "method": "noRoomIsCreatedOnASupersededVersion",
+      "ac_ids": [
+        "AC-S1-F04-004-04"
+      ],
+      "br_ids": [
+        "BR-RT-18",
+        "BR-RT-19"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-004-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/persistence/HousingQueriesIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.HousingQueriesIT",
+      "method": "aTypeIsReferencedByACurrentOrAPendingAssociationOnly_fixture",
+      "ac_ids": [
+        "AC-S1-F04-004-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-005-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/persistence/HousingQueriesIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.HousingQueriesIT",
+      "method": "pendingIncomingMeansAnAssociationEffectiveAfterToday_fixture",
+      "ac_ids": [
+        "AC-S1-F04-005-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-004-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/persistence/HousingQueriesIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.HousingQueriesIT",
+      "method": "derivedValuesFollowTheEffectiveDates_fixture",
+      "ac_ids": [
+        "AC-S1-F04-004-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-008-13",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/persistence/InactiveRoomHistoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.InactiveRoomHistoryIT",
+      "method": "anInactiveRoomAndItsHistoryRemainReadable",
+      "ac_ids": [
+        "AC-S1-F04-008-07"
+      ],
+      "br_ids": [
+        "BR-RM-13",
+        "BR-RM-15"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-006-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/persistence/RoomSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.RoomSchemaIT",
+      "method": "theFloorMustBeACanonicalPositiveInteger",
+      "ac_ids": [
+        "AC-S1-F04-006-06"
+      ],
+      "br_ids": [
+        "BR-RM-02"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-006-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/persistence/RoomSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.RoomSchemaIT",
+      "method": "aRoomNumberIsUniqueInItsBuildingOnly",
+      "ac_ids": [
+        "AC-S1-F04-006-02"
+      ],
+      "br_ids": [
+        "BR-RM-03"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-006-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/persistence/RoomSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.RoomSchemaIT",
+      "method": "aRoomNumberIsUniqueIgnoringCase",
+      "ac_ids": [
+        "AC-S1-F04-006-03"
+      ],
+      "br_ids": [
+        "BR-RM-03"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-006-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/persistence/RoomSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.RoomSchemaIT",
+      "method": "anAssociationCannotUseACapacityVersionOfAnotherType",
+      "ac_ids": [
+        "AC-S1-F04-006-06"
+      ],
+      "br_ids": [
+        "BR-RM-02"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-006-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/persistence/RoomSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.RoomSchemaIT",
+      "method": "theRoomTableHasNoCapacityBedOrRentColumn",
+      "ac_ids": [
+        "AC-S1-F04-006-08"
+      ],
+      "br_ids": [
+        "BR-RM-39",
+        "BR-RT-09",
+        "BR-RT-11"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-008-14",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/persistence/RoomStatusRaceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.RoomStatusRaceIT",
+      "method": "aRoomNeverLeavesInactiveInAnInactiveBuilding",
+      "ac_ids": [
+        "AC-S1-F04-008-04"
+      ],
+      "br_ids": [
+        "BR-RM-38"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-002-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/persistence/RoomTypeSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.RoomTypeSchemaIT",
+      "method": "namesAreUniqueIgnoringCaseOverActiveAndInactiveTypes",
+      "ac_ids": [
+        "AC-S1-F04-002-02"
+      ],
+      "br_ids": [
+        "BR-RT-25"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-002-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/persistence/RoomTypeSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.RoomTypeSchemaIT",
+      "method": "capacityAndRentMustBePositive",
+      "ac_ids": [
+        "AC-S1-F04-002-03"
+      ],
+      "br_ids": [
+        "BR-RT-02",
+        "BR-RT-11",
+        "BR-RT-26"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-002-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/persistence/RoomTypeSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.RoomTypeSchemaIT",
+      "method": "versionNumbersAndRentDatesAreUniquePerType",
+      "ac_ids": [
+        "AC-S1-F04-002-03"
+      ],
+      "br_ids": [
+        "BR-RT-02",
+        "BR-RT-11",
+        "BR-RT-26"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-001-14",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/security/HousingAuthenticationContractIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.security.HousingAuthenticationContractIT",
+      "method": "theRealSignInGivesHousingItsRolesAndTheAccountId",
+      "ac_ids": [
+        "AC-S1-F04-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-006-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/security/SpringSecurityHousingActorTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.security.SpringSecurityHousingActorTest",
+      "method": "aHousingManagerPassesAndIsIdentifiedByTheAccountId",
+      "ac_ids": [
+        "AC-S1-F04-006-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-006-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/security/SpringSecurityHousingActorTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.security.SpringSecurityHousingActorTest",
+      "method": "aHousingManagerWhoIsAlsoAdministratorPasses",
+      "ac_ids": [
+        "AC-S1-F04-006-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-006-11",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/security/SpringSecurityHousingActorTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.security.SpringSecurityHousingActorTest",
+      "method": "everyOtherRoleIsRefused",
+      "ac_ids": [
+        "AC-S1-F04-006-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-006-12",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/security/SpringSecurityHousingActorTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.security.SpringSecurityHousingActorTest",
+      "method": "anAnonymousOrMissingCallerIsRefused",
+      "ac_ids": [
+        "AC-S1-F04-006-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-006-13",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/security/SpringSecurityHousingActorTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.security.SpringSecurityHousingActorTest",
+      "method": "aRoleWithoutAnAccountIdAsNameIsRefused",
+      "ac_ids": [
+        "AC-S1-F04-006-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-001-15",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/BuildingApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.BuildingApiIT",
+      "method": "createGives201ActiveAndOneAuditRowAndDuplicatesOrBadValuesAreRefused",
+      "ac_ids": [
+        "AC-S1-F04-001-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-001-16",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/BuildingApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.BuildingApiIT",
+      "method": "theFloorCountCannotDropBelowTheHighestUsedFloor",
+      "ac_ids": [
+        "AC-S1-F04-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-001-17",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/BuildingApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.BuildingApiIT",
+      "method": "deactivationNeedsInactiveRoomsAndReactivationLeavesThemInactive",
+      "ac_ids": [
+        "AC-S1-F04-001-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-001-18",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/BuildingApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.BuildingApiIT",
+      "method": "deleteIsSoftAndFinalAndRefusedForABuildingWithRooms",
+      "ac_ids": [
+        "AC-S1-F04-001-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-001-19",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/BuildingApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.BuildingApiIT",
+      "method": "aStaleVersionConflictsOmittedFieldsStayAndNullRequiredFieldsAreRefused",
+      "ac_ids": [
+        "AC-S1-F04-001-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-001-20",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/BuildingApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.BuildingApiIT",
+      "method": "codeAndAddressLengthsAreCheckedAfterTrimming",
+      "ac_ids": [
+        "AC-S1-F04-001-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-006-14",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/CreateRoomApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.CreateRoomApiIT",
+      "method": "aRoomIsCreatedAvailableWithItsInitialAssociationToTheLatestVersion",
+      "ac_ids": [
+        "AC-S1-F04-006-01"
+      ],
+      "br_ids": [
+        "BR-RM-02",
+        "BR-RM-03",
+        "BR-RM-38",
+        "BR-RM-39",
+        "BR-RT-19"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-006-15",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/CreateRoomApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.CreateRoomApiIT",
+      "method": "aRoomNumberIsUniqueWithinItsBuildingOnly",
+      "ac_ids": [
+        "AC-S1-F04-006-02"
+      ],
+      "br_ids": [
+        "BR-RM-03"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-006-16",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/CreateRoomApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.CreateRoomApiIT",
+      "method": "aRoomNumberIsUniqueIgnoringCase",
+      "ac_ids": [
+        "AC-S1-F04-006-03"
+      ],
+      "br_ids": [
+        "BR-RM-03"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-006-17",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/CreateRoomApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.CreateRoomApiIT",
+      "method": "capacityAndRentOverridesAreRefusedNeverIgnored",
+      "ac_ids": [
+        "AC-S1-F04-006-04"
+      ],
+      "br_ids": [
+        "BR-RM-39",
+        "BR-RM-47",
+        "BR-RT-09",
+        "BR-RT-11"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-006-18",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/CreateRoomApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.CreateRoomApiIT",
+      "method": "anInactiveOrUnknownTypeIsRefused",
+      "ac_ids": [
+        "AC-S1-F04-006-05"
+      ],
+      "br_ids": [
+        "BR-RM-52",
+        "BR-RT-34"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-006-19",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/CreateRoomApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.CreateRoomApiIT",
+      "method": "theFloorAndTheBuildingAreChecked",
+      "ac_ids": [
+        "AC-S1-F04-006-06"
+      ],
+      "br_ids": [
+        "BR-RM-02"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-006-20",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/CreateRoomApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.CreateRoomApiIT",
+      "method": "theRoomStoresNoCapacityOrRentAndDerivesThemFromItsType",
+      "ac_ids": [
+        "AC-S1-F04-006-08"
+      ],
+      "br_ids": [
+        "BR-RM-39",
+        "BR-RT-09",
+        "BR-RT-11"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-006-21",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/CreateRoomApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.CreateRoomApiIT",
+      "method": "roomNumberAndFloorLengthsAreCheckedAfterTrimming",
+      "ac_ids": [
+        "AC-S1-F04-006-09"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-002-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/CreateRoomTypeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.CreateRoomTypeApiIT",
+      "method": "creationStoresTheTypeVersionOneAndTheInitialRentDatedToday",
+      "ac_ids": [
+        "AC-S1-F04-002-01"
+      ],
+      "br_ids": [
+        "BR-RT-02",
+        "BR-RT-05",
+        "BR-RT-07",
+        "BR-RT-10",
+        "BR-RT-11",
+        "BR-RT-19",
+        "BR-RT-21",
+        "BR-RT-26"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-002-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/CreateRoomTypeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.CreateRoomTypeApiIT",
+      "method": "aNameIsTakenIgnoringCaseEvenByAnInactiveType",
+      "ac_ids": [
+        "AC-S1-F04-002-02"
+      ],
+      "br_ids": [
+        "BR-RT-25"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-002-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/CreateRoomTypeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.CreateRoomTypeApiIT",
+      "method": "capacityAndRentMustBePositiveWholeNumbersAndTheNameIsRequired",
+      "ac_ids": [
+        "AC-S1-F04-002-03"
+      ],
+      "br_ids": [
+        "BR-RT-02",
+        "BR-RT-11",
+        "BR-RT-26"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-002-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/CreateRoomTypeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.CreateRoomTypeApiIT",
+      "method": "theNameIsTrimmedAndAtMost200Characters",
+      "ac_ids": [
+        "AC-S1-F04-002-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-003-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/EditRoomTypeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.EditRoomTypeApiIT",
+      "method": "nameAndDescriptionChangeOnActiveAndInactiveTypesWithoutTouchingHistory",
+      "ac_ids": [
+        "AC-S1-F04-003-01"
+      ],
+      "br_ids": [
+        "BR-RT-10",
+        "BR-RT-25",
+        "BR-RT-28",
+        "BR-RT-31"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-003-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/EditRoomTypeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.EditRoomTypeApiIT",
+      "method": "capacityAndRentAreNotEditableHereAndTheMessageNamesTheirOperations",
+      "ac_ids": [
+        "AC-S1-F04-003-02"
+      ],
+      "br_ids": [
+        "BR-RT-28"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-003-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/EditRoomTypeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.EditRoomTypeApiIT",
+      "method": "staleVersionOmittedFieldsAndExplicitNulls",
+      "ac_ids": [
+        "AC-S1-F04-003-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-003-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/EditRoomTypeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.EditRoomTypeApiIT",
+      "method": "theNameIsTrimmedAndAtMost200CharactersOnEdit",
+      "ac_ids": [
+        "AC-S1-F04-003-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-001-21",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/HousingAuthorizationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.HousingAuthorizationIT",
+      "method": "buildingRoutesAreHousingManagerOnly",
+      "ac_ids": [
+        "AC-S1-F04-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-002-11",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/HousingAuthorizationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.HousingAuthorizationIT",
+      "method": "roomTypeCreationIsHousingManagerOnly",
+      "ac_ids": [
+        "AC-S1-F04-002-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-003-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/HousingAuthorizationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.HousingAuthorizationIT",
+      "method": "roomTypeEditIsHousingManagerOnly",
+      "ac_ids": [
+        "AC-S1-F04-003-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-004-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/HousingAuthorizationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.HousingAuthorizationIT",
+      "method": "capacityRevisionIsHousingManagerOnly",
+      "ac_ids": [
+        "AC-S1-F04-004-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-005-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/HousingAuthorizationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.HousingAuthorizationIT",
+      "method": "roomTypeStatusIsHousingManagerOnly",
+      "ac_ids": [
+        "AC-S1-F04-005-06"
+      ],
+      "br_ids": [
+        "BR-RT-21"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-006-22",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/HousingAuthorizationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.HousingAuthorizationIT",
+      "method": "roomCreationIsHousingManagerOnlyAndACombinedAdministratorSucceeds",
+      "ac_ids": [
+        "AC-S1-F04-006-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-007-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/HousingAuthorizationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.HousingAuthorizationIT",
+      "method": "roomUpdateIsHousingManagerOnly",
+      "ac_ids": [
+        "AC-S1-F04-007-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-008-15",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/HousingAuthorizationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.HousingAuthorizationIT",
+      "method": "roomStatusIsHousingManagerOnlyEvenForMaintenanceStaff",
+      "ac_ids": [
+        "AC-S1-F04-008-06"
+      ],
+      "br_ids": [
+        "BR-RM-23"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-001-22",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/HousingAuthorizationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.HousingAuthorizationIT",
+      "method": "everyHousingRouteHasAnAuthorizationCase",
+      "ac_ids": [
+        "AC-S1-F04-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-005-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/HousingRouteInventoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.HousingRouteInventoryIT",
+      "method": "roomTypesHaveNoDeleteRoute",
+      "ac_ids": [
+        "AC-S1-F04-005-05"
+      ],
+      "br_ids": [
+        "BR-RT-27"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-008-16",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/HousingRouteInventoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.HousingRouteInventoryIT",
+      "method": "roomsHaveNoDeleteRoute",
+      "ac_ids": [
+        "AC-S1-F04-008-07"
+      ],
+      "br_ids": [
+        "BR-RM-13"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-004-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/ReviseCapacityApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.ReviseCapacityApiIT",
+      "method": "anUnreferencedTypeGetsTheNextVersionAndKeepsItsStatus",
+      "ac_ids": [
+        "AC-S1-F04-004-01"
+      ],
+      "br_ids": [
+        "BR-RT-18",
+        "BR-RT-19",
+        "BR-RT-29",
+        "BR-RT-30"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-004-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/ReviseCapacityApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.ReviseCapacityApiIT",
+      "method": "aTypeUsedNowOrByAPendingAssociationIsInUse_fixture",
+      "ac_ids": [
+        "AC-S1-F04-004-02"
+      ],
+      "br_ids": [
+        "BR-RT-18"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-004-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/ReviseCapacityApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.ReviseCapacityApiIT",
+      "method": "theSameCapacityIsANoOp",
+      "ac_ids": [
+        "AC-S1-F04-004-03"
+      ],
+      "br_ids": [
+        "BR-RT-18"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-008-17",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomStatusApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.RoomStatusApiIT",
+      "method": "anAvailableRoomWithAResidentGoesUnderMaintenance_fixture",
+      "ac_ids": [
+        "AC-S1-F04-008-01"
+      ],
+      "br_ids": [
+        "BR-RM-08",
+        "BR-RM-09",
+        "BR-RM-38"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-008-18",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomStatusApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.RoomStatusApiIT",
+      "method": "currentOrFutureReservationsBlockInactive_fixture",
+      "ac_ids": [
+        "AC-S1-F04-008-02"
+      ],
+      "br_ids": [
+        "BR-RM-06",
+        "BR-RM-49"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-008-19",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomStatusApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.RoomStatusApiIT",
+      "method": "availableNeedsCompletedMaintenance",
+      "ac_ids": [
+        "AC-S1-F04-008-03"
+      ],
+      "br_ids": [
+        "BR-RM-50",
+        "BR-RM-51"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-008-20",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomStatusApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.RoomStatusApiIT",
+      "method": "noRoomLeavesInactiveWhileItsBuildingIsInactive",
+      "ac_ids": [
+        "AC-S1-F04-008-04"
+      ],
+      "br_ids": [
+        "BR-RM-38"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-008-21",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomStatusApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.RoomStatusApiIT",
+      "method": "theCurrentStatusAgainIsANoOpWithoutAudit",
+      "ac_ids": [
+        "AC-S1-F04-008-05"
+      ],
+      "br_ids": [
+        "BR-RM-38"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-008-22",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomStatusApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.RoomStatusApiIT",
+      "method": "aFullRoomStaysAvailable_fixture",
+      "ac_ids": [
+        "AC-S1-F04-008-08"
+      ],
+      "br_ids": [
+        "BR-RM-01",
+        "BR-RM-40"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-008-23",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomStatusApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.RoomStatusApiIT",
+      "method": "anUnknownOrMissingStatusIs400",
+      "ac_ids": [
+        "AC-S1-F04-008-09"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-008-24",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomStatusApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.RoomStatusApiIT",
+      "method": "aPastNoShowDoesNotBlockInactive_fixture",
+      "ac_ids": [
+        "AC-S1-F04-008-10"
+      ],
+      "br_ids": [
+        "BR-RM-06",
+        "BR-RM-49"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-008-25",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomStatusApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.RoomStatusApiIT",
+      "method": "anOverstayingResidentBlocksInactive_fixture",
+      "ac_ids": [
+        "AC-S1-F04-008-11"
+      ],
+      "br_ids": [
+        "BR-RM-06",
+        "BR-RM-49"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-005-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomTypeStatusApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.RoomTypeStatusApiIT",
+      "method": "deactivationKeepsExistingRoomsAndBlocksNewOnes_fixture",
+      "ac_ids": [
+        "AC-S1-F04-005-01"
+      ],
+      "br_ids": [
+        "BR-RT-21",
+        "BR-RT-22",
+        "BR-RT-34"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-005-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomTypeStatusApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.RoomTypeStatusApiIT",
+      "method": "aPendingIncomingAssociationBlocksDeactivationAndLeavesARejectedAuditRow_fixture",
+      "ac_ids": [
+        "AC-S1-F04-005-02"
+      ],
+      "br_ids": [
+        "BR-RT-23",
+        "BR-RT-10"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-005-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomTypeStatusApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.RoomTypeStatusApiIT",
+      "method": "reactivationRestoresActive",
+      "ac_ids": [
+        "AC-S1-F04-005-03"
+      ],
+      "br_ids": [
+        "BR-RT-21"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-005-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomTypeStatusApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.RoomTypeStatusApiIT",
+      "method": "deactivatingAnInactiveTypeIsANoOp",
+      "ac_ids": [
+        "AC-S1-F04-005-04"
+      ],
+      "br_ids": [
+        "BR-RT-21"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-007-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/UpdateRoomApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.UpdateRoomApiIT",
+      "method": "theNumberChangesWhenFreeInTheBuildingWithAnAuditRow",
+      "ac_ids": [
+        "AC-S1-F04-007-01"
+      ],
+      "br_ids": [
+        "BR-RM-03",
+        "BR-RM-38"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-007-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/UpdateRoomApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.UpdateRoomApiIT",
+      "method": "staleVersionNullAndOverlongNumbersAreRefused",
+      "ac_ids": [
+        "AC-S1-F04-007-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-007-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/UpdateRoomApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.UpdateRoomApiIT",
+      "method": "buildingAndFloorAreNotEditable",
+      "ac_ids": [
+        "AC-S1-F04-007-02"
+      ],
+      "br_ids": [
+        "BR-RM-35"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-007-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/UpdateRoomApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.UpdateRoomApiIT",
+      "method": "capacityRentTypeAndStatusAreNotEditableHere",
+      "ac_ids": [
+        "AC-S1-F04-007-03"
+      ],
+      "br_ids": [
+        "BR-RM-39",
+        "BR-RM-42"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-006-23",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/web/UnknownFieldRejectionIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.web.UnknownFieldRejectionIT",
+      "method": "anUndeclaredFieldIs400NamingTheFieldAndNothingIsStored",
+      "ac_ids": [
+        "AC-S1-F04-006-04"
+      ],
+      "br_ids": [
+        "BR-RM-39"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-006-24",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/web/UnknownFieldRejectionIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.web.UnknownFieldRejectionIT",
+      "method": "aDeclaredBodyIsStillAccepted",
+      "ac_ids": [
+        "AC-S1-F04-006-04"
+      ],
+      "br_ids": [
+        "BR-RM-39"
+      ]
+    },
+    {
       "id": "TC-S1-F03-005-01",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/domain/OperationPermissionsTest.java",
       "class_name": "vn.edu.hust.dmhust.modules.identity.domain.OperationPermissionsTest",
@@ -14843,6 +19011,55 @@
       "br_ids": []
     },
     {
+      "id": "DB-S1-F04-001",
+      "path": "backend/src/main/resources/db/changelog/housing/001-building.xml",
+      "changeset": "housing-001-building",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S1-F04-001-01",
+        "AC-S1-F04-001-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S1-F04-002",
+      "path": "backend/src/main/resources/db/changelog/housing/002-room-type.xml",
+      "changeset": "housing-002-room-type",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S1-F04-002-01",
+        "AC-S1-F04-002-02",
+        "AC-S1-F04-002-03",
+        "AC-S1-F04-004-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S1-F04-003",
+      "path": "backend/src/main/resources/db/changelog/housing/003-room.xml",
+      "changeset": "housing-003-room",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S1-F04-006-02",
+        "AC-S1-F04-006-03",
+        "AC-S1-F04-006-06",
+        "AC-S1-F04-006-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S1-F04-004",
+      "path": "backend/src/main/resources/db/changelog/accommodation/001-room-assignment.xml",
+      "changeset": "accommodation-001-room-assignment",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S1-F04-008-02",
+        "AC-S1-F04-008-10",
+        "AC-S1-F04-008-11"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "DB-S1-F03-001",
       "path": "backend/src/main/resources/db/changelog/identity/004-account-directory-view.xml",
       "changeset": "identity-004-account-directory-view",
@@ -14900,7 +19117,60 @@
         "AC-S1-F01-004-02",
         "AC-S1-F01-005-01",
         "AC-S1-F01-005-02",
-        "AC-S1-F01-005-03"
+        "AC-S1-F01-005-03",
+        "AC-S1-F04-001-01",
+        "AC-S1-F04-001-02",
+        "AC-S1-F04-001-03",
+        "AC-S1-F04-001-04",
+        "AC-S1-F04-001-05",
+        "AC-S1-F04-001-06",
+        "AC-S1-F04-002-01",
+        "AC-S1-F04-002-02",
+        "AC-S1-F04-002-03",
+        "AC-S1-F04-002-04",
+        "AC-S1-F04-003-01",
+        "AC-S1-F04-003-02",
+        "AC-S1-F04-004-01",
+        "AC-S1-F04-004-02",
+        "AC-S1-F04-004-03",
+        "AC-S1-F04-004-04",
+        "AC-S1-F04-005-01",
+        "AC-S1-F04-005-02",
+        "AC-S1-F04-005-03",
+        "AC-S1-F04-005-04",
+        "AC-S1-F04-005-05",
+        "AC-S1-F04-006-01",
+        "AC-S1-F04-006-02",
+        "AC-S1-F04-006-03",
+        "AC-S1-F04-006-04",
+        "AC-S1-F04-006-05",
+        "AC-S1-F04-006-06",
+        "AC-S1-F04-007-01",
+        "AC-S1-F04-007-02",
+        "AC-S1-F04-007-03",
+        "AC-S1-F04-008-01",
+        "AC-S1-F04-008-02",
+        "AC-S1-F04-008-03",
+        "AC-S1-F04-008-04",
+        "AC-S1-F04-008-05",
+        "AC-S1-F04-008-06",
+        "AC-S1-F04-008-07",
+        "AC-S1-F04-003-03",
+        "AC-S1-F04-004-05",
+        "AC-S1-F04-005-06",
+        "AC-S1-F04-006-07",
+        "AC-S1-F04-006-08",
+        "AC-S1-F04-007-04",
+        "AC-S1-F04-008-08",
+        "AC-S1-F04-008-09",
+        "AC-S1-F04-008-10",
+        "AC-S1-F04-008-11",
+        "AC-S1-F04-001-07",
+        "AC-S1-F04-001-08",
+        "AC-S1-F04-002-05",
+        "AC-S1-F04-003-04",
+        "AC-S1-F04-006-09",
+        "AC-S1-F04-007-05"
       ],
       "br_ids": [
         "BR-RM-38",
@@ -14908,7 +19178,42 @@
         "BR-AUTH-47",
         "BR-AUTH-96",
         "BR-AUTH-40",
-        "BR-AUTH-86"
+        "BR-AUTH-86",
+        "BR-RT-02",
+        "BR-RT-05",
+        "BR-RT-07",
+        "BR-RT-11",
+        "BR-RT-19",
+        "BR-RT-21",
+        "BR-RT-26",
+        "BR-RT-25",
+        "BR-RT-28",
+        "BR-RT-31",
+        "BR-RT-18",
+        "BR-RT-29",
+        "BR-RT-30",
+        "BR-RT-22",
+        "BR-RT-34",
+        "BR-RT-23",
+        "BR-RT-27",
+        "BR-RM-02",
+        "BR-RM-03",
+        "BR-RM-39",
+        "BR-RM-47",
+        "BR-RT-09",
+        "BR-RM-52",
+        "BR-RM-35",
+        "BR-RM-42",
+        "BR-RM-08",
+        "BR-RM-09",
+        "BR-RM-06",
+        "BR-RM-49",
+        "BR-RM-50",
+        "BR-RM-51",
+        "BR-RM-23",
+        "BR-RM-13",
+        "BR-RM-15",
+        "BR-RM-40"
       ],
       "notes": "ERD v1 revision 2.1: design-gate ACCEPT WITH CONDITIONS, not approved (conditions C2-C6 open)."
     },
@@ -15318,6 +19623,70 @@
         "AC-S1-F02-013-09",
         "AC-S1-F02-013-10",
         "AC-S1-F02-013-11"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DELIVERY-S1-F04-001",
+      "path": ".github/workflows/backend-ci.yml",
+      "kind": "ci-run: green on PR #6",
+      "evidence_url": "https://github.com/phucuwu/DM-HUST/actions/runs/44919397499",
+      "commit": "fad1366 (built as PR merge commit 3af3895)",
+      "evidence": "verify (with validate --strict and evidence --strict), docker-unavailable and image-smoke succeeded; all 106 S1-F04 test links PASSED in the run's JUnit XML",
+      "ac_ids": [
+        "AC-S1-F04-001-01",
+        "AC-S1-F04-001-02",
+        "AC-S1-F04-001-03",
+        "AC-S1-F04-001-04",
+        "AC-S1-F04-001-05",
+        "AC-S1-F04-001-06",
+        "AC-S1-F04-001-07",
+        "AC-S1-F04-001-08",
+        "AC-S1-F04-002-01",
+        "AC-S1-F04-002-02",
+        "AC-S1-F04-002-03",
+        "AC-S1-F04-002-04",
+        "AC-S1-F04-002-05",
+        "AC-S1-F04-003-01",
+        "AC-S1-F04-003-02",
+        "AC-S1-F04-003-03",
+        "AC-S1-F04-003-04",
+        "AC-S1-F04-004-01",
+        "AC-S1-F04-004-02",
+        "AC-S1-F04-004-03",
+        "AC-S1-F04-004-04",
+        "AC-S1-F04-004-05",
+        "AC-S1-F04-005-01",
+        "AC-S1-F04-005-02",
+        "AC-S1-F04-005-03",
+        "AC-S1-F04-005-04",
+        "AC-S1-F04-005-05",
+        "AC-S1-F04-005-06",
+        "AC-S1-F04-006-01",
+        "AC-S1-F04-006-02",
+        "AC-S1-F04-006-03",
+        "AC-S1-F04-006-04",
+        "AC-S1-F04-006-05",
+        "AC-S1-F04-006-06",
+        "AC-S1-F04-006-07",
+        "AC-S1-F04-006-08",
+        "AC-S1-F04-006-09",
+        "AC-S1-F04-007-01",
+        "AC-S1-F04-007-02",
+        "AC-S1-F04-007-03",
+        "AC-S1-F04-007-04",
+        "AC-S1-F04-007-05",
+        "AC-S1-F04-008-01",
+        "AC-S1-F04-008-02",
+        "AC-S1-F04-008-03",
+        "AC-S1-F04-008-04",
+        "AC-S1-F04-008-05",
+        "AC-S1-F04-008-06",
+        "AC-S1-F04-008-07",
+        "AC-S1-F04-008-08",
+        "AC-S1-F04-008-09",
+        "AC-S1-F04-008-10",
+        "AC-S1-F04-008-11"
       ],
       "br_ids": []
     },
