@@ -525,7 +525,7 @@ description: "Task list for S1-F01: backend foundation, reliable database bootst
   - move an AC to `implemented` only when its tests passed in a real CI run;
   - run `python tools/traceability/traceability/trace.py --source-prefix backend/docs/ --strict validate` and `… --strict evidence --reports backend/target/surefire-reports backend/target/failsafe-reports`.
 - [X] T062 Regenerate `docs/traceability/TRACEABILITY.md` with `trace.py … matrix --out docs/traceability`, and confirm that `matrix --check` passes.
-- [ ] T063 Correct the repository-state statements that are now true or still false:
+- [X] T063 Correct the repository-state statements that are now true or still false:
   - `backend/docs/architecture.md` and `backend/docs/conventions/development.md`: build, tests, Compose, CI, Dockerfile;
   - `backend/README.md`: replace "Temporary placeholder".
 
@@ -539,7 +539,7 @@ description: "Task list for S1-F01: backend foundation, reliable database bootst
 > - **T061**: the registry now has 99 test links (one per method carrying an `AC-S1-F01-*` `@Tag`), 32 code links (one per method-level `TRACE:` marker), 1 db link and 7 delivery links. **No AC status was changed**: `implemented` requires a passing real CI run (T018). `trace.py validate` (non-strict, as CI runs it) passes. `--strict validate` and `--strict evidence` fail with 86 pre-existing problems, exactly as before the links were added: 83 for the specs of S1-F03 to S1-F05, which do not exist yet, and 3 SOURCE_DRIFT entries for the files awaiting a human review reference. On the local JUnit XML, `trace.py evidence` reports all 99 S1-F01 test links PASSED.
 > - **T061 open point**: 21 ACs have tests but no code link, because what implements them is configuration, the CI workflow, the changelog or test-side rules (for example AC-S1-F01-002-*, 007-*, 001-02 to 001-06). Moving them to `implemented` will need either code links into those files or a contract decision that delivery or db links suffice.
 > - **T062**: `TRACEABILITY.md` regenerated; `matrix --check` passes.
-> - **T063 — NOT DONE, needs a human decision**: `backend/docs/architecture.md` and `backend/docs/conventions/development.md` are in the source lock and are source documents of several ACs, so they were not edited. Statements now outdated:
+> - **T063 — done after the decision of 06-approval-record.md Q4b (see "Decisions after implementation")**. Originally not done: `backend/docs/architecture.md` and `backend/docs/conventions/development.md` are in the source lock and are source documents of several ACs, so they were not edited. Statements now outdated:
 >   - architecture.md §HTTP and security: "The temporary denial responses use Spring Security's HTTP status behavior" (401/403 now use the agreed envelope); "CSRF remains enabled while browser credential transport is undecided. No permissive CORS policy is installed" (the SD-05 cookie CSRF and the allowlist CORS are now installed).
 >   - architecture.md §Operational scope: "A Java 21 Dockerfile and Render Free Blueprint support shared development hosting" (the Dockerfile exists; no Render Blueprint exists, hosting is deferred, BQ-14).
 >   - development.md: "The billing timezone itself remains an open project decision" (Q-17: `DMS_BUSINESS_TIMEZONE`, default Asia/Ho_Chi_Minh); the optional hook `.githooks/pre-commit` does not exist; "Use the PR template" (no PR template exists).
