@@ -243,7 +243,7 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
 
 ### Tests for User Story 10 ⚠️ write first, see them fail
 
-- [ ] T031 [P] [US10] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/RegistrationWebTest.java` (MockMvc):
+- [X] T031 [P] [US10] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/RegistrationWebTest.java` (MockMvc):
   - 201 with an `AccountSummary` and **no** `access_token` cookie [AC-S1-F02-010-01, 010-09; BR-AUTH-58, 61, 93];
   - a personal-domain email is accepted [AC-S1-F02-010-06];
   - 400 `VALIDATION_FAILED` for a missing or malformed email and a missing password [AC-S1-F02-010-05; BR-AUTH-141];
@@ -251,11 +251,11 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
   - 400 when the body contains `classification`, `roles`, `status` or `profileStatus` [AC-S1-F02-010-04; BR-AUTH-58, 60];
   - 409 `EMAIL_ALREADY_USED` stating that the email is in use [AC-S1-F02-010-08];
   - 403 `CSRF_INVALID` without `X-XSRF-TOKEN`.
-- [ ] T032 [P] [US10] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/RegistrationIT.java` (Testcontainers):
+- [X] T032 [P] [US10] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/RegistrationIT.java` (Testcontainers):
   - with an Inactive account `a@x.com`, registering ` A@X.com ` gives 409 and nothing changes [AC-S1-F02-010-02; BR-AUTH-143, 144, 145, 146];
   - a new account is STUDENT, Active, with only the STUDENT role, and its hash starts with `{argon2}` [AC-S1-F02-010-01; BR-AUTH-58, 61, 93];
   - one `ACCOUNT_REGISTERED` audit row with `actor_type = SYSTEM` [BR-AUTH-96].
-- [ ] T033 [P] [US10] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/RegistrationRateLimiterTest.java` with an injected `Clock`:
+- [X] T033 [P] [US10] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/RegistrationRateLimiterTest.java` with an injected `Clock`:
   - 10 registrations per hour from one address are allowed; the 11th gets 429 `RATE_LIMITED` with `Retry-After`;
   - another address is unaffected;
   - the window resets after one hour;
@@ -264,9 +264,19 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
 
 ### Implementation for User Story 10
 
-- [ ] T034 [US10] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/RegisterStudent.java`: trim the email; check the policy; in one transaction insert the account (STUDENT, `must_change_password=false`) and its STUDENT role; map a unique-index violation to `EMAIL_ALREADY_USED`; audit `ACCOUNT_REGISTERED` (actor SYSTEM, no password). Marker: `// TRACE: US-S1-F02-010 AC-S1-F02-010-01 AC-S1-F02-010-02 BR-AUTH-58 BR-AUTH-93 BR-AUTH-143`.
-- [ ] T035 [US10] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/RegistrationRateLimiter.java`: a fixed window in memory, keyed by the remote address, configured by `DMS_REGISTRATION_RATE_LIMIT` (default 10) and `DMS_REGISTRATION_RATE_WINDOW` (default PT1H), using the injectable clock (research B5).
-- [ ] T036 [US10] Implement `POST /api/auth/register` in `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/AuthController.java`, with `RegisterRequest.java` (`additionalProperties: false`, email max 254, password 8–64) and `AccountSummaryResponse.java` in the same package, matching `contracts/identity-api.yaml` operation `register`.
+- [X] T034 [US10] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/RegisterStudent.java`: trim the email; check the policy; in one transaction insert the account (STUDENT, `must_change_password=false`) and its STUDENT role; map a unique-index violation to `EMAIL_ALREADY_USED`; audit `ACCOUNT_REGISTERED` (actor SYSTEM, no password). Marker: `// TRACE: US-S1-F02-010 AC-S1-F02-010-01 AC-S1-F02-010-02 BR-AUTH-58 BR-AUTH-93 BR-AUTH-143`.
+- [X] T035 [US10] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/RegistrationRateLimiter.java`: a fixed window in memory, keyed by the remote address, configured by `DMS_REGISTRATION_RATE_LIMIT` (default 10) and `DMS_REGISTRATION_RATE_WINDOW` (default PT1H), using the injectable clock (research B5).
+- [X] T036 [US10] Implement `POST /api/auth/register` in `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/AuthController.java`, with `RegisterRequest.java` (`additionalProperties: false`, email max 254, password 8–64) and `AccountSummaryResponse.java` in the same package, matching `contracts/identity-api.yaml` operation `register`.
+
+> **T031 to T036 (2026-11-21).** `RegistrationWebTest` (7, real security chain and controller, repositories mocked), `RegistrationIT` (3, PostgreSQL), `RegistrationRateLimiterTest` (4).
+>
+> - Validation lives in `RegisterStudent` and `LoginEmail`: the email is trimmed, then must be non-empty, at most 254 characters and of the plain shape `local@domain.tld` (any domain, BQ-31); the password goes through `PasswordPolicy` (BQ-27a). Each failure is a `VALIDATION_FAILED` detail (`REQUIRED`, `TOO_LONG`, `EMAIL`, `TOO_SHORT`, `COMMON`).
+> - `additionalProperties: false` is enforced by `RegisterRequest` collecting unknown fields and answering `VALIDATION_FAILED` with one `NOT_ALLOWED` detail per field: Spring Boot ignores unknown JSON fields by default, so a forged `classification`, `roles`, `status` or `profileStatus` would otherwise be dropped silently.
+> - A duplicate email is refused by the unique index `ux_user_account_login_email` (no read-then-insert race); the violation maps to 409 `EMAIL_ALREADY_USED` and the transaction rolls back, so nothing changes.
+> - Audit: one `ACCOUNT_REGISTERED`, actor `SYSTEM`, target `USER_ACCOUNT`/account id, new values `classification`, `roles`, `active`. `[ENG]` The email is not copied into the audit values; the target id identifies the account.
+> - Rate limit `[ENG]`: every attempt counts, whatever its outcome, so the limit also slows probing for emails in use. `DMS_TRUSTED_PROXIES` takes exact addresses (no CIDR); behind a trusted proxy the client is the right-most untrusted `X-Forwarded-For` hop. Settings: `dms.registration.*` in `application.yml`. Tests set a high limit in `application-test.yml` because many tests register from the same MockMvc address.
+> - **S1-F01 test changed (review requested).** `OpenApiContentIT#thePackagedServiceDocumentsNoOperation` asserted that the OpenAPI document has no path, which held only while no operation existed. It is now `thePackagedServiceDocumentsOnlyImplementedOperations`: the documented operations must equal an explicit list of implemented ones (now only `POST /api/auth/register`), which is FR-012 of S1-F01. The registry test-case `TC-S1-F01-003-06` and the generated matrix follow the rename; AC-S1-F01-003-06 itself is unchanged.
+> - The three unrestricted `@WebMvcTest` slices (`IdentityErrorCodeTest`, `CorsCsrfBaselineTest`, `PlatformSecurityContributionTest`) now name their probe controller, so a new module controller does not enter them.
 
 **Checkpoint**: T031–T033 pass. Registration works on its own.
 

@@ -7,6 +7,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,8 +21,9 @@ import vn.edu.hust.fixtures.FixtureSecurity;
 
 /**
  * AC-S1-F01-003-06 and 003-07: the packaged service, booted under {@code local} <b>without</b> the
- * test fixtures, documents no operation, answers every {@code /api} path with 404, and marks no
- * envelope field PROVISIONAL (every field was agreed, contracts/platform-http.md).
+ * test fixtures, documents only the operations it implements (none in S1-F01; FR-012), answers
+ * every other {@code /api} path with 404, and marks no envelope field PROVISIONAL (every field was
+ * agreed, contracts/platform-http.md).
  */
 @AutoConfigureMockMvc
 @ActiveProfiles("local")
@@ -32,12 +35,28 @@ class OpenApiContentIT extends PostgresIT {
   @Autowired MockMvc mvc;
   @Autowired ObjectMapper json;
 
+  /**
+   * Every operation the packaged service implements, as {@code METHOD path}. S1-F01 shipped none;
+   * later features add exactly the operations they implement (FR-012), so a placeholder, or an
+   * operation added without being listed here, fails this test.
+   */
+  private static final Set<String> IMPLEMENTED_OPERATIONS =
+      Set.of(
+          // S1-F02 US10 (T036)
+          "POST /api/auth/register");
+
   @Test
   @Tag("AC-S1-F01-003-06")
-  void thePackagedServiceDocumentsNoOperation() throws Exception {
-    JsonNode doc = apiDocs();
-    assertThat(doc.get("paths").isObject()).isTrue();
-    assertThat(doc.get("paths").size()).isZero();
+  void thePackagedServiceDocumentsOnlyImplementedOperations() throws Exception {
+    JsonNode paths = apiDocs().get("paths");
+    assertThat(paths.isObject()).isTrue();
+    Set<String> documented = new TreeSet<>();
+    for (var path : paths.properties()) {
+      for (var operation : path.getValue().properties()) {
+        documented.add(operation.getKey().toUpperCase() + " " + path.getKey());
+      }
+    }
+    assertThat(documented).containsExactlyInAnyOrderElementsOf(IMPLEMENTED_OPERATIONS);
   }
 
   @Test

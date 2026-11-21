@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 import vn.edu.hust.dmhust.platform.security.PlatformSecurityConfig;
 
 /** SD-06: exactly these identity error codes, with these statuses, in the S1-F01 envelope. */
-@WebMvcTest
+@WebMvcTest(controllers = IdentityErrorCodeTest.Thrower.class)
 @Import({
   PlatformSecurityConfig.class,
   IdentityExceptionHandler.class,

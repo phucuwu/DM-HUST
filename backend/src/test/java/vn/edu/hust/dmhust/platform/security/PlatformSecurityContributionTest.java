@@ -27,7 +27,7 @@ import vn.edu.hust.probe.OpenProbeController;
  * they may open named {@code /api} endpoints, never weaken the rest. CSRF stays on for the opened
  * endpoints, and everything else keeps the S1-F01 rules.
  */
-@WebMvcTest
+@WebMvcTest(controllers = OpenProbeController.class)
 @Import({
   PlatformSecurityConfig.class,
   OpenProbeController.class,
