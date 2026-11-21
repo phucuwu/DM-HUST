@@ -1,5 +1,6 @@
 package vn.edu.hust.dmhust.modules.identity.infrastructure.web;
 
+import io.swagger.v3.oas.annotations.Operation;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.http.HttpHeaders;
@@ -65,6 +66,22 @@ public class AuthController {
 
   /** Operation {@code register}: creates a Student account and opens no session. */
   // TRACE: US-S1-F02-010 AC-S1-F02-010-01 AC-S1-F02-010-04 AC-S1-F02-010-09 AC-S1-F02-010-11
+  @Operation(operationId = "register")
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "201",
+      description = "Account created; no session")
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "400",
+      description = "VALIDATION_FAILED")
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "403",
+      description = "CSRF_INVALID")
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "409",
+      description = "EMAIL_ALREADY_USED")
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "429",
+      description = "RATE_LIMITED, with Retry-After")
   @PostMapping("/register")
   public ResponseEntity<ApiResponse<AccountSummaryResponse>> register(
       @RequestBody RegisterRequest request, HttpServletRequest http) {
@@ -81,6 +98,20 @@ public class AuthController {
    * refresh_token} cookies (SD-05) and answers with the account; no token is ever in the body.
    */
   // TRACE: US-S1-F02-011 AC-S1-F02-011-01 AC-S1-F02-011-02 AC-S1-F02-011-03 AC-S1-F02-011-08
+  @Operation(operationId = "login")
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "200",
+      description = "Signed in; access_token and refresh_token cookies set")
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "400",
+      description = "VALIDATION_FAILED")
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "401",
+      description =
+          "AUTH_INVALID_CREDENTIALS, identical for unknown email, wrong password and lock")
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "403",
+      description = "ACCOUNT_NOT_ELIGIBLE or CSRF_INVALID")
   @PostMapping("/login")
   public ResponseEntity<ApiResponse<MeResponse>> login(@RequestBody LoginRequest request) {
     request.rejectUnknownFields();
@@ -94,6 +125,10 @@ public class AuthController {
 
   /** Operation {@code getCsrfToken}: sets the readable {@code XSRF-TOKEN} cookie (SD-05). */
   // TRACE: US-S1-F02-003 AC-S1-F02-003-07
+  @Operation(operationId = "getCsrfToken")
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "204",
+      description = "XSRF-TOKEN cookie set")
   @GetMapping("/csrf")
   public ResponseEntity<Void> csrf(CsrfToken token) {
     token.getToken(); // loading the deferred token writes the cookie
@@ -102,6 +137,16 @@ public class AuthController {
 
   /** Operation {@code logout}: ends the current session only and expires both cookies. */
   // TRACE: US-S1-F02-003 AC-S1-F02-003-04 AC-S1-F02-003-09 AC-S1-F02-003-10
+  @Operation(operationId = "logout")
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "204",
+      description = "Current session ended; both cookies expired")
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "401",
+      description = "AUTH_REQUIRED")
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "500",
+      description = "The session end could not be recorded")
   @PostMapping("/logout")
   public ResponseEntity<Void> logout() {
     var account =
@@ -120,6 +165,13 @@ public class AuthController {
    * and issues a new access token for the same session. Not activity.
    */
   // TRACE: US-S1-F02-003 AC-S1-F02-003-05
+  @Operation(operationId = "refresh")
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "204",
+      description = "Cookies rotated; not counted as activity")
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "401",
+      description = "AUTH_REQUIRED")
   @PostMapping("/refresh")
   public ResponseEntity<Void> refresh(
       @CookieValue(name = AuthCookies.REFRESH, required = false) String refreshToken) {

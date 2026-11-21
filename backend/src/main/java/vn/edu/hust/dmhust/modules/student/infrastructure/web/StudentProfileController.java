@@ -1,5 +1,6 @@
 package vn.edu.hust.dmhust.modules.student.infrastructure.web;
 
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -25,6 +26,13 @@ public class StudentProfileController {
 
   /** Operation {@code getOwnStudentProfile}. */
   // TRACE: US-S1-F02-013 AC-S1-F02-013-06
+  @Operation(operationId = "getOwnStudentProfile")
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "200",
+      description = "Own profile, with status and rejection reason")
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "404",
+      description = "Not submitted yet")
   @GetMapping
   public ApiResponse<ProfileView> get() {
     return ApiResponse.ok(own.get());
@@ -32,6 +40,17 @@ public class StudentProfileController {
 
   /** Operation {@code submitOwnStudentProfile}. */
   // TRACE: US-S1-F02-013 AC-S1-F02-013-02 AC-S1-F02-013-04 AC-S1-F02-013-08
+  @Operation(operationId = "submitOwnStudentProfile")
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Saved")
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "400",
+      description = "VALIDATION_FAILED")
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "403",
+      description = "Not a Student account, or a forbidden change after approval")
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "409",
+      description = "STUDENT_ID_TAKEN")
   @PutMapping
   public ApiResponse<ProfileView> submit(@RequestBody StudentProfileRequest request) {
     return ApiResponse.ok(submit.submit(request.toInput()));

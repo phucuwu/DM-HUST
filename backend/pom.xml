@@ -26,6 +26,7 @@
     <!-- Not managed by the Spring Boot BOM. Bouncy Castle Licence (MIT-style). OSV: no known
          vulnerability on 2026-11-21. 1.87 (2026-11-11) is newer but under two weeks old. -->
     <bouncycastle.version>1.86</bouncycastle.version>
+    <dms.it.excludedGroups>performance</dms.it.excludedGroups>
     <spotless.version>3.12.0</spotless.version>
     <google-java-format.version>2.0.0</google-java-format.version>
   </properties>
@@ -168,6 +169,8 @@
           </includes>
           <failIfNoTests>true</failIfNoTests>
           <argLine>-Duser.timezone=UTC</argLine>
+          <!-- Performance measurements (SC-004) run on demand: -Ddms.it.excludedGroups= -->
+          <excludedGroups>${dms.it.excludedGroups}</excludedGroups>
         </configuration>
         <executions>
           <execution>

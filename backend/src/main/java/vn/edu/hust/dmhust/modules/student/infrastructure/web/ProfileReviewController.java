@@ -1,5 +1,6 @@
 package vn.edu.hust.dmhust.modules.student.infrastructure.web;
 
+import io.swagger.v3.oas.annotations.Operation;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -33,6 +34,13 @@ public class ProfileReviewController {
 
   /** Operation {@code listProfilesForReview}: {@code status=PENDING} only. */
   // TRACE: US-S1-F02-013 AC-S1-F02-013-11 AC-S1-F02-013-07
+  @Operation(operationId = "listProfilesForReview")
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "200",
+      description = "PENDING profiles, oldest first, paginated")
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "403",
+      description = "FORBIDDEN")
   @GetMapping
   public ApiResponse<PageResponse<ProfileView>> list(
       @RequestParam(name = "status", required = false) String status, PageQuery page) {
@@ -45,15 +53,38 @@ public class ProfileReviewController {
 
   /** Operation {@code approveProfile}. */
   // TRACE: US-S1-F02-013 AC-S1-F02-013-05 AC-S1-F02-013-07 AC-S1-F02-013-09
+  @Operation(operationId = "approveProfile")
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "200",
+      description = "APPROVED")
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "403",
+      description = "FORBIDDEN")
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "409",
+      description = "PROFILE_VERSION_CONFLICT or PROFILE_STATE_CONFLICT")
   @PostMapping("/{accountId}/approve")
   public ApiResponse<ProfileView> approve(
-      @PathVariable UUID accountId, @RequestBody ReviewRequest request) {
+      @PathVariable UUID accountId, @RequestBody ApproveRequest request) {
     request.rejectUnknownFields();
-    return ApiResponse.ok(review.approve(accountId, request.version(), request.reason()));
+    return ApiResponse.ok(review.approve(accountId, request.version(), null));
   }
 
   /** Operation {@code rejectProfile}. */
   // TRACE: US-S1-F02-013 AC-S1-F02-013-06 AC-S1-F02-013-07 AC-S1-F02-013-09
+  @Operation(operationId = "rejectProfile")
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "200",
+      description = "REJECTED")
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "400",
+      description = "VALIDATION_FAILED (missing reason)")
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "403",
+      description = "FORBIDDEN")
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "409",
+      description = "PROFILE_VERSION_CONFLICT or PROFILE_STATE_CONFLICT")
   @PostMapping("/{accountId}/reject")
   public ApiResponse<ProfileView> reject(
       @PathVariable UUID accountId, @RequestBody ReviewRequest request) {

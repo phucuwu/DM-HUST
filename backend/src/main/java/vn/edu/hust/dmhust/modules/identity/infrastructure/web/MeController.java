@@ -1,5 +1,6 @@
 package vn.edu.hust.dmhust.modules.identity.infrastructure.web;
 
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -30,6 +31,16 @@ public class MeController {
 
   /** Operation {@code changePassword}: other sessions end; this one continues. */
   // TRACE: US-S1-F02-012 AC-S1-F02-012-01 AC-S1-F02-012-02 AC-S1-F02-012-03
+  @Operation(operationId = "changePassword")
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "204",
+      description = "Changed; the other sessions ended")
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "400",
+      description = "VALIDATION_FAILED")
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "401",
+      description = "AUTH_REQUIRED")
   @PostMapping("/password")
   public ResponseEntity<Void> changePassword(@RequestBody ChangePasswordRequest request) {
     request.rejectUnknownFields();
@@ -39,6 +50,13 @@ public class MeController {
 
   /** Operation {@code getMe}. */
   // TRACE: US-S1-F02-011 AC-S1-F02-011-01 AC-S1-F02-011-06
+  @Operation(operationId = "getMe")
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "200",
+      description = "The signed-in account")
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "401",
+      description = "AUTH_REQUIRED")
   @GetMapping
   public ApiResponse<MeResponse> getMe() {
     CurrentAccount account =

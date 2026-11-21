@@ -1,5 +1,6 @@
 package vn.edu.hust.dmhust.modules.identity.infrastructure.web;
 
+import io.swagger.v3.oas.annotations.Operation;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.http.CacheControl;
@@ -24,6 +25,16 @@ public class AdminAccountController {
 
   /** Operation {@code resetPassword}: the temporary password is in this response only. */
   // TRACE: US-S1-F02-012 AC-S1-F02-012-04 AC-S1-F02-012-05
+  @Operation(operationId = "resetPassword")
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "200",
+      description = "Temporary password, shown once (no-store)")
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "403",
+      description = "FORBIDDEN")
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "404",
+      description = "No such account")
   @PostMapping("/{accountId}/password-reset")
   public ResponseEntity<ApiResponse<Map<String, String>>> resetPassword(
       @PathVariable UUID accountId) {
