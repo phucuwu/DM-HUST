@@ -10951,6 +10951,741 @@
         "AC-S1-F02-005-07"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-001",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/housing/RoomReservationProbeAdapter.java",
+      "symbol": "RoomReservationProbeAdapter#hasBlockingReservation",
+      "ac_ids": [
+        "AC-S1-F04-008-02"
+      ],
+      "br_ids": [
+        "BR-RM-06",
+        "BR-RM-49"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-002",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/housing/RoomReservationProbeAdapter.java",
+      "symbol": "RoomReservationProbeAdapter#hasBlockingReservation",
+      "ac_ids": [
+        "AC-S1-F04-008-10"
+      ],
+      "br_ids": [
+        "BR-RM-06",
+        "BR-RM-49"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-003",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/housing/RoomReservationProbeAdapter.java",
+      "symbol": "RoomReservationProbeAdapter#hasBlockingReservation",
+      "ac_ids": [
+        "AC-S1-F04-008-11"
+      ],
+      "br_ids": [
+        "BR-RM-06",
+        "BR-RM-49"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-004",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageBuildings.java",
+      "symbol": "ManageBuildings#create",
+      "ac_ids": [
+        "AC-S1-F04-001-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-005",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageBuildings.java",
+      "symbol": "ManageBuildings#create",
+      "ac_ids": [
+        "AC-S1-F04-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-006",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageBuildings.java",
+      "symbol": "ManageBuildings#create",
+      "ac_ids": [
+        "AC-S1-F04-001-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-007",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageBuildings.java",
+      "symbol": "ManageBuildings#edit",
+      "ac_ids": [
+        "AC-S1-F04-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-008",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageBuildings.java",
+      "symbol": "ManageBuildings#edit",
+      "ac_ids": [
+        "AC-S1-F04-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-009",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageBuildings.java",
+      "symbol": "ManageBuildings#edit",
+      "ac_ids": [
+        "AC-S1-F04-001-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-010",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageBuildings.java",
+      "symbol": "ManageBuildings#edit",
+      "ac_ids": [
+        "AC-S1-F04-001-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-011",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageBuildings.java",
+      "symbol": "ManageBuildings#deactivate",
+      "ac_ids": [
+        "AC-S1-F04-001-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-012",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageBuildings.java",
+      "symbol": "ManageBuildings#deactivate",
+      "ac_ids": [
+        "AC-S1-F04-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-013",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageBuildings.java",
+      "symbol": "ManageBuildings#deactivate",
+      "ac_ids": [
+        "AC-S1-F04-001-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-014",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageBuildings.java",
+      "symbol": "ManageBuildings#reactivate",
+      "ac_ids": [
+        "AC-S1-F04-001-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-015",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageBuildings.java",
+      "symbol": "ManageBuildings#reactivate",
+      "ac_ids": [
+        "AC-S1-F04-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-016",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageBuildings.java",
+      "symbol": "ManageBuildings#delete",
+      "ac_ids": [
+        "AC-S1-F04-001-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-017",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageBuildings.java",
+      "symbol": "ManageBuildings#delete",
+      "ac_ids": [
+        "AC-S1-F04-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-018",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageBuildings.java",
+      "symbol": "ManageBuildings#delete",
+      "ac_ids": [
+        "AC-S1-F04-001-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-019",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
+      "symbol": "ManageRooms#create",
+      "ac_ids": [
+        "AC-S1-F04-006-01"
+      ],
+      "br_ids": [
+        "BR-RM-02",
+        "BR-RM-03",
+        "BR-RM-38",
+        "BR-RM-39",
+        "BR-RT-19"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-020",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
+      "symbol": "ManageRooms#create",
+      "ac_ids": [
+        "AC-S1-F04-006-02"
+      ],
+      "br_ids": [
+        "BR-RM-03"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-021",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
+      "symbol": "ManageRooms#create",
+      "ac_ids": [
+        "AC-S1-F04-006-03"
+      ],
+      "br_ids": [
+        "BR-RM-03"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-022",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
+      "symbol": "ManageRooms#create",
+      "ac_ids": [
+        "AC-S1-F04-006-05"
+      ],
+      "br_ids": [
+        "BR-RM-52",
+        "BR-RT-34"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-023",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
+      "symbol": "ManageRooms#create",
+      "ac_ids": [
+        "AC-S1-F04-006-06"
+      ],
+      "br_ids": [
+        "BR-RM-02"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-024",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
+      "symbol": "ManageRooms#create",
+      "ac_ids": [
+        "AC-S1-F04-001-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-025",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
+      "symbol": "ManageRooms#create",
+      "ac_ids": [
+        "AC-S1-F04-006-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-026",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
+      "symbol": "ManageRooms#create",
+      "ac_ids": [
+        "AC-S1-F04-006-09"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-027",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
+      "symbol": "ManageRooms#update",
+      "ac_ids": [
+        "AC-S1-F04-007-01"
+      ],
+      "br_ids": [
+        "BR-RM-03",
+        "BR-RM-38"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-028",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
+      "symbol": "ManageRooms#update",
+      "ac_ids": [
+        "AC-S1-F04-007-02"
+      ],
+      "br_ids": [
+        "BR-RM-35"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-029",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
+      "symbol": "ManageRooms#update",
+      "ac_ids": [
+        "AC-S1-F04-007-03"
+      ],
+      "br_ids": [
+        "BR-RM-39",
+        "BR-RM-42"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-030",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
+      "symbol": "ManageRooms#update",
+      "ac_ids": [
+        "AC-S1-F04-007-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-031",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
+      "symbol": "ManageRooms#update",
+      "ac_ids": [
+        "AC-S1-F04-007-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-032",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
+      "symbol": "ManageRooms#changeStatus",
+      "ac_ids": [
+        "AC-S1-F04-008-01"
+      ],
+      "br_ids": [
+        "BR-RM-08",
+        "BR-RM-09",
+        "BR-RM-38"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-033",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
+      "symbol": "ManageRooms#changeStatus",
+      "ac_ids": [
+        "AC-S1-F04-008-02"
+      ],
+      "br_ids": [
+        "BR-RM-06",
+        "BR-RM-49"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-034",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
+      "symbol": "ManageRooms#changeStatus",
+      "ac_ids": [
+        "AC-S1-F04-008-03"
+      ],
+      "br_ids": [
+        "BR-RM-50",
+        "BR-RM-51"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-035",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
+      "symbol": "ManageRooms#changeStatus",
+      "ac_ids": [
+        "AC-S1-F04-008-04"
+      ],
+      "br_ids": [
+        "BR-RM-38"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-036",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
+      "symbol": "ManageRooms#changeStatus",
+      "ac_ids": [
+        "AC-S1-F04-008-05"
+      ],
+      "br_ids": [
+        "BR-RM-38"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-037",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
+      "symbol": "ManageRooms#changeStatus",
+      "ac_ids": [
+        "AC-S1-F04-008-08"
+      ],
+      "br_ids": [
+        "BR-RM-01",
+        "BR-RM-40"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-038",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
+      "symbol": "ManageRooms#changeStatus",
+      "ac_ids": [
+        "AC-S1-F04-008-10"
+      ],
+      "br_ids": [
+        "BR-RM-06",
+        "BR-RM-49"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-039",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
+      "symbol": "ManageRooms#changeStatus",
+      "ac_ids": [
+        "AC-S1-F04-008-11"
+      ],
+      "br_ids": [
+        "BR-RM-06",
+        "BR-RM-49"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-040",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
+      "symbol": "ManageRoomTypes#create",
+      "ac_ids": [
+        "AC-S1-F04-002-01"
+      ],
+      "br_ids": [
+        "BR-RT-02",
+        "BR-RT-05",
+        "BR-RT-07",
+        "BR-RT-10",
+        "BR-RT-11",
+        "BR-RT-19"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-041",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
+      "symbol": "ManageRoomTypes#create",
+      "ac_ids": [
+        "AC-S1-F04-002-01"
+      ],
+      "br_ids": [
+        "BR-RT-21",
+        "BR-RT-26"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-042",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
+      "symbol": "ManageRoomTypes#create",
+      "ac_ids": [
+        "AC-S1-F04-002-02"
+      ],
+      "br_ids": [
+        "BR-RT-25"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-043",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
+      "symbol": "ManageRoomTypes#create",
+      "ac_ids": [
+        "AC-S1-F04-002-03"
+      ],
+      "br_ids": [
+        "BR-RT-02",
+        "BR-RT-11",
+        "BR-RT-26"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-044",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
+      "symbol": "ManageRoomTypes#create",
+      "ac_ids": [
+        "AC-S1-F04-002-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-045",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
+      "symbol": "ManageRoomTypes#create",
+      "ac_ids": [
+        "AC-S1-F04-002-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-046",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
+      "symbol": "ManageRoomTypes#edit",
+      "ac_ids": [
+        "AC-S1-F04-003-01"
+      ],
+      "br_ids": [
+        "BR-RT-10",
+        "BR-RT-25",
+        "BR-RT-28",
+        "BR-RT-31"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-047",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
+      "symbol": "ManageRoomTypes#edit",
+      "ac_ids": [
+        "AC-S1-F04-003-02"
+      ],
+      "br_ids": [
+        "BR-RT-28"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-048",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
+      "symbol": "ManageRoomTypes#edit",
+      "ac_ids": [
+        "AC-S1-F04-003-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-049",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
+      "symbol": "ManageRoomTypes#edit",
+      "ac_ids": [
+        "AC-S1-F04-003-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-050",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
+      "symbol": "ManageRoomTypes#reviseCapacity",
+      "ac_ids": [
+        "AC-S1-F04-004-01"
+      ],
+      "br_ids": [
+        "BR-RT-18",
+        "BR-RT-19",
+        "BR-RT-29",
+        "BR-RT-30"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-051",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
+      "symbol": "ManageRoomTypes#reviseCapacity",
+      "ac_ids": [
+        "AC-S1-F04-004-02"
+      ],
+      "br_ids": [
+        "BR-RT-18"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-052",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
+      "symbol": "ManageRoomTypes#reviseCapacity",
+      "ac_ids": [
+        "AC-S1-F04-004-03"
+      ],
+      "br_ids": [
+        "BR-RT-18"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-053",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
+      "symbol": "ManageRoomTypes#reviseCapacity",
+      "ac_ids": [
+        "AC-S1-F04-004-04"
+      ],
+      "br_ids": [
+        "BR-RT-18",
+        "BR-RT-19"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-054",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
+      "symbol": "ManageRoomTypes#reviseCapacity",
+      "ac_ids": [
+        "AC-S1-F04-004-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-055",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
+      "symbol": "ManageRoomTypes#deactivate",
+      "ac_ids": [
+        "AC-S1-F04-005-01"
+      ],
+      "br_ids": [
+        "BR-RT-21",
+        "BR-RT-22",
+        "BR-RT-34"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-056",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
+      "symbol": "ManageRoomTypes#deactivate",
+      "ac_ids": [
+        "AC-S1-F04-005-02"
+      ],
+      "br_ids": [
+        "BR-RT-23",
+        "BR-RT-10"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-057",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
+      "symbol": "ManageRoomTypes#deactivate",
+      "ac_ids": [
+        "AC-S1-F04-005-04"
+      ],
+      "br_ids": [
+        "BR-RT-21"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-058",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
+      "symbol": "ManageRoomTypes#deactivate",
+      "ac_ids": [
+        "AC-S1-F04-005-06"
+      ],
+      "br_ids": [
+        "BR-RT-21"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-059",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
+      "symbol": "ManageRoomTypes#reactivate",
+      "ac_ids": [
+        "AC-S1-F04-005-03"
+      ],
+      "br_ids": [
+        "BR-RT-21"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-060",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
+      "symbol": "ManageRoomTypes#reactivate",
+      "ac_ids": [
+        "AC-S1-F04-005-06"
+      ],
+      "br_ids": [
+        "BR-RT-21"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-061",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/infrastructure/security/SpringSecurityHousingActor.java",
+      "symbol": "SpringSecurityHousingActor#requireHousingManager",
+      "ac_ids": [
+        "AC-S1-F04-006-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-062",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomController.java",
+      "symbol": "RoomController#RoomController",
+      "ac_ids": [
+        "AC-S1-F04-008-07"
+      ],
+      "br_ids": [
+        "BR-RM-13",
+        "BR-RM-15"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-063",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomController.java",
+      "symbol": "RoomController#create",
+      "ac_ids": [
+        "AC-S1-F04-006-04"
+      ],
+      "br_ids": [
+        "BR-RM-39",
+        "BR-RM-47",
+        "BR-RT-09",
+        "BR-RT-11"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-064",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomController.java",
+      "symbol": "RoomController#create",
+      "ac_ids": [
+        "AC-S1-F04-006-08"
+      ],
+      "br_ids": [
+        "BR-RM-39",
+        "BR-RT-09",
+        "BR-RT-11"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-065",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomController.java",
+      "symbol": "RoomController#changeStatus",
+      "ac_ids": [
+        "AC-S1-F04-008-06"
+      ],
+      "br_ids": [
+        "BR-RM-23"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-066",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomController.java",
+      "symbol": "RoomController#changeStatus",
+      "ac_ids": [
+        "AC-S1-F04-008-09"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-067",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomTypeController.java",
+      "symbol": "RoomTypeController#RoomTypeController",
+      "ac_ids": [
+        "AC-S1-F04-005-05"
+      ],
+      "br_ids": [
+        "BR-RT-27"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-068",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/web/GlobalExceptionHandler.java",
+      "symbol": "GlobalExceptionHandler#handleHttpMessageNotReadable",
+      "ac_ids": [
+        "AC-S1-F04-006-04"
+      ],
+      "br_ids": [
+        "BR-RM-39"
+      ]
     }
   ],
   "test_links": [
@@ -13655,6 +14390,1255 @@
         "AC-S1-F02-013-07"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-008-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/housing/RoomReservationProbeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.housing.RoomReservationProbeIT",
+      "method": "anOverstayingCheckedInRowBlocks_fixture",
+      "ac_ids": [
+        "AC-S1-F04-008-11"
+      ],
+      "br_ids": [
+        "BR-RM-06",
+        "BR-RM-49"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-008-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/housing/RoomReservationProbeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.housing.RoomReservationProbeIT",
+      "method": "aCurrentOrFutureAllocationBlocks_fixture",
+      "ac_ids": [
+        "AC-S1-F04-008-02"
+      ],
+      "br_ids": [
+        "BR-RM-06",
+        "BR-RM-49"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-008-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/housing/RoomReservationProbeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.housing.RoomReservationProbeIT",
+      "method": "aPastNoShowAllocationDoesNotBlock_fixture",
+      "ac_ids": [
+        "AC-S1-F04-008-10"
+      ],
+      "br_ids": [
+        "BR-RM-06",
+        "BR-RM-49"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-008-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/housing/RoomReservationProbeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.housing.RoomReservationProbeIT",
+      "method": "checkedOutAndCancelledRowsNeverBlock_fixture",
+      "ac_ids": [
+        "AC-S1-F04-008-02"
+      ],
+      "br_ids": [
+        "BR-RM-06",
+        "BR-RM-49"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-008-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/persistence/RoomAssignmentSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.persistence.RoomAssignmentSchemaIT",
+      "method": "onlyTheFourStatusesAreAccepted_fixture",
+      "ac_ids": [
+        "AC-S1-F04-008-02"
+      ],
+      "br_ids": [
+        "BR-RM-06"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-008-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/persistence/RoomAssignmentSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.persistence.RoomAssignmentSchemaIT",
+      "method": "anExpectedEndBeforeTheStartIsRefused_fixture",
+      "ac_ids": [
+        "AC-S1-F04-008-02"
+      ],
+      "br_ids": [
+        "BR-RM-06"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-008-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/persistence/RoomAssignmentSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.persistence.RoomAssignmentSchemaIT",
+      "method": "theRoomAndTheStudentMustExist_fixture",
+      "ac_ids": [
+        "AC-S1-F04-008-02"
+      ],
+      "br_ids": [
+        "BR-RM-06"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-001-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/domain/BuildingTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.domain.BuildingTest",
+      "method": "creationNeedsACodeAnAddressAndAPositiveFloorCount",
+      "ac_ids": [
+        "AC-S1-F04-001-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-001-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/domain/BuildingTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.domain.BuildingTest",
+      "method": "theFloorCountNeverDropsBelowTheHighestUsedFloorComparedAsIntegers",
+      "ac_ids": [
+        "AC-S1-F04-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-001-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/domain/BuildingTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.domain.BuildingTest",
+      "method": "anEditThatChangesNothingIsANoOp",
+      "ac_ids": [
+        "AC-S1-F04-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-001-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/domain/BuildingTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.domain.BuildingTest",
+      "method": "deactivationNeedsEveryRoomInactiveAndReactivationLeavesRoomsAlone",
+      "ac_ids": [
+        "AC-S1-F04-001-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-001-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/domain/BuildingTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.domain.BuildingTest",
+      "method": "deletionIsRefusedWhenTheBuildingHasAnyRoom",
+      "ac_ids": [
+        "AC-S1-F04-001-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-001-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/domain/BuildingTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.domain.BuildingTest",
+      "method": "codeAndAddressAreTrimmedAndLengthChecked",
+      "ac_ids": [
+        "AC-S1-F04-001-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-006-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/domain/FloorTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.domain.FloorTest",
+      "method": "aWholeNumberWithinTheFloorCountIsValid",
+      "ac_ids": [
+        "AC-S1-F04-006-06"
+      ],
+      "br_ids": [
+        "BR-RM-02"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-006-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/domain/FloorTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.domain.FloorTest",
+      "method": "aMalformedFloorIsInvalid",
+      "ac_ids": [
+        "AC-S1-F04-006-06"
+      ],
+      "br_ids": [
+        "BR-RM-02"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-006-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/domain/FloorTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.domain.FloorTest",
+      "method": "aFloorAboveTheFloorCountIsOutOfRangeComparedAsIntegers",
+      "ac_ids": [
+        "AC-S1-F04-006-06"
+      ],
+      "br_ids": [
+        "BR-RM-02"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-008-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/domain/RoomStatusTransitionTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.domain.RoomStatusTransitionTest",
+      "method": "availableToUnderMaintenanceIsAlwaysAllowed",
+      "ac_ids": [
+        "AC-S1-F04-008-01"
+      ],
+      "br_ids": [
+        "BR-RM-08",
+        "BR-RM-09",
+        "BR-RM-38"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-008-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/domain/RoomStatusTransitionTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.domain.RoomStatusTransitionTest",
+      "method": "inactiveIsRefusedWhileABlockingReservationExists",
+      "ac_ids": [
+        "AC-S1-F04-008-02"
+      ],
+      "br_ids": [
+        "BR-RM-06",
+        "BR-RM-49"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-008-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/domain/RoomStatusTransitionTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.domain.RoomStatusTransitionTest",
+      "method": "availableNeedsCompletedMaintenanceWhichSprintOneDoesNotHave",
+      "ac_ids": [
+        "AC-S1-F04-008-03"
+      ],
+      "br_ids": [
+        "BR-RM-50",
+        "BR-RM-51"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-008-11",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/domain/RoomStatusTransitionTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.domain.RoomStatusTransitionTest",
+      "method": "noRoomLeavesInactiveWhileItsBuildingIsInactive",
+      "ac_ids": [
+        "AC-S1-F04-008-04"
+      ],
+      "br_ids": [
+        "BR-RM-38"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-008-12",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/domain/RoomStatusTransitionTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.domain.RoomStatusTransitionTest",
+      "method": "theCurrentStatusAgainIsANoOp",
+      "ac_ids": [
+        "AC-S1-F04-008-05"
+      ],
+      "br_ids": [
+        "BR-RM-38"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-002-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/domain/RoomTypeTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.domain.RoomTypeTest",
+      "method": "creationYieldsAnActiveTypeVersionOneAndAnInitialRentAsSeparateRecords",
+      "ac_ids": [
+        "AC-S1-F04-002-01"
+      ],
+      "br_ids": [
+        "BR-RT-02",
+        "BR-RT-05",
+        "BR-RT-07",
+        "BR-RT-11",
+        "BR-RT-19",
+        "BR-RT-21",
+        "BR-RT-26"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-002-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/domain/RoomTypeTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.domain.RoomTypeTest",
+      "method": "creationNeedsANameAndPositiveCapacityAndRent",
+      "ac_ids": [
+        "AC-S1-F04-002-03"
+      ],
+      "br_ids": [
+        "BR-RT-02",
+        "BR-RT-11",
+        "BR-RT-26"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-002-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/domain/RoomTypeTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.domain.RoomTypeTest",
+      "method": "theNameIsTrimmedAndAtMost200Characters",
+      "ac_ids": [
+        "AC-S1-F04-002-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-001-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/persistence/BuildingRoomRaceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.BuildingRoomRaceIT",
+      "method": "roomCreationAgainstSoftDelete",
+      "ac_ids": [
+        "AC-S1-F04-001-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-001-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/persistence/BuildingRoomRaceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.BuildingRoomRaceIT",
+      "method": "roomCreationAgainstDeactivation",
+      "ac_ids": [
+        "AC-S1-F04-001-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-001-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/persistence/BuildingRoomRaceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.BuildingRoomRaceIT",
+      "method": "roomCreationAboveAFloorCountBeingReduced",
+      "ac_ids": [
+        "AC-S1-F04-001-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-001-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/persistence/BuildingSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.BuildingSchemaIT",
+      "method": "codesDifferingOnlyInCaseAreRefusedWhileBothAreNotDeleted",
+      "ac_ids": [
+        "AC-S1-F04-001-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-001-11",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/persistence/BuildingSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.BuildingSchemaIT",
+      "method": "aCodeIsFreeAgainOnceItsBuildingIsSoftDeleted",
+      "ac_ids": [
+        "AC-S1-F04-001-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-001-12",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/persistence/BuildingSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.BuildingSchemaIT",
+      "method": "aFloorCountOfZeroIsRefused",
+      "ac_ids": [
+        "AC-S1-F04-001-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-001-13",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/persistence/BuildingSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.BuildingSchemaIT",
+      "method": "aDeletedRowNeedsItsDeletionTime",
+      "ac_ids": [
+        "AC-S1-F04-001-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-004-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/persistence/CapacityRevisionRaceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.CapacityRevisionRaceIT",
+      "method": "noRoomIsCreatedOnASupersededVersion",
+      "ac_ids": [
+        "AC-S1-F04-004-04"
+      ],
+      "br_ids": [
+        "BR-RT-18",
+        "BR-RT-19"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-004-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/persistence/HousingQueriesIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.HousingQueriesIT",
+      "method": "aTypeIsReferencedByACurrentOrAPendingAssociationOnly_fixture",
+      "ac_ids": [
+        "AC-S1-F04-004-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-005-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/persistence/HousingQueriesIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.HousingQueriesIT",
+      "method": "pendingIncomingMeansAnAssociationEffectiveAfterToday_fixture",
+      "ac_ids": [
+        "AC-S1-F04-005-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-004-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/persistence/HousingQueriesIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.HousingQueriesIT",
+      "method": "derivedValuesFollowTheEffectiveDates_fixture",
+      "ac_ids": [
+        "AC-S1-F04-004-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-008-13",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/persistence/InactiveRoomHistoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.InactiveRoomHistoryIT",
+      "method": "anInactiveRoomAndItsHistoryRemainReadable",
+      "ac_ids": [
+        "AC-S1-F04-008-07"
+      ],
+      "br_ids": [
+        "BR-RM-13",
+        "BR-RM-15"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-006-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/persistence/RoomSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.RoomSchemaIT",
+      "method": "theFloorMustBeACanonicalPositiveInteger",
+      "ac_ids": [
+        "AC-S1-F04-006-06"
+      ],
+      "br_ids": [
+        "BR-RM-02"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-006-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/persistence/RoomSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.RoomSchemaIT",
+      "method": "aRoomNumberIsUniqueInItsBuildingOnly",
+      "ac_ids": [
+        "AC-S1-F04-006-02"
+      ],
+      "br_ids": [
+        "BR-RM-03"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-006-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/persistence/RoomSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.RoomSchemaIT",
+      "method": "aRoomNumberIsUniqueIgnoringCase",
+      "ac_ids": [
+        "AC-S1-F04-006-03"
+      ],
+      "br_ids": [
+        "BR-RM-03"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-006-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/persistence/RoomSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.RoomSchemaIT",
+      "method": "anAssociationCannotUseACapacityVersionOfAnotherType",
+      "ac_ids": [
+        "AC-S1-F04-006-06"
+      ],
+      "br_ids": [
+        "BR-RM-02"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-006-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/persistence/RoomSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.RoomSchemaIT",
+      "method": "theRoomTableHasNoCapacityBedOrRentColumn",
+      "ac_ids": [
+        "AC-S1-F04-006-08"
+      ],
+      "br_ids": [
+        "BR-RM-39",
+        "BR-RT-09",
+        "BR-RT-11"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-008-14",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/persistence/RoomStatusRaceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.RoomStatusRaceIT",
+      "method": "aRoomNeverLeavesInactiveInAnInactiveBuilding",
+      "ac_ids": [
+        "AC-S1-F04-008-04"
+      ],
+      "br_ids": [
+        "BR-RM-38"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-002-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/persistence/RoomTypeSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.RoomTypeSchemaIT",
+      "method": "namesAreUniqueIgnoringCaseOverActiveAndInactiveTypes",
+      "ac_ids": [
+        "AC-S1-F04-002-02"
+      ],
+      "br_ids": [
+        "BR-RT-25"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-002-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/persistence/RoomTypeSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.RoomTypeSchemaIT",
+      "method": "capacityAndRentMustBePositive",
+      "ac_ids": [
+        "AC-S1-F04-002-03"
+      ],
+      "br_ids": [
+        "BR-RT-02",
+        "BR-RT-11",
+        "BR-RT-26"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-002-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/persistence/RoomTypeSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.RoomTypeSchemaIT",
+      "method": "versionNumbersAndRentDatesAreUniquePerType",
+      "ac_ids": [
+        "AC-S1-F04-002-03"
+      ],
+      "br_ids": [
+        "BR-RT-02",
+        "BR-RT-11",
+        "BR-RT-26"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-001-14",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/security/HousingAuthenticationContractIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.security.HousingAuthenticationContractIT",
+      "method": "theRealSignInGivesHousingItsRolesAndTheAccountId",
+      "ac_ids": [
+        "AC-S1-F04-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-006-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/security/SpringSecurityHousingActorTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.security.SpringSecurityHousingActorTest",
+      "method": "aHousingManagerPassesAndIsIdentifiedByTheAccountId",
+      "ac_ids": [
+        "AC-S1-F04-006-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-006-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/security/SpringSecurityHousingActorTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.security.SpringSecurityHousingActorTest",
+      "method": "aHousingManagerWhoIsAlsoAdministratorPasses",
+      "ac_ids": [
+        "AC-S1-F04-006-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-006-11",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/security/SpringSecurityHousingActorTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.security.SpringSecurityHousingActorTest",
+      "method": "everyOtherRoleIsRefused",
+      "ac_ids": [
+        "AC-S1-F04-006-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-006-12",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/security/SpringSecurityHousingActorTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.security.SpringSecurityHousingActorTest",
+      "method": "anAnonymousOrMissingCallerIsRefused",
+      "ac_ids": [
+        "AC-S1-F04-006-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-006-13",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/security/SpringSecurityHousingActorTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.security.SpringSecurityHousingActorTest",
+      "method": "aRoleWithoutAnAccountIdAsNameIsRefused",
+      "ac_ids": [
+        "AC-S1-F04-006-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-001-15",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/BuildingApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.BuildingApiIT",
+      "method": "createGives201ActiveAndOneAuditRowAndDuplicatesOrBadValuesAreRefused",
+      "ac_ids": [
+        "AC-S1-F04-001-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-001-16",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/BuildingApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.BuildingApiIT",
+      "method": "theFloorCountCannotDropBelowTheHighestUsedFloor",
+      "ac_ids": [
+        "AC-S1-F04-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-001-17",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/BuildingApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.BuildingApiIT",
+      "method": "deactivationNeedsInactiveRoomsAndReactivationLeavesThemInactive",
+      "ac_ids": [
+        "AC-S1-F04-001-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-001-18",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/BuildingApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.BuildingApiIT",
+      "method": "deleteIsSoftAndFinalAndRefusedForABuildingWithRooms",
+      "ac_ids": [
+        "AC-S1-F04-001-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-001-19",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/BuildingApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.BuildingApiIT",
+      "method": "aStaleVersionConflictsOmittedFieldsStayAndNullRequiredFieldsAreRefused",
+      "ac_ids": [
+        "AC-S1-F04-001-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-001-20",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/BuildingApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.BuildingApiIT",
+      "method": "codeAndAddressLengthsAreCheckedAfterTrimming",
+      "ac_ids": [
+        "AC-S1-F04-001-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-006-14",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/CreateRoomApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.CreateRoomApiIT",
+      "method": "aRoomIsCreatedAvailableWithItsInitialAssociationToTheLatestVersion",
+      "ac_ids": [
+        "AC-S1-F04-006-01"
+      ],
+      "br_ids": [
+        "BR-RM-02",
+        "BR-RM-03",
+        "BR-RM-38",
+        "BR-RM-39",
+        "BR-RT-19"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-006-15",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/CreateRoomApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.CreateRoomApiIT",
+      "method": "aRoomNumberIsUniqueWithinItsBuildingOnly",
+      "ac_ids": [
+        "AC-S1-F04-006-02"
+      ],
+      "br_ids": [
+        "BR-RM-03"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-006-16",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/CreateRoomApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.CreateRoomApiIT",
+      "method": "aRoomNumberIsUniqueIgnoringCase",
+      "ac_ids": [
+        "AC-S1-F04-006-03"
+      ],
+      "br_ids": [
+        "BR-RM-03"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-006-17",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/CreateRoomApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.CreateRoomApiIT",
+      "method": "capacityAndRentOverridesAreRefusedNeverIgnored",
+      "ac_ids": [
+        "AC-S1-F04-006-04"
+      ],
+      "br_ids": [
+        "BR-RM-39",
+        "BR-RM-47",
+        "BR-RT-09",
+        "BR-RT-11"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-006-18",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/CreateRoomApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.CreateRoomApiIT",
+      "method": "anInactiveOrUnknownTypeIsRefused",
+      "ac_ids": [
+        "AC-S1-F04-006-05"
+      ],
+      "br_ids": [
+        "BR-RM-52",
+        "BR-RT-34"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-006-19",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/CreateRoomApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.CreateRoomApiIT",
+      "method": "theFloorAndTheBuildingAreChecked",
+      "ac_ids": [
+        "AC-S1-F04-006-06"
+      ],
+      "br_ids": [
+        "BR-RM-02"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-006-20",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/CreateRoomApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.CreateRoomApiIT",
+      "method": "theRoomStoresNoCapacityOrRentAndDerivesThemFromItsType",
+      "ac_ids": [
+        "AC-S1-F04-006-08"
+      ],
+      "br_ids": [
+        "BR-RM-39",
+        "BR-RT-09",
+        "BR-RT-11"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-006-21",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/CreateRoomApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.CreateRoomApiIT",
+      "method": "roomNumberAndFloorLengthsAreCheckedAfterTrimming",
+      "ac_ids": [
+        "AC-S1-F04-006-09"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-002-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/CreateRoomTypeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.CreateRoomTypeApiIT",
+      "method": "creationStoresTheTypeVersionOneAndTheInitialRentDatedToday",
+      "ac_ids": [
+        "AC-S1-F04-002-01"
+      ],
+      "br_ids": [
+        "BR-RT-02",
+        "BR-RT-05",
+        "BR-RT-07",
+        "BR-RT-10",
+        "BR-RT-11",
+        "BR-RT-19",
+        "BR-RT-21",
+        "BR-RT-26"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-002-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/CreateRoomTypeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.CreateRoomTypeApiIT",
+      "method": "aNameIsTakenIgnoringCaseEvenByAnInactiveType",
+      "ac_ids": [
+        "AC-S1-F04-002-02"
+      ],
+      "br_ids": [
+        "BR-RT-25"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-002-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/CreateRoomTypeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.CreateRoomTypeApiIT",
+      "method": "capacityAndRentMustBePositiveWholeNumbersAndTheNameIsRequired",
+      "ac_ids": [
+        "AC-S1-F04-002-03"
+      ],
+      "br_ids": [
+        "BR-RT-02",
+        "BR-RT-11",
+        "BR-RT-26"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-002-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/CreateRoomTypeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.CreateRoomTypeApiIT",
+      "method": "theNameIsTrimmedAndAtMost200Characters",
+      "ac_ids": [
+        "AC-S1-F04-002-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-003-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/EditRoomTypeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.EditRoomTypeApiIT",
+      "method": "nameAndDescriptionChangeOnActiveAndInactiveTypesWithoutTouchingHistory",
+      "ac_ids": [
+        "AC-S1-F04-003-01"
+      ],
+      "br_ids": [
+        "BR-RT-10",
+        "BR-RT-25",
+        "BR-RT-28",
+        "BR-RT-31"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-003-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/EditRoomTypeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.EditRoomTypeApiIT",
+      "method": "capacityAndRentAreNotEditableHereAndTheMessageNamesTheirOperations",
+      "ac_ids": [
+        "AC-S1-F04-003-02"
+      ],
+      "br_ids": [
+        "BR-RT-28"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-003-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/EditRoomTypeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.EditRoomTypeApiIT",
+      "method": "staleVersionOmittedFieldsAndExplicitNulls",
+      "ac_ids": [
+        "AC-S1-F04-003-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-003-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/EditRoomTypeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.EditRoomTypeApiIT",
+      "method": "theNameIsTrimmedAndAtMost200CharactersOnEdit",
+      "ac_ids": [
+        "AC-S1-F04-003-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-001-21",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/HousingAuthorizationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.HousingAuthorizationIT",
+      "method": "buildingRoutesAreHousingManagerOnly",
+      "ac_ids": [
+        "AC-S1-F04-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-002-11",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/HousingAuthorizationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.HousingAuthorizationIT",
+      "method": "roomTypeCreationIsHousingManagerOnly",
+      "ac_ids": [
+        "AC-S1-F04-002-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-003-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/HousingAuthorizationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.HousingAuthorizationIT",
+      "method": "roomTypeEditIsHousingManagerOnly",
+      "ac_ids": [
+        "AC-S1-F04-003-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-004-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/HousingAuthorizationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.HousingAuthorizationIT",
+      "method": "capacityRevisionIsHousingManagerOnly",
+      "ac_ids": [
+        "AC-S1-F04-004-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-005-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/HousingAuthorizationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.HousingAuthorizationIT",
+      "method": "roomTypeStatusIsHousingManagerOnly",
+      "ac_ids": [
+        "AC-S1-F04-005-06"
+      ],
+      "br_ids": [
+        "BR-RT-21"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-006-22",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/HousingAuthorizationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.HousingAuthorizationIT",
+      "method": "roomCreationIsHousingManagerOnlyAndACombinedAdministratorSucceeds",
+      "ac_ids": [
+        "AC-S1-F04-006-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-007-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/HousingAuthorizationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.HousingAuthorizationIT",
+      "method": "roomUpdateIsHousingManagerOnly",
+      "ac_ids": [
+        "AC-S1-F04-007-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-008-15",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/HousingAuthorizationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.HousingAuthorizationIT",
+      "method": "roomStatusIsHousingManagerOnlyEvenForMaintenanceStaff",
+      "ac_ids": [
+        "AC-S1-F04-008-06"
+      ],
+      "br_ids": [
+        "BR-RM-23"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-001-22",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/HousingAuthorizationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.HousingAuthorizationIT",
+      "method": "everyHousingRouteHasAnAuthorizationCase",
+      "ac_ids": [
+        "AC-S1-F04-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-005-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/HousingRouteInventoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.HousingRouteInventoryIT",
+      "method": "roomTypesHaveNoDeleteRoute",
+      "ac_ids": [
+        "AC-S1-F04-005-05"
+      ],
+      "br_ids": [
+        "BR-RT-27"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-008-16",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/HousingRouteInventoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.HousingRouteInventoryIT",
+      "method": "roomsHaveNoDeleteRoute",
+      "ac_ids": [
+        "AC-S1-F04-008-07"
+      ],
+      "br_ids": [
+        "BR-RM-13"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-004-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/ReviseCapacityApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.ReviseCapacityApiIT",
+      "method": "anUnreferencedTypeGetsTheNextVersionAndKeepsItsStatus",
+      "ac_ids": [
+        "AC-S1-F04-004-01"
+      ],
+      "br_ids": [
+        "BR-RT-18",
+        "BR-RT-19",
+        "BR-RT-29",
+        "BR-RT-30"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-004-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/ReviseCapacityApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.ReviseCapacityApiIT",
+      "method": "aTypeUsedNowOrByAPendingAssociationIsInUse_fixture",
+      "ac_ids": [
+        "AC-S1-F04-004-02"
+      ],
+      "br_ids": [
+        "BR-RT-18"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-004-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/ReviseCapacityApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.ReviseCapacityApiIT",
+      "method": "theSameCapacityIsANoOp",
+      "ac_ids": [
+        "AC-S1-F04-004-03"
+      ],
+      "br_ids": [
+        "BR-RT-18"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-008-17",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomStatusApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.RoomStatusApiIT",
+      "method": "anAvailableRoomWithAResidentGoesUnderMaintenance_fixture",
+      "ac_ids": [
+        "AC-S1-F04-008-01"
+      ],
+      "br_ids": [
+        "BR-RM-08",
+        "BR-RM-09",
+        "BR-RM-38"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-008-18",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomStatusApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.RoomStatusApiIT",
+      "method": "currentOrFutureReservationsBlockInactive_fixture",
+      "ac_ids": [
+        "AC-S1-F04-008-02"
+      ],
+      "br_ids": [
+        "BR-RM-06",
+        "BR-RM-49"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-008-19",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomStatusApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.RoomStatusApiIT",
+      "method": "availableNeedsCompletedMaintenance",
+      "ac_ids": [
+        "AC-S1-F04-008-03"
+      ],
+      "br_ids": [
+        "BR-RM-50",
+        "BR-RM-51"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-008-20",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomStatusApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.RoomStatusApiIT",
+      "method": "noRoomLeavesInactiveWhileItsBuildingIsInactive",
+      "ac_ids": [
+        "AC-S1-F04-008-04"
+      ],
+      "br_ids": [
+        "BR-RM-38"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-008-21",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomStatusApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.RoomStatusApiIT",
+      "method": "theCurrentStatusAgainIsANoOpWithoutAudit",
+      "ac_ids": [
+        "AC-S1-F04-008-05"
+      ],
+      "br_ids": [
+        "BR-RM-38"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-008-22",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomStatusApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.RoomStatusApiIT",
+      "method": "aFullRoomStaysAvailable_fixture",
+      "ac_ids": [
+        "AC-S1-F04-008-08"
+      ],
+      "br_ids": [
+        "BR-RM-01",
+        "BR-RM-40"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-008-23",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomStatusApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.RoomStatusApiIT",
+      "method": "anUnknownOrMissingStatusIs400",
+      "ac_ids": [
+        "AC-S1-F04-008-09"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-008-24",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomStatusApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.RoomStatusApiIT",
+      "method": "aPastNoShowDoesNotBlockInactive_fixture",
+      "ac_ids": [
+        "AC-S1-F04-008-10"
+      ],
+      "br_ids": [
+        "BR-RM-06",
+        "BR-RM-49"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-008-25",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomStatusApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.RoomStatusApiIT",
+      "method": "anOverstayingResidentBlocksInactive_fixture",
+      "ac_ids": [
+        "AC-S1-F04-008-11"
+      ],
+      "br_ids": [
+        "BR-RM-06",
+        "BR-RM-49"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-005-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomTypeStatusApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.RoomTypeStatusApiIT",
+      "method": "deactivationKeepsExistingRoomsAndBlocksNewOnes_fixture",
+      "ac_ids": [
+        "AC-S1-F04-005-01"
+      ],
+      "br_ids": [
+        "BR-RT-21",
+        "BR-RT-22",
+        "BR-RT-34"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-005-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomTypeStatusApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.RoomTypeStatusApiIT",
+      "method": "aPendingIncomingAssociationBlocksDeactivationAndLeavesARejectedAuditRow_fixture",
+      "ac_ids": [
+        "AC-S1-F04-005-02"
+      ],
+      "br_ids": [
+        "BR-RT-23",
+        "BR-RT-10"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-005-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomTypeStatusApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.RoomTypeStatusApiIT",
+      "method": "reactivationRestoresActive",
+      "ac_ids": [
+        "AC-S1-F04-005-03"
+      ],
+      "br_ids": [
+        "BR-RT-21"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-005-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomTypeStatusApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.RoomTypeStatusApiIT",
+      "method": "deactivatingAnInactiveTypeIsANoOp",
+      "ac_ids": [
+        "AC-S1-F04-005-04"
+      ],
+      "br_ids": [
+        "BR-RT-21"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-007-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/UpdateRoomApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.UpdateRoomApiIT",
+      "method": "theNumberChangesWhenFreeInTheBuildingWithAnAuditRow",
+      "ac_ids": [
+        "AC-S1-F04-007-01"
+      ],
+      "br_ids": [
+        "BR-RM-03",
+        "BR-RM-38"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-007-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/UpdateRoomApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.UpdateRoomApiIT",
+      "method": "staleVersionNullAndOverlongNumbersAreRefused",
+      "ac_ids": [
+        "AC-S1-F04-007-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-007-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/UpdateRoomApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.UpdateRoomApiIT",
+      "method": "buildingAndFloorAreNotEditable",
+      "ac_ids": [
+        "AC-S1-F04-007-02"
+      ],
+      "br_ids": [
+        "BR-RM-35"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-007-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/UpdateRoomApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.UpdateRoomApiIT",
+      "method": "capacityRentTypeAndStatusAreNotEditableHere",
+      "ac_ids": [
+        "AC-S1-F04-007-03"
+      ],
+      "br_ids": [
+        "BR-RM-39",
+        "BR-RM-42"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-006-23",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/web/UnknownFieldRejectionIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.web.UnknownFieldRejectionIT",
+      "method": "anUndeclaredFieldIs400NamingTheFieldAndNothingIsStored",
+      "ac_ids": [
+        "AC-S1-F04-006-04"
+      ],
+      "br_ids": [
+        "BR-RM-39"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-006-24",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/web/UnknownFieldRejectionIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.web.UnknownFieldRejectionIT",
+      "method": "aDeclaredBodyIsStillAccepted",
+      "ac_ids": [
+        "AC-S1-F04-006-04"
+      ],
+      "br_ids": [
+        "BR-RM-39"
+      ]
     }
   ],
   "db_links": [
@@ -13731,6 +15715,55 @@
       "kind": "liquibase-changeset",
       "ac_ids": [
         "AC-S1-F02-013-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S1-F04-001",
+      "path": "backend/src/main/resources/db/changelog/housing/001-building.xml",
+      "changeset": "housing-001-building",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S1-F04-001-01",
+        "AC-S1-F04-001-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S1-F04-002",
+      "path": "backend/src/main/resources/db/changelog/housing/002-room-type.xml",
+      "changeset": "housing-002-room-type",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S1-F04-002-01",
+        "AC-S1-F04-002-02",
+        "AC-S1-F04-002-03",
+        "AC-S1-F04-004-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S1-F04-003",
+      "path": "backend/src/main/resources/db/changelog/housing/003-room.xml",
+      "changeset": "housing-003-room",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S1-F04-006-02",
+        "AC-S1-F04-006-03",
+        "AC-S1-F04-006-06",
+        "AC-S1-F04-006-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S1-F04-004",
+      "path": "backend/src/main/resources/db/changelog/accommodation/001-room-assignment.xml",
+      "changeset": "accommodation-001-room-assignment",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S1-F04-008-02",
+        "AC-S1-F04-008-10",
+        "AC-S1-F04-008-11"
       ],
       "br_ids": []
     }

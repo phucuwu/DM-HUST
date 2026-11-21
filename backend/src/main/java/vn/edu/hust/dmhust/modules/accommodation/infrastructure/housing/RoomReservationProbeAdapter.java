@@ -1,0 +1,29 @@
+package vn.edu.hust.dmhust.modules.accommodation.infrastructure.housing;
+
+import java.time.LocalDate;
+import java.util.UUID;
+import org.springframework.stereotype.Component;
+import vn.edu.hust.dmhust.modules.accommodation.infrastructure.persistence.RoomAssignmentReadRepository;
+import vn.edu.hust.dmhust.modules.housing.api.RoomReservationProbe;
+
+/**
+ * Accommodation answers housing's reservation question from the table it owns (research R1, R5).
+ * Housing calls it after locking the room, in the same transaction.
+ */
+@Component
+public class RoomReservationProbeAdapter implements RoomReservationProbe {
+
+  private final RoomAssignmentReadRepository assignments;
+
+  public RoomReservationProbeAdapter(RoomAssignmentReadRepository assignments) {
+    this.assignments = assignments;
+  }
+
+  // TRACE: US-S1-F04-008 AC-S1-F04-008-02 BR-RM-06 BR-RM-49
+  // TRACE: US-S1-F04-008 AC-S1-F04-008-10 BR-RM-06 BR-RM-49
+  // TRACE: US-S1-F04-008 AC-S1-F04-008-11 BR-RM-06 BR-RM-49
+  @Override
+  public boolean hasBlockingReservation(UUID roomId, LocalDate today) {
+    return assignments.blocksInactive(roomId, today);
+  }
+}

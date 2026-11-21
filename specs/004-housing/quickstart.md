@@ -1,6 +1,6 @@
 # Quickstart: validating S1-F04
 
-**Not runnable yet.** No housing code exists. This guide says how the feature will be proved once `tasks.md` is implemented.
+**Runnable** since the implementation on branch `feat/s1-f04-housing` (2026-11-21). The §4 manual check is also automated by `HousingAuthenticationContractIT`, which signs in through the real S1-F02 flow.
 
 ## Prerequisites
 
@@ -23,8 +23,10 @@ Expected: every `*Test` and `*IT` passes; zero skipped housing tests.
 Tests carry method-level `@Tag("AC-…")`, so a single AC can be run on its own:
 
 ```sh
-./mvnw -B -ntp verify -Dgroups="AC-S1-F04-006-02"
+./mvnw -B -ntp verify -Dgroups="AC-S1-F04-006-06"
 ```
+
+Verified on 2026-11-21: 10 unit tests and 3 integration tests ran, all passed. Both test plugins set `failIfNoTests`, so the AC must have at least one `*Test` **and** one `*IT`. For an AC with integration tests only (for example AC-S1-F04-006-02), add the unit tests of another AC to the group, such as `-Dgroups="AC-S1-F04-006-02,AC-S1-F04-006-06"`.
 
 | Scenario | ACs | Expected |
 | --- | --- | --- |
