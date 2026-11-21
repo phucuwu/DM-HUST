@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-21
 
-**Status**: **Draft. Nothing in this spec is approved.** Every Sprint 1 AC is `draft` or `blocked`; Sprint 2 ACs are `deferred`. An AI wrote this spec and cannot approve it (Constitution IX). The approval checklist is at the end.
+**Status**: **Approved** by the PO on 2026-11-21 (`backend/docs/reviews/sprint1/06-approval-record-s1-f04.md`, items S4-1 to S4-8; DEC §2.9). 46 Sprint 1 ACs are `ready`; AC-S1-F04-008-11 stays `draft` (team interpretation awaiting the BA); the 7 Sprint 2 ACs are `deferred`. Item S4-7 ("B") changed the Inactive guard: see AC-S1-F04-008-02, 008-10, 008-11 and DA-9.
 
 **Input**: User description: "Specify feature S1-F04, Dormitory room and room-type catalog with correct capacity, status, and historical invariants. Primary sources: full Room Management v0.4, reconciled access-control-matrix.md, charter, API spec, WBS 1.04/1.08. Reconciled Room BA and current permission matrix OVERRIDE the older combined-role workbook and early sprint wording." The full brief also set a source and design gate, a Scope A / Scope B split, non-goals, an ERD challenge and Traceability V3 rules; each is answered in the sections below.
 
@@ -46,9 +46,9 @@
 | `03-design-decisions.md` | **Absent.** Its role is filled by DEC. |
 | GATE verdict for S1-F04 | **OPEN WITH CONDITIONS:** spec and plan may proceed. |
 
-**P0 and P1 findings.** No P0 exists. Legacy-ERD P1 findings FND-01, 02, 03 and 15 are addressed: the PNG ERDs are not a schema source (Constitution II). **FND-28 and FND-29 (P1) are "addressed in text" only.** The PO review of 2026-11-21 (`05-approval-record.md` item 3) covered FND-37, FND-38 and ERD1 revision 3, not FND-28 or FND-29. Under Constitution II they therefore **block schema, migration and code for the housing area** (`building`, `room_type`, `room_type_capacity_version`, `room_type_rent_price`, `room`, `room_type_association`) until a human reviewer closes them. The ACs that test them directly are `blocked`: AC-S1-F04-001-06, AC-S1-F04-004-04 and AC-S1-F04-008-04.
+**P0 and P1 findings.** No P0 exists. Legacy-ERD P1 findings FND-01, 02, 03 and 15 are addressed: the PNG ERDs are not a schema source (Constitution II). **FND-28 and FND-29 (P1) were closed by human review on 2026-11-21** (S4-2, "A": the PO approved the ERD1 §11 lock protocol). Before that, they blocked the housing schema and code, and AC-S1-F04-001-06, 004-04 and 008-04 were `blocked`.
 
-**What may proceed now:** this spec, its clarification, `plan.md` and `tasks.md`. **What may not:** any housing changeset or code, until C6 closes FND-28 and FND-29 and the ACs to be built are `ready` (gates G4 and G6).
+**What may proceed now:** clarification, `plan.md`, `tasks.md` and `/speckit.analyze`; then the housing changesets after a G6 re-check entry per area in GATE, and code for the `ready` ACs (gates G4–G6 per Constitution VII).
 
 ### How the brief's scope maps to the sources
 
@@ -146,15 +146,15 @@ Each assumption cites the diagram elements it rests on. All are PROPOSAL or DELE
 | DA-6 | Initial rows (first capacity version, first rent, first association) are effective on the creation business date; scheduled changes are Sprint 2 and start on day 1 of a billing month. | D05-N6 `effective_date`, D05-R3 `effective_date`; ERD1 §5 comments | FND-27, FND-36; BR-RT-06, 07 `[BA]` |
 | DA-7 | Every guard that depends on another row (latest version, building status, floor bound, reservations) runs after the ERD1 §11 locks, in the order `building` → `room_type` → `room`, under READ COMMITTED. | Not drawable; D-14 §11 | ARCH §Persistence `[BA]`; FND-28, FND-29 (open) |
 | DA-8 | `room_assignment` exists in Sprint 1 only to be **read** (Inactive guard). Sprint 1 has no operation that writes it; tests insert fixture rows directly. | D04-N6 (rejected, FND-03), D05-R7 (rejected, FND-16); `room_assignment` | Constitution IV exception; FND-33 |
-| DA-9 | "Blocks Inactive" = **any** ALLOCATED or CHECKED_IN row of the room, whatever its dates (stricter than BR-RM-06; no-show rows also block until Sprint 2). | `room_assignment`; ERD1 §8 | FND-30 (addressed in text) |
+| DA-9 | "Blocks Inactive" follows BR-RM-06: an ALLOCATED row blocks only while current or future (`expected_end_date` null or ≥ today); a CHECKED_IN row blocks until checkout is recorded (*interpretation, AC-S1-F04-008-11, draft*). The earlier stricter proposal ("any row, whatever its dates") was **rejected** by S4-7 ("B"). | `room_assignment`; ERD1 §8 revision 3.1 | BR-RM-06 `[BA]`; DEC S4-7 `[DEC]`; CHARTER §6.3.3; FND-30 |
 | DA-10 | Building deletion is a soft delete through the S1-F01 platform filter, only for a building no room has ever referenced. | D04-N1, D05-N1; `building.is_deleted` | DEC BQ-12, BQ-17, PLAT-1 `[DEC]` |
-| DA-11 | A no-op (the record already has the requested value) changes nothing and writes **no** audit row. Rejected operations write a REJECTED audit row only where a rule requires it (BR-RT-10 deactivation with a pending incoming reassignment). | `audit_event` (ERD1 §6) | ROOM §1.3 and §2.5 alternative flows; BR-RM-38, BR-RT-10. **Proposal**, approval checklist item 6. |
+| DA-11 | A no-op (the record already has the requested value) changes nothing and writes **no** audit row. Rejected operations write a REJECTED audit row only where a rule requires it (BR-RT-10 deactivation with a pending incoming reassignment). | `audit_event` (ERD1 §6) | ROOM §1.3 and §2.5 alternative flows; BR-RM-38, BR-RT-10. **Confirmed** (S4-6). |
 
 ## User Scenarios & Testing *(mandatory)*
 
 Personas: **Housing Manager**; **Accommodation Staff**; **System Administrator**; **Finance Staff**; **Maintenance Staff**; **Student**. Every security case names the denied roles explicitly. An account that holds the Housing Manager role **together with** another staff role is allowed, because effective permissions are the union of assigned roles (BR-AUTH-49; Constitution III). All dates use the S1-F01 business calendar (`Asia/Ho_Chi_Minh` by default) and the injectable clock.
 
-**Fixture rule.** Some Sprint 1 guards read data that no Sprint 1 operation can create: `room_assignment` rows and pending (future-dated) `room_type_association` rows. Tests insert such rows directly. A fixture-based test proves the **Sprint 1 guard**, never Sprint 2 behavior (allocation, reassignment), and is labelled as such. Approval checklist item 3 asks a human to accept this.
+**Fixture rule.** Some Sprint 1 guards read data that no Sprint 1 operation can create: `room_assignment` rows and pending (future-dated) `room_type_association` rows. Tests insert such rows directly. A fixture-based test proves the **Sprint 1 guard**, never Sprint 2 behavior (allocation, reassignment), and is labelled as such. Accepted by the PO (S4-3).
 
 ### US-S1-F04-001 - Manage buildings (Priority: P1)
 
@@ -186,7 +186,7 @@ A Housing Manager registers and maintains the dormitory buildings that rooms bel
 
 **Given** a System Administrator, an Accommodation Staff, a Finance Staff, a Maintenance Staff or a Student account, none holding the Housing Manager role, **When** it creates, edits, deactivates, reactivates or deletes a building, **Then** the response is 403 and nothing changes. (DEC Q-08; MATRIX "System Administrator does not automatically inherit housing or accommodation privileges")
 
-##### AC-S1-F04-001-06 (concurrency · DECISION) — **blocked by FND-29**
+##### AC-S1-F04-001-06 (concurrency · DECISION)
 
 **Given** a room being created in a building, **When** the building is concurrently deleted, deactivated or has its floor count reduced, **Then** no room ends up in a deleted or Inactive building or above the floor count. Proven by a two-thread PostgreSQL test behind a latch for each pair. (ERD1 §11; FND-29)
 
@@ -266,7 +266,7 @@ A Housing Manager creates a new immutable capacity version for a type that no ro
 
 **Given** a type with capacity 4, **When** a revision to 4 is requested, **Then** no new version is created. (BR-RT-18; ROOM §2.3 "Requested capacity unchanged")
 
-##### AC-S1-F04-004-04 (concurrency · BR) — **blocked by FND-28**
+##### AC-S1-F04-004-04 (concurrency · BR)
 
 **Given** a type with version 1 and no rooms, **When** a capacity revision and a room creation using the type run concurrently, **Then** either the revision is rejected or the new room uses version 2; never a room on a superseded version. Proven by a two-thread PostgreSQL test behind a latch. (BR-RT-18, 19; ERD1 §11; FND-28)
 
@@ -412,13 +412,13 @@ A Housing Manager moves a room between Available, UnderMaintenance and Inactive 
 - an Available room whose only reservation is ALLOCATED starting next semester (future only);
 - an UnderMaintenance room with a current CHECKED_IN reservation;
 
-**When** the room is set to Inactive, **Then** it is rejected. **Given** a room, Available or UnderMaintenance, with no ALLOCATED or CHECKED_IN row, **When** it is set to Inactive, **Then** it succeeds. The guard is "any ALLOCATED or CHECKED_IN row", never the dashboard's "reserved today" (DA-9). (BR-RM-06, 49; FND-30) *Fixture rule applies.*
+**When** the room is set to Inactive, **Then** it is rejected. **Given** a room, Available or UnderMaintenance, with no current or future ALLOCATED or CHECKED_IN reservation, **When** it is set to Inactive, **Then** it succeeds. The guard follows BR-RM-06 (DA-9), never the dashboard's "reserved today". (BR-RM-06, 49; FND-30; DEC S4-7) *Fixture rule applies.*
 
 ##### AC-S1-F04-008-03 (negative · BR)
 
 **Given** an UnderMaintenance or Inactive room, **When** it is set to Available in Sprint 1, **Then** it is rejected, because no maintenance-completion data exists yet. (BR-RM-50, 51; DEC BQ-05, accepted risk AR-2)
 
-##### AC-S1-F04-008-04 (positive · BR) — **blocked by FND-29**
+##### AC-S1-F04-008-04 (positive · BR)
 
 **Given** an Inactive room in an Active building, **When** it is set to UnderMaintenance, **Then** the change is saved. **Given** an Inactive room in an Inactive building, **When** any transition out of Inactive is requested, **Then** it is rejected and the room stays Inactive. The building check runs under the building lock. (BR-RM-38; DEC BQ-18; ROOM §1.3 "Inactive | UnderMaintenance | Yes | None.")
 
@@ -441,6 +441,14 @@ A Housing Manager moves a room between Available, UnderMaintenance and Inactive 
 ##### AC-S1-F04-008-09 (negative · TECHNICAL)
 
 **Given** a status change request, **When** the target value is not one of Available, UnderMaintenance or Inactive, **Then** it is rejected with 400 and nothing changes. Basis TECHNICAL: input validation (APISPEC TD-018); no BR covers malformed input. (ROOM §1.3 status list)
+
+##### AC-S1-F04-008-10 (boundary · BR)
+
+**Given** an Available room whose only reservation is an ALLOCATED fixture row with an expected end date before today (a no-show, never checked in), **When** it is set to Inactive, **Then** it succeeds: a reservation that is neither current nor future does not block. (BR-RM-06, 49; DEC S4-7 "B") *Fixture rule applies.*
+
+##### AC-S1-F04-008-11 (boundary · BR) — **draft: team interpretation, awaiting the BA**
+
+**Given** a room with a CHECKED_IN fixture row whose expected end date is before today and which was never checked out, **When** the room is set to Inactive, **Then** it is rejected: the student remains a current resident until checkout is recorded. (BR-RM-06, 49; CHARTER §6.3.3 "Checkout must be recorded before the assignment is considered terminated."; DEC S4-7) *Fixture rule applies.*
 
 ---
 
@@ -490,7 +498,7 @@ Rent schedules, room-type reassignment, allocation, check-in and checkout stay t
 - A room number that differs only in case in the same building (rejected) and in another building (accepted) (AC-S1-F04-006-02, 006-03).
 - A floor valid for another building but not for the room's own building (AC-S1-F04-006-06).
 - A type deactivated while rooms and reservations use it: nothing existing changes (AC-S1-F04-005-01).
-- A room whose only reservation is in the future cannot become Inactive (AC-S1-F04-008-02).
+- A room whose only reservation is in the future cannot become Inactive (AC-S1-F04-008-02); one whose only reservation is a past no-show can (AC-S1-F04-008-10).
 - An Inactive room in an Inactive building cannot leave Inactive (AC-S1-F04-008-04).
 - A fully reserved room stays Available (AC-S1-F04-008-08).
 - Repeating the current status or the current type status is a no-op (AC-S1-F04-005-04, 008-05).
@@ -510,7 +518,7 @@ Rent schedules, room-type reassignment, allocation, check-in and checkout stay t
 - **FR-007**: A room MUST be created Available in an Active, non-deleted building, on a floor from 1 to that building's floor count, with a room number unique case-insensitively within the building, associated with an Active type's latest capacity version from the creation business date. (AC-S1-F04-006-01 to 006-03, 006-05, 006-06)
 - **FR-008**: The system MUST NOT store or accept a room-level capacity, bed count or rent. (AC-S1-F04-006-04, 006-08, 007-03)
 - **FR-009**: A room's building and floor MUST never change; a request that tries is rejected, not ignored. Metadata update MUST NOT change type, capacity, rent or status. (AC-S1-F04-007-01 to 007-03)
-- **FR-010**: Room status changes MUST follow ROOM §1.3, with these Sprint 1 rules: Inactive is refused while any ALLOCATED or CHECKED_IN row exists; Available is refused from UnderMaintenance and Inactive (AR-2); leaving Inactive requires an Active building; a repeated status is a no-op; full reservation never changes status. (AC-S1-F04-008-01 to 008-05, 008-08, 008-09)
+- **FR-010**: Room status changes MUST follow ROOM §1.3, with these Sprint 1 rules: Inactive is refused while a current or future ALLOCATED reservation or a not-checked-out CHECKED_IN row exists (BR-RM-06; DA-9); Available is refused from UnderMaintenance and Inactive (AR-2); leaving Inactive requires an Active building; a repeated status is a no-op; full reservation never changes status. (AC-S1-F04-008-01 to 008-05, 008-08, 008-09)
 - **FR-011**: No room is ever permanently deleted, and an Inactive room's history stays readable. (AC-S1-F04-008-07)
 - **FR-012**: Every successful mutation of a building, room type or room MUST be audited with actor, time, and old and new values (and effective date where relevant). The rejected type deactivation of FR-006 MUST be audited as REJECTED. No-ops write nothing (DA-11). (BR-RM-38, BR-RT-10)
 - **FR-013**: Every guard that depends on another row MUST run after the ERD1 §11 locks and be proven by a real concurrent PostgreSQL test. (AC-S1-F04-001-06, 004-04, 008-04)
@@ -550,7 +558,7 @@ Rent schedules, room-type reassignment, allocation, check-in and checkout stay t
 
 ## Approval checklist (human decisions needed before any AC becomes `ready`)
 
-An AI cannot tick these. Each needs a named human and a reference, recorded like `05-approval-record.md`.
+**Answered 2026-11-21** by the PO (`06-approval-record-s1-f04.md`; DEC §2.9): items 1–6 and 8 "A" or approved; **item 7 "B"** (follow BR-RM-06, the stricter guard is rejected). The answers are numbered S4-1 to S4-8 there, in the order of the exported questions, which follows the table below. Remaining open: the BA's confirmation of AC-S1-F04-008-11.
 
 | # | Decision | Affects |
 | --- | --- | --- |
@@ -616,4 +624,6 @@ An AI cannot tick these. Each needs a named human and a reference, recorded like
 | AC-S1-F04-008-07 | BR-RM-13, 15 | ROOM §1.3 | TC-S1-F04-008-07 API inventory test | — |
 | AC-S1-F04-008-08 | BR-RM-01, 40 | ROOM §1 "Room statuses"; MATRIX | TC-S1-F04-008-08 IT (fixture) | — |
 | AC-S1-F04-008-09 | TECHNICAL | APISPEC TD-018 | TC-S1-F04-008-09 HTTP 400 | — |
+| AC-S1-F04-008-10 | BR-RM-06, 49 | ROOM `\| BR-RM-06 \|`; DEC `\| S4-7 \|` | TC-S1-F04-008-10 IT (past no-show fixture) | — |
+| AC-S1-F04-008-11 | BR-RM-06, 49 (draft) | CHARTER §6.3.3; DEC `\| S4-7 \|` | TC-S1-F04-008-11 IT (overstay fixture), after BA confirmation | — |
 | AC-S1-F04-009-01 to 009-07 | see each AC | ROOM §1.4, §2.4, §2.7 | None in Sprint 1 (`deferred`) | Sprint 2, ERD v2 |

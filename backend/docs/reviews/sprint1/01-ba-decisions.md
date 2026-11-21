@@ -173,6 +173,21 @@ The full answered document is kept verbatim as [05-approval-record.md](05-approv
 - The content was written by an AI under delegation. No human has read it yet, so the BA should still read it.
 - The trace registry still cites v0.3 until a human gives a review reference for v0.4. The source lock (`docs/traceability/source-lock.json`) may only cover reviewed sources, and v0.3's wording of every rule that Sprint 1 ACs cite is unchanged in meaning in v0.4.
 
+### 2.9 Round 11 (2026-11-21): S1-F04 approvals, `ask-s1-f04.md`
+
+The answered document is kept verbatim as [06-approval-record-s1-f04.md](06-approval-record-s1-f04.md). Approver: "Người duyệt: PO, ngày 21/11/2026".
+
+| Item | Question (short) | Answer (verbatim) | Effect |
+| --- | --- | --- | --- |
+| S4-1 | Approve the 52 ACs of `specs/004-housing/spec.md` | "A" | All Sprint 1 ACs of S1-F04 `ready`; the 7 Sprint 2 ACs stay `deferred` |
+| S4-2 | Approve the ERD v1 §11 handling of FND-28 and FND-29 | "A" | **FND-28 and FND-29 closed by human review (C6).** Housing schema and code may proceed after tasks, analyze and G6 |
+| S4-3 | Fixture rows prove Sprint 1 guards only | "A" | Fixture rule accepted |
+| S4-4 | Buildings through operations, no seed (Q-08) | "A" | Q-08 reconfirmed |
+| S4-5 | PR-RT-03, 04, 05 in Sprint 1 | "A" | Confirmed |
+| S4-6 | No audit row for a no-op; REJECTED audit only where a rule requires it | "A" | DA-11 confirmed |
+| S4-7 | Inactive guard: any ALLOCATED or CHECKED_IN row (stricter), or only current and future reservations (BR-RM-06) | "B" | **The stricter guard (DA-9) is rejected.** The guard follows BR-RM-06: only reservations that are current or in the future block Inactive. An ALLOCATED row whose period has ended (a no-show) no longer blocks. Whether a CHECKED_IN row past its expected end date, never checked out, is "current" is a team interpretation (CHARTER §6.3.3 "Checkout must be recorded before the assignment is considered terminated"), kept `draft` until the BA confirms it (AC-S1-F04-008-11). |
+| S4-8 | Formal approval to move the Sprint 1 ACs to `ready` | "Người duyệt: PO, ngày 21/11/2026" | Gate G4 met for S1-F04 |
+
 ## 3 Research: CSRF, CORS and Google SSO (delegated in Q-03 and Q-16)
 
 All checks were made on 2026-11-20 and 2026-11-21 against official sources.

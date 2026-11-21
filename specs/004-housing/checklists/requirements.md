@@ -42,4 +42,4 @@
 ## Notes
 
 - Items marked partial are deliberate departures requested by the feature brief, not defects to fix before `/speckit-plan`.
-- Before `/speckit-plan` can lead to code: a human must close FND-28 and FND-29 (C6) and approve the ACs to be built (`ready` with `approval_ref`).
+- **Update 2026-11-21:** the PO answered the approval checklist (`backend/docs/reviews/sprint1/06-approval-record-s1-f04.md`). FND-28 and FND-29 are closed; 46 Sprint 1 ACs are `ready`. Item S4-7 ("B") changed the Inactive guard, which added AC-S1-F04-008-10 (`ready`) and AC-S1-F04-008-11 (`draft`, awaiting the BA). The spec now has 54 ACs.
