@@ -109,11 +109,14 @@ public class IdentityStatements {
 
   private final NamedParameterJdbcTemplate jdbc;
 
+  // TRACE: US-S1-F02-011 AC-S1-F02-011-04 AC-S1-F02-011-05
+  // TRACE: US-S1-F02-003 AC-S1-F02-003-01 AC-S1-F02-003-02 AC-S1-F02-003-09
   public IdentityStatements(NamedParameterJdbcTemplate jdbc) {
     this.jdbc = jdbc;
   }
 
   /** An ordinary request: checks the session and records the activity, in one statement. */
+  // TRACE: US-S1-F02-003 AC-S1-F02-003-03 AC-S1-F02-003-06 AC-S1-F02-003-12
   public Optional<SessionAccount> touchSession(UUID sessionId, UUID accountId, Instant now) {
     return session(TOUCH_SESSION, sessionId, accountId, now);
   }
@@ -143,6 +146,7 @@ public class IdentityStatements {
   }
 
   /** Records a wrong password for an account that was not locked; returns the new state. */
+  // TRACE: US-S1-F02-011 AC-S1-F02-011-05
   public LockoutPolicy.State recordFailedSignIn(UUID accountId, Instant now) {
     MapSqlParameterSource params =
         new MapSqlParameterSource()

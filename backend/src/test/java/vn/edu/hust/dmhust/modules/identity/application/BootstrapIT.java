@@ -30,6 +30,9 @@ class BootstrapIT {
   @Test
   @Tag("AC-S1-F02-001-01")
   @Tag("AC-S1-F02-001-07")
+  @Tag("BR-AUTH-83")
+  @Tag("BR-AUTH-85")
+  @Tag("BR-AUTH-86")
   void anEmptyDatabaseGetsExactlyOneAdministratorWhoMustChangeThePassword() {
     String db = SharedPostgres.freshDatabase();
     String email = IdentityFixtures.email("admin");
@@ -66,6 +69,8 @@ class BootstrapIT {
 
   @Test
   @Tag("AC-S1-F02-001-02")
+  @Tag("BR-AUTH-85")
+  @Tag("BR-AUTH-86")
   void aRestartWithTheSameOrAnotherEmailChangesNothingAndIsAuditedAsRejected() {
     String db = SharedPostgres.freshDatabase();
     String email = IdentityFixtures.email("admin");
@@ -92,6 +97,9 @@ class BootstrapIT {
 
   @Test
   @Tag("AC-S1-F02-001-06")
+  @Tag("BR-AUTH-146")
+  @Tag("BR-AUTH-61")
+  @Tag("BR-AUTH-86")
   void anEmailAlreadyUsedByAStudentIsRejectedAndBootstrapStaysIncomplete() {
     String db = SharedPostgres.freshDatabase();
     String email = IdentityFixtures.email("student-first");
@@ -143,6 +151,7 @@ class BootstrapIT {
 
   @Test
   @Tag("AC-S1-F02-001-05")
+  @Tag("BR-AUTH-85")
   void withTheVariablesUnsetAnEmptyDatabaseGetsNoAccount() {
     try (ConfigurableApplicationContext app =
         start(SharedPostgres.freshDatabase(), null, null, null)) {

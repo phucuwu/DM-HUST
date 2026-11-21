@@ -70,6 +70,7 @@ public class RegisterStudent {
    *     EMAIL_ALREADY_USED} when any account already has the email
    */
   @Transactional
+  // TRACE: US-S1-F02-010 AC-S1-F02-010-08
   public Registered register(String rawEmail, String password) {
     String email = LoginEmail.trimmed(rawEmail);
     validate(email, password);

@@ -43,6 +43,11 @@ class LogoutIT extends PostgresIT {
   @Test
   @Tag("AC-S1-F02-003-04")
   @Tag("AC-S1-F02-003-09")
+  @Tag("BR-AUTH-12")
+  @Tag("BR-AUTH-13")
+  @Tag("BR-AUTH-14")
+  @Tag("BR-AUTH-15")
+  @Tag("BR-AUTH-23")
   void loggingOutOfOneSessionEndsItAtOnceAndLeavesTheOtherAndTheAccountAlone() throws Exception {
     String email = IdentityFixtures.email("logout");
     UUID account = new IdentityFixtures(jdbc).student(email, PASSWORD);
@@ -81,6 +86,7 @@ class LogoutIT extends PostgresIT {
 
   @Test
   @Tag("AC-S1-F02-003-10")
+  @Tag("BR-AUTH-12")
   void whenTheRevocationCannotBeRecordedTheLogoutIsNotReportedAsSuccessful() throws Exception {
     String email = IdentityFixtures.email("logout-fail");
     new IdentityFixtures(jdbc).student(email, PASSWORD);
@@ -104,6 +110,8 @@ class LogoutIT extends PostgresIT {
 
   @Test
   @Tag("AC-S1-F02-003-11")
+  @Tag("BR-AUTH-14")
+  @Tag("BR-AUTH-19")
   void anExpiredOrRevokedSessionIsUnauthenticatedAndNeverRestored() throws Exception {
     String email = IdentityFixtures.email("logout-dead");
     new IdentityFixtures(jdbc).student(email, PASSWORD);

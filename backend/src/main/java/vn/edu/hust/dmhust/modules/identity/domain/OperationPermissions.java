@@ -71,6 +71,8 @@ public final class OperationPermissions {
     GRANTS.put(RoleCode.STUDENT, EnumSet.noneOf(Operation.class));
   }
 
+  // TRACE: US-S1-F02-005 AC-S1-F02-005-01 AC-S1-F02-005-03 AC-S1-F02-005-04
+  // TRACE: US-S1-F02-005 AC-S1-F02-005-05 BR-AUTH-04 BR-AUTH-49
   private OperationPermissions() {}
 
   /** The operations of one role alone. */
@@ -87,6 +89,7 @@ public final class OperationPermissions {
     return all;
   }
 
+  // TRACE: US-S1-F02-005 AC-S1-F02-005-04 AC-S1-F02-005-05 AC-S1-F02-005-06
   public static boolean allows(Collection<RoleCode> roles, Operation operation) {
     return union(roles).contains(operation);
   }

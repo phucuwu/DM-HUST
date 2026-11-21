@@ -43,6 +43,8 @@ class SessionAuthenticationIT extends PostgresIT {
 
   @Test
   @Tag("AC-S1-F02-003-09")
+  @Tag("BR-AUTH-12")
+  @Tag("BR-AUTH-14")
   void withoutAnAccessTokenTheRequestIsAuthRequired() throws Exception {
     MockHttpServletResponse response = mvc.perform(get(WHOAMI)).andReturn().getResponse();
     assertThat(response.getStatus()).isEqualTo(401);
@@ -51,6 +53,7 @@ class SessionAuthenticationIT extends PostgresIT {
 
   @Test
   @Tag("AC-S1-F02-005-01")
+  @Tag("BR-AUTH-04")
   void aLiveSessionAuthenticatesWithItsRolesFromTheDatabase() throws Exception {
     UUID account = staff(RoleCode.HOUSING_MANAGER, RoleCode.FINANCE_STAFF);
     UUID session = session(account, Duration.ofMinutes(1));
@@ -70,6 +73,7 @@ class SessionAuthenticationIT extends PostgresIT {
 
   @Test
   @Tag("AC-S1-F02-005-01")
+  @Tag("BR-AUTH-04")
   void aRoleRemovedInTheDatabaseIsGoneOnTheNextRequest() throws Exception {
     UUID account = staff(RoleCode.HOUSING_MANAGER, RoleCode.FINANCE_STAFF);
     String token = codec.encode(account, session(account, Duration.ofMinutes(1)));
@@ -83,6 +87,11 @@ class SessionAuthenticationIT extends PostgresIT {
 
   @Test
   @Tag("AC-S1-F02-003-01")
+  @Tag("BR-AUTH-16")
+  @Tag("BR-AUTH-18")
+  @Tag("BR-AUTH-19")
+  @Tag("BR-AUTH-20")
+  @Tag("BR-AUTH-75")
   void anOrdinaryRequestRecordsActivityAndABackgroundRequestDoesNot() throws Exception {
     UUID account = staff(RoleCode.HOUSING_MANAGER);
     UUID session = session(account, Duration.ofMinutes(20));
@@ -107,6 +116,12 @@ class SessionAuthenticationIT extends PostgresIT {
   @Test
   @Tag("AC-S1-F02-003-01")
   @Tag("AC-S1-F02-003-02")
+  @Tag("BR-AUTH-16")
+  @Tag("BR-AUTH-17")
+  @Tag("BR-AUTH-18")
+  @Tag("BR-AUTH-19")
+  @Tag("BR-AUTH-20")
+  @Tag("BR-AUTH-75")
   void anIdleSessionIsRejectedEvenForABackgroundRequest() throws Exception {
     UUID account = staff(RoleCode.HOUSING_MANAGER);
     UUID session = session(account, Duration.ofMinutes(31));
@@ -123,6 +138,9 @@ class SessionAuthenticationIT extends PostgresIT {
   @Test
   @Tag("AC-S1-F02-003-09")
   @Tag("AC-S1-F02-003-11")
+  @Tag("BR-AUTH-12")
+  @Tag("BR-AUTH-14")
+  @Tag("BR-AUTH-19")
   void aRevokedSessionIsRejectedOnTheNextRequestThoughItsTokenIsUnexpired() throws Exception {
     UUID account = staff(RoleCode.HOUSING_MANAGER);
     UUID session = session(account, Duration.ofMinutes(1));
@@ -138,6 +156,8 @@ class SessionAuthenticationIT extends PostgresIT {
 
   @Test
   @Tag("AC-S1-F02-003-09")
+  @Tag("BR-AUTH-12")
+  @Tag("BR-AUTH-14")
   void anInactiveAccountIsRejected() throws Exception {
     UUID account = staff(RoleCode.HOUSING_MANAGER);
     String token = codec.encode(account, session(account, Duration.ofMinutes(1)));

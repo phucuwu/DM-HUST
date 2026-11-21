@@ -115,6 +115,8 @@ class LoginWebTest {
 
   @Test
   @Tag("AC-S1-F02-011-01")
+  @Tag("BR-AUTH-03")
+  @Tag("BR-AUTH-87")
   void aCorrectPasswordSetsBothCookiesWithTheSd05AttributesAndReturnsTheAccount() throws Exception {
     MockHttpServletResponse response =
         mvc.perform(login("  " + EMAIL + " ", PASSWORD)).andReturn().getResponse();
@@ -193,6 +195,8 @@ class LoginWebTest {
 
   @Test
   @Tag("AC-S1-F02-011-03")
+  @Tag("BR-AUTH-03")
+  @Tag("BR-AUTH-27")
   void aCorrectPasswordOnAnInactiveOrRoleLessAccountIsNotEligible() throws Exception {
     for (IdentityStatements.SignInAccount state :
         List.of(

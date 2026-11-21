@@ -32,6 +32,8 @@ class RevocationVsTouchConcurrencyIT extends PostgresIT {
 
   @Test
   @Tag("AC-S1-F02-003-06")
+  @Tag("BR-AUTH-14")
+  @Tag("BR-AUTH-26")
   void aTouchRacingARevocationAlwaysEndsRevoked() throws Exception {
     ExecutorService pool = Executors.newFixedThreadPool(2);
     try {

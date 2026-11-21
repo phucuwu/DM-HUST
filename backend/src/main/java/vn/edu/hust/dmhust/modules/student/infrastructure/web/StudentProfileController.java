@@ -39,7 +39,6 @@ public class StudentProfileController {
   }
 
   /** Operation {@code submitOwnStudentProfile}. */
-  // TRACE: US-S1-F02-013 AC-S1-F02-013-02 AC-S1-F02-013-04 AC-S1-F02-013-08
   @Operation(operationId = "submitOwnStudentProfile")
   @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Saved")
   @io.swagger.v3.oas.annotations.responses.ApiResponse(
@@ -52,6 +51,7 @@ public class StudentProfileController {
       responseCode = "409",
       description = "STUDENT_ID_TAKEN")
   @PutMapping
+  // TRACE: US-S1-F02-013 AC-S1-F02-013-02 AC-S1-F02-013-04 AC-S1-F02-013-08
   public ApiResponse<ProfileView> submit(@RequestBody StudentProfileRequest request) {
     return ApiResponse.ok(submit.submit(request.toInput()));
   }

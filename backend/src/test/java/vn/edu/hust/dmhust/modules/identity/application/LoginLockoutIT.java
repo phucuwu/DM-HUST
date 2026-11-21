@@ -118,6 +118,8 @@ class LoginLockoutIT extends PostgresIT {
 
   @Test
   @Tag("AC-S1-F02-011-01")
+  @Tag("BR-AUTH-03")
+  @Tag("BR-AUTH-87")
   void theEmailMatchesInAnotherCaseAndWithSurroundingSpaces() throws Exception {
     assertThat(login("  " + email.toUpperCase() + " ", PASSWORD).getStatus()).isEqualTo(200);
   }

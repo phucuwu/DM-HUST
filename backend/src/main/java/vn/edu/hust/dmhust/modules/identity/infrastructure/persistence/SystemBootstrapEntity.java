@@ -30,6 +30,7 @@ public class SystemBootstrapEntity {
   @Column(name = "completed_at", nullable = false)
   private Instant completedAt;
 
+  // TRACE: US-S1-F02-001 AC-S1-F02-001-05
   protected SystemBootstrapEntity() {}
 
   public SystemBootstrapEntity(UUID accountId, Instant completedAt) {

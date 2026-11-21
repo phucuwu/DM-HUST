@@ -65,7 +65,6 @@ public class AuthController {
   }
 
   /** Operation {@code register}: creates a Student account and opens no session. */
-  // TRACE: US-S1-F02-010 AC-S1-F02-010-01 AC-S1-F02-010-04 AC-S1-F02-010-09 AC-S1-F02-010-11
   @Operation(operationId = "register")
   @io.swagger.v3.oas.annotations.responses.ApiResponse(
       responseCode = "201",
@@ -83,6 +82,7 @@ public class AuthController {
       responseCode = "429",
       description = "RATE_LIMITED, with Retry-After")
   @PostMapping("/register")
+  // TRACE: US-S1-F02-010 AC-S1-F02-010-01 AC-S1-F02-010-04 AC-S1-F02-010-09 AC-S1-F02-010-11
   public ResponseEntity<ApiResponse<AccountSummaryResponse>> register(
       @RequestBody RegisterRequest request, HttpServletRequest http) {
     registrationLimit.acquire(http);
@@ -97,7 +97,6 @@ public class AuthController {
    * Operation {@code login}: opens a session, sets the {@code access_token} and {@code
    * refresh_token} cookies (SD-05) and answers with the account; no token is ever in the body.
    */
-  // TRACE: US-S1-F02-011 AC-S1-F02-011-01 AC-S1-F02-011-02 AC-S1-F02-011-03 AC-S1-F02-011-08
   @Operation(operationId = "login")
   @io.swagger.v3.oas.annotations.responses.ApiResponse(
       responseCode = "200",
@@ -113,6 +112,7 @@ public class AuthController {
       responseCode = "403",
       description = "ACCOUNT_NOT_ELIGIBLE or CSRF_INVALID")
   @PostMapping("/login")
+  // TRACE: US-S1-F02-011 AC-S1-F02-011-01 AC-S1-F02-011-02 AC-S1-F02-011-03 AC-S1-F02-011-08
   public ResponseEntity<ApiResponse<MeResponse>> login(@RequestBody LoginRequest request) {
     request.rejectUnknownFields();
     SignIn.SignedIn signedIn = signIn.signIn(request.email(), request.password());

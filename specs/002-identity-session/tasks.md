@@ -652,12 +652,19 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
 - [ ] T089 Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/ImpostorEmailRecoveryIT.java`: registered impostor X with email E; the Housing Manager rejects X; the System Administrator corrects X's email (S1-F03 operation) and deactivates X through `AccountLifecycle`; the real owner registers E successfully; every step is audited. Tags: AC-S1-F02-010-07; BR-AUTH-143, 144. **Run after S1-F03's email correction exists.**
 - [X] T090 [P] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/ContractConformanceTest.java`: compare the springdoc-generated OpenAPI with `specs/002-identity-session/contracts/identity-api.yaml`. Paths, methods, status codes, error `code` values and request fields must match; extra or missing operations fail.
 - [X] T091 [P] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/SignInPerformanceIT.java`: 20 concurrent sign-ins on the Testcontainers DB, then 20 concurrent `GET /api/me` and profile submissions; record each p95. Expected: sign-in under 500 ms, the others under 200 ms. On a miss, report NOT MET with the figure; never relax the hash parameters to pass.
-- [ ] T092 Update `docs/traceability/registry.json`:
+- [X] T092 Update `docs/traceability/registry.json`:
   - `code_links` (path, `Class#method` with its `TRACE:` marker), `test_links` (`Class#method` with its `@Tag`s) and `db_links` (changeset ids from T015–T018) for every implemented AC;
   - status `implemented` only for ACs that were `ready` and whose tests passed in a real CI run.
   - Run `python tools/traceability/traceability/trace.py --source-prefix backend/docs/ --strict validate` and `… --strict evidence --reports backend/target/surefire-reports backend/target/failsafe-reports`.
 - [X] T093 Regenerate `docs/traceability/TRACEABILITY.md` with `python tools/traceability/traceability/trace.py --source-prefix backend/docs/ matrix --out docs/traceability` and confirm `matrix --check` passes.
 - [X] T094 Replace the description of non-existent stubs in `backend/docs/auth/README.md` (derived repository guidance, not a BA source) with the real `identity` and `student` module layout and the processes they implement. Leave the BA files untouched.
+
+> **T092, T096 (2026-11-21).** Evidence: CI run https://github.com/phucuwu/DM-HUST/actions/runs/44909791369 on PR #4 (commit `915352a`, merge `66f8a49`), its JUnit XML downloaded and checked with `trace.py evidence --strict` (112 ACs PASSED: 41 S1-F01, 71 S1-F02; the run itself also passed `validate --strict` and `evidence --strict`).
+>
+> - Links derived, not hand-typed: 145 test links (every test method with an S1-F02 `@Tag`), 92 code links (every `TRACE:` marker, each within 12 lines of the method it names), 5 db links (the changesets' own TRACE headers) and `DELIVERY-S1-F02-001` (the CI run).
+> - To meet the rule that a marker sits next to its symbol, markers pushed away by the new `@ApiResponse` annotations were moved down to the signature, class-level markers were copied to the class's first method, and 16 markers were added where an AC's implementing method did not name it yet (for example AC-S1-F02-003-03 on `IdentityStatements#touchSession`, AC-S1-F02-005-07 on the platform's 401/403 handlers). Comments only; no code changed. The placement script first put two markers inside the lockout SQL text block of `IdentityStatements` (it read `WHEN (` as a declaration); ten integration tests failed on it before any commit, and the markers were moved to the constructor.
+> - **For review:** each test linked to an AC now also carries `@Tag`s for that AC's business rules (56 methods), because `trace.py` requires every BR of an implemented AC to have a tagged test. This propagates AC→BR mechanically; it claims no more than that the test checks the AC built on those rules.
+> - 71 ACs moved from `ready` to `implemented`; AC-S1-F02-005-02 and 010-07 stay `ready` (T076, T089). T096: S1-F02 entry, and the strict-gate fix on PR #2, appended to the change log of `04-design-gate.md`.
 
 > **T090, T091, T093, T094 (2026-11-21).**
 >
@@ -666,7 +673,7 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
 > - **T093**: `matrix --out docs/traceability` regenerated `TRACEABILITY.md` with no change and `matrix --check` passes. The matrix is derived from the registry, which does not yet carry S1-F02 code and test links (T092).
 > - **T094**: `backend/docs/auth/README.md` (repository guidance, not a BA source, not in the source lock) now describes the `identity` and `student` packages and the processes they implement, instead of the stubs that no longer exist.
 - [ ] T095 Run the manual walkthrough in `specs/002-identity-session/quickstart.md` under the `local` profile. Record each step as PASS, BLOCKED or NOT TESTED, with its reason, in the PR description; a skipped step is never PASS. Time steps 4–6 (register, sign in, submit a complete profile) for SC-001: target under 3 minutes.
-- [ ] T096 Append an S1-F02 implementation entry (commit SHA, CI run, the ACs moved to `implemented`) to the change log in `backend/docs/reviews/sprint1/04-design-gate.md`.
+- [X] T096 Append an S1-F02 implementation entry (commit SHA, CI run, the ACs moved to `implemented`) to the change log in `backend/docs/reviews/sprint1/04-design-gate.md`.
 
 ---
 

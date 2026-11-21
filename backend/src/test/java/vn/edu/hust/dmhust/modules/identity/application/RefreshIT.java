@@ -133,6 +133,7 @@ class RefreshIT extends PostgresIT {
   @Test
   @Tag("AC-S1-F02-003-05")
   @Tag("AC-S1-F02-003-02")
+  @Tag("BR-AUTH-17")
   void aRefreshIsNotActivityEvenWithAValidAccessCookie() throws Exception {
     SignIn.SignedIn session = newSession("refresh-activity");
     jdbc.update(

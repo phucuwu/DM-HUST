@@ -42,6 +42,7 @@ public class AdministratorGuard implements AccountLifecycle {
   private final AuditedOperations audited;
   private final Clock clock;
 
+  // TRACE: US-S1-F02-008 AC-S1-F02-008-01 AC-S1-F02-008-02 BR-AUTH-63 BR-AUTH-64 BR-AUTH-67
   public AdministratorGuard(
       NamedParameterJdbcTemplate jdbc,
       IdentityStatements statements,

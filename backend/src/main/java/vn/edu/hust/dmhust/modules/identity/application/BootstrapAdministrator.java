@@ -94,6 +94,7 @@ public class BootstrapAdministrator {
     this.clock = clock;
   }
 
+  // TRACE: US-S1-F02-001 AC-S1-F02-001-07
   public Outcome run(Settings settings) {
     String email = LoginEmail.trimmed(settings.email());
     if (email == null || email.isEmpty()) {
@@ -130,6 +131,8 @@ public class BootstrapAdministrator {
     }
   }
 
+  // TRACE: US-S1-F02-001 AC-S1-F02-001-06
+  // TRACE: US-S1-F02-006 AC-S1-F02-006-04
   private UUID create(String email, String fullName, String hash) {
     if (completed()) {
       throw new Rejected("bootstrap is already complete");

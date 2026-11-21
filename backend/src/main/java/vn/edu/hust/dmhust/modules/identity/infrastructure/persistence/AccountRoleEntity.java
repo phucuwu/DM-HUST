@@ -41,6 +41,8 @@ public class AccountRoleEntity {
   @Column(name = "assigned_by")
   private UUID assignedBy;
 
+  // TRACE: US-S1-F02-006 AC-S1-F02-006-01 AC-S1-F02-006-02
+  // TRACE: US-S1-F02-006 AC-S1-F02-006-02
   protected AccountRoleEntity() {}
 
   public AccountRoleEntity(UUID accountId, RoleCode roleCode, Instant assignedAt, UUID assignedBy) {

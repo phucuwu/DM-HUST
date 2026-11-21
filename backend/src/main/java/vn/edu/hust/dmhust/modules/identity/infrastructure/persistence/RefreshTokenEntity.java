@@ -37,6 +37,7 @@ public class RefreshTokenEntity {
   @Column(name = "revoked_at", updatable = false)
   private Instant revokedAt;
 
+  // TRACE: US-S1-F02-003 AC-S1-F02-003-05
   protected RefreshTokenEntity() {}
 
   public RefreshTokenEntity(UUID id, UUID sessionId, String tokenHash, Instant issuedAt) {

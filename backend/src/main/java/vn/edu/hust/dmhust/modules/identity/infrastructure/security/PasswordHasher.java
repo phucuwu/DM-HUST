@@ -36,6 +36,7 @@ public final class PasswordHasher {
   private final String dummyHash;
   private final Semaphore slots;
 
+  // TRACE: US-S1-F02-011 AC-S1-F02-011-06
   public PasswordHasher(int memoryKib, int iterations, int parallelism) {
     this(memoryKib, iterations, parallelism, Runtime.getRuntime().availableProcessors());
   }

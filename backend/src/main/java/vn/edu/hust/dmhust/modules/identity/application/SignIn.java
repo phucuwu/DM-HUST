@@ -87,6 +87,7 @@ public class SignIn {
    *     AUTH_INVALID_CREDENTIALS} for an unknown email, a wrong password or a locked account, and
    *     {@code ACCOUNT_NOT_ELIGIBLE} for a correct password on an Inactive or role-less account
    */
+  // TRACE: US-S1-F02-011 AC-S1-F02-011-08
   public SignedIn signIn(String rawEmail, String password) {
     String email = LoginEmail.trimmed(rawEmail);
     validate(email, password);
@@ -114,6 +115,7 @@ public class SignIn {
     return transaction.execute(status -> open(accountId, verifiedHash, now));
   }
 
+  // TRACE: US-S1-F02-011 AC-S1-F02-011-03 AC-S1-F02-011-09
   private SignedIn open(UUID accountId, String verifiedHash, Instant now) {
     IdentityStatements.SignInAccount current =
         statements.lockForSignIn(accountId).orElseThrow(SignIn::invalidCredentials);

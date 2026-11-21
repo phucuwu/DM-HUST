@@ -26,6 +26,7 @@ class OperationPermissionsTest {
 
   @Test
   @Tag("AC-S1-F02-005-01")
+  @Tag("BR-AUTH-04")
   void aStudentHoldsNoStaffOrAdministratorOperation() {
     assertThat(OperationPermissions.of(RoleCode.STUDENT)).isEmpty();
   }
@@ -63,6 +64,8 @@ class OperationPermissionsTest {
 
   @Test
   @Tag("AC-S1-F02-005-05")
+  @Tag("BR-AUTH-49")
+  @Tag("BR-AUTH-54")
   void combinedRolesHaveTheUnion() {
     Set<Operation> both =
         OperationPermissions.union(List.of(RoleCode.HOUSING_MANAGER, RoleCode.ACCOMMODATION_STAFF));

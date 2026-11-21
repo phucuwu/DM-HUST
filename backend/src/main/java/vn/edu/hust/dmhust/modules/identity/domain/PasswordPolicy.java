@@ -37,6 +37,7 @@ public final class PasswordPolicy {
   private final Set<String> common;
 
   /** A policy over {@code commonPasswords}, normalised the same way as candidate passwords. */
+  // TRACE: US-S1-F02-010 AC-S1-F02-010-03 AC-S1-F02-012-03
   public PasswordPolicy(Set<String> commonPasswords) {
     Set<String> normalised = new HashSet<>();
     for (String entry : commonPasswords) {

@@ -71,7 +71,6 @@ public class ProfileReviewController {
   }
 
   /** Operation {@code rejectProfile}. */
-  // TRACE: US-S1-F02-013 AC-S1-F02-013-06 AC-S1-F02-013-07 AC-S1-F02-013-09
   @Operation(operationId = "rejectProfile")
   @io.swagger.v3.oas.annotations.responses.ApiResponse(
       responseCode = "200",
@@ -86,6 +85,7 @@ public class ProfileReviewController {
       responseCode = "409",
       description = "PROFILE_VERSION_CONFLICT or PROFILE_STATE_CONFLICT")
   @PostMapping("/{accountId}/reject")
+  // TRACE: US-S1-F02-013 AC-S1-F02-013-06 AC-S1-F02-013-07 AC-S1-F02-013-09
   public ApiResponse<ProfileView> reject(
       @PathVariable UUID accountId, @RequestBody ReviewRequest request) {
     request.rejectUnknownFields();

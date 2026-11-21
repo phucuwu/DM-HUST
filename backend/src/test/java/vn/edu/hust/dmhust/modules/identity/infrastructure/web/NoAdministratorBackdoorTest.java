@@ -30,6 +30,7 @@ class NoAdministratorBackdoorTest {
 
   @Test
   @Tag("AC-S1-F02-001-05")
+  @Tag("BR-AUTH-85")
   void noHandlerCreatesAnAccountOrAssignsARole() throws Exception {
     List<String> routes = productionRoutes();
     assertThat(routes).isNotEmpty();
@@ -44,6 +45,7 @@ class NoAdministratorBackdoorTest {
 
   @Test
   @Tag("AC-S1-F02-001-05")
+  @Tag("BR-AUTH-85")
   void noProfileFileGivesTheBootstrapVariablesAValue() throws IOException {
     Pattern bootstrap = Pattern.compile("DMS_BOOTSTRAP_ADMIN_\\w+\\s*[:=]\\s*(\\S*)");
     Pattern defaulted = Pattern.compile("\\$\\{DMS_BOOTSTRAP_ADMIN_\\w+:");

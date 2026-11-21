@@ -27,6 +27,7 @@ class BootstrapConcurrencyIT {
 
   @Test
   @Tag("AC-S1-F02-001-03")
+  @Tag("BR-AUTH-85")
   void twoConcurrentBootstrapsCreateExactlyOneAdministrator() throws Exception {
     ExecutorService pool = Executors.newFixedThreadPool(2);
     try (ConfigurableApplicationContext app =

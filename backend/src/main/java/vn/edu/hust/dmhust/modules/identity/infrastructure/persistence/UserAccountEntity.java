@@ -71,6 +71,7 @@ public class UserAccountEntity {
   @Column(name = "version", nullable = false)
   private long version;
 
+  // TRACE: US-S1-F02-006 AC-S1-F02-006-01 AC-S1-F02-006-04
   protected UserAccountEntity() {}
 
   private UserAccountEntity(

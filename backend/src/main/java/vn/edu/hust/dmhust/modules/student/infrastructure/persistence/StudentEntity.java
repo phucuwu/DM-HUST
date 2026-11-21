@@ -89,6 +89,7 @@ public class StudentEntity {
   @Column(name = "version", nullable = false)
   private long version;
 
+  // TRACE: US-S1-F02-013 AC-S1-F02-013-03
   protected StudentEntity() {}
 
   /** A newly submitted, PENDING profile of {@code accountId}, submitted by that student. */

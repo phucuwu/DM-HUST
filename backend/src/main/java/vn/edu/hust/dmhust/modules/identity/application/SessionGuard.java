@@ -36,6 +36,7 @@ public class SessionGuard {
    * @return the signed-in account, or empty when the session is unknown, revoked, idle for 30
    *     minutes, belongs to another account, or its account is Inactive
    */
+  // TRACE: US-S1-F02-003 AC-S1-F02-003-11
   public Optional<CurrentAccount> authenticate(UUID accountId, UUID sessionId, boolean background) {
     Optional<IdentityStatements.SessionAccount> session =
         background

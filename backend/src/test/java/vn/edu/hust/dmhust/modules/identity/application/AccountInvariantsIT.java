@@ -31,6 +31,10 @@ class AccountInvariantsIT extends PostgresIT {
 
   @Test
   @Tag("AC-S1-F02-006-01")
+  @Tag("BR-AUTH-53")
+  @Tag("BR-AUTH-55")
+  @Tag("BR-AUTH-60")
+  @Tag("BR-AUTH-61")
   void aStudentCannotHoldAStaffRoleNorAStaffTheStudentRole() {
     IdentityFixtures fixtures = new IdentityFixtures(jdbc);
     UUID student = fixtures.student(IdentityFixtures.email("inv-student"), "a long passphrase");
@@ -72,6 +76,7 @@ class AccountInvariantsIT extends PostgresIT {
 
   @Test
   @Tag("AC-S1-F02-006-02")
+  @Tag("BR-AUTH-51")
   void assigningTheSameRoleTwiceLeavesOneAssignment() {
     UUID staff =
         new IdentityFixtures(jdbc)
@@ -92,6 +97,8 @@ class AccountInvariantsIT extends PostgresIT {
 
   @Test
   @Tag("AC-S1-F02-006-03")
+  @Tag("BR-AUTH-58")
+  @Tag("BR-AUTH-59")
   void aClassificationChangeIsAnErrorAndNothingChanges() {
     UUID student =
         new IdentityFixtures(jdbc)
@@ -112,6 +119,10 @@ class AccountInvariantsIT extends PostgresIT {
 
   @Test
   @Tag("AC-S1-F02-006-04")
+  @Tag("BR-AUTH-143")
+  @Tag("BR-AUTH-144")
+  @Tag("BR-AUTH-145")
+  @Tag("BR-AUTH-146")
   void bootstrapWithAnEmailOfAnInactiveAccountInAnotherCaseIsRejected() {
     String email = IdentityFixtures.email("inv-inactive");
     UUID inactive = new IdentityFixtures(jdbc).student(email, "a long passphrase");
@@ -131,6 +142,8 @@ class AccountInvariantsIT extends PostgresIT {
 
   @Test
   @Tag("AC-S1-F02-006-05")
+  @Tag("BR-AUTH-43")
+  @Tag("BR-AUTH-56")
   void noPathCreatesAnAccountWithoutARole() {
     assertThatThrownBy(() -> AccountRules.requireRolesForCreation(Classification.STAFF, List.of()))
         .isInstanceOf(AccountRules.Violation.class);
