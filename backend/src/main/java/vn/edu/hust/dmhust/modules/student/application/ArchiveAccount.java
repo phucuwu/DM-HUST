@@ -35,10 +35,11 @@ public class ArchiveAccount {
 
   // TRACE: US-S1-F03-004 AC-S1-F03-004-07 BR-AUTH-28 BR-AUTH-70 BR-AUTH-142 BR-AUTH-144
   // TRACE: US-S1-F03-004 AC-S1-F03-004-01 AC-S1-F03-004-02 AC-S1-F03-004-04 BR-AUTH-25
-  public AccountStateChange deactivate(UUID accountId) {
+  // TRACE: US-S1-F02-010 AC-S1-F02-010-07
+  public AccountStateChange deactivate(UUID accountId, String reason) {
     CurrentAccount admin = identity.current().orElseThrow(ProfileErrors::notSignedIn);
     permissions.require(Operation.ACCOUNT_DEACTIVATE);
-    boolean changed = lifecycle.deactivate(admin.accountId(), accountId);
+    boolean changed = lifecycle.deactivate(admin.accountId(), accountId, Reasons.required(reason));
     return new AccountStateChange(accountId, "INACTIVE", changed);
   }
 

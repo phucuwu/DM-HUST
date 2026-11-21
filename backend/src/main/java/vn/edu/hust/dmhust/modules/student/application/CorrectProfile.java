@@ -73,7 +73,9 @@ public class CorrectProfile {
   // TRACE: US-S1-F03-002 AC-S1-F03-002-03 AC-S1-F03-002-04 AC-S1-F03-002-05 AC-S1-F03-002-06
   // TRACE: AC-S1-F03-002-08 AC-S1-F03-002-09 AC-S1-F03-002-10 BR-AUTH-143 BR-AUTH-146 BR-AUTH-158
   // TRACE: BR-AUTH-159
-  public StudentProfileView correct(UUID accountId, Long version, Map<String, ?> raw) {
+  // TRACE: US-S1-F02-010 AC-S1-F02-010-07
+  public StudentProfileView correct(
+      UUID accountId, Long version, Map<String, ?> raw, String reason) {
     CurrentAccount admin = identity.current().orElseThrow(ProfileErrors::notSignedIn);
     permissions.require(Operation.STUDENT_PROFILE_CORRECT);
     ProfileChanges.Result changes = ProfileChanges.check(raw, true);
@@ -83,8 +85,9 @@ public class CorrectProfile {
     if (version == null) {
       throw ProfileErrors.invalid("version", "REQUIRED", "Is required.");
     }
+    String why = Reasons.required(reason);
     transaction.executeWithoutResult(
-        status -> apply(admin.accountId(), accountId, changes.values(), version, null));
+        status -> apply(admin.accountId(), accountId, changes.values(), version, null, why));
     return directory
         .find(accountId)
         .map(row -> StudentProfileView.of(row, StaffAccess.visibilityOf(admin)))
@@ -94,13 +97,20 @@ public class CorrectProfile {
   /**
    * Applies checked {@code values} in the caller's transaction; used directly and by an approved
    * correction request (AC-S1-F03-008-06). {@code expectedVersion} null skips the version check (a
-   * request is decided on the current profile). Any failure must roll the caller back.
+   * request is decided on the current profile). {@code reason} is the administrator's, for a direct
+   * correction; a request carries its own reason and is linked by {@code request}. Any failure must
+   * roll the caller back.
    *
    * @return whether anything changed
    */
   @Transactional(propagation = Propagation.MANDATORY)
   public boolean apply(
-      UUID admin, UUID accountId, Map<String, String> values, Long expectedVersion, UUID request) {
+      UUID admin,
+      UUID accountId,
+      Map<String, String> values,
+      Long expectedVersion,
+      UUID request,
+      String reason) {
     if (directory.find(accountId).isEmpty()) {
       throw new ResponseStatusException(HttpStatus.NOT_FOUND); // unknown, or not a Student
     }
@@ -136,6 +146,6 @@ public class CorrectProfile {
       return false;
     }
     statements.correct(accountId, profileChanges, admin, clock.instant());
-    return audit.corrected(admin, accountId, before, after, request);
+    return audit.corrected(admin, accountId, before, after, request, reason);
   }
 }

@@ -44,6 +44,7 @@ public class AdminStudentController {
   // TRACE: US-S1-F03-002 AC-S1-F03-002-03 AC-S1-F03-002-04 AC-S1-F03-002-09
   public ApiResponse<StudentProfileView> correct(
       @PathVariable UUID accountId, @RequestBody ProfileCorrectionRequest request) {
-    return ApiResponse.ok(correct.correct(accountId, request.version(), request.changes()));
+    return ApiResponse.ok(
+        correct.correct(accountId, request.version(), request.changes(), request.reason()));
   }
 }

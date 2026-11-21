@@ -51,6 +51,18 @@ public final class ProfileCorrectionRequest extends StrictBody {
       nullable = true)
   private Optional<String> gender;
 
+  @JsonProperty
+  @Schema(
+      minLength = 1,
+      maxLength = 500,
+      requiredMode = Schema.RequiredMode.REQUIRED,
+      description = "Why the administrator corrects the profile (AC-S1-F02-010-07).")
+  private String reason;
+
+  String reason() {
+    return reason;
+  }
+
   Long version() {
     return version;
   }

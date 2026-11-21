@@ -22,7 +22,8 @@ import vn.edu.hust.dmhust.support.TestSessions.Session;
 class AccountArchiveIT extends StudentApiIT {
 
   private MockHttpServletResponse change(String action, UUID account, Session as) throws Exception {
-    return post("/api/admin/accounts/" + account + "/" + action, as, null);
+    Object body = "deactivate".equals(action) ? Map.of("reason", "Archived in a test") : null;
+    return post("/api/admin/accounts/" + account + "/" + action, as, body);
   }
 
   private List<String> roles(UUID account) {

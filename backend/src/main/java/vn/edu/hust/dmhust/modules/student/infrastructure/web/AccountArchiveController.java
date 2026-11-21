@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import java.util.UUID;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import vn.edu.hust.dmhust.modules.student.application.ArchiveAccount;
@@ -31,6 +32,9 @@ public class AccountArchiveController {
       responseCode = "200",
       description = "Inactive; changed=false when it already was")
   @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "400",
+      description = "VALIDATION_FAILED (missing or too long reason)")
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
       responseCode = "403",
       description = "FORBIDDEN")
   @io.swagger.v3.oas.annotations.responses.ApiResponse(
@@ -42,8 +46,15 @@ public class AccountArchiveController {
   @PostMapping("/{accountId}/deactivate")
   // TRACE: US-S1-F03-004 AC-S1-F03-004-06 BR-AUTH-68
   // TRACE: US-S1-F03-004 AC-S1-F03-004-01 AC-S1-F03-004-02 AC-S1-F03-004-04 BR-AUTH-25
-  public ApiResponse<AccountStateChange> deactivate(@PathVariable UUID accountId) {
-    return ApiResponse.ok(archive.deactivate(accountId));
+  public ApiResponse<AccountStateChange> deactivate(
+      @PathVariable UUID accountId,
+      // Optional at the HTTP level so that the permission check comes first: a caller without the
+      // permission gets 403 whatever it sent; ArchiveAccount then requires the reason.
+      @RequestBody(required = false) DeactivateRequest body) {
+    if (body != null) {
+      body.rejectUnknownFields();
+    }
+    return ApiResponse.ok(archive.deactivate(accountId, body == null ? null : body.reason()));
   }
 
   /** Operation {@code reactivateAccount}. */

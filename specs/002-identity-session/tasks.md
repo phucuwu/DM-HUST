@@ -522,6 +522,7 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
   - the role matrix of T075 over HTTP [AC-S1-F02-005-01, 005-03, 005-04, 005-05, 005-06];
   - student A requesting student B's profile gets 403 without B's data or existence, and A's own data is returned [AC-S1-F02-005-02; BR-AUTH-04].
   - **Run after those features exist.**
+  - *2026-11-22, S1-F03 and S1-F04 part:* written as `RoleAuthorizationIT` (a PostgreSQL test with real sessions, not a WebTest), 5 tests passing locally. It covers the S1-F03 profile reads and corrections and the S1-F04 building, room type, room and room status operations. The S1-F05 dashboard and rent and capacity history reads of AC-S1-F02-005-06 are still to be added, so the task stays open.
 - [X] T077 [P] [US5] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/SecurityErrorBodyTest.java`:
   - 401 and 403 bodies are the agreed envelope with `code` and a generic message, with no stack trace, SQL, identifier or token [AC-S1-F02-005-07];
   - a Google-format or self-signed JWT in the cookie or an `Authorization` header gets 401 [AC-S1-F02-002-18].

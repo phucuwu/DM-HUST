@@ -37,6 +37,7 @@ public class ReadStudentProfile {
 
   // TRACE: US-S1-F03-005 AC-S1-F03-005-01 AC-S1-F03-005-02 AC-S1-F03-005-03 AC-S1-F03-005-05
   // TRACE: AC-S1-F03-005-06 BR-AUTH-71
+  // TRACE: US-S1-F02-005 AC-S1-F02-005-02 (the permission check precedes the lookup)
   public StudentProfileView read(UUID accountId) {
     CurrentAccount caller = identity.current().orElseThrow(ProfileErrors::notSignedIn);
     permissions.require(Operation.STUDENT_PROFILE_READ);

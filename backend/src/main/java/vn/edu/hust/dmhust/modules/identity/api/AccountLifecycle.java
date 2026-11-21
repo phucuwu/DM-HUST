@@ -10,14 +10,16 @@ import java.util.UUID;
 public interface AccountLifecycle {
 
   /**
-   * Deactivates {@code target} and revokes every session of it, in one transaction.
+   * Deactivates {@code target} and revokes every session of it, in one transaction. {@code reason},
+   * required and non-blank, is recorded in the audit row with the actor and the time
+   * (AC-S1-F02-010-07); the caller validates it for its users first.
    *
    * @return {@code false} when the account was already Inactive: nothing changed, nothing audited
    * @throws RuntimeException with code {@code LAST_ADMINISTRATOR} (409) when the target is the last
    *     Active System Administrator; nothing changes and the rejection is audited
    * @throws org.springframework.web.server.ResponseStatusException 404 for an unknown account
    */
-  boolean deactivate(UUID actor, UUID target);
+  boolean deactivate(UUID actor, UUID target, String reason);
 
   /**
    * Reactivates {@code target} (PR-AUTH-05; BR-AUTH-36 to 40): Inactive to Active, with its roles,

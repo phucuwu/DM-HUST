@@ -66,7 +66,7 @@ public class DecideCorrectionRequest {
     UUID admin = administrator();
     RequestRow seen = requests.find(requestId).orElseThrow(DecideCorrectionRequest::notFound);
     transaction.executeWithoutResult(status -> {
-      correct.apply(admin, seen.accountId(), seen.changes(), null, requestId);
+      correct.apply(admin, seen.accountId(), seen.changes(), null, requestId, null);
       RequestRow locked = lockOpen(requestId);
       if (!locked.changes().equals(seen.changes())) {
         throw CorrectionErrors.stateConflict(); // never happens: requests are immutable

@@ -83,7 +83,7 @@ class StaffProfileReadIT extends StudentApiIT {
     Session approved = fx.approved("admin-approved");
     Session pending = fx.pending("admin-pending");
     Session rejected = fx.rejected("admin-rejected");
-    lifecycle.deactivate(admin.accountId(), approved.accountId());
+    lifecycle.deactivate(admin.accountId(), approved.accountId(), "Deactivated in a test");
 
     JsonNode inactive = read(approved.accountId(), admin);
     assertThat(inactive.get("accountStatus").asText()).isEqualTo("INACTIVE");

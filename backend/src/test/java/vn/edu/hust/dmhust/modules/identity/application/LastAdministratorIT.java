@@ -65,7 +65,9 @@ class LastAdministratorIT {
 
     for (UUID actor : List.of(admin, other)) {
       IdentityException refused =
-          catchThrowableOfType(IdentityException.class, () -> lifecycle.deactivate(actor, admin));
+          catchThrowableOfType(
+              IdentityException.class,
+              () -> lifecycle.deactivate(actor, admin, "Deactivated in a test"));
       assertThat(refused.code()).isEqualTo(IdentityErrorCode.LAST_ADMINISTRATOR);
       assertThat(refused.code().status().value()).isEqualTo(409);
     }
@@ -99,7 +101,7 @@ class LastAdministratorIT {
     UUID session = UUID.randomUUID();
     statements.openSession(session, staff, UUID.randomUUID().toString(), Instant.now());
 
-    lifecycle.deactivate(admin, staff);
+    lifecycle.deactivate(admin, staff, "Deactivated in a test");
 
     assertThat(
             jdbc.queryForObject(
@@ -145,7 +147,7 @@ class LastAdministratorIT {
       throws InterruptedException {
     start.await();
     try {
-      lifecycle.deactivate(actor, target);
+      lifecycle.deactivate(actor, target, "Deactivated in a test");
       return null;
     } catch (IdentityException e) {
       return e.code();

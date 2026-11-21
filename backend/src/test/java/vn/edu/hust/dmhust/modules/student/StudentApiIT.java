@@ -2,6 +2,7 @@ package vn.edu.hust.dmhust.modules.student;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -46,8 +47,21 @@ public abstract class StudentApiIT extends PostgresIT {
     return fx.call(HttpMethod.PUT, url, session, body);
   }
 
+  /**
+   * PATCH. An administrator correction ({@code /api/admin/students/...}) needs a reason since
+   * AC-S1-F02-010-07 (owner decision 2026-11-22); a body without one gets a fixed test reason here,
+   * so that tests about other rules stay focused. Tests of the reason itself call {@code fx.call}.
+   */
+  @SuppressWarnings("unchecked")
   protected MockHttpServletResponse patch(String url, Session session, Object body)
       throws Exception {
+    if (url.startsWith("/api/admin/students/")
+        && body instanceof Map<?, ?> map
+        && !map.containsKey("reason")) {
+      Map<String, Object> withReason = new LinkedHashMap<>((Map<String, Object>) map);
+      withReason.put("reason", "Correction in a test");
+      body = withReason;
+    }
     return fx.call(HttpMethod.PATCH, url, session, body);
   }
 

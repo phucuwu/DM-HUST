@@ -173,10 +173,21 @@ paths:
       tags: [admin]
       operationId: deactivateAccount
       x-status: AGREED
-      x-ac: [AC-S1-F03-004-01, AC-S1-F03-004-02, AC-S1-F03-004-04, AC-S1-F03-004-07, AC-S1-F03-004-08]
+      x-ac: [AC-S1-F03-004-01, AC-S1-F03-004-02, AC-S1-F03-004-04, AC-S1-F03-004-07, AC-S1-F03-004-08, AC-S1-F02-010-07]
+      description: The reason is required and audited (AC-S1-F02-010-07; owner decision 2026-11-22). The permission is checked before the body.
       parameters:
         - $ref: '#/components/parameters/AccountId'
         - $ref: '#/components/parameters/Xsrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [reason]
+              properties:
+                reason: {type: string, minLength: 1, maxLength: 500}
       responses:
         '200':
           description: Inactive; changed=false when it already was
@@ -186,6 +197,7 @@ paths:
                 allOf:
                   - $ref: '#/components/schemas/SuccessEnvelope'
                   - properties: {data: {$ref: '#/components/schemas/AccountStateChange'}}
+        '400': {description: VALIDATION_FAILED (missing or too long reason)}
         '403': {description: FORBIDDEN}
         '404': {description: NOT_FOUND}
         '409': {description: LAST_ADMINISTRATOR}
@@ -341,10 +353,11 @@ components:
     ProfileCorrection:
       type: object
       additionalProperties: false
-      required: [version]
-      description: Only these fields; studentId or phone in the body gives 400 VALIDATION_FAILED.
+      required: [version, reason]
+      description: Only these fields; studentId or phone in the body gives 400 VALIDATION_FAILED. The reason is audited with the correction (AC-S1-F02-010-07; owner decision 2026-11-22).
       properties:
         version: {type: integer}
+        reason: {type: string, minLength: 1, maxLength: 500}
         fullName: {type: string, minLength: 1, maxLength: 200}
         email: {type: string, format: email, maxLength: 254}
         faculty: {type: [string, 'null'], maxLength: 200}

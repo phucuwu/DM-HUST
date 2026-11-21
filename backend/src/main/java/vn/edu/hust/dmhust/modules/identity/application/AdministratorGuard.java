@@ -57,21 +57,31 @@ public class AdministratorGuard implements AccountLifecycle {
   }
 
   @Override
-  public boolean deactivate(UUID actor, UUID target) {
+  // TRACE: US-S1-F02-010 AC-S1-F02-010-07
+  public boolean deactivate(UUID actor, UUID target, String reason) {
+    if (reason == null || reason.isBlank()) {
+      throw new IllegalArgumentException("A deactivation needs a reason");
+    }
+    String why = reason.strip();
     return audited.run(
-        () -> deactivateOnce(actor, target),
+        () -> deactivateOnce(actor, target, why),
         failure ->
             failure instanceof IdentityException e
                     && e.code() == IdentityErrorCode.LAST_ADMINISTRATOR
                 ? Optional.of(
                     new AuditedOperations.Rejection(
                         AuditEntry.byUser(
-                            actor, EVENT, "USER_ACCOUNT", target.toString(), null, null),
+                            actor,
+                            EVENT,
+                            "USER_ACCOUNT",
+                            target.toString(),
+                            null,
+                            Map.of("reason", why)),
                         IdentityErrorCode.LAST_ADMINISTRATOR.name()))
                 : Optional.empty());
   }
 
-  private boolean deactivateOnce(UUID actor, UUID target) {
+  private boolean deactivateOnce(UUID actor, UUID target, String reason) {
     jdbc.queryForList(
         "SELECT code FROM role WHERE code = 'SYSTEM_ADMINISTRATOR' FOR UPDATE",
         Map.of(),
@@ -98,7 +108,7 @@ public class AdministratorGuard implements AccountLifecycle {
             "USER_ACCOUNT",
             target.toString(),
             Map.of("active", true),
-            Map.of("active", false, "sessionsRevoked", revoked)));
+            Map.of("active", false, "sessionsRevoked", revoked, "reason", reason)));
     return true;
   }
 

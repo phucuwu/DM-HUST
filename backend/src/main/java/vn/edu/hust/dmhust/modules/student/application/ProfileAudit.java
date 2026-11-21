@@ -91,7 +91,8 @@ public class ProfileAudit {
       UUID student,
       Map<String, Object> before,
       Map<String, Object> after,
-      UUID request) {
+      UUID request,
+      String reason) {
     Map<String, Object> old = new LinkedHashMap<>();
     Map<String, Object> now = new LinkedHashMap<>();
     differences(before, after, old, now);
@@ -100,6 +101,9 @@ public class ProfileAudit {
     }
     if (request != null) {
       now.put("requestId", request.toString());
+    }
+    if (reason != null) {
+      now.put("reason", reason);
     }
     record(admin, CORRECTED, student, old, now, ActorRole.SYSTEM_ADMINISTRATOR);
     return true;
