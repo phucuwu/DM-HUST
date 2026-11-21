@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-21
 
-**Status**: Approved by the PO on 2026-11-21 (`backend/docs/reviews/sprint1/07-approval-record.md`, D-1f), revised the same day with US-S1-F03-008 to 010 from the approved processes (`08-approval-record.md`). The 33 earlier ACs are `ready`. The 18 new ACs are `draft` until their wording is approved (D-6); one more (AC-S1-F03-010-04) is `deferred`.
+**Status**: Approved by the PO on 2026-11-21 (`backend/docs/reviews/sprint1/07-approval-record.md`, D-1f), revised the same day with US-S1-F03-008 to 010 from the approved processes (`08-approval-record.md`). All 51 in-scope ACs are `ready`: the 33 earlier ones (`07-approval-record.md`) and the 18 new ones (`09-approval-record.md`, D-6). AC-S1-F03-010-04 is `deferred`.
 
 **Input**: User description: "Specify feature S1-F03, Student provisioning-compatible profile and safe self-service/admin viewing." The brief's title assumed administrator provisioning; the current sources replace it (see CF-F03-1), so this spec covers what remains of S1-F03 once accounts and profiles are created by S1-F02.
 
@@ -544,7 +544,7 @@ Superseded by AC-S1-F02-010-01.
 
 - S1-F01 (implemented): envelope, pagination, security baseline, audit, business calendar, ArchUnit rules.
 - S1-F02 (ready): accounts, sessions, profile states, Housing Manager review, deactivation-related session revocation and last-administrator protection.
-- Decisions: D-6 (wording of the new ACs). SD-07, the earlier ACs and the processes are approved.
+- Decisions: all answered (D-1 to D-6, SD-07).
 - Schema: P-1 needs a correction-request table, P-2 the actor's role at the time of each audited profile change, P-3 a per-student "history last opened" time. ERD v1 must be revised and re-checked (G6) before their changesets.
 
 ## Owner decisions
@@ -557,7 +557,7 @@ All answered on 2026-11-21 (`07-approval-record.md`, summarized in DEC §2.9):
 | D-2 | SD-07 contract | **Approved by the PO** (A); field names with the frontend lead at plan time |
 | D-3 | No administrator student creation | **Confirmed** (A) |
 | D-4 | Student Profile Management processes | **Approved** (P-1 to P-3 A; P-4 B: P-1 also in Sprint 1). DEC §2.10, `08-approval-record.md`. |
-| D-6 | Approve the wording of the new ACs AC-S1-F03-008-01 to 010-03 | **Open** |
+| D-6 | Approve the wording of the new ACs AC-S1-F03-008-01 to 010-03 | **Approved by the PO** (D-6a to D-6e A; `09-approval-record.md`) |
 | D-5 | Supersede AC-S1-F03-002-02 by AC-S1-F02-013-08 | **Confirmed** (A) |
 
 ## Traceability

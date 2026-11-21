@@ -201,6 +201,19 @@ The answered document is kept verbatim as [08-approval-record.md](08-approval-re
 | P-3 Notice of administrator changes | "A" | Home notice in Sprint 1; in-app and email notices in Sprint 2 | **APPROVED** |
 | P-4 Sprint placement | "B" | **P-1 is also built in Sprint 1**, together with P-2 and the Sprint 1 part of P-3. Only the Sprint 2 notices stay in Sprint 2. | **APPROVED** |
 
+### 2.11 Wording of the new S1-F03 ACs (2026-11-21, `ask10.md`)
+
+The answered document is kept verbatim as [09-approval-record.md](09-approval-record.md). Approver: "PO".
+
+| Item | Answer (verbatim) | Effect |
+| --- | --- | --- |
+| D-6a Correction request only after approval | "A" | AC-S1-F03-008-04 as written |
+| D-6b All or nothing when one field fails | "A" | AC-S1-F03-008-07 as written |
+| D-6c Only System Administrators list and decide requests | "A" | AC-S1-F03-008-05, 008-09 as written |
+| D-6d History readable in every profile state | "A" | AC-S1-F03-009-05 as written |
+| D-6e Notice only for administrator changes | "A" | AC-S1-F03-010-01, 010-03 as written |
+| D-6 The 18 ACs | "A" | AC-S1-F03-008-01 to 010-03 set to `ready` |
+
 ## 3 Research: CSRF, CORS and Google SSO (delegated in Q-03 and Q-16)
 
 All checks were made on 2026-11-20 and 2026-11-21 against official sources.

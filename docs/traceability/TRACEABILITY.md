@@ -194,24 +194,24 @@
 | `US-S1-F03-006` | `AC-S1-F03-006-02` | BR-AUTH-04 | ready | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F03-007` | `AC-S1-F03-007-01` | DECISION | ready | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F03-007` | `AC-S1-F03-007-02` | DECISION | superseded | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
-| `US-S1-F03-008` | `AC-S1-F03-008-01` | DECISION | draft | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
-| `US-S1-F03-008` | `AC-S1-F03-008-02` | BR-AUTH-160 | draft | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
-| `US-S1-F03-008` | `AC-S1-F03-008-03` | DECISION | draft | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
-| `US-S1-F03-008` | `AC-S1-F03-008-04` | DECISION | draft | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
-| `US-S1-F03-008` | `AC-S1-F03-008-05` | DECISION | draft | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
-| `US-S1-F03-008` | `AC-S1-F03-008-06` | DECISION | draft | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
-| `US-S1-F03-008` | `AC-S1-F03-008-07` | BR-AUTH-143, BR-AUTH-144, BR-AUTH-146 | draft | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
-| `US-S1-F03-008` | `AC-S1-F03-008-08` | DECISION | draft | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
-| `US-S1-F03-008` | `AC-S1-F03-008-09` | BR-AUTH-04 | draft | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
-| `US-S1-F03-008` | `AC-S1-F03-008-10` | DECISION | draft | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
-| `US-S1-F03-009` | `AC-S1-F03-009-01` | DECISION | draft | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
-| `US-S1-F03-009` | `AC-S1-F03-009-02` | DECISION | draft | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
-| `US-S1-F03-009` | `AC-S1-F03-009-03` | DECISION | draft | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
-| `US-S1-F03-009` | `AC-S1-F03-009-04` | BR-AUTH-04 | draft | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
-| `US-S1-F03-009` | `AC-S1-F03-009-05` | DECISION | draft | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
-| `US-S1-F03-010` | `AC-S1-F03-010-01` | DECISION | draft | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
-| `US-S1-F03-010` | `AC-S1-F03-010-02` | DECISION | draft | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
-| `US-S1-F03-010` | `AC-S1-F03-010-03` | DECISION | draft | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F03-008` | `AC-S1-F03-008-01` | DECISION | ready | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F03-008` | `AC-S1-F03-008-02` | BR-AUTH-160 | ready | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F03-008` | `AC-S1-F03-008-03` | DECISION | ready | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F03-008` | `AC-S1-F03-008-04` | DECISION | ready | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F03-008` | `AC-S1-F03-008-05` | DECISION | ready | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F03-008` | `AC-S1-F03-008-06` | DECISION | ready | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F03-008` | `AC-S1-F03-008-07` | BR-AUTH-143, BR-AUTH-144, BR-AUTH-146 | ready | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F03-008` | `AC-S1-F03-008-08` | DECISION | ready | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F03-008` | `AC-S1-F03-008-09` | BR-AUTH-04 | ready | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F03-008` | `AC-S1-F03-008-10` | DECISION | ready | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F03-009` | `AC-S1-F03-009-01` | DECISION | ready | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F03-009` | `AC-S1-F03-009-02` | DECISION | ready | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F03-009` | `AC-S1-F03-009-03` | DECISION | ready | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F03-009` | `AC-S1-F03-009-04` | BR-AUTH-04 | ready | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F03-009` | `AC-S1-F03-009-05` | DECISION | ready | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F03-010` | `AC-S1-F03-010-01` | DECISION | ready | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F03-010` | `AC-S1-F03-010-02` | DECISION | ready | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F03-010` | `AC-S1-F03-010-03` | DECISION | ready | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F03-010` | `AC-S1-F03-010-04` | DECISION | deferred | `specs/003-student-accounts/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F04-001` | `AC-S1-F04-001-01` | DECISION | draft | `specs/004-housing/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F04-001` | `AC-S1-F04-001-02` | DECISION | draft | `specs/004-housing/spec.md` | NOT_LINKED | NOT_LINKED |
@@ -330,7 +330,7 @@
 - **BR-AUTH-158** [confirmed]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md` (| BR-AUTH-158 |), `backend/docs/reviews/sprint1/05-approval-record.md` (==> Người xác nhận PO, mã xác nhận 211126) -> AC-S1-F02-013-08 (US-S1-F02-013), AC-S1-F03-002-04 (US-S1-F03-002)
 - **BR-AUTH-159** [confirmed]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md` (| BR-AUTH-159 |), `backend/docs/reviews/sprint1/05-approval-record.md` (==> Người xác nhận PO, mã xác nhận 211126) -> AC-S1-F02-013-08 (US-S1-F02-013), AC-S1-F03-002-04 (US-S1-F03-002)
 - **BR-AUTH-16** [confirmed]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md` (| BR-AUTH-16 |), `backend/docs/reviews/sprint1/05-approval-record.md` (==> Người xác nhận PO, mã xác nhận 211126) -> AC-S1-F02-003-01 (US-S1-F02-003)
-- **BR-AUTH-160** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md` (| BR-AUTH-160 |) -> AC-S1-F02-007-04 (US-S1-F02-007), AC-S1-F03-008-02 (US-S1-F03-008)
+- **BR-AUTH-160** [confirmed]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md` (| BR-AUTH-160 |), `backend/docs/reviews/sprint1/09-approval-record.md` (==>PO) -> AC-S1-F02-007-04 (US-S1-F02-007), AC-S1-F03-008-02 (US-S1-F03-008)
 - **BR-AUTH-161** [draft]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md` (| BR-AUTH-161 |) -> AC-S1-F02-007-04 (US-S1-F02-007)
 - **BR-AUTH-17** [confirmed]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md` (| BR-AUTH-17 |), `backend/docs/reviews/sprint1/05-approval-record.md` (==> Người xác nhận PO, mã xác nhận 211126) -> AC-S1-F02-003-02 (US-S1-F02-003), AC-S1-F02-003-12 (US-S1-F02-003)
 - **BR-AUTH-18** [confirmed]: `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md` (| BR-AUTH-18 |), `backend/docs/reviews/sprint1/05-approval-record.md` (==> Người xác nhận PO, mã xác nhận 211126) -> AC-S1-F02-003-01 (US-S1-F02-003)
