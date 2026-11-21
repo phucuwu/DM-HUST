@@ -117,6 +117,43 @@ class RoomServiceTest {
 
 
 
+    def _technical_ac_without_code(self):
+        """A TECHNICAL AC whose implementation is configuration, linked by a delivery link only."""
+        ac = self.registry["acceptance_criteria"][0]
+        ac.update({"basis": "TECHNICAL", "br_ids": [], "source_refs": [{"path": "docs/Sprint.csv", "locator": "1.08"}]})
+        self.registry["code_links"] = []
+        self.registry["test_links"][0]["br_ids"] = []
+        self.registry["business_rules"] = []
+        self.write("src/main/resources/application.yml", "dms:\n  docs:\n    public: false\n")
+
+    def test_implemented_technical_ac_without_any_implementation_link_is_blocked(self):
+        # Decision 06-approval-record.md Q6 A: configuration links replace code links, but some
+        # implementation link is still required.
+        self._technical_ac_without_code()
+        errors = trace.validate(self.root, self.registry, strict=True)
+        self.assertTrue(any("no linked code" in error for error in errors), errors)
+
+    def test_implemented_technical_ac_accepts_a_delivery_link_instead_of_code(self):
+        self._technical_ac_without_code()
+        self.registry["delivery_links"].append({"id": "DELIVERY-RM-002", "path": "src/main/resources/application.yml",
+                                               "kind": "profile", "ac_ids": ["AC-S1-F04-001-01"], "br_ids": []})
+        self.assertEqual(trace.validate(self.root, self.registry, strict=True), [])
+
+    def test_implemented_technical_ac_accepts_a_db_link_instead_of_code(self):
+        self._technical_ac_without_code()
+        self.write("db/changelog/001.xml", '<changeSet id="room-001" author="t"/>\n')
+        self.registry["db_links"].append({"id": "DB-RM-001", "path": "db/changelog/001.xml", "changeset": "room-001",
+                                         "ac_ids": ["AC-S1-F04-001-01"], "br_ids": []})
+        self.assertEqual(trace.validate(self.root, self.registry, strict=True), [])
+
+    def test_implemented_br_ac_still_needs_code_even_with_a_delivery_link(self):
+        self.write(".github/workflows/room-ci.yml", "name: Room checks\n")
+        self.registry["code_links"] = []
+        self.registry["delivery_links"].append({"id": "DELIVERY-RM-003", "path": ".github/workflows/room-ci.yml",
+                                               "kind": "ci", "ac_ids": ["AC-S1-F04-001-01"], "br_ids": []})
+        errors = trace.validate(self.root, self.registry, strict=True)
+        self.assertTrue(any("no linked code" in error for error in errors), errors)
+
     def test_delivery_asset_can_be_traced_back_to_ac(self):
         self.write(".github/workflows/room-ci.yml", "name: Room checks\n")
         self.registry["delivery_links"].append({"id": "DELIVERY-RM-001", "path": ".github/workflows/room-ci.yml",
