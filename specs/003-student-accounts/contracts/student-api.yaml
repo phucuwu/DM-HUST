@@ -1,0 +1,439 @@
+openapi: 3.1.0
+info:
+  title: DMS student API (S1-F03)
+  version: 0.1.0
+  description: |
+    Routes and error codes marked x-status: AGREED were approved under SD-07 by the PO
+    (backend/docs/reviews/sprint1/07-approval-record.md D-2); their field names await the
+    frontend lead's review of this file. Operations marked x-status: PROPOSAL belong to the
+    processes approved later (08-approval-record.md, 09-approval-record.md) and need the same
+    PO and frontend approval before code. Envelope, pagination and error.details follow
+    specs/001-platform-foundation/contracts/platform-http.md. Credentials and CSRF follow
+    specs/002-identity-session/contracts/identity-api.yaml (SD-05).
+    Role checks run before any lookup: an unpermitted caller gets 403 FORBIDDEN for every target.
+servers:
+  - url: http://localhost:8080
+tags:
+  - name: me
+  - name: students
+  - name: admin
+paths:
+  /api/me/home:
+    get:
+      tags: [me]
+      operationId: getStudentHome
+      x-status: AGREED
+      x-ac: [AC-S1-F03-006-01, AC-S1-F03-006-02, AC-S1-F03-010-01, AC-S1-F03-010-02, AC-S1-F03-010-03]
+      description: No query parameters are accepted; any parameter gives 400.
+      responses:
+        '200':
+          description: Own home
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - properties: {data: {$ref: '#/components/schemas/StudentHome'}}
+        '400': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+  /api/me/student-profile/history:
+    get:
+      tags: [me]
+      operationId: getOwnProfileHistory
+      x-status: PROPOSAL
+      x-ac: [AC-S1-F03-009-01, AC-S1-F03-009-02, AC-S1-F03-009-03, AC-S1-F03-009-04, AC-S1-F03-009-05, AC-S1-F03-010-02]
+      description: Newest first; records the time the student last viewed the history (clears the notice).
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: Paginated history (may be empty)
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - properties: {data: {$ref: '#/components/schemas/HistoryPage'}}
+  /api/me/student-profile/correction-requests:
+    get:
+      tags: [me]
+      operationId: listOwnCorrectionRequests
+      x-status: PROPOSAL
+      x-ac: [AC-S1-F03-008-09]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: Own requests only, newest first
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - properties: {data: {$ref: '#/components/schemas/CorrectionRequestPage'}}
+    post:
+      tags: [me]
+      operationId: submitCorrectionRequest
+      x-status: PROPOSAL
+      x-ac: [AC-S1-F03-008-01, AC-S1-F03-008-02, AC-S1-F03-008-03, AC-S1-F03-008-04]
+      parameters:
+        - $ref: '#/components/parameters/Xsrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CorrectionRequestInput'}
+      responses:
+        '201':
+          description: Request stored as OPEN; the profile is unchanged
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - properties: {data: {$ref: '#/components/schemas/CorrectionRequest'}}
+        '400': {$ref: '#/components/responses/Error'}
+        '403': {description: 'FORBIDDEN (not a Student) or PROFILE_NOT_APPROVED'}
+        '409': {description: CORRECTION_REQUEST_ALREADY_OPEN}
+  /api/students:
+    get:
+      tags: [students]
+      operationId: searchStudents
+      x-status: AGREED
+      x-ac: [AC-S1-F03-003-01, AC-S1-F03-003-02, AC-S1-F03-003-03, AC-S1-F03-003-04, AC-S1-F03-003-05, AC-S1-F03-003-06, AC-S1-F03-003-07]
+      description: |
+        Different filters combine with AND, repeated values of one filter with OR.
+        accountStatus defaults to ACTIVE. Finance and Maintenance may use only studentId, name and email;
+        any other filter gives 403 FORBIDDEN. Results for Finance and Maintenance carry only studentId, fullName, email.
+      parameters:
+        - {name: studentId, in: query, schema: {type: string, maxLength: 20}, description: exact or prefix}
+        - {name: name, in: query, schema: {type: string, maxLength: 200}, description: contains, accent- and case-insensitive}
+        - {name: email, in: query, schema: {type: string, maxLength: 254}}
+        - {name: phone, in: query, schema: {type: string, maxLength: 20}}
+        - {name: faculty, in: query, schema: {type: array, items: {type: string}}, style: form, explode: true}
+        - {name: program, in: query, schema: {type: array, items: {type: string}}, style: form, explode: true}
+        - {name: enrollmentStatus, in: query, schema: {type: array, items: {$ref: '#/components/schemas/EnrollmentStatus'}}, style: form, explode: true}
+        - {name: gender, in: query, schema: {type: array, items: {$ref: '#/components/schemas/Gender'}}, style: form, explode: true}
+        - {name: accountStatus, in: query, schema: {type: array, items: {type: string, enum: [ACTIVE, INACTIVE]}}, style: form, explode: true}
+        - {name: profileStatus, in: query, schema: {type: array, items: {$ref: '#/components/schemas/ProfileStatus'}}, style: form, explode: true}
+        - {name: sort, in: query, schema: {type: string, enum: [studentId, fullName, submittedAt, '-studentId', '-fullName', '-submittedAt']}}
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: Page of StudentProfileView (fields per role); empty page when nothing matches
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - properties: {data: {$ref: '#/components/schemas/StudentProfileViewPage'}}
+        '400': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+  /api/students/{accountId}:
+    get:
+      tags: [students]
+      operationId: getStudentProfile
+      x-status: AGREED
+      x-ac: [AC-S1-F03-002-01, AC-S1-F03-005-01, AC-S1-F03-005-02, AC-S1-F03-005-03, AC-S1-F03-005-04, AC-S1-F03-005-05, AC-S1-F03-005-06]
+      parameters: [{$ref: '#/components/parameters/AccountId'}]
+      responses:
+        '200':
+          description: Fields per role (absent, not null, when hidden)
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - properties: {data: {$ref: '#/components/schemas/StudentProfileView'}}
+        '403': {description: FORBIDDEN, before any lookup (Students and roles without read permission)}
+        '404': {description: NOT_FOUND (unknown id, Staff account, or a state the role may not see; one body)}
+  /api/admin/students/{accountId}:
+    patch:
+      tags: [admin]
+      operationId: correctStudentProfile
+      x-status: AGREED
+      x-ac: [AC-S1-F03-002-03, AC-S1-F03-002-04, AC-S1-F03-002-05, AC-S1-F03-002-06, AC-S1-F03-002-07, AC-S1-F03-002-08, AC-S1-F03-002-09, AC-S1-F03-002-10, AC-S1-F03-002-11]
+      parameters:
+        - $ref: '#/components/parameters/AccountId'
+        - $ref: '#/components/parameters/Xsrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ProfileCorrection'}
+      responses:
+        '200': {description: Corrected (or unchanged no-op); returns the full StudentProfileView}
+        '400': {description: 'VALIDATION_FAILED, including studentId or phone in the payload (nothing applied)'}
+        '403': {description: FORBIDDEN (not a System Administrator)}
+        '404': {description: NOT_FOUND}
+        '409': {description: EMAIL_ALREADY_USED, PROFILE_STATE_CONFLICT or PROFILE_VERSION_CONFLICT}
+  /api/admin/accounts/{accountId}/deactivate:
+    post:
+      tags: [admin]
+      operationId: deactivateAccount
+      x-status: AGREED
+      x-ac: [AC-S1-F03-004-01, AC-S1-F03-004-02, AC-S1-F03-004-04, AC-S1-F03-004-07, AC-S1-F03-004-08]
+      parameters:
+        - $ref: '#/components/parameters/AccountId'
+        - $ref: '#/components/parameters/Xsrf'
+      responses:
+        '200':
+          description: Inactive; changed=false when it already was
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - properties: {data: {$ref: '#/components/schemas/AccountStateChange'}}
+        '403': {description: FORBIDDEN}
+        '404': {description: NOT_FOUND}
+        '409': {description: LAST_ADMINISTRATOR}
+  /api/admin/accounts/{accountId}/reactivate:
+    post:
+      tags: [admin]
+      operationId: reactivateAccount
+      x-status: AGREED
+      x-ac: [AC-S1-F03-004-03, AC-S1-F03-004-04]
+      parameters:
+        - $ref: '#/components/parameters/AccountId'
+        - $ref: '#/components/parameters/Xsrf'
+      responses:
+        '200':
+          description: Active; changed=false when it already was; no session is created
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - properties: {data: {$ref: '#/components/schemas/AccountStateChange'}}
+        '403': {description: FORBIDDEN}
+        '404': {description: NOT_FOUND}
+  /api/admin/correction-requests:
+    get:
+      tags: [admin]
+      operationId: listCorrectionRequests
+      x-status: PROPOSAL
+      x-ac: [AC-S1-F03-008-05]
+      parameters:
+        - {name: status, in: query, required: true, schema: {type: string, enum: [OPEN]}}
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: OPEN requests, oldest first
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - properties: {data: {$ref: '#/components/schemas/CorrectionRequestPage'}}
+        '403': {description: FORBIDDEN (any role but System Administrator)}
+  /api/admin/correction-requests/{requestId}/approve:
+    post:
+      tags: [admin]
+      operationId: approveCorrectionRequest
+      x-status: PROPOSAL
+      x-ac: [AC-S1-F03-008-06, AC-S1-F03-008-07, AC-S1-F03-008-09, AC-S1-F03-008-10]
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/Xsrf'
+      responses:
+        '200': {description: APPROVED and applied}
+        '403': {description: FORBIDDEN}
+        '404': {description: NOT_FOUND}
+        '409': {description: 'CORRECTION_REQUEST_STATE_CONFLICT, or a correction failure such as EMAIL_ALREADY_USED (nothing applied; the request stays OPEN)'}
+  /api/admin/correction-requests/{requestId}/reject:
+    post:
+      tags: [admin]
+      operationId: rejectCorrectionRequest
+      x-status: PROPOSAL
+      x-ac: [AC-S1-F03-008-08, AC-S1-F03-008-09, AC-S1-F03-008-10]
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/Xsrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [reason]
+              properties:
+                reason: {type: string, minLength: 1, maxLength: 500}
+      responses:
+        '200': {description: REJECTED}
+        '400': {description: VALIDATION_FAILED (missing reason)}
+        '403': {description: FORBIDDEN}
+        '404': {description: NOT_FOUND}
+        '409': {description: CORRECTION_REQUEST_STATE_CONFLICT}
+components:
+  parameters:
+    Xsrf: {name: X-XSRF-TOKEN, in: header, required: true, schema: {type: string}}
+    AccountId: {name: accountId, in: path, required: true, schema: {type: string, format: uuid}}
+    RequestId: {name: requestId, in: path, required: true, schema: {type: string, format: uuid}}
+    Page: {name: page, in: query, schema: {type: integer, minimum: 0, default: 0}}
+    Size: {name: size, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 20}}
+  responses:
+    Error:
+      description: Error envelope (platform-http.md)
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ErrorEnvelope'}
+  schemas:
+    SuccessEnvelope:
+      type: object
+      properties:
+        success: {const: true}
+        data: {}
+        message: {type: [string, 'null']}
+    ErrorEnvelope:
+      type: object
+      properties:
+        success: {const: false}
+        data: {type: 'null'}
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              enum: [FORBIDDEN, NOT_FOUND, VALIDATION_FAILED, EMAIL_ALREADY_USED, PROFILE_STATE_CONFLICT,
+                     PROFILE_VERSION_CONFLICT, PROFILE_NOT_APPROVED, LAST_ADMINISTRATOR,
+                     CORRECTION_REQUEST_ALREADY_OPEN, CORRECTION_REQUEST_STATE_CONFLICT]
+            message: {type: string}
+            details:
+              type: array
+              items:
+                type: object
+                properties: {field: {type: string}, code: {type: string}, message: {type: string}}
+    ProfileStatus: {type: string, enum: [PENDING, APPROVED, REJECTED]}
+    EnrollmentStatus: {type: string, enum: [STUDYING, ON_LEAVE, GRADUATED, WITHDRAWN]}
+    Gender: {type: string, enum: [MALE, FEMALE, OTHER]}
+    StudentProfileView:
+      type: object
+      description: Every property except accountId may be absent, depending on the caller's role (spec field matrix).
+      properties:
+        accountId: {type: string, format: uuid}
+        studentId: {type: string}
+        fullName: {type: string}
+        email: {type: string}
+        phone: {type: [string, 'null']}
+        faculty: {type: [string, 'null']}
+        academicProgram: {type: [string, 'null']}
+        enrollmentStatus: {oneOf: [{$ref: '#/components/schemas/EnrollmentStatus'}, {type: 'null'}]}
+        gender: {oneOf: [{$ref: '#/components/schemas/Gender'}, {type: 'null'}]}
+        profileStatus: {$ref: '#/components/schemas/ProfileStatus'}
+        rejectionReason: {type: [string, 'null']}
+        reviewedAt: {type: [string, 'null'], format: date-time}
+        reviewedByRole: {type: [string, 'null'], description: role only; never the reviewer's identity}
+        accountStatus: {type: string, enum: [ACTIVE, INACTIVE]}
+        version: {type: integer, description: present for System Administrators (correction token)}
+    StudentProfileViewPage:
+      type: object
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/StudentProfileView'}}
+        page: {type: integer}
+        size: {type: integer}
+        totalElements: {type: integer}
+        totalPages: {type: integer}
+    ProfileCorrection:
+      type: object
+      additionalProperties: false
+      required: [version]
+      description: Only these fields; studentId or phone in the body gives 400 VALIDATION_FAILED.
+      properties:
+        version: {type: integer}
+        fullName: {type: string, minLength: 1, maxLength: 200}
+        email: {type: string, format: email, maxLength: 254}
+        faculty: {type: [string, 'null'], maxLength: 200}
+        academicProgram: {type: [string, 'null'], maxLength: 200}
+        enrollmentStatus: {oneOf: [{$ref: '#/components/schemas/EnrollmentStatus'}, {type: 'null'}]}
+        gender: {oneOf: [{$ref: '#/components/schemas/Gender'}, {type: 'null'}]}
+    AccountStateChange:
+      type: object
+      properties:
+        accountId: {type: string, format: uuid}
+        accountStatus: {type: string, enum: [ACTIVE, INACTIVE]}
+        changed: {type: boolean}
+    StudentHome:
+      type: object
+      properties:
+        profile:
+          type: object
+          properties:
+            studentId: {type: [string, 'null']}
+            fullName: {type: [string, 'null']}
+            profileStatus: {type: [string, 'null'], enum: [NOT_SUBMITTED, PENDING, APPROVED, REJECTED, null]}
+        room:
+          type: object
+          properties:
+            state: {type: string, enum: [UNASSIGNED], description: only value in Sprint 1}
+        adminChangeNotice:
+          type: [object, 'null']
+          x-status: PROPOSAL
+          properties:
+            changedAt: {type: string, format: date-time}
+    HistoryEntry:
+      type: object
+      properties:
+        occurredAt: {type: string, format: date-time}
+        event: {type: string, enum: [PROFILE_SUBMITTED, PROFILE_APPROVED, PROFILE_REJECTED, PROFILE_CORRECTED, PROFILE_PHONE_UPDATED, CORRECTION_REQUESTED, CORRECTION_REQUEST_APPROVED, CORRECTION_REQUEST_REJECTED]}
+        actorRole: {type: string, enum: [STUDENT, HOUSING_MANAGER, SYSTEM_ADMINISTRATOR, UNKNOWN]}
+        changes:
+          type: array
+          items:
+            type: object
+            properties:
+              field: {type: string}
+              oldValue: {type: [string, 'null']}
+              newValue: {type: [string, 'null']}
+        reason: {type: [string, 'null']}
+    HistoryPage:
+      type: object
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/HistoryEntry'}}
+        page: {type: integer}
+        size: {type: integer}
+        totalElements: {type: integer}
+        totalPages: {type: integer}
+    CorrectionRequestInput:
+      type: object
+      additionalProperties: false
+      required: [changes, reason]
+      properties:
+        changes:
+          type: object
+          additionalProperties: false
+          minProperties: 1
+          properties:
+            fullName: {type: string, minLength: 1, maxLength: 200}
+            email: {type: string, format: email, maxLength: 254}
+            faculty: {type: string, maxLength: 200}
+            academicProgram: {type: string, maxLength: 200}
+            enrollmentStatus: {$ref: '#/components/schemas/EnrollmentStatus'}
+            gender: {$ref: '#/components/schemas/Gender'}
+        reason: {type: string, minLength: 1, maxLength: 500}
+    CorrectionRequest:
+      type: object
+      properties:
+        requestId: {type: string, format: uuid}
+        status: {type: string, enum: [OPEN, APPROVED, REJECTED]}
+        changes: {type: object}
+        reason: {type: string}
+        submittedAt: {type: string, format: date-time}
+        decidedAt: {type: [string, 'null'], format: date-time}
+        decisionReason: {type: [string, 'null']}
+        studentId: {type: string, description: present in the administrator queue only}
+        fullName: {type: string, description: present in the administrator queue only}
+    CorrectionRequestPage:
+      type: object
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/CorrectionRequest'}}
+        page: {type: integer}
+        size: {type: integer}
+        totalElements: {type: integer}
+        totalPages: {type: integer}
