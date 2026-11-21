@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-21
 
-**Status**: **Approved** by the PO on 2026-11-21 (`backend/docs/reviews/sprint1/06-approval-record-s1-f04.md`, items S4-1 to S4-8; DEC §2.9). 46 Sprint 1 ACs are `ready`; AC-S1-F04-008-11 stays `draft` (team interpretation awaiting the BA); the 7 Sprint 2 ACs are `deferred`. Item S4-7 ("B") changed the Inactive guard: see AC-S1-F04-008-02, 008-10, 008-11 and DA-9.
+**Status**: **Approved** by the PO on 2026-11-21 (`backend/docs/reviews/sprint1/06-approval-record-s1-f04.md`, items S4-1 to S4-8; DEC §2.9). 47 Sprint 1 ACs are `ready` (AC-S1-F04-008-11 confirmed by the BA, DEC S4-9); the 7 Sprint 2 ACs are `deferred`. Item S4-7 ("B") changed the Inactive guard: see AC-S1-F04-008-02, 008-10, 008-11 and DA-9.
 
 **Input**: User description: "Specify feature S1-F04, Dormitory room and room-type catalog with correct capacity, status, and historical invariants. Primary sources: full Room Management v0.4, reconciled access-control-matrix.md, charter, API spec, WBS 1.04/1.08. Reconciled Room BA and current permission matrix OVERRIDE the older combined-role workbook and early sprint wording." The full brief also set a source and design gate, a Scope A / Scope B split, non-goals, an ERD challenge and Traceability V3 rules; each is answered in the sections below.
 
@@ -446,9 +446,9 @@ A Housing Manager moves a room between Available, UnderMaintenance and Inactive 
 
 **Given** an Available room whose only reservation is an ALLOCATED fixture row with an expected end date before today (a no-show, never checked in), **When** it is set to Inactive, **Then** it succeeds: a reservation that is neither current nor future does not block. (BR-RM-06, 49; DEC S4-7 "B") *Fixture rule applies.*
 
-##### AC-S1-F04-008-11 (boundary · BR) — **draft: team interpretation, awaiting the BA**
+##### AC-S1-F04-008-11 (boundary · BR)
 
-**Given** a room with a CHECKED_IN fixture row whose expected end date is before today and which was never checked out, **When** the room is set to Inactive, **Then** it is rejected: the student remains a current resident until checkout is recorded. (BR-RM-06, 49; CHARTER §6.3.3 "Checkout must be recorded before the assignment is considered terminated."; DEC S4-7) *Fixture rule applies.*
+**Given** a room with a CHECKED_IN fixture row whose expected end date is before today and which was never checked out, **When** the room is set to Inactive, **Then** it is rejected: the student remains a current resident until checkout is recorded. Confirmed by the BA (DEC S4-9). (BR-RM-06, 49; CHARTER §6.3.3 "Checkout must be recorded before the assignment is considered terminated."; DEC S4-7) *Fixture rule applies.*
 
 ---
 
@@ -558,7 +558,7 @@ Rent schedules, room-type reassignment, allocation, check-in and checkout stay t
 
 ## Approval checklist (human decisions needed before any AC becomes `ready`)
 
-**Answered 2026-11-21** by the PO (`06-approval-record-s1-f04.md`; DEC §2.9): items 1–6 and 8 "A" or approved; **item 7 "B"** (follow BR-RM-06, the stricter guard is rejected). The answers are numbered S4-1 to S4-8 there, in the order of the exported questions, which follows the table below. Remaining open: the BA's confirmation of AC-S1-F04-008-11.
+**Answered 2026-11-21** by the PO (`06-approval-record-s1-f04.md`; DEC §2.9): items 1–6 and 8 "A" or approved; **item 7 "B"** (follow BR-RM-06, the stricter guard is rejected). The answers are numbered S4-1 to S4-8 there, in the order of the exported questions, which follows the table below. AC-S1-F04-008-11 confirmed by the BA (S4-9).
 
 | # | Decision | Affects |
 | --- | --- | --- |
@@ -625,5 +625,5 @@ Rent schedules, room-type reassignment, allocation, check-in and checkout stay t
 | AC-S1-F04-008-08 | BR-RM-01, 40 | ROOM §1 "Room statuses"; MATRIX | TC-S1-F04-008-08 IT (fixture) | — |
 | AC-S1-F04-008-09 | TECHNICAL | APISPEC TD-018 | TC-S1-F04-008-09 HTTP 400 | — |
 | AC-S1-F04-008-10 | BR-RM-06, 49 | ROOM `\| BR-RM-06 \|`; DEC `\| S4-7 \|` | TC-S1-F04-008-10 IT (past no-show fixture) | — |
-| AC-S1-F04-008-11 | BR-RM-06, 49 (draft) | CHARTER §6.3.3; DEC `\| S4-7 \|` | TC-S1-F04-008-11 IT (overstay fixture), after BA confirmation | — |
+| AC-S1-F04-008-11 | BR-RM-06, 49 | CHARTER §6.3.3; DEC `\| S4-7 \|` | TC-S1-F04-008-11 IT (overstay fixture) | — |
 | AC-S1-F04-009-01 to 009-07 | see each AC | ROOM §1.4, §2.4, §2.7 | None in Sprint 1 (`deferred`) | Sprint 2, ERD v2 |

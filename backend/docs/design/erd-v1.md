@@ -291,7 +291,7 @@ None of these values is stored; each is computed from the history tables. "Today
 - **Reserved today** (dashboard only): ROOM_ASSIGNMENT rows with status ALLOCATED or CHECKED_IN, `start_date ≤ today`, and `expected_end_date` null or `≥ today`. Free = capacity − reserved.
 - **Blocks Inactive** (PR-RM-03), revision 3.1 after DEC S4-7 ("B": follow BR-RM-06, current or future reservations only). A ROOM_ASSIGNMENT row of the room blocks when:
   - its status is ALLOCATED and `expected_end_date` is null or `≥ today` (current or future reservation); an ALLOCATED row whose period has ended (a no-show) does **not** block;
-  - its status is CHECKED_IN, whatever its dates. *Interpretation, `draft` (AC-S1-F04-008-11):* a checked-in student stays a current resident until checkout is recorded (CHARTER §6.3.3 "Checkout must be recorded before the assignment is considered terminated"), so an overstay still blocks.
+  - its status is CHECKED_IN, whatever its dates. *Confirmed by the BA (S4-9; AC-S1-F04-008-11):* a checked-in student stays a current resident until checkout is recorded (CHARTER §6.3.3 "Checkout must be recorded before the assignment is considered terminated"), so an overstay still blocks.
   - It is evaluated after locking the room row (§11). It is **not** the dashboard query, which counts only rows covering today. (BR-RM-06, BR-RM-49)
   - Revision 3 had made the guard deliberately stricter (any ALLOCATED row blocked); the BA rejected that on 2026-11-21 (S4-7).
 - **Highest numbered floor of a building:** the maximum of `floor` cast to integer over its rooms. Never compare the text values.

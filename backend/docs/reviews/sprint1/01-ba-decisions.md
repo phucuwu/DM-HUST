@@ -187,6 +187,7 @@ The answered document is kept verbatim as [06-approval-record-s1-f04.md](06-appr
 | S4-6 | No audit row for a no-op; REJECTED audit only where a rule requires it | "A" | DA-11 confirmed |
 | S4-7 | Inactive guard: any ALLOCATED or CHECKED_IN row (stricter), or only current and future reservations (BR-RM-06) | "B" | **The stricter guard (DA-9) is rejected.** The guard follows BR-RM-06: only reservations that are current or in the future block Inactive. An ALLOCATED row whose period has ended (a no-show) no longer blocks. Whether a CHECKED_IN row past its expected end date, never checked out, is "current" is a team interpretation (CHARTER §6.3.3 "Checkout must be recorded before the assignment is considered terminated"), kept `draft` until the BA confirms it (AC-S1-F04-008-11). |
 | S4-8 | Formal approval to move the Sprint 1 ACs to `ready` | "Người duyệt: PO, ngày 21/11/2026" | Gate G4 met for S1-F04 |
+| S4-9 | Is an overstaying CHECKED_IN row (expected end passed, never checked out) still "current", so it blocks Inactive (AC-S1-F04-008-11)? | "BA đồng ý AC-008-11" (relayed by the user in chat, 2026-11-21) | AC-S1-F04-008-11 `ready`; ERD v1 §8 interpretation confirmed |
 
 ## 3 Research: CSRF, CORS and Google SSO (delegated in Q-03 and Q-16)
 

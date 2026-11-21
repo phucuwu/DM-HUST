@@ -10056,14 +10056,14 @@
       "id": "AC-S1-F04-008-11",
       "story_id": "US-S1-F04-008",
       "kind": "boundary",
-      "given_when_then": "Given a room with a CHECKED_IN fixture row whose expected end date is before today and which was never checked out, When the room is set to Inactive, Then it is rejected: the student stays a current resident until checkout is recorded. Team interpretation of S4-7; draft until the BA confirms it.",
-      "status": "draft",
+      "given_when_then": "Given a room with a CHECKED_IN fixture row whose expected end date is before today and which was never checked out, When the room is set to Inactive, Then it is rejected: the student stays a current resident until checkout is recorded. Confirmed by the BA (S4-9).",
+      "status": "ready",
       "basis": "BR",
       "br_ids": [
         "BR-RM-06",
         "BR-RM-49"
       ],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint1/01-ba-decisions.md §2.9 item S4-9 (\"BA đồng ý AC-008-11\", relayed 2026-11-21)",
       "design_findings": [
         "FND-30"
       ],
@@ -10079,6 +10079,10 @@
         {
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
           "locator": "| S4-7 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| S4-9 |"
         }
       ]
     },
