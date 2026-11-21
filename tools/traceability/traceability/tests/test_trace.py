@@ -107,6 +107,20 @@ class RoomServiceTest {
         self.write("docs/RoomBA.md", "# Changed\nBR-RM-03 New wording\n")
         self.assertTrue(any("SOURCE_DRIFT" in issue for issue in trace.check_lock(self.root, self.registry, lock)))
 
+    def test_source_lock_ignores_line_endings_but_not_content(self):
+        # A checkout with CRLF (Windows autocrlf) and one with LF (Linux CI) hold the same
+        # reviewed text; the lock must agree on both, and still catch a real edit.
+        lock = self.root / "docs/traceability/source-lock.json"
+        (self.root / "docs/RoomBA.md").write_bytes(
+            b"# PR-RM-01\nBR-RM-03 Room numbers must be unique per building\n")
+        trace.lock_sources(self.root, self.registry, lock, "Owner-approved baseline")
+        (self.root / "docs/RoomBA.md").write_bytes(
+            b"# PR-RM-01\r\nBR-RM-03 Room numbers must be unique per building\r\n")
+        self.assertEqual(trace.check_lock(self.root, self.registry, lock), [])
+        (self.root / "docs/RoomBA.md").write_bytes(
+            b"# PR-RM-01\r\nBR-RM-03 Room numbers may repeat per building\r\n")
+        self.assertTrue(any("SOURCE_DRIFT" in issue for issue in trace.check_lock(self.root, self.registry, lock)))
+
     def test_non_br_wbs_acceptance_without_fake_rule(self):
         ac = self.registry["acceptance_criteria"][0]
         ac.update({"basis": "WBS", "br_ids": [], "source_refs": [{"path": "docs/Sprint.csv", "locator": "1.08"}]})

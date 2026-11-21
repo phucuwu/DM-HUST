@@ -522,6 +522,12 @@ def source_paths(reg: dict) -> list[str]:
     return sorted(paths)
 
 
+def source_digest(file: Path) -> str:
+    """SHA-256 of a source with CRLF normalized to LF. The same reviewed text then has one
+    digest on a Windows checkout (core.autocrlf) and on Linux CI; any real edit still changes it."""
+    return hashlib.sha256(file.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
 def lock_sources(root: Path, reg: dict, path: Path, review_id: str):
     paths = source_paths(reg)
     if not paths:
@@ -531,7 +537,7 @@ def lock_sources(root: Path, reg: dict, path: Path, review_id: str):
         file = inside(root, source)
         if not file.is_file():
             raise ValueError(f"Source not found: {source}")
-        hashed[source] = hashlib.sha256(file.read_bytes()).hexdigest()
+        hashed[source] = source_digest(file)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({"schema_version": 1, "review_ref": review_id, "files": hashed}, indent=2) + "\n", encoding="utf-8")
 
@@ -546,7 +552,7 @@ def check_lock(root: Path, reg: dict, path: Path) -> list[str]:
     problems = []
     for source, old in doc["files"].items():
         file = inside(root, source)
-        if not file.is_file() or hashlib.sha256(file.read_bytes()).hexdigest() != old:
+        if not file.is_file() or source_digest(file) != old:
             problems.append(f"SOURCE_DRIFT {source}: re-review affected US/AC/BR before updating lock")
     return problems
 
