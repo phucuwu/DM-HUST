@@ -23,6 +23,9 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <archunit.version>1.5.1</archunit.version>
     <springdoc.version>2.8.17</springdoc.version>
+    <!-- Not managed by the Spring Boot BOM. Bouncy Castle Licence (MIT-style). OSV: no known
+         vulnerability on 2026-11-21. 1.87 (2026-11-11) is newer but under two weeks old. -->
+    <bouncycastle.version>1.86</bouncycastle.version>
     <spotless.version>3.12.0</spotless.version>
     <google-java-format.version>2.0.0</google-java-format.version>
   </properties>
@@ -35,6 +38,17 @@
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-security</artifactId>
+    </dependency>
+    <dependency>
+      <!-- DMS-issued JWTs (SD-03): Nimbus JOSE + JWT through Spring Security -->
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
+    </dependency>
+    <dependency>
+      <!-- Argon2id password hashing (research B1) -->
+      <groupId>org.bouncycastle</groupId>
+      <artifactId>bcprov-jdk18on</artifactId>
+      <version>${bouncycastle.version}</version>
     </dependency>
     <dependency>
       <groupId>org.springframework.boot</groupId>
