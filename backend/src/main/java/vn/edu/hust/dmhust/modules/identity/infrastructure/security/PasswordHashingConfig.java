@@ -19,8 +19,11 @@ public class PasswordHashingConfig {
       @Value("${dms.password.argon2.iterations:" + PasswordHasher.MIN_ITERATIONS + "}")
           int iterations,
       @Value("${dms.password.argon2.parallelism:" + PasswordHasher.MIN_PARALLELISM + "}")
-          int parallelism) {
-    return new PasswordHasher(memoryKib, iterations, parallelism);
+          int parallelism,
+      @Value("${dms.password.max-concurrent-hashes:0}") int maxConcurrent) {
+    // 0 means one per available processor.
+    int slots = maxConcurrent > 0 ? maxConcurrent : Runtime.getRuntime().availableProcessors();
+    return new PasswordHasher(memoryKib, iterations, parallelism, slots);
   }
 
   /** The hasher with the minimum parameters, for code and tests outside a Spring context. */

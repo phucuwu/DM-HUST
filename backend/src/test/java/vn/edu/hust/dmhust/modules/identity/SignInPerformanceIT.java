@@ -28,6 +28,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.AuthCookies;
+import vn.edu.hust.dmhust.modules.identity.infrastructure.security.PasswordHasher;
 import vn.edu.hust.dmhust.support.IdentityFixtures;
 import vn.edu.hust.dmhust.support.PostgresIT;
 import vn.edu.hust.dmhust.support.TestSessions;
@@ -49,6 +50,7 @@ class SignInPerformanceIT extends PostgresIT {
   @Autowired MockMvc mvc;
   @Autowired JdbcTemplate jdbc;
   @Autowired ObjectMapper json;
+  @Autowired PasswordHasher hasher;
 
   @Test
   void p95LatenciesMeetTheTargets() throws Exception {
@@ -61,6 +63,31 @@ class SignInPerformanceIT extends PostgresIT {
     }
     // One warm-up request per path, so class loading is not measured.
     login(emails.get(0));
+
+    // Uncontended baseline: the same calls one at a time, to separate the work from the waiting.
+    long hashOnly =
+        median(5, () -> hasher.matches(TestSessions.PASSWORD, storedHash(emails.get(0))));
+    long signInAlone = median(5, () -> login(emails.get(1)));
+    Cookie alone = login(emails.get(2));
+    long submitAlone =
+        median(
+            5,
+            () ->
+                perform(
+                    put("/api/me/student-profile")
+                        .with(csrf())
+                        .cookie(alone)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(
+                            json.writeValueAsString(
+                                Map.of(
+                                    "studentId",
+                                    "B" + UUID.randomUUID().toString().substring(0, 12),
+                                    "fullName",
+                                    "Baseline")))));
+    System.out.printf(
+        "SC-004 uncontended median (ms): password verify %d, sign-in %d, profile submission %d%n",
+        hashOnly, signInAlone, submitAlone);
 
     List<Cookie> cookies = Collections.synchronizedList(new ArrayList<>());
     long signIn =
@@ -129,6 +156,22 @@ class SignInPerformanceIT extends PostgresIT {
             .getResponse();
     assertThat(response.getStatus()).isEqualTo(200);
     return new Cookie(AuthCookies.ACCESS, response.getCookie(AuthCookies.ACCESS).getValue());
+  }
+
+  private String storedHash(String email) {
+    return jdbc.queryForObject(
+        "SELECT password_hash FROM user_account WHERE login_email = ?", String.class, email);
+  }
+
+  private static long median(int runs, Callable<?> call) throws Exception {
+    List<Long> times = new ArrayList<>();
+    for (int i = 0; i < runs; i++) {
+      long begin = System.nanoTime();
+      call.call();
+      times.add(TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - begin));
+    }
+    Collections.sort(times);
+    return times.get(runs / 2);
   }
 
   private int perform(MockHttpServletRequestBuilder request) throws Exception {

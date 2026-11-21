@@ -3,6 +3,8 @@ package vn.edu.hust.dmhust.modules.identity.infrastructure.security;
 import java.security.SecureRandom;
 import java.util.Base64;
 import java.util.Map;
+import java.util.concurrent.Semaphore;
+import java.util.function.Supplier;
 import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 import org.springframework.security.crypto.password.DelegatingPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -15,6 +17,11 @@ import org.springframework.security.crypto.password.PasswordEncoder;
  *
  * <p>{@link #matchesDummy} runs one full verification against a hash of a random secret, so an
  * unknown email costs the same time as a wrong password (BQ-27d).
+ *
+ * <p>At most {@code maxConcurrent} hash computations run at once; others wait their turn, first
+ * come first served. Argon2id is memory-hard, so running more of them than there are processor
+ * cores only makes each one slower (SC-004); the bound also keeps a flood of sign-in attempts from
+ * exhausting the CPU and memory. The parameters themselves are unchanged.
  */
 // TRACE: US-S1-F02-011 AC-S1-F02-011-06
 public final class PasswordHasher {
@@ -27,8 +34,13 @@ public final class PasswordHasher {
 
   private final PasswordEncoder encoder;
   private final String dummyHash;
+  private final Semaphore slots;
 
   public PasswordHasher(int memoryKib, int iterations, int parallelism) {
+    this(memoryKib, iterations, parallelism, Runtime.getRuntime().availableProcessors());
+  }
+
+  public PasswordHasher(int memoryKib, int iterations, int parallelism, int maxConcurrent) {
     if (memoryKib < MIN_MEMORY_KIB
         || iterations < MIN_ITERATIONS
         || parallelism < MIN_PARALLELISM) {
@@ -41,19 +53,29 @@ public final class PasswordHasher {
     byte[] secret = new byte[32];
     new SecureRandom().nextBytes(secret);
     this.dummyHash = encoder.encode(Base64.getEncoder().encodeToString(secret));
+    this.slots = new Semaphore(Math.max(1, maxConcurrent), true);
   }
 
   public String hash(String rawPassword) {
-    return encoder.encode(rawPassword);
+    return bounded(() -> encoder.encode(rawPassword));
   }
 
   public boolean matches(String rawPassword, String storedHash) {
-    return encoder.matches(rawPassword, storedHash);
+    return bounded(() -> encoder.matches(rawPassword, storedHash));
   }
 
   /** Spends one verification, as for a real account, and always answers {@code false}. */
   public boolean matchesDummy(String rawPassword) {
-    encoder.matches(rawPassword, dummyHash);
+    bounded(() -> encoder.matches(rawPassword, dummyHash));
     return false;
+  }
+
+  private <T> T bounded(Supplier<T> computation) {
+    slots.acquireUninterruptibly();
+    try {
+      return computation.get();
+    } finally {
+      slots.release();
+    }
   }
 }
