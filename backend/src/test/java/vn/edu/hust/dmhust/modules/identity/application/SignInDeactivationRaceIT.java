@@ -73,6 +73,8 @@ class SignInDeactivationRaceIT extends PostgresIT {
 
   @Test
   @Tag("AC-S1-F02-011-09")
+  @Tag("BR-AUTH-26")
+  @Tag("BR-AUTH-27")
   void aDeactivationCommittedDuringSignInLeavesNoUsableSession() throws Exception {
     String email = IdentityFixtures.email("race");
     IdentityFixtures fixtures = new IdentityFixtures(jdbc);
@@ -120,6 +122,8 @@ class SignInDeactivationRaceIT extends PostgresIT {
 
   @Test
   @Tag("AC-S1-F02-011-09")
+  @Tag("BR-AUTH-26")
+  @Tag("BR-AUTH-27")
   void aSessionOpenedBeforeTheDeactivationStopsWorkingOnTheNextRequest() throws Exception {
     String email = IdentityFixtures.email("race-after");
     IdentityFixtures fixtures = new IdentityFixtures(jdbc);

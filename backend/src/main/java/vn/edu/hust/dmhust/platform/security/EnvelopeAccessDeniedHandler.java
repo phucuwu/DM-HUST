@@ -22,6 +22,7 @@ public final class EnvelopeAccessDeniedHandler implements AccessDeniedHandler {
   }
 
   @Override
+  // TRACE: US-S1-F02-005 AC-S1-F02-005-07
   public void handle(
       HttpServletRequest request, HttpServletResponse response, AccessDeniedException exception)
       throws IOException {

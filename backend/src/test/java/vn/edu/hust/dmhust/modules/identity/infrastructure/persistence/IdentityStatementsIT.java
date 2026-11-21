@@ -84,6 +84,8 @@ class IdentityStatementsIT extends PostgresIT {
 
   @Test
   @Tag("AC-S1-F02-003-09")
+  @Tag("BR-AUTH-12")
+  @Tag("BR-AUTH-14")
   void revokingAnAccountsSessionsRevokesOnlyLiveOnesAndTheirUnrotatedRefreshTokens() {
     UUID account = account();
     UUID other = account();
@@ -163,6 +165,11 @@ class IdentityStatementsIT extends PostgresIT {
 
   @Test
   @Tag("AC-S1-F02-003-01")
+  @Tag("BR-AUTH-16")
+  @Tag("BR-AUTH-18")
+  @Tag("BR-AUTH-19")
+  @Tag("BR-AUTH-20")
+  @Tag("BR-AUTH-75")
   void anOrdinaryRequestTouchesALiveSessionAndReturnsItsAccount() {
     UUID account = account();
     UUID session = session(account);
@@ -178,6 +185,11 @@ class IdentityStatementsIT extends PostgresIT {
 
   @Test
   @Tag("AC-S1-F02-003-01")
+  @Tag("BR-AUTH-16")
+  @Tag("BR-AUTH-18")
+  @Tag("BR-AUTH-19")
+  @Tag("BR-AUTH-20")
+  @Tag("BR-AUTH-75")
   void aSessionIdleForThirtyMinutesIsExpiredToTheSecond() {
     UUID account = account();
     UUID almost = session(account);
@@ -199,6 +211,7 @@ class IdentityStatementsIT extends PostgresIT {
 
   @Test
   @Tag("AC-S1-F02-003-02")
+  @Tag("BR-AUTH-17")
   void aBackgroundRequestChecksWithoutExtendingTheSession() {
     UUID account = account();
     UUID session = session(account);
@@ -210,6 +223,8 @@ class IdentityStatementsIT extends PostgresIT {
 
   @Test
   @Tag("AC-S1-F02-003-09")
+  @Tag("BR-AUTH-12")
+  @Tag("BR-AUTH-14")
   void aRevokedSessionAnInactiveAccountOrAnotherAccountsTokenIsRefused() {
     UUID account = account();
     UUID revoked = session(account);

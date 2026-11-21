@@ -41,6 +41,7 @@ public class ResetPassword {
   private final TransactionTemplate transaction;
   private final Clock clock;
 
+  // TRACE: US-S1-F02-012 AC-S1-F02-012-04 AC-S1-F02-012-05
   public ResetPassword(
       IdentityQueries identity,
       IdentityStatements statements,

@@ -34,6 +34,7 @@ public class DmsSessionEntity {
   @Column(name = "revocation_reason", length = 20, updatable = false)
   private String revocationReason;
 
+  // TRACE: US-S1-F02-003 AC-S1-F02-003-09
   protected DmsSessionEntity() {}
 
   public DmsSessionEntity(UUID id, UUID accountId, Instant now) {

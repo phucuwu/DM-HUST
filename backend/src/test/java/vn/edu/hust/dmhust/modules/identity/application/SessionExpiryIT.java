@@ -51,6 +51,11 @@ class SessionExpiryIT extends PostgresIT {
 
   @Test
   @Tag("AC-S1-F02-003-01")
+  @Tag("BR-AUTH-16")
+  @Tag("BR-AUTH-18")
+  @Tag("BR-AUTH-19")
+  @Tag("BR-AUTH-20")
+  @Tag("BR-AUTH-75")
   void aRequestAt29m59sIsAcceptedAndOneAt30m01sWithoutActivityIsNotAndNeverAgain()
       throws Exception {
     SignIn.SignedIn accepted = signIn.signIn(email, PASSWORD);
@@ -72,6 +77,7 @@ class SessionExpiryIT extends PostgresIT {
 
   @Test
   @Tag("AC-S1-F02-003-02")
+  @Tag("BR-AUTH-17")
   void onlyBackgroundRequestsForThirtyMinutesLetTheSessionExpire() throws Exception {
     SignIn.SignedIn session = signIn.signIn(email, PASSWORD);
     for (int minute = 5; minute <= 25; minute += 5) {
@@ -88,6 +94,9 @@ class SessionExpiryIT extends PostgresIT {
 
   @Test
   @Tag("AC-S1-F02-003-03")
+  @Tag("BR-AUTH-21")
+  @Tag("BR-AUTH-22")
+  @Tag("BR-AUTH-24")
   void twoSessionsKeepTheirOwnTimers() throws Exception {
     SignIn.SignedIn first = signIn.signIn(email, PASSWORD);
     clock.set(T0.plus(Duration.ofMinutes(20)));
@@ -100,6 +109,7 @@ class SessionExpiryIT extends PostgresIT {
 
   @Test
   @Tag("AC-S1-F02-003-12")
+  @Tag("BR-AUTH-17")
   void activityEvery29MinutesKeepsASessionForTwelveHours() throws Exception {
     SignIn.SignedIn session = signIn.signIn(email, PASSWORD);
     Instant end = T0.plus(Duration.ofHours(12));

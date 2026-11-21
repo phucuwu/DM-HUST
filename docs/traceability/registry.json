@@ -4391,7 +4391,7 @@
       "story_id": "US-S1-F02-001",
       "kind": "positive",
       "given_when_then": "Given an empty database and `DMS_BOOTSTRAP_ADMIN_EMAIL` set, When the application starts, Then: exactly one Active Staff account with the System Administrator role exists, with the credential of AC-S1-F02-001-07; bootstrap is marked complete; a BOOTSTRAP audit event with outcome SUCCESS exists; no session is created. (BR-AUTH-83, 85, 86; AUTH §8.6)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-83",
@@ -4428,7 +4428,7 @@
       "story_id": "US-S1-F02-001",
       "kind": "negative",
       "given_when_then": "Given bootstrap is complete, When the application restarts with the variables set, to the same or a different email, Then no account is created or changed, and a REJECTED audit event is recorded even though the attempt failed. (BR-AUTH-85, 86; AUTH §8.4 \"Initialization already completed\"; FND-39)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-85",
@@ -4456,7 +4456,7 @@
       "story_id": "US-S1-F02-001",
       "kind": "concurrency",
       "given_when_then": "Given an empty database, When two instances start concurrently with the variables set, Then exactly one bootstrap succeeds and exactly one administrator exists. (BR-AUTH-85; ERD1 §11 \"PR-AUTH-07 Bootstrap\")",
-      "status": "ready",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-85"
@@ -4514,7 +4514,7 @@
       "story_id": "US-S1-F02-001",
       "kind": "security",
       "given_when_then": "Given any profile, When the API, the configuration and the startup paths are inspected and exercised, Then: bootstrap runs only from the start-up environment variables; no HTTP route, request parameter, header, profile flag or default value can create or promote an administrator; no default email or default password exists; with the variables unset on an empty database, no account is created. (BR-AUTH-85; AUTH §8.4 \"Technical Operator unauthorized\"; Constitution III \"no backdoor\")",
-      "status": "ready",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-85"
@@ -4541,7 +4541,7 @@
       "story_id": "US-S1-F02-001",
       "kind": "negative",
       "given_when_then": "Given bootstrap is not complete, and `DMS_BOOTSTRAP_ADMIN_EMAIL` equals (case-insensitively) the email of an existing account, for example a student who registered first, When the application starts, Then bootstrap is rejected, no role is added to the existing account, bootstrap stays incomplete, and a REJECTED audit event is recorded. (AUTH §8.4 \"SSO identity already registered\"; BR-AUTH-86, 146, 61)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-86",
@@ -4574,7 +4574,7 @@
       "story_id": "US-S1-F02-001",
       "kind": "security",
       "given_when_then": "Given an empty database, `DMS_BOOTSTRAP_ADMIN_EMAIL`, `DMS_BOOTSTRAP_ADMIN_PASSWORD` and `DMS_BOOTSTRAP_ADMIN_FULL_NAME`, When bootstrap runs, Then the initial administrator's password is that value, stored only as a hash, and must be changed at first sign-in (AC-S1-F02-011-07), and the account carries that full name. When the password variable is missing or breaks the policy of AC-S1-F02-010-03, or the full name is missing, Then no administrator is created and the reason is logged without the password value. (DEC BQ-33; the full name follows from BQ-22c, staff accounts carry their full name, and is to be confirmed at AC approval)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint1/05-approval-record.md item 10 (\"Tất cả đều ok\", relayed 2026-11-21)",
@@ -5176,7 +5176,7 @@
       "story_id": "US-S1-F02-002",
       "kind": "security",
       "given_when_then": "Given a Google ID token or Google access token, or any token not issued by DMS, When it is presented to any `/api` route as the request credential, Then the response is 401. Only a DMS-issued credential authenticates API requests. (APISPEC §8.1 step 6, TD-021) *Note:* this AC is built in Sprint 1 (tasks T013, T077) although its story is Sprint 2; it stays here because published IDs are immutable.",
-      "status": "ready",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint1/05-approval-record.md item 10 (\"Tất cả đều ok\", relayed 2026-11-21)",
@@ -5256,7 +5256,7 @@
       "story_id": "US-S1-F02-003",
       "kind": "boundary",
       "given_when_then": "Given a session whose last meaningful activity was at time T on the injectable clock, When a request arrives at T+29:59, Then it is accepted. When a request arrives at T+30:01 with no activity in between, Then it returns 401, and the session can never be used again; the user must sign in anew. (BR-AUTH-16, 18, 19, 20, 75)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-16",
@@ -5299,7 +5299,7 @@
       "story_id": "US-S1-F02-003",
       "kind": "negative",
       "given_when_then": "Given a session, When for 30 minutes only background requests (marked as background per SD-04) or credential refreshes occur, Then the session expires at the 30-minute mark exactly as if idle. (BR-AUTH-17; AUTH §3.5 \"Automatic background requests must not indefinitely extend session validity\"; DEC BQ-02)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-17"
@@ -5334,7 +5334,7 @@
       "story_id": "US-S1-F02-003",
       "kind": "positive",
       "given_when_then": "Given two sessions of one account, When one expires, Then the other keeps its own timer and stays valid. (BR-AUTH-21, 22, 24)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-21",
@@ -5367,7 +5367,7 @@
       "story_id": "US-S1-F02-003",
       "kind": "positive",
       "given_when_then": "Given two sessions A and B of one account, When the user logs out of A, Then: the logout succeeds; A is rejected on every later request; B still works; the account, its roles and its records are unchanged; DMS makes no call that ends a linked Google session. (BR-AUTH-12, 13, 14, 15, 23)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-12",
@@ -5406,7 +5406,7 @@
       "story_id": "US-S1-F02-003",
       "kind": "security",
       "given_when_then": "Given a refresh credential that has already been rotated, When it is presented again, Then the request is rejected and the whole session is revoked. When a refresh is attempted on a revoked, idle or Inactive-account session, Then it is refused and nothing new is issued. (DEC Q-03; ERD1 §11 \"Refresh\")",
-      "status": "ready",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint1/05-approval-record.md item 10 (\"Tất cả đều ok\", relayed 2026-11-21); blockers FND-38, C6 closed by item 3 (PO review 2026-11-21)",
@@ -5438,7 +5438,7 @@
       "story_id": "US-S1-F02-003",
       "kind": "concurrency",
       "given_when_then": "Given a request that is recording session activity, When an administrator revokes the account's sessions concurrently, Then the session stays revoked whatever the interleaving. (BR-AUTH-14, 26; AUDIT FND-38)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-14",
@@ -5472,7 +5472,7 @@
       "story_id": "US-S1-F02-003",
       "kind": "security",
       "given_when_then": "Given a credential-bearing state-changing request (POST, PUT, PATCH or DELETE) without a valid CSRF token, When it is received, Then it is rejected with 403. The protection also covers sign-in and registration requests as SD-05 decides. (DEC Q-03, §3.2)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint1/05-approval-record.md item 10 (\"Tất cả đều ok\", relayed 2026-11-21)",
@@ -5501,7 +5501,7 @@
       "story_id": "US-S1-F02-003",
       "kind": "security",
       "given_when_then": "Given a cross-origin request with credentials, When its origin is in the configured allowlist, Then it is allowed; otherwise the browser receives no permissive cross-origin headers. A wildcard origin is never used. (DEC BQ-03, §3.2, §3.3)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint1/05-approval-record.md item 10 (\"Tất cả đều ok\", relayed 2026-11-21)",
@@ -5530,7 +5530,7 @@
       "story_id": "US-S1-F02-003",
       "kind": "security",
       "given_when_then": "Given a user logged out of session A, When a credential of A that has not yet reached its own expiry time is presented, Then the response is 401. Logout takes effect on the very next request. (BR-AUTH-12, 14)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-12",
@@ -5562,7 +5562,7 @@
       "story_id": "US-S1-F02-003",
       "kind": "negative",
       "given_when_then": "Given the session's invalidation cannot be recorded (for example, the database is unavailable), When the user logs out, Then DMS does not report a successful logout. (AUTH §3.4 \"Session invalidation fails\"; BR-AUTH-12)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-12"
@@ -5589,7 +5589,7 @@
       "story_id": "US-S1-F02-003",
       "kind": "negative",
       "given_when_then": "Given a session that has already expired or been invalidated, When the user logs out or calls a protected route with it, Then the user is treated as unauthenticated (401), and the session is never restored. (AUTH §3.4; BR-AUTH-14, 19)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-14",
@@ -5621,7 +5621,7 @@
       "story_id": "US-S1-F02-003",
       "kind": "boundary",
       "given_when_then": "Given a session with meaningful activity at least every 29 minutes, When 12 hours of simulated time pass, Then it is still valid. No absolute session lifetime is imposed. (AUTH §3.5 \"No absolute maximum session lifetime is currently required.\"; BR-AUTH-17; GAP-AUTH-06)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-17"
@@ -5652,7 +5652,7 @@
       "story_id": "US-S1-F02-004",
       "kind": "positive",
       "given_when_then": "Given the `local` or `shared-dev` profile and the seed variables (emails, full names and passwords), When the application starts, Then the Housing Manager and Accommodation Staff accounts exist, Active, with their roles and the given passwords, and each creation is audited as SEED. (DEC BQ-10, BQ-23, §4.5)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint1/05-approval-record.md item 10 (\"Tất cả đều ok\", relayed 2026-11-21)",
@@ -5681,7 +5681,7 @@
       "story_id": "US-S1-F02-004",
       "kind": "security",
       "given_when_then": "Given the `default` profile, or no profile, with the seed variables set, When the application starts, Then no staff account is seeded. (DEC §4.5 \"Production never seeds staff\"; AR-3)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint1/05-approval-record.md item 10 (\"Tất cả đều ok\", relayed 2026-11-21)",
@@ -5706,7 +5706,7 @@
       "story_id": "US-S1-F02-004",
       "kind": "negative",
       "given_when_then": "Given a seeded account already exists, When the application restarts with the same email but different seed roles or password, Then the account's roles, classification and password are unchanged, and no duplicate is created. No Sprint 1 path changes the roles of an existing account. (BR-AUTH-51, 59, 30; AC-S1-F02-007-05)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-51",
@@ -5739,7 +5739,7 @@
       "story_id": "US-S1-F02-005",
       "kind": "security",
       "given_when_then": "Given a Student-classified account, approved or not, When it calls any staff or administrator operation, Then the response is 403. (BR-AUTH-04; CSV `2,1.06,`)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-04"
@@ -5793,7 +5793,7 @@
       "story_id": "US-S1-F02-005",
       "kind": "security",
       "given_when_then": "Given an account holding only System Administrator, When it calls a room or room-type mutation, Then 403. (MATRIX \"System Administrator does not automatically inherit housing or accommodation privileges\")",
-      "status": "ready",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint1/05-approval-record.md item 10 (\"Tất cả đều ok\", relayed 2026-11-21)",
@@ -5814,7 +5814,7 @@
       "story_id": "US-S1-F02-005",
       "kind": "security",
       "given_when_then": "Given an account holding only Accommodation Staff, When it creates a room or room type or changes room status, Then 403; and the same call by a Housing Manager is allowed. (MATRIX reconciled operation grants)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint1/05-approval-record.md item 10 (\"Tất cả đều ok\", relayed 2026-11-21)",
@@ -5839,7 +5839,7 @@
       "story_id": "US-S1-F02-005",
       "kind": "positive",
       "given_when_then": "Given a Staff account holding both Housing Manager and Accommodation Staff, When it calls operations of either role, Then both are allowed. (BR-AUTH-49, 54; MATRIX)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-49",
@@ -5871,7 +5871,7 @@
       "story_id": "US-S1-F02-005",
       "kind": "security",
       "given_when_then": "Given an account holding only System Administrator, When it calls a building mutation, reads the occupancy dashboard, or reads rent or capacity history, Then 403. (DEC §4.2, System Administrator column; MATRIX)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint1/05-approval-record.md item 10 (\"Tất cả đều ok\", relayed 2026-11-21)",
@@ -5896,7 +5896,7 @@
       "story_id": "US-S1-F02-005",
       "kind": "security",
       "given_when_then": "Given an unauthenticated request (401) or a forbidden request (403), When the response is returned, Then its JSON body follows the agreed security envelope, and it contains no stack trace, internal identifier or credential. (ARCH §HTTP and security \"Replace this with the agreed JSON security envelope\"; S1-F01 OI-3)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint1/05-approval-record.md item 10 (\"Tất cả đều ok\", relayed 2026-11-21)",
@@ -5925,7 +5925,7 @@
       "story_id": "US-S1-F02-006",
       "kind": "negative",
       "given_when_then": "Given a Student account, When any path (registration, seed, fixture) would give it a staff role, or would give a Staff account the Student role, Then both the application and the database reject it. (BR-AUTH-53, 55, 60, 61; FND-08)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-53",
@@ -5965,7 +5965,7 @@
       "story_id": "US-S1-F02-006",
       "kind": "negative",
       "given_when_then": "Given an account already holding a role, When the same role is assigned again, Then exactly one assignment exists and permissions are unchanged. (BR-AUTH-51)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-51"
@@ -5988,7 +5988,7 @@
       "story_id": "US-S1-F02-006",
       "kind": "negative",
       "given_when_then": "Given an existing account, When any request tries to change its classification, Then the request is rejected with an error (not silently ignored) and the classification is unchanged. (BR-AUTH-58, 59; ERD1 §12)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-58",
@@ -6020,7 +6020,7 @@
       "story_id": "US-S1-F02-006",
       "kind": "negative",
       "given_when_then": "Given an Inactive account with login email `a@x.com`, When bootstrap or the development seed would create an account with ` A@X.com `, Then it is rejected. Registration has its own case in AC-S1-F02-010-02. (BR-AUTH-143, 144, 145, 146)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-143",
@@ -6060,7 +6060,7 @@
       "story_id": "US-S1-F02-006",
       "kind": "negative",
       "given_when_then": "Given any Sprint 1 creation path, When it would create a Staff account with no role, or leave an Active account with no role, Then it is rejected. (BR-AUTH-43, 56)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-43",
@@ -6395,7 +6395,7 @@
       "story_id": "US-S1-F02-008",
       "kind": "negative",
       "given_when_then": "Given exactly one Active System Administrator, When that administrator deactivates their own account, or any path tries to deactivate it, Then the operation is rejected, the account stays Active, its sessions stay valid, and a REJECTED audit event is recorded. (BR-AUTH-63, 64; AUTH §5.4 \"Account is the last Active System\")",
-      "status": "ready",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-63",
@@ -6429,7 +6429,7 @@
       "story_id": "US-S1-F02-008",
       "kind": "concurrency",
       "given_when_then": "Given exactly two Active System Administrators (test fixture), When each deactivates the other at the same moment, Then exactly one deactivation succeeds, the other is rejected as a conflict, and at least one Active System Administrator remains. The test repeats the race at least 50 times. Supersedes AC-S1-F03-004-05 (BQ-24). (BR-AUTH-63, 64, 67; ERD1 §11; FND-31)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-63",
@@ -6507,7 +6507,7 @@
       "story_id": "US-S1-F02-009",
       "kind": "positive",
       "given_when_then": "Given the operations of this feature (bootstrap success and rejection, seed creation, registration, lockout, password change, administrator reset, profile submission, approval and rejection, session revocation caused by deactivation or password change), When each runs, Then one audit event records its actor type (USER, SYSTEM, SEED or BOOTSTRAP), the actor account only when the actor type is USER, the target, the outcome and the time. (BR-AUTH-86, 96; DEC §4.10; ERD1 §7 `audit_event`; FND-32)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-86",
@@ -6545,7 +6545,7 @@
       "story_id": "US-S1-F02-009",
       "kind": "security",
       "given_when_then": "Given sentinel values for user passwords, temporary passwords, password hashes, DMS credentials, refresh credentials, the signing key and the bootstrap password, When the full test suite runs, Then none of these values appears in any audit row, captured log line (at every level enabled in `local` and `default`) or response body, except the one-time display of a temporary password to the administrator who reset it. (APISPEC §11 \"Do not log OAuth client secrets, DMS tokens, signing keys or database passwords.\")",
-      "status": "ready",
+      "status": "implemented",
       "basis": "TECHNICAL",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint1/05-approval-record.md item 10 (\"Tất cả đều ok\", relayed 2026-11-21)",
@@ -6566,7 +6566,7 @@
       "story_id": "US-S1-F02-010",
       "kind": "positive",
       "given_when_then": "Given no account uses email E, When a person registers with E and a password that meets the policy, Then: one account is created, classified Student, Active, holding only the Student role; its profile is not submitted, so it has only the pre-approval permissions (AC-S1-F02-013-01); the password is stored only as a one-way hash; the registration is audited. (DEC BQ-26; BR-AUTH-58, 61, 93, 96)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [
         "BR-AUTH-58",
@@ -6604,7 +6604,7 @@
       "story_id": "US-S1-F02-010",
       "kind": "negative",
       "given_when_then": "Given an account, Active or Inactive, with email `a@x.com`, When someone registers with ` A@X.com `, Then registration is rejected and no account is created or changed. The database also refuses a direct insert that differs only in case. (BR-AUTH-143, 144, 145, 146)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-143",
@@ -6644,7 +6644,7 @@
       "story_id": "US-S1-F02-010",
       "kind": "negative",
       "given_when_then": "Given a registration, When the password has fewer than 8 or more than 64 characters, or is on the common-password list, Then registration is rejected. A password without upper case, digits or symbols but of valid length is accepted. (DEC BQ-27a)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint1/05-approval-record.md item 10 (\"Tất cả đều ok\", relayed 2026-11-21)",
@@ -6665,7 +6665,7 @@
       "story_id": "US-S1-F02-010",
       "kind": "negative",
       "given_when_then": "Given a registration request, When it tries to set the classification, a role, the account status or the profile-approval state, Then the request is rejected with an error and nothing is created. A self-registered account is never Staff. (BR-AUTH-58, 60; DEC BQ-26)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-58",
@@ -6697,7 +6697,7 @@
       "story_id": "US-S1-F02-010",
       "kind": "negative",
       "given_when_then": "Given a registration with a missing or malformed email or a missing password, When it is submitted, Then it is rejected and nothing is created. (BR-AUTH-141)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-141"
@@ -6720,7 +6720,7 @@
       "story_id": "US-S1-F02-010",
       "kind": "positive",
       "given_when_then": "Given an email in any domain, including personal mailboxes, When a person registers with it, Then registration is accepted subject to the other rules; no domain list is applied. (DEC BQ-31)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint1/05-approval-record.md item 10 (\"Tất cả đều ok\", relayed 2026-11-21)",
@@ -6781,7 +6781,7 @@
       "story_id": "US-S1-F02-010",
       "kind": "negative",
       "given_when_then": "Given an email already used by any account, When someone registers with it, Then registration is rejected with a message stating that the email is already in use, and nothing is created or changed. (DEC BQ-35, AR-7)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint1/05-approval-record.md item 10 (\"Tất cả đều ok\", relayed 2026-11-21)",
@@ -6806,7 +6806,7 @@
       "story_id": "US-S1-F02-010",
       "kind": "positive",
       "given_when_then": "Given a successful registration, When it completes, Then no session is opened; the person signs in with the new credentials. (DEC §4.10)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint1/05-approval-record.md item 10 (\"Tất cả đều ok\", relayed 2026-11-21)",
@@ -6863,14 +6863,14 @@
           "locator": "### 10. S1-F02: đăng ký, đăng nhập, duyệt hồ sơ, phiên (73 AC) ==> Tất cả đều ok"
         }
       ],
-      "status": "ready"
+      "status": "implemented"
     },
     {
       "id": "AC-S1-F02-011-01",
       "story_id": "US-S1-F02-011",
       "kind": "positive",
       "given_when_then": "Given an Active account holding a valid role, When the user signs in with its email (any letter case, surrounding spaces trimmed) and the correct password, Then a new DMS session is created, DMS issues its own credential for it (SD-03, SD-05), and the session's permissions are those of the account's DMS roles and, for a student, its profile state. (DEC BQ-25; BR-AUTH-03, 87)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [
         "BR-AUTH-03",
@@ -6902,7 +6902,7 @@
       "story_id": "US-S1-F02-011",
       "kind": "negative",
       "given_when_then": "Given an unknown email, or a known email with a wrong password, When the user signs in, Then no session is created, and both cases return the same status code and the same body. (DEC BQ-27d)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint1/05-approval-record.md item 10 (\"Tất cả đều ok\", relayed 2026-11-21)",
@@ -6923,7 +6923,7 @@
       "story_id": "US-S1-F02-011",
       "kind": "negative",
       "given_when_then": "Two separate cases, each with the correct password: Given the account is Inactive, When the user signs in, Then access is denied, no session is created and the account stays Inactive. (BR-AUTH-27) Given the account is Active but holds no valid role, When the user signs in, Then access is denied and no session is created. (BR-AUTH-03; AUTH §2.4 \"Local account has no valid assigned role\")",
-      "status": "ready",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-03",
@@ -6955,7 +6955,7 @@
       "story_id": "US-S1-F02-011",
       "kind": "boundary",
       "given_when_then": "Given an account with four consecutive failed sign-ins, When the fifth fails at time T, Then: sign-in with the correct password is refused at T+14:59 with the same generic response; it succeeds at T+15:01; a successful sign-in resets the failure count, so four more failures do not lock. (DEC BQ-27d)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint1/05-approval-record.md item 10 (\"Tất cả đều ok\", relayed 2026-11-21)",
@@ -6976,7 +6976,7 @@
       "story_id": "US-S1-F02-011",
       "kind": "concurrency",
       "given_when_then": "Given an account with no failures, When ten wrong-password attempts arrive in parallel, Then the account is locked, and no sign-in with the correct password succeeds until 15 minutes after the fifth failure is recorded. (DEC BQ-27d; ERD1 §11 \"Password sign-in failure\")",
-      "status": "ready",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint1/05-approval-record.md item 10 (\"Tất cả đều ok\", relayed 2026-11-21)",
@@ -7001,7 +7001,7 @@
       "story_id": "US-S1-F02-011",
       "kind": "security",
       "given_when_then": "Given any account, When the database, logs, audit rows and every API response are inspected, Then the password appears only as a salted, adaptive one-way hash in the account record, and the hash itself is never returned by any API. (CSV `2,1.06,` \"Passwords hashed\"; DEC §4.10)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "WBS",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint1/05-approval-record.md item 10 (\"Tất cả đều ok\", relayed 2026-11-21)",
@@ -7026,7 +7026,7 @@
       "story_id": "US-S1-F02-011",
       "kind": "security",
       "given_when_then": "Given an account whose password is temporary (bootstrap or administrator reset), When it signs in, Then every operation except changing the password and logging out returns 403 until the password is changed. (DEC BQ-27c)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint1/05-approval-record.md item 10 (\"Tất cả đều ok\", relayed 2026-11-21)",
@@ -7047,7 +7047,7 @@
       "story_id": "US-S1-F02-011",
       "kind": "negative",
       "given_when_then": "Given a locked account, When an unknown email is also tried, Then both answers are identical, so the lock does not reveal that the account exists. (DEC BQ-27d)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint1/05-approval-record.md item 10 (\"Tất cả đều ok\", relayed 2026-11-21)",
@@ -7068,7 +7068,7 @@
       "story_id": "US-S1-F02-011",
       "kind": "concurrency",
       "given_when_then": "Given a sign-in has read the account as Active, When a System Administrator deactivates the account and commits first, Then no usable session results, and the first API call with any credential from that sign-in returns 401. The test pauses sign-in after the account read, deactivates, then resumes. Supersedes AC-S1-F02-002-08. (BR-AUTH-26, 27; AUDIT FND-37)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-26",
@@ -7102,7 +7102,7 @@
       "story_id": "US-S1-F02-012",
       "kind": "positive",
       "given_when_then": "Given a signed-in user with sessions A (current) and B, When they change the password giving the correct current password and a valid new one, Then the new password works, the old one does not, session B is rejected on its next request, session A keeps working, and the change is audited. (DEC BQ-27b)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint1/05-approval-record.md item 10 (\"Tất cả đều ok\", relayed 2026-11-21)",
@@ -7123,7 +7123,7 @@
       "story_id": "US-S1-F02-012",
       "kind": "negative",
       "given_when_then": "Given a signed-in user, When they give a wrong current password, Then the change is rejected, nothing changes and no session is revoked. (DEC BQ-27b)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint1/05-approval-record.md item 10 (\"Tất cả đều ok\", relayed 2026-11-21)",
@@ -7144,7 +7144,7 @@
       "story_id": "US-S1-F02-012",
       "kind": "negative",
       "given_when_then": "Given a signed-in user, When the new password breaks the policy of AC-S1-F02-010-03, Then the change is rejected and nothing changes. (DEC BQ-27a)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint1/05-approval-record.md item 10 (\"Tất cả đều ok\", relayed 2026-11-21)",
@@ -7165,7 +7165,7 @@
       "story_id": "US-S1-F02-012",
       "kind": "positive",
       "given_when_then": "Given a System Administrator and a target account with open sessions, When the administrator resets the target's password, Then: DMS generates a temporary password and shows it once to the administrator; every session of the target is revoked; the target must change the password at its next sign-in (AC-S1-F02-011-07); the reset is audited without the password. (DEC BQ-27c, §4.10)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint1/05-approval-record.md item 10 (\"Tất cả đều ok\", relayed 2026-11-21)",
@@ -7190,7 +7190,7 @@
       "story_id": "US-S1-F02-012",
       "kind": "security",
       "given_when_then": "Given an account that is not a System Administrator, When it calls the reset operation for any account, Then 403. And given a System Administrator, When it targets its own account, Then 403 and nothing changes; administrators change their own password through the normal change (AC-S1-F02-012-01). No operation lets anyone read an existing password. (DEC BQ-27c)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint1/05-approval-record.md item 10 (\"Tất cả đều ok\", relayed 2026-11-21)",
@@ -7233,7 +7233,7 @@
       "story_id": "US-S1-F02-013",
       "kind": "security",
       "given_when_then": "Given a signed-in student whose profile is not submitted, PENDING or REJECTED, When they call anything other than reading their own account summary (`GET /api/me`), obtaining a CSRF token, viewing, editing or submitting their own profile, changing their password or logging out, Then 403 `PROFILE_NOT_APPROVED`. The account summary and the CSRF token are technical necessities of the allowed actions, not extra permissions. (DEC BQ-29c)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint1/05-approval-record.md item 10 (\"Tất cả đều ok\", relayed 2026-11-21)",
@@ -7254,7 +7254,7 @@
       "story_id": "US-S1-F02-013",
       "kind": "positive",
       "given_when_then": "Given a student without an approved profile, When they submit Student ID and full name (required) and optionally phone, faculty, academic program, enrollment status and gender, Then the profile is saved as PENDING with its submission time, and the submission is audited. (DEC BQ-29e, §4.10)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint1/05-approval-record.md item 10 (\"Tất cả đều ok\", relayed 2026-11-21)",
@@ -7279,7 +7279,7 @@
       "story_id": "US-S1-F02-013",
       "kind": "negative",
       "given_when_then": "Given another student's profile that is PENDING or APPROVED with Student ID S, When a student submits S, Then the submission is rejected and nothing changes. A REJECTED profile does not reserve its Student ID. (BR-AUTH-142; DEC §4.10)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-142"
@@ -7306,7 +7306,7 @@
       "story_id": "US-S1-F02-013",
       "kind": "negative",
       "given_when_then": "Given a profile submission, When a required field is missing, a field exceeds its agreed length (A-5), or the enrollment status or gender is outside the agreed values (A-4), Then it is rejected and identifies each invalid field. (DEC BQ-22d, BQ-22e)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint1/05-approval-record.md item 10 (\"Tất cả đều ok\", relayed 2026-11-21)",
@@ -7331,7 +7331,7 @@
       "story_id": "US-S1-F02-013",
       "kind": "positive",
       "given_when_then": "Given a PENDING profile, When a Housing Manager approves it, Then it becomes APPROVED with reviewer and time recorded, the approval is audited, and the student's next request has full Student permissions without signing in again. (DEC BQ-29b, §4.10)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint1/05-approval-record.md item 10 (\"Tất cả đều ok\", relayed 2026-11-21)",
@@ -7356,7 +7356,7 @@
       "story_id": "US-S1-F02-013",
       "kind": "negative",
       "given_when_then": "Given a PENDING profile, When a Housing Manager rejects it without a reason, Then the rejection is refused. When they reject it with a reason, Then it becomes REJECTED, the student sees the reason, and the student may edit and resubmit, which makes it PENDING again, with no limit on attempts. (DEC BQ-29d)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint1/05-approval-record.md item 10 (\"Tất cả đều ok\", relayed 2026-11-21)",
@@ -7377,7 +7377,7 @@
       "story_id": "US-S1-F02-013",
       "kind": "security",
       "given_when_then": "Given an account holding no Housing Manager role (System Administrator, Accommodation Staff, Finance Staff, Maintenance Staff or Student), When it approves or rejects a profile, Then 403. (DEC BQ-29b; MATRIX \"System Administrator does not automatically inherit\")",
-      "status": "ready",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint1/05-approval-record.md item 10 (\"Tất cả đều ok\", relayed 2026-11-21)",
@@ -7402,7 +7402,7 @@
       "story_id": "US-S1-F02-013",
       "kind": "negative",
       "given_when_then": "Given an APPROVED profile, When the student changes anything but the phone number, Then the request is rejected and the profile is unchanged; a phone change is saved. And no normal operation, by anyone, changes an approved Student ID. (BR-AUTH-158, 159; DEC BQ-29f; AUTH §10.4)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-158",
@@ -7434,7 +7434,7 @@
       "story_id": "US-S1-F02-013",
       "kind": "concurrency",
       "given_when_then": "Given a Housing Manager opened version V of a PENDING profile, When the student edits it (version V+1) before the approval is sent, Then the approval of V is refused as stale, and the profile stays PENDING. (DEC §4.10)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint1/05-approval-record.md item 10 (\"Tất cả đều ok\", relayed 2026-11-21)",
@@ -7459,7 +7459,7 @@
       "story_id": "US-S1-F02-013",
       "kind": "positive",
       "given_when_then": "Given a Staff account, When it signs in, Then it is never subject to profile approval. (DEC BQ-29a)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint1/05-approval-record.md item 10 (\"Tất cả đều ok\", relayed 2026-11-21)",
@@ -7480,7 +7480,7 @@
       "story_id": "US-S1-F02-013",
       "kind": "positive",
       "given_when_then": "Given a Housing Manager, When they open the review list, Then they see the PENDING profiles, oldest submission first, paginated, and can open each one. Other roles get 403. (DEC BQ-29b; APISPEC §7)",
-      "status": "ready",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint1/05-approval-record.md item 10 (\"Tất cả đều ok\", relayed 2026-11-21)",
@@ -7847,6 +7847,924 @@
       "symbol": "Sortable#value",
       "ac_ids": [
         "AC-S1-F01-003-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-001",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/api/CurrentAccount.java",
+      "symbol": "CurrentAccount#CurrentAccount",
+      "ac_ids": [
+        "AC-S1-F02-005-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-002",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/api/IdentityQueries.java",
+      "symbol": "IdentityQueries#current",
+      "ac_ids": [
+        "AC-S1-F02-005-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-003",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/api/StudentAccessGate.java",
+      "symbol": "StudentAccessGate#stateFor",
+      "ac_ids": [
+        "AC-S1-F02-013-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-004",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/AdministratorGuard.java",
+      "symbol": "AdministratorGuard#AdministratorGuard",
+      "ac_ids": [
+        "AC-S1-F02-008-01",
+        "AC-S1-F02-008-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-63",
+        "BR-AUTH-64",
+        "BR-AUTH-67"
+      ]
+    },
+    {
+      "id": "CODE-S1-F02-005",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/BootstrapAdministrator.java",
+      "symbol": "BootstrapAdministrator#Settings",
+      "ac_ids": [
+        "AC-S1-F02-001-01",
+        "AC-S1-F02-001-02",
+        "AC-S1-F02-001-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-006",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/BootstrapAdministrator.java",
+      "symbol": "BootstrapAdministrator#run",
+      "ac_ids": [
+        "AC-S1-F02-001-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-007",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/BootstrapAdministrator.java",
+      "symbol": "BootstrapAdministrator#create",
+      "ac_ids": [
+        "AC-S1-F02-001-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-008",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/BootstrapAdministrator.java",
+      "symbol": "BootstrapAdministrator#create",
+      "ac_ids": [
+        "AC-S1-F02-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-009",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/ChangePassword.java",
+      "symbol": "ChangePassword#ChangePassword",
+      "ac_ids": [
+        "AC-S1-F02-012-01",
+        "AC-S1-F02-012-02",
+        "AC-S1-F02-012-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-010",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/DescribeAccount.java",
+      "symbol": "DescribeAccount#AccountView",
+      "ac_ids": [
+        "AC-S1-F02-011-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-011",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/IdentityAuditEvents.java",
+      "symbol": "IdentityAuditEvents#IdentityAuditEvents",
+      "ac_ids": [
+        "AC-S1-F02-009-01",
+        "AC-S1-F02-009-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-96"
+      ]
+    },
+    {
+      "id": "CODE-S1-F02-012",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/Logout.java",
+      "symbol": "Logout#Logout",
+      "ac_ids": [
+        "AC-S1-F02-003-04",
+        "AC-S1-F02-003-09"
+      ],
+      "br_ids": [
+        "BR-AUTH-12",
+        "BR-AUTH-23"
+      ]
+    },
+    {
+      "id": "CODE-S1-F02-013",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/RefreshCredential.java",
+      "symbol": "RefreshCredential#Refreshed",
+      "ac_ids": [
+        "AC-S1-F02-003-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-014",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/RegisterStudent.java",
+      "symbol": "RegisterStudent#Registered",
+      "ac_ids": [
+        "AC-S1-F02-010-01",
+        "AC-S1-F02-010-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-58",
+        "BR-AUTH-93",
+        "BR-AUTH-143"
+      ]
+    },
+    {
+      "id": "CODE-S1-F02-015",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/RegisterStudent.java",
+      "symbol": "RegisterStudent#register",
+      "ac_ids": [
+        "AC-S1-F02-010-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-016",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/ResetPassword.java",
+      "symbol": "ResetPassword#ResetPassword",
+      "ac_ids": [
+        "AC-S1-F02-012-04",
+        "AC-S1-F02-012-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-017",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/RolePermissions.java",
+      "symbol": "RolePermissions#RolePermissions",
+      "ac_ids": [
+        "AC-S1-F02-005-01",
+        "AC-S1-F02-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-018",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/SeedStaffAccounts.java",
+      "symbol": "SeedStaffAccounts#Seed",
+      "ac_ids": [
+        "AC-S1-F02-004-01",
+        "AC-S1-F02-004-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-51",
+        "BR-AUTH-59"
+      ]
+    },
+    {
+      "id": "CODE-S1-F02-019",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/SeedStaffAccounts.java",
+      "symbol": "SeedStaffAccounts#seedOne",
+      "ac_ids": [
+        "AC-S1-F02-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-020",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/SessionGuard.java",
+      "symbol": "SessionGuard#SessionGuard",
+      "ac_ids": [
+        "AC-S1-F02-003-01",
+        "AC-S1-F02-003-02",
+        "AC-S1-F02-003-09"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-021",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/SessionGuard.java",
+      "symbol": "SessionGuard#authenticate",
+      "ac_ids": [
+        "AC-S1-F02-003-11"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-022",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/SignIn.java",
+      "symbol": "SignIn#SignedIn",
+      "ac_ids": [
+        "AC-S1-F02-011-01",
+        "AC-S1-F02-011-02",
+        "AC-S1-F02-011-04"
+      ],
+      "br_ids": [
+        "BR-AUTH-03"
+      ]
+    },
+    {
+      "id": "CODE-S1-F02-023",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/SignIn.java",
+      "symbol": "SignIn#signIn",
+      "ac_ids": [
+        "AC-S1-F02-011-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-024",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/SignIn.java",
+      "symbol": "SignIn#open",
+      "ac_ids": [
+        "AC-S1-F02-011-03",
+        "AC-S1-F02-011-09"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-025",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/TemporaryPasswordGenerator.java",
+      "symbol": "TemporaryPasswordGenerator#generate",
+      "ac_ids": [
+        "AC-S1-F02-012-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-026",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/domain/AccountRules.java",
+      "symbol": "AccountRules#Violation",
+      "ac_ids": [
+        "AC-S1-F02-006-01",
+        "AC-S1-F02-006-03",
+        "AC-S1-F02-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-027",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/domain/LockoutPolicy.java",
+      "symbol": "LockoutPolicy#State",
+      "ac_ids": [
+        "AC-S1-F02-011-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-028",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/domain/LoginEmail.java",
+      "symbol": "LoginEmail#LoginEmail",
+      "ac_ids": [
+        "AC-S1-F02-010-05",
+        "AC-S1-F02-010-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-029",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/domain/OperationPermissions.java",
+      "symbol": "OperationPermissions#OperationPermissions",
+      "ac_ids": [
+        "AC-S1-F02-005-01",
+        "AC-S1-F02-005-03",
+        "AC-S1-F02-005-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-030",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/domain/OperationPermissions.java",
+      "symbol": "OperationPermissions#OperationPermissions",
+      "ac_ids": [
+        "AC-S1-F02-005-05"
+      ],
+      "br_ids": [
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S1-F02-031",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/domain/OperationPermissions.java",
+      "symbol": "OperationPermissions#allows",
+      "ac_ids": [
+        "AC-S1-F02-005-04",
+        "AC-S1-F02-005-05",
+        "AC-S1-F02-005-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-032",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/domain/PasswordPolicy.java",
+      "symbol": "PasswordPolicy#PasswordPolicy",
+      "ac_ids": [
+        "AC-S1-F02-010-03",
+        "AC-S1-F02-012-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-033",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/domain/RoleCode.java",
+      "symbol": "RoleCode#STUDENT",
+      "ac_ids": [
+        "AC-S1-F02-006-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-034",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/domain/SessionRules.java",
+      "symbol": "SessionRules#SessionRules",
+      "ac_ids": [
+        "AC-S1-F02-003-01",
+        "AC-S1-F02-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-035",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/config/BootstrapRunner.java",
+      "symbol": "BootstrapRunner#BootstrapRunner",
+      "ac_ids": [
+        "AC-S1-F02-001-01",
+        "AC-S1-F02-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-036",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/config/StaffSeedRunner.java",
+      "symbol": "StaffSeedRunner#StaffSeedRunner",
+      "ac_ids": [
+        "AC-S1-F02-004-01",
+        "AC-S1-F02-004-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-037",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/AccountRoleEntity.java",
+      "symbol": "AccountRoleEntity#AccountRoleEntity",
+      "ac_ids": [
+        "AC-S1-F02-006-01",
+        "AC-S1-F02-006-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-038",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/AccountRoleEntity.java",
+      "symbol": "AccountRoleEntity#AccountRoleEntity",
+      "ac_ids": [
+        "AC-S1-F02-006-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-039",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/DmsSessionEntity.java",
+      "symbol": "DmsSessionEntity#DmsSessionEntity",
+      "ac_ids": [
+        "AC-S1-F02-003-09"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-040",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/IdentityStatements.java",
+      "symbol": "IdentityStatements#IdentityStatements",
+      "ac_ids": [
+        "AC-S1-F02-011-04",
+        "AC-S1-F02-011-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-041",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/IdentityStatements.java",
+      "symbol": "IdentityStatements#IdentityStatements",
+      "ac_ids": [
+        "AC-S1-F02-003-01",
+        "AC-S1-F02-003-02",
+        "AC-S1-F02-003-09"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-042",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/IdentityStatements.java",
+      "symbol": "IdentityStatements#touchSession",
+      "ac_ids": [
+        "AC-S1-F02-003-03",
+        "AC-S1-F02-003-06",
+        "AC-S1-F02-003-12"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-043",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/IdentityStatements.java",
+      "symbol": "IdentityStatements#recordFailedSignIn",
+      "ac_ids": [
+        "AC-S1-F02-011-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-044",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/RefreshTokenEntity.java",
+      "symbol": "RefreshTokenEntity#RefreshTokenEntity",
+      "ac_ids": [
+        "AC-S1-F02-003-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-045",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/SystemBootstrapEntity.java",
+      "symbol": "SystemBootstrapEntity#SystemBootstrapEntity",
+      "ac_ids": [
+        "AC-S1-F02-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-046",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/UserAccountEntity.java",
+      "symbol": "UserAccountEntity#UserAccountEntity",
+      "ac_ids": [
+        "AC-S1-F02-006-01",
+        "AC-S1-F02-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-047",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/UserAccountRepository.java",
+      "symbol": "UserAccountRepository#findByLoginEmail",
+      "ac_ids": [
+        "AC-S1-F02-010-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-048",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/AuthCookies.java",
+      "symbol": "AuthCookies#AuthCookies",
+      "ac_ids": [
+        "AC-S1-F02-003-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-049",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/DmsAuthentication.java",
+      "symbol": "DmsAuthentication#DmsAuthentication",
+      "ac_ids": [
+        "AC-S1-F02-005-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-050",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/DmsJwtCodec.java",
+      "symbol": "DmsJwtCodec#AccessToken",
+      "ac_ids": [
+        "AC-S1-F02-002-18"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-051",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/ForcedPasswordChangeFilter.java",
+      "symbol": "ForcedPasswordChangeFilter#ForcedPasswordChangeFilter",
+      "ac_ids": [
+        "AC-S1-F02-011-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-052",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/IdentitySecurityConfig.java",
+      "symbol": "IdentitySecurityConfig#dmsJwtCodec",
+      "ac_ids": [
+        "AC-S1-F02-003-07",
+        "AC-S1-F02-003-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-053",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/PasswordHasher.java",
+      "symbol": "PasswordHasher#PasswordHasher",
+      "ac_ids": [
+        "AC-S1-F02-011-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-054",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/PasswordHashingConfig.java",
+      "symbol": "PasswordHashingConfig#passwordHasher",
+      "ac_ids": [
+        "AC-S1-F02-011-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-055",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/PreApprovalAllowlistFilter.java",
+      "symbol": "PreApprovalAllowlistFilter#PreApprovalAllowlistFilter",
+      "ac_ids": [
+        "AC-S1-F02-013-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-056",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/PreApprovalAllowlistFilter.java",
+      "symbol": "PreApprovalAllowlistFilter#doFilterInternal",
+      "ac_ids": [
+        "AC-S1-F02-013-10"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-057",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/RefreshTokens.java",
+      "symbol": "RefreshTokens#RefreshTokens",
+      "ac_ids": [
+        "AC-S1-F02-003-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-058",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/RegistrationConfig.java",
+      "symbol": "RegistrationConfig#passwordPolicy",
+      "ac_ids": [
+        "AC-S1-F02-010-03",
+        "AC-S1-F02-010-11"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-059",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/RegistrationRateLimiter.java",
+      "symbol": "RegistrationRateLimiter#Window",
+      "ac_ids": [
+        "AC-S1-F02-010-11"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-060",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/SecurityContextIdentityQueries.java",
+      "symbol": "SecurityContextIdentityQueries#current",
+      "ac_ids": [
+        "AC-S1-F02-005-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-061",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/SessionAuthenticationFilter.java",
+      "symbol": "SessionAuthenticationFilter#SessionAuthenticationFilter",
+      "ac_ids": [
+        "AC-S1-F02-003-01",
+        "AC-S1-F02-003-02",
+        "AC-S1-F02-003-09"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-062",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/AdminAccountController.java",
+      "symbol": "AdminAccountController#resetPassword",
+      "ac_ids": [
+        "AC-S1-F02-012-04",
+        "AC-S1-F02-012-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-063",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/AuthController.java",
+      "symbol": "AuthController#register",
+      "ac_ids": [
+        "AC-S1-F02-010-01",
+        "AC-S1-F02-010-04",
+        "AC-S1-F02-010-09",
+        "AC-S1-F02-010-11"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-064",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/AuthController.java",
+      "symbol": "AuthController#login",
+      "ac_ids": [
+        "AC-S1-F02-011-01",
+        "AC-S1-F02-011-02",
+        "AC-S1-F02-011-03",
+        "AC-S1-F02-011-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-065",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/AuthController.java",
+      "symbol": "AuthController#csrf",
+      "ac_ids": [
+        "AC-S1-F02-003-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-066",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/AuthController.java",
+      "symbol": "AuthController#logout",
+      "ac_ids": [
+        "AC-S1-F02-003-04",
+        "AC-S1-F02-003-09",
+        "AC-S1-F02-003-10"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-067",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/AuthController.java",
+      "symbol": "AuthController#refresh",
+      "ac_ids": [
+        "AC-S1-F02-003-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-068",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/ChangePasswordRequest.java",
+      "symbol": "ChangePasswordRequest#currentPassword",
+      "ac_ids": [
+        "AC-S1-F02-012-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-069",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/IdentityErrorCode.java",
+      "symbol": "IdentityErrorCode#AUTH_INVALID_CREDENTIALS",
+      "ac_ids": [
+        "AC-S1-F02-011-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-070",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/IdentityException.java",
+      "symbol": "IdentityException#IdentityException",
+      "ac_ids": [
+        "AC-S1-F02-011-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-071",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/IdentityExceptionHandler.java",
+      "symbol": "IdentityExceptionHandler#identity",
+      "ac_ids": [
+        "AC-S1-F02-011-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-072",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/LoginRequest.java",
+      "symbol": "LoginRequest#email",
+      "ac_ids": [
+        "AC-S1-F02-011-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-073",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/MeController.java",
+      "symbol": "MeController#changePassword",
+      "ac_ids": [
+        "AC-S1-F02-012-01",
+        "AC-S1-F02-012-02",
+        "AC-S1-F02-012-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-074",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/MeController.java",
+      "symbol": "MeController#getMe",
+      "ac_ids": [
+        "AC-S1-F02-011-01",
+        "AC-S1-F02-011-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-075",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/RegisterRequest.java",
+      "symbol": "RegisterRequest#email",
+      "ac_ids": [
+        "AC-S1-F02-010-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-076",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/StrictRequest.java",
+      "symbol": "StrictRequest#unknownField",
+      "ac_ids": [
+        "AC-S1-F02-010-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-077",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/ListPendingProfiles.java",
+      "symbol": "ListPendingProfiles#ListPendingProfiles",
+      "ac_ids": [
+        "AC-S1-F02-013-07",
+        "AC-S1-F02-013-11"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-078",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/OwnProfile.java",
+      "symbol": "OwnProfile#OwnProfile",
+      "ac_ids": [
+        "AC-S1-F02-013-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-079",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/ReviewProfile.java",
+      "symbol": "ReviewProfile#ReviewProfile",
+      "ac_ids": [
+        "AC-S1-F02-013-05",
+        "AC-S1-F02-013-06",
+        "AC-S1-F02-013-07",
+        "AC-S1-F02-013-09"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-080",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/StudentAccessGateImpl.java",
+      "symbol": "StudentAccessGateImpl#StudentAccessGateImpl",
+      "ac_ids": [
+        "AC-S1-F02-013-01",
+        "AC-S1-F02-013-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-081",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/SubmitProfile.java",
+      "symbol": "SubmitProfile#SubmitProfile",
+      "ac_ids": [
+        "AC-S1-F02-013-02",
+        "AC-S1-F02-013-03",
+        "AC-S1-F02-013-08"
+      ],
+      "br_ids": [
+        "BR-AUTH-142",
+        "BR-AUTH-158"
+      ]
+    },
+    {
+      "id": "CODE-S1-F02-082",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/domain/ProfileFieldRules.java",
+      "symbol": "ProfileFieldRules#Violation",
+      "ac_ids": [
+        "AC-S1-F02-013-04",
+        "AC-S1-F02-013-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-083",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/persistence/StudentEntity.java",
+      "symbol": "StudentEntity#StudentEntity",
+      "ac_ids": [
+        "AC-S1-F02-013-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-084",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/persistence/StudentStatements.java",
+      "symbol": "StudentStatements#ProfileRow",
+      "ac_ids": [
+        "AC-S1-F02-013-02",
+        "AC-S1-F02-013-03",
+        "AC-S1-F02-013-09"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-085",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/ProfileReviewController.java",
+      "symbol": "ProfileReviewController#list",
+      "ac_ids": [
+        "AC-S1-F02-013-11",
+        "AC-S1-F02-013-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-086",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/ProfileReviewController.java",
+      "symbol": "ProfileReviewController#approve",
+      "ac_ids": [
+        "AC-S1-F02-013-05",
+        "AC-S1-F02-013-07",
+        "AC-S1-F02-013-09"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-087",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/ProfileReviewController.java",
+      "symbol": "ProfileReviewController#reject",
+      "ac_ids": [
+        "AC-S1-F02-013-06",
+        "AC-S1-F02-013-07",
+        "AC-S1-F02-013-09"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-088",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/StudentProfileController.java",
+      "symbol": "StudentProfileController#get",
+      "ac_ids": [
+        "AC-S1-F02-013-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-089",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/StudentProfileController.java",
+      "symbol": "StudentProfileController#submit",
+      "ac_ids": [
+        "AC-S1-F02-013-02",
+        "AC-S1-F02-013-04",
+        "AC-S1-F02-013-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-090",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/security/CorsPolicyConfiguration.java",
+      "symbol": "CorsPolicyConfiguration#corsConfigurationSource",
+      "ac_ids": [
+        "AC-S1-F02-003-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-091",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/security/EnvelopeAccessDeniedHandler.java",
+      "symbol": "EnvelopeAccessDeniedHandler#handle",
+      "ac_ids": [
+        "AC-S1-F02-005-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-092",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/security/EnvelopeAuthenticationEntryPoint.java",
+      "symbol": "EnvelopeAuthenticationEntryPoint#commence",
+      "ac_ids": [
+        "AC-S1-F02-005-07"
       ],
       "br_ids": []
     }
@@ -8889,6 +9807,1670 @@
         "AC-S1-F01-003-03"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-006-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/AccountInvariantsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.AccountInvariantsIT",
+      "method": "aStudentCannotHoldAStaffRoleNorAStaffTheStudentRole",
+      "ac_ids": [
+        "AC-S1-F02-006-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-53",
+        "BR-AUTH-55",
+        "BR-AUTH-60",
+        "BR-AUTH-61"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-006-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/AccountInvariantsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.AccountInvariantsIT",
+      "method": "assigningTheSameRoleTwiceLeavesOneAssignment",
+      "ac_ids": [
+        "AC-S1-F02-006-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-51"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-006-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/AccountInvariantsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.AccountInvariantsIT",
+      "method": "aClassificationChangeIsAnErrorAndNothingChanges",
+      "ac_ids": [
+        "AC-S1-F02-006-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-58",
+        "BR-AUTH-59"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-006-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/AccountInvariantsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.AccountInvariantsIT",
+      "method": "bootstrapWithAnEmailOfAnInactiveAccountInAnotherCaseIsRejected",
+      "ac_ids": [
+        "AC-S1-F02-006-04"
+      ],
+      "br_ids": [
+        "BR-AUTH-143",
+        "BR-AUTH-144",
+        "BR-AUTH-145",
+        "BR-AUTH-146"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-006-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/AccountInvariantsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.AccountInvariantsIT",
+      "method": "noPathCreatesAnAccountWithoutARole",
+      "ac_ids": [
+        "AC-S1-F02-006-05"
+      ],
+      "br_ids": [
+        "BR-AUTH-43",
+        "BR-AUTH-56"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-012-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/AdminPasswordResetIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.AdminPasswordResetIT",
+      "method": "aResetShowsATemporaryPasswordOnceEndsEverySessionAndForcesAChange",
+      "ac_ids": [
+        "AC-S1-F02-012-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-012-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/AdminPasswordResetIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.AdminPasswordResetIT",
+      "method": "aNonAdministratorOrAnAdministratorTargetingItselfIsForbiddenAndNothingChanges",
+      "ac_ids": [
+        "AC-S1-F02-012-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-001-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/BootstrapConcurrencyIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.BootstrapConcurrencyIT",
+      "method": "twoConcurrentBootstrapsCreateExactlyOneAdministrator",
+      "ac_ids": [
+        "AC-S1-F02-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-85"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-001-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/BootstrapIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.BootstrapIT",
+      "method": "anEmptyDatabaseGetsExactlyOneAdministratorWhoMustChangeThePassword",
+      "ac_ids": [
+        "AC-S1-F02-001-01",
+        "AC-S1-F02-001-07"
+      ],
+      "br_ids": [
+        "BR-AUTH-83",
+        "BR-AUTH-85",
+        "BR-AUTH-86"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-001-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/BootstrapIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.BootstrapIT",
+      "method": "aRestartWithTheSameOrAnotherEmailChangesNothingAndIsAuditedAsRejected",
+      "ac_ids": [
+        "AC-S1-F02-001-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-85",
+        "BR-AUTH-86"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-001-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/BootstrapIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.BootstrapIT",
+      "method": "anEmailAlreadyUsedByAStudentIsRejectedAndBootstrapStaysIncomplete",
+      "ac_ids": [
+        "AC-S1-F02-001-06"
+      ],
+      "br_ids": [
+        "BR-AUTH-146",
+        "BR-AUTH-61",
+        "BR-AUTH-86"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-001-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/BootstrapIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.BootstrapIT",
+      "method": "aMissingOrWeakPasswordOrAMissingNameCreatesNothingAndNeverLogsTheValue",
+      "ac_ids": [
+        "AC-S1-F02-001-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-001-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/BootstrapIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.BootstrapIT",
+      "method": "withTheVariablesUnsetAnEmptyDatabaseGetsNoAccount",
+      "ac_ids": [
+        "AC-S1-F02-001-05"
+      ],
+      "br_ids": [
+        "BR-AUTH-85"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-012-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/ChangePasswordConcurrencyIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.ChangePasswordConcurrencyIT",
+      "method": "aChangeRacingASignInWithTheOldPasswordLeavesNoLiveOldSession",
+      "ac_ids": [
+        "AC-S1-F02-012-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-012-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/ChangePasswordConcurrencyIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.ChangePasswordConcurrencyIT",
+      "method": "aChangeRacingATouchOnAnotherSessionAlwaysEndsItRevoked",
+      "ac_ids": [
+        "AC-S1-F02-012-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-012-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/ChangePasswordIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.ChangePasswordIT",
+      "method": "theNewPasswordWorksTheOtherSessionEndsAndThisOneContinues",
+      "ac_ids": [
+        "AC-S1-F02-012-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-012-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/ChangePasswordIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.ChangePasswordIT",
+      "method": "aWrongCurrentPasswordChangesNothingAndRevokesNothing",
+      "ac_ids": [
+        "AC-S1-F02-012-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-012-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/ChangePasswordIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.ChangePasswordIT",
+      "method": "aNewPasswordBreakingThePolicyChangesNothing",
+      "ac_ids": [
+        "AC-S1-F02-012-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-009-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/IdentityAuditIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.IdentityAuditIT",
+      "method": "everyIdentityEventIsAuditedOnceWithItsActor",
+      "ac_ids": [
+        "AC-S1-F02-009-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-86",
+        "BR-AUTH-96"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-009-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/IdentityAuditIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.IdentityAuditIT",
+      "method": "bootstrapEventsAreAuditedByBootstrap",
+      "ac_ids": [
+        "AC-S1-F02-009-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-86",
+        "BR-AUTH-96"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-008-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/LastAdministratorIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.LastAdministratorIT",
+      "method": "theOnlyActiveAdministratorCannotBeDeactivatedEvenByItself",
+      "ac_ids": [
+        "AC-S1-F02-008-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-63",
+        "BR-AUTH-64"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-008-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/LastAdministratorIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.LastAdministratorIT",
+      "method": "anotherAccountIsDeactivatedWithItsSessions",
+      "ac_ids": [
+        "AC-S1-F02-008-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-63",
+        "BR-AUTH-64"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-008-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/LastAdministratorIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.LastAdministratorIT",
+      "method": "twoAdministratorsDeactivatingEachOtherTogetherLeaveOne",
+      "ac_ids": [
+        "AC-S1-F02-008-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-63",
+        "BR-AUTH-64",
+        "BR-AUTH-67"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-011-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/LoginLockoutConcurrencyIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.LoginLockoutConcurrencyIT",
+      "method": "tenParallelWrongPasswordsLockForFifteenMinutesFromTheFifthFailure",
+      "ac_ids": [
+        "AC-S1-F02-011-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-011-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/LoginLockoutIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.LoginLockoutIT",
+      "method": "afterFiveFailuresEvenTheRightPasswordIsRefusedForFifteenMinutes",
+      "ac_ids": [
+        "AC-S1-F02-011-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-011-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/LoginLockoutIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.LoginLockoutIT",
+      "method": "aSuccessResetsTheCountSoFourMoreFailuresDoNotLock",
+      "ac_ids": [
+        "AC-S1-F02-011-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-011-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/LoginLockoutIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.LoginLockoutIT",
+      "method": "lockingWritesOneLoginLockedAuditRowAndALockedAttemptChangesNothing",
+      "ac_ids": [
+        "AC-S1-F02-011-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-011-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/LoginLockoutIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.LoginLockoutIT",
+      "method": "theEmailMatchesInAnotherCaseAndWithSurroundingSpaces",
+      "ac_ids": [
+        "AC-S1-F02-011-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-87"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-003-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/LogoutIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.LogoutIT",
+      "method": "loggingOutOfOneSessionEndsItAtOnceAndLeavesTheOtherAndTheAccountAlone",
+      "ac_ids": [
+        "AC-S1-F02-003-04",
+        "AC-S1-F02-003-09"
+      ],
+      "br_ids": [
+        "BR-AUTH-12",
+        "BR-AUTH-13",
+        "BR-AUTH-14",
+        "BR-AUTH-15",
+        "BR-AUTH-23"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-003-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/LogoutIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.LogoutIT",
+      "method": "whenTheRevocationCannotBeRecordedTheLogoutIsNotReportedAsSuccessful",
+      "ac_ids": [
+        "AC-S1-F02-003-10"
+      ],
+      "br_ids": [
+        "BR-AUTH-12"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-003-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/LogoutIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.LogoutIT",
+      "method": "anExpiredOrRevokedSessionIsUnauthenticatedAndNeverRestored",
+      "ac_ids": [
+        "AC-S1-F02-003-11"
+      ],
+      "br_ids": [
+        "BR-AUTH-14",
+        "BR-AUTH-19"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-012-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/PasswordResetConcurrencyIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.PasswordResetConcurrencyIT",
+      "method": "aResetRacingASignInAndATouchLeavesNothingAlive",
+      "ac_ids": [
+        "AC-S1-F02-012-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-011-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/PasswordStorageIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.PasswordStorageIT",
+      "method": "thePasswordIsStoredOnlyAsAnArgon2HashAndNoResponseCarriesIt",
+      "ac_ids": [
+        "AC-S1-F02-011-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-003-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/RefreshIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.RefreshIT",
+      "method": "aRotatedTokenPresentedAgainRevokesTheWholeSession",
+      "ac_ids": [
+        "AC-S1-F02-003-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-003-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/RefreshIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.RefreshIT",
+      "method": "aRevokedIdleOrInactiveSessionIsRefusedAndNothingIsIssued",
+      "ac_ids": [
+        "AC-S1-F02-003-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-003-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/RefreshIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.RefreshIT",
+      "method": "ofTwoParallelRefreshesWithOneTokenAtMostOneSucceeds",
+      "ac_ids": [
+        "AC-S1-F02-003-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-003-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/RefreshIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.RefreshIT",
+      "method": "aRefreshIsNotActivityEvenWithAValidAccessCookie",
+      "ac_ids": [
+        "AC-S1-F02-003-02",
+        "AC-S1-F02-003-05"
+      ],
+      "br_ids": [
+        "BR-AUTH-17"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-010-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/RegistrationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.RegistrationIT",
+      "method": "anEmailDifferingOnlyInCaseAndSpacesFromAnInactiveAccountIsRefusedAndNothingChanges",
+      "ac_ids": [
+        "AC-S1-F02-010-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-143",
+        "BR-AUTH-144",
+        "BR-AUTH-145",
+        "BR-AUTH-146"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-010-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/RegistrationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.RegistrationIT",
+      "method": "aNewAccountIsAnActiveStudentWithOnlyTheStudentRoleAndAnArgon2Hash",
+      "ac_ids": [
+        "AC-S1-F02-010-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-58",
+        "BR-AUTH-61",
+        "BR-AUTH-93",
+        "BR-AUTH-96"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-010-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/RegistrationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.RegistrationIT",
+      "method": "aRegistrationWritesOneAccountRegisteredAuditRowBySystemWithoutSecrets",
+      "ac_ids": [
+        "AC-S1-F02-010-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-58",
+        "BR-AUTH-61",
+        "BR-AUTH-93",
+        "BR-AUTH-96"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-003-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/RevocationVsTouchConcurrencyIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.RevocationVsTouchConcurrencyIT",
+      "method": "aTouchRacingARevocationAlwaysEndsRevoked",
+      "ac_ids": [
+        "AC-S1-F02-003-06"
+      ],
+      "br_ids": [
+        "BR-AUTH-14",
+        "BR-AUTH-26"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-003-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/SessionExpiryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.SessionExpiryIT",
+      "method": "aRequestAt29m59sIsAcceptedAndOneAt30m01sWithoutActivityIsNotAndNeverAgain",
+      "ac_ids": [
+        "AC-S1-F02-003-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-16",
+        "BR-AUTH-18",
+        "BR-AUTH-19",
+        "BR-AUTH-20",
+        "BR-AUTH-75"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-003-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/SessionExpiryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.SessionExpiryIT",
+      "method": "onlyBackgroundRequestsForThirtyMinutesLetTheSessionExpire",
+      "ac_ids": [
+        "AC-S1-F02-003-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-17"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-003-11",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/SessionExpiryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.SessionExpiryIT",
+      "method": "twoSessionsKeepTheirOwnTimers",
+      "ac_ids": [
+        "AC-S1-F02-003-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-21",
+        "BR-AUTH-22",
+        "BR-AUTH-24"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-003-12",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/SessionExpiryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.SessionExpiryIT",
+      "method": "activityEvery29MinutesKeepsASessionForTwelveHours",
+      "ac_ids": [
+        "AC-S1-F02-003-12"
+      ],
+      "br_ids": [
+        "BR-AUTH-17"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-011-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/SignInDeactivationRaceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.SignInDeactivationRaceIT",
+      "method": "aDeactivationCommittedDuringSignInLeavesNoUsableSession",
+      "ac_ids": [
+        "AC-S1-F02-011-09"
+      ],
+      "br_ids": [
+        "BR-AUTH-26",
+        "BR-AUTH-27"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-011-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/SignInDeactivationRaceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.SignInDeactivationRaceIT",
+      "method": "aSessionOpenedBeforeTheDeactivationStopsWorkingOnTheNextRequest",
+      "ac_ids": [
+        "AC-S1-F02-011-09"
+      ],
+      "br_ids": [
+        "BR-AUTH-26",
+        "BR-AUTH-27"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-011-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/domain/LockoutPolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.domain.LockoutPolicyTest",
+      "method": "theFifthConsecutiveFailureLocksForFifteenMinutes",
+      "ac_ids": [
+        "AC-S1-F02-011-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-011-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/domain/LockoutPolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.domain.LockoutPolicyTest",
+      "method": "theLockCoversExactlyFifteenMinutes",
+      "ac_ids": [
+        "AC-S1-F02-011-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-011-11",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/domain/LockoutPolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.domain.LockoutPolicyTest",
+      "method": "aSuccessResetsTheCount",
+      "ac_ids": [
+        "AC-S1-F02-011-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-011-12",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/domain/LockoutPolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.domain.LockoutPolicyTest",
+      "method": "anAttemptWhileLockedChangesNothing",
+      "ac_ids": [
+        "AC-S1-F02-011-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-011-13",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/domain/LockoutPolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.domain.LockoutPolicyTest",
+      "method": "afterTheLockExpiresTheCountStartsAgain",
+      "ac_ids": [
+        "AC-S1-F02-011-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-005-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/domain/OperationPermissionsTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.domain.OperationPermissionsTest",
+      "method": "aStudentHoldsNoStaffOrAdministratorOperation",
+      "ac_ids": [
+        "AC-S1-F02-005-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-005-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/domain/OperationPermissionsTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.domain.OperationPermissionsTest",
+      "method": "aSystemAdministratorAloneInheritsNoHousingOrAccommodationPermission",
+      "ac_ids": [
+        "AC-S1-F02-005-03",
+        "AC-S1-F02-005-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-005-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/domain/OperationPermissionsTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.domain.OperationPermissionsTest",
+      "method": "accommodationStaffAloneCannotConfigureRoomsButAHousingManagerCan",
+      "ac_ids": [
+        "AC-S1-F02-005-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-005-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/domain/OperationPermissionsTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.domain.OperationPermissionsTest",
+      "method": "combinedRolesHaveTheUnion",
+      "ac_ids": [
+        "AC-S1-F02-005-05"
+      ],
+      "br_ids": [
+        "BR-AUTH-49",
+        "BR-AUTH-54"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-005-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/domain/OperationPermissionsTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.domain.OperationPermissionsTest",
+      "method": "theReadGrantsFollowSection42",
+      "ac_ids": [
+        "AC-S1-F02-005-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-010-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/domain/PasswordPolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.domain.PasswordPolicyTest",
+      "method": "lengthMustBeBetweenEightAndSixtyFourCharacters",
+      "ac_ids": [
+        "AC-S1-F02-010-03",
+        "AC-S1-F02-012-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-010-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/domain/PasswordPolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.domain.PasswordPolicyTest",
+      "method": "aCommonPasswordIsRejectedWhateverItsCase",
+      "ac_ids": [
+        "AC-S1-F02-010-03",
+        "AC-S1-F02-012-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-010-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/domain/PasswordPolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.domain.PasswordPolicyTest",
+      "method": "theListIsComparedAfterUnicodeNormalisation",
+      "ac_ids": [
+        "AC-S1-F02-010-03",
+        "AC-S1-F02-012-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-010-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/domain/PasswordPolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.domain.PasswordPolicyTest",
+      "method": "noCharacterClassIsRequired",
+      "ac_ids": [
+        "AC-S1-F02-010-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-010-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/domain/PasswordPolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.domain.PasswordPolicyTest",
+      "method": "sixtyFourVietnameseCharactersAreAcceptedBeyondSeventyTwoBytes",
+      "ac_ids": [
+        "AC-S1-F02-010-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-004-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/config/StaffSeedIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.config.StaffSeedIT",
+      "method": "underLocalBothDemoAccountsAreSeededAndAuditedAsSeed",
+      "ac_ids": [
+        "AC-S1-F02-004-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-004-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/config/StaffSeedIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.config.StaffSeedIT",
+      "method": "theDefaultProfileOrNoProfileSeedsNothing",
+      "ac_ids": [
+        "AC-S1-F02-004-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-004-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/config/StaffSeedIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.config.StaffSeedIT",
+      "method": "aRestartWithTheSameEmailButOtherSettingsChangesNothing",
+      "ac_ids": [
+        "AC-S1-F02-004-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-30",
+        "BR-AUTH-51",
+        "BR-AUTH-59"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-006-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/IdentitySchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.IdentitySchemaIT",
+      "method": "theLoginEmailIsUniqueCaseInsensitivelyOverAllAccountsInactiveIncluded",
+      "ac_ids": [
+        "AC-S1-F02-006-04",
+        "AC-S1-F02-010-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-143",
+        "BR-AUTH-144",
+        "BR-AUTH-145",
+        "BR-AUTH-146"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-006-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/IdentitySchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.IdentitySchemaIT",
+      "method": "theDatabaseRefusesAStaffRoleOnAStudentAndTheStudentRoleOnStaff",
+      "ac_ids": [
+        "AC-S1-F02-006-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-53",
+        "BR-AUTH-55",
+        "BR-AUTH-60",
+        "BR-AUTH-61"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-006-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/IdentitySchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.IdentitySchemaIT",
+      "method": "aRoleCannotBeHeldTwice",
+      "ac_ids": [
+        "AC-S1-F02-006-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-51"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-013-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/IdentitySchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.IdentitySchemaIT",
+      "method": "aStudentIdIsReservedOnlyByPendingAndApprovedProfiles",
+      "ac_ids": [
+        "AC-S1-F02-013-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-142"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-011-14",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/IdentityStatementsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.IdentityStatementsIT",
+      "method": "theFailureStatementBehavesExactlyLikeTheLockoutModel",
+      "ac_ids": [
+        "AC-S1-F02-011-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-011-15",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/IdentityStatementsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.IdentityStatementsIT",
+      "method": "parallelFailuresLockOnceAnchoredAtTheFirstCrossing",
+      "ac_ids": [
+        "AC-S1-F02-011-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-003-13",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/IdentityStatementsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.IdentityStatementsIT",
+      "method": "revokingAnAccountsSessionsRevokesOnlyLiveOnesAndTheirUnrotatedRefreshTokens",
+      "ac_ids": [
+        "AC-S1-F02-003-09"
+      ],
+      "br_ids": [
+        "BR-AUTH-12",
+        "BR-AUTH-14"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-012-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/IdentityStatementsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.IdentityStatementsIT",
+      "method": "revokingAllButOneSessionKeepsTheCurrentOne",
+      "ac_ids": [
+        "AC-S1-F02-012-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-003-14",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/IdentityStatementsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.IdentityStatementsIT",
+      "method": "aRefreshTokenRotatesOnceAndItsReuseIsDetected",
+      "ac_ids": [
+        "AC-S1-F02-003-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-003-15",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/IdentityStatementsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.IdentityStatementsIT",
+      "method": "aRefreshTokenOfARevokedSessionDoesNotRotate",
+      "ac_ids": [
+        "AC-S1-F02-003-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-003-16",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/IdentityStatementsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.IdentityStatementsIT",
+      "method": "anOrdinaryRequestTouchesALiveSessionAndReturnsItsAccount",
+      "ac_ids": [
+        "AC-S1-F02-003-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-16",
+        "BR-AUTH-18",
+        "BR-AUTH-19",
+        "BR-AUTH-20",
+        "BR-AUTH-75"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-003-17",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/IdentityStatementsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.IdentityStatementsIT",
+      "method": "aSessionIdleForThirtyMinutesIsExpiredToTheSecond",
+      "ac_ids": [
+        "AC-S1-F02-003-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-16",
+        "BR-AUTH-18",
+        "BR-AUTH-19",
+        "BR-AUTH-20",
+        "BR-AUTH-75"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-003-18",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/IdentityStatementsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.IdentityStatementsIT",
+      "method": "aBackgroundRequestChecksWithoutExtendingTheSession",
+      "ac_ids": [
+        "AC-S1-F02-003-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-17"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-003-19",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/IdentityStatementsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.IdentityStatementsIT",
+      "method": "aRevokedSessionAnInactiveAccountOrAnotherAccountsTokenIsRefused",
+      "ac_ids": [
+        "AC-S1-F02-003-09"
+      ],
+      "br_ids": [
+        "BR-AUTH-12",
+        "BR-AUTH-14"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-003-20",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/CsrfCorsWebTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.security.CsrfCorsWebTest",
+      "method": "everyUnsafeMethodWithoutAValidTokenIsCsrfInvalidSignInAndRegistrationIncluded",
+      "ac_ids": [
+        "AC-S1-F02-003-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-003-21",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/CsrfCorsWebTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.security.CsrfCorsWebTest",
+      "method": "getCsrfTokenSetsTheReadableXsrfCookie",
+      "ac_ids": [
+        "AC-S1-F02-003-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-003-22",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/CsrfCorsWebTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.security.CsrfCorsWebTest",
+      "method": "onlyTheAllowedOriginGetsCredentialedCorsHeadersAndNeverAWildcard",
+      "ac_ids": [
+        "AC-S1-F02-003-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-002-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/DmsJwtCodecTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.security.DmsJwtCodecTest",
+      "method": "tokensWithAnyOtherAlgorithmAreRejected",
+      "ac_ids": [
+        "AC-S1-F02-002-18"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-002-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/DmsJwtCodecTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.security.DmsJwtCodecTest",
+      "method": "aTokenSignedWithThePreviousKeyIsAcceptedAndAnUnknownKeyIsRejected",
+      "ac_ids": [
+        "AC-S1-F02-002-18"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-002-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/DmsJwtCodecTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.security.DmsJwtCodecTest",
+      "method": "aTokenFromAnotherIssuerIsRejected",
+      "ac_ids": [
+        "AC-S1-F02-002-18"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-011-16",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/PasswordHashingTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.security.PasswordHashingTest",
+      "method": "hashesAreArgon2idAtOrAboveTheOwaspMinimum",
+      "ac_ids": [
+        "AC-S1-F02-011-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-011-17",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/PasswordHashingTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.security.PasswordHashingTest",
+      "method": "theSamePasswordHashesDifferentlyAndVerifies",
+      "ac_ids": [
+        "AC-S1-F02-011-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-011-18",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/PasswordHashingTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.security.PasswordHashingTest",
+      "method": "theDummyHashNeverMatches",
+      "ac_ids": [
+        "AC-S1-F02-011-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-013-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/PreApprovalAllowlistFilterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.security.PreApprovalAllowlistFilterTest",
+      "method": "aStudentAwaitingApprovalReachesOnlyTheSixAllowedOperations",
+      "ac_ids": [
+        "AC-S1-F02-013-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-013-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/PreApprovalAllowlistFilterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.security.PreApprovalAllowlistFilterTest",
+      "method": "aRefusalIsProfileNotApprovedInTheEnvelope",
+      "ac_ids": [
+        "AC-S1-F02-013-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-013-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/PreApprovalAllowlistFilterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.security.PreApprovalAllowlistFilterTest",
+      "method": "anApprovedStudentStaffAndAnonymousRequestsPass",
+      "ac_ids": [
+        "AC-S1-F02-013-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-013-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/PreApprovalAllowlistFilterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.security.PreApprovalAllowlistFilterTest",
+      "method": "withoutAGateEveryStudentIsTreatedAsNotApproved",
+      "ac_ids": [
+        "AC-S1-F02-013-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-013-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/PreApprovalAllowlistFilterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.security.PreApprovalAllowlistFilterTest",
+      "method": "thePublicAuthEndpointsAlsoPassBecauseTheyDoNotActAsTheAccount",
+      "ac_ids": [
+        "AC-S1-F02-013-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-013-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/PreApprovalGateWebTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.security.PreApprovalGateWebTest",
+      "method": "aStudentNotApprovedReachesOnlyTheAllowlist",
+      "ac_ids": [
+        "AC-S1-F02-013-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-013-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/PreApprovalGateWebTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.security.PreApprovalGateWebTest",
+      "method": "anApprovedStudentPassesOnTheNextRequest",
+      "ac_ids": [
+        "AC-S1-F02-013-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-013-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/PreApprovalGateWebTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.security.PreApprovalGateWebTest",
+      "method": "staffAreNeverGated",
+      "ac_ids": [
+        "AC-S1-F02-013-10"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-013-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/PreApprovalGateWebTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.security.PreApprovalGateWebTest",
+      "method": "anUnlistedOperationIsDeniedByDefault",
+      "ac_ids": [
+        "AC-S1-F02-013-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-010-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/RegistrationRateLimiterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.security.RegistrationRateLimiterTest",
+      "method": "tenRegistrationsAnHourAreAllowedAndTheEleventhIsRateLimited",
+      "ac_ids": [
+        "AC-S1-F02-010-11"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-010-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/RegistrationRateLimiterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.security.RegistrationRateLimiterTest",
+      "method": "anotherAddressIsUnaffected",
+      "ac_ids": [
+        "AC-S1-F02-010-11"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-010-11",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/RegistrationRateLimiterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.security.RegistrationRateLimiterTest",
+      "method": "theWindowResetsAfterOneHour",
+      "ac_ids": [
+        "AC-S1-F02-010-11"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-010-12",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/RegistrationRateLimiterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.security.RegistrationRateLimiterTest",
+      "method": "forwardedForIsIgnoredUnlessTheDirectPeerIsATrustedProxy",
+      "ac_ids": [
+        "AC-S1-F02-010-11"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-003-23",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/SessionAuthenticationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.security.SessionAuthenticationIT",
+      "method": "withoutAnAccessTokenTheRequestIsAuthRequired",
+      "ac_ids": [
+        "AC-S1-F02-003-09"
+      ],
+      "br_ids": [
+        "BR-AUTH-12",
+        "BR-AUTH-14"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-005-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/SessionAuthenticationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.security.SessionAuthenticationIT",
+      "method": "aLiveSessionAuthenticatesWithItsRolesFromTheDatabase",
+      "ac_ids": [
+        "AC-S1-F02-005-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-005-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/SessionAuthenticationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.security.SessionAuthenticationIT",
+      "method": "aRoleRemovedInTheDatabaseIsGoneOnTheNextRequest",
+      "ac_ids": [
+        "AC-S1-F02-005-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-003-24",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/SessionAuthenticationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.security.SessionAuthenticationIT",
+      "method": "anOrdinaryRequestRecordsActivityAndABackgroundRequestDoesNot",
+      "ac_ids": [
+        "AC-S1-F02-003-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-16",
+        "BR-AUTH-18",
+        "BR-AUTH-19",
+        "BR-AUTH-20",
+        "BR-AUTH-75"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-003-25",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/SessionAuthenticationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.security.SessionAuthenticationIT",
+      "method": "anIdleSessionIsRejectedEvenForABackgroundRequest",
+      "ac_ids": [
+        "AC-S1-F02-003-01",
+        "AC-S1-F02-003-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-16",
+        "BR-AUTH-17",
+        "BR-AUTH-18",
+        "BR-AUTH-19",
+        "BR-AUTH-20",
+        "BR-AUTH-75"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-003-26",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/SessionAuthenticationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.security.SessionAuthenticationIT",
+      "method": "aRevokedSessionIsRejectedOnTheNextRequestThoughItsTokenIsUnexpired",
+      "ac_ids": [
+        "AC-S1-F02-003-09",
+        "AC-S1-F02-003-11"
+      ],
+      "br_ids": [
+        "BR-AUTH-12",
+        "BR-AUTH-14",
+        "BR-AUTH-19"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-003-27",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/SessionAuthenticationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.security.SessionAuthenticationIT",
+      "method": "anInactiveAccountIsRejected",
+      "ac_ids": [
+        "AC-S1-F02-003-09"
+      ],
+      "br_ids": [
+        "BR-AUTH-12",
+        "BR-AUTH-14"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-002-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/SessionAuthenticationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.security.SessionAuthenticationIT",
+      "method": "onlyAValidDmsTokenForThatSessionAuthenticates",
+      "ac_ids": [
+        "AC-S1-F02-002-18"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-013-11",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/SessionAuthenticationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.security.SessionAuthenticationIT",
+      "method": "aSignedInStudentWithoutAnApprovedProfileIsHeldToTheAllowlist",
+      "ac_ids": [
+        "AC-S1-F02-013-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-011-19",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/ForcedPasswordChangeWebTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.web.ForcedPasswordChangeWebTest",
+      "method": "everyOperationButChangePasswordAndLogoutIsPasswordChangeRequired",
+      "ac_ids": [
+        "AC-S1-F02-011-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-011-20",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/ForcedPasswordChangeWebTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.web.ForcedPasswordChangeWebTest",
+      "method": "aStudentWithATemporaryPasswordIsToldToChangeItBeforeAnythingElse",
+      "ac_ids": [
+        "AC-S1-F02-011-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-011-21",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/ForcedPasswordChangeWebTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.web.ForcedPasswordChangeWebTest",
+      "method": "onceThePasswordIsNotTemporaryGetMeAnswers",
+      "ac_ids": [
+        "AC-S1-F02-011-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-011-22",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/LoginWebTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.web.LoginWebTest",
+      "method": "aCorrectPasswordSetsBothCookiesWithTheSd05AttributesAndReturnsTheAccount",
+      "ac_ids": [
+        "AC-S1-F02-011-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-87"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-011-23",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/LoginWebTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.web.LoginWebTest",
+      "method": "anUnknownEmailAWrongPasswordAndALockedAccountGiveByteIdenticalAnswers",
+      "ac_ids": [
+        "AC-S1-F02-011-02",
+        "AC-S1-F02-011-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-011-24",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/LoginWebTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.web.LoginWebTest",
+      "method": "aLockedAccountsCounterAndLockAreLeftAlone",
+      "ac_ids": [
+        "AC-S1-F02-011-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-011-25",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/LoginWebTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.web.LoginWebTest",
+      "method": "aCorrectPasswordOnAnInactiveOrRoleLessAccountIsNotEligible",
+      "ac_ids": [
+        "AC-S1-F02-011-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-27"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-011-26",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/LoginWebTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.web.LoginWebTest",
+      "method": "missingOrForgedFieldsAreValidationFailed",
+      "ac_ids": [
+        "AC-S1-F02-011-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-003-28",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/LoginWebTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.web.LoginWebTest",
+      "method": "withoutACsrfTokenSignInIsCsrfInvalid",
+      "ac_ids": [
+        "AC-S1-F02-003-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-001-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/NoAdministratorBackdoorTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.web.NoAdministratorBackdoorTest",
+      "method": "noHandlerCreatesAnAccountOrAssignsARole",
+      "ac_ids": [
+        "AC-S1-F02-001-05"
+      ],
+      "br_ids": [
+        "BR-AUTH-85"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-001-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/NoAdministratorBackdoorTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.web.NoAdministratorBackdoorTest",
+      "method": "noProfileFileGivesTheBootstrapVariablesAValue",
+      "ac_ids": [
+        "AC-S1-F02-001-05"
+      ],
+      "br_ids": [
+        "BR-AUTH-85"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-010-13",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/RegistrationWebTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.web.RegistrationWebTest",
+      "method": "aValidRegistrationIs201WithAnAccountSummaryAndNoSession",
+      "ac_ids": [
+        "AC-S1-F02-010-01",
+        "AC-S1-F02-010-09"
+      ],
+      "br_ids": [
+        "BR-AUTH-58",
+        "BR-AUTH-61",
+        "BR-AUTH-93",
+        "BR-AUTH-96"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-010-14",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/RegistrationWebTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.web.RegistrationWebTest",
+      "method": "anyEmailDomainIsAccepted",
+      "ac_ids": [
+        "AC-S1-F02-010-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-010-15",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/RegistrationWebTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.web.RegistrationWebTest",
+      "method": "aMissingOrMalformedEmailOrAMissingPasswordIsValidationFailed",
+      "ac_ids": [
+        "AC-S1-F02-010-05"
+      ],
+      "br_ids": [
+        "BR-AUTH-141"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-010-16",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/RegistrationWebTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.web.RegistrationWebTest",
+      "method": "aPasswordOutsideEightToSixtyFourCharactersOrACommonOneIsRefused",
+      "ac_ids": [
+        "AC-S1-F02-010-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-010-17",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/RegistrationWebTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.web.RegistrationWebTest",
+      "method": "aRequestThatSetsClassificationRolesOrStatusIsRefused",
+      "ac_ids": [
+        "AC-S1-F02-010-04"
+      ],
+      "br_ids": [
+        "BR-AUTH-58",
+        "BR-AUTH-60"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-010-18",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/RegistrationWebTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.web.RegistrationWebTest",
+      "method": "anEmailAlreadyInUseIsAConflictThatSaysSo",
+      "ac_ids": [
+        "AC-S1-F02-010-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-003-29",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/RegistrationWebTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.web.RegistrationWebTest",
+      "method": "withoutACsrfTokenRegistrationIsCsrfInvalid",
+      "ac_ids": [
+        "AC-S1-F02-003-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-005-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/SecurityErrorBodyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.web.SecurityErrorBodyTest",
+      "method": "unauthenticatedAndForbiddenBodiesAreTheEnvelopeAndRevealNothing",
+      "ac_ids": [
+        "AC-S1-F02-005-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-002-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/SecurityErrorBodyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.web.SecurityErrorBodyTest",
+      "method": "onlyADmsTokenInTheAccessCookieAuthenticates",
+      "ac_ids": [
+        "AC-S1-F02-002-18"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-009-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/SecretLeakIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.SecretLeakIT",
+      "method": "noSecretReachesALogAnAuditRowOrAResponse",
+      "ac_ids": [
+        "AC-S1-F02-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-013-12",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/ProfileReviewConcurrencyIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.ProfileReviewConcurrencyIT",
+      "method": "approvingAStaleVersionIsRefusedAndTheProfileStaysPending",
+      "ac_ids": [
+        "AC-S1-F02-013-09"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-013-13",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/ProfileReviewConcurrencyIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.ProfileReviewConcurrencyIT",
+      "method": "anApprovalRacingAnEditEndsAsOneSerialOrder",
+      "ac_ids": [
+        "AC-S1-F02-013-09"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-013-14",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/ProfileReviewIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.ProfileReviewIT",
+      "method": "anApprovalTakesEffectOnTheStudentsNextRequestWithoutSigningInAgain",
+      "ac_ids": [
+        "AC-S1-F02-013-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-013-15",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/ProfileReviewIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.ProfileReviewIT",
+      "method": "aRejectionNeedsAReasonAndTheStudentMayResubmitAgainAndAgain",
+      "ac_ids": [
+        "AC-S1-F02-013-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-013-16",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/ProfileReviewIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.ProfileReviewIT",
+      "method": "everyOtherRoleIsForbiddenToReviewOrList",
+      "ac_ids": [
+        "AC-S1-F02-013-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-013-17",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/ProfileReviewIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.ProfileReviewIT",
+      "method": "theListHasOnlyPendingProfilesOldestFirstInPagesOfTwentyByDefault",
+      "ac_ids": [
+        "AC-S1-F02-013-11"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-013-18",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/ProfileSubmissionConcurrencyIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.ProfileSubmissionConcurrencyIT",
+      "method": "twoStudentsSubmittingOneStudentIdTogetherGiveOneSuccessAndOneConflict",
+      "ac_ids": [
+        "AC-S1-F02-013-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-142"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-013-19",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/ProfileSubmissionConcurrencyIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.ProfileSubmissionConcurrencyIT",
+      "method": "oneStudentSubmittingTwiceTogetherEndsWithOneRowAtTheHigherVersion",
+      "ac_ids": [
+        "AC-S1-F02-013-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-142"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-013-20",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/ProfileSubmissionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.ProfileSubmissionIT",
+      "method": "aSubmissionWithTheRequiredFieldsIsPendingWithItsTimeAndAudited",
+      "ac_ids": [
+        "AC-S1-F02-013-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-013-21",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/ProfileSubmissionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.ProfileSubmissionIT",
+      "method": "beforeSubmissionTheOwnProfileIs404",
+      "ac_ids": [
+        "AC-S1-F02-013-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-013-22",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/ProfileSubmissionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.ProfileSubmissionIT",
+      "method": "aStudentIdHeldByAPendingOrApprovedProfileIsTakenButNotByARejectedOne",
+      "ac_ids": [
+        "AC-S1-F02-013-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-142"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-013-23",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/ProfileSubmissionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.ProfileSubmissionIT",
+      "method": "eachInvalidFieldIsNamed",
+      "ac_ids": [
+        "AC-S1-F02-013-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-013-24",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/ProfileSubmissionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.ProfileSubmissionIT",
+      "method": "afterApprovalOnlyThePhoneMayChangeAndTheStudentIdNever",
+      "ac_ids": [
+        "AC-S1-F02-013-08"
+      ],
+      "br_ids": [
+        "BR-AUTH-158",
+        "BR-AUTH-159"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-013-25",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/ProfileSubmissionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.ProfileSubmissionIT",
+      "method": "aStaffAccountHasNoStudentProfileToSubmit",
+      "ac_ids": [
+        "AC-S1-F02-013-07"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
@@ -8913,6 +11495,58 @@
         "AC-S1-F01-007-02",
         "AC-S1-F01-007-03",
         "AC-S1-F01-007-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S1-F02-001",
+      "path": "backend/src/main/resources/db/changelog/identity/001-identity-core.xml",
+      "changeset": "identity-001-user-account",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S1-F02-006-04",
+        "AC-S1-F02-010-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S1-F02-002",
+      "path": "backend/src/main/resources/db/changelog/identity/001-identity-core.xml",
+      "changeset": "identity-003-account-role",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S1-F02-006-01",
+        "AC-S1-F02-006-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S1-F02-003",
+      "path": "backend/src/main/resources/db/changelog/identity/002-dms-session.xml",
+      "changeset": "identity-005-dms-session",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S1-F02-003-09"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S1-F02-004",
+      "path": "backend/src/main/resources/db/changelog/identity/003-refresh-token.xml",
+      "changeset": "identity-006-refresh-token",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S1-F02-003-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S1-F02-005",
+      "path": "backend/src/main/resources/db/changelog/student/001-student-profile.xml",
+      "changeset": "student-001-student",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S1-F02-013-03"
       ],
       "br_ids": []
     }
@@ -9250,6 +11884,88 @@
       "evidence": "the job stopped the Docker daemon, checked docker info fails, and passed only because the integration tests failed for lack of Docker",
       "ac_ids": [
         "AC-S1-F01-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DELIVERY-S1-F02-001",
+      "path": ".github/workflows/backend-ci.yml",
+      "kind": "ci-run: green on PR #4",
+      "evidence_url": "https://github.com/phucuwu/DM-HUST/actions/runs/44909791369",
+      "commit": "915352a (built as PR merge commit 66f8a49)",
+      "evidence": "verify (with validate --strict and evidence --strict), docker-unavailable and image-smoke succeeded; every test linked to these ACs PASSED in the run's JUnit XML",
+      "ac_ids": [
+        "AC-S1-F02-001-01",
+        "AC-S1-F02-001-02",
+        "AC-S1-F02-001-03",
+        "AC-S1-F02-001-05",
+        "AC-S1-F02-001-06",
+        "AC-S1-F02-001-07",
+        "AC-S1-F02-002-18",
+        "AC-S1-F02-003-01",
+        "AC-S1-F02-003-02",
+        "AC-S1-F02-003-03",
+        "AC-S1-F02-003-04",
+        "AC-S1-F02-003-05",
+        "AC-S1-F02-003-06",
+        "AC-S1-F02-003-07",
+        "AC-S1-F02-003-08",
+        "AC-S1-F02-003-09",
+        "AC-S1-F02-003-10",
+        "AC-S1-F02-003-11",
+        "AC-S1-F02-003-12",
+        "AC-S1-F02-004-01",
+        "AC-S1-F02-004-02",
+        "AC-S1-F02-004-03",
+        "AC-S1-F02-005-01",
+        "AC-S1-F02-005-03",
+        "AC-S1-F02-005-04",
+        "AC-S1-F02-005-05",
+        "AC-S1-F02-005-06",
+        "AC-S1-F02-005-07",
+        "AC-S1-F02-006-01",
+        "AC-S1-F02-006-02",
+        "AC-S1-F02-006-03",
+        "AC-S1-F02-006-04",
+        "AC-S1-F02-006-05",
+        "AC-S1-F02-008-01",
+        "AC-S1-F02-008-02",
+        "AC-S1-F02-009-01",
+        "AC-S1-F02-009-02",
+        "AC-S1-F02-010-01",
+        "AC-S1-F02-010-02",
+        "AC-S1-F02-010-03",
+        "AC-S1-F02-010-04",
+        "AC-S1-F02-010-05",
+        "AC-S1-F02-010-06",
+        "AC-S1-F02-010-08",
+        "AC-S1-F02-010-09",
+        "AC-S1-F02-010-11",
+        "AC-S1-F02-011-01",
+        "AC-S1-F02-011-02",
+        "AC-S1-F02-011-03",
+        "AC-S1-F02-011-04",
+        "AC-S1-F02-011-05",
+        "AC-S1-F02-011-06",
+        "AC-S1-F02-011-07",
+        "AC-S1-F02-011-08",
+        "AC-S1-F02-011-09",
+        "AC-S1-F02-012-01",
+        "AC-S1-F02-012-02",
+        "AC-S1-F02-012-03",
+        "AC-S1-F02-012-04",
+        "AC-S1-F02-012-05",
+        "AC-S1-F02-013-01",
+        "AC-S1-F02-013-02",
+        "AC-S1-F02-013-03",
+        "AC-S1-F02-013-04",
+        "AC-S1-F02-013-05",
+        "AC-S1-F02-013-06",
+        "AC-S1-F02-013-07",
+        "AC-S1-F02-013-08",
+        "AC-S1-F02-013-09",
+        "AC-S1-F02-013-10",
+        "AC-S1-F02-013-11"
       ],
       "br_ids": []
     }

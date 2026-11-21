@@ -44,6 +44,7 @@ public class ChangePassword {
   private final TransactionTemplate transaction;
   private final Clock clock;
 
+  // TRACE: US-S1-F02-012 AC-S1-F02-012-01 AC-S1-F02-012-02 AC-S1-F02-012-03
   public ChangePassword(
       IdentityQueries identity,
       IdentityStatements statements,

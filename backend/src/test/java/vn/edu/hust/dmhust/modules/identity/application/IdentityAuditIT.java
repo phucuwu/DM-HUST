@@ -46,6 +46,8 @@ class IdentityAuditIT extends PostgresIT {
 
   @Test
   @Tag("AC-S1-F02-009-01")
+  @Tag("BR-AUTH-86")
+  @Tag("BR-AUTH-96")
   void everyIdentityEventIsAuditedOnceWithItsActor() throws Exception {
     TestSessions sessions = new TestSessions(jdbc, signIn, codec);
 
@@ -159,6 +161,8 @@ class IdentityAuditIT extends PostgresIT {
 
   @Test
   @Tag("AC-S1-F02-009-01")
+  @Tag("BR-AUTH-86")
+  @Tag("BR-AUTH-96")
   void bootstrapEventsAreAuditedByBootstrap() {
     String db = SharedPostgres.freshDatabase();
     Map<String, String> props = AppRunner.database(db);

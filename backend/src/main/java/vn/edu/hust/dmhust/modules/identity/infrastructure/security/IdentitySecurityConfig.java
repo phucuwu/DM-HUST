@@ -44,6 +44,7 @@ public class IdentitySecurityConfig {
           new PlatformSecurityContribution.PublicEndpoint(HttpMethod.POST, "/api/auth/refresh"));
 
   @Bean
+  // TRACE: US-S1-F02-003 AC-S1-F02-003-07 AC-S1-F02-003-08
   DmsJwtCodec dmsJwtCodec(
       @Value("${DMS_JWT_SIGNING_KEY:}") String signingKey,
       @Value("${DMS_JWT_PREVIOUS_SIGNING_KEY:}") String previousKey,

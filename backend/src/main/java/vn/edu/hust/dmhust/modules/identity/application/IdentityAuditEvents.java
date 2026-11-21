@@ -33,6 +33,7 @@ public class IdentityAuditEvents {
 
   private final AuditRecorder recorder;
 
+  // TRACE: US-S1-F02-009 AC-S1-F02-009-01 AC-S1-F02-009-02 BR-AUTH-96
   public IdentityAuditEvents(AuditRecorder recorder) {
     this.recorder = recorder;
   }

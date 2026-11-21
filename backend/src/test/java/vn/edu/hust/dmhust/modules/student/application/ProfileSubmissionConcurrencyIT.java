@@ -42,6 +42,7 @@ class ProfileSubmissionConcurrencyIT extends PostgresIT {
 
   @Test
   @Tag("AC-S1-F02-013-03")
+  @Tag("BR-AUTH-142")
   void twoStudentsSubmittingOneStudentIdTogetherGiveOneSuccessAndOneConflict() throws Exception {
     TestSessions sessions = new TestSessions(jdbc, signIn, codec);
     ExecutorService pool = Executors.newFixedThreadPool(2);
@@ -67,6 +68,7 @@ class ProfileSubmissionConcurrencyIT extends PostgresIT {
 
   @Test
   @Tag("AC-S1-F02-013-03")
+  @Tag("BR-AUTH-142")
   void oneStudentSubmittingTwiceTogetherEndsWithOneRowAtTheHigherVersion() throws Exception {
     TestSessions sessions = new TestSessions(jdbc, signIn, codec);
     ExecutorService pool = Executors.newFixedThreadPool(2);

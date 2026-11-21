@@ -19,6 +19,7 @@ public final class LoginRequest extends StrictRequest {
       requiredMode = Schema.RequiredMode.REQUIRED)
   private String password;
 
+  // TRACE: US-S1-F02-011 AC-S1-F02-011-01
   public String email() {
     return email;
   }

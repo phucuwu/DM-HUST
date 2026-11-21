@@ -90,6 +90,10 @@ class RegistrationWebTest {
   @Test
   @Tag("AC-S1-F02-010-01")
   @Tag("AC-S1-F02-010-09")
+  @Tag("BR-AUTH-58")
+  @Tag("BR-AUTH-61")
+  @Tag("BR-AUTH-93")
+  @Tag("BR-AUTH-96")
   void aValidRegistrationIs201WithAnAccountSummaryAndNoSession() throws Exception {
     MockHttpServletResponse response =
         mvc.perform(
@@ -123,6 +127,7 @@ class RegistrationWebTest {
 
   @Test
   @Tag("AC-S1-F02-010-05")
+  @Tag("BR-AUTH-141")
   void aMissingOrMalformedEmailOrAMissingPasswordIsValidationFailed() throws Exception {
     for (String request :
         List.of(
@@ -156,6 +161,8 @@ class RegistrationWebTest {
 
   @Test
   @Tag("AC-S1-F02-010-04")
+  @Tag("BR-AUTH-58")
+  @Tag("BR-AUTH-60")
   void aRequestThatSetsClassificationRolesOrStatusIsRefused() throws Exception {
     for (String forged :
         List.of(

@@ -43,6 +43,7 @@ public final class PreApprovalAllowlistFilter extends OncePerRequestFilter {
   private final Set<String> publicOperations;
 
   /** {@code gate} may be null: then no Student passes beyond the allowlist. */
+  // TRACE: US-S1-F02-013 AC-S1-F02-013-01
   public PreApprovalAllowlistFilter(StudentAccessGate gate, ObjectMapper mapper) {
     this(gate, mapper, Set.of());
   }
@@ -60,6 +61,7 @@ public final class PreApprovalAllowlistFilter extends OncePerRequestFilter {
   }
 
   @Override
+  // TRACE: US-S1-F02-013 AC-S1-F02-013-10
   protected void doFilterInternal(
       HttpServletRequest request, HttpServletResponse response, FilterChain chain)
       throws ServletException, IOException {

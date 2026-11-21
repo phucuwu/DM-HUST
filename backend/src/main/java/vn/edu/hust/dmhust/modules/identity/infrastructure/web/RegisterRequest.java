@@ -24,6 +24,7 @@ public final class RegisterRequest extends StrictRequest {
       requiredMode = Schema.RequiredMode.REQUIRED)
   private String password;
 
+  // TRACE: US-S1-F02-010 AC-S1-F02-010-04
   public String email() {
     return email;
   }

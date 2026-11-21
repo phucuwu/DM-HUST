@@ -22,6 +22,7 @@ public class CorsPolicyConfiguration {
       List.of("Content-Type", "X-XSRF-TOKEN", "X-Background-Request");
 
   @Bean
+  // TRACE: US-S1-F02-003 AC-S1-F02-003-08
   CorsConfigurationSource corsConfigurationSource(
       @Value("${dms.cors.allowed-origins:}") String allowedOrigins) {
     List<String> origins =

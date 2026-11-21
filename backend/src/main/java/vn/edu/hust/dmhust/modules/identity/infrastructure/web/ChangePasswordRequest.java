@@ -4,7 +4,6 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /** The body of {@code changePassword} ({@code additionalProperties: false}). */
-// TRACE: US-S1-F02-012 AC-S1-F02-012-01
 @Schema(
     name = "ChangePasswordRequest",
     additionalProperties = Schema.AdditionalPropertiesValue.FALSE)
@@ -25,6 +24,7 @@ public final class ChangePasswordRequest extends StrictRequest {
       requiredMode = Schema.RequiredMode.REQUIRED)
   private String newPassword;
 
+  // TRACE: US-S1-F02-012 AC-S1-F02-012-01
   String currentPassword() {
     return currentPassword;
   }

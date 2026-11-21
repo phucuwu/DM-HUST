@@ -18,6 +18,7 @@ public final class EnvelopeAuthenticationEntryPoint implements AuthenticationEnt
   }
 
   @Override
+  // TRACE: US-S1-F02-005 AC-S1-F02-005-07
   public void commence(
       HttpServletRequest request, HttpServletResponse response, AuthenticationException exception)
       throws IOException {

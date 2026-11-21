@@ -35,6 +35,7 @@ public final class ForcedPasswordChangeFilter extends OncePerRequestFilter {
    * {@code publicOperations} ({@code METHOD path}) are the public endpoints; {@code [ENG]} they
    * pass, as for the pre-approval gate, because they do not act as the signed-in account.
    */
+  // TRACE: US-S1-F02-011 AC-S1-F02-011-07
   public ForcedPasswordChangeFilter(ObjectMapper mapper, Set<String> publicOperations) {
     this.mapper = mapper;
     this.publicOperations = Set.copyOf(publicOperations);

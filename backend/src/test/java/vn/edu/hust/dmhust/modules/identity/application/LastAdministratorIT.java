@@ -52,6 +52,8 @@ class LastAdministratorIT {
 
   @Test
   @Tag("AC-S1-F02-008-01")
+  @Tag("BR-AUTH-63")
+  @Tag("BR-AUTH-64")
   void theOnlyActiveAdministratorCannotBeDeactivatedEvenByItself() {
     retireEveryAdministrator();
     UUID admin = administrator();
@@ -86,6 +88,8 @@ class LastAdministratorIT {
 
   @Test
   @Tag("AC-S1-F02-008-01")
+  @Tag("BR-AUTH-63")
+  @Tag("BR-AUTH-64")
   void anotherAccountIsDeactivatedWithItsSessions() {
     retireEveryAdministrator();
     UUID admin = administrator();
@@ -109,6 +113,9 @@ class LastAdministratorIT {
 
   @Test
   @Tag("AC-S1-F02-008-02")
+  @Tag("BR-AUTH-63")
+  @Tag("BR-AUTH-64")
+  @Tag("BR-AUTH-67")
   void twoAdministratorsDeactivatingEachOtherTogetherLeaveOne() throws Exception {
     ExecutorService pool = Executors.newFixedThreadPool(2);
     try {

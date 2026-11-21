@@ -94,6 +94,7 @@ class ProfileSubmissionIT extends PostgresIT {
 
   @Test
   @Tag("AC-S1-F02-013-03")
+  @Tag("BR-AUTH-142")
   void aStudentIdHeldByAPendingOrApprovedProfileIsTakenButNotByARejectedOne() throws Exception {
     Session holder = sessions.student("holder");
     String id = uniqueStudentId();
@@ -162,6 +163,8 @@ class ProfileSubmissionIT extends PostgresIT {
 
   @Test
   @Tag("AC-S1-F02-013-08")
+  @Tag("BR-AUTH-158")
+  @Tag("BR-AUTH-159")
   void afterApprovalOnlyThePhoneMayChangeAndTheStudentIdNever() throws Exception {
     Session student = sessions.student("approved");
     Session manager = sessions.staff("manager", RoleCode.HOUSING_MANAGER);

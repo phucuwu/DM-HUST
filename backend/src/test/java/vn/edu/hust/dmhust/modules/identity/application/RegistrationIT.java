@@ -31,6 +31,10 @@ class RegistrationIT extends PostgresIT {
 
   @Test
   @Tag("AC-S1-F02-010-02")
+  @Tag("BR-AUTH-143")
+  @Tag("BR-AUTH-144")
+  @Tag("BR-AUTH-145")
+  @Tag("BR-AUTH-146")
   void anEmailDifferingOnlyInCaseAndSpacesFromAnInactiveAccountIsRefusedAndNothingChanges()
       throws Exception {
     String local = "dup" + UUID.randomUUID().toString().substring(0, 8);
@@ -59,6 +63,10 @@ class RegistrationIT extends PostgresIT {
 
   @Test
   @Tag("AC-S1-F02-010-01")
+  @Tag("BR-AUTH-58")
+  @Tag("BR-AUTH-61")
+  @Tag("BR-AUTH-93")
+  @Tag("BR-AUTH-96")
   void aNewAccountIsAnActiveStudentWithOnlyTheStudentRoleAndAnArgon2Hash() throws Exception {
     String email = "fresh-" + UUID.randomUUID() + "@example.com";
     MockHttpServletResponse response = register("  " + email + " ", PASSWORD).getResponse();
@@ -86,6 +94,10 @@ class RegistrationIT extends PostgresIT {
 
   @Test
   @Tag("AC-S1-F02-010-01")
+  @Tag("BR-AUTH-58")
+  @Tag("BR-AUTH-61")
+  @Tag("BR-AUTH-93")
+  @Tag("BR-AUTH-96")
   void aRegistrationWritesOneAccountRegisteredAuditRowBySystemWithoutSecrets() throws Exception {
     String email = "audited-" + UUID.randomUUID() + "@example.com";
     UUID id = accountId(register(email, PASSWORD).getResponse());

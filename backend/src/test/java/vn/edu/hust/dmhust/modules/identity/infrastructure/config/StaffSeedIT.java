@@ -59,6 +59,9 @@ class StaffSeedIT {
 
   @Test
   @Tag("AC-S1-F02-004-03")
+  @Tag("BR-AUTH-30")
+  @Tag("BR-AUTH-51")
+  @Tag("BR-AUTH-59")
   void aRestartWithTheSameEmailButOtherSettingsChangesNothing() {
     String db = SharedPostgres.freshDatabase();
     String manager = IdentityFixtures.email("seed-hm");

@@ -49,6 +49,7 @@ public class SubmitProfile {
   private final TransactionTemplate transaction;
   private final Clock clock;
 
+  // TRACE: US-S1-F02-013 AC-S1-F02-013-02 AC-S1-F02-013-03 AC-S1-F02-013-08 BR-AUTH-142 BR-AUTH-158
   public SubmitProfile(
       IdentityQueries identity,
       AccountDirectory directory,
