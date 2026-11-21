@@ -36,6 +36,16 @@ jobs:
             backend/target/surefire-reports/
             backend/target/failsafe-reports/
           if-no-files-found: warn
+      # Constitution G8: strict validation and strict evidence gate the build before any JAR is kept.
+      - name: Validate the traceability registry strictly
+        working-directory: .
+        run: python3 tools/traceability/traceability/trace.py validate --source-prefix backend/docs/ --strict
+      - name: Check passing test evidence strictly
+        working-directory: .
+        run: >-
+          python3 tools/traceability/traceability/trace.py evidence --source-prefix backend/docs/ --strict
+          --reports backend/target/surefire-reports backend/target/failsafe-reports
+          --commit "${{ github.sha }}" --out backend/target/traceability
       - name: Keep the application JAR
         if: success()
         uses: actions/upload-artifact@v4
@@ -43,9 +53,6 @@ jobs:
           name: app-${{ github.sha }}
           path: backend/target/dms-backend-*.jar
           if-no-files-found: error
-      - name: Validate the traceability registry
-        working-directory: .
-        run: python3 tools/traceability/traceability/trace.py --source-prefix backend/docs/ validate
 
   docker-unavailable:
     runs-on: ubuntu-latest

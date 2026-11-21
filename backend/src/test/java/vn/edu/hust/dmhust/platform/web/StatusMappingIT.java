@@ -69,6 +69,21 @@ class StatusMappingIT extends PostgresIT {
 
   @Test
   @Tag("AC-S1-F01-003-03")
+  void anInvalidMethodParameterIsAValidationFailure() throws Exception {
+    JsonNode error = expect(asUser(get(ITEMS + "/positive?quantity=-1")), 400, "VALIDATION_FAILED");
+    assertThat(error.get("error").get("details").get(0).get("field").asText())
+        .isEqualTo("quantity");
+  }
+
+  @Test
+  @Tag("AC-S1-F01-003-03")
+  void aBrokenReturnValueContractIsAServerError() throws Exception {
+    JsonNode error = expect(asUser(get(ITEMS + "/broken-contract")), 500, "INTERNAL_ERROR");
+    assertThat(error.get("error").get("details")).isEmpty();
+  }
+
+  @Test
+  @Tag("AC-S1-F01-003-03")
   void unauthenticatedIs401() throws Exception {
     expect(get(ITEMS), 401, "AUTH_REQUIRED");
   }

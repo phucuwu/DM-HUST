@@ -2,6 +2,8 @@ package vn.edu.hust.fixtures;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -84,5 +86,20 @@ public class FixtureItemController {
   @PostMapping("/unprocessable")
   public ApiResponse<Void> unprocessable() {
     throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "fixture 422");
+  }
+
+  /**
+   * Validates a parameter through Spring's method validation; a bad value is the caller's fault.
+   */
+  @GetMapping("/positive")
+  public ApiResponse<Integer> positive(@RequestParam @Positive int quantity) {
+    return ApiResponse.ok(quantity);
+  }
+
+  /** Breaks its own return-value constraint; that is a server bug, never the caller's fault. */
+  @NotNull
+  @GetMapping("/broken-contract")
+  public ApiResponse<Void> brokenContract() {
+    return null;
   }
 }
