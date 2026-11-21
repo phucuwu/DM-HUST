@@ -11,5 +11,8 @@
   <!-- Business modules after platform: identity before student, whose table references it. -->
   <includeAll path="identity/" relativeToChangelogFile="true" errorIfMissingOrEmpty="true"/>
   <includeAll path="student/" relativeToChangelogFile="true" errorIfMissingOrEmpty="true"/>
+  <!-- S1-F04: housing references user_account; accommodation references room and student. -->
+  <includeAll path="housing/" relativeToChangelogFile="true" errorIfMissingOrEmpty="true"/>
+  <includeAll path="accommodation/" relativeToChangelogFile="true" errorIfMissingOrEmpty="true"/>
 
 </databaseChangeLog>

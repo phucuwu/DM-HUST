@@ -71,27 +71,27 @@ description: "Task list for S1-F04: dormitory room and room-type catalog"
 
 ### Schema re-check and tests first
 
-- [ ] T008 Before writing any changeset, append one G6 entry per changeset to `backend/docs/reviews/sprint1/04-design-gate.md` §6. Each entry re-checks the table definitions in `specs/004-housing/data-model.md` §2 against ERD v1 revision 3.1 §5, §7 and §11, Room v0.4, and DEC §2.9–§2.10, and records any mismatch. (Constitution V; gate G6)
-- [ ] T009 [P] [DB] Write the failing `housing/infrastructure/persistence/BuildingSchemaIT.java` (test path):
+- [X] T008 Before writing any changeset, append one G6 entry per changeset to `backend/docs/reviews/sprint1/04-design-gate.md` §6. Each entry re-checks the table definitions in `specs/004-housing/data-model.md` §2 against ERD v1 revision 3.1 §5, §7 and §11, Room v0.4, and DEC §2.9–§2.10, and records any mismatch. (Constitution V; gate G6)
+- [X] T009 [P] [DB] Write the failing `housing/infrastructure/persistence/BuildingSchemaIT.java` (test path):
   - two codes differing only in case are refused by `uq_building_code_active` while both are non-deleted, and accepted once one is soft-deleted;
   - `floor_count` 0 is refused;
   - `is_deleted = true` with `deleted_at` null is refused.
 
   Tags: `AC-S1-F04-001-01`, `AC-S1-F04-001-04`.
-- [ ] T010 [P] [DB] Write the failing `housing/infrastructure/persistence/RoomTypeSchemaIT.java` (test path):
+- [X] T010 [P] [DB] Write the failing `housing/infrastructure/persistence/RoomTypeSchemaIT.java` (test path):
   - `lower(name)` is unique over all rows;
   - `bed_capacity` 0 and `monthly_rent` 0 are refused;
   - duplicate (`room_type_id`, `version_number`) and duplicate (`room_type_id`, `effective_from`) are refused.
 
   Tags: `AC-S1-F04-002-02` + `BR-RT-25`; `AC-S1-F04-002-03` + `BR-RT-02`, `BR-RT-11`, `BR-RT-26`.
-- [ ] T011 [P] [DB] Write the failing `housing/infrastructure/persistence/RoomSchemaIT.java` (test path):
+- [X] T011 [P] [DB] Write the failing `housing/infrastructure/persistence/RoomSchemaIT.java` (test path):
   - the floor CHECK refuses `'0'`, `'01'` and `'Hầm'`;
   - `uq_room_building_number` refuses `a101` next to `A101` in the same building and accepts it in another building;
   - the composite FK refuses an association whose capacity version belongs to another type;
   - `information_schema.columns` for `room` contains no column named like `%capacity%`, `%bed%` or `%rent%`.
 
   Tags: `AC-S1-F04-006-02` + `BR-RM-03`; `AC-S1-F04-006-03` + `BR-RM-03`; `AC-S1-F04-006-06` + `BR-RM-02`; `AC-S1-F04-006-08` + `BR-RM-39`, `BR-RT-09`, `BR-RT-11`.
-- [ ] T012 [P] [DB] Write the failing `backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/persistence/RoomAssignmentSchemaIT.java`:
+- [X] T012 [P] [DB] Write the failing `backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/persistence/RoomAssignmentSchemaIT.java`:
   - status values outside `('ALLOCATED','CHECKED_IN','CHECKED_OUT','CANCELLED')` are refused;
   - `expected_end_date < start_date` is refused;
   - the FKs to `room` and `student(account_id)` are enforced.
@@ -100,7 +100,7 @@ description: "Task list for S1-F04: dormitory room and room-type catalog"
 
 ### Changesets (append-only; include each from `db.changelog-master.xml` after the S1-F02 changesets)
 
-- [ ] T013 [DB] Create `changelog/housing/001-building.xml`, changeset `housing-001-building`, table `building`. Columns exactly as data-model.md §2:
+- [X] T013 [DB] Create `changelog/housing/001-building.xml`, changeset `housing-001-building`, table `building`. Columns exactly as data-model.md §2:
   - `id` uuid PK;
   - `code` varchar(20) NOT NULL, with `uq_building_code_active` = "unique `lower(code)` WHERE `is_deleted = false`";
   - `address` varchar(500) NOT NULL;
@@ -111,18 +111,18 @@ description: "Task list for S1-F04: dormitory room and room-type catalog"
   - common columns `created_at`, `updated_at` timestamptz NOT NULL; `created_by`, `updated_by` uuid NULL FK `user_account(id)`; `version` bigint NOT NULL DEFAULT 0.
 
   T009 must then pass.
-- [ ] T014 [DB] Create `changelog/housing/002-room-type.xml`, changeset `housing-002-room-type`, with three tables.
+- [X] T014 [DB] Create `changelog/housing/002-room-type.xml`, changeset `housing-002-room-type`, with three tables.
   - `room_type`: `id` uuid PK; `name` varchar(200) NOT NULL with `uq_room_type_name` = "unique `lower(name)` over all rows"; `description` text NULL; `status` varchar(10) NOT NULL CHECK "`IN ('ACTIVE','INACTIVE')`"; common columns.
   - `room_type_capacity_version`: `id` uuid PK; `room_type_id` uuid NOT NULL FK `room_type`; `version_number` int NOT NULL CHECK "`> 0`", unique (`room_type_id`, `version_number`); `bed_capacity` int NOT NULL CHECK "`> 0`"; unique (`id`, `room_type_id`); `created_at`, `created_by` only.
   - `room_type_rent_price`: `id` uuid PK; `room_type_id` uuid NOT NULL FK `room_type`; `monthly_rent` bigint NOT NULL CHECK "`> 0`"; `effective_from` date NOT NULL; unique (`room_type_id`, `effective_from`); `created_at`, `created_by` only.
 
   T010 must then pass.
-- [ ] T015 [DB] Create `changelog/housing/003-room.xml`, changeset `housing-003-room`, with two tables.
+- [X] T015 [DB] Create `changelog/housing/003-room.xml`, changeset `housing-003-room`, with two tables.
   - `room`: `id` uuid PK; `building_id` uuid NOT NULL FK `building`; `floor` varchar(20) NOT NULL CHECK "`floor ~ '^[1-9][0-9]*$'`"; `room_number` varchar(20) NOT NULL with `uq_room_building_number` = "unique (`building_id`, `lower(room_number)`)"; `status` varchar(20) NOT NULL CHECK "`IN ('AVAILABLE','UNDER_MAINTENANCE','INACTIVE')`"; common columns; **no capacity, bed-count or rent column**.
   - `room_type_association`: `id` uuid PK; `room_id` uuid NOT NULL FK `room`; `room_type_id` uuid NOT NULL; `capacity_version_id` uuid NOT NULL; composite FK (`capacity_version_id`, `room_type_id`) → `room_type_capacity_version` (`id`, `room_type_id`); `effective_from` date NOT NULL; unique (`room_id`, `effective_from`); `created_at`, `created_by` only.
 
   T011 must then pass.
-- [ ] T016 [DB] Create `changelog/accommodation/001-room-assignment.xml`, changeset `accommodation-001-room-assignment`, table `room_assignment`:
+- [X] T016 [DB] Create `changelog/accommodation/001-room-assignment.xml`, changeset `accommodation-001-room-assignment`, table `room_assignment`:
   - `id` uuid PK; `room_id` uuid NOT NULL FK `room`; `student_account_id` uuid NOT NULL FK `student(account_id)`;
   - `status` varchar(20) NOT NULL CHECK "`IN ('ALLOCATED','CHECKED_IN','CHECKED_OUT','CANCELLED')`";
   - `start_date` date NOT NULL; `expected_end_date` date NULL with CHECK "`expected_end_date IS NULL OR expected_end_date >= start_date`";

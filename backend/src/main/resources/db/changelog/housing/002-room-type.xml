@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TRACE: US-S1-F04-002 AC-S1-F04-002-01 AC-S1-F04-002-02 AC-S1-F04-002-03 AC-S1-F04-004-01
+  room_type with its immutable capacity versions and effective-dated rents: ERD v1 revision 3.1
+  §5, §7; specs/004-housing/data-model.md §2. Written together in one transaction (PR-RT-02).
+  G6 re-check recorded in backend/docs/reviews/sprint1/04-design-gate.md before this changeset.
+  Append only: never edit this file once applied; add a new changeset.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="housing-002-room-type" author="dms-housing">
+    <createTable tableName="room_type">
+      <column name="id" type="uuid">
+        <constraints primaryKey="true" primaryKeyName="pk_room_type" nullable="false"/>
+      </column>
+      <column name="name" type="varchar(200)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="description" type="text"/>
+      <column name="status" type="varchar(10)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="created_at" type="timestamptz">
+        <constraints nullable="false"/>
+      </column>
+      <column name="created_by" type="uuid"/>
+      <column name="updated_at" type="timestamptz">
+        <constraints nullable="false"/>
+      </column>
+      <column name="updated_by" type="uuid"/>
+      <column name="version" type="bigint" defaultValueNumeric="0">
+        <constraints nullable="false"/>
+      </column>
+    </createTable>
+    <createTable tableName="room_type_capacity_version">
+      <column name="id" type="uuid">
+        <constraints primaryKey="true" primaryKeyName="pk_room_type_capacity_version"
+            nullable="false"/>
+      </column>
+      <column name="room_type_id" type="uuid">
+        <constraints nullable="false"/>
+      </column>
+      <column name="version_number" type="int">
+        <constraints nullable="false"/>
+      </column>
+      <column name="bed_capacity" type="int">
+        <constraints nullable="false"/>
+      </column>
+      <column name="created_at" type="timestamptz">
+        <constraints nullable="false"/>
+      </column>
+      <column name="created_by" type="uuid"/>
+    </createTable>
+    <createTable tableName="room_type_rent_price">
+      <column name="id" type="uuid">
+        <constraints primaryKey="true" primaryKeyName="pk_room_type_rent_price" nullable="false"/>
+      </column>
+      <column name="room_type_id" type="uuid">
+        <constraints nullable="false"/>
+      </column>
+      <column name="monthly_rent" type="bigint">
+        <constraints nullable="false"/>
+      </column>
+      <column name="effective_from" type="date">
+        <constraints nullable="false"/>
+      </column>
+      <column name="created_at" type="timestamptz">
+        <constraints nullable="false"/>
+      </column>
+      <column name="created_by" type="uuid"/>
+    </createTable>
+    <sql>
+      CREATE UNIQUE INDEX uq_room_type_name ON room_type (lower(name));
+      ALTER TABLE room_type ADD CONSTRAINT ck_room_type_status
+        CHECK (status IN ('ACTIVE', 'INACTIVE'));
+      ALTER TABLE room_type ADD CONSTRAINT fk_room_type_created_by
+        FOREIGN KEY (created_by) REFERENCES user_account (id);
+      ALTER TABLE room_type ADD CONSTRAINT fk_room_type_updated_by
+        FOREIGN KEY (updated_by) REFERENCES user_account (id);
+
+      ALTER TABLE room_type_capacity_version ADD CONSTRAINT fk_capacity_version_room_type
+        FOREIGN KEY (room_type_id) REFERENCES room_type (id);
+      ALTER TABLE room_type_capacity_version ADD CONSTRAINT uq_capacity_version_number
+        UNIQUE (room_type_id, version_number);
+      ALTER TABLE room_type_capacity_version ADD CONSTRAINT uq_capacity_version_id_type
+        UNIQUE (id, room_type_id);
+      ALTER TABLE room_type_capacity_version ADD CONSTRAINT ck_capacity_version_number
+        CHECK (version_number &gt; 0);
+      ALTER TABLE room_type_capacity_version ADD CONSTRAINT ck_capacity_version_bed_capacity
+        CHECK (bed_capacity &gt; 0);
+      ALTER TABLE room_type_capacity_version ADD CONSTRAINT fk_capacity_version_created_by
+        FOREIGN KEY (created_by) REFERENCES user_account (id);
+
+      ALTER TABLE room_type_rent_price ADD CONSTRAINT fk_rent_price_room_type
+        FOREIGN KEY (room_type_id) REFERENCES room_type (id);
+      ALTER TABLE room_type_rent_price ADD CONSTRAINT uq_rent_price_effective_from
+        UNIQUE (room_type_id, effective_from);
+      ALTER TABLE room_type_rent_price ADD CONSTRAINT ck_rent_price_monthly_rent
+        CHECK (monthly_rent &gt; 0);
+      ALTER TABLE room_type_rent_price ADD CONSTRAINT fk_rent_price_created_by
+        FOREIGN KEY (created_by) REFERENCES user_account (id);
+    </sql>
+  </changeSet>
+
+</databaseChangeLog>
