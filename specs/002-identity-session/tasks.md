@@ -343,20 +343,20 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
 
 ### Tests for User Story 3 ⚠️
 
-- [ ] T047 [P] [US3] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/SessionExpiryIT.java` with a settable `Clock`:
+- [X] T047 [P] [US3] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/SessionExpiryIT.java` with a settable `Clock`:
   - activity at T; a request at T+29:59 is accepted; with no activity, a request at T+30:01 gets 401, and the session stays dead at every later time [AC-S1-F02-003-01; BR-AUTH-16, 18, 19, 20, 75];
   - only `X-Background-Request: true` calls for 30 minutes, then the session expires [AC-S1-F02-003-02; BR-AUTH-17];
   - two sessions with independent timers [AC-S1-F02-003-03; BR-AUTH-21, 22, 24];
   - activity every 29 minutes for 12 simulated hours keeps the session valid [AC-S1-F02-003-12; BR-AUTH-17].
-- [ ] T048 [P] [US3] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/LogoutIT.java`:
+- [X] T048 [P] [US3] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/LogoutIT.java`:
   - logout of A gives 204; A's still-unexpired access cookie is then 401; B works; account and roles are unchanged; no outbound call [AC-S1-F02-003-04, 003-09; BR-AUTH-12, 13, 14, 15, 23];
   - with the revocation update forced to fail, the response is not 204 [AC-S1-F02-003-10];
   - logout or a call with an expired or revoked session gives 401, and the session is never restored [AC-S1-F02-003-11; BR-AUTH-14, 19].
-- [ ] T049 [P] [US3] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/CsrfCorsWebTest.java`:
+- [X] T049 [P] [US3] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/CsrfCorsWebTest.java`:
   - POST, PUT, PATCH and DELETE without a valid `X-XSRF-TOKEN` get 403 `CSRF_INVALID`, including login and register [AC-S1-F02-003-07];
   - an allowed origin receives `Access-Control-Allow-Origin` with that origin and credentials true; another origin receives none; no response ever carries `*` [AC-S1-F02-003-08].
-- [ ] T050 [P] [US3] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/RevocationVsTouchConcurrencyIT.java`: a latch interleaves an activity touch with an account-wide revoke 100 times; the session always ends revoked. Tags: AC-S1-F02-003-06; BR-AUTH-14, 26.
-- [ ] T051 [P] [US3] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/RefreshIT.java`:
+- [X] T050 [P] [US3] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/RevocationVsTouchConcurrencyIT.java`: a latch interleaves an activity touch with an account-wide revoke 100 times; the session always ends revoked. Tags: AC-S1-F02-003-06; BR-AUTH-14, 26.
+- [X] T051 [P] [US3] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/RefreshIT.java`:
   - a rotated refresh token presented again is rejected and the whole session is revoked;
   - refresh on a revoked, idle or Inactive-account session gives 401 and no new cookie;
   - two parallel refreshes with one token: at most one succeeds;
@@ -365,12 +365,21 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
 
 ### Implementation for User Story 3
 
-- [ ] T052 [US3] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/Logout.java`: a conditional update setting `revoked_at` and `revocation_reason=LOGOUT` where `id = sid AND revoked_at IS NULL`, and `refresh_token.revoked_at` for the session's unrotated tokens; throw when no row is updated because of an error. Expose `POST /api/auth/logout` in `AuthController.java`, returning 204 and expiring both cookies. Marker: `// TRACE: US-S1-F02-003 AC-S1-F02-003-04 AC-S1-F02-003-09 BR-AUTH-12 BR-AUTH-23`.
-- [ ] T053 [US3] Implement `GET /api/auth/csrf` (204, sets `XSRF-TOKEN`) in `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/AuthController.java`.
-- [ ] T054 [US3] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/RefreshCredential.java` and `POST /api/auth/refresh` in `AuthController.java`:
+- [X] T052 [US3] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/Logout.java`: a conditional update setting `revoked_at` and `revocation_reason=LOGOUT` where `id = sid AND revoked_at IS NULL`, and `refresh_token.revoked_at` for the session's unrotated tokens; throw when no row is updated because of an error. Expose `POST /api/auth/logout` in `AuthController.java`, returning 204 and expiring both cookies. Marker: `// TRACE: US-S1-F02-003 AC-S1-F02-003-04 AC-S1-F02-003-09 BR-AUTH-12 BR-AUTH-23`.
+- [X] T053 [US3] Implement `GET /api/auth/csrf` (204, sets `XSRF-TOKEN`) in `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/AuthController.java`.
+- [X] T054 [US3] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/RefreshCredential.java` and `POST /api/auth/refresh` in `AuthController.java`:
   - session checks first;
   - then a conditional rotation `WHERE token_hash = :h AND rotated_at IS NULL AND revoked_at IS NULL`; zero rows means revoking the session with `REFRESH_REUSE`;
   - no activity touch.
+
+> **T047 to T054 (2026-11-21).** `SessionExpiryIT` (4), `LogoutIT` (3), `CsrfCorsWebTest` (3), `RevocationVsTouchConcurrencyIT` (1: 100 runs), `RefreshIT` (4: the parallel case runs 20 times).
+>
+> - `SessionExpiryIT` mints a fresh access token for the session at each simulated time (the token lives 10 minutes), so only the 30-minute session rule is under test.
+> - Logout: `IdentityStatements.revokeSession` revokes one session and its unrotated refresh tokens in one statement; a failure propagates as 500 and no cookie is cleared (`LogoutIT` forces it with a spy). "No outbound call" holds by construction: identity has no HTTP client.
+> - Refresh: the token's session is checked first (live, recent, Active account), then one statement rotates it; that statement now repeats the idle and Active checks itself. A live session whose token cannot be rotated was reused: the session is revoked `REFRESH_REUSE` and `SESSIONS_REVOKED` is audited (actor `SYSTEM`). Of two parallel refreshes with one token, at most one succeeds (the other then revokes the session as a reuse).
+> - **Found while testing:** the access cookie (`Path=/api`) also reaches `/api/auth/refresh`, so the session filter would have counted every refresh as activity. A refresh is now checked like a background request (peek, no touch); `RefreshIT` sends a valid access cookie along and checks `last_activity_at` is unchanged.
+> - **Found while testing `[ENG]`:** a waiting student who still held an access cookie got 403 `PROFILE_NOT_APPROVED` on refresh (and would on login and register). The four public endpoints (csrf, register, login, refresh) now pass both the pre-approval and the forced-change gates: they do not act as the signed-in account.
+> - `getCsrfToken` loads the deferred token so `CookieCsrfTokenRepository` writes `XSRF-TOKEN` (readable, `Path=/`).
 
 **Checkpoint**: MVP security loop done: register, sign in, use, expire, log out.
 

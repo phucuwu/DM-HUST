@@ -57,13 +57,19 @@ public class IdentityStatements {
       SELECT count(*) FROM revoked
       """;
 
+  /**
+   * SD-03: rotates only an unrotated, unrevoked token whose session is live, not idle and of an
+   * Active account, all in one statement.
+   */
   private static final String ROTATE_REFRESH =
       """
       WITH old AS (
         UPDATE refresh_token t SET rotated_at = :now
-        FROM dms_session s
+        FROM dms_session s JOIN user_account a ON a.id = s.account_id
         WHERE t.token_hash = :oldHash AND t.rotated_at IS NULL AND t.revoked_at IS NULL
           AND s.id = t.session_id AND s.revoked_at IS NULL
+          AND s.last_activity_at > CAST(:now AS timestamptz) - make_interval(secs => :idleSeconds)
+          AND a.is_active
         RETURNING t.session_id
       )
       INSERT INTO refresh_token (id, session_id, token_hash, issued_at)
@@ -190,7 +196,8 @@ public class IdentityStatements {
             .addValue("oldHash", oldHash)
             .addValue("newHash", newHash)
             .addValue("newId", UUID.randomUUID())
-            .addValue("now", at(now));
+            .addValue("now", at(now))
+            .addValue("idleSeconds", SessionRules.IDLE_TIMEOUT.toSeconds());
     List<UUID> sessions =
         jdbc.query(ROTATE_REFRESH, params, (rs, i) -> rs.getObject("session_id", UUID.class));
     return sessions.stream().findFirst();
@@ -204,6 +211,51 @@ public class IdentityStatements {
             Map.of("hash", tokenHash),
             (rs, i) -> rs.getObject("session_id", UUID.class));
     return sessions.stream().findFirst();
+  }
+
+  /** One session and its unrotated refresh tokens (logout, refresh reuse). */
+  private static final String REVOKE_SESSION =
+      """
+      WITH revoked AS (
+        UPDATE dms_session SET revoked_at = :now, revocation_reason = :reason
+        WHERE id = :sid AND revoked_at IS NULL
+        RETURNING id
+      ), tokens AS (
+        UPDATE refresh_token SET revoked_at = :now
+        WHERE session_id IN (SELECT id FROM revoked) AND rotated_at IS NULL AND revoked_at IS NULL
+      )
+      SELECT count(*) FROM revoked
+      """;
+
+  /**
+   * Revokes one session, if it is not revoked yet, with its unrotated refresh tokens.
+   *
+   * @return 1 when this call revoked it, 0 when it was already revoked or does not exist
+   */
+  public int revokeSession(UUID sessionId, String reason, Instant now) {
+    MapSqlParameterSource params =
+        new MapSqlParameterSource()
+            .addValue("sid", sessionId)
+            .addValue("reason", reason)
+            .addValue("now", at(now));
+    Integer count = jdbc.queryForObject(REVOKE_SESSION, params, Integer.class);
+    return count == null ? 0 : count;
+  }
+
+  /** The session and account a refresh token was issued for. */
+  public record RefreshOwner(UUID sessionId, UUID accountId) {}
+
+  public Optional<RefreshOwner> refreshOwner(String tokenHash) {
+    return jdbc
+        .query(
+            "SELECT t.session_id, s.account_id FROM refresh_token t"
+                + " JOIN dms_session s ON s.id = t.session_id WHERE t.token_hash = :hash",
+            Map.of("hash", tokenHash),
+            (rs, i) ->
+                new RefreshOwner(
+                    rs.getObject("session_id", UUID.class), rs.getObject("account_id", UUID.class)))
+        .stream()
+        .findFirst();
   }
 
   /** What a sign-in re-reads under a share lock before it opens a session. */

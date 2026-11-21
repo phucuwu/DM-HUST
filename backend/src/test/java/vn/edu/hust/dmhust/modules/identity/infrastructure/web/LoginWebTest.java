@@ -32,6 +32,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.transaction.PlatformTransactionManager;
 import vn.edu.hust.dmhust.modules.identity.application.DescribeAccount;
+import vn.edu.hust.dmhust.modules.identity.application.Logout;
+import vn.edu.hust.dmhust.modules.identity.application.RefreshCredential;
 import vn.edu.hust.dmhust.modules.identity.application.RegisterStudent;
 import vn.edu.hust.dmhust.modules.identity.application.SessionGuard;
 import vn.edu.hust.dmhust.modules.identity.application.SignIn;
@@ -46,6 +48,7 @@ import vn.edu.hust.dmhust.modules.identity.infrastructure.security.AuthCookies;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.IdentitySecurityConfig;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.PasswordHashingConfig;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.RegistrationConfig;
+import vn.edu.hust.dmhust.modules.identity.infrastructure.security.SecurityContextIdentityQueries;
 import vn.edu.hust.dmhust.platform.audit.AuditRecorder;
 import vn.edu.hust.dmhust.platform.security.PlatformSecurityConfig;
 import vn.edu.hust.dmhust.platform.time.TimeConfig;
@@ -66,6 +69,7 @@ import vn.edu.hust.dmhust.support.TestKeys;
   RegistrationConfig.class,
   TimeConfig.class,
   AuthCookies.class,
+  SecurityContextIdentityQueries.class,
   SignIn.class,
   DescribeAccount.class
 })
@@ -83,6 +87,8 @@ class LoginWebTest {
   @MockitoBean AuditRecorder audit;
   @MockitoBean PlatformTransactionManager transactions;
   @MockitoBean SessionGuard sessions;
+  @MockitoBean Logout logout;
+  @MockitoBean RefreshCredential refreshCredential;
   @MockitoBean RegisterStudent registerStudent;
 
   private UserAccountEntity account;

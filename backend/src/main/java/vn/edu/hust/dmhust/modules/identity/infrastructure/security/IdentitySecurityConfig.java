@@ -3,6 +3,8 @@ package vn.edu.hust.dmhust.modules.identity.infrastructure.security;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Clock;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
@@ -64,10 +66,15 @@ public class IdentitySecurityConfig {
       @Override
       public void addFilters(HttpSecurity http) {
         http.addFilterAfter(new SessionAuthenticationFilter(codec, guard), CsrfFilter.class);
+        Set<String> publicOperations =
+            PUBLIC.stream()
+                .map(e -> e.method().name() + " " + e.path())
+                .collect(Collectors.toUnmodifiableSet());
         http.addFilterAfter(
-            new ForcedPasswordChangeFilter(mapper), SessionAuthenticationFilter.class);
+            new ForcedPasswordChangeFilter(mapper, publicOperations),
+            SessionAuthenticationFilter.class);
         http.addFilterAfter(
-            new PreApprovalAllowlistFilter(gate.getIfAvailable(), mapper),
+            new PreApprovalAllowlistFilter(gate.getIfAvailable(), mapper, publicOperations),
             ForcedPasswordChangeFilter.class);
       }
     };

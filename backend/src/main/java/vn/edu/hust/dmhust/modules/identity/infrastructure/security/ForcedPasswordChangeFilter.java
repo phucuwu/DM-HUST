@@ -29,9 +29,15 @@ public final class ForcedPasswordChangeFilter extends OncePerRequestFilter {
       Set.of("POST /api/me/password", "POST /api/auth/logout", "GET /api/auth/csrf");
 
   private final ObjectMapper mapper;
+  private final Set<String> publicOperations;
 
-  public ForcedPasswordChangeFilter(ObjectMapper mapper) {
+  /**
+   * {@code publicOperations} ({@code METHOD path}) are the public endpoints; {@code [ENG]} they
+   * pass, as for the pre-approval gate, because they do not act as the signed-in account.
+   */
+  public ForcedPasswordChangeFilter(ObjectMapper mapper, Set<String> publicOperations) {
     this.mapper = mapper;
+    this.publicOperations = Set.copyOf(publicOperations);
   }
 
   @Override
@@ -41,7 +47,8 @@ public final class ForcedPasswordChangeFilter extends OncePerRequestFilter {
     Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
     if (authentication instanceof DmsAuthentication dms
         && dms.account().mustChangePassword()
-        && !ALLOWED.contains(request.getMethod() + " " + path(request))) {
+        && !ALLOWED.contains(request.getMethod() + " " + path(request))
+        && !publicOperations.contains(request.getMethod() + " " + path(request))) {
       IdentityErrorCode code = IdentityErrorCode.PASSWORD_CHANGE_REQUIRED;
       response.setStatus(code.status().value());
       response.setContentType(MediaType.APPLICATION_JSON_VALUE);

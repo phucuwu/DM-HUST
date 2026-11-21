@@ -98,6 +98,20 @@ class PreApprovalAllowlistFilterTest {
     assertThat(passes(noGate, "GET", "/api/me")).isTrue();
   }
 
+  @Test
+  @Tag("AC-S1-F02-013-01")
+  void thePublicAuthEndpointsAlsoPassBecauseTheyDoNotActAsTheAccount() throws Exception {
+    PreApprovalAllowlistFilter filter =
+        new PreApprovalAllowlistFilter(
+            account -> ProfileGateState.PENDING,
+            new ObjectMapper(),
+            Set.of("POST /api/auth/refresh", "POST /api/auth/login"));
+    signIn(Classification.STUDENT, RoleCode.STUDENT);
+    assertThat(passes(filter, "POST", "/api/auth/refresh")).isTrue();
+    assertThat(passes(filter, "POST", "/api/auth/login")).isTrue();
+    assertThat(passes(filter, "GET", "/api/student-profiles")).isFalse();
+  }
+
   private static PreApprovalAllowlistFilter filter(StudentAccessGate gate) {
     return new PreApprovalAllowlistFilter(gate, new ObjectMapper());
   }

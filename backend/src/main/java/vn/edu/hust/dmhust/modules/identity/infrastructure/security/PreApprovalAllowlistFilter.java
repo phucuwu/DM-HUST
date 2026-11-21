@@ -40,11 +40,23 @@ public final class PreApprovalAllowlistFilter extends OncePerRequestFilter {
 
   private final StudentAccessGate gate;
   private final ObjectMapper mapper;
+  private final Set<String> publicOperations;
 
   /** {@code gate} may be null: then no Student passes beyond the allowlist. */
   public PreApprovalAllowlistFilter(StudentAccessGate gate, ObjectMapper mapper) {
+    this(gate, mapper, Set.of());
+  }
+
+  /**
+   * {@code publicOperations} ({@code METHOD path}) are the public endpoints, such as sign-in and
+   * refresh. {@code [ENG]} They pass too: they do not act as the signed-in account, and gating them
+   * would stop a waiting student who still holds an access cookie from refreshing or signing in.
+   */
+  public PreApprovalAllowlistFilter(
+      StudentAccessGate gate, ObjectMapper mapper, Set<String> publicOperations) {
     this.gate = gate;
     this.mapper = mapper;
+    this.publicOperations = Set.copyOf(publicOperations);
   }
 
   @Override
@@ -55,7 +67,7 @@ public final class PreApprovalAllowlistFilter extends OncePerRequestFilter {
     if (authentication instanceof DmsAuthentication dms
         && dms.account().classification() == Classification.STUDENT
         && !approved(dms.account())
-        && !ALLOWED.contains(request.getMethod() + " " + path(request))) {
+        && !allowed(request.getMethod() + " " + path(request))) {
       IdentityErrorCode code = IdentityErrorCode.PROFILE_NOT_APPROVED;
       response.setStatus(code.status().value());
       response.setContentType(MediaType.APPLICATION_JSON_VALUE);
@@ -65,6 +77,10 @@ public final class PreApprovalAllowlistFilter extends OncePerRequestFilter {
       return;
     }
     chain.doFilter(request, response);
+  }
+
+  private boolean allowed(String operation) {
+    return ALLOWED.contains(operation) || publicOperations.contains(operation);
   }
 
   private boolean approved(CurrentAccount account) {

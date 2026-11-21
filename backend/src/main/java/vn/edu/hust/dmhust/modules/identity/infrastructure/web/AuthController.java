@@ -5,11 +5,17 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplicat
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.web.csrf.CsrfToken;
+import org.springframework.web.bind.annotation.CookieValue;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import vn.edu.hust.dmhust.modules.identity.api.IdentityQueries;
 import vn.edu.hust.dmhust.modules.identity.application.DescribeAccount;
+import vn.edu.hust.dmhust.modules.identity.application.Logout;
+import vn.edu.hust.dmhust.modules.identity.application.RefreshCredential;
 import vn.edu.hust.dmhust.modules.identity.application.RegisterStudent;
 import vn.edu.hust.dmhust.modules.identity.application.SignIn;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.AuthCookies;
@@ -32,6 +38,9 @@ public class AuthController {
   private final DescribeAccount describe;
   private final DmsJwtCodec codec;
   private final AuthCookies cookies;
+  private final Logout logout;
+  private final RefreshCredential refresh;
+  private final IdentityQueries identity;
 
   public AuthController(
       RegisterStudent registerStudent,
@@ -39,13 +48,19 @@ public class AuthController {
       SignIn signIn,
       DescribeAccount describe,
       DmsJwtCodec codec,
-      AuthCookies cookies) {
+      AuthCookies cookies,
+      Logout logout,
+      RefreshCredential refresh,
+      IdentityQueries identity) {
     this.registerStudent = registerStudent;
     this.registrationLimit = registrationLimit;
     this.signIn = signIn;
     this.describe = describe;
     this.codec = codec;
     this.cookies = cookies;
+    this.logout = logout;
+    this.refresh = refresh;
+    this.identity = identity;
   }
 
   /** Operation {@code register}: creates a Student account and opens no session. */
@@ -75,5 +90,44 @@ public class AuthController {
         .header(HttpHeaders.SET_COOKIE, cookies.access(accessToken).toString())
         .header(HttpHeaders.SET_COOKIE, cookies.refresh(signedIn.refreshToken()).toString())
         .body(ApiResponse.ok(MeResponse.of(describe.describe(signedIn.accountId()))));
+  }
+
+  /** Operation {@code getCsrfToken}: sets the readable {@code XSRF-TOKEN} cookie (SD-05). */
+  // TRACE: US-S1-F02-003 AC-S1-F02-003-07
+  @GetMapping("/csrf")
+  public ResponseEntity<Void> csrf(CsrfToken token) {
+    token.getToken(); // loading the deferred token writes the cookie
+    return ResponseEntity.noContent().build();
+  }
+
+  /** Operation {@code logout}: ends the current session only and expires both cookies. */
+  // TRACE: US-S1-F02-003 AC-S1-F02-003-04 AC-S1-F02-003-09 AC-S1-F02-003-10
+  @PostMapping("/logout")
+  public ResponseEntity<Void> logout() {
+    var account =
+        identity
+            .current()
+            .orElseThrow(() -> new IdentityException(IdentityErrorCode.AUTH_REQUIRED));
+    logout.logout(account.sessionId());
+    return ResponseEntity.noContent()
+        .header(HttpHeaders.SET_COOKIE, cookies.expiredAccess().toString())
+        .header(HttpHeaders.SET_COOKIE, cookies.expiredRefresh().toString())
+        .build();
+  }
+
+  /**
+   * Operation {@code refresh}: authenticated by the {@code refresh_token} cookie alone; rotates it
+   * and issues a new access token for the same session. Not activity.
+   */
+  // TRACE: US-S1-F02-003 AC-S1-F02-003-05
+  @PostMapping("/refresh")
+  public ResponseEntity<Void> refresh(
+      @CookieValue(name = AuthCookies.REFRESH, required = false) String refreshToken) {
+    RefreshCredential.Refreshed refreshed = refresh.refresh(refreshToken);
+    String accessToken = codec.encode(refreshed.accountId(), refreshed.sessionId());
+    return ResponseEntity.noContent()
+        .header(HttpHeaders.SET_COOKIE, cookies.access(accessToken).toString())
+        .header(HttpHeaders.SET_COOKIE, cookies.refresh(refreshed.refreshToken()).toString())
+        .build();
   }
 }

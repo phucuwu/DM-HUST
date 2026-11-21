@@ -80,6 +80,8 @@ class ForcedPasswordChangeWebTest {
         List.of(
             post("/api/me/password").with(csrf()),
             post("/api/auth/logout").with(csrf()),
+            post("/api/auth/refresh").with(csrf()),
+            post("/api/auth/login").with(csrf()),
             get("/api/auth/csrf"))) {
       MockHttpServletResponse response = perform(allowed, token);
       assertThat(response.getContentAsString()).doesNotContain(REQUIRED);

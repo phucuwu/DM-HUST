@@ -24,6 +24,7 @@ import vn.edu.hust.dmhust.modules.identity.application.SessionGuard;
 public final class SessionAuthenticationFilter extends OncePerRequestFilter {
 
   static final String BACKGROUND_HEADER = "X-Background-Request";
+  static final String REFRESH_PATH = "/api/auth/refresh";
 
   private final DmsJwtCodec codec;
   private final SessionGuard guard;
@@ -41,7 +42,12 @@ public final class SessionAuthenticationFilter extends OncePerRequestFilter {
     if (token != null) {
       try {
         DmsJwtCodec.AccessToken access = codec.decode(token);
-        boolean background = "true".equalsIgnoreCase(request.getHeader(BACKGROUND_HEADER));
+        // The access cookie (Path=/api) also reaches the refresh endpoint; a refresh is never
+        // activity (BQ-02), so it is checked like a background request.
+        boolean background =
+            "true".equalsIgnoreCase(request.getHeader(BACKGROUND_HEADER))
+                || REFRESH_PATH.equals(
+                    request.getRequestURI().substring(request.getContextPath().length()));
         guard
             .authenticate(access.accountId(), access.sessionId(), background)
             .ifPresent(account -> {
