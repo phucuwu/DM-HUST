@@ -9027,10 +9027,10 @@
       "story_id": "US-S1-F04-001",
       "kind": "boundary",
       "given_when_then": "Given building creation or edit, When the trimmed code has 21 characters or the address 501, Then 400 VALIDATION_FAILED naming the field and nothing is stored; 20 and 500 characters are accepted; a code with surrounding spaces is trimmed, so \" b1 \" conflicts with an existing \"B1\".",
-      "status": "draft",
+      "status": "ready",
       "basis": "DECISION",
       "br_ids": [],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint1/08-approval-record-s1-f04-analyze.md items A-1 (\"A\"), relayed 2026-11-21",
       "design_findings": [
         "ANALYZE-C1"
       ],
@@ -9046,6 +9046,10 @@
         {
           "path": "backend/docs/conventions/api-specification.md",
           "locator": "**Approved three-level validation (TD-018):**"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/08-approval-record-s1-f04-analyze.md",
+          "locator": "## Câu 1."
         }
       ]
     },
@@ -9054,10 +9058,10 @@
       "story_id": "US-S1-F04-001",
       "kind": "negative",
       "given_when_then": "Given a building edit, When the version is stale, Then 409 VERSION_CONFLICT and nothing changes; When a field is omitted, Then it stays unchanged; When code, address or floorCount is explicitly null, Then 400 and nothing changes.",
-      "status": "draft",
+      "status": "ready",
       "basis": "DECISION",
       "br_ids": [],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint1/08-approval-record-s1-f04-analyze.md items A-1, A-2 (\"A\"), relayed 2026-11-21",
       "design_findings": [
         "ANALYZE-M1",
         "ANALYZE-M2"
@@ -9074,6 +9078,10 @@
         {
           "path": "backend/docs/conventions/api-specification.md",
           "locator": "patch/update semantics for omitted versus explicit-null values"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/08-approval-record-s1-f04-analyze.md",
+          "locator": "## Câu 1."
         }
       ]
     },
@@ -9187,10 +9195,10 @@
       "story_id": "US-S1-F04-002",
       "kind": "boundary",
       "given_when_then": "Given room-type creation, When the trimmed name has 201 characters, Then 400 VALIDATION_FAILED and nothing is created; 200 characters are accepted; a name with surrounding spaces is trimmed before the case-insensitive uniqueness check.",
-      "status": "draft",
+      "status": "ready",
       "basis": "DECISION",
       "br_ids": [],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint1/08-approval-record-s1-f04-analyze.md items A-1 (\"A\"), relayed 2026-11-21",
       "design_findings": [
         "ANALYZE-C1"
       ],
@@ -9206,6 +9214,10 @@
         {
           "path": "backend/docs/conventions/api-specification.md",
           "locator": "**Approved three-level validation (TD-018):**"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/08-approval-record-s1-f04-analyze.md",
+          "locator": "## Câu 1."
         }
       ]
     },
@@ -9294,10 +9306,10 @@
       "story_id": "US-S1-F04-003",
       "kind": "negative",
       "given_when_then": "Given a room-type edit, When the version is stale, Then 409 VERSION_CONFLICT; When a field is omitted, Then it stays unchanged; When name is explicitly null, Then 400; When description is explicitly null, Then the description is cleared (it is optional).",
-      "status": "draft",
+      "status": "ready",
       "basis": "DECISION",
       "br_ids": [],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint1/08-approval-record-s1-f04-analyze.md items A-1, A-2 (\"A\"), relayed 2026-11-21",
       "design_findings": [
         "ANALYZE-M1",
         "ANALYZE-M2"
@@ -9314,6 +9326,10 @@
         {
           "path": "backend/docs/conventions/api-specification.md",
           "locator": "patch/update semantics for omitted versus explicit-null values"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/08-approval-record-s1-f04-analyze.md",
+          "locator": "## Câu 1."
         }
       ]
     },
@@ -9804,10 +9820,10 @@
       "story_id": "US-S1-F04-006",
       "kind": "boundary",
       "given_when_then": "Given room creation, When the trimmed room number has 21 characters or the floor text 21, Then 400 VALIDATION_FAILED and nothing is created; a 20-character room number is accepted; a room number with surrounding spaces is trimmed, so \" a101 \" conflicts with an existing \"A101\" in the same building.",
-      "status": "draft",
+      "status": "ready",
       "basis": "DECISION",
       "br_ids": [],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint1/08-approval-record-s1-f04-analyze.md items A-1 (\"A\"), relayed 2026-11-21",
       "design_findings": [
         "ANALYZE-C1"
       ],
@@ -9823,6 +9839,10 @@
         {
           "path": "backend/docs/conventions/api-specification.md",
           "locator": "**Approved three-level validation (TD-018):**"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/08-approval-record-s1-f04-analyze.md",
+          "locator": "## Câu 1."
         }
       ]
     },
@@ -9921,10 +9941,10 @@
       "story_id": "US-S1-F04-007",
       "kind": "negative",
       "given_when_then": "Given a room update, When the version is stale, Then 409 VERSION_CONFLICT and nothing changes; When roomNumber is explicitly null or longer than 20 characters after trimming, Then 400.",
-      "status": "draft",
+      "status": "ready",
       "basis": "DECISION",
       "br_ids": [],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint1/08-approval-record-s1-f04-analyze.md items A-1, A-2 (\"A\"), relayed 2026-11-21",
       "design_findings": [
         "ANALYZE-M1",
         "ANALYZE-M2"
@@ -9941,6 +9961,10 @@
         {
           "path": "backend/docs/conventions/api-specification.md",
           "locator": "patch/update semantics for omitted versus explicit-null values"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/08-approval-record-s1-f04-analyze.md",
+          "locator": "## Câu 1."
         }
       ]
     },

@@ -14,9 +14,9 @@
 - **Missing records.** A missing or soft-deleted target gives 404 `NOT_FOUND`. A missing or deleted reference in the body gives 400 `VALIDATION_FAILED` with detail code `REFERENCE_NOT_FOUND`.
 - **Reads.** Lists, details and price history are S1-F05. Every response below returns the record it created or changed.
 
-## Edits and field lengths (addendum, PROPOSED)
+## Edits and field lengths (addendum, AGREED)
 
-Added on 2026-11-21 by the `/speckit.analyze` remediation (findings C1, M2). **Not part of the D-2 agreement:** it needs the same frontend and backend agreement, recorded with spec approval checklist item 9, before it is built.
+Added on 2026-11-21 by the `/speckit.analyze` remediation (findings C1, M2). **AGREED** 2026-11-21 ("A. Đồng ý", addressed to the frontend and backend leads; `backend/docs/reviews/sprint1/08-approval-record-s1-f04-analyze.md` item A-2; no name or date given). Frontend forms should check the same lengths so users see the error early.
 
 - **PATCH semantics.** An omitted field is left unchanged. An explicit `null` gives 400 `VALIDATION_FAILED` for a required field (`code`, `address`, `floorCount`, `name`, `roomNumber`). For the optional `description`, an explicit `null` clears it.
 - **Lengths**, checked after trimming leading and trailing spaces (ERD1 §10 A-5, confirmed by BQ-22e):

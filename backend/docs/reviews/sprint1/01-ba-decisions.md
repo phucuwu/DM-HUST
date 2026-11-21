@@ -199,6 +199,16 @@ The answered document is kept verbatim as [07-approval-record-s1-f04-plan.md](07
 | D-3 | Architect | Reject unknown JSON fields: named forbidden fields per DTO **and** the global Jackson setting | "A" | Both layers approved. The global setting also applies to S1-F02 (AC-S1-F02-010-04). |
 | D-4 | Architect | Research R1–R12 and the `housing` / `accommodation` module split, keeping the foreign keys to `user_account` and `student` | "A" | Approved. The S1-F02 schema dependency (DEP-2) stays. |
 
+### 2.11 Round 13 (2026-11-21): S1-F04 analysis follow-up, `ask-s1-f04-analyze.md`
+
+The answered document is kept verbatim as [08-approval-record-s1-f04-analyze.md](08-approval-record-s1-f04-analyze.md). The answers carry no name or date, although the document asked for them; they were addressed to the roles listed below and relayed by the user on 2026-11-21.
+
+| Item | Addressed to | Question (short) | Answer (verbatim) | Effect |
+| --- | --- | --- | --- | --- |
+| A-1 | PO / BA | Approve the six ACs added by `/speckit.analyze`: field lengths and trimming (AC-S1-F04-001-07, 002-05, 006-09); stale `version`, omitted fields and explicit `null` in edits (AC-S1-F04-001-08, 003-04, 007-05) | "A. Duyệt cả 6" | The six ACs are `ready`; S1-F04 has 53 Sprint 1 ACs `ready` |
+| A-2 | Frontend and backend leads | Contract addendum: an omitted field is unchanged; `null` on a required field gives 400; `null` on `description` clears it; maximum lengths after trimming (`code`, `roomNumber`, `floor` 20; `name` 200; `address` 500) | "A. Đồng ý" | Addendum in `specs/004-housing/contracts/housing-api.md` **AGREED** |
+| A-3 | S1-F02 implementer or architect | On every request S1-F02 exposes the account's DMS roles as `ROLE_<code>` authorities and the account UUID as the principal name (DEP-1) | "A" | Agreed; S1-F04 task T071 proves it against the real sign-in |
+
 ## 3 Research: CSRF, CORS and Google SSO (delegated in Q-03 and Q-16)
 
 All checks were made on 2026-11-20 and 2026-11-21 against official sources.

@@ -2,9 +2,9 @@
 
 **Branch**: `docs/s1-f04-spec` (the setup script reported `004-housing`, the spec directory name; no branch was created) | **Date**: 2026-11-21 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `specs/004-housing/spec.md` (approved: 47 Sprint 1 ACs `ready`, 7 `deferred`)
+**Input**: Feature specification from `specs/004-housing/spec.md` (approved: 53 Sprint 1 ACs `ready`, 7 `deferred`)
 
-**Status: plan accepted.** D-2, D-3 and D-4 were answered "A" on 2026-11-21 (`backend/docs/reviews/sprint1/07-approval-record-s1-f04-plan.md`; DEC §2.10). Code still waits for `tasks.md`, `/speckit.analyze`, a G6 entry before each changeset, and S1-F02's identity and student schema (DEP-2).
+**Status: plan accepted.** D-2, D-3 and D-4 were answered "A" on 2026-11-21 (`backend/docs/reviews/sprint1/07-approval-record-s1-f04-plan.md`; DEC §2.10). `tasks.md` and `/speckit.analyze` are done, and the analysis follow-up was answered "A" on 2026-11-21 (`08-approval-record-s1-f04-analyze.md`; DEC §2.11). Code still waits for a G6 entry before each changeset and for S1-F02's identity and student schema (DEP-2).
 
 ## Summary
 
@@ -53,7 +53,7 @@ Rent scheduling, reassignment, allocation, check-in and checkout stay Sprint 2.
 
 **Scale/Scope**:
 
-- 9 stories and 60 ACs (47 `ready`, 6 `draft` from the analysis remediation, 7 `deferred`); 73 tasks.
+- 9 stories and 60 ACs (53 `ready`, including the 6 added by the analysis remediation; 7 `deferred`); 73 tasks.
 - 13 mutation routes.
 - 4 changesets.
 - 2 modules.
@@ -71,8 +71,8 @@ Constitution 2.0.1.
 | G1 Source inventory and conflicts | **PASS** | `00-source-inventory.md`; DEC rounds 1–11 |
 | G2 Design gate | **PASS (OPEN)** | `04-design-gate.md` S1-F04: FND-28 and FND-29 closed by the PO (S4-2); no open P0 or P1 |
 | G3 Registry validates | **PASS** | `trace.py validate --source-prefix backend/docs/` on 2026-11-21 |
-| G4 ACs `ready` with `approval_ref` | **PASS** | 47 Sprint 1 ACs (S4-1, S4-7, S4-8, S4-9) |
-| G5 Plan, checklist, tasks, analyze | **PASS pending human acceptance** | Plan, checklist, `tasks.md` (73 tasks) and [analysis.md](analysis.md) exist; every finding is fixed in the artifacts. Six new ACs await approval (spec checklist item 9). |
+| G4 ACs `ready` with `approval_ref` | **PASS** | 53 Sprint 1 ACs (S4-1, S4-7, S4-8, S4-9; analysis follow-up A-1) |
+| G5 Plan, checklist, tasks, analyze | **PASS** | Plan, checklist, `tasks.md` (73 tasks) and [analysis.md](analysis.md) exist; every finding is fixed in the artifacts; the three follow-up items were answered "A" (`08-approval-record-s1-f04-analyze.md`). |
 | G6 Schema re-check before each changeset | **NOT YET** | A gate entry per changeset of [data-model.md §1](data-model.md), citing ERD1 revision 3.1 |
 | G7 Build and tests green | **NOT TESTED** | No code |
 | G8 Strict trace evidence | **NOT TESTED** | — |
@@ -112,9 +112,10 @@ specs/004-housing/
 ├── research.md                # Phase 0: R1–R12
 ├── data-model.md              # Phase 1: tables, changesets, state machines, locks
 ├── quickstart.md              # Phase 1: validation guide (not runnable yet)
-├── contracts/housing-api.md   # Phase 1: routes and error codes (PROPOSAL, D-2)
+├── contracts/housing-api.md   # Phase 1: routes and error codes (AGREED, D-2 and A-2)
 ├── checklists/requirements.md
-└── tasks.md                   # Phase 2 (/speckit.tasks), not created here
+├── tasks.md                   # Phase 2 (/speckit.tasks)
+└── analysis.md                # /speckit.analyze report
 ```
 
 ### Source Code (repository root)
@@ -151,7 +152,7 @@ backend/src/test/java/vn/edu/hust/dmhust/architecture/   # + housing must not im
 
 | ID | Needs | From | Effect until available |
 | --- | --- | --- | --- |
-| DEP-1 | Roles as `ROLE_<code>` authorities and the account id as the principal name, on every request | S1-F02 implementation | Tests use test principals; the packaged service answers 401. The S1-F02 artifacts do not state this yet (analysis H1). It is recorded in the S1-F02 gate row, and task T071 proves it against the real sign-in. |
+| DEP-1 | Roles as `ROLE_<code>` authorities and the account id as the principal name, on every request | S1-F02 implementation | Tests use test principals; the packaged service answers 401. **Agreed** for S1-F02 on 2026-11-21 ("A", addressed to the S1-F02 implementer or architect; `08-approval-record-s1-f04-analyze.md` A-3). The S1-F02 artifacts do not state it yet; it is recorded in the S1-F02 gate row, and task T071 proves it against the real sign-in. |
 | DEP-2 | `user_account` and `student` tables | S1-F02 changesets on the base branch | Housing changesets wait; domain and web-slice tasks proceed |
 | DEP-3 | Platform audit, soft delete, business calendar and envelope | S1-F01 (implemented, branch `feat/s1-f01-platform-foundation`) | None |
 
