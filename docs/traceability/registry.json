@@ -13152,6 +13152,330 @@
         "BR-RT-22"
       ],
       "notes": "Pre-design review and evidence requirements for F05. F05-TIME and F05-SCOPE require human disposition."
+    },
+    {
+      "id": "DESIGN-S1-F05-012",
+      "path": "specs/005-occupancy-read-access/tasks.md",
+      "locator": "T002 ",
+      "kind": "planned task",
+      "status": "draft",
+      "ac_ids": [
+        "AC-S1-F05-001-05",
+        "AC-S1-F05-001-06",
+        "AC-S1-F05-001-09"
+      ],
+      "br_ids": [
+        "BR-RM-01",
+        "BR-RM-40",
+        "BR-RM-39",
+        "BR-RM-43",
+        "BR-RM-56",
+        "BR-RT-11",
+        "BR-RT-19"
+      ],
+      "notes": "Task definition only. Execution depends on the gates in tasks.md."
+    },
+    {
+      "id": "DESIGN-S1-F05-013",
+      "path": "specs/005-occupancy-read-access/tasks.md",
+      "locator": "T003 ",
+      "kind": "planned task",
+      "status": "draft",
+      "ac_ids": [
+        "AC-S1-F05-001-01",
+        "AC-S1-F05-002-01",
+        "AC-S1-F05-002-05"
+      ],
+      "br_ids": [
+        "BR-RM-40",
+        "BR-RM-52",
+        "BR-RM-56",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ],
+      "notes": "Task definition only. Execution depends on the gates in tasks.md."
+    },
+    {
+      "id": "DESIGN-S1-F05-014",
+      "path": "specs/005-occupancy-read-access/tasks.md",
+      "locator": "T005 ",
+      "kind": "planned task",
+      "status": "draft",
+      "ac_ids": [
+        "AC-S1-F05-001-02",
+        "AC-S1-F05-001-04",
+        "AC-S1-F05-001-07"
+      ],
+      "br_ids": [
+        "BR-RM-40",
+        "BR-RM-01",
+        "BR-RM-52",
+        "BR-RM-56",
+        "BR-RM-05",
+        "BR-RM-09",
+        "BR-RM-15",
+        "BR-RM-53",
+        "BR-RT-22"
+      ],
+      "notes": "Task definition only. Execution depends on the gates in tasks.md."
+    },
+    {
+      "id": "DESIGN-S1-F05-015",
+      "path": "specs/005-occupancy-read-access/tasks.md",
+      "locator": "T006 ",
+      "kind": "planned task",
+      "status": "draft",
+      "ac_ids": [
+        "AC-S1-F05-001-05",
+        "AC-S1-F05-001-06",
+        "AC-S1-F05-001-09"
+      ],
+      "br_ids": [
+        "BR-RM-01",
+        "BR-RM-40",
+        "BR-RM-39",
+        "BR-RM-43",
+        "BR-RM-56",
+        "BR-RT-11",
+        "BR-RT-19"
+      ],
+      "notes": "Task definition only. Execution depends on the gates in tasks.md."
+    },
+    {
+      "id": "DESIGN-S1-F05-016",
+      "path": "specs/005-occupancy-read-access/tasks.md",
+      "locator": "T007 ",
+      "kind": "planned task",
+      "status": "draft",
+      "ac_ids": [
+        "AC-S1-F05-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ],
+      "notes": "Task definition only. Execution depends on the gates in tasks.md."
+    },
+    {
+      "id": "DESIGN-S1-F05-017",
+      "path": "specs/005-occupancy-read-access/tasks.md",
+      "locator": "T008 ",
+      "kind": "planned task",
+      "status": "draft",
+      "ac_ids": [
+        "AC-S1-F05-001-01",
+        "AC-S1-F05-001-08"
+      ],
+      "br_ids": [
+        "BR-RM-40",
+        "BR-RM-52",
+        "BR-RM-56"
+      ],
+      "notes": "Task definition only. Execution depends on the gates in tasks.md."
+    },
+    {
+      "id": "DESIGN-S1-F05-018",
+      "path": "specs/005-occupancy-read-access/tasks.md",
+      "locator": "T009 ",
+      "kind": "planned task",
+      "status": "draft",
+      "ac_ids": [
+        "AC-S1-F05-001-02",
+        "AC-S1-F05-001-04",
+        "AC-S1-F05-001-05",
+        "AC-S1-F05-001-06",
+        "AC-S1-F05-001-07"
+      ],
+      "br_ids": [
+        "BR-RM-40",
+        "BR-RM-01",
+        "BR-RM-52",
+        "BR-RM-56",
+        "BR-RM-39",
+        "BR-RM-43",
+        "BR-RT-11",
+        "BR-RT-19",
+        "BR-RM-05",
+        "BR-RM-09",
+        "BR-RM-15",
+        "BR-RM-53",
+        "BR-RT-22"
+      ],
+      "notes": "Task definition only. Execution depends on the gates in tasks.md."
+    },
+    {
+      "id": "DESIGN-S1-F05-019",
+      "path": "specs/005-occupancy-read-access/tasks.md",
+      "locator": "T010 ",
+      "kind": "planned task",
+      "status": "draft",
+      "ac_ids": [
+        "AC-S1-F05-001-08",
+        "AC-S1-F05-001-09"
+      ],
+      "br_ids": [
+        "BR-RM-40",
+        "BR-RM-56"
+      ],
+      "notes": "Task definition only. Execution depends on the gates in tasks.md."
+    },
+    {
+      "id": "DESIGN-S1-F05-020",
+      "path": "specs/005-occupancy-read-access/tasks.md",
+      "locator": "T011 ",
+      "kind": "planned task",
+      "status": "draft",
+      "ac_ids": [
+        "AC-S1-F05-001-01",
+        "AC-S1-F05-001-03",
+        "AC-S1-F05-001-08"
+      ],
+      "br_ids": [
+        "BR-RM-40",
+        "BR-RM-52",
+        "BR-RM-56",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ],
+      "notes": "Task definition only. Execution depends on the gates in tasks.md."
+    },
+    {
+      "id": "DESIGN-S1-F05-021",
+      "path": "specs/005-occupancy-read-access/tasks.md",
+      "locator": "T012 ",
+      "kind": "planned task",
+      "status": "draft",
+      "ac_ids": [
+        "AC-S1-F05-002-01",
+        "AC-S1-F05-002-05"
+      ],
+      "br_ids": [
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ],
+      "notes": "Task definition only. Execution depends on the gates in tasks.md."
+    },
+    {
+      "id": "DESIGN-S1-F05-022",
+      "path": "specs/005-occupancy-read-access/tasks.md",
+      "locator": "T013 ",
+      "kind": "planned task",
+      "status": "draft",
+      "ac_ids": [
+        "AC-S1-F05-002-01",
+        "AC-S1-F05-002-05"
+      ],
+      "br_ids": [
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ],
+      "notes": "Task definition only. Execution depends on the gates in tasks.md."
+    },
+    {
+      "id": "DESIGN-S1-F05-023",
+      "path": "specs/005-occupancy-read-access/tasks.md",
+      "locator": "T014 ",
+      "kind": "planned task",
+      "status": "deferred",
+      "ac_ids": [
+        "AC-S1-F05-002-02",
+        "AC-S1-F05-002-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ],
+      "notes": "Task definition only. Execution depends on the gates in tasks.md."
+    },
+    {
+      "id": "DESIGN-S1-F05-024",
+      "path": "specs/005-occupancy-read-access/tasks.md",
+      "locator": "T015 ",
+      "kind": "planned task",
+      "status": "deferred",
+      "ac_ids": [
+        "AC-S1-F05-002-04",
+        "AC-S1-F05-002-06"
+      ],
+      "br_ids": [
+        "BR-AUTH-04",
+        "BR-AUTH-195",
+        "BR-RM-40",
+        "BR-RT-09"
+      ],
+      "notes": "Task definition only. Execution depends on the gates in tasks.md."
+    },
+    {
+      "id": "DESIGN-S1-F05-025",
+      "path": "specs/005-occupancy-read-access/tasks.md",
+      "locator": "T016 ",
+      "kind": "planned task",
+      "status": "deferred",
+      "ac_ids": [
+        "AC-S1-F05-002-04",
+        "AC-S1-F05-002-06"
+      ],
+      "br_ids": [
+        "BR-AUTH-04",
+        "BR-AUTH-195",
+        "BR-RM-40",
+        "BR-RT-09"
+      ],
+      "notes": "Task definition only. Execution depends on the gates in tasks.md."
+    },
+    {
+      "id": "DESIGN-S1-F05-026",
+      "path": "specs/005-occupancy-read-access/tasks.md",
+      "locator": "T017 ",
+      "kind": "planned task",
+      "status": "deferred",
+      "ac_ids": [
+        "AC-S1-F05-003-01"
+      ],
+      "br_ids": [
+        "BR-RM-39",
+        "BR-RM-40",
+        "BR-RT-11"
+      ],
+      "notes": "Task definition only. Execution depends on the gates in tasks.md."
+    },
+    {
+      "id": "DESIGN-S1-F05-027",
+      "path": "specs/005-occupancy-read-access/tasks.md",
+      "locator": "T018 ",
+      "kind": "planned task",
+      "status": "deferred",
+      "ac_ids": [
+        "AC-S1-F05-003-02",
+        "AC-S1-F05-003-03"
+      ],
+      "br_ids": [
+        "BR-RM-01",
+        "BR-RM-40",
+        "BR-RM-43",
+        "BR-RM-52",
+        "BR-RM-56"
+      ],
+      "notes": "Task definition only. Execution depends on the gates in tasks.md."
+    },
+    {
+      "id": "DESIGN-S1-F05-028",
+      "path": "specs/005-occupancy-read-access/tasks.md",
+      "locator": "T019 ",
+      "kind": "planned task",
+      "status": "deferred",
+      "ac_ids": [
+        "AC-S1-F05-003-02",
+        "AC-S1-F05-003-03"
+      ],
+      "br_ids": [
+        "BR-RM-01",
+        "BR-RM-40",
+        "BR-RM-43",
+        "BR-RM-52",
+        "BR-RM-56"
+      ],
+      "notes": "Task definition only. Execution depends on the gates in tasks.md."
     }
   ],
   "delivery_links": [
