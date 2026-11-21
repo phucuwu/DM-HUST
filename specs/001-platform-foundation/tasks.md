@@ -279,17 +279,17 @@ description: "Task list for S1-F01: backend foundation, reliable database bootst
 
 ### Tests
 
-- [ ] T033 [P] [US3] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/web/RoutingConventionTest.java`: every `@RequestMapping` path in production and fixture controllers starts with `/api/` and has no `/api/v<digit>` segment. Tags: AC-S1-F01-003-01.
-- [ ] T034 [P] [US3] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/web/EnvelopeIT.java`:
+- [X] T033 [P] [US3] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/web/RoutingConventionTest.java`: every `@RequestMapping` path in production and fixture controllers starts with `/api/` and has no `/api/v<digit>` segment. Tags: AC-S1-F01-003-01.
+- [X] T034 [P] [US3] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/web/EnvelopeIT.java`:
   - success bodies have `success: true`, `data` and `message`;
   - errors have `success: false`, `data: null`, `error.code` and `error.message`, and validation errors have `error.details` entries with `field`, `code` and `message`;
   - the 500 body never contains `Exception`, `at vn.`, `SELECT`, `Bearer` or a sentinel password.
 
   Tags: AC-S1-F01-003-02.
-- [ ] T035 [P] [US3] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/web/StatusMappingIT.java`:
+- [X] T035 [P] [US3] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/web/StatusMappingIT.java`:
   - malformed JSON gives 400 `VALIDATION_FAILED`; unauthenticated 401; forbidden 403; missing 404 `NOT_FOUND`; conflict 409; no response is ever 422 [AC-S1-F01-003-03];
   - wrong method gives 405 `METHOD_NOT_ALLOWED` and wrong content type gives 415 `UNSUPPORTED_MEDIA_TYPE` (approved deviation D-4).
-- [ ] T036 [P] [US3] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/web/PaginationIT.java`:
+- [X] T036 [P] [US3] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/web/PaginationIT.java`:
   - omitted parameters give page 0, size 20;
   - size 100 is accepted; size 101, `-1` or `abc` give 400;
   - a sort key outside the whitelist gives 400;
@@ -297,21 +297,21 @@ description: "Task list for S1-F01: backend foundation, reliable database bootst
   - a page beyond the last returns empty `items` with correct `totalElements` and `totalPages`.
 
   Tags: AC-S1-F01-003-04.
-- [ ] T037 [P] [US3] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/security/NoBuiltInLoginIT.java`:
+- [X] T037 [P] [US3] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/security/NoBuiltInLoginIT.java`:
   - every method on `/api/anything` without credentials, with `Authorization: Basic …`, and a form POST to `/login`, gives 401 or a non-2xx;
   - no `/login` page exists;
   - no "Using generated security password" line is logged.
 
   Tags: AC-S1-F01-003-05.
-- [ ] T038 [P] [US3] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/web/OpenApiContentIT.java`:
+- [X] T038 [P] [US3] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/web/OpenApiContentIT.java`:
   - booted **without** the fixture configuration, `/v3/api-docs` (local profile) has an empty `paths` object;
   - with the test principal, GET `/api/anything` returns 404 in the error envelope [AC-S1-F01-003-06];
   - no schema description contains `PROVISIONAL`, because every field was agreed (contract note) [AC-S1-F01-003-07].
 
 ### Implementation
 
-- [ ] T039 [US3] Implement `ApiResponse.java` and `ApiError.java` (with `List<FieldError> details`) in `backend/src/main/java/vn/edu/hust/dmhust/platform/web/`, with the exact field names in `contracts/platform-http.md`.
-- [ ] T040 [US3] Implement `backend/src/main/java/vn/edu/hust/dmhust/platform/web/GlobalExceptionHandler.java` (`@RestControllerAdvice`), mapping exactly as in the contract:
+- [X] T039 [US3] Implement `ApiResponse.java` and `ApiError.java` (with `List<FieldError> details`) in `backend/src/main/java/vn/edu/hust/dmhust/platform/web/`, with the exact field names in `contracts/platform-http.md`.
+- [X] T040 [US3] Implement `backend/src/main/java/vn/edu/hust/dmhust/platform/web/GlobalExceptionHandler.java` (`@RestControllerAdvice`), mapping exactly as in the contract:
   - unreadable, binding, validation and type errors → 400 `VALIDATION_FAILED` with details;
   - missing handler or resource → 404 `NOT_FOUND`;
   - 405 and 415;
@@ -319,12 +319,23 @@ description: "Task list for S1-F01: backend foundation, reliable database bootst
   - anything else → 500 `INTERNAL_ERROR` with a generic message, and the stack trace logged only.
 
   Also set `spring.mvc.throw-exception-if-no-handler-found` (or the Boot 3.5 equivalent) so unmapped paths reach the handler.
-- [ ] T041 [US3] Implement `backend/src/main/java/vn/edu/hust/dmhust/platform/web/PageRequestResolver.java` and `PageResponse.java`:
+- [X] T041 [US3] Implement `backend/src/main/java/vn/edu/hust/dmhust/platform/web/PageRequestResolver.java` and `PageResponse.java`:
   - `page` ≥ 0, default 0; `size` 1–100, default 20;
   - an endpoint-declared sort whitelist;
   - the unique-id tie-breaker appended last;
   - response fields `items`, `page`, `size`, `totalElements`, `totalPages`.
-- [ ] T042 [US3] Implement `backend/src/main/java/vn/edu/hust/dmhust/platform/web/OpenApiConfig.java`: springdoc enabled only when `dms.docs.public=true`; the envelope schemas documented with the agreed field descriptions.
+- [X] T042 [US3] Implement `backend/src/main/java/vn/edu/hust/dmhust/platform/web/OpenApiConfig.java`: springdoc enabled only when `dms.docs.public=true`; the envelope schemas documented with the agreed field descriptions.
+
+> **Implementation notes (US3)**
+>
+> - Before T039–T042, RoutingConventionTest, NoBuiltInLoginIT and the empty-`paths` check already passed (US8 had built the security chain; production has no controller). The envelope, status, pagination, 404 and schema tests failed as expected.
+> - Controllers return `ApiResponse` or `ApiErrorResponse` explicitly; nothing wraps bodies automatically. Added beside the listed files: `ConflictException` (409 with the module's code), `InvalidRequestException` (400 with details), `PageQuery` and `@Sortable` (the endpoint's sort whitelist and tie-breaker), and `PlatformWebConfig` (registers the resolver).
+> - T040: Spring MVC's own exceptions keep their standard status and headers (for example `Allow` on 405), and only the body is replaced. Spring 6.2 raises `NoResourceFoundException` for an unmapped path, so the deprecated `spring.mvc.throw-exception-if-no-handler-found` is not needed. A 422 from anywhere becomes 400 `VALIDATION_FAILED`. An `AccessDeniedException` thrown by a handler gives 401 for an anonymous caller and 403 otherwise.
+> - T040 `[ENG]`: a status outside the contract table (for example 406) uses its standard name as `error.code` and its reason phrase as message. The contract does not define these codes, so this rule needs confirmation if the frontend relies on them.
+> - T041: the direction is required (`field,asc` or `field,desc`, as the contract states); a bare `field` gives 400. An empty `page` or `size` counts as omitted.
+> - T042: the envelope schemas are added to `components` by an `OpenApiCustomizer`, so they are documented while no operation exists. OpenApiContentIT checks that they survive springdoc's removal of unreferenced schemas.
+> - T037 — **open point for review, spec not edited**: AC-S1-F01-003-05 says an unauthenticated call with any method gets 401. An unsafe method without a CSRF token gets 403 `CSRF_INVALID` instead, as AC-S1-F01-008-06 allows and S1-F02 requires for its own login. The test asserts 401 for safe methods, 403 `CSRF_INVALID` for unsafe methods without a token, and 401 for unsafe methods with a valid token. The wording of AC-003-05 should say "401, or 403 `CSRF_INVALID` for an unsafe method without a token".
+> - Test fixtures: the CSRF probe controller moved from a nested class in CorsCsrfBaselineTest to `vn.edu.hust.probe`. Applications started by `AppRunner` have no test-type filter, so a nested `@RestController` in a scanned test package would have been served by them.
 
 ---
 

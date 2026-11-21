@@ -7,7 +7,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 import java.util.List;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
@@ -22,9 +21,8 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.cors.CorsConfigurationSource;
+import vn.edu.hust.probe.ProbeController;
 
 /**
  * AC-S1-F01-008-05 and 008-06: no permissive cross-origin policy, and CSRF on every unsafe method.
@@ -32,7 +30,7 @@ import org.springframework.web.cors.CorsConfigurationSource;
  * unlisted one.
  */
 @WebMvcTest(properties = "dms.cors.allowed-origins=http://localhost:5173")
-@Import({PlatformSecurityConfig.class, CorsCsrfBaselineTest.Probe.class})
+@Import({PlatformSecurityConfig.class, ProbeController.class})
 class CorsCsrfBaselineTest {
 
   private static final String EVIL = "https://evil.example";
@@ -41,7 +39,7 @@ class CorsCsrfBaselineTest {
 
   @BeforeEach
   void reset() {
-    Probe.CALLS.set(0);
+    ProbeController.CALLS.set(0);
   }
 
   @Test
@@ -83,10 +81,10 @@ class CorsCsrfBaselineTest {
       }
     }
     assertThat(requests).isEqualTo(8);
-    assertThat(Probe.CALLS).hasValue(0);
+    assertThat(ProbeController.CALLS).hasValue(0);
     // The probe is reachable at all, so a zero count means CSRF stopped the requests.
     mvc.perform(get("/api/anything").with(user("probe")));
-    assertThat(Probe.CALLS).hasValue(1);
+    assertThat(ProbeController.CALLS).hasValue(1);
   }
 
   @Test
@@ -130,17 +128,5 @@ class CorsCsrfBaselineTest {
           assertThat(context.getBean(CorsConfigurationSource.class).getCorsConfiguration(request))
               .isNull();
         });
-  }
-
-  /** Counts calls, so the test can prove no handler ran. */
-  @RestController
-  static class Probe {
-    static final AtomicInteger CALLS = new AtomicInteger();
-
-    @RequestMapping("/api/anything")
-    String anything() {
-      CALLS.incrementAndGet();
-      return "reached";
-    }
   }
 }
