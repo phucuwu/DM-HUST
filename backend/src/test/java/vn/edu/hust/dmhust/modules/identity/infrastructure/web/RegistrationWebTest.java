@@ -26,8 +26,10 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import vn.edu.hust.dmhust.modules.identity.application.DescribeAccount;
 import vn.edu.hust.dmhust.modules.identity.application.RegisterStudent;
 import vn.edu.hust.dmhust.modules.identity.application.SessionGuard;
+import vn.edu.hust.dmhust.modules.identity.application.SignIn;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.AccountRoleRepository;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.UserAccountEntity;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.UserAccountRepository;
@@ -57,6 +59,7 @@ import vn.edu.hust.dmhust.support.TestKeys;
   PasswordHashingConfig.class,
   RegistrationConfig.class,
   TimeConfig.class,
+  AuthCookies.class,
   RegisterStudent.class
 })
 class RegistrationWebTest {
@@ -68,6 +71,8 @@ class RegistrationWebTest {
   @MockitoBean AccountRoleRepository roles;
   @MockitoBean AuditRecorder audit;
   @MockitoBean SessionGuard sessions;
+  @MockitoBean SignIn signIn;
+  @MockitoBean DescribeAccount describe;
 
   @BeforeEach
   void saveReturnsItsArgument() {

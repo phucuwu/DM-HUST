@@ -206,6 +206,58 @@ public class IdentityStatements {
     return sessions.stream().findFirst();
   }
 
+  /** What a sign-in re-reads under a share lock before it opens a session. */
+  public record SignInAccount(boolean active, Instant lockedUntil, int roleCount) {}
+
+  /**
+   * Re-reads the account {@code FOR SHARE} inside the sign-in transaction (FND-37): a concurrent
+   * deactivation either committed first, and is seen here, or waits for this transaction and then
+   * revokes the session it opened.
+   */
+  public Optional<SignInAccount> lockForSignIn(UUID accountId) {
+    List<Object[]> rows =
+        jdbc.query(
+            "SELECT is_active, locked_until FROM user_account WHERE id = :id FOR SHARE",
+            Map.of("id", accountId),
+            (rs, i) -> new Object[] {rs.getBoolean("is_active"), rs.getTimestamp("locked_until")});
+    if (rows.isEmpty()) {
+      return Optional.empty();
+    }
+    Integer roles =
+        jdbc.queryForObject(
+            "SELECT count(*) FROM account_role WHERE account_id = :id",
+            Map.of("id", accountId),
+            Integer.class);
+    Timestamp locked = (Timestamp) rows.get(0)[1];
+    return Optional.of(
+        new SignInAccount(
+            (Boolean) rows.get(0)[0],
+            locked == null ? null : locked.toInstant(),
+            roles == null ? 0 : roles));
+  }
+
+  /** Inserts a new session and its first refresh token, in one statement. */
+  public void openSession(UUID sessionId, UUID accountId, String refreshHash, Instant now) {
+    MapSqlParameterSource params =
+        new MapSqlParameterSource()
+            .addValue("sid", sessionId)
+            .addValue("account", accountId)
+            .addValue("rid", UUID.randomUUID())
+            .addValue("hash", refreshHash)
+            .addValue("now", at(now));
+    jdbc.update(
+        """
+        WITH s AS (
+          INSERT INTO dms_session (id, account_id, created_at, last_activity_at)
+          VALUES (:sid, :account, :now, :now)
+          RETURNING id
+        )
+        INSERT INTO refresh_token (id, session_id, token_hash, issued_at)
+        SELECT :rid, id, :hash, :now FROM s
+        """,
+        params);
+  }
+
   private static OffsetDateTime at(Instant instant) {
     return instant.atOffset(ZoneOffset.UTC);
   }

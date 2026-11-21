@@ -22,8 +22,8 @@ import vn.edu.hust.dmhust.platform.security.PlatformSecurityContribution;
  * <ul>
  *   <li>four named public endpoints: CSRF token, registration, sign-in and refresh. CSRF still
  *       applies to the three unsafe ones (login CSRF);
- *   <li>filters after CSRF, in this order: session authentication, then the pre-approval gate (the
- *       forced-change gate of T046 goes between them);
+ *   <li>filters after CSRF, in this order: session authentication, the forced password change, then
+ *       the pre-approval gate;
  *   <li>CORS stays the platform allowlist from {@code DMS_CORS_ALLOWED_ORIGINS}.
  * </ul>
  *
@@ -65,8 +65,10 @@ public class IdentitySecurityConfig {
       public void addFilters(HttpSecurity http) {
         http.addFilterAfter(new SessionAuthenticationFilter(codec, guard), CsrfFilter.class);
         http.addFilterAfter(
+            new ForcedPasswordChangeFilter(mapper), SessionAuthenticationFilter.class);
+        http.addFilterAfter(
             new PreApprovalAllowlistFilter(gate.getIfAvailable(), mapper),
-            SessionAuthenticationFilter.class);
+            ForcedPasswordChangeFilter.class);
       }
     };
   }

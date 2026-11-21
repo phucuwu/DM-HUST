@@ -290,34 +290,46 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
 
 ### Tests for User Story 11 ⚠️
 
-- [ ] T037 [P] [US11] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/LoginWebTest.java`:
+- [X] T037 [P] [US11] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/LoginWebTest.java`:
   - 200 with `access_token` and `refresh_token` cookies carrying exactly the SD-05 attributes [AC-S1-F02-011-01; BR-AUTH-03, 87];
   - the email matches in another case and with surrounding spaces [AC-S1-F02-011-01];
   - unknown email, wrong password and locked account give byte-identical 401 `AUTH_INVALID_CREDENTIALS` bodies [AC-S1-F02-011-02, 011-08];
   - a correct password on an Inactive account gives 403 `ACCOUNT_NOT_ELIGIBLE`, and so does an Active account without a role [AC-S1-F02-011-03; BR-AUTH-03, 27];
   - 403 without the CSRF header.
-- [ ] T038 [P] [US11] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/LoginLockoutIT.java` with a settable `Clock`:
+- [X] T038 [P] [US11] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/LoginLockoutIT.java` with a settable `Clock`:
   - after five failures, the correct password is refused at T+14:59 with the generic 401 and accepted at T+15:01;
   - four failures, then a success, then four more failures do not lock;
   - a `LOGIN_LOCKED` audit row exists.
   - Tags: AC-S1-F02-011-04.
-- [ ] T039 [P] [US11] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/LoginLockoutConcurrencyIT.java`: ten wrong-password attempts are released together by a latch, repeated 20 times on a fresh account. Each run ends with `locked_until` set to 15 minutes after the first crossing of five failures (never later), `failed_login_count` between 5 and 10, and a correct password refused with the generic 401 until `locked_until`. Do not assert an exact count (research B4). Tags: AC-S1-F02-011-05.
-- [ ] T040 [P] [US11] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/PasswordStorageIT.java`: the stored value is an `{argon2}` hash; no API response (register, login, me) contains `password`, `passwordHash` or the hash string. Tags: AC-S1-F02-011-06.
-- [ ] T041 [P] [US11] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/ForcedPasswordChangeWebTest.java`: with `must_change_password=true`, `getMe` and every other operation return 403 `PASSWORD_CHANGE_REQUIRED`; `changePassword` and `logout` are allowed. Tags: AC-S1-F02-011-07.
-- [ ] T042 [P] [US11] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/SignInDeactivationRaceIT.java`: pause sign-in after the account read (test hook); deactivate the account and commit; resume. The first API call with the issued cookie is 401. Tags: AC-S1-F02-011-09; BR-AUTH-26, 27.
+- [X] T039 [P] [US11] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/LoginLockoutConcurrencyIT.java`: ten wrong-password attempts are released together by a latch, repeated 20 times on a fresh account. Each run ends with `locked_until` set to 15 minutes after the first crossing of five failures (never later), `failed_login_count` between 5 and 10, and a correct password refused with the generic 401 until `locked_until`. Do not assert an exact count (research B4). Tags: AC-S1-F02-011-05.
+- [X] T040 [P] [US11] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/PasswordStorageIT.java`: the stored value is an `{argon2}` hash; no API response (register, login, me) contains `password`, `passwordHash` or the hash string. Tags: AC-S1-F02-011-06.
+- [X] T041 [P] [US11] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/ForcedPasswordChangeWebTest.java`: with `must_change_password=true`, `getMe` and every other operation return 403 `PASSWORD_CHANGE_REQUIRED`; `changePassword` and `logout` are allowed. Tags: AC-S1-F02-011-07.
+- [X] T042 [P] [US11] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/SignInDeactivationRaceIT.java`: pause sign-in after the account read (test hook); deactivate the account and commit; resume. The first API call with the issued cookie is 401. Tags: AC-S1-F02-011-09; BR-AUTH-26, 27.
 
 ### Implementation for User Story 11
 
-- [ ] T043 [US11] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/SignIn.java`:
+- [X] T043 [US11] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/SignIn.java`:
   - trim the email and look it up case-insensitively;
   - unknown email: verify against the dummy hash, then `AUTH_INVALID_CREDENTIALS`;
   - locked: dummy-hash verify, then the same generic error, **without** touching the counter or the lock;
   - wrong password: the single research-B4 statement; audit `LOGIN_LOCKED` only when that statement set a new lock;
   - correct password: in one transaction, re-read the account `FOR SHARE` and require Active with at least one valid role (else `ACCOUNT_NOT_ELIGIBLE`), reset the count and `locked_until`, insert `dms_session` and its first `refresh_token`, and issue the JWT and the refresh cookie.
   - Marker: `// TRACE: US-S1-F02-011 AC-S1-F02-011-01 AC-S1-F02-011-02 AC-S1-F02-011-04 BR-AUTH-03 BR-AUTH-27`.
-- [ ] T044 [US11] Implement `POST /api/auth/login` in `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/AuthController.java` with `LoginRequest.java`. Set the cookies through `AuthCookies`; the response body is the `Me` shape with no token.
-- [ ] T045 [US11] Implement `GET /api/me` in `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/MeController.java` with `MeResponse.java`: `accountId`, `email`, `classification`, `fullName`, `roles`, `mustChangePassword`, `profileStatus` (from `StudentAccessGate`, `NOT_SUBMITTED` when absent).
-- [ ] T046 [US11] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/ForcedPasswordChangeFilter.java`: when `must_change_password` is true, only `changePassword` and `logout` pass; all else gets 403 `PASSWORD_CHANGE_REQUIRED`. Register it in `IdentitySecurityConfig` before the pre-approval filter.
+- [X] T044 [US11] Implement `POST /api/auth/login` in `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/AuthController.java` with `LoginRequest.java`. Set the cookies through `AuthCookies`; the response body is the `Me` shape with no token.
+- [X] T045 [US11] Implement `GET /api/me` in `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/MeController.java` with `MeResponse.java`: `accountId`, `email`, `classification`, `fullName`, `roles`, `mustChangePassword`, `profileStatus` (from `StudentAccessGate`, `NOT_SUBMITTED` when absent).
+- [X] T046 [US11] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/ForcedPasswordChangeFilter.java`: when `must_change_password` is true, only `changePassword` and `logout` pass; all else gets 403 `PASSWORD_CHANGE_REQUIRED`. Register it in `IdentitySecurityConfig` before the pre-approval filter.
+
+> **T037 to T046 (2026-11-21).** `LoginWebTest` (6), `ForcedPasswordChangeWebTest` (3), `LoginLockoutIT` (4), `LoginLockoutConcurrencyIT` (1: 20 runs of 10 parallel attempts), `PasswordStorageIT` (1), `SignInDeactivationRaceIT` (2). A mutation run that dropped the Active re-check failed `LoginWebTest` and `SignInDeactivationRaceIT`.
+>
+> - `SignIn`: the unknown-email and locked paths verify the dummy hash and throw the same `AUTH_INVALID_CREDENTIALS`; the locked path touches neither counter nor lock. The correct-password path re-reads the account `FOR SHARE` in the session transaction (`IdentityStatements.lockForSignIn`), and also re-checks the lock there, so a lock set by a parallel failure after the first read still wins. Session and first refresh token are one statement (`openSession`). Times are truncated to microseconds, the precision PostgreSQL stores.
+> - `LOGIN_LOCKED` (actor `SYSTEM`) is written by the failure statement whose result count is exactly 5: counts rise by one per serialized statement and restart at 1 after an expired lock, so exactly one statement per lock reaches 5. Comparing `locked_until` would not work, because parallel attempts share the same instant.
+> - Refresh tokens (`RefreshTokens`): 256 random bits, Base64URL in the cookie, SHA-256 hex in `refresh_token.token_hash` (SD-03).
+> - `login` validates presence and the contract `maxLength` (email 254, password 64 NFC code points) before any lookup, so the 400 says nothing about accounts. Unknown fields are refused as for `register` (`StrictRequest`).
+> - `GET /api/me` and the `login` body share `DescribeAccount`; `profileStatus` is `NOT_SUBMITTED` for a Student until US13 provides the `StudentAccessGate`, null for Staff.
+> - `AuthController` is web-only (`@ConditionalOnWebApplication`), like the `DmsJwtCodec` it needs, so non-web contexts still start without a signing key.
+> - `[ENG]` `ForcedPasswordChangeFilter` also lets `GET /api/auth/csrf` through: it changes nothing, and without it a user whose CSRF cookie expired could neither change the password nor log out. Order: session, forced change, pre-approval, so a Student with a temporary password sees `PASSWORD_CHANGE_REQUIRED` first.
+> - Test infrastructure: the two new test contexts pushed the shared PostgreSQL container past its 100-connection default ("too many clients", seen in `PaginationIT`). The container now runs with `max_connections=300` (fsync stays off), and `application-test.yml` lets idle pool connections go after 10 s (`minimum-idle: 1`).
+> - Test seam `SignIn.AfterAccountRead` (no production bean) lets `SignInDeactivationRaceIT` pause after the account read. The case-insensitive email match is checked on the real index in `LoginLockoutIT`, not in the mocked web test.
 
 **Checkpoint**: US10 and US11 together give registration plus sign-in.
 

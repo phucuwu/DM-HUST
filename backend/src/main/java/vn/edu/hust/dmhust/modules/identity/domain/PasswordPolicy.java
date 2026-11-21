@@ -72,8 +72,7 @@ public final class PasswordPolicy {
   /** Every rule {@code password} breaks; empty means accepted. */
   public List<Violation> violations(String password) {
     List<Violation> violations = new ArrayList<>();
-    String nfc = Normalizer.normalize(password, Normalizer.Form.NFC);
-    int length = nfc.codePointCount(0, nfc.length());
+    int length = length(password);
     if (length < MIN_LENGTH) {
       violations.add(Violation.TOO_SHORT);
     } else if (length > MAX_LENGTH) {
@@ -83,6 +82,12 @@ public final class PasswordPolicy {
       violations.add(Violation.COMMON);
     }
     return List.copyOf(violations);
+  }
+
+  /** The policy's length: characters (code points) of the NFC form, not bytes or UTF-16 units. */
+  public static int length(String password) {
+    String nfc = Normalizer.normalize(password, Normalizer.Form.NFC);
+    return nfc.codePointCount(0, nfc.length());
   }
 
   public boolean isCommon(String password) {

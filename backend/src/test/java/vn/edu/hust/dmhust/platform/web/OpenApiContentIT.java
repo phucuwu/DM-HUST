@@ -43,7 +43,10 @@ class OpenApiContentIT extends PostgresIT {
   private static final Set<String> IMPLEMENTED_OPERATIONS =
       Set.of(
           // S1-F02 US10 (T036)
-          "POST /api/auth/register");
+          "POST /api/auth/register",
+          // S1-F02 US11 (T044, T045)
+          "POST /api/auth/login",
+          "GET /api/me");
 
   @Test
   @Tag("AC-S1-F01-003-06")
