@@ -62,5 +62,14 @@ class OccupancyBoundaryTest {
         .isEqualTo(new Counts(2, 0, null, 2, true));
     assertThat(Occupancy.count(boundary, zone, null, "Available", "Active", true, true, List.of()))
         .isEqualTo(new Counts(null, 0, 0, null, null));
+    assertThat(
+            Occupancy.count(
+                    boundary, zone, null, "UnderMaintenance", "Active", false, false, List.of())
+                .allocatableNow())
+        .isFalse();
+    assertThat(
+            Occupancy.count(boundary, zone, 2, "Available", null, true, true, List.of())
+                .allocatableNow())
+        .isNull();
   }
 }
