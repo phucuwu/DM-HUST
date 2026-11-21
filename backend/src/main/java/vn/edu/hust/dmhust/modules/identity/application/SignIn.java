@@ -111,13 +111,16 @@ public class SignIn {
       transaction.executeWithoutResult(status -> recordFailure(accountId, now));
       throw invalidCredentials();
     }
-    return transaction.execute(status -> open(accountId, now));
+    String verifiedHash = account.getPasswordHash();
+    return transaction.execute(status -> open(accountId, verifiedHash, now));
   }
 
-  private SignedIn open(UUID accountId, Instant now) {
+  private SignedIn open(UUID accountId, String verifiedHash, Instant now) {
     IdentityStatements.SignInAccount current =
         statements.lockForSignIn(accountId).orElseThrow(SignIn::invalidCredentials);
-    if (isLocked(current.lockedUntil(), now)) {
+    // A password change or reset that committed after the password was checked wins: the
+    // checked password is no longer the account's (research B11; AC-S1-F02-012-01).
+    if (isLocked(current.lockedUntil(), now) || !verifiedHash.equals(current.passwordHash())) {
       throw invalidCredentials();
     }
     if (!current.active() || current.roleCount() == 0) {

@@ -105,7 +105,9 @@ class LoginWebTest {
     when(roles.findByAccountId(id))
         .thenReturn(List.of(new AccountRoleEntity(id, RoleCode.STUDENT, Instant.now(), null)));
     when(statements.lockForSignIn(id))
-        .thenReturn(Optional.of(new IdentityStatements.SignInAccount(true, null, 1)));
+        .thenReturn(
+            Optional.of(
+                new IdentityStatements.SignInAccount(true, null, 1, account.getPasswordHash())));
     when(statements.recordFailedSignIn(any(), any())).thenReturn(new LockoutPolicy.State(1, null));
   }
 
@@ -192,8 +194,8 @@ class LoginWebTest {
   void aCorrectPasswordOnAnInactiveOrRoleLessAccountIsNotEligible() throws Exception {
     for (IdentityStatements.SignInAccount state :
         List.of(
-            new IdentityStatements.SignInAccount(false, null, 1),
-            new IdentityStatements.SignInAccount(true, null, 0))) {
+            new IdentityStatements.SignInAccount(false, null, 1, account.getPasswordHash()),
+            new IdentityStatements.SignInAccount(true, null, 0, account.getPasswordHash()))) {
       when(statements.lockForSignIn(account.getId())).thenReturn(Optional.of(state));
       MockHttpServletResponse response =
           mvc.perform(login(EMAIL, PASSWORD)).andReturn().getResponse();

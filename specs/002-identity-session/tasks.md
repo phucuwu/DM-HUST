@@ -441,24 +441,31 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
 
 ### Tests for User Story 12 ⚠️
 
-- [ ] T065 [P] [US12] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/ChangePasswordIT.java`:
+- [X] T065 [P] [US12] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/ChangePasswordIT.java`:
   - with sessions A (current) and B and the correct current password, the new password works and the old one fails; B gets 401 and A keeps working; `must_change_password` is cleared; `PASSWORD_CHANGED` is audited [AC-S1-F02-012-01];
   - a wrong current password changes nothing and revokes nothing [AC-S1-F02-012-02];
   - a policy violation gives 400 and changes nothing [AC-S1-F02-012-03].
-- [ ] T066 [P] [US12] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/AdminPasswordResetIT.java`:
+- [X] T066 [P] [US12] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/AdminPasswordResetIT.java`:
   - an administrator reset returns a 16-character temporary password once, with `Cache-Control: no-store`; every target session gets 401; the target's next sign-in is forced to change; `PASSWORD_RESET` is audited without the password [AC-S1-F02-012-04];
   - a non-administrator caller gets 403, and an administrator targeting its own account gets 403 with nothing changed [AC-S1-F02-012-05].
 
-- [ ] T067 [P] [US12] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/ChangePasswordConcurrencyIT.java`, repeated 50 times through latches:
+- [X] T067 [P] [US12] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/ChangePasswordConcurrencyIT.java`, repeated 50 times through latches:
   - a password change races a sign-in with the **old** password: either the sign-in finished first, and its session is then revoked by the change, or it fails with 401; in no run does a live session remain that was created with the old password after the change committed;
   - a password change races an activity touch on another session B: B always ends revoked.
   - Tags: AC-S1-F02-012-01.
-- [ ] T068 [P] [US12] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/PasswordResetConcurrencyIT.java`, repeated 50 times: an administrator reset races (a) a sign-in by the target with the old password and (b) an activity touch on the target's session. Afterwards, no target session created before the reset committed is live, the old password fails, and `must_change_password` is true. Tags: AC-S1-F02-012-04.
+- [X] T068 [P] [US12] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/PasswordResetConcurrencyIT.java`, repeated 50 times: an administrator reset races (a) a sign-in by the target with the old password and (b) an activity touch on the target's session. Afterwards, no target session created before the reset committed is live, the old password fails, and `must_change_password` is true. Tags: AC-S1-F02-012-04.
 
 ### Implementation for User Story 12
 
-- [ ] T069 [US12] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/ChangePassword.java` (research B11): lock the account `FOR UPDATE`; verify the current password; update the hash and `password_changed_at`; clear the flag; revoke every session `id <> :currentSid` with reason `PASSWORD_CHANGED`, and their refresh tokens; audit. Expose `POST /api/me/password` in `MeController.java`. Marker: `// TRACE: US-S1-F02-012 AC-S1-F02-012-01 AC-S1-F02-012-02`.
-- [ ] T070 [US12] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/ResetPassword.java` and `TemporaryPasswordGenerator.java`: 16 characters from a CSPRNG over an alphabet without `0O1lI`; require SYSTEM_ADMINISTRATOR; refuse a target equal to the caller with 403; set `must_change_password=true`; revoke all sessions with reason `PASSWORD_RESET`. Expose `POST /api/admin/accounts/{accountId}/password-reset` in `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/AdminAccountController.java` with `Cache-Control: no-store`.
+- [X] T069 [US12] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/ChangePassword.java` (research B11): lock the account `FOR UPDATE`; verify the current password; update the hash and `password_changed_at`; clear the flag; revoke every session `id <> :currentSid` with reason `PASSWORD_CHANGED`, and their refresh tokens; audit. Expose `POST /api/me/password` in `MeController.java`. Marker: `// TRACE: US-S1-F02-012 AC-S1-F02-012-01 AC-S1-F02-012-02`.
+- [X] T070 [US12] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/ResetPassword.java` and `TemporaryPasswordGenerator.java`: 16 characters from a CSPRNG over an alphabet without `0O1lI`; require SYSTEM_ADMINISTRATOR; refuse a target equal to the caller with 403; set `must_change_password=true`; revoke all sessions with reason `PASSWORD_RESET`. Expose `POST /api/admin/accounts/{accountId}/password-reset` in `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/AdminAccountController.java` with `Cache-Control: no-store`.
+
+> **T065 to T070 (2026-11-21).** `ChangePasswordIT` (3), `AdminPasswordResetIT` (2), `ChangePasswordConcurrencyIT` (2: 50 runs each), `PasswordResetConcurrencyIT` (1: 50 runs of two races).
+>
+> - **Found while designing the race test:** `SignIn` checks the password before its transaction, so a change or reset committing in between would still have let it open a session with the old password. The `FOR SHARE` re-read now also returns `password_hash`, and the sign-in is refused unless it is the hash that was checked. A mutation removing that check failed `ChangePasswordConcurrencyIT`; `PasswordResetConcurrencyIT` did not catch it in 50 runs (narrower window), so the change test is the guard.
+> - `ChangePassword` and `ResetPassword` follow research B11: `FOR UPDATE` on the account, new hash, `password_changed_at`, the forced-change flag (cleared, or set by a reset), and the session revocation with refresh tokens, in one transaction. `setPassword` also bumps `version`.
+> - `[ENG]` A wrong current password is 400 `VALIDATION_FAILED` on `currentPassword` (the contract lists 400 and 401; 401 `AUTH_REQUIRED` would tell the client its session ended). It does not count toward the sign-in lock.
+> - Reset: `SYSTEM_ADMINISTRATOR` only, never on oneself (403 `FORBIDDEN`), unknown target 404. The 16-character temporary password is in the response only (`Cache-Control: no-store`); audit values are `mustChangePassword` and `sessionsRevoked`.
 
 ---
 

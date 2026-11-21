@@ -22,6 +22,7 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import vn.edu.hust.dmhust.modules.identity.application.ChangePassword;
 import vn.edu.hust.dmhust.modules.identity.application.DescribeAccount;
 import vn.edu.hust.dmhust.modules.identity.application.Logout;
 import vn.edu.hust.dmhust.modules.identity.application.RefreshCredential;
@@ -62,6 +63,7 @@ class CsrfCorsWebTest {
   @MockitoBean RegisterStudent registerStudent;
   @MockitoBean SignIn signIn;
   @MockitoBean DescribeAccount describe;
+  @MockitoBean ChangePassword changePassword;
   @MockitoBean Logout logout;
   @MockitoBean RefreshCredential refresh;
   @MockitoBean SessionGuard sessions;

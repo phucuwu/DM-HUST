@@ -25,6 +25,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import vn.edu.hust.dmhust.modules.identity.api.CurrentAccount;
+import vn.edu.hust.dmhust.modules.identity.application.ChangePassword;
 import vn.edu.hust.dmhust.modules.identity.application.DescribeAccount;
 import vn.edu.hust.dmhust.modules.identity.application.SessionGuard;
 import vn.edu.hust.dmhust.modules.identity.domain.Classification;
@@ -60,6 +61,7 @@ class ForcedPasswordChangeWebTest {
 
   @MockitoBean SessionGuard sessions;
   @MockitoBean DescribeAccount describe;
+  @MockitoBean ChangePassword changePassword;
 
   @Test
   @Tag("AC-S1-F02-011-07")

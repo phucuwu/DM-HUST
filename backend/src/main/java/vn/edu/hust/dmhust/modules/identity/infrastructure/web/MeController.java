@@ -1,10 +1,14 @@
 package vn.edu.hust.dmhust.modules.identity.infrastructure.web;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import vn.edu.hust.dmhust.modules.identity.api.CurrentAccount;
 import vn.edu.hust.dmhust.modules.identity.api.IdentityQueries;
+import vn.edu.hust.dmhust.modules.identity.application.ChangePassword;
 import vn.edu.hust.dmhust.modules.identity.application.DescribeAccount;
 import vn.edu.hust.dmhust.platform.web.ApiResponse;
 
@@ -15,10 +19,22 @@ public class MeController {
 
   private final IdentityQueries identity;
   private final DescribeAccount describe;
+  private final ChangePassword changePassword;
 
-  public MeController(IdentityQueries identity, DescribeAccount describe) {
+  public MeController(
+      IdentityQueries identity, DescribeAccount describe, ChangePassword changePassword) {
     this.identity = identity;
     this.describe = describe;
+    this.changePassword = changePassword;
+  }
+
+  /** Operation {@code changePassword}: other sessions end; this one continues. */
+  // TRACE: US-S1-F02-012 AC-S1-F02-012-01 AC-S1-F02-012-02 AC-S1-F02-012-03
+  @PostMapping("/password")
+  public ResponseEntity<Void> changePassword(@RequestBody ChangePasswordRequest request) {
+    request.rejectUnknownFields();
+    changePassword.change(request.currentPassword(), request.newPassword());
+    return ResponseEntity.noContent().build();
   }
 
   /** Operation {@code getMe}. */

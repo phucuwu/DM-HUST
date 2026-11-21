@@ -259,7 +259,8 @@ public class IdentityStatements {
   }
 
   /** What a sign-in re-reads under a share lock before it opens a session. */
-  public record SignInAccount(boolean active, Instant lockedUntil, int roleCount) {}
+  public record SignInAccount(
+      boolean active, Instant lockedUntil, int roleCount, String passwordHash) {}
 
   /**
    * Re-reads the account {@code FOR SHARE} inside the sign-in transaction (FND-37): a concurrent
@@ -269,9 +270,15 @@ public class IdentityStatements {
   public Optional<SignInAccount> lockForSignIn(UUID accountId) {
     List<Object[]> rows =
         jdbc.query(
-            "SELECT is_active, locked_until FROM user_account WHERE id = :id FOR SHARE",
+            "SELECT is_active, locked_until, password_hash FROM user_account"
+                + " WHERE id = :id FOR SHARE",
             Map.of("id", accountId),
-            (rs, i) -> new Object[] {rs.getBoolean("is_active"), rs.getTimestamp("locked_until")});
+            (rs, i) ->
+                new Object[] {
+                  rs.getBoolean("is_active"),
+                  rs.getTimestamp("locked_until"),
+                  rs.getString("password_hash")
+                });
     if (rows.isEmpty()) {
       return Optional.empty();
     }
@@ -285,7 +292,37 @@ public class IdentityStatements {
         new SignInAccount(
             (Boolean) rows.get(0)[0],
             locked == null ? null : locked.toInstant(),
-            roles == null ? 0 : roles));
+            roles == null ? 0 : roles,
+            (String) rows.get(0)[2]));
+  }
+
+  /** The stored password hash, locked {@code FOR UPDATE} until the end of the transaction. */
+  public Optional<String> lockPasswordHash(UUID accountId) {
+    return jdbc
+        .query(
+            "SELECT password_hash FROM user_account WHERE id = :id FOR UPDATE",
+            Map.of("id", accountId),
+            (rs, i) -> rs.getString(1))
+        .stream()
+        .findFirst();
+  }
+
+  /**
+   * Replaces the password (B11, BQ-27c): new hash, {@code password_changed_at}, the forced-change
+   * flag, and a new {@code version} for optimistic readers.
+   */
+  public void setPassword(
+      UUID accountId, String passwordHash, boolean mustChange, UUID actor, Instant now) {
+    jdbc.update(
+        "UPDATE user_account SET password_hash = :hash, must_change_password = :mustChange,"
+            + " password_changed_at = :now, updated_at = :now, updated_by = :actor,"
+            + " version = version + 1 WHERE id = :id",
+        new MapSqlParameterSource()
+            .addValue("id", accountId)
+            .addValue("hash", passwordHash)
+            .addValue("mustChange", mustChange)
+            .addValue("actor", actor)
+            .addValue("now", at(now)));
   }
 
   /** Inserts a new session and its first refresh token, in one statement. */

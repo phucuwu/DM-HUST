@@ -27,6 +27,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import vn.edu.hust.dmhust.modules.identity.api.CurrentAccount;
 import vn.edu.hust.dmhust.modules.identity.api.StudentAccessGate;
 import vn.edu.hust.dmhust.modules.identity.api.StudentAccessGate.ProfileGateState;
+import vn.edu.hust.dmhust.modules.identity.application.ChangePassword;
 import vn.edu.hust.dmhust.modules.identity.application.DescribeAccount;
 import vn.edu.hust.dmhust.modules.identity.application.SessionGuard;
 import vn.edu.hust.dmhust.modules.identity.domain.Classification;
@@ -65,6 +66,7 @@ class PreApprovalGateWebTest {
   @MockitoBean SessionGuard sessions;
   @MockitoBean StudentAccessGate gate;
   @MockitoBean DescribeAccount describe;
+  @MockitoBean ChangePassword changePassword;
   @MockitoBean OwnProfile ownProfile;
   @MockitoBean SubmitProfile submitProfile;
 
