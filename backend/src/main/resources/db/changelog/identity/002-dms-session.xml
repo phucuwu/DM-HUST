@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TRACE: US-S1-F02-003 AC-S1-F02-003-09
+  dms_session: ERD v1 revision 3 §4, §7, §11. No version column: every update is a conditional
+  single-statement update, so a touch can never undo a revocation (FND-38, research SD-04).
+  Append only.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="identity-005-dms-session" author="dms-identity">
+    <createTable tableName="dms_session">
+      <column name="id" type="uuid">
+        <constraints primaryKey="true" primaryKeyName="pk_dms_session" nullable="false"/>
+      </column>
+      <column name="account_id" type="uuid">
+        <constraints nullable="false"
+            foreignKeyName="fk_dms_session_account" references="user_account(id)"/>
+      </column>
+      <column name="created_at" type="timestamptz">
+        <constraints nullable="false"/>
+      </column>
+      <column name="last_activity_at" type="timestamptz">
+        <constraints nullable="false"/>
+      </column>
+      <column name="revoked_at" type="timestamptz"/>
+      <column name="revocation_reason" type="varchar(20)"/>
+    </createTable>
+    <sql>
+      ALTER TABLE dms_session ADD CONSTRAINT ck_dms_session_revocation_reason
+        CHECK (revocation_reason IS NULL OR revocation_reason IN
+          ('LOGOUT', 'DEACTIVATED', 'PASSWORD_CHANGED', 'PASSWORD_RESET', 'REFRESH_REUSE'));
+      ALTER TABLE dms_session ADD CONSTRAINT ck_dms_session_revoked
+        CHECK ((revoked_at IS NULL) = (revocation_reason IS NULL));
+      CREATE INDEX ix_dms_session_live_account ON dms_session (account_id) WHERE revoked_at IS NULL;
+    </sql>
+  </changeSet>
+
+</databaseChangeLog>

@@ -183,12 +183,31 @@ class MigrationIT {
             "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public'"
                 + " AND table_type = 'BASE TABLE'"
                 + " AND table_name NOT IN ('databasechangelog', 'databasechangeloglock')");
+    // Reference data the ERD requires a migration to insert (ERD v1 §7) is not sample data: the
+    // table must hold exactly those rows. Every other table must be empty.
+    assertThat(tables).contains(REFERENCE_TABLE);
     for (String table : tables) {
-      assertThat(query(db, "SELECT count(*)::text FROM " + table))
-          .as("rows in %s", table)
-          .containsExactly("0");
+      if (table.equals(REFERENCE_TABLE)) {
+        assertThat(query(db, "SELECT code FROM role ORDER BY code"))
+            .as("rows in %s", table)
+            .containsExactlyElementsOf(REFERENCE_ROLES);
+      } else {
+        assertThat(query(db, "SELECT count(*)::text FROM " + table))
+            .as("rows in %s", table)
+            .containsExactly("0");
+      }
     }
   }
+
+  private static final String REFERENCE_TABLE = "role";
+  private static final List<String> REFERENCE_ROLES =
+      List.of(
+          "ACCOMMODATION_STAFF",
+          "FINANCE_STAFF",
+          "HOUSING_MANAGER",
+          "MAINTENANCE_STAFF",
+          "STUDENT",
+          "SYSTEM_ADMINISTRATOR");
 
   @Test
   @Tag("AC-S1-F01-007-01")

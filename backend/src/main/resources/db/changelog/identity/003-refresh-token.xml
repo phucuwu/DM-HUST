@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TRACE: US-S1-F02-003 AC-S1-F02-003-05
+  refresh_token: ERD v1 revision 3 §4, §7, §11; research SD-03. Only the SHA-256 of the opaque
+  token is stored. One new row per rotation; rotation is a conditional update. No version column.
+  Append only.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="identity-006-refresh-token" author="dms-identity">
+    <createTable tableName="refresh_token">
+      <column name="id" type="uuid">
+        <constraints primaryKey="true" primaryKeyName="pk_refresh_token" nullable="false"/>
+      </column>
+      <column name="session_id" type="uuid">
+        <constraints nullable="false"
+            foreignKeyName="fk_refresh_token_session" references="dms_session(id)"/>
+      </column>
+      <column name="token_hash" type="char(64)">
+        <constraints nullable="false" unique="true" uniqueConstraintName="uq_refresh_token_hash"/>
+      </column>
+      <column name="issued_at" type="timestamptz">
+        <constraints nullable="false"/>
+      </column>
+      <column name="rotated_at" type="timestamptz"/>
+      <column name="revoked_at" type="timestamptz"/>
+    </createTable>
+    <createIndex tableName="refresh_token" indexName="ix_refresh_token_session">
+      <column name="session_id"/>
+    </createIndex>
+  </changeSet>
+
+</databaseChangeLog>

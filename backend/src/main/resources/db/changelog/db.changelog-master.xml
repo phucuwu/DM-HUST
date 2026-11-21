@@ -8,5 +8,8 @@
         https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
 
   <includeAll path="platform/" relativeToChangelogFile="true" errorIfMissingOrEmpty="false"/>
+  <!-- Business modules after platform: identity before student, whose table references it. -->
+  <includeAll path="identity/" relativeToChangelogFile="true" errorIfMissingOrEmpty="true"/>
+  <includeAll path="student/" relativeToChangelogFile="true" errorIfMissingOrEmpty="true"/>
 
 </databaseChangeLog>

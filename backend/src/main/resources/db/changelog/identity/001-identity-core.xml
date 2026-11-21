@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TRACE: US-S1-F02-006 AC-S1-F02-006-01 AC-S1-F02-006-02 AC-S1-F02-006-04 AC-S1-F02-010-02
+  Identity core tables: ERD v1 revision 3 §4 and §7; specs/002-identity-session/data-model.md.
+  G6 re-check recorded in backend/docs/reviews/sprint1/04-design-gate.md before this changeset.
+  Append only: never edit this file once applied; add a new changeset.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="identity-001-user-account" author="dms-identity">
+    <createTable tableName="user_account">
+      <column name="id" type="uuid">
+        <constraints primaryKey="true" primaryKeyName="pk_user_account" nullable="false"/>
+      </column>
+      <column name="login_email" type="varchar(254)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="classification" type="varchar(20)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="full_name" type="varchar(200)"/>
+      <column name="password_hash" type="varchar(255)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="must_change_password" type="boolean" defaultValueBoolean="false">
+        <constraints nullable="false"/>
+      </column>
+      <column name="password_changed_at" type="timestamptz"/>
+      <column name="failed_login_count" type="int" defaultValueNumeric="0">
+        <constraints nullable="false"/>
+      </column>
+      <column name="locked_until" type="timestamptz"/>
+      <column name="is_active" type="boolean" defaultValueBoolean="true">
+        <constraints nullable="false"/>
+      </column>
+      <column name="deactivated_at" type="timestamptz"/>
+      <column name="created_at" type="timestamptz">
+        <constraints nullable="false"/>
+      </column>
+      <column name="created_by" type="uuid"/>
+      <column name="updated_at" type="timestamptz">
+        <constraints nullable="false"/>
+      </column>
+      <column name="updated_by" type="uuid"/>
+      <column name="version" type="bigint" defaultValueNumeric="0">
+        <constraints nullable="false"/>
+      </column>
+    </createTable>
+    <sql>
+      CREATE UNIQUE INDEX ux_user_account_login_email ON user_account (lower(login_email));
+      ALTER TABLE user_account ADD CONSTRAINT uq_user_account_id_classification
+        UNIQUE (id, classification);
+      ALTER TABLE user_account ADD CONSTRAINT ck_user_account_classification
+        CHECK (classification IN ('STUDENT', 'STAFF'));
+      ALTER TABLE user_account ADD CONSTRAINT ck_user_account_full_name
+        CHECK ((classification = 'STAFF') = (full_name IS NOT NULL));
+      ALTER TABLE user_account ADD CONSTRAINT ck_user_account_failed_login_count
+        CHECK (failed_login_count &gt;= 0);
+      ALTER TABLE user_account ADD CONSTRAINT ck_user_account_deactivated
+        CHECK (is_active = (deactivated_at IS NULL));
+    </sql>
+  </changeSet>
+
+  <changeSet id="identity-002-role" author="dms-identity">
+    <createTable tableName="role">
+      <column name="code" type="varchar(20)">
+        <constraints primaryKey="true" primaryKeyName="pk_role" nullable="false"/>
+      </column>
+      <column name="classification" type="varchar(20)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="name" type="varchar(200)">
+        <constraints nullable="false"/>
+      </column>
+    </createTable>
+    <sql>
+      ALTER TABLE role ADD CONSTRAINT uq_role_code_classification UNIQUE (code, classification);
+      ALTER TABLE role ADD CONSTRAINT ck_role_classification
+        CHECK (classification IN ('STUDENT', 'STAFF'));
+    </sql>
+    <!-- Reference data (ERD v1 §7, Auth §1.4); not sample data, so it has no context. -->
+    <insert tableName="role">
+      <column name="code" value="STUDENT"/>
+      <column name="classification" value="STUDENT"/>
+      <column name="name" value="Student"/>
+    </insert>
+    <insert tableName="role">
+      <column name="code" value="HOUSING_MANAGER"/>
+      <column name="classification" value="STAFF"/>
+      <column name="name" value="Housing Manager"/>
+    </insert>
+    <insert tableName="role">
+      <column name="code" value="ACCOMMODATION_STAFF"/>
+      <column name="classification" value="STAFF"/>
+      <column name="name" value="Accommodation Staff"/>
+    </insert>
+    <insert tableName="role">
+      <column name="code" value="FINANCE_STAFF"/>
+      <column name="classification" value="STAFF"/>
+      <column name="name" value="Finance Staff"/>
+    </insert>
+    <insert tableName="role">
+      <column name="code" value="MAINTENANCE_STAFF"/>
+      <column name="classification" value="STAFF"/>
+      <column name="name" value="Maintenance Staff"/>
+    </insert>
+    <insert tableName="role">
+      <column name="code" value="SYSTEM_ADMINISTRATOR"/>
+      <column name="classification" value="STAFF"/>
+      <column name="name" value="System Administrator"/>
+    </insert>
+  </changeSet>
+
+  <changeSet id="identity-003-account-role" author="dms-identity">
+    <createTable tableName="account_role">
+      <column name="account_id" type="uuid">
+        <constraints nullable="false"/>
+      </column>
+      <column name="role_code" type="varchar(20)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="classification" type="varchar(20)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="assigned_at" type="timestamptz">
+        <constraints nullable="false"/>
+      </column>
+      <column name="assigned_by" type="uuid"/>
+    </createTable>
+    <sql>
+      ALTER TABLE account_role ADD CONSTRAINT pk_account_role PRIMARY KEY (account_id, role_code);
+      ALTER TABLE account_role ADD CONSTRAINT fk_account_role_account
+        FOREIGN KEY (account_id, classification) REFERENCES user_account (id, classification);
+      ALTER TABLE account_role ADD CONSTRAINT fk_account_role_role
+        FOREIGN KEY (role_code, classification) REFERENCES role (code, classification);
+      ALTER TABLE account_role ADD CONSTRAINT fk_account_role_assigned_by
+        FOREIGN KEY (assigned_by) REFERENCES user_account (id);
+    </sql>
+  </changeSet>
+
+  <changeSet id="identity-004-system-bootstrap" author="dms-identity">
+    <createTable tableName="system_bootstrap">
+      <column name="bootstrap_key" type="varchar(20)">
+        <constraints primaryKey="true" primaryKeyName="pk_system_bootstrap" nullable="false"/>
+      </column>
+      <column name="account_id" type="uuid">
+        <constraints nullable="false"
+            foreignKeyName="fk_system_bootstrap_account" references="user_account(id)"/>
+      </column>
+      <column name="completed_at" type="timestamptz">
+        <constraints nullable="false"/>
+      </column>
+    </createTable>
+    <sql>
+      ALTER TABLE system_bootstrap ADD CONSTRAINT ck_system_bootstrap_key
+        CHECK (bootstrap_key = 'INITIAL_ADMIN');
+    </sql>
+  </changeSet>
+
+</databaseChangeLog>

@@ -91,7 +91,7 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
   - `..modules.student..` uses identity only through `..modules.identity.api..`;
   - `..identity.domain..` and `..student.domain..` have no Spring, JPA or servlet imports;
   - each rule is proven against a violating fixture class in the same test source.
-- [ ] T010 [P] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/IdentitySchemaIT.java` (Testcontainers PostgreSQL). Each method inserts directly through JDBC and asserts the constraint violation:
+- [X] T010 [P] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/IdentitySchemaIT.java` (Testcontainers PostgreSQL). Each method inserts directly through JDBC and asserts the constraint violation:
   - `lower(login_email)` unique over all rows, Inactive included [AC-S1-F02-006-04, AC-S1-F02-010-02; BR-AUTH-143–146];
   - composite FKs refuse a staff role on a STUDENT account and STUDENT on a STAFF account [AC-S1-F02-006-01; BR-AUTH-53, 55, 60, 61];
   - PK (`account_id`, `role_code`) refuses a duplicate role [AC-S1-F02-006-02; BR-AUTH-51];
@@ -129,7 +129,7 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
 
 ### Implementation
 
-- [ ] T015 Create `backend/src/main/resources/db/changelog/identity/001-identity-core.xml` with these tables (data-model.md):
+- [X] T015 Create `backend/src/main/resources/db/changelog/identity/001-identity-core.xml` with these tables (data-model.md):
   - `user_account`:
     - `login_email` varchar(254) NOT NULL, unique index on `lower(login_email)`;
     - `classification` CHECK IN ('STUDENT','STAFF');
@@ -146,9 +146,9 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
   - `role`, with the six reference rows and UNIQUE (`code`, `classification`).
   - `account_role`, with PK (`account_id`, `role_code`), the composite FKs, and nullable `assigned_by`.
   - `system_bootstrap`, with PK `bootstrap_key`.
-- [ ] T016 Create `backend/src/main/resources/db/changelog/identity/002-dms-session.xml`: `dms_session` with **no `version` column**, `revocation_reason` CHECK IN ('LOGOUT','DEACTIVATED','PASSWORD_CHANGED','PASSWORD_RESET','REFRESH_REUSE'), and an index on `account_id` where `revoked_at IS NULL`.
-- [ ] T017 Create `backend/src/main/resources/db/changelog/identity/003-refresh-token.xml`: `refresh_token` with `session_id` FK, `token_hash` char(64) UNIQUE, `issued_at`, `rotated_at`, `revoked_at` and **no `version` column**. Mandatory (see the entry gate: refresh is not optional).
-- [ ] T018 Create `backend/src/main/resources/db/changelog/student/001-student-profile.xml`, `student` table:
+- [X] T016 Create `backend/src/main/resources/db/changelog/identity/002-dms-session.xml`: `dms_session` with **no `version` column**, `revocation_reason` CHECK IN ('LOGOUT','DEACTIVATED','PASSWORD_CHANGED','PASSWORD_RESET','REFRESH_REUSE'), and an index on `account_id` where `revoked_at IS NULL`.
+- [X] T017 Create `backend/src/main/resources/db/changelog/identity/003-refresh-token.xml`: `refresh_token` with `session_id` FK, `token_hash` char(64) UNIQUE, `issued_at`, `rotated_at`, `revoked_at` and **no `version` column**. Mandatory (see the entry gate: refresh is not optional).
+- [X] T018 Create `backend/src/main/resources/db/changelog/student/001-student-profile.xml`, `student` table:
   - PK = FK `account_id`; composite FK (`account_id`, `classification`) with CHECK `classification = 'STUDENT'`;
   - `student_id` varchar(20) NOT NULL with a partial unique index "where `profile_status IN ('PENDING','APPROVED')`";
   - `full_name` varchar(200) NOT NULL; `full_name_search` varchar(200); `phone` varchar(20); `faculty` varchar(200); `academic_program` varchar(200);
@@ -158,7 +158,15 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
   - `submitted_at` NOT NULL; `reviewed_at`, `reviewed_by`;
   - `rejection_reason` text with CHECK `(profile_status = 'REJECTED') = (rejection_reason IS NOT NULL)`;
   - the common columns, including `version`.
-- [ ] T019 Include T015–T018 in `backend/src/main/resources/db/changelog/db.changelog-master.xml`, in the order identity, then student. Never edit an applied changeset.
+- [X] T019 Include T015–T018 in `backend/src/main/resources/db/changelog/db.changelog-master.xml`, in the order identity, then student. Never edit an applied changeset.
+
+> **T010, T015–T019 (2026-11-21).** The G6 re-check against ERD v1 was recorded in the design gate **before** these changesets. `IdentitySchemaIT` (12 tests) failed with no tables, then passed; each case asserts the violated constraint by name inside a rolled-back transaction.
+>
+> - Beyond the task text, from ERD v1 §7: `ck_user_account_deactivated` (`deactivated_at` set exactly when Inactive), `ck_student_reviewed` (`reviewed_at` and `reviewed_by` set exactly when APPROVED or REJECTED), FKs from `assigned_by` and `reviewed_by` to `user_account`, and `role.name`.
+> - `[ENG]`: `ck_dms_session_revoked` (`revoked_at` and `revocation_reason` set together), `ck_system_bootstrap_key` (only `INITIAL_ADMIN`), `ix_refresh_token_session`; lengths within A-5 as recorded in the G6 entry.
+> - The master changelog includes `identity/` then `student/` with `errorIfMissingOrEmpty="true"`.
+> - S1-F01 test adapted: `MigrationIT.defaultMigrationsCreateNoSampleRows` now allows the six `role` reference rows, which ERD v1 §7 requires a migration to insert, and still requires every other table to be empty. Reference data is not sample or seed data (AC-S1-F01-007-05).
+> - Full suite: 43 unit, 113 integration tests pass (`ContainerImageIT` left to CI).
 - [ ] T020 [P] Implement `Classification`, `RoleCode`, `PasswordPolicy` (reads `security/common-passwords.txt`) and `LockoutPolicy` in `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/domain/`, with no Spring or JPA imports. Makes T011 and T012 pass.
 - [ ] T021 [P] Implement the JPA mappings and repositories in `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/`:
   - entities `UserAccountEntity` and `AccountRoleEntity`;
