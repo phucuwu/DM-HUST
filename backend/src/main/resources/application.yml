@@ -37,14 +37,6 @@ springdoc:
   swagger-ui:
     enabled: ${dms.docs.public}
 
-# At DEBUG these loggers print the database user name, which is a configured secret
-# (AC-S1-F01-009-04). Pinning them keeps it out of the logs even when DEBUG is enabled globally.
-logging:
-  level:
-    com.zaxxer.hikari.HikariConfig: INFO
-    liquibase.database: INFO
-    liquibase.configuration: INFO
-
 management:
   endpoints:
     web:

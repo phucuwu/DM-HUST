@@ -13,7 +13,7 @@ Configuration comes only from environment variables. Locally, they are loaded fr
 | Variable | Secret | Required | Default | Used for |
 | --- | --- | --- | --- | --- |
 | `DB_URL` | no | yes | none | JDBC URL (`deployment.technical.md`) |
-| `DB_USERNAME` | yes | yes | none | Database role |
+| `DB_USERNAME` | no (decided 2026-11-21) | yes | none | Database role. Not a secret (`backend/docs/reviews/sprint1/06-approval-record.md` Q1): it may appear in logs, for example in PostgreSQL's authentication error. Still required, with no default. |
 | `DB_PASSWORD` | yes | yes | none | Database password |
 | `SPRING_PROFILES_ACTIVE` | no | no | none (default rules) | `local`, `shared-dev` or `test`; an unknown name activates no profile settings |
 | `DMS_BUSINESS_TIMEZONE` | no | no | `Asia/Ho_Chi_Minh` | Business calendar (Q-17); an invalid zone fails startup |

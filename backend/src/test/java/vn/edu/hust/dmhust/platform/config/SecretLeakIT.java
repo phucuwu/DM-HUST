@@ -29,8 +29,9 @@ import vn.edu.hust.fixtures.FixtureConfig;
 import vn.edu.hust.fixtures.FixtureSecurity;
 
 /**
- * AC-S1-F01-009-04: with sentinel database credentials, nothing the service logs or returns
- * contains them, on success and on failure.
+ * AC-S1-F01-009-04: with a sentinel database password, nothing the service logs or returns contains
+ * it, on success and on failure. The database user is not a secret (decided 2026-11-21,
+ * 06-approval-record.md Q1), so it may be logged; it must still never reach a response body.
  */
 @SpringBootTest(
     // Everything at DEBUG: stricter than the listed packages of task T024.
@@ -69,9 +70,9 @@ class SecretLeakIT {
     bodies.add(call(get("/api/fixtures/items/boom").with(FixtureSecurity.testUser())));
     bodies.add(call(get("/api/fixtures/items")));
 
-    for (String secret : List.of(SENTINEL_USER, SENTINEL_PASSWORD)) {
-      assertThat(output.getAll()).as("logs").doesNotContain(secret);
-      assertThat(bodies).as("responses").noneMatch(b -> b.contains(secret));
+    assertThat(output.getAll()).as("logs").doesNotContain(SENTINEL_PASSWORD);
+    for (String value : List.of(SENTINEL_USER, SENTINEL_PASSWORD)) {
+      assertThat(bodies).as("responses").noneMatch(b -> b.contains(value));
     }
   }
 

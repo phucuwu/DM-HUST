@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 class RepositoryHygieneTest {
 
   /** A variable whose name contains one of these words is a secret. */
-  private static final Pattern SECRET_NAME = Pattern.compile("PASSWORD|SECRET|KEY|TOKEN|USER");
+  private static final Pattern SECRET_NAME = Pattern.compile("PASSWORD|SECRET|KEY|TOKEN");
 
   private static final Path BACKEND = Path.of("").toAbsolutePath();
 
