@@ -5252,8 +5252,8 @@
           "locator": "| BR-AUTH-85 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| Technical Operator unauthorized | Deny initialization. |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "The Technical Operator supplies, through the controlled deployment configuration"
         },
         {
           "path": "backend/docs/reviews/sprint1/05-approval-record.md",
@@ -5277,8 +5277,8 @@
       "design_findings": [],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| SSO identity already registered | Reject conflicting account creation. |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| Email already used by an account | Reject; add no role to the existing account |"
         },
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
@@ -6041,8 +6041,8 @@
           "locator": "| BR-AUTH-17 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "Automatic background requests must not indefinitely extend session validity."
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "Automatic background requests do not extend the session."
         },
         {
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
@@ -6296,8 +6296,8 @@
       "design_findings": [],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| Session invalidation fails | Do not report successful logout; handle the failure securely. |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| Invalidation fails | Do not report a successful sign-out |"
         },
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
@@ -6324,8 +6324,8 @@
       "design_findings": [],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| Session already invalidated | Do not restore the session. |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| Session already invalidated | Do not restore it |"
         },
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
@@ -6355,16 +6355,16 @@
       "design_findings": [],
       "source_refs": [
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "No absolute maximum session lifetime is currently required."
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "No absolute maximum session lifetime applies."
         },
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-17 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "GAP-AUTH-06: Session security limitations"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| GAP-AUTH-06 | Session security limitations |"
         },
         {
           "path": "backend/docs/reviews/sprint1/05-approval-record.md",
@@ -7140,8 +7140,8 @@
           "locator": "| BR-AUTH-64 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| Account is the last Active System | Reject deactivation. Administrator |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| Last Active System Administrator | Reject |"
         },
         {
           "path": "backend/docs/reviews/sprint1/05-approval-record.md",
@@ -7666,8 +7666,8 @@
           "locator": "| BR-AUTH-27 |"
         },
         {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
-          "locator": "| Local account has no valid assigned role | Deny access. |"
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| Account Inactive, or without a valid role (correct password) | Deny sign-in |"
         },
         {
           "path": "backend/docs/reviews/sprint1/05-approval-record.md",
