@@ -76,7 +76,7 @@ Constitution: **2.0.0**, accepted by the owner on 2026-11-21 (DEC §2.6); formal
 | G2 Design gate | **PASS for planning; BLOCKED for implementation** | `04-design-gate.md` S1-F02: BLOCKED for identity and session schema and sign-in code. FND-37, FND-38 (P1) and ERD1 revisions 2.1 to 3 await human review (C6). |
 | G3 Registry validates | **PASS** | `trace.py --source-prefix backend/docs/ validate` passed on 2026-11-21 (commit `556dc87`) |
 | G4 ACs `ready` with `approval_ref` | **BLOCKED** | No AC is `ready`. Spec decisions D-1, D-4 and D-12 are open; D-3 and D-11 answered (DEC §2.6). |
-| G5 Plan, checklist, tasks, analyze | **PARTIAL** | Plan and checklist exist; `tasks.md` and the `/speckit.analyze` report are not yet produced |
+| G5 Plan, checklist, tasks, analyze | **PARTIAL** | Plan, checklist and `tasks.md` (93 tasks) exist; the `/speckit.analyze` report is not yet produced |
 | G6 Schema re-check before the first changeset | **BLOCKED** | ERD1 revision 3 identity tables are not human-reviewed (C6) |
 | G7 Build and tests green | **NOT TESTED** | No code; S1-F01 not implemented |
 | G8 Strict trace evidence | **NOT TESTED** | No tests or JUnit XML |
@@ -125,7 +125,7 @@ specs/002-identity-session/
 │   └── identity-api.yaml   # Phase 1: OpenAPI 3.1 PROPOSAL (SD-06)
 ├── checklists/
 │   └── requirements.md
-└── tasks.md                # Phase 2 (/speckit.tasks), not created here
+└── tasks.md                # Phase 2 (/speckit.tasks): 93 tasks, tests first, gated by T001–T003
 ```
 
 ### Source Code (repository root)
