@@ -275,6 +275,11 @@ def validate(root: Path, reg: dict, strict: bool) -> list[str]:
             continue
         covered_code = [c for c in code.values() if aid in c.get("ac_ids", [])]
         covered_tests = [t for t in tests.values() if aid in t.get("ac_ids", [])]
+        if not covered_code and item.get("basis") != "BR":
+            # A non-BR (technical) AC may be implemented by configuration, CI or a migration:
+            # a delivery or db link then stands in for the code link (06-approval-record.md Q6 A).
+            covered_code = [x for collection in ("delivery_links", "db_links") for x in reg[collection]
+                            if isinstance(x, dict) and aid in x.get("ac_ids", [])]
         if not covered_code:
             errors.append(f"{aid}: IMPLEMENTED AC has no linked code")
         if not covered_tests:
