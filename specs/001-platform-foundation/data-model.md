@@ -1,6 +1,6 @@
 # Data model: S1-F01
 
-**Source of truth**: [ERD v1](../../backend/docs/design/erd-v1.md) §1 (conventions) and §6–§7 (`audit_event`). Where this file disagrees with ERD1, ERD1 wins. Column lengths follow assumption A-5, confirmed by the BA in BQ-22e.
+**Source of truth**: [ERD v1](../../backend/docs/design/erd-v1.md) §1 (conventions) and §6–§7 (`audit_event`). Where this file disagrees with ERD1, ERD1 wins. ERD1 gives no lengths for `audit_event`. A-5 (confirmed in BQ-22e) covers emails, codes, names and addresses only, so the lengths of `event_type` (100), `target_type` (50) and `target_id` (100) are engineering choices `[ENG]`, added after the D-4 approval (which covered research R1–R16, where R9 only said "lengths per A-5"); they are listed for confirmation in `analysis.md`. They fit the longest planned values (for example `ROOM_TYPE_CAPACITY_REVISED`; a UUID or a Student ID as the target).
 
 S1-F01 creates **no business table** (Constitution IV, VIII). It creates one platform table and relies on the migration tool's own bookkeeping tables.
 

@@ -98,7 +98,13 @@ description: "Task list for S1-F01: backend foundation, reliable database bootst
   - `backend/src/test/resources/application-test.yml`.
 
   None of these files may contain a secret value.
-- [ ] T011 Create `backend/src/main/resources/db/changelog/db.changelog-master.xml`, including `platform/` changesets in order (empty until T049), and `backend/src/test/resources/db/changelog/test-fixtures.xml`, which includes the master changelog plus the test-only changesets (data-model.md).
+- [ ] T011 Create `backend/src/main/resources/db/changelog/db.changelog-master.xml`, including `platform/` changesets in order (empty until T050), and `backend/src/test/resources/db/changelog/test-fixtures.xml`, which includes the master changelog plus the test-only changesets (data-model.md).
+
+- [ ] T012 [P] Create the shared HTTP test fixtures (test sources only), used by US9, US3 and US5:
+  - `backend/src/test/java/vn/edu/hust/dmhust/fixture/FixtureItemController.java`, under `/api/fixtures/items`: GET paginated, GET by id, POST with validation, POST conflict, GET that throws;
+  - `FixtureItem.java` entity;
+  - the `fixture_item` changeset (`id`, `name`, `version`) in `backend/src/test/resources/db/changelog/test-fixtures.xml`;
+  - `FixtureSecurityConfig.java`, providing a test-only authenticated principal.
 
 **Checkpoint**: `./mvnw verify` passes with T008 green.
 
@@ -112,24 +118,24 @@ description: "Task list for S1-F01: backend foundation, reliable database bootst
 
 ### Tests
 
-- [ ] T012 [P] [US1] Write `backend/src/test/java/vn/edu/hust/dmhust/hygiene/BuildConfigurationTest.java`. It parses `backend/pom.xml` and asserts:
+- [ ] T013 [P] [US1] Write `backend/src/test/java/vn/edu/hust/dmhust/hygiene/BuildConfigurationTest.java`. It parses `backend/pom.xml` and asserts:
   - Spotless `check` is bound to `validate` [AC-S1-F01-001-01];
   - Surefire and Failsafe are configured to fail on zero tests [AC-S1-F01-001-01].
-- [ ] T013 [P] [US1] Write `backend/src/test/java/vn/edu/hust/dmhust/hygiene/CiWorkflowTest.java`. It parses `.github/workflows/backend-ci.yml` and asserts:
+- [ ] T014 [P] [US1] Write `backend/src/test/java/vn/edu/hust/dmhust/hygiene/CiWorkflowTest.java`. It parses `.github/workflows/backend-ci.yml` and asserts:
   - triggers are `pull_request`, `push` to `main` and to `develop` [AC-S1-F01-001-02];
   - the `verify` job runs `./mvnw -B verify` [AC-S1-F01-001-02];
   - JUnit XML is uploaded with `if: always()` and a name containing `${{ github.sha }}`, and the JAR only on success [AC-S1-F01-001-04, 001-06];
   - a `docker-unavailable` job exists [AC-S1-F01-001-05];
   - no step uses `continue-on-error: true` on a test step [AC-S1-F01-001-02].
-- [ ] T014 [P] [US1] Write `backend/src/test/java/vn/edu/hust/dmhust/hygiene/ComposeBindingTest.java`. In `backend/compose.yaml`, every published port is bound to `127.0.0.1`. Tags: AC-S1-F01-001-03.
+- [ ] T015 [P] [US1] Write `backend/src/test/java/vn/edu/hust/dmhust/hygiene/ComposeBindingTest.java`. In `backend/compose.yaml`, every published port is bound to `127.0.0.1`. Tags: AC-S1-F01-001-03.
 
 ### Implementation
 
-- [ ] T015 [US1] Create `.github/workflows/backend-ci.yml` (research R14):
+- [ ] T016 [US1] Create `.github/workflows/backend-ci.yml` (research R14):
   - job `verify`: Temurin 21 with the Maven cache; `working-directory: backend`; `./mvnw -B verify`; upload `backend/target/surefire-reports` and `failsafe-reports` as `junit-${{ github.sha }}` with `if: always()`; upload the JAR as `app-${{ github.sha }}` only on success; run `python tools/traceability/traceability/trace.py --source-prefix backend/docs/ validate`;
   - job `docker-unavailable`: run `./mvnw -B -Dit.test=ApplicationContextIT failsafe:integration-test failsafe:verify` with `DOCKER_HOST=tcp://127.0.0.1:1`; the job succeeds **only if** Maven exits non-zero.
-- [ ] T016 [P] [US1] Create `backend/compose.yaml`: one `postgres:17` service; port `127.0.0.1:5432:5432`; `POSTGRES_DB`, `POSTGRES_USER` and `POSTGRES_PASSWORD` from `.env`; a named volume (research R13).
-- [ ] T017 [US1] Prove AC-S1-F01-001-04 once on a throwaway branch with `.github/workflows/backend-ci.yml`: add a test asserting `false`, open a pull request, and confirm `verify` fails, names the test, and uploads no `app-` artifact. Record the run URL in the PR description, then delete the branch. Never merge it.
+- [ ] T017 [P] [US1] Create `backend/compose.yaml`: one `postgres:17` service; port `127.0.0.1:5432:5432`; `POSTGRES_DB`, `POSTGRES_USER` and `POSTGRES_PASSWORD` from `.env`; a named volume (research R13).
+- [ ] T018 [US1] Prove AC-S1-F01-001-04 once on a throwaway branch with `.github/workflows/backend-ci.yml`: add a test asserting `false`, open a pull request, and confirm `verify` fails, names the test, and uploads no `app-` artifact. Record the run URL in the PR description, then delete the branch. Never merge it.
 
 **Checkpoint**: CI is green on the feature branch and red on the throwaway branch.
 
@@ -143,17 +149,18 @@ description: "Task list for S1-F01: backend foundation, reliable database bootst
 
 ### Tests
 
-- [ ] T018 [P] [US7] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/persistence/MigrationIT.java`:
+- [ ] T019 [P] [US7] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/persistence/MigrationIT.java`:
   - on an empty database every changeset is applied once, in order, and recorded in `databasechangelog`; readiness reports UP [AC-S1-F01-007-01];
   - a second context start applies zero changesets [AC-S1-F01-007-02];
   - after an applied changeset's content is edited (a copied changelog in a temporary directory), startup fails with a checksum error naming it, and the schema is unchanged [AC-S1-F01-007-03];
   - two contexts started in parallel against one empty database apply each changeset exactly once (spec edge case);
-  - with the default profile, no table holds sample rows [AC-S1-F01-007-05].
-- [ ] T019 [P] [US7] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/persistence/SchemaValidationIT.java`: a test-only `@Entity` mapped to a table that no changeset creates makes startup fail with a schema-validation error; afterwards the database has no new table. Tags: AC-S1-F01-007-04.
+  - with the default profile, no table holds sample rows [AC-S1-F01-007-05];
+  - a test-only changeset that fails halfway (valid DDL, then an invalid statement, in a copied changelog) makes startup fail; that changeset is **not** recorded in `databasechangelog`, and no partial table from it remains, because PostgreSQL DDL is transactional (spec edge case).
+- [ ] T020 [P] [US7] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/persistence/SchemaValidationIT.java`: a test-only `@Entity` mapped to a table that no changeset creates makes startup fail with a schema-validation error; afterwards the database has no new table. Tags: AC-S1-F01-007-04.
 
 ### Implementation
 
-- [ ] T020 [US7] Make `ddl-auto: validate` impossible to override: no profile file may set `spring.jpa.hibernate.ddl-auto` to anything else, and `backend/src/test/java/vn/edu/hust/dmhust/hygiene/RepositoryHygieneTest.java` (created in T029) checks it. Document the Liquibase context `sample` (never enabled by default) in `backend/src/main/resources/db/changelog/README.md`.
+- [ ] T021 [US7] Make `ddl-auto: validate` impossible to override: no profile file may set `spring.jpa.hibernate.ddl-auto` to anything else, and `backend/src/test/java/vn/edu/hust/dmhust/hygiene/RepositoryHygieneTest.java` (created in T023) checks it. Document the Liquibase context `sample` (never enabled by default) in `backend/src/main/resources/db/changelog/README.md`.
 
 ---
 
@@ -165,26 +172,33 @@ description: "Task list for S1-F01: backend foundation, reliable database bootst
 
 ### Tests
 
-- [ ] T021 [P] [US9] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/config/StartupFailureIT.java`:
+- [ ] T022 [P] [US9] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/config/StartupFailureIT.java`:
   - wrong `DB_PASSWORD` makes the context fail to start with a database connection error, and the password value appears in no captured log line [AC-S1-F01-009-02];
   - unset `DB_PASSWORD` makes it fail on an unresolved placeholder that names the variable [AC-S1-F01-009-02].
-- [ ] T022 [P] [US9] Write `backend/src/test/java/vn/edu/hust/dmhust/hygiene/RepositoryHygieneTest.java`. It fails when:
+- [ ] T023 [P] [US9] Write `backend/src/test/java/vn/edu/hust/dmhust/hygiene/RepositoryHygieneTest.java`. It fails when:
   - `git ls-files` lists any `.env` file;
   - `backend/.env.example` has a value that is neither empty nor of the form `<…>`;
   - any `application*.yml` gives `DB_PASSWORD`, `DB_USERNAME` or a `DMS_*` secret a `${NAME:default}` default;
   - any profile sets `ddl-auto` other than `validate`.
 
   Tags: AC-S1-F01-009-03.
-- [ ] T023 [P] [US9] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/config/SecretLeakIT.java`:
-  - with sentinel values for `DB_PASSWORD` and `DMS_JWT_SIGNING_KEY`, start the app, call a fixture success endpoint and a fixture endpoint that throws, and capture logs at DEBUG for `org.springframework`, `org.hibernate` and `vn.edu.hust`;
+- [ ] T024 [P] [US9] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/config/SecretLeakIT.java`:
+  - with sentinel values for `DB_USERNAME` and `DB_PASSWORD` (the secrets S1-F01 actually reads), start the app, call a fixture success endpoint and a fixture endpoint that throws, and capture logs at DEBUG for `org.springframework`, `org.hibernate` and `vn.edu.hust`;
   - assert no sentinel appears in any log line or response body.
 
   Tags: AC-S1-F01-009-04.
+- [ ] T025 [P] [US9] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/config/CleanSetupIT.java`:
+  - parse `backend/.env.example`; build the environment from it, replacing placeholders with the Testcontainers database values;
+  - start the application with profile `local` and only that environment; readiness reports UP;
+  - stop it, start a second time with the same environment; readiness again reports UP and zero changesets are applied;
+  - fail if `.env.example` lacks a variable the application requires (any unresolved placeholder).
+
+  Tags: AC-S1-F01-009-01.
 
 ### Implementation
 
-- [ ] T024 [US9] Create `backend/.env.example` with every variable in `contracts/configuration.md`. Secrets get an empty value or `<placeholder>`; non-secrets get their documented default.
-- [ ] T025 [US9] Write the developer setup section in `backend/README.md`: copy `.env.example`, start Compose, run with `SPRING_PROFILES_ACTIVE=local`, and check readiness. These are the exact quickstart §2 steps 1–4 (AC-S1-F01-009-01).
+- [ ] T026 [US9] Create `backend/.env.example` with every variable in `contracts/configuration.md`. Secrets get an empty value or `<placeholder>`; non-secrets get their documented default.
+- [ ] T027 [US9] Write the developer setup section in `backend/README.md`: copy `.env.example`, start Compose, run with `SPRING_PROFILES_ACTIVE=local`, and check readiness. These are the exact quickstart §2 steps 1–4 (AC-S1-F01-009-01).
 
 ---
 
@@ -196,22 +210,22 @@ description: "Task list for S1-F01: backend foundation, reliable database bootst
 
 ### Tests
 
-- [ ] T026 [P] [US8] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/security/DocumentationExposureIT.java`:
+- [ ] T028 [P] [US8] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/security/DocumentationExposureIT.java`:
   - under the `local` profile, GET `/v3/api-docs` and `/swagger-ui/index.html` return 200 [AC-S1-F01-008-01];
   - under no profile and under an unknown profile name, both are denied with no documentation content [AC-S1-F01-008-02].
-- [ ] T027 [P] [US8] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/security/HealthProbeIT.java`:
+- [ ] T029 [P] [US8] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/security/HealthProbeIT.java`:
   - GET `/actuator/health/readiness` without credentials returns 200 with a body of exactly `{"status":"UP"}`;
-  - after the container is paused it returns 503 with exactly `{"status":"DOWN"}`;
+  - after **this test's own** PostgreSQL container is paused, it returns 503 with exactly `{"status":"DOWN"}`. The class uses a dedicated container, never the shared one from `PostgresIT`, so other tests are not disturbed;
   - neither body contains a host, version, exception or `components` [AC-S1-F01-008-03];
   - GET `/actuator/env`, `/actuator/beans`, `/actuator/configprops`, `/actuator/metrics` and `/actuator/loggers` are denied or 404 with no content [AC-S1-F01-008-04].
-- [ ] T028 [P] [US8] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/security/CorsCsrfBaselineTest.java` (MockMvc):
+- [ ] T030 [P] [US8] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/security/CorsCsrfBaselineTest.java` (MockMvc):
   - a request with `Origin: https://evil.example` to `/api/anything` or `/v3/api-docs` gets no `Access-Control-Allow-Origin` header [AC-S1-F01-008-05];
   - POST, PUT, PATCH and DELETE to `/api/anything` without a CSRF token get 401 or 403 and no handler runs [AC-S1-F01-008-06];
   - startup fails when `DMS_CORS_ALLOWED_ORIGINS` contains `*`.
 
 ### Implementation
 
-- [ ] T029 [US8] Implement `backend/src/main/java/vn/edu/hust/dmhust/platform/security/PlatformSecurityConfig.java` (research R4):
+- [ ] T031 [US8] Implement `backend/src/main/java/vn/edu/hust/dmhust/platform/security/PlatformSecurityConfig.java` (research R4):
   - one `SecurityFilterChain`;
   - permit GET `/actuator/health/readiness` and `/actuator/health/liveness`;
   - permit documentation GETs only when `dms.docs.public=true`;
@@ -219,7 +233,7 @@ description: "Task list for S1-F01: backend foundation, reliable database bootst
   - form login and HTTP Basic disabled; exclude the auto-configured `UserDetailsService`, so no generated password is logged;
   - CSRF through a cookie repository (readable `XSRF-TOKEN`) with the SPA request handler and the `X-XSRF-TOKEN` header;
   - CORS from `dms.cors.allowed-origins`: no headers when empty; `*` rejected at startup; credentials allowed; methods and headers as listed in research R4.
-- [ ] T030 [US8] Implement `backend/src/main/java/vn/edu/hust/dmhust/platform/security/EnvelopeAuthenticationEntryPoint.java` (401 `AUTH_REQUIRED`) and `EnvelopeAccessDeniedHandler.java` (403 `FORBIDDEN`; `CSRF_INVALID` for a CSRF failure), both writing the error envelope of `contracts/platform-http.md`.
+- [ ] T032 [US8] Implement `backend/src/main/java/vn/edu/hust/dmhust/platform/security/EnvelopeAuthenticationEntryPoint.java` (401 `AUTH_REQUIRED`) and `EnvelopeAccessDeniedHandler.java` (403 `FORBIDDEN`; `CSRF_INVALID` for a CSRF failure), both writing the error envelope of `contracts/platform-http.md`.
 
 ---
 
@@ -231,22 +245,17 @@ description: "Task list for S1-F01: backend foundation, reliable database bootst
 
 ### Tests
 
-- [ ] T031 [P] [US3] Create test fixtures (test sources only):
-  - `backend/src/test/java/vn/edu/hust/dmhust/fixture/FixtureItemController.java`, under `/api/fixtures/items`: GET paginated, GET by id, POST with validation, POST conflict, GET that throws;
-  - `FixtureItem.java` entity;
-  - the `fixture_item` changeset (`id`, `name`, `version`) in `backend/src/test/resources/db/changelog/test-fixtures.xml`;
-  - `FixtureSecurityConfig.java`, providing a test-only authenticated principal.
-- [ ] T032 [P] [US3] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/web/RoutingConventionTest.java`: every `@RequestMapping` path in production and fixture controllers starts with `/api/` and has no `/api/v<digit>` segment. Tags: AC-S1-F01-003-01.
-- [ ] T033 [P] [US3] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/web/EnvelopeIT.java`:
+- [ ] T033 [P] [US3] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/web/RoutingConventionTest.java`: every `@RequestMapping` path in production and fixture controllers starts with `/api/` and has no `/api/v<digit>` segment. Tags: AC-S1-F01-003-01.
+- [ ] T034 [P] [US3] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/web/EnvelopeIT.java`:
   - success bodies have `success: true`, `data` and `message`;
   - errors have `success: false`, `data: null`, `error.code` and `error.message`, and validation errors have `error.details` entries with `field`, `code` and `message`;
   - the 500 body never contains `Exception`, `at vn.`, `SELECT`, `Bearer` or a sentinel password.
 
   Tags: AC-S1-F01-003-02.
-- [ ] T034 [P] [US3] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/web/StatusMappingIT.java`:
+- [ ] T035 [P] [US3] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/web/StatusMappingIT.java`:
   - malformed JSON gives 400 `VALIDATION_FAILED`; unauthenticated 401; forbidden 403; missing 404 `NOT_FOUND`; conflict 409; no response is ever 422 [AC-S1-F01-003-03];
   - wrong method gives 405 `METHOD_NOT_ALLOWED` and wrong content type gives 415 `UNSUPPORTED_MEDIA_TYPE` (approved deviation D-4).
-- [ ] T035 [P] [US3] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/web/PaginationIT.java`:
+- [ ] T036 [P] [US3] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/web/PaginationIT.java`:
   - omitted parameters give page 0, size 20;
   - size 100 is accepted; size 101, `-1` or `abc` give 400;
   - a sort key outside the whitelist gives 400;
@@ -254,21 +263,21 @@ description: "Task list for S1-F01: backend foundation, reliable database bootst
   - a page beyond the last returns empty `items` with correct `totalElements` and `totalPages`.
 
   Tags: AC-S1-F01-003-04.
-- [ ] T036 [P] [US3] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/security/NoBuiltInLoginIT.java`:
+- [ ] T037 [P] [US3] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/security/NoBuiltInLoginIT.java`:
   - every method on `/api/anything` without credentials, with `Authorization: Basic …`, and a form POST to `/login`, gives 401 or a non-2xx;
   - no `/login` page exists;
   - no "Using generated security password" line is logged.
 
   Tags: AC-S1-F01-003-05.
-- [ ] T037 [P] [US3] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/web/OpenApiContentIT.java`:
+- [ ] T038 [P] [US3] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/web/OpenApiContentIT.java`:
   - booted **without** the fixture configuration, `/v3/api-docs` (local profile) has an empty `paths` object;
   - with the test principal, GET `/api/anything` returns 404 in the error envelope [AC-S1-F01-003-06];
   - no schema description contains `PROVISIONAL`, because every field was agreed (contract note) [AC-S1-F01-003-07].
 
 ### Implementation
 
-- [ ] T038 [US3] Implement `ApiResponse.java` and `ApiError.java` (with `List<FieldError> details`) in `backend/src/main/java/vn/edu/hust/dmhust/platform/web/`, with the exact field names in `contracts/platform-http.md`.
-- [ ] T039 [US3] Implement `backend/src/main/java/vn/edu/hust/dmhust/platform/web/GlobalExceptionHandler.java` (`@RestControllerAdvice`), mapping exactly as in the contract:
+- [ ] T039 [US3] Implement `ApiResponse.java` and `ApiError.java` (with `List<FieldError> details`) in `backend/src/main/java/vn/edu/hust/dmhust/platform/web/`, with the exact field names in `contracts/platform-http.md`.
+- [ ] T040 [US3] Implement `backend/src/main/java/vn/edu/hust/dmhust/platform/web/GlobalExceptionHandler.java` (`@RestControllerAdvice`), mapping exactly as in the contract:
   - unreadable, binding, validation and type errors → 400 `VALIDATION_FAILED` with details;
   - missing handler or resource → 404 `NOT_FOUND`;
   - 405 and 415;
@@ -276,12 +285,12 @@ description: "Task list for S1-F01: backend foundation, reliable database bootst
   - anything else → 500 `INTERNAL_ERROR` with a generic message, and the stack trace logged only.
 
   Also set `spring.mvc.throw-exception-if-no-handler-found` (or the Boot 3.5 equivalent) so unmapped paths reach the handler.
-- [ ] T040 [US3] Implement `backend/src/main/java/vn/edu/hust/dmhust/platform/web/PageRequestResolver.java` and `PageResponse.java`:
+- [ ] T041 [US3] Implement `backend/src/main/java/vn/edu/hust/dmhust/platform/web/PageRequestResolver.java` and `PageResponse.java`:
   - `page` ≥ 0, default 0; `size` 1–100, default 20;
   - an endpoint-declared sort whitelist;
   - the unique-id tie-breaker appended last;
   - response fields `items`, `page`, `size`, `totalElements`, `totalPages`.
-- [ ] T041 [US3] Implement `backend/src/main/java/vn/edu/hust/dmhust/platform/web/OpenApiConfig.java`: springdoc enabled only when `dms.docs.public=true`; the envelope schemas documented with the agreed field descriptions.
+- [ ] T042 [US3] Implement `backend/src/main/java/vn/edu/hust/dmhust/platform/web/OpenApiConfig.java`: springdoc enabled only when `dms.docs.public=true`; the envelope schemas documented with the agreed field descriptions.
 
 ---
 
@@ -293,13 +302,13 @@ description: "Task list for S1-F01: backend foundation, reliable database bootst
 
 ### Tests
 
-- [ ] T042 [P] [US2] Create the violating fixtures in `backend/src/test/java/vn/edu/hust/dmhust/archfixture/` (test sources only; package names mimic modules):
+- [ ] T043 [P] [US2] Create the violating fixtures in `backend/src/test/java/vn/edu/hust/dmhust/archfixture/` (test sources only; package names mimic modules):
   - `modules/alpha/application/UsesBetaInternal.java`, importing `modules.beta.infrastructure`;
   - `platform/UsesModule.java`, importing a module class;
   - a cycle: `modules/gamma/api` ↔ `modules/delta/api`;
   - `modules/alpha/domain/SpringInDomain.java`, using a Spring annotation;
   - `modules/alpha/infrastructure/web/LeaksEntity.java`, returning an `@Entity`.
-- [ ] T043 [US2] Write `backend/src/test/java/vn/edu/hust/dmhust/architecture/ArchitectureRulesTest.java`. Each rule has two methods:
+- [ ] T044 [US2] Write `backend/src/test/java/vn/edu/hust/dmhust/architecture/ArchitectureRulesTest.java`. Each rule has two methods:
   - one checking the production packages, with `allowEmptyShould(true)`;
   - one asserting the rule **fails** on the matching fixture.
 
@@ -312,7 +321,7 @@ description: "Task list for S1-F01: backend foundation, reliable database bootst
 
 ### Implementation
 
-- [ ] T044 [US2] Exclude `vn.edu.hust.dmhust.archfixture` from the production rule scans with an `ImportOption` in `ArchitectureRulesTest.java`, and document in `backend/src/test/java/vn/edu/hust/dmhust/archfixture/package-info.java` that these classes are deliberately wrong and test-only.
+- [ ] T045 [US2] Exclude `vn.edu.hust.dmhust.archfixture` from the production rule scans with an `ImportOption` in `ArchitectureRulesTest.java`, and document in `backend/src/test/java/vn/edu/hust/dmhust/archfixture/package-info.java` that these classes are deliberately wrong and test-only.
 
 ---
 
@@ -322,13 +331,13 @@ description: "Task list for S1-F01: backend foundation, reliable database bootst
 
 **Independent test**: A unit test with a fixed clock.
 
-- [ ] T045 [P] [US6] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/time/BusinessCalendarTest.java`:
+- [ ] T046 [P] [US6] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/time/BusinessCalendarTest.java`:
   - with `Clock.fixed(2026-12-31T17:30Z)` and no zone set, `today()` is 2027-01-01;
   - with zone `UTC`, it is 2026-12-31;
   - an invalid zone id fails at construction.
 
   Tags: AC-S1-F01-006-01.
-- [ ] T046 [US6] Implement `backend/src/main/java/vn/edu/hust/dmhust/platform/time/TimeConfig.java` (a `Clock` bean, `Clock.systemUTC()`) and `BusinessCalendar.java`: `today()` returns `LocalDate.now(clock.withZone(zone))`, with the zone from `dms.business-timezone`, validated at startup.
+- [ ] T047 [US6] Implement `backend/src/main/java/vn/edu/hust/dmhust/platform/time/TimeConfig.java` (a `Clock` bean, `Clock.systemUTC()`) and `BusinessCalendar.java`: `today()` returns `LocalDate.now(clock.withZone(zone))`, with the zone from `dms.business-timezone`, validated at startup.
 
 ---
 
@@ -340,15 +349,15 @@ description: "Task list for S1-F01: backend foundation, reliable database bootst
 
 ### Tests
 
-- [ ] T047 [P] [US5] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditIT.java`, using a test-only audited fixture service:
+- [ ] T048 [P] [US5] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditIT.java`, using a test-only audited fixture service:
   - a success writes exactly one `audit_event` with actor, `occurred_at`, target, `old_values` and `new_values`, in the same transaction; a forced rollback after the audit call leaves zero rows [AC-S1-F01-005-01; BR-RM-38, BR-RT-10, BR-AUTH-40, BR-AUTH-47, BR-AUTH-96];
   - a declared rejection rolls the business change back and still leaves one REJECTED row with a `reason`; the pool shows no second connection held during the rollback [AC-S1-F01-005-02; BR-RT-10, BR-AUTH-86];
   - actor types SYSTEM, SEED and BOOTSTRAP store a null `actor_account_id`; USER requires it; a direct insert that breaks the CHECK fails [AC-S1-F01-005-03].
-- [ ] T048 [P] [US5] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditSchemaIT.java`: the `audit_event` columns, types and lengths match data-model.md, including the two indexes and the two CHECKs.
+- [ ] T049 [P] [US5] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditSchemaIT.java`: the `audit_event` columns, types and lengths match data-model.md, including the two indexes and the two CHECKs.
 
 ### Implementation
 
-- [ ] T049 [US5] Create the changeset `platform-001-audit-event` in `backend/src/main/resources/db/changelog/platform/001-audit-event.xml`:
+- [ ] T050 [US5] Create the changeset `platform-001-audit-event` in `backend/src/main/resources/db/changelog/platform/001-audit-event.xml`:
   - `id` uuid PK;
   - `occurred_at` timestamptz NOT NULL;
   - `actor_type` varchar(20) NOT NULL, "CHECK IN ('USER','SYSTEM','SEED','BOOTSTRAP')";
@@ -359,8 +368,8 @@ description: "Task list for S1-F01: backend foundation, reliable database bootst
   - indexes (`target_type`, `target_id`, `occurred_at`) and (`actor_account_id`, `occurred_at`).
 
   Include it in `db.changelog-master.xml`.
-- [ ] T050 [US5] Implement `AuditEntry.java`, `ActorType.java`, `AuditEventEntity.java` (no setters after creation) and `AuditRecorder.java` (`record(AuditEntry)` with `Propagation.MANDATORY`) in `backend/src/main/java/vn/edu/hust/dmhust/platform/audit/`.
-- [ ] T051 [US5] Implement `backend/src/main/java/vn/edu/hust/dmhust/platform/audit/AuditedOperations.java`: run the operation in a `TransactionTemplate`; on a declared rejection, let it roll back, then write the REJECTED row in a **new** `TransactionTemplate` **after** the rollback, then rethrow. Never nest (research R9, FND-39).
+- [ ] T051 [US5] Implement `AuditEntry.java`, `ActorType.java`, `AuditEventEntity.java` (no setters after creation) and `AuditRecorder.java` (`record(AuditEntry)` with `Propagation.MANDATORY`) in `backend/src/main/java/vn/edu/hust/dmhust/platform/audit/`.
+- [ ] T052 [US5] Implement `backend/src/main/java/vn/edu/hust/dmhust/platform/audit/AuditedOperations.java`: run the operation in a `TransactionTemplate`; on a declared rejection, let it roll back, then write the REJECTED row in a **new** `TransactionTemplate` **after** the rollback, then rethrow. Never nest (research R9, FND-39).
 
 ---
 
@@ -372,12 +381,12 @@ description: "Task list for S1-F01: backend foundation, reliable database bootst
 
 ### Tests
 
-- [ ] T052 [P] [US4] Create the fixture `ArchiveItem.java` (extends `SoftDeletableEntity`, carries `@Filter(name = "softDelete")`) and `ArchiveItemRepository.java` (extends `SoftDeleteRepository`) in `backend/src/test/java/vn/edu/hust/dmhust/fixture/`. Add the `archive_item` changeset (`id`, `name`, `is_deleted` NOT NULL DEFAULT false, `deleted_at`, `deleted_by`, "CHECK `NOT is_deleted OR deleted_at IS NOT NULL`") to `backend/src/test/resources/db/changelog/test-fixtures.xml`.
-- [ ] T053 [P] [US4] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/persistence/softdelete/SoftDeleteIT.java`:
+- [ ] T053 [P] [US4] Create the fixture `ArchiveItem.java` (extends `SoftDeletableEntity`, carries `@Filter(name = "softDelete")`) and `ArchiveItemRepository.java` (extends `SoftDeleteRepository`) in `backend/src/test/java/vn/edu/hust/dmhust/fixture/`. Add the `archive_item` changeset (`id`, `name`, `is_deleted` NOT NULL DEFAULT false, `deleted_at`, `deleted_by`, "CHECK `NOT is_deleted OR deleted_at IS NOT NULL`") to `backend/src/test/resources/db/changelog/test-fixtures.xml`.
+- [ ] T054 [P] [US4] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/persistence/softdelete/SoftDeleteIT.java`:
   - after `markDeleted`, the row is absent from a JPQL list, a derived query and `findById` [AC-S1-F01-004-01];
   - `SoftDeleteBypass.includingDeleted` returns it [AC-S1-F01-004-02];
   - when the bypassed supplier throws, the next query in the session filters again [AC-S1-F01-004-02].
-- [ ] T054 [US4] Add the soft-delete rules to `backend/src/test/java/vn/edu/hust/dmhust/architecture/ArchitectureRulesTest.java`, each also proven against a fixture in `archfixture`:
+- [ ] T055 [US4] Add the soft-delete rules to `backend/src/test/java/vn/edu/hust/dmhust/architecture/ArchitectureRulesTest.java`, each also proven against a fixture in `archfixture`:
   - every `SoftDeletableEntity` subclass has `@Filter(name = "softDelete")`;
   - no repository of such an entity extends `CrudRepository` or `JpaRepository`, or declares `delete*`.
 
@@ -385,7 +394,7 @@ description: "Task list for S1-F01: backend foundation, reliable database bootst
 
 ### Implementation
 
-- [ ] T055 [US4] Implement in `backend/src/main/java/vn/edu/hust/dmhust/platform/persistence/softdelete/` (DEC §4.8, research R8):
+- [ ] T056 [US4] Implement in `backend/src/main/java/vn/edu/hust/dmhust/platform/persistence/softdelete/` (DEC §4.8, research R8):
   - `SoftDeletableEntity.java`: `@MappedSuperclass`; `is_deleted`, `deleted_at`, `deleted_by`; `markDeleted(UUID actorId, Instant at)`; no undelete;
   - `package-info.java` carrying `@FilterDef(name = "softDelete", defaultCondition = "is_deleted = false", autoEnabled = true, applyToLoadByKey = true)`;
   - `SoftDeleteRepository.java` (extends `Repository`; only find and save methods);
@@ -399,13 +408,20 @@ description: "Task list for S1-F01: backend foundation, reliable database bootst
 
 **Independent test**: Build and run the image locally next to PostgreSQL.
 
-- [ ] T056 [P] [US10] Add job `image-smoke` to `.github/workflows/backend-ci.yml`, running after `verify` succeeds:
+- [ ] T057 [P] [US10] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/ContainerImageIT.java`:
+  - build `backend/Dockerfile` with Testcontainers `ImageFromDockerfile`;
+  - run it on a shared network with a `postgres:17` container, passing only `DB_URL`, `DB_USERNAME` and `DB_PASSWORD`;
+  - assert `id -u` inside the container is not `0`, `/actuator/health/readiness` returns `{"status":"UP"}`, and `/api/anything` returns 401;
+  - the build and run happen in JUnit, so the result is in the JUnit XML, not only in the CI job.
+
+  Tags: AC-S1-F01-010-01.
+- [ ] T058 [P] [US10] Add job `image-smoke` to `.github/workflows/backend-ci.yml`, running after `verify` succeeds:
   - `docker build -t dms-backend:${{ github.sha }} backend`;
   - start a `postgres:17` service container, then run the image with `DB_URL`, `DB_USERNAME` and `DB_PASSWORD`;
   - assert readiness returns `{"status":"UP"}`, `/api/anything` returns 401, and `docker exec … id -u` is not `0`.
 
-  Extend `CiWorkflowTest` (T013) to assert the job exists. Tags: AC-S1-F01-010-01.
-- [ ] T057 [US10] Create `backend/Dockerfile` (research R15):
+  Extend `CiWorkflowTest` (T014) to assert the job exists. Tags: AC-S1-F01-010-01.
+- [ ] T059 [US10] Create `backend/Dockerfile` (research R15):
   - stage 1 `eclipse-temurin:21-jdk` runs `./mvnw -B -DskipTests package` (tests run in CI);
   - stage 2 `eclipse-temurin:21-jre` copies the JAR and runs as `USER 10001:10001`;
   - `EXPOSE 8080`; no secrets; `ENTRYPOINT ["java","-jar","/app/app.jar"]`.
@@ -416,19 +432,19 @@ description: "Task list for S1-F01: backend foundation, reliable database bootst
 
 ## Phase 13: Polish and cross-cutting
 
-- [ ] T058 Run `./mvnw spotless:apply`, then `./mvnw -B verify` from a clean checkout. Record the result and the commit SHA in the PR description.
-- [ ] T059 Update `docs/traceability/registry.json`:
+- [ ] T060 Run `./mvnw spotless:apply`, then `./mvnw -B verify` from a clean checkout. Record the result and the commit SHA in the PR description.
+- [ ] T061 Update `docs/traceability/registry.json`:
   - `code_links` (path and `Class#method` with its `TRACE:` marker), `test_links` (`Class#method` with its method-level `@Tag`s), `db_links` (`platform-001-audit-event`), and `delivery_links` (`.github/workflows/backend-ci.yml`, `backend/Dockerfile`, `backend/compose.yaml`, the profile files);
   - move an AC to `implemented` only when its tests passed in a real CI run;
   - run `python tools/traceability/traceability/trace.py --source-prefix backend/docs/ --strict validate` and `… --strict evidence --reports backend/target/surefire-reports backend/target/failsafe-reports`.
-- [ ] T060 Regenerate `docs/traceability/TRACEABILITY.md` with `trace.py … matrix --out docs/traceability`, and confirm that `matrix --check` passes.
-- [ ] T061 Correct the repository-state statements that are now true or still false:
+- [ ] T062 Regenerate `docs/traceability/TRACEABILITY.md` with `trace.py … matrix --out docs/traceability`, and confirm that `matrix --check` passes.
+- [ ] T063 Correct the repository-state statements that are now true or still false:
   - `backend/docs/architecture.md` and `backend/docs/conventions/development.md`: build, tests, Compose, CI, Dockerfile;
   - `backend/README.md`: replace "Temporary placeholder".
 
   Never edit BA files.
-- [ ] T062 Run `specs/001-platform-foundation/quickstart.md` §2–§4 by hand. Record each step as PASS, BLOCKED or NOT TESTED in the PR description, together with the SC-001 elapsed time.
-- [ ] T063 Append an S1-F01 implementation entry (commit SHA, CI run URL, ACs moved to `implemented`) to the change log of `backend/docs/reviews/sprint1/04-design-gate.md`.
+- [ ] T064 Run `specs/001-platform-foundation/quickstart.md` §2–§4 by hand. Record each step as PASS, BLOCKED or NOT TESTED in the PR description, together with the SC-001 elapsed time.
+- [ ] T065 Append an S1-F01 implementation entry (commit SHA, CI run URL, ACs moved to `implemented`) to the change log of `backend/docs/reviews/sprint1/04-design-gate.md`.
 
 ---
 
@@ -438,26 +454,26 @@ description: "Task list for S1-F01: backend foundation, reliable database bootst
 - **Phase 1** (T002–T006), then **Phase 2** (T007–T011), which blocks every story.
 - **P1 stories, in order:** US1 (CI), then US7 (migrations), US9 (configuration) and US8 (health and docs).
   - US8 needs T009 and T010.
-  - US9's leak test (T023) uses the fixture endpoints from T031: run T031 before T023, or temporarily use a minimal fixture.
-- **P2:** US3 needs US8's security classes (T029, T030) for the 401 and 403 envelopes. US2 is independent after Phase 2.
-- **P3:** US6 is independent. US5 needs T011 and the `Clock` from US6 (T046). US4 is independent. US10 needs US1's workflow (T015).
+  - US9's leak test (T024) uses the shared fixtures created in Phase 2 (T012).
+- **P2:** US3 needs US8's security classes (T031, T032) for the 401 and 403 envelopes. US2 is independent after Phase 2.
+- **P3:** US6 is independent. US5 needs T011 and the `Clock` from US6 (T047). US4 is independent. US10 needs US1's workflow (T016).
 - **Phase 13** comes after all the stories.
 
 ## Parallel opportunities
 
 - Phase 1: T005 and T006.
-- Every story's test tasks are [P] with each other: T012–T014; T018–T019; T021–T023; T026–T028; T031–T037; T045, T047–T048; T052–T053.
+- Every story's test tasks are [P] with each other: T013–T015; T019–T020; T022–T024 and T025; T028–T030; T033–T038; T046, T048–T049; T053–T054.
 - After Phase 2, US2, US6 and US4 can proceed in parallel with the P1 chain.
 
 ### Parallel example: User Story 3
 
 ```text
-Task: "T032 RoutingConventionTest in backend/src/test/java/vn/edu/hust/dmhust/platform/web/RoutingConventionTest.java"
-Task: "T033 EnvelopeIT in backend/src/test/java/vn/edu/hust/dmhust/platform/web/EnvelopeIT.java"
-Task: "T034 StatusMappingIT in backend/src/test/java/vn/edu/hust/dmhust/platform/web/StatusMappingIT.java"
-Task: "T035 PaginationIT in backend/src/test/java/vn/edu/hust/dmhust/platform/web/PaginationIT.java"
-Task: "T036 NoBuiltInLoginIT in backend/src/test/java/vn/edu/hust/dmhust/platform/security/NoBuiltInLoginIT.java"
-Task: "T037 OpenApiContentIT in backend/src/test/java/vn/edu/hust/dmhust/platform/web/OpenApiContentIT.java"
+Task: "T033 RoutingConventionTest in backend/src/test/java/vn/edu/hust/dmhust/platform/web/RoutingConventionTest.java"
+Task: "T034 EnvelopeIT in backend/src/test/java/vn/edu/hust/dmhust/platform/web/EnvelopeIT.java"
+Task: "T035 StatusMappingIT in backend/src/test/java/vn/edu/hust/dmhust/platform/web/StatusMappingIT.java"
+Task: "T036 PaginationIT in backend/src/test/java/vn/edu/hust/dmhust/platform/web/PaginationIT.java"
+Task: "T037 NoBuiltInLoginIT in backend/src/test/java/vn/edu/hust/dmhust/platform/security/NoBuiltInLoginIT.java"
+Task: "T038 OpenApiContentIT in backend/src/test/java/vn/edu/hust/dmhust/platform/web/OpenApiContentIT.java"
 ```
 
 ## Implementation strategy

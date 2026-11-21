@@ -115,3 +115,4 @@ Raised by the ERD challenge in the S1-F02 spec (2026-11-21, AI review, not appro
 | 2026-11-21 | Auth v0.4 written under BA delegation (01-ba-decisions §2.8); v0.3 kept. Registry and source lock stay on v0.3 until a human review reference for v0.4 is given. |
 | 2026-11-21 | BA README (dated update section; superseded items marked, not deleted; reading order now points to Auth v0.4) and Project Charter (identity and sign-in update) amended at the user's request. Both are in the source lock, so they also need the pending human review reference. |
 | 2026-11-21 | S1-F01 `tasks.md` generated (63 tasks, tests first; T001 gates on OPEN, ready ACs and the analyze report). |
+| 2026-11-21 | S1-F01 `/speckit.analyze`: 0 CRITICAL; HIGH C1, C2 and MEDIUM I1, I2, U1, U2, U3, D1 fixed (65 tasks); report `specs/001-platform-foundation/analysis.md`. C3 (CI-run evidence for AC-S1-F01-001-04, 001-05) and the `[ENG]` audit column lengths await a human decision. |
