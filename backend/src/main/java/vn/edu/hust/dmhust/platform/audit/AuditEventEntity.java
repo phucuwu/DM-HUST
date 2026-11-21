@@ -76,10 +76,12 @@ public class AuditEventEntity {
     this.newValues = entry.newValues();
   }
 
+  // TRACE: US-S1-F01-005 AC-S1-F01-005-01
   static AuditEventEntity success(UUID id, Instant occurredAt, AuditEntry entry) {
     return new AuditEventEntity(id, occurredAt, entry, AuditOutcome.SUCCESS, null);
   }
 
+  // TRACE: US-S1-F01-005 AC-S1-F01-005-02
   /** A REJECTED row always carries its reason. */
   static AuditEventEntity rejected(UUID id, Instant occurredAt, AuditEntry entry, String reason) {
     if (reason == null || reason.isBlank()) {

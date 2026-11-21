@@ -10116,9 +10116,1331 @@
       "reason": "Students have no assignments until allocation in Sprint 2 (Q-15)."
     }
   ],
-  "code_links": [],
-  "test_links": [],
-  "db_links": [],
+  "code_links": [
+    {
+      "id": "CODE-S1-F01-001",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/DmsApplication.java",
+      "symbol": "DmsApplication#main",
+      "ac_ids": [
+        "AC-S1-F01-001-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F01-002",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/audit/AuditedOperations.java",
+      "symbol": "AuditedOperations#Rejection",
+      "ac_ids": [
+        "AC-S1-F01-005-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F01-003",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/audit/AuditedOperations.java",
+      "symbol": "AuditedOperations#run",
+      "ac_ids": [
+        "AC-S1-F01-005-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F01-004",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/audit/AuditEntry.java",
+      "symbol": "AuditEntry#AuditEntry",
+      "ac_ids": [
+        "AC-S1-F01-005-01",
+        "AC-S1-F01-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F01-005",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/audit/AuditEventEntity.java",
+      "symbol": "AuditEventEntity#success",
+      "ac_ids": [
+        "AC-S1-F01-005-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F01-006",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/audit/AuditEventEntity.java",
+      "symbol": "AuditEventEntity#rejected",
+      "ac_ids": [
+        "AC-S1-F01-005-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F01-007",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/audit/AuditRecorder.java",
+      "symbol": "AuditRecorder#AuditRecorder",
+      "ac_ids": [
+        "AC-S1-F01-005-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F01-008",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/config/RequiredSettingsCheck.java",
+      "symbol": "RequiredSettingsCheck#setEnvironment",
+      "ac_ids": [
+        "AC-S1-F01-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F01-009",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/persistence/softdelete/SoftDeletableEntity.java",
+      "symbol": "SoftDeletableEntity#markDeleted",
+      "ac_ids": [
+        "AC-S1-F01-004-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F01-010",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/persistence/softdelete/SoftDeleteBypass.java",
+      "symbol": "SoftDeleteBypass#SoftDeleteBypass",
+      "ac_ids": [
+        "AC-S1-F01-004-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F01-011",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/persistence/softdelete/SoftDeleteRepository.java",
+      "symbol": "SoftDeleteRepository#findById",
+      "ac_ids": [
+        "AC-S1-F01-004-01",
+        "AC-S1-F01-004-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F01-012",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/security/CorsPolicyConfiguration.java",
+      "symbol": "CorsPolicyConfiguration#corsConfigurationSource",
+      "ac_ids": [
+        "AC-S1-F01-008-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F01-013",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/security/EnvelopeAccessDeniedHandler.java",
+      "symbol": "EnvelopeAccessDeniedHandler#EnvelopeAccessDeniedHandler",
+      "ac_ids": [
+        "AC-S1-F01-008-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F01-014",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/security/EnvelopeAuthenticationEntryPoint.java",
+      "symbol": "EnvelopeAuthenticationEntryPoint#EnvelopeAuthenticationEntryPoint",
+      "ac_ids": [
+        "AC-S1-F01-008-02",
+        "AC-S1-F01-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F01-015",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/security/PlatformSecurityConfig.java",
+      "symbol": "PlatformSecurityConfig#platformSecurityFilterChain",
+      "ac_ids": [
+        "AC-S1-F01-008-01",
+        "AC-S1-F01-008-02",
+        "AC-S1-F01-008-03",
+        "AC-S1-F01-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F01-016",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/security/PlatformSecurityConfig.java",
+      "symbol": "PlatformSecurityConfig#platformSecurityFilterChain",
+      "ac_ids": [
+        "AC-S1-F01-008-05",
+        "AC-S1-F01-008-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F01-017",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/security/PlatformSecurityConfig.java",
+      "symbol": "PlatformSecurityConfig#platformSecurityFilterChain",
+      "ac_ids": [
+        "AC-S1-F01-003-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F01-018",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/security/SpaCsrfTokenRequestHandler.java",
+      "symbol": "SpaCsrfTokenRequestHandler#handle",
+      "ac_ids": [
+        "AC-S1-F01-008-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F01-019",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/time/BusinessCalendar.java",
+      "symbol": "BusinessCalendar#BusinessCalendar",
+      "ac_ids": [
+        "AC-S1-F01-006-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F01-020",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/time/TimeConfig.java",
+      "symbol": "TimeConfig#clock",
+      "ac_ids": [
+        "AC-S1-F01-006-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F01-021",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/web/ApiError.java",
+      "symbol": "ApiError#ApiError",
+      "ac_ids": [
+        "AC-S1-F01-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F01-022",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/web/ApiErrorResponse.java",
+      "symbol": "ApiErrorResponse#ApiErrorResponse",
+      "ac_ids": [
+        "AC-S1-F01-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F01-023",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/web/ApiResponse.java",
+      "symbol": "ApiResponse#ok",
+      "ac_ids": [
+        "AC-S1-F01-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F01-024",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/web/ConflictException.java",
+      "symbol": "ConflictException#ConflictException",
+      "ac_ids": [
+        "AC-S1-F01-003-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F01-025",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/web/GlobalExceptionHandler.java",
+      "symbol": "GlobalExceptionHandler#conflict",
+      "ac_ids": [
+        "AC-S1-F01-003-02",
+        "AC-S1-F01-003-03",
+        "AC-S1-F01-003-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F01-026",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/web/InvalidRequestException.java",
+      "symbol": "InvalidRequestException#InvalidRequestException",
+      "ac_ids": [
+        "AC-S1-F01-003-03",
+        "AC-S1-F01-003-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F01-027",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/web/OpenApiConfig.java",
+      "symbol": "OpenApiConfig#dmsOpenApi",
+      "ac_ids": [
+        "AC-S1-F01-003-06",
+        "AC-S1-F01-003-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F01-028",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/web/PageQuery.java",
+      "symbol": "PageQuery#PageQuery",
+      "ac_ids": [
+        "AC-S1-F01-003-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F01-029",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/web/PageRequestResolver.java",
+      "symbol": "PageRequestResolver#supportsParameter",
+      "ac_ids": [
+        "AC-S1-F01-003-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F01-030",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/web/PageResponse.java",
+      "symbol": "PageResponse#of",
+      "ac_ids": [
+        "AC-S1-F01-003-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F01-031",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/web/PlatformWebConfig.java",
+      "symbol": "PlatformWebConfig#addArgumentResolvers",
+      "ac_ids": [
+        "AC-S1-F01-003-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F01-032",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/web/Sortable.java",
+      "symbol": "Sortable#value",
+      "ac_ids": [
+        "AC-S1-F01-003-04"
+      ],
+      "br_ids": []
+    }
+  ],
+  "test_links": [
+    {
+      "id": "TC-S1-F01-001-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/ApplicationContextIT.java",
+      "class_name": "vn.edu.hust.dmhust.ApplicationContextIT",
+      "method": "contextStartsAgainstPostgres",
+      "ac_ids": [
+        "AC-S1-F01-001-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-002-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/architecture/ArchitectureRulesTest.java",
+      "class_name": "vn.edu.hust.dmhust.architecture.ArchitectureRulesTest",
+      "method": "productionModulesMeetOnlyThroughTheirApi",
+      "ac_ids": [
+        "AC-S1-F01-002-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-002-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/architecture/ArchitectureRulesTest.java",
+      "class_name": "vn.edu.hust.dmhust.architecture.ArchitectureRulesTest",
+      "method": "usingAnotherModulesInternalPackageFails",
+      "ac_ids": [
+        "AC-S1-F01-002-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-002-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/architecture/ArchitectureRulesTest.java",
+      "class_name": "vn.edu.hust.dmhust.architecture.ArchitectureRulesTest",
+      "method": "productionPlatformNeverUsesModules",
+      "ac_ids": [
+        "AC-S1-F01-002-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-002-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/architecture/ArchitectureRulesTest.java",
+      "class_name": "vn.edu.hust.dmhust.architecture.ArchitectureRulesTest",
+      "method": "platformUsingAModuleFails",
+      "ac_ids": [
+        "AC-S1-F01-002-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-002-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/architecture/ArchitectureRulesTest.java",
+      "class_name": "vn.edu.hust.dmhust.architecture.ArchitectureRulesTest",
+      "method": "productionModulesAreFreeOfCycles",
+      "ac_ids": [
+        "AC-S1-F01-002-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-002-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/architecture/ArchitectureRulesTest.java",
+      "class_name": "vn.edu.hust.dmhust.architecture.ArchitectureRulesTest",
+      "method": "aCycleBetweenModulesFailsAndIsNamed",
+      "ac_ids": [
+        "AC-S1-F01-002-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-002-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/architecture/ArchitectureRulesTest.java",
+      "class_name": "vn.edu.hust.dmhust.architecture.ArchitectureRulesTest",
+      "method": "productionDomainIsFreeOfFrameworks",
+      "ac_ids": [
+        "AC-S1-F01-002-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-002-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/architecture/ArchitectureRulesTest.java",
+      "class_name": "vn.edu.hust.dmhust.architecture.ArchitectureRulesTest",
+      "method": "aFrameworkTypeInTheDomainFails",
+      "ac_ids": [
+        "AC-S1-F01-002-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-002-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/architecture/ArchitectureRulesTest.java",
+      "class_name": "vn.edu.hust.dmhust.architecture.ArchitectureRulesTest",
+      "method": "productionWebExposesNoEntity",
+      "ac_ids": [
+        "AC-S1-F01-002-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-002-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/architecture/ArchitectureRulesTest.java",
+      "class_name": "vn.edu.hust.dmhust.architecture.ArchitectureRulesTest",
+      "method": "anEntityInAWebSignatureFails",
+      "ac_ids": [
+        "AC-S1-F01-002-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-004-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/architecture/ArchitectureRulesTest.java",
+      "class_name": "vn.edu.hust.dmhust.architecture.ArchitectureRulesTest",
+      "method": "productionSoftDeletableEntitiesCarryTheFilter",
+      "ac_ids": [
+        "AC-S1-F01-004-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-004-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/architecture/ArchitectureRulesTest.java",
+      "class_name": "vn.edu.hust.dmhust.architecture.ArchitectureRulesTest",
+      "method": "productionSoftDeletableRepositoriesCannotHardDelete",
+      "ac_ids": [
+        "AC-S1-F01-004-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-004-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/architecture/ArchitectureRulesTest.java",
+      "class_name": "vn.edu.hust.dmhust.architecture.ArchitectureRulesTest",
+      "method": "theCorrectTestFixturePassesBothSoftDeleteRules",
+      "ac_ids": [
+        "AC-S1-F01-004-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-004-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/architecture/ArchitectureRulesTest.java",
+      "class_name": "vn.edu.hust.dmhust.architecture.ArchitectureRulesTest",
+      "method": "aSoftDeletableEntityWithoutTheFilterFails",
+      "ac_ids": [
+        "AC-S1-F01-004-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-004-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/architecture/ArchitectureRulesTest.java",
+      "class_name": "vn.edu.hust.dmhust.architecture.ArchitectureRulesTest",
+      "method": "aRepositoryThatCanHardDeleteFails",
+      "ac_ids": [
+        "AC-S1-F01-004-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-001-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/hygiene/BuildConfigurationTest.java",
+      "class_name": "vn.edu.hust.dmhust.hygiene.BuildConfigurationTest",
+      "method": "spotlessCheckRunsAtValidate",
+      "ac_ids": [
+        "AC-S1-F01-001-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-001-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/hygiene/BuildConfigurationTest.java",
+      "class_name": "vn.edu.hust.dmhust.hygiene.BuildConfigurationTest",
+      "method": "unitAndIntegrationRunnersFailWhenNoTestRuns",
+      "ac_ids": [
+        "AC-S1-F01-001-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-001-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/hygiene/BuildConfigurationTest.java",
+      "class_name": "vn.edu.hust.dmhust.hygiene.BuildConfigurationTest",
+      "method": "compilesForJava21",
+      "ac_ids": [
+        "AC-S1-F01-001-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-001-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/hygiene/CiWorkflowTest.java",
+      "class_name": "vn.edu.hust.dmhust.hygiene.CiWorkflowTest",
+      "method": "runsOnPullRequestsAndProtectedBranches",
+      "ac_ids": [
+        "AC-S1-F01-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-001-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/hygiene/CiWorkflowTest.java",
+      "class_name": "vn.edu.hust.dmhust.hygiene.CiWorkflowTest",
+      "method": "verifyJobRunsTheFullBuild",
+      "ac_ids": [
+        "AC-S1-F01-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-001-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/hygiene/CiWorkflowTest.java",
+      "class_name": "vn.edu.hust.dmhust.hygiene.CiWorkflowTest",
+      "method": "noStepIsAllowedToFailSilently",
+      "ac_ids": [
+        "AC-S1-F01-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-001-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/hygiene/CiWorkflowTest.java",
+      "class_name": "vn.edu.hust.dmhust.hygiene.CiWorkflowTest",
+      "method": "junitReportsAreAlwaysKeptAndNamedWithTheCommit",
+      "ac_ids": [
+        "AC-S1-F01-001-04",
+        "AC-S1-F01-001-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-001-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/hygiene/CiWorkflowTest.java",
+      "class_name": "vn.edu.hust.dmhust.hygiene.CiWorkflowTest",
+      "method": "applicationJarIsKeptOnlyOnSuccess",
+      "ac_ids": [
+        "AC-S1-F01-001-04",
+        "AC-S1-F01-001-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-010-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/hygiene/CiWorkflowTest.java",
+      "class_name": "vn.edu.hust.dmhust.hygiene.CiWorkflowTest",
+      "method": "imageSmokeJobBuildsAndChecksTheImageAfterVerify",
+      "ac_ids": [
+        "AC-S1-F01-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-001-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/hygiene/CiWorkflowTest.java",
+      "class_name": "vn.edu.hust.dmhust.hygiene.CiWorkflowTest",
+      "method": "integrationTestsMustFailWithoutDocker",
+      "ac_ids": [
+        "AC-S1-F01-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-001-11",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/hygiene/ComposeBindingTest.java",
+      "class_name": "vn.edu.hust.dmhust.hygiene.ComposeBindingTest",
+      "method": "everyPublishedPortIsBoundToLocalhost",
+      "ac_ids": [
+        "AC-S1-F01-001-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-009-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/hygiene/RepositoryHygieneTest.java",
+      "class_name": "vn.edu.hust.dmhust.hygiene.RepositoryHygieneTest",
+      "method": "noEnvFileIsTracked",
+      "ac_ids": [
+        "AC-S1-F01-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-009-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/hygiene/RepositoryHygieneTest.java",
+      "class_name": "vn.edu.hust.dmhust.hygiene.RepositoryHygieneTest",
+      "method": "envExampleHoldsOnlyPlaceholdersForSecrets",
+      "ac_ids": [
+        "AC-S1-F01-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-009-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/hygiene/RepositoryHygieneTest.java",
+      "class_name": "vn.edu.hust.dmhust.hygiene.RepositoryHygieneTest",
+      "method": "noConfigurationFileGivesASecretADefault",
+      "ac_ids": [
+        "AC-S1-F01-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-009-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/hygiene/RepositoryHygieneTest.java",
+      "class_name": "vn.edu.hust.dmhust.hygiene.RepositoryHygieneTest",
+      "method": "hibernateOnlyEverValidatesTheSchema",
+      "ac_ids": [
+        "AC-S1-F01-009-03",
+        "AC-S1-F01-007-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-005-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.audit.AuditIT",
+      "method": "aSuccessWritesExactlyOneRowWithTheChange",
+      "ac_ids": [
+        "AC-S1-F01-005-01"
+      ],
+      "br_ids": [
+        "BR-RM-38",
+        "BR-RT-10",
+        "BR-AUTH-40",
+        "BR-AUTH-47",
+        "BR-AUTH-96"
+      ]
+    },
+    {
+      "id": "TC-S1-F01-005-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.audit.AuditIT",
+      "method": "aRollbackAfterTheAuditCallLeavesNoRow",
+      "ac_ids": [
+        "AC-S1-F01-005-01"
+      ],
+      "br_ids": [
+        "BR-RM-38",
+        "BR-RT-10",
+        "BR-AUTH-40",
+        "BR-AUTH-47",
+        "BR-AUTH-96"
+      ]
+    },
+    {
+      "id": "TC-S1-F01-005-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.audit.AuditIT",
+      "method": "recordingOutsideATransactionIsRefused",
+      "ac_ids": [
+        "AC-S1-F01-005-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-005-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.audit.AuditIT",
+      "method": "aRejectionRollsBackTheChangeAndStillLeavesARejectedRow",
+      "ac_ids": [
+        "AC-S1-F01-005-02"
+      ],
+      "br_ids": [
+        "BR-RT-10",
+        "BR-AUTH-86"
+      ]
+    },
+    {
+      "id": "TC-S1-F01-005-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.audit.AuditIT",
+      "method": "anUndeclaredFailureLeavesNoRow",
+      "ac_ids": [
+        "AC-S1-F01-005-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-005-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.audit.AuditIT",
+      "method": "anAuditedOperationInsideATransactionIsRefused",
+      "ac_ids": [
+        "AC-S1-F01-005-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-005-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.audit.AuditIT",
+      "method": "actionsWithoutAnAccountStoreTheSourceAndNoAccount",
+      "ac_ids": [
+        "AC-S1-F01-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-005-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.audit.AuditIT",
+      "method": "theActorAccountIsRequiredExactlyForAUser",
+      "ac_ids": [
+        "AC-S1-F01-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-005-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.audit.AuditIT",
+      "method": "theDatabaseRejectsARowThatBreaksTheActorRule",
+      "ac_ids": [
+        "AC-S1-F01-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-005-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.audit.AuditSchemaIT",
+      "method": "columnsMatchTheDataModel",
+      "ac_ids": [
+        "AC-S1-F01-005-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-005-11",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.audit.AuditSchemaIT",
+      "method": "bothIndexesExistWithTheirColumnOrder",
+      "ac_ids": [
+        "AC-S1-F01-005-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-005-12",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.audit.AuditSchemaIT",
+      "method": "theChecksEnforceTheAllowedValuesAndTheActorRule",
+      "ac_ids": [
+        "AC-S1-F01-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-009-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/config/CleanSetupIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.config.CleanSetupIT",
+      "method": "setupFromEnvExampleReachesReadinessTwice",
+      "ac_ids": [
+        "AC-S1-F01-009-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-009-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/config/SecretLeakIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.config.SecretLeakIT",
+      "method": "sentinelSecretsNeverAppearInLogsOrResponses",
+      "ac_ids": [
+        "AC-S1-F01-009-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-009-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/config/StartupFailureIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.config.StartupFailureIT",
+      "method": "wrongPasswordStopsStartupWithAConnectionErrorAndNoPasswordInLogs",
+      "ac_ids": [
+        "AC-S1-F01-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-009-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/config/StartupFailureIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.config.StartupFailureIT",
+      "method": "missingPasswordStopsStartupNamingTheVariable",
+      "ac_ids": [
+        "AC-S1-F01-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-010-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/ContainerImageIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.ContainerImageIT",
+      "method": "theImageRunsAsNonRootAndServesReadinessAndTheSecurityBaseline",
+      "ac_ids": [
+        "AC-S1-F01-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-007-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/persistence/MigrationIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.persistence.MigrationIT",
+      "method": "emptyDatabaseGetsEveryChangesetOnceInOrderAndReportsReady",
+      "ac_ids": [
+        "AC-S1-F01-007-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-007-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/persistence/MigrationIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.persistence.MigrationIT",
+      "method": "restartAppliesNothing",
+      "ac_ids": [
+        "AC-S1-F01-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-007-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/persistence/MigrationIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.persistence.MigrationIT",
+      "method": "editingAnAppliedChangesetIsDetectedAndChangesNothing",
+      "ac_ids": [
+        "AC-S1-F01-007-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-007-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/persistence/MigrationIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.persistence.MigrationIT",
+      "method": "twoInstancesStartingTogetherNeverApplyAChangesetTwice",
+      "ac_ids": [
+        "AC-S1-F01-007-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-007-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/persistence/MigrationIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.persistence.MigrationIT",
+      "method": "defaultMigrationsCreateNoSampleRows",
+      "ac_ids": [
+        "AC-S1-F01-007-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-007-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/persistence/MigrationIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.persistence.MigrationIT",
+      "method": "aChangesetThatFailsHalfwayIsNeitherRecordedNorPartlyApplied",
+      "ac_ids": [
+        "AC-S1-F01-007-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-007-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/persistence/SchemaValidationIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.persistence.SchemaValidationIT",
+      "method": "aMappingWithoutAChangesetStopsStartupAndCreatesNothing",
+      "ac_ids": [
+        "AC-S1-F01-007-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-004-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/persistence/softdelete/SoftDeleteIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.persistence.softdelete.SoftDeleteIT",
+      "method": "aDeletedRowIsAbsentFromEveryNormalQuery",
+      "ac_ids": [
+        "AC-S1-F01-004-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-004-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/persistence/softdelete/SoftDeleteIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.persistence.softdelete.SoftDeleteIT",
+      "method": "theBypassReturnsDeletedRows",
+      "ac_ids": [
+        "AC-S1-F01-004-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-004-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/persistence/softdelete/SoftDeleteIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.persistence.softdelete.SoftDeleteIT",
+      "method": "deletedRowsReadInTheBypassDoNotStayInTheCallersSession",
+      "ac_ids": [
+        "AC-S1-F01-004-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-004-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/persistence/softdelete/SoftDeleteIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.persistence.softdelete.SoftDeleteIT",
+      "method": "whenTheBypassedReadsThrowTheSessionFiltersAgain",
+      "ac_ids": [
+        "AC-S1-F01-004-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-004-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/persistence/softdelete/SoftDeleteIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.persistence.softdelete.SoftDeleteIT",
+      "method": "aRowCanBeDeletedOnlyOnce",
+      "ac_ids": [
+        "AC-S1-F01-004-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-008-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/security/CorsCsrfBaselineTest.java",
+      "class_name": "vn.edu.hust.dmhust.platform.security.CorsCsrfBaselineTest",
+      "method": "anArbitraryOriginGetsNoAllowOriginHeader",
+      "ac_ids": [
+        "AC-S1-F01-008-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-008-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/security/CorsCsrfBaselineTest.java",
+      "class_name": "vn.edu.hust.dmhust.platform.security.CorsCsrfBaselineTest",
+      "method": "unsafeMethodsWithoutACsrfTokenAreRejectedBeforeAnyHandler",
+      "ac_ids": [
+        "AC-S1-F01-008-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-008-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/security/CorsCsrfBaselineTest.java",
+      "class_name": "vn.edu.hust.dmhust.platform.security.CorsCsrfBaselineTest",
+      "method": "aMissingCsrfTokenIsReportedAsCsrfInvalid",
+      "ac_ids": [
+        "AC-S1-F01-008-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-008-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/security/CorsCsrfBaselineTest.java",
+      "class_name": "vn.edu.hust.dmhust.platform.security.CorsCsrfBaselineTest",
+      "method": "aWildcardOriginStopsStartup",
+      "ac_ids": [
+        "AC-S1-F01-008-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-008-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/security/CorsCsrfBaselineTest.java",
+      "class_name": "vn.edu.hust.dmhust.platform.security.CorsCsrfBaselineTest",
+      "method": "anEmptyAllowlistGivesNoCorsConfigurationAtAll",
+      "ac_ids": [
+        "AC-S1-F01-008-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-008-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/security/DocumentationExposureIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.security.DocumentationExposureIT",
+      "method": "documentationIsPublicUnderDevelopmentProfiles",
+      "ac_ids": [
+        "AC-S1-F01-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-008-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/security/DocumentationExposureIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.security.DocumentationExposureIT",
+      "method": "documentationIsDeniedUnderEveryOtherProfile",
+      "ac_ids": [
+        "AC-S1-F01-008-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-008-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/security/HealthProbeIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.security.HealthProbeIT",
+      "method": "readinessFollowsTheDatabaseAndRevealsOnlyTheStatus",
+      "ac_ids": [
+        "AC-S1-F01-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-008-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/security/HealthProbeIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.security.HealthProbeIT",
+      "method": "livenessIsPublicAndRevealsOnlyTheStatus",
+      "ac_ids": [
+        "AC-S1-F01-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-008-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/security/HealthProbeIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.security.HealthProbeIT",
+      "method": "noOtherManagementEndpointIsReachable",
+      "ac_ids": [
+        "AC-S1-F01-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-003-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/security/NoBuiltInLoginIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.security.NoBuiltInLoginIT",
+      "method": "noRouteAcceptsAnUnauthenticatedOrBuiltInLogin",
+      "ac_ids": [
+        "AC-S1-F01-003-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-006-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/time/BusinessCalendarTest.java",
+      "class_name": "vn.edu.hust.dmhust.platform.time.BusinessCalendarTest",
+      "method": "withoutAZoneTheBusinessDateIsHoChiMinhCity",
+      "ac_ids": [
+        "AC-S1-F01-006-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-006-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/time/BusinessCalendarTest.java",
+      "class_name": "vn.edu.hust.dmhust.platform.time.BusinessCalendarTest",
+      "method": "anotherZoneIsUsedForWritingAndReadingDates",
+      "ac_ids": [
+        "AC-S1-F01-006-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-006-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/time/BusinessCalendarTest.java",
+      "class_name": "vn.edu.hust.dmhust.platform.time.BusinessCalendarTest",
+      "method": "theClockZoneDoesNotMatter",
+      "ac_ids": [
+        "AC-S1-F01-006-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-006-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/time/BusinessCalendarTest.java",
+      "class_name": "vn.edu.hust.dmhust.platform.time.BusinessCalendarTest",
+      "method": "anInvalidZoneFailsAtConstruction",
+      "ac_ids": [
+        "AC-S1-F01-006-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-006-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/time/BusinessCalendarTest.java",
+      "class_name": "vn.edu.hust.dmhust.platform.time.BusinessCalendarTest",
+      "method": "theApplicationUsesAUtcClockAndTheConfiguredZone",
+      "ac_ids": [
+        "AC-S1-F01-006-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-003-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/web/EnvelopeIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.web.EnvelopeIT",
+      "method": "successBodiesUseTheSuccessEnvelope",
+      "ac_ids": [
+        "AC-S1-F01-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-003-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/web/EnvelopeIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.web.EnvelopeIT",
+      "method": "errorBodiesUseTheErrorEnvelope",
+      "ac_ids": [
+        "AC-S1-F01-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-003-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/web/EnvelopeIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.web.EnvelopeIT",
+      "method": "validationErrorsListEachField",
+      "ac_ids": [
+        "AC-S1-F01-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-003-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/web/EnvelopeIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.web.EnvelopeIT",
+      "method": "anInternalErrorRevealsNothing",
+      "ac_ids": [
+        "AC-S1-F01-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-003-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/web/OpenApiContentIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.web.OpenApiContentIT",
+      "method": "thePackagedServiceDocumentsNoOperation",
+      "ac_ids": [
+        "AC-S1-F01-003-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-003-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/web/OpenApiContentIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.web.OpenApiContentIT",
+      "method": "anAuthenticatedCallToAnyApiPathIs404InTheEnvelope",
+      "ac_ids": [
+        "AC-S1-F01-003-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-003-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/web/OpenApiContentIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.web.OpenApiContentIT",
+      "method": "theEnvelopeSchemasAreDocumentedAndNoneIsProvisional",
+      "ac_ids": [
+        "AC-S1-F01-003-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-003-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/web/PaginationIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.web.PaginationIT",
+      "method": "omittedParametersGivePageZeroOfTwenty",
+      "ac_ids": [
+        "AC-S1-F01-003-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-003-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/web/PaginationIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.web.PaginationIT",
+      "method": "sizeOneHundredIsTheLargestAccepted",
+      "ac_ids": [
+        "AC-S1-F01-003-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-003-11",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/web/PaginationIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.web.PaginationIT",
+      "method": "invalidPagingParametersAreRejected",
+      "ac_ids": [
+        "AC-S1-F01-003-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-003-12",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/web/PaginationIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.web.PaginationIT",
+      "method": "equalSortKeysComeBackInIdOrderAcrossPages",
+      "ac_ids": [
+        "AC-S1-F01-003-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-003-13",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/web/PaginationIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.web.PaginationIT",
+      "method": "aPageBeyondTheLastIsEmptyWithCorrectTotals",
+      "ac_ids": [
+        "AC-S1-F01-003-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-003-14",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/web/RoutingConventionTest.java",
+      "class_name": "vn.edu.hust.dmhust.platform.web.RoutingConventionTest",
+      "method": "everyControllerRouteStartsWithApiAndHasNoVersion",
+      "ac_ids": [
+        "AC-S1-F01-003-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-003-15",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/web/RoutingConventionTest.java",
+      "class_name": "vn.edu.hust.dmhust.platform.web.RoutingConventionTest",
+      "method": "theCheckRejectsAMissingPrefixAndAVersionSegment",
+      "ac_ids": [
+        "AC-S1-F01-003-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-003-16",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/web/StatusMappingIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.web.StatusMappingIT",
+      "method": "malformedJsonIsAValidationFailure",
+      "ac_ids": [
+        "AC-S1-F01-003-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-003-17",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/web/StatusMappingIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.web.StatusMappingIT",
+      "method": "aParameterOfTheWrongTypeIsAValidationFailure",
+      "ac_ids": [
+        "AC-S1-F01-003-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-003-18",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/web/StatusMappingIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.web.StatusMappingIT",
+      "method": "invalidInputIsNever422",
+      "ac_ids": [
+        "AC-S1-F01-003-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-003-19",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/web/StatusMappingIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.web.StatusMappingIT",
+      "method": "unauthenticatedIs401",
+      "ac_ids": [
+        "AC-S1-F01-003-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-003-20",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/web/StatusMappingIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.web.StatusMappingIT",
+      "method": "forbiddenIs403",
+      "ac_ids": [
+        "AC-S1-F01-003-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-003-21",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/web/StatusMappingIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.web.StatusMappingIT",
+      "method": "missingResourceAndUnknownRouteAre404",
+      "ac_ids": [
+        "AC-S1-F01-003-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-003-22",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/web/StatusMappingIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.web.StatusMappingIT",
+      "method": "aBusinessConflictIs409WithTheModuleCode",
+      "ac_ids": [
+        "AC-S1-F01-003-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-003-23",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/web/StatusMappingIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.web.StatusMappingIT",
+      "method": "wrongMethodIs405",
+      "ac_ids": [
+        "AC-S1-F01-003-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-003-24",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/web/StatusMappingIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.web.StatusMappingIT",
+      "method": "wrongContentTypeIs415",
+      "ac_ids": [
+        "AC-S1-F01-003-03"
+      ],
+      "br_ids": []
+    }
+  ],
+  "db_links": [
+    {
+      "id": "DB-S1-F01-001",
+      "path": "backend/src/main/resources/db/changelog/platform/001-audit-event.xml",
+      "changeset": "platform-001-audit-event",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S1-F01-005-01",
+        "AC-S1-F01-005-02",
+        "AC-S1-F01-005-03"
+      ],
+      "br_ids": []
+    }
+  ],
   "design_links": [
     {
       "id": "DESIGN-S1-001",
@@ -10429,5 +11751,81 @@
       "notes": "Design invariants (INV-xx) with enforcement and negative tests: review output, not approval."
     }
   ],
-  "delivery_links": []
+  "delivery_links": [
+    {
+      "id": "DELIVERY-S1-F01-001",
+      "path": ".github/workflows/backend-ci.yml",
+      "kind": "ci-workflow",
+      "ac_ids": [
+        "AC-S1-F01-001-02",
+        "AC-S1-F01-001-04",
+        "AC-S1-F01-001-05",
+        "AC-S1-F01-001-06",
+        "AC-S1-F01-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DELIVERY-S1-F01-002",
+      "path": "backend/Dockerfile",
+      "kind": "container-image",
+      "ac_ids": [
+        "AC-S1-F01-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DELIVERY-S1-F01-003",
+      "path": "backend/compose.yaml",
+      "kind": "local-database",
+      "ac_ids": [
+        "AC-S1-F01-001-03",
+        "AC-S1-F01-009-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DELIVERY-S1-F01-004",
+      "path": "backend/src/main/resources/application.yml",
+      "kind": "profile-default",
+      "ac_ids": [
+        "AC-S1-F01-007-04",
+        "AC-S1-F01-008-02",
+        "AC-S1-F01-008-03",
+        "AC-S1-F01-008-04",
+        "AC-S1-F01-009-02",
+        "AC-S1-F01-009-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DELIVERY-S1-F01-005",
+      "path": "backend/src/main/resources/application-local.yml",
+      "kind": "profile-local",
+      "ac_ids": [
+        "AC-S1-F01-008-01",
+        "AC-S1-F01-009-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DELIVERY-S1-F01-006",
+      "path": "backend/src/main/resources/application-shared-dev.yml",
+      "kind": "profile-shared-dev",
+      "ac_ids": [
+        "AC-S1-F01-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DELIVERY-S1-F01-007",
+      "path": "backend/.env.example",
+      "kind": "environment-template",
+      "ac_ids": [
+        "AC-S1-F01-009-01",
+        "AC-S1-F01-009-03"
+      ],
+      "br_ids": []
+    }
+  ]
 }

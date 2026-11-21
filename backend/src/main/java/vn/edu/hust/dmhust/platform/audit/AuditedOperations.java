@@ -45,6 +45,7 @@ public class AuditedOperations {
     this.recorder = recorder;
   }
 
+  // TRACE: US-S1-F01-005 AC-S1-F01-005-02
   /**
    * @param operation the business change; a success records its own audit row with {@link
    *     AuditRecorder#record}

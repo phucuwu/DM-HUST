@@ -68,6 +68,11 @@ class AuditIT extends PostgresIT {
 
   @Test
   @Tag("AC-S1-F01-005-01")
+  @Tag("BR-RM-38")
+  @Tag("BR-RT-10")
+  @Tag("BR-AUTH-40")
+  @Tag("BR-AUTH-47")
+  @Tag("BR-AUTH-96")
   void aSuccessWritesExactlyOneRowWithTheChange() {
     UUID id = newItem("before");
     UUID actor = UUID.randomUUID();
@@ -93,6 +98,11 @@ class AuditIT extends PostgresIT {
 
   @Test
   @Tag("AC-S1-F01-005-01")
+  @Tag("BR-RM-38")
+  @Tag("BR-RT-10")
+  @Tag("BR-AUTH-40")
+  @Tag("BR-AUTH-47")
+  @Tag("BR-AUTH-96")
   void aRollbackAfterTheAuditCallLeavesNoRow() {
     UUID id = newItem("before");
 
@@ -117,6 +127,8 @@ class AuditIT extends PostgresIT {
 
   @Test
   @Tag("AC-S1-F01-005-02")
+  @Tag("BR-RT-10")
+  @Tag("BR-AUTH-86")
   void aRejectionRollsBackTheChangeAndStillLeavesARejectedRow() {
     UUID id = newItem("before");
     UUID actor = UUID.randomUUID();

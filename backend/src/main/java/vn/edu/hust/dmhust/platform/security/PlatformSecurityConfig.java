@@ -20,8 +20,6 @@ import org.springframework.security.web.savedrequest.NullRequestCache;
  * documentation where {@code dms.docs.public=true}, are public; every {@code /api/**} route needs
  * authentication, which S1-F02 provides. No form login, HTTP Basic, logout page or default user.
  */
-// TRACE: US-S1-F01-008 AC-S1-F01-008-01 AC-S1-F01-008-02 AC-S1-F01-008-03 AC-S1-F01-008-04
-// TRACE: US-S1-F01-008 AC-S1-F01-008-05 AC-S1-F01-008-06
 @Configuration(proxyBeanMethods = false)
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
 @Import(CorsPolicyConfiguration.class)
@@ -32,6 +30,9 @@ public class PlatformSecurityConfig {
     "/v3/api-docs", "/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**"
   };
 
+  // TRACE: US-S1-F01-008 AC-S1-F01-008-01 AC-S1-F01-008-02 AC-S1-F01-008-03 AC-S1-F01-008-04
+  // TRACE: US-S1-F01-008 AC-S1-F01-008-05 AC-S1-F01-008-06
+  // TRACE: US-S1-F01-003 AC-S1-F01-003-05
   @Bean
   SecurityFilterChain platformSecurityFilterChain(
       HttpSecurity http,

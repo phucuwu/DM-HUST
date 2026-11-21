@@ -24,6 +24,7 @@ public record PageResponse<T>(
     items = List.copyOf(items);
   }
 
+  // TRACE: US-S1-F01-003 AC-S1-F01-003-04
   public static <T> PageResponse<T> of(Page<T> page) {
     return of(page, Function.identity());
   }

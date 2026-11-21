@@ -30,6 +30,7 @@ public abstract class SoftDeletableEntity {
   @Column(name = "deleted_by")
   private UUID deletedBy;
 
+  // TRACE: US-S1-F01-004 AC-S1-F01-004-01
   /**
    * Marks this row deleted, once.
    *
