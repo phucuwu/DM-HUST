@@ -22,4 +22,24 @@
     </createTable>
   </changeSet>
 
+  <changeSet id="test-fixture-002-archive-item" author="dms-tests">
+    <createTable tableName="archive_item">
+      <column name="id" type="uuid">
+        <constraints primaryKey="true" nullable="false"/>
+      </column>
+      <column name="name" type="varchar(200)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="is_deleted" type="boolean" defaultValueBoolean="false">
+        <constraints nullable="false"/>
+      </column>
+      <column name="deleted_at" type="timestamptz"/>
+      <column name="deleted_by" type="uuid"/>
+    </createTable>
+    <sql>
+      ALTER TABLE archive_item ADD CONSTRAINT ck_archive_item_deleted_at
+        CHECK (NOT is_deleted OR deleted_at IS NOT NULL);
+    </sql>
+  </changeSet>
+
 </databaseChangeLog>

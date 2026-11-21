@@ -408,15 +408,15 @@ description: "Task list for S1-F01: backend foundation, reliable database bootst
 
 ### Tests
 
-- [ ] T048 [P] [US5] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditIT.java`, using a test-only audited fixture service:
+- [X] T048 [P] [US5] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditIT.java`, using a test-only audited fixture service:
   - a success writes exactly one `audit_event` with actor, `occurred_at`, target, `old_values` and `new_values`, in the same transaction; a forced rollback after the audit call leaves zero rows [AC-S1-F01-005-01; BR-RM-38, BR-RT-10, BR-AUTH-40, BR-AUTH-47, BR-AUTH-96];
   - a declared rejection rolls the business change back and still leaves one REJECTED row with a `reason`; the pool shows no second connection held during the rollback [AC-S1-F01-005-02; BR-RT-10, BR-AUTH-86];
   - actor types SYSTEM, SEED and BOOTSTRAP store a null `actor_account_id`; USER requires it; a direct insert that breaks the CHECK fails [AC-S1-F01-005-03].
-- [ ] T049 [P] [US5] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditSchemaIT.java`: the `audit_event` columns, types and lengths match data-model.md, including the two indexes and the two CHECKs.
+- [X] T049 [P] [US5] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditSchemaIT.java`: the `audit_event` columns, types and lengths match data-model.md, including the two indexes and the two CHECKs.
 
 ### Implementation
 
-- [ ] T050 [US5] Create the changeset `platform-001-audit-event` in `backend/src/main/resources/db/changelog/platform/001-audit-event.xml`:
+- [X] T050 [US5] Create the changeset `platform-001-audit-event` in `backend/src/main/resources/db/changelog/platform/001-audit-event.xml`:
   - `id` uuid PK;
   - `occurred_at` timestamptz NOT NULL;
   - `actor_type` varchar(20) NOT NULL, "CHECK IN ('USER','SYSTEM','SEED','BOOTSTRAP')";
@@ -427,8 +427,17 @@ description: "Task list for S1-F01: backend foundation, reliable database bootst
   - indexes (`target_type`, `target_id`, `occurred_at`) and (`actor_account_id`, `occurred_at`).
 
   Include it in `db.changelog-master.xml`.
-- [ ] T051 [US5] Implement `AuditEntry.java`, `ActorType.java`, `AuditEventEntity.java` (no setters after creation) and `AuditRecorder.java` (`record(AuditEntry)` with `Propagation.MANDATORY`) in `backend/src/main/java/vn/edu/hust/dmhust/platform/audit/`.
-- [ ] T052 [US5] Implement `backend/src/main/java/vn/edu/hust/dmhust/platform/audit/AuditedOperations.java`: run the operation in a `TransactionTemplate`; on a declared rejection, let it roll back, then write the REJECTED row in a **new** `TransactionTemplate` **after** the rollback, then rethrow. Never nest (research R9, FND-39).
+- [X] T051 [US5] Implement `AuditEntry.java`, `ActorType.java`, `AuditEventEntity.java` (no setters after creation) and `AuditRecorder.java` (`record(AuditEntry)` with `Propagation.MANDATORY`) in `backend/src/main/java/vn/edu/hust/dmhust/platform/audit/`.
+- [X] T052 [US5] Implement `backend/src/main/java/vn/edu/hust/dmhust/platform/audit/AuditedOperations.java`: run the operation in a `TransactionTemplate`; on a declared rejection, let it roll back, then write the REJECTED row in a **new** `TransactionTemplate` **after** the rollback, then rethrow. Never nest (research R9, FND-39).
+
+> **Implementation notes (US5)**
+>
+> - T048 runs with a pool of **one** connection. Writing the REJECTED row while the rejected transaction still held its connection would therefore block and fail. The test also records the pool's active connections at the moment the platform decides on the REJECTED row, and requires zero. Checked by mutation: with the REJECTED row written through `REQUIRES_NEW` inside the failing transaction, the test failed (one active connection, then a 2 s connection timeout). The change was then reverted.
+> - T048: `AuditRecorder.record` outside a transaction throws `IllegalTransactionStateException` (`MANDATORY`). `AuditedOperations.run` inside an existing transaction is refused, because the REJECTED row could then only be written nested. A failure that is not a declared rejection leaves no row. If the REJECTED insert itself fails, the error is logged and attached as suppressed, and the original exception is rethrown.
+> - T049 checks **three** CHECK constraints, not the two the task names: data-model.md defines three (actor type values, the actor/account rule, outcome values), and so does T050. They are named `ck_audit_event_actor_type`, `ck_audit_event_actor_account` and `ck_audit_event_outcome`.
+> - T050 `[ENG]`, still awaiting confirmation: the lengths of `event_type` (100), `target_type` (50) and `target_id` (100) are the values in data-model.md. `AuditEntry` enforces the same limits. The master changelog already includes `platform/` with `includeAll`, so no edit was needed there.
+> - T051: rows are written with `EntityManager.persist`; the entity is `@Immutable` and has no setter. There is no repository, so no update or delete path exists. `occurred_at` comes from the injected UTC `Clock`.
+> - The test-only audited service is `vn.edu.hust.fixtures.AuditedFixtureService`, outside the scanned package like the other fixtures.
 
 ---
 
@@ -440,12 +449,12 @@ description: "Task list for S1-F01: backend foundation, reliable database bootst
 
 ### Tests
 
-- [ ] T053 [P] [US4] Create the fixture `ArchiveItem.java` (extends `SoftDeletableEntity`, carries `@Filter(name = "softDelete")`) and `ArchiveItemRepository.java` (extends `SoftDeleteRepository`) in `backend/src/test/java/vn/edu/hust/dmhust/fixture/`. Add the `archive_item` changeset (`id`, `name`, `is_deleted` NOT NULL DEFAULT false, `deleted_at`, `deleted_by`, "CHECK `NOT is_deleted OR deleted_at IS NOT NULL`") to `backend/src/test/resources/db/changelog/test-fixtures.xml`.
-- [ ] T054 [P] [US4] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/persistence/softdelete/SoftDeleteIT.java`:
+- [X] T053 [P] [US4] Create the fixture `ArchiveItem.java` (extends `SoftDeletableEntity`, carries `@Filter(name = "softDelete")`) and `ArchiveItemRepository.java` (extends `SoftDeleteRepository`) in `backend/src/test/java/vn/edu/hust/dmhust/fixture/`. Add the `archive_item` changeset (`id`, `name`, `is_deleted` NOT NULL DEFAULT false, `deleted_at`, `deleted_by`, "CHECK `NOT is_deleted OR deleted_at IS NOT NULL`") to `backend/src/test/resources/db/changelog/test-fixtures.xml`.
+- [X] T054 [P] [US4] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/persistence/softdelete/SoftDeleteIT.java`:
   - after `markDeleted`, the row is absent from a JPQL list, a derived query and `findById` [AC-S1-F01-004-01];
   - `SoftDeleteBypass.includingDeleted` returns it [AC-S1-F01-004-02];
   - when the bypassed supplier throws, the next query in the session filters again [AC-S1-F01-004-02].
-- [ ] T055 [US4] Add the soft-delete rules to `backend/src/test/java/vn/edu/hust/dmhust/architecture/ArchitectureRulesTest.java`, each also proven against a fixture in `archfixture`:
+- [X] T055 [US4] Add the soft-delete rules to `backend/src/test/java/vn/edu/hust/dmhust/architecture/ArchitectureRulesTest.java`, each also proven against a fixture in `archfixture`:
   - every `SoftDeletableEntity` subclass has `@Filter(name = "softDelete")`;
   - no repository of such an entity extends `CrudRepository` or `JpaRepository`, or declares `delete*`.
 
@@ -453,7 +462,19 @@ description: "Task list for S1-F01: backend foundation, reliable database bootst
 
 ### Implementation
 
-- [ ] T056 [US4] Implement in `backend/src/main/java/vn/edu/hust/dmhust/platform/persistence/softdelete/` (DEC §4.8, research R8):
+- [X] T056 [US4] Implement in `backend/src/main/java/vn/edu/hust/dmhust/platform/persistence/softdelete/` (DEC §4.8, research R8):
+
+> **Implementation notes (US4)**
+>
+> - T053 — **location changed**: `ArchiveItem` and `ArchiveItemRepository` are in `vn.edu.hust.fixtures`, not `vn.edu.hust.dmhust.fixture`, for the same reason as the other fixtures (US9, US2). The `archive_item` changeset is `test-fixture-002-archive-item`.
+> - T054: all five tests passed on their first run, so they were checked by three mutations, each reverted afterwards:
+>   - `applyToLoadByKey = false` made two tests fail (load by id);
+>   - re-enabling the filter only after a success, without `finally`, made the exception test fail;
+>   - a bypass that shares the caller's transaction (`REQUIRED` instead of `REQUIRES_NEW`) made the persistence-context test fail.
+> - T054: because the bypass has its own session, "the next query in the session filters again" is trivially true through the public API. The test therefore also exercises the filter toggle (`withFilterDisabled`) on one shared session, so that the `finally` block is what is tested.
+> - T056: following DEC §4.8, the bypass runs in its own read-only transaction (`REQUIRES_NEW`). Called inside another transaction it holds a second pooled connection until it returns. This is documented on the class; it differs from the audit rule (FND-39), which forbids nesting for writes.
+> - T056: `markDeleted` refuses a second deletion, so the first `deleted_at` and `deleted_by` are kept. `SoftDeleteRepository` exposes `findById`, `existsById`, `findAll` (plain, sorted and paged), `count` and `save`.
+> - T055: the repository rule finds the managed entity from the repository's generic base types. It rejects `CrudRepository` (and so `JpaRepository`) and any `delete*` or `remove*` method. The correct test fixture (`vn.edu.hust.fixtures`) is checked to pass both rules, and the violating fixtures to fail.
   - `SoftDeletableEntity.java`: `@MappedSuperclass`; `is_deleted`, `deleted_at`, `deleted_by`; `markDeleted(UUID actorId, Instant at)`; no undelete;
   - `package-info.java` carrying `@FilterDef(name = "softDelete", defaultCondition = "is_deleted = false", autoEnabled = true, applyToLoadByKey = true)`;
   - `SoftDeleteRepository.java` (extends `Repository`; only find and save methods);

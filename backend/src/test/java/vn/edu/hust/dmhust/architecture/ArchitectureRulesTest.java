@@ -10,6 +10,8 @@ import com.tngtech.archunit.core.domain.Dependency;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.domain.JavaMethod;
+import com.tngtech.archunit.core.domain.JavaParameterizedType;
+import com.tngtech.archunit.core.domain.JavaType;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.lang.ArchCondition;
@@ -18,15 +20,21 @@ import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.EvaluationResult;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
 import jakarta.persistence.Entity;
+import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.hibernate.annotations.Filter;
+import org.hibernate.annotations.Filters;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.repository.Repository;
+import vn.edu.hust.dmhust.platform.persistence.softdelete.SoftDeletableEntity;
 
 /**
  * The module-boundary rules (research R7). Each rule is a function of a root package, and has two
@@ -226,6 +234,78 @@ class ArchitectureRulesTest {
         .noneMatch(d -> d.contains("internalHelper") || d.contains("returnsView"));
   }
 
+  // AC-S1-F01-004-03 ------------------------------------------------------------------------------
+
+  static final String TEST_FIXTURES = "vn.edu.hust.fixtures";
+
+  static ArchRule softDeletableEntitiesCarryTheFilter(String root) {
+    return classes()
+        .that()
+        .resideInAPackage(root + "..")
+        .and()
+        .areAssignableTo(SoftDeletableEntity.class)
+        .and()
+        .doNotHaveFullyQualifiedName(SoftDeletableEntity.class.getName())
+        .should(carryTheSoftDeleteFilter())
+        .as("every SoftDeletableEntity subclass carries @Filter(name = \"softDelete\")");
+  }
+
+  static ArchRule softDeletableRepositoriesCannotHardDelete(String root) {
+    return classes()
+        .that()
+        .resideInAPackage(root + "..")
+        .and()
+        .areAssignableTo(Repository.class)
+        .should(notHardDeleteASoftDeletableEntity())
+        .as("no repository of a soft-deletable entity can hard delete");
+  }
+
+  @Test
+  @Tag("AC-S1-F01-004-03")
+  void productionSoftDeletableEntitiesCarryTheFilter() {
+    softDeletableEntitiesCarryTheFilter(PRODUCTION).allowEmptyShould(true).check(production);
+  }
+
+  @Test
+  @Tag("AC-S1-F01-004-03")
+  void productionSoftDeletableRepositoriesCannotHardDelete() {
+    softDeletableRepositoriesCannotHardDelete(PRODUCTION).allowEmptyShould(true).check(production);
+  }
+
+  @Test
+  @Tag("AC-S1-F01-004-03")
+  void theCorrectTestFixturePassesBothSoftDeleteRules() {
+    JavaClasses testFixtures = new ClassFileImporter().importPackages(TEST_FIXTURES);
+    assertThat(testFixtures.contain(TEST_FIXTURES + ".ArchiveItem")).isTrue();
+    softDeletableEntitiesCarryTheFilter(TEST_FIXTURES).check(testFixtures);
+    softDeletableRepositoriesCannotHardDelete(TEST_FIXTURES).check(testFixtures);
+  }
+
+  @Test
+  @Tag("AC-S1-F01-004-03")
+  void aSoftDeletableEntityWithoutTheFilterFails() {
+    EvaluationResult result = softDeletableEntitiesCarryTheFilter(FIXTURE).evaluate(fixtures);
+
+    assertThat(result.hasViolation()).isTrue();
+    assertThat(details(result))
+        .hasSize(1)
+        .allMatch(d -> d.contains("UnfilteredItem"))
+        .noneMatch(d -> d.contains("FilteredItem "));
+  }
+
+  @Test
+  @Tag("AC-S1-F01-004-03")
+  void aRepositoryThatCanHardDeleteFails() {
+    EvaluationResult result = softDeletableRepositoriesCannotHardDelete(FIXTURE).evaluate(fixtures);
+
+    assertThat(result.hasViolation()).isTrue();
+    List<String> details = details(result);
+    assertThat(details)
+        .anyMatch(d -> d.contains("HardDeleteRepository") && d.contains("CrudRepository"))
+        .anyMatch(d -> d.contains("DeclaresDeleteRepository") && d.contains("deleteByIdIn"))
+        .noneMatch(d -> d.contains("AllowedRepository"));
+  }
+
   // Conditions ------------------------------------------------------------------------------------
 
   private static ArchCondition<JavaClass> useOtherModulesOnlyThroughTheirApi(String root) {
@@ -270,6 +350,68 @@ class ArchitectureRulesTest {
         }
       }
     };
+  }
+
+  private static ArchCondition<JavaClass> carryTheSoftDeleteFilter() {
+    return new ArchCondition<>("carry @Filter(name = \"softDelete\")") {
+      @Override
+      public void check(JavaClass entity, ConditionEvents events) {
+        List<Filter> filters = new ArrayList<>();
+        entity.tryGetAnnotationOfType(Filter.class).ifPresent(filters::add);
+        entity
+            .tryGetAnnotationOfType(Filters.class)
+            .ifPresent(container -> filters.addAll(List.of(container.value())));
+        boolean filtered =
+            filters.stream().anyMatch(f -> f.name().equals(SoftDeletableEntity.FILTER));
+        if (!filtered) {
+          events.add(
+              SimpleConditionEvent.violated(
+                  entity, entity.getName() + " has no @Filter(name = \"softDelete\")"));
+        }
+      }
+    };
+  }
+
+  private static ArchCondition<JavaClass> notHardDeleteASoftDeletableEntity() {
+    return new ArchCondition<>("not hard delete a soft-deletable entity") {
+      @Override
+      public void check(JavaClass repository, ConditionEvents events) {
+        boolean softDeletable =
+            managedTypes(repository).stream()
+                .anyMatch(type -> type.isAssignableTo(SoftDeletableEntity.class));
+        if (!softDeletable) {
+          return;
+        }
+        if (repository.isAssignableTo(CrudRepository.class)) {
+          events.add(
+              SimpleConditionEvent.violated(
+                  repository,
+                  repository.getName() + " extends CrudRepository, which can hard delete"));
+        }
+        for (JavaMethod method : repository.getAllMethods()) {
+          String name = method.getName();
+          if (name.startsWith("delete") || name.startsWith("remove")) {
+            events.add(
+                SimpleConditionEvent.violated(
+                    method, repository.getName() + " exposes " + method.getFullName()));
+          }
+        }
+      }
+    };
+  }
+
+  /** The entity types a repository manages: the first type argument of its repository bases. */
+  private static Set<JavaClass> managedTypes(JavaClass repository) {
+    Set<JavaClass> types = new LinkedHashSet<>();
+    for (JavaType base : repository.getInterfaces()) {
+      if (base instanceof JavaParameterizedType parameterized
+          && base.toErasure().isAssignableTo(Repository.class)
+          && !parameterized.getActualTypeArguments().isEmpty()) {
+        types.add(parameterized.getActualTypeArguments().get(0).toErasure());
+      }
+      types.addAll(managedTypes(base.toErasure()));
+    }
+    return types;
   }
 
   private static List<String> details(EvaluationResult result) {
