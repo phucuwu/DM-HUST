@@ -113,7 +113,7 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
   - an attempt while locked neither increments the count nor moves the lock;
   - after the lock expires, one failure does not re-lock, and five more do (research B4).
   - Tags: AC-S1-F02-011-04.
-- [ ] T013 [P] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/DmsJwtCodecTest.java`:
+- [X] T013 [P] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/DmsJwtCodecTest.java`:
   - HS256 round trip;
   - tokens with `alg` `none`, `RS256` or `HS512` are rejected;
   - a token signed with `DMS_JWT_PREVIOUS_SIGNING_KEY` under its `kid` is accepted, and one signed with an unknown key is rejected;
@@ -121,7 +121,7 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
   - startup fails when the key is under 256 bits;
   - `exp` is `iat` + 10 minutes.
   - Tags: AC-S1-F02-002-18 (non-DMS tokens rejected).
-- [ ] T014 [P] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/PasswordHashingTest.java`:
+- [X] T014 [P] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/PasswordHashingTest.java`:
   - hashes start with `{argon2}`;
   - parameters are at least m = 19 MiB, t = 2, p = 1, salt 16 bytes, hash 32 bytes;
   - verifying the dummy hash with any input returns false.
@@ -178,8 +178,15 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
   - `SystemBootstrapEntity`;
   - native conditional-update queries for revoking sessions and their unrotated refresh tokens (by account; by account except one `sid`), for rotating a refresh token, and for recording a failure (the research B4 statement), each returning the row count or the new values.
 - [ ] T022 [P] Implement `StudentEntity` (with `@Version`) and `StudentRepository` in `backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/persistence/`.
-- [ ] T023 Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/PasswordHashingConfig.java`: a delegating encoder with `{argon2}` Argon2id (memory 19 MiB, iterations 2, parallelism 1, salt 16, hash 32, configurable) and a static dummy hash for timing parity (research B1, B3). Makes T014 pass.
-- [ ] T024 Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/DmsJwtCodec.java`: HS256 only; `kid` current and previous keys; claims `iss=dms`, `sub`, `sid`, `iat`, `exp` (10 min), `jti`; startup fails on a missing key or one under 256 bits (SD-03). Makes T013 pass.
+- [X] T023 Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/PasswordHashingConfig.java`: a delegating encoder with `{argon2}` Argon2id (memory 19 MiB, iterations 2, parallelism 1, salt 16, hash 32, configurable) and a static dummy hash for timing parity (research B1, B3). Makes T014 pass.
+- [X] T024 Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/DmsJwtCodec.java`: HS256 only; `kid` current and previous keys; claims `iss=dms`, `sub`, `sid`, `iat`, `exp` (10 min), `jti`; startup fails on a missing key or one under 256 bits (SD-03). Makes T013 pass.
+
+> **T013, T014, T023, T024 (2026-11-21).** `DmsJwtCodecTest` (7) and `PasswordHashingTest` (4) failed to compile first, then passed.
+>
+> - `DmsJwtCodec` uses Nimbus directly: a `JWSVerificationKeySelector` that allows only HS256 over the current and previous keys, each with a `kid` derived from a SHA-256 prefix of the key (no extra setting). A token without a known `kid` is rejected before verification. Expiry and issue time are checked against the injected `Clock`; a token is invalid from `exp` on. Rejected: `alg` none, RS256, HS512 (even with a key containing the real one), an unknown key, a forged signature under the right `kid`, another issuer, and a malformed string. Key errors name the variable and never contain the value.
+> - **Deferred to T027/T029:** `DmsJwtCodec` is a plain class, not yet a Spring bean. Wiring it now would make every context require `DMS_JWT_SIGNING_KEY` and break the S1-F01 startup tests and the CI `image-smoke` job, which pass only the database settings. The bean, and a key for every test or smoke context that starts the app, come with the session filter.
+> - `PasswordHasher` wraps a `DelegatingPasswordEncoder` with `{argon2}` and `Argon2PasswordEncoder(16, 32, 1, 19456, 2)`; parameters can be raised through `dms.password.argon2.*` but values below the OWASP minimum stop startup. `matchesDummy` spends one verification and always answers false (research B3).
+> - Full suite: 65 unit, 135 integration-phase tests pass (`ContainerImageIT` left to CI).
 - [ ] T025 Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/AuthCookies.java` (SD-05):
   - `access_token`: HttpOnly, `Secure` from `DMS_COOKIE_SECURE`, `SameSite=Lax`, `Path=/api`;
   - `refresh_token`: HttpOnly, `SameSite=Strict`, `Path=/api/auth/refresh`;
