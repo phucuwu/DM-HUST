@@ -10,7 +10,7 @@
 
 **Governing documents**:
 
-- Constitution: `.specify/memory/constitution.md`, version 2.0.0, accepted by the owner on 2026-11-21 (formal PR approval when the code is complete).
+- Constitution: `.specify/memory/constitution.md`, version 2.0.1 (2.0.0 accepted by the owner on 2026-11-21; the 2.0.1 wording fixes await approval in the same PR).
 - Design gate: `backend/docs/reviews/sprint1/04-design-gate.md` (S1-F02 row; §3.1; §5.1)
 - Trace registry: `docs/traceability/registry.json`
 

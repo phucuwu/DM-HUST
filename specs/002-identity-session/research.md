@@ -158,12 +158,14 @@ SD-01 and SD-02 concern the Google flow, which is Sprint 2 (BQ-30). They are not
 
 ### B4. Lockout counter
 
-- **Decision.**
-  - Failures: one conditional `UPDATE … SET failed_login_count = failed_login_count + 1, locked_until = CASE WHEN failed_login_count + 1 >= 5 THEN :now + 15 min ELSE locked_until END … RETURNING`.
-  - Success: reset to 0.
-  - A locked account is checked **before** the password is verified, and still runs the dummy hash (B3).
+- **Decision** (revised 2026-11-21 after analysis finding A1).
+  - **While locked** (`locked_until > now`): the attempt is refused with the generic 401, after the dummy hash (B3). The counter is **not** incremented and the lock is **not** extended.
+  - **Wrong password while open:** one conditional statement, `UPDATE user_account SET failed_login_count = CASE WHEN locked_until IS NOT NULL AND locked_until <= :now THEN 1 ELSE failed_login_count + 1 END, locked_until = CASE WHEN (CASE WHEN locked_until IS NOT NULL AND locked_until <= :now THEN 1 ELSE failed_login_count + 1 END) >= 5 AND (locked_until IS NULL OR locked_until <= :now) THEN :now + interval '15 minutes' ELSE locked_until END WHERE id = :id RETURNING failed_login_count, locked_until`.
+  - The first failure after a lock has expired starts a new count at 1, so "five consecutive failures" always means five since the last success or the last lock.
+  - **Success:** the count is reset to 0 and `locked_until` to NULL.
 - **Boundary.** The lock covers `[T, T+15 min)`. The instant `T+15:00` is unlocked.
-- **Rationale.** Exact counting under parallel attempts (AC-S1-F02-011-05).
+- **Concurrency.** Attempts that pass the "not locked" check before the lock is set still run the statement. Each increments exactly once, but the lock is anchored at the **first** crossing of 5 and never moved later. After a burst of N parallel failures the count is between 5 and N, which is why tests assert the lock and the refusal, not an exact count.
+- **Rationale.** Correct, race-free counting under parallel attempts (AC-S1-F02-011-04, 011-05).
 
 ### B5. Registration rate limit
 

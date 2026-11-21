@@ -67,9 +67,10 @@ Before planning a feature that a diagram affects, an agent MUST:
   from a signed-in session and then used to sign in. The backend issues its own DMS JWTs for
   protected APIs. `[OWNER]` BQ-25 (2026-11-21), replacing the 2026-11-11 identity-provider
   decision; `[DEC]` BQ-28, BQ-30 (Google linking is Sprint 2)
-- Student accounts are created only by self-registration; staff accounts only by an administrator
-  (Sprint 2) or the development seed. A self-registered account is always Student-classified.
-  `[DEC]` BQ-26, BQ-23
+- Student accounts are created only by self-registration; staff accounts only by the one-time
+  bootstrap of the initial System Administrator (PR-AUTH-07, §Bootstrap and seeds), an
+  administrator (Sprint 2) or the development seed. A self-registered account is always
+  Student-classified. `[DEC]` BQ-26, BQ-23, Q-04; `[BA]` BR-AUTH-83
 - Only an Active account that holds at least one valid role MAY receive DMS credentials. A Student
   whose profile is not yet approved MAY only view and edit its own profile, change its password and
   sign out. `[BA]` BR-AUTH-03, 56; `[DEC]` BQ-29c
@@ -209,9 +210,15 @@ The following are `[ENG]` unless marked otherwise:
   `[BA]` APISPEC TD-018; development conventions
 - Collections use zero-based offset pagination in SQL, default size 20, maximum 100, whitelisted
   sort keys and a stable unique tie-breaker. `[BA]` APISPEC TD-019; tie-breaker `[ENG]`
-- 401, 403, 404, 409 and 400 MUST be used as APISPEC §5 maps them. Error bodies MUST NOT leak SQL,
-  stack traces, tokens, credentials or existence of records the caller cannot see. `[BA]` APISPEC
-  §5; existence-hiding `[ENG]`
+- 401, 403, 404, 409 and 400 MUST be used as APISPEC §5 maps them, plus 429 for rate limits and
+  the identity error codes approved as SD-06. Error bodies MUST NOT leak SQL, stack traces, tokens,
+  credentials or existence of records the caller cannot see. `[BA]` APISPEC §5; `[OWNER]` SD-06;
+  existence-hiding `[ENG]`
+- **Exceptions to existence-hiding**, and only these: registration states that an email is already
+  in use (`[DEC]` BQ-35, accepted risk AR-7); and a uniqueness conflict on a value the caller is
+  submitting, such as a Student ID, is reported as a conflict on that value without revealing the
+  record that holds it (`[ENG]`). Sign-in responses never reveal whether an account exists
+  (`[DEC]` BQ-27d).
 - OpenAPI (springdoc, code-first) documents only implemented, agreed behavior. `[BA]` APISPEC
   TD-020; "only agreed behavior" `[ENG]`
 
@@ -380,4 +387,4 @@ are filled by `01-diagram-audit.md` §5 and §11, and by `01-ba-decisions.md`.
   `docs/traceability/TRACEABILITY_CONTRACT.md`. Where they conflict with this file, raise an
   amendment rather than choosing silently.
 
-**Version**: 2.0.0 (accepted by the owner 2026-11-21, DEC §2.6; formal PR approval when the code is complete) | **Ratified**: 2026-11-21 | **Last Amended**: 2026-11-21
+**Version**: 2.0.1 (2.0.0 accepted by the owner 2026-11-21, DEC §2.6; the 2.0.1 wording fixes need owner approval with the same PR) | **Ratified**: 2026-11-21 | **Last Amended**: 2026-11-21

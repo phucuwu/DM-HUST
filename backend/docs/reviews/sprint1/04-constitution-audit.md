@@ -115,3 +115,12 @@ The **Label** column uses the constitution's provenance labels:
 | Approval | An AI drafted this amendment. The owner accepted it on 2026-11-21 (`ask6.md`, DEC §2.6) and will approve the PR formally when the code is complete. |
 | Later edit | Sessions bullet updated to the owner-approved SD-03 to SD-05 (DEC §2.6). |
 
+## 6 Amendment 2.0.1 (drafted 2026-11-21, from the S1-F02 `/speckit.analyze` findings D1 and D2)
+
+| Item | Value |
+| --- | --- |
+| Version | 2.0.0 to **2.0.1**. PATCH: two rules are reworded so they match decisions already recorded; no new behavior is introduced. |
+| D1 | Principle III said staff accounts come "only" from an administrator or the seed, contradicting the bootstrap rule in the same principle (PR-AUTH-07, Q-04). The bootstrap path is now listed. |
+| D2 | Principle VI forbade revealing record existence, contradicting accepted risk AR-7 (BQ-35: registration reports a used email) and the unavoidable uniqueness conflict on a submitted Student ID. Both are now named as the only exceptions; sign-in still hides existence (BQ-27d). 429 and the SD-06 codes are named as approved additions to APISPEC §5. |
+| Provenance | `[DEC]` BQ-26, BQ-23, Q-04, BQ-35, BQ-27d; `[BA]` BR-AUTH-83; `[OWNER]` SD-06; the Student-ID exception is `[ENG]` |
+| Approval | AI-drafted. Needs the owner's approval, together with 2.0.0, in the PR. |

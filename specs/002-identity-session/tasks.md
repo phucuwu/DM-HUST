@@ -20,7 +20,8 @@ description: "Task list for S1-F02: registration, password sign-in, profile appr
 Tasks T001–T003 are checks, not code. If any of them fails, **stop**: do not write code, migrations or tests for the affected ACs, and report the task as BLOCKED with its blocker (Constitution VIII).
 
 - **C6.** A human review of FND-37, FND-38 and ERD v1 revisions 2.1 to 3 (identity tables and §11) is recorded in `backend/docs/reviews/sprint1/04-design-gate.md` (gates G2 and G6).
-- **Per-AC approval.** Each AC to be built is `ready` with a human `approval_ref` in `docs/traceability/registry.json` (gate G4). An AI never sets `ready` or `approval_ref`. AC-S1-F02-003-05, 003-06 and 011-09 additionally need FND-38 and FND-37 closed.
+- **Per-AC approval.** Each AC to be built is `ready` with a human `approval_ref` in `docs/traceability/registry.json` (gate G4). An AI never sets `ready` or `approval_ref`. AC-S1-F02-003-05, 003-06 and 011-09 can only become `ready` once C6 closes FND-38 and FND-37, which T001 already requires.
+- **Refresh is not optional.** The access JWT lives 10 minutes (SD-03), so without the refresh credential no session could outlive 10 minutes, against BR-AUTH-16. The refresh changeset, entity, cookie and endpoint (T017, T021, T025, T043, T051, T054) are therefore part of the MVP and are built together, never selectively skipped. If AC-S1-F02-003-05 is not `ready`, sign-in (US-S1-F02-011) is not shippable either.
 - **S1-F01.** It is implemented and `./mvnw verify` is green on a clean checkout: Maven project, `platform` with clock, audit, envelope and security baseline, Liquibase master changelog, Testcontainers.
 
 **Not covered by any task, on purpose:**
@@ -87,7 +88,9 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
 - [ ] T012 [P] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/domain/LockoutPolicyTest.java` with an injected `Clock`:
   - the fifth consecutive failure at T locks until T+15 min;
   - T+14:59 is locked; T+15:00 and T+15:01 are open;
-  - a success resets the count to 0.
+  - a success resets the count to 0;
+  - an attempt while locked neither increments the count nor moves the lock;
+  - after the lock expires, one failure does not re-lock, and five more do (research B4).
   - Tags: AC-S1-F02-011-04.
 - [ ] T013 [P] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/DmsJwtCodecTest.java`:
   - HS256 round trip;
@@ -123,7 +126,7 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
   - `account_role`, with PK (`account_id`, `role_code`), the composite FKs, and nullable `assigned_by`.
   - `system_bootstrap`, with PK `bootstrap_key`.
 - [ ] T016 Create `backend/src/main/resources/db/changelog/identity/002-dms-session.xml`: `dms_session` with **no `version` column**, `revocation_reason` CHECK IN ('LOGOUT','DEACTIVATED','PASSWORD_CHANGED','PASSWORD_RESET','REFRESH_REUSE'), and an index on `account_id` where `revoked_at IS NULL`.
-- [ ] T017 Create `backend/src/main/resources/db/changelog/identity/003-refresh-token.xml`: `refresh_token` with `token_hash` char(64) UNIQUE, `rotated_at`, `revoked_at` and **no `version` column**. Include it only if AC-S1-F02-003-05 is `ready` (T002).
+- [ ] T017 Create `backend/src/main/resources/db/changelog/identity/003-refresh-token.xml`: `refresh_token` with `session_id` FK, `token_hash` char(64) UNIQUE, `issued_at`, `rotated_at`, `revoked_at` and **no `version` column**. Mandatory (see the entry gate: refresh is not optional).
 - [ ] T018 Create `backend/src/main/resources/db/changelog/student/001-student-profile.xml`, `student` table:
   - PK = FK `account_id`; composite FK (`account_id`, `classification`) with CHECK `classification = 'STUDENT'`;
   - `student_id` varchar(20) NOT NULL with a partial unique index "where `profile_status IN ('PENDING','APPROVED')`";
@@ -140,7 +143,7 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
   - entities `UserAccountEntity` and `AccountRoleEntity`;
   - `DmsSessionEntity` and `RefreshTokenEntity`, both **without `@Version`**;
   - `SystemBootstrapEntity`;
-  - native conditional-update queries for revoking sessions (by account; by account except one `sid`) and for incrementing failures, each returning the row count.
+  - native conditional-update queries for revoking sessions and their unrotated refresh tokens (by account; by account except one `sid`), for rotating a refresh token, and for recording a failure (the research B4 statement), each returning the row count or the new values.
 - [ ] T022 [P] Implement `StudentEntity` (with `@Version`) and `StudentRepository` in `backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/persistence/`.
 - [ ] T023 Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/PasswordHashingConfig.java`: a delegating encoder with `{argon2}` Argon2id (memory 19 MiB, iterations 2, parallelism 1, salt 16, hash 32, configurable) and a static dummy hash for timing parity (research B1, B3). Makes T014 pass.
 - [ ] T024 Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/DmsJwtCodec.java`: HS256 only; `kid` current and previous keys; claims `iss=dms`, `sub`, `sid`, `iat`, `exp` (10 min), `jti`; startup fails on a missing key or one under 256 bits (SD-03). Makes T013 pass.
@@ -224,19 +227,19 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
   - four failures, then a success, then four more failures do not lock;
   - a `LOGIN_LOCKED` audit row exists.
   - Tags: AC-S1-F02-011-04.
-- [ ] T039 [P] [US11] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/LoginLockoutConcurrencyIT.java`: ten wrong-password attempts are released together by a latch; afterwards `failed_login_count` equals 10 and `locked_until` is set from the fifth recorded failure; a correct password is refused until then. Tags: AC-S1-F02-011-05.
+- [ ] T039 [P] [US11] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/LoginLockoutConcurrencyIT.java`: ten wrong-password attempts are released together by a latch, repeated 20 times on a fresh account. Each run ends with `locked_until` set to 15 minutes after the first crossing of five failures (never later), `failed_login_count` between 5 and 10, and a correct password refused with the generic 401 until `locked_until`. Do not assert an exact count (research B4). Tags: AC-S1-F02-011-05.
 - [ ] T040 [P] [US11] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/PasswordStorageIT.java`: the stored value is an `{argon2}` hash; no API response (register, login, me) contains `password`, `passwordHash` or the hash string. Tags: AC-S1-F02-011-06.
 - [ ] T041 [P] [US11] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/ForcedPasswordChangeWebTest.java`: with `must_change_password=true`, `getMe` and every other operation return 403 `PASSWORD_CHANGE_REQUIRED`; `changePassword` and `logout` are allowed. Tags: AC-S1-F02-011-07.
-- [ ] T042 [P] [US11] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/SignInDeactivationRaceIT.java`: pause sign-in after the account read (test hook); deactivate the account and commit; resume. The first API call with the issued cookie is 401. Tags: AC-S1-F02-011-09; BR-AUTH-26, 27. **Only if AC-S1-F02-011-09 is `ready` (FND-37 closed).**
+- [ ] T042 [P] [US11] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/SignInDeactivationRaceIT.java`: pause sign-in after the account read (test hook); deactivate the account and commit; resume. The first API call with the issued cookie is 401. Tags: AC-S1-F02-011-09; BR-AUTH-26, 27.
 
 ### Implementation for User Story 11
 
 - [ ] T043 [US11] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/SignIn.java`:
   - trim the email and look it up case-insensitively;
   - unknown email: verify against the dummy hash, then `AUTH_INVALID_CREDENTIALS`;
-  - locked: dummy-hash verify, then the same generic error;
-  - wrong password: one conditional increment (research B4); audit `LOGIN_LOCKED` when the lock is set;
-  - correct password: in one transaction, re-read the account `FOR SHARE` and require Active with at least one valid role (else `ACCOUNT_NOT_ELIGIBLE`), reset the count, insert `dms_session` (and `refresh_token` if T017 applied), and issue the JWT.
+  - locked: dummy-hash verify, then the same generic error, **without** touching the counter or the lock;
+  - wrong password: the single research-B4 statement; audit `LOGIN_LOCKED` only when that statement set a new lock;
+  - correct password: in one transaction, re-read the account `FOR SHARE` and require Active with at least one valid role (else `ACCOUNT_NOT_ELIGIBLE`), reset the count and `locked_until`, insert `dms_session` and its first `refresh_token`, and issue the JWT and the refresh cookie.
   - Marker: `// TRACE: US-S1-F02-011 AC-S1-F02-011-01 AC-S1-F02-011-02 AC-S1-F02-011-04 BR-AUTH-03 BR-AUTH-27`.
 - [ ] T044 [US11] Implement `POST /api/auth/login` in `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/AuthController.java` with `LoginRequest.java`. Set the cookies through `AuthCookies`; the response body is the `Me` shape with no token.
 - [ ] T045 [US11] Implement `GET /api/me` in `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/MeController.java` with `MeResponse.java`: `accountId`, `email`, `classification`, `fullName`, `roles`, `mustChangePassword`, `profileStatus` (from `StudentAccessGate`, `NOT_SUBMITTED` when absent).
@@ -266,13 +269,13 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
 - [ ] T049 [P] [US3] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/CsrfCorsWebTest.java`:
   - POST, PUT, PATCH and DELETE without a valid `X-XSRF-TOKEN` get 403 `CSRF_INVALID`, including login and register [AC-S1-F02-003-07];
   - an allowed origin receives `Access-Control-Allow-Origin` with that origin and credentials true; another origin receives none; no response ever carries `*` [AC-S1-F02-003-08].
-- [ ] T050 [P] [US3] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/RevocationVsTouchConcurrencyIT.java`: a latch interleaves an activity touch with an account-wide revoke 100 times; the session always ends revoked. Tags: AC-S1-F02-003-06; BR-AUTH-14, 26. **Only if AC-S1-F02-003-06 is `ready` (FND-38 closed).**
+- [ ] T050 [P] [US3] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/RevocationVsTouchConcurrencyIT.java`: a latch interleaves an activity touch with an account-wide revoke 100 times; the session always ends revoked. Tags: AC-S1-F02-003-06; BR-AUTH-14, 26.
 - [ ] T051 [P] [US3] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/RefreshIT.java`:
   - a rotated refresh token presented again is rejected and the whole session is revoked;
   - refresh on a revoked, idle or Inactive-account session gives 401 and no new cookie;
   - two parallel refreshes with one token: at most one succeeds;
   - a refresh does not touch `last_activity_at`.
-  - Tags: AC-S1-F02-003-05. **Only if AC-S1-F02-003-05 is `ready` (FND-38 closed).**
+  - Tags: AC-S1-F02-003-05.
 
 ### Implementation for User Story 3
 
@@ -282,7 +285,6 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
   - session checks first;
   - then a conditional rotation `WHERE token_hash = :h AND rotated_at IS NULL AND revoked_at IS NULL`; zero rows means revoking the session with `REFRESH_REUSE`;
   - no activity touch.
-  - **Only if AC-S1-F02-003-05 is `ready`.**
 
 **Checkpoint**: MVP security loop done: register, sign in, use, expire, log out.
 
@@ -312,13 +314,15 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
   - the list returns PENDING profiles only, oldest `submitted_at` first, paginated with size 20 by default and at most 100 [AC-S1-F02-013-11].
 - [ ] T058 [P] [US13] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/ProfileReviewConcurrencyIT.java`: the reviewer reads version V; the student edits (V+1); approve(V) gets 409 `PROFILE_VERSION_CONFLICT` and the status stays PENDING; with approve(V+1) racing an edit 50 times, the final state always equals one serial order. Tags: AC-S1-F02-013-09.
 
+- [ ] T059 [P] [US13] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/ProfileSubmissionConcurrencyIT.java`: two students submit the same Student ID together through a latch, repeated 50 times. Each run has exactly one success and one 409 `STUDENT_ID_TAKEN`, and exactly one PENDING row holds the ID. Also, one student submitting twice in parallel ends with a single row at the higher `version`. Tags: AC-S1-F02-013-03; BR-AUTH-142.
+
 ### Implementation for User Story 13
 
-- [ ] T059 [P] [US13] Implement `ProfileStatus` (PENDING, APPROVED, REJECTED; transitions as in data-model.md) and `ProfileFieldRules` (required fields, max lengths, enum values, the "only `phone` after APPROVED" rule) in `backend/src/main/java/vn/edu/hust/dmhust/modules/student/domain/`.
-- [ ] T060 [US13] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/SubmitProfile.java`: the account comes from `IdentityQueries`; insert, or lock `FOR UPDATE` and update; set PENDING unless APPROVED; map the partial-index violation to `STUDENT_ID_TAKEN`; audit `PROFILE_SUBMITTED`. Marker: `// TRACE: US-S1-F02-013 AC-S1-F02-013-02 AC-S1-F02-013-03 AC-S1-F02-013-08 BR-AUTH-142 BR-AUTH-158`.
-- [ ] T061 [US13] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/ReviewProfile.java` and `ListPendingProfiles.java`: require HOUSING_MANAGER; lock `FOR UPDATE`; require PENDING (else `PROFILE_STATE_CONFLICT`) and a matching `version` (else `PROFILE_VERSION_CONFLICT`); reject requires a reason; audit `PROFILE_APPROVED` or `PROFILE_REJECTED`.
-- [ ] T062 [US13] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/StudentAccessGateImpl.java`, implementing `identity.api.StudentAccessGate` from the `student` row (absent means NOT_SUBMITTED).
-- [ ] T063 [US13] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/StudentProfileController.java` (`GET`, `PUT /api/me/student-profile`) and `ProfileReviewController.java` (`GET /api/student-profiles?status=PENDING`, `POST …/{accountId}/approve`, `POST …/{accountId}/reject`), with DTOs matching `contracts/identity-api.yaml`.
+- [ ] T060 [P] [US13] Implement `ProfileStatus` (PENDING, APPROVED, REJECTED; transitions as in data-model.md) and `ProfileFieldRules` (required fields, max lengths, enum values, the "only `phone` after APPROVED" rule) in `backend/src/main/java/vn/edu/hust/dmhust/modules/student/domain/`.
+- [ ] T061 [US13] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/SubmitProfile.java`: the account comes from `IdentityQueries`; insert, or lock `FOR UPDATE` and update; set PENDING unless APPROVED; map the partial-index violation to `STUDENT_ID_TAKEN`; audit `PROFILE_SUBMITTED`. Marker: `// TRACE: US-S1-F02-013 AC-S1-F02-013-02 AC-S1-F02-013-03 AC-S1-F02-013-08 BR-AUTH-142 BR-AUTH-158`.
+- [ ] T062 [US13] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/ReviewProfile.java` and `ListPendingProfiles.java`: require HOUSING_MANAGER; lock `FOR UPDATE`; require PENDING (else `PROFILE_STATE_CONFLICT`) and a matching `version` (else `PROFILE_VERSION_CONFLICT`); reject requires a reason; audit `PROFILE_APPROVED` or `PROFILE_REJECTED`.
+- [ ] T063 [US13] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/StudentAccessGateImpl.java`, implementing `identity.api.StudentAccessGate` from the `student` row (absent means NOT_SUBMITTED).
+- [ ] T064 [US13] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/StudentProfileController.java` (`GET`, `PUT /api/me/student-profile`) and `ProfileReviewController.java` (`GET /api/student-profiles?status=PENDING`, `POST …/{accountId}/approve`, `POST …/{accountId}/reject`), with DTOs matching `contracts/identity-api.yaml`.
 
 **Checkpoint**: MVP complete: a student can register, sign in, submit, get approved and use DMS.
 
@@ -332,18 +336,24 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
 
 ### Tests for User Story 12 ⚠️
 
-- [ ] T064 [P] [US12] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/ChangePasswordIT.java`:
+- [ ] T065 [P] [US12] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/ChangePasswordIT.java`:
   - with sessions A (current) and B and the correct current password, the new password works and the old one fails; B gets 401 and A keeps working; `must_change_password` is cleared; `PASSWORD_CHANGED` is audited [AC-S1-F02-012-01];
   - a wrong current password changes nothing and revokes nothing [AC-S1-F02-012-02];
   - a policy violation gives 400 and changes nothing [AC-S1-F02-012-03].
-- [ ] T065 [P] [US12] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/AdminPasswordResetIT.java`:
+- [ ] T066 [P] [US12] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/AdminPasswordResetIT.java`:
   - an administrator reset returns a 16-character temporary password once, with `Cache-Control: no-store`; every target session gets 401; the target's next sign-in is forced to change; `PASSWORD_RESET` is audited without the password [AC-S1-F02-012-04];
   - a non-administrator caller gets 403 [AC-S1-F02-012-05].
 
+- [ ] T067 [P] [US12] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/ChangePasswordConcurrencyIT.java`, repeated 50 times through latches:
+  - a password change races a sign-in with the **old** password: either the sign-in finished first, and its session is then revoked by the change, or it fails with 401; in no run does a live session remain that was created with the old password after the change committed;
+  - a password change races an activity touch on another session B: B always ends revoked.
+  - Tags: AC-S1-F02-012-01.
+- [ ] T068 [P] [US12] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/PasswordResetConcurrencyIT.java`, repeated 50 times: an administrator reset races (a) a sign-in by the target with the old password and (b) an activity touch on the target's session. Afterwards, no target session created before the reset committed is live, the old password fails, and `must_change_password` is true. Tags: AC-S1-F02-012-04.
+
 ### Implementation for User Story 12
 
-- [ ] T066 [US12] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/ChangePassword.java` (research B11): lock the account `FOR UPDATE`; verify the current password; update the hash and `password_changed_at`; clear the flag; revoke every session `id <> :currentSid` with reason `PASSWORD_CHANGED`, and their refresh tokens; audit. Expose `POST /api/me/password` in `MeController.java`. Marker: `// TRACE: US-S1-F02-012 AC-S1-F02-012-01 AC-S1-F02-012-02`.
-- [ ] T067 [US12] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/ResetPassword.java` and `TemporaryPasswordGenerator.java`: 16 characters from a CSPRNG over an alphabet without `0O1lI`; require SYSTEM_ADMINISTRATOR; set `must_change_password=true`; revoke all sessions with reason `PASSWORD_RESET`. Expose `POST /api/admin/accounts/{accountId}/password-reset` in `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/AdminAccountController.java` with `Cache-Control: no-store`.
+- [ ] T069 [US12] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/ChangePassword.java` (research B11): lock the account `FOR UPDATE`; verify the current password; update the hash and `password_changed_at`; clear the flag; revoke every session `id <> :currentSid` with reason `PASSWORD_CHANGED`, and their refresh tokens; audit. Expose `POST /api/me/password` in `MeController.java`. Marker: `// TRACE: US-S1-F02-012 AC-S1-F02-012-01 AC-S1-F02-012-02`.
+- [ ] T070 [US12] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/ResetPassword.java` and `TemporaryPasswordGenerator.java`: 16 characters from a CSPRNG over an alphabet without `0O1lI`; require SYSTEM_ADMINISTRATOR; set `must_change_password=true`; revoke all sessions with reason `PASSWORD_RESET`. Expose `POST /api/admin/accounts/{accountId}/password-reset` in `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/AdminAccountController.java` with `Cache-Control: no-store`.
 
 ---
 
@@ -355,17 +365,17 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
 
 ### Tests for User Story 1 ⚠️
 
-- [ ] T068 [P] [US1] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/BootstrapIT.java`:
+- [ ] T071 [P] [US1] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/BootstrapIT.java`:
   - an empty DB with email, password and full name gives exactly one Active STAFF account with SYSTEM_ADMINISTRATOR, `must_change_password=true`, the `INITIAL_ADMIN` marker, a `BOOTSTRAP_COMPLETED` audit row and no session [AC-S1-F02-001-01, 001-07; BR-AUTH-83, 85, 86];
   - a restart, with the same or another email, changes nothing and adds a `BOOTSTRAP_REJECTED` row that survives the rollback [AC-S1-F02-001-02; BR-AUTH-85, 86];
   - an email already used by a registered student is rejected, no role is added, and bootstrap stays incomplete [AC-S1-F02-001-06; BR-AUTH-86, 146, 61];
   - a missing or policy-breaking `DMS_BOOTSTRAP_ADMIN_PASSWORD` creates no administrator, and the log line has no value [AC-S1-F02-001-07].
-- [ ] T069 [P] [US1] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/BootstrapConcurrencyIT.java`: two bootstrap runs start together through a latch against an empty DB; exactly one administrator and one marker result. Tags: AC-S1-F02-001-03; BR-AUTH-85.
-- [ ] T070 [P] [US1] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/NoAdministratorBackdoorTest.java`: the generated OpenAPI and the mapped handler methods contain no operation that creates or promotes an administrator; with the variables unset on an empty DB, no account exists after startup; no default email or password appears in any profile file. Tags: AC-S1-F02-001-05; BR-AUTH-85.
+- [ ] T072 [P] [US1] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/BootstrapConcurrencyIT.java`: two bootstrap runs start together through a latch against an empty DB; exactly one administrator and one marker result. Tags: AC-S1-F02-001-03; BR-AUTH-85.
+- [ ] T073 [P] [US1] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/NoAdministratorBackdoorTest.java`: the generated OpenAPI and the mapped handler methods contain no operation that creates or promotes an administrator; with the variables unset on an empty DB, no account exists after startup; no default email or password appears in any profile file. Tags: AC-S1-F02-001-05; BR-AUTH-85.
 
 ### Implementation for User Story 1
 
-- [ ] T071 [US1] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/BootstrapAdministrator.java` and its startup runner `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/config/BootstrapRunner.java` (research B8, ERD1 §11):
+- [ ] T074 [US1] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/BootstrapAdministrator.java` and its startup runner `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/config/BootstrapRunner.java` (research B8, ERD1 §11):
   - skip if the marker exists, after auditing the REJECTED attempt when the variables are set;
   - validate the policy;
   - in one transaction, insert the account and role, then the marker, then the audit row;
@@ -380,26 +390,26 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
 
 **Independent Test**: One representative call per role and owner, including combined roles and another student's record.
 
-**Dependency**: The room, building and dashboard operations come from S1-F04 and S1-F05, and other students' profile reads from S1-F03. T072 proves the permission map now; T073 runs once those endpoints exist.
+**Dependency**: The room, building and dashboard operations come from S1-F04 and S1-F05, and other students' profile reads from S1-F03. T075 proves the permission map now; T076 runs once those endpoints exist.
 
 ### Tests for User Story 5 ⚠️
 
-- [ ] T072 [P] [US5] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/domain/OperationPermissionsTest.java`:
+- [ ] T075 [P] [US5] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/domain/OperationPermissionsTest.java`:
   - STUDENT has no staff or administrator operation [AC-S1-F02-005-01; BR-AUTH-04];
   - SYSTEM_ADMINISTRATOR alone has no room, room-type, building mutation, dashboard, rent-history or capacity-history permission [AC-S1-F02-005-03, 005-06];
   - ACCOMMODATION_STAFF alone cannot create rooms or types or change room status, and HOUSING_MANAGER can [AC-S1-F02-005-04];
   - HOUSING_MANAGER plus ACCOMMODATION_STAFF is the union [AC-S1-F02-005-05; BR-AUTH-49, 54].
-- [ ] T073 [US5] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/RoleAuthorizationWebTest.java` against the real S1-F03, S1-F04 and S1-F05 endpoints:
-  - the role matrix of T072 over HTTP [AC-S1-F02-005-01, 005-03, 005-04, 005-05, 005-06];
+- [ ] T076 [US5] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/RoleAuthorizationWebTest.java` against the real S1-F03, S1-F04 and S1-F05 endpoints:
+  - the role matrix of T075 over HTTP [AC-S1-F02-005-01, 005-03, 005-04, 005-05, 005-06];
   - student A requesting student B's profile gets 403 without B's data or existence, and A's own data is returned [AC-S1-F02-005-02; BR-AUTH-04].
   - **Run after those features exist.**
-- [ ] T074 [P] [US5] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/SecurityErrorBodyTest.java`:
+- [ ] T077 [P] [US5] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/SecurityErrorBodyTest.java`:
   - 401 and 403 bodies are the agreed envelope with `code` and a generic message, with no stack trace, SQL, identifier or token [AC-S1-F02-005-07];
   - a Google-format or self-signed JWT in the cookie or an `Authorization` header gets 401 [AC-S1-F02-002-18].
 
 ### Implementation for User Story 5
 
-- [ ] T075 [US5] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/domain/OperationPermissions.java`: an immutable role-to-operation map from `backend/docs/ba/access-control-matrix.md` and `01-ba-decisions.md` §4.2, plus profile review for HOUSING_MANAGER (BQ-29b) and password reset for SYSTEM_ADMINISTRATOR. Expose `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/api/Permissions.java` for other modules' method-security checks. Marker: `// TRACE: US-S1-F02-005 AC-S1-F02-005-01 AC-S1-F02-005-03 AC-S1-F02-005-04 AC-S1-F02-005-05 BR-AUTH-04 BR-AUTH-49`.
+- [ ] T078 [US5] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/domain/OperationPermissions.java`: an immutable role-to-operation map from `backend/docs/ba/access-control-matrix.md` and `01-ba-decisions.md` §4.2, plus profile review for HOUSING_MANAGER (BQ-29b) and password reset for SYSTEM_ADMINISTRATOR. Expose `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/api/Permissions.java` for other modules' method-security checks. Marker: `// TRACE: US-S1-F02-005 AC-S1-F02-005-01 AC-S1-F02-005-03 AC-S1-F02-005-04 AC-S1-F02-005-05 BR-AUTH-04 BR-AUTH-49`.
 
 ---
 
@@ -411,7 +421,7 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
 
 ### Tests for User Story 6 ⚠️
 
-- [ ] T076 [P] [US6] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/AccountInvariantsIT.java`:
+- [ ] T079 [P] [US6] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/AccountInvariantsIT.java`:
   - registration, seed and fixture paths cannot give a STUDENT a staff role or a STAFF the STUDENT role, in the application and the database [AC-S1-F02-006-01; BR-AUTH-53, 55, 60, 61];
   - assigning the same role twice leaves one row [AC-S1-F02-006-02; BR-AUTH-51];
   - any attempt to change the classification gets an error and nothing changes [AC-S1-F02-006-03; BR-AUTH-58, 59];
@@ -420,7 +430,7 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
 
 ### Implementation for User Story 6
 
-- [ ] T077 [US6] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/domain/AccountRules.java`: classification immutability, which **rejects** (never silently ignores) a change; role and classification compatibility; at least one role at creation. Call it from `RegisterStudent`, `BootstrapAdministrator` and the seed runner (T085).
+- [ ] T080 [US6] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/domain/AccountRules.java`: classification immutability, which **rejects** (never silently ignores) a change; role and classification compatibility; at least one role at creation. Call it from `RegisterStudent`, `BootstrapAdministrator` and the seed runner (T088).
 
 ---
 
@@ -434,12 +444,12 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
 
 ### Tests for User Story 8 ⚠️
 
-- [ ] T078 [P] [US8] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/LastAdministratorIT.java`: deactivating the only Active administrator, including self-deactivation, gets 409 `LAST_ADMINISTRATOR`; the account stays Active, its sessions keep working, and a REJECTED audit row exists. Tags: AC-S1-F02-008-01; BR-AUTH-63, 64.
-- [ ] T079 [P] [US8] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/LastAdministratorRaceIT.java`: two administrators (fixture) deactivate each other together through a latch, repeated at least 50 times. Each run has exactly one success and one `LAST_ADMINISTRATOR` rejection, and at least one Active administrator remains. Tags: AC-S1-F02-008-02; BR-AUTH-63, 64, 67.
+- [ ] T081 [P] [US8] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/LastAdministratorIT.java`: deactivating the only Active administrator, including self-deactivation, gets 409 `LAST_ADMINISTRATOR`; the account stays Active, its sessions keep working, and a REJECTED audit row exists. Tags: AC-S1-F02-008-01; BR-AUTH-63, 64.
+- [ ] T082 [P] [US8] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/LastAdministratorRaceIT.java`: two administrators (fixture) deactivate each other together through a latch, repeated at least 50 times. Each run has exactly one success and one `LAST_ADMINISTRATOR` rejection, and at least one Active administrator remains. Tags: AC-S1-F02-008-02; BR-AUTH-63, 64, 67.
 
 ### Implementation for User Story 8
 
-- [ ] T080 [US8] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/AdministratorGuard.java` and expose `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/api/AccountLifecycle.java#deactivate(UUID actor, UUID target)`:
+- [ ] T083 [US8] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/AdministratorGuard.java` and expose `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/api/AccountLifecycle.java#deactivate(UUID actor, UUID target)`:
   - at READ COMMITTED, lock the `role` row SYSTEM_ADMINISTRATOR `FOR UPDATE`, then the target account `FOR UPDATE`;
   - when the target is an administrator, a fresh count must show another Active one;
   - set `is_active=false` and `deactivated_at`;
@@ -458,10 +468,10 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
 
 ### Tests for User Story 9 ⚠️
 
-- [ ] T081 [P] [US9] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/IdentityAuditIT.java`:
+- [ ] T084 [P] [US9] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/IdentityAuditIT.java`:
   - each of these events writes exactly one `audit_event` with the right `actor_type` (USER, SYSTEM, SEED or BOOTSTRAP), `actor_account_id` set only for USER, the target, the outcome and the time: `ACCOUNT_REGISTERED`, `LOGIN_LOCKED`, `PASSWORD_CHANGED`, `PASSWORD_RESET`, `PROFILE_SUBMITTED`, `PROFILE_APPROVED`, `PROFILE_REJECTED`, `SESSIONS_REVOKED`, `BOOTSTRAP_COMPLETED`, `BOOTSTRAP_REJECTED`, `ACCOUNT_SEEDED`.
   - Tags: AC-S1-F02-009-01; BR-AUTH-86, 96.
-- [ ] T082 [P] [US9] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/SecretLeakIT.java`:
+- [ ] T085 [P] [US9] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/SecretLeakIT.java`:
   - inject sentinel values for user passwords, temporary passwords, password hashes, the access JWT, the refresh token, `DMS_JWT_SIGNING_KEY` and `DMS_BOOTSTRAP_ADMIN_PASSWORD`;
   - run every S1-F02 flow with a log-capture appender at the levels of `local` and `default`;
   - assert no sentinel appears in any log line, `audit_event` row or response body, except the single reset response to the administrator.
@@ -469,7 +479,7 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
 
 ### Implementation for User Story 9
 
-- [ ] T083 [US9] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/IdentityAuditEvents.java`: the event-type constants and a helper that writes through the S1-F01 platform audit writer, stripping any field named like `password`, `hash`, `token` or `secret` from `old_values` and `new_values`. Use it from every use case above.
+- [ ] T086 [US9] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/IdentityAuditEvents.java`: the event-type constants and a helper that writes through the S1-F01 platform audit writer, stripping any field named like `password`, `hash`, `token` or `secret` from `old_values` and `new_values`. Use it from every use case above.
 
 ---
 
@@ -481,30 +491,30 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
 
 ### Tests for User Story 4 ⚠️
 
-- [ ] T084 [P] [US4] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/config/StaffSeedIT.java`:
+- [ ] T087 [P] [US4] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/config/StaffSeedIT.java`:
   - under `local` with the seed variables, both accounts exist, Active, with their roles, full names and passwords, audited as SEED [AC-S1-F02-004-01];
   - under `default`, or with no profile, nothing is seeded [AC-S1-F02-004-02];
   - a restart with the same email but other roles or password changes nothing and creates no duplicate [AC-S1-F02-004-03; BR-AUTH-51, 59, 30].
 
 ### Implementation for User Story 4
 
-- [ ] T085 [US4] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/config/StaffSeedRunner.java`, annotated `@Profile({"local","shared-dev"})`, using `DMS_SEED_*` variables (research B9): skip existing emails untouched; enforce `AccountRules`; audit `ACCOUNT_SEEDED` with `actor_type = SEED`.
+- [ ] T088 [US4] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/config/StaffSeedRunner.java`, annotated `@Profile({"local","shared-dev"})`, using `DMS_SEED_*` variables (research B9): skip existing emails untouched; enforce `AccountRules`; audit `ACCOUNT_SEEDED` with `actor_type = SEED`.
 
 ---
 
 ## Phase 14: Polish and cross-cutting concerns
 
-- [ ] T086 Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/ImpostorEmailRecoveryIT.java`: registered impostor X with email E; the Housing Manager rejects X; the System Administrator corrects X's email (S1-F03 operation) and deactivates X through `AccountLifecycle`; the real owner registers E successfully; every step is audited. Tags: AC-S1-F02-010-07; BR-AUTH-143, 144. **Run after S1-F03's email correction exists.**
-- [ ] T087 [P] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/ContractConformanceTest.java`: compare the springdoc-generated OpenAPI with `specs/002-identity-session/contracts/identity-api.yaml`. Paths, methods, status codes, error `code` values and request fields must match; extra or missing operations fail.
-- [ ] T088 [P] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/SignInPerformanceIT.java`: 20 concurrent sign-ins on the Testcontainers DB; record p95. Expected under 500 ms; on a miss, report NOT MET with the figure; never relax the hash parameters to pass.
-- [ ] T089 Update `docs/traceability/registry.json`:
+- [ ] T089 Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/ImpostorEmailRecoveryIT.java`: registered impostor X with email E; the Housing Manager rejects X; the System Administrator corrects X's email (S1-F03 operation) and deactivates X through `AccountLifecycle`; the real owner registers E successfully; every step is audited. Tags: AC-S1-F02-010-07; BR-AUTH-143, 144. **Run after S1-F03's email correction exists.**
+- [ ] T090 [P] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/ContractConformanceTest.java`: compare the springdoc-generated OpenAPI with `specs/002-identity-session/contracts/identity-api.yaml`. Paths, methods, status codes, error `code` values and request fields must match; extra or missing operations fail.
+- [ ] T091 [P] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/SignInPerformanceIT.java`: 20 concurrent sign-ins on the Testcontainers DB; record p95. Expected under 500 ms; on a miss, report NOT MET with the figure; never relax the hash parameters to pass.
+- [ ] T092 Update `docs/traceability/registry.json`:
   - `code_links` (path, `Class#method` with its `TRACE:` marker), `test_links` (`Class#method` with its `@Tag`s) and `db_links` (changeset ids from T015–T018) for every implemented AC;
   - status `implemented` only for ACs that were `ready` and whose tests passed in a real CI run.
   - Run `python tools/traceability/traceability/trace.py --source-prefix backend/docs/ --strict validate` and `… --strict evidence --reports backend/target/surefire-reports backend/target/failsafe-reports`.
-- [ ] T090 Regenerate `docs/traceability/TRACEABILITY.md` with `python tools/traceability/traceability/trace.py --source-prefix backend/docs/ matrix --out docs/traceability` and confirm `matrix --check` passes.
-- [ ] T091 Replace the description of non-existent stubs in `backend/docs/auth/README.md` (derived repository guidance, not a BA source) with the real `identity` and `student` module layout and the processes they implement. Leave the BA files untouched.
-- [ ] T092 Run the manual walkthrough in `specs/002-identity-session/quickstart.md` under the `local` profile. Record each step as PASS, BLOCKED or NOT TESTED, with its reason, in the PR description; a skipped step is never PASS.
-- [ ] T093 Append an S1-F02 implementation entry (commit SHA, CI run, the ACs moved to `implemented`) to the change log in `backend/docs/reviews/sprint1/04-design-gate.md`.
+- [ ] T093 Regenerate `docs/traceability/TRACEABILITY.md` with `python tools/traceability/traceability/trace.py --source-prefix backend/docs/ matrix --out docs/traceability` and confirm `matrix --check` passes.
+- [ ] T094 Replace the description of non-existent stubs in `backend/docs/auth/README.md` (derived repository guidance, not a BA source) with the real `identity` and `student` module layout and the processes they implement. Leave the BA files untouched.
+- [ ] T095 Run the manual walkthrough in `specs/002-identity-session/quickstart.md` under the `local` profile. Record each step as PASS, BLOCKED or NOT TESTED, with its reason, in the PR description; a skipped step is never PASS.
+- [ ] T096 Append an S1-F02 implementation entry (commit SHA, CI run, the ACs moved to `implemented`) to the change log in `backend/docs/reviews/sprint1/04-design-gate.md`.
 
 ---
 
@@ -517,10 +527,10 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
 - **Story phases**:
   - US10 → US11 → US3 → US13 is the MVP chain: sign-in needs registered accounts; the session tests need sign-in; profile approval needs a signed-in student.
   - US12, US1, US6 and US9 need only Phase 2 and US11.
-  - US5 needs Phase 2; T073 also needs S1-F03, S1-F04 and S1-F05.
+  - US5 needs Phase 2; T076 also needs S1-F03, S1-F04 and S1-F05.
   - US8 needs Phase 2; S1-F03 then calls its API.
-  - US4 needs US6 (T077).
-- **Phase 14**: after the stories it touches. T086 also needs S1-F03.
+  - US4 needs US6 (T080).
+- **Phase 14**: after the stories it touches. T089 also needs S1-F03.
 
 ### Within each story
 
@@ -530,10 +540,9 @@ Tests (they must fail first), then domain, then application, then web, then the 
 
 | Task | Waits for |
 | --- | --- |
-| T017, T051, T054 | AC-S1-F02-003-05 `ready` (FND-38 closed) |
-| T050 | AC-S1-F02-003-06 `ready` (FND-38 closed) |
-| T042 | AC-S1-F02-011-09 `ready` (FND-37 closed) |
+| Every task after T003 | T001 (C6, which closes or keeps open FND-37 and FND-38), T003 (S1-F01) |
 | Every implementation task | Its AC `ready` (T002) |
+| The refresh tasks T017, T021, T025, T043, T051, T054 | Built together with sign-in, never skipped (entry gate) |
 
 ## Parallel opportunities
 
