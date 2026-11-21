@@ -38,5 +38,13 @@ public enum Operation {
   // DEC BQ-29b: Housing Manager
   STUDENT_PROFILE_REVIEW,
   // DEC BQ-27c: System Administrator
-  PASSWORD_RESET
+  PASSWORD_RESET,
+  // S1-F03 field matrix (approved D-1a; AUTH4 §10.5): every staff role, fields per role
+  STUDENT_PROFILE_READ,
+  // S1-F03 (AUTH4 §10.5; PR-AUTH-04, PR-AUTH-05; DEC §4.11 P-1): System Administrator only
+  STUDENT_PROFILE_CORRECT,
+  ACCOUNT_DEACTIVATE,
+  ACCOUNT_REACTIVATE,
+  CORRECTION_REQUEST_LIST,
+  CORRECTION_REQUEST_DECIDE
 }

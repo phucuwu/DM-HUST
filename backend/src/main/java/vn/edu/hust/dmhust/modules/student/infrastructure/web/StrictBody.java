@@ -15,6 +15,11 @@ abstract class StrictBody {
 
   private final Set<String> unknownFields = new LinkedHashSet<>();
 
+  /** The names of the fields the body had but the schema does not declare. */
+  Set<String> unknownFieldNames() {
+    return Set.copyOf(unknownFields);
+  }
+
   @JsonAnySetter
   void unknownField(String name, Object ignored) {
     unknownFields.add(name);

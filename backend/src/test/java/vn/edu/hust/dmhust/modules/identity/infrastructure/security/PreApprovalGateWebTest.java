@@ -121,7 +121,7 @@ class PreApprovalGateWebTest {
   @Tag("AC-S1-F02-013-01")
   void anUnlistedOperationIsDeniedByDefault() throws Exception {
     Cookie cookie = signedIn(Classification.STUDENT, RoleCode.STUDENT, ProfileGateState.PENDING);
-    for (String path : List.of("/api/rooms", "/api/me/student-profile/history", "/api/me/x")) {
+    for (String path : List.of("/api/rooms", "/api/me/home", "/api/me/x")) {
       assertThat(perform(get(path), cookie).getContentAsString()).as(path).contains(GATED);
     }
   }

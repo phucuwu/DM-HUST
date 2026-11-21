@@ -36,6 +36,8 @@ class ContractConformanceIT extends PostgresIT {
 
   private static final Path CONTRACT =
       Path.of("..", "specs", "002-identity-session", "contracts", "identity-api.yaml");
+  private static final Path STUDENT_CONTRACT =
+      Path.of("..", "specs", "003-student-accounts", "contracts", "student-api.yaml");
   private static final Set<String> METHODS = Set.of("get", "post", "put", "patch", "delete");
 
   @Autowired MockMvc mvc;
@@ -63,6 +65,9 @@ class ContractConformanceIT extends PostgresIT {
           }
         });
     paths.remove(otherFeatures);
+    // The S1-F03 operations have their own contract (StudentContractConformanceIT).
+    JsonNode student = json.valueToTree(new Yaml().load(Files.readString(STUDENT_CONTRACT)));
+    student.get("paths").fieldNames().forEachRemaining(paths::remove);
   }
 
   private static final List<String> OTHER_FEATURE_PREFIXES =

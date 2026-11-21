@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "review_ref": "09-approval-record-s1-f04-source-lock",
+  "review_ref": "13-approval-record-merge-s1-f03-s1-f04",
   "files": {
     "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv": "4fc22d6d15a67225889fd16693e0f435b1d179c4b8c3bd9d662f089301be1d48",
     "backend/docs/architecture.md": "c7bc7b5ac6f9dbafa16ff632f88af094e67ff8a7df65014e4ee436cc5ebb466c",
@@ -15,10 +15,14 @@
     "backend/docs/conventions/development.md": "ffbb422678fcfc94eae41cb1618e4b9f2e940eaee74fd34a12b27e5ca1fc5f5b",
     "backend/docs/deployment.business.md": "0977198116d35d61c10f72bd2333af56e71d8daab4d84b86da94f0fcb7a40ce3",
     "backend/docs/deployment.technical.md": "51593a8d6e5955ef8f2c36cea5dee7bebede1aac39fa1562291ff65456914ea5",
-    "backend/docs/design/erd-v1.md": "89e7c1682db52599fd9a2e8bf4f4ba5953361f450c0dcee12c6c7041f785bbf5",
-    "backend/docs/reviews/sprint1/01-ba-decisions.md": "53a14e3c0e7928666f0bbbaf90fe03783a758b50b25adda2e32e4b9b4236e88a",
+    "backend/docs/design/erd-v1.md": "9b3c972fee9550494028d1df8f9cbc11bfde1ed14ea1b36f64185d83d8613eef",
+    "backend/docs/reviews/sprint1/01-ba-decisions.md": "6a33814ad95e44b59c4e77158f6d2b5756d0d0e762006be90dabe843b3d273fb",
     "backend/docs/reviews/sprint1/05-approval-record.md": "57462eeba7a4cd8c8538cd5ec584ca0c02b951b339dd5afde81b1c2a0d9a4fab",
     "backend/docs/reviews/sprint1/06-approval-record-s1-f04.md": "bc564aa080bab70c01fb113b05e5720f85fe9e1675282dcca0446dd42f72f0f2",
-    "backend/docs/reviews/sprint1/08-approval-record-s1-f04-analyze.md": "48795682868c645c60c366ee6b68571a71e3a4ad94b713b6e3114cf4ad2e833b"
+    "backend/docs/reviews/sprint1/07-approval-record.md": "b512535c5b5749e63b4e1f9873a35e4f40fc3d787994949b4ae6ea1368c11115",
+    "backend/docs/reviews/sprint1/08-approval-record-s1-f04-analyze.md": "48795682868c645c60c366ee6b68571a71e3a4ad94b713b6e3114cf4ad2e833b",
+    "backend/docs/reviews/sprint1/08-approval-record.md": "8e6be1fabd6cdfcbb78d008d5603772a4708fdcfd234cd1e1e41116bfaee7e07",
+    "backend/docs/reviews/sprint1/09-approval-record.md": "717245975e947498fe5bd28260df425902209c95e45ee9e5ca770260ed27abd4",
+    "backend/docs/reviews/sprint1/11-approval-record.md": "36a969e270d1813909eb48700f28744abc5a1d0b2b78371185560b6bdc06f6c9"
   }
 }

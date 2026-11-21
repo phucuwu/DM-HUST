@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TRACE: US-S1-F03-008 AC-S1-F03-008-01 AC-S1-F03-008-03 AC-S1-F03-008-10
+  profile_correction_request: ERD v1 revision 4 (approved, 10-approval-record.md K-1);
+  specs/003-student-accounts/data-model.md. At most one OPEN request per student (partial unique
+  index); rows are never deleted. Append only.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="student-003-profile-correction-request" author="dms-student">
+    <createTable tableName="profile_correction_request">
+      <column name="id" type="uuid">
+        <constraints primaryKey="true" primaryKeyName="pk_profile_correction_request"
+            nullable="false"/>
+      </column>
+      <column name="account_id" type="uuid">
+        <constraints nullable="false" foreignKeyName="fk_profile_correction_request_student"
+            referencedTableName="student" referencedColumnNames="account_id"/>
+      </column>
+      <column name="status" type="varchar(20)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="requested_changes" type="jsonb">
+        <constraints nullable="false"/>
+      </column>
+      <column name="reason" type="text">
+        <constraints nullable="false"/>
+      </column>
+      <column name="submitted_at" type="timestamptz">
+        <constraints nullable="false"/>
+      </column>
+      <column name="decided_at" type="timestamptz"/>
+      <column name="decided_by" type="uuid">
+        <constraints foreignKeyName="fk_profile_correction_request_decided_by"
+            referencedTableName="user_account" referencedColumnNames="id"/>
+      </column>
+      <column name="decision_reason" type="text"/>
+      <column name="created_at" type="timestamptz">
+        <constraints nullable="false"/>
+      </column>
+      <column name="created_by" type="uuid"/>
+      <column name="updated_at" type="timestamptz">
+        <constraints nullable="false"/>
+      </column>
+      <column name="updated_by" type="uuid"/>
+      <column name="version" type="bigint" defaultValueNumeric="0">
+        <constraints nullable="false"/>
+      </column>
+    </createTable>
+    <sql>
+      ALTER TABLE profile_correction_request ADD CONSTRAINT ck_profile_correction_request_status
+        CHECK (status IN ('OPEN', 'APPROVED', 'REJECTED'));
+      ALTER TABLE profile_correction_request ADD CONSTRAINT ck_profile_correction_request_reason
+        CHECK (char_length(reason) BETWEEN 1 AND 500);
+      ALTER TABLE profile_correction_request ADD CONSTRAINT ck_profile_correction_request_decided
+        CHECK ((status = 'OPEN') = (decided_at IS NULL)
+          AND (decided_at IS NULL) = (decided_by IS NULL));
+      ALTER TABLE profile_correction_request
+        ADD CONSTRAINT ck_profile_correction_request_decision_reason
+        CHECK ((status = 'REJECTED') = (decision_reason IS NOT NULL));
+      ALTER TABLE profile_correction_request ADD CONSTRAINT ck_profile_correction_request_changes
+        CHECK (jsonb_typeof(requested_changes) = 'object' AND requested_changes &lt;&gt; '{}'::jsonb);
+      CREATE UNIQUE INDEX ux_profile_correction_request_open
+        ON profile_correction_request (account_id) WHERE status = 'OPEN';
+      CREATE INDEX ix_profile_correction_request_status_submitted
+        ON profile_correction_request (status, submitted_at);
+    </sql>
+  </changeSet>
+
+</databaseChangeLog>

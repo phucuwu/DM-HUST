@@ -1,6 +1,6 @@
 # ERD v1: Sprint 1 data model
 
-**Status:** Draft for team review, **revision 3** (2026-11-21). Revision 3 rebuilds the identity tables for password sign-in, self-registration and profile approval (BA round 6, `01-ba-decisions.md` §2.4, §4.10).
+**Status:** Draft for team review, **revision 3** (2026-11-21; ERD v1 revision 3 accepted by the PO, `05-approval-record.md` item 3). **Revision 4** (S1-F03 plan: student profile processes) was **approved by the PO** on 2026-11-21 (`10-approval-record.md` K-1, K-2); the items marked "rev 4" below are part of it. Revision 3 rebuilds the identity tables for password sign-in, self-registration and profile approval (BA round 6, `01-ba-decisions.md` §2.4, §4.10).
 
 - First prepared 2026-11-21 under the BA's delegation on Q-14 ("Sửa theo hướng nào dễ dev hơn thì sửa").
 - Revision 2 applies design-audit condition C1 ([01-diagram-audit.md](../reviews/sprint1/01-diagram-audit.md) §10: FND-27–32, FND-37–43). See §13.
@@ -144,6 +144,7 @@ erDiagram
         timestamptz reviewed_at
         uuid reviewed_by FK "Housing Manager"
         text rejection_reason "required exactly when REJECTED"
+        timestamptz history_last_viewed_at "rev 4: last view of own history"
     }
     ROLE ||--o{ ACCOUNT_ROLE : "granted as"
     USER_ACCOUNT ||--o{ ACCOUNT_ROLE : "holds"
@@ -152,6 +153,18 @@ erDiagram
     DMS_SESSION ||--o{ REFRESH_TOKEN : "issues"
     USER_ACCOUNT ||--o| SYSTEM_BOOTSTRAP : "initial admin"
     USER_ACCOUNT ||--o| STUDENT : "student profile"
+    STUDENT ||--o{ PROFILE_CORRECTION_REQUEST : "requests correction (rev 4)"
+    PROFILE_CORRECTION_REQUEST {
+        uuid id PK
+        uuid account_id FK
+        varchar status "OPEN, APPROVED or REJECTED"
+        jsonb requested_changes "allowed keys only"
+        text reason
+        timestamptz submitted_at
+        timestamptz decided_at "null exactly when OPEN"
+        uuid decided_by FK "System Administrator"
+        text decision_reason "required exactly when REJECTED"
+    }
 ```
 
 ## 5 Housing and accommodation
@@ -264,6 +277,9 @@ erDiagram
 | `student` | Partial unique index on `student_id` where `profile_status IN ('PENDING','APPROVED')`. Once APPROVED, a change request is **rejected**; exceptional corrections are made outside the application. | BR-AUTH-142, 158–160; BQ-29f |
 | `student` | `CHECK ((profile_status = 'REJECTED') = (rejection_reason IS NOT NULL))`; `reviewed_at` and `reviewed_by` set exactly when the status is APPROVED or REJECTED | BQ-29d |
 | `student` | `enrollment_status` and `gender` CHECK lists, both nullable | 01-ba-decisions §4.3 |
+| `profile_correction_request` | **Rev 4 (approved).** Partial unique index on (`account_id`) where `status = 'OPEN'`; `CHECK ((status = 'OPEN') = (decided_at IS NULL))`; `CHECK ((status = 'REJECTED') = (decision_reason IS NOT NULL))`; index on (`status`, `submitted_at`); never deleted | 01-ba-decisions §4.11 P-1 |
+| `account_directory` (view) | **Rev 4 (approved).** Read-only view over `user_account` (`account_id`, `login_email`, `classification`, `is_active`), published by identity as the only identity relation another module may read in SQL (S1-F03 research R2) | Constitution IV (approved exception, `10-approval-record.md` K-2) |
+| `audit_event` (profile events) | **Rev 4 (approved).** `target_type = 'STUDENT_PROFILE'`, `target_id` = account id; `new_values` carries `actorRole`; no column change | 01-ba-decisions §4.11 P-2 |
 | `building` | Partial unique index on `lower(code)` where `is_deleted = false` | BQ-06, BQ-12 |
 | `building` | `floor_count > 0`; `CHECK (NOT is_deleted OR deleted_at IS NOT NULL)` | BQ-06 |
 | `room` | Unique index on (`building_id`, `lower(room_number)`) | BR-RM-03 |
@@ -364,6 +380,10 @@ These are choices made under the Q-14 delegation. Each can be changed before the
 | Administrator password reset | `user_account` FOR UPDATE | Set a generated temporary hash and `must_change_password = true`; revoke all the account's sessions. | BQ-27c |
 | Profile submission or edit | `student` FOR UPDATE (insert on first submission) | Before approval: any field; the status becomes PENDING. After approval: only `phone`; any other change is rejected. Student-ID uniqueness by the partial index. | BQ-29c, 29f; BR-AUTH-142, 158 |
 | Profile review | `student` FOR UPDATE | Status is PENDING and `version` equals the version the reviewer saw, otherwise refused as stale. Reject needs a reason. | BQ-29b, 29d |
+| Administrator profile correction (rev 4) | `user_account` FOR UPDATE when the email changes, then `student` FOR UPDATE | Profile APPROVED; `version` matches; email uniqueness by index | AUTH v0.4 §10.5 |
+| Correction request submission (rev 4) | `student` FOR SHARE | Profile APPROVED; one OPEN request (partial index) | §4.11 P-1 |
+| Correction request decision (rev 4) | `user_account` (if the email changes), `student`, then the request FOR UPDATE | Request OPEN; on approval the correction checks, in the same transaction | §4.11 P-1 |
+| Account reactivation (rev 4 row) | `user_account` FOR UPDATE | Account Inactive | BR-AUTH-36–40 |
 | Google linking (Sprint 2) | `user_account` FOR UPDATE | No `account_identity` row for the account; insert; the unique (`iss`, `sub`) index rejects an identity linked elsewhere. | BQ-28; BR-AUTH-72 |
 | Per-request check | None | One query: the session is not revoked, `last_activity_at` is within 30 minutes, **and** the account `is_active` | BR-AUTH-14, 16, 27 |
 | Activity touch | None | Conditional update of `last_activity_at` where `id = sid AND revoked_at IS NULL`, throttled to once a minute. Skipped for background requests (BQ-02). | BR-AUTH-16, 17 |
@@ -432,6 +452,7 @@ These cannot be database constraints. Each needs a dedicated test.
 | 2.2 | 2026-11-21 | BA round 5: A-1, A-2, A-4–A-6 confirmed; A-3 rejected; OQ-1 and OQ-3 answered; PR-RM-03 building check fixed. Identity tables put on hold by CF-21. **Pending human check (C6).** |
 | 3 | 2026-11-21 | BA round 6: identity rebuilt for password sign-in (password hash, lockout, forced change), self-registration, profile approval on `student`, `account_identity` simplified for Sprint 2 linking (no unlinking, no BLOCKED/REVOKED), `full_name` for staff (A-3). **Pending human check (C6).** |
 | 3.1 | 2026-11-21 | DEC round 11 (S1-F04): §8 "Blocks Inactive" follows BR-RM-06 (S4-7 "B"); FND-28 and FND-29 closed by PO review (S4-2), so the §11 housing lock protocol is accepted. |
+| 4 | 2026-11-21 | S1-F03 plan: `profile_correction_request`, `student.history_last_viewed_at`, `account_directory` view, profile audit-event shape, lock rows. **Approved by the PO** (`10-approval-record.md` K-1, K-2). |
 
 Revision 2.1 changes:
 

@@ -57,12 +57,9 @@ public class AdministratorGuard implements AccountLifecycle {
   }
 
   @Override
-  public void deactivate(UUID actor, UUID target) {
-    audited.run(
-        () -> {
-          deactivateOnce(actor, target);
-          return null;
-        },
+  public boolean deactivate(UUID actor, UUID target) {
+    return audited.run(
+        () -> deactivateOnce(actor, target),
         failure ->
             failure instanceof IdentityException e
                     && e.code() == IdentityErrorCode.LAST_ADMINISTRATOR
@@ -74,22 +71,13 @@ public class AdministratorGuard implements AccountLifecycle {
                 : Optional.empty());
   }
 
-  private void deactivateOnce(UUID actor, UUID target) {
+  private boolean deactivateOnce(UUID actor, UUID target) {
     jdbc.queryForList(
         "SELECT code FROM role WHERE code = 'SYSTEM_ADMINISTRATOR' FOR UPDATE",
         Map.of(),
         String.class);
-    Boolean active =
-        jdbc
-            .query(
-                "SELECT is_active FROM user_account WHERE id = :id FOR UPDATE",
-                Map.of("id", target),
-                (rs, i) -> rs.getBoolean(1))
-            .stream()
-            .findFirst()
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-    if (!active) {
-      return; // already Inactive: nothing to do
+    if (!lockActive(target)) {
+      return false; // already Inactive: nothing to do
     }
     if (isAdministrator(target) && otherActiveAdministrators(target) == 0) {
       throw new IdentityException(IdentityErrorCode.LAST_ADMINISTRATOR);
@@ -111,6 +99,53 @@ public class AdministratorGuard implements AccountLifecycle {
             target.toString(),
             Map.of("active", true),
             Map.of("active", false, "sessionsRevoked", revoked)));
+    return true;
+  }
+
+  /**
+   * Reactivation (PR-AUTH-05; BR-AUTH-36 to 40; S1-F02 T099). Locks the account {@code FOR UPDATE};
+   * an Active account is left alone. No session is created and roles are untouched, so the account
+   * signs in again with its own credentials.
+   */
+  // TRACE: US-S1-F03-004 AC-S1-F03-004-03 BR-AUTH-36 BR-AUTH-37 BR-AUTH-38 BR-AUTH-39 BR-AUTH-40
+  @Override
+  public boolean reactivate(UUID actor, UUID target) {
+    return audited.run(() -> reactivateOnce(actor, target), failure -> Optional.empty());
+  }
+
+  private boolean reactivateOnce(UUID actor, UUID target) {
+    if (lockActive(target)) {
+      return false; // already Active: nothing to do
+    }
+    Instant now = clock.instant();
+    jdbc.update(
+        "UPDATE user_account SET is_active = true, deactivated_at = NULL, updated_at = :now,"
+            + " updated_by = :actor, version = version + 1 WHERE id = :id",
+        new MapSqlParameterSource()
+            .addValue("id", target)
+            .addValue("actor", actor)
+            .addValue("now", java.sql.Timestamp.from(now)));
+    audit.record(
+        AuditEntry.byUser(
+            actor,
+            IdentityAuditEvents.ACCOUNT_REACTIVATED,
+            "USER_ACCOUNT",
+            target.toString(),
+            Map.of("active", false),
+            Map.of("active", true)));
+    return true;
+  }
+
+  /** Locks the account row and returns whether it is Active; 404 when there is none. */
+  private boolean lockActive(UUID target) {
+    return jdbc
+        .query(
+            "SELECT is_active FROM user_account WHERE id = :id FOR UPDATE",
+            Map.of("id", target),
+            (rs, i) -> rs.getBoolean(1))
+        .stream()
+        .findFirst()
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
   }
 
   private boolean isAdministrator(UUID account) {

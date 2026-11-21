@@ -12,12 +12,14 @@ import vn.edu.hust.dmhust.modules.identity.api.Operation;
 /**
  * The role-to-operation map (US-S1-F02-005). Sources: {@code
  * backend/docs/ba/access-control-matrix.md} (reconciled operation grants), {@code
- * 01-ba-decisions.md} Q-08 and §4.2 to §4.3, DEC BQ-29b and BQ-27c. An account's permissions are
+ * 01-ba-decisions.md} Q-08 and §4.2 to §4.3, DEC BQ-29b and BQ-27c, and the S1-F03 field matrix and
+ * profile processes (specs/003-student-accounts, approved D-1a, K-3). An account's permissions are
  * the union of its roles' (BR-AUTH-49, 54). System Administrator inherits no housing or
  * accommodation permission, and Student holds no staff or administrator operation (BR-AUTH-04).
  */
 // TRACE: US-S1-F02-005 AC-S1-F02-005-01 AC-S1-F02-005-03 AC-S1-F02-005-04
 // TRACE: US-S1-F02-005 AC-S1-F02-005-05 BR-AUTH-04 BR-AUTH-49
+// TRACE: US-S1-F03-004 AC-S1-F03-004-04 AC-S1-F03-005-04 AC-S1-F03-003-03 BR-AUTH-25 BR-AUTH-36
 public final class OperationPermissions {
 
   private static final Map<RoleCode, Set<Operation>> GRANTS = new EnumMap<>(RoleCode.class);
@@ -44,6 +46,7 @@ public final class OperationPermissions {
             OCCUPANCY_DASHBOARD_READ,
             ROOM_AUDIT_READ,
             STUDENT_SEARCH,
+            STUDENT_PROFILE_READ,
             STUDENT_PROFILE_REVIEW));
     GRANTS.put(
         RoleCode.ACCOMMODATION_STAFF,
@@ -56,7 +59,8 @@ public final class OperationPermissions {
             ROOM_TYPE_DETAILS_READ,
             CURRENT_RENT_READ,
             OCCUPANCY_DASHBOARD_READ,
-            STUDENT_SEARCH));
+            STUDENT_SEARCH,
+            STUDENT_PROFILE_READ));
     GRANTS.put(
         RoleCode.FINANCE_STAFF,
         EnumSet.of(
@@ -64,10 +68,23 @@ public final class OperationPermissions {
             ROOM_TYPE_DETAILS_READ,
             CURRENT_RENT_READ,
             RENT_HISTORY_READ,
-            STUDENT_SEARCH));
+            STUDENT_SEARCH,
+            STUDENT_PROFILE_READ));
     GRANTS.put(
-        RoleCode.MAINTENANCE_STAFF, EnumSet.of(BUILDING_ROOM_DIRECTORY_READ, STUDENT_SEARCH));
-    GRANTS.put(RoleCode.SYSTEM_ADMINISTRATOR, EnumSet.of(ACCOUNT_AUDIT_READ, PASSWORD_RESET));
+        RoleCode.MAINTENANCE_STAFF,
+        EnumSet.of(BUILDING_ROOM_DIRECTORY_READ, STUDENT_SEARCH, STUDENT_PROFILE_READ));
+    GRANTS.put(
+        RoleCode.SYSTEM_ADMINISTRATOR,
+        EnumSet.of(
+            ACCOUNT_AUDIT_READ,
+            PASSWORD_RESET,
+            STUDENT_SEARCH,
+            STUDENT_PROFILE_READ,
+            STUDENT_PROFILE_CORRECT,
+            ACCOUNT_DEACTIVATE,
+            ACCOUNT_REACTIVATE,
+            CORRECTION_REQUEST_LIST,
+            CORRECTION_REQUEST_DECIDE));
     GRANTS.put(RoleCode.STUDENT, EnumSet.noneOf(Operation.class));
   }
 

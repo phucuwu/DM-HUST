@@ -46,7 +46,17 @@ class OperationPermissionsTest {
             Operation.STUDENT_PROFILE_REVIEW,
             Operation.ROOM_ALLOCATE);
     assertThat(admin)
-        .containsExactlyInAnyOrder(Operation.ACCOUNT_AUDIT_READ, Operation.PASSWORD_RESET);
+        .containsExactlyInAnyOrder(
+            Operation.ACCOUNT_AUDIT_READ,
+            Operation.PASSWORD_RESET,
+            // S1-F03 account administration (field matrix D-1a, K-3)
+            Operation.STUDENT_SEARCH,
+            Operation.STUDENT_PROFILE_READ,
+            Operation.STUDENT_PROFILE_CORRECT,
+            Operation.ACCOUNT_DEACTIVATE,
+            Operation.ACCOUNT_REACTIVATE,
+            Operation.CORRECTION_REQUEST_LIST,
+            Operation.CORRECTION_REQUEST_DECIDE);
   }
 
   @Test
@@ -94,6 +104,40 @@ class OperationPermissionsTest {
         .containsExactly(RoleCode.SYSTEM_ADMINISTRATOR);
     assertThat(holders(Operation.STUDENT_PROFILE_REVIEW)).containsExactly(RoleCode.HOUSING_MANAGER);
     assertThat(holders(Operation.PASSWORD_RESET)).containsExactly(RoleCode.SYSTEM_ADMINISTRATOR);
+  }
+
+  @Test
+  @Tag("AC-S1-F03-005-04")
+  @Tag("AC-S1-F03-003-03")
+  @Tag("BR-AUTH-04")
+  void everyStaffRoleReadsAndSearchesStudentsAndNoStudentDoes() {
+    List<RoleCode> staff =
+        List.of(
+            RoleCode.HOUSING_MANAGER,
+            RoleCode.ACCOMMODATION_STAFF,
+            RoleCode.FINANCE_STAFF,
+            RoleCode.MAINTENANCE_STAFF,
+            RoleCode.SYSTEM_ADMINISTRATOR);
+    assertThat(holders(Operation.STUDENT_PROFILE_READ)).containsExactlyInAnyOrderElementsOf(staff);
+    assertThat(holders(Operation.STUDENT_SEARCH)).containsExactlyInAnyOrderElementsOf(staff);
+  }
+
+  @Test
+  @Tag("AC-S1-F03-004-04")
+  @Tag("BR-AUTH-25")
+  @Tag("BR-AUTH-36")
+  void onlyASystemAdministratorCorrectsArchivesReactivatesAndDecidesRequests() {
+    for (Operation operation :
+        List.of(
+            Operation.STUDENT_PROFILE_CORRECT,
+            Operation.ACCOUNT_DEACTIVATE,
+            Operation.ACCOUNT_REACTIVATE,
+            Operation.CORRECTION_REQUEST_LIST,
+            Operation.CORRECTION_REQUEST_DECIDE)) {
+      assertThat(holders(operation))
+          .as(operation.name())
+          .containsExactly(RoleCode.SYSTEM_ADMINISTRATOR);
+    }
   }
 
   private static List<RoleCode> holders(Operation operation) {
