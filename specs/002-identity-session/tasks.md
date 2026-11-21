@@ -174,12 +174,19 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
 > **T011, T012, T020 (2026-11-21).** `PasswordPolicyTest` (6) and `LockoutPolicyTest` (5) failed to compile first, then passed. `PasswordPolicy` counts code points of the NFC form, compares the list case-insensitively after NFC, and fails at startup if the bundled list is missing. `LockoutPolicy` is the reference model of the B4 statement.
 >
 > - **Design defect found and fixed:** the B4 SQL kept an expired `locked_until`, so an account could never be locked twice. The model and research B4 now clear it on the first failure after expiry; T021 must use the corrected statement.
-- [ ] T021 [P] Implement the JPA mappings and repositories in `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/`:
+- [X] T021 [P] Implement the JPA mappings and repositories in `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/`:
   - entities `UserAccountEntity` and `AccountRoleEntity`;
   - `DmsSessionEntity` and `RefreshTokenEntity`, both **without `@Version`**;
   - `SystemBootstrapEntity`;
   - native conditional-update queries for revoking sessions and their unrotated refresh tokens (by account; by account except one `sid`), for rotating a refresh token, and for recording a failure (the research B4 statement), each returning the row count or the new values.
-- [ ] T022 [P] Implement `StudentEntity` (with `@Version`) and `StudentRepository` in `backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/persistence/`.
+- [X] T022 [P] Implement `StudentEntity` (with `@Version`) and `StudentRepository` in `backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/persistence/`.
+
+> **T021, T022 (2026-11-21).** Entities for every S1-F02 table; `DmsSessionEntity` and `RefreshTokenEntity` have no `@Version` and their mutable columns are not updatable through JPA. The lockout columns of `UserAccountEntity` are read-only in JPA too: they change only through `IdentityStatements`.
+>
+> - The conditional statements are in `IdentityStatements` (JDBC, one statement each, with data-modifying CTEs where two tables change): the corrected B4 failure statement, success reset, session revocation (all, or all but the caller's session) together with the unrotated refresh tokens of those sessions, and refresh rotation that succeeds once and only on a live session.
+> - Tests added beyond the task list, written first: `IdentityStatementsIT` (6) compares the failure statement with `LockoutPolicy` step by step, including a second lock after expiry, checks that 10 parallel failures lock once at the first crossing, and covers revocation and rotation; reinstating the old B4 statement makes it fail. `IdentityPersistenceIT` (3) round-trips the entities; Hibernate validates all mappings, `system_bootstrap` included, at startup.
+> - Refresh refusal for an idle session or an Inactive account is checked by the refresh use case (US3), not by the rotation statement.
+> - Full suite: 72 unit, 151 integration-phase tests pass (`ContainerImageIT` left to CI).
 - [X] T023 Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/PasswordHashingConfig.java`: a delegating encoder with `{argon2}` Argon2id (memory 19 MiB, iterations 2, parallelism 1, salt 16, hash 32, configurable) and a static dummy hash for timing parity (research B1, B3). Makes T014 pass.
 - [X] T024 Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/DmsJwtCodec.java`: HS256 only; `kid` current and previous keys; claims `iss=dms`, `sub`, `sid`, `iat`, `exp` (10 min), `jti`; startup fails on a missing key or one under 256 bits (SD-03). Makes T013 pass.
 
