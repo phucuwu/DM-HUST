@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TRACE: US-S1-F01-005 AC-S1-F01-005-01 AC-S1-F01-005-02 AC-S1-F01-005-03
+  audit_event: ERD v1 §6-§7 and specs/001-platform-foundation/data-model.md.
+  The lengths of event_type (100), target_type (50) and target_id (100) are [ENG] choices awaiting
+  confirmation (data-model.md). No FK on actor_account_id: platform stays independent of modules.
+  Append only: never edit this changeset once applied; add a new one.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="platform-001-audit-event" author="dms-platform">
+    <createTable tableName="audit_event">
+      <column name="id" type="uuid">
+        <constraints primaryKey="true" primaryKeyName="pk_audit_event" nullable="false"/>
+      </column>
+      <column name="occurred_at" type="timestamptz">
+        <constraints nullable="false"/>
+      </column>
+      <column name="actor_type" type="varchar(20)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="actor_account_id" type="uuid"/>
+      <column name="event_type" type="varchar(100)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="target_type" type="varchar(50)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="target_id" type="varchar(100)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="outcome" type="varchar(20)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="reason" type="text"/>
+      <column name="old_values" type="jsonb"/>
+      <column name="new_values" type="jsonb"/>
+    </createTable>
+
+    <sql>
+      ALTER TABLE audit_event ADD CONSTRAINT ck_audit_event_actor_type
+        CHECK (actor_type IN ('USER', 'SYSTEM', 'SEED', 'BOOTSTRAP'));
+      ALTER TABLE audit_event ADD CONSTRAINT ck_audit_event_actor_account
+        CHECK ((actor_type = 'USER') = (actor_account_id IS NOT NULL));
+      ALTER TABLE audit_event ADD CONSTRAINT ck_audit_event_outcome
+        CHECK (outcome IN ('SUCCESS', 'REJECTED'));
+    </sql>
+
+    <createIndex tableName="audit_event" indexName="ix_audit_event_target">
+      <column name="target_type"/>
+      <column name="target_id"/>
+      <column name="occurred_at"/>
+    </createIndex>
+    <createIndex tableName="audit_event" indexName="ix_audit_event_actor">
+      <column name="actor_account_id"/>
+      <column name="occurred_at"/>
+    </createIndex>
+  </changeSet>
+
+</databaseChangeLog>
