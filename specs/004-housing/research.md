@@ -1,6 +1,6 @@
 # Research: S1-F04 housing catalog
 
-**Date**: 2026-11-21. **Spec**: [spec.md](spec.md) (approved, 47 Sprint 1 ACs `ready`).
+**Date**: 2026-11-21. **Spec**: [spec.md](spec.md) (approved, 47 Sprint 1 ACs `ready`). **R1–R12 accepted** by the architect (D-4, "A"); R3 step 2 approved as D-3 (`backend/docs/reviews/sprint1/07-approval-record-s1-f04-plan.md`).
 
 Every decision is labelled. `[ENG]` decisions are engineering choices, binding as process but not BA requirements (Constitution I). Each was checked against the S1-F01 code on branch `feat/s1-f01-platform-foundation` (commit `49b4697`), not against older documents (Constitution VII).
 
@@ -144,4 +144,4 @@ Every test method carries `@Tag("AC-S1-F04-…")` and its `@Tag("BR-…")` tags 
 | Concurrent edits | R10 |
 | Schema and auth sequencing | R12 |
 
-No `NEEDS CLARIFICATION` remains. Routes and DTO field names are a **proposal** to agree with the frontend (D-2; Constitution VI).
+No `NEEDS CLARIFICATION` remains. Routes and DTO field names were agreed with the frontend (D-2, "A"; Constitution VI).

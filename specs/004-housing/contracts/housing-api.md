@@ -1,6 +1,6 @@
 # Housing API contract (S1-F04)
 
-**Status: PROPOSAL.** Routes, field names and error codes must be agreed with the frontend lead before code (Constitution VI; decision D-2 in [plan.md](../plan.md)). The envelope, status mapping, `error.details` shape and pagination follow the agreed platform contract (`specs/001-platform-foundation/contracts/platform-http.md`; SD-06; approval record item 8).
+**Status: AGREED** 2026-11-21 (decision D-2, "A", addressed to the frontend and backend leads; `backend/docs/reviews/sprint1/07-approval-record-s1-f04-plan.md`). A later change needs the same agreement (Constitution VI). The envelope, status mapping, `error.details` shape and pagination follow the agreed platform contract (`specs/001-platform-foundation/contracts/platform-http.md`; SD-06; approval record item 8).
 
 **Common rules.**
 

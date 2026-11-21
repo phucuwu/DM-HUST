@@ -4,7 +4,7 @@
 
 **Input**: Feature specification from `specs/004-housing/spec.md` (approved: 47 Sprint 1 ACs `ready`, 7 `deferred`)
 
-**Status: plan only.** Code waits for `tasks.md`, `/speckit.analyze`, decisions D-2 and D-3, a G6 entry before each changeset, and S1-F02's identity and student schema (DEP-2).
+**Status: plan accepted.** D-2, D-3 and D-4 were answered "A" on 2026-11-21 (`backend/docs/reviews/sprint1/07-approval-record-s1-f04-plan.md`; DEC §2.10). Code still waits for `tasks.md`, `/speckit.analyze`, a G6 entry before each changeset, and S1-F02's identity and student schema (DEP-2).
 
 ## Summary
 
@@ -87,7 +87,7 @@ Constitution 2.0.1.
 | III Security | Housing Manager only, checked in every use case; System Administrator gets no implicit housing right; tests run per role, including a combined role | PASS |
 | IV Modular monolith | `housing` and `accommodation`; SPI `RoomReservationProbe` keeps the graph acyclic; `platform` imports neither; `room_assignment` is the sanctioned read-only table | PASS |
 | V Data integrity | Liquibase only; DB CHECK, unique and composite FKs as in ERD1 §7; lock order `building` → `room_type` → `room`; initial rows dated by `BusinessCalendar` | PASS |
-| VI HTTP | `/api`; envelope; 400, 403, 404, 409 per APISPEC §5; no DELETE on rooms or types. **Routes are a proposal** pending the frontend (D-2). | PASS with condition D-2 |
+| VI HTTP | `/api`; envelope; 400, 403, 404, 409 per APISPEC §5; no DELETE on rooms or types. Routes, fields and codes **agreed** with the frontend (D-2, "A"). | PASS |
 | VII Quality | Every required test layer planned; real race tests; Testcontainers | PASS |
 | VIII Scope | PR-RT-01, PR-RM-05, allocation and check-in stay `deferred`; no rent route | PASS |
 | IX Traceability | Method-level `@Tag`; `// TRACE:` markers on use cases; registry links added in the same PR as code | PASS |
@@ -98,7 +98,7 @@ Constitution 2.0.1.
 
 - [data-model.md](data-model.md) adds exactly the ERD1 §5 housing tables and `room_assignment`. No column beyond ERD1, apart from `[ENG]` lengths from A-5 and one index on `room_assignment (room_id, status)`.
 - [contracts/housing-api.md](contracts/housing-api.md) has no read, delete-room, delete-type or rent route.
-- The global unknown-field rejection (R3) is the only platform change. It is listed as decision D-3, not applied silently.
+- The global unknown-field rejection (R3) is the only platform change. It was listed as decision D-3 and approved ("A"), not applied silently.
 - No new violation.
 
 ## Project Structure
@@ -160,13 +160,15 @@ backend/src/test/java/vn/edu/hust/dmhust/architecture/   # + housing must not im
 | ID | Decision | Owner | Status |
 | --- | --- | --- | --- |
 | D-1 | AC approval | PO | **Done** (S4-1, S4-8, S4-9) |
-| D-2 | Agree the housing routes, DTO field names and error codes ([contract](contracts/housing-api.md)) | Frontend and backend leads | Open |
-| D-3 | Enable global rejection of unknown JSON fields (research R3, step 2); this also affects S1-F02 | Architect | Open |
-| D-4 | Accept research R1–R12, including the `accommodation` module with its SPI and the [data-model.md](data-model.md) changeset split | Architect | Open |
+| D-2 | Agree the housing routes, DTO field names and error codes ([contract](contracts/housing-api.md)) | Frontend and backend leads | **Done** ("A", 07-approval-record item D-2) |
+| D-3 | Enable global rejection of unknown JSON fields (research R3, step 2); this also affects S1-F02 | Architect | **Done** ("A", item D-3) |
+| D-4 | Accept research R1–R12, including the `accommodation` module with its SPI and the [data-model.md](data-model.md) changeset split | Architect | **Done** ("A", item D-4; foreign keys kept) |
+
+The answers carry no approver name or date; they are recorded against the roles they were addressed to (07-approval-record header).
 
 ## Complexity Tracking
 
 | Violation | Why needed | Simpler alternative rejected because |
 | --- | --- | --- |
 | A second module (`accommodation`) in Sprint 1 with no write use case | ERD1 §2 assigns `room_assignment` to it, and PR-RM-03 must read it (Constitution IV exception, FND-33) | Putting the table in `housing` would move Sprint 2 allocation into the wrong module and create a module cycle later |
-| Platform-wide Jackson setting changed by a feature | AC-S1-F04-006-04 cannot pass while unknown fields are ignored (R3) | Per-DTO checks alone miss misspelled forbidden fields; pending D-3 |
+| Platform-wide Jackson setting changed by a feature | AC-S1-F04-006-04 cannot pass while unknown fields are ignored (R3) | Per-DTO checks alone miss misspelled forbidden fields; approved (D-3) |

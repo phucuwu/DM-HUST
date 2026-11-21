@@ -189,6 +189,16 @@ The answered document is kept verbatim as [06-approval-record-s1-f04.md](06-appr
 | S4-8 | Formal approval to move the Sprint 1 ACs to `ready` | "Người duyệt: PO, ngày 21/11/2026" | Gate G4 met for S1-F04 |
 | S4-9 | Is an overstaying CHECKED_IN row (expected end passed, never checked out) still "current", so it blocks Inactive (AC-S1-F04-008-11)? | "BA đồng ý AC-008-11" (relayed by the user in chat, 2026-11-21) | AC-S1-F04-008-11 `ready`; ERD v1 §8 interpretation confirmed |
 
+### 2.10 Round 12 (2026-11-21): S1-F04 plan decisions, `ask-s1-f04-plan.md`
+
+The answered document is kept verbatim as [07-approval-record-s1-f04-plan.md](07-approval-record-s1-f04-plan.md). The answers carry no name or date; they were addressed to the roles listed below and relayed by the user on 2026-11-21.
+
+| Item | Addressed to | Question (short) | Answer (verbatim) | Effect |
+| --- | --- | --- | --- | --- |
+| D-2 | Frontend and backend leads | Housing routes, DTO field names and error codes (`specs/004-housing/contracts/housing-api.md`), including `version` on edits | "A" | Contract **AGREED** as written |
+| D-3 | Architect | Reject unknown JSON fields: named forbidden fields per DTO **and** the global Jackson setting | "A" | Both layers approved. The global setting also applies to S1-F02 (AC-S1-F02-010-04). |
+| D-4 | Architect | Research R1–R12 and the `housing` / `accommodation` module split, keeping the foreign keys to `user_account` and `student` | "A" | Approved. The S1-F02 schema dependency (DEP-2) stays. |
+
 ## 3 Research: CSRF, CORS and Google SSO (delegated in Q-03 and Q-16)
 
 All checks were made on 2026-11-20 and 2026-11-21 against official sources.
