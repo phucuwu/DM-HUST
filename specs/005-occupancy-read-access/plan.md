@@ -1,6 +1,6 @@
 # S1-F05 implementation plan
 
-**Status: BLOCKED at the pre-design gate** · 2026-11-21 · Git branch `main` · Spec Kit feature `005-occupancy-read-access`. [Canonical specification](spec.md)
+**Intake snapshot (superseded by the 22 November release below): BLOCKED at the pre-design gate** · 2026-11-21 · Git branch `main` · Spec Kit feature `005-occupancy-read-access`. [Canonical specification](spec.md)
 
 ## Summary
 
@@ -51,3 +51,9 @@ The feature directory holds the [spec](spec.md), [requirements checklist](checkl
 1. **F05-TIME — BA and accommodation owner.** Decide report precision, treatment of late events and missing ends, and which source can reconstruct each reference. For a departure at 09:00 entered at 11:00, specify the expected counts at 10:00 once both facts are known. Review a cancellation, an overstay and a capacity switch against the same rule.
 2. **F05-SCOPE — PO, security and housing owners.** Record the authorized operation, principals, room/building scope and aggregate visibility for the dashboard and separately for the directory. Show what a building-A reader can see when filtering for B.
 3. Record the authorized dispositions and affected ACs in the decision register. Re-evaluate G2 and G4 for the released scope before designing its data model, read contracts and validation quickstart. Production allocation, check-in, checkout and payment work remain outside this plan.
+
+## Released implementation ? 2026-11-22
+
+GET /api/occupancy accepts optional building and roomStatus filters. The authenticated dashboard operation is required. Resolve scope from the current account on every call. The server samples one reference instant. A read source returns scoped room/type, capacity version and reservation evidence. One PostgreSQL snapshot supplies all fixture data. Return room and building counts with nullable unknown measures and explicit source provenance. The production default returns UNAVAILABLE. Use the synthetic source only with explicit local/test opt-in. No production changeset is authorized.
+
+T005?T013 implement and test the synthetic slice under modules/occupancy. Historical production acceptance and draft BA rules keep their outstanding statuses. AC-S1-F05-001-02, 001-03, 001-05 and 002-05 have human approval for this delivery. User decision 5 defers the directory. The independent arithmetic, HTTP scope and PostgreSQL reconciliation checks are specified in tasks.md.

@@ -7858,9 +7858,7 @@
         }
       ],
       "blocked_by": [
-        "F05-TIME",
-        "F05-SCOPE",
-        "S1-F04 housing inputs"
+        "Production S1-F04 housing and Sprint 2 assignment data unavailable"
       ]
     },
     {
@@ -7868,12 +7866,12 @@
       "story_id": "US-S1-F05-001",
       "kind": "boundary",
       "given_when_then": "Given four beds, one continuing CheckedIn stay, an Allocated stay starting tomorrow, a completed checkout and an effective cancellation, when evaluated now, then reserved = 1, physical = 1 and freeCapacity = 3. Tomorrow while both continuing stays are effective and the second is still Allocated, the same measures are 2, 1 and 2.",
-      "status": "draft",
+      "status": "ready",
       "basis": "BR",
       "br_ids": [
         "BR-RM-40"
       ],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint1/03-design-decisions.md, User-approved dashboard decisions, 2026-11-22",
       "design_findings": [],
       "source_refs": [
         {
@@ -7899,13 +7897,13 @@
       "story_id": "US-S1-F05-001",
       "kind": "security",
       "given_when_then": "Given a signed-in account holding only Finance Staff, Maintenance Staff, System Administrator or Student, when it requests the staff dashboard without the dashboard read grant, then it receives 403 and sees no room data or aggregate counts.",
-      "status": "draft",
+      "status": "ready",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-04",
         "BR-AUTH-49"
       ],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint1/03-design-decisions.md, User-approved dashboard decisions, 2026-11-22",
       "design_findings": [],
       "source_refs": [
         {
@@ -7981,13 +7979,13 @@
       "story_id": "US-S1-F05-001",
       "kind": "boundary",
       "given_when_then": "Given an Allocated stay A with a date-only expected end of 21 November, no check-in and no cancellation, and a replacement stay B starting at 00:00 on 22 November in the business timezone, when the report is evaluated just before midnight, then A alone reserves. At midnight B alone reserves. A period touching both stays counts each only while it is effective. Given one Allocated stay that checks in and later checks out, its reserved/physical counts are 1/0 before arrival, 1/1 from check-in and 0/0 from effective checkout. A pre-arrival cancellation releases its reservation at effective cancellation and adds no physical occupant. Reading an earlier reference reproduces the state then effective when the source supports that history.",
-      "status": "blocked",
+      "status": "ready",
       "basis": "BR",
       "br_ids": [
         "BR-RM-01",
         "BR-RM-40"
       ],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint1/03-design-decisions.md, User-approved dashboard decisions, 2026-11-22",
       "design_findings": [
         "F05-TIME"
       ],
@@ -8024,9 +8022,6 @@
           "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
           "locator": "| BR-RM-40 |"
         }
-      ],
-      "blocked_by": [
-        "F05-TIME"
       ]
     },
     {
@@ -8091,8 +8086,7 @@
         }
       ],
       "blocked_by": [
-        "F05-TIME",
-        "S1-F04 effective room/type association"
+        "Production S1-F04 housing and Sprint 2 assignment data unavailable"
       ]
     },
     {
@@ -8246,9 +8240,7 @@
         }
       ],
       "blocked_by": [
-        "F05-TIME",
-        "S1-F04 housing inputs",
-        "Sprint 2 assignment source"
+        "Production S1-F04 housing and Sprint 2 assignment data unavailable"
       ]
     },
     {
@@ -8256,7 +8248,7 @@
       "story_id": "US-S1-F05-002",
       "kind": "security",
       "given_when_then": "Given the delegated room/building directory proposal for Housing Manager, Accommodation Staff, Finance Staff and Maintenance Staff, when a user requests the list, then a caller with an approved directory grant receives only the records in that grant’s scope. A caller without it is denied. System Administrator or Student alone receives no list. The directory stays closed pending the grant and scope decision.",
-      "status": "blocked",
+      "status": "deferred",
       "basis": "DECISION",
       "br_ids": [
         "BR-AUTH-04",
@@ -8296,9 +8288,7 @@
           "locator": "| BR-AUTH-49 |"
         }
       ],
-      "blocked_by": [
-        "F05-SCOPE"
-      ]
+      "reason": "User decision 5 on 2026-11-22 defers the general directory."
     },
     {
       "id": "AC-S1-F05-002-02",
@@ -8433,14 +8423,14 @@
       "id": "AC-S1-F05-002-05",
       "story_id": "US-S1-F05-002",
       "kind": "security",
-      "given_when_then": "Given a staff reader with an explicit dashboard grant for building A, when the reader opens, refreshes or filters the report, then only permitted rooms in A contribute to detail and totals. Selecting B reveals none of B’s data or existence. A second role contributes only its actual grants. A room-management or allocation grant alone gives no dashboard access. An unauthenticated request returns no report.",
-      "status": "blocked",
+      "given_when_then": "Given Accommodation Staff with the dashboard grant and assigned only building A, when the reader opens, refreshes or filters the report, then only permitted rooms in A contribute to detail and totals. Selecting B reveals none of B’s data or existence. Housing Manager has campus-wide scope. Other roles add only their actual grants. A room-management or allocation grant alone gives no dashboard access. An unauthenticated request returns no report.",
+      "status": "ready",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-04",
         "BR-AUTH-49"
       ],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint1/03-design-decisions.md, User-approved dashboard decisions, 2026-11-22",
       "design_findings": [
         "F05-SCOPE"
       ],
@@ -8473,9 +8463,6 @@
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-49 |"
         }
-      ],
-      "blocked_by": [
-        "F05-SCOPE"
       ]
     },
     {
@@ -13020,9 +13007,9 @@
     {
       "id": "DESIGN-S1-F05-007",
       "path": "backend/docs/reviews/sprint1/03-design-decisions.md",
-      "locator": "F05-TIME · P1 OPEN",
+      "locator": "F05-TIME · RESOLVED",
       "kind": "design decision",
-      "status": "blocked",
+      "status": "partial",
       "ac_ids": [
         "AC-S1-F05-001-01",
         "AC-S1-F05-001-05",
@@ -13039,14 +13026,14 @@
         "BR-RM-43",
         "BR-RM-56"
       ],
-      "notes": "The 2026-11-21 clarification settles the date-only end of an Allocated stay without check-in or cancellation. Other effective times and historical coverage remain open."
+      "notes": "User approved the synthetic read slice on 2026-11-22. Production data mapping and deferred operations remain outside the release."
     },
     {
       "id": "DESIGN-S1-F05-008",
       "path": "backend/docs/reviews/sprint1/03-design-decisions.md",
-      "locator": "F05-SCOPE · P1 OPEN",
+      "locator": "F05-SCOPE · RESOLVED",
       "kind": "design decision",
-      "status": "blocked",
+      "status": "partial",
       "ac_ids": [
         "AC-S1-F05-001-01",
         "AC-S1-F05-002-01",
@@ -13056,14 +13043,14 @@
         "BR-AUTH-04",
         "BR-AUTH-49"
       ],
-      "notes": "Role proposals require approved operation and record scope for staff access."
+      "notes": "User approved the synthetic read slice on 2026-11-22. Production data mapping and deferred operations remain outside the release."
     },
     {
       "id": "DESIGN-S1-F05-009",
       "path": "backend/docs/reviews/sprint1/04-design-gate.md",
       "locator": "| **S1-F05**",
       "kind": "design gate",
-      "status": "blocked",
+      "status": "partial",
       "ac_ids": [
         "AC-S1-F05-001-01",
         "AC-S1-F05-001-05",
@@ -13085,7 +13072,7 @@
         "BR-AUTH-04",
         "BR-AUTH-49"
       ],
-      "notes": "Section 2, S1-F05. Blocks dependent production design and implementation, with WBS 2.05 writes deferred."
+      "notes": "User approved the synthetic read slice on 2026-11-22. Production data mapping and deferred operations remain outside the release."
     },
     {
       "id": "DESIGN-S1-F05-010",
@@ -13111,7 +13098,7 @@
       "path": "specs/005-occupancy-read-access/plan.md",
       "locator": "## Project structure and verification scope",
       "kind": "planning gate review",
-      "status": "blocked",
+      "status": "partial",
       "ac_ids": [
         "AC-S1-F05-001-01",
         "AC-S1-F05-001-02",
@@ -13151,7 +13138,7 @@
         "BR-RT-19",
         "BR-RT-22"
       ],
-      "notes": "Pre-design review and evidence requirements for F05. F05-TIME and F05-SCOPE require human disposition."
+      "notes": "User approved the synthetic read slice on 2026-11-22. Production data mapping and deferred operations remain outside the release."
     },
     {
       "id": "DESIGN-S1-F05-012",

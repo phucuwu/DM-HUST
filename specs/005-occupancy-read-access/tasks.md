@@ -1,6 +1,8 @@
 # S1-F05 tasks — Read-only room occupancy and free-capacity reporting
 
-**Planning baseline.** Five ACs are draft, six are blocked and seven are deferred. A checkbox records work on a task. AC approval and runtime evidence are recorded separately in the [registry](../../docs/traceability/registry.json). G2 and G4 currently block dependent design and implementation. [Specification](spec.md) · [Plan and release conditions](plan.md) · [Feature gate](../../backend/docs/reviews/sprint1/04-design-gate.md)
+**Historical planning baseline (2026-11-21).** Five ACs are draft, six are blocked and seven are deferred. A checkbox records work on a task. AC approval and runtime evidence are recorded separately in the [registry](../../docs/traceability/registry.json). G2 and G4 currently block dependent design and implementation. [Specification](spec.md) · [Plan and release conditions](plan.md) · [Feature gate](../../backend/docs/reviews/sprint1/04-design-gate.md)
+
+Current release (2026-11-22): T005?T013 apply to the approved synthetic read slice. T010 connects the DEV-ONLY PostgreSQL source and an unavailable production adapter. T012?T013 deliver dashboard security only. Real housing data, the directory, history, student lookup and writers await their respective dependencies.
 
 ## Phase 1 — Verify the starting point
 
@@ -13,7 +15,7 @@ T002 and T003 require decisions from the named owners. A recorded answer about a
 
 - [x] T002 BA and accommodation owner to record effective versus entry time, precision, cancellation, overstays, open ends and supported history in `backend/docs/reviews/sprint1/03-design-decisions.md`. Use the 09:00 departure entered at 11:00 and the capacity change example to state the expected results and available source facts. [US-S1-F05-001][AC-S1-F05-001-05][AC-S1-F05-001-06][AC-S1-F05-001-09][BR-RM-01][BR-RM-40][BR-RM-39][BR-RM-43][BR-RM-56][BR-RT-11][BR-RT-19]
 - [x] T003 PO, security and housing owners to record dashboard and directory grants separately in `backend/docs/reviews/sprint1/03-design-decisions.md`. Specify principals, building/room filters, aggregate visibility and outcomes for multi-role, write-only and foreign-building requests. [US-S1-F05-001][US-S1-F05-002][AC-S1-F05-001-01][AC-S1-F05-002-01][AC-S1-F05-002-05][BR-RM-40][BR-RM-52][BR-RM-56][BR-AUTH-04][BR-AUTH-49]
-- [ ] T004 For each released slice, record the authorized dispositions in `backend/docs/reviews/sprint1/04-design-gate.md` and approved AC references in `docs/traceability/registry.json`. Complete the applicable design and validation sections of `specs/005-occupancy-read-access/plan.md`, identify concrete source and test files here, and run Spec Kit analysis before implementation. Perform G6 before any approved migration. [WBS 1.04][WBS 1.08]
+- [x] T004 For each released slice, record the authorized dispositions in `backend/docs/reviews/sprint1/04-design-gate.md` and approved AC references in `docs/traceability/registry.json`. Complete the applicable design and validation sections of `specs/005-occupancy-read-access/plan.md`, identify concrete source and test files here, and run Spec Kit analysis before implementation. Perform G6 before any approved migration. [WBS 1.04][WBS 1.08]
 ## Phase 3 — US1 · Staff occupancy dashboard (P1)
 
 **MVP after approval.** A reader with explicit scope opens or refreshes a snapshot. In a fully reserved two-bed Available room, one Allocated and one CheckedIn stay yield two reserved, one occupied, zero free and no allocation eligibility. A reader without the operation receives 403. Proposed test paths below identify test responsibilities pending T004.

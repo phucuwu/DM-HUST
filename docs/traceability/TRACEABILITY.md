@@ -152,19 +152,19 @@
 | `US-S1-F02-014` | `AC-S1-F02-014-01` | BR-AUTH-72 | deferred | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F02-014` | `AC-S1-F02-014-02` | BR-AUTH-154, BR-AUTH-155 | deferred | `specs/002-identity-session/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F05-001` | `AC-S1-F05-001-01` | BR-RM-40, BR-RM-52, BR-RM-56 | blocked | `specs/005-occupancy-read-access/spec.md` | NOT_LINKED | NOT_LINKED |
-| `US-S1-F05-001` | `AC-S1-F05-001-02` | BR-RM-40 | draft | `specs/005-occupancy-read-access/spec.md` | NOT_LINKED | NOT_LINKED |
-| `US-S1-F05-001` | `AC-S1-F05-001-03` | BR-AUTH-04, BR-AUTH-49 | draft | `specs/005-occupancy-read-access/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F05-001` | `AC-S1-F05-001-02` | BR-RM-40 | ready | `specs/005-occupancy-read-access/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F05-001` | `AC-S1-F05-001-03` | BR-AUTH-04, BR-AUTH-49 | ready | `specs/005-occupancy-read-access/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F05-001` | `AC-S1-F05-001-04` | BR-RM-01, BR-RM-40, BR-RM-52, BR-RM-56 | draft | `specs/005-occupancy-read-access/spec.md` | NOT_LINKED | NOT_LINKED |
-| `US-S1-F05-001` | `AC-S1-F05-001-05` | BR-RM-01, BR-RM-40 | blocked | `specs/005-occupancy-read-access/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F05-001` | `AC-S1-F05-001-05` | BR-RM-01, BR-RM-40 | ready | `specs/005-occupancy-read-access/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F05-001` | `AC-S1-F05-001-06` | BR-RM-01, BR-RM-39, BR-RM-43, BR-RM-56, BR-RT-11, BR-RT-19 | blocked | `specs/005-occupancy-read-access/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F05-001` | `AC-S1-F05-001-07` | BR-RM-05, BR-RM-09, BR-RM-15, BR-RM-40, BR-RM-52, BR-RM-53, BR-RT-22 | draft | `specs/005-occupancy-read-access/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F05-001` | `AC-S1-F05-001-08` | BR-RM-40, BR-RM-56 | draft | `specs/005-occupancy-read-access/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F05-001` | `AC-S1-F05-001-09` | BR-RM-40, BR-RM-56 | blocked | `specs/005-occupancy-read-access/spec.md` | NOT_LINKED | NOT_LINKED |
-| `US-S1-F05-002` | `AC-S1-F05-002-01` | BR-AUTH-04, BR-AUTH-49 | blocked | `specs/005-occupancy-read-access/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F05-002` | `AC-S1-F05-002-01` | BR-AUTH-04, BR-AUTH-49 | deferred | `specs/005-occupancy-read-access/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F05-002` | `AC-S1-F05-002-02` | BR-AUTH-04, BR-AUTH-49 | deferred | `specs/005-occupancy-read-access/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F05-002` | `AC-S1-F05-002-03` | BR-AUTH-04, BR-AUTH-49 | deferred | `specs/005-occupancy-read-access/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F05-002` | `AC-S1-F05-002-04` | BR-AUTH-04, BR-AUTH-195, BR-RM-40, BR-RT-09 | deferred | `specs/005-occupancy-read-access/spec.md` | NOT_LINKED | NOT_LINKED |
-| `US-S1-F05-002` | `AC-S1-F05-002-05` | BR-AUTH-04, BR-AUTH-49 | blocked | `specs/005-occupancy-read-access/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F05-002` | `AC-S1-F05-002-05` | BR-AUTH-04, BR-AUTH-49 | ready | `specs/005-occupancy-read-access/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F05-002` | `AC-S1-F05-002-06` | BR-AUTH-04, BR-AUTH-195, BR-RM-40 | deferred | `specs/005-occupancy-read-access/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F05-003` | `AC-S1-F05-003-01` | BR-RM-39, BR-RM-40, BR-RT-11 | deferred | `specs/005-occupancy-read-access/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F05-003` | `AC-S1-F05-003-02` | BR-RM-01, BR-RM-40, BR-RM-43, BR-RM-52, BR-RM-56 | deferred | `specs/005-occupancy-read-access/spec.md` | NOT_LINKED | NOT_LINKED |
