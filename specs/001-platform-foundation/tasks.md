@@ -383,13 +383,20 @@ description: "Task list for S1-F01: backend foundation, reliable database bootst
 
 **Independent test**: A unit test with a fixed clock.
 
-- [ ] T046 [P] [US6] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/time/BusinessCalendarTest.java`:
+- [X] T046 [P] [US6] Write `backend/src/test/java/vn/edu/hust/dmhust/platform/time/BusinessCalendarTest.java`:
   - with `Clock.fixed(2026-12-31T17:30Z)` and no zone set, `today()` is 2027-01-01;
   - with zone `UTC`, it is 2026-12-31;
   - an invalid zone id fails at construction.
 
   Tags: AC-S1-F01-006-01.
-- [ ] T047 [US6] Implement `backend/src/main/java/vn/edu/hust/dmhust/platform/time/TimeConfig.java` (a `Clock` bean, `Clock.systemUTC()`) and `BusinessCalendar.java`: `today()` returns `LocalDate.now(clock.withZone(zone))`, with the zone from `dms.business-timezone`, validated at startup.
+- [X] T047 [US6] Implement `backend/src/main/java/vn/edu/hust/dmhust/platform/time/TimeConfig.java` (a `Clock` bean, `Clock.systemUTC()`) and `BusinessCalendar.java`: `today()` returns `LocalDate.now(clock.withZone(zone))`, with the zone from `dms.business-timezone`, validated at startup.
+
+> **Implementation notes (US6)**
+>
+> - The test and the implementation were written together, so the test was checked by mutation: with `today()` changed to `LocalDate.now(clock)`, which ignores the business zone, two of the five tests failed. The change was then reverted.
+> - Besides `today()`, `BusinessCalendar` has `dateOf(Instant)`, so stored UTC instants are read back in the same zone (the "reading" half of AC-S1-F01-006-01), and `zone()`.
+> - A blank `DMS_BUSINESS_TIMEZONE` fails startup like an invalid one, with a message saying to unset it to get the default. The message names the variable and the rejected zone ID; a zone ID is not a secret.
+> - Nothing yet prevents business code from calling `LocalDate.now()` directly. An ArchUnit rule for that can be added when the first module exists; it is not in this task list.
 
 ---
 
