@@ -347,13 +347,13 @@ description: "Task list for S1-F01: backend foundation, reliable database bootst
 
 ### Tests
 
-- [ ] T043 [P] [US2] Create the violating fixtures in `backend/src/test/java/vn/edu/hust/dmhust/archfixture/` (test sources only; package names mimic modules):
+- [X] T043 [P] [US2] Create the violating fixtures in `backend/src/test/java/vn/edu/hust/dmhust/archfixture/` (test sources only; package names mimic modules):
   - `modules/alpha/application/UsesBetaInternal.java`, importing `modules.beta.infrastructure`;
   - `platform/UsesModule.java`, importing a module class;
   - a cycle: `modules/gamma/api` ↔ `modules/delta/api`;
   - `modules/alpha/domain/SpringInDomain.java`, using a Spring annotation;
   - `modules/alpha/infrastructure/web/LeaksEntity.java`, returning an `@Entity`.
-- [ ] T044 [US2] Write `backend/src/test/java/vn/edu/hust/dmhust/architecture/ArchitectureRulesTest.java`. Each rule has two methods:
+- [X] T044 [US2] Write `backend/src/test/java/vn/edu/hust/dmhust/architecture/ArchitectureRulesTest.java`. Each rule has two methods:
   - one checking the production packages, with `allowEmptyShould(true)`;
   - one asserting the rule **fails** on the matching fixture.
 
@@ -366,7 +366,14 @@ description: "Task list for S1-F01: backend foundation, reliable database bootst
 
 ### Implementation
 
-- [ ] T045 [US2] Exclude `vn.edu.hust.dmhust.archfixture` from the production rule scans with an `ImportOption` in `ArchitectureRulesTest.java`, and document in `backend/src/test/java/vn/edu/hust/dmhust/archfixture/package-info.java` that these classes are deliberately wrong and test-only.
+- [X] T045 [US2] Exclude `vn.edu.hust.dmhust.archfixture` from the production rule scans with an `ImportOption` in `ArchitectureRulesTest.java`, and document in `backend/src/test/java/vn/edu/hust/dmhust/archfixture/package-info.java` that these classes are deliberately wrong and test-only.
+
+> **Implementation notes (US2)**
+>
+> - T043/T045 — **location changed**: the fixtures live in `vn.edu.hust.archfixture`, not `vn.edu.hust.dmhust.archfixture`. Inside the application package, the fixture's `@Component` and `@Entity` would be picked up by component and entity scanning in every context started by `AppRunner`, and `ddl-auto: validate` would fail on the entity's missing table (the same problem as the HTTP fixtures in US9). The production scan uses `DO_NOT_INCLUDE_TESTS` plus an `ImportOption` excluding `/vn/edu/hust/archfixture/`, and a test checks that no fixture or test class reaches it. `package-info.java` marks the classes as deliberately wrong.
+> - T043: besides the violations, the fixtures contain allowed counterparts (`UsesBetaApi`, `PureDomain`, a private helper and a view-returning method in `LeaksEntity`). The failing tests assert that only the violating classes are reported.
+> - T044: the rules are functions of a root package, so the production and fixture tests run the same rule. The entity rule also catches an entity inside a generic type (`List<AlphaEntity>`). The cycle report must name both slices (`module gamma`, `module delta`).
+> - T044: all 11 tests passed on their first run, so the production half was checked by mutation. Six temporary classes were added under `src/main` (a domain class with `@Component`, a web method returning an entity, an x↔y api cycle, an api using another module's internals, and a platform class using a module). All five production rules failed. The classes were then removed.
 
 ---
 
