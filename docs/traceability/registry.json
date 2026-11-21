@@ -4358,7 +4358,7 @@
       "source_refs": [
         {
           "path": "backend/docs/architecture.md",
-          "locator": "CI validates and packages."
+          "locator": "CI validates, packages, and smoke-tests the container image."
         },
         {
           "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
@@ -5062,7 +5062,7 @@
       "source_refs": [
         {
           "path": "backend/docs/architecture.md",
-          "locator": "No permissive CORS policy is installed."
+          "locator": "CORS allows only the origins in `DMS_CORS_ALLOWED_ORIGINS`"
         },
         {
           "path": "backend/docs/conventions/api-specification.md",
@@ -5087,7 +5087,7 @@
       "source_refs": [
         {
           "path": "backend/docs/architecture.md",
-          "locator": "CSRF remains enabled while browser credential transport is undecided."
+          "locator": "CSRF is enabled for every unsafe method"
         },
         {
           "path": "backend/docs/reviews/sprint1/05-approval-record.md",
@@ -6756,7 +6756,7 @@
       "source_refs": [
         {
           "path": "backend/docs/architecture.md",
-          "locator": "Replace this with the agreed JSON security envelope as part of the authentication contract."
+          "locator": "Denials use the agreed JSON error envelope"
         },
         {
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
