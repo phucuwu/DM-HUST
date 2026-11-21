@@ -25,7 +25,6 @@ import vn.edu.hust.dmhust.modules.identity.infrastructure.web.IdentityErrorCode;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.web.IdentityException;
 import vn.edu.hust.dmhust.platform.audit.ActorType;
 import vn.edu.hust.dmhust.platform.audit.AuditEntry;
-import vn.edu.hust.dmhust.platform.audit.AuditRecorder;
 import vn.edu.hust.dmhust.platform.web.ApiError;
 
 /**
@@ -61,7 +60,7 @@ public class SignIn {
   private final UserAccountRepository accounts;
   private final PasswordHasher hasher;
   private final IdentityStatements statements;
-  private final AuditRecorder audit;
+  private final IdentityAuditEvents audit;
   private final TransactionTemplate transaction;
   private final Clock clock;
   private final ObjectProvider<AfterAccountRead> afterAccountRead;
@@ -70,7 +69,7 @@ public class SignIn {
       UserAccountRepository accounts,
       PasswordHasher hasher,
       IdentityStatements statements,
-      AuditRecorder audit,
+      IdentityAuditEvents audit,
       PlatformTransactionManager transactions,
       Clock clock,
       ObjectProvider<AfterAccountRead> afterAccountRead) {

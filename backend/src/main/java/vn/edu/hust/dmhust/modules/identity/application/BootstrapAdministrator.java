@@ -23,7 +23,6 @@ import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.UserAccoun
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.PasswordHasher;
 import vn.edu.hust.dmhust.platform.audit.ActorType;
 import vn.edu.hust.dmhust.platform.audit.AuditEntry;
-import vn.edu.hust.dmhust.platform.audit.AuditRecorder;
 import vn.edu.hust.dmhust.platform.audit.AuditedOperations;
 
 /**
@@ -72,7 +71,7 @@ public class BootstrapAdministrator {
   private final NamedParameterJdbcTemplate jdbc;
   private final PasswordPolicy policy;
   private final PasswordHasher hasher;
-  private final AuditRecorder audit;
+  private final IdentityAuditEvents audit;
   private final AuditedOperations audited;
   private final Clock clock;
 
@@ -82,7 +81,7 @@ public class BootstrapAdministrator {
       NamedParameterJdbcTemplate jdbc,
       PasswordPolicy policy,
       PasswordHasher hasher,
-      AuditRecorder audit,
+      IdentityAuditEvents audit,
       AuditedOperations audited,
       Clock clock) {
     this.accounts = accounts;

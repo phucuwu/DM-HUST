@@ -17,7 +17,6 @@ import vn.edu.hust.dmhust.modules.identity.infrastructure.security.PasswordHashe
 import vn.edu.hust.dmhust.modules.identity.infrastructure.web.IdentityErrorCode;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.web.IdentityException;
 import vn.edu.hust.dmhust.platform.audit.AuditEntry;
-import vn.edu.hust.dmhust.platform.audit.AuditRecorder;
 import vn.edu.hust.dmhust.platform.web.ApiError;
 
 /**
@@ -41,7 +40,7 @@ public class ChangePassword {
   private final IdentityStatements statements;
   private final PasswordPolicy policy;
   private final PasswordHasher hasher;
-  private final AuditRecorder audit;
+  private final IdentityAuditEvents audit;
   private final TransactionTemplate transaction;
   private final Clock clock;
 
@@ -50,7 +49,7 @@ public class ChangePassword {
       IdentityStatements statements,
       PasswordPolicy policy,
       PasswordHasher hasher,
-      AuditRecorder audit,
+      IdentityAuditEvents audit,
       PlatformTransactionManager transactions,
       Clock clock) {
     this.identity = identity;
@@ -86,7 +85,7 @@ public class ChangePassword {
           statements.revokeSessionsExcept(account.accountId(), account.sessionId(), REASON, now);
       Map<String, Object> values = new LinkedHashMap<>();
       values.put("otherSessionsRevoked", revoked);
-      values.put("mustChangePassword", false);
+      values.put("forcedChange", false);
       audit.record(
           AuditEntry.byUser(
               account.accountId(),

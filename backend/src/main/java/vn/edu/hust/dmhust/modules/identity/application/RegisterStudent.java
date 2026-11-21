@@ -25,7 +25,6 @@ import vn.edu.hust.dmhust.modules.identity.infrastructure.web.IdentityErrorCode;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.web.IdentityException;
 import vn.edu.hust.dmhust.platform.audit.ActorType;
 import vn.edu.hust.dmhust.platform.audit.AuditEntry;
-import vn.edu.hust.dmhust.platform.audit.AuditRecorder;
 import vn.edu.hust.dmhust.platform.web.ApiError;
 
 /**
@@ -48,7 +47,7 @@ public class RegisterStudent {
   private final AccountRoleRepository roles;
   private final PasswordPolicy policy;
   private final PasswordHasher hasher;
-  private final AuditRecorder audit;
+  private final IdentityAuditEvents audit;
   private final Clock clock;
 
   public RegisterStudent(
@@ -56,7 +55,7 @@ public class RegisterStudent {
       AccountRoleRepository roles,
       PasswordPolicy policy,
       PasswordHasher hasher,
-      AuditRecorder audit,
+      IdentityAuditEvents audit,
       Clock clock) {
     this.accounts = accounts;
     this.roles = roles;

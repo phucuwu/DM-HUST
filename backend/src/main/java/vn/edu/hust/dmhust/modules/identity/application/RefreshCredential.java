@@ -14,7 +14,6 @@ import vn.edu.hust.dmhust.modules.identity.infrastructure.web.IdentityErrorCode;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.web.IdentityException;
 import vn.edu.hust.dmhust.platform.audit.ActorType;
 import vn.edu.hust.dmhust.platform.audit.AuditEntry;
-import vn.edu.hust.dmhust.platform.audit.AuditRecorder;
 
 /**
  * Refresh-token rotation (research SD-03; DEC Q-03):
@@ -40,13 +39,13 @@ public class RefreshCredential {
   public record Refreshed(UUID accountId, UUID sessionId, String refreshToken) {}
 
   private final IdentityStatements statements;
-  private final AuditRecorder audit;
+  private final IdentityAuditEvents audit;
   private final TransactionTemplate transaction;
   private final Clock clock;
 
   public RefreshCredential(
       IdentityStatements statements,
-      AuditRecorder audit,
+      IdentityAuditEvents audit,
       PlatformTransactionManager transactions,
       Clock clock) {
     this.statements = statements;

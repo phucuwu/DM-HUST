@@ -19,7 +19,6 @@ import vn.edu.hust.dmhust.modules.identity.infrastructure.security.PasswordHashe
 import vn.edu.hust.dmhust.modules.identity.infrastructure.web.IdentityErrorCode;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.web.IdentityException;
 import vn.edu.hust.dmhust.platform.audit.AuditEntry;
-import vn.edu.hust.dmhust.platform.audit.AuditRecorder;
 
 /**
  * A System Administrator resets another account's password (DEC BQ-27c): a generated temporary
@@ -38,7 +37,7 @@ public class ResetPassword {
   private final IdentityStatements statements;
   private final PasswordHasher hasher;
   private final TemporaryPasswordGenerator generator;
-  private final AuditRecorder audit;
+  private final IdentityAuditEvents audit;
   private final TransactionTemplate transaction;
   private final Clock clock;
 
@@ -47,7 +46,7 @@ public class ResetPassword {
       IdentityStatements statements,
       PasswordHasher hasher,
       TemporaryPasswordGenerator generator,
-      AuditRecorder audit,
+      IdentityAuditEvents audit,
       PlatformTransactionManager transactions,
       Clock clock) {
     this.identity = identity;
@@ -81,7 +80,7 @@ public class ResetPassword {
       statements.setPassword(targetId, hash, true, admin.accountId(), now);
       int revoked = statements.revokeSessions(targetId, REASON, now);
       Map<String, Object> values = new LinkedHashMap<>();
-      values.put("mustChangePassword", true);
+      values.put("forcedChange", true);
       values.put("sessionsRevoked", revoked);
       audit.record(
           AuditEntry.byUser(

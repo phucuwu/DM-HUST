@@ -603,10 +603,10 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
 
 ### Tests for User Story 9 ⚠️
 
-- [ ] T084 [P] [US9] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/IdentityAuditIT.java`:
+- [X] T084 [P] [US9] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/IdentityAuditIT.java`:
   - each of these events writes exactly one `audit_event` with the right `actor_type` (USER, SYSTEM, SEED or BOOTSTRAP), `actor_account_id` set only for USER, the target, the outcome and the time: `ACCOUNT_REGISTERED`, `LOGIN_LOCKED`, `PASSWORD_CHANGED`, `PASSWORD_RESET`, `PROFILE_SUBMITTED`, `PROFILE_APPROVED`, `PROFILE_REJECTED`, `SESSIONS_REVOKED`, `BOOTSTRAP_COMPLETED`, `BOOTSTRAP_REJECTED`, `ACCOUNT_SEEDED`.
   - Tags: AC-S1-F02-009-01; BR-AUTH-86, 96.
-- [ ] T085 [P] [US9] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/SecretLeakIT.java`:
+- [X] T085 [P] [US9] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/SecretLeakIT.java`:
   - inject sentinel values for user passwords, temporary passwords, password hashes, the access JWT, the refresh token, `DMS_JWT_SIGNING_KEY` and `DMS_BOOTSTRAP_ADMIN_PASSWORD`;
   - run every S1-F02 flow with a log-capture appender at the levels of `local` and `default`;
   - assert no sentinel appears in any log line, `audit_event` row or response body, except the single reset response to the administrator.
@@ -614,7 +614,13 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
 
 ### Implementation for User Story 9
 
-- [ ] T086 [US9] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/IdentityAuditEvents.java`: the event-type constants and a helper that writes through the S1-F01 platform audit writer, stripping any field named like `password`, `hash`, `token` or `secret` from `old_values` and `new_values`. Use it from every use case above.
+- [X] T086 [US9] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/IdentityAuditEvents.java`: the event-type constants and a helper that writes through the S1-F01 platform audit writer, stripping any field named like `password`, `hash`, `token` or `secret` from `old_values` and `new_values`. Use it from every use case above.
+
+> **T084 to T086 (2026-11-21).** `IdentityAuditIT` (2), `SecretLeakIT` (1).
+>
+> - `IdentityAuditEvents` holds the event types and wraps the S1-F01 `AuditRecorder`, dropping any value whose name contains `password`, `hash`, `token` or `secret` (any case, any depth). Every identity use case writes through it. The profile events live in the `student` module, which may not use identity's application classes; their values (status, Student ID, reason) carry no secret. A value that was named `mustChangePassword` is now `forcedChange`, so the filter does not drop it.
+> - `IdentityAuditIT` checks one row per event with its actor type, an actor account only for USER, target, outcome and time, for all eleven events of data-model.md (bootstrap on a database of its own). A resubmitted profile has one `PROFILE_SUBMITTED` row per submission.
+> - `SecretLeakIT` runs register, sign-in, wrong password, lockout, getMe, profile submission, password change, refresh and refresh reuse, logout, administrator reset, forced change and bootstrap with sentinel passwords, a sentinel signing key, and the issued tokens and hash digests as further sentinels; application logging is DEBUG (above both `local` and `default`). It asserts no sentinel in the captured output, any `audit_event` row or any response body, except the temporary password in the reset response; it also asserts that the capture sees the application's own log lines.
 
 ---
 
@@ -626,14 +632,18 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
 
 ### Tests for User Story 4 ⚠️
 
-- [ ] T087 [P] [US4] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/config/StaffSeedIT.java`:
+- [X] T087 [P] [US4] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/config/StaffSeedIT.java`:
   - under `local` with the seed variables, both accounts exist, Active, with their roles, full names and passwords, audited as SEED [AC-S1-F02-004-01];
   - under `default`, or with no profile, nothing is seeded [AC-S1-F02-004-02];
   - a restart with the same email but other roles or password changes nothing and creates no duplicate [AC-S1-F02-004-03; BR-AUTH-51, 59, 30].
 
 ### Implementation for User Story 4
 
-- [ ] T088 [US4] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/config/StaffSeedRunner.java`, annotated `@Profile({"local","shared-dev"})`, using `DMS_SEED_*` variables (research B9): skip existing emails untouched; enforce `AccountRules`; audit `ACCOUNT_SEEDED` with `actor_type = SEED`.
+- [X] T088 [US4] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/config/StaffSeedRunner.java`, annotated `@Profile({"local","shared-dev"})`, using `DMS_SEED_*` variables (research B9): skip existing emails untouched; enforce `AccountRules`; audit `ACCOUNT_SEEDED` with `actor_type = SEED`.
+
+> **T087, T088 (2026-11-21).** `StaffSeedIT` (3), each on a database of its own through the real start-up. `IdentityAuditIT` also covers `ACCOUNT_SEEDED` with actor `SEED`.
+>
+> - `StaffSeedRunner` is `@Profile({"local","shared-dev"})`; `SeedStaffAccounts` skips an existing email (any case) untouched, checks `AccountRules` and the password policy, and logs a skipped seed by its variable prefix only. Seeded passwords are not temporary (research B9, AR-3).
 
 ---
 

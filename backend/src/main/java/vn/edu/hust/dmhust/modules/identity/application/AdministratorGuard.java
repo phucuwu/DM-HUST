@@ -15,7 +15,6 @@ import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.IdentitySt
 import vn.edu.hust.dmhust.modules.identity.infrastructure.web.IdentityErrorCode;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.web.IdentityException;
 import vn.edu.hust.dmhust.platform.audit.AuditEntry;
-import vn.edu.hust.dmhust.platform.audit.AuditRecorder;
 import vn.edu.hust.dmhust.platform.audit.AuditedOperations;
 
 /**
@@ -39,14 +38,14 @@ public class AdministratorGuard implements AccountLifecycle {
 
   private final NamedParameterJdbcTemplate jdbc;
   private final IdentityStatements statements;
-  private final AuditRecorder audit;
+  private final IdentityAuditEvents audit;
   private final AuditedOperations audited;
   private final Clock clock;
 
   public AdministratorGuard(
       NamedParameterJdbcTemplate jdbc,
       IdentityStatements statements,
-      AuditRecorder audit,
+      IdentityAuditEvents audit,
       AuditedOperations audited,
       Clock clock) {
     this.jdbc = jdbc;

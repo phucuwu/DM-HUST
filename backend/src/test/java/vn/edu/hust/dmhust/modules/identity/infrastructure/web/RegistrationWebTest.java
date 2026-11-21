@@ -27,6 +27,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import vn.edu.hust.dmhust.modules.identity.application.DescribeAccount;
+import vn.edu.hust.dmhust.modules.identity.application.IdentityAuditEvents;
 import vn.edu.hust.dmhust.modules.identity.application.Logout;
 import vn.edu.hust.dmhust.modules.identity.application.RefreshCredential;
 import vn.edu.hust.dmhust.modules.identity.application.RegisterStudent;
@@ -64,6 +65,7 @@ import vn.edu.hust.dmhust.support.TestKeys;
   TimeConfig.class,
   AuthCookies.class,
   SecurityContextIdentityQueries.class,
+  IdentityAuditEvents.class,
   RegisterStudent.class
 })
 class RegistrationWebTest {
