@@ -50,7 +50,13 @@ class OpenApiContentIT extends PostgresIT {
           // S1-F02 US3 (T052 to T054)
           "GET /api/auth/csrf",
           "POST /api/auth/logout",
-          "POST /api/auth/refresh");
+          "POST /api/auth/refresh",
+          // S1-F02 US13 (T064)
+          "GET /api/me/student-profile",
+          "PUT /api/me/student-profile",
+          "GET /api/student-profiles",
+          "POST /api/student-profiles/{accountId}/approve",
+          "POST /api/student-profiles/{accountId}/reject");
 
   @Test
   @Tag("AC-S1-F01-003-06")

@@ -393,31 +393,41 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
 
 ### Tests for User Story 13 ⚠️
 
-- [ ] T055 [P] [US13] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/PreApprovalGateWebTest.java`:
+- [X] T055 [P] [US13] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/PreApprovalGateWebTest.java`:
   - for a Student account that is not submitted, PENDING or REJECTED, a fixture operation outside the allowlist gets 403 `PROFILE_NOT_APPROVED`, while `getMe`, `getOwnStudentProfile`, `submitOwnStudentProfile`, `changePassword` and `logout` are allowed [AC-S1-F02-013-01];
   - a Staff account is never gated [AC-S1-F02-013-10];
   - a newly added unlisted operation is denied by default (fail closed).
-- [ ] T056 [P] [US13] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/ProfileSubmissionIT.java`:
+- [X] T056 [P] [US13] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/ProfileSubmissionIT.java`:
   - Student ID and full name are required; the optional fields are accepted; the status becomes PENDING with `submitted_at`; `PROFILE_SUBMITTED` is audited [AC-S1-F02-013-02];
   - an S held by another PENDING or APPROVED profile gives 409 `STUDENT_ID_TAKEN`, while an S held only by a REJECTED profile is accepted [AC-S1-F02-013-03; BR-AUTH-142];
   - 400 for a missing required field, `student_id` over 20 or `full_name` over 200 characters, `enrollment_status` outside ('STUDYING','ON_LEAVE','GRADUATED','WITHDRAWN') and `gender` outside ('MALE','FEMALE','OTHER') [AC-S1-F02-013-04];
   - after APPROVED, a change to anything but `phone` is rejected, a phone change is saved, and the Student ID never changes [AC-S1-F02-013-08; BR-AUTH-158, 159].
-- [ ] T057 [P] [US13] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/ProfileReviewIT.java`:
+- [X] T057 [P] [US13] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/ProfileReviewIT.java`:
   - a Housing Manager approves a PENDING profile: APPROVED, reviewer and time set, `PROFILE_APPROVED` audited, and the student's next request is no longer gated without signing in again [AC-S1-F02-013-05];
   - reject without a reason gives 400; with a reason gives REJECTED; the student sees the reason, resubmits to PENDING, and can repeat three or more times [AC-S1-F02-013-06];
   - System Administrator, Accommodation Staff, Finance Staff, Maintenance Staff and Student get 403 on approve, reject and list [AC-S1-F02-013-07];
   - the list returns PENDING profiles only, oldest `submitted_at` first, paginated with size 20 by default and at most 100 [AC-S1-F02-013-11].
-- [ ] T058 [P] [US13] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/ProfileReviewConcurrencyIT.java`: the reviewer reads version V; the student edits (V+1); approve(V) gets 409 `PROFILE_VERSION_CONFLICT` and the status stays PENDING; with approve(V+1) racing an edit 50 times, the final state always equals one serial order. Tags: AC-S1-F02-013-09.
+- [X] T058 [P] [US13] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/ProfileReviewConcurrencyIT.java`: the reviewer reads version V; the student edits (V+1); approve(V) gets 409 `PROFILE_VERSION_CONFLICT` and the status stays PENDING; with approve(V+1) racing an edit 50 times, the final state always equals one serial order. Tags: AC-S1-F02-013-09.
 
-- [ ] T059 [P] [US13] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/ProfileSubmissionConcurrencyIT.java`: two students submit the same Student ID together through a latch, repeated 50 times. Each run has exactly one success and one 409 `STUDENT_ID_TAKEN`, and exactly one PENDING row holds the ID. Also, one student submitting twice in parallel ends with a single row at the higher `version`. Tags: AC-S1-F02-013-03; BR-AUTH-142.
+- [X] T059 [P] [US13] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/ProfileSubmissionConcurrencyIT.java`: two students submit the same Student ID together through a latch, repeated 50 times. Each run has exactly one success and one 409 `STUDENT_ID_TAKEN`, and exactly one PENDING row holds the ID. Also, one student submitting twice in parallel ends with a single row at the higher `version`. Tags: AC-S1-F02-013-03; BR-AUTH-142.
 
 ### Implementation for User Story 13
 
-- [ ] T060 [P] [US13] Implement `ProfileStatus` (PENDING, APPROVED, REJECTED; transitions as in data-model.md) and `ProfileFieldRules` (required fields, max lengths, enum values, the "only `phone` after APPROVED" rule) in `backend/src/main/java/vn/edu/hust/dmhust/modules/student/domain/`.
-- [ ] T061 [US13] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/SubmitProfile.java`: the account comes from `IdentityQueries`; insert, or lock `FOR UPDATE` and update; set PENDING unless APPROVED; map the partial-index violation to `STUDENT_ID_TAKEN`; audit `PROFILE_SUBMITTED`. Marker: `// TRACE: US-S1-F02-013 AC-S1-F02-013-02 AC-S1-F02-013-03 AC-S1-F02-013-08 BR-AUTH-142 BR-AUTH-158`.
-- [ ] T062 [US13] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/ReviewProfile.java` and `ListPendingProfiles.java`: require HOUSING_MANAGER; lock `FOR UPDATE`; require PENDING (else `PROFILE_STATE_CONFLICT`) and a matching `version` (else `PROFILE_VERSION_CONFLICT`); reject requires a reason; audit `PROFILE_APPROVED` or `PROFILE_REJECTED`.
-- [ ] T063 [US13] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/StudentAccessGateImpl.java`, implementing `identity.api.StudentAccessGate` from the `student` row (absent means NOT_SUBMITTED).
-- [ ] T064 [US13] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/StudentProfileController.java` (`GET`, `PUT /api/me/student-profile`) and `ProfileReviewController.java` (`GET /api/student-profiles?status=PENDING`, `POST …/{accountId}/approve`, `POST …/{accountId}/reject`), with DTOs matching `contracts/identity-api.yaml`.
+- [X] T060 [P] [US13] Implement `ProfileStatus` (PENDING, APPROVED, REJECTED; transitions as in data-model.md) and `ProfileFieldRules` (required fields, max lengths, enum values, the "only `phone` after APPROVED" rule) in `backend/src/main/java/vn/edu/hust/dmhust/modules/student/domain/`.
+- [X] T061 [US13] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/SubmitProfile.java`: the account comes from `IdentityQueries`; insert, or lock `FOR UPDATE` and update; set PENDING unless APPROVED; map the partial-index violation to `STUDENT_ID_TAKEN`; audit `PROFILE_SUBMITTED`. Marker: `// TRACE: US-S1-F02-013 AC-S1-F02-013-02 AC-S1-F02-013-03 AC-S1-F02-013-08 BR-AUTH-142 BR-AUTH-158`.
+- [X] T062 [US13] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/ReviewProfile.java` and `ListPendingProfiles.java`: require HOUSING_MANAGER; lock `FOR UPDATE`; require PENDING (else `PROFILE_STATE_CONFLICT`) and a matching `version` (else `PROFILE_VERSION_CONFLICT`); reject requires a reason; audit `PROFILE_APPROVED` or `PROFILE_REJECTED`.
+- [X] T063 [US13] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/StudentAccessGateImpl.java`, implementing `identity.api.StudentAccessGate` from the `student` row (absent means NOT_SUBMITTED).
+- [X] T064 [US13] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/StudentProfileController.java` (`GET`, `PUT /api/me/student-profile`) and `ProfileReviewController.java` (`GET /api/student-profiles?status=PENDING`, `POST …/{accountId}/approve`, `POST …/{accountId}/reject`), with DTOs matching `contracts/identity-api.yaml`.
+
+> **T055 to T064 (2026-11-21).** `PreApprovalGateWebTest` (4), `ProfileSubmissionIT` (6), `ProfileReviewIT` (4), `ProfileReviewConcurrencyIT` (2: the race runs 50 times), `ProfileSubmissionConcurrencyIT` (2: 50 runs each). A mutation dropping the version check failed both `ProfileReviewConcurrencyIT` tests.
+>
+> - Module boundary (research B6): `student` sees identity only through `identity.api`. Added there: `CurrentAccount.isStudent()` and `hasRole(String)` (so `student` never names `RoleCode`), and `AccountDirectory.emailsOf` for the email in `StudentProfile` (implemented by `identity.application.JpaAccountDirectory`).
+> - Errors: `student` may not use identity's `IdentityErrorCode`; it raises the platform's `ConflictException` and `InvalidRequestException` with the same SD-06 codes and messages (`STUDENT_ID_TAKEN`, `PROFILE_VERSION_CONFLICT`, `PROFILE_STATE_CONFLICT`, `VALIDATION_FAILED`), and Spring's `AccessDeniedException` for 403 `FORBIDDEN`. Constraint violations are recognised by the quoted constraint name in PostgreSQL's message, because the driver is a runtime-only dependency.
+> - Persistence is plain SQL (`StudentStatements`): `FOR UPDATE` on every change and `version = version + 1`, the review token of research B10. `StudentEntity` stays for the schema tests only.
+> - Two parallel first submissions by one student: the second insert hits `pk_student` and is retried once as an edit, so both succeed and the row ends at version 1. Two students with one Student ID: the partial unique index refuses the second (409).
+> - Rules (`ProfileFieldRules`): required `studentId`/`fullName`, lengths 20/200/20/200/200, the enumerations of A-4; after APPROVED any change but the phone is 403 `FORBIDDEN` (contract: "a forbidden change after approval"). `[ENG]` A phone-only edit of an approved profile keeps APPROVED and is not audited (no event type exists for it). A resubmission clears the review fields and the rejection reason, as `ck_student_reviewed` and `ck_student_rejection_reason` require.
+> - Review: role checked first, then the body; `approve` refuses a `reason`; the queue requires `status=PENDING` (anything else 400) and orders by `submitted_at`, then `account_id`.
+> - `StudentAccessGateImpl` reads `profile_status` on each request of a Student, so an approval applies to the next request without a new sign-in; `getMe` now shows the real `profileStatus`.
 
 **Checkpoint**: MVP complete: a student can register, sign in, submit, get approved and use DMS.
 

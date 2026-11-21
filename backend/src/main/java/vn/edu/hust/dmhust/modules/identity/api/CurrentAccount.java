@@ -24,4 +24,17 @@ public record CurrentAccount(
   public boolean hasRole(RoleCode role) {
     return roles.contains(role);
   }
+
+  /**
+   * For modules that see identity only through its API (research B6): {@code roleCode} is a {@code
+   * RoleCode} name such as {@code HOUSING_MANAGER}.
+   */
+  public boolean hasRole(String roleCode) {
+    return roles.stream().anyMatch(r -> r.name().equals(roleCode));
+  }
+
+  /** Whether the account is classified Student (not Staff). */
+  public boolean isStudent() {
+    return classification == Classification.STUDENT;
+  }
 }
