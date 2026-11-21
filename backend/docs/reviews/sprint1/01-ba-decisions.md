@@ -214,6 +214,18 @@ The answered document is kept verbatim as [09-approval-record.md](09-approval-re
 | D-6e Notice only for administrator changes | "A" | AC-S1-F03-010-01, 010-03 as written |
 | D-6 The 18 ACs | "A" | AC-S1-F03-008-01 to 010-03 set to `ready` |
 
+### 2.12 S1-F03 plan approvals (2026-11-21, `ask11.md`)
+
+The answered document is kept verbatim as [10-approval-record.md](10-approval-record.md). Approver: "PO".
+
+| Item | Answer (verbatim) | Effect |
+| --- | --- | --- |
+| K-1 ERD v1 revision 4 | "A" | `profile_correction_request`, `student.history_last_viewed_at` and the profile audit-event shape approved; gate G6 passed for them |
+| K-2 `account_directory` view | "A" | Approved, documented exception to Constitution IV ("only through that module's public Java `api`"): the student module may read this one identity view in SQL |
+| K-3 New routes, field and codes | "A"; approver "PO" | The four P-1 to P-3 routes, `adminChangeNotice`, `CORRECTION_REQUEST_ALREADY_OPEN` and `CORRECTION_REQUEST_STATE_CONFLICT` approved; history GET records the view time |
+| K-4 Field names of the SD-07 routes | "A" (addressed to the frontend lead; no name given) | Field names in `specs/003-student-accounts/contracts/student-api.yaml` accepted |
+| K-5 Changes carried into S1-F02 | "A" | S1-F02 tasks T097 to T099 added: field-level profile audit with `actorRole`; review queue hides Inactive accounts; `AccountLifecycle#reactivate` and `AccountAdministration#correctEmail` |
+
 ## 3 Research: CSRF, CORS and Google SSO (delegated in Q-03 and Q-16)
 
 All checks were made on 2026-11-20 and 2026-11-21 against official sources.

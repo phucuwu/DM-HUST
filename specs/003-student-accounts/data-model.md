@@ -1,8 +1,8 @@
 # Data model: S1-F03
 
-**Source of truth.** [ERD v1](../../backend/docs/design/erd-v1.md) §4, §7, §11 and §12. **Revision 4** of ERD v1 is this plan's proposal: it is drafted there, and it is **not approved**. Where this file and ERD1 disagree, ERD1 wins.
+**Source of truth.** [ERD v1](../../backend/docs/design/erd-v1.md) §4, §7, §11 and §12. **Revision 4** of ERD v1 was **approved by the PO** on 2026-11-21 (`backend/docs/reviews/sprint1/10-approval-record.md` K-1, K-2). Where this file and ERD1 disagree, ERD1 wins.
 
-**Gate G6.** No changeset for the new structures until a human approves revision 4 (plan §Approvals).
+**Gate G6.** Passed for revision 4 (K-1).
 
 ## Existing structures used (from S1-F02, not changed except where noted)
 
@@ -13,7 +13,7 @@
 | `audit_event` | platform | Audit of every change; source of the change history and the notice |
 | `role`, `account_role` | identity | Caller roles, through `identity.api.Permissions` |
 
-## New in revision 4 (proposal)
+## New in revision 4 (approved)
 
 ### `account_directory` (identity, read-only view)
 

@@ -1,11 +1,10 @@
 # Quickstart validation: S1-F03
 
-**Status: NOT RUNNABLE YET.** S1-F03 depends on S1-F02 code (accounts, sessions, the `student` table, `identity.api`), which is not implemented, and on approval of ERD v1 revision 4 and of the new routes (plan §Approvals). Nothing here may be reported as PASS until it has run (Constitution VIII).
+**Status: NOT RUNNABLE YET.** S1-F03 depends on S1-F02 code (accounts, sessions, the `student` table, `identity.api`), which is not implemented, ERD v1 revision 4 and the new routes are approved (`10-approval-record.md`). Nothing here may be reported as PASS until it has run (Constitution VIII).
 
 ## Prerequisites
 
 - S1-F01 and S1-F02 implemented and green.
-- ERD v1 revision 4 approved (G6); new routes approved with the frontend lead.
 - Local profile with the development seed: one Housing Manager and one Accommodation Staff account. Test fixtures add one Finance Staff, one Maintenance Staff and one System Administrator besides the bootstrap administrator, plus three students: A approved, B approved, C pending.
 
 ## Automated proof (primary)

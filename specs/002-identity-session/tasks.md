@@ -518,6 +518,12 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
 
 ---
 
+### Added 2026-11-21 for S1-F03 (`backend/docs/reviews/sprint1/10-approval-record.md` K-5)
+
+- [ ] T097 Write every profile audit event (`PROFILE_SUBMITTED`, `PROFILE_APPROVED`, `PROFILE_REJECTED`, `PROFILE_PHONE_UPDATED`) in the shape of `specs/003-student-accounts/data-model.md` §"Audit event shapes": `target_type = 'STUDENT_PROFILE'`, `target_id` = account id, field-level `old_values`/`new_values`, and `actorRole` (the caller's role at that moment) in `new_values`. Extend the T056/T057 tests to assert the shape. Needed by AC-S1-F03-009-01 and 009-02.
+- [ ] T098 In `ListPendingProfiles` (T062), exclude PENDING profiles whose account is Inactive, so an archived student's profile leaves the Housing Manager queue and returns unchanged after reactivation. Test with a deactivated and reactivated fixture. Needed by AC-S1-F03-004-08.
+- [ ] T099 Add to `identity.api`: `AccountLifecycle#reactivate(UUID actor, UUID target)` (lock `user_account` FOR UPDATE; Inactive → Active; clear `deactivated_at`; no session; audit `ACCOUNT_REACTIVATED`; `changed=false` when already Active) and `AccountAdministration#correctEmail(UUID actor, UUID target, String email)` (lock `user_account` FOR UPDATE; trim; the `lower(login_email)` unique index maps to `EMAIL_ALREADY_USED`; sessions kept). Integration tests for both, including a 50-run concurrent email race. Needed by AC-S1-F03-002-06, 002-07, 002-11, 004-03.
+
 ## Dependencies and execution order
 
 ### Phase dependencies

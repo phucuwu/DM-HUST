@@ -2,7 +2,7 @@
 
 **Feature**: [spec.md](spec.md) | **Plan**: [plan.md](plan.md) | **Date**: 2026-11-21
 
-**Labels.** `[ENG]` marks engineering policy (Constitution IV, VII). `[APPROVAL NEEDED]` marks a choice that changes an approved contract, the schema or a module rule, and needs the PO (and, for the API, the frontend lead) before code.
+**Labels.** `[ENG]` marks engineering policy (Constitution IV, VII). `[APPROVAL NEEDED]` marked a choice that changes an approved contract, the schema or a module rule. **All such choices were approved on 2026-11-21** (`backend/docs/reviews/sprint1/10-approval-record.md`, K-1 to K-5).
 
 **Verification.** UNVERIFIED marks library behavior that the implementer must check against the Spring Boot 3.5 BOM versions.
 
