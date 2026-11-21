@@ -75,7 +75,7 @@ Constitution 2.0.1 (2.0.0 accepted by the owner on 2026-11-21; the 2.0.1 wording
 | G2 Design gate | **PASS (OPEN WITH CONDITIONS)** | `04-design-gate.md` S1-F01. (a) A-5 confirmed (BQ-22e), so the `audit_event` changeset may be written. (b) Explicit `@Filter` plus an ArchUnit rule are planned (research R8). (c) FND-32 and FND-39 (P2) are designed as ERD1 states (research R9). |
 | G3 Registry validates | **PASS** | `trace.py --source-prefix backend/docs/ validate` passed on 2026-11-21 |
 | G4 ACs `ready` with `approval_ref` | **PASS** | All 41 ACs `ready` (approval record item 9) |
-| G5 Plan, checklist, tasks, analyze | **PARTIAL** | Plan and checklist exist; `tasks.md` and the analyze report are pending |
+| G5 Plan, checklist, tasks, analyze | **PARTIAL** | Plan, checklist and `tasks.md` (63 tasks) exist; the `/speckit.analyze` report is pending |
 | G6 Schema re-check before the first changeset | **PASS** | ERD v1 revision 3, including §6 `audit_event`, reviewed by the PO (approval record item 3) |
 | G7 Build and tests green | **NOT TESTED** | No code yet |
 | G8 Strict trace evidence | **NOT TESTED** | — |
