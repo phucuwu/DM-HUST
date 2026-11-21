@@ -574,12 +574,12 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
 
 ### Tests for User Story 8 ⚠️
 
-- [ ] T081 [P] [US8] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/LastAdministratorIT.java`: deactivating the only Active administrator, including self-deactivation, gets 409 `LAST_ADMINISTRATOR`; the account stays Active, its sessions keep working, and a REJECTED audit row exists. Tags: AC-S1-F02-008-01; BR-AUTH-63, 64.
-- [ ] T082 [P] [US8] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/LastAdministratorRaceIT.java`: two administrators (fixture) deactivate each other together through a latch, repeated at least 50 times. Each run has exactly one success and one `LAST_ADMINISTRATOR` rejection, and at least one Active administrator remains. Tags: AC-S1-F02-008-02; BR-AUTH-63, 64, 67.
+- [X] T081 [P] [US8] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/LastAdministratorIT.java`: deactivating the only Active administrator, including self-deactivation, gets 409 `LAST_ADMINISTRATOR`; the account stays Active, its sessions keep working, and a REJECTED audit row exists. Tags: AC-S1-F02-008-01; BR-AUTH-63, 64.
+- [X] T082 [P] [US8] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/LastAdministratorRaceIT.java`: two administrators (fixture) deactivate each other together through a latch, repeated at least 50 times. Each run has exactly one success and one `LAST_ADMINISTRATOR` rejection, and at least one Active administrator remains. Tags: AC-S1-F02-008-02; BR-AUTH-63, 64, 67.
 
 ### Implementation for User Story 8
 
-- [ ] T083 [US8] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/AdministratorGuard.java` and expose `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/api/AccountLifecycle.java#deactivate(UUID actor, UUID target)`:
+- [X] T083 [US8] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/AdministratorGuard.java` and expose `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/api/AccountLifecycle.java#deactivate(UUID actor, UUID target)`:
   - at READ COMMITTED, lock the `role` row SYSTEM_ADMINISTRATOR `FOR UPDATE`, then the target account `FOR UPDATE`;
   - when the target is an administrator, a fresh count must show another Active one;
   - set `is_active=false` and `deactivated_at`;
@@ -587,6 +587,11 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
   - a rejection is audited after rollback.
   - S1-F03 calls this API instead of writing its own.
   - Marker: `// TRACE: US-S1-F02-008 AC-S1-F02-008-01 AC-S1-F02-008-02 BR-AUTH-63 BR-AUTH-64 BR-AUTH-67`.
+
+> **T081 to T083 (2026-11-21).** `LastAdministratorIT` (3) holds both T081 and T082: it starts the service on a database of its own, because the shared test database has administrators from other tests and "the only Active administrator" cannot be arranged there. The race runs 50 times. A mutation removing the `role` row lock failed the race test.
+>
+> - `AdministratorGuard` implements `identity.api.AccountLifecycle#deactivate(actor, target)` for S1-F03, which checks the caller's permission first. Lock order: the SYSTEM_ADMINISTRATOR `role` row, then the target account; a fresh count of the other Active administrators; then deactivation and session revocation (`DEACTIVATED`) in the same transaction. Deactivating an already Inactive account does nothing.
+> - `[ENG]` Both outcomes are audited as `ACCOUNT_DEACTIVATED`: SUCCESS, or REJECTED with reason `LAST_ADMINISTRATOR` after the rollback (`AuditedOperations`). data-model.md has no deactivation event; S1-F03 may rename it.
 
 ---
 
