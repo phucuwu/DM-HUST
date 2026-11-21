@@ -2,7 +2,6 @@ package vn.edu.hust.dmhust.occupancy;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -11,17 +10,13 @@ import java.util.Set;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
-import org.springframework.core.io.FileSystemResource;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
-import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 import vn.edu.hust.dmhust.modules.identity.api.*;
 import vn.edu.hust.dmhust.modules.identity.application.RolePermissions;
 import vn.edu.hust.dmhust.modules.identity.domain.*;
 import vn.edu.hust.dmhust.modules.occupancy.application.*;
 import vn.edu.hust.dmhust.modules.occupancy.infrastructure.persistence.SyntheticOccupancySource;
 import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
-import vn.edu.hust.dmhust.support.SharedPostgres;
 
 class OccupancyReconciliationIT {
   private static JdbcTemplate jdbc;
@@ -29,22 +24,8 @@ class OccupancyReconciliationIT {
 
   @BeforeAll
   static void prepareDatabase() {
-    // CI uses a fresh PostgreSQL 17 Testcontainer database. A local run may supply its own
-    // disposable database.
-    String url = System.getenv("DMS_OCCUPANCY_TEST_DB_URL");
-    var ds =
-        url == null
-            ? new DriverManagerDataSource(
-                SharedPostgres.freshDatabase(),
-                SharedPostgres.CONTAINER.getUsername(),
-                SharedPostgres.CONTAINER.getPassword())
-            : new DriverManagerDataSource(
-                url,
-                System.getenv("DMS_OCCUPANCY_TEST_DB_USER"),
-                System.getenv("DMS_OCCUPANCY_TEST_DB_PASSWORD"));
-    new ResourceDatabasePopulator(new FileSystemResource(Path.of("dev/occupancy/fixture.sql")))
-        .execute(ds);
-    jdbc = new JdbcTemplate(ds);
+    OccupancyTestDatabase.loadFixture();
+    jdbc = new JdbcTemplate(OccupancyTestDatabase.DATA);
   }
 
   static ReadDashboard reader(Instant at, RoleCode role) {
@@ -131,6 +112,34 @@ class OccupancyReconciliationIT {
     assertThat(reader(SWITCH, RoleCode.HOUSING_MANAGER).read(null, null).buildings())
         .extracting(ReadDashboard.Building::building)
         .containsExactly("A", "B");
+  }
+
+  @Test
+  @Tag("AC-S1-F05-001-08")
+  @Tag("AC-S1-F05-001-09")
+  @Tag("BR-RM-40")
+  @Tag("BR-RM-56")
+  void fullEmptyFutureAndUnknownBuildingTotalsStayDistinct() {
+    var dashboard = reader(SWITCH, RoleCode.HOUSING_MANAGER);
+    var empty = dashboard.read("A", "UnderMaintenance").rooms().getFirst();
+    assertThat(empty.reserved()).isZero();
+    assertThat(empty.freeCapacity()).isEqualTo(2);
+    assertThat(empty.allocatableNow()).isFalse();
+    var full = dashboard.read("B", "Available").rooms().getFirst();
+    assertThat(full.reserved()).isEqualTo(2);
+    assertThat(full.physical()).isOne();
+    assertThat(full.freeCapacity()).isZero();
+    var unknown = dashboard.read("B", null).buildings().getFirst();
+    assertThat(unknown.totalBeds()).isEqualTo(5L);
+    assertThat(unknown.reserved()).isNull();
+    assertThat(unknown.freeCapacity()).isNull();
+    assertThat(
+            reader(Instant.parse("2026-12-01T00:00:00Z"), RoleCode.HOUSING_MANAGER)
+                .read("A", "Available")
+                .rooms()
+                .getFirst()
+                .reserved())
+        .isEqualTo(3);
   }
 
   private String fixtureFingerprint() {
