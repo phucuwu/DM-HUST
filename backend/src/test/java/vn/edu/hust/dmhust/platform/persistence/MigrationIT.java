@@ -12,9 +12,13 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import liquibase.Contexts;
 import liquibase.LabelExpression;
 import liquibase.Liquibase;
+import liquibase.Scope;
+import liquibase.SingletonScopeManager;
 import liquibase.database.jvm.JdbcConnection;
 import liquibase.resource.ClassLoaderResourceAccessor;
 import org.junit.jupiter.api.Tag;
@@ -108,15 +112,22 @@ class MigrationIT {
    * try to create Liquibase's lock table, so one of them may fail with a duplicate-key error. What
    * the spec requires still holds: no changeset is applied twice, and the failed instance starts
    * normally when it is retried.
+   *
+   * <p>Each instance runs on its own new thread with its own Liquibase scope manager, as two
+   * separate processes would. By default Liquibase keeps one scope stack per JVM, inherited by
+   * every thread; two in-process starts then interleave their scopes ("Cannot end scope ... when
+   * currently at scope ..."), and the corrupted stack makes every later Liquibase run in the JVM
+   * report a circular {@code includeAll}. Seen on CI only, where the timing exposed it.
    */
   @Test
   @Tag("AC-S1-F01-007-01")
   void twoInstancesStartingTogetherNeverApplyAChangesetTwice() throws Exception {
     String db = SharedPostgres.freshDatabase();
+    ExecutorService instances = Executors.newFixedThreadPool(2);
     CompletableFuture<ConfigurableApplicationContext> a =
-        CompletableFuture.supplyAsync(() -> AppRunner.start(db, "test"));
+        CompletableFuture.supplyAsync(() -> startAsSeparateInstance(db), instances);
     CompletableFuture<ConfigurableApplicationContext> b =
-        CompletableFuture.supplyAsync(() -> AppRunner.start(db, "test"));
+        CompletableFuture.supplyAsync(() -> startAsSeparateInstance(db), instances);
     List<ConfigurableApplicationContext> started = new ArrayList<>();
     int failed = 0;
     for (CompletableFuture<ConfigurableApplicationContext> f : List.of(a, b)) {
@@ -141,9 +152,16 @@ class MigrationIT {
       }
     } finally {
       started.forEach(ConfigurableApplicationContext::close);
+      instances.shutdown();
     }
     assertThat(query(db, "SELECT id FROM databasechangelog WHERE id = '" + FIXTURE_CHANGESET + "'"))
         .hasSize(1);
+  }
+
+  /** Starts the service on the current thread with a Liquibase scope stack of its own. */
+  private static ConfigurableApplicationContext startAsSeparateInstance(String db) {
+    Scope.setScopeManager(new SingletonScopeManager());
+    return AppRunner.start(db, "test");
   }
 
   @Test
