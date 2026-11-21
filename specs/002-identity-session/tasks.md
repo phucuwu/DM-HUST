@@ -86,11 +86,13 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
 
 ### Tests first
 
-- [ ] T009 [P] Write ArchUnit rules in `backend/src/test/java/vn/edu/hust/dmhust/architecture/IdentityStudentBoundaryTest.java`:
+- [X] T009 [P] Write ArchUnit rules in `backend/src/test/java/vn/edu/hust/dmhust/architecture/IdentityStudentBoundaryTest.java`:
   - no class in `..modules.identity..` depends on `..modules.student..`;
   - `..modules.student..` uses identity only through `..modules.identity.api..`;
   - `..identity.domain..` and `..student.domain..` have no Spring, JPA or servlet imports;
   - each rule is proven against a violating fixture class in the same test source.
+
+> **T009 (2026-11-21).** `IdentityStudentBoundaryTest` (7 tests). The fixtures live in `vn.edu.hust.boundaryfixture` (test sources, outside the scanned package) rather than in the test class, so the S1-F01 fixture assertions in `archfixture` stay exact. Each rule passes on production and fails on its fixture, which also holds an allowed counterpart. The first draft of the student rule used `should().A().andShould().B()`, which for `noClasses()` forbids B on its own and flagged every class; the test caught it, and the rule now uses one combined predicate (inside `identity..` and outside `identity.api..`).
 - [X] T010 [P] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/IdentitySchemaIT.java` (Testcontainers PostgreSQL). Each method inserts directly through JDBC and asserts the constraint violation:
   - `lower(login_email)` unique over all rows, Inactive included [AC-S1-F02-006-04, AC-S1-F02-010-02; BR-AUTH-143–146];
   - composite FKs refuse a staff role on a STUDENT account and STUDENT on a STAFF account [AC-S1-F02-006-01; BR-AUTH-53, 55, 60, 61];
