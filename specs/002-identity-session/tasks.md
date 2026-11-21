@@ -477,22 +477,29 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
 
 ### Tests for User Story 1 ⚠️
 
-- [ ] T071 [P] [US1] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/BootstrapIT.java`:
+- [X] T071 [P] [US1] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/BootstrapIT.java`:
   - an empty DB with email, password and full name gives exactly one Active STAFF account with SYSTEM_ADMINISTRATOR, `must_change_password=true`, the `INITIAL_ADMIN` marker, a `BOOTSTRAP_COMPLETED` audit row and no session [AC-S1-F02-001-01, 001-07; BR-AUTH-83, 85, 86];
   - a restart, with the same or another email, changes nothing and adds a `BOOTSTRAP_REJECTED` row that survives the rollback [AC-S1-F02-001-02; BR-AUTH-85, 86];
   - an email already used by a registered student is rejected, no role is added, and bootstrap stays incomplete [AC-S1-F02-001-06; BR-AUTH-86, 146, 61];
   - a missing or policy-breaking `DMS_BOOTSTRAP_ADMIN_PASSWORD` creates no administrator, and the log line has no value [AC-S1-F02-001-07].
-- [ ] T072 [P] [US1] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/BootstrapConcurrencyIT.java`: two bootstrap runs start together through a latch against an empty DB; exactly one administrator and one marker result. Tags: AC-S1-F02-001-03; BR-AUTH-85.
-- [ ] T073 [P] [US1] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/NoAdministratorBackdoorTest.java`: the generated OpenAPI and the mapped handler methods contain no operation that creates or promotes an administrator; with the variables unset on an empty DB, no account exists after startup; no default email or password appears in any profile file. Tags: AC-S1-F02-001-05; BR-AUTH-85.
+- [X] T072 [P] [US1] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/BootstrapConcurrencyIT.java`: two bootstrap runs start together through a latch against an empty DB; exactly one administrator and one marker result. Tags: AC-S1-F02-001-03; BR-AUTH-85.
+- [X] T073 [P] [US1] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/NoAdministratorBackdoorTest.java`: the generated OpenAPI and the mapped handler methods contain no operation that creates or promotes an administrator; with the variables unset on an empty DB, no account exists after startup; no default email or password appears in any profile file. Tags: AC-S1-F02-001-05; BR-AUTH-85.
 
 ### Implementation for User Story 1
 
-- [ ] T074 [US1] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/BootstrapAdministrator.java` and its startup runner `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/config/BootstrapRunner.java` (research B8, ERD1 §11):
+- [X] T074 [US1] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/BootstrapAdministrator.java` and its startup runner `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/config/BootstrapRunner.java` (research B8, ERD1 §11):
   - skip if the marker exists, after auditing the REJECTED attempt when the variables are set;
   - validate the policy;
   - in one transaction, insert the account and role, then the marker, then the audit row;
   - on a key conflict, roll back and write `BOOTSTRAP_REJECTED` in a new transaction afterwards (FND-39).
   - Marker: `// TRACE: US-S1-F02-001 AC-S1-F02-001-01 AC-S1-F02-001-02 AC-S1-F02-001-03 BR-AUTH-83 BR-AUTH-85 BR-AUTH-86`.
+
+> **T071 to T074 (2026-11-21).** `BootstrapIT` (5: each starts the real service on a fresh database with the operator's variables), `BootstrapConcurrencyIT` (1: 10 runs, alternating same and different emails), `NoAdministratorBackdoorTest` (2).
+>
+> - `BootstrapAdministrator` runs inside `AuditedOperations` (S1-F01): a declared rejection (already complete, email taken) or a unique-key loss rolls back, then `BOOTSTRAP_REJECTED` is written in a new transaction with a reason that carries no email, name or password. Success writes `BOOTSTRAP_COMPLETED` (actor `BOOTSTRAP`) in the same transaction as the account, role and marker.
+> - Invalid settings (bad email, missing full name, missing or policy-breaking password) create nothing and are only logged, naming the variable and the policy violation, never a value (`BootstrapIT` captures the output). `[ENG]` They are not audited: nothing was attempted against the database.
+> - `DMS_BOOTSTRAP_ADMIN_FULL_NAME` is required, as research B8 decided from A-3; B8 still asks the BA to confirm it.
+> - `BootstrapRunner` is an `ApplicationRunner` reading the three variables with no default; with the email unset it does nothing.
 
 ---
 
