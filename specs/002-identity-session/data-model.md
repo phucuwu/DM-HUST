@@ -45,9 +45,9 @@ PK (`account_id`, `role_code`). Composite FKs on (`account_id`, `classification`
 
 No `version` column. Index on `account_id` where `revoked_at IS NULL`. All updates are conditional single-statement updates (research SD-04, B11).
 
-### refresh_token (identity) — PROVISIONAL until SD-03
+### refresh_token (identity) — SD-03 approved
 
-`id`, `session_id` FK, `token_hash` char(64) UNIQUE, `issued_at`, `rotated_at`, `revoked_at`. No `version`. Its changeset is not written until SD-03 is approved.
+`id`, `session_id` FK, `token_hash` char(64) UNIQUE, `issued_at`, `rotated_at`, `revoked_at`. No `version`. Mandatory: the access JWT lives 10 minutes, so sessions depend on it.
 
 ### system_bootstrap (identity)
 
@@ -61,7 +61,8 @@ Single row `INITIAL_ADMIN`: `bootstrap_key` PK, `account_id` FK, `completed_at`.
 | `student_id` | varchar(20) | NOT NULL; partial unique where `profile_status IN ('PENDING','APPROVED')`; immutable once APPROVED |
 | `full_name` | varchar(200) | NOT NULL |
 | `full_name_search` | varchar(200) | derived: lower case, diacritics removed |
-| `phone`, `faculty`, `academic_program` | varchar | optional |
+| `phone` | varchar(20) | optional (A-5: codes and numbers 20) |
+| `faculty`, `academic_program` | varchar(200) | optional (A-5: names 200) |
 | `enrollment_status` | varchar | NULL or `STUDYING`, `ON_LEAVE`, `GRADUATED`, `WITHDRAWN` (A-4) |
 | `gender` | varchar | NULL or `MALE`, `FEMALE`, `OTHER` (A-4) |
 | `profile_status` | varchar | `PENDING`, `APPROVED`, `REJECTED` |

@@ -41,6 +41,8 @@ The routes, codes and shapes are in [contracts/identity-api.yaml](contracts/iden
 
 Time-based checks (30-minute expiry, 15-minute lock) are proven in the automated suite with the injectable clock, not by waiting.
 
+**SC-001.** Time steps 4–6 (register, sign in, submit a complete profile) by hand. The target is under 3 minutes; record the measured time.
+
 ## Evidence to keep
 
 - JUnit XML and the CI run URL with commit SHA (S1-F01 AC-S1-F01-001-06).

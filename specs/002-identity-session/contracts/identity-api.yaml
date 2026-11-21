@@ -323,7 +323,7 @@ paths:
                         type: object
                         properties:
                           temporaryPassword: {type: string, minLength: 16, maxLength: 16}
-        '403': {description: FORBIDDEN}
+        '403': {description: FORBIDDEN (caller is not a System Administrator, or targets its own account)}
         '404': {description: Account not found}
 components:
   parameters:

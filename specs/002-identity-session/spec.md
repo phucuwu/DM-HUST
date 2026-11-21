@@ -113,7 +113,7 @@ Conceptual notation is not a physical schema. A crow's-foot "UK" or an entity bo
 | 5 | Role-assignment history and revocation | N-05 keeps `assigned_at` and `revoked_at` but has no uniqueness rule. | Two live N-05 rows for one role, or a query that forgets `revoked_at IS NULL` and keeps a revoked role effective. | `account_role` primary key (`account_id`, `role_code`); revocation deletes the row; history only in `audit_event` (BR-AUTH-35) | **FND-44 (P3).** No Sprint 1 path changes roles (AC-S1-F02-004-03). |
 | 6 | Role-permission map and revocation | E-01, E-02 make permissions runtime data with no revocation time on N-04. | A revoked role stays usable while a credential that carries it as a claim is still valid. | No PERMISSION tables; map in code (ERD1 §9) | **FND-45 (P2).** DMS records are the only authority for roles (AC-S1-F02-005-01, 006-01); claim content is SD-03. |
 | 7 | Session identity | E-03 to N-06 gives a per-session row; N-01 `auth_version` allows a global revoke counter. | Logout by bumping `auth_version` ends **all** sessions (against BR-AUTH-23); logout by expiry alone does not take effect until expiry (against BR-AUTH-12, 14). | `dms_session` per session, checked on every request | **Pass**, provided every request is checked server-side (AC-S1-F02-003-09). |
-| 8 | Refresh token | E-10 to N-07 is drawn as if decided. | Adopting N-07 because it is drawn fixes a lifecycle the owner deferred. | `refresh_token` (DEC Q-03; owner sign-off UNVERIFIED, FND-24) | **PROVISIONAL** until SD-03. AC-S1-F02-003-05 is `blocked`. |
+| 8 | Refresh token | E-10 to N-07 is drawn as if decided. | Adopting N-07 because it is drawn fixes a lifecycle the owner deferred. | `refresh_token` (DEC Q-03; SD-03 approved 2026-11-21, which closes FND-24) | **Approved** (SD-03); mandatory, because the access JWT lives 10 minutes. AC-S1-F02-003-05 is `blocked` only by FND-38 (C6). |
 | 9 | Actorless bootstrap and anonymous registration audit | E-07 is zero-or-one at USER_ACCOUNT (AUDIT R-01). No bootstrap marker (FND-10). | A NOT NULL actor forces a fake self-reference for bootstrap; a registration has no signed-in actor either. | `system_bootstrap`; `audit_event.actor_type` BOOTSTRAP, SEED, SYSTEM, USER with a CHECK (FND-32) | **ERD1 passes on paper.** AC-S1-F02-001-01, 009-01. |
 | 10 | Import-error retention | E-11 to N-10; N-09 has no "errors expired" state (FND-11). | Import History cannot say whether errors expired or never existed (BR-AUTH-137). | Not in ERD1 | **Out of Sprint 1; fate open (BQ-34).** AC-S1-F02-007-03. |
 | 11 | Atomic last-administrator protection | Not expressible in any ERD. | Two administrators deactivate each other at the same moment and both commit (BR-AUTH-67). | ERD1 §11 lock order; READ COMMITTED; fresh count | **Design text only** (FND-31). AC-S1-F02-008-02. |
@@ -125,7 +125,7 @@ Conceptual notation is not a physical schema. A crow's-foot "UK" or an entity bo
 
 **Update 2026-11-21: SD-03 to SD-06 are APPROVED by the owner (DEC §2.6), as written in [research.md](research.md) Part A; SD-06 also by the frontend lead.** SD-01 and SD-02 remain open for Sprint 2. Original text: DEC §3–§4.1 held BA-delegated proposals, binding only once the owner approved them.
 
-| ID | Decision needed | Proposal on file (not approved) | Blocks |
+| ID | Decision | Proposal on file (SD-03 to SD-06 approved 2026-11-21; SD-01, SD-02 open) | Blocks |
 | --- | --- | --- | --- |
 | SD-01 | Google callback route and response mode; `state`, `nonce`, PKCE | DEC §4.1 "Sign-in" | Google sign-in and linking (Sprint 2); AC-S1-F02-002-14 |
 | SD-02 | Post-login redirect policy for the Google flow | DEC §4.1 | AC-S1-F02-002-19 (Sprint 2) |
@@ -330,7 +330,7 @@ A user changes their own password, and a System Administrator can give a user wh
 
 ##### AC-S1-F02-012-05 (security · DECISION)
 
-**Given** an account that is not a System Administrator, **When** it calls the reset operation for any account, **Then** 403. No operation lets anyone read an existing password. (DEC BQ-27c)
+**Given** an account that is not a System Administrator, **When** it calls the reset operation for any account, **Then** 403. **And given** a System Administrator, **When** it targets its own account, **Then** 403 and nothing changes; administrators change their own password through the normal change (AC-S1-F02-012-01). No operation lets anyone read an existing password. (DEC BQ-27c)
 
 ##### AC-S1-F02-012-06 (deferred)
 
@@ -350,7 +350,7 @@ After registering, a student fills in their profile. A Housing Manager checks it
 
 ##### AC-S1-F02-013-01 (security · DECISION)
 
-**Given** a signed-in student whose profile is not submitted, PENDING or REJECTED, **When** they call anything other than viewing, editing or submitting their own profile, changing their password or logging out, **Then** 403. (DEC BQ-29c)
+**Given** a signed-in student whose profile is not submitted, PENDING or REJECTED, **When** they call anything other than reading their own account summary (`GET /api/me`), obtaining a CSRF token, viewing, editing or submitting their own profile, changing their password or logging out, **Then** 403 `PROFILE_NOT_APPROVED`. The account summary and the CSRF token are technical necessities of the allowed actions, not extra permissions. (DEC BQ-29c)
 
 ##### AC-S1-F02-013-02 (positive · DECISION)
 
@@ -511,7 +511,7 @@ A technical operator sets environment variables before the first start, and DMS 
 
 ##### AC-S1-F02-001-07 (security · DECISION)
 
-**Given** an empty database, `DMS_BOOTSTRAP_ADMIN_EMAIL` and `DMS_BOOTSTRAP_ADMIN_PASSWORD`, **When** bootstrap runs, **Then** the initial administrator's password is that value, stored only as a hash, and must be changed at first sign-in (AC-S1-F02-011-07). **When** the password variable is missing or breaks the policy of AC-S1-F02-010-03, **Then** no administrator is created and the reason is logged without the value. (DEC BQ-33)
+**Given** an empty database, `DMS_BOOTSTRAP_ADMIN_EMAIL`, `DMS_BOOTSTRAP_ADMIN_PASSWORD` and `DMS_BOOTSTRAP_ADMIN_FULL_NAME`, **When** bootstrap runs, **Then** the initial administrator's password is that value, stored only as a hash, and must be changed at first sign-in (AC-S1-F02-011-07), and the account carries that full name. **When** the password variable is missing or breaks the policy of AC-S1-F02-010-03, or the full name is missing, **Then** no administrator is created and the reason is logged without the password value. (DEC BQ-33; the full name follows from BQ-22c, staff accounts carry their full name, and is to be confirmed at AC approval)
 
 ---
 
@@ -737,7 +737,7 @@ No local password of any kind. *Superseded:* the owner chose email and password 
 
 ##### AC-S1-F02-002-18 (security · DECISION)
 
-**Given** a Google ID token or Google access token, or any token not issued by DMS, **When** it is presented to any `/api` route as the request credential, **Then** the response is 401. Only a DMS-issued credential authenticates API requests. (APISPEC §8.1 step 6, TD-021)
+**Given** a Google ID token or Google access token, or any token not issued by DMS, **When** it is presented to any `/api` route as the request credential, **Then** the response is 401. Only a DMS-issued credential authenticates API requests. (APISPEC §8.1 step 6, TD-021) *Note:* this AC is built in Sprint 1 (tasks T013, T077) although its story is Sprint 2; it stays here because published IDs are immutable.
 
 ##### AC-S1-F02-002-19 (security · DECISION, **deferred**)
 
@@ -804,7 +804,7 @@ Wrong-binding correction at check-in. *Superseded:* BQ-29g drops the check-in id
 - **Email with surrounding spaces or different case** at registration and sign-in: trimmed and compared case-insensitively (AC-S1-F02-010-02, 011-01).
 - **Lock expiry exactly at 15:00**: the plan fixes whether the boundary instant is locked; tests use ±1 second (AC-S1-F02-011-04).
 - **Password change while a refresh is in flight**: the other session must stay revoked (SD-03, FND-38).
-- **Administrator resets their own password**: allowed only through the normal change; the reset operation targets other accounts (plan to confirm).
+- **Administrator resets their own password**: refused with 403; the normal change applies (AC-S1-F02-012-05).
 - **A student edits a PENDING profile** while a Housing Manager reviews it: stale approval refused (AC-S1-F02-013-09).
 - **Rejected profile with a Student ID another student then claims**: allowed, because a REJECTED profile reserves nothing (AC-S1-F02-013-03).
 - **Background polling only**: the session expires at 30 minutes (AC-S1-F02-003-02).
@@ -867,7 +867,7 @@ Wrong-binding correction at check-in. *Superseded:* BQ-29g drops the check-in id
 - **Student profile**: Student ID, full name, optional contact and academic fields, approval state (PENDING, APPROVED, REJECTED; absent = not submitted), reviewer, review time, rejection reason.
 - **Role and role assignment**: six fixed roles (AUTH §1.4). An assignment links an account to a role compatible with its classification.
 - **DMS session**: one per sign-in, with its last meaningful activity time and revocation state; the server-side authority checked on every request.
-- **Refresh credential**: **PROVISIONAL** until SD-03 (FND-24).
+- **Refresh credential**: opaque, stored hashed, bound to one session, rotated on every use (SD-03, approved).
 - **Linked Google identity** (Sprint 2): (`iss`, `sub`), unique; one per account; never removed.
 - **Bootstrap marker**: records that initial administrator provisioning completed.
 - **Audit event**: actor type, optional actor account, target, outcome, reason, old and new values, time.
@@ -930,7 +930,23 @@ Out of scope for S1-F02 in Sprint 1:
 | D-9 | ~~Confirm the BQ-20 reversal~~ **Answered (BQ-25, owner).** | — | — |
 | D-10 | ~~BQ-31 to BQ-35~~ **Answered (round 7).** | — | — |
 | D-11 | ~~Approve constitution 2.0.0~~ **Accepted by the owner 2026-11-21**; formal PR approval when the code is complete | — | Owner |
-| D-12 | Revise Auth v0.3 for BQ-25 to BQ-35, so the `disputed` BRs can be confirmed, revised or retired | Every AC citing a disputed BR | BA |
+| D-12 | Revise Auth v0.3 for BQ-25 to BQ-35, so the `disputed` BRs can be confirmed, revised or retired. **Does not block any Sprint 1 S1-F02 AC:** none of them cites a disputed BR (checked 2026-11-21). | Every AC citing a disputed BR | BA |
+
+### Items to confirm when approving the ACs (D-1)
+
+These AC details are team proposals (DEC §4.10 and research), not BA or owner decisions. Confirm or change each one when recording the AC's `approval_ref`:
+
+| AC | Proposal |
+| --- | --- |
+| AC-S1-F02-010-09 | Registration opens no session; the person signs in afterwards |
+| AC-S1-F02-010-11 | Registration limit of 10 per source address per hour, configurable |
+| AC-S1-F02-011-08 | A locked account gets the same generic answer as a wrong password |
+| AC-S1-F02-012-04 | An administrator reset revokes every session of the target |
+| AC-S1-F02-012-05 | An administrator cannot reset their own password |
+| AC-S1-F02-013-03 | A Student ID is reserved by PENDING and APPROVED profiles only |
+| AC-S1-F02-013-05 | Approval takes effect on the student's next request, without signing in again |
+| AC-S1-F02-013-09 | An approval based on a stale profile version is refused |
+| AC-S1-F02-001-07 | `DMS_BOOTSTRAP_ADMIN_FULL_NAME` is required |
 
 ## Open items (not solved here)
 

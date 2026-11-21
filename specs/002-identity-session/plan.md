@@ -50,7 +50,7 @@ All versions come from the Spring Boot 3.5 BOM. API details marked UNVERIFIED in
 
 **Project Type**: Web service (REST JSON API) within the backend modular monolith.
 
-**Performance Goals**: sign-in under 500 ms p95, including one Argon2id verification; other identity endpoints under 200 ms p95; on developer hardware at 20 concurrent users. Dormitory scale is at most about 20,000 accounts and 1,000 live sessions. These are planning targets, not BA requirements.
+**Performance Goals**: sign-in under 500 ms p95, including one Argon2id verification; `GET /api/me` and profile submission under 200 ms p95 (both measured by task T091); on developer hardware at 20 concurrent users. Dormitory scale is at most about 20,000 accounts and 1,000 live sessions. These are planning targets, not BA requirements.
 
 **Constraints**:
 
@@ -75,8 +75,8 @@ Constitution: **2.0.1** (2.0.0 accepted by the owner on 2026-11-21, DEC §2.6; t
 | G1 Source inventory and conflicts | **PASS** | `00-source-inventory.md`; `01-ba-decisions.md` rounds 1–7; CF-21 resolved |
 | G2 Design gate | **PASS for planning; BLOCKED for implementation** | `04-design-gate.md` S1-F02: BLOCKED for identity and session schema and sign-in code. FND-37, FND-38 (P1) and ERD1 revisions 2.1 to 3 await human review (C6). |
 | G3 Registry validates | **PASS** | `trace.py --source-prefix backend/docs/ validate` passed on 2026-11-21 (commit `556dc87`) |
-| G4 ACs `ready` with `approval_ref` | **BLOCKED** | No AC is `ready`. Spec decisions D-1, D-4 and D-12 are open; D-3 and D-11 answered (DEC §2.6). |
-| G5 Plan, checklist, tasks, analyze | **PARTIAL** | Plan, checklist and `tasks.md` (96 tasks) exist; the `/speckit.analyze` report is not yet produced |
+| G4 ACs `ready` with `approval_ref` | **BLOCKED** | No AC is `ready`. Spec decisions D-1 and D-4 are open; D-3 and D-11 answered (DEC §2.6). D-12 is open but blocks no Sprint 1 S1-F02 AC. |
+| G5 Plan, checklist, tasks, analyze | **PARTIAL** | Plan, checklist, `tasks.md` (96 tasks) and the analysis report (`analysis.md`, all findings resolved or justified) exist; G5 PASS pending human acceptance |
 | G6 Schema re-check before the first changeset | **BLOCKED** | ERD1 revision 3 identity tables are not human-reviewed (C6) |
 | G7 Build and tests green | **NOT TESTED** | No code; S1-F01 not implemented |
 | G8 Strict trace evidence | **NOT TESTED** | No tests or JUnit XML |
@@ -89,7 +89,7 @@ Constitution: **2.0.1** (2.0.0 accepted by the owner on 2026-11-21, DEC §2.6; t
 | I Provenance | Every design choice is labelled `[ENG]`, `[DELEGATED]` or `[PROPOSAL→OWNER]` in research.md; no BR is invented | PASS |
 | II Diagram skepticism | Uses ERD1 revision 3, not the legacy PNGs; D-03 walked in the spec | PASS |
 | III Security (1.0.0 text) | 1.0.0 said "There MUST be no local password … endpoint". | **RESOLVED**: amendment 2.0.0 accepted by the owner (DEC §2.6) |
-| III Security (2.0.0 draft text) | Password hashing, lockout, identical responses, no roles from claims, session revocation, no backdoor, bootstrap and seeds | PASS against the draft |
+| III Security (2.0.1 text) | Password hashing, lockout, identical responses, no roles from claims, session revocation, no backdoor, bootstrap and seeds | PASS |
 | IV Modular monolith | `identity` and `student` modules; `student → identity.api`; SPI for the approval gate; no `platform` → module import; ArchUnit rules | PASS |
 | V Data integrity | Liquibase only; DB constraints for email, classification, Student-ID reservation; lock order `role` → `user_account` → `student`; READ COMMITTED; concurrency tests named | PASS (design) |
 | VI HTTP | `/api` without version; envelope per APISPEC §4; statuses per APISPEC §5 plus 429 | PASS: 429 approved by the owner and the frontend lead (SD-06, DEC §2.6) |
@@ -183,4 +183,5 @@ Source: `ask6.md` at the repository root (not committed, like earlier rounds), q
 | --- | --- | --- |
 | (Resolved) Constitution 1.0.0 Principle III forbade password endpoints | The owner replaced Google-only sign-in with email and password (BQ-25). Governance: "If it contradicts a later recorded owner or BA decision, the decision wins and this file MUST be amended." Amendment 2.0.0 is drafted. | Keeping 1.0.0 would mean building against an owner decision. Implementation still waits for the amendment's approval. |
 | (Approved, SD-06) HTTP 429 is not in APISPEC §5 (Constitution VI) | A rate limit on registration is required (BQ-35), and 429 with `Retry-After` is the standard signal | 400 `RATE_LIMITED` misleads clients and proxies about retryability |
+| (Approved, SD-06) 403 `ACCOUNT_NOT_ELIGIBLE` on sign-in, where the caller is not yet authenticated; APISPEC §5 defines 403 for authenticated callers | The frontend must tell "wrong credentials" (401) apart from "correct password, but this account may not sign in" without revealing existence before the password is proven | Returning 401 for both would hide a real, actionable state from the legitimate owner |
 | (Approved, SD-04) DEC §4.1 throttled activity touch replaced by an unthrottled touch | A once-a-minute throttle can end a session up to 59 seconds early, breaking BR-AUTH-16 and AC-S1-F02-003-01 | One extra indexed single-row update per request is negligible at this scale |
