@@ -11,6 +11,7 @@ import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vn.edu.hust.dmhust.modules.identity.domain.AccountRules;
 import vn.edu.hust.dmhust.modules.identity.domain.Classification;
 import vn.edu.hust.dmhust.modules.identity.domain.LoginEmail;
 import vn.edu.hust.dmhust.modules.identity.domain.PasswordPolicy;
@@ -74,6 +75,7 @@ public class RegisterStudent {
     String email = LoginEmail.trimmed(rawEmail);
     validate(email, password);
 
+    AccountRules.requireRolesForCreation(Classification.STUDENT, List.of(RoleCode.STUDENT));
     Instant now = clock.instant();
     UUID id = UUID.randomUUID();
     UserAccountEntity account;

@@ -2,6 +2,7 @@ package vn.edu.hust.dmhust.modules.identity.application;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -10,6 +11,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
+import vn.edu.hust.dmhust.modules.identity.domain.AccountRules;
+import vn.edu.hust.dmhust.modules.identity.domain.Classification;
 import vn.edu.hust.dmhust.modules.identity.domain.LoginEmail;
 import vn.edu.hust.dmhust.modules.identity.domain.PasswordPolicy;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
@@ -135,6 +138,8 @@ public class BootstrapAdministrator {
     if (accounts.findByLoginEmail(email).isPresent()) {
       throw new Rejected("the email is already used by an account");
     }
+    AccountRules.requireRolesForCreation(
+        Classification.STAFF, List.of(RoleCode.SYSTEM_ADMINISTRATOR));
     Instant now = clock.instant();
     UUID id = UUID.randomUUID();
     accounts.saveAndFlush(UserAccountEntity.newStaff(id, email, fullName, hash, true, now, null));

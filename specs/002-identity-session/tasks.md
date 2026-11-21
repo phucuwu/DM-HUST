@@ -546,7 +546,7 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
 
 ### Tests for User Story 6 ⚠️
 
-- [ ] T079 [P] [US6] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/AccountInvariantsIT.java`:
+- [X] T079 [P] [US6] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/AccountInvariantsIT.java`:
   - registration, seed and fixture paths cannot give a STUDENT a staff role or a STAFF the STUDENT role, in the application and the database [AC-S1-F02-006-01; BR-AUTH-53, 55, 60, 61];
   - assigning the same role twice leaves one row [AC-S1-F02-006-02; BR-AUTH-51];
   - any attempt to change the classification gets an error and nothing changes [AC-S1-F02-006-03; BR-AUTH-58, 59];
@@ -555,7 +555,12 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
 
 ### Implementation for User Story 6
 
-- [ ] T080 [US6] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/domain/AccountRules.java`: classification immutability, which **rejects** (never silently ignores) a change; role and classification compatibility; at least one role at creation. Call it from `RegisterStudent`, `BootstrapAdministrator` and the seed runner (T088).
+- [X] T080 [US6] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/domain/AccountRules.java`: classification immutability, which **rejects** (never silently ignores) a change; role and classification compatibility; at least one role at creation. Call it from `RegisterStudent`, `BootstrapAdministrator` and the seed runner (T088).
+
+> **T079, T080 (2026-11-21).** `AccountInvariantsIT` (5). The seed path is checked with US4 (T088).
+>
+> - `AccountRules` (domain): role/classification compatibility, at least one role at creation, and classification immutability as an error. `RegisterStudent` and `BootstrapAdministrator` call it before writing.
+> - The database already refuses the same cases: a staff role on a Student (or the reverse) violates `fk_account_role_account` or `fk_account_role_role`; a duplicate role violates `pk_account_role`; changing a classification violates the composite keys that `account_role` and `student` hold on it. No code path changes a classification (`UserAccountEntity` has no setter; the column is `updatable = false`).
 
 ---
 
