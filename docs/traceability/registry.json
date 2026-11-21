@@ -11435,6 +11435,26 @@
         "AC-S1-F01-003-03"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-003-25",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/web/StatusMappingIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.web.StatusMappingIT",
+      "method": "anInvalidMethodParameterIsAValidationFailure",
+      "ac_ids": [
+        "AC-S1-F01-003-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-003-26",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/web/StatusMappingIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.web.StatusMappingIT",
+      "method": "aBrokenReturnValueContractIsAServerError",
+      "ac_ids": [
+        "AC-S1-F01-003-03"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [

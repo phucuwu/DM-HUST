@@ -117,6 +117,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
       HttpHeaders headers,
       HttpStatusCode status,
       WebRequest request) {
+    // A controller that breaks its own return-value constraint is a server bug, not bad input.
+    if (ex.isForReturnValue()) {
+      LOG.error(
+          "Controller return-value validation failed on {}", request.getDescription(false), ex);
+      return standard(HttpStatus.INTERNAL_SERVER_ERROR);
+    }
     List<ApiError.FieldError> details = new ArrayList<>();
     ex.getParameterValidationResults()
         .forEach(result -> {
