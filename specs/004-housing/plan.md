@@ -53,7 +53,7 @@ Rent scheduling, reassignment, allocation, check-in and checkout stay Sprint 2.
 
 **Scale/Scope**:
 
-- 9 stories and 54 ACs (47 `ready`, 7 `deferred`).
+- 9 stories and 60 ACs (47 `ready`, 6 `draft` from the analysis remediation, 7 `deferred`); 73 tasks.
 - 13 mutation routes.
 - 4 changesets.
 - 2 modules.
@@ -72,7 +72,7 @@ Constitution 2.0.1.
 | G2 Design gate | **PASS (OPEN)** | `04-design-gate.md` S1-F04: FND-28 and FND-29 closed by the PO (S4-2); no open P0 or P1 |
 | G3 Registry validates | **PASS** | `trace.py validate --source-prefix backend/docs/` on 2026-11-21 |
 | G4 ACs `ready` with `approval_ref` | **PASS** | 47 Sprint 1 ACs (S4-1, S4-7, S4-8, S4-9) |
-| G5 Plan, checklist, tasks, analyze | **IN PROGRESS** | Plan and checklist exist; `tasks.md` and the analyze report are still missing |
+| G5 Plan, checklist, tasks, analyze | **PASS pending human acceptance** | Plan, checklist, `tasks.md` (73 tasks) and [analysis.md](analysis.md) exist; every finding is fixed in the artifacts. Six new ACs await approval (spec checklist item 9). |
 | G6 Schema re-check before each changeset | **NOT YET** | A gate entry per changeset of [data-model.md §1](data-model.md), citing ERD1 revision 3.1 |
 | G7 Build and tests green | **NOT TESTED** | No code |
 | G8 Strict trace evidence | **NOT TESTED** | — |
@@ -122,7 +122,7 @@ specs/004-housing/
 ```text
 backend/src/main/java/vn/edu/hust/dmhust/modules/
 ├── housing/
-│   ├── api/                      # RoomReservationProbe (SPI), HousingQueries for S1-F05
+│   ├── api/                      # RoomReservationProbe (SPI); read APIs come with S1-F05
 │   ├── application/              # use cases per process; HousingActor port; repository ports
 │   ├── domain/                   # Building, RoomType, CapacityVersion, RentPrice, Room, TypeAssociation,
 │   │                             # RoomStatus transitions, Floor value object, HousingErrors
@@ -151,7 +151,7 @@ backend/src/test/java/vn/edu/hust/dmhust/architecture/   # + housing must not im
 
 | ID | Needs | From | Effect until available |
 | --- | --- | --- | --- |
-| DEP-1 | Roles as `ROLE_<code>` authorities and the account id as the principal name, on every request | S1-F02 implementation | Tests use test principals; the packaged service answers 401 |
+| DEP-1 | Roles as `ROLE_<code>` authorities and the account id as the principal name, on every request | S1-F02 implementation | Tests use test principals; the packaged service answers 401. The S1-F02 artifacts do not state this yet (analysis H1). It is recorded in the S1-F02 gate row, and task T071 proves it against the real sign-in. |
 | DEP-2 | `user_account` and `student` tables | S1-F02 changesets on the base branch | Housing changesets wait; domain and web-slice tasks proceed |
 | DEP-3 | Platform audit, soft delete, business calendar and envelope | S1-F01 (implemented, branch `feat/s1-f01-platform-foundation`) | None |
 

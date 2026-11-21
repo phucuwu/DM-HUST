@@ -28,7 +28,7 @@ description: "Task list for S1-F04: dormitory room and room-type catalog"
 
 ## Entry gate
 
-- [ ] T001 Confirm in `backend/docs/reviews/sprint1/04-design-gate.md` that S1-F04 is **OPEN**. Run `python tools/traceability/traceability/trace.py validate --source-prefix backend/docs/` and list from `docs/traceability/registry.json` the 47 S1-F04 ACs with status `ready` and a non-null `approval_ref`. Only those may be implemented. Confirm `specs/004-housing/analysis.md` exists (G5). If any check fails, stop and report BLOCKED. Never edit `status` or `approval_ref`.
+- [ ] T001 Confirm in `backend/docs/reviews/sprint1/04-design-gate.md` that S1-F04 is **OPEN**. Run `python tools/traceability/traceability/trace.py validate --source-prefix backend/docs/` and list from `docs/traceability/registry.json` the 47 S1-F04 ACs with status `ready` and a non-null `approval_ref`. Only those may be implemented: the six `draft` ACs added by the analysis (AC-S1-F04-001-07, 001-08, 002-05, 003-04, 006-09, 007-05) are built only once they are `ready`. Confirm `specs/004-housing/analysis.md` exists (G5). If any check fails, stop and report BLOCKED. Never edit `status` or `approval_ref`.
 - [ ] T002 Confirm that S1-F01 is in the base branch: `backend/src/main/java/vn/edu/hust/dmhust/platform/` contains `audit/AuditedOperations.java`, `persistence/softdelete/SoftDeletableEntity.java` and `time/BusinessCalendar.java`, and `./mvnw -B -ntp clean verify` passes from a clean checkout. Record the commit SHA in the PR description.
 - [ ] T003 Check DEP-2: confirm `backend/src/main/resources/db/changelog/db.changelog-master.xml` on the base branch includes S1-F02 changesets creating `user_account(id)` and `student(account_id)`. If not, mark every `[DB]` task BLOCKED, record it in the PR description, and continue only with the tasks without `[DB]`.
 
@@ -59,7 +59,7 @@ description: "Task list for S1-F04: dormitory room and room-type catalog"
   (plan.md §Source Code)
 - [ ] T005 Write the failing ArchUnit rule "classes in `..modules.housing..` must not depend on `..modules.accommodation..`" in `backend/src/test/java/vn/edu/hust/dmhust/architecture/ArchitectureRulesTest.java`. Add a violating fixture class under `backend/src/test/java/vn/edu/hust/archfixture/` that the rule must reject. (research R1, D-4)
 - [ ] T006 [P] Write the failing test `backend/src/test/java/vn/edu/hust/dmhust/platform/web/UnknownFieldRejectionIT.java`. A JSON body with an undeclared field sent to the existing fixture controller (`backend/src/test/java/vn/edu/hust/fixtures/FixtureItemController.java`) returns 400 `VALIDATION_FAILED` with `error.details[0].field` naming the unknown field and `code` `UNKNOWN_FIELD`. Tags: `AC-S1-F04-006-04`, `BR-RM-39`. (research R3 step 2; D-3)
-- [ ] T007 Set `spring.jackson.deserialization.fail-on-unknown-properties: true` in `backend/src/main/resources/application.yml`. Make `backend/src/main/java/vn/edu/hust/dmhust/platform/web/GlobalExceptionHandler.java` map an `UnrecognizedPropertyException` cause to 400 `VALIDATION_FAILED` with a detail `{field: <property path>, code: "UNKNOWN_FIELD"}`. T006 must then pass, and the whole existing S1-F01 suite must stay green.
+- [ ] T007 Set `spring.jackson.deserialization.fail-on-unknown-properties: true` in `backend/src/main/resources/application.yml`. Make `backend/src/main/java/vn/edu/hust/dmhust/platform/web/GlobalExceptionHandler.java` map an `UnrecognizedPropertyException` cause to 400 `VALIDATION_FAILED` with a detail `{field: <property path>, code: "UNKNOWN_FIELD"}`. T006 must then pass, and the whole existing S1-F01 suite must stay green. If S1-F02 tests exist on the base branch, run them too and record any new 400 caused by this setting in the PR description and in `04-design-gate.md` (analysis M4).
 
 **Checkpoint**: `./mvnw verify` green; housing cannot import accommodation.
 
@@ -145,7 +145,7 @@ description: "Task list for S1-F04: dormitory room and room-type catalog"
   - read queries from research R9: current association per room, current rent per type, latest capacity version, "type referenced (current or pending)", "pending incoming association", highest used floor `max(floor::int)`, "building has a non-INACTIVE room", "building has any room".
 
   Verify with `HousingQueriesIT.java` (test path) that each query returns the expected rows for fixture data dated before, on and after a fixed "today". Tags: `AC-S1-F04-004-02`, `AC-S1-F04-005-02`.
-- [ ] T019 [P] [DB] Map `RoomAssignmentEntity` (read-only: no setters used by main code) and `RoomAssignmentReadRepository` in `accommodation/infrastructure/persistence/`.
+- [ ] T019 [P] [DB] Map `RoomAssignmentEntity` (read-only: no setters used by main code) and `RoomAssignmentReadRepository` in `accommodation/infrastructure/persistence/`, and the enum `AssignmentStatus` (`ALLOCATED`, `CHECKED_IN`, `CHECKED_OUT`, `CANCELLED`) in `accommodation/domain/` (analysis L1).
 - [ ] T020 [P] Write the failing `housing/infrastructure/security/SpringSecurityHousingActorTest.java` (test path):
   - a principal with `ROLE_HOUSING_MANAGER` passes `requireHousingManager()`, and its UUID name is returned as the actor id;
   - a principal with `ROLE_HOUSING_MANAGER` plus `ROLE_SYSTEM_ADMINISTRATOR` passes;
@@ -177,7 +177,8 @@ description: "Task list for S1-F04: dormitory room and room-type catalog"
   - reducing to 9 with highest used floor 10 is refused and to 10 is accepted (an integer comparison, so `9 < 10`);
   - deactivation is refused when any room is not Inactive;
   - reactivation leaves the rooms untouched;
-  - deletion is refused when the building has any room.
+  - deletion is refused when the building has any room;
+  - `code` and `address` are trimmed, so `" B1 "` becomes `"B1"` (analysis L2; `AC-S1-F04-001-07` once `ready`).
 
   Tags: `AC-S1-F04-001-01`, `AC-S1-F04-001-02`, `AC-S1-F04-001-03`, `AC-S1-F04-001-04`.
 - [ ] T026 [P] [US1] [DB] `housing/infrastructure/web/BuildingApiIT.java` (test path), against `contracts/housing-api.md` §Buildings, with `housingManager()`:
@@ -185,14 +186,15 @@ description: "Task list for S1-F04: dormitory room and room-type catalog"
   - rooms on floors 9 and 10 inserted by SQL: PATCH `floorCount` 9 gives 409 `FLOOR_COUNT_BELOW_USED_FLOOR`; 10 gives 200 with an audit row (`AC-S1-F04-001-02`);
   - deactivate with a non-Inactive room gives 409 `BUILDING_HAS_ACTIVE_ROOMS`; with all rooms Inactive gives 200 INACTIVE; reactivate gives ACTIVE and the rooms stay INACTIVE (`AC-S1-F04-001-03`);
   - DELETE of a building without rooms gives 204, after which a GET by id through the repository finds nothing, a new building with the same code is accepted, and no route restores the old one; DELETE of a building with a room gives 409 `BUILDING_HAS_ROOMS` (`AC-S1-F04-001-04`);
-  - a stale `version` gives 409 `VERSION_CONFLICT`.
+  - a stale `version` gives 409 `VERSION_CONFLICT`; an omitted field stays unchanged; `"address": null` gives 400 (`AC-S1-F04-001-08`, once `ready`);
+  - a code of 20 characters is accepted and 21 gives 400; an address of 500 is accepted and 501 gives 400; `" b1 "` conflicts with `"B1"` (`AC-S1-F04-001-07`, once `ready`).
 - [ ] T027 [P] [US1] `housing/infrastructure/web/BuildingSecurityTest.java` (test path): each building route, for each of `systemAdministrator()`, `accommodationStaff()`, `financeStaff()`, `maintenanceStaff()` and `student()`, gives 403 and nothing is written (no audit row). Tag: `AC-S1-F04-001-05`.
 
 ### Implementation
 
 - [ ] T028 [US1] Implement `Building` in `housing/domain/Building.java` (creation, edit, `floor_count` rule against the highest used floor, deactivate, reactivate, delete preconditions) so that T025 passes. `// TRACE: US-S1-F04-001 AC-S1-F04-001-01 AC-S1-F04-001-02 AC-S1-F04-001-03 AC-S1-F04-001-04`
 - [ ] T029 [US1] Implement the use cases in `housing/application/` (`CreateBuilding`, `EditBuilding`, `DeactivateBuilding`, `ReactivateBuilding`, `DeleteBuilding`), using the locks and checks of data-model.md §5 (FOR UPDATE on edit, deactivate, reactivate and delete). Each starts with `actor.requireHousingManager()`, records one audit row per success through `AuditRecorder` (`BUILDING_CREATED`, `BUILDING_UPDATED`, `BUILDING_DEACTIVATED`, `BUILDING_REACTIVATED`, `BUILDING_DELETED`, target type `BUILDING`, old and new values), and writes nothing for a no-op (DA-11).
-- [ ] T030 [US1] Implement `BuildingController` and its request and response DTOs (`BuildingCreateRequest`, `BuildingEditRequest` with `version`, `BuildingResponse`) in `housing/infrastructure/web/`, with routes exactly as in `contracts/housing-api.md` §Buildings, so that T026 and T027 pass.
+- [ ] T030 [US1] Implement `BuildingController` and its request and response DTOs (`BuildingCreateRequest`, `BuildingEditRequest` with `version`, `BuildingResponse`) in `housing/infrastructure/web/`, with routes exactly as in `contracts/housing-api.md` §Buildings, so that T026 and T027 pass. After trimming, `code` carries `@Size(max = 20)` and `address` `@Size(max = 500)` (data-model.md §2), so an overlong value gives 400, never a database error (analysis C1). In `BuildingEditRequest`, an omitted field is left unchanged and an explicit `null` gives 400 (contract §Edits).
 
 **Checkpoint**: US1 independently demonstrable with a test principal.
 
@@ -210,14 +212,15 @@ description: "Task list for S1-F04: dormitory room and room-type catalog"
 - [ ] T032 [P] [US2] [DB] `housing/infrastructure/web/CreateRoomTypeApiIT.java` (test path):
   - POST `/api/room-types` with a fixed clock gives 201: one `room_type` ACTIVE row, one `room_type_capacity_version` (`version_number` 1), one `room_type_rent_price` with `effective_from` = the business date, and one `ROOM_TYPE_CREATED` audit row (`AC-S1-F04-002-01`; `BR-RT-02`, `BR-RT-05`, `BR-RT-07`, `BR-RT-10`, `BR-RT-11`, `BR-RT-19`, `BR-RT-21`, `BR-RT-26`);
   - "standard" after an **Inactive** "Standard" gives 409 `ROOM_TYPE_NAME_TAKEN` (`AC-S1-F04-002-02`; `BR-RT-25`);
-  - capacity or rent of 0, -1 or 4.5, or missing, or a missing name, gives 400 and nothing is created (`AC-S1-F04-002-03`; `BR-RT-02`, `BR-RT-11`, `BR-RT-26`).
+  - capacity or rent of 0, -1 or 4.5, or missing, or a missing name, gives 400 and nothing is created (`AC-S1-F04-002-03`; `BR-RT-02`, `BR-RT-11`, `BR-RT-26`);
+  - a name of 200 characters is accepted and 201 gives 400; `" Standard "` is trimmed before the uniqueness check (`AC-S1-F04-002-05`, once `ready`).
 - [ ] T033 [P] [US2] `housing/infrastructure/web/RoomTypeSecurityTest.java` (test path): POST `/api/room-types` by each non-Housing-Manager principal gives 403 with nothing created. Tag: `AC-S1-F04-002-04`. Phases 7–9 extend this class.
 
 ### Implementation
 
 - [ ] T034 [US2] Implement `RoomType`, `CapacityVersion` and `RentPrice` in `housing/domain/`, so that T031 passes.
 - [ ] T035 [US2] Implement `CreateRoomType` in `housing/application/`. In one transaction, with no lock, it inserts the type, version 1 and the rent row dated `BusinessCalendar.today()`, then records `ROOM_TYPE_CREATED`. `// TRACE: US-S1-F04-002 AC-S1-F04-002-01 AC-S1-F04-002-02 AC-S1-F04-002-03 BR-RT-02 BR-RT-05 BR-RT-07 BR-RT-10 BR-RT-11 BR-RT-19 BR-RT-21 BR-RT-25 BR-RT-26`
-- [ ] T036 [US2] Implement `RoomTypeController` POST and the DTOs `RoomTypeCreateRequest` and `RoomTypeResponse` (fields from contracts §Room types) in `housing/infrastructure/web/`, so that T032 and T033 pass.
+- [ ] T036 [US2] Implement `RoomTypeController` POST and the DTOs `RoomTypeCreateRequest` and `RoomTypeResponse` (fields from contracts §Room types) in `housing/infrastructure/web/`, so that T032 and T033 pass. After trimming, `name` carries `@Size(max = 200)` (analysis C1).
 
 ---
 
@@ -237,7 +240,8 @@ description: "Task list for S1-F04: dormitory room and room-type catalog"
   - a body with `bedCapacity`, `capacity`, `monthlyRent` or `rent` gives 400 `FIELD_NOT_EDITABLE`; `bed_capacity` gives 400 `UNKNOWN_FIELD`; nothing is stored (`AC-S1-F04-006-04`; `BR-RM-39`, `BR-RM-47`, `BR-RT-09`, `BR-RT-11`);
   - an Inactive type gives 409 `ROOM_TYPE_INACTIVE`; a random `roomTypeId` gives 400 `REFERENCE_NOT_FOUND` (`AC-S1-F04-006-05`; `BR-RM-52`, `BR-RT-34`);
   - B1 floor count 3 and B2 floor count 10: floor "8" in B1, "0", "4", "01" and "Hầm" give 400; a room in an Inactive building gives 409 `BUILDING_INACTIVE`; in a deleted building, 400 `REFERENCE_NOT_FOUND` (`AC-S1-F04-006-06`; `BR-RM-02`);
-  - after creation, the `room` row has no capacity or rent column (repeats the T011 schema assertion), and the derived capacity and rent equal T's values (`AC-S1-F04-006-08`; `BR-RM-39`, `BR-RT-09`, `BR-RT-11`).
+  - after creation, the `room` row has no capacity or rent column (repeats the T011 schema assertion), and the derived capacity and rent equal T's values (`AC-S1-F04-006-08`; `BR-RM-39`, `BR-RT-09`, `BR-RT-11`);
+  - a 20-character room number is accepted; 21 characters, or a 21-character floor text, gives 400; `" a101 "` conflicts with `"A101"` in the same building (`AC-S1-F04-006-09`, once `ready`).
 - [ ] T039 [P] [US6] `housing/infrastructure/web/RoomSecurityTest.java` (test path): POST `/api/rooms` by each non-Housing-Manager principal gives 403 and nothing is created; `adminAndHousingManager()` gives 201. Tag: `AC-S1-F04-006-07`. Phases 6 and 10 extend this class.
 - [ ] T040 [P] [US6] [DB] `housing/infrastructure/persistence/BuildingRoomRaceIT.java` (test path): two threads behind a `CountDownLatch`, 20 repetitions each, one pair per test method:
   - room creation ∥ building soft delete;
@@ -259,7 +263,7 @@ description: "Task list for S1-F04: dormitory room and room-type catalog"
   - map unique violations through `HousingConstraintTranslator`.
 
   (data-model.md §5) `// TRACE: US-S1-F04-006 AC-S1-F04-006-01 AC-S1-F04-006-02 AC-S1-F04-006-03 AC-S1-F04-006-05 AC-S1-F04-006-06 AC-S1-F04-001-06 BR-RM-02 BR-RM-03 BR-RM-38 BR-RM-39 BR-RM-52 BR-RT-19 BR-RT-34`
-- [ ] T043 [US6] Implement `RoomController` POST, `RoomCreateRequest` (with `@Null` optional fields `bedCapacity`, `capacity`, `monthlyRent`, `rent`, each with a `FIELD_NOT_EDITABLE` message saying capacity and rent come from the room type), and `RoomResponse` (derived `bedCapacity`, `monthlyRent` and `capacityVersion` read through T018 queries) in `housing/infrastructure/web/`, so that T038 to T040 pass. `// TRACE: US-S1-F04-006 AC-S1-F04-006-04 AC-S1-F04-006-08 BR-RM-39 BR-RM-47 BR-RT-09 BR-RT-11`
+- [ ] T043 [US6] Implement `RoomController` POST, `RoomCreateRequest` (`roomNumber` and `floor` trimmed, each `@Size(max = 20)` (analysis C1); with `@Null` optional fields `bedCapacity`, `capacity`, `monthlyRent`, `rent`, each with a `FIELD_NOT_EDITABLE` message saying capacity and rent come from the room type), and `RoomResponse` (derived `bedCapacity`, `monthlyRent` and `capacityVersion` read through T018 queries) in `housing/infrastructure/web/`, so that T038 to T040 pass. `// TRACE: US-S1-F04-006 AC-S1-F04-006-04 AC-S1-F04-006-08 BR-RM-39 BR-RM-47 BR-RT-09 BR-RT-11`
 
 ---
 
@@ -324,13 +328,13 @@ description: "Task list for S1-F04: dormitory room and room-type catalog"
 - [ ] T053 [P] [US3] [DB] `housing/infrastructure/web/EditRoomTypeApiIT.java` (test path):
   - PATCH name and description on an ACTIVE and on an INACTIVE type gives 200; the counts of versions and rent rows are unchanged; one `ROOM_TYPE_UPDATED` audit row holds old and new values (`AC-S1-F04-003-01`; `BR-RT-10`, `BR-RT-25`, `BR-RT-28`, `BR-RT-31`);
   - a duplicate name in another case gives 409 `ROOM_TYPE_NAME_TAKEN`;
-  - a stale `version` gives 409 `VERSION_CONFLICT`;
+  - a stale `version` gives 409 `VERSION_CONFLICT`; an omitted field stays unchanged; `"name": null` gives 400; `"description": null` clears the description (`AC-S1-F04-003-04`, once `ready`);
   - a body with `bedCapacity` or `monthlyRent` gives 400 `FIELD_NOT_EDITABLE`, whose message names the capacity-revision and rent-scheduling operations, and nothing changes (`AC-S1-F04-003-02`; `BR-RT-28`).
 - [ ] T054 [P] [US3] Extend `RoomTypeSecurityTest.java`: PATCH by each non-Housing-Manager principal gives 403 and nothing changes. Tag: `AC-S1-F04-003-03`.
 
 ### Implementation
 
-- [ ] T055 [US3] Implement `EditRoomType` (`room_type` FOR UPDATE; version check; name uniqueness; audit) in `housing/application/`, and the PATCH route with `RoomTypeEditRequest` (`version`, `name`, `description`, and `@Null` fields `bedCapacity` and `monthlyRent`) in `RoomTypeController`, so that T053 and T054 pass. `// TRACE: US-S1-F04-003 AC-S1-F04-003-01 AC-S1-F04-003-02 AC-S1-F04-003-03 BR-RT-10 BR-RT-25 BR-RT-28 BR-RT-31`
+- [ ] T055 [US3] Implement `EditRoomType` (`room_type` FOR UPDATE; version check; name uniqueness; audit) in `housing/application/`, and the PATCH route with `RoomTypeEditRequest` (`version`, `name` trimmed with `@Size(max = 200)`, `description`, and `@Null` fields `bedCapacity` and `monthlyRent`) in `RoomTypeController`, so that T053 and T054 pass. `// TRACE: US-S1-F04-003 AC-S1-F04-003-01 AC-S1-F04-003-02 AC-S1-F04-003-03 BR-RT-10 BR-RT-25 BR-RT-28 BR-RT-31`
 
 ---
 
@@ -368,7 +372,7 @@ description: "Task list for S1-F04: dormitory room and room-type catalog"
 
 ### Implementation
 
-- [ ] T062 [US5] Implement `DeactivateRoomType` through `AuditedOperations.run` (operation: `room_type` FOR UPDATE, the pending-incoming check, update, success audit; rejection: a REJECTED `ROOM_TYPE_DEACTIVATED` entry with the reason), plus `ReactivateRoomType`, in `housing/application/`. Add both routes. T060 and T061 must pass. `// TRACE: US-S1-F04-005 AC-S1-F04-005-01 AC-S1-F04-005-02 AC-S1-F04-005-03 AC-S1-F04-005-04 AC-S1-F04-005-06 BR-RT-10 BR-RT-21 BR-RT-22 BR-RT-23 BR-RT-34`
+- [ ] T062 [US5] Implement `DeactivateRoomType` through `AuditedOperations.run` (operation: `room_type` FOR UPDATE, the pending-incoming check, update, success audit; rejection: a REJECTED `ROOM_TYPE_DEACTIVATED` entry with the reason), plus `ReactivateRoomType`, in `housing/application/`. Add both routes. T060 and T061 must pass. Do not annotate the use case `@Transactional`: `AuditedOperations.run` refuses to run inside an open transaction (analysis L4). `// TRACE: US-S1-F04-005 AC-S1-F04-005-01 AC-S1-F04-005-02 AC-S1-F04-005-03 AC-S1-F04-005-04 AC-S1-F04-005-06 BR-RT-10 BR-RT-21 BR-RT-22 BR-RT-23 BR-RT-34`
 
 ---
 
@@ -379,14 +383,15 @@ description: "Task list for S1-F04: dormitory room and room-type catalog"
 ### Tests (write first)
 
 - [ ] T063 [P] [US7] [DB] `housing/infrastructure/web/UpdateRoomApiIT.java` (test path):
-  - PATCH `roomNumber` to an unused number gives 200 with one `ROOM_UPDATED` audit row of old and new values; a used number in the same building in another case gives 409 `ROOM_NUMBER_TAKEN`; a stale `version` gives 409 `VERSION_CONFLICT` (`AC-S1-F04-007-01`; `BR-RM-03`, `BR-RM-38`);
+  - PATCH `roomNumber` to an unused number gives 200 with one `ROOM_UPDATED` audit row of old and new values; a used number in the same building in another case gives 409 `ROOM_NUMBER_TAKEN`; a stale `version` gives 409 `VERSION_CONFLICT` (`AC-S1-F04-007-01`; `BR-RM-03`, `BR-RM-38`; and `AC-S1-F04-007-05` once `ready`);
+  - `"roomNumber": null` or a 21-character number gives 400 (`AC-S1-F04-007-05`, once `ready`);
   - `buildingId` or `floor` gives 400 `FIELD_NOT_EDITABLE` and nothing changes (`AC-S1-F04-007-02`; `BR-RM-35`);
   - `bedCapacity`, `capacity`, `monthlyRent`, `rent`, `roomTypeId` or `status` gives 400 `FIELD_NOT_EDITABLE` (`AC-S1-F04-007-03`; `BR-RM-39`, `BR-RM-42`).
 - [ ] T064 [P] [US7] Extend `RoomSecurityTest.java`: PATCH by each non-Housing-Manager principal gives 403. Tag: `AC-S1-F04-007-04`.
 
 ### Implementation
 
-- [ ] T065 [US7] Implement `UpdateRoom` in `housing/application/` (`room` FOR UPDATE; version check; number uniqueness in the room's building; audit). Add the PATCH route with `RoomUpdateRequest` (`version`, `roomNumber`, and `@Null` fields `buildingId`, `floor`, `roomTypeId`, `status`, `bedCapacity`, `capacity`, `monthlyRent`, `rent`). T063 and T064 must pass. `// TRACE: US-S1-F04-007 AC-S1-F04-007-01 AC-S1-F04-007-02 AC-S1-F04-007-03 AC-S1-F04-007-04 BR-RM-03 BR-RM-35 BR-RM-38 BR-RM-39 BR-RM-42`
+- [ ] T065 [US7] Implement `UpdateRoom` in `housing/application/` (`room` FOR UPDATE; version check; number uniqueness in the room's building; audit). Add the PATCH route with `RoomUpdateRequest` (`version`, `roomNumber` trimmed, not null, `@Size(max = 20)`, and `@Null` fields `buildingId`, `floor`, `roomTypeId`, `status`, `bedCapacity`, `capacity`, `monthlyRent`, `rent`). T063 and T064 must pass. `// TRACE: US-S1-F04-007 AC-S1-F04-007-01 AC-S1-F04-007-02 AC-S1-F04-007-03 AC-S1-F04-007-04 BR-RM-03 BR-RM-35 BR-RM-38 BR-RM-39 BR-RM-42`
 
 ---
 
@@ -400,12 +405,13 @@ description: "Task list for S1-F04: dormitory room and room-type catalog"
 - [ ] T069 [P] Write `backend/docs/housing/catalog.business.md` (actors, rules, outcomes) and `backend/docs/housing/catalog.technical.md` (routes, permission checks, changesets, locks, verification), as `backend/docs/conventions/development.md` §Feature workflow step 5 requires.
 - [ ] T070 Register the evidence in `docs/traceability/registry.json`:
   - `code_links` for every use case and the probe adapter, with the exact `// TRACE:` markers;
-  - `test_links` for every test method of this list (`class_name#method`, AC and BR IDs equal to its `@Tag`s);
+  - `test_links` with IDs `TC-S1-F04-<story>-<seq>`, as for S1-F01 (analysis L3), for every test method of this list (`class_name#method`, AC and BR IDs equal to its `@Tag`s);
   - `db_links` for the four changesets.
 
   Run `python tools/traceability/traceability/trace.py validate --strict --source-prefix backend/docs/` and fix every S1-F04 error. Never change `status` or `approval_ref`.
-- [ ] T071 Run `./mvnw -B -ntp clean verify` from a clean checkout, then `python tools/traceability/traceability/trace.py evidence --strict --source-prefix backend/docs/ --reports backend/target/surefire-reports backend/target/failsafe-reports`. Record PASS, FAILED, SKIPPED and NOT_RUN per AC in the PR description. ACs move to `implemented` only after a real CI run passes, by a human-approved registry update (Constitution IX).
-- [ ] T072 Run the [quickstart.md](quickstart.md) §2 scenarios and record the outcomes. Append an S1-F04 implementation entry to `backend/docs/reviews/sprint1/04-design-gate.md` §6 with the commit SHA and the CI run URL.
+- [ ] T071 [DB] DEP-1 contract test (analysis H1). Once S1-F02's authentication is on the base branch, add `housing/infrastructure/security/HousingAuthenticationContractIT.java` (test path). It signs in through the real S1-F02 flow as the seeded Housing Manager and as the seeded Accommodation Staff, then calls `POST /api/buildings`, expecting 201 and 403. This proves that S1-F02 supplies roles as `ROLE_<code>` authorities and the account UUID as the principal name, which `SpringSecurityHousingActor` relies on. Until then, record BLOCKED. Tag: `AC-S1-F04-001-05`.
+- [ ] T072 Run `./mvnw -B -ntp clean verify` from a clean checkout, then `python tools/traceability/traceability/trace.py evidence --strict --source-prefix backend/docs/ --reports backend/target/surefire-reports backend/target/failsafe-reports`. Record PASS, FAILED, SKIPPED and NOT_RUN per AC in the PR description. ACs move to `implemented` only after a real CI run passes, by a human-approved registry update (Constitution IX).
+- [ ] T073 Run the [quickstart.md](quickstart.md) §2 scenarios and record the outcomes. Append an S1-F04 implementation entry to `backend/docs/reviews/sprint1/04-design-gate.md` §6 with the commit SHA and the CI run URL.
 
 ---
 
@@ -424,7 +430,7 @@ description: "Task list for S1-F04: dormitory room and room-type catalog"
 | 8 US4 (T056–T059) | US2, US6 | T058 races against room creation |
 | 9 US5 (T060–T062) | US2, US6 | — |
 | 10 US7 (T063–T065) | US6 | — |
-| 11 Polish (T066–T072) | All stories | T070 before T071 |
+| 11 Polish (T066–T073) | All stories | T070 before T072; T071 needs S1-F02 authentication (DEP-1) |
 
 Within each story: tests → domain → use cases → web. A test must fail before its implementation starts.
 
@@ -451,7 +457,7 @@ then T041 → T042 → T043
 
 ## Notes
 
-- 72 tasks.
+- 73 tasks (72 at generation; T071 added by the analysis remediation, H1).
 - Every Sprint 1 `ready` AC has at least one test task naming it; Sprint 2 ACs have none.
 - Do not edit `backend/docs/ba/**`, the ERD PNGs or applied changesets. Corrections go into new changesets or design notes (Constitution II, V).
 - Commit after each task or logical group, citing the task, AC and BR IDs (Conventional Commits), on a `feat/s1-f04-…` branch.

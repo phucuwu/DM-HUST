@@ -9023,6 +9023,61 @@
       ]
     },
     {
+      "id": "AC-S1-F04-001-07",
+      "story_id": "US-S1-F04-001",
+      "kind": "boundary",
+      "given_when_then": "Given building creation or edit, When the trimmed code has 21 characters or the address 501, Then 400 VALIDATION_FAILED naming the field and nothing is stored; 20 and 500 characters are accepted; a code with surrounding spaces is trimmed, so \" b1 \" conflicts with an existing \"B1\".",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [
+        "ANALYZE-C1"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/design/erd-v1.md",
+          "locator": "| A-5 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-22e |"
+        },
+        {
+          "path": "backend/docs/conventions/api-specification.md",
+          "locator": "**Approved three-level validation (TD-018):**"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-001-08",
+      "story_id": "US-S1-F04-001",
+      "kind": "negative",
+      "given_when_then": "Given a building edit, When the version is stale, Then 409 VERSION_CONFLICT and nothing changes; When a field is omitted, Then it stays unchanged; When code, address or floorCount is explicitly null, Then 400 and nothing changes.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [
+        "ANALYZE-M1",
+        "ANALYZE-M2"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/design/erd-v1.md",
+          "locator": "`version` provides optimistic locking for single-row edit conflicts only."
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| D-2 |"
+        },
+        {
+          "path": "backend/docs/conventions/api-specification.md",
+          "locator": "patch/update semantics for omitted versus explicit-null values"
+        }
+      ]
+    },
+    {
       "id": "AC-S1-F04-002-01",
       "story_id": "US-S1-F04-002",
       "kind": "positive",
@@ -9128,6 +9183,33 @@
       ]
     },
     {
+      "id": "AC-S1-F04-002-05",
+      "story_id": "US-S1-F04-002",
+      "kind": "boundary",
+      "given_when_then": "Given room-type creation, When the trimmed name has 201 characters, Then 400 VALIDATION_FAILED and nothing is created; 200 characters are accepted; a name with surrounding spaces is trimmed before the case-insensitive uniqueness check.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [
+        "ANALYZE-C1"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/design/erd-v1.md",
+          "locator": "| A-5 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-22e |"
+        },
+        {
+          "path": "backend/docs/conventions/api-specification.md",
+          "locator": "**Approved three-level validation (TD-018):**"
+        }
+      ]
+    },
+    {
       "id": "AC-S1-F04-003-01",
       "story_id": "US-S1-F04-003",
       "kind": "positive",
@@ -9204,6 +9286,34 @@
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
           "locator": "Only Housing Managers may perform the following room-type management processes."
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-003-04",
+      "story_id": "US-S1-F04-003",
+      "kind": "negative",
+      "given_when_then": "Given a room-type edit, When the version is stale, Then 409 VERSION_CONFLICT; When a field is omitted, Then it stays unchanged; When name is explicitly null, Then 400; When description is explicitly null, Then the description is cleared (it is optional).",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [
+        "ANALYZE-M1",
+        "ANALYZE-M2"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/design/erd-v1.md",
+          "locator": "`version` provides optimistic locking for single-row edit conflicts only."
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| D-2 |"
+        },
+        {
+          "path": "backend/docs/conventions/api-specification.md",
+          "locator": "patch/update semantics for omitted versus explicit-null values"
         }
       ]
     },
@@ -9690,6 +9800,33 @@
       ]
     },
     {
+      "id": "AC-S1-F04-006-09",
+      "story_id": "US-S1-F04-006",
+      "kind": "boundary",
+      "given_when_then": "Given room creation, When the trimmed room number has 21 characters or the floor text 21, Then 400 VALIDATION_FAILED and nothing is created; a 20-character room number is accepted; a room number with surrounding spaces is trimmed, so \" a101 \" conflicts with an existing \"A101\" in the same building.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [
+        "ANALYZE-C1"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/design/erd-v1.md",
+          "locator": "| A-5 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-22e |"
+        },
+        {
+          "path": "backend/docs/conventions/api-specification.md",
+          "locator": "**Approved three-level validation (TD-018):**"
+        }
+      ]
+    },
+    {
       "id": "AC-S1-F04-007-01",
       "story_id": "US-S1-F04-007",
       "kind": "positive",
@@ -9776,6 +9913,34 @@
         {
           "path": "backend/docs/ba/access-control-matrix.md",
           "locator": "| Update room physical metadata |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F04-007-05",
+      "story_id": "US-S1-F04-007",
+      "kind": "negative",
+      "given_when_then": "Given a room update, When the version is stale, Then 409 VERSION_CONFLICT and nothing changes; When roomNumber is explicitly null or longer than 20 characters after trimming, Then 400.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [
+        "ANALYZE-M1",
+        "ANALYZE-M2"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/design/erd-v1.md",
+          "locator": "`version` provides optimistic locking for single-row edit conflicts only."
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| D-2 |"
+        },
+        {
+          "path": "backend/docs/conventions/api-specification.md",
+          "locator": "patch/update semantics for omitted versus explicit-null values"
         }
       ]
     },
@@ -11876,7 +12041,13 @@
         "AC-S1-F04-008-08",
         "AC-S1-F04-008-09",
         "AC-S1-F04-008-10",
-        "AC-S1-F04-008-11"
+        "AC-S1-F04-008-11",
+        "AC-S1-F04-001-07",
+        "AC-S1-F04-001-08",
+        "AC-S1-F04-002-05",
+        "AC-S1-F04-003-04",
+        "AC-S1-F04-006-09",
+        "AC-S1-F04-007-05"
       ],
       "br_ids": [
         "BR-RM-38",

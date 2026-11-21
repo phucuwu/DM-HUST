@@ -43,3 +43,4 @@
 
 - Items marked partial are deliberate departures requested by the feature brief, not defects to fix before `/speckit-plan`.
 - **Update 2026-11-21:** the PO answered the approval checklist (`backend/docs/reviews/sprint1/06-approval-record-s1-f04.md`). FND-28 and FND-29 are closed; 46 Sprint 1 ACs are `ready`. Item S4-7 ("B") changed the Inactive guard, which added AC-S1-F04-008-10 (`ready`) and AC-S1-F04-008-11 (`draft`, awaiting the BA). The spec now has 54 ACs.
+- **Update 2026-11-21 (analysis):** the `/speckit.analyze` remediation added six `draft` ACs (AC-S1-F04-001-07, 001-08, 002-05, 003-04, 006-09, 007-05) for field lengths, trimming, stale `version` and omitted versus explicit `null` in edits. The spec has 60 ACs; the six need approval (spec approval checklist item 9).

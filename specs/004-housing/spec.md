@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-21
 
-**Status**: **Approved** by the PO on 2026-11-21 (`backend/docs/reviews/sprint1/06-approval-record-s1-f04.md`, items S4-1 to S4-8; DEC §2.9). 47 Sprint 1 ACs are `ready` (AC-S1-F04-008-11 confirmed by the BA, DEC S4-9); the 7 Sprint 2 ACs are `deferred`. Item S4-7 ("B") changed the Inactive guard: see AC-S1-F04-008-02, 008-10, 008-11 and DA-9.
+**Status**: **Approved** by the PO on 2026-11-21 (`backend/docs/reviews/sprint1/06-approval-record-s1-f04.md`, items S4-1 to S4-8; DEC §2.9). 47 Sprint 1 ACs are `ready` (AC-S1-F04-008-11 confirmed by the BA, DEC S4-9); the 7 Sprint 2 ACs are `deferred`. Six ACs added by the `/speckit.analyze` remediation (001-07, 001-08, 002-05, 003-04, 006-09, 007-05) are `draft` until approved (approval checklist item 9). Item S4-7 ("B") changed the Inactive guard: see AC-S1-F04-008-02, 008-10, 008-11 and DA-9.
 
 **Input**: User description: "Specify feature S1-F04, Dormitory room and room-type catalog with correct capacity, status, and historical invariants. Primary sources: full Room Management v0.4, reconciled access-control-matrix.md, charter, API spec, WBS 1.04/1.08. Reconciled Room BA and current permission matrix OVERRIDE the older combined-role workbook and early sprint wording." The full brief also set a source and design gate, a Scope A / Scope B split, non-goals, an ERD challenge and Traceability V3 rules; each is answered in the sections below.
 
@@ -190,6 +190,14 @@ A Housing Manager registers and maintains the dormitory buildings that rooms bel
 
 **Given** a room being created in a building, **When** the building is concurrently deleted, deactivated or has its floor count reduced, **Then** no room ends up in a deleted or Inactive building or above the floor count. Proven by a two-thread PostgreSQL test behind a latch for each pair. (ERD1 §11; FND-29)
 
+##### AC-S1-F04-001-07 (boundary · DECISION)
+
+**Given** building creation or edit, **When** the trimmed code has 21 characters or the address 501, **Then** 400 `VALIDATION_FAILED` naming the field, and nothing is stored; 20 and 500 characters are accepted. A code with surrounding spaces is trimmed, so `" b1 "` conflicts with an existing `"B1"`. (ERD1 §10 A-5, confirmed by DEC BQ-22e; APISPEC TD-018) *Draft, added by the `/speckit.analyze` remediation (analysis.md C1); needs approval before it is built.*
+
+##### AC-S1-F04-001-08 (negative · DECISION)
+
+**Given** a building edit, **When** the `version` is stale, **Then** 409 `VERSION_CONFLICT` and nothing changes. **When** a field is omitted, **Then** it stays unchanged. **When** `code`, `address` or `floorCount` is explicitly `null`, **Then** 400 and nothing changes. (DEC D-2; ERD1 §1 optimistic `version`; APISPEC §6 open item on omitted versus explicit null) *Draft, added by the `/speckit.analyze` remediation (analysis.md M1, M2); needs approval before it is built.*
+
 ---
 
 ### US-S1-F04-002 - Create a room type (Priority: P1)
@@ -218,6 +226,10 @@ A Housing Manager defines an accommodation type that supplies bed capacity and m
 
 **Given** a System Administrator or an Accommodation Staff account (and likewise Finance, Maintenance, Student) without the Housing Manager role, **When** it creates a room type, **Then** the response is 403 and nothing is created. (MATRIX "Create a room type")
 
+##### AC-S1-F04-002-05 (boundary · DECISION)
+
+**Given** room-type creation, **When** the trimmed name has 201 characters, **Then** 400 `VALIDATION_FAILED` and nothing is created; 200 characters are accepted. A name with surrounding spaces is trimmed before the case-insensitive uniqueness check. (ERD1 §10 A-5; DEC BQ-22e; APISPEC TD-018) *Draft, added by the `/speckit.analyze` remediation (analysis.md C1); needs approval before it is built.*
+
 ---
 
 ### US-S1-F04-003 - Edit room-type information (Priority: P2)
@@ -241,6 +253,10 @@ A Housing Manager corrects a type's name or description without touching capacit
 ##### AC-S1-F04-003-03 (security · DECISION)
 
 **Given** a System Administrator or an Accommodation Staff account (and likewise Finance, Maintenance, Student) without the Housing Manager role, **When** it edits a type's name or description, **Then** the response is 403 and nothing changes. (MATRIX "Edit room-type name or description"; ROOM §2 "Only Housing Managers may perform the following room-type management processes")
+
+##### AC-S1-F04-003-04 (negative · DECISION)
+
+**Given** a room-type edit, **When** the `version` is stale, **Then** 409 `VERSION_CONFLICT`. **When** a field is omitted, **Then** it stays unchanged. **When** `name` is explicitly `null`, **Then** 400. **When** `description` is explicitly `null`, **Then** the description is cleared, because it is optional. (DEC D-2; ERD1 §1; APISPEC §6) *Draft, added by the `/speckit.analyze` remediation (analysis.md M1, M2); needs approval before it is built.*
 
 ---
 
@@ -361,6 +377,10 @@ A Housing Manager registers a physical room in a building, linked to an Active r
 
 **Given** the migrated database, **When** the `room` table is inspected, **Then** it has no capacity, bed-count or rent column; **and given** a room of type T, **When** its capacity and rent are read, **Then** they equal T's current capacity version and T's applicable rent. (BR-RM-39; BR-RT-09, 11; FND-01)
 
+##### AC-S1-F04-006-09 (boundary · DECISION)
+
+**Given** room creation, **When** the trimmed room number has 21 characters or the floor text 21, **Then** 400 `VALIDATION_FAILED` and nothing is created; a 20-character room number is accepted. A room number with surrounding spaces is trimmed, so `" a101 "` conflicts with an existing `"A101"` in the same building. (ERD1 §10 A-5; DEC BQ-22e; APISPEC TD-018) *Draft, added by the `/speckit.analyze` remediation (analysis.md C1); needs approval before it is built.*
+
 ---
 
 ### US-S1-F04-007 - Update room information (Priority: P2)
@@ -388,6 +408,10 @@ A Housing Manager corrects a room's number without touching its location, type, 
 ##### AC-S1-F04-007-04 (security · DECISION)
 
 **Given** a System Administrator or an Accommodation Staff account (and likewise Finance, Maintenance, Student) without the Housing Manager role, **When** it updates a room's information, **Then** the response is 403 and nothing changes. (MATRIX "Update room physical metadata")
+
+##### AC-S1-F04-007-05 (negative · DECISION)
+
+**Given** a room update, **When** the `version` is stale, **Then** 409 `VERSION_CONFLICT` and nothing changes. **When** `roomNumber` is explicitly `null` or longer than 20 characters after trimming, **Then** 400. (DEC D-2; ERD1 §1; ERD1 §10 A-5; APISPEC §6) *Draft, added by the `/speckit.analyze` remediation (analysis.md M1, M2); needs approval before it is built.*
 
 ---
 
@@ -570,12 +594,13 @@ Rent schedules, room-type reassignment, allocation, check-in and checkout stay t
 | 6 | Accept DA-11: no audit row for a no-op; REJECTED audit only where a rule requires it | FR-012; AC-S1-F04-005-04, 008-05 |
 | 7 | Accept DA-9: the Inactive guard is stricter than BR-RM-06 (no-show ALLOCATED rows block until Sprint 2) | AC-S1-F04-008-02 |
 | 8 | Set each AC to be built to `ready` with an `approval_ref` (Constitution IX; gate G4) | All Sprint 1 ACs |
+| 9 | **Open.** Approve the six ACs added by the analysis remediation (lengths and trimming; stale `version`; omitted versus explicit `null` in edits) | AC-S1-F04-001-07, 001-08, 002-05, 003-04, 006-09, 007-05 |
 
 ## Source-to-test traceability
 
 **Where the links live.** The machine-readable links are in `docs/traceability/registry.json`: each AC there carries its story, BR IDs, source locators, design findings and status, and `DESIGN-S1-001` (ERD1) links every AC below. Run `trace.py impact --ac <id>` or `--br <id>` for the reverse view. **Code, test and changeset links are not registered yet**, because the files do not exist and the contract forbids links to missing files. The planned IDs below become registry `test_links`, `db_links` and `code_links` in the same PR as the code (contract §5 step 7).
 
-**Planned names are proposals** for `plan.md`; they are not commitments.
+**Planned names** follow [data-model.md §1](data-model.md) (four changesets; renamed after analysis finding M3).
 
 | AC | BR / basis | Source locator | Planned test (TC) and kind | Planned DB changeset |
 | --- | --- | --- | --- | --- |
@@ -585,36 +610,42 @@ Rent schedules, room-type reassignment, allocation, check-in and checkout stay t
 | AC-S1-F04-001-04 | DECISION | DEC `\| BQ-12 \|`, `\| PLAT-1 \|` | TC-S1-F04-001-04 IT (platform filter, load by id) | `housing-001-building` |
 | AC-S1-F04-001-05 | DECISION | DEC `\| Q-08 \|`; MATRIX | TC-S1-F04-001-05 HTTP security, one case per role | — |
 | AC-S1-F04-001-06 | DECISION (blocked FND-29) | ERD1 §11 | TC-S1-F04-001-06 concurrency IT, 3 pairs | — |
-| AC-S1-F04-002-01 | BR-RT-02, 05, 07, 10, 11, 19, 21, 26 | ROOM §2.1, §2.6 | TC-S1-F04-002-01 unit + IT + audit assertion | `housing-002-room-type`, `housing-003-room-type-capacity-version`, `housing-004-room-type-rent-price` |
+| AC-S1-F04-001-07 | DECISION (draft) | ERD1 §10 A-5; DEC `\| BQ-22e \|` | TC-S1-F04-001-07 HTTP 400 boundary | `housing-001-building` |
+| AC-S1-F04-001-08 | DECISION (draft) | DEC `\| D-2 \|`; ERD1 §1 | TC-S1-F04-001-08 IT | — |
+| AC-S1-F04-002-01 | BR-RT-02, 05, 07, 10, 11, 19, 21, 26 | ROOM §2.1, §2.6 | TC-S1-F04-002-01 unit + IT + audit assertion | `housing-002-room-type` (three tables) |
 | AC-S1-F04-002-02 | BR-RT-25 | ROOM `\| BR-RT-25 \|` | TC-S1-F04-002-02 IT (DB index also refuses a direct insert) | `housing-002-room-type` |
-| AC-S1-F04-002-03 | BR-RT-02, 11, 26 | ROOM §2.6 | TC-S1-F04-002-03 HTTP 400 + DB CHECK | `housing-003…`, `housing-004…` |
+| AC-S1-F04-002-03 | BR-RT-02, 11, 26 | ROOM §2.6 | TC-S1-F04-002-03 HTTP 400 + DB CHECK | `housing-002-room-type` |
 | AC-S1-F04-002-04 | DECISION | MATRIX `\| Create a room type \|` | TC-S1-F04-002-04 HTTP security | — |
+| AC-S1-F04-002-05 | DECISION (draft) | ERD1 §10 A-5 | TC-S1-F04-002-05 HTTP 400 boundary | `housing-002-room-type` |
 | AC-S1-F04-003-01 | BR-RT-10, 25, 28, 31 | ROOM §2.2 | TC-S1-F04-003-01 IT + audit | — |
 | AC-S1-F04-003-02 | BR-RT-28 | ROOM §2.2 alternative flows | TC-S1-F04-003-02 HTTP 400 | — |
 | AC-S1-F04-003-03 | DECISION | MATRIX `\| Edit room-type name or description \|` | TC-S1-F04-003-03 HTTP security | — |
-| AC-S1-F04-004-01 | BR-RT-18, 19, 29, 30 | ROOM §2.3 | TC-S1-F04-004-01 IT | `housing-003…` (unique type + version number) |
+| AC-S1-F04-003-04 | DECISION (draft) | DEC `\| D-2 \|`; ERD1 §1 | TC-S1-F04-003-04 IT | — |
+| AC-S1-F04-004-01 | BR-RT-18, 19, 29, 30 | ROOM §2.3 | TC-S1-F04-004-01 IT | `housing-002-room-type` (unique type + version number) |
 | AC-S1-F04-004-02 | BR-RT-18 | ROOM `\| BR-RT-18 \|` | TC-S1-F04-004-02 IT | — |
 | AC-S1-F04-004-03 | BR-RT-18 | ROOM §2.3 "Requested capacity unchanged" | TC-S1-F04-004-03 unit | — |
 | AC-S1-F04-004-04 | BR-RT-18, 19 (blocked FND-28) | ERD1 §11 | TC-S1-F04-004-04 concurrency IT | — |
 | AC-S1-F04-004-05 | DECISION | MATRIX `\| Revise room-type capacity when eligible \|` | TC-S1-F04-004-05 HTTP security | — |
 | AC-S1-F04-005-01 | BR-RT-21, 22, 34 | ROOM §2.5 | TC-S1-F04-005-01 IT (fixture) | — |
-| AC-S1-F04-005-02 | BR-RT-23, 10 | ROOM §2.5 | TC-S1-F04-005-02 IT (fixture; REJECTED audit after rollback) | `housing-006-room-type-association` |
+| AC-S1-F04-005-02 | BR-RT-23, 10 | ROOM §2.5 | TC-S1-F04-005-02 IT (fixture; REJECTED audit after rollback) | `housing-003-room` |
 | AC-S1-F04-005-03 | BR-RT-21 | ROOM `\| BR-RT-21 \|` | TC-S1-F04-005-03 IT | — |
 | AC-S1-F04-005-04 | BR-RT-21 | ROOM §2.5 alternative flows | TC-S1-F04-005-04 unit | — |
 | AC-S1-F04-005-05 | BR-RT-27 | ROOM `\| BR-RT-27 \|` | TC-S1-F04-005-05 API inventory test (no DELETE route) | — |
 | AC-S1-F04-005-06 | BR-RT-21 | MATRIX `\| Deactivate or reactivate a room type \|` | TC-S1-F04-005-06 HTTP security | — |
-| AC-S1-F04-006-01 | BR-RM-02, 03, 38, 39; BR-RT-19 | ROOM §1.1 | TC-S1-F04-006-01 IT + audit | `housing-005-room`, `housing-006-room-type-association` |
-| AC-S1-F04-006-02 | BR-RM-03 | ROOM `\| BR-RM-03 \|` | TC-S1-F04-006-02 IT, two buildings | `housing-005-room` (unique `building_id`, lower(`room_number`)) |
-| AC-S1-F04-006-03 | BR-RM-03; DECISION | ERD1 §10 A-2; DEC `\| BQ-22b \|` | TC-S1-F04-006-03 IT | `housing-005-room` |
+| AC-S1-F04-006-01 | BR-RM-02, 03, 38, 39; BR-RT-19 | ROOM §1.1 | TC-S1-F04-006-01 IT + audit | `housing-003-room` |
+| AC-S1-F04-006-02 | BR-RM-03 | ROOM `\| BR-RM-03 \|` | TC-S1-F04-006-02 IT, two buildings | `housing-003-room` (unique `building_id`, lower(`room_number`)) |
+| AC-S1-F04-006-03 | BR-RM-03; DECISION | ERD1 §10 A-2; DEC `\| BQ-22b \|` | TC-S1-F04-006-03 IT | `housing-003-room` |
 | AC-S1-F04-006-04 | BR-RM-39, 47; BR-RT-09, 11 | ROOM `\| BR-RM-39 \|` | TC-S1-F04-006-04 HTTP 400 (unknown-field rejection) | — |
 | AC-S1-F04-006-05 | BR-RM-52; BR-RT-34 | ROOM §1.1 | TC-S1-F04-006-05 IT | — |
-| AC-S1-F04-006-06 | BR-RM-02; DECISION | DEC `\| BQ-13 \|` | TC-S1-F04-006-06 IT (floor CHECK + bound) | `housing-005-room` (CHECK `^[1-9][0-9]*$`) |
+| AC-S1-F04-006-06 | BR-RM-02; DECISION | DEC `\| BQ-13 \|` | TC-S1-F04-006-06 IT (floor CHECK + bound) | `housing-003-room` (CHECK `^[1-9][0-9]*$`) |
 | AC-S1-F04-006-07 | DECISION | MATRIX `\| Create a room \|` | TC-S1-F04-006-07 HTTP security incl. multi-role | — |
-| AC-S1-F04-006-08 | BR-RM-39; BR-RT-09, 11 | ROOM `\| BR-RM-39 \|` | TC-S1-F04-006-08 schema IT (information_schema) + derived-value IT | `housing-005-room` |
+| AC-S1-F04-006-08 | BR-RM-39; BR-RT-09, 11 | ROOM `\| BR-RM-39 \|` | TC-S1-F04-006-08 schema IT (information_schema) + derived-value IT | `housing-003-room` |
+| AC-S1-F04-006-09 | DECISION (draft) | ERD1 §10 A-5 | TC-S1-F04-006-09 HTTP 400 boundary | `housing-003-room` |
 | AC-S1-F04-007-01 | BR-RM-03, 38 | ROOM §1.2 | TC-S1-F04-007-01 IT + audit | — |
 | AC-S1-F04-007-02 | BR-RM-35 | ROOM §1.2 alternative flows | TC-S1-F04-007-02 HTTP 400 | — |
 | AC-S1-F04-007-03 | BR-RM-39, 42 | ROOM §1.2 "Editable information" | TC-S1-F04-007-03 HTTP 400 | — |
 | AC-S1-F04-007-04 | DECISION | MATRIX `\| Update room physical metadata \|` | TC-S1-F04-007-04 HTTP security | — |
+| AC-S1-F04-007-05 | DECISION (draft) | DEC `\| D-2 \|`; ERD1 §1 | TC-S1-F04-007-05 IT | — |
 | AC-S1-F04-008-01 | BR-RM-08, 09, 38 | ROOM §1.3 | TC-S1-F04-008-01 IT (fixture) | `accommodation-001-room-assignment` |
 | AC-S1-F04-008-02 | BR-RM-06, 49 | ROOM §1.3; ERD1 §8 | TC-S1-F04-008-02 IT (fixture, future-only and UnderMaintenance cases) | `accommodation-001-room-assignment` |
 | AC-S1-F04-008-03 | BR-RM-50, 51 | DEC `\| BQ-05 \|` | TC-S1-F04-008-03 unit | — |
