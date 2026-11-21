@@ -1,0 +1,420 @@
+package vn.edu.hust.dmhust.architecture;
+
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.tngtech.archunit.core.domain.Dependency;
+import com.tngtech.archunit.core.domain.JavaClass;
+import com.tngtech.archunit.core.domain.JavaClasses;
+import com.tngtech.archunit.core.domain.JavaMethod;
+import com.tngtech.archunit.core.domain.JavaParameterizedType;
+import com.tngtech.archunit.core.domain.JavaType;
+import com.tngtech.archunit.core.importer.ClassFileImporter;
+import com.tngtech.archunit.core.importer.ImportOption;
+import com.tngtech.archunit.lang.ArchCondition;
+import com.tngtech.archunit.lang.ArchRule;
+import com.tngtech.archunit.lang.ConditionEvents;
+import com.tngtech.archunit.lang.EvaluationResult;
+import com.tngtech.archunit.lang.SimpleConditionEvent;
+import jakarta.persistence.Entity;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import org.hibernate.annotations.Filter;
+import org.hibernate.annotations.Filters;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.repository.Repository;
+import vn.edu.hust.dmhust.platform.persistence.softdelete.SoftDeletableEntity;
+
+/**
+ * The module-boundary rules (research R7). Each rule is a function of a root package, and has two
+ * tests:
+ *
+ * <ol>
+ *   <li>against the production classes of {@code vn.edu.hust.dmhust}, allowing an empty selection
+ *       while no business module exists yet;
+ *   <li>against the deliberately violating fixtures in {@code vn.edu.hust.archfixture}, asserting
+ *       that the rule <b>fails</b> and names the offending class. This is what stops a rule from
+ *       passing vacuously.
+ * </ol>
+ */
+class ArchitectureRulesTest {
+
+  static final String PRODUCTION = "vn.edu.hust.dmhust";
+  static final String FIXTURE = "vn.edu.hust.archfixture";
+
+  /** Never let a fixture class reach a production scan, whatever the classpath (T045). */
+  static final ImportOption EXCLUDE_ARCH_FIXTURES =
+      location -> !location.contains("/vn/edu/hust/archfixture/");
+
+  private static JavaClasses production;
+  private static JavaClasses fixtures;
+
+  @BeforeAll
+  static void importClasses() {
+    production =
+        new ClassFileImporter()
+            .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
+            .withImportOption(EXCLUDE_ARCH_FIXTURES)
+            .importPackages(PRODUCTION);
+    fixtures = new ClassFileImporter().importPackages(FIXTURE);
+  }
+
+  @Test
+  void theProductionScanSeesProductionClassesOnly() {
+    assertThat(production.contain("vn.edu.hust.dmhust.DmsApplication")).isTrue();
+    assertThat(production.stream().map(JavaClass::getName))
+        .noneMatch(name -> name.startsWith(FIXTURE))
+        .noneMatch(name -> name.endsWith("Test") || name.endsWith("IT"));
+    assertThat(fixtures.contain(FIXTURE + ".modules.alpha.application.UsesBetaInternal")).isTrue();
+  }
+
+  // AC-S1-F01-002-01 ------------------------------------------------------------------------------
+
+  static ArchRule modulesMeetOnlyThroughTheirApi(String root) {
+    return classes()
+        .that()
+        .resideInAPackage(root + ".modules..")
+        .should(useOtherModulesOnlyThroughTheirApi(root))
+        .as("modules use each other only through ..modules.<name>.api..");
+  }
+
+  @Test
+  @Tag("AC-S1-F01-002-01")
+  void productionModulesMeetOnlyThroughTheirApi() {
+    modulesMeetOnlyThroughTheirApi(PRODUCTION).allowEmptyShould(true).check(production);
+  }
+
+  @Test
+  @Tag("AC-S1-F01-002-01")
+  void usingAnotherModulesInternalPackageFails() {
+    EvaluationResult result = modulesMeetOnlyThroughTheirApi(FIXTURE).evaluate(fixtures);
+
+    assertThat(result.hasViolation()).isTrue();
+    assertThat(details(result))
+        .allMatch(d -> d.contains("UsesBetaInternal"))
+        .anyMatch(d -> d.contains("BetaInternal"));
+    assertThat(details(result)).noneMatch(d -> d.contains("UsesBetaApi"));
+  }
+
+  // AC-S1-F01-002-02 ------------------------------------------------------------------------------
+
+  static ArchRule platformNeverUsesModules(String root) {
+    return noClasses()
+        .that()
+        .resideInAPackage(root + ".platform..")
+        .should()
+        .dependOnClassesThat()
+        .resideInAPackage(root + ".modules..")
+        .as("platform never depends on a business module");
+  }
+
+  @Test
+  @Tag("AC-S1-F01-002-02")
+  void productionPlatformNeverUsesModules() {
+    // The platform package is not empty, so this rule is never vacuous in production.
+    assertThat(production.stream().map(JavaClass::getPackageName))
+        .anyMatch(p -> p.startsWith(PRODUCTION + ".platform"));
+    platformNeverUsesModules(PRODUCTION).check(production);
+  }
+
+  @Test
+  @Tag("AC-S1-F01-002-02")
+  void platformUsingAModuleFails() {
+    EvaluationResult result = platformNeverUsesModules(FIXTURE).evaluate(fixtures);
+
+    assertThat(result.hasViolation()).isTrue();
+    assertThat(details(result)).isNotEmpty().allMatch(d -> d.contains("platform.UsesModule"));
+  }
+
+  // AC-S1-F01-002-03 ------------------------------------------------------------------------------
+
+  static ArchRule modulesAreFreeOfCycles(String root) {
+    return slices()
+        .matching(root + ".modules.(*)..")
+        .namingSlices("module $1")
+        .should()
+        .beFreeOfCycles()
+        .as("modules are free of dependency cycles");
+  }
+
+  @Test
+  @Tag("AC-S1-F01-002-03")
+  void productionModulesAreFreeOfCycles() {
+    modulesAreFreeOfCycles(PRODUCTION).allowEmptyShould(true).check(production);
+  }
+
+  @Test
+  @Tag("AC-S1-F01-002-03")
+  void aCycleBetweenModulesFailsAndIsNamed() {
+    EvaluationResult result = modulesAreFreeOfCycles(FIXTURE).evaluate(fixtures);
+
+    assertThat(result.hasViolation()).isTrue();
+    String report = result.getFailureReport().toString();
+    assertThat(report).contains("Cycle detected").contains("module gamma").contains("module delta");
+    // Alpha uses beta one way only: not a cycle.
+    assertThat(report).doesNotContain("module alpha").doesNotContain("module beta");
+  }
+
+  // AC-S1-F01-002-04 ------------------------------------------------------------------------------
+
+  static ArchRule domainIsFreeOfFrameworks(String root) {
+    return noClasses()
+        .that()
+        .resideInAPackage(root + "..domain..")
+        .should()
+        .dependOnClassesThat()
+        .resideInAnyPackage(
+            "org.springframework..",
+            "jakarta.persistence..",
+            "jakarta.servlet..",
+            "org.hibernate..")
+        .as("domain classes depend on no Spring, HTTP or persistence type");
+  }
+
+  @Test
+  @Tag("AC-S1-F01-002-04")
+  void productionDomainIsFreeOfFrameworks() {
+    domainIsFreeOfFrameworks(PRODUCTION).allowEmptyShould(true).check(production);
+  }
+
+  @Test
+  @Tag("AC-S1-F01-002-04")
+  void aFrameworkTypeInTheDomainFails() {
+    EvaluationResult result = domainIsFreeOfFrameworks(FIXTURE).evaluate(fixtures);
+
+    assertThat(result.hasViolation()).isTrue();
+    assertThat(details(result))
+        .isNotEmpty()
+        .allMatch(d -> d.contains("SpringInDomain"))
+        .anyMatch(d -> d.contains("org.springframework.stereotype.Component"));
+  }
+
+  // AC-S1-F01-002-05 ------------------------------------------------------------------------------
+
+  static ArchRule webExposesNoEntity(String root) {
+    return methods()
+        .that()
+        .areDeclaredInClassesThat()
+        .resideInAPackage(root + "..infrastructure.web..")
+        .and()
+        .arePublic()
+        .should(notExposeAnEntity())
+        .as("public web-layer methods never take or return an @Entity type");
+  }
+
+  @Test
+  @Tag("AC-S1-F01-002-05")
+  void productionWebExposesNoEntity() {
+    webExposesNoEntity(PRODUCTION).allowEmptyShould(true).check(production);
+  }
+
+  @Test
+  @Tag("AC-S1-F01-002-05")
+  void anEntityInAWebSignatureFails() {
+    EvaluationResult result = webExposesNoEntity(FIXTURE).evaluate(fixtures);
+
+    assertThat(result.hasViolation()).isTrue();
+    List<String> details = details(result);
+    assertThat(details).hasSize(3);
+    assertThat(details)
+        .anyMatch(d -> d.contains("returnsEntity()"))
+        .anyMatch(d -> d.contains("takesEntity("))
+        .anyMatch(d -> d.contains("returnsEntityInList()"))
+        .noneMatch(d -> d.contains("internalHelper") || d.contains("returnsView"));
+  }
+
+  // AC-S1-F01-004-03 ------------------------------------------------------------------------------
+
+  static final String TEST_FIXTURES = "vn.edu.hust.fixtures";
+
+  static ArchRule softDeletableEntitiesCarryTheFilter(String root) {
+    return classes()
+        .that()
+        .resideInAPackage(root + "..")
+        .and()
+        .areAssignableTo(SoftDeletableEntity.class)
+        .and()
+        .doNotHaveFullyQualifiedName(SoftDeletableEntity.class.getName())
+        .should(carryTheSoftDeleteFilter())
+        .as("every SoftDeletableEntity subclass carries @Filter(name = \"softDelete\")");
+  }
+
+  static ArchRule softDeletableRepositoriesCannotHardDelete(String root) {
+    return classes()
+        .that()
+        .resideInAPackage(root + "..")
+        .and()
+        .areAssignableTo(Repository.class)
+        .should(notHardDeleteASoftDeletableEntity())
+        .as("no repository of a soft-deletable entity can hard delete");
+  }
+
+  @Test
+  @Tag("AC-S1-F01-004-03")
+  void productionSoftDeletableEntitiesCarryTheFilter() {
+    softDeletableEntitiesCarryTheFilter(PRODUCTION).allowEmptyShould(true).check(production);
+  }
+
+  @Test
+  @Tag("AC-S1-F01-004-03")
+  void productionSoftDeletableRepositoriesCannotHardDelete() {
+    softDeletableRepositoriesCannotHardDelete(PRODUCTION).allowEmptyShould(true).check(production);
+  }
+
+  @Test
+  @Tag("AC-S1-F01-004-03")
+  void theCorrectTestFixturePassesBothSoftDeleteRules() {
+    JavaClasses testFixtures = new ClassFileImporter().importPackages(TEST_FIXTURES);
+    assertThat(testFixtures.contain(TEST_FIXTURES + ".ArchiveItem")).isTrue();
+    softDeletableEntitiesCarryTheFilter(TEST_FIXTURES).check(testFixtures);
+    softDeletableRepositoriesCannotHardDelete(TEST_FIXTURES).check(testFixtures);
+  }
+
+  @Test
+  @Tag("AC-S1-F01-004-03")
+  void aSoftDeletableEntityWithoutTheFilterFails() {
+    EvaluationResult result = softDeletableEntitiesCarryTheFilter(FIXTURE).evaluate(fixtures);
+
+    assertThat(result.hasViolation()).isTrue();
+    assertThat(details(result))
+        .hasSize(1)
+        .allMatch(d -> d.contains("UnfilteredItem"))
+        .noneMatch(d -> d.contains("FilteredItem "));
+  }
+
+  @Test
+  @Tag("AC-S1-F01-004-03")
+  void aRepositoryThatCanHardDeleteFails() {
+    EvaluationResult result = softDeletableRepositoriesCannotHardDelete(FIXTURE).evaluate(fixtures);
+
+    assertThat(result.hasViolation()).isTrue();
+    List<String> details = details(result);
+    assertThat(details)
+        .anyMatch(d -> d.contains("HardDeleteRepository") && d.contains("CrudRepository"))
+        .anyMatch(d -> d.contains("DeclaresDeleteRepository") && d.contains("deleteByIdIn"))
+        .noneMatch(d -> d.contains("AllowedRepository"));
+  }
+
+  // Conditions ------------------------------------------------------------------------------------
+
+  private static ArchCondition<JavaClass> useOtherModulesOnlyThroughTheirApi(String root) {
+    Pattern module = Pattern.compile("^" + Pattern.quote(root) + "\\.modules\\.([^.]+)(\\..*)?$");
+    return new ArchCondition<>("use other modules only through their api package") {
+      @Override
+      public void check(JavaClass origin, ConditionEvents events) {
+        Optional<String> own = moduleOf(module, origin.getPackageName());
+        for (Dependency dependency : origin.getDirectDependenciesFromSelf()) {
+          String targetPackage = dependency.getTargetClass().getPackageName();
+          Matcher target = module.matcher(targetPackage);
+          if (!target.matches() || own.map(target.group(1)::equals).orElse(false)) {
+            continue;
+          }
+          String api = root + ".modules." + target.group(1) + ".api";
+          if (!targetPackage.equals(api) && !targetPackage.startsWith(api + ".")) {
+            events.add(SimpleConditionEvent.violated(dependency, dependency.getDescription()));
+          }
+        }
+      }
+    };
+  }
+
+  private static Optional<String> moduleOf(Pattern module, String packageName) {
+    Matcher m = module.matcher(packageName);
+    return m.matches() ? Optional.of(m.group(1)) : Optional.empty();
+  }
+
+  private static ArchCondition<JavaMethod> notExposeAnEntity() {
+    return new ArchCondition<>("not take or return an @Entity type") {
+      @Override
+      public void check(JavaMethod method, ConditionEvents events) {
+        Set<JavaClass> involved =
+            new LinkedHashSet<>(method.getReturnType().getAllInvolvedRawTypes());
+        method.getParameterTypes().forEach(p -> involved.addAll(p.getAllInvolvedRawTypes()));
+        for (JavaClass type : involved) {
+          if (type.isAnnotatedWith(Entity.class)) {
+            events.add(
+                SimpleConditionEvent.violated(
+                    method, method.getFullName() + " exposes entity " + type.getName()));
+          }
+        }
+      }
+    };
+  }
+
+  private static ArchCondition<JavaClass> carryTheSoftDeleteFilter() {
+    return new ArchCondition<>("carry @Filter(name = \"softDelete\")") {
+      @Override
+      public void check(JavaClass entity, ConditionEvents events) {
+        List<Filter> filters = new ArrayList<>();
+        entity.tryGetAnnotationOfType(Filter.class).ifPresent(filters::add);
+        entity
+            .tryGetAnnotationOfType(Filters.class)
+            .ifPresent(container -> filters.addAll(List.of(container.value())));
+        boolean filtered =
+            filters.stream().anyMatch(f -> f.name().equals(SoftDeletableEntity.FILTER));
+        if (!filtered) {
+          events.add(
+              SimpleConditionEvent.violated(
+                  entity, entity.getName() + " has no @Filter(name = \"softDelete\")"));
+        }
+      }
+    };
+  }
+
+  private static ArchCondition<JavaClass> notHardDeleteASoftDeletableEntity() {
+    return new ArchCondition<>("not hard delete a soft-deletable entity") {
+      @Override
+      public void check(JavaClass repository, ConditionEvents events) {
+        boolean softDeletable =
+            managedTypes(repository).stream()
+                .anyMatch(type -> type.isAssignableTo(SoftDeletableEntity.class));
+        if (!softDeletable) {
+          return;
+        }
+        if (repository.isAssignableTo(CrudRepository.class)) {
+          events.add(
+              SimpleConditionEvent.violated(
+                  repository,
+                  repository.getName() + " extends CrudRepository, which can hard delete"));
+        }
+        for (JavaMethod method : repository.getAllMethods()) {
+          String name = method.getName();
+          if (name.startsWith("delete") || name.startsWith("remove")) {
+            events.add(
+                SimpleConditionEvent.violated(
+                    method, repository.getName() + " exposes " + method.getFullName()));
+          }
+        }
+      }
+    };
+  }
+
+  /** The entity types a repository manages: the first type argument of its repository bases. */
+  private static Set<JavaClass> managedTypes(JavaClass repository) {
+    Set<JavaClass> types = new LinkedHashSet<>();
+    for (JavaType base : repository.getInterfaces()) {
+      if (base instanceof JavaParameterizedType parameterized
+          && base.toErasure().isAssignableTo(Repository.class)
+          && !parameterized.getActualTypeArguments().isEmpty()) {
+        types.add(parameterized.getActualTypeArguments().get(0).toErasure());
+      }
+      types.addAll(managedTypes(base.toErasure()));
+    }
+    return types;
+  }
+
+  private static List<String> details(EvaluationResult result) {
+    return result.getFailureReport().getDetails();
+  }
+}

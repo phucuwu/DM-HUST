@@ -1,0 +1,130 @@
+# TRACE: US-S1-F01-001 AC-S1-F01-001-02 AC-S1-F01-001-04 AC-S1-F01-001-05 AC-S1-F01-001-06 (research R14)
+# TRACE: US-S1-F01-010 AC-S1-F01-010-01 (job image-smoke, research R15)
+name: backend-ci
+
+on:
+  pull_request:
+  push:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Build, format check, unit and integration tests
+        run: ./mvnw -B verify
+      - name: Keep JUnit reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-${{ github.sha }}
+          path: |
+            backend/target/surefire-reports/
+            backend/target/failsafe-reports/
+          if-no-files-found: warn
+      # Constitution G8: strict validation and strict evidence gate the build before any JAR is kept.
+      - name: Validate the traceability registry strictly
+        working-directory: .
+        run: python3 tools/traceability/traceability/trace.py validate --source-prefix backend/docs/ --strict
+      - name: Check passing test evidence strictly
+        working-directory: .
+        run: >-
+          python3 tools/traceability/traceability/trace.py evidence --source-prefix backend/docs/ --strict
+          --reports backend/target/surefire-reports backend/target/failsafe-reports
+          --commit "${{ github.sha }}" --out backend/target/traceability
+      - name: Keep the application JAR
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-${{ github.sha }}
+          path: backend/target/dms-backend-*.jar
+          if-no-files-found: error
+
+  docker-unavailable:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      # Setting DOCKER_HOST alone is not enough: Testcontainers falls back to the default socket.
+      # The daemon itself is stopped, and the step checks that Docker really is unreachable.
+      - name: Make Docker unavailable
+        run: |
+          sudo systemctl stop docker.socket docker.service
+          if docker info > /dev/null 2>&1; then
+            echo "::error::Docker is still reachable; the check would prove nothing."
+            exit 1
+          fi
+      - name: Integration tests must fail when Docker is unavailable
+        env:
+          DOCKER_HOST: unix:///var/run/docker-stopped.sock
+        run: |
+          if ./mvnw -B -Dit.test=ApplicationContextIT test-compile failsafe:integration-test failsafe:verify; then
+            echo "::error::Integration tests passed without Docker; they must fail instead of being skipped."
+            exit 1
+          fi
+          if ! grep -rqi "docker" target/failsafe-reports/; then
+            echo "::error::The build failed, but not because Docker was unavailable."
+            exit 1
+          fi
+          echo "Integration verification failed because Docker is unavailable, as required."
+
+  image-smoke:
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+      - name: Build the image
+        run: docker build -t dms-backend:${{ github.sha }} backend
+      # PostgreSQL runs with a password generated for this run only, so no credential is committed.
+      - name: Start PostgreSQL and the image
+        run: |
+          PGPASS="$(openssl rand -hex 16)"
+          echo "::add-mask::$PGPASS"
+          docker network create dms-smoke
+          docker run -d --name db --network dms-smoke             -e POSTGRES_DB=dms -e POSTGRES_USER=dms -e POSTGRES_PASSWORD="$PGPASS" postgres:17
+          for i in $(seq 1 30); do
+            docker exec db pg_isready -h 127.0.0.1 -U dms -d dms && break
+            sleep 2
+          done
+          docker run -d --name app --network dms-smoke -p 8080:8080             -e DB_URL=jdbc:postgresql://db:5432/dms -e DB_USERNAME=dms -e DB_PASSWORD="$PGPASS"             dms-backend:${{ github.sha }}
+      - name: Readiness is UP, /api is 401, and the process is not root
+        run: |
+          body=""
+          for i in $(seq 1 60); do
+            body="$(curl -s http://localhost:8080/actuator/health/readiness || true)"
+            [ "$body" = '{"status":"UP"}' ] && break
+            sleep 2
+          done
+          test "$body" = '{"status":"UP"}' || { echo "::error::readiness was: $body"; exit 1; }
+          code="$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/api/anything)"
+          test "$code" = "401" || { echo "::error::/api/anything returned $code"; exit 1; }
+          uid="$(docker exec app id -u)"
+          test "$uid" != "0" || { echo "::error::the process runs as root"; exit 1; }
+          echo "Image smoke check passed: readiness UP, /api 401, uid $uid."
+      - name: Application log on failure
+        if: failure()
+        run: docker logs app || true

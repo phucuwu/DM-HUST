@@ -1,0 +1,53 @@
+# TRACE: US-S1-F01-009 US-S1-F01-008 US-S1-F01-007 (research R3, R11; contracts/configuration.md)
+# Secrets have no default anywhere. A missing value stops startup on an unresolved placeholder.
+spring:
+  application:
+    name: dms-backend
+  config:
+    import: optional:file:.env[.properties]
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.xml
+  mvc:
+    problemdetails:
+      enabled: false
+  # No default user and no generated password (research R4, AC-S1-F01-003-05).
+  autoconfigure:
+    exclude: org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
+
+dms:
+  docs:
+    public: false
+  business-timezone: ${DMS_BUSINESS_TIMEZONE:Asia/Ho_Chi_Minh}
+  cors:
+    allowed-origins: ${DMS_CORS_ALLOWED_ORIGINS:}
+  cookie:
+    secure: ${DMS_COOKIE_SECURE:true}
+
+springdoc:
+  api-docs:
+    enabled: ${dms.docs.public}
+  swagger-ui:
+    enabled: ${dms.docs.public}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      show-components: never
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,db

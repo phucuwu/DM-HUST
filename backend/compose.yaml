@@ -1,0 +1,16 @@
+# TRACE: US-S1-F01-001 AC-S1-F01-001-03 (research R13)
+# Local PostgreSQL only, published on localhost. Values come from backend/.env (never committed).
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in backend/.env}
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in backend/.env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in backend/.env}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - dms-postgres:/var/lib/postgresql/data
+
+volumes:
+  dms-postgres:

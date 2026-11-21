@@ -11,9 +11,9 @@
 
 ## Coding and API rules
 
-Use constructor injection and small focused types. Inject `Clock` for time-dependent behavior. Store timestamps consistently in UTC and use an explicitly chosen business timezone for billing dates. The billing timezone itself remains an open project decision.
+Use constructor injection and small focused types. Inject `Clock` for time-dependent behavior. Store timestamps consistently in UTC and take every business date, billing dates included, from the single business timezone: `DMS_BUSINESS_TIMEZONE`, default `Asia/Ho_Chi_Minh` (Q-17). Use the platform `BusinessCalendar`, never `LocalDate.now()`.
 
-Java formatting is enforced by Spotless using Google Java Format. Run `./mvnw spotless:apply` before review; `test` and `verify` check formatting. The hook is optional and checks formatting only, leaving staged and unstaged changes untouched.
+Java formatting is enforced by Spotless using Google Java Format. Run `./mvnw spotless:apply` before review; every Maven build checks formatting, because the check runs in the `validate` phase.
 
 Use the supplied [API specification](api-specification.md) for status codes, validation, and pagination. This project's draft uses 400 for invalid input. Do not import the reference project's 422 convention. Collections use zero-based pages, default size 20, maximum 100, whitelisted sort properties, and a stable unique tie-breaker. Query pagination in PostgreSQL.
 
@@ -29,14 +29,6 @@ Use fast unit tests for domain transitions and calculations. Use HTTP/security t
 
 Use branches such as `feat/<issue-or-short-topic>`, `fix/<issue-or-short-topic>`, or `docs/<topic>`. Use Conventional Commit subjects such as `feat(room): enforce room number uniqueness`, with one logical change per commit. Explain why in the body when it is not obvious.
 
-Keep PRs small and include rule IDs and test evidence. Use the PR template. Configure the GitHub `verify` job as a required check in branch protection when the repository owner sets up repository settings. That server-side policy is not enforced by files alone.
+Keep PRs small and include rule IDs and test evidence. No PR template exists yet, so state these in the description. Configure the GitHub `verify` job as a required check in branch protection when the repository owner sets up repository settings. That server-side policy is not enforced by files alone.
 
-Optional local formatting check hook:
-
-```sh
-cd "$(git rev-parse --show-toplevel)"
-chmod +x .githooks/pre-commit backend/mvnw  # POSIX only
-git config core.hooksPath .githooks
-```
-
-The hook checks the working tree's Java formatting and never formats or re-stages files automatically. It may therefore report an unstaged formatting problem too.
+No local Git hook is provided yet. Run `./mvnw spotless:apply` before committing; CI rejects unformatted code.

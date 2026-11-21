@@ -1,0 +1,8 @@
+# Developer machine (BQ-14). No secret values here.
+dms:
+  docs:
+    public: true
+  cors:
+    allowed-origins: ${DMS_CORS_ALLOWED_ORIGINS:http://localhost:5173}
+  cookie:
+    secure: false
