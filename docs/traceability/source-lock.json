@@ -14,8 +14,12 @@
     "backend/docs/conventions/development.md": "ffbb422678fcfc94eae41cb1618e4b9f2e940eaee74fd34a12b27e5ca1fc5f5b",
     "backend/docs/deployment.business.md": "0977198116d35d61c10f72bd2333af56e71d8daab4d84b86da94f0fcb7a40ce3",
     "backend/docs/deployment.technical.md": "51593a8d6e5955ef8f2c36cea5dee7bebede1aac39fa1562291ff65456914ea5",
-    "backend/docs/design/erd-v1.md": "63569ef38b60369caef7bb22eb8e2ed238a583b5b1e3747f37968a3be240113c",
-    "backend/docs/reviews/sprint1/01-ba-decisions.md": "814c3e3776a50788d999e628ba62cbe24c73cf5da2b5d25bae2b442746b080e0",
-    "backend/docs/reviews/sprint1/05-approval-record.md": "57462eeba7a4cd8c8538cd5ec584ca0c02b951b339dd5afde81b1c2a0d9a4fab"
+    "backend/docs/design/erd-v1.md": "5a4260858cff83c7c0d122a96eb2ec792ad2ef232f4856878e9423eb49d7ce44",
+    "backend/docs/reviews/sprint1/01-ba-decisions.md": "35f4c0d75ac078db74c9e1fc7e56bfc8c6793c718e0b1c2243a6b4c4272ad105",
+    "backend/docs/reviews/sprint1/05-approval-record.md": "57462eeba7a4cd8c8538cd5ec584ca0c02b951b339dd5afde81b1c2a0d9a4fab",
+    "backend/docs/reviews/sprint1/07-approval-record.md": "b512535c5b5749e63b4e1f9873a35e4f40fc3d787994949b4ae6ea1368c11115",
+    "backend/docs/reviews/sprint1/08-approval-record.md": "8e6be1fabd6cdfcbb78d008d5603772a4708fdcfd234cd1e1e41116bfaee7e07",
+    "backend/docs/reviews/sprint1/09-approval-record.md": "717245975e947498fe5bd28260df425902209c95e45ee9e5ca770260ed27abd4",
+    "backend/docs/reviews/sprint1/11-approval-record.md": "36a969e270d1813909eb48700f28744abc5a1d0b2b78371185560b6bdc06f6c9"
   }
 }
