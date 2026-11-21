@@ -285,7 +285,7 @@ Exact field names and optional fields stay provisional until frozen with the fro
 
 ##### AC-S1-F01-003-05 (security · TECHNICAL)
 
-**Given** the bootstrap security policy, **When** an unauthenticated client calls any `/api` route with any method, including with HTTP Basic credentials or a form-login style post, **Then** the response is 401. No built-in login mechanism, generated default user or generated password exists.
+**Given** the bootstrap security policy, **When** an unauthenticated client calls any `/api` route with any method, including with HTTP Basic credentials or a form-login style post, **Then** the response is 401, or 403 `CSRF_INVALID` for a state-changing request (POST, PUT, PATCH or DELETE) without a CSRF token (wording amended 2026-11-21, `backend/docs/reviews/sprint1/06-approval-record.md` Q2). No built-in login mechanism, generated default user or generated password exists.
 
 The JSON body of this 401 is OPEN until the authentication contract (S1-F02).
 
