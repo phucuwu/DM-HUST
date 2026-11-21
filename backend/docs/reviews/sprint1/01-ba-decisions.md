@@ -1,6 +1,6 @@
 # Sprint 1: BA decisions on the pre-flight questions
 
-**Type:** A decision record plus proposals. First prepared 2026-11-20, **updated 2026-11-21 (rounds 2 to 9)**.
+**Type:** A decision record plus proposals. First prepared 2026-11-20, **updated 2026-11-21 (rounds 2 to 10)**.
 
 **Inputs.** Rounds 1 and 2 came as files at the repository root, both untracked. Round 3 was relayed by the user in chat. All answers are quoted verbatim in Vietnamese below.
 
@@ -15,6 +15,7 @@
 | 7 (2026-11-21) | BQ-31–BQ-35 | `ask5.md`; quoted in §2.5 |
 | 8 (2026-11-21) | SD-03–SD-06 and the constitution amendment (owner) | `ask6.md`; quoted in §2.6 |
 | 9 (2026-11-21) | Approvals of the constitution, reviews, engineering choices and all S1-F01 and S1-F02 ACs | `can-duyet.md`; [05-approval-record.md](05-approval-record.md); §2.7 |
+| 10 (2026-11-21) | Auth v0.4 delegation | Chat message; §2.8 |
 
 **Authority.** These answers are the latest explicit stakeholder decisions and supersede older draft text. Where an answer departs from an owner-confirmed decision or a security rule in the Auth or Room specification, it is recorded as an **accepted risk or exception** in §5, never applied silently.
 
@@ -158,6 +159,19 @@ The full answered document is kept verbatim as [05-approval-record.md](05-approv
 | 11 Revise Auth v0.3 | "Chấp nhận, hãy sửa lại đặc tả Auth v0.3" | The team drafts Auth v0.4 for BA review; v0.3 is kept unchanged as history |
 | 12 BR-AUTH-147–174 | "Đồng " (read as "Đồng ý") | Work from Auth v0.3 §10.4 until the texts arrive |
 | 13 Source set | "Người xác nhận PO, mã xác nhận 211126" | Source lock written with review ref 211126 |
+
+### 2.8 Round 10 (2026-11-21): Auth v0.4
+
+| Item | Instruction (verbatim, relayed by the user) | Effect |
+| --- | --- | --- |
+| Auth v0.4 | "soạn Auth v0.4, BA ủy quyền cho phép soạn và sử dụng chính thức" | The BA delegates the drafting of Auth v0.4 to the team and authorizes its official use. The team wrote `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md` from rounds 5–9. Version 0.3 is kept unchanged as history. |
+
+**What v0.4 does.** Retires 59 rule IDs, rewords 26 rules without changing their meaning, and adds BR-AUTH-175–206; PR-AUTH-08 is retired, and PR-AUTH-09–12 are added (§0 and §14 of v0.4).
+
+**Limits.**
+
+- The content was written by an AI under delegation. No human has read it yet, so the BA should still read it.
+- The trace registry still cites v0.3 until a human gives a review reference for v0.4. The source lock (`docs/traceability/source-lock.json`) may only cover reviewed sources, and v0.3's wording of every rule that Sprint 1 ACs cite is unchanged in meaning in v0.4.
 
 ## 3 Research: CSRF, CORS and Google SSO (delegated in Q-03 and Q-16)
 
@@ -455,7 +469,7 @@ Rounds 1–7 are answered (§1–§2.5), except as listed. Still open:
 | --- | --- |
 | Texts of BR-AUTH-147–149, 151–153 and 162–174 (the BA is reviewing them). | Final wording of student-profile rules |
 | Real domain and hosting (BQ-14, deferred) | Shared-dev and production only |
-| BA revision of Auth v0.3 for BQ-25–BQ-35 | `disputed` BRs in the trace registry |
+| BA reading of Auth v0.4 and a review reference for it (§2.8) | Moving the registry and source lock to v0.4 |
 
 ## 7 Current Sprint 1 scope
 
