@@ -21888,6 +21888,29 @@
         "AC-S1-F05-002-03"
       ],
       "br_ids": []
+    },
+    {
+      "id": "DELIVERY-S1-F05-003",
+      "path": ".github/workflows/backend-ci.yml",
+      "kind": "ci-run: green on PR #8",
+      "evidence_url": "https://github.com/phucuwu/DM-HUST/actions/runs/44979503408",
+      "commit": "811e572 (PR test merge commit bf90cc5453e6e4186f27cf363a1596544200bcf6)",
+      "evidence": "verify, docker-unavailable, and image-smoke succeeded. The downloaded JUnit artifact was checked with trace.py evidence --strict: all 19 registered S1-F05 methods PASSED; no trace issues or integrity errors. Human approval and production data integration remain pending.",
+      "ac_ids": [
+        "AC-S1-F05-001-01",
+        "AC-S1-F05-001-02",
+        "AC-S1-F05-001-03",
+        "AC-S1-F05-001-04",
+        "AC-S1-F05-001-05",
+        "AC-S1-F05-001-06",
+        "AC-S1-F05-001-07",
+        "AC-S1-F05-001-08",
+        "AC-S1-F05-001-09",
+        "AC-S1-F05-002-02",
+        "AC-S1-F05-002-03",
+        "AC-S1-F05-002-05"
+      ],
+      "br_ids": []
     }
   ]
 }
