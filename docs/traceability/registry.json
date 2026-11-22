@@ -20408,6 +20408,48 @@
         "BR-AUTH-04",
         "BR-AUTH-49"
       ]
+    },
+    {
+      "id": "TC-S1-F02-005-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/RoleAuthorizationWebIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.web.RoleAuthorizationWebIT",
+      "method": "studentCanReadOwnProfileButCannotReadAnotherStudentOrStaffRoutes",
+      "ac_ids": [
+        "AC-S1-F02-005-01",
+        "AC-S1-F02-005-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-005-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/RoleAuthorizationWebIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.web.RoleAuthorizationWebIT",
+      "method": "staffAndAdministratorGrantsApplyToRealHousingAndDashboardRoutes",
+      "ac_ids": [
+        "AC-S1-F02-005-03",
+        "AC-S1-F02-005-04",
+        "AC-S1-F02-005-05",
+        "AC-S1-F02-005-06"
+      ],
+      "br_ids": [
+        "BR-AUTH-49",
+        "BR-AUTH-54"
+      ]
+    },
+    {
+      "id": "TC-S1-F02-010-19",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/ImpostorEmailRecoveryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.ImpostorEmailRecoveryIT",
+      "method": "correctedAndDeactivatedImpostorReleasesEmailForTheRealOwner",
+      "ac_ids": [
+        "AC-S1-F02-010-07"
+      ],
+      "br_ids": [
+        "BR-AUTH-143",
+        "BR-AUTH-144"
+      ]
     }
   ],
   "db_links": [
