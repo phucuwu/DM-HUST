@@ -1,0 +1,143 @@
+package vn.edu.hust.dmhust.modules.student.application.correction;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
+import vn.edu.hust.dmhust.modules.identity.api.AccountDirectory;
+import vn.edu.hust.dmhust.modules.identity.api.CurrentAccount;
+import vn.edu.hust.dmhust.modules.identity.api.IdentityQueries;
+import vn.edu.hust.dmhust.modules.student.application.ProfileAudit;
+import vn.edu.hust.dmhust.modules.student.application.StudentForbiddenException;
+import vn.edu.hust.dmhust.modules.student.domain.CorrectionRequestRules;
+import vn.edu.hust.dmhust.modules.student.domain.ProfileStatus;
+import vn.edu.hust.dmhust.modules.student.infrastructure.persistence.CorrectionRequestStatements;
+import vn.edu.hust.dmhust.modules.student.infrastructure.persistence.StudentStatements;
+import vn.edu.hust.dmhust.modules.student.infrastructure.persistence.StudentStatements.ProfileRow;
+import vn.edu.hust.dmhust.platform.web.ApiError;
+import vn.edu.hust.dmhust.platform.web.ConflictException;
+import vn.edu.hust.dmhust.platform.web.InvalidRequestException;
+
+/**
+ * An approved student asks for a correction (US-S1-F03-008; DEC §4.11 P-1). The request is checked
+ * first, so nothing is stored when it is invalid (AC-S1-F03-008-02). The profile is read under a
+ * share lock and must be APPROVED; before approval the student edits the profile directly
+ * (AC-S1-F03-008-04). The partial unique index admits one OPEN request per student, so of two
+ * parallel submissions exactly one is stored (AC-S1-F03-008-03). The profile itself is unchanged.
+ */
+// TRACE: US-S1-F03-008 AC-S1-F03-008-01 AC-S1-F03-008-02 AC-S1-F03-008-03 AC-S1-F03-008-04
+// TRACE: BR-AUTH-160
+@Service
+public class SubmitCorrectionRequest {
+
+  private final IdentityQueries identity;
+  private final AccountDirectory accounts;
+  private final StudentStatements students;
+  private final CorrectionRequestStatements requests;
+  private final ProfileAudit audit;
+  private final TransactionTemplate transaction;
+  private final Clock clock;
+
+  public SubmitCorrectionRequest(
+      IdentityQueries identity,
+      AccountDirectory accounts,
+      StudentStatements students,
+      CorrectionRequestStatements requests,
+      ProfileAudit audit,
+      PlatformTransactionManager transactions,
+      Clock clock) {
+    this.identity = identity;
+    this.accounts = accounts;
+    this.students = students;
+    this.requests = requests;
+    this.audit = audit;
+    this.transaction = new TransactionTemplate(transactions);
+    this.clock = clock;
+  }
+
+  // TRACE: US-S1-F03-008 AC-S1-F03-008-01 AC-S1-F03-008-02 AC-S1-F03-008-03 AC-S1-F03-008-04
+  // TRACE: BR-AUTH-160
+  public CorrectionRequestView submit(Map<String, ?> changes, String reason) {
+    CurrentAccount account =
+        identity
+            .current()
+            .orElseThrow(() -> new AuthenticationCredentialsNotFoundException("Not signed in"));
+    if (!account.isStudent()) {
+      throw new AccessDeniedException("Only a Student account requests corrections");
+    }
+    CorrectionRequestRules.Checked checked = CorrectionRequestRules.check(changes, reason);
+    if (!checked.valid()) {
+      throw new InvalidRequestException(
+          checked.violations().stream()
+              .map(v -> new ApiError.FieldError(v.field(), v.code(), v.message()))
+              .toList());
+    }
+    UUID own = account.accountId();
+    UUID id = UUID.randomUUID();
+    try {
+      transaction.executeWithoutResult(status -> store(own, id, checked));
+    } catch (DataIntegrityViolationException e) {
+      if (CorrectionErrors.violates(e, CorrectionRequestStatements.OPEN_INDEX)) {
+        throw CorrectionErrors.alreadyOpen();
+      }
+      throw e;
+    }
+    return CorrectionRequestView.own(requests.find(id).orElseThrow());
+  }
+
+  private void store(UUID own, UUID id, CorrectionRequestRules.Checked checked) {
+    ProfileRow profile =
+        students
+            .lockShared(own)
+            .filter(p -> p.status() == ProfileStatus.APPROVED)
+            .orElseThrow(CorrectionErrors::profileNotApproved);
+    Instant now = clock.instant();
+    requests.insertOpen(id, own, checked.changes(), checked.reason(), now);
+    Map<String, Object> current = new LinkedHashMap<>();
+    current.put("fullName", profile.fields().fullName());
+    current.put("email", accounts.emailsOf(List.of(own)).get(own));
+    current.put("faculty", profile.fields().faculty());
+    current.put("academicProgram", profile.fields().academicProgram());
+    current.put("enrollmentStatus", profile.fields().enrollmentStatus());
+    current.put("gender", profile.fields().gender());
+    audit.correctionRequested(
+        own, id, current, new LinkedHashMap<>(checked.changes()), checked.reason());
+  }
+
+  /** The 403 and 409 answers of correction requests (contracts/student-api.yaml). */
+  static final class CorrectionErrors {
+    private CorrectionErrors() {}
+
+    static StudentForbiddenException profileNotApproved() {
+      return new StudentForbiddenException(
+          "PROFILE_NOT_APPROVED", "The student profile is not approved yet.");
+    }
+
+    static ConflictException alreadyOpen() {
+      return new ConflictException(
+          "CORRECTION_REQUEST_ALREADY_OPEN", "A correction request is already open.");
+    }
+
+    static ConflictException stateConflict() {
+      return new ConflictException(
+          "CORRECTION_REQUEST_STATE_CONFLICT", "The correction request was already decided.");
+    }
+
+    static boolean violates(Throwable failure, String constraint) {
+      for (Throwable t = failure; t != null; t = t.getCause()) {
+        if (t.getMessage() != null && t.getMessage().contains("\"" + constraint + "\"")) {
+          return true;
+        }
+      }
+      return false;
+    }
+  }
+}

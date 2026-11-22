@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TRACE: US-S1-F03-003 AC-S1-F03-003-01 AC-S1-F03-003-04
+  Search indexes on student (research R6): indexes only, no table change. Append only.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="student-004-search-indexes" author="dms-student">
+    <sql>
+      CREATE INDEX ix_student_student_id_lower ON student (lower(student_id) varchar_pattern_ops);
+      CREATE INDEX ix_student_full_name_search ON student (full_name_search);
+    </sql>
+    <rollback>
+      <sql>
+        DROP INDEX ix_student_full_name_search;
+        DROP INDEX ix_student_student_id_lower;
+      </sql>
+    </rollback>
+  </changeSet>
+
+</databaseChangeLog>

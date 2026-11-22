@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TRACE: US-S1-F04-006 AC-S1-F04-006-02 AC-S1-F04-006-03 AC-S1-F04-006-06 AC-S1-F04-006-08
+  room and its immutable room-type associations: ERD v1 revision 3.1 §5, §7;
+  specs/004-housing/data-model.md §2. A room stores no capacity, bed count or rent (BR-RM-39).
+  G6 re-check recorded in backend/docs/reviews/sprint1/04-design-gate.md before this changeset.
+  Append only: never edit this file once applied; add a new changeset.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="housing-003-room" author="dms-housing">
+    <createTable tableName="room">
+      <column name="id" type="uuid">
+        <constraints primaryKey="true" primaryKeyName="pk_room" nullable="false"/>
+      </column>
+      <column name="building_id" type="uuid">
+        <constraints nullable="false"/>
+      </column>
+      <column name="floor" type="varchar(20)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="room_number" type="varchar(20)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="status" type="varchar(20)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="created_at" type="timestamptz">
+        <constraints nullable="false"/>
+      </column>
+      <column name="created_by" type="uuid"/>
+      <column name="updated_at" type="timestamptz">
+        <constraints nullable="false"/>
+      </column>
+      <column name="updated_by" type="uuid"/>
+      <column name="version" type="bigint" defaultValueNumeric="0">
+        <constraints nullable="false"/>
+      </column>
+    </createTable>
+    <createTable tableName="room_type_association">
+      <column name="id" type="uuid">
+        <constraints primaryKey="true" primaryKeyName="pk_room_type_association" nullable="false"/>
+      </column>
+      <column name="room_id" type="uuid">
+        <constraints nullable="false"/>
+      </column>
+      <column name="room_type_id" type="uuid">
+        <constraints nullable="false"/>
+      </column>
+      <column name="capacity_version_id" type="uuid">
+        <constraints nullable="false"/>
+      </column>
+      <column name="effective_from" type="date">
+        <constraints nullable="false"/>
+      </column>
+      <column name="created_at" type="timestamptz">
+        <constraints nullable="false"/>
+      </column>
+      <column name="created_by" type="uuid"/>
+    </createTable>
+    <sql>
+      ALTER TABLE room ADD CONSTRAINT fk_room_building
+        FOREIGN KEY (building_id) REFERENCES building (id);
+      ALTER TABLE room ADD CONSTRAINT ck_room_floor CHECK (floor ~ '^[1-9][0-9]*$');
+      CREATE UNIQUE INDEX uq_room_building_number ON room (building_id, lower(room_number));
+      ALTER TABLE room ADD CONSTRAINT ck_room_status
+        CHECK (status IN ('AVAILABLE', 'UNDER_MAINTENANCE', 'INACTIVE'));
+      ALTER TABLE room ADD CONSTRAINT fk_room_created_by
+        FOREIGN KEY (created_by) REFERENCES user_account (id);
+      ALTER TABLE room ADD CONSTRAINT fk_room_updated_by
+        FOREIGN KEY (updated_by) REFERENCES user_account (id);
+
+      ALTER TABLE room_type_association ADD CONSTRAINT fk_association_room
+        FOREIGN KEY (room_id) REFERENCES room (id);
+      ALTER TABLE room_type_association ADD CONSTRAINT fk_association_capacity_version
+        FOREIGN KEY (capacity_version_id, room_type_id)
+        REFERENCES room_type_capacity_version (id, room_type_id);
+      ALTER TABLE room_type_association ADD CONSTRAINT uq_association_effective_from
+        UNIQUE (room_id, effective_from);
+      ALTER TABLE room_type_association ADD CONSTRAINT fk_association_created_by
+        FOREIGN KEY (created_by) REFERENCES user_account (id);
+      CREATE INDEX ix_association_room_type ON room_type_association (room_type_id, effective_from);
+    </sql>
+  </changeSet>
+
+</databaseChangeLog>

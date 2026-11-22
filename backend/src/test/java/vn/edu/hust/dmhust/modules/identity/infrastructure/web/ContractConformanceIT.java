@@ -5,8 +5,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -34,6 +36,8 @@ class ContractConformanceIT extends PostgresIT {
 
   private static final Path CONTRACT =
       Path.of("..", "specs", "002-identity-session", "contracts", "identity-api.yaml");
+  private static final Path STUDENT_CONTRACT =
+      Path.of("..", "specs", "003-student-accounts", "contracts", "student-api.yaml");
   private static final Set<String> METHODS = Set.of("get", "post", "put", "patch", "delete");
 
   @Autowired MockMvc mvc;
@@ -55,7 +59,25 @@ class ContractConformanceIT extends PostgresIT {
     generated =
         json.readTree(
             mvc.perform(get("/v3/api-docs")).andReturn().getResponse().getContentAsString());
+    // Other features' operations follow their own contracts and are listed in OpenApiContentIT
+    // (S1-F04: specs/004-housing/contracts/housing-api.md).
+    ObjectNode paths = (ObjectNode) generated.get("paths");
+    List<String> otherFeatures = new ArrayList<>();
+    paths
+        .fieldNames()
+        .forEachRemaining(path -> {
+          if (OTHER_FEATURE_PREFIXES.stream().anyMatch(path::startsWith)) {
+            otherFeatures.add(path);
+          }
+        });
+    paths.remove(otherFeatures);
+    // The S1-F03 operations have their own contract (StudentContractConformanceIT).
+    JsonNode student = json.valueToTree(new Yaml().load(Files.readString(STUDENT_CONTRACT)));
+    student.get("paths").fieldNames().forEachRemaining(paths::remove);
   }
+
+  private static final List<String> OTHER_FEATURE_PREFIXES =
+      List.of("/api/buildings", "/api/room-types", "/api/rooms");
 
   @Test
   void theSameOperationsWithTheSameIds() {

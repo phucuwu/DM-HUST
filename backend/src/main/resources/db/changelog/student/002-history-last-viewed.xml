@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TRACE: US-S1-F03-010 AC-S1-F03-010-02
+  student.history_last_viewed_at: ERD v1 revision 4 (approved, 10-approval-record.md K-1);
+  specs/003-student-accounts/data-model.md. Set when the student opens their change history; the
+  administrator-change notice is derived from it (research R8). Append only.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="student-002-history-last-viewed" author="dms-student">
+    <addColumn tableName="student">
+      <column name="history_last_viewed_at" type="timestamptz"/>
+    </addColumn>
+  </changeSet>
+
+</databaseChangeLog>

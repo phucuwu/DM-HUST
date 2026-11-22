@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TRACE: US-S1-F03-003 AC-S1-F03-003-01 AC-S1-F03-003-07
+  account_directory: ERD v1 revision 4 (approved, 10-approval-record.md K-1, K-2);
+  specs/003-student-accounts/data-model.md. A read-only view published by identity as part of its
+  API, so the student module can filter and sort by email and account status in SQL (research R2).
+  It exposes no password, lockout or session data. Append only.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="identity-004-account-directory-view" author="dms-identity">
+    <createView viewName="account_directory">
+      SELECT id AS account_id, login_email, classification, is_active FROM user_account
+    </createView>
+    <rollback>
+      <dropView viewName="account_directory"/>
+    </rollback>
+  </changeSet>
+
+</databaseChangeLog>

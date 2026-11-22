@@ -14,6 +14,7 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
+import vn.edu.hust.dmhust.modules.student.domain.AccentFolding;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileInput;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileStatus;
 
@@ -65,6 +66,19 @@ public class StudentStatements {
               rs.getObject("reviewed_by", UUID.class),
               rs.getString("rejection_reason"),
               rs.getLong("version"));
+
+  private static final String ACTIVE_ACCOUNT =
+      "EXISTS (SELECT 1 FROM account_directory d WHERE d.account_id = student.account_id"
+          + " AND d.is_active)";
+
+  /** The columns an administrator correction may write, by API field name. */
+  private static final Map<String, String> CORRECTABLE =
+      Map.of(
+          "fullName", "full_name",
+          "faculty", "faculty",
+          "academicProgram", "academic_program",
+          "enrollmentStatus", "enrollment_status",
+          "gender", "gender");
 
   private final NamedParameterJdbcTemplate jdbc;
 
@@ -125,6 +139,64 @@ public class StudentStatements {
             .addValue("now", at(now)));
   }
 
+  /** Reads the profile and holds a share lock on it until the end of the transaction. */
+  public Optional<ProfileRow> lockShared(UUID accountId) {
+    return one("SELECT " + COLUMNS + " FROM student WHERE account_id = :id FOR SHARE", accountId);
+  }
+
+  /**
+   * An administrator correction of a profile already locked by the caller (US-S1-F03-002): the
+   * given columns only, keyed by API field name, with the search form of the full name recomputed.
+   * The Student ID, phone and profile state are never written here.
+   */
+  // TRACE: US-S1-F03-002 AC-S1-F03-002-03 AC-S1-F03-002-05 AC-S1-F03-002-10
+  public void correct(UUID accountId, Map<String, String> fields, UUID admin, Instant now) {
+    MapSqlParameterSource params =
+        new MapSqlParameterSource()
+            .addValue("id", accountId)
+            .addValue("admin", admin)
+            .addValue("now", at(now));
+    StringBuilder set = new StringBuilder();
+    fields.forEach((field, value) -> {
+      String column = CORRECTABLE.get(field);
+      if (column == null) {
+        throw new IllegalArgumentException("Not correctable: " + field);
+      }
+      set.append(column).append(" = :").append(column).append(", ");
+      params.addValue(column, value);
+      if (column.equals("full_name")) {
+        set.append("full_name_search = :full_name_search, ");
+        params.addValue("full_name_search", AccentFolding.fold(value));
+      }
+    });
+    jdbc.update(
+        "UPDATE student SET "
+            + set
+            + "updated_at = :now, updated_by = :admin, version = version + 1"
+            + " WHERE account_id = :id",
+        params);
+  }
+
+  /** Records that the student opened their change history (research R8). */
+  // TRACE: US-S1-F03-010 AC-S1-F03-010-02
+  public void markHistoryViewed(UUID accountId, Instant now) {
+    jdbc.update(
+        "UPDATE student SET history_last_viewed_at = :now WHERE account_id = :id",
+        new MapSqlParameterSource().addValue("id", accountId).addValue("now", at(now)));
+  }
+
+  /** When the student last opened their change history; empty if never or no profile. */
+  public Optional<Instant> historyLastViewedAt(UUID accountId) {
+    return jdbc
+        .query(
+            "SELECT history_last_viewed_at FROM student WHERE account_id = :id",
+            Map.of("id", accountId),
+            (rs, i) -> instant(rs, "history_last_viewed_at"))
+        .stream()
+        .filter(java.util.Objects::nonNull)
+        .findFirst();
+  }
+
   /** Records a review decision on a profile already locked by the caller. */
   public void review(
       UUID accountId, ProfileStatus decision, UUID reviewer, String reason, Instant now) {
@@ -140,12 +212,19 @@ public class StudentStatements {
             .addValue("now", at(now)));
   }
 
-  /** PENDING profiles, oldest submission first, account id as tie-breaker. */
+  /**
+   * PENDING profiles of Active accounts, oldest submission first, account id as tie-breaker. An
+   * archived (Inactive) student's profile leaves the queue and returns unchanged on reactivation
+   * (S1-F02 T098; AC-S1-F03-004-08, approved D-1d). The account state comes from identity's
+   * published view {@code account_directory} (10-approval-record.md K-2).
+   */
+  // TRACE: US-S1-F03-004 AC-S1-F03-004-08
   public List<ProfileRow> pending(int page, int size) {
     return jdbc.query(
         "SELECT "
             + COLUMNS
-            + " FROM student WHERE profile_status = 'PENDING'"
+            + " FROM student WHERE profile_status = 'PENDING' AND "
+            + ACTIVE_ACCOUNT
             + " ORDER BY submitted_at, account_id LIMIT :limit OFFSET :offset",
         new MapSqlParameterSource().addValue("limit", size).addValue("offset", (long) page * size),
         ROW);
@@ -154,7 +233,9 @@ public class StudentStatements {
   public long countPending() {
     Long n =
         jdbc.queryForObject(
-            "SELECT count(*) FROM student WHERE profile_status = 'PENDING'", Map.of(), Long.class);
+            "SELECT count(*) FROM student WHERE profile_status = 'PENDING' AND " + ACTIVE_ACCOUNT,
+            Map.of(),
+            Long.class);
     return n == null ? 0 : n;
   }
 

@@ -35,8 +35,15 @@ class NoAdministratorBackdoorTest {
     List<String> routes = productionRoutes();
     assertThat(routes).isNotEmpty();
     assertThat(routes.stream().filter(r -> r.contains("/api/admin")))
-        .as("the only administrator route of S1-F02")
-        .containsExactly("POST /api/admin/accounts/{accountId}/password-reset");
+        .as("the administrator routes of S1-F02 (password reset) and S1-F03 (SD-07, approved D-2)")
+        .containsExactlyInAnyOrder(
+            "POST /api/admin/accounts/{accountId}/password-reset",
+            "POST /api/admin/accounts/{accountId}/deactivate",
+            "POST /api/admin/accounts/{accountId}/reactivate",
+            "PATCH /api/admin/students/{accountId}",
+            "GET /api/admin/correction-requests",
+            "POST /api/admin/correction-requests/{requestId}/approve",
+            "POST /api/admin/correction-requests/{requestId}/reject");
     assertThat(routes)
         .noneMatch(r -> r.toLowerCase().contains("bootstrap"))
         .noneMatch(r -> r.toLowerCase().contains("role"))

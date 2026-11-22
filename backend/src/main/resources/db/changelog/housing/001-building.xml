@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TRACE: US-S1-F04-001 AC-S1-F04-001-01 AC-S1-F04-001-04
+  building: ERD v1 revision 3.1 §5, §7; specs/004-housing/data-model.md §2. Owned by the housing
+  module. The only soft-deletable table (BQ-17); the platform filter hides deleted rows.
+  G6 re-check recorded in backend/docs/reviews/sprint1/04-design-gate.md before this changeset.
+  Append only: never edit this file once applied; add a new changeset.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="housing-001-building" author="dms-housing">
+    <createTable tableName="building">
+      <column name="id" type="uuid">
+        <constraints primaryKey="true" primaryKeyName="pk_building" nullable="false"/>
+      </column>
+      <column name="code" type="varchar(20)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="address" type="varchar(500)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="floor_count" type="int">
+        <constraints nullable="false"/>
+      </column>
+      <column name="status" type="varchar(10)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="is_deleted" type="boolean" defaultValueBoolean="false">
+        <constraints nullable="false"/>
+      </column>
+      <column name="deleted_at" type="timestamptz"/>
+      <column name="deleted_by" type="uuid"/>
+      <column name="created_at" type="timestamptz">
+        <constraints nullable="false"/>
+      </column>
+      <column name="created_by" type="uuid"/>
+      <column name="updated_at" type="timestamptz">
+        <constraints nullable="false"/>
+      </column>
+      <column name="updated_by" type="uuid"/>
+      <column name="version" type="bigint" defaultValueNumeric="0">
+        <constraints nullable="false"/>
+      </column>
+    </createTable>
+    <sql>
+      CREATE UNIQUE INDEX uq_building_code_active ON building (lower(code)) WHERE is_deleted = false;
+      ALTER TABLE building ADD CONSTRAINT ck_building_floor_count CHECK (floor_count &gt; 0);
+      ALTER TABLE building ADD CONSTRAINT ck_building_status
+        CHECK (status IN ('ACTIVE', 'INACTIVE'));
+      ALTER TABLE building ADD CONSTRAINT ck_building_deleted_at
+        CHECK (NOT is_deleted OR deleted_at IS NOT NULL);
+      ALTER TABLE building ADD CONSTRAINT fk_building_deleted_by
+        FOREIGN KEY (deleted_by) REFERENCES user_account (id);
+      ALTER TABLE building ADD CONSTRAINT fk_building_created_by
+        FOREIGN KEY (created_by) REFERENCES user_account (id);
+      ALTER TABLE building ADD CONSTRAINT fk_building_updated_by
+        FOREIGN KEY (updated_by) REFERENCES user_account (id);
+    </sql>
+  </changeSet>
+
+</databaseChangeLog>
