@@ -37,11 +37,12 @@ class ImpostorEmailRecoveryIT extends StudentApiIT {
             login.accountId(),
             login.sessionId(),
             new Cookie(AuthCookies.ACCESS, codec.encode(login.accountId(), login.sessionId())));
-    assertThat(
-            put("/api/me/student-profile", impostor, StudentFixtures.profile("Impostor"))
-                .getStatus())
-        .isEqualTo(200);
+    var profile = StudentFixtures.profile("Impostor");
+    assertThat(put("/api/me/student-profile", impostor, profile).getStatus()).isEqualTo(200);
     fx.review(impostorId, "reject", "Claimed email belongs to another student");
+    // S1-F03 permits administrator correction only after a profile has been approved.
+    assertThat(put("/api/me/student-profile", impostor, profile).getStatus()).isEqualTo(200);
+    fx.review(impostorId, "approve", null);
 
     String replacement = IdentityFixtures.email("impostor-corrected");
     var corrected =

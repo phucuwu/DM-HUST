@@ -46,11 +46,25 @@ class RoleAuthorizationWebIT extends StudentApiIT {
     assertThat(get("/api/occupancy", both).getStatus()).isEqualTo(200);
     assertThat(get("/api/occupancy", administrator).getStatus()).isEqualTo(403);
     assertThat(get("/api/students", administrator).getStatus()).isEqualTo(200);
-    assertThat(post("/api/room-types", manager, java.util.Map.of()).getStatus()).isNotEqualTo(403);
-    assertThat(post("/api/room-types", accommodation, java.util.Map.of()).getStatus())
-        .isEqualTo(403);
-    assertThat(post("/api/room-types", both, java.util.Map.of()).getStatus()).isNotEqualTo(403);
-    assertThat(post("/api/room-types", administrator, java.util.Map.of()).getStatus())
-        .isEqualTo(403);
+    var firstType =
+        java.util.Map.of(
+            "name",
+            "Role test " + java.util.UUID.randomUUID(),
+            "bedCapacity",
+            2,
+            "monthlyRent",
+            1000000);
+    var secondType =
+        java.util.Map.of(
+            "name",
+            "Role test " + java.util.UUID.randomUUID(),
+            "bedCapacity",
+            2,
+            "monthlyRent",
+            1000000);
+    assertThat(post("/api/room-types", manager, firstType).getStatus()).isEqualTo(201);
+    assertThat(post("/api/room-types", accommodation, firstType).getStatus()).isEqualTo(403);
+    assertThat(post("/api/room-types", both, secondType).getStatus()).isEqualTo(201);
+    assertThat(post("/api/room-types", administrator, secondType).getStatus()).isEqualTo(403);
   }
 }
