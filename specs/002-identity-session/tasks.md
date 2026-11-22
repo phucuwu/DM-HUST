@@ -518,7 +518,7 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
   - SYSTEM_ADMINISTRATOR alone has no room, room-type, building mutation, dashboard, rent-history or capacity-history permission [AC-S1-F02-005-03, 005-06];
   - ACCOMMODATION_STAFF alone cannot create rooms or types or change room status, and HOUSING_MANAGER can [AC-S1-F02-005-04];
   - HOUSING_MANAGER plus ACCOMMODATION_STAFF is the union [AC-S1-F02-005-05; BR-AUTH-49, 54].
-- [ ] T076 [US5] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/RoleAuthorizationWebTest.java` against the real S1-F03, S1-F04 and S1-F05 endpoints:
+- [X] T076 [US5] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/RoleAuthorizationWebIT.java` against the real S1-F03, S1-F04 and S1-F05 endpoints:
   - the role matrix of T075 over HTTP [AC-S1-F02-005-01, 005-03, 005-04, 005-05, 005-06];
   - student A requesting student B's profile gets 403 without B's data or existence, and A's own data is returned [AC-S1-F02-005-02; BR-AUTH-04].
   - **Run after those features exist.**
@@ -649,7 +649,9 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
 
 ## Phase 14: Polish and cross-cutting concerns
 
-- [ ] T089 Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/ImpostorEmailRecoveryIT.java`: registered impostor X with email E; the Housing Manager rejects X; the System Administrator corrects X's email (S1-F03 operation) and deactivates X through `AccountLifecycle`; the real owner registers E successfully; every step is audited. Tags: AC-S1-F02-010-07; BR-AUTH-143, 144. **Run after S1-F03's email correction exists.**
+- [X] T089 Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/ImpostorEmailRecoveryIT.java`: registered impostor X with email E; the Housing Manager rejects X; the System Administrator corrects X's email (S1-F03 operation) and deactivates X through `AccountLifecycle`; the real owner registers E successfully; every step is audited. Tags: AC-S1-F02-010-07; BR-AUTH-143, 144. **Run after S1-F03's email correction exists.**
+> **T076 and T089 verification (2026-11-22).** PR #8 CI run 44983995757 on branch commit a16df34 (test merge commit 5dfbafb3ee6e162a414dc68a9f6e7cb035957f95) passed verify. Its downloaded JUnit reports passed strict trace evidence: TC-S1-F02-005-09, -10 and TC-S1-F02-010-19 all PASSED, with zero issues and integrity errors. The recovery test follows the approved S1-F03 precondition: after rejection the profile is resubmitted and approved before the administrator corrects its email, deactivates the impostor, and the owner registers the released email. The direct rejected-to-corrected transition remains disallowed by the approved profile lifecycle.
+
 - [X] T090 [P] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/web/ContractConformanceTest.java`: compare the springdoc-generated OpenAPI with `specs/002-identity-session/contracts/identity-api.yaml`. Paths, methods, status codes, error `code` values and request fields must match; extra or missing operations fail.
 - [X] T091 [P] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/SignInPerformanceIT.java`: 20 concurrent sign-ins on the Testcontainers DB, then 20 concurrent `GET /api/me` and profile submissions; record each p95. Expected: sign-in under 500 ms, the others under 200 ms. On a miss, report NOT MET with the figure; never relax the hash parameters to pass.
 - [X] T092 Update `docs/traceability/registry.json`:

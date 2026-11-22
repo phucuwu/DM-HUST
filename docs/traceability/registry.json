@@ -21953,6 +21953,30 @@
         "AC-S1-F05-002-05"
       ],
       "br_ids": []
+    },
+    {
+      "id": "DELIVERY-S1-F02-005",
+      "path": ".github/workflows/backend-ci.yml",
+      "kind": "ci-run: green on PR #8 for T076 and T089",
+      "evidence_url": "https://github.com/phucuwu/DM-HUST/actions/runs/44983995757",
+      "commit": "a16df34 (PR test merge commit 5dfbafb3ee6e162a414dc68a9f6e7cb035957f95)",
+      "evidence": "verify passed and downloaded JUnit reports passed trace.py evidence --strict. TC-S1-F02-005-09, TC-S1-F02-005-10 and TC-S1-F02-010-19 PASSED. No trace issues or integrity errors. T095 manual walkthrough is recorded in PR #8; human SC-001 timing remains NOT TESTED.",
+      "ac_ids": [
+        "AC-S1-F02-005-01",
+        "AC-S1-F02-005-02",
+        "AC-S1-F02-005-03",
+        "AC-S1-F02-005-04",
+        "AC-S1-F02-005-05",
+        "AC-S1-F02-005-06",
+        "AC-S1-F02-010-07"
+      ],
+      "br_ids": [
+        "BR-AUTH-04",
+        "BR-AUTH-49",
+        "BR-AUTH-54",
+        "BR-AUTH-143",
+        "BR-AUTH-144"
+      ]
     }
   ]
 }
