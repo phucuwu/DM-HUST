@@ -7,3 +7,7 @@
 5. With the fixture disabled, authorized reads return `source=UNAVAILABLE`. In demo mode the response carries `source=SYNTHETIC_DEV_ONLY`. The current production assignment and housing readers remain dependencies.
 
 From `backend/`, run `./mvnw clean verify` with Java 21 and Docker. The occupancy integration tests normally create a fresh PostgreSQL 17 database through Testcontainers. For the occupancy tests alone, an existing disposable PostgreSQL database can be supplied through `DMS_OCCUPANCY_TEST_DB_URL` (JDBC), `DMS_OCCUPANCY_TEST_DB_USER` and `DMS_OCCUPANCY_TEST_DB_PASSWORD`. These tests install fixture and test data there.
+
+### Read room history
+
+Use `GET /api/occupancy/rent-history` or `GET /api/occupancy/capacity-history` with the existing session cookie. Omit the building filter to read all authorized rooms or pass `?building=A` to narrow the result. Each entry identifies the room by building, floor and number. Rent is monthly VND. Rows follow the effective room/type association and include pending schedules. Rerun the idempotent fixture script when upgrading an older demo database.

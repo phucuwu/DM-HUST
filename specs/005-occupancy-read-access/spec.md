@@ -86,17 +86,17 @@ Given the delegated room/building directory proposal for Housing Manager, Accomm
 
 Read-slice disposition and remaining live dependencies are recorded in the [user decision](../../backend/docs/reviews/sprint1/03-design-decisions.md). [Sprint plan, WBS 1.03][WBS] · [Permission matrix, Permissions still outside this reconciliation][MATRIX] · [BA decisions, Q-13, §4.2 Building and room directory][DEC] · [API specification, §2 Authorization, TD-023][API] · [Auth v0.4, BR-AUTH-04, BR-AUTH-49][AUTH]
 
-#### AC-S1-F05-002-02 · Keep rent history behind its own grant · `deferred`
+#### AC-S1-F05-002-02 · Keep rent history behind its own grant · `in_progress`
 
-Given the proposed rent-history and pending-schedule read for Housing Manager or Finance Staff, when someone requests that history, then a reader with the approved operation and record scope receives the permitted history and schedules. An out-of-scope reader or another role alone is denied. An occupancy read confers no pricing-history access.
+Given a Housing Manager or Accommodation Staff account with the room-specific read grant, when it requests rent history and pending rent schedules, then return all applicable history for rooms campus-wide for Housing Manager and only rooms in currently assigned buildings for Accommodation Staff. Filtering cannot widen that scope. Other roles alone are denied.
 
-Separate pricing-history operation outside this reporting delivery. The role table is a proposal. [BA decisions, §4.2 Rent history and pending schedules][DEC] · [Permission matrix, Permissions still outside this reconciliation][MATRIX] · [Auth v0.4, BR-AUTH-04, BR-AUTH-49][AUTH]
+[User decision, T014 room history approval](../../backend/docs/reviews/sprint1/03-design-decisions.md#t014-room-history-approval). [BA decisions, §4.2 Rent history and pending schedules][DEC] · [Permission matrix, Permissions still outside this reconciliation][MATRIX] · [Auth v0.4, BR-AUTH-04, BR-AUTH-49][AUTH]
 
-#### AC-S1-F05-002-03 · Keep capacity-version history behind its own grant · `deferred`
+#### AC-S1-F05-002-03 · Keep capacity-version history behind its own grant · `in_progress`
 
-Given the proposed capacity-version-history read for Housing Manager, when someone requests the history, then a reader with the approved operation and record scope receives the permitted versions. An out-of-scope reader or another role alone is denied. Reading the effective room capacity confers no general history access.
+Given a Housing Manager or Accommodation Staff account with the room-specific read grant, when it requests capacity-version history, then return all applicable history for rooms campus-wide for Housing Manager and only rooms in currently assigned buildings for Accommodation Staff. Filtering cannot widen that scope. Other roles alone are denied.
 
-Separate history operation outside this reporting delivery. The role table is a proposal. [BA decisions, §4.2 Capacity-version history][DEC] · [Permission matrix, Permissions still outside this reconciliation][MATRIX] · [Auth v0.4, BR-AUTH-04, BR-AUTH-49][AUTH]
+[User decision, T014 room history approval](../../backend/docs/reviews/sprint1/03-design-decisions.md#t014-room-history-approval). [BA decisions, §4.2 Capacity-version history][DEC] · [Permission matrix, Permissions still outside this reconciliation][MATRIX] · [Auth v0.4, BR-AUTH-04, BR-AUTH-49][AUTH]
 
 #### AC-S1-F05-002-04 · Look up the signed-in student’s own room · `deferred`
 

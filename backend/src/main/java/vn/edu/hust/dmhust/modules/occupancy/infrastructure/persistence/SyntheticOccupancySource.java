@@ -14,16 +14,19 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.ResultSetExtractor;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
+import vn.edu.hust.dmhust.modules.occupancy.application.DashboardAccess.Scope;
 import vn.edu.hust.dmhust.modules.occupancy.application.OccupancySource;
 import vn.edu.hust.dmhust.modules.occupancy.application.RoomFacts;
+import vn.edu.hust.dmhust.modules.occupancy.application.RoomHistorySource;
 import vn.edu.hust.dmhust.modules.occupancy.domain.Occupancy.Stay;
 
 /** Reads only the separately installed synthetic fixture with one PostgreSQL statement snapshot. */
 @Repository
 @Profile("(local | test) & !prod & !production & !shared-dev")
 @ConditionalOnProperty(name = "dms.occupancy.synthetic", havingValue = "true")
-public class SyntheticOccupancySource implements OccupancySource {
+public class SyntheticOccupancySource implements OccupancySource, RoomHistorySource {
   private final JdbcTemplate jdbc;
 
   public SyntheticOccupancySource(JdbcTemplate jdbc) {
@@ -69,11 +72,87 @@ public class SyntheticOccupancySource implements OccupancySource {
           roomStatus,
           roomStatus);
     } catch (DataAccessException ex) {
-      if (ex instanceof DataAccessResourceFailureException
-          || (ex.getMostSpecificCause() instanceof SQLException sql
-              && ("42P01".equals(sql.getSQLState()) || "3F000".equals(sql.getSQLState()))))
-        throw new Unavailable(ex);
-      throw ex;
+      throw sourceFailure(ex);
+    }
+  }
+
+  private RuntimeException sourceFailure(DataAccessException ex) {
+    if (ex instanceof DataAccessResourceFailureException
+        || (ex.getMostSpecificCause() instanceof SQLException sql
+            && ("42P01".equals(sql.getSQLState()) || "3F000".equals(sql.getSQLState()))))
+      return new Unavailable(ex);
+    return ex;
+  }
+
+  private static final String SCOPED_HISTORY =
+      """
+      WITH versions AS (
+        SELECT r.id, r.building, r.floor, r.number, a.effective_at, v.type_name, v.beds
+        FROM occupancy_demo.room r
+        JOIN occupancy_demo.association a ON a.room_id = r.id
+        JOIN occupancy_demo.capacity_version v ON v.id = a.version_id
+        WHERE (? OR EXISTS (SELECT 1 FROM occupancy_demo.staff_building g
+                            WHERE g.account_id = ? AND g.building = r.building))
+          AND (CAST(? AS text) IS NULL OR r.building = ?)
+      )
+      """;
+
+  @Override
+  public List<Capacity> capacities(Scope scope, String building) {
+    return history(
+        """
+        SELECT * FROM versions ORDER BY building, floor, number, effective_at
+        """,
+        scope,
+        building,
+        (r, n) ->
+            new Capacity(
+                r.getString("building"),
+                r.getInt("floor"),
+                r.getString("number"),
+                r.getString("type_name"),
+                instant(r, "effective_at"),
+                r.getInt("beds")));
+  }
+
+  @Override
+  public List<Rent> rents(Scope scope, String building) {
+    return history(
+        """
+        , marked AS (
+          SELECT *, lag(type_name) OVER (PARTITION BY id ORDER BY effective_at) AS previous_type FROM versions
+        ), periods AS (
+          SELECT *, lead(effective_at) OVER (PARTITION BY id ORDER BY effective_at) AS until
+          FROM marked WHERE previous_type IS DISTINCT FROM type_name
+        ), rates AS (
+          SELECT *, lead(effective_at) OVER (PARTITION BY type_name ORDER BY effective_at) AS until
+          FROM occupancy_demo.type_rent
+        )
+        SELECT p.building,p.floor,p.number,p.type_name,
+               greatest(p.effective_at,r.effective_at) AS starts,r.monthly_vnd
+        FROM periods p JOIN rates r ON r.type_name=p.type_name
+          AND (p.until IS NULL OR r.effective_at < p.until)
+          AND (r.until IS NULL OR p.effective_at < r.until)
+        ORDER BY p.building,p.floor,p.number,starts
+        """,
+        scope,
+        building,
+        (r, n) ->
+            new Rent(
+                r.getString("building"),
+                r.getInt("floor"),
+                r.getString("number"),
+                r.getString("type_name"),
+                instant(r, "starts"),
+                r.getBigDecimal("monthly_vnd")));
+  }
+
+  private <T> List<T> history(String query, Scope scope, String building, RowMapper<T> mapper) {
+    try {
+      return jdbc.query(
+          SCOPED_HISTORY + query, mapper, scope.campus(), scope.accountId(), building, building);
+    } catch (DataAccessException ex) {
+      throw sourceFailure(ex);
     }
   }
 

@@ -2,7 +2,7 @@
 
 **Historical planning baseline (2026-11-21).** Five ACs are draft, six are blocked and seven are deferred. A checkbox records work on a task. AC approval and runtime evidence are recorded separately in the [registry](../../docs/traceability/registry.json). G2 and G4 currently block dependent design and implementation. [Specification](spec.md) · [Plan and release conditions](plan.md) · [Feature gate](../../backend/docs/reviews/sprint1/04-design-gate.md)
 
-Current release (2026-11-22): T005?T013 apply to the approved synthetic read slice. T010 connects the DEV-ONLY PostgreSQL source and an unavailable production adapter. T012?T013 deliver dashboard security only. Real housing data, the directory, history, student lookup and writers await their respective dependencies.
+The 22 November release covers T005 through T014 with synthetic PostgreSQL inputs. General directory access stays deferred. T015 through T019 belong to Sprint 2. Live data integration depends on the housing and assignment sources.
 
 ## Phase 1 — Verify the starting point
 
@@ -33,7 +33,7 @@ T002 and T003 require decisions from the named owners. A recorded answer about a
 
 - [x] T012 [P] [US2] Write failing staff authorization cases in `backend/src/test/java/vn/edu/hust/dmhust/occupancy/StaffReadScopeIT.java`. Exercise separate dashboard/directory grants, an unauthenticated caller, a write-only grant, multiple roles, and a foreign building whose existence and totals must stay hidden. [US-S1-F05-002][AC-S1-F05-002-01][AC-S1-F05-002-05][BR-AUTH-04][BR-AUTH-49]
 - [x] T013 [US2] Implement the approved operation and record-scope checks from `specs/005-occupancy-read-access/plan.md` for each released read, verifying T012. Apply the dashboard scope to detail and aggregates. Deliver the directory only when its separate grant and record scope are approved. [US-S1-F05-002][AC-S1-F05-002-01][AC-S1-F05-002-05][BR-AUTH-04][BR-AUTH-49]
-- [ ] T014 [US2] Deferred until each history operation is approved. Add separate allow/deny tests for rent history and capacity-version history, then implement their authorized readers under the owning modules identified in `specs/005-occupancy-read-access/plan.md`. Verify that a dashboard grant alone exposes neither history. [US-S1-F05-002][AC-S1-F05-002-02][AC-S1-F05-002-03][BR-AUTH-04][BR-AUTH-49]
+- [x] T014 [US2] Test and implement the approved room-scoped rent and capacity history reads under `specs/005-occupancy-read-access/plan.md`. Verify that a dashboard grant alone exposes neither history. [US-S1-F05-002][AC-S1-F05-002-02][AC-S1-F05-002-03][BR-AUTH-04][BR-AUTH-49]
 - [ ] T015 [P] [US2] Deferred to Sprint 2. Write failing two-account cases in `backend/src/test/java/vn/edu/hust/dmhust/occupancy/StudentOwnRoomIT.java` covering foreign identifiers, missing or ambiguous profiles/assignments, a future-only stay and an effective own stay. [US-S1-F05-002][AC-S1-F05-002-04][AC-S1-F05-002-06][BR-AUTH-04][BR-AUTH-195][BR-RM-40][BR-RT-09]
 - [ ] T016 [US2] Deferred to Sprint 2. Implement the ownership lookup specified in `specs/005-occupancy-read-access/spec.md` through the authenticated account, its single approved profile and valid assignment. Return applicable current rent with the authorized room and verify T015. [US-S1-F05-002][AC-S1-F05-002-04][AC-S1-F05-002-06][BR-AUTH-04][BR-AUTH-195][BR-RM-40][BR-RT-09]
 ## Phase 5 — US3 · Future accommodation writers (P2, Sprint 2 WBS 2.05)
@@ -48,13 +48,15 @@ T002 and T003 require decisions from the named owners. A recorded answer about a
 - [ ] T020 For each delivered slice, register actual symbols, changesets if any, and method-level test IDs in `docs/traceability/registry.json`. Run clean Maven verification and strict trace validation/evidence against the real CI JUnit reports. Check reverse lookup from changed ACs and BRs. Record CI references and submit the results for human review. [WBS 1.08]
 
 T020 is partially complete. Local verification of commit `47151f6` on 2026-11-22 used a clean Git checkout, Java 21 and a real, disposable PostgreSQL 17.12 database. Maven Wrapper ran all 131 unit tests and the 10 integration tests in DashboardDenialIT, StaffReadScopeIT, OccupancyHttpIT and OccupancyReconciliationIT. The JUnit reports contained zero failures, errors or skips. Strict registry validation and matrix consistency passed. `trace.py evidence` matched all 16 registered S1-F05 test methods to passing local JUnit cases. Reverse queries by BR, US, AC and test method reached the dashboard artifacts. The full repository integration suite and its CI run are outstanding. The existing backend workflow runs on pull requests and pushes to main or develop; human review follows CI.
+T014 local verification (2026-11-22) passed all 132 unit tests and all 12 F05 PostgreSQL integration tests. The history tests verified both operations independently, including campus access, assigned-building scope, scope revocation, and ordered room histories. The production history source and CI evidence remain outstanding.
+
 ## Dependencies and parallel work
 
 | Work | Order and opportunities |
 | --- | --- |
 | Intake and decisions | T001 precedes the decision checks. The TIME and SCOPE owners can review in parallel. Serialize their edits to the same register. T004 applies separately to each affected slice. |
 | Dashboard MVP | After T004, T005–T008 target distinct test files. T009 follows T005–T006. T010 follows T009 and T008 with approved data sources. T011 follows T007, T008, T010 and the dashboard portion of T013. |
-| Scoped reads | T012 can run alongside dashboard test preparation. T013 follows its failing scope tests. T014 has separate history-grant dependencies. After Sprint 2 approves the assignment source, T015 and the history work can proceed independently. T016 follows T015. |
+| Scoped reads | T012 can run alongside dashboard test preparation. T013 follows its failing scope tests. T014 has approved room-specific grants for Housing Manager and Accommodation Staff. T015 depends on Sprint 2 approval of the assignment source. T016 follows T015. |
 | Sprint 2 writers | T017 precedes T018, which precedes T019. Last-bed and opposite-move cases can be prepared independently once the commands are agreed. Their execution requires real writers. |
 | Evidence | T020 applies to each released increment. A read-fixture run measures reporting only. |
 

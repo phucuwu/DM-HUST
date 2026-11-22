@@ -18,3 +18,7 @@
 | **F05-SCOPE · RESOLVED for the dashboard** | User decision of 2026-11-22, item 4 amended: Housing Manager sees the whole campus. Accommodation Staff sees only assigned buildings. Require the dashboard operation. Combine actual grants for multi-role staff. Filter scope before detail, filters and totals. Missing building assignments give staff an empty visible set. | General directory deferred under item 5. Student self-service and accommodation writes retain their Sprint 2 dependencies. |
 
 The user approved items 1, 2, 3, 5 and 6 and amended item 4 in the implementation request on 2026-11-22. The authorization covers the read-only dashboard, SYNTHETIC + DEV-ONLY PostgreSQL source, and explicit unavailable response for production. Source diagrams and BA texts retain their recorded provenance.
+
+## T014 room history approval
+
+On 2026-11-22 the user released both room-scoped history reads. Housing Manager sees rooms campus-wide. The assigned-building accommodation role is the existing ACCOMMODATION_STAFF. Use current assignments on every read. Finance alone receives neither room-history operation. The previously delegated type-level grants have separate scope. The existing synthetic-source boundary applies. T015 through T019 belong to Sprint 2.

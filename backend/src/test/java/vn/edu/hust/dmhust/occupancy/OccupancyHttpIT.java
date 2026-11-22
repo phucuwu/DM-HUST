@@ -24,6 +24,7 @@ import vn.edu.hust.dmhust.support.TestSessions;
 @ActiveProfiles("test")
 class OccupancyHttpIT {
   @Autowired MockMvc mvc;
+  @Autowired com.fasterxml.jackson.databind.ObjectMapper json;
   @Autowired JdbcTemplate jdbc;
   @Autowired SignIn signIn;
   @Autowired DmsJwtCodec codec;
@@ -87,5 +88,59 @@ class OccupancyHttpIT {
     jdbc.update("delete from occupancy_demo.staff_building where account_id=?", staff.accountId());
     mvc.perform(get("/api/occupancy").cookie(staff.cookie()))
         .andExpect(jsonPath("$.data.rooms").isEmpty());
+  }
+
+  @Test
+  @Tag("AC-S1-F05-002-02")
+  @Tag("BR-AUTH-04")
+  @Tag("BR-AUTH-49")
+  void rentHistoryIncludesApplicableRatesAndPendingSchedulesOnlyWithinScope() throws Exception {
+    verifyHistory(
+        "rent-history", "monthlyRentVnd", java.util.List.of(300000, 350000, 250000, 280000));
+  }
+
+  @Test
+  @Tag("AC-S1-F05-002-03")
+  @Tag("BR-AUTH-04")
+  @Tag("BR-AUTH-49")
+  void capacityHistoryReturnsAllAssociatedVersionsOnlyWithinScope() throws Exception {
+    verifyHistory("capacity-history", "beds", java.util.List.of(3, 4));
+  }
+
+  private void verifyHistory(String operation, String value, java.util.List<Integer> expected101)
+      throws Exception {
+    String url = "/api/occupancy/" + operation;
+    var sessions = new TestSessions(jdbc, signIn, codec);
+    var manager = sessions.staff("hist-manager", RoleCode.HOUSING_MANAGER);
+    var staff = sessions.staff("hist-staff", RoleCode.ACCOMMODATION_STAFF, RoleCode.FINANCE_STAFF);
+    var finance = sessions.staff("hist-fin", RoleCode.FINANCE_STAFF);
+    mvc.perform(get(url)).andExpect(status().isUnauthorized());
+    mvc.perform(get(url).cookie(finance.cookie())).andExpect(status().isForbidden());
+    mvc.perform(get(url).cookie(manager.cookie()).param("building", "B"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.entries[0].building").value("B"));
+    mvc.perform(get(url).cookie(staff.cookie()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.entries").isEmpty());
+    jdbc.update("insert into occupancy_demo.staff_building values (?, 'A')", staff.accountId());
+    var response =
+        mvc.perform(get(url).cookie(staff.cookie()))
+            .andExpect(status().isOk())
+            .andReturn()
+            .getResponse();
+    var values = new java.util.ArrayList<Integer>();
+    for (var entry : json.readTree(response.getContentAsByteArray()).at("/data/entries")) {
+      org.assertj.core.api.Assertions.assertThat(entry.required("building").asText())
+          .isEqualTo("A");
+      if (entry.required("roomNumber").asText().equals("101")) {
+        values.add(entry.required(value).intValue());
+      }
+    }
+    org.assertj.core.api.Assertions.assertThat(values).containsExactlyElementsOf(expected101);
+    for (String filter : java.util.List.of("B", "missing"))
+      mvc.perform(get(url).cookie(staff.cookie()).param("building", filter))
+          .andExpect(jsonPath("$.data.entries").isEmpty());
+    jdbc.update("delete from occupancy_demo.staff_building where account_id=?", staff.accountId());
+    mvc.perform(get(url).cookie(staff.cookie())).andExpect(jsonPath("$.data.entries").isEmpty());
   }
 }

@@ -51,7 +51,7 @@ class ContractConformanceIT extends PostgresIT {
         Path.of("..", "specs", "005-occupancy-read-access", "contracts", "occupancy-api.yaml");
     JsonNode dashboard = json.valueToTree(new Yaml().load(Files.readString(occupancy)));
     ((com.fasterxml.jackson.databind.node.ObjectNode) contract.get("paths"))
-        .set("/api/occupancy", dashboard.at("/paths/~1api~1occupancy"));
+        .setAll((com.fasterxml.jackson.databind.node.ObjectNode) dashboard.get("paths"));
     generated =
         json.readTree(
             mvc.perform(get("/v3/api-docs")).andReturn().getResponse().getContentAsString());

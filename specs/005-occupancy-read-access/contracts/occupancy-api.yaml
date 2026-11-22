@@ -35,6 +35,24 @@ paths:
                         items: {$ref: '#/components/schemas/Building'}
         '401': {description: Sign-in required}
         '403': {description: Dashboard operation required}
+  /api/occupancy/rent-history:
+    get:
+      operationId: readRoomRentHistory
+      parameters:
+        - {name: building, in: query, schema: {type: string}}
+      responses:
+        '200': {description: "Success envelope with source and ordered entries containing building, floor, roomNumber, roomType, effectiveFrom and monthlyRentVnd. Includes scheduled changes."}
+        '401': {description: Sign-in required}
+        '403': {description: Room history grant required}
+  /api/occupancy/capacity-history:
+    get:
+      operationId: readRoomCapacityHistory
+      parameters:
+        - {name: building, in: query, schema: {type: string}}
+      responses:
+        '200': {description: "Success envelope with source and ordered entries containing building, floor, roomNumber, roomType, effectiveFrom and beds. Includes scheduled changes."}
+        '401': {description: Sign-in required}
+        '403': {description: Room history grant required}
 components:
   schemas:
     Measures:

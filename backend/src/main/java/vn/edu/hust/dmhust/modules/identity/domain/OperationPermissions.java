@@ -41,6 +41,8 @@ public final class OperationPermissions {
             CURRENT_RENT_READ,
             RENT_HISTORY_READ,
             CAPACITY_HISTORY_READ,
+            ROOM_RENT_HISTORY_READ,
+            ROOM_CAPACITY_HISTORY_READ,
             OCCUPANCY_DASHBOARD_READ,
             ROOM_AUDIT_READ,
             STUDENT_SEARCH,
@@ -55,6 +57,8 @@ public final class OperationPermissions {
             BUILDING_ROOM_DIRECTORY_READ,
             ROOM_TYPE_DETAILS_READ,
             CURRENT_RENT_READ,
+            ROOM_RENT_HISTORY_READ,
+            ROOM_CAPACITY_HISTORY_READ,
             OCCUPANCY_DASHBOARD_READ,
             STUDENT_SEARCH));
     GRANTS.put(

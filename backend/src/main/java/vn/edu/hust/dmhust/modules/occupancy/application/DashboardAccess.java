@@ -21,7 +21,11 @@ public class DashboardAccess {
   // TRACE: US-S1-F05-001 AC-S1-F05-001-03 BR-AUTH-04 BR-AUTH-49
   // TRACE: US-S1-F05-002 AC-S1-F05-002-05 BR-AUTH-04 BR-AUTH-49
   public Scope current() {
-    permissions.require(Operation.OCCUPANCY_DASHBOARD_READ);
+    return current(Operation.OCCUPANCY_DASHBOARD_READ);
+  }
+
+  Scope current(Operation operation) {
+    permissions.require(operation);
     CurrentAccount account =
         identity
             .current()

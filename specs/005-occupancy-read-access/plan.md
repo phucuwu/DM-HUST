@@ -43,7 +43,7 @@ The feature directory holds the [spec](spec.md), [requirements checklist](checkl
 | 001-01, 001-05, 001-06, 001-09 | Reconcile the reference used for detail and totals. Check adjacent reservations, late events, and continuing reservations either side of a capacity-version switch. Distinguish missing source facts from a known zero. |
 | 001-08 | Compare individual room counts and filtered totals with an independent tally of isolated **SYNTHETIC + DEV-ONLY** PostgreSQL records when approved. |
 | 001-03, 002-01, 002-05 | Review denied roles and write-only grants. For positive access, apply the approved scope before filters and totals. Exercise a second building and a multi-role reader. |
-| 002-02, 002-03, 002-04, 002-06 | Deferred separate history reads and own-room lookup. For the latter, verify the authenticated account, one approved profile and its effective assignment, including foreign and ambiguous ownership. |
+| 002-02, 002-03, 002-04, 002-06 | Room history reads released under T014. Own-room lookup remains deferred. For the latter, verify the authenticated account, one approved profile and its effective assignment, including foreign and ambiguous ownership. |
 | 003-01 through 003-03 | Sprint 2 WBS 2.05. Later writers require one transaction per command, the shared ROOM lock before all overlapping Allocated/CheckedIn checks, deterministic lock order for moves and real PostgreSQL contention evidence across writers. |
 
 ## Release conditions
@@ -56,7 +56,7 @@ The feature directory holds the [spec](spec.md), [requirements checklist](checkl
 
 GET /api/occupancy accepts optional building and roomStatus filters. The authenticated dashboard operation is required. Resolve scope from the current account on every call. The server samples one reference instant. A read source returns scoped room/type, capacity version and reservation evidence. One PostgreSQL snapshot supplies all fixture data. Return room and building counts with nullable unknown measures and explicit source provenance. The production default returns UNAVAILABLE. Use the synthetic source only with explicit local/test opt-in. No production changeset is authorized.
 
-T005?T013 implement and test the synthetic slice under modules/occupancy. Historical production acceptance and draft BA rules keep their outstanding statuses. AC-S1-F05-001-02, 001-03, 001-05 and 002-05 have human approval for this delivery. User decision 5 defers the directory. The independent arithmetic, HTTP scope and PostgreSQL reconciliation checks are specified in tasks.md.
+T005 through T014 implement and test the synthetic slice under modules/occupancy. Historical production acceptance and draft BA rules keep their outstanding statuses. AC-S1-F05-001-02, 001-03, 001-05 and 002-05 have human approval for this delivery. User decision 5 defers the directory. The independent arithmetic, HTTP scope and PostgreSQL reconciliation checks are specified in tasks.md.
 
 ## Delivered read path
 

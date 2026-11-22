@@ -63,4 +63,15 @@ ON CONFLICT DO NOTHING;
 INSERT INTO occupancy_demo.staff_building VALUES
     ('00000000-0000-4000-8000-000000000001','A')
 ON CONFLICT DO NOTHING;
+CREATE TABLE IF NOT EXISTS occupancy_demo.type_rent (
+    type_name text NOT NULL,
+    effective_at timestamptz NOT NULL,
+    monthly_vnd numeric(14,0) NOT NULL CHECK (monthly_vnd >= 0),
+    PRIMARY KEY (type_name, effective_at)
+);
+INSERT INTO occupancy_demo.type_rent VALUES
+    ('Triple','1999-01-01 00:00Z',300000),('Triple','2024-01-01 00:00Z',350000),
+    ('Quad','2020-01-01 00:00Z',250000),('Quad','2099-01-01 00:00Z',280000),
+    ('Double','1999-01-01 00:00Z',500000)
+ON CONFLICT DO NOTHING;
 COMMIT;
