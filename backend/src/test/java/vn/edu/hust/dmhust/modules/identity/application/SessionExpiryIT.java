@@ -15,6 +15,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import vn.edu.hust.dmhust.modules.identity.application.auth.command.SignInHandler;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.AuthCookies;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.DmsJwtCodec;
 import vn.edu.hust.dmhust.support.IdentityFixtures;
@@ -37,7 +38,7 @@ class SessionExpiryIT extends PostgresIT {
   @Autowired MockMvc mvc;
   @Autowired JdbcTemplate jdbc;
   @Autowired MutableClock clock;
-  @Autowired SignIn signIn;
+  @Autowired SignInHandler signIn;
   @Autowired DmsJwtCodec codec;
 
   private String email;
@@ -58,8 +59,8 @@ class SessionExpiryIT extends PostgresIT {
   @Tag("BR-AUTH-75")
   void aRequestAt29m59sIsAcceptedAndOneAt30m01sWithoutActivityIsNotAndNeverAgain()
       throws Exception {
-    SignIn.SignedIn accepted = signIn.signIn(email, PASSWORD);
-    SignIn.SignedIn idle = signIn.signIn(email, PASSWORD);
+    SignInHandler.SignedIn accepted = signIn.signIn(email, PASSWORD);
+    SignInHandler.SignedIn idle = signIn.signIn(email, PASSWORD);
 
     clock.set(T0.plus(Duration.ofMinutes(29)).plusSeconds(59));
     assertThat(status(accepted, false)).isEqualTo(200);
@@ -79,7 +80,7 @@ class SessionExpiryIT extends PostgresIT {
   @Tag("AC-S1-F02-003-02")
   @Tag("BR-AUTH-17")
   void onlyBackgroundRequestsForThirtyMinutesLetTheSessionExpire() throws Exception {
-    SignIn.SignedIn session = signIn.signIn(email, PASSWORD);
+    SignInHandler.SignedIn session = signIn.signIn(email, PASSWORD);
     for (int minute = 5; minute <= 25; minute += 5) {
       clock.set(T0.plus(Duration.ofMinutes(minute)));
       assertThat(status(session, true)).as("background at %d min", minute).isEqualTo(200);
@@ -98,9 +99,9 @@ class SessionExpiryIT extends PostgresIT {
   @Tag("BR-AUTH-22")
   @Tag("BR-AUTH-24")
   void twoSessionsKeepTheirOwnTimers() throws Exception {
-    SignIn.SignedIn first = signIn.signIn(email, PASSWORD);
+    SignInHandler.SignedIn first = signIn.signIn(email, PASSWORD);
     clock.set(T0.plus(Duration.ofMinutes(20)));
-    SignIn.SignedIn second = signIn.signIn(email, PASSWORD);
+    SignInHandler.SignedIn second = signIn.signIn(email, PASSWORD);
 
     clock.set(T0.plus(Duration.ofMinutes(30)).plusSeconds(1));
     assertThat(status(first, false)).isEqualTo(401);
@@ -111,7 +112,7 @@ class SessionExpiryIT extends PostgresIT {
   @Tag("AC-S1-F02-003-12")
   @Tag("BR-AUTH-17")
   void activityEvery29MinutesKeepsASessionForTwelveHours() throws Exception {
-    SignIn.SignedIn session = signIn.signIn(email, PASSWORD);
+    SignInHandler.SignedIn session = signIn.signIn(email, PASSWORD);
     Instant end = T0.plus(Duration.ofHours(12));
     Instant at = T0;
     while (at.isBefore(end)) {
@@ -121,7 +122,7 @@ class SessionExpiryIT extends PostgresIT {
     }
   }
 
-  private int status(SignIn.SignedIn session, boolean background) throws Exception {
+  private int status(SignInHandler.SignedIn session, boolean background) throws Exception {
     String token = codec.encode(session.accountId(), session.sessionId());
     MockHttpServletRequestBuilder request =
         get("/api/me").cookie(new Cookie(AuthCookies.ACCESS, token));

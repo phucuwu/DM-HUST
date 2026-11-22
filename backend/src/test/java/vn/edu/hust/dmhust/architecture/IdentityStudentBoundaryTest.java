@@ -51,20 +51,22 @@ class IdentityStudentBoundaryTest {
   static ArchRule studentUsesIdentityOnlyThroughItsApi(String root) {
     DescribedPredicate<JavaClass> identityInternals =
         resideInAPackage(root + ".modules.identity..")
-            .and(not(resideInAPackage(root + ".modules.identity.api..")))
-            .as("identity classes outside ..identity.api..");
+            .and(not(resideInAPackage(root + ".modules.identity.contract..")))
+            .as("identity classes outside ..identity.contract..");
     return noClasses()
         .that()
         .resideInAPackage(root + ".modules.student..")
         .should()
         .dependOnClassesThat(identityInternals)
-        .as("student uses identity only through ..modules.identity.api..");
+        .as("student uses identity only through ..modules.identity.contract..");
   }
 
   static ArchRule identityAndStudentDomainsAreFrameworkFree(String root) {
     return noClasses()
         .that()
         .resideInAnyPackage(root + ".modules.identity.domain..", root + ".modules.student.domain..")
+        .and()
+        .resideOutsideOfPackage(root + ".modules.identity.domain.entity..")
         .should()
         .dependOnClassesThat()
         .resideInAnyPackage(

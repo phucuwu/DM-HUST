@@ -2,7 +2,7 @@ package vn.edu.hust.dmhust.modules.student.application;
 
 import java.util.EnumSet;
 import java.util.Set;
-import vn.edu.hust.dmhust.modules.identity.api.CurrentAccount;
+import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileVisibility;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileVisibility.StaffRole;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileVisibility.Visibility;

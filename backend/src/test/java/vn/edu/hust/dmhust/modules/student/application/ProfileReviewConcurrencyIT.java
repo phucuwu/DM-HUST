@@ -23,7 +23,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
-import vn.edu.hust.dmhust.modules.identity.application.SignIn;
+import vn.edu.hust.dmhust.modules.identity.application.auth.command.SignInHandler;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.DmsJwtCodec;
 import vn.edu.hust.dmhust.support.PostgresIT;
@@ -40,7 +40,7 @@ class ProfileReviewConcurrencyIT extends PostgresIT {
   @Autowired MockMvc mvc;
   @Autowired JdbcTemplate jdbc;
   @Autowired ObjectMapper json;
-  @Autowired SignIn signIn;
+  @Autowired SignInHandler signIn;
   @Autowired DmsJwtCodec codec;
 
   @Test

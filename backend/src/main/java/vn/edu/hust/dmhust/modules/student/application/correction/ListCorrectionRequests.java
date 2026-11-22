@@ -6,10 +6,10 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.stereotype.Service;
-import vn.edu.hust.dmhust.modules.identity.api.CurrentAccount;
-import vn.edu.hust.dmhust.modules.identity.api.IdentityQueries;
-import vn.edu.hust.dmhust.modules.identity.api.Operation;
-import vn.edu.hust.dmhust.modules.identity.api.Permissions;
+import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
+import vn.edu.hust.dmhust.modules.identity.contract.IdentityQueries;
+import vn.edu.hust.dmhust.modules.identity.contract.Operation;
+import vn.edu.hust.dmhust.modules.identity.contract.Permissions;
 import vn.edu.hust.dmhust.modules.student.infrastructure.persistence.CorrectionRequestStatements;
 
 /**

@@ -5,8 +5,8 @@ import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
-import vn.edu.hust.dmhust.modules.identity.api.AccountDirectory;
-import vn.edu.hust.dmhust.modules.identity.api.IdentityQueries;
+import vn.edu.hust.dmhust.modules.identity.contract.AccountDirectory;
+import vn.edu.hust.dmhust.modules.identity.contract.IdentityQueries;
 import vn.edu.hust.dmhust.modules.student.infrastructure.persistence.StudentStatements;
 
 /** The caller's own profile, with its status and any rejection reason; 404 until submitted. */

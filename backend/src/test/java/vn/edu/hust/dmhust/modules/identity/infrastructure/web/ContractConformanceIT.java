@@ -22,6 +22,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.yaml.snakeyaml.Yaml;
+import vn.edu.hust.dmhust.modules.identity.application.error.IdentityErrorCode;
 import vn.edu.hust.dmhust.support.PostgresIT;
 
 /**

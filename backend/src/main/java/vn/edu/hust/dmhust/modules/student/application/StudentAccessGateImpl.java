@@ -2,7 +2,7 @@ package vn.edu.hust.dmhust.modules.student.application;
 
 import java.util.UUID;
 import org.springframework.stereotype.Service;
-import vn.edu.hust.dmhust.modules.identity.api.StudentAccessGate;
+import vn.edu.hust.dmhust.modules.identity.contract.StudentAccessGate;
 import vn.edu.hust.dmhust.modules.student.infrastructure.persistence.StudentStatements;
 
 /**

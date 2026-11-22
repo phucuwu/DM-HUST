@@ -9,7 +9,7 @@ import java.io.IOException;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
-import vn.edu.hust.dmhust.modules.identity.application.SessionGuard;
+import vn.edu.hust.dmhust.modules.identity.application.auth.SessionGuard;
 
 /**
  * Authenticates a request from its {@code access_token} cookie (research SD-03, SD-04): the token

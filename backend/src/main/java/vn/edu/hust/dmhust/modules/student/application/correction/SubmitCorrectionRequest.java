@@ -12,9 +12,9 @@ import org.springframework.security.authentication.AuthenticationCredentialsNotF
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
-import vn.edu.hust.dmhust.modules.identity.api.AccountDirectory;
-import vn.edu.hust.dmhust.modules.identity.api.CurrentAccount;
-import vn.edu.hust.dmhust.modules.identity.api.IdentityQueries;
+import vn.edu.hust.dmhust.modules.identity.contract.AccountDirectory;
+import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
+import vn.edu.hust.dmhust.modules.identity.contract.IdentityQueries;
 import vn.edu.hust.dmhust.modules.student.application.ProfileAudit;
 import vn.edu.hust.dmhust.modules.student.application.StudentForbiddenException;
 import vn.edu.hust.dmhust.modules.student.domain.CorrectionRequestRules;

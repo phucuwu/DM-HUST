@@ -22,9 +22,11 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.MockMvc;
+import vn.edu.hust.dmhust.modules.identity.application.auth.command.RefreshCredentialHandler;
+import vn.edu.hust.dmhust.modules.identity.application.auth.command.SignInHandler;
+import vn.edu.hust.dmhust.modules.identity.application.error.IdentityException;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.AuthCookies;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.DmsJwtCodec;
-import vn.edu.hust.dmhust.modules.identity.infrastructure.web.IdentityException;
 import vn.edu.hust.dmhust.support.IdentityFixtures;
 import vn.edu.hust.dmhust.support.PostgresIT;
 
@@ -36,14 +38,14 @@ class RefreshIT extends PostgresIT {
 
   @Autowired MockMvc mvc;
   @Autowired JdbcTemplate jdbc;
-  @Autowired SignIn signIn;
-  @Autowired RefreshCredential refreshCredential;
+  @Autowired SignInHandler signIn;
+  @Autowired RefreshCredentialHandler refreshCredential;
   @Autowired DmsJwtCodec codec;
 
   @Test
   @Tag("AC-S1-F02-003-05")
   void aRotatedTokenPresentedAgainRevokesTheWholeSession() throws Exception {
-    SignIn.SignedIn session = newSession("refresh-reuse");
+    SignInHandler.SignedIn session = newSession("refresh-reuse");
 
     MockHttpServletResponse first = refresh(session.refreshToken(), null);
     assertThat(first.getStatus()).isEqualTo(204);
@@ -61,18 +63,18 @@ class RefreshIT extends PostgresIT {
   @Test
   @Tag("AC-S1-F02-003-05")
   void aRevokedIdleOrInactiveSessionIsRefusedAndNothingIsIssued() throws Exception {
-    SignIn.SignedIn revoked = newSession("refresh-revoked");
+    SignInHandler.SignedIn revoked = newSession("refresh-revoked");
     jdbc.update(
         "UPDATE dms_session SET revoked_at = now(), revocation_reason = 'LOGOUT' WHERE id = ?",
         revoked.sessionId());
-    SignIn.SignedIn idle = newSession("refresh-idle");
+    SignInHandler.SignedIn idle = newSession("refresh-idle");
     jdbc.update(
         "UPDATE dms_session SET last_activity_at = now() - interval '31 minutes' WHERE id = ?",
         idle.sessionId());
-    SignIn.SignedIn inactive = newSession("refresh-inactive");
+    SignInHandler.SignedIn inactive = newSession("refresh-inactive");
     new IdentityFixtures(jdbc).deactivate(inactive.accountId());
 
-    for (SignIn.SignedIn dead : List.of(revoked, idle, inactive)) {
+    for (SignInHandler.SignedIn dead : List.of(revoked, idle, inactive)) {
       MockHttpServletResponse response = refresh(dead.refreshToken(), null);
       assertThat(response.getStatus()).isEqualTo(401);
       assertThat(response.getContentAsString()).contains("\"code\":\"AUTH_REQUIRED\"");
@@ -95,7 +97,7 @@ class RefreshIT extends PostgresIT {
     ExecutorService pool = Executors.newFixedThreadPool(2);
     try {
       for (int run = 0; run < 20; run++) {
-        SignIn.SignedIn session = newSession("refresh-parallel");
+        SignInHandler.SignedIn session = newSession("refresh-parallel");
         CountDownLatch start = new CountDownLatch(1);
         List<Future<Boolean>> attempts = new ArrayList<>();
         for (int i = 0; i < 2; i++) {
@@ -135,7 +137,7 @@ class RefreshIT extends PostgresIT {
   @Tag("AC-S1-F02-003-02")
   @Tag("BR-AUTH-17")
   void aRefreshIsNotActivityEvenWithAValidAccessCookie() throws Exception {
-    SignIn.SignedIn session = newSession("refresh-activity");
+    SignInHandler.SignedIn session = newSession("refresh-activity");
     jdbc.update(
         "UPDATE dms_session SET last_activity_at = now() - interval '10 minutes' WHERE id = ?",
         session.sessionId());
@@ -149,7 +151,7 @@ class RefreshIT extends PostgresIT {
 
   // helpers ---------------------------------------------------------------------------------------
 
-  private SignIn.SignedIn newSession(String prefix) {
+  private SignInHandler.SignedIn newSession(String prefix) {
     String email = IdentityFixtures.email(prefix);
     new IdentityFixtures(jdbc).student(email, PASSWORD);
     return signIn.signIn(email, PASSWORD);

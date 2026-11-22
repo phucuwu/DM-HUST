@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "review_ref": "13-approval-record-merge-s1-f03-s1-f04",
+  "review_ref": "13-approval-record-merge-s1-f03-s1-f04; owner identity architecture choices 2026-11-22 (backend/docs/auth/README.md)",
   "files": {
     "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv": "4fc22d6d15a67225889fd16693e0f435b1d179c4b8c3bd9d662f089301be1d48",
-    "backend/docs/architecture.md": "c7bc7b5ac6f9dbafa16ff632f88af094e67ff8a7df65014e4ee436cc5ebb466c",
+    "backend/docs/architecture.md": "107e4b0f8d88fa8d3c713e2bf1df1fd84c42b1123dab94e5002660d4218d5fa8",
     "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md": "1fe9d13e9d743f7c98a7a8501a2a83a537bbb8a7b9e136aa7f121a1c0d4f46eb",
     "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md": "b65e9e4d6cc26656bfaeb8ba2574c96b6a4c4b49709df2ca87a25a66909fd814",
     "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md": "e6e6b24045a239d0d62649ec5d5715dabad45b506648fb6d59ef0435f84ca216",

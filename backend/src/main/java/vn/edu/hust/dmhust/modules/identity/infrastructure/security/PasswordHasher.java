@@ -24,7 +24,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
  * exhausting the CPU and memory. The parameters themselves are unchanged.
  */
 // TRACE: US-S1-F02-011 AC-S1-F02-011-06
-public final class PasswordHasher {
+public final class PasswordHasher
+    implements vn.edu.hust.dmhust.modules.identity.application.auth.port.PasswordHashing {
 
   public static final int MIN_MEMORY_KIB = 19_456;
   public static final int MIN_ITERATIONS = 2;

@@ -9,6 +9,14 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import vn.edu.hust.dmhust.modules.identity.domain.Classification;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
+import vn.edu.hust.dmhust.modules.identity.domain.entity.AccountRoleEntity;
+import vn.edu.hust.dmhust.modules.identity.domain.entity.DmsSessionEntity;
+import vn.edu.hust.dmhust.modules.identity.domain.entity.RefreshTokenEntity;
+import vn.edu.hust.dmhust.modules.identity.domain.entity.UserAccountEntity;
+import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.write.AccountRoleJpaRepository;
+import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.write.DmsSessionJpaRepository;
+import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.write.RefreshTokenJpaRepository;
+import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.write.UserAccountJpaRepository;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileStatus;
 import vn.edu.hust.dmhust.modules.student.infrastructure.persistence.StudentEntity;
 import vn.edu.hust.dmhust.modules.student.infrastructure.persistence.StudentRepository;
@@ -23,10 +31,10 @@ class IdentityPersistenceIT extends PostgresIT {
 
   private static final Instant NOW = Instant.parse("2026-11-21T08:00:00Z");
 
-  @Autowired UserAccountRepository accounts;
-  @Autowired AccountRoleRepository roles;
-  @Autowired DmsSessionRepository sessions;
-  @Autowired RefreshTokenRepository refreshTokens;
+  @Autowired UserAccountJpaRepository accounts;
+  @Autowired AccountRoleJpaRepository roles;
+  @Autowired DmsSessionJpaRepository sessions;
+  @Autowired RefreshTokenJpaRepository refreshTokens;
   @Autowired StudentRepository students;
 
   @Test

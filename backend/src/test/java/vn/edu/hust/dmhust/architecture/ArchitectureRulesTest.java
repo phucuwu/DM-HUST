@@ -172,6 +172,8 @@ class ArchitectureRulesTest {
     return noClasses()
         .that()
         .resideInAPackage(root + "..domain..")
+        .and()
+        .resideOutsideOfPackage(root + ".modules.identity.domain.entity..")
         .should()
         .dependOnClassesThat()
         .resideInAnyPackage(
@@ -206,7 +208,7 @@ class ArchitectureRulesTest {
     return methods()
         .that()
         .areDeclaredInClassesThat()
-        .resideInAPackage(root + "..infrastructure.web..")
+        .resideInAnyPackage(root + "..infrastructure.web..", root + ".modules.identity.api..")
         .and()
         .arePublic()
         .should(notExposeAnEntity())
@@ -354,7 +356,11 @@ class ArchitectureRulesTest {
           if (!target.matches() || own.map(target.group(1)::equals).orElse(false)) {
             continue;
           }
-          String api = root + ".modules." + target.group(1) + ".api";
+          String api =
+              root
+                  + ".modules."
+                  + target.group(1)
+                  + (target.group(1).equals("identity") ? ".contract" : ".api");
           if (!targetPackage.equals(api) && !targetPackage.startsWith(api + ".")) {
             events.add(SimpleConditionEvent.violated(dependency, dependency.getDescription()));
           }

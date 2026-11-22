@@ -208,7 +208,7 @@ A backend developer configures the service only through environment variables, o
 
 ### US-S1-F01-002 - Module boundaries are enforced (Priority: P2)
 
-Developers get an automatic check that keeps the modular monolith modular. Modules talk only through published Java `api` packages. `platform` depends on no business module. Domain code stays free of framework, web and persistence types. There are no cycles.
+Developers get an automatic check that keeps the modular monolith modular. Modules talk only through published Java contracts: `identity.contract` for identity and `api` for other modules. `platform` depends on no business module. Domain policies stay framework-free; identity permits JPA-backed entities in `domain.entity`, as approved by the owner on 2026-11-22. There are no cycles.
 
 **Why this priority**: The cost of violations grows with every module, but no business module exists yet. Sources: WBS 1.03; `architecture.md` §Approved structure; ARCHOV §3; APISPEC §10.
 
@@ -218,7 +218,7 @@ Developers get an automatic check that keeps the modular monolith modular. Modul
 
 ##### AC-S1-F01-002-01 (negative · TECHNICAL)
 
-**Given** the ArchUnit rules, **When** a business module imports another module's non-`api` package, **Then** the build fails.
+**Given** the ArchUnit rules, **When** a business module imports another module's unpublished package, **Then** the build fails.
 
 ##### AC-S1-F01-002-02 (negative · TECHNICAL)
 
@@ -230,7 +230,7 @@ Developers get an automatic check that keeps the modular monolith modular. Modul
 
 ##### AC-S1-F01-002-04 (negative · TECHNICAL)
 
-**Given** the architecture rules, **When** a class in any module's `domain` package depends on HTTP, Spring or persistence types, **Then** the build fails.
+**Given** the architecture rules, **When** a class in any module's `domain` package depends on HTTP, Spring or persistence types, except JPA mappings in `identity.domain.entity`, **Then** the build fails.
 
 ##### AC-S1-F01-002-05 (negative · TECHNICAL)
 

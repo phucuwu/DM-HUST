@@ -7,7 +7,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
-import vn.edu.hust.dmhust.modules.identity.api.AccountDirectory;
+import vn.edu.hust.dmhust.modules.identity.contract.AccountDirectory;
 import vn.edu.hust.dmhust.modules.student.infrastructure.persistence.StudentStatements;
 import vn.edu.hust.dmhust.modules.student.infrastructure.persistence.StudentStatements.ProfileRow;
 

@@ -36,11 +36,15 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
-import vn.edu.hust.dmhust.modules.identity.api.CurrentAccount;
-import vn.edu.hust.dmhust.modules.identity.application.ChangePassword;
-import vn.edu.hust.dmhust.modules.identity.application.DescribeAccount;
-import vn.edu.hust.dmhust.modules.identity.application.ResetPassword;
-import vn.edu.hust.dmhust.modules.identity.application.SessionGuard;
+import vn.edu.hust.dmhust.modules.identity.api.AdminAccountController;
+import vn.edu.hust.dmhust.modules.identity.api.MeController;
+import vn.edu.hust.dmhust.modules.identity.application.account.command.ResetPasswordHandler;
+import vn.edu.hust.dmhust.modules.identity.application.account.query.DescribeAccount;
+import vn.edu.hust.dmhust.modules.identity.application.auth.SessionGuard;
+import vn.edu.hust.dmhust.modules.identity.application.auth.command.ChangePasswordHandler;
+import vn.edu.hust.dmhust.modules.identity.application.error.IdentityErrorCode;
+import vn.edu.hust.dmhust.modules.identity.application.error.IdentityException;
+import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
 import vn.edu.hust.dmhust.modules.identity.domain.Classification;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.AuthCookies;
@@ -72,8 +76,8 @@ class SecurityErrorBodyTest {
 
   @MockitoBean SessionGuard sessions;
   @MockitoBean DescribeAccount describe;
-  @MockitoBean ChangePassword changePassword;
-  @MockitoBean ResetPassword resetPassword;
+  @MockitoBean ChangePasswordHandler changePassword;
+  @MockitoBean ResetPasswordHandler resetPassword;
 
   @Test
   @Tag("AC-S1-F02-005-07")

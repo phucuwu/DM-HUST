@@ -9,7 +9,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.stream.Collectors;
-import vn.edu.hust.dmhust.modules.identity.infrastructure.web.IdentityException;
+import vn.edu.hust.dmhust.modules.identity.application.error.IdentityException;
 
 /**
  * The registration limit per source address (research B5; DEC BQ-35): a fixed window in memory, on

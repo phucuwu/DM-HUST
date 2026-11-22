@@ -2,11 +2,11 @@ package vn.edu.hust.dmhust.modules.student.application;
 
 import java.util.UUID;
 import org.springframework.stereotype.Service;
-import vn.edu.hust.dmhust.modules.identity.api.AccountLifecycle;
-import vn.edu.hust.dmhust.modules.identity.api.CurrentAccount;
-import vn.edu.hust.dmhust.modules.identity.api.IdentityQueries;
-import vn.edu.hust.dmhust.modules.identity.api.Operation;
-import vn.edu.hust.dmhust.modules.identity.api.Permissions;
+import vn.edu.hust.dmhust.modules.identity.contract.AccountLifecycle;
+import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
+import vn.edu.hust.dmhust.modules.identity.contract.IdentityQueries;
+import vn.edu.hust.dmhust.modules.identity.contract.Operation;
+import vn.edu.hust.dmhust.modules.identity.contract.Permissions;
 
 /**
  * Archive (deactivate) and reactivate an account (US-S1-F03-004; DEC Q-09, BQ-08). Archive is
