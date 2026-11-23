@@ -16,14 +16,14 @@ AC ID (Principle X). `[P]` = different files, no open dependency.
 ## Phase 0: Approvals (blocks everything below)
 
 - [ ] T004 Record the owner's answer on constitution 2.1.0 and the S1-F06 ACs, verbatim, in backend/docs/reviews/sprint1/14-approval-record.md
-- [ ] T005 Add feature S1-F06, US-S1-F06-001 to 005 and their 25 ACs (status `ready`, `approval_ref` from T004) to docs/traceability/registry.json; run `trace.py validate --source-prefix backend/docs/`
+- [ ] T005 Add feature S1-F06, US-S1-F06-001 to 005 and their 26 ACs (status `ready`, `approval_ref` from T004) to docs/traceability/registry.json; run `trace.py validate --source-prefix backend/docs/`
 - [ ] T006 Set the version line of .specify/memory/constitution.md to approved and spec.md status to Approved
 - [ ] T007 Run `/speckit-analyze` and save the report as specs/006-frontend-auth-shell/analysis.md; fix any CRITICAL finding before Phase 2
 
 ## Phase 2: Foundation
 
 - [ ] T008 [P] Types from the contracts (`Me`, `StudentHome`, `Role`, envelopes, `error.details`) in frontend/src/api/types.ts and error codes in frontend/src/api/errors.ts
-- [ ] T009 [P] Client tests in frontend/src/api/client.test.ts: envelope unwrap and `ApiError`; AC-S1-F06-002-01 (CSRF fetch, header on every unsafe method, cookies sent); AC-S1-F06-002-04 (`CSRF_INVALID` gets a new token); AC-S1-F06-005-03 (one shared refresh, request repeated once; never for refresh, login, logout); AC-S1-F06-005-04 (refresh 401 emits session-expired); AC-S1-F06-005-05 (background header)
+- [ ] T009 [P] Client tests in frontend/src/api/client.test.ts: envelope unwrap and `ApiError`; AC-S1-F06-002-01 (CSRF fetch, header on every unsafe method, cookies sent); AC-S1-F06-002-04 (`CSRF_INVALID` gets a new token); AC-S1-F06-005-03 (one shared refresh, request repeated once; never for refresh, login, logout); AC-S1-F06-005-04 (refresh 401 emits session-expired); AC-S1-F06-005-05 (background header); AC-S1-F06-005-06 (one refresh across tabs, with a fake `navigator.locks`)
 - [ ] T010 Fetch wrapper in frontend/src/api/csrf.ts and frontend/src/api/client.ts until T009 passes
 - [ ] T011 [P] Contract-exact MSW handlers for the 7 operations of the spec, fixtures (Student per profile status, approved Student with and without `adminChangeNotice`, one account per staff role, temporary-password account) and a scenario switch, in frontend/src/mocks/handlers.ts, fixtures.ts, state.ts
 - [ ] T012 [P] frontend/src/features/auth/permissions.ts (routes and menu from the access-control matrix, existing routes only), returnTo.ts (AC-S1-F06-002-06), messages.ts (one Vietnamese text per error code, role names), with tests in the same folder
@@ -66,7 +66,7 @@ AC ID (Principle X). `[P]` = different files, no open dependency.
 ## Phase 8: Polish
 
 - [ ] T031 [P] Check every page at 360 px and desktop; run the `ui-ux` review and fix findings
-- [ ] T032 Run against the real backend (`local` profile, dev seed) through every story; write any contract mismatch into spec.md as OPEN, never patch around it
+- [ ] T032 Run against the real backend (`local` profile, dev seed) through every story, including two tabs past the 10-minute access lifetime; write any contract mismatch into spec.md as OPEN, never patch around it
 - [ ] T033 `npm run lint`, `npm run build`, `npm run test:ci` from a clean `npm ci`; check every AC ID appears in target/junit.xml
 - [ ] T034 Update frontend/README.md with mock scenarios and the backend run steps
 
@@ -90,5 +90,5 @@ AC ID (Principle X). `[P]` = different files, no open dependency.
 | 004-01, 004-02 | T025 |
 | 004-03, 004-04, 004-05 | T026 |
 | 005-01, 005-02 | T029 |
-| 005-03, 005-05 | T009 |
+| 005-03, 005-05, 005-06 | T009 |
 | 005-04 | T009 (event), T029 (notice) |

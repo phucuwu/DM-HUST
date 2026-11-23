@@ -217,11 +217,19 @@ with "Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại." and `ret
 **Given** a request the user did not trigger (refetch on window focus, polling, the `Me` check on
 app start), **Then** it carries `X-Background-Request: true`. (AC-S1-F02-003-02; SD-04)
 
+##### AC-S1-F06-005-06 (concurrency · TECHNICAL)
+
+**Given** two or more tabs of the app whose access cookie expired at the same time, **When** they
+each get 401, **Then** only one `refresh` runs across all tabs; the other tabs wait for it and
+repeat their request without refreshing again, and the user stays signed in. A second refresh
+with the old cookie would revoke the whole session. (ERD1 §11.1 "Refresh"; AC-S1-F02-003-05)
+
 ### Edge cases
 
 - The access token lives 10 minutes, the session 30 minutes idle: a user who is active keeps
   working through refreshes without seeing anything.
 - Two tabs: signing out in one tab makes the other tab's next request go to sign-in.
+- A 5xx with `INTERNAL_ERROR` or an unknown code shows a generic error, never the server text.
 - Roles or account status changed by an administrator while signed in: the next request returns
   401 and AC-S1-F06-005-04 applies.
 - Very long names and emails wrap; nothing is cut off at 360 px.
