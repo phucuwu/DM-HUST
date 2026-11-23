@@ -37,7 +37,7 @@ from the team's earlier prototype (DMHUST_FE); its Google sign-in and room card 
 | G2, G6 | N/A. |
 | G3 | BLOCKED until S1-F06 is in the registry. |
 | G4 | BLOCKED until the owner approves the ACs. |
-| G5 | This plan, `tasks.md`, `checklists/requirements.md`; analyze report pending. |
+| G5 | This plan, `tasks.md`, `checklists/requirements.md`; analyze report T007. |
 | G7 | `npm ci`, lint, build, `test:ci` in `frontend-ci`. |
 | G8 | NOT TESTED (OPEN-F06-2). |
 | G9 | Owner review at PR. |
