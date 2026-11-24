@@ -1,0 +1,94 @@
+# Tasks: S1-F06 Frontend sign-in, account gates and app shell
+
+**Input**: [spec.md](./spec.md), [plan.md](./plan.md)
+
+Tests come first in each story and fail before the code exists. Each test name starts with its
+AC ID (Principle X). `[P]` = different files, no open dependency.
+
+**Gate**: Phase 2 and later start only after T004–T007 are done (G3, G4, G5).
+
+## Phase 1: Setup
+
+- [x] T001 Scaffold `frontend/` (Vite, React, TS strict, Tailwind, Vitest, MSW) and `.github/workflows/frontend-ci.yml`
+- [x] T002 Proxy `/api` to `localhost:8080` in frontend/vite.config.ts; mocks never start in a production build (frontend/src/main.tsx)
+- [x] T003 Write frontend/DESIGN.md and frontend/README.md
+
+## Phase 0: Approvals (blocks everything below)
+
+- [ ] T004 Record the owner's answer on constitution 2.1.0 and the S1-F06 ACs, verbatim, in backend/docs/reviews/sprint1/14-approval-record.md
+- [ ] T005 Add feature S1-F06, US-S1-F06-001 to 005 and their 26 ACs (status `ready`, `approval_ref` from T004) to docs/traceability/registry.json; run `trace.py validate --source-prefix backend/docs/`
+- [ ] T006 Set the version line of .specify/memory/constitution.md to approved and spec.md status to Approved
+- [ ] T007 Run `/speckit-analyze` and save the report as specs/006-frontend-auth-shell/analysis.md; fix any CRITICAL finding before Phase 2
+
+## Phase 2: Foundation
+
+- [ ] T008 [P] Types from the contracts (`Me`, `StudentHome`, `Role`, envelopes, `error.details`) in frontend/src/api/types.ts and error codes in frontend/src/api/errors.ts
+- [ ] T009 [P] Client tests in frontend/src/api/client.test.ts: envelope unwrap and `ApiError`; AC-S1-F06-002-01 (CSRF fetch, header on every unsafe method, cookies sent); AC-S1-F06-002-04 (`CSRF_INVALID` gets a new token); AC-S1-F06-005-03 (one shared refresh, request repeated once; never for refresh, login, logout); AC-S1-F06-005-04 (refresh 401 emits session-expired); AC-S1-F06-005-05 (background header); AC-S1-F06-005-06 (one refresh across tabs, with a fake `navigator.locks`)
+- [ ] T010 Fetch wrapper in frontend/src/api/csrf.ts and frontend/src/api/client.ts until T009 passes
+- [ ] T011 [P] Contract-exact MSW handlers for the 7 operations of the spec, fixtures (Student per profile status, approved Student with and without `adminChangeNotice`, one account per staff role, temporary-password account) and a scenario switch, in frontend/src/mocks/handlers.ts, fixtures.ts, state.ts
+- [ ] T012 [P] frontend/src/features/auth/permissions.ts (routes and menu from the access-control matrix, existing routes only), returnTo.ts (AC-S1-F06-002-06), messages.ts (one Vietnamese text per error code, role names), with tests in the same folder
+- [ ] T013 AuthProvider (`Me` query, status, listeners for session-expired, `PASSWORD_CHANGE_REQUIRED`, `PROFILE_NOT_APPROVED`) and guards `RequireAuth`, `GateRoute`, `RequireRole` in frontend/src/features/auth/
+- [ ] T014 Port AppShell, NavList, MobileNav, UserMenu, Brand, Field, LoadingState, ErrorState, StatusPage, ForbiddenPage, NotFoundPage from the prototype into frontend/src/shared/ui/ (not GoogleLogo); add TextInput
+- [ ] T015 QueryClient (`refetchOnWindowFocus` sends the background flag), providers and the route table from plan.md in frontend/src/app/queryClient.ts, App.tsx, routes.tsx; frontend/src/test/renderApp.tsx
+- [ ] T016 Use the `ui-ux` skill: brief and 2–3 wireframes for login, register, change password, profile status and the two homes; the user picks one per screen; record the choice in frontend/DESIGN.md
+
+**Checkpoint**: app starts with mocks; guards work with empty pages.
+
+## Phase 3: US-S1-F06-002 Sign in (P1)
+
+- [ ] T017 [P] Tests AC-S1-F06-002-02, 002-03, 002-04 (ACCOUNT_NOT_ELIGIBLE text), 002-05 in frontend/src/features/auth/LoginPage.test.tsx
+- [ ] T018 [P] Test AC-S1-F06-002-07 (gate on `profileStatus` and on 403 `PROFILE_NOT_APPROVED`) in frontend/src/features/auth/gates.test.tsx
+- [ ] T019 LoginPage in frontend/src/features/auth/LoginPage.tsx
+- [ ] T020 ProfileStatusPage in frontend/src/features/auth/ProfileStatusPage.tsx
+
+## Phase 4: US-S1-F06-001 Register (P1)
+
+- [ ] T021 [P] Tests AC-S1-F06-001-01 to 001-05 in frontend/src/features/auth/RegisterPage.test.tsx (001-01 also checks the email and notice on LoginPage)
+- [ ] T022 RegisterPage in frontend/src/features/auth/RegisterPage.tsx; LoginPage reads the email and notice from router state
+
+## Phase 5: US-S1-F06-003 Change password (P2)
+
+- [ ] T023 [P] Tests AC-S1-F06-003-01 to 003-03 in frontend/src/features/auth/ChangePasswordPage.test.tsx
+- [ ] T024 ChangePasswordPage (normal and forced) in frontend/src/features/auth/ChangePasswordPage.tsx
+
+## Phase 6: US-S1-F06-004 Shell and homes (P2)
+
+- [ ] T025 [P] Tests AC-S1-F06-004-01 and 004-02 in frontend/src/shared/ui/AppShell.test.tsx
+- [ ] T026 [P] Tests AC-S1-F06-004-03 and 004-05 in frontend/src/features/home/StudentHomePage.test.tsx; AC-S1-F06-004-04 in frontend/src/features/home/StaffHomePage.test.tsx
+- [ ] T027 `useStudentHome` in frontend/src/features/home/api.ts and StudentHomePage.tsx
+- [ ] T028 StaffHomePage in frontend/src/features/home/StaffHomePage.tsx
+
+## Phase 7: US-S1-F06-005 Sign out and expiry (P3)
+
+- [ ] T029 [P] Tests AC-S1-F06-005-01, 005-02 and the expired notice of 005-04 in frontend/src/features/auth/signOut.test.tsx
+- [ ] T030 Sign-out in frontend/src/shared/ui/UserMenu.tsx; expired notice on LoginPage
+
+## Phase 8: Polish
+
+- [ ] T031 [P] Check every page at 360 px and desktop; run the `ui-ux` review and fix findings
+- [ ] T032 Run against the real backend (`local` profile, dev seed) through every story, including two tabs past the 10-minute access lifetime; write any contract mismatch into spec.md as OPEN, never patch around it
+- [ ] T033 `npm run lint`, `npm run build`, `npm run test:ci` from a clean `npm ci`; check every AC ID appears in target/junit.xml
+- [ ] T034 Update frontend/README.md with mock scenarios and the backend run steps
+
+## Dependencies
+
+- Phase 1 → Phase 0 → Phase 2 → stories.
+- T009 before T010; T008 before T011, T012; T010 and T012 before T013; T013 and T014 before T015.
+- T016 before every page task (T019, T020, T022, T024, T027, T028).
+- US-S1-F06-002 first; the other stories in any order after it.
+
+## AC coverage
+
+| AC | Task |
+| --- | --- |
+| 001-01 to 001-05 | T021 |
+| 002-01, 002-04 (new token) | T009 |
+| 002-02, 002-03, 002-04 (message), 002-05 | T017 |
+| 002-06 | T012 |
+| 002-07 | T018 |
+| 003-01 to 003-03 | T023 |
+| 004-01, 004-02 | T025 |
+| 004-03, 004-04, 004-05 | T026 |
+| 005-01, 005-02 | T029 |
+| 005-03, 005-05, 005-06 | T009 |
+| 005-04 | T009 (event), T029 (notice) |

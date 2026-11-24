@@ -6,7 +6,7 @@ All business modules follow the layout established by the [identity rework](auth
 
 ## Approved structure
 
-The backend is one Spring Boot modular monolith with PostgreSQL and Liquibase. The implementation root is `vn.edu.hust.dmhust`. Identity, student and housing contain implemented workflows; accommodation supplies reservation persistence and a housing adapter.
+The backend is one Spring Boot modular monolith with PostgreSQL and Liquibase. The implementation root is `vn.edu.hust.dmhust`. Identity, student, housing and occupancy contain implemented workflows; accommodation supplies reservation persistence and a housing adapter. Occupancy retains its optional synthetic read source and scoped reporting behavior after the merge from main.
 
 | Package | Responsibility |
 | --- | --- |

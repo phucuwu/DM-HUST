@@ -1,0 +1,88 @@
+@import "tailwindcss";
+
+/* Design tokens. See DESIGN.md.
+   Brand: accent color is --primary (and --primary-hover, --primary-light below it).
+   Font: --app-font. Nothing else in the app should hard-code a color. */
+:root {
+  color-scheme: light;
+
+  --app-font: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  --primary: #b91c1c;            /* HUST red */
+  --primary-hover: #991b1b;
+  --primary-foreground: #ffffff;
+  --primary-light: #b91c1c14;    /* selected nav item, avatar background */
+
+  --background: #f4f4f6;
+  --surface: #ffffff;
+  --foreground: #2c2c2c;
+  --muted: #707070;
+  --border: #f0f0f2;
+  --border-strong: #eaeaea;
+  --border-focus: var(--primary);
+  --ring-focus: #b91c1c33;
+  --item-hover: #f4f4f6;
+
+  --danger: #be123c;
+  --danger-bg: #f43f5e1a;
+  --danger-bg-hover: #f43f5e26;
+  --warning: #b45309;
+  --success: #047857;
+  --success-bg: #10b9811a;
+  --warning-bg: #f59e0b1a;
+
+  --elevation-popover: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --elevation-modal: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+}
+
+@theme inline {
+  --font-sans: var(--app-font);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-light: var(--primary-light);
+
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-border-focus: var(--border-focus);
+  --color-ring-focus: var(--ring-focus);
+  --color-item-hover: var(--item-hover);
+
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-bg-hover: var(--danger-bg-hover);
+  --color-warning: var(--warning);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-warning-bg: var(--warning-bg);
+
+  --shadow-popover: var(--elevation-popover);
+  --shadow-modal: var(--elevation-modal);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--app-font);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Keyboard focus in the accent color instead of the browser default. */
+:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* Thin auto-hiding scrollbars: transparent at rest, visible on hover. */
+* { --scrollbar-thumb: transparent; }
+*:hover { --scrollbar-thumb: color-mix(in srgb, var(--foreground) 18%, transparent); }
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--foreground) 40%, transparent); }

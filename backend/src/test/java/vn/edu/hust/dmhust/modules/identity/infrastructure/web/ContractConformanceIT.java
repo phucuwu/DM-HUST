@@ -51,6 +51,12 @@ class ContractConformanceIT extends PostgresIT {
   void documents() throws Exception {
     Object yaml = new Yaml().load(Files.readString(CONTRACT));
     contract = json.valueToTree(yaml);
+    // The packaged service also publishes the independently owned occupancy contract.
+    Path occupancy =
+        Path.of("..", "specs", "005-occupancy-read-access", "contracts", "occupancy-api.yaml");
+    JsonNode dashboard = json.valueToTree(new Yaml().load(Files.readString(occupancy)));
+    ((com.fasterxml.jackson.databind.node.ObjectNode) contract.get("paths"))
+        .setAll((com.fasterxml.jackson.databind.node.ObjectNode) dashboard.get("paths"));
     generated =
         json.readTree(
             mvc.perform(get("/v3/api-docs")).andReturn().getResponse().getContentAsString());

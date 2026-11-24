@@ -1,7 +1,15 @@
-# HUST Dormitory Management System (DMS) Backend Constitution
+<!--
+Sync Impact Report
+- Version: 2.0.1 -> 2.1.0 (MINOR: new Principle X, frontend scope added)
+- Added: Principle X "Frontend Client"; frontend rows in the gate table
+- Changed: title and scope paragraph now include `frontend/`
+- Status: DRAFT amendment by an AI agent, awaiting owner approval. Not ratified.
+-->
 
-This constitution governs the backend in `backend/` and the traceability assets in `docs/traceability/`
-and `tools/traceability/`. Original BA sources live under `backend/docs/`; repository-root `docs/`
+# HUST Dormitory Management System (DMS) Constitution
+
+This constitution governs the backend in `backend/`, the frontend in `frontend/` (Principle X) and
+the traceability assets in `docs/traceability/` and `tools/traceability/`. Original BA sources live under `backend/docs/`; repository-root `docs/`
 holds traceability only (layout TRC-LAYOUT option B).
 
 Every rule carries a provenance label (defined in §Source Authority and Provenance Labels).
@@ -302,6 +310,55 @@ All rules in this principle are `[ENG]`, adopted from `docs/traceability/TRACEAB
 - Tests MUST NOT be "fixed" by editing BA sources, disabling security, skipping tests or relabeling
   unapproved decisions.
 
+### X. Frontend Client
+
+Principles I, III, VI, VIII and IX apply to `frontend/` as written. This principle adds the rules
+that only a browser client needs. Rules marked `[ENG]` are pending owner approval with this
+amendment.
+
+**Contracts.**
+
+- The frontend calls only operations marked `AGREED` in `specs/*/contracts/`, with the field
+  names, enums and error codes written there. It MUST NOT invent an endpoint, field, role, enum,
+  state or error code. A screen that needs data no agreed operation returns records the gap as
+  OPEN in its spec and is not built from guesses. `[OWNER]` SD-06; `[ENG]`
+- A contract change requested by the frontend goes through the owning feature's spec and contract,
+  never through a frontend-only workaround. `[ENG]`
+
+**Credentials and requests.**
+
+- Credentials live only in the HttpOnly cookies the backend sets. The frontend MUST NOT read,
+  store or send a token itself, and MUST NOT keep any credential in `localStorage`,
+  `sessionStorage`, IndexedDB or a URL. `[OWNER]` SD-05
+- Every request sends cookies (`credentials: 'include'`). Before the first unsafe request the
+  client calls `GET /api/auth/csrf`, then sends `X-XSRF-TOKEN` with the `XSRF-TOKEN` cookie value
+  on every POST, PUT, PATCH and DELETE, including register and login. `[OWNER]` SD-05
+- Requests the user did not trigger (polling, refetch on focus) send `X-Background-Request: true`,
+  so they never count as activity. `[OWNER]` SD-04
+- Passwords exist only in the form field while the user types. They MUST NOT be logged, cached,
+  put in query state or sent anywhere except the agreed operation. `[DEC]` BQ-27; `[ENG]`
+
+**Access in the interface.**
+
+- The backend enforces every permission. Hiding a menu entry or route is a convenience and never
+  the only control. `[BA]` MATRIX; `[ENG]`
+- Navigation and routes follow `Me.roles` and the access-control matrix. The gates in `Me`
+  (`mustChangePassword`, `profileStatus`) are mirrored: while a gate is open the interface offers
+  only what the backend allows in that state. `[DEC]` BQ-27, BQ-29c
+- Sign-in errors MUST NOT reveal whether an account exists; `AUTH_INVALID_CREDENTIALS` has one
+  message for every cause. `[DEC]` BQ-27d
+
+**Quality.**
+
+- Stack: React with TypeScript in strict mode, built with Vite. `[ENG]`
+- Every page shows loading, empty and error states and works at phone and desktop widths. `[ENG]`
+- Mock data (MSW) follows the agreed contract exactly and is never on in a production build.
+  `[ENG]`
+- Each frontend AC has at least one Vitest test whose name starts with the AC ID. Vitest writes
+  JUnit XML to `frontend/target/junit.xml`. `[ENG]`
+- `trace.py` does not read frontend code or tests yet. Until it does, frontend ACs are recorded in
+  the registry but G8 is NOT TESTED for them, and this is stated in each frontend PR. `[ENG]` OPEN
+
 ## Source Authority and Provenance Labels
 
 **Status categories** (apply to every source statement and design element):
@@ -352,6 +409,10 @@ All rules in this principle are `[ENG]`, adopted from `docs/traceability/TRACEAB
 | G8 | Strict trace evidence | `trace.py validate --strict` and `evidence --strict` |
 | G9 | Human review of semantics, security and invariants | PR review by an authorized human |
 
+**Frontend gates.** G1, G3, G4, G5 and G9 apply as written. G2 and G6 do not apply (no schema).
+G7 is `npm ci`, `npm run lint`, `npm run build` and `npm test` in `frontend/` from a clean
+checkout. G8 is NOT TESTED until `trace.py` reads frontend evidence (Principle X). `[ENG]`
+
 **Design-review artifacts** (`backend/docs/reviews/sprint1/`):
 
 - `00-source-inventory.md`
@@ -385,10 +446,10 @@ are filled by `01-diagram-audit.md` §5 and §11, and by `01-ba-decisions.md`.
   - MAJOR: removing or redefining a principle or gate.
   - MINOR: adding a principle, section or materially expanded rule.
   - PATCH: wording only.
-- Every `/speckit.plan` MUST include a Constitution Check against Principles I–IX and gates G1–G9.
+- Every `/speckit.plan` MUST include a Constitution Check against Principles I–X and gates G1–G9.
   Every PR review MUST confirm compliance or record a justified, approved deviation.
-- Runtime guidance: `backend/docs/conventions/development.md`, `api-specification.md` and
-  `docs/traceability/TRACEABILITY_CONTRACT.md`. Where they conflict with this file, raise an
-  amendment rather than choosing silently.
+- Runtime guidance: `backend/docs/conventions/development.md`, `api-specification.md`,
+  `docs/traceability/TRACEABILITY_CONTRACT.md` and, for the frontend, `frontend/README.md`.
+  Where they conflict with this file, raise an amendment rather than choosing silently.
 
-**Version**: 2.0.1 (approved by the owner 2026-11-21: `backend/docs/reviews/sprint1/05-approval-record.md` items 1 and 2; the formal PR merge follows) | **Ratified**: 2026-11-21 | **Last Amended**: 2026-11-21
+**Version**: 2.1.0 (DRAFT, awaiting owner approval; 2.0.1 approved 2026-11-21: `backend/docs/reviews/sprint1/05-approval-record.md` items 1 and 2) | **Ratified**: 2026-11-21 | **Last Amended**: 2026-11-23
