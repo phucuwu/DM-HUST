@@ -90,6 +90,23 @@
         "1.06"
       ],
       "spec_path": "specs/006-frontend-auth-shell/spec.md"
+    },
+    {
+      "id": "S1-F07",
+      "title": "Frontend student profile, review, corrections and history",
+      "wbs": [
+        "1.06",
+        "1.07"
+      ],
+      "spec_path": "specs/007-frontend-student-profile/spec.md"
+    },
+    {
+      "id": "S1-F08",
+      "title": "Frontend staff student management",
+      "wbs": [
+        "1.07"
+      ],
+      "spec_path": "specs/008-frontend-student-admin/spec.md"
     }
   ],
   "business_rules": [
@@ -4511,6 +4528,210 @@
         {
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
           "locator": "| SD-03 |"
+        }
+      ]
+    },
+    {
+      "id": "US-S1-F07-001",
+      "feature": "S1-F07",
+      "title": "Submit own profile",
+      "persona": "Student / Staff",
+      "wbs": [
+        "1.06",
+        "1.07"
+      ],
+      "spec_path": "specs/007-frontend-student-profile/spec.md",
+      "status": "ready",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.07,"
+        }
+      ]
+    },
+    {
+      "id": "US-S1-F07-002",
+      "feature": "S1-F07",
+      "title": "Approved profile and phone update",
+      "persona": "Student / Staff",
+      "wbs": [
+        "1.06",
+        "1.07"
+      ],
+      "spec_path": "specs/007-frontend-student-profile/spec.md",
+      "status": "ready",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.07,"
+        }
+      ]
+    },
+    {
+      "id": "US-S1-F07-003",
+      "feature": "S1-F07",
+      "title": "Ask for a correction",
+      "persona": "Student / Staff",
+      "wbs": [
+        "1.06",
+        "1.07"
+      ],
+      "spec_path": "specs/007-frontend-student-profile/spec.md",
+      "status": "ready",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.07,"
+        }
+      ]
+    },
+    {
+      "id": "US-S1-F07-004",
+      "feature": "S1-F07",
+      "title": "Own change history",
+      "persona": "Student / Staff",
+      "wbs": [
+        "1.06",
+        "1.07"
+      ],
+      "spec_path": "specs/007-frontend-student-profile/spec.md",
+      "status": "ready",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.07,"
+        }
+      ]
+    },
+    {
+      "id": "US-S1-F07-005",
+      "feature": "S1-F07",
+      "title": "Housing Manager reviews profiles",
+      "persona": "Student / Staff",
+      "wbs": [
+        "1.06",
+        "1.07"
+      ],
+      "spec_path": "specs/007-frontend-student-profile/spec.md",
+      "status": "ready",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.07,"
+        }
+      ]
+    },
+    {
+      "id": "US-S1-F07-006",
+      "feature": "S1-F07",
+      "title": "System Administrator decides correction requests",
+      "persona": "Student / Staff",
+      "wbs": [
+        "1.06",
+        "1.07"
+      ],
+      "spec_path": "specs/007-frontend-student-profile/spec.md",
+      "status": "ready",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.07,"
+        }
+      ]
+    },
+    {
+      "id": "US-S1-F08-001",
+      "feature": "S1-F08",
+      "title": "Search students",
+      "persona": "Student / Staff",
+      "wbs": [
+        "1.07"
+      ],
+      "spec_path": "specs/008-frontend-student-admin/spec.md",
+      "status": "ready",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.07,"
+        }
+      ]
+    },
+    {
+      "id": "US-S1-F08-002",
+      "feature": "S1-F08",
+      "title": "View a student's profile",
+      "persona": "Student / Staff",
+      "wbs": [
+        "1.07"
+      ],
+      "spec_path": "specs/008-frontend-student-admin/spec.md",
+      "status": "ready",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.07,"
+        }
+      ]
+    },
+    {
+      "id": "US-S1-F08-003",
+      "feature": "S1-F08",
+      "title": "Administrator corrects a profile",
+      "persona": "Student / Staff",
+      "wbs": [
+        "1.07"
+      ],
+      "spec_path": "specs/008-frontend-student-admin/spec.md",
+      "status": "ready",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.07,"
+        }
+      ]
+    },
+    {
+      "id": "US-S1-F08-004",
+      "feature": "S1-F08",
+      "title": "Archive and reactivate",
+      "persona": "Student / Staff",
+      "wbs": [
+        "1.07"
+      ],
+      "spec_path": "specs/008-frontend-student-admin/spec.md",
+      "status": "ready",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.07,"
+        }
+      ]
+    },
+    {
+      "id": "US-S1-F08-005",
+      "feature": "S1-F08",
+      "title": "Administrator resets a password",
+      "persona": "Student / Staff",
+      "wbs": [
+        "1.07"
+      ],
+      "spec_path": "specs/008-frontend-student-admin/spec.md",
+      "status": "ready",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.07,"
         }
       ]
     }
@@ -13420,6 +13641,916 @@
         {
           "path": "backend/docs/design/erd-v1.md",
           "locator": "The frontend must issue refreshes one at a time (single-flight)"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F07-001-01",
+      "story_id": "US-S1-F07-001",
+      "kind": "positive",
+      "given_when_then": "Given a student whose profile is not submitted, When they fill in Student ID and full name (required) and optionally phone, faculty, academic program, enrollment status and gender, and submit, Then the client calls `submitOwnStudentProfile`, reloads `Me`, and the page shows the status \"Đang chờ duyệt\". Enrollment status and gender are chosen from the agreed values only. (AC-S1-F02-013-02; BQ-22d)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/15-approval-record.md FE-09 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-29e |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 4.10 Password sign-in, registration and profile approval (proposal, round 6)"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/05-approval-record.md",
+          "locator": "### 10. S1-F02: đăng ký, đăng nhập, duyệt hồ sơ, phiên (73 AC) ==> Tất cả đều ok"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F07-001-02",
+      "story_id": "US-S1-F07-001",
+      "kind": "negative",
+      "given_when_then": "Given the profile form, When a required field is empty or a field is longer than its limit (Student ID 20, phone 20, full name, faculty and academic program 200), Then the error shows next to the field and nothing is sent. When the response is 400 `VALIDATION_FAILED`, Then each item of `error.details` shows next to its field. (AC-S1-F02-013-04; BQ-22e)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/15-approval-record.md FE-09 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-22d |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-22e |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/05-approval-record.md",
+          "locator": "### 10. S1-F02: đăng ký, đăng nhập, duyệt hồ sơ, phiên (73 AC) ==> Tất cả đều ok"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F07-001-03",
+      "story_id": "US-S1-F07-001",
+      "kind": "negative",
+      "given_when_then": "Given a submission, When the response is 409 `STUDENT_ID_TAKEN`, Then the Student ID field says the ID is already used, without naming who uses it. (AC-S1-F02-013-03)",
+      "status": "ready",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-142"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/15-approval-record.md FE-09 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-142 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 4.10 Password sign-in, registration and profile approval (proposal, round 6)"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/05-approval-record.md",
+          "locator": "### 10. S1-F02: đăng ký, đăng nhập, duyệt hồ sơ, phiên (73 AC) ==> Tất cả đều ok"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F07-001-04",
+      "story_id": "US-S1-F07-001",
+      "kind": "positive",
+      "given_when_then": "Given a PENDING or REJECTED profile, When the page opens, Then the form is filled with the saved values from `getOwnStudentProfile`, a REJECTED profile shows its rejection reason, and the student may edit and submit again, which makes it PENDING. (AC-S1-F02-013-02, 013-06)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/15-approval-record.md FE-09 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-29e |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 4.10 Password sign-in, registration and profile approval (proposal, round 6)"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/05-approval-record.md",
+          "locator": "### 10. S1-F02: đăng ký, đăng nhập, duyệt hồ sơ, phiên (73 AC) ==> Tất cả đều ok"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F07-002-01",
+      "story_id": "US-S1-F07-002",
+      "kind": "positive",
+      "given_when_then": "Given a student with an APPROVED profile, When they open \"Hồ sơ của tôi\", Then every own field shows read-only except the phone, with links to request a correction and to the change history. (Field matrix, \"Student, own, after approval\")",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/15-approval-record.md FE-09 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/07-approval-record.md",
+          "locator": "D-1"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F07-002-02",
+      "story_id": "US-S1-F07-002",
+      "kind": "positive",
+      "given_when_then": "Given an APPROVED profile, When the student changes the phone and saves, Then the client sends `submitOwnStudentProfile` with every other field unchanged, the new phone is shown, and the status stays \"Đã duyệt\". (AC-S1-F02-013-08)",
+      "status": "ready",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-158",
+        "BR-AUTH-159"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/15-approval-record.md FE-09 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-158 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-159 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-29f |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/05-approval-record.md",
+          "locator": "### 10. S1-F02: đăng ký, đăng nhập, duyệt hồ sơ, phiên (73 AC) ==> Tất cả đều ok"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F07-003-01",
+      "story_id": "US-S1-F07-003",
+      "kind": "positive",
+      "given_when_then": "Given an approved student with no open request, When they choose one or more of full name, email, faculty, academic program, enrollment status and gender, give a new value for each and a reason, and send, Then the client calls `submitCorrectionRequest` with only the chosen fields, and the request shows as \"Đang chờ xử lý\". The Student ID and phone are not offered. (AC-S1-F03-008-01, 008-02)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/15-approval-record.md FE-09 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 4.11 Student Profile Management processes (approved 2026-11-21, §2.10)"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/08-approval-record.md",
+          "locator": "## P-1. Sinh viên gửi yêu cầu sửa thông tin"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/09-approval-record.md",
+          "locator": "## Phần 2. Danh sách 18 tiêu chí"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F07-003-02",
+      "story_id": "US-S1-F07-003",
+      "kind": "negative",
+      "given_when_then": "Given the correction form, When no field is chosen, the reason is empty or longer than 500 characters, or a value breaks its rule (lengths, email format, allowed values), Then the errors show and nothing is sent; server `error.details` show next to their fields. (AC-S1-F03-008-02)",
+      "status": "ready",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-160"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/15-approval-record.md FE-09 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-160 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 4.11 Student Profile Management processes (approved 2026-11-21, §2.10)"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/09-approval-record.md",
+          "locator": "## Phần 2. Danh sách 18 tiêu chí"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F07-003-03",
+      "story_id": "US-S1-F07-003",
+      "kind": "negative",
+      "given_when_then": "Given an open request exists, When the page opens, Then the form is replaced by the open request and a note that only one request can be open; a 409 `CORRECTION_REQUEST_ALREADY_OPEN` shows the same note. (AC-S1-F03-008-03)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/15-approval-record.md FE-09 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 4.11 Student Profile Management processes (approved 2026-11-21, §2.10)"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/09-approval-record.md",
+          "locator": "## Phần 2. Danh sách 18 tiêu chí"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F07-003-04",
+      "story_id": "US-S1-F07-003",
+      "kind": "positive",
+      "given_when_then": "Given past requests, When the student opens the request list, Then they see their own requests newest first with status, proposed values, reason and, when decided, the decision reason. (AC-S1-F03-008-08, 008-09)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/15-approval-record.md FE-09 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 4.11 Student Profile Management processes (approved 2026-11-21, §2.10)"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/08-approval-record.md",
+          "locator": "## P-1. Sinh viên gửi yêu cầu sửa thông tin"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/09-approval-record.md",
+          "locator": "## Phần 2. Danh sách 18 tiêu chí"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F07-004-01",
+      "story_id": "US-S1-F07-004",
+      "kind": "positive",
+      "given_when_then": "Given a student, When they open the history, Then entries from `getOwnProfileHistory` show newest first, each with time, event in words, the actor's role in words (never a name), each changed field with old and new value, and the reason when present; more pages load on request. (AC-S1-F03-009-01, 009-02)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/15-approval-record.md FE-09 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 4.11 Student Profile Management processes (approved 2026-11-21, §2.10)"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/08-approval-record.md",
+          "locator": "## P-2. Sinh viên xem lịch sử thay đổi hồ sơ"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/09-approval-record.md",
+          "locator": "## Phần 2. Danh sách 18 tiêu chí"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F07-004-02",
+      "story_id": "US-S1-F07-004",
+      "kind": "boundary",
+      "given_when_then": "Given a student with no history, When they open it, Then an empty message shows, not an error. (AC-S1-F03-009-05)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/15-approval-record.md FE-09 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 4.11 Student Profile Management processes (approved 2026-11-21, §2.10)"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-195 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/09-approval-record.md",
+          "locator": "## Phần 2. Danh sách 18 tiêu chí"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F07-004-03",
+      "story_id": "US-S1-F07-004",
+      "kind": "positive",
+      "given_when_then": "Given the home shows the \"changed by the office\" notice, When the student opens the history from the notice's link, Then the cached home is refreshed, so the notice is gone when they go back. (AC-S1-F03-010-02)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/15-approval-record.md FE-09 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 4.11 Student Profile Management processes (approved 2026-11-21, §2.10)"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/08-approval-record.md",
+          "locator": "## P-3. Báo cho sinh viên khi Admin sửa hồ sơ"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/09-approval-record.md",
+          "locator": "## Phần 2. Danh sách 18 tiêu chí"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F07-005-01",
+      "story_id": "US-S1-F07-005",
+      "kind": "positive",
+      "given_when_then": "Given a Housing Manager, When they open \"Duyệt hồ sơ\", Then PENDING profiles from `listProfilesForReview` show oldest submission first, 20 per page, with Student ID, full name and submission time; opening one shows every submitted field. Only the Housing Manager sees this menu entry; others get the 403 page. (AC-S1-F02-013-11, 013-07)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/15-approval-record.md FE-09 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-29b |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/05-approval-record.md",
+          "locator": "### 10. S1-F02: đăng ký, đăng nhập, duyệt hồ sơ, phiên (73 AC) ==> Tất cả đều ok"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F07-005-02",
+      "story_id": "US-S1-F07-005",
+      "kind": "positive",
+      "given_when_then": "Given an opened PENDING profile, When the Housing Manager approves it, Then the client sends `approveProfile` with the profile's `version`, says it was approved and removes it from the list. (AC-S1-F02-013-05)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/15-approval-record.md FE-09 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-29b |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 4.10 Password sign-in, registration and profile approval (proposal, round 6)"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/05-approval-record.md",
+          "locator": "### 10. S1-F02: đăng ký, đăng nhập, duyệt hồ sơ, phiên (73 AC) ==> Tất cả đều ok"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F07-005-03",
+      "story_id": "US-S1-F07-005",
+      "kind": "negative",
+      "given_when_then": "Given an opened PENDING profile, When the Housing Manager rejects it, Then a reason of 1–500 characters is required before `rejectProfile` is sent; on success the profile leaves the list. (AC-S1-F02-013-06)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/15-approval-record.md FE-09 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-29d |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/05-approval-record.md",
+          "locator": "### 10. S1-F02: đăng ký, đăng nhập, duyệt hồ sơ, phiên (73 AC) ==> Tất cả đều ok"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F07-005-04",
+      "story_id": "US-S1-F07-005",
+      "kind": "concurrency",
+      "given_when_then": "Given an opened profile, When approve or reject returns 409 `PROFILE_VERSION_CONFLICT` or `PROFILE_STATE_CONFLICT`, Then the page says the profile changed or was already decided and reloads the list; nothing is retried silently. (AC-S1-F02-013-09)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/15-approval-record.md FE-09 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 4.10 Password sign-in, registration and profile approval (proposal, round 6)"
+        },
+        {
+          "path": "backend/docs/design/erd-v1.md",
+          "locator": "| Profile review |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/05-approval-record.md",
+          "locator": "### 10. S1-F02: đăng ký, đăng nhập, duyệt hồ sơ, phiên (73 AC) ==> Tất cả đều ok"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F07-006-01",
+      "story_id": "US-S1-F07-006",
+      "kind": "positive",
+      "given_when_then": "Given a System Administrator, When they open \"Yêu cầu sửa hồ sơ\", Then OPEN requests show oldest first, paginated, each with Student ID, full name, the current-to-proposed changes and the reason. Only the System Administrator sees this entry; others get the 403 page. (AC-S1-F03-008-05, 008-09)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/15-approval-record.md FE-09 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 4.11 Student Profile Management processes (approved 2026-11-21, §2.10)"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/08-approval-record.md",
+          "locator": "## P-1. Sinh viên gửi yêu cầu sửa thông tin"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/09-approval-record.md",
+          "locator": "## Phần 2. Danh sách 18 tiêu chí"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F07-006-02",
+      "story_id": "US-S1-F07-006",
+      "kind": "positive",
+      "given_when_then": "Given an OPEN request, When the administrator approves it, Then the request leaves the list with a confirmation. When the response is 409 `EMAIL_ALREADY_USED`, Then the page says the proposed email is used by another account and the request stays OPEN. (AC-S1-F03-008-06, 008-07)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/15-approval-record.md FE-09 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 4.11 Student Profile Management processes (approved 2026-11-21, §2.10)"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/08-approval-record.md",
+          "locator": "## P-1. Sinh viên gửi yêu cầu sửa thông tin"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/09-approval-record.md",
+          "locator": "## Phần 2. Danh sách 18 tiêu chí"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F07-006-03",
+      "story_id": "US-S1-F07-006",
+      "kind": "negative",
+      "given_when_then": "Given an OPEN request, When the administrator rejects it, Then a reason of 1–500 characters is required; on success the request leaves the list. (AC-S1-F03-008-08)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/15-approval-record.md FE-09 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 4.11 Student Profile Management processes (approved 2026-11-21, §2.10)"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/08-approval-record.md",
+          "locator": "## P-1. Sinh viên gửi yêu cầu sửa thông tin"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/09-approval-record.md",
+          "locator": "## Phần 2. Danh sách 18 tiêu chí"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F07-006-04",
+      "story_id": "US-S1-F07-006",
+      "kind": "concurrency",
+      "given_when_then": "Given an OPEN request, When approve or reject returns 409 `CORRECTION_REQUEST_STATE_CONFLICT`, Then the page says it was already decided and reloads the list. (AC-S1-F03-008-10)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/15-approval-record.md FE-09 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 4.11 Student Profile Management processes (approved 2026-11-21, §2.10)"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/09-approval-record.md",
+          "locator": "## Phần 2. Danh sách 18 tiêu chí"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F08-001-01",
+      "story_id": "US-S1-F08-001",
+      "kind": "positive",
+      "given_when_then": "Given a Housing Manager, Accommodation Staff or System Administrator, When they search by Student ID, name or email and filter by enrollment status, gender, profile status or account status, Then the client calls `searchStudents` with those filters and shows a table of Student ID, full name, email, profile status and account status, 20 per page, with sort by Student ID, name or submission time. (AC-S1-F03-003-01, 003-04)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/15-approval-record.md FE-10 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Q-10 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-71 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F08-001-02",
+      "story_id": "US-S1-F08-001",
+      "kind": "security",
+      "given_when_then": "Given a Finance or Maintenance Staff user, Then the search offers only Student ID, name and email, and the table shows only Student ID, full name and email. (AC-S1-F03-003-02, 003-06)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/15-approval-record.md FE-10 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-04 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F08-001-03",
+      "story_id": "US-S1-F08-001",
+      "kind": "boundary",
+      "given_when_then": "Given filters that match nothing, When the search returns an empty page, Then an empty message shows with a way to clear the filters. (AC-S1-F03-003-05)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/15-approval-record.md FE-10 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/conventions/api-specification.md",
+          "locator": "## 7\\. Collection queries, filtering, sorting, and pagination"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/05-approval-record.md",
+          "locator": "### 8"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F08-001-04",
+      "story_id": "US-S1-F08-001",
+      "kind": "positive",
+      "given_when_then": "Given the default search, Then it shows Active accounts only; archived students appear only when the account-status filter includes \"Đã lưu trữ\". (AC-S1-F03-003-01; BR-AUTH-71)",
+      "status": "ready",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-71"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/15-approval-record.md FE-10 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Q-10 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-71 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F08-001-05",
+      "story_id": "US-S1-F08-001",
+      "kind": "security",
+      "given_when_then": "Given a student account, Then no menu entry leads to the search, and its address shows the 403 page. (AC-S1-F03-003-03)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/15-approval-record.md FE-10 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Q-10 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F08-002-01",
+      "story_id": "US-S1-F08-002",
+      "kind": "positive",
+      "given_when_then": "Given a staff user opens a student from the results, When `getStudentProfile` returns, Then the page shows only the fields present in the response, with labels in Vietnamese; a field absent for the role is not shown at all, while a present `null` shows \"Chưa cập nhật\". (AC-S1-F03-005-01, 005-02, 005-03)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/15-approval-record.md FE-10 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "Housing Managers and Accommodation Staff may view student profiles for authorized accommodation operations"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 4.3 Students (Q-10, BQ-04, BQ-09)"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F08-002-02",
+      "story_id": "US-S1-F08-002",
+      "kind": "negative",
+      "given_when_then": "Given a profile page, When the response is 404, Then the page says the student was not found, the same for every cause. (AC-S1-F03-005-05, 005-06)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/15-approval-record.md FE-10 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/conventions/api-specification.md",
+          "locator": "### 5.1 Status mapping"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F08-003-01",
+      "story_id": "US-S1-F08-003",
+      "kind": "positive",
+      "given_when_then": "Given a System Administrator on an APPROVED profile, When they edit full name, email, faculty, academic program, enrollment status or gender and save, Then the client sends `correctStudentProfile` with the profile's `version` and only the changed fields, and shows the returned profile. Student ID and phone are shown read-only and never sent. (AC-S1-F03-002-03, 002-04, 002-05, 002-09)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/15-approval-record.md FE-10 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
+          "locator": "### 10.4 Student information access policies"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/05-approval-record.md",
+          "locator": "### 12. Nội dung các quy tắc BR-AUTH-147–149, 151–153, 162–174"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "### 10.5 Student information access after approval"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| Full name | View only | May correct |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| Email | View only | May correct |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F08-003-02",
+      "story_id": "US-S1-F08-003",
+      "kind": "negative",
+      "given_when_then": "Given a correction, When the response is 409 `EMAIL_ALREADY_USED`, Then the email field says it is used by another account; when 400, the field errors show. (AC-S1-F03-002-06)",
+      "status": "ready",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-143",
+        "BR-AUTH-144",
+        "BR-AUTH-146"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/15-approval-record.md FE-10 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-143 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-144 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-146 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F08-003-03",
+      "story_id": "US-S1-F08-003",
+      "kind": "concurrency",
+      "given_when_then": "Given a correction, When the response is 409 `PROFILE_VERSION_CONFLICT`, Then the page says the profile changed meanwhile, reloads it and keeps nothing silently. (AC-S1-F03-002-10)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/15-approval-record.md FE-10 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/design/erd-v1.md",
+          "locator": "## 11 Concurrency and transaction protocol"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "### 10.5 Student information access after approval"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F08-003-04",
+      "story_id": "US-S1-F08-003",
+      "kind": "negative",
+      "given_when_then": "Given a profile that is not APPROVED, Then no edit action is offered; a 409 `PROFILE_STATE_CONFLICT` says the profile is not approved yet. Only the System Administrator sees the edit action. (AC-S1-F03-002-08)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/15-approval-record.md FE-10 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "### 10.2 Main flow"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "### 10.5 Student information access after approval"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F08-004-01",
+      "story_id": "US-S1-F08-004",
+      "kind": "positive",
+      "given_when_then": "Given a System Administrator on an Active student, When they choose \"Lưu trữ\" and confirm in a dialog, Then `deactivateAccount` is sent and the account shows as archived; `changed: false` says it was already archived. (AC-S1-F03-004-01, 004-02)",
+      "status": "ready",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-25",
+        "BR-AUTH-26",
+        "BR-AUTH-27",
+        "BR-AUTH-28",
+        "BR-AUTH-69",
+        "BR-AUTH-70"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/15-approval-record.md FE-10 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Q-09 |"
+        },
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "archive keeps history"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-25 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-26 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-27 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-28 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/11-approval-record.md",
+          "locator": "## R-2. \"Tài khoản Google không bị ảnh hưởng khi lưu trữ\" (BR-AUTH-29) ở Sprint 1"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F08-004-02",
+      "story_id": "US-S1-F08-004",
+      "kind": "positive",
+      "given_when_then": "Given an archived student, When the administrator chooses \"Kích hoạt lại\" and confirms, Then `reactivateAccount` is sent and the account shows as Active. (AC-S1-F03-004-03)",
+      "status": "ready",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-36",
+        "BR-AUTH-37",
+        "BR-AUTH-38",
+        "BR-AUTH-39",
+        "BR-AUTH-40"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/15-approval-record.md FE-10 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-08 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-36 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-37 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-38 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-39 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F08-004-03",
+      "story_id": "US-S1-F08-004",
+      "kind": "security",
+      "given_when_then": "Given a staff user who is not a System Administrator, Then neither action is offered. (AC-S1-F03-004-04)",
+      "status": "ready",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-25",
+        "BR-AUTH-36"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/15-approval-record.md FE-10 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-25 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-36 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F08-005-01",
+      "story_id": "US-S1-F08-005",
+      "kind": "positive",
+      "given_when_then": "Given a System Administrator on a student's page, When they choose \"Đặt lại mật khẩu\" and confirm, Then `resetPassword` is sent and the temporary password shows once with a copy button and a note that it will not be shown again and must be changed at next sign-in. It is never stored, logged or put in the URL, and it is gone when the dialog closes. (AC-S1-F02-012-04; BR-AUTH-192)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/15-approval-record.md FE-10 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-27c |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 4.10 Password sign-in, registration and profile approval (proposal, round 6)"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/05-approval-record.md",
+          "locator": "### 10. S1-F02: đăng ký, đăng nhập, duyệt hồ sơ, phiên (73 AC) ==> Tất cả đều ok"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F08-005-02",
+      "story_id": "US-S1-F08-005",
+      "kind": "security",
+      "given_when_then": "Given the administrator's own account, Then no reset action is offered; a 403 shows that an administrator cannot reset their own password. (AC-S1-F02-012-05)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/15-approval-record.md FE-10 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-27c |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/05-approval-record.md",
+          "locator": "### 10. S1-F02: đăng ký, đăng nhập, duyệt hồ sơ, phiên (73 AC) ==> Tất cả đều ok"
         }
       ]
     }

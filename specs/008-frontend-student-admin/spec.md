@@ -4,8 +4,8 @@
 
 **Created**: 2026-11-24
 
-**Status**: Draft. All ACs are `draft` until the PO approves them. `S1-F08` is not in
-`docs/traceability/registry.json` yet.
+**Status**: Approved 2026-11-24 (`backend/docs/reviews/sprint1/15-approval-record.md` FE-10). All
+ACs are `ready`.
 
 **Input**: "WBS 1.07 on the frontend: staff search students and open a profile by role; the
 System Administrator corrects, archives, reactivates and resets the password."
@@ -173,7 +173,7 @@ administrator cannot reset their own password. (AC-S1-F02-012-05)
 
 | ID | Item | Effect |
 | --- | --- | --- |
-| OPEN-F08-1 | PO approval of S1-F08 and its ACs; registry entry. | G3, G4 |
+| OPEN-F08-1 | Closed 2026-11-24: FE-10 approved; registry entry added. | — |
 | OPEN-F08-2 | No operation lists staff accounts, so password reset and archive cover students only in Sprint 1. | Scope |
 
 ## Assumptions

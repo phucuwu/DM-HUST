@@ -4,8 +4,8 @@
 
 **Created**: 2026-11-24
 
-**Status**: Draft. All ACs are `draft` until the PO approves them. `S1-F07` is not in
-`docs/traceability/registry.json` yet.
+**Status**: Approved 2026-11-24 (`backend/docs/reviews/sprint1/15-approval-record.md` FE-09). All
+ACs are `ready`.
 
 **Input**: "Finish the Sprint 1 frontend: students submit their profile, the Housing Manager
 reviews it, approved students ask for corrections and see their change history, and the System
@@ -228,7 +228,7 @@ list. (AC-S1-F03-008-10)
 
 | ID | Item | Effect |
 | --- | --- | --- |
-| OPEN-F07-1 | PO approval of S1-F07 and its ACs; registry entry. | G3, G4 |
+| OPEN-F07-1 | Closed 2026-11-24: FE-09 approved; registry entry added. | — |
 | OPEN-F07-2 | Run against the real backend needs Docker or PostgreSQL on a team machine. | SC-002 |
 
 ## Assumptions
