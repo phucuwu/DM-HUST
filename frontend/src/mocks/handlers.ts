@@ -1,5 +1,6 @@
 import { http, HttpResponse, type HttpHandler } from 'msw'
-import { MOCK_PASSWORD, occupancy, openCorrectionRequestCount, pendingProfileCount } from './fixtures'
+import { MOCK_PASSWORD, occupancy } from './fixtures'
+import { profileHandlers } from './profileHandlers'
 import { currentAccount, findAccount, mockState } from './state'
 
 // Follows the specs/002, 003 and 005 contracts. Mock only; never in a production build.
@@ -22,8 +23,6 @@ function signedIn() {
   if (!mockState.session || !mockState.accessValid) return null
   return currentAccount() ?? null
 }
-
-const countPage = (totalElements: number) => ({ items: [], page: 0, size: 1, totalElements, totalPages: totalElements })
 
 export const handlers: HttpHandler[] = [
   http.get('/api/auth/csrf', () => {
@@ -95,22 +94,11 @@ export const handlers: HttpHandler[] = [
     return ok(account.home)
   }),
 
-  http.get('/api/student-profiles', () => {
-    const account = signedIn()
-    if (!account) return authRequired()
-    return account.me.roles.includes('HOUSING_MANAGER') ? ok(countPage(pendingProfileCount)) : forbidden()
-  }),
-
-  http.get('/api/admin/correction-requests', () => {
-    const account = signedIn()
-    if (!account) return authRequired()
-    return account.me.roles.includes('SYSTEM_ADMINISTRATOR') ? ok(countPage(openCorrectionRequestCount)) : forbidden()
-  }),
-
   http.get('/api/occupancy', () => {
     const account = signedIn()
     if (!account) return authRequired()
     const allowed = account.me.roles.some((r) => r === 'HOUSING_MANAGER' || r === 'ACCOMMODATION_STAFF')
     return allowed ? ok(occupancy) : forbidden()
   }),
+  ...profileHandlers,
 ]

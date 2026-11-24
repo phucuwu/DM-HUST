@@ -31,7 +31,7 @@ describe('US-S1-F06-004 shell', () => {
 
     signInAs('long.bd@ktx.hust.edu.vn')
     renderApp('/')
-    expect(await navLinks()).toEqual(['Trang chủ'])
+    expect(await navLinks()).toEqual(['Trang chủ', 'Sinh viên', 'Yêu cầu sửa hồ sơ'])
   })
 
   it('AC-S1-F06-004-02 shows 403 for a page of another role and 404 for an unknown address', async () => {

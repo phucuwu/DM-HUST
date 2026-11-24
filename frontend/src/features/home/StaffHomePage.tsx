@@ -2,12 +2,14 @@ import { ClipboardCheck, FilePen, type LucideIcon } from 'lucide-react'
 import type { UseQueryResult } from '@tanstack/react-query'
 import { displayName } from '../../shared/displayName'
 import { roleLabel, text } from '../../shared/messages'
+import { Link } from 'react-router'
+import { PROFILE_REVIEWER, paths } from '../auth/permissions'
 import { useCurrentUser } from '../auth/useAuth'
 import { useOpenCorrectionCount, usePendingProfileCount } from './api'
 
-function CountBlock({ icon: Icon, label, query }: { icon: LucideIcon; label: string; query: UseQueryResult<number> }) {
+function CountBlock({ icon: Icon, label, query, to }: { icon: LucideIcon; label: string; query: UseQueryResult<number>; to: string }) {
   return (
-    <section className="rounded-xl border border-border-strong bg-surface p-5">
+    <Link to={to} className="block rounded-xl border border-border-strong bg-surface p-5 transition-colors hover:bg-item-hover">
       <span className="grid size-10 place-items-center rounded-xl bg-primary-light text-primary">
         <Icon className="size-5" aria-hidden />
       </span>
@@ -19,14 +21,21 @@ function CountBlock({ icon: Icon, label, query }: { icon: LucideIcon; label: str
       ) : query.isError ? (
         <p className="mt-2 text-sm text-muted">
           {text.home.countLoadFailed}{' '}
-          <button type="button" onClick={() => void query.refetch()} className="font-medium text-primary hover:underline">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault()
+              void query.refetch()
+            }}
+            className="font-medium text-primary hover:underline"
+          >
             {text.retry}
           </button>
         </p>
       ) : (
         <p className="mt-1 text-3xl font-semibold tabular-nums">{query.data}</p>
       )}
-    </section>
+    </Link>
   )
 }
 
@@ -34,14 +43,14 @@ function CountBlock({ icon: Icon, label, query }: { icon: LucideIcon; label: str
 // The Accommodation Staff occupancy block (004-08) waits on OPEN-F06-5.
 export function StaffHomePage() {
   const user = useCurrentUser()
-  const isManager = user.roles.includes('HOUSING_MANAGER')
+  const isReviewer = user.roles.includes(PROFILE_REVIEWER)
   const isAdmin = user.roles.includes('SYSTEM_ADMINISTRATOR')
-  const pending = usePendingProfileCount(isManager)
+  const pending = usePendingProfileCount(isReviewer)
   const corrections = useOpenCorrectionCount(isAdmin)
 
   const blocks = user.roles.flatMap((role) => {
-    if (role === 'HOUSING_MANAGER') return [<CountBlock key={role} icon={ClipboardCheck} label={text.home.pendingProfiles} query={pending} />]
-    if (role === 'SYSTEM_ADMINISTRATOR') return [<CountBlock key={role} icon={FilePen} label={text.home.openCorrections} query={corrections} />]
+    if (role === PROFILE_REVIEWER) return [<CountBlock key={role} icon={ClipboardCheck} label={text.home.pendingProfiles} query={pending} to={paths.review} />]
+    if (role === 'SYSTEM_ADMINISTRATOR') return [<CountBlock key={role} icon={FilePen} label={text.home.openCorrections} query={corrections} to={paths.corrections} />]
     return []
   })
 

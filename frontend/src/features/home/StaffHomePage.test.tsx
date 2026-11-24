@@ -24,7 +24,7 @@ describe('US-S1-F06-004 staff home', () => {
     signInAs('ha.pt@ktx.hust.edu.vn')
     renderApp('/')
     expect(await screen.findByText('Hồ sơ sinh viên chờ duyệt')).toBeInTheDocument()
-    expect(await screen.findByText('7')).toBeInTheDocument()
+    expect(await screen.findByText('1')).toBeInTheDocument()
     expect(corrections.value).toBe(0)
   })
 
@@ -33,7 +33,7 @@ describe('US-S1-F06-004 staff home', () => {
     signInAs('long.bd@ktx.hust.edu.vn')
     renderApp('/')
     expect(await screen.findByText('Yêu cầu sửa hồ sơ chờ xử lý')).toBeInTheDocument()
-    expect(await screen.findByText('3')).toBeInTheDocument()
+    expect(await screen.findByText('1')).toBeInTheDocument()
     await waitFor(() => expect(profiles.value).toBe(0))
   })
 })

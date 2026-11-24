@@ -74,3 +74,96 @@ export interface OccupancySnapshot {
   source: 'SYNTHETIC_DEV_ONLY' | 'UNAVAILABLE'
   buildings: OccupancyBuilding[]
 }
+
+// S1-F07 and S1-F08
+
+export type EnrollmentStatus = 'STUDYING' | 'ON_LEAVE' | 'GRADUATED' | 'WITHDRAWN'
+export type Gender = 'MALE' | 'FEMALE' | 'OTHER'
+export type AccountStatus = 'ACTIVE' | 'INACTIVE'
+
+export interface StudentProfileInput {
+  studentId: string
+  fullName: string
+  phone: string | null
+  faculty: string | null
+  academicProgram: string | null
+  enrollmentStatus: EnrollmentStatus | null
+  gender: Gender | null
+}
+
+// identity-api.yaml#/components/schemas/StudentProfile
+export interface StudentProfile extends StudentProfileInput {
+  accountId: string
+  email: string
+  status: 'PENDING' | 'APPROVED' | 'REJECTED'
+  submittedAt: string
+  rejectionReason: string | null
+  version: number
+}
+
+export type HistoryEvent =
+  | 'PROFILE_SUBMITTED'
+  | 'PROFILE_APPROVED'
+  | 'PROFILE_REJECTED'
+  | 'PROFILE_CORRECTED'
+  | 'PROFILE_PHONE_UPDATED'
+  | 'CORRECTION_REQUESTED'
+  | 'CORRECTION_REQUEST_APPROVED'
+  | 'CORRECTION_REQUEST_REJECTED'
+
+export interface HistoryEntry {
+  occurredAt: string
+  event: HistoryEvent
+  actorRole: 'STUDENT' | 'HOUSING_MANAGER' | 'SYSTEM_ADMINISTRATOR' | 'UNKNOWN'
+  changes: { field: string; oldValue: string | null; newValue: string | null }[]
+  reason: string | null
+}
+
+export type CorrectableField = 'fullName' | 'email' | 'faculty' | 'academicProgram' | 'enrollmentStatus' | 'gender'
+
+export interface CorrectionRequest {
+  requestId: string
+  status: 'OPEN' | 'APPROVED' | 'REJECTED'
+  changes: Partial<Record<CorrectableField, string>>
+  reason: string
+  submittedAt: string
+  decidedAt: string | null
+  decisionReason: string | null
+  studentId?: string
+  fullName?: string
+}
+
+// student-api.yaml: every property except accountId may be absent, by role.
+export interface StudentProfileView {
+  accountId: string
+  studentId?: string
+  fullName?: string
+  email?: string
+  phone?: string | null
+  faculty?: string | null
+  academicProgram?: string | null
+  enrollmentStatus?: EnrollmentStatus | null
+  gender?: Gender | null
+  profileStatus?: 'PENDING' | 'APPROVED' | 'REJECTED'
+  rejectionReason?: string | null
+  reviewedAt?: string | null
+  reviewedByRole?: string | null
+  accountStatus?: AccountStatus
+  version?: number
+}
+
+export interface ProfileCorrection {
+  version: number
+  fullName?: string
+  email?: string
+  faculty?: string | null
+  academicProgram?: string | null
+  enrollmentStatus?: EnrollmentStatus | null
+  gender?: Gender | null
+}
+
+export interface AccountStateChange {
+  accountId: string
+  accountStatus: AccountStatus
+  changed: boolean
+}

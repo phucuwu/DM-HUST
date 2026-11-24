@@ -1,4 +1,5 @@
 import { accounts, type MockAccount } from './fixtures'
+import { resetProfiles } from './profiles'
 
 // In-memory backend state for MSW. Tests change it through these helpers.
 interface MockState {
@@ -21,16 +22,25 @@ const initial = (): MockState => ({
 
 export const mockState: MockState = initial()
 
+const original = accounts.map((a) => JSON.stringify(a))
+
 export function resetMockState() {
   Object.assign(mockState, initial())
-  for (const account of accounts) {
-    if (account.me.email === 'binh.nt@ktx.hust.edu.vn') account.me.mustChangePassword = true
-  }
+  accounts.forEach((account, i) => {
+    const copy = JSON.parse(original[i]) as MockAccount
+    Object.assign(account.me, copy.me)
+    if (account.home && copy.home) Object.assign(account.home, copy.home)
+  })
+  resetProfiles()
 }
 
 export function findAccount(email: string): MockAccount | undefined {
   const key = email.trim().toLowerCase()
   return [...accounts, ...mockState.extraAccounts].find((a) => a.me.email.toLowerCase() === key)
+}
+
+export function findById(accountId: string): MockAccount | undefined {
+  return [...accounts, ...mockState.extraAccounts].find((a) => a.me.accountId === accountId)
 }
 
 export function currentAccount(): MockAccount | undefined {

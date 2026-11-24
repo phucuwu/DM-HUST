@@ -1,8 +1,10 @@
 import { BedDouble } from 'lucide-react'
 import { formatDate } from '../../shared/format'
-import { text } from '../../shared/messages'
+import { pages, text } from '../../shared/messages'
 import { ErrorState } from '../../shared/ui/ErrorState'
 import { Notice } from '../../shared/ui/form'
+import { Link } from 'react-router'
+import { paths } from '../auth/permissions'
 import { useCurrentUser } from '../auth/useAuth'
 import { useStudentHome } from './api'
 
@@ -37,7 +39,12 @@ export function StudentHomePage() {
         ) : (
           <>
             {home.data.adminChangeNotice && (
-              <Notice tone="info">{text.home.adminChanged(formatDate(home.data.adminChangeNotice.changedAt))}</Notice>
+              <Notice tone="info">
+                {text.home.adminChanged(formatDate(home.data.adminChangeNotice.changedAt))}{' '}
+                <Link to={paths.history} className="font-medium text-primary hover:underline">
+                  {pages.profile.viewHistory}
+                </Link>
+              </Notice>
             )}
 
             <section aria-labelledby="room-title" className="rounded-xl border border-border-strong bg-surface p-5 sm:p-6">

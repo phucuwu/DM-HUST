@@ -230,6 +230,7 @@ list. (AC-S1-F03-008-10)
 | --- | --- | --- |
 | OPEN-F07-1 | Closed 2026-11-24: FE-09 approved; registry entry added. | — |
 | OPEN-F07-2 | Run against the real backend needs Docker or PostgreSQL on a team machine. | SC-002 |
+| OPEN-F07-3 | BA role split (`Sprint_2_Role_Responsibilities_Decision.md`, 2026-11-24) moves profile approval to Accommodation Staff; the identity contract and backend still allow only the Housing Manager. The client follows the contract (user decision 2026-11-24) and keeps the reviewer role in one constant (`PROFILE_REVIEWER`); AC-S1-F07-005-01 and AC-S1-F06-004-06 change with the backend reconciliation. | AC-S1-F07-005-01, AC-S1-F06-004-06 |
 
 ## Assumptions
 

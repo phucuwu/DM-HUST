@@ -1,11 +1,14 @@
 import { text } from '../messages'
-import { House, UserRound, type LucideIcon } from 'lucide-react'
+import { ClipboardCheck, FilePen, House, UserRound, Users, type LucideIcon } from 'lucide-react'
 import { NavLink } from 'react-router'
 import { paths, type NavItem } from '../../features/auth/permissions'
 
 const icons: Record<string, LucideIcon> = {
   [paths.home]: House,
   [paths.profile]: UserRound,
+  [paths.students]: Users,
+  [paths.review]: ClipboardCheck,
+  [paths.corrections]: FilePen,
 }
 
 export function NavList({ items, onNavigate }: { items: NavItem[]; onNavigate?: () => void }) {
@@ -17,7 +20,7 @@ export function NavList({ items, onNavigate }: { items: NavItem[]; onNavigate?: 
           <NavLink
             key={item.to}
             to={item.to}
-            end
+            end={item.to === paths.home}
             onClick={onNavigate}
             className={({ isActive }) =>
               `flex h-10 items-center gap-3 rounded-xl px-3 text-sm transition-colors ${

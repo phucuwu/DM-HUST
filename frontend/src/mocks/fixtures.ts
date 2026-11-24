@@ -44,9 +44,6 @@ export const accounts: MockAccount[] = [
   staff('b2e1d3c5-0006-4000-8000-000000000106', 'binh.nt@ktx.hust.edu.vn', 'Ngô Thanh Bình', ['HOUSING_MANAGER', 'ACCOMMODATION_STAFF'], true),
 ]
 
-export const pendingProfileCount = 7
-export const openCorrectionRequestCount = 3
-
 export const occupancy = {
   reference: '2026-11-24T08:00:00+07:00',
   source: 'SYNTHETIC_DEV_ONLY' as const,

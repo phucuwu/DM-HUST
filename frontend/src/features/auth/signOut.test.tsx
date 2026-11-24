@@ -15,7 +15,7 @@ describe('US-S1-F06-005 sign out and expiry', () => {
   it('AC-S1-F06-005-01 ends the session, clears data and replaces history with sign-in', async () => {
     signInAs('ha.pt@ktx.hust.edu.vn')
     const app = renderApp('/')
-    await screen.findByText('7')
+    await screen.findByText('1')
     await clickSignOut()
     await waitFor(() => expect(app.location()).toBe('/dang-nhap'))
     expect(mockState.session).toBeNull()
