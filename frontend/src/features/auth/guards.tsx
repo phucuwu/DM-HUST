@@ -1,11 +1,11 @@
-import { Navigate, Outlet, useLocation } from 'react-router'
+import { Navigate, Outlet, useLocation, useSearchParams } from 'react-router'
 import type { Role } from '../../api/types'
 import { text } from '../../shared/messages'
 import { ErrorState } from '../../shared/ui/ErrorState'
 import { ForbiddenPage } from '../../shared/ui/ForbiddenPage'
 import { LoadingState } from '../../shared/ui/LoadingState'
 import { gatedPaths, homeFor } from './permissions'
-import { loginPath } from './returnTo'
+import { loginPath, pathAfterSignIn } from './returnTo'
 import { useAuth, useCurrentUser } from './useAuth'
 
 // Signed-out users go to sign-in, keeping the page they asked for.
@@ -37,9 +37,11 @@ export function RequireRole({ roles }: { roles: Role[] }) {
 }
 
 // Sign-in and registration are for signed-out users only.
+// After sign-in: the gate first, then an allowed returnTo, else home (AC-S1-F06-002-02).
 export function PublicOnly() {
   const auth = useAuth()
+  const [params] = useSearchParams()
   if (auth.status === 'loading') return <LoadingState fullPage label={text.loadingSession} />
-  if (auth.status === 'signedIn') return <Navigate to={homeFor(auth.user)} replace />
+  if (auth.status === 'signedIn') return <Navigate to={pathAfterSignIn(auth.user, params.get('returnTo'))} replace />
   return <Outlet />
 }

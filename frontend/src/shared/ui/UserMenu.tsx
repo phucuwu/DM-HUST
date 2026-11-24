@@ -48,6 +48,7 @@ export function UserMenu({ user, onSignOut, signingOut = false }: UserMenuProps)
       <button
         type="button"
         aria-haspopup="menu"
+        aria-label={`${name}, ${roles}`}
         aria-expanded={open}
         aria-controls={menuId}
         onClick={() => setOpen((v) => !v)}
