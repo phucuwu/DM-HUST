@@ -47,6 +47,16 @@ describe('US-S1-F06-003 change password', () => {
     await waitFor(() => expect(app.location()).toBe('/'))
   })
 
+  it('AC-S1-F06-003-03 after a reload, when GET /api/me answers 403, shows change password and sign out only', async () => {
+    signInAs('binh.nt@ktx.hust.edu.vn')
+    const app = renderApp('/sinh-vien')
+    await waitFor(() => expect(app.location()).toBe('/doi-mat-khau'))
+    expect(screen.getByText('Bạn đang dùng mật khẩu tạm. Hãy đổi mật khẩu trước khi tiếp tục.')).toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: 'Điều hướng chính' })).not.toBeInTheDocument()
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Đăng xuất' }))
+    await waitFor(() => expect(app.location()).toBe('/dang-nhap'))
+  })
+
   it('AC-S1-F06-003-03 goes to change password on 403 PASSWORD_CHANGE_REQUIRED', async () => {
     signInAs('ha.pt@ktx.hust.edu.vn')
     const ha = accounts.find((a) => a.me.email === 'ha.pt@ktx.hust.edu.vn')!

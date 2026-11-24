@@ -12,6 +12,8 @@ export interface RequestOptions {
   background?: boolean
   // login, register, logout and refresh handle their own 401.
   skipRefresh?: boolean
+  // The Me request reads the gate itself; it must not announce it (that would reload Me again).
+  noGateEvent?: boolean
 }
 
 export type ApiEvent =
@@ -49,7 +51,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
 
   const error = await toError(response, envelope)
   if (error.code === ErrorCode.CSRF_INVALID) await fetchCsrfToken().catch(() => undefined)
-  if (error.code === ErrorCode.PASSWORD_CHANGE_REQUIRED || error.code === ErrorCode.PROFILE_NOT_APPROVED) {
+  if (!options.noGateEvent && (error.code === ErrorCode.PASSWORD_CHANGE_REQUIRED || error.code === ErrorCode.PROFILE_NOT_APPROVED)) {
     listener?.({ type: 'gate', code: error.code })
   }
   if (error.status === 401 && !options.skipRefresh) listener?.({ type: 'session-expired' })

@@ -4,12 +4,18 @@ import type { AccountSummary, Me } from '../../api/types'
 
 export const meQueryKey = ['me'] as const
 
+// The backend's ForcedPasswordChangeFilter answers even GET /api/me with 403
+// PASSWORD_CHANGE_REQUIRED while a temporary password is in use (AC-S1-F02-011-07).
+export const PASSWORD_GATE = 'password-gate' as const
+export type MeResult = Me | null | typeof PASSWORD_GATE
+
 // Start-up check: a background request (SD-04). 401 means signed out.
-export async function fetchMe(): Promise<Me | null> {
+export async function fetchMe(): Promise<MeResult> {
   try {
-    return await request<Me>('/api/me', { background: true })
+    return await request<Me>('/api/me', { background: true, noGateEvent: true })
   } catch (error) {
     if (isApiError(error) && error.status === 401) return null
+    if (isApiError(error) && error.code === ErrorCode.PASSWORD_CHANGE_REQUIRED) return PASSWORD_GATE
     throw error
   }
 }

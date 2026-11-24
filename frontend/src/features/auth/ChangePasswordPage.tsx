@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router'
 import { ErrorCode, isApiError } from '../../api/errors'
 import { messageFor, text } from '../../shared/messages'
 import { Notice, PasswordInput, SubmitButton } from '../../shared/ui/form'
-import { changePassword } from './api'
+import { changePassword, PASSWORD_GATE } from './api'
 import { homeFor } from './permissions'
 import { useAuth } from './useAuth'
 import { confirmError, hasErrors, newPasswordError, serverFieldErrors, type FieldErrors } from './validation'
@@ -13,7 +13,7 @@ type Field = 'currentPassword' | 'newPassword' | 'confirm'
 export function ChangePasswordPage() {
   const auth = useAuth()
   const navigate = useNavigate()
-  const forced = auth.status === 'signedIn' && auth.gate === 'password'
+  const forced = auth.status === 'passwordGate' || (auth.status === 'signedIn' && auth.gate === 'password')
 
   const [current, setCurrent] = useState('')
   const [next, setNext] = useState('')
@@ -45,7 +45,7 @@ export function ChangePasswordPage() {
       if (forced) {
         // The temporary password is gone: reload Me and leave the gate (AC-S1-F06-003-03).
         const me = await auth.reloadMe()
-        if (me) navigate(homeFor(me), { replace: true })
+        if (me && me !== PASSWORD_GATE) navigate(homeFor(me), { replace: true })
       } else {
         setNotice({ tone: 'success', text: text.changePasswordPage.done })
       }

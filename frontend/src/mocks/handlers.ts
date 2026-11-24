@@ -24,7 +24,35 @@ function signedIn() {
   return currentAccount() ?? null
 }
 
+// The backend's two account gates, checked before any business handler
+// (ForcedPasswordChangeFilter, PreApprovalAllowlistFilter).
+const PASSWORD_ALLOWED = ['POST /api/me/password', 'POST /api/auth/logout', 'GET /api/auth/csrf']
+const PRE_APPROVAL_ALLOWED = [
+  'GET /api/me',
+  'GET /api/me/student-profile',
+  'GET /api/me/student-profile/history',
+  'PUT /api/me/student-profile',
+  'POST /api/me/password',
+  'POST /api/auth/logout',
+  'GET /api/auth/csrf',
+]
+const PUBLIC = ['POST /api/auth/login', 'POST /api/auth/register', 'POST /api/auth/refresh']
+
+const accountGates = http.all('/api/*', ({ request }) => {
+  const operation = `${request.method} ${new URL(request.url).pathname}`
+  const account = signedIn()
+  if (!account || PUBLIC.includes(operation)) return undefined
+  if (account.me.mustChangePassword && !PASSWORD_ALLOWED.includes(operation)) {
+    return fail(403, 'PASSWORD_CHANGE_REQUIRED', 'Password change required')
+  }
+  if (account.me.classification === 'STUDENT' && account.me.profileStatus !== 'APPROVED' && !PRE_APPROVAL_ALLOWED.includes(operation)) {
+    return fail(403, 'PROFILE_NOT_APPROVED', 'Profile not approved')
+  }
+  return undefined
+})
+
 export const handlers: HttpHandler[] = [
+  accountGates,
   http.get('/api/auth/csrf', () => {
     document.cookie = `XSRF-TOKEN=${MOCK_CSRF}; path=/`
     return new HttpResponse(null, { status: 204 })

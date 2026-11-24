@@ -10,10 +10,10 @@ const navLinks = async () =>
 
 describe('US-S1-F06-004 shell', () => {
   it('AC-S1-F06-004-01 shows the full name and role names on every page', async () => {
-    signInAs('binh.nt@ktx.hust.edu.vn')
+    signInAs('ha.pt@ktx.hust.edu.vn')
     renderApp('/doi-mat-khau')
-    expect((await screen.findAllByText('Ngô Thanh Bình')).length).toBeGreaterThan(0)
-    expect(screen.getAllByText('Quản lý nhà ở, Nhân viên lưu trú').length).toBeGreaterThan(0)
+    expect((await screen.findAllByText('Phạm Thu Hà')).length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Quản lý nhà ở').length).toBeGreaterThan(0)
     expect(screen.getByRole('menuitem', { name: 'Đăng xuất', hidden: true })).toBeInTheDocument()
   })
 

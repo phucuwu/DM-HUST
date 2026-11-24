@@ -45,11 +45,12 @@ function syncMe(profile: StudentProfile) {
   if (account.home) account.home.profile = { studentId: profile.studentId, fullName: profile.fullName, profileStatus: profile.status }
 }
 
-// Field matrix of specs/003-student-accounts/spec.md, as the backend shapes it.
+// Field matrix of specs/003-student-accounts/spec.md, as ProfileVisibility shapes it:
+// only the System Administrator receives `version`.
 function viewFor(roles: Role[], p: StudentProfile, accountStatus: 'ACTIVE' | 'INACTIVE'): StudentProfileView {
   const base = { accountId: p.accountId, studentId: p.studentId, fullName: p.fullName, email: p.email }
   if (has(roles, 'SYSTEM_ADMINISTRATOR') || has(roles, 'HOUSING_MANAGER')) {
-    return { ...base, phone: p.phone, faculty: p.faculty, academicProgram: p.academicProgram, enrollmentStatus: p.enrollmentStatus, gender: p.gender, profileStatus: p.status, rejectionReason: p.rejectionReason, reviewedAt: p.status === 'PENDING' ? null : '2026-11-19T10:00:00+07:00', reviewedByRole: p.status === 'PENDING' ? null : 'HOUSING_MANAGER', accountStatus, version: p.version }
+    return { ...base, phone: p.phone, faculty: p.faculty, academicProgram: p.academicProgram, enrollmentStatus: p.enrollmentStatus, gender: p.gender, profileStatus: p.status, rejectionReason: p.rejectionReason, reviewedAt: p.status === 'PENDING' ? null : '2026-11-19T10:00:00+07:00', reviewedByRole: p.status === 'PENDING' ? null : 'HOUSING_MANAGER', accountStatus, ...(has(roles, 'SYSTEM_ADMINISTRATOR') ? { version: p.version } : {}) }
   }
   if (has(roles, 'ACCOMMODATION_STAFF')) {
     return { ...base, phone: p.phone, faculty: p.faculty, academicProgram: p.academicProgram, enrollmentStatus: p.enrollmentStatus, gender: p.gender, accountStatus }

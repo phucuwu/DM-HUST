@@ -2,8 +2,7 @@ import { useCallback, useEffect, useRef, type ReactNode } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useLocation, useNavigate } from 'react-router'
 import { setApiListener } from '../../api/client'
-import type { Me } from '../../api/types'
-import { fetchMe, login, logout, meQueryKey } from './api'
+import { fetchMe, login, logout, meQueryKey, PASSWORD_GATE, type MeResult } from './api'
 import { AuthContext, type AuthContextValue, type AuthState } from './authContext'
 import { gateFor, paths } from './permissions'
 import { loginPath } from './returnTo'
@@ -35,12 +34,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     setApiListener((event) => {
       if (event.type === 'session-expired') {
-        const signedIn = queryClient.getQueryData<Me | null>(meQueryKey)
+        const signedIn = queryClient.getQueryData<MeResult>(meQueryKey)
         if (!signedIn || expiredHandled.current) return
         expiredHandled.current = true
         endSession(loginPath(currentPath.current, 'expired'))
       } else {
         // PASSWORD_CHANGE_REQUIRED or PROFILE_NOT_APPROVED: reload Me, the gate guard redirects.
+        // Only reload a loaded account. While Me itself is loading or at the password gate,
+        // GET /api/me answers 403, and reloading again would loop.
+        const cached = queryClient.getQueryData<MeResult>(meQueryKey)
+        if (!cached || cached === PASSWORD_GATE) return
         void queryClient.invalidateQueries({ queryKey: meQueryKey })
       }
     })
@@ -67,9 +70,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     ? { status: 'loading' }
     : me.isError
       ? { status: 'error', retry: () => void me.refetch() }
-      : me.data
-        ? { status: 'signedIn', user: me.data, gate: gateFor(me.data) }
-        : { status: 'signedOut' }
+      : me.data === PASSWORD_GATE
+        ? { status: 'passwordGate' }
+        : me.data
+          ? { status: 'signedIn', user: me.data, gate: gateFor(me.data) }
+          : { status: 'signedOut' }
 
   const value: AuthContextValue = { ...state, signIn, signOut, reloadMe }
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
