@@ -15,5 +15,7 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     css: false,
     env: { VITE_USE_MOCKS: 'false' },
+    // Node 25+ ships its own localStorage global, which hides jsdom's.
+    poolOptions: { forks: { execArgv: ['--no-experimental-webstorage'] } },
   },
 })

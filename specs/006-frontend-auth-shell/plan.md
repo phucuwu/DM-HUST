@@ -54,8 +54,8 @@ from the team's earlier prototype (DMHUST_FE); its Google sign-in and room card 
    `refresh` promise shared by all callers, then repeat each request once. On refresh 401, emit a
    `session-expired` event. Across tabs the refresh runs inside a Web Lock (`navigator.locks`,
    name `dms-refresh`). The tab holding the lock writes the finish time to `localStorage` (a
-   timestamp, not a credential); a tab that gets the lock within 10 seconds of that time skips
-   the refresh and only repeats its request (AC-S1-F06-005-06).
+   timestamp, not a credential); a tab whose request was sent before that time skips the refresh
+   and only repeats its request (AC-S1-F06-005-06).
 4. **Session state**: `Me` is a TanStack Query (`['me']`). `AuthProvider` derives `status`
    (`loading`, `signed-out`, `must-change-password`, `profile-gate`, `ready`) from it and listens
    for `session-expired`, `PASSWORD_CHANGE_REQUIRED` and `PROFILE_NOT_APPROVED`.
@@ -68,7 +68,8 @@ from the team's earlier prototype (DMHUST_FE); its Google sign-in and room card 
    block's query runs only when `Me.roles` has that role, so no call is made that would return 403.
 8. **Texts**: every visible string lives in `src/shared/messages.ts`, keyed by screen, so a second
    language can be added if FE-05 ends in B.
-9. **Background**: `refetchOnWindowFocus` and the start-up `Me` call pass `background: true`.
+9. **Background**: no refetch on window focus or reconnect; the start-up `Me` call passes
+   `background: true` (AC-S1-F06-005-05).
 
 ## Project structure
 

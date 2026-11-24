@@ -1,0 +1,37 @@
+import { text } from '../messages'
+import { House, UserRound, type LucideIcon } from 'lucide-react'
+import { NavLink } from 'react-router'
+import { paths, type NavItem } from '../../features/auth/permissions'
+
+const icons: Record<string, LucideIcon> = {
+  [paths.home]: House,
+  [paths.profile]: UserRound,
+}
+
+export function NavList({ items, onNavigate }: { items: NavItem[]; onNavigate?: () => void }) {
+  return (
+    <nav aria-label={text.mainNav} className="flex flex-col gap-1">
+      {items.map((item) => {
+        const Icon = icons[item.to] ?? House
+        return (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            end
+            onClick={onNavigate}
+            className={({ isActive }) =>
+              `flex h-10 items-center gap-3 rounded-xl px-3 text-sm transition-colors ${
+                isActive
+                  ? 'bg-primary-light font-medium text-primary'
+                  : 'text-foreground/70 hover:bg-item-hover hover:text-foreground'
+              }`
+            }
+          >
+            <Icon className="size-4 shrink-0" aria-hidden />
+            <span className="truncate">{item.label}</span>
+          </NavLink>
+        )
+      })}
+    </nav>
+  )
+}
