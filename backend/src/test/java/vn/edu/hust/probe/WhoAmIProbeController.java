@@ -4,7 +4,7 @@ import java.util.Map;
 import java.util.TreeSet;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
-import vn.edu.hust.dmhust.modules.identity.api.IdentityQueries;
+import vn.edu.hust.dmhust.modules.identity.contract.IdentityQueries;
 
 /**
  * Test-only handler at {@code /api/probe/whoami}: answers who {@link IdentityQueries} says is

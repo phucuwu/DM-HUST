@@ -1,6 +1,6 @@
 package vn.edu.hust.archfixture.modules.housing.application;
 
-import vn.edu.hust.archfixture.modules.accommodation.api.ReservationLookup;
+import vn.edu.hust.archfixture.modules.accommodation.contract.ReservationLookup;
 
 /**
  * Fixture: housing calling accommodation directly. The rule "housing never depends on

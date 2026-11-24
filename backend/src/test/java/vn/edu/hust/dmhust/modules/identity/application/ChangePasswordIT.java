@@ -18,11 +18,12 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.MockMvc;
+import vn.edu.hust.dmhust.modules.identity.application.auth.command.SignInHandler;
+import vn.edu.hust.dmhust.modules.identity.application.error.IdentityErrorCode;
+import vn.edu.hust.dmhust.modules.identity.application.error.IdentityException;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.AuthCookies;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.DmsJwtCodec;
-import vn.edu.hust.dmhust.modules.identity.infrastructure.web.IdentityErrorCode;
-import vn.edu.hust.dmhust.modules.identity.infrastructure.web.IdentityException;
 import vn.edu.hust.dmhust.support.IdentityFixtures;
 import vn.edu.hust.dmhust.support.PostgresIT;
 
@@ -36,7 +37,7 @@ class ChangePasswordIT extends PostgresIT {
   @Autowired MockMvc mvc;
   @Autowired JdbcTemplate jdbc;
   @Autowired ObjectMapper json;
-  @Autowired SignIn signIn;
+  @Autowired SignInHandler signIn;
   @Autowired DmsJwtCodec codec;
 
   @Test
@@ -44,8 +45,8 @@ class ChangePasswordIT extends PostgresIT {
   void theNewPasswordWorksTheOtherSessionEndsAndThisOneContinues() throws Exception {
     String email = IdentityFixtures.email("change");
     UUID account = new IdentityFixtures(jdbc).staff(email, OLD, true, RoleCode.FINANCE_STAFF);
-    SignIn.SignedIn a = signIn.signIn(email, OLD);
-    SignIn.SignedIn b = signIn.signIn(email, OLD);
+    SignInHandler.SignedIn a = signIn.signIn(email, OLD);
+    SignInHandler.SignedIn b = signIn.signIn(email, OLD);
 
     MockHttpServletResponse changed = change(a, OLD, NEW);
 
@@ -80,8 +81,8 @@ class ChangePasswordIT extends PostgresIT {
   void aWrongCurrentPasswordChangesNothingAndRevokesNothing() throws Exception {
     String email = IdentityFixtures.email("change-wrong");
     UUID account = new IdentityFixtures(jdbc).student(email, OLD);
-    SignIn.SignedIn a = signIn.signIn(email, OLD);
-    SignIn.SignedIn b = signIn.signIn(email, OLD);
+    SignInHandler.SignedIn a = signIn.signIn(email, OLD);
+    SignInHandler.SignedIn b = signIn.signIn(email, OLD);
     String hash = hash(account);
 
     MockHttpServletResponse response = change(a, "not the old passphrase", NEW);
@@ -98,8 +99,8 @@ class ChangePasswordIT extends PostgresIT {
   void aNewPasswordBreakingThePolicyChangesNothing() throws Exception {
     String email = IdentityFixtures.email("change-weak");
     UUID account = new IdentityFixtures(jdbc).student(email, OLD);
-    SignIn.SignedIn a = signIn.signIn(email, OLD);
-    SignIn.SignedIn b = signIn.signIn(email, OLD);
+    SignInHandler.SignedIn a = signIn.signIn(email, OLD);
+    SignInHandler.SignedIn b = signIn.signIn(email, OLD);
     String hash = hash(account);
 
     for (String weak : new String[] {"short", "x".repeat(65), "iloveyou"}) {
@@ -111,8 +112,8 @@ class ChangePasswordIT extends PostgresIT {
     assertThat(me(b)).isEqualTo(200);
   }
 
-  private MockHttpServletResponse change(SignIn.SignedIn session, String current, String next)
-      throws Exception {
+  private MockHttpServletResponse change(
+      SignInHandler.SignedIn session, String current, String next) throws Exception {
     return mvc.perform(
             post("/api/me/password")
                 .with(csrf())
@@ -125,14 +126,14 @@ class ChangePasswordIT extends PostgresIT {
         .getResponse();
   }
 
-  private int me(SignIn.SignedIn session) throws Exception {
+  private int me(SignInHandler.SignedIn session) throws Exception {
     return mvc.perform(get("/api/me").cookie(cookie(session)))
         .andReturn()
         .getResponse()
         .getStatus();
   }
 
-  private Cookie cookie(SignIn.SignedIn session) {
+  private Cookie cookie(SignInHandler.SignedIn session) {
     return new Cookie(AuthCookies.ACCESS, codec.encode(session.accountId(), session.sessionId()));
   }
 
@@ -141,7 +142,7 @@ class ChangePasswordIT extends PostgresIT {
         "SELECT password_hash FROM user_account WHERE id = ?", String.class, account);
   }
 
-  private String reason(SignIn.SignedIn session) {
+  private String reason(SignInHandler.SignedIn session) {
     return jdbc.queryForObject(
         "SELECT revocation_reason FROM dms_session WHERE id = ?",
         String.class,

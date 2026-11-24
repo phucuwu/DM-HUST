@@ -16,6 +16,10 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
+import vn.edu.hust.dmhust.modules.identity.api.IdentityExceptionHandler;
+import vn.edu.hust.dmhust.modules.identity.api.IdentityHttpErrors;
+import vn.edu.hust.dmhust.modules.identity.application.error.IdentityErrorCode;
+import vn.edu.hust.dmhust.modules.identity.application.error.IdentityException;
 import vn.edu.hust.dmhust.platform.security.PlatformSecurityConfig;
 
 /** SD-06: exactly these identity error codes, with these statuses, in the S1-F01 envelope. */
@@ -65,7 +69,7 @@ class IdentityErrorCodeTest {
   void theCodesAreExactlyThoseOfSd06() {
     Map<String, Integer> actual = new LinkedHashMap<>();
     for (IdentityErrorCode code : IdentityErrorCode.values()) {
-      actual.put(code.name(), code.status().value());
+      actual.put(code.name(), IdentityHttpErrors.status(code).value());
     }
     assertThat(actual).containsExactlyInAnyOrderEntriesOf(SD06);
   }

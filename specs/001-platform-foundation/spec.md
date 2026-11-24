@@ -208,7 +208,7 @@ A backend developer configures the service only through environment variables, o
 
 ### US-S1-F01-002 - Module boundaries are enforced (Priority: P2)
 
-Developers get an automatic check that keeps the modular monolith modular. Modules talk only through published Java `api` packages. `platform` depends on no business module. Domain code stays free of framework, web and persistence types. There are no cycles.
+Developers get an automatic check that keeps the modular monolith modular. Modules talk only through published Java contracts: `contract` for every business module. `platform` depends on no business module. Domain policies stay framework-free; modules permit JPA-backed entities in `domain.entity`, as approved by the owner on 2026-11-24. There are no cycles.
 
 **Why this priority**: The cost of violations grows with every module, but no business module exists yet. Sources: WBS 1.03; `architecture.md` §Approved structure; ARCHOV §3; APISPEC §10.
 
@@ -218,7 +218,7 @@ Developers get an automatic check that keeps the modular monolith modular. Modul
 
 ##### AC-S1-F01-002-01 (negative · TECHNICAL)
 
-**Given** the ArchUnit rules, **When** a business module imports another module's non-`api` package, **Then** the build fails.
+**Given** the ArchUnit rules, **When** a business module imports another module's unpublished package, **Then** the build fails.
 
 ##### AC-S1-F01-002-02 (negative · TECHNICAL)
 
@@ -230,7 +230,7 @@ Developers get an automatic check that keeps the modular monolith modular. Modul
 
 ##### AC-S1-F01-002-04 (negative · TECHNICAL)
 
-**Given** the architecture rules, **When** a class in any module's `domain` package depends on HTTP, Spring or persistence types, **Then** the build fails.
+**Given** the architecture rules, **When** a class in any module's `domain` package depends on HTTP, Spring or persistence types, except JPA mappings in each module's `domain.entity`, **Then** the build fails.
 
 ##### AC-S1-F01-002-05 (negative · TECHNICAL)
 
@@ -437,7 +437,7 @@ This evidence is stored separately from JUnit results.
 
 **Architecture**
 
-- **FR-010**: Module boundaries (published `api` only, `platform` isolation, clean domain, no cycles, no entity exposure) MUST be checked automatically. Each rule MUST be proven against a violating fixture. *(AC-S1-F01-002-01 to AC-S1-F01-002-05)*
+- **FR-010**: Module boundaries (published `contract` only, `platform` isolation, clean domain, no cycles, no entity exposure) MUST be checked automatically. Each rule MUST be proven against a violating fixture. *(AC-S1-F01-002-01 to AC-S1-F01-002-05)*
 
 **HTTP conventions**
 

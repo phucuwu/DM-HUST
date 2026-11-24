@@ -11,11 +11,12 @@ import org.springframework.http.MediaType;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
-import vn.edu.hust.dmhust.modules.identity.api.CurrentAccount;
-import vn.edu.hust.dmhust.modules.identity.api.StudentAccessGate;
-import vn.edu.hust.dmhust.modules.identity.api.StudentAccessGate.ProfileGateState;
+import vn.edu.hust.dmhust.modules.identity.api.IdentityHttpErrors;
+import vn.edu.hust.dmhust.modules.identity.application.error.IdentityErrorCode;
+import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
+import vn.edu.hust.dmhust.modules.identity.contract.StudentAccessGate;
+import vn.edu.hust.dmhust.modules.identity.contract.StudentAccessGate.ProfileGateState;
 import vn.edu.hust.dmhust.modules.identity.domain.Classification;
-import vn.edu.hust.dmhust.modules.identity.infrastructure.web.IdentityErrorCode;
 import vn.edu.hust.dmhust.platform.web.ApiErrorResponse;
 
 /**
@@ -73,7 +74,7 @@ public final class PreApprovalAllowlistFilter extends OncePerRequestFilter {
         && !approved(dms.account())
         && !allowed(request.getMethod() + " " + path(request))) {
       IdentityErrorCode code = IdentityErrorCode.PROFILE_NOT_APPROVED;
-      response.setStatus(code.status().value());
+      response.setStatus(IdentityHttpErrors.status(code).value());
       response.setContentType(MediaType.APPLICATION_JSON_VALUE);
       response.setCharacterEncoding("UTF-8");
       mapper.writeValue(

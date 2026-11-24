@@ -6,8 +6,8 @@ import java.util.UUID;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import vn.edu.hust.dmhust.modules.housing.application.ManageRoomTypes;
-import vn.edu.hust.dmhust.modules.housing.application.ManageRooms;
+import vn.edu.hust.dmhust.modules.housing.application.room.command.ManageRoomsHandler;
+import vn.edu.hust.dmhust.modules.housing.application.roomtype.command.ManageRoomTypesHandler;
 import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
 import vn.edu.hust.dmhust.modules.housing.support.HousingWebIT;
 import vn.edu.hust.dmhust.modules.housing.support.Race;
@@ -19,8 +19,8 @@ import vn.edu.hust.dmhust.modules.housing.support.Race;
  */
 class CapacityRevisionRaceIT extends HousingWebIT {
 
-  @Autowired ManageRoomTypes types;
-  @Autowired ManageRooms rooms;
+  @Autowired ManageRoomTypesHandler types;
+  @Autowired ManageRoomsHandler rooms;
 
   @Test
   @Tag("AC-S1-F04-004-04")

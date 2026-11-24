@@ -14,7 +14,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
-import vn.edu.hust.dmhust.modules.identity.application.SignIn;
+import vn.edu.hust.dmhust.modules.identity.application.auth.command.SignInHandler;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.DmsJwtCodec;
 import vn.edu.hust.dmhust.support.TestSessions;
@@ -26,7 +26,7 @@ class OccupancyHttpIT {
   @Autowired MockMvc mvc;
   @Autowired com.fasterxml.jackson.databind.ObjectMapper json;
   @Autowired JdbcTemplate jdbc;
-  @Autowired SignIn signIn;
+  @Autowired SignInHandler signIn;
   @Autowired DmsJwtCodec codec;
 
   @DynamicPropertySource

@@ -6,8 +6,8 @@ import java.util.UUID;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import vn.edu.hust.dmhust.modules.housing.application.ManageBuildings;
-import vn.edu.hust.dmhust.modules.housing.application.ManageRooms;
+import vn.edu.hust.dmhust.modules.housing.application.building.command.ManageBuildingsHandler;
+import vn.edu.hust.dmhust.modules.housing.application.room.command.ManageRoomsHandler;
 import vn.edu.hust.dmhust.modules.housing.domain.RoomStatus;
 import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
 import vn.edu.hust.dmhust.modules.housing.support.HousingWebIT;
@@ -20,8 +20,8 @@ import vn.edu.hust.dmhust.modules.housing.support.Race;
  */
 class RoomStatusRaceIT extends HousingWebIT {
 
-  @Autowired ManageBuildings buildings;
-  @Autowired ManageRooms rooms;
+  @Autowired ManageBuildingsHandler buildings;
+  @Autowired ManageRoomsHandler rooms;
 
   @Test
   @Tag("AC-S1-F04-008-04")

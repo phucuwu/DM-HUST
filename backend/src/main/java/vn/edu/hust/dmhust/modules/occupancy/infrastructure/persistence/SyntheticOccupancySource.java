@@ -16,11 +16,11 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.ResultSetExtractor;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
-import vn.edu.hust.dmhust.modules.occupancy.application.DashboardAccess.Scope;
-import vn.edu.hust.dmhust.modules.occupancy.application.OccupancySource;
-import vn.edu.hust.dmhust.modules.occupancy.application.RoomFacts;
-import vn.edu.hust.dmhust.modules.occupancy.application.RoomHistorySource;
 import vn.edu.hust.dmhust.modules.occupancy.domain.Occupancy.Stay;
+import vn.edu.hust.dmhust.modules.occupancy.domain.repository.read.OccupancySource;
+import vn.edu.hust.dmhust.modules.occupancy.domain.repository.read.RoomFacts;
+import vn.edu.hust.dmhust.modules.occupancy.domain.repository.read.RoomHistorySource;
+import vn.edu.hust.dmhust.modules.occupancy.domain.repository.read.RoomHistorySource.Scope;
 
 /** Reads only the separately installed synthetic fixture with one PostgreSQL statement snapshot. */
 @Repository

@@ -31,20 +31,21 @@ import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.transaction.PlatformTransactionManager;
-import vn.edu.hust.dmhust.modules.identity.application.DescribeAccount;
-import vn.edu.hust.dmhust.modules.identity.application.IdentityAuditEvents;
-import vn.edu.hust.dmhust.modules.identity.application.Logout;
-import vn.edu.hust.dmhust.modules.identity.application.RefreshCredential;
-import vn.edu.hust.dmhust.modules.identity.application.RegisterStudent;
-import vn.edu.hust.dmhust.modules.identity.application.SessionGuard;
-import vn.edu.hust.dmhust.modules.identity.application.SignIn;
+import vn.edu.hust.dmhust.modules.identity.api.AuthController;
+import vn.edu.hust.dmhust.modules.identity.application.account.query.DescribeAccount;
+import vn.edu.hust.dmhust.modules.identity.application.audit.IdentityAuditEvents;
+import vn.edu.hust.dmhust.modules.identity.application.auth.SessionGuard;
+import vn.edu.hust.dmhust.modules.identity.application.auth.command.LogoutHandler;
+import vn.edu.hust.dmhust.modules.identity.application.auth.command.RefreshCredentialHandler;
+import vn.edu.hust.dmhust.modules.identity.application.auth.command.RegisterStudentHandler;
+import vn.edu.hust.dmhust.modules.identity.application.auth.command.SignInHandler;
 import vn.edu.hust.dmhust.modules.identity.domain.LockoutPolicy;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
-import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.AccountRoleEntity;
-import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.AccountRoleRepository;
+import vn.edu.hust.dmhust.modules.identity.domain.entity.AccountRoleEntity;
+import vn.edu.hust.dmhust.modules.identity.domain.entity.UserAccountEntity;
+import vn.edu.hust.dmhust.modules.identity.domain.repository.write.AccountWriteRepository;
+import vn.edu.hust.dmhust.modules.identity.domain.repository.write.RoleWriteRepository;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.IdentityStatements;
-import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.UserAccountEntity;
-import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.UserAccountRepository;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.AuthCookies;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.IdentitySecurityConfig;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.PasswordHashingConfig;
@@ -56,9 +57,10 @@ import vn.edu.hust.dmhust.platform.time.TimeConfig;
 import vn.edu.hust.dmhust.support.TestKeys;
 
 /**
- * {@code POST /api/auth/login} through the real security chain, controller and {@link SignIn}, with
- * the persistence mocked (contracts/identity-api.yaml operation {@code login}). The database side,
- * the lock timing and the races are the {@code Login*IT} and {@code SignIn*IT} tests.
+ * {@code POST /api/auth/login} through the real security chain, controller and {@link
+ * SignInHandler}, with the persistence mocked (contracts/identity-api.yaml operation {@code
+ * login}). The database side, the lock timing and the races are the {@code Login*IT} and {@code
+ * SignInHandler*IT} tests.
  */
 @WebMvcTest(
     controllers = AuthController.class,
@@ -72,7 +74,7 @@ import vn.edu.hust.dmhust.support.TestKeys;
   AuthCookies.class,
   SecurityContextIdentityQueries.class,
   IdentityAuditEvents.class,
-  SignIn.class,
+  SignInHandler.class,
   DescribeAccount.class
 })
 class LoginWebTest {
@@ -83,15 +85,15 @@ class LoginWebTest {
   @Autowired MockMvc mvc;
   @Autowired ObjectMapper json;
 
-  @MockitoBean UserAccountRepository accounts;
-  @MockitoBean AccountRoleRepository roles;
+  @MockitoBean AccountWriteRepository accounts;
+  @MockitoBean RoleWriteRepository roles;
   @MockitoBean IdentityStatements statements;
   @MockitoBean AuditRecorder audit;
   @MockitoBean PlatformTransactionManager transactions;
   @MockitoBean SessionGuard sessions;
-  @MockitoBean Logout logout;
-  @MockitoBean RefreshCredential refreshCredential;
-  @MockitoBean RegisterStudent registerStudent;
+  @MockitoBean LogoutHandler logout;
+  @MockitoBean RefreshCredentialHandler refreshCredential;
+  @MockitoBean RegisterStudentHandler registerStudent;
 
   private UserAccountEntity account;
 

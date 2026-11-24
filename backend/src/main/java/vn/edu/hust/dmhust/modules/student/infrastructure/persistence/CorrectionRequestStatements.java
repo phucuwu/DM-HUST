@@ -19,6 +19,9 @@ import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 import vn.edu.hust.dmhust.modules.student.domain.CorrectionRequestStatus;
+import vn.edu.hust.dmhust.modules.student.domain.repository.read.CorrectionRequestReadRepository;
+import vn.edu.hust.dmhust.modules.student.domain.repository.read.RequestRow;
+import vn.edu.hust.dmhust.modules.student.domain.repository.write.CorrectionRequestWriteRepository;
 
 /**
  * The {@code profile_correction_request} statements (ERD v1 revision 4; data-model.md). The partial
@@ -28,27 +31,15 @@ import vn.edu.hust.dmhust.modules.student.domain.CorrectionRequestStatus;
  */
 // TRACE: US-S1-F03-008 AC-S1-F03-008-01 AC-S1-F03-008-03 AC-S1-F03-008-05 AC-S1-F03-008-10
 @Repository
-public class CorrectionRequestStatements {
+public class CorrectionRequestStatements
+    implements CorrectionRequestReadRepository, CorrectionRequestWriteRepository {
 
   /** The partial unique index: at most one OPEN request per student. */
   public static final String OPEN_INDEX = "ux_profile_correction_request_open";
 
-  /** One stored request; {@code studentId} and {@code fullName} come from the student's profile. */
-  public record RequestRow(
-      UUID id,
-      UUID accountId,
-      CorrectionRequestStatus status,
-      Map<String, String> changes,
-      String reason,
-      Instant submittedAt,
-      Instant decidedAt,
-      String decisionReason,
-      String studentId,
-      String fullName,
-      long version) {}
-
   private static final TypeReference<LinkedHashMap<String, String>> CHANGES =
       new TypeReference<>() {};
+
   private static final String SELECT =
       "SELECT r.id, r.account_id, r.status, r.requested_changes::text AS changes, r.reason,"
           + " r.submitted_at, r.decided_at, r.decision_reason, r.version, s.student_id,"

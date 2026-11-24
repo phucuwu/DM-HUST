@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.jdbc.core.JdbcTemplate;
-import vn.edu.hust.dmhust.modules.occupancy.application.OccupancySource;
+import vn.edu.hust.dmhust.modules.occupancy.domain.repository.read.OccupancySource;
 import vn.edu.hust.dmhust.modules.occupancy.infrastructure.persistence.SyntheticOccupancySource;
 
 class OccupancySourceProfileTest {

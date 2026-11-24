@@ -8,11 +8,11 @@ public record Outcome<T>(T value, boolean changed) {
 
   public static final String NO_CHANGE = "No change";
 
-  static <T> Outcome<T> changed(T value) {
+  public static <T> Outcome<T> changed(T value) {
     return new Outcome<>(value, true);
   }
 
-  static <T> Outcome<T> unchanged(T value) {
+  public static <T> Outcome<T> unchanged(T value) {
     return new Outcome<>(value, false);
   }
 

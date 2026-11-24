@@ -15,7 +15,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.mock.web.MockHttpServletResponse;
 import vn.edu.hust.dmhust.modules.student.StudentApiIT;
-import vn.edu.hust.dmhust.modules.student.api.CurrentRoomProvider;
+import vn.edu.hust.dmhust.modules.student.contract.CurrentRoomProvider;
 import vn.edu.hust.dmhust.support.TestSessions.Session;
 
 /**

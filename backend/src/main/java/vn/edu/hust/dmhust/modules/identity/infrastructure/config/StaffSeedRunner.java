@@ -6,8 +6,8 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
-import vn.edu.hust.dmhust.modules.identity.application.SeedStaffAccounts;
-import vn.edu.hust.dmhust.modules.identity.application.SeedStaffAccounts.Seed;
+import vn.edu.hust.dmhust.modules.identity.application.bootstrap.command.SeedStaffAccountsHandler;
+import vn.edu.hust.dmhust.modules.identity.application.bootstrap.command.SeedStaffAccountsHandler.Seed;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 
 /**
@@ -19,11 +19,11 @@ import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 @Profile({"local", "shared-dev"})
 public class StaffSeedRunner implements ApplicationRunner {
 
-  private final SeedStaffAccounts seeder;
+  private final SeedStaffAccountsHandler seeder;
   private final List<Seed> seeds;
 
   public StaffSeedRunner(
-      SeedStaffAccounts seeder,
+      SeedStaffAccountsHandler seeder,
       @Value("${DMS_SEED_HOUSING_MANAGER_EMAIL:#{null}}") String managerEmail,
       @Value("${DMS_SEED_HOUSING_MANAGER_FULL_NAME:#{null}}") String managerName,
       @Value("${DMS_SEED_HOUSING_MANAGER_PASSWORD:#{null}}") String managerPassword,

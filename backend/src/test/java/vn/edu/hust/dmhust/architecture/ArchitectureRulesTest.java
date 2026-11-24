@@ -86,7 +86,7 @@ class ArchitectureRulesTest {
         .that()
         .resideInAPackage(root + ".modules..")
         .should(useOtherModulesOnlyThroughTheirApi(root))
-        .as("modules use each other only through ..modules.<name>.api..");
+        .as("modules use each other only through ..modules.<name>.contract..");
   }
 
   @Test
@@ -172,6 +172,8 @@ class ArchitectureRulesTest {
     return noClasses()
         .that()
         .resideInAPackage(root + "..domain..")
+        .and()
+        .resideOutsideOfPackage(root + ".modules.*.domain.entity..")
         .should()
         .dependOnClassesThat()
         .resideInAnyPackage(
@@ -206,7 +208,7 @@ class ArchitectureRulesTest {
     return methods()
         .that()
         .areDeclaredInClassesThat()
-        .resideInAPackage(root + "..infrastructure.web..")
+        .resideInAnyPackage(root + "..infrastructure.web..", root + ".modules.*.api..")
         .and()
         .arePublic()
         .should(notExposeAnEntity())
@@ -311,8 +313,8 @@ class ArchitectureRulesTest {
 
   /**
    * Housing asks accommodation for reservations only through its own SPI ({@code
-   * housing.api.RoomReservationProbe}), which accommodation implements. A direct dependency, even
-   * on accommodation's api, would close a cycle once Sprint 2 accommodation calls housing.
+   * housing.contract.RoomReservationProbe}), which accommodation implements. A direct dependency,
+   * even on accommodation's api, would close a cycle once Sprint 2 accommodation calls housing.
    */
   static ArchRule housingNeverUsesAccommodation(String root) {
     return noClasses()
@@ -344,7 +346,7 @@ class ArchitectureRulesTest {
 
   private static ArchCondition<JavaClass> useOtherModulesOnlyThroughTheirApi(String root) {
     Pattern module = Pattern.compile("^" + Pattern.quote(root) + "\\.modules\\.([^.]+)(\\..*)?$");
-    return new ArchCondition<>("use other modules only through their api package") {
+    return new ArchCondition<>("use other modules only through their contract package") {
       @Override
       public void check(JavaClass origin, ConditionEvents events) {
         Optional<String> own = moduleOf(module, origin.getPackageName());
@@ -354,7 +356,7 @@ class ArchitectureRulesTest {
           if (!target.matches() || own.map(target.group(1)::equals).orElse(false)) {
             continue;
           }
-          String api = root + ".modules." + target.group(1) + ".api";
+          String api = root + ".modules." + target.group(1) + ".contract";
           if (!targetPackage.equals(api) && !targetPackage.startsWith(api + ".")) {
             events.add(SimpleConditionEvent.violated(dependency, dependency.getDescription()));
           }

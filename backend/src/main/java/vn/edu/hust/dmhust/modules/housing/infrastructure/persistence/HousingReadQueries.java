@@ -13,19 +13,8 @@ import org.springframework.stereotype.Component;
  * operation's locks are held, so it sees the committed state (READ COMMITTED; ERD v1 §11).
  */
 @Component
-public class HousingReadQueries {
-
-  /** A room's current type, capacity and rent (ERD v1 §8). */
-  public record RoomTypeAt(
-      UUID roomTypeId,
-      String roomTypeName,
-      int capacityVersion,
-      int bedCapacity,
-      Long monthlyRent) {}
-
-  /** A type's latest capacity and its current rent. */
-  public record TypeFigures(
-      int capacityVersion, int bedCapacity, Long monthlyRent, LocalDate rentEffectiveFrom) {}
+public class HousingReadQueries
+    implements vn.edu.hust.dmhust.modules.housing.domain.repository.read.HousingReadRepository {
 
   /** The current association of each room: the greatest {@code effective_from <= today}. */
   private static final String CURRENT_ASSOCIATIONS =
@@ -107,7 +96,8 @@ public class HousingReadQueries {
   /** Whether an association effective after today targets the type (BR-RT-23). */
   public boolean pendingIncoming(UUID roomTypeId, LocalDate today) {
     return exists(
-        "SELECT 1 FROM room_type_association WHERE room_type_id = :type AND effective_from > :today",
+        "SELECT 1 FROM room_type_association WHERE room_type_id = :type AND effective_from >"
+            + " :today",
         new MapSqlParameterSource("type", roomTypeId).addValue("today", today));
   }
 

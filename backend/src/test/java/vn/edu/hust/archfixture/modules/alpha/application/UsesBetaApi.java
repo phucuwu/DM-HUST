@@ -1,6 +1,6 @@
 package vn.edu.hust.archfixture.modules.alpha.application;
 
-import vn.edu.hust.archfixture.modules.beta.api.BetaApi;
+import vn.edu.hust.archfixture.modules.beta.contract.BetaApi;
 
 /** Allowed: uses beta only through its api package. */
 public class UsesBetaApi {

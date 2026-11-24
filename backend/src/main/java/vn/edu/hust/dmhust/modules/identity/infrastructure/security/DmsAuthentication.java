@@ -3,7 +3,7 @@ package vn.edu.hust.dmhust.modules.identity.infrastructure.security;
 import java.util.List;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import vn.edu.hust.dmhust.modules.identity.api.CurrentAccount;
+import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
 
 /**
  * The authentication of a request carrying a valid DMS session. Its authorities are the account's

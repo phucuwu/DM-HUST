@@ -16,6 +16,10 @@ Every rule carries a provenance label (defined in §Source Authority and Provena
 `[ENG]` marks an engineering policy: binding on contributors through this constitution, but **not**
 an approved BA requirement, and never citable as a BR.
 
+## Backend architecture override (owner, 2026-11-24)
+
+The owner extended the identity rework to every business module and explicitly superseded conflicting architecture rules. HTTP controllers/DTOs live in `api`; published Java contracts live in `contract`; JPA annotations are allowed on `domain.entity`; application command/query handlers are injected directly; focused repository read/write interfaces share one datasource and transaction manager. Platform retains technical packages, as confirmed by the owner. These decisions override Principle IV's older package and JPA restrictions. Business behavior and schema are preserved. See `backend/docs/architecture.md` for layer responsibilities.
+
 ## Core Principles
 
 ### I. Source Provenance and Bounded Authority
