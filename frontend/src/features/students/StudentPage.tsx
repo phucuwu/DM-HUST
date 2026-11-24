@@ -81,7 +81,7 @@ function CorrectionForm({ profile, onDone }: { profile: StudentProfileView; onDo
         onDone(pages.students.versionConflict)
       } else if (code === ErrorCode.PROFILE_STATE_CONFLICT) setNotice(pages.students.stateConflict)
       else if (code === ErrorCode.VALIDATION_FAILED && isApiError(cause)) {
-        setErrors(Object.fromEntries(cause.details.map((d) => [d.field, pages.common.required])))
+        setErrors(Object.fromEntries(cause.details.map((d) => [d.field, text.form.fieldInvalid])))
       } else setNotice(messageFor(code))
     } finally {
       setBusy(false)

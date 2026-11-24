@@ -30,7 +30,7 @@ React Router 7, TanStack Query 5, MSW 2, Vitest. All calls go through `src/api/c
    field and `version`). Approve/reject invalidate the list and the home count.
 5. **Correction queue** `/yeu-cau-sua-ho-so` (System Administrator), same pattern; the item shows
    `changes` as field → proposed value.
-6. **History** `/ho-so/lich-su`: paginated with "Xem thêm"; on open it invalidates `['me','home']`.
+6. **History** `/ho-so/lich-su`: paginated with previous and next page buttons; on open it invalidates `['me','home']`.
 7. **Dialogs**: one small `ConfirmDialog` with an optional required reason (1–500), used by both
    queues.
 8. **Permissions**: new routes and menu entries in `permissions.ts` (Student: profile, history,
