@@ -15,9 +15,11 @@ AC ID (Principle X). `[P]` = different files, no open dependency.
 
 ## Phase 0: Approvals (blocks everything below)
 
-- [ ] T004 Record the owner's answer on constitution 2.1.0 and the S1-F06 ACs, verbatim, in backend/docs/reviews/sprint1/14-approval-record.md
-- [ ] T005 Add feature S1-F06, US-S1-F06-001 to 005 and their 26 ACs (status `ready`, `approval_ref` from T004) to docs/traceability/registry.json; run `trace.py validate --source-prefix backend/docs/`
-- [ ] T006 Set the version line of .specify/memory/constitution.md to approved and spec.md status to Approved
+- [x] T004 Record the PO answers FE-01 to FE-07 verbatim in backend/docs/reviews/sprint1/14-approval-record.md
+- [ ] T004a Record the PO answer to FE-08 (S1-F06 ACs) in the same file
+- [ ] T005 Add feature S1-F06, US-S1-F06-001 to 005 and their 30 ACs (status `ready`, or `blocked` for AC-S1-F06-004-08; `approval_ref` from T004a) to docs/traceability/registry.json; run `trace.py validate --source-prefix backend/docs/`
+- [x] T006 Set constitution 2.1.0 to approved (FE-07)
+- [ ] T006a Set spec.md status to Approved after FE-08
 - [ ] T007 Run `/speckit-analyze` and save the report as specs/006-frontend-auth-shell/analysis.md; fix any CRITICAL finding before Phase 2
 
 ## Phase 2: Foundation
@@ -25,10 +27,10 @@ AC ID (Principle X). `[P]` = different files, no open dependency.
 - [ ] T008 [P] Types from the contracts (`Me`, `StudentHome`, `Role`, envelopes, `error.details`) in frontend/src/api/types.ts and error codes in frontend/src/api/errors.ts
 - [ ] T009 [P] Client tests in frontend/src/api/client.test.ts: envelope unwrap and `ApiError`; AC-S1-F06-002-01 (CSRF fetch, header on every unsafe method, cookies sent); AC-S1-F06-002-04 (`CSRF_INVALID` gets a new token); AC-S1-F06-005-03 (one shared refresh, request repeated once; never for refresh, login, logout); AC-S1-F06-005-04 (refresh 401 emits session-expired); AC-S1-F06-005-05 (background header); AC-S1-F06-005-06 (one refresh across tabs, with a fake `navigator.locks`)
 - [ ] T010 Fetch wrapper in frontend/src/api/csrf.ts and frontend/src/api/client.ts until T009 passes
-- [ ] T011 [P] Contract-exact MSW handlers for the 7 operations of the spec, fixtures (Student per profile status, approved Student with and without `adminChangeNotice`, one account per staff role, temporary-password account) and a scenario switch, in frontend/src/mocks/handlers.ts, fixtures.ts, state.ts
+- [ ] T011 [P] Contract-exact MSW handlers for the operations listed in the spec (identity, `getStudentHome`, `listCorrectionRequests`, `readOccupancy`), fixtures (Student per profile status, approved Student with and without `adminChangeNotice`, one account per staff role, temporary-password account) and a scenario switch, in frontend/src/mocks/handlers.ts, fixtures.ts, state.ts
 - [ ] T012 [P] frontend/src/features/auth/permissions.ts (routes and menu from the access-control matrix, existing routes only), returnTo.ts (AC-S1-F06-002-06), messages.ts (one Vietnamese text per error code, role names), with tests in the same folder
 - [ ] T013 AuthProvider (`Me` query, status, listeners for session-expired, `PASSWORD_CHANGE_REQUIRED`, `PROFILE_NOT_APPROVED`) and guards `RequireAuth`, `GateRoute`, `RequireRole` in frontend/src/features/auth/
-- [ ] T014 Port AppShell, NavList, MobileNav, UserMenu, Brand, Field, LoadingState, ErrorState, StatusPage, ForbiddenPage, NotFoundPage from the prototype into frontend/src/shared/ui/ (not GoogleLogo); add TextInput
+- [ ] T014 Port AppShell, NavList, MobileNav, UserMenu, Brand, Field, LoadingState, ErrorState, StatusPage, ForbiddenPage, NotFoundPage from the prototype into frontend/src/shared/ui/ (not GoogleLogo); add TextInput. Every visible text goes in frontend/src/shared/messages.ts (FR-003)
 - [ ] T015 QueryClient (`refetchOnWindowFocus` sends the background flag), providers and the route table from plan.md in frontend/src/app/queryClient.ts, App.tsx, routes.tsx; frontend/src/test/renderApp.tsx
 - [ ] T016 Use the `ui-ux` skill: brief and 2–3 wireframes for login, register, change password, profile status and the two homes; the user picks one per screen; record the choice in frontend/DESIGN.md
 
@@ -36,7 +38,7 @@ AC ID (Principle X). `[P]` = different files, no open dependency.
 
 ## Phase 3: US-S1-F06-002 Sign in (P1)
 
-- [ ] T017 [P] Tests AC-S1-F06-002-02, 002-03, 002-04 (ACCOUNT_NOT_ELIGIBLE text), 002-05 in frontend/src/features/auth/LoginPage.test.tsx
+- [ ] T017 [P] Tests AC-S1-F06-002-02, 002-03, 002-04 (ACCOUNT_NOT_ELIGIBLE text), 002-05, 002-08 in frontend/src/features/auth/LoginPage.test.tsx
 - [ ] T018 [P] Test AC-S1-F06-002-07 (gate on `profileStatus` and on 403 `PROFILE_NOT_APPROVED`) in frontend/src/features/auth/gates.test.tsx
 - [ ] T019 LoginPage in frontend/src/features/auth/LoginPage.tsx
 - [ ] T020 ProfileStatusPage in frontend/src/features/auth/ProfileStatusPage.tsx
@@ -54,9 +56,9 @@ AC ID (Principle X). `[P]` = different files, no open dependency.
 ## Phase 6: US-S1-F06-004 Shell and homes (P2)
 
 - [ ] T025 [P] Tests AC-S1-F06-004-01 and 004-02 in frontend/src/shared/ui/AppShell.test.tsx
-- [ ] T026 [P] Tests AC-S1-F06-004-03 and 004-05 in frontend/src/features/home/StudentHomePage.test.tsx; AC-S1-F06-004-04 in frontend/src/features/home/StaffHomePage.test.tsx
+- [ ] T026 [P] Tests AC-S1-F06-004-03 and 004-05 in frontend/src/features/home/StudentHomePage.test.tsx; AC-S1-F06-004-04, 004-06, 004-07, 004-08 in frontend/src/features/home/StaffHomePage.test.tsx
 - [ ] T027 `useStudentHome` in frontend/src/features/home/api.ts and StudentHomePage.tsx
-- [ ] T028 StaffHomePage in frontend/src/features/home/StaffHomePage.tsx
+- [ ] T028 StaffHomePage with the role blocks (pending profiles, open correction requests, occupancy totals) in frontend/src/features/home/StaffHomePage.tsx; the occupancy block waits on OPEN-F06-5
 
 ## Phase 7: US-S1-F06-005 Sign out and expiry (P3)
 
@@ -85,10 +87,11 @@ AC ID (Principle X). `[P]` = different files, no open dependency.
 | 002-01, 002-04 (new token) | T009 |
 | 002-02, 002-03, 002-04 (message), 002-05 | T017 |
 | 002-06 | T012 |
+| 002-08 | T017 |
 | 002-07 | T018 |
 | 003-01 to 003-03 | T023 |
 | 004-01, 004-02 | T025 |
-| 004-03, 004-04, 004-05 | T026 |
+| 004-03 to 004-08 | T026 |
 | 005-01, 005-02 | T029 |
 | 005-03, 005-05, 005-06 | T009 |
 | 005-04 | T009 (event), T029 (notice) |

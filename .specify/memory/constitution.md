@@ -2,8 +2,9 @@
 Sync Impact Report
 - Version: 2.0.1 -> 2.1.0 (MINOR: new Principle X, frontend scope added)
 - Added: Principle X "Frontend Client"; frontend rows in the gate table
-- Changed: title and scope paragraph now include `frontend/`
-- Status: DRAFT amendment by an AI agent, awaiting owner approval. Not ratified.
+- Changed: title and scope paragraph now include `frontend/`; Workflow: contributors open pull
+  requests, the owner reviews, approves and merges
+- Status: approved by the PO 2026-11-24 (`backend/docs/reviews/sprint1/14-approval-record.md` FE-07)
 -->
 
 # HUST Dormitory Management System (DMS) Constitution
@@ -309,8 +310,7 @@ All rules in this principle are `[ENG]`, adopted from `docs/traceability/TRACEAB
 ### X. Frontend Client
 
 Principles I, III, VI, VIII and IX apply to `frontend/` as written. This principle adds the rules
-that only a browser client needs. Rules marked `[ENG]` are pending owner approval with this
-amendment.
+that only a browser client needs. The principle was approved with amendment 2.1.0 (FE-07).
 
 **Contracts.**
 
@@ -428,7 +428,8 @@ are filled by `01-diagram-audit.md` §5 and §11, and by `01-ba-decisions.md`.
 
 - Work on topic branches with Conventional Commit subjects and small PRs.
 - Each PR cites rule IDs and test evidence.
-- Pull requests are opened by the repository owner.
+- Pull requests are opened by contributors; the repository owner reviews, approves and merges
+  them. `[OWNER]` `backend/docs/reviews/sprint1/14-approval-record.md` FE-07
 
 ## Governance
 
@@ -448,4 +449,4 @@ are filled by `01-diagram-audit.md` §5 and §11, and by `01-ba-decisions.md`.
   `docs/traceability/TRACEABILITY_CONTRACT.md` and, for the frontend, `frontend/README.md`.
   Where they conflict with this file, raise an amendment rather than choosing silently.
 
-**Version**: 2.1.0 (DRAFT, awaiting owner approval; 2.0.1 approved 2026-11-21: `backend/docs/reviews/sprint1/05-approval-record.md` items 1 and 2) | **Ratified**: 2026-11-21 | **Last Amended**: 2026-11-23
+**Version**: 2.1.0 (approved by the PO 2026-11-24: `backend/docs/reviews/sprint1/14-approval-record.md` FE-07; 2.0.1 approved 2026-11-21: `05-approval-record.md` items 1 and 2) | **Ratified**: 2026-11-21 | **Last Amended**: 2026-11-24

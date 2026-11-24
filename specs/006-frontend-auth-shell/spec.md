@@ -4,18 +4,22 @@
 
 **Created**: 2026-11-23
 
-**Status**: Draft. All ACs are `draft` until the owner approves them. The feature ID `S1-F06` is a
-proposal and is not in `docs/traceability/registry.json` yet.
+**Status**: Draft, revised 2026-11-24 after the PO answers FE-01 to FE-07
+(`backend/docs/reviews/sprint1/14-approval-record.md`). All ACs are `draft` until the PO answers
+FE-08. The feature ID `S1-F06` is not in `docs/traceability/registry.json` yet.
 
 **Input**: "Start the Sprint 1 frontend: register, sign in, sign out, change password, session
 expiry and the role-based home, using the agreed identity API."
 
 **Governing documents**:
 
-- Constitution 2.1.0 (draft), Principle X. Until it is approved this spec cannot pass G4.
+- Constitution 2.1.0, Principle X (approved, 14-approval-record FE-07).
 - Contracts consumed (all `AGREED`):
   - `specs/002-identity-session/contracts/identity-api.yaml` (SD-06, owner and frontend lead)
-  - `specs/003-student-accounts/contracts/student-api.yaml`, operation `getStudentHome` only
+  - `specs/003-student-accounts/contracts/student-api.yaml`, operations `getStudentHome` and
+    `listCorrectionRequests` (count only)
+  - `specs/005-occupancy-read-access/contracts/occupancy-api.yaml`, operation `readOccupancy`
+    (building totals only), once it is marked AGREED (OPEN-F06-5)
 - Access: `backend/docs/ba/access-control-matrix.md`; DEC §4.2.
 
 This feature adds no business rule. Each story names the backend story whose behavior it shows;
@@ -25,11 +29,26 @@ the BR wording stays in the BA files and the backend ACs stay in their own specs
 
 **In**: registration form, sign-in form, CSRF handling, sign-out, own password change (normal and
 forced), session expiry and refresh, the account gates in `Me`, the app shell with role-based
-navigation, the Student home and a plain staff home.
+navigation, the Student home and the staff home blocks of FE-03.
 
 **Out** (later frontend features): profile submission and review (US-S1-F02-013 screens), admin
 password reset screen, student search and edit, buildings, room types, rooms, occupancy,
-correction requests and change history. Google linking and forgotten-password are Sprint 2.
+correction requests and change history. Google linking and self-service password reset come
+later (BR-AUTH-194). No warning before session expiry (FE-02). No personal-data consent step in
+Sprint 1 (FE-06).
+
+## Clarifications
+
+### Session 2026-11-24 (PO, `backend/docs/reviews/sprint1/14-approval-record.md`)
+
+- FE-01: forgotten password → the sign-in page shows "Quên mật khẩu? Liên hệ Ban quản lý ký túc
+  xá để được cấp mật khẩu tạm." until self-service reset by email is documented.
+- FE-02: no warning before the 30-minute idle expiry; on expiry, sign-in page with a notice.
+- FE-03: staff home blocks per role (Housing Manager pending profiles, Accommodation Staff
+  occupancy, System Administrator open correction requests, a student search box for staff).
+- FE-05: language is OPEN. Vietnamese for now; every text in one message module so English can be
+  added if both sides find it workable.
+- FE-06: no consent step in Sprint 1; add one before any real deployment.
 
 ## User Scenarios & Testing
 
@@ -117,9 +136,14 @@ single `/`. Any other value is ignored.
 
 **Given** a signed-in Student whose `profileStatus` is `NOT_SUBMITTED`, `PENDING` or `REJECTED`,
 **When** any page loads, or any response is 403 `PROFILE_NOT_APPROVED`, **Then** the interface
-offers only the profile-status page, change password and sign out. The profile-status page states the status in words. (AC-S1-F02-013-01;
-DEC BQ-29c) *The profile form itself is a later feature; until then the page links to nothing
-else.*
+offers only the profile-status page, change password and sign out. The profile-status page
+states the status in words. (AC-S1-F02-013-01; DEC BQ-29c) *The profile form itself is a
+later feature; until then the page links to nothing else.*
+
+##### AC-S1-F06-002-08 (positive · DECISION)
+
+**Given** the sign-in page, **Then** it shows "Quên mật khẩu? Liên hệ Ban quản lý ký túc xá để
+được cấp mật khẩu tạm." It offers no reset link. (BR-AUTH-192, 194; 14-approval-record FE-01)
 
 ### US-S1-F06-003 Change password (P2)
 
@@ -174,13 +198,38 @@ that date. (AC-S1-F03-006-01, 006-02, 010-01)
 
 ##### AC-S1-F06-004-04 (positive · DECISION)
 
-**Given** a Staff account, **When** the home loads, **Then** it greets the user and lists their
-roles. It shows no figures, because no agreed operation returns a staff summary. (AC-S1-F02-013-10)
+**Given** a Staff account, **When** the home loads, **Then** it greets the user, lists their roles
+and shows one block for each of their roles that has a block below (AC-S1-F06-004-06 to 004-08),
+in the order of `Me.roles`. A Finance or Maintenance Staff account with no other role sees the
+greeting only. The student search box of FE-03 is added with the student search page (OPEN-F06-3).
+(AC-S1-F02-013-10; 14-approval-record FE-03)
 
 ##### AC-S1-F06-004-05 (negative · TECHNICAL)
 
 **Given** any page that loads data, **When** loading, failing or empty, **Then** it shows a
 skeleton, an error with "Thử lại", or an empty message; the user stays signed in.
+
+##### AC-S1-F06-004-06 (positive · DECISION)
+
+**Given** a Housing Manager, **When** the home loads, **Then** a block shows the number of PENDING
+profiles from `listProfilesForReview` (`status=PENDING`, `size=1`, `totalElements`). It links to the
+review queue once that page exists. No other role makes this call. (AC-S1-F02-013-11;
+14-approval-record FE-03)
+
+##### AC-S1-F06-004-07 (positive · DECISION)
+
+**Given** a System Administrator, **When** the home loads, **Then** a block shows the number of OPEN
+correction requests from `listCorrectionRequests` (`status=OPEN`, `size=1`, `totalElements`). It
+links to the request list once that page exists. No other role makes this call.
+(14-approval-record FE-03; DEC §4.11 P-1)
+
+##### AC-S1-F06-004-08 (positive · DECISION)
+
+**Given** an Accommodation Staff account, **When** the home loads, **Then** a block shows the
+building totals from `readOccupancy` (total beds, reserved, physical, free). When `source` is
+`SYNTHETIC_DEV_ONLY` the block is labelled "Dữ liệu mẫu"; when it is `UNAVAILABLE` the block says
+the data is not available yet. A `null` measure shows "—". (`specs/005-occupancy-read-access/spec.md`,
+dashboard slice; 14-approval-record FE-03) *Blocked by OPEN-F06-5.*
 
 ### US-S1-F06-005 Sign out and session expiry (P3)
 
@@ -239,7 +288,8 @@ with the old cookie would revoke the whole session. (ERD1 §11.1 "Refresh"; AC-S
 - **FR-001**: The client uses only the operations listed in Governing documents. *(Principle X)*
 - **FR-002**: Credentials stay in HttpOnly cookies; the client never stores a token, password or
   credential in browser storage or a URL. *(SD-05)*
-- **FR-003**: The interface is in Vietnamese. Error codes map to fixed Vietnamese messages; server
+- **FR-003**: The interface is in Vietnamese. Every visible text lives in one message module, so a
+  second language can be added (FE-05, OPEN-F06-6). Error codes map to fixed messages; server
   `message` text is not shown for codes the client knows.
 - **FR-004**: Hiding a menu entry is never the only control; the backend decides.
 - **FR-005**: The look follows `frontend/DESIGN.md`.
@@ -261,13 +311,17 @@ with the old cookie would revoke the whole session. (ERD1 §11.1 "Refresh"; AC-S
 
 | ID | Item | Effect |
 | --- | --- | --- |
-| OPEN-F06-1 | Feature ID S1-F06 and these US/AC IDs need owner approval and a registry entry. | G3, G4 |
+| OPEN-F06-1 | Feature ID S1-F06 and these US/AC IDs need PO approval (FE-08) and a registry entry. | G3, G4 |
 | OPEN-F06-2 | `trace.py` does not read frontend tests (Principle X). | G8 NOT TESTED |
-| OPEN-F06-3 | The profile form and review queue are not in this feature; the profile-status page has no actions yet. | AC-S1-F06-002-07 |
-| OPEN-F06-4 | No agreed operation returns data for a staff home summary. | AC-S1-F06-004-04 |
+| OPEN-F06-3 | The profile form, review queue, correction-request list and student search page are later features; until then the profile-status page has no actions and the staff blocks have no links or search box. | AC-S1-F06-002-07, 004-04, 004-06, 004-07 |
+| OPEN-F06-4 | Closed 2026-11-24 by FE-03: staff home blocks use existing operations. | — |
+| OPEN-F06-5 | `occupancy-api.yaml` has no `x-status: AGREED`, which Principle X requires before the client calls it. Needs the backend and frontend leads to mark it agreed. | AC-S1-F06-004-08 `blocked` |
+| OPEN-F06-6 | FE-05: whether to support English is open until backend and frontend check the effort. | FR-003 |
 
 ## Assumptions
 
 - The dev server proxies `/api` to `localhost:8080`, so the browser sees one origin.
 - Role names in Vietnamese: Sinh viên, Quản lý nhà ở, Nhân viên lưu trú, Nhân viên tài chính,
   Nhân viên bảo trì, Quản trị hệ thống. The owner may change the wording.
+- The backend adds list and detail reads for buildings, room types and rooms (FE-04). The housing
+  screens that use them are a later frontend feature, not S1-F06.

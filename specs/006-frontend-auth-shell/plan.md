@@ -32,11 +32,11 @@ from the team's earlier prototype (DMHUST_FE); its Google sign-in and room card 
 | VII Quality | PASS planned. Tests first per story. Independent review at PR. |
 | VIII Scope | PASS. Out-of-scope screens listed in the spec. |
 | IX Traceability | PARTIAL. Test names carry AC IDs; registry entry waits on OPEN-F06-1. |
-| X Frontend | PASS planned. Depends on constitution 2.1.0 approval. |
+| X Frontend | PASS planned. Constitution 2.1.0 approved (14-approval-record FE-07). |
 | G1 | PASS (existing inventory). |
 | G2, G6 | N/A. |
 | G3 | BLOCKED until S1-F06 is in the registry. |
-| G4 | BLOCKED until the owner approves the ACs. |
+| G4 | BLOCKED until the PO answers FE-08. |
 | G5 | This plan, `tasks.md`, `checklists/requirements.md`; analyze report T007. |
 | G7 | `npm ci`, lint, build, `test:ci` in `frontend-ci`. |
 | G8 | NOT TESTED (OPEN-F06-2). |
@@ -64,7 +64,11 @@ from the team's earlier prototype (DMHUST_FE); its Google sign-in and room card 
    without accents.
 6. **Permissions**: `src/features/auth/permissions.ts` maps each route and menu entry to roles,
    copied from the access-control matrix. Only routes that exist are listed.
-7. **Background**: `refetchOnWindowFocus` and the start-up `Me` call pass `background: true`.
+7. **Staff home**: one block per role (FE-03). Counts use `size=1` and read `totalElements`; each
+   block's query runs only when `Me.roles` has that role, so no call is made that would return 403.
+8. **Texts**: every visible string lives in `src/shared/messages.ts`, keyed by screen, so a second
+   language can be added if FE-05 ends in B.
+9. **Background**: `refetchOnWindowFocus` and the start-up `Me` call pass `background: true`.
 
 ## Project structure
 
