@@ -82,6 +82,14 @@
         "1.03"
       ],
       "spec_path": "specs/005-occupancy-read-access/spec.md"
+    },
+    {
+      "id": "S1-F06",
+      "title": "Frontend sign-in, account gates and app shell",
+      "wbs": [
+        "1.06"
+      ],
+      "spec_path": "specs/006-frontend-auth-shell/spec.md"
     }
   ],
   "business_rules": [
@@ -4385,6 +4393,124 @@
         {
           "path": "backend/docs/architecture.md",
           "locator": "## Persistence and concurrency"
+        }
+      ]
+    },
+    {
+      "id": "US-S1-F06-001",
+      "feature": "S1-F06",
+      "title": "Register a Student account",
+      "persona": "Student",
+      "wbs": [
+        "1.06"
+      ],
+      "spec_path": "specs/006-frontend-auth-shell/spec.md",
+      "status": "ready",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.06,"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-26 |"
+        }
+      ]
+    },
+    {
+      "id": "US-S1-F06-002",
+      "feature": "S1-F06",
+      "title": "Sign in and land on the right page",
+      "persona": "Student / Staff",
+      "wbs": [
+        "1.06"
+      ],
+      "spec_path": "specs/006-frontend-auth-shell/spec.md",
+      "status": "ready",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.06,"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-27d |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-29c |"
+        }
+      ]
+    },
+    {
+      "id": "US-S1-F06-003",
+      "feature": "S1-F06",
+      "title": "Change password",
+      "persona": "Student / Staff",
+      "wbs": [
+        "1.06"
+      ],
+      "spec_path": "specs/006-frontend-auth-shell/spec.md",
+      "status": "ready",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.06,"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-27d |"
+        }
+      ]
+    },
+    {
+      "id": "US-S1-F06-004",
+      "feature": "S1-F06",
+      "title": "App shell and role-based home",
+      "persona": "Student / Staff",
+      "wbs": [
+        "1.06"
+      ],
+      "spec_path": "specs/006-frontend-auth-shell/spec.md",
+      "status": "ready",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.06,"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "# Current working permission matrix"
+        }
+      ]
+    },
+    {
+      "id": "US-S1-F06-005",
+      "feature": "S1-F06",
+      "title": "Sign out and session expiry",
+      "persona": "Student / Staff",
+      "wbs": [
+        "1.06"
+      ],
+      "spec_path": "specs/006-frontend-auth-shell/spec.md",
+      "status": "ready",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.06,"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| SD-04 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| SD-03 |"
         }
       ]
     }
@@ -12747,6 +12873,555 @@
         }
       ],
       "reason": "Requires real Sprint 2 writing paths and contention tests. Read fixtures provide no concurrency evidence."
+    },
+    {
+      "id": "AC-S1-F06-001-01",
+      "story_id": "US-S1-F06-001",
+      "kind": "positive",
+      "given_when_then": "Given the registration page, When the person submits a valid email and a password of 8–64 characters, Then the client calls `register`, and on 201 opens the sign-in page with the email filled in and the notice \"Đã tạo tài khoản. Hãy đăng nhập.\" No session is opened. (AC-S1-F02-010-01, 010-09)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/14-approval-record.md FE-08 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-26 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F06-001-02",
+      "story_id": "US-S1-F06-001",
+      "kind": "negative",
+      "given_when_then": "Given the registration form, When the email is empty or malformed, or the password is shorter than 8 or longer than 64 characters, or the confirmation differs, Then the form shows the error next to the field and sends nothing. (AC-S1-F02-010-03, 010-05)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/14-approval-record.md FE-08 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-26 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F06-001-03",
+      "story_id": "US-S1-F06-001",
+      "kind": "negative",
+      "given_when_then": "Given a submitted registration, When the response is 409 `EMAIL_ALREADY_USED`, Then the email field shows \"Email này đã được dùng.\" When it is 400 `VALIDATION_FAILED`, Then each item in `error.details` is shown next to its field. (AC-S1-F02-010-08; DEC BQ-35)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/14-approval-record.md FE-08 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-35 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F06-001-04",
+      "story_id": "US-S1-F06-001",
+      "kind": "boundary",
+      "given_when_then": "Given a submitted registration, When the response is 429 `RATE_LIMITED`, Then the page says to try again later, using `Retry-After` in minutes when present. (AC-S1-F02-010-11)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/14-approval-record.md FE-08 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| SD-06 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F06-001-05",
+      "story_id": "US-S1-F06-001",
+      "kind": "security",
+      "given_when_then": "Given the registration form, Then it asks only for email, password and confirmation. It never sends a classification, role, status or profile field. (AC-S1-F02-010-04)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/14-approval-record.md FE-08 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-26 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F06-002-01",
+      "story_id": "US-S1-F06-002",
+      "kind": "security",
+      "given_when_then": "Given no `XSRF-TOKEN` cookie, When the client is about to send its first POST, PUT, PATCH or DELETE, Then it first calls `getCsrfToken`, then sends the request with `X-XSRF-TOKEN` set to the cookie value. Every unsafe request carries the header, including `register` and `login`. Every request sends cookies. (AC-S1-F02-003-07; SD-05)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/14-approval-record.md FE-08 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| SD-05 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F06-002-02",
+      "story_id": "US-S1-F06-002",
+      "kind": "positive",
+      "given_when_then": "Given valid credentials, When `login` returns 200 with `Me`, Then the client goes to: the change-password page if `mustChangePassword` is true; else, for a Student whose `profileStatus` is not `APPROVED`, the profile-status page; else the page in `returnTo` if the roles allow it; else the role's home. (AC-S1-F02-011-01, 011-07, 013-01, 013-10)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/14-approval-record.md FE-08 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-29c |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-29a |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F06-002-03",
+      "story_id": "US-S1-F06-002",
+      "kind": "negative",
+      "given_when_then": "Given a sign-in attempt, When the response is 401 `AUTH_INVALID_CREDENTIALS`, Then the page shows one message, \"Email hoặc mật khẩu không đúng.\", for every cause (unknown email, wrong password, locked account). The password field is cleared. (AC-S1-F02-011-02, 011-04, 011-08; DEC BQ-27d)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/14-approval-record.md FE-08 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-27d |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F06-002-04",
+      "story_id": "US-S1-F06-002",
+      "kind": "negative",
+      "given_when_then": "Given a sign-in attempt, When the response is 403 `ACCOUNT_NOT_ELIGIBLE`, Then the page says the account cannot be used and to contact the dormitory office. When it is 403 `CSRF_INVALID`, Then the client gets a new token and the user may retry. (AC-S1-F02-011-03)",
+      "status": "ready",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-27"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/14-approval-record.md FE-08 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-03 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-27 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F06-002-05",
+      "story_id": "US-S1-F06-002",
+      "kind": "negative",
+      "given_when_then": "Given a sign-in attempt, When the network fails or the response is 5xx, Then the page says the system is not reachable and to try again. Double submit sends one request.",
+      "status": "ready",
+      "basis": "TECHNICAL",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/14-approval-record.md FE-08 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| SD-06 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F06-002-06",
+      "story_id": "US-S1-F06-002",
+      "kind": "security",
+      "given_when_then": "Given `returnTo` in the sign-in URL, Then it is used only if it is a path starting with a single `/`. Any other value is ignored.",
+      "status": "ready",
+      "basis": "TECHNICAL",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/14-approval-record.md FE-08 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| SD-05 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F06-002-07",
+      "story_id": "US-S1-F06-002",
+      "kind": "positive",
+      "given_when_then": "Given a signed-in Student whose `profileStatus` is `NOT_SUBMITTED`, `PENDING` or `REJECTED`, When any page loads, or any response is 403 `PROFILE_NOT_APPROVED`, Then the interface offers only the profile-status page, change password and sign out. The profile-status page states the status in words. (AC-S1-F02-013-01; DEC BQ-29c) *The profile form itself is a later feature; until then the page links to nothing else.*",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/14-approval-record.md FE-08 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-29c |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F06-002-08",
+      "story_id": "US-S1-F06-002",
+      "kind": "positive",
+      "given_when_then": "Given the sign-in page, Then it shows \"Quên mật khẩu? Liên hệ Ban quản lý ký túc xá để được cấp mật khẩu tạm.\" It offers no reset link. (BR-AUTH-192, 194; 14-approval-record FE-01)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/14-approval-record.md FE-08 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-194 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-192 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F06-003-01",
+      "story_id": "US-S1-F06-003",
+      "kind": "positive",
+      "given_when_then": "Given a signed-in user on the change-password page, When they submit the current password and a new one of 8–64 characters (typed twice), Then the client calls `changePassword`, and on 204 says \"Đã đổi mật khẩu. Các thiết bị khác đã bị đăng xuất.\" and the user stays signed in. (AC-S1-F02-012-01)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/14-approval-record.md FE-08 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-27d |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F06-003-02",
+      "story_id": "US-S1-F06-003",
+      "kind": "negative",
+      "given_when_then": "Given a password change, When the response is 400, Then the field errors from `error.details` are shown and nothing else changes. (AC-S1-F02-012-02, 012-03)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/14-approval-record.md FE-08 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-27d |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F06-003-03",
+      "story_id": "US-S1-F06-003",
+      "kind": "security",
+      "given_when_then": "Given `Me.mustChangePassword` is true, or any response is 403 `PASSWORD_CHANGE_REQUIRED`, Then the client shows only the change-password page and sign out, with a note that a temporary password must be changed first. After a successful change it reloads `Me` and goes to the home. (AC-S1-F02-011-07)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/14-approval-record.md FE-08 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-27d |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F06-004-01",
+      "story_id": "US-S1-F06-004",
+      "kind": "positive",
+      "given_when_then": "Given a signed-in user, Then every page shows the full name (or the email when `fullName` is null), the role names in Vietnamese and a sign-out action, at phone and desktop widths. (US-S1-F02-005)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/14-approval-record.md FE-08 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "# Current working permission matrix"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F06-004-02",
+      "story_id": "US-S1-F06-004",
+      "kind": "security",
+      "given_when_then": "Given a signed-in user, Then the menu shows only entries for pages that this feature or an earlier one delivered and that the access-control matrix allows for one of `Me.roles`. Opening an address the roles do not allow shows the 403 page; an unknown address shows the 404 page. (MATRIX; DEC §4.2)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/14-approval-record.md FE-08 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "# Current working permission matrix"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F06-004-03",
+      "story_id": "US-S1-F06-004",
+      "kind": "positive",
+      "given_when_then": "Given a Student with an approved profile, When the home loads, Then it shows the student ID and full name from `getStudentHome`, the room state `UNASSIGNED` as \"Chưa được xếp phòng\", and, when `adminChangeNotice` is present, a notice that the office changed the profile on that date. (AC-S1-F03-006-01, 006-02, 010-01)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/14-approval-record.md FE-08 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Q-15 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F06-004-04",
+      "story_id": "US-S1-F06-004",
+      "kind": "positive",
+      "given_when_then": "Given a Staff account, When the home loads, Then it greets the user, lists their roles and shows one block for each of their roles that has a block below (AC-S1-F06-004-06 to 004-08), in the order of `Me.roles`. A Finance or Maintenance Staff account with no other role sees the greeting only. The student search box of FE-03 is added with the student search page (OPEN-F06-3). (AC-S1-F02-013-10; 14-approval-record FE-03)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/14-approval-record.md FE-08 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-29a |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F06-004-05",
+      "story_id": "US-S1-F06-004",
+      "kind": "negative",
+      "given_when_then": "Given any page that loads data, When loading, failing or empty, Then it shows a skeleton, an error with \"Thử lại\", or an empty message; the user stays signed in.",
+      "status": "ready",
+      "basis": "TECHNICAL",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/14-approval-record.md FE-08 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.06,"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F06-004-06",
+      "story_id": "US-S1-F06-004",
+      "kind": "positive",
+      "given_when_then": "Given a Housing Manager, When the home loads, Then a block shows the number of PENDING profiles from `listProfilesForReview` (`status=PENDING`, `size=1`, `totalElements`). It links to the review queue once that page exists. No other role makes this call. (AC-S1-F02-013-11; 14-approval-record FE-03)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/14-approval-record.md FE-08 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-29b |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F06-004-07",
+      "story_id": "US-S1-F06-004",
+      "kind": "positive",
+      "given_when_then": "Given a System Administrator, When the home loads, Then a block shows the number of OPEN correction requests from `listCorrectionRequests` (`status=OPEN`, `size=1`, `totalElements`). It links to the request list once that page exists. No other role makes this call. (14-approval-record FE-03; DEC §4.11 P-1)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/14-approval-record.md FE-08 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "# Current working permission matrix"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F06-004-08",
+      "story_id": "US-S1-F06-004",
+      "kind": "positive",
+      "given_when_then": "Given an Accommodation Staff account, When the home loads, Then a block shows the building totals from `readOccupancy` (total beds, reserved, physical, free). When `source` is `SYNTHETIC_DEV_ONLY` the block is labelled \"Dữ liệu mẫu\"; when it is `UNAVAILABLE` the block says the data is not available yet. A `null` measure shows \"—\". (`specs/005-occupancy-read-access/spec.md`, dashboard slice; 14-approval-record FE-03) *Blocked by OPEN-F06-5.*",
+      "status": "blocked",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/14-approval-record.md FE-08 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Q-15 |"
+        }
+      ],
+      "blocked_by": [
+        "OPEN-F06-5"
+      ]
+    },
+    {
+      "id": "AC-S1-F06-005-01",
+      "story_id": "US-S1-F06-005",
+      "kind": "positive",
+      "given_when_then": "Given a signed-in user, When they sign out and `logout` returns 204 or 401, Then the client clears all cached data, replaces the history entry with the sign-in page, and Back shows no protected content. (AC-S1-F02-003-04, 003-09, 003-11)",
+      "status": "ready",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-12",
+        "BR-AUTH-14",
+        "BR-AUTH-23"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/14-approval-record.md FE-08 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-12 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-14 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-23 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F06-005-02",
+      "story_id": "US-S1-F06-005",
+      "kind": "negative",
+      "given_when_then": "Given a sign-out, When `logout` returns 500 or the network fails, Then the client says sign-out did not complete and keeps the user on the page so they can retry. (AC-S1-F02-003-10)",
+      "status": "ready",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-12"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/14-approval-record.md FE-08 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-12 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F06-005-03",
+      "story_id": "US-S1-F06-005",
+      "kind": "positive",
+      "given_when_then": "Given a request that returns 401 `AUTH_REQUIRED`, When it is not itself `refresh`, `login` or `logout`, Then the client calls `refresh` once (shared by all requests waiting at that moment) and, on 204, repeats the request. (AC-S1-F02-003-05; SD-03)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/14-approval-record.md FE-08 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| SD-03 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F06-005-04",
+      "story_id": "US-S1-F06-005",
+      "kind": "negative",
+      "given_when_then": "Given `refresh` returns 401, Then the client clears cached data and opens the sign-in page with \"Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.\" and `returnTo` set to the current path. (AC-S1-F02-003-01, 003-11)",
+      "status": "ready",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-18",
+        "BR-AUTH-19"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/14-approval-record.md FE-08 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-18 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-19 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F06-005-05",
+      "story_id": "US-S1-F06-005",
+      "kind": "security",
+      "given_when_then": "Given a request the user did not trigger (refetch on window focus, polling, the `Me` check on app start), Then it carries `X-Background-Request: true`. (AC-S1-F02-003-02; SD-04)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/14-approval-record.md FE-08 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| SD-04 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F06-005-06",
+      "story_id": "US-S1-F06-005",
+      "kind": "concurrency",
+      "given_when_then": "Given two or more tabs of the app whose access cookie expired at the same time, When they each get 401, Then only one `refresh` runs across all tabs; the other tabs wait for it and repeat their request without refreshing again, and the user stays signed in. A second refresh with the old cookie would revoke the whole session. (ERD1 §11.1 \"Refresh\"; AC-S1-F02-003-05)",
+      "status": "ready",
+      "basis": "TECHNICAL",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/14-approval-record.md FE-08 (\"A\", relayed 2026-11-24)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/design/erd-v1.md",
+          "locator": "The frontend must issue refreshes one at a time (single-flight)"
+        }
+      ]
     }
   ],
   "code_links": [

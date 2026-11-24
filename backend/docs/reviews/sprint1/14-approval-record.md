@@ -6,8 +6,8 @@ exactly as written; the team did not fill in any answer.
 
 **Approver as stated:** PO (no name or date written in the document).
 
-**Not answered:** FE-08 (approval of S1-F06 and its ACs). The S1-F06 ACs stay `draft` until it is
-answered.
+**FE-08** was asked separately after the spec was revised for FE-01 to FE-07, and answered "A"
+(relayed by the user on 2026-11-24; text below). It approves S1-F06 and its 30 ACs.
 
 ## Effect
 
@@ -19,6 +19,7 @@ answered.
 | FE-04 | "A" | The backend adds list and detail reads for buildings, room types and rooms in Sprint 1, with the read grants of DEC §4.2. Backend work; not part of S1-F06. |
 | FE-05 | "…Được thì B, không thì A" | **OPEN.** Backend and frontend check whether Vietnamese and English can both be supported; if yes B, otherwise A. Until then the interface is Vietnamese and every text lives in one message file. |
 | FE-06 | "A" | No consent step in Sprint 1. Before any real deployment, registration gets a consent checkbox with wording from the PO. |
+| FE-08 | "A" (relayed as "PO chọn A") | S1-F06 and its 30 ACs approved; AC-S1-F06-004-08 stays `blocked` by OPEN-F06-5. |
 | FE-07 | "A" | Constitution 2.1.0 approved, including the Workflow change: contributors open pull requests; the owner reviews, approves and merges. |
 
 ---
@@ -117,3 +118,12 @@ A. Duyệt
 B. Cần sửa (ghi ý kiến)
 
 Trả lời:A
+
+FE-08. Tính năng FE đầu tiên S1-F06 (5 story, 30 AC)
+
+Em đã sửa spec theo câu trả lời FE-01 đến FE-07: thêm dòng hướng dẫn quên mật khẩu ở trang đăng nhập, không báo trước khi hết phiên, và trang đầu tiên của nhân viên có khối riêng theo vai trò. Không có quy tắc nghiệp vụ mới; mỗi AC dẫn về AC backend đã duyệt. Chi tiết ở specs/006-frontend-auth-shell/spec.md trên nhánh docs/fe-s1-f06-approval.
+
+A. Duyệt S1-F06 và cả 30 AC
+B. Cần sửa (ghi mã AC và ý kiến)
+
+Trả lời: A

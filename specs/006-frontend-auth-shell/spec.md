@@ -1,12 +1,11 @@
 # Feature Specification: S1-F06 Frontend sign-in, account gates and app shell
 
-**Feature Branch**: `feat/fe-s1-auth-shell`
+**Feature Branch**: `feat/fe-s1-auth-shell` (spec), `docs/fe-s1-f06-approval` (approval)
 
 **Created**: 2026-11-23
 
-**Status**: Draft, revised 2026-11-24 after the PO answers FE-01 to FE-07
-(`backend/docs/reviews/sprint1/14-approval-record.md`). All ACs are `draft` until the PO answers
-FE-08. The feature ID `S1-F06` is not in `docs/traceability/registry.json` yet.
+**Status**: Approved 2026-11-24 (`backend/docs/reviews/sprint1/14-approval-record.md` FE-08).
+29 ACs are `ready`; AC-S1-F06-004-08 is `blocked` by OPEN-F06-5.
 
 **Input**: "Start the Sprint 1 frontend: register, sign in, sign out, change password, session
 expiry and the role-based home, using the agreed identity API."
@@ -311,7 +310,7 @@ with the old cookie would revoke the whole session. (ERD1 §11.1 "Refresh"; AC-S
 
 | ID | Item | Effect |
 | --- | --- | --- |
-| OPEN-F06-1 | Feature ID S1-F06 and these US/AC IDs need PO approval (FE-08) and a registry entry. | G3, G4 |
+| OPEN-F06-1 | Closed 2026-11-24: FE-08 approved; S1-F06 added to the registry. | — |
 | OPEN-F06-2 | `trace.py` does not read frontend tests (Principle X). | G8 NOT TESTED |
 | OPEN-F06-3 | The profile form, review queue, correction-request list and student search page are later features; until then the profile-status page has no actions and the staff blocks have no links or search box. | AC-S1-F06-002-07, 004-04, 004-06, 004-07 |
 | OPEN-F06-4 | Closed 2026-11-24 by FE-03: staff home blocks use existing operations. | — |

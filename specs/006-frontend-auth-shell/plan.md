@@ -31,13 +31,13 @@ from the team's earlier prototype (DMHUST_FE); its Google sign-in and room card 
 | VI HTTP and contracts | PASS. Only `AGREED` operations; envelope and error codes as agreed. |
 | VII Quality | PASS planned. Tests first per story. Independent review at PR. |
 | VIII Scope | PASS. Out-of-scope screens listed in the spec. |
-| IX Traceability | PARTIAL. Test names carry AC IDs; registry entry waits on OPEN-F06-1. |
+| IX Traceability | PARTIAL. S1-F06 is in the registry; test names carry AC IDs; G8 waits on OPEN-F06-2. |
 | X Frontend | PASS planned. Constitution 2.1.0 approved (14-approval-record FE-07). |
 | G1 | PASS (existing inventory). |
 | G2, G6 | N/A. |
-| G3 | BLOCKED until S1-F06 is in the registry. |
-| G4 | BLOCKED until the PO answers FE-08. |
-| G5 | This plan, `tasks.md`, `checklists/requirements.md`; analyze report T007. |
+| G3 | PASS. `trace.py validate --strict` passes with S1-F06 (2026-11-24). |
+| G4 | PASS. 29 ACs `ready`, AC-S1-F06-004-08 `blocked` (14-approval-record FE-08). |
+| G5 | This plan, `tasks.md`, `checklists/requirements.md`; [analysis.md](./analysis.md). |
 | G7 | `npm ci`, lint, build, `test:ci` in `frontend-ci`. |
 | G8 | NOT TESTED (OPEN-F06-2). |
 | G9 | Owner review at PR. |
@@ -77,9 +77,10 @@ frontend/src/
   api/          client.ts, errors.ts, csrf.ts, types.ts (Me, StudentHome, envelopes)
   app/          App.tsx, routes.tsx, queryClient.ts
   features/
-    auth/       AuthProvider, guards, permissions, returnTo, messages,
+    auth/       AuthProvider, guards, permissions, returnTo,
                 LoginPage, RegisterPage, ChangePasswordPage, ProfileStatusPage
-    home/       StudentHomePage, StaffHomePage, api.ts
+    home/       StudentHomePage, StaffHomePage, staff blocks, api.ts
+  shared/       messages.ts (every visible text)
   shared/ui/    AppShell, NavList, MobileNav, UserMenu, Brand, Field, TextInput,
                 LoadingState, ErrorState, StatusPage, ForbiddenPage, NotFoundPage
   mocks/        handlers.ts (contract-exact), fixtures.ts, state.ts, browser.ts, server.ts
