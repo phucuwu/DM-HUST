@@ -85,6 +85,7 @@ function RequestForm() {
       await queryClient.invalidateQueries({ queryKey: ownRequestsKey })
     } catch (cause) {
       if (isApiError(cause) && cause.code === ErrorCode.CORRECTION_REQUEST_ALREADY_OPEN) {
+        setNotice(pages.correction.openExists)
         await queryClient.invalidateQueries({ queryKey: ownRequestsKey })
       } else if (isApiError(cause) && cause.code === ErrorCode.VALIDATION_FAILED) {
         setErrors(serverFieldErrors(cause.details, {}))
