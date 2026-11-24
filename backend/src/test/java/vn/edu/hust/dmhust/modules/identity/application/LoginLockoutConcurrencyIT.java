@@ -20,8 +20,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import vn.edu.hust.dmhust.modules.identity.infrastructure.web.IdentityErrorCode;
-import vn.edu.hust.dmhust.modules.identity.infrastructure.web.IdentityException;
+import vn.edu.hust.dmhust.modules.identity.application.auth.command.SignInHandler;
+import vn.edu.hust.dmhust.modules.identity.application.error.IdentityErrorCode;
+import vn.edu.hust.dmhust.modules.identity.application.error.IdentityException;
 import vn.edu.hust.dmhust.support.IdentityFixtures;
 import vn.edu.hust.dmhust.support.MutableClock;
 import vn.edu.hust.dmhust.support.MutableClockConfig;
@@ -39,7 +40,7 @@ class LoginLockoutConcurrencyIT extends PostgresIT {
   private static final int ATTEMPTS = 10;
   private static final int RUNS = 20;
 
-  @Autowired SignIn signIn;
+  @Autowired SignInHandler signIn;
   @Autowired JdbcTemplate jdbc;
   @Autowired MutableClock clock;
 

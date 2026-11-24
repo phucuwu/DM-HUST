@@ -1,7 +1,6 @@
 /**
- * Business modules. Each module has {@code api}, {@code application}, {@code domain} and {@code
- * infrastructure} packages and reaches another module only through that module's {@code api}
- * (Constitution Principle IV). No module exists yet; S1-F02 adds {@code identity} and {@code
- * student}.
+ * Business modules expose HTTP through {@code api} and publish Java interfaces through {@code
+ * contract}. Application handlers depend on domain repository contracts; infrastructure implements
+ * those contracts. Modules use other modules only through their published contracts.
  */
 package vn.edu.hust.dmhust.modules;

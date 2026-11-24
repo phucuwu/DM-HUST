@@ -10,10 +10,12 @@ import java.util.UUID;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.access.AccessDeniedException;
-import vn.edu.hust.dmhust.modules.identity.api.*;
+import vn.edu.hust.dmhust.modules.identity.contract.*;
 import vn.edu.hust.dmhust.modules.identity.domain.Classification;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 import vn.edu.hust.dmhust.modules.occupancy.application.*;
+import vn.edu.hust.dmhust.modules.occupancy.application.history.query.ReadRoomHistoryHandler;
+import vn.edu.hust.dmhust.modules.occupancy.domain.repository.read.*;
 
 class RoomHistoryAccessTest {
   @Test
@@ -34,7 +36,7 @@ class RoomHistoryAccessTest {
             Set.of(RoleCode.HOUSING_MANAGER),
             false);
     var reader =
-        new ReadRoomHistory(
+        new ReadRoomHistoryHandler(
             new DashboardAccess(permissions, () -> Optional.of(account)), Optional.empty());
     assertThatThrownBy(() -> reader.rents(null)).isInstanceOf(AccessDeniedException.class);
     assertThat(reader.capacities(null).source()).isEqualTo("UNAVAILABLE");

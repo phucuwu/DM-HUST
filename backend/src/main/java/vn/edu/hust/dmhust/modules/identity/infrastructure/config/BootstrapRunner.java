@@ -4,7 +4,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
-import vn.edu.hust.dmhust.modules.identity.application.BootstrapAdministrator;
+import vn.edu.hust.dmhust.modules.identity.application.bootstrap.command.BootstrapAdministratorHandler;
 
 /**
  * Runs the administrator bootstrap once per start-up, from the start-up environment only
@@ -15,16 +15,16 @@ import vn.edu.hust.dmhust.modules.identity.application.BootstrapAdministrator;
 @Component
 public class BootstrapRunner implements ApplicationRunner {
 
-  private final BootstrapAdministrator bootstrap;
-  private final BootstrapAdministrator.Settings settings;
+  private final BootstrapAdministratorHandler bootstrap;
+  private final BootstrapAdministratorHandler.Settings settings;
 
   public BootstrapRunner(
-      BootstrapAdministrator bootstrap,
+      BootstrapAdministratorHandler bootstrap,
       @Value("${DMS_BOOTSTRAP_ADMIN_EMAIL:#{null}}") String email,
       @Value("${DMS_BOOTSTRAP_ADMIN_PASSWORD:#{null}}") String password,
       @Value("${DMS_BOOTSTRAP_ADMIN_FULL_NAME:#{null}}") String fullName) {
     this.bootstrap = bootstrap;
-    this.settings = new BootstrapAdministrator.Settings(email, password, fullName);
+    this.settings = new BootstrapAdministratorHandler.Settings(email, password, fullName);
   }
 
   @Override

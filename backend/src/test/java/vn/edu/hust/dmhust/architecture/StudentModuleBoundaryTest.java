@@ -16,8 +16,8 @@ import org.junit.jupiter.api.Test;
 
 /**
  * S1-F03 T007: inside the application, the student module depends only on itself, on {@code
- * ..modules.identity.api..} and on {@code ..platform..} (Constitution IV; research R2). The rule
- * runs on the production classes and must reject the deliberately wrong fixture in {@code
+ * ..modules.identity.contract..} and on {@code ..platform..} (Constitution IV; research R2). The
+ * rule runs on the production classes and must reject the deliberately wrong fixture in {@code
  * vn.edu.hust.boundaryfixture.modules.student}.
  */
 class StudentModuleBoundaryTest {
@@ -48,14 +48,16 @@ class StudentModuleBoundaryTest {
                     not(
                         resideInAnyPackage(
                             root + ".modules.student..",
-                            root + ".modules.identity.api..",
+                            root + ".modules.identity.contract..",
                             root + ".platform.."))))
-        .as("student depends only on student, identity.api and platform");
+        .as("student depends only on student, identity.contract and platform");
   }
 
   @Test
   void theScanSeesTheStudentModuleAndTheFixture() {
-    assertThat(production.contain(PRODUCTION + ".modules.student.application.CorrectProfile"))
+    assertThat(
+            production.contain(
+                PRODUCTION + ".modules.student.application.profile.command.CorrectProfileHandler"))
         .isTrue();
     assertThat(fixtures.contain(FIXTURE + ".modules.student.application.UsesOtherModule")).isTrue();
   }

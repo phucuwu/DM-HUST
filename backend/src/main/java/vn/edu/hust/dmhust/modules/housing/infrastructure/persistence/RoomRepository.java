@@ -7,9 +7,12 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 import org.springframework.data.repository.query.Param;
+import vn.edu.hust.dmhust.modules.housing.domain.entity.RoomEntity;
 
 /** Rooms. No delete method: rooms are never deleted (BR-RM-13). */
-public interface RoomRepository extends Repository<RoomEntity, UUID> {
+public interface RoomRepository
+    extends vn.edu.hust.dmhust.modules.housing.domain.repository.write.RoomWriteRepository,
+        Repository<RoomEntity, UUID> {
 
   Optional<RoomEntity> findById(UUID id);
 

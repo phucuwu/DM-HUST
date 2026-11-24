@@ -26,12 +26,12 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
-import vn.edu.hust.dmhust.modules.identity.application.BootstrapAdministrator;
-import vn.edu.hust.dmhust.modules.identity.application.SignIn;
+import vn.edu.hust.dmhust.modules.identity.application.auth.command.SignInHandler;
+import vn.edu.hust.dmhust.modules.identity.application.bootstrap.command.BootstrapAdministratorHandler;
+import vn.edu.hust.dmhust.modules.identity.application.error.IdentityException;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.AuthCookies;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.DmsJwtCodec;
-import vn.edu.hust.dmhust.modules.identity.infrastructure.web.IdentityException;
 import vn.edu.hust.dmhust.support.IdentityFixtures;
 import vn.edu.hust.dmhust.support.PostgresIT;
 import vn.edu.hust.dmhust.support.TestSessions;
@@ -62,9 +62,9 @@ class SecretLeakIT extends PostgresIT {
   @Autowired MockMvc mvc;
   @Autowired JdbcTemplate jdbc;
   @Autowired ObjectMapper json;
-  @Autowired SignIn signIn;
+  @Autowired SignInHandler signIn;
   @Autowired DmsJwtCodec codec;
-  @Autowired BootstrapAdministrator bootstrap;
+  @Autowired BootstrapAdministratorHandler bootstrap;
 
   private final List<String> bodies = new ArrayList<>();
   private final List<String> secrets = new ArrayList<>();
@@ -156,9 +156,10 @@ class SecretLeakIT extends PostgresIT {
 
     // Bootstrap with a weak and then a valid sentinel password (logged paths).
     bootstrap.run(
-        new BootstrapAdministrator.Settings(IdentityFixtures.email("leak-boot"), "short", "Admin"));
+        new BootstrapAdministratorHandler.Settings(
+            IdentityFixtures.email("leak-boot"), "short", "Admin"));
     bootstrap.run(
-        new BootstrapAdministrator.Settings(
+        new BootstrapAdministratorHandler.Settings(
             IdentityFixtures.email("leak-boot"), BOOTSTRAP_PASSWORD, "Admin"));
 
     for (Cookie token : List.of(access, refresh, access2, refresh2, access3)) {

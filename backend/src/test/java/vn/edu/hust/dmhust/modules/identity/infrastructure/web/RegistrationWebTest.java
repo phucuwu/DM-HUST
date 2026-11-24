@@ -26,16 +26,18 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
-import vn.edu.hust.dmhust.modules.identity.application.DescribeAccount;
-import vn.edu.hust.dmhust.modules.identity.application.IdentityAuditEvents;
-import vn.edu.hust.dmhust.modules.identity.application.Logout;
-import vn.edu.hust.dmhust.modules.identity.application.RefreshCredential;
-import vn.edu.hust.dmhust.modules.identity.application.RegisterStudent;
-import vn.edu.hust.dmhust.modules.identity.application.SessionGuard;
-import vn.edu.hust.dmhust.modules.identity.application.SignIn;
-import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.AccountRoleRepository;
-import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.UserAccountEntity;
-import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.UserAccountRepository;
+import vn.edu.hust.dmhust.modules.identity.api.AuthController;
+import vn.edu.hust.dmhust.modules.identity.application.account.query.DescribeAccount;
+import vn.edu.hust.dmhust.modules.identity.application.audit.IdentityAuditEvents;
+import vn.edu.hust.dmhust.modules.identity.application.auth.SessionGuard;
+import vn.edu.hust.dmhust.modules.identity.application.auth.command.LogoutHandler;
+import vn.edu.hust.dmhust.modules.identity.application.auth.command.RefreshCredentialHandler;
+import vn.edu.hust.dmhust.modules.identity.application.auth.command.RegisterStudentHandler;
+import vn.edu.hust.dmhust.modules.identity.application.auth.command.SignInHandler;
+import vn.edu.hust.dmhust.modules.identity.domain.entity.UserAccountEntity;
+import vn.edu.hust.dmhust.modules.identity.domain.repository.write.AccountWriteRepository;
+import vn.edu.hust.dmhust.modules.identity.domain.repository.write.DuplicateAccountEmailException;
+import vn.edu.hust.dmhust.modules.identity.domain.repository.write.RoleWriteRepository;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.AuthCookies;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.IdentitySecurityConfig;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.PasswordHashingConfig;
@@ -66,25 +68,25 @@ import vn.edu.hust.dmhust.support.TestKeys;
   AuthCookies.class,
   SecurityContextIdentityQueries.class,
   IdentityAuditEvents.class,
-  RegisterStudent.class
+  RegisterStudentHandler.class
 })
 class RegistrationWebTest {
 
   @Autowired MockMvc mvc;
   @Autowired ObjectMapper json;
 
-  @MockitoBean UserAccountRepository accounts;
-  @MockitoBean AccountRoleRepository roles;
+  @MockitoBean AccountWriteRepository accounts;
+  @MockitoBean RoleWriteRepository roles;
   @MockitoBean AuditRecorder audit;
   @MockitoBean SessionGuard sessions;
-  @MockitoBean Logout logout;
-  @MockitoBean RefreshCredential refreshCredential;
-  @MockitoBean SignIn signIn;
+  @MockitoBean LogoutHandler logout;
+  @MockitoBean RefreshCredentialHandler refreshCredential;
+  @MockitoBean SignInHandler signIn;
   @MockitoBean DescribeAccount describe;
 
   @BeforeEach
   void saveReturnsItsArgument() {
-    when(accounts.saveAndFlush(any())).thenAnswer(call -> call.getArgument(0));
+    when(accounts.register(any())).thenAnswer(call -> call.getArgument(0));
   }
 
   @Test
@@ -182,14 +184,15 @@ class RegistrationWebTest {
   @Test
   @Tag("AC-S1-F02-010-08")
   void anEmailAlreadyInUseIsAConflictThatSaysSo() throws Exception {
-    when(accounts.saveAndFlush(any(UserAccountEntity.class)))
+    when(accounts.register(any(UserAccountEntity.class)))
         .thenThrow(
-            new DataIntegrityViolationException(
-                "duplicate",
-                new ConstraintViolationException(
+            new DuplicateAccountEmailException(
+                new DataIntegrityViolationException(
                     "duplicate",
-                    new SQLException("duplicate key", "23505"),
-                    "ux_user_account_login_email")));
+                    new ConstraintViolationException(
+                        "duplicate",
+                        new SQLException("duplicate key", "23505"),
+                        "ux_user_account_login_email"))));
 
     MockHttpServletResponse response =
         mvc.perform(register(body("taken@example.com", "a long passphrase")))

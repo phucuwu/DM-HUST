@@ -13,9 +13,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.core.context.SecurityContextHolder;
-import vn.edu.hust.dmhust.modules.identity.api.CurrentAccount;
-import vn.edu.hust.dmhust.modules.identity.api.StudentAccessGate;
-import vn.edu.hust.dmhust.modules.identity.api.StudentAccessGate.ProfileGateState;
+import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
+import vn.edu.hust.dmhust.modules.identity.contract.StudentAccessGate;
+import vn.edu.hust.dmhust.modules.identity.contract.StudentAccessGate.ProfileGateState;
 import vn.edu.hust.dmhust.modules.identity.domain.Classification;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 

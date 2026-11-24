@@ -19,10 +19,13 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.MockMvc;
+import vn.edu.hust.dmhust.modules.identity.application.audit.IdentityAuditEvents;
+import vn.edu.hust.dmhust.modules.identity.application.auth.command.SignInHandler;
+import vn.edu.hust.dmhust.modules.identity.application.bootstrap.command.SeedStaffAccountsHandler;
+import vn.edu.hust.dmhust.modules.identity.application.error.IdentityException;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.AuthCookies;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.DmsJwtCodec;
-import vn.edu.hust.dmhust.modules.identity.infrastructure.web.IdentityException;
 import vn.edu.hust.dmhust.support.AppRunner;
 import vn.edu.hust.dmhust.support.IdentityFixtures;
 import vn.edu.hust.dmhust.support.PostgresIT;
@@ -40,9 +43,9 @@ class IdentityAuditIT extends PostgresIT {
   @Autowired MockMvc mvc;
   @Autowired JdbcTemplate jdbc;
   @Autowired ObjectMapper json;
-  @Autowired SignIn signIn;
+  @Autowired SignInHandler signIn;
   @Autowired DmsJwtCodec codec;
-  @Autowired SeedStaffAccounts seeder;
+  @Autowired SeedStaffAccountsHandler seeder;
 
   @Test
   @Tag("AC-S1-F02-009-01")
@@ -138,7 +141,7 @@ class IdentityAuditIT extends PostgresIT {
     // SESSIONS_REVOKED by SYSTEM (refresh-token reuse)
     String reuseEmail = IdentityFixtures.email("audit-reuse");
     UUID reuseAccount = new IdentityFixtures(jdbc).student(reuseEmail, TestSessions.PASSWORD);
-    SignIn.SignedIn session = signIn.signIn(reuseEmail, TestSessions.PASSWORD);
+    SignInHandler.SignedIn session = signIn.signIn(reuseEmail, TestSessions.PASSWORD);
     refresh(session.refreshToken());
     refresh(session.refreshToken());
     assertOne(IdentityAuditEvents.SESSIONS_REVOKED, reuseAccount, "SYSTEM", null, "SUCCESS");
@@ -147,7 +150,7 @@ class IdentityAuditIT extends PostgresIT {
     String seeded = IdentityFixtures.email("audit-seed");
     seeder.seed(
         List.of(
-            new SeedStaffAccounts.Seed(
+            new SeedStaffAccountsHandler.Seed(
                 "DMS_SEED_HOUSING_MANAGER",
                 RoleCode.HOUSING_MANAGER,
                 seeded,

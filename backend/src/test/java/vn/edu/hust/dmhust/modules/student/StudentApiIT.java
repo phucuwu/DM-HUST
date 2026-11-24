@@ -11,7 +11,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.MockMvc;
-import vn.edu.hust.dmhust.modules.identity.application.SignIn;
+import vn.edu.hust.dmhust.modules.identity.application.auth.command.SignInHandler;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.DmsJwtCodec;
 import vn.edu.hust.dmhust.support.PostgresIT;
 import vn.edu.hust.dmhust.support.TestSessions.Session;
@@ -23,7 +23,7 @@ public abstract class StudentApiIT extends PostgresIT {
   @Autowired protected MockMvc mvc;
   @Autowired protected ObjectMapper json;
   @Autowired protected JdbcTemplate jdbc;
-  @Autowired protected SignIn signIn;
+  @Autowired protected SignInHandler signIn;
   @Autowired protected DmsJwtCodec codec;
 
   protected StudentFixtures fx;

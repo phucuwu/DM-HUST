@@ -17,11 +17,11 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.jdbc.core.JdbcTemplate;
-import vn.edu.hust.dmhust.modules.identity.api.AccountLifecycle;
+import vn.edu.hust.dmhust.modules.identity.application.error.IdentityErrorCode;
+import vn.edu.hust.dmhust.modules.identity.application.error.IdentityException;
+import vn.edu.hust.dmhust.modules.identity.contract.AccountLifecycle;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.IdentityStatements;
-import vn.edu.hust.dmhust.modules.identity.infrastructure.web.IdentityErrorCode;
-import vn.edu.hust.dmhust.modules.identity.infrastructure.web.IdentityException;
 import vn.edu.hust.dmhust.support.AppRunner;
 import vn.edu.hust.dmhust.support.IdentityFixtures;
 import vn.edu.hust.dmhust.support.SharedPostgres;
@@ -67,7 +67,10 @@ class LastAdministratorIT {
       IdentityException refused =
           catchThrowableOfType(IdentityException.class, () -> lifecycle.deactivate(actor, admin));
       assertThat(refused.code()).isEqualTo(IdentityErrorCode.LAST_ADMINISTRATOR);
-      assertThat(refused.code().status().value()).isEqualTo(409);
+      assertThat(
+              vn.edu.hust.dmhust.modules.identity.api.IdentityHttpErrors.status(refused.code())
+                  .value())
+          .isEqualTo(409);
     }
     assertThat(
             jdbc.queryForObject(

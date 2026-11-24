@@ -11,7 +11,8 @@ import org.springframework.http.MediaType;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
-import vn.edu.hust.dmhust.modules.identity.infrastructure.web.IdentityErrorCode;
+import vn.edu.hust.dmhust.modules.identity.api.IdentityHttpErrors;
+import vn.edu.hust.dmhust.modules.identity.application.error.IdentityErrorCode;
 import vn.edu.hust.dmhust.platform.web.ApiErrorResponse;
 
 /**
@@ -51,7 +52,7 @@ public final class ForcedPasswordChangeFilter extends OncePerRequestFilter {
         && !ALLOWED.contains(request.getMethod() + " " + path(request))
         && !publicOperations.contains(request.getMethod() + " " + path(request))) {
       IdentityErrorCode code = IdentityErrorCode.PASSWORD_CHANGE_REQUIRED;
-      response.setStatus(code.status().value());
+      response.setStatus(IdentityHttpErrors.status(code).value());
       response.setContentType(MediaType.APPLICATION_JSON_VALUE);
       response.setCharacterEncoding("UTF-8");
       mapper.writeValue(

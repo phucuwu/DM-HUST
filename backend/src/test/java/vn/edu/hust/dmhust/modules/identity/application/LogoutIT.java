@@ -22,13 +22,14 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
+import vn.edu.hust.dmhust.modules.identity.application.auth.command.SignInHandler;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.IdentityStatements;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.AuthCookies;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.DmsJwtCodec;
 import vn.edu.hust.dmhust.support.IdentityFixtures;
 import vn.edu.hust.dmhust.support.PostgresIT;
 
-/** Logout ends the current session only, at once, and never falsely (US-S1-F02-003). */
+/** LogoutHandler ends the current session only, at once, and never falsely (US-S1-F02-003). */
 @AutoConfigureMockMvc
 class LogoutIT extends PostgresIT {
 
@@ -36,7 +37,7 @@ class LogoutIT extends PostgresIT {
 
   @Autowired MockMvc mvc;
   @Autowired JdbcTemplate jdbc;
-  @Autowired SignIn signIn;
+  @Autowired SignInHandler signIn;
   @Autowired DmsJwtCodec codec;
   @MockitoSpyBean IdentityStatements statements;
 
@@ -51,8 +52,8 @@ class LogoutIT extends PostgresIT {
   void loggingOutOfOneSessionEndsItAtOnceAndLeavesTheOtherAndTheAccountAlone() throws Exception {
     String email = IdentityFixtures.email("logout");
     UUID account = new IdentityFixtures(jdbc).student(email, PASSWORD);
-    SignIn.SignedIn a = signIn.signIn(email, PASSWORD);
-    SignIn.SignedIn b = signIn.signIn(email, PASSWORD);
+    SignInHandler.SignedIn a = signIn.signIn(email, PASSWORD);
+    SignInHandler.SignedIn b = signIn.signIn(email, PASSWORD);
     Map<String, Object> accountBefore = row("SELECT * FROM user_account WHERE id = ?", account);
     List<String> rolesBefore = roles(account);
 
@@ -90,7 +91,7 @@ class LogoutIT extends PostgresIT {
   void whenTheRevocationCannotBeRecordedTheLogoutIsNotReportedAsSuccessful() throws Exception {
     String email = IdentityFixtures.email("logout-fail");
     new IdentityFixtures(jdbc).student(email, PASSWORD);
-    SignIn.SignedIn session = signIn.signIn(email, PASSWORD);
+    SignInHandler.SignedIn session = signIn.signIn(email, PASSWORD);
     doThrow(new DataAccessResourceFailureException("database unavailable"))
         .when(statements)
         .revokeSession(any(), any(), any());
@@ -115,8 +116,8 @@ class LogoutIT extends PostgresIT {
   void anExpiredOrRevokedSessionIsUnauthenticatedAndNeverRestored() throws Exception {
     String email = IdentityFixtures.email("logout-dead");
     new IdentityFixtures(jdbc).student(email, PASSWORD);
-    SignIn.SignedIn revoked = signIn.signIn(email, PASSWORD);
-    SignIn.SignedIn idle = signIn.signIn(email, PASSWORD);
+    SignInHandler.SignedIn revoked = signIn.signIn(email, PASSWORD);
+    SignInHandler.SignedIn idle = signIn.signIn(email, PASSWORD);
     assertThat(logout(token(revoked)).getStatus()).isEqualTo(204);
     jdbc.update(
         "UPDATE dms_session SET last_activity_at = now() - interval '31 minutes' WHERE id = ?",
@@ -127,7 +128,7 @@ class LogoutIT extends PostgresIT {
             Timestamp.class,
             idle.sessionId());
 
-    for (SignIn.SignedIn dead : List.of(revoked, idle)) {
+    for (SignInHandler.SignedIn dead : List.of(revoked, idle)) {
       assertThat(logout(token(dead)).getStatus()).isEqualTo(401);
       assertThat(me(token(dead))).isEqualTo(401);
     }
@@ -140,7 +141,7 @@ class LogoutIT extends PostgresIT {
         .isEqualTo(idleSince);
   }
 
-  private String token(SignIn.SignedIn session) {
+  private String token(SignInHandler.SignedIn session) {
     return codec.encode(session.accountId(), session.sessionId());
   }
 

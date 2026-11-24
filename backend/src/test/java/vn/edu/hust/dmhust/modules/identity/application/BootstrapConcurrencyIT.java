@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.jdbc.core.JdbcTemplate;
+import vn.edu.hust.dmhust.modules.identity.application.bootstrap.command.BootstrapAdministratorHandler;
 import vn.edu.hust.dmhust.support.AppRunner;
 import vn.edu.hust.dmhust.support.IdentityFixtures;
 import vn.edu.hust.dmhust.support.SharedPostgres;
@@ -32,24 +33,26 @@ class BootstrapConcurrencyIT {
     ExecutorService pool = Executors.newFixedThreadPool(2);
     try (ConfigurableApplicationContext app =
         AppRunner.start(AppRunner.database(SharedPostgres.freshDatabase()), null)) {
-      BootstrapAdministrator bootstrap = app.getBean(BootstrapAdministrator.class);
+      BootstrapAdministratorHandler bootstrap = app.getBean(BootstrapAdministratorHandler.class);
       JdbcTemplate jdbc = app.getBean(JdbcTemplate.class);
       for (int run = 0; run < RUNS; run++) {
         String first = IdentityFixtures.email("admin-a");
         String second = run % 2 == 0 ? first : IdentityFixtures.email("admin-b");
         CountDownLatch start = new CountDownLatch(1);
-        List<Future<BootstrapAdministrator.Outcome>> outcomes =
+        List<Future<BootstrapAdministratorHandler.Outcome>> outcomes =
             List.of(
                 pool.submit(() -> {
                   start.await();
-                  return bootstrap.run(new BootstrapAdministrator.Settings(first, PASSWORD, "A"));
+                  return bootstrap.run(
+                      new BootstrapAdministratorHandler.Settings(first, PASSWORD, "A"));
                 }),
                 pool.submit(() -> {
                   start.await();
-                  return bootstrap.run(new BootstrapAdministrator.Settings(second, PASSWORD, "B"));
+                  return bootstrap.run(
+                      new BootstrapAdministratorHandler.Settings(second, PASSWORD, "B"));
                 }));
         start.countDown();
-        List<BootstrapAdministrator.Outcome> results =
+        List<BootstrapAdministratorHandler.Outcome> results =
             List.of(
                 outcomes.get(0).get(60, TimeUnit.SECONDS),
                 outcomes.get(1).get(60, TimeUnit.SECONDS));
@@ -57,7 +60,8 @@ class BootstrapConcurrencyIT {
         assertThat(results)
             .as("run %d", run)
             .containsExactlyInAnyOrder(
-                BootstrapAdministrator.Outcome.COMPLETED, BootstrapAdministrator.Outcome.REJECTED);
+                BootstrapAdministratorHandler.Outcome.COMPLETED,
+                BootstrapAdministratorHandler.Outcome.REJECTED);
         assertThat(
                 jdbc.queryForObject(
                     "SELECT count(*) FROM account_role WHERE role_code = 'SYSTEM_ADMINISTRATOR'",

@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.security.core.context.SecurityContextHolder;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 import vn.edu.hust.dmhust.modules.occupancy.application.*;
+import vn.edu.hust.dmhust.modules.occupancy.domain.repository.read.*;
 
 class StaffReadScopeIT {
   @AfterEach

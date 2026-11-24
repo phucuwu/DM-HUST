@@ -13,6 +13,8 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 import vn.edu.hust.dmhust.modules.identity.domain.LockoutPolicy;
 import vn.edu.hust.dmhust.modules.identity.domain.SessionRules;
+import vn.edu.hust.dmhust.modules.identity.domain.repository.write.AccountSecurityRepository;
+import vn.edu.hust.dmhust.modules.identity.domain.repository.write.SessionWriteRepository;
 
 /**
  * The conditional single-statement updates of identity (ERD v1 §11; research B4, B11, SD-03,
@@ -22,7 +24,7 @@ import vn.edu.hust.dmhust.modules.identity.domain.SessionRules;
 // TRACE: US-S1-F02-011 AC-S1-F02-011-04 AC-S1-F02-011-05
 // TRACE: US-S1-F02-003 AC-S1-F02-003-01 AC-S1-F02-003-02 AC-S1-F02-003-09
 @Repository
-public class IdentityStatements {
+public class IdentityStatements implements AccountSecurityRepository, SessionWriteRepository {
 
   /**
    * Research B4, corrected 2026-11-21: the first failure after an expired lock starts a new count
@@ -102,7 +104,6 @@ public class IdentityStatements {
       """;
 
   /** What the per-request check learns about the session's account. */
-  public record SessionAccount(String classification, boolean mustChangePassword) {}
 
   /** Never a real session id: lets {@link #revokeSessions} share the "except" statement. */
   private static final UUID NO_SESSION = new UUID(0, 0);
@@ -247,8 +248,6 @@ public class IdentityStatements {
   }
 
   /** The session and account a refresh token was issued for. */
-  public record RefreshOwner(UUID sessionId, UUID accountId) {}
-
   public Optional<RefreshOwner> refreshOwner(String tokenHash) {
     return jdbc
         .query(
@@ -263,8 +262,6 @@ public class IdentityStatements {
   }
 
   /** What a sign-in re-reads under a share lock before it opens a session. */
-  public record SignInAccount(
-      boolean active, Instant lockedUntil, int roleCount, String passwordHash) {}
 
   /**
    * Re-reads the account {@code FOR SHARE} inside the sign-in transaction (FND-37): a concurrent

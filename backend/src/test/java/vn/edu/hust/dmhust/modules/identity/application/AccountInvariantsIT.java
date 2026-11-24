@@ -11,11 +11,12 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
+import vn.edu.hust.dmhust.modules.identity.application.bootstrap.command.BootstrapAdministratorHandler;
 import vn.edu.hust.dmhust.modules.identity.domain.AccountRules;
 import vn.edu.hust.dmhust.modules.identity.domain.Classification;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
-import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.AccountRoleEntity;
-import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.AccountRoleRepository;
+import vn.edu.hust.dmhust.modules.identity.domain.entity.AccountRoleEntity;
+import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.write.AccountRoleJpaRepository;
 import vn.edu.hust.dmhust.support.IdentityFixtures;
 import vn.edu.hust.dmhust.support.PostgresIT;
 
@@ -26,8 +27,8 @@ import vn.edu.hust.dmhust.support.PostgresIT;
 class AccountInvariantsIT extends PostgresIT {
 
   @Autowired JdbcTemplate jdbc;
-  @Autowired AccountRoleRepository roles;
-  @Autowired BootstrapAdministrator bootstrap;
+  @Autowired AccountRoleJpaRepository roles;
+  @Autowired BootstrapAdministratorHandler bootstrap;
 
   @Test
   @Tag("AC-S1-F02-006-01")
@@ -129,12 +130,12 @@ class AccountInvariantsIT extends PostgresIT {
     new IdentityFixtures(jdbc).deactivate(inactive);
     Long accounts = jdbc.queryForObject("SELECT count(*) FROM user_account", Long.class);
 
-    BootstrapAdministrator.Outcome outcome =
+    BootstrapAdministratorHandler.Outcome outcome =
         bootstrap.run(
-            new BootstrapAdministrator.Settings(
+            new BootstrapAdministratorHandler.Settings(
                 "  " + email.toUpperCase() + " ", "Initial admin passphrase 2026", "Admin"));
 
-    assertThat(outcome).isEqualTo(BootstrapAdministrator.Outcome.REJECTED);
+    assertThat(outcome).isEqualTo(BootstrapAdministratorHandler.Outcome.REJECTED);
     assertThat(jdbc.queryForObject("SELECT count(*) FROM user_account", Long.class))
         .isEqualTo(accounts);
     assertThat(roleCodes(inactive)).containsExactly("STUDENT");

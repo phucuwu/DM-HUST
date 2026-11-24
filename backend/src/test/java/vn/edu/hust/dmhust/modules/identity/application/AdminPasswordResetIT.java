@@ -17,6 +17,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.MockMvc;
+import vn.edu.hust.dmhust.modules.identity.application.auth.command.SignInHandler;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.DmsJwtCodec;
 import vn.edu.hust.dmhust.support.IdentityFixtures;
@@ -31,7 +32,7 @@ class AdminPasswordResetIT extends PostgresIT {
   @Autowired MockMvc mvc;
   @Autowired JdbcTemplate jdbc;
   @Autowired ObjectMapper json;
-  @Autowired SignIn signIn;
+  @Autowired SignInHandler signIn;
   @Autowired DmsJwtCodec codec;
 
   private TestSessions sessions;
@@ -47,8 +48,8 @@ class AdminPasswordResetIT extends PostgresIT {
     Session admin = sessions.staff("admin", RoleCode.SYSTEM_ADMINISTRATOR);
     String email = IdentityFixtures.email("reset-target");
     UUID target = new IdentityFixtures(jdbc).student(email, TestSessions.PASSWORD);
-    SignIn.SignedIn first = signIn.signIn(email, TestSessions.PASSWORD);
-    SignIn.SignedIn second = signIn.signIn(email, TestSessions.PASSWORD);
+    SignInHandler.SignedIn first = signIn.signIn(email, TestSessions.PASSWORD);
+    SignInHandler.SignedIn second = signIn.signIn(email, TestSessions.PASSWORD);
 
     MockHttpServletResponse response = reset(admin, target);
 
@@ -57,7 +58,7 @@ class AdminPasswordResetIT extends PostgresIT {
     String temporary =
         json.readTree(response.getContentAsString()).get("data").get("temporaryPassword").asText();
     assertThat(temporary).hasSize(16).doesNotContainAnyWhitespaces().matches("[^0O1lI]+");
-    for (SignIn.SignedIn old : List.of(first, second)) {
+    for (SignInHandler.SignedIn old : List.of(first, second)) {
       assertThat(
               mvc.perform(
                       get("/api/me")
@@ -69,7 +70,7 @@ class AdminPasswordResetIT extends PostgresIT {
                   .getStatus())
           .isEqualTo(401);
     }
-    SignIn.SignedIn next = signIn.signIn(email, temporary);
+    SignInHandler.SignedIn next = signIn.signIn(email, temporary);
     assertThat(
             mvc.perform(
                     get("/api/me")

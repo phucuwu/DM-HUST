@@ -19,7 +19,9 @@ import vn.edu.hust.dmhust.modules.student.domain.AccentFolding;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileInput;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileStatus;
 import vn.edu.hust.dmhust.modules.student.domain.StudentSearchCriteria;
-import vn.edu.hust.dmhust.modules.student.infrastructure.persistence.StudentStatements.ProfileRow;
+import vn.edu.hust.dmhust.modules.student.domain.repository.read.DirectoryRow;
+import vn.edu.hust.dmhust.modules.student.domain.repository.read.ProfileRow;
+import vn.edu.hust.dmhust.modules.student.domain.repository.read.StudentDirectoryReadRepository;
 
 /**
  * Staff reads of students: one account, and the search (research R2, R6). Both join {@code student}
@@ -30,12 +32,7 @@ import vn.edu.hust.dmhust.modules.student.infrastructure.persistence.StudentStat
 // TRACE: US-S1-F03-003 AC-S1-F03-003-01 AC-S1-F03-003-04 AC-S1-F03-003-05 AC-S1-F03-003-07
 // TRACE: US-S1-F03-005 AC-S1-F03-005-03 AC-S1-F03-005-05
 @Repository
-public class StudentDirectoryStatements {
-
-  /**
-   * A Student account with its email, state and profile; {@code profile} is null until submitted.
-   */
-  public record DirectoryRow(UUID accountId, String email, boolean active, ProfileRow profile) {}
+public class StudentDirectoryStatements implements StudentDirectoryReadRepository {
 
   private static final String SELECT =
       "SELECT d.account_id, d.login_email, d.is_active, s.student_id, s.full_name, s.phone,"

@@ -22,15 +22,15 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
-import vn.edu.hust.dmhust.modules.identity.application.ChangePassword;
-import vn.edu.hust.dmhust.modules.identity.application.DescribeAccount;
-import vn.edu.hust.dmhust.modules.identity.application.Logout;
-import vn.edu.hust.dmhust.modules.identity.application.RefreshCredential;
-import vn.edu.hust.dmhust.modules.identity.application.RegisterStudent;
-import vn.edu.hust.dmhust.modules.identity.application.SessionGuard;
-import vn.edu.hust.dmhust.modules.identity.application.SignIn;
-import vn.edu.hust.dmhust.modules.identity.infrastructure.web.AuthController;
-import vn.edu.hust.dmhust.modules.identity.infrastructure.web.MeController;
+import vn.edu.hust.dmhust.modules.identity.api.AuthController;
+import vn.edu.hust.dmhust.modules.identity.api.MeController;
+import vn.edu.hust.dmhust.modules.identity.application.account.query.DescribeAccount;
+import vn.edu.hust.dmhust.modules.identity.application.auth.SessionGuard;
+import vn.edu.hust.dmhust.modules.identity.application.auth.command.ChangePasswordHandler;
+import vn.edu.hust.dmhust.modules.identity.application.auth.command.LogoutHandler;
+import vn.edu.hust.dmhust.modules.identity.application.auth.command.RefreshCredentialHandler;
+import vn.edu.hust.dmhust.modules.identity.application.auth.command.RegisterStudentHandler;
+import vn.edu.hust.dmhust.modules.identity.application.auth.command.SignInHandler;
 import vn.edu.hust.dmhust.platform.security.PlatformSecurityConfig;
 import vn.edu.hust.dmhust.platform.time.TimeConfig;
 import vn.edu.hust.dmhust.support.TestKeys;
@@ -60,12 +60,12 @@ class CsrfCorsWebTest {
 
   @Autowired MockMvc mvc;
 
-  @MockitoBean RegisterStudent registerStudent;
-  @MockitoBean SignIn signIn;
+  @MockitoBean RegisterStudentHandler registerStudent;
+  @MockitoBean SignInHandler signIn;
   @MockitoBean DescribeAccount describe;
-  @MockitoBean ChangePassword changePassword;
-  @MockitoBean Logout logout;
-  @MockitoBean RefreshCredential refresh;
+  @MockitoBean ChangePasswordHandler changePassword;
+  @MockitoBean LogoutHandler logout;
+  @MockitoBean RefreshCredentialHandler refresh;
   @MockitoBean SessionGuard sessions;
 
   @Test

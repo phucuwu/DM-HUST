@@ -24,18 +24,18 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
-import vn.edu.hust.dmhust.modules.identity.api.CurrentAccount;
-import vn.edu.hust.dmhust.modules.identity.api.StudentAccessGate;
-import vn.edu.hust.dmhust.modules.identity.api.StudentAccessGate.ProfileGateState;
-import vn.edu.hust.dmhust.modules.identity.application.ChangePassword;
-import vn.edu.hust.dmhust.modules.identity.application.DescribeAccount;
-import vn.edu.hust.dmhust.modules.identity.application.SessionGuard;
+import vn.edu.hust.dmhust.modules.identity.api.MeController;
+import vn.edu.hust.dmhust.modules.identity.application.account.query.DescribeAccount;
+import vn.edu.hust.dmhust.modules.identity.application.auth.SessionGuard;
+import vn.edu.hust.dmhust.modules.identity.application.auth.command.ChangePasswordHandler;
+import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
+import vn.edu.hust.dmhust.modules.identity.contract.StudentAccessGate;
+import vn.edu.hust.dmhust.modules.identity.contract.StudentAccessGate.ProfileGateState;
 import vn.edu.hust.dmhust.modules.identity.domain.Classification;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
-import vn.edu.hust.dmhust.modules.identity.infrastructure.web.MeController;
-import vn.edu.hust.dmhust.modules.student.application.OwnProfile;
-import vn.edu.hust.dmhust.modules.student.application.SubmitProfile;
-import vn.edu.hust.dmhust.modules.student.infrastructure.web.StudentProfileController;
+import vn.edu.hust.dmhust.modules.student.api.StudentProfileController;
+import vn.edu.hust.dmhust.modules.student.application.profile.command.SubmitProfileHandler;
+import vn.edu.hust.dmhust.modules.student.application.profile.query.OwnProfileHandler;
 import vn.edu.hust.dmhust.platform.security.PlatformSecurityConfig;
 import vn.edu.hust.dmhust.platform.time.TimeConfig;
 import vn.edu.hust.dmhust.support.TestKeys;
@@ -66,9 +66,9 @@ class PreApprovalGateWebTest {
   @MockitoBean SessionGuard sessions;
   @MockitoBean StudentAccessGate gate;
   @MockitoBean DescribeAccount describe;
-  @MockitoBean ChangePassword changePassword;
-  @MockitoBean OwnProfile ownProfile;
-  @MockitoBean SubmitProfile submitProfile;
+  @MockitoBean ChangePasswordHandler changePassword;
+  @MockitoBean OwnProfileHandler ownProfile;
+  @MockitoBean SubmitProfileHandler submitProfile;
 
   @Test
   @Tag("AC-S1-F02-013-01")

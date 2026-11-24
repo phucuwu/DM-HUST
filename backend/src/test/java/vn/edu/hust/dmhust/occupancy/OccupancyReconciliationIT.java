@@ -11,10 +11,12 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
-import vn.edu.hust.dmhust.modules.identity.api.*;
-import vn.edu.hust.dmhust.modules.identity.application.RolePermissions;
+import vn.edu.hust.dmhust.modules.identity.application.authorization.RolePermissions;
+import vn.edu.hust.dmhust.modules.identity.contract.*;
 import vn.edu.hust.dmhust.modules.identity.domain.*;
 import vn.edu.hust.dmhust.modules.occupancy.application.*;
+import vn.edu.hust.dmhust.modules.occupancy.application.dashboard.query.ReadDashboardHandler;
+import vn.edu.hust.dmhust.modules.occupancy.domain.repository.read.*;
 import vn.edu.hust.dmhust.modules.occupancy.infrastructure.persistence.SyntheticOccupancySource;
 import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
 
@@ -28,7 +30,7 @@ class OccupancyReconciliationIT {
     jdbc = new JdbcTemplate(OccupancyTestDatabase.DATA);
   }
 
-  static ReadDashboard reader(Instant at, RoleCode role) {
+  static ReadDashboardHandler reader(Instant at, RoleCode role) {
     var clock = Clock.fixed(at, ZoneOffset.UTC);
     IdentityQueries identity =
         () ->
@@ -39,7 +41,7 @@ class OccupancyReconciliationIT {
                     Classification.STAFF,
                     Set.of(role),
                     false));
-    return new ReadDashboard(
+    return new ReadDashboardHandler(
         new DashboardAccess(new RolePermissions(identity), identity),
         Optional.of(new SyntheticOccupancySource(jdbc)),
         clock,
@@ -107,10 +109,10 @@ class OccupancyReconciliationIT {
     assertThat(staff.read("B", null).rooms()).isEmpty();
     assertThat(staff.read("B", null).buildings()).isEmpty();
     assertThat(staff.read(null, null).buildings())
-        .extracting(ReadDashboard.Building::building)
+        .extracting(ReadDashboardHandler.Building::building)
         .containsExactly("A");
     assertThat(reader(SWITCH, RoleCode.HOUSING_MANAGER).read(null, null).buildings())
-        .extracting(ReadDashboard.Building::building)
+        .extracting(ReadDashboardHandler.Building::building)
         .containsExactly("A", "B");
   }
 

@@ -47,7 +47,7 @@ public class ProfileAudit {
   }
 
   /** A submission or resubmission: the fields that differ from before, and the state. */
-  void submitted(
+  public void submitted(
       UUID student, ProfileInput before, ProfileStatus statusBefore, ProfileInput after) {
     Map<String, Object> old = new LinkedHashMap<>();
     Map<String, Object> now = new LinkedHashMap<>();
@@ -59,7 +59,7 @@ public class ProfileAudit {
     record(student, SUBMITTED, student, before == null ? null : old, now, ActorRole.STUDENT);
   }
 
-  void phoneUpdated(UUID student, String before, String after) {
+  public void phoneUpdated(UUID student, String before, String after) {
     Map<String, Object> old = new LinkedHashMap<>();
     old.put("phone", before);
     Map<String, Object> now = new LinkedHashMap<>();
@@ -67,7 +67,7 @@ public class ProfileAudit {
     record(student, PHONE_UPDATED, student, old, now, ActorRole.STUDENT);
   }
 
-  void reviewed(UUID reviewer, UUID student, ProfileStatus decision, String reason) {
+  public void reviewed(UUID reviewer, UUID student, ProfileStatus decision, String reason) {
     Map<String, Object> now = new LinkedHashMap<>();
     now.put("profileStatus", decision.name());
     if (reason != null) {
@@ -86,7 +86,7 @@ public class ProfileAudit {
    * An administrator correction: only the fields that changed. Returns false, writing nothing, when
    * nothing changed.
    */
-  boolean corrected(
+  public boolean corrected(
       UUID admin,
       UUID student,
       Map<String, Object> before,
@@ -138,7 +138,7 @@ public class ProfileAudit {
   }
 
   /** The profile fields of {@code input} by their API names; empty for none. */
-  static Map<String, Object> fields(ProfileInput input) {
+  public static Map<String, Object> fields(ProfileInput input) {
     Map<String, Object> values = new LinkedHashMap<>();
     if (input == null) {
       return values;
