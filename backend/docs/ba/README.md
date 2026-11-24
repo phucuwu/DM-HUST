@@ -1,9 +1,5 @@
 # BA source materials
 
-## Sprint 2 drafts for BA review
-
-The [Sprint 2 business process reading guide](Business%20Process%20Specification/Sprint_2_Business_Process_Specifications.md) links six draft specifications for WBS 2.03–2.08: account administration, applications and ranking, allocation and residency, billing and debt, payments, and notifications/reports. They follow the existing process format and distinguish source requirements from proposals and open BA decisions. They do not supersede the confirmed sources below or constitute implementation approval.
-
 This directory contains the consolidated BA documents. The former `current` and `original` folders were merged, keeping the corrected or updated copy when filenames overlapped. [manifest.json](manifest.json) records the retained files, their checksums, and their previous locations. Earlier copies remain available in Git history. Use the reading order and confirmed decisions below for current requirements.
 
 ## Confirmed decisions
