@@ -50,4 +50,4 @@ for approval like S1-F06 to S1-F08.
 
 ## Tracking
 
-The request to the backend is a GitHub issue on `phucuwu/DM-HUST` (link added here once opened).
+The request to the backend is `backend/docs/reviews/sprint1/16-frontend-dependency-request.md`, with one checkbox per dependency.
