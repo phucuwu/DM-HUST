@@ -14,7 +14,7 @@ This document is the single developer-facing reference for the **HTTP API** of t
 | Topic | Approved convention | Decision |
 | :---- | :---- | :---- |
 | Backend framework | Java and Spring Boot | TD-001 |
-| HTTP boundary | REST controllers and request/response DTOs live in each module's `infrastructure.web` | TD-005, TD-007 |
+| HTTP boundary | REST controllers and request/response DTOs live in each module's `api` | TD-005, TD-007 |
 | Business route prefix | `/api` | TD-016 |
 | Versioning | No `/v1` prefix or other explicit version negotiation initially | TD-016 |
 | Ordinary JSON | Standardized envelope for both success and error | TD-015 |
@@ -30,7 +30,7 @@ This document is the single developer-facing reference for the **HTTP API** of t
 
 2.1 HTTP versus internal module APIs
 
-Each business module may publish Java interfaces in its `api` package so other modules can invoke its functionality. These are **not HTTP endpoints**. REST controllers, request DTOs, and response DTOs belong in `infrastructure.web` and must not expose JPA entities directly. HTTP controllers delegate use-case execution to their owning module's application layer.
+Each business module may publish Java interfaces in its `contract` package so other modules can invoke its functionality. These are **not HTTP endpoints**. REST controllers, request DTOs, and response DTOs belong in `api` and must not expose JPA entities directly. HTTP controllers delegate use-case execution to their owning module's application layer.
 
 ## 3\. Routing and change management
 

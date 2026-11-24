@@ -18,7 +18,7 @@ import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.write.DmsS
 import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.write.RefreshTokenJpaRepository;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.write.UserAccountJpaRepository;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileStatus;
-import vn.edu.hust.dmhust.modules.student.infrastructure.persistence.StudentEntity;
+import vn.edu.hust.dmhust.modules.student.domain.entity.StudentEntity;
 import vn.edu.hust.dmhust.modules.student.infrastructure.persistence.StudentRepository;
 import vn.edu.hust.dmhust.support.PostgresIT;
 

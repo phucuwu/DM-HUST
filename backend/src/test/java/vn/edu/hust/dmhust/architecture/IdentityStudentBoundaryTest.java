@@ -66,7 +66,7 @@ class IdentityStudentBoundaryTest {
         .that()
         .resideInAnyPackage(root + ".modules.identity.domain..", root + ".modules.student.domain..")
         .and()
-        .resideOutsideOfPackage(root + ".modules.identity.domain.entity..")
+        .resideOutsideOfPackage(root + ".modules.*.domain.entity..")
         .should()
         .dependOnClassesThat()
         .resideInAnyPackage(

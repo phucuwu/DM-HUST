@@ -1,6 +1,5 @@
 /**
- * Identity adapters: persistence (JPA entities, repositories, conditional updates), security (JWT
- * codec, cookies, session filter, pre-approval allowlist, Argon2id encoder, rate limiter) and web
- * (controllers and DTOs, never entities).
+ * Identity persistence, security and startup adapters. HTTP controllers and DTOs live in api;
+ * JPA-backed entities live in domain.entity.
  */
 package vn.edu.hust.dmhust.modules.identity.infrastructure;

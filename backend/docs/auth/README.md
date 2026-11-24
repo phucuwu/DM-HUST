@@ -27,7 +27,7 @@ Two modules hold the work. The `student` module sees `identity` only through `id
 
 Application code depends on repository contracts and domain entities. Infrastructure implements those contracts. Application handlers own transaction orchestration; SQL remains atomic for lockout, refresh rotation and revocation. HTTP status mapping belongs to `api.IdentityHttpErrors` and `api.IdentityExceptionHandler`.
 
-The owner approved this PLM-inspired identity rework on 2026-11-22: HTTP in `api`, published contracts in `contract`, JPA-backed domain entities, directly injected handlers, focused repository contracts, and one datasource. These decisions supersede conflicting previous identity layout rules. Other modules retain their existing layout. Endpoint paths, payloads, error codes, database schema and business policies are preserved.
+The owner approved this PLM-inspired identity rework on 2026-11-22: HTTP in `api`, published contracts in `contract`, JPA-backed domain entities, directly injected handlers, focused repository contracts, and one datasource. These decisions supersede conflicting previous identity layout rules. The owner extended this layout to all business modules on 2026-11-24; platform retains its technical packages. Endpoint paths, payloads, error codes, database schema and business policies are preserved.
 
 ## Following a request through the layers
 
@@ -44,9 +44,11 @@ The repository interfaces do not start separate transactions. Handler transactio
 | Package | Contents |
 | --- | --- |
 | `domain` | `ProfileInput`, `ProfileFieldRules` (required fields, lengths, enumerations, "only the phone after approval"), `ProfileStatus`, `EnrollmentStatus`, `Gender`, `FullNameSearch`. |
-| `application` | `SubmitProfile`, `OwnProfile`, `ReviewProfile`, `ListPendingProfiles`, and `StudentAccessGateImpl`, which tells identity's pre-approval gate the profile state. |
+| `application` | Direct command/query handlers for profiles, review, correction, directory, home and account archive workflows. |
+| `domain.entity` | JPA-backed student records. |
+| `domain.repository.read` / `write` | Focused persistence contracts, sharing the primary datasource. |
 | `infrastructure.persistence` | `StudentStatements` (plain SQL, `FOR UPDATE`, `version` as the review token). |
-| `infrastructure.web` | `StudentProfileController`, `ProfileReviewController` and their DTOs. |
+| `api` | Student HTTP controllers, request/response DTOs and HTTP error mapping. |
 
 ## Processes and use cases
 

@@ -1,29 +1,33 @@
 # Backend architecture
 
-## Identity rework (owner decisions, 2026-11-22)
+## Module layout (owner decisions, 2026-11-24)
 
-Identity now follows the layout described in [identity architecture](auth/README.md): `api` owns HTTP, `contract` owns cross-module interfaces, application handlers depend on domain repository contracts, and infrastructure supplies persistence adapters. Identity domain entities use JPA annotations. Commands are invoked directly without a command bus. Read and write contracts use the same datasource and transaction manager. Other modules still use their existing package layout.
-
-These explicit owner decisions supersede the older identity package restrictions below. ArchUnit checks the new application/domain dependencies and prevents other modules from importing identity's HTTP API.
+All business modules follow the layout established by the [identity rework](auth/README.md). The owner extended these decisions to the entire backend on 2026-11-24 and retained technical packages for the shared platform.
 
 ## Approved structure
 
 The backend is one Spring Boot modular monolith with PostgreSQL and Liquibase. The implementation root is `vn.edu.hust.dmhust`. Identity, student and housing contain implemented workflows; accommodation supplies reservation persistence and a housing adapter.
 
-Identity uses the owner-approved layout above. Other modules retain these package meanings:
+| Package | Responsibility |
+| --- | --- |
+| `api` | HTTP controllers, request/response DTOs and HTTP error mapping |
+| `contract` | Published Java interfaces and types used by other modules |
+| `application/<feature>/command` | State-changing use-case handlers and transaction boundaries |
+| `application/<feature>/query` | Read use-case handlers |
+| `domain` | Business rules, values and policies |
+| `domain/entity` | Entities, including JPA mappings |
+| `domain/repository/read` and `write` | Focused persistence contracts |
+| `infrastructure` | Persistence adapters, SQL/JPA repositories, security and configuration |
 
-- `api`: published Java contracts for other modules.
-- `application`: use cases, repository ports, and transaction boundaries.
-- `domain`: business rules and types, independent of Spring, HTTP, and persistence.
-- `infrastructure`: adapters, JPA persistence, and HTTP controllers/DTOs in `infrastructure.web`.
+Controllers inject command/query handlers directly. There is no command bus. Application handlers depend on repository contracts rather than infrastructure implementations. Read and write interfaces share the existing datasource and transaction manager. A module only introduces packages for responsibilities it implements; accommodation has no HTTP endpoints.
 
-A module may depend on identity only through `identity.contract`; other modules publish their Java contracts through `api`. Platform code must not depend on business modules. Platform owns the shared security chain, audit facilities and an injectable UTC `Clock`. Application/domain errors carry business meaning; HTTP handlers choose HTTP statuses. Return DTOs, never JPA entities.
+A module may depend on identity only through `identity.contract`; the same rule applies to every module's `contract` package. Platform code must not depend on business modules. Platform retains technical packages for shared security, audit, pagination, persistence support and time. Application/domain errors carry business meaning; HTTP handlers choose HTTP statuses. Return DTOs, never JPA entities.
 
-ArchUnit checks platform isolation, domain dependencies, cross-module imports, and module cycles. Identity application code cannot depend on HTTP, JDBC, JPA or infrastructure implementations. JPA mappings are permitted in `identity.domain.entity`; its domain policies and repository contracts remain independent of frameworks. Behavioral and PostgreSQL concurrency tests verify the implemented workflows.
+ArchUnit checks platform isolation, domain dependencies, cross-module imports, and module cycles. Application code cannot depend on HTTP, JDBC, JPA or infrastructure implementations. JPA mappings are permitted in each module's `domain.entity`; domain policies and repository contracts remain independent of frameworks. Behavioral and PostgreSQL concurrency tests verify the implemented workflows.
 
 ## Persistence and concurrency
 
-Hibernate validates schema and never creates it. Append immutable changesets to `src/main/resources/db/changelog/db.changelog-master.xml`. Identity, student, housing and accommodation migrations are already present. The identity refactor preserves these migrations and uses one datasource and transaction manager for both read and write contracts.
+Hibernate validates schema and never creates it. Append immutable changesets to `src/main/resources/db/changelog/db.changelog-master.xml`. Identity, student, housing and accommodation migrations are already present. The module refactor preserves these migrations and uses one datasource and transaction manager for both read and write contracts.
 
 Use cases own transactions. Capacity-critical operations must acquire the agreed database room-row lock and check all overlapping capacity-reserving assignments before writing. Every competing path, including allocation, room changes, and checkout, must follow the same locking protocol. Design deterministic lock ordering before multi-room operations. Tests must demonstrate the last bed cannot be double allocated.
 
@@ -31,7 +35,7 @@ Room number uniqueness is per building under BR-RM-03. Room-level capacity and r
 
 ## HTTP and security
 
-Use `/api` without a version prefix. Published Java `api` contracts are not controllers. The BA API specification owns response and pagination policy. The envelope fields, `error.details` and the pagination names were agreed with the frontend (SD-06; `reviews/sprint1/05-approval-record.md` item 8); freeze each endpoint's DTOs with the frontend before shipping it.
+Use `/api` without a version prefix. Published Java contracts live in `contract`; `api` contains HTTP controllers. The BA API specification owns response and pagination policy. The envelope fields, `error.details` and the pagination names were agreed with the frontend (SD-06; `reviews/sprint1/05-approval-record.md` item 8); freeze each endpoint's DTOs with the frontend before shipping it.
 
 Security permits GET health probes and documentation GETs when configured. Identity contributes public CSRF, registration, login and refresh routes. Other business routes require authentication and operation-specific authorization. Form login and HTTP Basic remain disabled. DMS issues access JWTs and rotating refresh credentials in HttpOnly cookies; database sessions support immediate revocation and inactivity expiry. Denials use the agreed JSON error envelope: 401 `AUTH_REQUIRED`, 403 `FORBIDDEN`, or 403 `CSRF_INVALID` for a missing or invalid CSRF token (SD-06).
 

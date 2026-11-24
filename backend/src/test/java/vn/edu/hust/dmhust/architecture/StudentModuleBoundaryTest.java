@@ -50,12 +50,14 @@ class StudentModuleBoundaryTest {
                             root + ".modules.student..",
                             root + ".modules.identity.contract..",
                             root + ".platform.."))))
-        .as("student depends only on student, identity.api and platform");
+        .as("student depends only on student, identity.contract and platform");
   }
 
   @Test
   void theScanSeesTheStudentModuleAndTheFixture() {
-    assertThat(production.contain(PRODUCTION + ".modules.student.application.CorrectProfile"))
+    assertThat(
+            production.contain(
+                PRODUCTION + ".modules.student.application.profile.command.CorrectProfileHandler"))
         .isTrue();
     assertThat(fixtures.contain(FIXTURE + ".modules.student.application.UsesOtherModule")).isTrue();
   }

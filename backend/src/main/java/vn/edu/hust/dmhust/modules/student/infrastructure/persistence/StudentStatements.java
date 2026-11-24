@@ -17,31 +17,25 @@ import org.springframework.stereotype.Repository;
 import vn.edu.hust.dmhust.modules.student.domain.AccentFolding;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileInput;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileStatus;
+import vn.edu.hust.dmhust.modules.student.domain.repository.read.ProfileRow;
+import vn.edu.hust.dmhust.modules.student.domain.repository.read.StudentProfileReadRepository;
+import vn.edu.hust.dmhust.modules.student.domain.repository.write.StudentProfileWriteRepository;
 
 /**
- * The {@code student} statements (ERD v1 §7; research B10). Every change locks or conditions on the
- * row and increments {@code version}, the review token, so a review of a stale version is refused.
+ * The {@code student} statements (ERD v1 Â§7; research B10). Every change locks or conditions on
+ * the row and increments {@code version}, the review token, so a review of a stale version is
+ * refused.
  */
 // TRACE: US-S1-F02-013 AC-S1-F02-013-02 AC-S1-F02-013-03 AC-S1-F02-013-09
 @Repository
-public class StudentStatements {
+public class StudentStatements
+    implements StudentProfileReadRepository, StudentProfileWriteRepository {
 
   /** The partial unique index reserving a Student ID for PENDING and APPROVED profiles. */
   public static final String STUDENT_ID_INDEX = "ux_student_student_id_reserved";
 
   /** The primary key: one profile per account. */
   public static final String PRIMARY_KEY = "pk_student";
-
-  /** One stored profile. */
-  public record ProfileRow(
-      UUID accountId,
-      ProfileInput fields,
-      ProfileStatus status,
-      Instant submittedAt,
-      Instant reviewedAt,
-      UUID reviewedBy,
-      String rejectionReason,
-      long version) {}
 
   private static final String COLUMNS =
       "account_id, student_id, full_name, phone, faculty, academic_program, enrollment_status,"
@@ -110,9 +104,9 @@ public class StudentStatements {
     jdbc.update(
         "INSERT INTO student (account_id, student_id, full_name, full_name_search, phone, faculty,"
             + " academic_program, enrollment_status, gender, profile_status, submitted_at,"
-            + " created_at, created_by, updated_at, updated_by, version)"
-            + " VALUES (:id, :studentId, :fullName, :search, :phone, :faculty, :program, :enrollment,"
-            + " :gender, 'PENDING', :now, :now, :id, :now, :id, 0)",
+            + " created_at, created_by, updated_at, updated_by, version) VALUES (:id, :studentId,"
+            + " :fullName, :search, :phone, :faculty, :program, :enrollment, :gender, 'PENDING',"
+            + " :now, :now, :id, :now, :id, 0)",
         fields(accountId, in, fullNameSearch, now));
   }
 

@@ -1,6 +1,2 @@
-/**
- * Published contract of the housing module. {@link
- * vn.edu.hust.dmhust.modules.housing.api.RoomReservationProbe} is an SPI that accommodation
- * implements, so housing never imports accommodation (research R1).
- */
+/** Housing HTTP controllers, request and response DTOs. */
 package vn.edu.hust.dmhust.modules.housing.api;

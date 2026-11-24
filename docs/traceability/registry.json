@@ -4471,7 +4471,7 @@
       "source_refs": [
         {
           "path": "backend/docs/architecture.md",
-          "locator": "`domain`: business rules and types, independent of Spring, HTTP, and persistence."
+          "locator": "domain policies and repository contracts remain independent of frameworks."
         },
         {
           "path": "backend/docs/reviews/sprint1/05-approval-record.md",
@@ -12773,8 +12773,8 @@
     },
     {
       "id": "CODE-S1-F02-077",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/ListPendingProfiles.java",
-      "symbol": "ListPendingProfiles#ListPendingProfiles",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/profile/query/ListPendingProfilesHandler.java",
+      "symbol": "ListPendingProfilesHandler#ListPendingProfilesHandler",
       "ac_ids": [
         "AC-S1-F02-013-07",
         "AC-S1-F02-013-11"
@@ -12783,8 +12783,8 @@
     },
     {
       "id": "CODE-S1-F02-078",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/OwnProfile.java",
-      "symbol": "OwnProfile#OwnProfile",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/profile/query/OwnProfileHandler.java",
+      "symbol": "OwnProfileHandler#OwnProfileHandler",
       "ac_ids": [
         "AC-S1-F02-013-06"
       ],
@@ -12792,8 +12792,8 @@
     },
     {
       "id": "CODE-S1-F02-079",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/ReviewProfile.java",
-      "symbol": "ReviewProfile#ReviewProfile",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/profile/command/ReviewProfileHandler.java",
+      "symbol": "ReviewProfileHandler#ReviewProfileHandler",
       "ac_ids": [
         "AC-S1-F02-013-05",
         "AC-S1-F02-013-06",
@@ -12814,8 +12814,8 @@
     },
     {
       "id": "CODE-S1-F02-081",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/SubmitProfile.java",
-      "symbol": "SubmitProfile#SubmitProfile",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/profile/command/SubmitProfileHandler.java",
+      "symbol": "SubmitProfileHandler#SubmitProfileHandler",
       "ac_ids": [
         "AC-S1-F02-013-02",
         "AC-S1-F02-013-03",
@@ -12838,7 +12838,7 @@
     },
     {
       "id": "CODE-S1-F02-083",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/persistence/StudentEntity.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/domain/entity/StudentEntity.java",
       "symbol": "StudentEntity#StudentEntity",
       "ac_ids": [
         "AC-S1-F02-013-03"
@@ -12847,8 +12847,8 @@
     },
     {
       "id": "CODE-S1-F02-084",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/persistence/StudentStatements.java",
-      "symbol": "StudentStatements#ProfileRow",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/domain/repository/read/ProfileRow.java",
+      "symbol": "ProfileRow#ProfileRow",
       "ac_ids": [
         "AC-S1-F02-013-02",
         "AC-S1-F02-013-03",
@@ -12858,7 +12858,7 @@
     },
     {
       "id": "CODE-S1-F02-085",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/ProfileReviewController.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/api/ProfileReviewController.java",
       "symbol": "ProfileReviewController#list",
       "ac_ids": [
         "AC-S1-F02-013-11",
@@ -12868,7 +12868,7 @@
     },
     {
       "id": "CODE-S1-F02-086",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/ProfileReviewController.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/api/ProfileReviewController.java",
       "symbol": "ProfileReviewController#approve",
       "ac_ids": [
         "AC-S1-F02-013-05",
@@ -12879,7 +12879,7 @@
     },
     {
       "id": "CODE-S1-F02-087",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/ProfileReviewController.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/api/ProfileReviewController.java",
       "symbol": "ProfileReviewController#reject",
       "ac_ids": [
         "AC-S1-F02-013-06",
@@ -12890,7 +12890,7 @@
     },
     {
       "id": "CODE-S1-F02-088",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/StudentProfileController.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/api/StudentProfileController.java",
       "symbol": "StudentProfileController#get",
       "ac_ids": [
         "AC-S1-F02-013-06"
@@ -12899,7 +12899,7 @@
     },
     {
       "id": "CODE-S1-F02-089",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/StudentProfileController.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/api/StudentProfileController.java",
       "symbol": "StudentProfileController#submit",
       "ac_ids": [
         "AC-S1-F02-013-02",
@@ -12973,8 +12973,8 @@
     },
     {
       "id": "CODE-S1-F04-004",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageBuildings.java",
-      "symbol": "ManageBuildings#create",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/building/command/ManageBuildingsHandler.java",
+      "symbol": "ManageBuildingsHandler#create",
       "ac_ids": [
         "AC-S1-F04-001-01"
       ],
@@ -12982,8 +12982,8 @@
     },
     {
       "id": "CODE-S1-F04-005",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageBuildings.java",
-      "symbol": "ManageBuildings#create",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/building/command/ManageBuildingsHandler.java",
+      "symbol": "ManageBuildingsHandler#create",
       "ac_ids": [
         "AC-S1-F04-001-05"
       ],
@@ -12991,8 +12991,8 @@
     },
     {
       "id": "CODE-S1-F04-006",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageBuildings.java",
-      "symbol": "ManageBuildings#create",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/building/command/ManageBuildingsHandler.java",
+      "symbol": "ManageBuildingsHandler#create",
       "ac_ids": [
         "AC-S1-F04-001-07"
       ],
@@ -13000,8 +13000,8 @@
     },
     {
       "id": "CODE-S1-F04-007",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageBuildings.java",
-      "symbol": "ManageBuildings#edit",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/building/command/ManageBuildingsHandler.java",
+      "symbol": "ManageBuildingsHandler#edit",
       "ac_ids": [
         "AC-S1-F04-001-02"
       ],
@@ -13009,8 +13009,8 @@
     },
     {
       "id": "CODE-S1-F04-008",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageBuildings.java",
-      "symbol": "ManageBuildings#edit",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/building/command/ManageBuildingsHandler.java",
+      "symbol": "ManageBuildingsHandler#edit",
       "ac_ids": [
         "AC-S1-F04-001-05"
       ],
@@ -13018,8 +13018,8 @@
     },
     {
       "id": "CODE-S1-F04-009",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageBuildings.java",
-      "symbol": "ManageBuildings#edit",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/building/command/ManageBuildingsHandler.java",
+      "symbol": "ManageBuildingsHandler#edit",
       "ac_ids": [
         "AC-S1-F04-001-06"
       ],
@@ -13027,8 +13027,8 @@
     },
     {
       "id": "CODE-S1-F04-010",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageBuildings.java",
-      "symbol": "ManageBuildings#edit",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/building/command/ManageBuildingsHandler.java",
+      "symbol": "ManageBuildingsHandler#edit",
       "ac_ids": [
         "AC-S1-F04-001-08"
       ],
@@ -13036,8 +13036,8 @@
     },
     {
       "id": "CODE-S1-F04-011",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageBuildings.java",
-      "symbol": "ManageBuildings#deactivate",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/building/command/ManageBuildingsHandler.java",
+      "symbol": "ManageBuildingsHandler#deactivate",
       "ac_ids": [
         "AC-S1-F04-001-03"
       ],
@@ -13045,8 +13045,8 @@
     },
     {
       "id": "CODE-S1-F04-012",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageBuildings.java",
-      "symbol": "ManageBuildings#deactivate",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/building/command/ManageBuildingsHandler.java",
+      "symbol": "ManageBuildingsHandler#deactivate",
       "ac_ids": [
         "AC-S1-F04-001-05"
       ],
@@ -13054,8 +13054,8 @@
     },
     {
       "id": "CODE-S1-F04-013",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageBuildings.java",
-      "symbol": "ManageBuildings#deactivate",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/building/command/ManageBuildingsHandler.java",
+      "symbol": "ManageBuildingsHandler#deactivate",
       "ac_ids": [
         "AC-S1-F04-001-06"
       ],
@@ -13063,8 +13063,8 @@
     },
     {
       "id": "CODE-S1-F04-014",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageBuildings.java",
-      "symbol": "ManageBuildings#reactivate",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/building/command/ManageBuildingsHandler.java",
+      "symbol": "ManageBuildingsHandler#reactivate",
       "ac_ids": [
         "AC-S1-F04-001-03"
       ],
@@ -13072,8 +13072,8 @@
     },
     {
       "id": "CODE-S1-F04-015",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageBuildings.java",
-      "symbol": "ManageBuildings#reactivate",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/building/command/ManageBuildingsHandler.java",
+      "symbol": "ManageBuildingsHandler#reactivate",
       "ac_ids": [
         "AC-S1-F04-001-05"
       ],
@@ -13081,8 +13081,8 @@
     },
     {
       "id": "CODE-S1-F04-016",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageBuildings.java",
-      "symbol": "ManageBuildings#delete",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/building/command/ManageBuildingsHandler.java",
+      "symbol": "ManageBuildingsHandler#delete",
       "ac_ids": [
         "AC-S1-F04-001-04"
       ],
@@ -13090,8 +13090,8 @@
     },
     {
       "id": "CODE-S1-F04-017",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageBuildings.java",
-      "symbol": "ManageBuildings#delete",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/building/command/ManageBuildingsHandler.java",
+      "symbol": "ManageBuildingsHandler#delete",
       "ac_ids": [
         "AC-S1-F04-001-05"
       ],
@@ -13099,8 +13099,8 @@
     },
     {
       "id": "CODE-S1-F04-018",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageBuildings.java",
-      "symbol": "ManageBuildings#delete",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/building/command/ManageBuildingsHandler.java",
+      "symbol": "ManageBuildingsHandler#delete",
       "ac_ids": [
         "AC-S1-F04-001-06"
       ],
@@ -13108,8 +13108,8 @@
     },
     {
       "id": "CODE-S1-F04-019",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
-      "symbol": "ManageRooms#create",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/room/command/ManageRoomsHandler.java",
+      "symbol": "ManageRoomsHandler#create",
       "ac_ids": [
         "AC-S1-F04-006-01"
       ],
@@ -13123,8 +13123,8 @@
     },
     {
       "id": "CODE-S1-F04-020",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
-      "symbol": "ManageRooms#create",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/room/command/ManageRoomsHandler.java",
+      "symbol": "ManageRoomsHandler#create",
       "ac_ids": [
         "AC-S1-F04-006-02"
       ],
@@ -13134,8 +13134,8 @@
     },
     {
       "id": "CODE-S1-F04-021",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
-      "symbol": "ManageRooms#create",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/room/command/ManageRoomsHandler.java",
+      "symbol": "ManageRoomsHandler#create",
       "ac_ids": [
         "AC-S1-F04-006-03"
       ],
@@ -13145,8 +13145,8 @@
     },
     {
       "id": "CODE-S1-F04-022",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
-      "symbol": "ManageRooms#create",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/room/command/ManageRoomsHandler.java",
+      "symbol": "ManageRoomsHandler#create",
       "ac_ids": [
         "AC-S1-F04-006-05"
       ],
@@ -13157,8 +13157,8 @@
     },
     {
       "id": "CODE-S1-F04-023",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
-      "symbol": "ManageRooms#create",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/room/command/ManageRoomsHandler.java",
+      "symbol": "ManageRoomsHandler#create",
       "ac_ids": [
         "AC-S1-F04-006-06"
       ],
@@ -13168,8 +13168,8 @@
     },
     {
       "id": "CODE-S1-F04-024",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
-      "symbol": "ManageRooms#create",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/room/command/ManageRoomsHandler.java",
+      "symbol": "ManageRoomsHandler#create",
       "ac_ids": [
         "AC-S1-F04-001-06"
       ],
@@ -13177,8 +13177,8 @@
     },
     {
       "id": "CODE-S1-F04-025",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
-      "symbol": "ManageRooms#create",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/room/command/ManageRoomsHandler.java",
+      "symbol": "ManageRoomsHandler#create",
       "ac_ids": [
         "AC-S1-F04-006-07"
       ],
@@ -13186,8 +13186,8 @@
     },
     {
       "id": "CODE-S1-F04-026",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
-      "symbol": "ManageRooms#create",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/room/command/ManageRoomsHandler.java",
+      "symbol": "ManageRoomsHandler#create",
       "ac_ids": [
         "AC-S1-F04-006-09"
       ],
@@ -13195,8 +13195,8 @@
     },
     {
       "id": "CODE-S1-F04-027",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
-      "symbol": "ManageRooms#update",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/room/command/ManageRoomsHandler.java",
+      "symbol": "ManageRoomsHandler#update",
       "ac_ids": [
         "AC-S1-F04-007-01"
       ],
@@ -13207,8 +13207,8 @@
     },
     {
       "id": "CODE-S1-F04-028",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
-      "symbol": "ManageRooms#update",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/room/command/ManageRoomsHandler.java",
+      "symbol": "ManageRoomsHandler#update",
       "ac_ids": [
         "AC-S1-F04-007-02"
       ],
@@ -13218,8 +13218,8 @@
     },
     {
       "id": "CODE-S1-F04-029",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
-      "symbol": "ManageRooms#update",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/room/command/ManageRoomsHandler.java",
+      "symbol": "ManageRoomsHandler#update",
       "ac_ids": [
         "AC-S1-F04-007-03"
       ],
@@ -13230,8 +13230,8 @@
     },
     {
       "id": "CODE-S1-F04-030",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
-      "symbol": "ManageRooms#update",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/room/command/ManageRoomsHandler.java",
+      "symbol": "ManageRoomsHandler#update",
       "ac_ids": [
         "AC-S1-F04-007-04"
       ],
@@ -13239,8 +13239,8 @@
     },
     {
       "id": "CODE-S1-F04-031",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
-      "symbol": "ManageRooms#update",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/room/command/ManageRoomsHandler.java",
+      "symbol": "ManageRoomsHandler#update",
       "ac_ids": [
         "AC-S1-F04-007-05"
       ],
@@ -13248,8 +13248,8 @@
     },
     {
       "id": "CODE-S1-F04-032",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
-      "symbol": "ManageRooms#changeStatus",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/room/command/ManageRoomsHandler.java",
+      "symbol": "ManageRoomsHandler#changeStatus",
       "ac_ids": [
         "AC-S1-F04-008-01"
       ],
@@ -13261,8 +13261,8 @@
     },
     {
       "id": "CODE-S1-F04-033",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
-      "symbol": "ManageRooms#changeStatus",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/room/command/ManageRoomsHandler.java",
+      "symbol": "ManageRoomsHandler#changeStatus",
       "ac_ids": [
         "AC-S1-F04-008-02"
       ],
@@ -13273,8 +13273,8 @@
     },
     {
       "id": "CODE-S1-F04-034",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
-      "symbol": "ManageRooms#changeStatus",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/room/command/ManageRoomsHandler.java",
+      "symbol": "ManageRoomsHandler#changeStatus",
       "ac_ids": [
         "AC-S1-F04-008-03"
       ],
@@ -13285,8 +13285,8 @@
     },
     {
       "id": "CODE-S1-F04-035",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
-      "symbol": "ManageRooms#changeStatus",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/room/command/ManageRoomsHandler.java",
+      "symbol": "ManageRoomsHandler#changeStatus",
       "ac_ids": [
         "AC-S1-F04-008-04"
       ],
@@ -13296,8 +13296,8 @@
     },
     {
       "id": "CODE-S1-F04-036",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
-      "symbol": "ManageRooms#changeStatus",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/room/command/ManageRoomsHandler.java",
+      "symbol": "ManageRoomsHandler#changeStatus",
       "ac_ids": [
         "AC-S1-F04-008-05"
       ],
@@ -13307,8 +13307,8 @@
     },
     {
       "id": "CODE-S1-F04-037",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
-      "symbol": "ManageRooms#changeStatus",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/room/command/ManageRoomsHandler.java",
+      "symbol": "ManageRoomsHandler#changeStatus",
       "ac_ids": [
         "AC-S1-F04-008-08"
       ],
@@ -13319,8 +13319,8 @@
     },
     {
       "id": "CODE-S1-F04-038",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
-      "symbol": "ManageRooms#changeStatus",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/room/command/ManageRoomsHandler.java",
+      "symbol": "ManageRoomsHandler#changeStatus",
       "ac_ids": [
         "AC-S1-F04-008-10"
       ],
@@ -13331,8 +13331,8 @@
     },
     {
       "id": "CODE-S1-F04-039",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRooms.java",
-      "symbol": "ManageRooms#changeStatus",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/room/command/ManageRoomsHandler.java",
+      "symbol": "ManageRoomsHandler#changeStatus",
       "ac_ids": [
         "AC-S1-F04-008-11"
       ],
@@ -13343,8 +13343,8 @@
     },
     {
       "id": "CODE-S1-F04-040",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
-      "symbol": "ManageRoomTypes#create",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/roomtype/command/ManageRoomTypesHandler.java",
+      "symbol": "ManageRoomTypesHandler#create",
       "ac_ids": [
         "AC-S1-F04-002-01"
       ],
@@ -13359,8 +13359,8 @@
     },
     {
       "id": "CODE-S1-F04-041",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
-      "symbol": "ManageRoomTypes#create",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/roomtype/command/ManageRoomTypesHandler.java",
+      "symbol": "ManageRoomTypesHandler#create",
       "ac_ids": [
         "AC-S1-F04-002-01"
       ],
@@ -13371,8 +13371,8 @@
     },
     {
       "id": "CODE-S1-F04-042",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
-      "symbol": "ManageRoomTypes#create",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/roomtype/command/ManageRoomTypesHandler.java",
+      "symbol": "ManageRoomTypesHandler#create",
       "ac_ids": [
         "AC-S1-F04-002-02"
       ],
@@ -13382,8 +13382,8 @@
     },
     {
       "id": "CODE-S1-F04-043",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
-      "symbol": "ManageRoomTypes#create",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/roomtype/command/ManageRoomTypesHandler.java",
+      "symbol": "ManageRoomTypesHandler#create",
       "ac_ids": [
         "AC-S1-F04-002-03"
       ],
@@ -13395,8 +13395,8 @@
     },
     {
       "id": "CODE-S1-F04-044",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
-      "symbol": "ManageRoomTypes#create",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/roomtype/command/ManageRoomTypesHandler.java",
+      "symbol": "ManageRoomTypesHandler#create",
       "ac_ids": [
         "AC-S1-F04-002-04"
       ],
@@ -13404,8 +13404,8 @@
     },
     {
       "id": "CODE-S1-F04-045",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
-      "symbol": "ManageRoomTypes#create",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/roomtype/command/ManageRoomTypesHandler.java",
+      "symbol": "ManageRoomTypesHandler#create",
       "ac_ids": [
         "AC-S1-F04-002-05"
       ],
@@ -13413,8 +13413,8 @@
     },
     {
       "id": "CODE-S1-F04-046",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
-      "symbol": "ManageRoomTypes#edit",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/roomtype/command/ManageRoomTypesHandler.java",
+      "symbol": "ManageRoomTypesHandler#edit",
       "ac_ids": [
         "AC-S1-F04-003-01"
       ],
@@ -13427,8 +13427,8 @@
     },
     {
       "id": "CODE-S1-F04-047",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
-      "symbol": "ManageRoomTypes#edit",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/roomtype/command/ManageRoomTypesHandler.java",
+      "symbol": "ManageRoomTypesHandler#edit",
       "ac_ids": [
         "AC-S1-F04-003-02"
       ],
@@ -13438,8 +13438,8 @@
     },
     {
       "id": "CODE-S1-F04-048",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
-      "symbol": "ManageRoomTypes#edit",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/roomtype/command/ManageRoomTypesHandler.java",
+      "symbol": "ManageRoomTypesHandler#edit",
       "ac_ids": [
         "AC-S1-F04-003-03"
       ],
@@ -13447,8 +13447,8 @@
     },
     {
       "id": "CODE-S1-F04-049",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
-      "symbol": "ManageRoomTypes#edit",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/roomtype/command/ManageRoomTypesHandler.java",
+      "symbol": "ManageRoomTypesHandler#edit",
       "ac_ids": [
         "AC-S1-F04-003-04"
       ],
@@ -13456,8 +13456,8 @@
     },
     {
       "id": "CODE-S1-F04-050",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
-      "symbol": "ManageRoomTypes#reviseCapacity",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/roomtype/command/ManageRoomTypesHandler.java",
+      "symbol": "ManageRoomTypesHandler#reviseCapacity",
       "ac_ids": [
         "AC-S1-F04-004-01"
       ],
@@ -13470,8 +13470,8 @@
     },
     {
       "id": "CODE-S1-F04-051",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
-      "symbol": "ManageRoomTypes#reviseCapacity",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/roomtype/command/ManageRoomTypesHandler.java",
+      "symbol": "ManageRoomTypesHandler#reviseCapacity",
       "ac_ids": [
         "AC-S1-F04-004-02"
       ],
@@ -13481,8 +13481,8 @@
     },
     {
       "id": "CODE-S1-F04-052",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
-      "symbol": "ManageRoomTypes#reviseCapacity",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/roomtype/command/ManageRoomTypesHandler.java",
+      "symbol": "ManageRoomTypesHandler#reviseCapacity",
       "ac_ids": [
         "AC-S1-F04-004-03"
       ],
@@ -13492,8 +13492,8 @@
     },
     {
       "id": "CODE-S1-F04-053",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
-      "symbol": "ManageRoomTypes#reviseCapacity",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/roomtype/command/ManageRoomTypesHandler.java",
+      "symbol": "ManageRoomTypesHandler#reviseCapacity",
       "ac_ids": [
         "AC-S1-F04-004-04"
       ],
@@ -13504,8 +13504,8 @@
     },
     {
       "id": "CODE-S1-F04-054",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
-      "symbol": "ManageRoomTypes#reviseCapacity",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/roomtype/command/ManageRoomTypesHandler.java",
+      "symbol": "ManageRoomTypesHandler#reviseCapacity",
       "ac_ids": [
         "AC-S1-F04-004-05"
       ],
@@ -13513,8 +13513,8 @@
     },
     {
       "id": "CODE-S1-F04-055",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
-      "symbol": "ManageRoomTypes#deactivate",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/roomtype/command/ManageRoomTypesHandler.java",
+      "symbol": "ManageRoomTypesHandler#deactivate",
       "ac_ids": [
         "AC-S1-F04-005-01"
       ],
@@ -13526,8 +13526,8 @@
     },
     {
       "id": "CODE-S1-F04-056",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
-      "symbol": "ManageRoomTypes#deactivate",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/roomtype/command/ManageRoomTypesHandler.java",
+      "symbol": "ManageRoomTypesHandler#deactivate",
       "ac_ids": [
         "AC-S1-F04-005-02"
       ],
@@ -13538,8 +13538,8 @@
     },
     {
       "id": "CODE-S1-F04-057",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
-      "symbol": "ManageRoomTypes#deactivate",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/roomtype/command/ManageRoomTypesHandler.java",
+      "symbol": "ManageRoomTypesHandler#deactivate",
       "ac_ids": [
         "AC-S1-F04-005-04"
       ],
@@ -13549,8 +13549,8 @@
     },
     {
       "id": "CODE-S1-F04-058",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
-      "symbol": "ManageRoomTypes#deactivate",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/roomtype/command/ManageRoomTypesHandler.java",
+      "symbol": "ManageRoomTypesHandler#deactivate",
       "ac_ids": [
         "AC-S1-F04-005-06"
       ],
@@ -13560,8 +13560,8 @@
     },
     {
       "id": "CODE-S1-F04-059",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
-      "symbol": "ManageRoomTypes#reactivate",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/roomtype/command/ManageRoomTypesHandler.java",
+      "symbol": "ManageRoomTypesHandler#reactivate",
       "ac_ids": [
         "AC-S1-F04-005-03"
       ],
@@ -13571,8 +13571,8 @@
     },
     {
       "id": "CODE-S1-F04-060",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ManageRoomTypes.java",
-      "symbol": "ManageRoomTypes#reactivate",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/roomtype/command/ManageRoomTypesHandler.java",
+      "symbol": "ManageRoomTypesHandler#reactivate",
       "ac_ids": [
         "AC-S1-F04-005-06"
       ],
@@ -13591,7 +13591,7 @@
     },
     {
       "id": "CODE-S1-F04-062",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomController.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/api/RoomController.java",
       "symbol": "RoomController#RoomController",
       "ac_ids": [
         "AC-S1-F04-008-07"
@@ -13603,7 +13603,7 @@
     },
     {
       "id": "CODE-S1-F04-063",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomController.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/api/RoomController.java",
       "symbol": "RoomController#create",
       "ac_ids": [
         "AC-S1-F04-006-04"
@@ -13617,7 +13617,7 @@
     },
     {
       "id": "CODE-S1-F04-064",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomController.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/api/RoomController.java",
       "symbol": "RoomController#create",
       "ac_ids": [
         "AC-S1-F04-006-08"
@@ -13630,7 +13630,7 @@
     },
     {
       "id": "CODE-S1-F04-065",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomController.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/api/RoomController.java",
       "symbol": "RoomController#changeStatus",
       "ac_ids": [
         "AC-S1-F04-008-06"
@@ -13641,7 +13641,7 @@
     },
     {
       "id": "CODE-S1-F04-066",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomController.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/api/RoomController.java",
       "symbol": "RoomController#changeStatus",
       "ac_ids": [
         "AC-S1-F04-008-09"
@@ -13650,7 +13650,7 @@
     },
     {
       "id": "CODE-S1-F04-067",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomTypeController.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/api/RoomTypeController.java",
       "symbol": "RoomTypeController#RoomTypeController",
       "ac_ids": [
         "AC-S1-F04-005-05"
@@ -13701,8 +13701,8 @@
     },
     {
       "id": "CODE-S1-F03-003",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/ArchiveAccount.java",
-      "symbol": "ArchiveAccount#deactivate",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/account/command/ArchiveAccountHandler.java",
+      "symbol": "ArchiveAccountHandler#deactivate",
       "ac_ids": [
         "AC-S1-F03-004-07"
       ],
@@ -13715,8 +13715,8 @@
     },
     {
       "id": "CODE-S1-F03-004",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/ArchiveAccount.java",
-      "symbol": "ArchiveAccount#deactivate",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/account/command/ArchiveAccountHandler.java",
+      "symbol": "ArchiveAccountHandler#deactivate",
       "ac_ids": [
         "AC-S1-F03-004-01",
         "AC-S1-F03-004-02",
@@ -13728,8 +13728,8 @@
     },
     {
       "id": "CODE-S1-F03-005",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/ArchiveAccount.java",
-      "symbol": "ArchiveAccount#reactivate",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/account/command/ArchiveAccountHandler.java",
+      "symbol": "ArchiveAccountHandler#reactivate",
       "ac_ids": [
         "AC-S1-F03-004-03",
         "AC-S1-F03-004-04"
@@ -13740,8 +13740,8 @@
     },
     {
       "id": "CODE-S1-F03-006",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/correction/DecideCorrectionRequest.java",
-      "symbol": "DecideCorrectionRequest#approve",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/correction/command/DecideCorrectionRequestHandler.java",
+      "symbol": "DecideCorrectionRequestHandler#approve",
       "ac_ids": [
         "AC-S1-F03-008-06",
         "AC-S1-F03-008-07",
@@ -13754,8 +13754,8 @@
     },
     {
       "id": "CODE-S1-F03-007",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/correction/DecideCorrectionRequest.java",
-      "symbol": "DecideCorrectionRequest#reject",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/correction/command/DecideCorrectionRequestHandler.java",
+      "symbol": "DecideCorrectionRequestHandler#reject",
       "ac_ids": [
         "AC-S1-F03-008-08",
         "AC-S1-F03-008-10"
@@ -13764,8 +13764,8 @@
     },
     {
       "id": "CODE-S1-F03-008",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/correction/ListCorrectionRequests.java",
-      "symbol": "ListCorrectionRequests#own",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/correction/query/ListCorrectionRequestsHandler.java",
+      "symbol": "ListCorrectionRequestsHandler#own",
       "ac_ids": [
         "AC-S1-F03-008-09"
       ],
@@ -13775,8 +13775,8 @@
     },
     {
       "id": "CODE-S1-F03-009",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/correction/ListCorrectionRequests.java",
-      "symbol": "ListCorrectionRequests#open",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/correction/query/ListCorrectionRequestsHandler.java",
+      "symbol": "ListCorrectionRequestsHandler#open",
       "ac_ids": [
         "AC-S1-F03-008-05"
       ],
@@ -13784,8 +13784,8 @@
     },
     {
       "id": "CODE-S1-F03-010",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/correction/SubmitCorrectionRequest.java",
-      "symbol": "SubmitCorrectionRequest#submit",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/correction/command/SubmitCorrectionRequestHandler.java",
+      "symbol": "SubmitCorrectionRequestHandler#submit",
       "ac_ids": [
         "AC-S1-F03-008-01",
         "AC-S1-F03-008-02",
@@ -13796,8 +13796,8 @@
     },
     {
       "id": "CODE-S1-F03-011",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/CorrectProfile.java",
-      "symbol": "CorrectProfile#correct",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/profile/command/CorrectProfileHandler.java",
+      "symbol": "CorrectProfileHandler#correct",
       "ac_ids": [
         "AC-S1-F03-002-03",
         "AC-S1-F03-002-04",
@@ -13808,8 +13808,8 @@
     },
     {
       "id": "CODE-S1-F03-012",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/CorrectProfile.java",
-      "symbol": "CorrectProfile#correct",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/profile/command/CorrectProfileHandler.java",
+      "symbol": "CorrectProfileHandler#correct",
       "ac_ids": [
         "AC-S1-F03-002-08",
         "AC-S1-F03-002-09",
@@ -13819,8 +13819,8 @@
     },
     {
       "id": "CODE-S1-F03-013",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/ReadOwnHistory.java",
-      "symbol": "ReadOwnHistory#read",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/history/query/ReadOwnHistoryHandler.java",
+      "symbol": "ReadOwnHistoryHandler#read",
       "ac_ids": [
         "AC-S1-F03-009-01",
         "AC-S1-F03-009-02",
@@ -13831,8 +13831,8 @@
     },
     {
       "id": "CODE-S1-F03-014",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/ReadOwnHistory.java",
-      "symbol": "ReadOwnHistory#read",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/history/query/ReadOwnHistoryHandler.java",
+      "symbol": "ReadOwnHistoryHandler#read",
       "ac_ids": [
         "AC-S1-F03-009-05"
       ],
@@ -13840,8 +13840,8 @@
     },
     {
       "id": "CODE-S1-F03-015",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/ReadOwnHistory.java",
-      "symbol": "ReadOwnHistory#read",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/history/query/ReadOwnHistoryHandler.java",
+      "symbol": "ReadOwnHistoryHandler#read",
       "ac_ids": [
         "AC-S1-F03-010-02"
       ],
@@ -13849,8 +13849,8 @@
     },
     {
       "id": "CODE-S1-F03-016",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/ReadStudentProfile.java",
-      "symbol": "ReadStudentProfile#read",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/directory/query/ReadStudentProfileHandler.java",
+      "symbol": "ReadStudentProfileHandler#read",
       "ac_ids": [
         "AC-S1-F03-005-01",
         "AC-S1-F03-005-02",
@@ -13861,8 +13861,8 @@
     },
     {
       "id": "CODE-S1-F03-017",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/ReadStudentProfile.java",
-      "symbol": "ReadStudentProfile#read",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/directory/query/ReadStudentProfileHandler.java",
+      "symbol": "ReadStudentProfileHandler#read",
       "ac_ids": [
         "AC-S1-F03-005-06"
       ],
@@ -13870,8 +13870,8 @@
     },
     {
       "id": "CODE-S1-F03-018",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/SearchStudents.java",
-      "symbol": "SearchStudents#search",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/directory/query/SearchStudentsHandler.java",
+      "symbol": "SearchStudentsHandler#search",
       "ac_ids": [
         "AC-S1-F03-003-01",
         "AC-S1-F03-003-02",
@@ -13882,8 +13882,8 @@
     },
     {
       "id": "CODE-S1-F03-019",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/SearchStudents.java",
-      "symbol": "SearchStudents#search",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/directory/query/SearchStudentsHandler.java",
+      "symbol": "SearchStudentsHandler#search",
       "ac_ids": [
         "AC-S1-F03-003-05",
         "AC-S1-F03-003-06",
@@ -13893,8 +13893,8 @@
     },
     {
       "id": "CODE-S1-F03-020",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/StudentHome.java",
-      "symbol": "StudentHome#home",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/home/query/StudentHomeHandler.java",
+      "symbol": "StudentHomeHandler#home",
       "ac_ids": [
         "AC-S1-F03-006-01",
         "AC-S1-F03-006-02"
@@ -13905,8 +13905,8 @@
     },
     {
       "id": "CODE-S1-F03-021",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/StudentHome.java",
-      "symbol": "StudentHome#notice",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/home/query/StudentHomeHandler.java",
+      "symbol": "StudentHomeHandler#notice",
       "ac_ids": [
         "AC-S1-F03-010-01",
         "AC-S1-F03-010-03"
@@ -13915,8 +13915,8 @@
     },
     {
       "id": "CODE-S1-F03-022",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/StudentProfileView.java",
-      "symbol": "StudentProfileView#of",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/profile/result/StudentProfileResult.java",
+      "symbol": "StudentProfileResult#of",
       "ac_ids": [
         "AC-S1-F03-005-01",
         "AC-S1-F03-005-02",
@@ -14021,7 +14021,7 @@
     },
     {
       "id": "CODE-S1-F03-032",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/AccountArchiveController.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/api/AccountArchiveController.java",
       "symbol": "AccountArchiveController#deactivate",
       "ac_ids": [
         "AC-S1-F03-004-06"
@@ -14032,7 +14032,7 @@
     },
     {
       "id": "CODE-S1-F03-033",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/AccountArchiveController.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/api/AccountArchiveController.java",
       "symbol": "AccountArchiveController#deactivate",
       "ac_ids": [
         "AC-S1-F03-004-01",
@@ -14045,7 +14045,7 @@
     },
     {
       "id": "CODE-S1-F03-034",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/AccountArchiveController.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/api/AccountArchiveController.java",
       "symbol": "AccountArchiveController#reactivate",
       "ac_ids": [
         "AC-S1-F03-004-03",
@@ -14057,7 +14057,7 @@
     },
     {
       "id": "CODE-S1-F03-035",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/AdminStudentController.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/api/AdminStudentController.java",
       "symbol": "AdminStudentController#correct",
       "ac_ids": [
         "AC-S1-F03-007-01"
@@ -14066,7 +14066,7 @@
     },
     {
       "id": "CODE-S1-F03-036",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/AdminStudentController.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/api/AdminStudentController.java",
       "symbol": "AdminStudentController#correct",
       "ac_ids": [
         "AC-S1-F03-002-03",
@@ -14077,7 +14077,7 @@
     },
     {
       "id": "CODE-S1-F03-037",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/CorrectionRequestController.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/api/CorrectionRequestController.java",
       "symbol": "CorrectionRequestController#submit",
       "ac_ids": [
         "AC-S1-F03-008-01",
@@ -14088,7 +14088,7 @@
     },
     {
       "id": "CODE-S1-F03-038",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/CorrectionRequestController.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/api/CorrectionRequestController.java",
       "symbol": "CorrectionRequestController#own",
       "ac_ids": [
         "AC-S1-F03-008-09"
@@ -14099,7 +14099,7 @@
     },
     {
       "id": "CODE-S1-F03-039",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/CorrectionRequestController.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/api/CorrectionRequestController.java",
       "symbol": "CorrectionRequestController#open",
       "ac_ids": [
         "AC-S1-F03-008-05"
@@ -14108,7 +14108,7 @@
     },
     {
       "id": "CODE-S1-F03-040",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/CorrectionRequestController.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/api/CorrectionRequestController.java",
       "symbol": "CorrectionRequestController#approve",
       "ac_ids": [
         "AC-S1-F03-008-06",
@@ -14119,7 +14119,7 @@
     },
     {
       "id": "CODE-S1-F03-041",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/CorrectionRequestController.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/api/CorrectionRequestController.java",
       "symbol": "CorrectionRequestController#reject",
       "ac_ids": [
         "AC-S1-F03-008-08",
@@ -14129,7 +14129,7 @@
     },
     {
       "id": "CODE-S1-F03-042",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/StudentDirectoryController.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/api/StudentDirectoryController.java",
       "symbol": "StudentDirectoryController#search",
       "ac_ids": [
         "AC-S1-F03-007-01"
@@ -14138,7 +14138,7 @@
     },
     {
       "id": "CODE-S1-F03-043",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/StudentDirectoryController.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/api/StudentDirectoryController.java",
       "symbol": "StudentDirectoryController#search",
       "ac_ids": [
         "AC-S1-F03-003-01",
@@ -14149,7 +14149,7 @@
     },
     {
       "id": "CODE-S1-F03-044",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/StudentDirectoryController.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/api/StudentDirectoryController.java",
       "symbol": "StudentDirectoryController#get",
       "ac_ids": [
         "AC-S1-F03-005-04",
@@ -14160,7 +14160,7 @@
     },
     {
       "id": "CODE-S1-F03-045",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/StudentHistoryController.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/api/StudentHistoryController.java",
       "symbol": "StudentHistoryController#history",
       "ac_ids": [
         "AC-S1-F03-009-04",
@@ -14172,7 +14172,7 @@
     },
     {
       "id": "CODE-S1-F03-046",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/StudentHomeController.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/api/StudentHomeController.java",
       "symbol": "StudentHomeController#home",
       "ac_ids": [
         "AC-S1-F03-006-01",
@@ -17497,8 +17497,8 @@
     },
     {
       "id": "TC-S1-F04-001-15",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/BuildingApiIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.BuildingApiIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/BuildingApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.BuildingApiIT",
       "method": "createGives201ActiveAndOneAuditRowAndDuplicatesOrBadValuesAreRefused",
       "ac_ids": [
         "AC-S1-F04-001-01"
@@ -17507,8 +17507,8 @@
     },
     {
       "id": "TC-S1-F04-001-16",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/BuildingApiIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.BuildingApiIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/BuildingApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.BuildingApiIT",
       "method": "theFloorCountCannotDropBelowTheHighestUsedFloor",
       "ac_ids": [
         "AC-S1-F04-001-02"
@@ -17517,8 +17517,8 @@
     },
     {
       "id": "TC-S1-F04-001-17",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/BuildingApiIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.BuildingApiIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/BuildingApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.BuildingApiIT",
       "method": "deactivationNeedsInactiveRoomsAndReactivationLeavesThemInactive",
       "ac_ids": [
         "AC-S1-F04-001-03"
@@ -17527,8 +17527,8 @@
     },
     {
       "id": "TC-S1-F04-001-18",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/BuildingApiIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.BuildingApiIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/BuildingApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.BuildingApiIT",
       "method": "deleteIsSoftAndFinalAndRefusedForABuildingWithRooms",
       "ac_ids": [
         "AC-S1-F04-001-04"
@@ -17537,8 +17537,8 @@
     },
     {
       "id": "TC-S1-F04-001-19",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/BuildingApiIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.BuildingApiIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/BuildingApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.BuildingApiIT",
       "method": "aStaleVersionConflictsOmittedFieldsStayAndNullRequiredFieldsAreRefused",
       "ac_ids": [
         "AC-S1-F04-001-08"
@@ -17547,8 +17547,8 @@
     },
     {
       "id": "TC-S1-F04-001-20",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/BuildingApiIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.BuildingApiIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/BuildingApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.BuildingApiIT",
       "method": "codeAndAddressLengthsAreCheckedAfterTrimming",
       "ac_ids": [
         "AC-S1-F04-001-07"
@@ -17557,8 +17557,8 @@
     },
     {
       "id": "TC-S1-F04-006-14",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/CreateRoomApiIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.CreateRoomApiIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/CreateRoomApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.CreateRoomApiIT",
       "method": "aRoomIsCreatedAvailableWithItsInitialAssociationToTheLatestVersion",
       "ac_ids": [
         "AC-S1-F04-006-01"
@@ -17573,8 +17573,8 @@
     },
     {
       "id": "TC-S1-F04-006-15",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/CreateRoomApiIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.CreateRoomApiIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/CreateRoomApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.CreateRoomApiIT",
       "method": "aRoomNumberIsUniqueWithinItsBuildingOnly",
       "ac_ids": [
         "AC-S1-F04-006-02"
@@ -17585,8 +17585,8 @@
     },
     {
       "id": "TC-S1-F04-006-16",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/CreateRoomApiIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.CreateRoomApiIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/CreateRoomApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.CreateRoomApiIT",
       "method": "aRoomNumberIsUniqueIgnoringCase",
       "ac_ids": [
         "AC-S1-F04-006-03"
@@ -17597,8 +17597,8 @@
     },
     {
       "id": "TC-S1-F04-006-17",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/CreateRoomApiIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.CreateRoomApiIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/CreateRoomApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.CreateRoomApiIT",
       "method": "capacityAndRentOverridesAreRefusedNeverIgnored",
       "ac_ids": [
         "AC-S1-F04-006-04"
@@ -17612,8 +17612,8 @@
     },
     {
       "id": "TC-S1-F04-006-18",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/CreateRoomApiIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.CreateRoomApiIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/CreateRoomApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.CreateRoomApiIT",
       "method": "anInactiveOrUnknownTypeIsRefused",
       "ac_ids": [
         "AC-S1-F04-006-05"
@@ -17625,8 +17625,8 @@
     },
     {
       "id": "TC-S1-F04-006-19",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/CreateRoomApiIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.CreateRoomApiIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/CreateRoomApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.CreateRoomApiIT",
       "method": "theFloorAndTheBuildingAreChecked",
       "ac_ids": [
         "AC-S1-F04-006-06"
@@ -17637,8 +17637,8 @@
     },
     {
       "id": "TC-S1-F04-006-20",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/CreateRoomApiIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.CreateRoomApiIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/CreateRoomApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.CreateRoomApiIT",
       "method": "theRoomStoresNoCapacityOrRentAndDerivesThemFromItsType",
       "ac_ids": [
         "AC-S1-F04-006-08"
@@ -17651,8 +17651,8 @@
     },
     {
       "id": "TC-S1-F04-006-21",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/CreateRoomApiIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.CreateRoomApiIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/CreateRoomApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.CreateRoomApiIT",
       "method": "roomNumberAndFloorLengthsAreCheckedAfterTrimming",
       "ac_ids": [
         "AC-S1-F04-006-09"
@@ -17661,8 +17661,8 @@
     },
     {
       "id": "TC-S1-F04-002-07",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/CreateRoomTypeApiIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.CreateRoomTypeApiIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/CreateRoomTypeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.CreateRoomTypeApiIT",
       "method": "creationStoresTheTypeVersionOneAndTheInitialRentDatedToday",
       "ac_ids": [
         "AC-S1-F04-002-01"
@@ -17680,8 +17680,8 @@
     },
     {
       "id": "TC-S1-F04-002-08",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/CreateRoomTypeApiIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.CreateRoomTypeApiIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/CreateRoomTypeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.CreateRoomTypeApiIT",
       "method": "aNameIsTakenIgnoringCaseEvenByAnInactiveType",
       "ac_ids": [
         "AC-S1-F04-002-02"
@@ -17692,8 +17692,8 @@
     },
     {
       "id": "TC-S1-F04-002-09",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/CreateRoomTypeApiIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.CreateRoomTypeApiIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/CreateRoomTypeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.CreateRoomTypeApiIT",
       "method": "capacityAndRentMustBePositiveWholeNumbersAndTheNameIsRequired",
       "ac_ids": [
         "AC-S1-F04-002-03"
@@ -17706,8 +17706,8 @@
     },
     {
       "id": "TC-S1-F04-002-10",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/CreateRoomTypeApiIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.CreateRoomTypeApiIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/CreateRoomTypeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.CreateRoomTypeApiIT",
       "method": "theNameIsTrimmedAndAtMost200Characters",
       "ac_ids": [
         "AC-S1-F04-002-05"
@@ -17716,8 +17716,8 @@
     },
     {
       "id": "TC-S1-F04-003-01",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/EditRoomTypeApiIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.EditRoomTypeApiIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/EditRoomTypeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.EditRoomTypeApiIT",
       "method": "nameAndDescriptionChangeOnActiveAndInactiveTypesWithoutTouchingHistory",
       "ac_ids": [
         "AC-S1-F04-003-01"
@@ -17731,8 +17731,8 @@
     },
     {
       "id": "TC-S1-F04-003-02",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/EditRoomTypeApiIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.EditRoomTypeApiIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/EditRoomTypeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.EditRoomTypeApiIT",
       "method": "capacityAndRentAreNotEditableHereAndTheMessageNamesTheirOperations",
       "ac_ids": [
         "AC-S1-F04-003-02"
@@ -17743,8 +17743,8 @@
     },
     {
       "id": "TC-S1-F04-003-03",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/EditRoomTypeApiIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.EditRoomTypeApiIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/EditRoomTypeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.EditRoomTypeApiIT",
       "method": "staleVersionOmittedFieldsAndExplicitNulls",
       "ac_ids": [
         "AC-S1-F04-003-04"
@@ -17753,8 +17753,8 @@
     },
     {
       "id": "TC-S1-F04-003-04",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/EditRoomTypeApiIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.EditRoomTypeApiIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/EditRoomTypeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.EditRoomTypeApiIT",
       "method": "theNameIsTrimmedAndAtMost200CharactersOnEdit",
       "ac_ids": [
         "AC-S1-F04-003-04"
@@ -17763,8 +17763,8 @@
     },
     {
       "id": "TC-S1-F04-001-21",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/HousingAuthorizationIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.HousingAuthorizationIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/HousingAuthorizationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.HousingAuthorizationIT",
       "method": "buildingRoutesAreHousingManagerOnly",
       "ac_ids": [
         "AC-S1-F04-001-05"
@@ -17773,8 +17773,8 @@
     },
     {
       "id": "TC-S1-F04-002-11",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/HousingAuthorizationIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.HousingAuthorizationIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/HousingAuthorizationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.HousingAuthorizationIT",
       "method": "roomTypeCreationIsHousingManagerOnly",
       "ac_ids": [
         "AC-S1-F04-002-04"
@@ -17783,8 +17783,8 @@
     },
     {
       "id": "TC-S1-F04-003-05",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/HousingAuthorizationIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.HousingAuthorizationIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/HousingAuthorizationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.HousingAuthorizationIT",
       "method": "roomTypeEditIsHousingManagerOnly",
       "ac_ids": [
         "AC-S1-F04-003-03"
@@ -17793,8 +17793,8 @@
     },
     {
       "id": "TC-S1-F04-004-04",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/HousingAuthorizationIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.HousingAuthorizationIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/HousingAuthorizationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.HousingAuthorizationIT",
       "method": "capacityRevisionIsHousingManagerOnly",
       "ac_ids": [
         "AC-S1-F04-004-05"
@@ -17803,8 +17803,8 @@
     },
     {
       "id": "TC-S1-F04-005-02",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/HousingAuthorizationIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.HousingAuthorizationIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/HousingAuthorizationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.HousingAuthorizationIT",
       "method": "roomTypeStatusIsHousingManagerOnly",
       "ac_ids": [
         "AC-S1-F04-005-06"
@@ -17815,8 +17815,8 @@
     },
     {
       "id": "TC-S1-F04-006-22",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/HousingAuthorizationIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.HousingAuthorizationIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/HousingAuthorizationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.HousingAuthorizationIT",
       "method": "roomCreationIsHousingManagerOnlyAndACombinedAdministratorSucceeds",
       "ac_ids": [
         "AC-S1-F04-006-07"
@@ -17825,8 +17825,8 @@
     },
     {
       "id": "TC-S1-F04-007-01",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/HousingAuthorizationIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.HousingAuthorizationIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/HousingAuthorizationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.HousingAuthorizationIT",
       "method": "roomUpdateIsHousingManagerOnly",
       "ac_ids": [
         "AC-S1-F04-007-04"
@@ -17835,8 +17835,8 @@
     },
     {
       "id": "TC-S1-F04-008-15",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/HousingAuthorizationIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.HousingAuthorizationIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/HousingAuthorizationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.HousingAuthorizationIT",
       "method": "roomStatusIsHousingManagerOnlyEvenForMaintenanceStaff",
       "ac_ids": [
         "AC-S1-F04-008-06"
@@ -17847,8 +17847,8 @@
     },
     {
       "id": "TC-S1-F04-001-22",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/HousingAuthorizationIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.HousingAuthorizationIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/HousingAuthorizationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.HousingAuthorizationIT",
       "method": "everyHousingRouteHasAnAuthorizationCase",
       "ac_ids": [
         "AC-S1-F04-001-05"
@@ -17857,8 +17857,8 @@
     },
     {
       "id": "TC-S1-F04-005-03",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/HousingRouteInventoryIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.HousingRouteInventoryIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/HousingRouteInventoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.HousingRouteInventoryIT",
       "method": "roomTypesHaveNoDeleteRoute",
       "ac_ids": [
         "AC-S1-F04-005-05"
@@ -17869,8 +17869,8 @@
     },
     {
       "id": "TC-S1-F04-008-16",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/HousingRouteInventoryIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.HousingRouteInventoryIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/HousingRouteInventoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.HousingRouteInventoryIT",
       "method": "roomsHaveNoDeleteRoute",
       "ac_ids": [
         "AC-S1-F04-008-07"
@@ -17881,8 +17881,8 @@
     },
     {
       "id": "TC-S1-F04-004-05",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/ReviseCapacityApiIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.ReviseCapacityApiIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/ReviseCapacityApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.ReviseCapacityApiIT",
       "method": "anUnreferencedTypeGetsTheNextVersionAndKeepsItsStatus",
       "ac_ids": [
         "AC-S1-F04-004-01"
@@ -17896,8 +17896,8 @@
     },
     {
       "id": "TC-S1-F04-004-06",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/ReviseCapacityApiIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.ReviseCapacityApiIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/ReviseCapacityApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.ReviseCapacityApiIT",
       "method": "aTypeUsedNowOrByAPendingAssociationIsInUse_fixture",
       "ac_ids": [
         "AC-S1-F04-004-02"
@@ -17908,8 +17908,8 @@
     },
     {
       "id": "TC-S1-F04-004-07",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/ReviseCapacityApiIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.ReviseCapacityApiIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/ReviseCapacityApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.ReviseCapacityApiIT",
       "method": "theSameCapacityIsANoOp",
       "ac_ids": [
         "AC-S1-F04-004-03"
@@ -17920,8 +17920,8 @@
     },
     {
       "id": "TC-S1-F04-008-17",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomStatusApiIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.RoomStatusApiIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/RoomStatusApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.RoomStatusApiIT",
       "method": "anAvailableRoomWithAResidentGoesUnderMaintenance_fixture",
       "ac_ids": [
         "AC-S1-F04-008-01"
@@ -17934,8 +17934,8 @@
     },
     {
       "id": "TC-S1-F04-008-18",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomStatusApiIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.RoomStatusApiIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/RoomStatusApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.RoomStatusApiIT",
       "method": "currentOrFutureReservationsBlockInactive_fixture",
       "ac_ids": [
         "AC-S1-F04-008-02"
@@ -17947,8 +17947,8 @@
     },
     {
       "id": "TC-S1-F04-008-19",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomStatusApiIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.RoomStatusApiIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/RoomStatusApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.RoomStatusApiIT",
       "method": "availableNeedsCompletedMaintenance",
       "ac_ids": [
         "AC-S1-F04-008-03"
@@ -17960,8 +17960,8 @@
     },
     {
       "id": "TC-S1-F04-008-20",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomStatusApiIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.RoomStatusApiIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/RoomStatusApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.RoomStatusApiIT",
       "method": "noRoomLeavesInactiveWhileItsBuildingIsInactive",
       "ac_ids": [
         "AC-S1-F04-008-04"
@@ -17972,8 +17972,8 @@
     },
     {
       "id": "TC-S1-F04-008-21",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomStatusApiIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.RoomStatusApiIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/RoomStatusApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.RoomStatusApiIT",
       "method": "theCurrentStatusAgainIsANoOpWithoutAudit",
       "ac_ids": [
         "AC-S1-F04-008-05"
@@ -17984,8 +17984,8 @@
     },
     {
       "id": "TC-S1-F04-008-22",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomStatusApiIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.RoomStatusApiIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/RoomStatusApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.RoomStatusApiIT",
       "method": "aFullRoomStaysAvailable_fixture",
       "ac_ids": [
         "AC-S1-F04-008-08"
@@ -17997,8 +17997,8 @@
     },
     {
       "id": "TC-S1-F04-008-23",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomStatusApiIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.RoomStatusApiIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/RoomStatusApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.RoomStatusApiIT",
       "method": "anUnknownOrMissingStatusIs400",
       "ac_ids": [
         "AC-S1-F04-008-09"
@@ -18007,8 +18007,8 @@
     },
     {
       "id": "TC-S1-F04-008-24",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomStatusApiIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.RoomStatusApiIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/RoomStatusApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.RoomStatusApiIT",
       "method": "aPastNoShowDoesNotBlockInactive_fixture",
       "ac_ids": [
         "AC-S1-F04-008-10"
@@ -18020,8 +18020,8 @@
     },
     {
       "id": "TC-S1-F04-008-25",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomStatusApiIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.RoomStatusApiIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/RoomStatusApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.RoomStatusApiIT",
       "method": "anOverstayingResidentBlocksInactive_fixture",
       "ac_ids": [
         "AC-S1-F04-008-11"
@@ -18033,8 +18033,8 @@
     },
     {
       "id": "TC-S1-F04-005-04",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomTypeStatusApiIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.RoomTypeStatusApiIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/RoomTypeStatusApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.RoomTypeStatusApiIT",
       "method": "deactivationKeepsExistingRoomsAndBlocksNewOnes_fixture",
       "ac_ids": [
         "AC-S1-F04-005-01"
@@ -18047,8 +18047,8 @@
     },
     {
       "id": "TC-S1-F04-005-05",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomTypeStatusApiIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.RoomTypeStatusApiIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/RoomTypeStatusApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.RoomTypeStatusApiIT",
       "method": "aPendingIncomingAssociationBlocksDeactivationAndLeavesARejectedAuditRow_fixture",
       "ac_ids": [
         "AC-S1-F04-005-02"
@@ -18060,8 +18060,8 @@
     },
     {
       "id": "TC-S1-F04-005-06",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomTypeStatusApiIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.RoomTypeStatusApiIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/RoomTypeStatusApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.RoomTypeStatusApiIT",
       "method": "reactivationRestoresActive",
       "ac_ids": [
         "AC-S1-F04-005-03"
@@ -18072,8 +18072,8 @@
     },
     {
       "id": "TC-S1-F04-005-07",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/RoomTypeStatusApiIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.RoomTypeStatusApiIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/RoomTypeStatusApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.RoomTypeStatusApiIT",
       "method": "deactivatingAnInactiveTypeIsANoOp",
       "ac_ids": [
         "AC-S1-F04-005-04"
@@ -18084,8 +18084,8 @@
     },
     {
       "id": "TC-S1-F04-007-02",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/UpdateRoomApiIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.UpdateRoomApiIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/UpdateRoomApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.UpdateRoomApiIT",
       "method": "theNumberChangesWhenFreeInTheBuildingWithAnAuditRow",
       "ac_ids": [
         "AC-S1-F04-007-01"
@@ -18097,8 +18097,8 @@
     },
     {
       "id": "TC-S1-F04-007-03",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/UpdateRoomApiIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.UpdateRoomApiIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/UpdateRoomApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.UpdateRoomApiIT",
       "method": "staleVersionNullAndOverlongNumbersAreRefused",
       "ac_ids": [
         "AC-S1-F04-007-05"
@@ -18107,8 +18107,8 @@
     },
     {
       "id": "TC-S1-F04-007-04",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/UpdateRoomApiIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.UpdateRoomApiIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/UpdateRoomApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.UpdateRoomApiIT",
       "method": "buildingAndFloorAreNotEditable",
       "ac_ids": [
         "AC-S1-F04-007-02"
@@ -18119,8 +18119,8 @@
     },
     {
       "id": "TC-S1-F04-007-05",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/web/UpdateRoomApiIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.web.UpdateRoomApiIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/UpdateRoomApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.UpdateRoomApiIT",
       "method": "capacityRentTypeAndStatusAreNotEditableHere",
       "ac_ids": [
         "AC-S1-F04-007-03"

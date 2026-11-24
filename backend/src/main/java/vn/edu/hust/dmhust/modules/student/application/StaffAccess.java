@@ -8,11 +8,11 @@ import vn.edu.hust.dmhust.modules.student.domain.ProfileVisibility.StaffRole;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileVisibility.Visibility;
 
 /** The caller's staff roles, read through identity's API by name, and what they see. */
-final class StaffAccess {
+public final class StaffAccess {
 
   private StaffAccess() {}
 
-  static Set<StaffRole> rolesOf(CurrentAccount account) {
+  public static Set<StaffRole> rolesOf(CurrentAccount account) {
     Set<StaffRole> roles = EnumSet.noneOf(StaffRole.class);
     if (account.isStudent()) {
       return roles;
@@ -25,7 +25,7 @@ final class StaffAccess {
     return roles;
   }
 
-  static Visibility visibilityOf(CurrentAccount account) {
+  public static Visibility visibilityOf(CurrentAccount account) {
     return ProfileVisibility.forStaff(rolesOf(account));
   }
 }

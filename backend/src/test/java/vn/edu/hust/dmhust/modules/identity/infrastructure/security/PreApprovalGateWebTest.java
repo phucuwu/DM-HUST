@@ -33,9 +33,9 @@ import vn.edu.hust.dmhust.modules.identity.contract.StudentAccessGate;
 import vn.edu.hust.dmhust.modules.identity.contract.StudentAccessGate.ProfileGateState;
 import vn.edu.hust.dmhust.modules.identity.domain.Classification;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
-import vn.edu.hust.dmhust.modules.student.application.OwnProfile;
-import vn.edu.hust.dmhust.modules.student.application.SubmitProfile;
-import vn.edu.hust.dmhust.modules.student.infrastructure.web.StudentProfileController;
+import vn.edu.hust.dmhust.modules.student.api.StudentProfileController;
+import vn.edu.hust.dmhust.modules.student.application.profile.command.SubmitProfileHandler;
+import vn.edu.hust.dmhust.modules.student.application.profile.query.OwnProfileHandler;
 import vn.edu.hust.dmhust.platform.security.PlatformSecurityConfig;
 import vn.edu.hust.dmhust.platform.time.TimeConfig;
 import vn.edu.hust.dmhust.support.TestKeys;
@@ -67,8 +67,8 @@ class PreApprovalGateWebTest {
   @MockitoBean StudentAccessGate gate;
   @MockitoBean DescribeAccount describe;
   @MockitoBean ChangePasswordHandler changePassword;
-  @MockitoBean OwnProfile ownProfile;
-  @MockitoBean SubmitProfile submitProfile;
+  @MockitoBean OwnProfileHandler ownProfile;
+  @MockitoBean SubmitProfileHandler submitProfile;
 
   @Test
   @Tag("AC-S1-F02-013-01")
