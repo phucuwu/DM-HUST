@@ -42,7 +42,7 @@ class OccupancyHttpIT {
     mvc.perform(get("/v3/api-docs"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.paths['/api/occupancy'].get.operationId").value("readOccupancy"))
-        .andExpect(jsonPath("$.paths['/api/occupancy'].get.responses.length()").value(3))
+        .andExpect(jsonPath("$.paths['/api/occupancy'].get.responses.length()").value(4))
         .andExpect(jsonPath("$.paths['/api/occupancy'].get.responses['200']").exists())
         .andExpect(jsonPath("$.paths['/api/occupancy'].get.responses['401']").exists())
         .andExpect(jsonPath("$.paths['/api/occupancy'].get.responses['403']").exists())
@@ -85,6 +85,11 @@ class OccupancyHttpIT {
         .andExpect(status().isOk())
         .andExpect(header().string("Cache-Control", "no-store"))
         .andExpect(jsonPath("$.data.buildings.length()").value(2));
+    mvc.perform(get("/api/occupancy").cookie(manager.cookie()).param("roomStatus", "INVALID"))
+        .andExpect(status().isBadRequest());
+    mvc.perform(get("/api/occupancy").cookie(manager.cookie()).param("roomStatus", "Available"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.rooms[0].roomId").value(org.hamcrest.Matchers.nullValue()));
     jdbc.update("delete from occupancy_demo.staff_building where account_id=?", staff.accountId());
     mvc.perform(get("/api/occupancy").cookie(staff.cookie()))
         .andExpect(jsonPath("$.data.rooms").isEmpty());
@@ -140,6 +145,11 @@ class OccupancyHttpIT {
     for (String filter : java.util.List.of("B", "missing"))
       mvc.perform(get(url).cookie(staff.cookie()).param("building", filter))
           .andExpect(jsonPath("$.data.entries").isEmpty());
+    mvc.perform(get("/api/occupancy").cookie(manager.cookie()).param("roomStatus", "INVALID"))
+        .andExpect(status().isBadRequest());
+    mvc.perform(get("/api/occupancy").cookie(manager.cookie()).param("roomStatus", "Available"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.rooms[0].roomId").value(org.hamcrest.Matchers.nullValue()));
     jdbc.update("delete from occupancy_demo.staff_building where account_id=?", staff.accountId());
     mvc.perform(get(url).cookie(staff.cookie())).andExpect(jsonPath("$.data.entries").isEmpty());
   }

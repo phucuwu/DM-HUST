@@ -16,6 +16,9 @@ public class OccupancyController {
     this.dashboard = dashboard;
   }
 
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "400",
+      description = "Invalid roomStatus")
   @GetMapping
   @Operation(
       operationId = "readOccupancy",
@@ -32,6 +35,13 @@ public class OccupancyController {
   public ResponseEntity<ApiResponse<ReadDashboardHandler.Report>> snapshot(
       @RequestParam(required = false) String building,
       @RequestParam(required = false) String roomStatus) {
+    if (roomStatus != null
+        && !java.util.Set.of("Available", "UnderMaintenance", "Inactive").contains(roomStatus)) {
+      throw new vn.edu.hust.dmhust.platform.web.InvalidRequestException(
+          java.util.List.of(
+              new vn.edu.hust.dmhust.platform.web.ApiError.FieldError(
+                  "roomStatus", "NOT_ALLOWED", "Use Available, UnderMaintenance or Inactive.")));
+    }
     return ResponseEntity.ok()
         .cacheControl(CacheControl.noStore())
         .body(ApiResponse.ok(dashboard.read(building, roomStatus)));

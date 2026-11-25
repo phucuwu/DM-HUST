@@ -82,7 +82,7 @@ A staff reader needs only the rooms covered by their assigned operation. When st
 
 #### AC-S1-F05-002-01 · Apply a separate directory grant · `deferred`
 
-Given the delegated room/building directory proposal for Housing Manager, Accommodation Staff, Finance Staff and Maintenance Staff, when a user requests the list, then a caller with an approved directory grant receives only the records in that grant’s scope. A caller without it is denied. System Administrator or Student alone receives no list. The directory stays closed pending the grant and scope decision.
+Given the delegated room/building directory proposal for Housing Manager, Accommodation Staff, Finance Staff and Maintenance Staff, when a user requests the list, then a caller with an approved directory grant receives only the records in that grant’s scope. A caller without it is denied. System Administrator or Student alone receives no list. The owner released the directory on 2026-11-25; see `backend/docs/reviews/sprint1/18-fe-housing-read-delivery.md`. Existing DEC section 4.2 grants apply to housing metadata across buildings; occupancy keeps its assigned-building scope.
 
 Read-slice disposition and remaining live dependencies are recorded in the [user decision](../../backend/docs/reviews/sprint1/03-design-decisions.md). [Sprint plan, WBS 1.03][WBS] · [Permission matrix, Permissions still outside this reconciliation][MATRIX] · [BA decisions, Q-13, §4.2 Building and room directory][DEC] · [API specification, §2 Authorization, TD-023][API] · [Auth v0.4, BR-AUTH-04, BR-AUTH-49][AUTH]
 
