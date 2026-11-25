@@ -14,12 +14,17 @@ public interface AccountAdministration {
    * the account row {@code FOR UPDATE} first (ERD v1 lock order). The email is trimmed; the
    * password and sessions are kept (approved D-1c). A change of letter case alone is allowed.
    *
+   * <p>Requires an active outer transaction ({@code Propagation.MANDATORY}).
+   *
    * @return the previous email; equal to the new one when nothing changed
-   * @throws RuntimeException with code {@code EMAIL_ALREADY_USED} (409) when another account,
-   *     Active or Inactive, uses the email in any letter case, or {@code VALIDATION_FAILED} (400)
-   *     for a malformed email; the caller's transaction must then roll back
-   * @throws org.springframework.web.server.ResponseStatusException 404 for an unknown account
-   * @throws IllegalStateException without an active transaction
+   * @throws vn.edu.hust.dmhust.platform.error.DomainException {@code CONFLICT} with code {@code
+   *     EMAIL_ALREADY_USED} (409) when another account, Active or Inactive, uses the email in any
+   *     letter case, or {@code VALIDATION_FAILED} (400) for a malformed email; the caller's
+   *     transaction must then roll back
+   * @throws vn.edu.hust.dmhust.platform.error.DomainException {@code NOT_FOUND} (404) for an
+   *     unknown account
+   * @throws org.springframework.transaction.IllegalTransactionStateException without an active
+   *     outer transaction
    */
   String correctEmail(UUID actor, UUID target, String email);
 }

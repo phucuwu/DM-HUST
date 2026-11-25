@@ -10,9 +10,9 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.context.SecurityContextHolder;
+import vn.edu.hust.dmhust.modules.identity.contract.Classification;
 import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
-import vn.edu.hust.dmhust.modules.identity.domain.Classification;
-import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
+import vn.edu.hust.dmhust.modules.identity.contract.RoleCode;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.DmsAuthentication;
 
 /**

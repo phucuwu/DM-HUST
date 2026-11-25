@@ -11,16 +11,15 @@ import org.springframework.transaction.support.TransactionTemplate;
 import vn.edu.hust.dmhust.modules.identity.application.audit.IdentityAuditEvents;
 import vn.edu.hust.dmhust.modules.identity.application.auth.TemporaryPasswordGenerator;
 import vn.edu.hust.dmhust.modules.identity.application.auth.port.PasswordHashing;
-import vn.edu.hust.dmhust.modules.identity.application.authorization.OperationPermissions;
 import vn.edu.hust.dmhust.modules.identity.application.error.IdentityErrorCode;
-import vn.edu.hust.dmhust.modules.identity.application.error.IdentityException;
-import vn.edu.hust.dmhust.modules.identity.application.error.IdentityNotFoundException;
 import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
 import vn.edu.hust.dmhust.modules.identity.contract.IdentityQueries;
 import vn.edu.hust.dmhust.modules.identity.contract.Operation;
+import vn.edu.hust.dmhust.modules.identity.contract.Permissions;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.AccountSecurityRepository;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.SessionWriteRepository;
 import vn.edu.hust.dmhust.platform.audit.AuditEntry;
+import vn.edu.hust.dmhust.platform.error.DomainException;
 
 /**
  * A System Administrator resets another account's password (DEC BQ-27c): a generated temporary
@@ -36,6 +35,7 @@ public class ResetPasswordHandler {
   public static final String REASON = "PASSWORD_RESET";
 
   private final IdentityQueries identity;
+  private final Permissions permissions;
   private final AccountSecurityRepository statements;
   private final SessionWriteRepository sessions;
   private final PasswordHashing hasher;
@@ -47,6 +47,7 @@ public class ResetPasswordHandler {
   // TRACE: US-S1-F02-012 AC-S1-F02-012-04 AC-S1-F02-012-05
   public ResetPasswordHandler(
       IdentityQueries identity,
+      Permissions permissions,
       AccountSecurityRepository statements,
       SessionWriteRepository sessions,
       PasswordHashing hasher,
@@ -55,6 +56,7 @@ public class ResetPasswordHandler {
       PlatformTransactionManager transactions,
       Clock clock) {
     this.identity = identity;
+    this.permissions = permissions;
     this.statements = statements;
     this.sessions = sessions;
     this.hasher = hasher;
@@ -68,19 +70,17 @@ public class ResetPasswordHandler {
    * @return the temporary password, to be shown once
    */
   public String reset(UUID targetId) {
+    permissions.require(Operation.PASSWORD_RESET);
     CurrentAccount admin =
-        identity
-            .current()
-            .orElseThrow(() -> new IdentityException(IdentityErrorCode.AUTH_REQUIRED));
-    if (!OperationPermissions.allows(admin.roles(), Operation.PASSWORD_RESET)
-        || admin.accountId().equals(targetId)) {
-      throw new IdentityException(IdentityErrorCode.FORBIDDEN);
+        identity.current().orElseThrow(IdentityErrorCode.AUTH_REQUIRED::toException);
+    if (admin.accountId().equals(targetId)) {
+      throw IdentityErrorCode.FORBIDDEN.toException();
     }
     String temporary = generator.generate();
     String hash = hasher.hash(temporary);
     transaction.executeWithoutResult(status -> {
       if (statements.lockPasswordHash(targetId).isEmpty()) {
-        throw new IdentityNotFoundException();
+        throw DomainException.notFound();
       }
       Instant now = clock.instant();
       statements.setPassword(targetId, hash, true, admin.accountId(), now);

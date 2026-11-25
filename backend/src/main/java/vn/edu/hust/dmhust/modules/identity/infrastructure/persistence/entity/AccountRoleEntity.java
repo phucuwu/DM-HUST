@@ -54,15 +54,6 @@ public class AccountRoleEntity {
     this.assignedBy = assignedBy;
   }
 
-  public static AccountRoleEntity fromDomain(AccountRole role) {
-    return new AccountRoleEntity(
-        role.accountId(), role.roleCode(), role.assignedAt(), role.assignedBy());
-  }
-
-  public AccountRole toDomain() {
-    return new AccountRole(accountId, roleCode, classification, assignedAt, assignedBy);
-  }
-
   public UUID getAccountId() {
     return accountId;
   }
@@ -81,5 +72,19 @@ public class AccountRoleEntity {
 
   public UUID getAssignedBy() {
     return assignedBy;
+  }
+
+  public AccountRole toDomain() {
+    return new AccountRole(accountId, roleCode, classification, assignedAt, assignedBy);
+  }
+
+  public static AccountRoleEntity fromDomain(AccountRole role) {
+    AccountRoleEntity entity = new AccountRoleEntity();
+    entity.accountId = role.accountId();
+    entity.roleCode = role.roleCode();
+    entity.classification = role.classification();
+    entity.assignedAt = role.assignedAt();
+    entity.assignedBy = role.assignedBy();
+    return entity;
   }
 }

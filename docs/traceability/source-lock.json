@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "review_ref": "13-approval-record-merge-s1-f03-s1-f04; owner identity architecture choices 2026-11-22 (backend/docs/auth/README.md); owner backend-wide architecture and platform scope 2026-11-24 (backend/docs/architecture.md); explicit owner issue #15 decisions 2026-11-25: infrastructure-only JPA and Spring Boot 4 migration, recorded in backend/docs/architecture.md; existing business/security/schema requirements preserved",
+  "review_ref": "https://github.com/phucuwu/DM-HUST/pull/20 merge main Spring Boot 4 and issue 13",
   "files": {
     "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv": "4fc22d6d15a67225889fd16693e0f435b1d179c4b8c3bd9d662f089301be1d48",
-    "backend/docs/architecture.md": "2a51742ead065b7ef1d9feb7ee68616174ceb4478e2a89ba60b126ba246ef0ff",
+    "backend/docs/architecture.md": "4db74d5320a532f69d0b5da20d0fb22e0dfbf12b8b5350c6e054a94823d5ae3d",
     "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md": "1fe9d13e9d743f7c98a7a8501a2a83a537bbb8a7b9e136aa7f121a1c0d4f46eb",
     "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md": "b65e9e4d6cc26656bfaeb8ba2574c96b6a4c4b49709df2ca87a25a66909fd814",
     "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md": "e6e6b24045a239d0d62649ec5d5715dabad45b506648fb6d59ef0435f84ca216",
@@ -12,7 +12,7 @@
     "backend/docs/ba/access-control-matrix.md": "584547e3eb6ef81a5543f3063cf7a500cf1c660dd68cd8ae3e48cf304151f93c",
     "backend/docs/ba/software-architecture-overview.md": "ac7d4d922c46959fcc5f9fc326a1eb67fa8f8429183cbb67ce3c68785ee1b86f",
     "backend/docs/conventions/api-specification.md": "0b0ee6dbfa699b81f5f66716465f6214b811d0c38ddf0126c341e0eb2f8b501a",
-    "backend/docs/conventions/development.md": "ffbb422678fcfc94eae41cb1618e4b9f2e940eaee74fd34a12b27e5ca1fc5f5b",
+    "backend/docs/conventions/development.md": "fb7d79c21f84394c27ff779b6cd7524f9ef276e1ce6f927994f7be7b0ccee87b",
     "backend/docs/deployment.business.md": "0977198116d35d61c10f72bd2333af56e71d8daab4d84b86da94f0fcb7a40ce3",
     "backend/docs/deployment.technical.md": "51593a8d6e5955ef8f2c36cea5dee7bebede1aac39fa1562291ff65456914ea5",
     "backend/docs/design/erd-v1.md": "9b3c972fee9550494028d1df8f9cbc11bfde1ed14ea1b36f64185d83d8613eef",

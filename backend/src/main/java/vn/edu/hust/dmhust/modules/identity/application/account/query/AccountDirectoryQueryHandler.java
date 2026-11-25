@@ -5,9 +5,9 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
+import vn.edu.hust.dmhust.modules.identity.application.port.read.AccountReadRepository;
 import vn.edu.hust.dmhust.modules.identity.contract.AccountDirectory;
 import vn.edu.hust.dmhust.modules.identity.domain.UserAccount;
-import vn.edu.hust.dmhust.modules.identity.domain.repository.read.AccountReadRepository;
 
 /** {@link AccountDirectory} from {@code user_account}. */
 @Service

@@ -3,14 +3,14 @@ package vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.adapter;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Repository;
+import vn.edu.hust.dmhust.modules.identity.application.port.read.RoleReadRepository;
 import vn.edu.hust.dmhust.modules.identity.domain.AccountRole;
-import vn.edu.hust.dmhust.modules.identity.domain.repository.read.RoleReadRepository;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.RoleWriteRepository;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.entity.AccountRoleEntity;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.write.AccountRoleJpaRepository;
 
 @Repository
-public class RoleRepositoryAdapter implements RoleReadRepository, RoleWriteRepository {
+public class RoleRepositoryAdapter implements RoleWriteRepository, RoleReadRepository {
   private final AccountRoleJpaRepository jpa;
 
   public RoleRepositoryAdapter(AccountRoleJpaRepository jpa) {

@@ -10,7 +10,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  */
 // TRACE: US-S1-F02-010 AC-S1-F02-010-04
 @Schema(name = "RegisterRequest", additionalProperties = Schema.AdditionalPropertiesValue.FALSE)
-public final class RegisterRequest extends StrictRequest {
+public final class RegisterRequest {
 
   @JsonProperty("email")
   @Schema(format = "email", maxLength = 254, requiredMode = Schema.RequiredMode.REQUIRED)

@@ -21,9 +21,9 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import vn.edu.hust.dmhust.modules.identity.application.auth.command.SignInHandler;
 import vn.edu.hust.dmhust.modules.identity.application.error.IdentityErrorCode;
-import vn.edu.hust.dmhust.modules.identity.application.error.IdentityException;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.AuthCookies;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.DmsJwtCodec;
+import vn.edu.hust.dmhust.platform.error.DomainException;
 import vn.edu.hust.dmhust.support.IdentityFixtures;
 import vn.edu.hust.dmhust.support.PostgresIT;
 
@@ -90,8 +90,8 @@ class SignInDeactivationRaceIT extends PostgresIT {
         CompletableFuture.supplyAsync(() -> {
           try {
             return signIn.signIn(email, PASSWORD);
-          } catch (IdentityException e) {
-            return e.code();
+          } catch (DomainException e) {
+            return IdentityErrorCode.valueOf(e.code());
           }
         });
     assertThat(read.await(30, TimeUnit.SECONDS)).as("sign-in read the account").isTrue();

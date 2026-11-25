@@ -10,9 +10,9 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
+import vn.edu.hust.dmhust.modules.identity.contract.Classification;
 import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
-import vn.edu.hust.dmhust.modules.identity.domain.Classification;
-import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
+import vn.edu.hust.dmhust.modules.identity.contract.RoleCode;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.DmsAuthentication;
 
 /**

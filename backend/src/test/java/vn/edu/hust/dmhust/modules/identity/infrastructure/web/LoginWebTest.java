@@ -38,14 +38,12 @@ import vn.edu.hust.dmhust.modules.identity.application.auth.command.LogoutHandle
 import vn.edu.hust.dmhust.modules.identity.application.auth.command.RefreshCredentialHandler;
 import vn.edu.hust.dmhust.modules.identity.application.auth.command.RegisterStudentHandler;
 import vn.edu.hust.dmhust.modules.identity.application.auth.command.SignInHandler;
+import vn.edu.hust.dmhust.modules.identity.application.port.read.AccountReadRepository;
+import vn.edu.hust.dmhust.modules.identity.application.port.read.RoleReadRepository;
 import vn.edu.hust.dmhust.modules.identity.domain.AccountRole;
 import vn.edu.hust.dmhust.modules.identity.domain.LockoutPolicy;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 import vn.edu.hust.dmhust.modules.identity.domain.UserAccount;
-import vn.edu.hust.dmhust.modules.identity.domain.repository.read.AccountReadRepository;
-import vn.edu.hust.dmhust.modules.identity.domain.repository.read.RoleReadRepository;
-import vn.edu.hust.dmhust.modules.identity.domain.repository.write.AccountWriteRepository;
-import vn.edu.hust.dmhust.modules.identity.domain.repository.write.RoleWriteRepository;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.IdentityStatements;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.AuthCookies;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.IdentitySecurityConfig;
@@ -86,10 +84,8 @@ class LoginWebTest {
   @Autowired MockMvc mvc;
   @Autowired ObjectMapper json;
 
-  @MockitoBean AccountReadRepository readAccounts;
-  @MockitoBean RoleReadRepository readRoles;
-  @MockitoBean AccountWriteRepository accounts;
-  @MockitoBean RoleWriteRepository roles;
+  @MockitoBean AccountReadRepository accounts;
+  @MockitoBean RoleReadRepository roles;
   @MockitoBean IdentityStatements statements;
   @MockitoBean AuditRecorder audit;
   @MockitoBean PlatformTransactionManager transactions;
@@ -109,11 +105,8 @@ class LoginWebTest {
     when(accounts.findByLoginEmail(anyString())).thenReturn(Optional.empty());
     when(accounts.findByLoginEmail(EMAIL)).thenReturn(Optional.of(account));
     when(accounts.findById(id)).thenReturn(Optional.of(account));
-    when(readAccounts.findById(id)).thenReturn(Optional.of(account));
     when(roles.findByAccountId(id))
-        .thenReturn(List.of(new AccountRole(id, RoleCode.STUDENT, Instant.now(), null)));
-    when(readRoles.findByAccountId(id))
-        .thenReturn(List.of(new AccountRole(id, RoleCode.STUDENT, Instant.now(), null)));
+        .thenReturn(List.of(AccountRole.assign(id, RoleCode.STUDENT, Instant.now(), null)));
     when(statements.lockForSignIn(id))
         .thenReturn(
             Optional.of(
@@ -174,9 +167,7 @@ class LoginWebTest {
         mvc.perform(login("nobody@example.edu.vn", PASSWORD)).andReturn().getResponse();
     MockHttpServletResponse wrong =
         mvc.perform(login(EMAIL, "not the passphrase")).andReturn().getResponse();
-    when(accounts.findByLoginEmail(EMAIL))
-        .thenReturn(
-            Optional.of(account.withLockedUntil(Instant.now().plus(Duration.ofMinutes(10)))));
+    when(accounts.findByLoginEmail(EMAIL)).thenReturn(Optional.of(lockedAccount()));
     MockHttpServletResponse locked = mvc.perform(login(EMAIL, PASSWORD)).andReturn().getResponse();
 
     for (MockHttpServletResponse response : List.of(unknown, wrong, locked)) {
@@ -194,9 +185,7 @@ class LoginWebTest {
   @Test
   @Tag("AC-S1-F02-011-08")
   void aLockedAccountsCounterAndLockAreLeftAlone() throws Exception {
-    when(accounts.findByLoginEmail(EMAIL))
-        .thenReturn(
-            Optional.of(account.withLockedUntil(Instant.now().plus(Duration.ofMinutes(10)))));
+    when(accounts.findByLoginEmail(EMAIL)).thenReturn(Optional.of(lockedAccount()));
     mvc.perform(login(EMAIL, "not the passphrase")).andReturn();
     mvc.perform(login(EMAIL, PASSWORD)).andReturn();
     verify(statements, never()).recordFailedSignIn(any(), any());
@@ -263,6 +252,26 @@ class LoginWebTest {
   }
 
   // helpers ---------------------------------------------------------------------------------------
+
+  private UserAccount lockedAccount() {
+    return new UserAccount(
+        account.id(),
+        account.loginEmail(),
+        account.classification(),
+        account.fullName(),
+        account.passwordHash(),
+        account.mustChangePassword(),
+        account.passwordChangedAt(),
+        account.failedLoginCount(),
+        Instant.now().plus(Duration.ofMinutes(10)),
+        account.active(),
+        account.deactivatedAt(),
+        account.createdAt(),
+        account.createdBy(),
+        account.updatedAt(),
+        account.updatedBy(),
+        account.version());
+  }
 
   private MockHttpServletRequestBuilder login(String email, String password) throws Exception {
     return post("/api/auth/login")

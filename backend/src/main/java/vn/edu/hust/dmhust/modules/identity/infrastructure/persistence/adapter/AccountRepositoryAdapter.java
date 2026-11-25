@@ -6,15 +6,15 @@ import java.util.UUID;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Repository;
+import vn.edu.hust.dmhust.modules.identity.application.port.read.AccountReadRepository;
 import vn.edu.hust.dmhust.modules.identity.domain.UserAccount;
-import vn.edu.hust.dmhust.modules.identity.domain.repository.read.AccountReadRepository;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.AccountWriteRepository;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.DuplicateAccountEmailException;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.entity.UserAccountEntity;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.write.UserAccountJpaRepository;
 
 @Repository
-public class AccountRepositoryAdapter implements AccountReadRepository, AccountWriteRepository {
+public class AccountRepositoryAdapter implements AccountWriteRepository, AccountReadRepository {
   private final UserAccountJpaRepository jpa;
 
   public AccountRepositoryAdapter(UserAccountJpaRepository jpa) {

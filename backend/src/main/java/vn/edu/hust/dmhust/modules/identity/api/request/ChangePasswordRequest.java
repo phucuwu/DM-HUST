@@ -7,7 +7,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 @Schema(
     name = "ChangePasswordRequest",
     additionalProperties = Schema.AdditionalPropertiesValue.FALSE)
-public final class ChangePasswordRequest extends StrictRequest {
+public final class ChangePasswordRequest {
 
   @JsonProperty(value = "currentPassword", access = JsonProperty.Access.WRITE_ONLY)
   @Schema(

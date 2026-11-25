@@ -13,6 +13,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import vn.edu.hust.dmhust.modules.identity.application.audit.IdentityAuditEvents;
 import vn.edu.hust.dmhust.modules.identity.application.auth.port.PasswordHashing;
+import vn.edu.hust.dmhust.modules.identity.application.port.read.AccountReadRepository;
 import vn.edu.hust.dmhust.modules.identity.domain.AccountRole;
 import vn.edu.hust.dmhust.modules.identity.domain.AccountRules;
 import vn.edu.hust.dmhust.modules.identity.domain.Classification;
@@ -43,6 +44,7 @@ public class SeedStaffAccountsHandler {
   public record Seed(
       String variablePrefix, RoleCode role, String email, String fullName, String password) {}
 
+  private final AccountReadRepository readAccounts;
   private final AccountWriteRepository accounts;
   private final RoleWriteRepository roles;
   private final PasswordPolicy policy;
@@ -52,6 +54,7 @@ public class SeedStaffAccountsHandler {
   private final Clock clock;
 
   public SeedStaffAccountsHandler(
+      AccountReadRepository readAccounts,
       AccountWriteRepository accounts,
       RoleWriteRepository roles,
       PasswordPolicy policy,
@@ -59,6 +62,7 @@ public class SeedStaffAccountsHandler {
       IdentityAuditEvents events,
       PlatformTransactionManager transactions,
       Clock clock) {
+    this.readAccounts = readAccounts;
     this.accounts = accounts;
     this.roles = roles;
     this.policy = policy;
@@ -97,7 +101,7 @@ public class SeedStaffAccountsHandler {
       return false;
     }
     AccountRules.requireRolesForCreation(Classification.STAFF, List.of(seed.role()));
-    if (accounts.findByLoginEmail(email).isPresent()) {
+    if (readAccounts.findByLoginEmail(email).isPresent()) {
       LOG.info("Seed {} skipped: an account with that email exists.", seed.variablePrefix());
       return false;
     }
@@ -107,7 +111,7 @@ public class SeedStaffAccountsHandler {
         Instant now = clock.instant();
         UUID id = UUID.randomUUID();
         accounts.saveAndFlush(UserAccount.newStaff(id, email, fullName, hash, false, now, null));
-        roles.saveAndFlush(new AccountRole(id, seed.role(), now, null));
+        roles.saveAndFlush(AccountRole.assign(id, seed.role(), now, null));
         events.record(
             AuditEntry.withoutAccount(
                 ActorType.SEED,

@@ -5,14 +5,14 @@ import java.util.UUID;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 import vn.edu.hust.dmhust.modules.identity.application.error.IdentityErrorCode;
-import vn.edu.hust.dmhust.modules.identity.application.error.IdentityException;
+import vn.edu.hust.dmhust.modules.identity.application.port.read.AccountReadRepository;
+import vn.edu.hust.dmhust.modules.identity.application.port.read.RoleReadRepository;
 import vn.edu.hust.dmhust.modules.identity.contract.StudentAccessGate;
 import vn.edu.hust.dmhust.modules.identity.contract.StudentAccessGate.ProfileGateState;
 import vn.edu.hust.dmhust.modules.identity.domain.AccountRole;
 import vn.edu.hust.dmhust.modules.identity.domain.Classification;
 import vn.edu.hust.dmhust.modules.identity.domain.UserAccount;
-import vn.edu.hust.dmhust.modules.identity.domain.repository.read.AccountReadRepository;
-import vn.edu.hust.dmhust.modules.identity.domain.repository.read.RoleReadRepository;
+import vn.edu.hust.dmhust.platform.error.DomainException;
 
 /**
  * The signed-in user's own account as the {@code Me} schema shows it: never a hash, token, lock or
@@ -47,13 +47,11 @@ public class DescribeAccount {
   }
 
   /**
-   * @throws IdentityException {@code AUTH_REQUIRED} when the account no longer exists
+   * @throws DomainException {@code AUTH_REQUIRED} when the account no longer exists
    */
   public AccountView describe(UUID accountId) {
     UserAccount account =
-        accounts
-            .findById(accountId)
-            .orElseThrow(() -> new IdentityException(IdentityErrorCode.AUTH_REQUIRED));
+        accounts.findById(accountId).orElseThrow(IdentityErrorCode.AUTH_REQUIRED::toException);
     List<String> roleCodes =
         roles.findByAccountId(accountId).stream()
             .map(AccountRole::roleCode)

@@ -5,16 +5,18 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ConcurrentMap;
 import java.util.stream.Collectors;
-import vn.edu.hust.dmhust.modules.identity.application.error.IdentityException;
+import vn.edu.hust.dmhust.modules.identity.application.error.IdentityErrorCode;
+import vn.edu.hust.dmhust.platform.error.DomainException;
 
 /**
  * The registration limit per source address (research B5; DEC BQ-35): a fixed window in memory, on
- * the injectable clock. Every registration attempt counts, whatever its outcome, so the limit also
- * slows probing for emails in use.
+ * the injectable clock, bounded by an O(1) LRU cache so memory stays capped under >10,000 unique
+ * client keys. Every registration attempt counts, whatever its outcome, so the limit also slows
+ * probing for emails in use.
  *
  * <p>The source is the direct peer. {@code X-Forwarded-For} is read only when the peer is one of
  * {@code DMS_TRUSTED_PROXIES} (exact addresses); the client is then the right-most address that is
@@ -27,9 +29,7 @@ import vn.edu.hust.dmhust.modules.identity.application.error.IdentityException;
 public final class RegistrationRateLimiter {
 
   static final String FORWARDED_FOR = "X-Forwarded-For";
-
-  /** Beyond this many tracked addresses, expired windows are dropped before a new one is added. */
-  private static final int PRUNE_THRESHOLD = 10_000;
+  static final int MAX_ENTRIES = 10_000;
 
   private record Window(Instant start, int count) {}
 
@@ -37,7 +37,13 @@ public final class RegistrationRateLimiter {
   private final Duration window;
   private final Set<String> trustedProxies;
   private final Clock clock;
-  private final ConcurrentMap<String, Window> windows = new ConcurrentHashMap<>();
+  private final Map<String, Window> windows =
+      new LinkedHashMap<>(16, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, Window> eldest) {
+          return size() > MAX_ENTRIES;
+        }
+      };
 
   public RegistrationRateLimiter(int limit, Duration window, String trustedProxies, Clock clock) {
     if (limit < 1) {
@@ -61,30 +67,31 @@ public final class RegistrationRateLimiter {
   /**
    * Counts one registration attempt from the request's source.
    *
-   * @throws IdentityException {@code RATE_LIMITED}, with the time left in the window, when the
-   *     source has used up its limit
+   * @throws DomainException {@code RATE_LIMITED}, with the time left in the window, when the source
+   *     has used up its limit
    */
   public void acquire(HttpServletRequest request) {
     String source = clientAddress(request);
     Instant now = clock.instant();
-    if (windows.size() > PRUNE_THRESHOLD) {
-      windows.values().removeIf(w -> !now.isBefore(w.start().plus(window)));
+    Window refused = null;
+    synchronized (windows) {
+      Window current = windows.get(source);
+      if (current == null || !now.isBefore(current.start().plus(window))) {
+        windows.put(source, new Window(now, 1));
+      } else if (current.count() >= limit) {
+        refused = current;
+      } else {
+        windows.put(source, new Window(current.start(), current.count() + 1));
+      }
     }
-    Window[] refused = new Window[1];
-    windows.compute(
-        source,
-        (key, current) -> {
-          if (current == null || !now.isBefore(current.start().plus(window))) {
-            return new Window(now, 1);
-          }
-          if (current.count() >= limit) {
-            refused[0] = current;
-            return current;
-          }
-          return new Window(current.start(), current.count() + 1);
-        });
-    if (refused[0] != null) {
-      throw IdentityException.rateLimited(Duration.between(now, refused[0].start().plus(window)));
+    if (refused != null) {
+      throw IdentityErrorCode.rateLimited(Duration.between(now, refused.start().plus(window)));
+    }
+  }
+
+  int trackedKeys() {
+    synchronized (windows) {
+      return windows.size();
     }
   }
 

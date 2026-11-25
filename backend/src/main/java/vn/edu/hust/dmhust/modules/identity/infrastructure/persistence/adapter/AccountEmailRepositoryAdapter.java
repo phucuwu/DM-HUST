@@ -7,10 +7,9 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
-import vn.edu.hust.dmhust.modules.identity.application.error.IdentityErrorCode;
-import vn.edu.hust.dmhust.modules.identity.application.error.IdentityException;
-import vn.edu.hust.dmhust.modules.identity.application.error.IdentityNotFoundException;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.AccountEmailRepository;
+import vn.edu.hust.dmhust.modules.identity.domain.repository.write.AccountNotFoundException;
+import vn.edu.hust.dmhust.modules.identity.domain.repository.write.DuplicateAccountEmailException;
 
 @Repository
 public class AccountEmailRepositoryAdapter implements AccountEmailRepository {
@@ -30,7 +29,7 @@ public class AccountEmailRepositoryAdapter implements AccountEmailRepository {
                 (rs, i) -> rs.getString(1))
             .stream()
             .findFirst()
-            .orElseThrow(() -> new IdentityNotFoundException());
+            .orElseThrow(AccountNotFoundException::new);
     if (previous.equals(trimmed)) {
       return previous;
     }
@@ -45,7 +44,7 @@ public class AccountEmailRepositoryAdapter implements AccountEmailRepository {
               .addValue("now", java.sql.Timestamp.from(now)));
     } catch (DataIntegrityViolationException e) {
       if (violatesEmailIndex(e)) {
-        throw new IdentityException(IdentityErrorCode.EMAIL_ALREADY_USED);
+        throw new DuplicateAccountEmailException(e);
       }
       throw e;
     }

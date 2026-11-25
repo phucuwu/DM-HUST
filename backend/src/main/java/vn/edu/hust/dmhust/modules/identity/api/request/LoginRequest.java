@@ -6,7 +6,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 /** The body of {@code login} ({@code additionalProperties: false}). */
 // TRACE: US-S1-F02-011 AC-S1-F02-011-01
 @Schema(name = "LoginRequest", additionalProperties = Schema.AdditionalPropertiesValue.FALSE)
-public final class LoginRequest extends StrictRequest {
+public final class LoginRequest {
 
   @JsonProperty("email")
   @Schema(maxLength = 254, requiredMode = Schema.RequiredMode.REQUIRED)

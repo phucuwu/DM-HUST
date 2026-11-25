@@ -6,7 +6,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.Set;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -52,7 +51,7 @@ public final class ForcedPasswordChangeFilter extends OncePerRequestFilter {
         && !publicOperations.contains(request.getMethod() + " " + path(request))) {
       IdentityErrorCode code = IdentityErrorCode.PASSWORD_CHANGE_REQUIRED;
       EnvelopeWriter.write(
-          mapper, response, HttpStatus.FORBIDDEN.value(), code.name(), code.message());
+          mapper, response, HttpServletResponse.SC_FORBIDDEN, code.name(), code.message());
       return;
     }
     chain.doFilter(request, response);

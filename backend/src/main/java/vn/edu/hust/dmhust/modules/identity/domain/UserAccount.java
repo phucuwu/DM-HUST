@@ -5,11 +5,10 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * Pure domain representation of a DMS account ({@code user_account}, ERD v1 §4). Lockout counters
- * and session-related state are mutated through dedicated repository statements, never by saving
- * this snapshot.
+ * Framework-free domain state of a DMS account ({@code user_account}). Lockout and session state
+ * remain owned by the specialized security/session repository contracts; {@code version} carries
+ * the optimistic-locking generation across persistence boundaries.
  */
-// TRACE: US-S1-F02-006 AC-S1-F02-006-01 AC-S1-F02-006-04
 public record UserAccount(
     UUID id,
     String loginEmail,
@@ -29,10 +28,10 @@ public record UserAccount(
     long version) {
 
   public UserAccount {
-    Objects.requireNonNull(id, "id");
-    loginEmail = Objects.requireNonNull(loginEmail, "loginEmail").strip();
-    Objects.requireNonNull(classification, "classification");
-    Objects.requireNonNull(passwordHash, "passwordHash");
+    Objects.requireNonNull(id);
+    loginEmail = Objects.requireNonNull(loginEmail).strip();
+    Objects.requireNonNull(classification);
+    Objects.requireNonNull(passwordHash);
   }
 
   /** A self-registered student (BQ-26): no full name on the account, password not temporary. */
@@ -69,7 +68,7 @@ public record UserAccount(
         id,
         email,
         Classification.STAFF,
-        Objects.requireNonNull(fullName, "fullName"),
+        Objects.requireNonNull(fullName),
         passwordHash,
         temporaryPassword,
         now,
@@ -82,25 +81,5 @@ public record UserAccount(
         now,
         createdBy,
         0L);
-  }
-
-  public UserAccount withLockedUntil(Instant lockedUntil) {
-    return new UserAccount(
-        id,
-        loginEmail,
-        classification,
-        fullName,
-        passwordHash,
-        mustChangePassword,
-        passwordChangedAt,
-        failedLoginCount,
-        lockedUntil,
-        active,
-        deactivatedAt,
-        createdAt,
-        createdBy,
-        updatedAt,
-        updatedBy,
-        version);
   }
 }

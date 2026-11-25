@@ -1,4 +1,4 @@
-package vn.edu.hust.dmhust.modules.identity.domain.repository.read;
+package vn.edu.hust.dmhust.modules.identity.application.port.read;
 
 import java.util.List;
 import java.util.Optional;

@@ -6,11 +6,14 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-import vn.edu.hust.dmhust.modules.identity.application.error.IdentityException;
-import vn.edu.hust.dmhust.modules.identity.application.error.ValidationError;
+import vn.edu.hust.dmhust.modules.identity.application.error.IdentityErrorCode;
 import vn.edu.hust.dmhust.modules.identity.contract.AccountAdministration;
 import vn.edu.hust.dmhust.modules.identity.domain.LoginEmail;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.AccountEmailRepository;
+import vn.edu.hust.dmhust.modules.identity.domain.repository.write.AccountNotFoundException;
+import vn.edu.hust.dmhust.modules.identity.domain.repository.write.DuplicateAccountEmailException;
+import vn.edu.hust.dmhust.platform.error.DomainException;
+import vn.edu.hust.dmhust.platform.error.ValidationError;
 
 /**
  * A System Administrator's correction of a sign-in email (S1-F02 T099; S1-F03 AC-S1-F03-002-06,
@@ -42,9 +45,15 @@ public class AccountEmailCorrectionHandler implements AccountAdministration {
   public String correctEmail(UUID actor, UUID target, String email) {
     String trimmed = LoginEmail.trimmed(email);
     if (!LoginEmail.isWellFormed(trimmed)) {
-      throw IdentityException.validation(
+      throw IdentityErrorCode.validation(
           List.of(new ValidationError("email", "INVALID_FORMAT", "Is not a valid email.")));
     }
-    return accounts.correctEmail(actor, target, trimmed, clock.instant());
+    try {
+      return accounts.correctEmail(actor, target, trimmed, clock.instant());
+    } catch (AccountNotFoundException e) {
+      throw DomainException.notFound();
+    } catch (DuplicateAccountEmailException e) {
+      throw IdentityErrorCode.EMAIL_ALREADY_USED.toException();
+    }
   }
 }

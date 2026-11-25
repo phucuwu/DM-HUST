@@ -4,8 +4,7 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
-/** Pure domain representation of a role held by an account ({@code account_role}). */
-// TRACE: US-S1-F02-006 AC-S1-F02-006-01 AC-S1-F02-006-02
+/** Framework-free domain state of a role held by an account ({@code account_role}). */
 public record AccountRole(
     UUID accountId,
     RoleCode roleCode,
@@ -14,13 +13,14 @@ public record AccountRole(
     UUID assignedBy) {
 
   public AccountRole {
-    Objects.requireNonNull(accountId, "accountId");
-    Objects.requireNonNull(roleCode, "roleCode");
-    Objects.requireNonNull(classification, "classification");
-    Objects.requireNonNull(assignedAt, "assignedAt");
+    Objects.requireNonNull(accountId);
+    Objects.requireNonNull(roleCode);
+    Objects.requireNonNull(classification);
+    Objects.requireNonNull(assignedAt);
   }
 
-  public AccountRole(UUID accountId, RoleCode roleCode, Instant assignedAt, UUID assignedBy) {
-    this(accountId, roleCode, roleCode.classification(), assignedAt, assignedBy);
+  public static AccountRole assign(
+      UUID accountId, RoleCode roleCode, Instant assignedAt, UUID assignedBy) {
+    return new AccountRole(accountId, roleCode, roleCode.classification(), assignedAt, assignedBy);
   }
 }

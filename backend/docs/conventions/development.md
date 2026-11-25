@@ -19,6 +19,10 @@ Use the supplied [API specification](api-specification.md) for status codes, val
 
 Keep machine-readable error codes stable. Messages must not expose SQL, stack traces, credentials, or tokens. Apply operation permissions and resource ownership checks as well as HTTP authentication. System Administrator is not an implicit superuser for housing or finance operations.
 
+Business failures use `platform.error.DomainException` and `ErrorKind`, with optional `ValidationError` details and `retryAfter`. Use safe client-facing messages. The platform `GlobalExceptionHandler` maps these failures centrally; modules must not add their own exception advice. Jackson rejects unknown JSON properties with `UNKNOWN_FIELD`. Run authentication and permission checks before body validation where 401 or 403 must precede 400.
+
+Consumers use `identity.contract.Permissions` for operation authorization. Published contract types must not depend on identity domain types. Keep JPA entities in `infrastructure.persistence`, read-only query ports and projections in `application`, and domain persistence contracts in `domain.repository`.
+
 ## Tests and checks
 
 `*Test` classes run with Surefire during `test`. Architecture tests use this suffix too. `*IT` classes run with Failsafe during `verify`, against Testcontainers PostgreSQL rather than H2. Both runners fail when they find no tests. Docker unavailability fails integration verification.

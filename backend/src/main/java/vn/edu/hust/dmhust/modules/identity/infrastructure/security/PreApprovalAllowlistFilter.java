@@ -6,16 +6,15 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.Set;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 import tools.jackson.databind.ObjectMapper;
 import vn.edu.hust.dmhust.modules.identity.application.error.IdentityErrorCode;
+import vn.edu.hust.dmhust.modules.identity.contract.Classification;
 import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
 import vn.edu.hust.dmhust.modules.identity.contract.StudentAccessGate;
 import vn.edu.hust.dmhust.modules.identity.contract.StudentAccessGate.ProfileGateState;
-import vn.edu.hust.dmhust.modules.identity.domain.Classification;
 import vn.edu.hust.dmhust.platform.security.EnvelopeWriter;
 
 /**
@@ -74,7 +73,7 @@ public final class PreApprovalAllowlistFilter extends OncePerRequestFilter {
         && !allowed(request.getMethod() + " " + path(request))) {
       IdentityErrorCode code = IdentityErrorCode.PROFILE_NOT_APPROVED;
       EnvelopeWriter.write(
-          mapper, response, HttpStatus.FORBIDDEN.value(), code.name(), code.message());
+          mapper, response, HttpServletResponse.SC_FORBIDDEN, code.name(), code.message());
       return;
     }
     chain.doFilter(request, response);
