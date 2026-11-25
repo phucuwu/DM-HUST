@@ -12,7 +12,7 @@ The backend is a Java 21 / Spring Boot 3.5.16 modular monolith with PostgreSQL, 
 
 The platform business calendar supplies the configured zone and business date. For an Allocated stay with no check-in or cancellation, a date-only expected end of 21 November releases the bed at local midnight starting 22 November. The calendar alone cannot establish when an actual departure or cancellation happened. [BusinessCalendar](../../backend/src/main/java/vn/edu/hust/dmhust/platform/time/BusinessCalendar.java) · [Recorded clarification](spec.md#session-2026-11-21)
 
-Identity already grants the dashboard operation to Housing Manager and Accommodation Staff. Its permissions API delegates record-level checks to the owning module. The directory has a separate operation. Role mappings alone cannot identify which buildings a reader may see or total. [OperationPermissions](../../backend/src/main/java/vn/edu/hust/dmhust/modules/identity/domain/OperationPermissions.java) · [Permissions](../../backend/src/main/java/vn/edu/hust/dmhust/modules/identity/api/Permissions.java) · [Permission matrix](../../backend/docs/ba/access-control-matrix.md)
+Identity already grants the dashboard operation to Housing Manager and Accommodation Staff. Its permissions API delegates record-level checks to the owning module. The directory has a separate operation. Role mappings alone cannot identify which buildings a reader may see or total. [OperationPermissions](../../backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/authorization/OperationPermissions.java) · [Permissions](../../backend/src/main/java/vn/edu/hust/dmhust/modules/identity/api/Permissions.java) · [Permission matrix](../../backend/docs/ba/access-control-matrix.md)
 
 ## Constitution check
 

@@ -3,6 +3,7 @@ package vn.edu.hust.dmhust.modules.student.domain.repository.read;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import vn.edu.hust.dmhust.modules.student.domain.RequestRow;
 
 /** Persistence operations used by student read use cases. */
 public interface CorrectionRequestReadRepository {

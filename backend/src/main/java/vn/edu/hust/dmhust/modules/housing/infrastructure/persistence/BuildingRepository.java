@@ -6,16 +6,14 @@ import java.util.UUID;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-import vn.edu.hust.dmhust.modules.housing.domain.entity.BuildingEntity;
+import vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.entity.BuildingEntity;
 import vn.edu.hust.dmhust.platform.persistence.softdelete.SoftDeleteRepository;
 
 /**
  * Buildings, without any delete method (DEC §4.8). Both lock finders apply the soft-delete filter,
  * so a deleted building is never found (research R4).
  */
-public interface BuildingRepository
-    extends vn.edu.hust.dmhust.modules.housing.domain.repository.write.BuildingWriteRepository,
-        SoftDeleteRepository<BuildingEntity, UUID> {
+public interface BuildingRepository extends SoftDeleteRepository<BuildingEntity, UUID> {
 
   /** {@code SELECT ... FOR UPDATE}: edit, deactivate, reactivate, delete. */
   @Lock(LockModeType.PESSIMISTIC_WRITE)

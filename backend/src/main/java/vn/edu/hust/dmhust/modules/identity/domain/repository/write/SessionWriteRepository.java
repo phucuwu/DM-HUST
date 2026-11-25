@@ -3,10 +3,10 @@ package vn.edu.hust.dmhust.modules.identity.domain.repository.write;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
-import vn.edu.hust.dmhust.modules.identity.domain.repository.read.SessionReadRepository;
+import vn.edu.hust.dmhust.modules.identity.domain.SessionAccount;
 
 /** Identity persistence contract; operations participate in the caller transaction. */
-public interface SessionWriteRepository extends SessionReadRepository {
+public interface SessionWriteRepository {
   Optional<SessionAccount> touchSession(UUID sessionId, UUID accountId, Instant now);
 
   int revokeSessions(UUID accountId, String reason, Instant now);

@@ -7,10 +7,12 @@ import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
+import vn.edu.hust.dmhust.modules.identity.domain.AccountRole;
 import vn.edu.hust.dmhust.modules.identity.domain.Classification;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
-import vn.edu.hust.dmhust.modules.identity.domain.entity.AccountRoleEntity;
+import vn.edu.hust.dmhust.modules.identity.domain.SessionAccount;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.read.RoleReadRepository;
+import vn.edu.hust.dmhust.modules.identity.domain.repository.read.SessionReadRepository;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.SessionWriteRepository;
 
 /**
@@ -22,11 +24,17 @@ import vn.edu.hust.dmhust.modules.identity.domain.repository.write.SessionWriteR
 @Service
 public class SessionGuard {
 
+  private final SessionReadRepository readStatements;
   private final SessionWriteRepository statements;
   private final RoleReadRepository roles;
   private final Clock clock;
 
-  public SessionGuard(SessionWriteRepository statements, RoleReadRepository roles, Clock clock) {
+  public SessionGuard(
+      SessionReadRepository readStatements,
+      SessionWriteRepository statements,
+      RoleReadRepository roles,
+      Clock clock) {
+    this.readStatements = readStatements;
     this.statements = statements;
     this.roles = roles;
     this.clock = clock;
@@ -38,9 +46,9 @@ public class SessionGuard {
    */
   // TRACE: US-S1-F02-003 AC-S1-F02-003-11
   public Optional<CurrentAccount> authenticate(UUID accountId, UUID sessionId, boolean background) {
-    Optional<SessionWriteRepository.SessionAccount> session =
+    Optional<SessionAccount> session =
         background
-            ? statements.peekSession(sessionId, accountId, clock.instant())
+            ? readStatements.peekSession(sessionId, accountId, clock.instant())
             : statements.touchSession(sessionId, accountId, clock.instant());
     return session.map(s ->
         new CurrentAccount(
@@ -53,8 +61,8 @@ public class SessionGuard {
 
   private Set<RoleCode> rolesOf(UUID accountId) {
     Set<RoleCode> codes = EnumSet.noneOf(RoleCode.class);
-    for (AccountRoleEntity role : roles.findByAccountId(accountId)) {
-      codes.add(role.getRoleCode());
+    for (AccountRole role : roles.findByAccountId(accountId)) {
+      codes.add(role.roleCode());
     }
     return codes;
   }

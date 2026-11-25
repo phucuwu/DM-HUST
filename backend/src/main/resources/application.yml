@@ -42,7 +42,7 @@ spring:
       fail-on-unknown-properties: true
   # No default user and no generated password (research R4, AC-S1-F01-003-05).
   autoconfigure:
-    exclude: org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
+    exclude: org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
 
 dms:
   docs:

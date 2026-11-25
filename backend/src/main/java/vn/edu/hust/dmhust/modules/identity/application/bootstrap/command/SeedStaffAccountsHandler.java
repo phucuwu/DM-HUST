@@ -13,13 +13,13 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import vn.edu.hust.dmhust.modules.identity.application.audit.IdentityAuditEvents;
 import vn.edu.hust.dmhust.modules.identity.application.auth.port.PasswordHashing;
+import vn.edu.hust.dmhust.modules.identity.domain.AccountRole;
 import vn.edu.hust.dmhust.modules.identity.domain.AccountRules;
 import vn.edu.hust.dmhust.modules.identity.domain.Classification;
 import vn.edu.hust.dmhust.modules.identity.domain.LoginEmail;
 import vn.edu.hust.dmhust.modules.identity.domain.PasswordPolicy;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
-import vn.edu.hust.dmhust.modules.identity.domain.entity.AccountRoleEntity;
-import vn.edu.hust.dmhust.modules.identity.domain.entity.UserAccountEntity;
+import vn.edu.hust.dmhust.modules.identity.domain.UserAccount;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.AccountWriteRepository;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.RoleWriteRepository;
 import vn.edu.hust.dmhust.platform.audit.ActorType;
@@ -106,9 +106,8 @@ public class SeedStaffAccountsHandler {
       transaction.executeWithoutResult(status -> {
         Instant now = clock.instant();
         UUID id = UUID.randomUUID();
-        accounts.saveAndFlush(
-            UserAccountEntity.newStaff(id, email, fullName, hash, false, now, null));
-        roles.saveAndFlush(new AccountRoleEntity(id, seed.role(), now, null));
+        accounts.saveAndFlush(UserAccount.newStaff(id, email, fullName, hash, false, now, null));
+        roles.saveAndFlush(new AccountRole(id, seed.role(), now, null));
         events.record(
             AuditEntry.withoutAccount(
                 ActorType.SEED,

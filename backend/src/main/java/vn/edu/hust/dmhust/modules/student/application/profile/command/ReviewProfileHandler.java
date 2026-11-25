@@ -16,8 +16,8 @@ import vn.edu.hust.dmhust.modules.student.application.ProfileAudit;
 import vn.edu.hust.dmhust.modules.student.application.error.ProfileErrors;
 import vn.edu.hust.dmhust.modules.student.application.error.StudentNotFoundException;
 import vn.edu.hust.dmhust.modules.student.application.profile.result.ProfileResult;
+import vn.edu.hust.dmhust.modules.student.domain.ProfileRow;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileStatus;
-import vn.edu.hust.dmhust.modules.student.domain.repository.read.ProfileRow;
 import vn.edu.hust.dmhust.modules.student.domain.repository.write.StudentProfileWriteRepository;
 
 /**

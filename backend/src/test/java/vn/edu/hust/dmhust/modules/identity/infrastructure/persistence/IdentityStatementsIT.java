@@ -19,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import vn.edu.hust.dmhust.modules.identity.domain.LockoutPolicy;
+import vn.edu.hust.dmhust.modules.identity.domain.SessionAccount;
 import vn.edu.hust.dmhust.support.PostgresIT;
 
 /**
@@ -174,8 +175,7 @@ class IdentityStatementsIT extends PostgresIT {
     UUID account = account();
     UUID session = session(account);
 
-    Optional<IdentityStatements.SessionAccount> touched =
-        statements.touchSession(session, account, T);
+    Optional<SessionAccount> touched = statements.touchSession(session, account, T);
 
     assertThat(touched).isPresent();
     assertThat(touched.get().classification()).isEqualTo("STUDENT");

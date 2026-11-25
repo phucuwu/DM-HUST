@@ -18,8 +18,8 @@ import vn.edu.hust.dmhust.modules.student.application.profile.result.ProfileResu
 import vn.edu.hust.dmhust.modules.student.domain.AccentFolding;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileFieldRules;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileInput;
+import vn.edu.hust.dmhust.modules.student.domain.ProfileRow;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileStatus;
-import vn.edu.hust.dmhust.modules.student.domain.repository.read.ProfileRow;
 import vn.edu.hust.dmhust.modules.student.domain.repository.write.StudentProfileWriteRepository;
 
 /**

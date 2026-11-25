@@ -22,15 +22,15 @@ import vn.edu.hust.dmhust.modules.student.application.error.InvalidRequestExcept
 import vn.edu.hust.dmhust.modules.student.application.error.StudentForbiddenException;
 import vn.edu.hust.dmhust.modules.student.application.error.ValidationError;
 import vn.edu.hust.dmhust.modules.student.domain.CorrectionRequestRules;
+import vn.edu.hust.dmhust.modules.student.domain.ProfileRow;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileStatus;
-import vn.edu.hust.dmhust.modules.student.domain.repository.read.ProfileRow;
 import vn.edu.hust.dmhust.modules.student.domain.repository.write.CorrectionRequestWriteRepository;
 import vn.edu.hust.dmhust.modules.student.domain.repository.write.StudentProfileWriteRepository;
 
 /**
- * An approved student asks for a correction (US-S1-F03-008; DEC Â§4.11 P-1). The request is checked
- * first, so nothing is stored when it is invalid (AC-S1-F03-008-02). The profile is read under a
- * share lock and must be APPROVED; before approval the student edits the profile directly
+ * An approved student asks for a correction (US-S1-F03-008; DEC Ã‚Â§4.11 P-1). The request is
+ * checked first, so nothing is stored when it is invalid (AC-S1-F03-008-02). The profile is read
+ * under a share lock and must be APPROVED; before approval the student edits the profile directly
  * (AC-S1-F03-008-04). The partial unique index admits one OPEN request per student, so of two
  * parallel submissions exactly one is stored (AC-S1-F03-008-03). The profile itself is unchanged.
  */

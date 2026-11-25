@@ -1,14 +1,19 @@
 package vn.edu.hust.dmhust.modules.housing.support;
 
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.context.SecurityContextHolder;
+import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
+import vn.edu.hust.dmhust.modules.identity.domain.Classification;
+import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
+import vn.edu.hust.dmhust.modules.identity.infrastructure.security.DmsAuthentication;
 
 /**
  * Two operations started together behind a latch, each on its own thread as the Housing Manager
@@ -42,16 +47,21 @@ public final class Race {
   private static void side(Runnable operation, CountDownLatch ready, CountDownLatch go) {
     SecurityContextHolder.getContext()
         .setAuthentication(
-            UsernamePasswordAuthenticationToken.authenticated(
-                HousingPrincipals.HOUSING_MANAGER.accountId().toString(),
-                null,
-                List.of(new SimpleGrantedAuthority("ROLE_HOUSING_MANAGER"))));
+            new DmsAuthentication(
+                new CurrentAccount(
+                    HousingPrincipals.HOUSING_MANAGER.accountId(),
+                    UUID.randomUUID(),
+                    Classification.STAFF,
+                    Set.of(RoleCode.HOUSING_MANAGER),
+                    false)));
     try {
       ready.countDown();
       go.await();
       operation.run();
     } catch (InterruptedException e) {
       Thread.currentThread().interrupt();
+    } catch (AccessDeniedException unauthenticatedFixture) {
+      throw unauthenticatedFixture;
     } catch (RuntimeException refused) {
       // A refusal is one of the two legal outcomes; the state check decides.
     } finally {

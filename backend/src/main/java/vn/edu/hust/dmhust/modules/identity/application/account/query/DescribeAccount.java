@@ -8,9 +8,9 @@ import vn.edu.hust.dmhust.modules.identity.application.error.IdentityErrorCode;
 import vn.edu.hust.dmhust.modules.identity.application.error.IdentityException;
 import vn.edu.hust.dmhust.modules.identity.contract.StudentAccessGate;
 import vn.edu.hust.dmhust.modules.identity.contract.StudentAccessGate.ProfileGateState;
+import vn.edu.hust.dmhust.modules.identity.domain.AccountRole;
 import vn.edu.hust.dmhust.modules.identity.domain.Classification;
-import vn.edu.hust.dmhust.modules.identity.domain.entity.AccountRoleEntity;
-import vn.edu.hust.dmhust.modules.identity.domain.entity.UserAccountEntity;
+import vn.edu.hust.dmhust.modules.identity.domain.UserAccount;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.read.AccountReadRepository;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.read.RoleReadRepository;
 
@@ -50,18 +50,18 @@ public class DescribeAccount {
    * @throws IdentityException {@code AUTH_REQUIRED} when the account no longer exists
    */
   public AccountView describe(UUID accountId) {
-    UserAccountEntity account =
+    UserAccount account =
         accounts
             .findById(accountId)
             .orElseThrow(() -> new IdentityException(IdentityErrorCode.AUTH_REQUIRED));
     List<String> roleCodes =
         roles.findByAccountId(accountId).stream()
-            .map(AccountRoleEntity::getRoleCode)
+            .map(AccountRole::roleCode)
             .map(Enum::name)
             .sorted()
             .toList();
     String profileStatus = null;
-    if (account.getClassification() == Classification.STUDENT) {
+    if (account.classification() == Classification.STUDENT) {
       StudentAccessGate studentGate = gate.getIfAvailable();
       profileStatus =
           (studentGate == null ? ProfileGateState.NOT_SUBMITTED : studentGate.stateFor(accountId))
@@ -69,11 +69,11 @@ public class DescribeAccount {
     }
     return new AccountView(
         accountId,
-        account.getLoginEmail(),
-        account.getClassification(),
-        account.getFullName(),
+        account.loginEmail(),
+        account.classification(),
+        account.fullName(),
         roleCodes,
-        account.isMustChangePassword(),
+        account.mustChangePassword(),
         profileStatus);
   }
 }

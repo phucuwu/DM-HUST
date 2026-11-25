@@ -12,6 +12,7 @@ import vn.edu.hust.dmhust.modules.identity.application.audit.IdentityAuditEvents
 import vn.edu.hust.dmhust.modules.identity.application.auth.RefreshTokens;
 import vn.edu.hust.dmhust.modules.identity.application.error.IdentityErrorCode;
 import vn.edu.hust.dmhust.modules.identity.application.error.IdentityException;
+import vn.edu.hust.dmhust.modules.identity.domain.repository.read.SessionReadRepository;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.SessionWriteRepository;
 import vn.edu.hust.dmhust.platform.audit.ActorType;
 import vn.edu.hust.dmhust.platform.audit.AuditEntry;
@@ -39,16 +40,19 @@ public class RefreshCredentialHandler {
   /** The rotated credential: a new access token is issued for this session. */
   public record Refreshed(UUID accountId, UUID sessionId, String refreshToken) {}
 
+  private final SessionReadRepository readStatements;
   private final SessionWriteRepository statements;
   private final IdentityAuditEvents audit;
   private final TransactionTemplate transaction;
   private final Clock clock;
 
   public RefreshCredentialHandler(
+      SessionReadRepository readStatements,
       SessionWriteRepository statements,
       IdentityAuditEvents audit,
       PlatformTransactionManager transactions,
       Clock clock) {
+    this.readStatements = readStatements;
     this.statements = statements;
     this.audit = audit;
     this.transaction = new TransactionTemplate(transactions);
@@ -64,10 +68,10 @@ public class RefreshCredentialHandler {
       throw authRequired();
     }
     String hash = RefreshTokens.hash(refreshToken);
-    SessionWriteRepository.RefreshOwner owner =
-        statements.refreshOwner(hash).orElseThrow(RefreshCredentialHandler::authRequired);
+    SessionReadRepository.RefreshOwner owner =
+        readStatements.refreshOwner(hash).orElseThrow(RefreshCredentialHandler::authRequired);
     Instant now = clock.instant();
-    if (statements.peekSession(owner.sessionId(), owner.accountId(), now).isEmpty()) {
+    if (readStatements.peekSession(owner.sessionId(), owner.accountId(), now).isEmpty()) {
       throw authRequired();
     }
     String next = RefreshTokens.generate();
@@ -79,7 +83,7 @@ public class RefreshCredentialHandler {
     return new Refreshed(owner.accountId(), owner.sessionId(), next);
   }
 
-  private void revokeForReuse(SessionWriteRepository.RefreshOwner owner, Instant now) {
+  private void revokeForReuse(SessionReadRepository.RefreshOwner owner, Instant now) {
     if (statements.revokeSession(owner.sessionId(), REUSE, now) == 1) {
       audit.record(
           AuditEntry.withoutAccount(

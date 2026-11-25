@@ -7,13 +7,11 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 import org.springframework.data.repository.query.Param;
-import vn.edu.hust.dmhust.modules.housing.domain.entity.CapacityVersionEntity;
-import vn.edu.hust.dmhust.modules.housing.domain.entity.RoomTypeEntity;
+import vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.entity.CapacityVersionEntity;
+import vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.entity.RoomTypeEntity;
 
 /** Room types and their capacity versions. No delete method: types are never deleted (BR-RT-27). */
-public interface RoomTypeRepository
-    extends vn.edu.hust.dmhust.modules.housing.domain.repository.write.RoomTypeWriteRepository,
-        Repository<RoomTypeEntity, UUID> {
+public interface RoomTypeRepository extends Repository<RoomTypeEntity, UUID> {
 
   Optional<RoomTypeEntity> findById(UUID id);
 

@@ -14,13 +14,13 @@ import vn.edu.hust.dmhust.modules.identity.application.auth.port.PasswordHashing
 import vn.edu.hust.dmhust.modules.identity.application.error.IdentityErrorCode;
 import vn.edu.hust.dmhust.modules.identity.application.error.IdentityException;
 import vn.edu.hust.dmhust.modules.identity.application.error.ValidationError;
+import vn.edu.hust.dmhust.modules.identity.domain.AccountRole;
 import vn.edu.hust.dmhust.modules.identity.domain.AccountRules;
 import vn.edu.hust.dmhust.modules.identity.domain.Classification;
 import vn.edu.hust.dmhust.modules.identity.domain.LoginEmail;
 import vn.edu.hust.dmhust.modules.identity.domain.PasswordPolicy;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
-import vn.edu.hust.dmhust.modules.identity.domain.entity.AccountRoleEntity;
-import vn.edu.hust.dmhust.modules.identity.domain.entity.UserAccountEntity;
+import vn.edu.hust.dmhust.modules.identity.domain.UserAccount;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.AccountWriteRepository;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.DuplicateAccountEmailException;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.RoleWriteRepository;
@@ -77,14 +77,13 @@ public class RegisterStudentHandler {
     AccountRules.requireRolesForCreation(Classification.STUDENT, List.of(RoleCode.STUDENT));
     Instant now = clock.instant();
     UUID id = UUID.randomUUID();
-    UserAccountEntity account;
+    UserAccount account;
     try {
-      account =
-          accounts.register(UserAccountEntity.newStudent(id, email, hasher.hash(password), now));
+      account = accounts.register(UserAccount.newStudent(id, email, hasher.hash(password), now));
     } catch (DuplicateAccountEmailException e) {
       throw new IdentityException(IdentityErrorCode.EMAIL_ALREADY_USED);
     }
-    roles.save(new AccountRoleEntity(id, RoleCode.STUDENT, now, null));
+    roles.save(new AccountRole(id, RoleCode.STUDENT, now, null));
 
     Map<String, Object> values = new LinkedHashMap<>();
     values.put("classification", Classification.STUDENT.name());
@@ -93,7 +92,7 @@ public class RegisterStudentHandler {
     audit.record(
         AuditEntry.withoutAccount(
             ActorType.SYSTEM, EVENT, "USER_ACCOUNT", id.toString(), null, values));
-    return new Registered(id, account.getLoginEmail(), Classification.STUDENT);
+    return new Registered(id, account.loginEmail(), Classification.STUDENT);
   }
 
   private void validate(String email, String password) {

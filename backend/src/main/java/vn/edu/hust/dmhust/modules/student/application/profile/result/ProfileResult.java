@@ -2,8 +2,8 @@ package vn.edu.hust.dmhust.modules.student.application.profile.result;
 
 import java.time.Instant;
 import java.util.UUID;
+import vn.edu.hust.dmhust.modules.student.domain.ProfileRow;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileStatus;
-import vn.edu.hust.dmhust.modules.student.domain.repository.read.ProfileRow;
 
 /** A profile as the {@code StudentProfile} schema shows it. */
 public record ProfileResult(
