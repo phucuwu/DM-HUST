@@ -1,14 +1,31 @@
 # TRACE: US-S1-F01-009 US-S1-F01-008 US-S1-F01-007 (research R3, R11; contracts/configuration.md)
 # Secrets have no default anywhere. A missing value stops startup on an unresolved placeholder.
+server:
+  shutdown: graceful
+
 spring:
   application:
     name: dms-backend
+  lifecycle:
+    timeout-per-shutdown-phase: ${DMS_SHUTDOWN_TIMEOUT:30s}
   config:
     import: optional:file:.env[.properties]
   datasource:
     url: ${DB_URL}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: ${DMS_DB_POOL_MAX_SIZE:10}
+      minimum-idle: ${DMS_DB_POOL_MIN_IDLE:2}
+      connection-timeout: ${DMS_DB_CONNECTION_TIMEOUT_MS:5000}
+      validation-timeout: ${DMS_DB_VALIDATION_TIMEOUT_MS:3000}
+      idle-timeout: ${DMS_DB_IDLE_TIMEOUT_MS:600000}
+      max-lifetime: ${DMS_DB_MAX_LIFETIME_MS:1800000}
+      leak-detection-threshold: ${DMS_DB_LEAK_DETECTION_THRESHOLD_MS:60000}
+      data-source-properties:
+        connectTimeout: ${DMS_DB_CONNECT_TIMEOUT_S:5}
+        socketTimeout: ${DMS_DB_SOCKET_TIMEOUT_S:30}
+        options: ${DMS_DB_PG_OPTIONS:-c statement_timeout=30000}
   jpa:
     open-in-view: false
     hibernate:
@@ -64,3 +81,5 @@ management:
       group:
         readiness:
           include: readinessState,db
+    prometheus:
+      access: none

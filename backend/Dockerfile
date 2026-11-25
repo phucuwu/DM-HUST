@@ -19,8 +19,11 @@ RUN ./mvnw -B -DskipTests -Dspotless.check.skip=true package \
 
 # --- Runtime stage: JRE only, non-root. ---
 FROM eclipse-temurin:21-jre
+LABEL org.opencontainers.image.title="dms-backend" \
+      org.opencontainers.image.description="HUST Dormitory Management System backend" \
+      org.opencontainers.image.source="https://github.com/phucuwu/DM-HUST"
 WORKDIR /app
 COPY --from=build --chown=10001:10001 /build/app.jar /app/app.jar
 USER 10001:10001
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75.0", "-Duser.timezone=UTC", "-XX:+ExitOnOutOfMemoryError", "-jar", "/app/app.jar"]
