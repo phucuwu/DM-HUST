@@ -34,7 +34,7 @@ class HousingContractConformanceIT extends HousingWebIT {
   private static final List<String> HOUSING_PREFIXES =
       List.of("/api/buildings", "/api/room-types", "/api/rooms");
   private static final Pattern ROUTE_ROW =
-      Pattern.compile("^\\|\\s*`(POST|PATCH|DELETE)\\s+(/api/[^`]+)`\\s*\\|");
+      Pattern.compile("^\\|\\s*`?(GET|POST|PATCH|DELETE)\\s+(/api/[^`\\s|]+)`?\\s*\\|");
   private static final Pattern LENGTH_ROW = Pattern.compile("^\\|\\s*([^|]+)\\|\\s*(\\d+)\\s*\\|$");
   private static final Pattern ERROR_CODE_TOKEN = Pattern.compile("`([A-Z][A-Z0-9_]+)`");
 
@@ -83,7 +83,8 @@ class HousingContractConformanceIT extends HousingWebIT {
   @Test
   void liveOpenApiMatchesMarkdownOperationsAndNoRoomOrRoomTypeDelete() {
     Set<String> expectedRoutes = parseContractRoutes(markdown);
-    assertThat(expectedRoutes).hasSize(13);
+    assertThat(expectedRoutes).hasSize(19);
+    assertThat(expectedRoutes.stream().filter(route -> route.startsWith("GET "))).hasSize(6);
 
     Map<String, String> liveOps = OpenApiContractSupport.operations(housingApiDocs);
     assertThat(liveOps.keySet()).containsExactlyInAnyOrderElementsOf(expectedRoutes);
