@@ -13,11 +13,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.core.context.SecurityContextHolder;
+import vn.edu.hust.dmhust.modules.identity.contract.Classification;
 import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
+import vn.edu.hust.dmhust.modules.identity.contract.RoleCode;
 import vn.edu.hust.dmhust.modules.identity.contract.StudentAccessGate;
 import vn.edu.hust.dmhust.modules.identity.contract.StudentAccessGate.ProfileGateState;
-import vn.edu.hust.dmhust.modules.identity.domain.Classification;
-import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 
 /**
  * Research B6: a Student whose profile is not APPROVED may call only seven operations (the own

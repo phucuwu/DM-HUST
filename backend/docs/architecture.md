@@ -10,20 +10,21 @@ The backend is one Spring Boot modular monolith with PostgreSQL and Liquibase. T
 
 | Package | Responsibility |
 | --- | --- |
-| `api` | HTTP controllers, request/response DTOs and HTTP error mapping |
+| `api` | HTTP controllers and request/response DTOs |
 | `contract` | Published Java interfaces and types used by other modules |
 | `application/<feature>/command` | State-changing use-case handlers and transaction boundaries |
 | `application/<feature>/query` | Read use-case handlers |
 | `domain` | Business rules, values and policies |
-| `domain/entity` | Entities, including JPA mappings |
-| `domain/repository/read` and `write` | Focused persistence contracts |
+| `application/port/read` | Read-only query ports and projections |
+| `domain/repository/write` | Domain-state persistence and invariant checks |
+| `infrastructure/persistence` | JPA entities and persistence adapters |
 | `infrastructure` | Persistence adapters, SQL/JPA repositories, security and configuration |
 
 Controllers inject command/query handlers directly. There is no command bus. Application handlers depend on repository contracts rather than infrastructure implementations. Read and write interfaces share the existing datasource and transaction manager. A module only introduces packages for responsibilities it implements; accommodation has no HTTP endpoints.
 
-A module may depend on identity only through `identity.contract`; the same rule applies to every module's `contract` package. Platform code must not depend on business modules. Platform retains technical packages for shared security, audit, pagination, persistence support and time. Application/domain errors carry business meaning; HTTP handlers choose HTTP statuses. Return DTOs, never JPA entities.
+A module may depend on identity only through `identity.contract`; the same rule applies to every module's `contract` package. Platform code must not depend on business modules. Platform retains technical packages for shared security, audit, pagination, persistence support and time. Application/domain errors use the framework-free `platform.error.DomainException` contract. `platform.web.GlobalExceptionHandler` chooses HTTP statuses and serializes the shared error envelope. Return DTOs, never JPA entities.
 
-ArchUnit checks platform isolation, domain dependencies, cross-module imports, and module cycles. Application code cannot depend on HTTP, JDBC, JPA or infrastructure implementations. JPA mappings are permitted in each module's `domain.entity`; domain policies and repository contracts remain independent of frameworks. Behavioral and PostgreSQL concurrency tests verify the implemented workflows.
+ArchUnit checks platform isolation, domain dependencies, cross-module imports, and module cycles. Application code cannot depend on HTTP, JDBC, JPA or infrastructure implementations. The canonical layout keeps domains framework-free and places JPA mappings in `infrastructure.persistence`. Identity adopts this layout in #13; remaining business modules converge separately. Behavioral and PostgreSQL concurrency tests verify the implemented workflows.
 
 ## Persistence and concurrency
 

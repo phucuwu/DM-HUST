@@ -43,10 +43,9 @@ import vn.edu.hust.dmhust.modules.identity.application.account.query.DescribeAcc
 import vn.edu.hust.dmhust.modules.identity.application.auth.SessionGuard;
 import vn.edu.hust.dmhust.modules.identity.application.auth.command.ChangePasswordHandler;
 import vn.edu.hust.dmhust.modules.identity.application.error.IdentityErrorCode;
-import vn.edu.hust.dmhust.modules.identity.application.error.IdentityException;
+import vn.edu.hust.dmhust.modules.identity.contract.Classification;
 import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
-import vn.edu.hust.dmhust.modules.identity.domain.Classification;
-import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
+import vn.edu.hust.dmhust.modules.identity.contract.RoleCode;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.AuthCookies;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.DmsJwtCodec;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.IdentitySecurityConfig;
@@ -93,7 +92,7 @@ class SecurityErrorBodyTest {
                     Classification.STAFF,
                     Set.of(RoleCode.FINANCE_STAFF),
                     false)));
-    when(resetPassword.reset(any())).thenThrow(new IdentityException(IdentityErrorCode.FORBIDDEN));
+    when(resetPassword.reset(any())).thenThrow(IdentityErrorCode.FORBIDDEN.toException());
     Cookie cookie = new Cookie(AuthCookies.ACCESS, codec.encode(account, session));
 
     check(mvc.perform(get("/api/me")).andReturn().getResponse(), 401, "AUTH_REQUIRED");
@@ -133,7 +132,7 @@ class SecurityErrorBodyTest {
             new DescribeAccount.AccountView(
                 account,
                 "finance@example.test",
-                Classification.STAFF,
+                vn.edu.hust.dmhust.modules.identity.domain.Classification.STAFF,
                 "Finance",
                 List.of("FINANCE_STAFF"),
                 false,

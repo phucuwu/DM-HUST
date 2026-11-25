@@ -22,7 +22,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import vn.edu.hust.dmhust.modules.identity.application.auth.command.SignInHandler;
 import vn.edu.hust.dmhust.modules.identity.application.error.IdentityErrorCode;
-import vn.edu.hust.dmhust.modules.identity.application.error.IdentityException;
+import vn.edu.hust.dmhust.platform.error.DomainException;
 import vn.edu.hust.dmhust.support.IdentityFixtures;
 import vn.edu.hust.dmhust.support.MutableClock;
 import vn.edu.hust.dmhust.support.MutableClockConfig;
@@ -64,8 +64,8 @@ class LoginLockoutConcurrencyIT extends PostgresIT {
                 try {
                   signIn.signIn(email, "wrong passphrase " + UUID.randomUUID());
                   return null;
-                } catch (IdentityException e) {
-                  return e.code();
+                } catch (DomainException e) {
+                  return IdentityErrorCode.valueOf(e.code());
                 }
               }));
         }
@@ -95,9 +95,9 @@ class LoginLockoutConcurrencyIT extends PostgresIT {
             .isEqualTo(1);
 
         clock.set(t.plus(Duration.ofMinutes(14)).plusSeconds(59));
-        IdentityException refused =
-            catchThrowableOfType(IdentityException.class, () -> signIn.signIn(email, PASSWORD));
-        assertThat(refused.code()).isEqualTo(IdentityErrorCode.AUTH_INVALID_CREDENTIALS);
+        DomainException refused =
+            catchThrowableOfType(DomainException.class, () -> signIn.signIn(email, PASSWORD));
+        assertThat(refused.code()).isEqualTo(IdentityErrorCode.AUTH_INVALID_CREDENTIALS.name());
 
         clock.set(t.plus(Duration.ofMinutes(15)).plusSeconds(1));
         assertThat(signIn.signIn(email, PASSWORD).accountId()).isEqualTo(account);

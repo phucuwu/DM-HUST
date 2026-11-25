@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TRACE: US-S1-F03-009 AC-S1-F03-009-01 AC-S1-F03-009-03
+  Aligns audit_event index with AuditQuery#forTarget and AuditQuery#latest predicates:
+  (target_type, target_id, event_type, outcome, occurred_at).
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="platform-002-audit-event-query-index" author="dms-platform">
+    <createIndex tableName="audit_event" indexName="ix_audit_event_target_query">
+      <column name="target_type"/>
+      <column name="target_id"/>
+      <column name="event_type"/>
+      <column name="outcome"/>
+      <column name="occurred_at"/>
+    </createIndex>
+  </changeSet>
+
+</databaseChangeLog>

@@ -6,8 +6,8 @@ import java.util.UUID;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
-import vn.edu.hust.dmhust.modules.identity.application.error.IdentityNotFoundException;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.AccountLifecycleRepository;
+import vn.edu.hust.dmhust.modules.identity.domain.repository.write.AccountNotFoundException;
 
 @Repository
 public class AccountLifecycleRepositoryAdapter implements AccountLifecycleRepository {
@@ -53,7 +53,7 @@ public class AccountLifecycleRepositoryAdapter implements AccountLifecycleReposi
             (rs, i) -> rs.getBoolean(1))
         .stream()
         .findFirst()
-        .orElseThrow(() -> new IdentityNotFoundException());
+        .orElseThrow(AccountNotFoundException::new);
   }
 
   public boolean isAdministrator(UUID account) {

@@ -2,8 +2,6 @@ package vn.edu.hust.dmhust.modules.identity.contract;
 
 import java.util.Set;
 import java.util.UUID;
-import vn.edu.hust.dmhust.modules.identity.domain.Classification;
-import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 
 /**
  * The signed-in account of the current request. Roles are read from {@code account_role} on every

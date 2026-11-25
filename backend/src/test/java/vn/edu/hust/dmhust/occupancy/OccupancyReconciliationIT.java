@@ -13,7 +13,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
 import vn.edu.hust.dmhust.modules.identity.application.authorization.RolePermissions;
 import vn.edu.hust.dmhust.modules.identity.contract.*;
-import vn.edu.hust.dmhust.modules.identity.domain.*;
 import vn.edu.hust.dmhust.modules.occupancy.application.*;
 import vn.edu.hust.dmhust.modules.occupancy.application.dashboard.query.ReadDashboardHandler;
 import vn.edu.hust.dmhust.modules.occupancy.domain.repository.read.*;

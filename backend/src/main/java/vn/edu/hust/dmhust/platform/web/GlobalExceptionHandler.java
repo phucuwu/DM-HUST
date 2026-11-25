@@ -32,6 +32,8 @@ import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+import vn.edu.hust.dmhust.platform.error.DomainException;
+import vn.edu.hust.dmhust.platform.error.ErrorKind;
 
 /**
  * The one place where exceptions become HTTP responses (research R5, contracts/platform-http.md).
@@ -51,6 +53,32 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
   private static final AuthenticationTrustResolverImpl TRUST =
       new AuthenticationTrustResolverImpl();
 
+  // TRACE: US-S1-F02-011 AC-S1-F02-011-02
+  @ExceptionHandler(DomainException.class)
+  ResponseEntity<Object> domain(DomainException ex) {
+    HttpStatus status =
+        switch (ex.kind()) {
+          case UNAUTHENTICATED -> HttpStatus.UNAUTHORIZED;
+          case FORBIDDEN -> HttpStatus.FORBIDDEN;
+          case NOT_FOUND -> HttpStatus.NOT_FOUND;
+          case CONFLICT -> HttpStatus.CONFLICT;
+          case VALIDATION_FAILED -> HttpStatus.BAD_REQUEST;
+          case RATE_LIMITED -> HttpStatus.TOO_MANY_REQUESTS;
+        };
+    List<ApiError.FieldError> details =
+        ex.details().stream()
+            .map(d -> new ApiError.FieldError(d.field(), d.code(), d.message()))
+            .toList();
+    ResponseEntity.BodyBuilder response =
+        ResponseEntity.status(status).contentType(MediaType.APPLICATION_JSON);
+    if (ex.kind() == ErrorKind.RATE_LIMITED && ex.retryAfter() != null) {
+      response.header(
+          HttpHeaders.RETRY_AFTER, Long.toString(Math.max(1, ex.retryAfter().toSeconds())));
+    }
+    return response.body(ApiErrorResponse.of(new ApiError(ex.code(), ex.getMessage(), details)));
+  }
+
+  // TRACE: US-S1-F01-003 AC-S1-F01-003-02 AC-S1-F01-003-03 AC-S1-F01-003-06
   @ExceptionHandler(ConflictException.class)
   ResponseEntity<Object> conflict(ConflictException ex) {
     return envelope(HttpStatus.CONFLICT, new ApiError(ex.code(), ex.getMessage(), List.of()));
@@ -157,6 +185,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
    */
   // TRACE: US-S1-F04-006 AC-S1-F04-006-04 BR-RM-39
   @Override
+  // TRACE: US-S1-F02-010 AC-S1-F02-010-04
   protected ResponseEntity<Object> handleHttpMessageNotReadable(
       HttpMessageNotReadableException ex,
       HttpHeaders headers,

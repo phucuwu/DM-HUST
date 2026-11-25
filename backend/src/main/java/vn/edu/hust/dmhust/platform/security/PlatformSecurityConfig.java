@@ -14,6 +14,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.savedrequest.NullRequestCache;
@@ -77,6 +78,8 @@ public class PlatformSecurityConfig {
         .formLogin(AbstractHttpConfigurer::disable)
         .httpBasic(AbstractHttpConfigurer::disable)
         .logout(AbstractHttpConfigurer::disable)
+        .sessionManagement(
+            session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         // A denied request must not create a session to remember where it was going.
         .requestCache(cache -> cache.requestCache(new NullRequestCache()))
         .exceptionHandling(errors ->
@@ -89,12 +92,21 @@ public class PlatformSecurityConfig {
   /** A contribution may open one method on one concrete path under {@code /api/}, nothing wider. */
   static PlatformSecurityContribution.PublicEndpoint checked(
       PlatformSecurityContribution.PublicEndpoint endpoint) {
+    if (endpoint == null) {
+      throw new IllegalStateException(
+          "Refused public endpoint null: it must be one method on a concrete /api/ path.");
+    }
     String path = endpoint.path();
     if (endpoint.method() == null
+        || HttpMethod.TRACE.equals(endpoint.method())
         || path == null
         || !path.startsWith("/api/")
         || path.contains("*")
-        || path.contains("{")) {
+        || path.contains("{")
+        || path.contains("..")
+        || path.contains("?")
+        || path.contains("#")
+        || path.chars().anyMatch(Character::isWhitespace)) {
       throw new IllegalStateException(
           "Refused public endpoint "
               + endpoint

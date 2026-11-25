@@ -72,15 +72,16 @@ class AuditSchemaIT extends PostgresIT {
 
   @Test
   @Tag("AC-S1-F01-005-01")
-  void bothIndexesExistWithTheirColumnOrder() {
+  void indexesExistWithTheirColumnOrder() {
     List<String> definitions =
         jdbc.queryForList(
             "SELECT indexdef FROM pg_indexes WHERE tablename = 'audit_event'"
                 + " AND indexname <> 'pk_audit_event'",
             String.class);
     assertThat(definitions)
-        .hasSize(2)
+        .hasSize(3)
         .anyMatch(d -> d.endsWith("(target_type, target_id, occurred_at)"))
+        .anyMatch(d -> d.endsWith("(target_type, target_id, event_type, outcome, occurred_at)"))
         .anyMatch(d -> d.endsWith("(actor_account_id, occurred_at)"));
   }
 

@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mock.web.MockHttpServletResponse;
 import vn.edu.hust.dmhust.modules.identity.contract.AccountLifecycle;
 import vn.edu.hust.dmhust.modules.student.StudentApiIT;
+import vn.edu.hust.dmhust.platform.error.DomainException;
 import vn.edu.hust.dmhust.support.IdentityFixtures;
 import vn.edu.hust.dmhust.support.TestSessions;
 import vn.edu.hust.dmhust.support.TestSessions.Session;
@@ -67,7 +68,10 @@ class CorrectEmailIT extends StudentApiIT {
     assertThat(signIn.signIn(fresh, TestSessions.PASSWORD).accountId())
         .isEqualTo(student.accountId());
     Throwable oldEmail = catchThrowable(() -> signIn.signIn(old, TestSessions.PASSWORD));
-    assertThat(oldEmail).isNotNull().hasMessageContaining("AUTH_INVALID_CREDENTIALS");
+    assertThat(oldEmail)
+        .isInstanceOfSatisfying(
+            DomainException.class,
+            failure -> assertThat(failure.code()).isEqualTo("AUTH_INVALID_CREDENTIALS"));
     assertThat(get("/api/me", student).getStatus()).as("existing session kept").isEqualTo(200);
     assertThat(audits("PROFILE_CORRECTED", student.accountId())).isEqualTo(1);
   }

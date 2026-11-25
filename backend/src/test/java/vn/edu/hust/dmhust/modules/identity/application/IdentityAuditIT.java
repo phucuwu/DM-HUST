@@ -22,10 +22,10 @@ import org.springframework.test.web.servlet.MockMvc;
 import vn.edu.hust.dmhust.modules.identity.application.audit.IdentityAuditEvents;
 import vn.edu.hust.dmhust.modules.identity.application.auth.command.SignInHandler;
 import vn.edu.hust.dmhust.modules.identity.application.bootstrap.command.SeedStaffAccountsHandler;
-import vn.edu.hust.dmhust.modules.identity.application.error.IdentityException;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.AuthCookies;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.DmsJwtCodec;
+import vn.edu.hust.dmhust.platform.error.DomainException;
 import vn.edu.hust.dmhust.support.AppRunner;
 import vn.edu.hust.dmhust.support.IdentityFixtures;
 import vn.edu.hust.dmhust.support.PostgresIT;
@@ -75,7 +75,7 @@ class IdentityAuditIT extends PostgresIT {
     for (int i = 0; i < 5; i++) {
       try {
         signIn.signIn(email, "wrong passphrase");
-      } catch (IdentityException expected) {
+      } catch (DomainException expected) {
         // counted
       }
     }

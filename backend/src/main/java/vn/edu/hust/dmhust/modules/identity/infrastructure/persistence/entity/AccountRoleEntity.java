@@ -1,4 +1,4 @@
-package vn.edu.hust.dmhust.modules.identity.domain.entity;
+package vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -9,6 +9,7 @@ import jakarta.persistence.IdClass;
 import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
+import vn.edu.hust.dmhust.modules.identity.domain.AccountRole;
 import vn.edu.hust.dmhust.modules.identity.domain.Classification;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 
@@ -71,5 +72,19 @@ public class AccountRoleEntity {
 
   public UUID getAssignedBy() {
     return assignedBy;
+  }
+
+  public AccountRole toDomain() {
+    return new AccountRole(accountId, roleCode, classification, assignedAt, assignedBy);
+  }
+
+  public static AccountRoleEntity fromDomain(AccountRole role) {
+    AccountRoleEntity entity = new AccountRoleEntity();
+    entity.accountId = role.accountId();
+    entity.roleCode = role.roleCode();
+    entity.classification = role.classification();
+    entity.assignedAt = role.assignedAt();
+    entity.assignedBy = role.assignedBy();
+    return entity;
   }
 }

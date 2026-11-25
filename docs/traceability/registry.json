@@ -4608,7 +4608,7 @@
       "source_refs": [
         {
           "path": "backend/docs/architecture.md",
-          "locator": "domain policies and repository contracts remain independent of frameworks."
+          "locator": "The canonical layout keeps domains framework-free"
         },
         {
           "path": "backend/docs/reviews/sprint1/05-approval-record.md",
@@ -13422,7 +13422,7 @@
     },
     {
       "id": "CODE-S1-F02-037",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/domain/entity/AccountRoleEntity.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/entity/AccountRoleEntity.java",
       "symbol": "AccountRoleEntity#AccountRoleEntity",
       "ac_ids": [
         "AC-S1-F02-006-01",
@@ -13432,7 +13432,7 @@
     },
     {
       "id": "CODE-S1-F02-038",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/domain/entity/AccountRoleEntity.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/entity/AccountRoleEntity.java",
       "symbol": "AccountRoleEntity#AccountRoleEntity",
       "ac_ids": [
         "AC-S1-F02-006-02"
@@ -13441,7 +13441,7 @@
     },
     {
       "id": "CODE-S1-F02-039",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/domain/entity/DmsSessionEntity.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/entity/DmsSessionEntity.java",
       "symbol": "DmsSessionEntity#DmsSessionEntity",
       "ac_ids": [
         "AC-S1-F02-003-09"
@@ -13491,7 +13491,7 @@
     },
     {
       "id": "CODE-S1-F02-044",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/domain/entity/RefreshTokenEntity.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/entity/RefreshTokenEntity.java",
       "symbol": "RefreshTokenEntity#RefreshTokenEntity",
       "ac_ids": [
         "AC-S1-F02-003-05"
@@ -13500,7 +13500,7 @@
     },
     {
       "id": "CODE-S1-F02-045",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/domain/entity/SystemBootstrapEntity.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/entity/SystemBootstrapEntity.java",
       "symbol": "SystemBootstrapEntity#SystemBootstrapEntity",
       "ac_ids": [
         "AC-S1-F02-001-05"
@@ -13509,7 +13509,7 @@
     },
     {
       "id": "CODE-S1-F02-046",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/domain/entity/UserAccountEntity.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/entity/UserAccountEntity.java",
       "symbol": "UserAccountEntity#UserAccountEntity",
       "ac_ids": [
         "AC-S1-F02-006-01",
@@ -13739,8 +13739,8 @@
     },
     {
       "id": "CODE-S1-F02-070",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/error/IdentityException.java",
-      "symbol": "IdentityException#IdentityException",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/error/DomainException.java",
+      "symbol": "DomainException#DomainException",
       "ac_ids": [
         "AC-S1-F02-011-02"
       ],
@@ -13748,8 +13748,8 @@
     },
     {
       "id": "CODE-S1-F02-071",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/api/IdentityExceptionHandler.java",
-      "symbol": "IdentityExceptionHandler#identity",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/web/GlobalExceptionHandler.java",
+      "symbol": "GlobalExceptionHandler#domain",
       "ac_ids": [
         "AC-S1-F02-011-02"
       ],
@@ -13796,8 +13796,8 @@
     },
     {
       "id": "CODE-S1-F02-076",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/api/request/StrictRequest.java",
-      "symbol": "StrictRequest#unknownField",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/web/GlobalExceptionHandler.java",
+      "symbol": "GlobalExceptionHandler#handleHttpMessageNotReadable",
       "ac_ids": [
         "AC-S1-F02-010-04"
       ],
@@ -15859,7 +15859,7 @@
       "id": "TC-S1-F01-005-11",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditSchemaIT.java",
       "class_name": "vn.edu.hust.dmhust.platform.audit.AuditSchemaIT",
-      "method": "bothIndexesExistWithTheirColumnOrder",
+      "method": "indexesExistWithTheirColumnOrder",
       "ac_ids": [
         "AC-S1-F01-005-01"
       ],

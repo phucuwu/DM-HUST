@@ -11,6 +11,7 @@ import java.util.UUID;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
+import vn.edu.hust.dmhust.modules.identity.application.port.read.SessionReadRepository;
 import vn.edu.hust.dmhust.modules.identity.domain.LockoutPolicy;
 import vn.edu.hust.dmhust.modules.identity.domain.SessionRules;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.AccountSecurityRepository;
@@ -24,7 +25,8 @@ import vn.edu.hust.dmhust.modules.identity.domain.repository.write.SessionWriteR
 // TRACE: US-S1-F02-011 AC-S1-F02-011-04 AC-S1-F02-011-05
 // TRACE: US-S1-F02-003 AC-S1-F02-003-01 AC-S1-F02-003-02 AC-S1-F02-003-09
 @Repository
-public class IdentityStatements implements AccountSecurityRepository, SessionWriteRepository {
+public class IdentityStatements
+    implements AccountSecurityRepository, SessionWriteRepository, SessionReadRepository {
 
   /**
    * Research B4, corrected 2026-11-21: the first failure after an expired lock starts a new count

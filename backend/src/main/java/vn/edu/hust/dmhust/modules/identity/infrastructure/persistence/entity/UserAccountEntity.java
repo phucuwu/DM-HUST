@@ -1,4 +1,4 @@
-package vn.edu.hust.dmhust.modules.identity.domain.entity;
+package vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -11,6 +11,7 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 import vn.edu.hust.dmhust.modules.identity.domain.Classification;
+import vn.edu.hust.dmhust.modules.identity.domain.UserAccount;
 
 /**
  * A DMS account ({@code user_account}, ERD v1 §4). The lockout columns and session-related state
@@ -170,5 +171,46 @@ public class UserAccountEntity {
 
   public long getVersion() {
     return version;
+  }
+
+  public UserAccount toDomain() {
+    return new UserAccount(
+        id,
+        loginEmail,
+        classification,
+        fullName,
+        passwordHash,
+        mustChangePassword,
+        passwordChangedAt,
+        failedLoginCount,
+        lockedUntil,
+        active,
+        deactivatedAt,
+        createdAt,
+        createdBy,
+        updatedAt,
+        updatedBy,
+        version);
+  }
+
+  public static UserAccountEntity fromDomain(UserAccount account) {
+    UserAccountEntity entity = new UserAccountEntity();
+    entity.id = account.id();
+    entity.loginEmail = account.loginEmail();
+    entity.classification = account.classification();
+    entity.fullName = account.fullName();
+    entity.passwordHash = account.passwordHash();
+    entity.mustChangePassword = account.mustChangePassword();
+    entity.passwordChangedAt = account.passwordChangedAt();
+    entity.failedLoginCount = account.failedLoginCount();
+    entity.lockedUntil = account.lockedUntil();
+    entity.active = account.active();
+    entity.deactivatedAt = account.deactivatedAt();
+    entity.createdAt = account.createdAt();
+    entity.createdBy = account.createdBy();
+    entity.updatedAt = account.updatedAt();
+    entity.updatedBy = account.updatedBy();
+    entity.version = account.version();
+    return entity;
   }
 }

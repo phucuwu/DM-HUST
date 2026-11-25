@@ -7,17 +7,15 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.Set;
-import org.springframework.http.MediaType;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
-import vn.edu.hust.dmhust.modules.identity.api.IdentityHttpErrors;
 import vn.edu.hust.dmhust.modules.identity.application.error.IdentityErrorCode;
+import vn.edu.hust.dmhust.modules.identity.contract.Classification;
 import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
 import vn.edu.hust.dmhust.modules.identity.contract.StudentAccessGate;
 import vn.edu.hust.dmhust.modules.identity.contract.StudentAccessGate.ProfileGateState;
-import vn.edu.hust.dmhust.modules.identity.domain.Classification;
-import vn.edu.hust.dmhust.platform.web.ApiErrorResponse;
+import vn.edu.hust.dmhust.platform.security.EnvelopeWriter;
 
 /**
  * The pre-approval gate (research B6; AC-S1-F02-013-01). A Student-classified account whose profile
@@ -74,11 +72,8 @@ public final class PreApprovalAllowlistFilter extends OncePerRequestFilter {
         && !approved(dms.account())
         && !allowed(request.getMethod() + " " + path(request))) {
       IdentityErrorCode code = IdentityErrorCode.PROFILE_NOT_APPROVED;
-      response.setStatus(IdentityHttpErrors.status(code).value());
-      response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-      response.setCharacterEncoding("UTF-8");
-      mapper.writeValue(
-          response.getOutputStream(), ApiErrorResponse.of(code.name(), code.message()));
+      EnvelopeWriter.write(
+          mapper, response, HttpServletResponse.SC_FORBIDDEN, code.name(), code.message());
       return;
     }
     chain.doFilter(request, response);

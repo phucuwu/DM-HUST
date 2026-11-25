@@ -17,10 +17,10 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import vn.edu.hust.dmhust.modules.identity.application.auth.command.SignInHandler;
 import vn.edu.hust.dmhust.modules.identity.application.error.IdentityErrorCode;
-import vn.edu.hust.dmhust.modules.identity.application.error.IdentityException;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.IdentityStatements;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.DmsJwtCodec;
+import vn.edu.hust.dmhust.platform.error.DomainException;
 import vn.edu.hust.dmhust.support.IdentityFixtures;
 import vn.edu.hust.dmhust.support.PostgresIT;
 import vn.edu.hust.dmhust.support.TestSessions;
@@ -60,8 +60,8 @@ class PasswordResetConcurrencyIT extends PostgresIT {
                 () -> {
                   try {
                     return signIn.signIn(email, TestSessions.PASSWORD);
-                  } catch (IdentityException e) {
-                    return e.code();
+                  } catch (DomainException e) {
+                    return IdentityErrorCode.valueOf(e.code());
                   }
                 });
         assertThat(signInRace[0]).as("run %d", run).isEqualTo(200);
@@ -85,10 +85,10 @@ class PasswordResetConcurrencyIT extends PostgresIT {
                     Boolean.class,
                     target))
             .isTrue();
-        IdentityException old =
+        DomainException old =
             catchThrowableOfType(
-                IdentityException.class, () -> signIn.signIn(email, TestSessions.PASSWORD));
-        assertThat(old.code()).isEqualTo(IdentityErrorCode.AUTH_INVALID_CREDENTIALS);
+                DomainException.class, () -> signIn.signIn(email, TestSessions.PASSWORD));
+        assertThat(old.code()).isEqualTo(IdentityErrorCode.AUTH_INVALID_CREDENTIALS.name());
         assertThat(existing).isNotNull();
       }
     } finally {

@@ -34,7 +34,7 @@ import vn.edu.hust.dmhust.modules.identity.application.auth.command.LogoutHandle
 import vn.edu.hust.dmhust.modules.identity.application.auth.command.RefreshCredentialHandler;
 import vn.edu.hust.dmhust.modules.identity.application.auth.command.RegisterStudentHandler;
 import vn.edu.hust.dmhust.modules.identity.application.auth.command.SignInHandler;
-import vn.edu.hust.dmhust.modules.identity.domain.entity.UserAccountEntity;
+import vn.edu.hust.dmhust.modules.identity.domain.UserAccount;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.AccountWriteRepository;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.DuplicateAccountEmailException;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.RoleWriteRepository;
@@ -184,7 +184,7 @@ class RegistrationWebTest {
   @Test
   @Tag("AC-S1-F02-010-08")
   void anEmailAlreadyInUseIsAConflictThatSaysSo() throws Exception {
-    when(accounts.register(any(UserAccountEntity.class)))
+    when(accounts.register(any(UserAccount.class)))
         .thenThrow(
             new DuplicateAccountEmailException(
                 new DataIntegrityViolationException(

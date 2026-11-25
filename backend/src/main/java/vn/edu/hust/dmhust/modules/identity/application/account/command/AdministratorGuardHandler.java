@@ -8,12 +8,13 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import vn.edu.hust.dmhust.modules.identity.application.audit.IdentityAuditEvents;
 import vn.edu.hust.dmhust.modules.identity.application.error.IdentityErrorCode;
-import vn.edu.hust.dmhust.modules.identity.application.error.IdentityException;
 import vn.edu.hust.dmhust.modules.identity.contract.AccountLifecycle;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.AccountLifecycleRepository;
+import vn.edu.hust.dmhust.modules.identity.domain.repository.write.AccountNotFoundException;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.SessionWriteRepository;
 import vn.edu.hust.dmhust.platform.audit.AuditEntry;
 import vn.edu.hust.dmhust.platform.audit.AuditedOperations;
+import vn.edu.hust.dmhust.platform.error.DomainException;
 
 /**
  * Deactivation with the last-administrator guard (US-S1-F02-008; ERD1 §11; FND-31). At READ
@@ -59,8 +60,8 @@ public class AdministratorGuardHandler implements AccountLifecycle {
     return audited.run(
         () -> deactivateOnce(actor, target),
         failure ->
-            failure instanceof IdentityException e
-                    && e.code() == IdentityErrorCode.LAST_ADMINISTRATOR
+            failure instanceof DomainException e
+                    && IdentityErrorCode.LAST_ADMINISTRATOR.name().equals(e.code())
                 ? Optional.of(
                     new AuditedOperations.Rejection(
                         AuditEntry.byUser(
@@ -71,11 +72,17 @@ public class AdministratorGuardHandler implements AccountLifecycle {
 
   private boolean deactivateOnce(UUID actor, UUID target) {
     accounts.lockAdministratorRole();
-    if (!accounts.lockActive(target)) {
+    boolean active;
+    try {
+      active = accounts.lockActive(target);
+    } catch (AccountNotFoundException e) {
+      throw DomainException.notFound();
+    }
+    if (!active) {
       return false; // already Inactive: nothing to do
     }
     if (accounts.isAdministrator(target) && accounts.otherActiveAdministrators(target) == 0) {
-      throw new IdentityException(IdentityErrorCode.LAST_ADMINISTRATOR);
+      throw IdentityErrorCode.LAST_ADMINISTRATOR.toException();
     }
     Instant now = clock.instant();
     accounts.deactivate(actor, target, now);
@@ -103,7 +110,13 @@ public class AdministratorGuardHandler implements AccountLifecycle {
   }
 
   private boolean reactivateOnce(UUID actor, UUID target) {
-    if (accounts.lockActive(target)) {
+    boolean active;
+    try {
+      active = accounts.lockActive(target);
+    } catch (AccountNotFoundException e) {
+      throw DomainException.notFound();
+    }
+    if (active) {
       return false; // already Active: nothing to do
     }
     Instant now = clock.instant();

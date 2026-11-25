@@ -12,20 +12,20 @@ import org.springframework.transaction.annotation.Transactional;
 import vn.edu.hust.dmhust.modules.identity.application.audit.IdentityAuditEvents;
 import vn.edu.hust.dmhust.modules.identity.application.auth.port.PasswordHashing;
 import vn.edu.hust.dmhust.modules.identity.application.error.IdentityErrorCode;
-import vn.edu.hust.dmhust.modules.identity.application.error.IdentityException;
-import vn.edu.hust.dmhust.modules.identity.application.error.ValidationError;
+import vn.edu.hust.dmhust.modules.identity.domain.AccountRole;
 import vn.edu.hust.dmhust.modules.identity.domain.AccountRules;
 import vn.edu.hust.dmhust.modules.identity.domain.Classification;
 import vn.edu.hust.dmhust.modules.identity.domain.LoginEmail;
 import vn.edu.hust.dmhust.modules.identity.domain.PasswordPolicy;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
-import vn.edu.hust.dmhust.modules.identity.domain.entity.AccountRoleEntity;
-import vn.edu.hust.dmhust.modules.identity.domain.entity.UserAccountEntity;
+import vn.edu.hust.dmhust.modules.identity.domain.UserAccount;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.AccountWriteRepository;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.DuplicateAccountEmailException;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.RoleWriteRepository;
 import vn.edu.hust.dmhust.platform.audit.ActorType;
 import vn.edu.hust.dmhust.platform.audit.AuditEntry;
+import vn.edu.hust.dmhust.platform.error.DomainException;
+import vn.edu.hust.dmhust.platform.error.ValidationError;
 
 /**
  * Student self-registration (US-S1-F02-010; DEC BQ-26, BQ-35). The account is always an Active
@@ -65,7 +65,7 @@ public class RegisterStudentHandler {
   }
 
   /**
-   * @throws IdentityException {@code VALIDATION_FAILED} for an invalid email or password, {@code
+   * @throws DomainException {@code VALIDATION_FAILED} for an invalid email or password, {@code
    *     EMAIL_ALREADY_USED} when any account already has the email
    */
   @Transactional
@@ -77,14 +77,13 @@ public class RegisterStudentHandler {
     AccountRules.requireRolesForCreation(Classification.STUDENT, List.of(RoleCode.STUDENT));
     Instant now = clock.instant();
     UUID id = UUID.randomUUID();
-    UserAccountEntity account;
+    UserAccount account;
     try {
-      account =
-          accounts.register(UserAccountEntity.newStudent(id, email, hasher.hash(password), now));
+      account = accounts.register(UserAccount.newStudent(id, email, hasher.hash(password), now));
     } catch (DuplicateAccountEmailException e) {
-      throw new IdentityException(IdentityErrorCode.EMAIL_ALREADY_USED);
+      throw IdentityErrorCode.EMAIL_ALREADY_USED.toException();
     }
-    roles.save(new AccountRoleEntity(id, RoleCode.STUDENT, now, null));
+    roles.save(AccountRole.assign(id, RoleCode.STUDENT, now, null));
 
     Map<String, Object> values = new LinkedHashMap<>();
     values.put("classification", Classification.STUDENT.name());
@@ -93,7 +92,7 @@ public class RegisterStudentHandler {
     audit.record(
         AuditEntry.withoutAccount(
             ActorType.SYSTEM, EVENT, "USER_ACCOUNT", id.toString(), null, values));
-    return new Registered(id, account.getLoginEmail(), Classification.STUDENT);
+    return new Registered(id, account.loginEmail(), Classification.STUDENT);
   }
 
   private void validate(String email, String password) {
@@ -113,7 +112,7 @@ public class RegisterStudentHandler {
       }
     }
     if (!details.isEmpty()) {
-      throw IdentityException.validation(details);
+      throw IdentityErrorCode.validation(details);
     }
   }
 

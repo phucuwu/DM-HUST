@@ -27,7 +27,6 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -39,12 +38,12 @@ import vn.edu.hust.dmhust.modules.identity.application.auth.command.LogoutHandle
 import vn.edu.hust.dmhust.modules.identity.application.auth.command.RefreshCredentialHandler;
 import vn.edu.hust.dmhust.modules.identity.application.auth.command.RegisterStudentHandler;
 import vn.edu.hust.dmhust.modules.identity.application.auth.command.SignInHandler;
+import vn.edu.hust.dmhust.modules.identity.application.port.read.AccountReadRepository;
+import vn.edu.hust.dmhust.modules.identity.application.port.read.RoleReadRepository;
+import vn.edu.hust.dmhust.modules.identity.domain.AccountRole;
 import vn.edu.hust.dmhust.modules.identity.domain.LockoutPolicy;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
-import vn.edu.hust.dmhust.modules.identity.domain.entity.AccountRoleEntity;
-import vn.edu.hust.dmhust.modules.identity.domain.entity.UserAccountEntity;
-import vn.edu.hust.dmhust.modules.identity.domain.repository.write.AccountWriteRepository;
-import vn.edu.hust.dmhust.modules.identity.domain.repository.write.RoleWriteRepository;
+import vn.edu.hust.dmhust.modules.identity.domain.UserAccount;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.IdentityStatements;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.AuthCookies;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.IdentitySecurityConfig;
@@ -85,8 +84,8 @@ class LoginWebTest {
   @Autowired MockMvc mvc;
   @Autowired ObjectMapper json;
 
-  @MockitoBean AccountWriteRepository accounts;
-  @MockitoBean RoleWriteRepository roles;
+  @MockitoBean AccountReadRepository accounts;
+  @MockitoBean RoleReadRepository roles;
   @MockitoBean IdentityStatements statements;
   @MockitoBean AuditRecorder audit;
   @MockitoBean PlatformTransactionManager transactions;
@@ -95,23 +94,23 @@ class LoginWebTest {
   @MockitoBean RefreshCredentialHandler refreshCredential;
   @MockitoBean RegisterStudentHandler registerStudent;
 
-  private UserAccountEntity account;
+  private UserAccount account;
 
   @BeforeEach
   void anActiveStudent() {
     UUID id = UUID.randomUUID();
     account =
-        UserAccountEntity.newStudent(
+        UserAccount.newStudent(
             id, EMAIL, PasswordHashingConfig.defaultHasher().hash(PASSWORD), Instant.now());
     when(accounts.findByLoginEmail(anyString())).thenReturn(Optional.empty());
     when(accounts.findByLoginEmail(EMAIL)).thenReturn(Optional.of(account));
     when(accounts.findById(id)).thenReturn(Optional.of(account));
     when(roles.findByAccountId(id))
-        .thenReturn(List.of(new AccountRoleEntity(id, RoleCode.STUDENT, Instant.now(), null)));
+        .thenReturn(List.of(AccountRole.assign(id, RoleCode.STUDENT, Instant.now(), null)));
     when(statements.lockForSignIn(id))
         .thenReturn(
             Optional.of(
-                new IdentityStatements.SignInAccount(true, null, 1, account.getPasswordHash())));
+                new IdentityStatements.SignInAccount(true, null, 1, account.passwordHash())));
     when(statements.recordFailedSignIn(any(), any())).thenReturn(new LockoutPolicy.State(1, null));
   }
 
@@ -143,7 +142,7 @@ class LoginWebTest {
         .doesNotContain("Expires");
 
     JsonNode data = json.readTree(response.getContentAsString()).get("data");
-    assertThat(data.get("accountId").asText()).isEqualTo(account.getId().toString());
+    assertThat(data.get("accountId").asText()).isEqualTo(account.id().toString());
     assertThat(data.get("email").asText()).isEqualTo(EMAIL);
     assertThat(data.get("classification").asText()).isEqualTo("STUDENT");
     assertThat(data.get("roles").toString()).isEqualTo("[\"STUDENT\"]");
@@ -168,8 +167,7 @@ class LoginWebTest {
         mvc.perform(login("nobody@example.edu.vn", PASSWORD)).andReturn().getResponse();
     MockHttpServletResponse wrong =
         mvc.perform(login(EMAIL, "not the passphrase")).andReturn().getResponse();
-    ReflectionTestUtils.setField(
-        account, "lockedUntil", Instant.now().plus(Duration.ofMinutes(10)));
+    when(accounts.findByLoginEmail(EMAIL)).thenReturn(Optional.of(lockedAccount()));
     MockHttpServletResponse locked = mvc.perform(login(EMAIL, PASSWORD)).andReturn().getResponse();
 
     for (MockHttpServletResponse response : List.of(unknown, wrong, locked)) {
@@ -187,8 +185,7 @@ class LoginWebTest {
   @Test
   @Tag("AC-S1-F02-011-08")
   void aLockedAccountsCounterAndLockAreLeftAlone() throws Exception {
-    ReflectionTestUtils.setField(
-        account, "lockedUntil", Instant.now().plus(Duration.ofMinutes(10)));
+    when(accounts.findByLoginEmail(EMAIL)).thenReturn(Optional.of(lockedAccount()));
     mvc.perform(login(EMAIL, "not the passphrase")).andReturn();
     mvc.perform(login(EMAIL, PASSWORD)).andReturn();
     verify(statements, never()).recordFailedSignIn(any(), any());
@@ -202,9 +199,9 @@ class LoginWebTest {
   void aCorrectPasswordOnAnInactiveOrRoleLessAccountIsNotEligible() throws Exception {
     for (IdentityStatements.SignInAccount state :
         List.of(
-            new IdentityStatements.SignInAccount(false, null, 1, account.getPasswordHash()),
-            new IdentityStatements.SignInAccount(true, null, 0, account.getPasswordHash()))) {
-      when(statements.lockForSignIn(account.getId())).thenReturn(Optional.of(state));
+            new IdentityStatements.SignInAccount(false, null, 1, account.passwordHash()),
+            new IdentityStatements.SignInAccount(true, null, 0, account.passwordHash()))) {
+      when(statements.lockForSignIn(account.id())).thenReturn(Optional.of(state));
       MockHttpServletResponse response =
           mvc.perform(login(EMAIL, PASSWORD)).andReturn().getResponse();
       assertThat(response.getStatus()).as(state.toString()).isEqualTo(403);
@@ -255,6 +252,26 @@ class LoginWebTest {
   }
 
   // helpers ---------------------------------------------------------------------------------------
+
+  private UserAccount lockedAccount() {
+    return new UserAccount(
+        account.id(),
+        account.loginEmail(),
+        account.classification(),
+        account.fullName(),
+        account.passwordHash(),
+        account.mustChangePassword(),
+        account.passwordChangedAt(),
+        account.failedLoginCount(),
+        Instant.now().plus(Duration.ofMinutes(10)),
+        account.active(),
+        account.deactivatedAt(),
+        account.createdAt(),
+        account.createdBy(),
+        account.updatedAt(),
+        account.updatedBy(),
+        account.version());
+  }
 
   private MockHttpServletRequestBuilder login(String email, String password) throws Exception {
     return post("/api/auth/login")

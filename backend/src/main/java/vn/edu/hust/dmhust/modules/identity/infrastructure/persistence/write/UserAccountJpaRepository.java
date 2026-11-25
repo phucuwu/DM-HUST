@@ -5,7 +5,7 @@ import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-import vn.edu.hust.dmhust.modules.identity.domain.entity.UserAccountEntity;
+import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.entity.UserAccountEntity;
 
 /** Accounts. Lookups by email are trimmed and case-insensitive, as the unique index is. */
 // TRACE: US-S1-F02-010 AC-S1-F02-010-02
