@@ -40,7 +40,7 @@ describe('roles', () => {
   it('only students open the profile page', () => {
     expect(canAccess(base.roles, '/ho-so')).toBe(true)
     expect(canAccess(staff.roles, '/ho-so')).toBe(false)
-    expect(navFor(staff).map((i) => i.to)).toEqual(['/', '/sinh-vien', '/duyet-ho-so'])
+    expect(navFor(staff).map((i) => i.to)).toEqual(['/', '/sinh-vien', '/duyet-ho-so', '/tinh-hinh-cho-o', '/toa-nha', '/loai-phong', '/phong'])
   })
 })
 

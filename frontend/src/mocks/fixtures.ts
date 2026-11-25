@@ -54,5 +54,7 @@ export const occupancy = {
   ],
   rooms: [
     { roomId: null, building: 'B5', floor: 3, roomNumber: '305', roomStatus: 'Available' as const, roomType: 'Phòng 8 người', typeStatus: 'ACTIVE', allocatableNow: true, totalBeds: 8, reserved: 0, physical: 0, freeCapacity: 8 },
+    { roomId: null, building: 'B5', floor: 3, roomNumber: '306', roomStatus: 'UnderMaintenance' as const, roomType: 'Phòng 8 người', typeStatus: 'ACTIVE', allocatableNow: false, totalBeds: 8, reserved: 0, physical: 0, freeCapacity: 8 },
+    { roomId: null, building: 'B6', floor: 1, roomNumber: '101', roomStatus: 'Inactive' as const, roomType: 'Phòng 4 người', typeStatus: 'ACTIVE', allocatableNow: false, totalBeds: 4, reserved: 0, physical: 0, freeCapacity: null },
   ],
 }

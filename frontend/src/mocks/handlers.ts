@@ -1,5 +1,6 @@
 import { http, HttpResponse, type HttpHandler } from 'msw'
 import { MOCK_PASSWORD, occupancy } from './fixtures'
+import { housingHandlers } from './housingHandlers'
 import { profileHandlers } from './profileHandlers'
 import { currentAccount, findAccount, mockState } from './state'
 
@@ -122,11 +123,21 @@ export const handlers: HttpHandler[] = [
     return ok(account.home)
   }),
 
-  http.get('/api/occupancy', () => {
+  http.get('/api/occupancy', ({ request }) => {
     const account = signedIn()
     if (!account) return authRequired()
     const allowed = account.me.roles.some((r) => r === 'HOUSING_MANAGER' || r === 'ACCOMMODATION_STAFF')
-    return allowed ? ok(occupancy) : forbidden()
+    if (!allowed) return forbidden()
+    const q = new URL(request.url).searchParams
+    const roomStatus = q.get('roomStatus')
+    if (roomStatus && !['Available', 'UnderMaintenance', 'Inactive'].includes(roomStatus)) {
+      return fail(400, 'VALIDATION_FAILED', 'Invalid roomStatus', [{ field: 'roomStatus', code: 'NOT_ALLOWED', message: 'x' }])
+    }
+    const building = q.get('building')
+    const rooms = occupancy.rooms.filter((r) => (!building || r.building === building) && (!roomStatus || r.roomStatus === roomStatus))
+    const buildings = occupancy.buildings.filter((b) => !building || b.building === building)
+    return ok({ ...occupancy, rooms, buildings })
   }),
   ...profileHandlers,
+  ...housingHandlers,
 ]

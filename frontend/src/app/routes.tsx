@@ -2,7 +2,14 @@ import { Route, Routes } from 'react-router'
 import { ChangePasswordPage } from '../features/auth/ChangePasswordPage'
 import { GateGuard, PublicOnly, RequireAuth, RequireRole } from '../features/auth/guards'
 import { LoginPage } from '../features/auth/LoginPage'
-import { PROFILE_REVIEWER, paths, STAFF_ROLES } from '../features/auth/permissions'
+import { DASHBOARD_ROLES, DIRECTORY_ROLES, PROFILE_REVIEWER, paths, ROOM_TYPE_READERS, STAFF_ROLES } from '../features/auth/permissions'
+import { BuildingPage } from '../features/housing/BuildingPage'
+import { BuildingsPage } from '../features/housing/BuildingsPage'
+import { OccupancyPage } from '../features/housing/OccupancyPage'
+import { RoomPage } from '../features/housing/RoomPage'
+import { RoomsPage } from '../features/housing/RoomsPage'
+import { RoomTypePage } from '../features/housing/RoomTypePage'
+import { RoomTypesPage } from '../features/housing/RoomTypesPage'
 import { RegisterPage } from '../features/auth/RegisterPage'
 import { useCurrentUser } from '../features/auth/useAuth'
 import { StaffHomePage } from '../features/home/StaffHomePage'
@@ -49,6 +56,19 @@ export function AppRoutes() {
             <Route element={<RequireRole roles={STAFF_ROLES} />}>
               <Route path={paths.students} element={<SearchPage />} />
               <Route path={`${paths.students}/:accountId`} element={<StudentPage />} />
+            </Route>
+            <Route element={<RequireRole roles={DIRECTORY_ROLES} />}>
+              <Route path={paths.buildings} element={<BuildingsPage />} />
+              <Route path={`${paths.buildings}/:buildingId`} element={<BuildingPage />} />
+              <Route path={paths.rooms} element={<RoomsPage />} />
+              <Route path={`${paths.rooms}/:roomId`} element={<RoomPage />} />
+            </Route>
+            <Route element={<RequireRole roles={ROOM_TYPE_READERS} />}>
+              <Route path={paths.roomTypes} element={<RoomTypesPage />} />
+              <Route path={`${paths.roomTypes}/:roomTypeId`} element={<RoomTypePage />} />
+            </Route>
+            <Route element={<RequireRole roles={DASHBOARD_ROLES} />}>
+              <Route path={paths.occupancy} element={<OccupancyPage />} />
             </Route>
             <Route path="*" element={<NotFoundPage />} />
           </Route>

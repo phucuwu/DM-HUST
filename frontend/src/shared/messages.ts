@@ -33,7 +33,7 @@ export const errorText: Record<string, string> = {
 export const genericError = 'Đã có lỗi xảy ra. Hãy thử lại.'
 
 export function messageFor(code: string): string {
-  return errorText[code] ?? genericError
+  return errorText[code] ?? housingErrorText[code] ?? genericError
 }
 
 export const text = {
@@ -321,5 +321,105 @@ export const pages = {
     copy: 'Sao chép',
     copied: 'Đã sao chép',
     resetOwn: 'Quản trị viên không tự đặt lại mật khẩu của mình. Hãy dùng chức năng đổi mật khẩu.',
+  },
+}
+
+// S1-F09
+
+export const recordStatusLabel = { ACTIVE: 'Đang hoạt động', INACTIVE: 'Ngừng hoạt động' } as const
+
+export const roomStatusLabel = {
+  AVAILABLE: 'Sẵn sàng',
+  UNDER_MAINTENANCE: 'Đang bảo trì',
+  INACTIVE: 'Ngừng sử dụng',
+} as const
+
+// readOccupancy uses another spelling for the same statuses.
+export const occupancyStatusLabel = {
+  Available: roomStatusLabel.AVAILABLE,
+  UnderMaintenance: roomStatusLabel.UNDER_MAINTENANCE,
+  Inactive: roomStatusLabel.INACTIVE,
+} as const
+
+export const housingErrorText: Record<string, string> = {
+  BUILDING_CODE_TAKEN: 'Mã tòa này đã được dùng.',
+  FLOOR_COUNT_BELOW_USED_FLOOR: 'Đang có phòng ở tầng cao hơn số tầng mới.',
+  BUILDING_HAS_ACTIVE_ROOMS: 'Hãy chuyển mọi phòng của tòa sang Ngừng sử dụng trước.',
+  BUILDING_HAS_ROOMS: 'Tòa đã từng có phòng nên không xóa được. Hãy ngừng hoạt động tòa.',
+  BUILDING_INACTIVE: 'Tòa đang ngừng hoạt động.',
+  ROOM_TYPE_NAME_TAKEN: 'Tên loại phòng này đã được dùng.',
+  ROOM_TYPE_IN_USE: 'Loại phòng đang được phòng dùng nên không đổi được sức chứa.',
+  ROOM_TYPE_HAS_PENDING_REASSIGNMENT: 'Có phòng sắp chuyển sang loại này nên chưa ngừng được.',
+  ROOM_TYPE_INACTIVE: 'Loại phòng đang ngừng hoạt động.',
+  ROOM_NUMBER_TAKEN: 'Số phòng này đã có trong tòa.',
+  ROOM_HAS_RESERVATIONS: 'Phòng đang hoặc sắp có người ở nên chưa ngừng sử dụng được.',
+  MAINTENANCE_COMPLETION_REQUIRED: 'Sprint 1 chưa cho chuyển phòng về Sẵn sàng.',
+  VERSION_CONFLICT: 'Dữ liệu vừa được người khác thay đổi. Trang đã được tải lại, hãy làm lại.',
+  FLOOR_OUT_OF_RANGE: 'Tầng không có trong tòa.',
+  REFERENCE_NOT_FOUND: 'Tòa hoặc loại phòng không còn tồn tại.',
+}
+
+export const housing = {
+  nav: { buildings: 'Tòa nhà', roomTypes: 'Loại phòng', rooms: 'Phòng', occupancy: 'Tình hình chỗ ở' },
+  field: {
+    code: 'Mã tòa',
+    address: 'Địa chỉ',
+    floorCount: 'Số tầng',
+    status: 'Trạng thái',
+    name: 'Tên loại phòng',
+    description: 'Mô tả',
+    bedCapacity: 'Sức chứa (người)',
+    monthlyRent: 'Giá thuê / tháng (đồng)',
+    rentEffectiveFrom: 'Giá áp dụng từ',
+    capacityVersion: 'Phiên bản sức chứa',
+    building: 'Tòa',
+    floor: 'Tầng',
+    roomNumber: 'Số phòng',
+    roomType: 'Loại phòng',
+  },
+  all: 'Tất cả',
+  open: 'Xem',
+  create: { building: 'Thêm tòa nhà', roomType: 'Thêm loại phòng', room: 'Thêm phòng' },
+  save: 'Lưu',
+  saving: 'Đang lưu…',
+  saved: 'Đã lưu.',
+  created: 'Đã tạo.',
+  noChange: 'Chưa có thay đổi nào.',
+  edit: 'Sửa',
+  deactivate: 'Ngừng hoạt động',
+  reactivate: 'Kích hoạt lại',
+  delete: 'Xóa',
+  deleted: 'Đã xóa tòa nhà.',
+  deactivated: 'Đã ngừng hoạt động.',
+  reactivated: 'Đã kích hoạt lại.',
+  confirmDeactivate: 'Ngừng hoạt động?',
+  confirmReactivate: 'Kích hoạt lại?',
+  confirmDelete: 'Xóa tòa nhà này?',
+  deleteDetail: 'Không thể hoàn tác. Chỉ xóa được tòa chưa từng có phòng.',
+  empty: 'Không có dữ liệu.',
+  notFound: 'Không tìm thấy',
+  notFoundDetail: 'Bản ghi không tồn tại hoặc đã bị xóa.',
+  back: 'Quay lại danh sách',
+  roomsInBuilding: 'Xem phòng của tòa',
+  reviseCapacity: 'Đổi sức chứa',
+  newCapacity: 'Sức chứa mới',
+  capacityRevised: 'Đã đổi sức chứa.',
+  capacityNote: 'Chỉ đổi được khi chưa phòng nào dùng loại này.',
+  readOnlyRent: 'Sức chứa và giá thuê không sửa ở đây.',
+  changeStatus: 'Đổi trạng thái',
+  newStatus: 'Trạng thái mới',
+  statusChanged: 'Đã đổi trạng thái.',
+  availableNote: 'Sprint 1 chưa cho chuyển về Sẵn sàng vì chưa có bước hoàn tất bảo trì.',
+  rename: 'Đổi số phòng',
+  positiveWhole: 'Hãy nhập số nguyên lớn hơn 0.',
+  chooseBuildingFirst: 'Chọn tòa trước',
+  occupancy: {
+    title: 'Tình hình chỗ ở',
+    buildings: 'Theo tòa',
+    rooms: 'Theo phòng',
+    roomStatus: 'Trạng thái phòng',
+    allocatable: 'Nhận thêm người',
+    yes: 'Có',
+    no: 'Không',
   },
 }

@@ -178,3 +178,45 @@ export interface AccountStateChange {
   accountStatus: AccountStatus
   changed: boolean
 }
+
+// S1-F09: specs/004-housing/contracts/housing-api.md (incl. directory addendum)
+
+export type RecordStatus = 'ACTIVE' | 'INACTIVE'
+export type RoomStatus = 'AVAILABLE' | 'UNDER_MAINTENANCE' | 'INACTIVE'
+
+export interface Building {
+  id: string
+  code: string
+  address: string
+  floorCount: number
+  status: RecordStatus
+  version: number
+}
+
+export interface RoomType {
+  id: string
+  name: string
+  description: string | null
+  status: RecordStatus
+  capacityVersion: number
+  bedCapacity: number
+  // Absent without CURRENT_RENT_READ.
+  monthlyRent?: number
+  rentEffectiveFrom: string | null
+  version: number
+}
+
+export interface Room {
+  id: string
+  buildingId: string
+  buildingCode: string
+  floor: string
+  roomNumber: string
+  status: RoomStatus
+  roomTypeId: string
+  roomTypeName: string
+  capacityVersion: number
+  bedCapacity: number
+  monthlyRent?: number
+  version: number
+}

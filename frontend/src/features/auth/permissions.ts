@@ -1,5 +1,5 @@
 import type { Me, Role } from '../../api/types'
-import { text } from '../../shared/messages'
+import { housing, text } from '../../shared/messages'
 
 // What each role may open and see in the menu, from backend/docs/ba/access-control-matrix.md and
 // the field matrix in specs/003-student-accounts/spec.md. Only pages that exist are listed
@@ -18,6 +18,12 @@ export const STAFF_ROLES: Role[] = [
   'SYSTEM_ADMINISTRATOR',
 ]
 
+// Housing grants, as in OperationPermissions (S1-F09 Access table).
+export const DIRECTORY_ROLES: Role[] = ['HOUSING_MANAGER', 'ACCOMMODATION_STAFF', 'FINANCE_STAFF', 'MAINTENANCE_STAFF']
+export const ROOM_TYPE_READERS: Role[] = ['HOUSING_MANAGER', 'ACCOMMODATION_STAFF', 'FINANCE_STAFF']
+export const DASHBOARD_ROLES: Role[] = ['HOUSING_MANAGER', 'ACCOMMODATION_STAFF']
+export const HOUSING_WRITER: Role = 'HOUSING_MANAGER'
+
 export const paths = {
   login: '/dang-nhap',
   register: '/dang-ky',
@@ -29,6 +35,13 @@ export const paths = {
   corrections: '/yeu-cau-sua-ho-so',
   students: '/sinh-vien',
   student: (accountId: string) => `/sinh-vien/${accountId}`,
+  buildings: '/toa-nha',
+  building: (id: string) => `/toa-nha/${id}`,
+  roomTypes: '/loai-phong',
+  roomType: (id: string) => `/loai-phong/${id}`,
+  rooms: '/phong',
+  room: (id: string) => `/phong/${id}`,
+  occupancy: '/tinh-hinh-cho-o',
   home: '/',
 } as const
 
@@ -49,6 +62,10 @@ const ROUTES: { path: string; roles: Rule; prefix?: boolean }[] = [
   { path: paths.review, roles: [PROFILE_REVIEWER] },
   { path: paths.corrections, roles: ['SYSTEM_ADMINISTRATOR'] },
   { path: paths.students, roles: STAFF_ROLES, prefix: true },
+  { path: paths.buildings, roles: DIRECTORY_ROLES, prefix: true },
+  { path: paths.roomTypes, roles: ROOM_TYPE_READERS, prefix: true },
+  { path: paths.rooms, roles: DIRECTORY_ROLES, prefix: true },
+  { path: paths.occupancy, roles: DASHBOARD_ROLES },
 ]
 
 const NAV: (NavItem & { roles: Rule })[] = [
@@ -57,6 +74,10 @@ const NAV: (NavItem & { roles: Rule })[] = [
   { to: paths.students, label: text.nav.students, roles: STAFF_ROLES },
   { to: paths.review, label: text.nav.review, roles: [PROFILE_REVIEWER] },
   { to: paths.corrections, label: text.nav.corrections, roles: ['SYSTEM_ADMINISTRATOR'] },
+  { to: paths.occupancy, label: housing.nav.occupancy, roles: DASHBOARD_ROLES },
+  { to: paths.buildings, label: housing.nav.buildings, roles: DIRECTORY_ROLES },
+  { to: paths.roomTypes, label: housing.nav.roomTypes, roles: ROOM_TYPE_READERS },
+  { to: paths.rooms, label: housing.nav.rooms, roles: DIRECTORY_ROLES },
 ]
 
 const allows = (rule: Rule, roles: Role[]) => rule === 'any' || rule.some((r) => roles.includes(r))

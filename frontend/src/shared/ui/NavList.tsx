@@ -1,5 +1,5 @@
 import { text } from '../messages'
-import { ClipboardCheck, FilePen, House, UserRound, Users, type LucideIcon } from 'lucide-react'
+import { BedDouble, Building2, ChartColumnBig, ClipboardCheck, DoorOpen, FilePen, House, UserRound, Users, type LucideIcon } from 'lucide-react'
 import { NavLink } from 'react-router'
 import { paths, type NavItem } from '../../features/auth/permissions'
 
@@ -9,6 +9,10 @@ const icons: Record<string, LucideIcon> = {
   [paths.students]: Users,
   [paths.review]: ClipboardCheck,
   [paths.corrections]: FilePen,
+  [paths.buildings]: Building2,
+  [paths.roomTypes]: BedDouble,
+  [paths.rooms]: DoorOpen,
+  [paths.occupancy]: ChartColumnBig,
 }
 
 export function NavList({ items, onNavigate }: { items: NavItem[]; onNavigate?: () => void }) {
