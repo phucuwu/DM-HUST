@@ -17,8 +17,9 @@ public final class DmsAuthentication extends AbstractAuthenticationToken {
   public DmsAuthentication(CurrentAccount account) {
     super(
         account.roles().stream()
-            .map(role -> new SimpleGrantedAuthority("ROLE_" + role.name()))
-            .sorted((a, b) -> a.getAuthority().compareTo(b.getAuthority()))
+            .map(role -> "ROLE_" + role.name())
+            .sorted()
+            .map(SimpleGrantedAuthority::new)
             .toList());
     this.account = account;
     setAuthenticated(true);

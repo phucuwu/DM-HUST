@@ -1,4 +1,4 @@
-package vn.edu.hust.dmhust.modules.identity.domain;
+package vn.edu.hust.dmhust.modules.identity.application.authorization;
 
 import static vn.edu.hust.dmhust.modules.identity.contract.Operation.*;
 
@@ -8,6 +8,7 @@ import java.util.EnumSet;
 import java.util.Map;
 import java.util.Set;
 import vn.edu.hust.dmhust.modules.identity.contract.Operation;
+import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 
 /**
  * The role-to-operation map (US-S1-F02-005). Sources: {@code

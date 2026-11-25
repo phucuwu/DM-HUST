@@ -13340,7 +13340,7 @@
     },
     {
       "id": "CODE-S1-F02-029",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/domain/OperationPermissions.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/authorization/OperationPermissions.java",
       "symbol": "OperationPermissions#OperationPermissions",
       "ac_ids": [
         "AC-S1-F02-005-01",
@@ -13351,7 +13351,7 @@
     },
     {
       "id": "CODE-S1-F02-030",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/domain/OperationPermissions.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/authorization/OperationPermissions.java",
       "symbol": "OperationPermissions#OperationPermissions",
       "ac_ids": [
         "AC-S1-F02-005-05"
@@ -13362,7 +13362,7 @@
     },
     {
       "id": "CODE-S1-F02-031",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/domain/OperationPermissions.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/authorization/OperationPermissions.java",
       "symbol": "OperationPermissions#allows",
       "ac_ids": [
         "AC-S1-F02-005-04",
@@ -13870,7 +13870,7 @@
     },
     {
       "id": "CODE-S1-F02-083",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/domain/entity/StudentEntity.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/persistence/entity/StudentEntity.java",
       "symbol": "StudentEntity#StudentEntity",
       "ac_ids": [
         "AC-S1-F02-013-03"
@@ -13879,7 +13879,7 @@
     },
     {
       "id": "CODE-S1-F02-084",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/domain/repository/read/ProfileRow.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/domain/ProfileRow.java",
       "symbol": "ProfileRow#ProfileRow",
       "ac_ids": [
         "AC-S1-F02-013-02",
@@ -17083,8 +17083,8 @@
     },
     {
       "id": "TC-S1-F02-005-01",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/domain/OperationPermissionsTest.java",
-      "class_name": "vn.edu.hust.dmhust.modules.identity.domain.OperationPermissionsTest",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/authorization/OperationPermissionsTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.authorization.OperationPermissionsTest",
       "method": "aStudentHoldsNoStaffOrAdministratorOperation",
       "ac_ids": [
         "AC-S1-F02-005-01"
@@ -17095,8 +17095,8 @@
     },
     {
       "id": "TC-S1-F02-005-02",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/domain/OperationPermissionsTest.java",
-      "class_name": "vn.edu.hust.dmhust.modules.identity.domain.OperationPermissionsTest",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/authorization/OperationPermissionsTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.authorization.OperationPermissionsTest",
       "method": "aSystemAdministratorAloneInheritsNoHousingOrAccommodationPermission",
       "ac_ids": [
         "AC-S1-F02-005-03",
@@ -17106,8 +17106,8 @@
     },
     {
       "id": "TC-S1-F02-005-03",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/domain/OperationPermissionsTest.java",
-      "class_name": "vn.edu.hust.dmhust.modules.identity.domain.OperationPermissionsTest",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/authorization/OperationPermissionsTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.authorization.OperationPermissionsTest",
       "method": "accommodationStaffAloneCannotConfigureRoomsButAHousingManagerCan",
       "ac_ids": [
         "AC-S1-F02-005-04"
@@ -17116,8 +17116,8 @@
     },
     {
       "id": "TC-S1-F02-005-04",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/domain/OperationPermissionsTest.java",
-      "class_name": "vn.edu.hust.dmhust.modules.identity.domain.OperationPermissionsTest",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/authorization/OperationPermissionsTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.authorization.OperationPermissionsTest",
       "method": "combinedRolesHaveTheUnion",
       "ac_ids": [
         "AC-S1-F02-005-05"
@@ -17129,8 +17129,8 @@
     },
     {
       "id": "TC-S1-F02-005-05",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/domain/OperationPermissionsTest.java",
-      "class_name": "vn.edu.hust.dmhust.modules.identity.domain.OperationPermissionsTest",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/authorization/OperationPermissionsTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.authorization.OperationPermissionsTest",
       "method": "theReadGrantsFollowSection42",
       "ac_ids": [
         "AC-S1-F02-005-06"
@@ -19370,8 +19370,8 @@
     },
     {
       "id": "TC-S1-F03-005-01",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/domain/OperationPermissionsTest.java",
-      "class_name": "vn.edu.hust.dmhust.modules.identity.domain.OperationPermissionsTest",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/authorization/OperationPermissionsTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.authorization.OperationPermissionsTest",
       "method": "everyStaffRoleReadsAndSearchesStudentsAndNoStudentDoes",
       "ac_ids": [
         "AC-S1-F03-005-04",
@@ -19383,8 +19383,8 @@
     },
     {
       "id": "TC-S1-F03-004-01",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/domain/OperationPermissionsTest.java",
-      "class_name": "vn.edu.hust.dmhust.modules.identity.domain.OperationPermissionsTest",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/authorization/OperationPermissionsTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.authorization.OperationPermissionsTest",
       "method": "onlyASystemAdministratorCorrectsArchivesReactivatesAndDecidesRequests",
       "ac_ids": [
         "AC-S1-F03-004-04"

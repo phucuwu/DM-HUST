@@ -2,8 +2,6 @@ package vn.edu.hust.dmhust.modules.student.infrastructure.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -22,6 +20,8 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.context.ActiveProfiles;
 import org.yaml.snakeyaml.Yaml;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 import vn.edu.hust.dmhust.modules.identity.application.error.IdentityErrorCode;
 import vn.edu.hust.dmhust.modules.student.StudentApiIT;
 
@@ -63,14 +63,14 @@ class StudentContractConformanceIT extends StudentApiIT {
                 .getResponse()
                 .getContentAsString());
     ObjectNode paths = (ObjectNode) generated.get("paths");
-    identity.get("paths").fieldNames().forEachRemaining(paths::remove);
+    identity.get("paths").propertyNames().forEach(paths::remove);
     JsonNode occupancy = json.valueToTree(new Yaml().load(Files.readString(OCCUPANCY_CONTRACT)));
-    occupancy.get("paths").fieldNames().forEachRemaining(paths::remove);
+    occupancy.get("paths").propertyNames().forEach(paths::remove);
     // S1-F04 follows specs/004-housing/contracts/housing-api.md (listed in OpenApiContentIT).
     List<String> housing = new ArrayList<>();
     paths
-        .fieldNames()
-        .forEachRemaining(path -> {
+        .propertyNames()
+        .forEach(path -> {
           if (HOUSING_PREFIXES.stream().anyMatch(path::startsWith)) {
             housing.add(path);
           }
@@ -138,7 +138,7 @@ class StudentContractConformanceIT extends StudentApiIT {
         doc,
         (key, op) -> {
           Set<String> statuses = new TreeSet<>();
-          op.path("responses").fieldNames().forEachRemaining(statuses::add);
+          op.path("responses").propertyNames().forEach(statuses::add);
           codes.put(key, statuses);
         });
     return codes;
@@ -174,7 +174,7 @@ class StudentContractConformanceIT extends StudentApiIT {
       return properties(doc, doc.at("/" + ref));
     }
     Set<String> names = new TreeSet<>();
-    schema.path("properties").fieldNames().forEachRemaining(names::add);
+    schema.path("properties").propertyNames().forEach(names::add);
     for (String combinator : List.of("allOf", "oneOf")) {
       schema.path(combinator).forEach(part -> names.addAll(properties(doc, part)));
     }

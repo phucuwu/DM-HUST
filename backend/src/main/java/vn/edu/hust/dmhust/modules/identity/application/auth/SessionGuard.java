@@ -12,6 +12,7 @@ import vn.edu.hust.dmhust.modules.identity.contract.Classification;
 import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
 import vn.edu.hust.dmhust.modules.identity.contract.RoleCode;
 import vn.edu.hust.dmhust.modules.identity.domain.AccountRole;
+import vn.edu.hust.dmhust.modules.identity.domain.SessionAccount;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.SessionWriteRepository;
 
 /**
@@ -45,7 +46,7 @@ public class SessionGuard {
    */
   // TRACE: US-S1-F02-003 AC-S1-F02-003-11
   public Optional<CurrentAccount> authenticate(UUID accountId, UUID sessionId, boolean background) {
-    Optional<SessionWriteRepository.SessionAccount> session =
+    Optional<SessionAccount> session =
         background
             ? readSessions.peekSession(sessionId, accountId, clock.instant())
             : writeSessions.touchSession(sessionId, accountId, clock.instant());

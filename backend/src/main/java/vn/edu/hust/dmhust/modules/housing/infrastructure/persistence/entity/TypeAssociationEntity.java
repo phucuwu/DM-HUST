@@ -1,4 +1,4 @@
-package vn.edu.hust.dmhust.modules.housing.domain.entity;
+package vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -8,6 +8,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
 import org.hibernate.annotations.Immutable;
+import vn.edu.hust.dmhust.modules.housing.domain.TypeAssociation;
 
 /**
  * An immutable row of {@code room_type_association}: from {@code effectiveFrom}, the room has this
@@ -40,6 +41,17 @@ public class TypeAssociationEntity {
   private UUID createdBy;
 
   protected TypeAssociationEntity() {}
+
+  public TypeAssociationEntity(TypeAssociation association, UUID actor, Instant now) {
+    this(
+        association.id(),
+        association.roomId(),
+        association.roomTypeId(),
+        association.capacityVersionId(),
+        association.effectiveFrom(),
+        actor,
+        now);
+  }
 
   public TypeAssociationEntity(
       UUID id,

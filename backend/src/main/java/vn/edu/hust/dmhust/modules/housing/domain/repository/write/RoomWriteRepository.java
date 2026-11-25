@@ -2,10 +2,11 @@ package vn.edu.hust.dmhust.modules.housing.domain.repository.write;
 
 import java.util.Optional;
 import java.util.UUID;
-import vn.edu.hust.dmhust.modules.housing.domain.entity.RoomEntity;
+import vn.edu.hust.dmhust.modules.housing.domain.Room;
+import vn.edu.hust.dmhust.modules.housing.domain.Versioned;
 
 public interface RoomWriteRepository {
-  Optional<RoomEntity> findForUpdate(UUID id);
+  Optional<Versioned<Room>> findForUpdate(UUID id);
 
   Optional<UUID> buildingOf(UUID id);
 }

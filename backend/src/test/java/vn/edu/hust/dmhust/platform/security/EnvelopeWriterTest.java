@@ -2,14 +2,14 @@ package vn.edu.hust.dmhust.platform.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletResponse;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 class EnvelopeWriterTest {
 
-  private final ObjectMapper mapper = new ObjectMapper().findAndRegisterModules();
+  private final ObjectMapper mapper = new ObjectMapper();
 
   @Test
   void writesStatusContentTypeAndErrorEnvelope() throws Exception {

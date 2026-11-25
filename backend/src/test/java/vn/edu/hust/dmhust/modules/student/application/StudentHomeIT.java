@@ -2,7 +2,6 @@ package vn.edu.hust.dmhust.modules.student.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
@@ -14,6 +13,7 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.mock.web.MockHttpServletResponse;
+import tools.jackson.databind.JsonNode;
 import vn.edu.hust.dmhust.modules.student.StudentApiIT;
 import vn.edu.hust.dmhust.modules.student.contract.CurrentRoomProvider;
 import vn.edu.hust.dmhust.support.TestSessions.Session;

@@ -1,4 +1,4 @@
-package vn.edu.hust.dmhust.modules.identity.domain;
+package vn.edu.hust.dmhust.modules.identity.application.authorization;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -8,6 +8,7 @@ import java.util.Set;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import vn.edu.hust.dmhust.modules.identity.contract.Operation;
+import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 
 /** The role-to-operation map against the reconciled matrix and the BA decisions (US-S1-F02-005). */
 class OperationPermissionsTest {

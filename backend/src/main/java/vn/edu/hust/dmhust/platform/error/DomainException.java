@@ -9,7 +9,7 @@ import java.util.Objects;
  * The message is returned to the client in the error envelope and must never contain SQL, stack
  * traces, tokens, or credentials.
  */
-public class DomainException extends RuntimeException {
+public final class DomainException extends RuntimeException {
 
   private final ErrorKind kind;
   private final String code;

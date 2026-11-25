@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 import vn.edu.hust.dmhust.modules.identity.contract.AccountDirectory;
 import vn.edu.hust.dmhust.modules.student.application.profile.command.ReviewProfileHandler;
 import vn.edu.hust.dmhust.modules.student.application.profile.result.ProfileResult;
-import vn.edu.hust.dmhust.modules.student.domain.repository.read.ProfileRow;
+import vn.edu.hust.dmhust.modules.student.domain.ProfileRow;
 import vn.edu.hust.dmhust.modules.student.domain.repository.read.StudentProfileReadRepository;
 
 /** The Housing Manager's review queue: PENDING profiles, oldest submission first (BQ-29b). */

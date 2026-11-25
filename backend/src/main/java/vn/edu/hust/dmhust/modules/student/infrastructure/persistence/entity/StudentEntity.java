@@ -1,4 +1,4 @@
-package vn.edu.hust.dmhust.modules.student.domain.entity;
+package vn.edu.hust.dmhust.modules.student.infrastructure.persistence.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

@@ -2,7 +2,6 @@ package vn.edu.hust.dmhust.modules.student.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -10,6 +9,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mock.web.MockHttpServletResponse;
+import tools.jackson.databind.JsonNode;
 import vn.edu.hust.dmhust.modules.identity.contract.AccountLifecycle;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 import vn.edu.hust.dmhust.modules.student.StudentApiIT;
@@ -22,7 +22,7 @@ class StaffProfileReadIT extends StudentApiIT {
 
   private static List<String> keys(JsonNode node) {
     List<String> keys = new ArrayList<>();
-    node.fieldNames().forEachRemaining(keys::add);
+    node.propertyNames().forEach(keys::add);
     return keys;
   }
 

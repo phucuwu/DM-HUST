@@ -19,11 +19,11 @@ import vn.edu.hust.dmhust.modules.student.application.error.ValidationError;
 import vn.edu.hust.dmhust.modules.student.application.profile.command.CorrectProfileHandler;
 import vn.edu.hust.dmhust.modules.student.domain.CorrectionRequestRules;
 import vn.edu.hust.dmhust.modules.student.domain.CorrectionRequestStatus;
-import vn.edu.hust.dmhust.modules.student.domain.repository.read.RequestRow;
+import vn.edu.hust.dmhust.modules.student.domain.RequestRow;
 import vn.edu.hust.dmhust.modules.student.domain.repository.write.CorrectionRequestWriteRepository;
 
 /**
- * A System Administrator approves or rejects an OPEN correction request (US-S1-F03-008; DEC §4.11
+ * A System Administrator approves or rejects an OPEN correction request (US-S1-F03-008; DEC Â§4.11
  * P-1 steps 3 to 5), all or nothing, in one transaction. The request is read first to learn its
  * fields; then the locks follow the ERD order: the account (only when the email changes, through
  * {@code correctEmail}), the profile, then the request {@code FOR UPDATE}, which must still be

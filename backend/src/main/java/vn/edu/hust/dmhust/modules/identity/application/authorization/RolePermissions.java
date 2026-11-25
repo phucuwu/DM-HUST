@@ -9,7 +9,6 @@ import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
 import vn.edu.hust.dmhust.modules.identity.contract.IdentityQueries;
 import vn.edu.hust.dmhust.modules.identity.contract.Operation;
 import vn.edu.hust.dmhust.modules.identity.contract.Permissions;
-import vn.edu.hust.dmhust.modules.identity.domain.OperationPermissions;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 
 /** {@link Permissions} from the current request's roles and {@link OperationPermissions}. */

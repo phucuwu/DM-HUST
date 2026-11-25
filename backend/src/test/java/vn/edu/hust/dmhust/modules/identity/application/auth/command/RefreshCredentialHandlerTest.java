@@ -19,6 +19,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionStatus;
 import vn.edu.hust.dmhust.modules.identity.application.audit.IdentityAuditEvents;
 import vn.edu.hust.dmhust.modules.identity.application.port.read.SessionReadRepository;
+import vn.edu.hust.dmhust.modules.identity.domain.SessionAccount;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.SessionWriteRepository;
 import vn.edu.hust.dmhust.platform.error.DomainException;
 
@@ -39,7 +40,7 @@ class RefreshCredentialHandlerTest {
     when(read.refreshOwner(any()))
         .thenReturn(Optional.of(new SessionReadRepository.RefreshOwner(sessionId, accountId)));
     when(read.peekSession(sessionId, accountId, NOW))
-        .thenReturn(Optional.of(new SessionWriteRepository.SessionAccount("STAFF", false)))
+        .thenReturn(Optional.of(new SessionAccount("STAFF", false)))
         .thenReturn(Optional.empty());
     when(write.rotateRefreshToken(any(), any(), eq(NOW))).thenReturn(Optional.empty());
 
@@ -67,7 +68,7 @@ class RefreshCredentialHandlerTest {
     when(read.refreshOwner(any()))
         .thenReturn(Optional.of(new SessionReadRepository.RefreshOwner(sessionId, accountId)));
     when(read.peekSession(sessionId, accountId, NOW))
-        .thenReturn(Optional.of(new SessionWriteRepository.SessionAccount("STAFF", false)));
+        .thenReturn(Optional.of(new SessionAccount("STAFF", false)));
     when(write.rotateRefreshToken(any(), any(), eq(NOW))).thenReturn(Optional.empty());
     when(write.revokeSession(sessionId, RefreshCredentialHandler.REUSE, NOW)).thenReturn(1);
 

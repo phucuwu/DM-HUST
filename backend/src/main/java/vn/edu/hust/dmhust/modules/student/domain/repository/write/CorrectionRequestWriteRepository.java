@@ -5,7 +5,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import vn.edu.hust.dmhust.modules.student.domain.CorrectionRequestStatus;
-import vn.edu.hust.dmhust.modules.student.domain.repository.read.RequestRow;
+import vn.edu.hust.dmhust.modules.student.domain.RequestRow;
 
 /** Persistence operations used by student write use cases. */
 public interface CorrectionRequestWriteRepository {

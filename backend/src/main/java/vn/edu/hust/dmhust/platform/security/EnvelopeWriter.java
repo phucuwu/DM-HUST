@@ -1,9 +1,9 @@
 package vn.edu.hust.dmhust.platform.security;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import org.springframework.http.MediaType;
+import tools.jackson.databind.ObjectMapper;
 import vn.edu.hust.dmhust.platform.web.ApiErrorResponse;
 
 /** Writes an error envelope straight to the response, as the security filters must. */

@@ -12,6 +12,7 @@ import vn.edu.hust.dmhust.modules.housing.application.HousingVersions;
 import vn.edu.hust.dmhust.modules.housing.application.HousingViews.RoomView;
 import vn.edu.hust.dmhust.modules.housing.application.Outcome;
 import vn.edu.hust.dmhust.modules.housing.contract.RoomReservationProbe;
+import vn.edu.hust.dmhust.modules.housing.domain.Building;
 import vn.edu.hust.dmhust.modules.housing.domain.CapacityVersion;
 import vn.edu.hust.dmhust.modules.housing.domain.Changes;
 import vn.edu.hust.dmhust.modules.housing.domain.HousingError;
@@ -19,10 +20,9 @@ import vn.edu.hust.dmhust.modules.housing.domain.HousingRuleException;
 import vn.edu.hust.dmhust.modules.housing.domain.RecordStatus;
 import vn.edu.hust.dmhust.modules.housing.domain.Room;
 import vn.edu.hust.dmhust.modules.housing.domain.RoomStatus;
-import vn.edu.hust.dmhust.modules.housing.domain.entity.BuildingEntity;
-import vn.edu.hust.dmhust.modules.housing.domain.entity.RoomEntity;
-import vn.edu.hust.dmhust.modules.housing.domain.entity.RoomTypeEntity;
-import vn.edu.hust.dmhust.modules.housing.domain.entity.TypeAssociationEntity;
+import vn.edu.hust.dmhust.modules.housing.domain.RoomType;
+import vn.edu.hust.dmhust.modules.housing.domain.TypeAssociation;
+import vn.edu.hust.dmhust.modules.housing.domain.Versioned;
 import vn.edu.hust.dmhust.modules.housing.domain.repository.read.HousingReadRepository;
 import vn.edu.hust.dmhust.modules.housing.domain.repository.write.BuildingWriteRepository;
 import vn.edu.hust.dmhust.modules.housing.domain.repository.write.HousingWrite;
@@ -92,26 +92,22 @@ public class ManageRoomsHandler {
   public RoomView create(UUID buildingId, String floor, String roomNumber, UUID roomTypeId) {
     UUID by = actor.requireHousingManager();
     return write.run(() -> {
-      BuildingEntity building =
+      Building building =
           buildings.findForShare(buildingId).orElseThrow(() -> missing("buildingId"));
-      RoomTypeEntity type = types.findForShare(roomTypeId).orElseThrow(() -> missing("roomTypeId"));
-      Room room =
-          Room.create(UUID.randomUUID(), building.toDomain(), floor, roomNumber, type.toDomain());
+      RoomType type = types.findForShare(roomTypeId).orElseThrow(() -> missing("roomTypeId"));
+      Room room = Room.create(UUID.randomUUID(), building, floor, roomNumber, type);
       if (queries.roomNumberTaken(buildingId, room.roomNumber(), room.id())) {
         throw new HousingRuleException(HousingError.ROOM_NUMBER_TAKEN);
       }
       CapacityVersion latest =
-          types
-              .latestCapacityVersion(roomTypeId)
-              .orElseThrow(IllegalStateException::new)
-              .toDomain();
+          types.latestCapacityVersion(roomTypeId).orElseThrow(IllegalStateException::new);
       LocalDate today = calendar.today();
       Instant now = clock.instant();
-      RoomEntity entity = RoomEntity.created(room, by, now);
-      write.persist(entity);
+      long version = write.create(room, by, now);
       write.persist(
-          new TypeAssociationEntity(
-              UUID.randomUUID(), room.id(), roomTypeId, latest.id(), today, by, now));
+          new TypeAssociation(UUID.randomUUID(), room.id(), roomTypeId, latest.id(), today),
+          by,
+          now);
       write.flush();
       Map<String, Object> values = new LinkedHashMap<>();
       values.put("buildingId", buildingId.toString());
@@ -123,7 +119,7 @@ public class ManageRoomsHandler {
       values.put("effectiveFrom", today.toString());
       audit.record(
           AuditEntry.byUser(by, "ROOM_CREATED", TARGET, room.id().toString(), null, values));
-      return view(entity, today);
+      return view(room, version, today);
     });
   }
 
@@ -135,27 +131,26 @@ public class ManageRoomsHandler {
   public Outcome<RoomView> update(UUID id, Long version, String roomNumber) {
     UUID by = actor.requireHousingManager();
     return write.run(() -> {
-      RoomEntity entity =
+      Versioned<Room> stored =
           rooms
               .findForUpdate(id)
               .orElseThrow(() -> new HousingRuleException(HousingError.NOT_FOUND));
-      HousingVersions.requireVersion(entity.getVersion(), version);
-      Room room = entity.toDomain();
+      HousingVersions.requireVersion(stored.version(), version);
+      Room room = stored.value();
       // An omitted number leaves the room unchanged (contract §Edits).
       Changes changes = roomNumber == null ? new Changes() : room.renumber(roomNumber);
       LocalDate today = calendar.today();
       if (changes.isEmpty()) {
-        return Outcome.unchanged(view(entity, today));
+        return Outcome.unchanged(view(room, stored.version(), today));
       }
-      if (queries.roomNumberTaken(entity.getBuildingId(), room.roomNumber(), id)) {
+      if (queries.roomNumberTaken(room.buildingId(), room.roomNumber(), id)) {
         throw new HousingRuleException(HousingError.ROOM_NUMBER_TAKEN);
       }
-      entity.apply(room, by, clock.instant());
-      write.flush();
+      long updatedVersion = write.update(room, by, clock.instant());
       audit.record(
           AuditEntry.byUser(
               by, "ROOM_UPDATED", TARGET, id.toString(), changes.oldValues(), changes.newValues()));
-      return Outcome.changed(view(entity, today));
+      return Outcome.changed(view(room, updatedVersion, today));
     });
   }
 
@@ -177,26 +172,25 @@ public class ManageRoomsHandler {
     return write.run(() -> {
       UUID buildingId =
           rooms.buildingOf(id).orElseThrow(() -> new HousingRuleException(HousingError.NOT_FOUND));
-      BuildingEntity building =
+      Building building =
           buildings
               .findForShare(buildingId)
               .orElseThrow(() -> new HousingRuleException(HousingError.NOT_FOUND));
-      RoomEntity entity =
+      Versioned<Room> stored =
           rooms
               .findForUpdate(id)
               .orElseThrow(() -> new HousingRuleException(HousingError.NOT_FOUND));
       LocalDate today = calendar.today();
-      Room room = entity.toDomain();
+      Room room = stored.value();
       Changes changes =
           room.changeStatus(
               target,
-              building.getStatus() == RecordStatus.ACTIVE,
+              building.status() == RecordStatus.ACTIVE,
               () -> reservations.hasBlockingReservation(id, today));
       if (changes.isEmpty()) {
-        return Outcome.unchanged(view(entity, today));
+        return Outcome.unchanged(view(room, stored.version(), today));
       }
-      entity.apply(room, by, clock.instant());
-      write.flush();
+      long updatedVersion = write.update(room, by, clock.instant());
       audit.record(
           AuditEntry.byUser(
               by,
@@ -205,7 +199,7 @@ public class ManageRoomsHandler {
               id.toString(),
               changes.oldValues(),
               changes.newValues()));
-      return Outcome.changed(view(entity, today));
+      return Outcome.changed(view(room, updatedVersion, today));
     });
   }
 
@@ -214,21 +208,21 @@ public class ManageRoomsHandler {
         HousingError.REFERENCE_NOT_FOUND, field, HousingError.REFERENCE_NOT_FOUND.message());
   }
 
-  private RoomView view(RoomEntity entity, LocalDate today) {
+  private RoomView view(Room room, long version, LocalDate today) {
     HousingReadRepository.RoomTypeAt type =
-        queries.roomTypeAt(entity.getId(), today).orElseThrow(IllegalStateException::new);
+        queries.roomTypeAt(room.id(), today).orElseThrow(IllegalStateException::new);
     return new RoomView(
-        entity.getId(),
-        entity.getBuildingId(),
-        queries.buildingCode(entity.getBuildingId()),
-        entity.getFloor(),
-        entity.getRoomNumber(),
-        entity.getStatus(),
+        room.id(),
+        room.buildingId(),
+        queries.buildingCode(room.buildingId()),
+        room.floor().text(),
+        room.roomNumber(),
+        room.status(),
         type.roomTypeId(),
         type.roomTypeName(),
         type.capacityVersion(),
         type.bedCapacity(),
         type.monthlyRent(),
-        entity.getVersion());
+        version);
   }
 }

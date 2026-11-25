@@ -13,6 +13,7 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 import vn.edu.hust.dmhust.modules.identity.application.port.read.SessionReadRepository;
 import vn.edu.hust.dmhust.modules.identity.domain.LockoutPolicy;
+import vn.edu.hust.dmhust.modules.identity.domain.SessionAccount;
 import vn.edu.hust.dmhust.modules.identity.domain.SessionRules;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.AccountSecurityRepository;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.SessionWriteRepository;

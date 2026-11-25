@@ -3,8 +3,8 @@ package vn.edu.hust.dmhust.platform.web;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -12,10 +12,12 @@ import java.util.TreeSet;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import vn.edu.hust.dmhust.support.PostgresIT;
 import vn.edu.hust.fixtures.FixtureSecurity;
 
@@ -128,6 +130,24 @@ class OpenApiContentIT extends PostgresIT {
     List<String> descriptions = new ArrayList<>();
     collectDescriptions(schemas, descriptions);
     assertThat(descriptions).isNotEmpty().noneMatch(d -> d.toUpperCase().contains("PROVISIONAL"));
+  }
+
+  @Test
+  void exportsLiveOpenApiSchemaToTarget() throws Exception {
+    JsonNode doc = apiDocs();
+    assertThat(doc.path("openapi").asText()).startsWith("3.");
+    assertThat(doc.path("info").path("title").asText()).isNotBlank();
+    assertThat(doc.path("info").path("version").asText()).isNotBlank();
+    assertThat(doc.path("paths").isObject()).isTrue();
+    assertThat(doc.path("components").path("schemas").isObject()).isTrue();
+
+    Path targetDir =
+        Files.isDirectory(Path.of("backend")) ? Path.of("backend", "target") : Path.of("target");
+    Path output = targetDir.resolve("openapi.json");
+    Files.createDirectories(output.getParent());
+    Files.writeString(output, json.writerWithDefaultPrettyPrinter().writeValueAsString(doc));
+    assertThat(Files.isRegularFile(output)).isTrue();
+    assertThat(Files.size(output)).isGreaterThan(0L);
   }
 
   private JsonNode apiDocs() throws Exception {

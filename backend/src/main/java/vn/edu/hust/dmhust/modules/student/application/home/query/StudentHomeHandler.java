@@ -11,7 +11,7 @@ import vn.edu.hust.dmhust.modules.identity.contract.IdentityQueries;
 import vn.edu.hust.dmhust.modules.student.application.ProfileAudit;
 import vn.edu.hust.dmhust.modules.student.application.error.ProfileErrors;
 import vn.edu.hust.dmhust.modules.student.contract.CurrentRoomProvider;
-import vn.edu.hust.dmhust.modules.student.domain.repository.read.ProfileRow;
+import vn.edu.hust.dmhust.modules.student.domain.ProfileRow;
 import vn.edu.hust.dmhust.modules.student.domain.repository.read.StudentProfileReadRepository;
 import vn.edu.hust.dmhust.platform.audit.AuditQuery;
 import vn.edu.hust.dmhust.platform.time.BusinessCalendar;

@@ -1,11 +1,10 @@
 package vn.edu.hust.dmhust.platform.web;
 
-import com.fasterxml.jackson.databind.JsonMappingException;
-import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException;
 import jakarta.validation.ConstraintViolationException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.TypeMismatchException;
@@ -16,7 +15,6 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
-import org.springframework.lang.Nullable;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AuthenticationTrustResolverImpl;
 import org.springframework.security.core.Authentication;
@@ -32,6 +30,8 @@ import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.exc.UnrecognizedPropertyException;
 import vn.edu.hust.dmhust.platform.error.DomainException;
 import vn.edu.hust.dmhust.platform.error.ErrorKind;
 
@@ -203,12 +203,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
   /** {@code bed_capacity}, or {@code items[0].bed_capacity} inside a nested body. */
   private static String fieldPath(UnrecognizedPropertyException unknown) {
     StringBuilder path = new StringBuilder();
-    for (JsonMappingException.Reference reference : unknown.getPath()) {
-      if (reference.getFieldName() != null) {
+    for (JacksonException.Reference reference : unknown.getPath()) {
+      if (reference.getPropertyName() != null) {
         if (!path.isEmpty()) {
           path.append('.');
         }
-        path.append(reference.getFieldName());
+        path.append(reference.getPropertyName());
       } else if (reference.getIndex() >= 0) {
         path.append('[').append(reference.getIndex()).append(']');
       }
@@ -238,7 +238,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
       HttpStatusCode statusCode,
       WebRequest request) {
     HttpStatusCode status =
-        statusCode.value() == HttpStatus.UNPROCESSABLE_ENTITY.value()
+        statusCode.value() == HttpStatus.UNPROCESSABLE_CONTENT.value()
             ? HttpStatus.BAD_REQUEST
             : statusCode;
     if (status.is5xxServerError()) {

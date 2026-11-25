@@ -1,8 +1,10 @@
 # Backend architecture
 
-## Module layout (owner decisions, 2026-11-24)
+## Module layout (owner decisions, 2026-11-24 and 2026-11-25)
 
 All business modules follow the layout established by the [identity rework](auth/README.md). The owner extended these decisions to the entire backend on 2026-11-24 and retained technical packages for the shared platform.
+
+For issue #15 on 2026-11-25, the owner explicitly selected "Move entities into infrastructure" and "Migrate to Spring Boot 4". This supersedes the earlier allowance for JPA in `domain.entity`. Java 21, business behavior, schema, HTTP contracts and security boundaries are preserved. Vulnerability scans remain enabled without CVE exceptions.
 
 ## Approved structure
 
@@ -24,7 +26,7 @@ Controllers inject command/query handlers directly. There is no command bus. App
 
 A module may depend on identity only through `identity.contract`; the same rule applies to every module's `contract` package. Platform code must not depend on business modules. Platform retains technical packages for shared security, audit, pagination, persistence support and time. Application/domain errors use the framework-free `platform.error.DomainException` contract. `platform.web.GlobalExceptionHandler` chooses HTTP statuses and serializes the shared error envelope. Return DTOs, never JPA entities.
 
-ArchUnit checks platform isolation, domain dependencies, cross-module imports, and module cycles. Application code cannot depend on HTTP, JDBC, JPA or infrastructure implementations. The canonical layout keeps domains framework-free and places JPA mappings in `infrastructure.persistence`. Identity adopts this layout in #13; remaining business modules converge separately. Behavioral and PostgreSQL concurrency tests verify the implemented workflows.
+ArchUnit checks platform isolation, domain dependencies, cross-module imports, and module cycles. Application code cannot depend on HTTP, JDBC, JPA or infrastructure implementations. The canonical layout keeps domains framework-free and places JPA mappings in `infrastructure.persistence`. Domain types and repository contracts expose no infrastructure types. Identity read-only ports live in `application.port.read`. Behavioral and PostgreSQL concurrency tests verify the implemented workflows.
 
 ## Persistence and concurrency
 
@@ -46,4 +48,4 @@ CSRF is enabled for every unsafe method: the browser reads the `XSRF-TOKEN` cook
 
 Compose runs PostgreSQL only, bound to localhost. Required database settings have no application credential defaults. Health details are hidden; readiness checks the database. Secrets enter the process through its environment.
 
-The initial build targets Java 21 on Spring Boot 3.5, with whole-repository Java formatting because this is a new repository. CI validates, packages, and smoke-tests the container image. A Java 21 Dockerfile (`backend/Dockerfile`) builds an image that runs as a non-root user. Shared development hosting on Render Free with Neon Free PostgreSQL is deferred (BQ-14), so no Render Blueprint exists yet; see [deployment setup](deployment.technical.md). Hosting accounts, secrets, and repository connection require owner setup. Immutable image publishing and security scanning services remain future work.
+The build targets Java 21 on Spring Boot 4, with whole-repository Java formatting because this is a new repository. CI validates, packages, and smoke-tests the container image. A Java 21 Dockerfile (`backend/Dockerfile`) builds an image that runs as a non-root user. Shared development hosting on Render Free with Neon Free PostgreSQL is deferred (BQ-14), so no Render Blueprint exists yet; see [deployment setup](deployment.technical.md). Hosting accounts, secrets, and repository connection require owner setup. CI runs SpotBugs, lints the exported OpenAPI schema, and scans dependencies and the built container image for fixable high and critical vulnerabilities. Immutable image publishing remains future work.
