@@ -89,7 +89,7 @@ public class ManageRoomTypesHandler {
               UUID.randomUUID(),
               today);
       RoomType type = created.type();
-      if (queries.roomTypeNameTaken(type.name(), type.id())) {
+      if (types.nameTaken(type.name(), type.id())) {
         throw HousingError.ROOM_TYPE_NAME_TAKEN.exception();
       }
       var now = clock.instant();
@@ -127,7 +127,7 @@ public class ManageRoomTypesHandler {
       if (changes.isEmpty()) {
         return Outcome.unchanged(view(type, stored.version(), today));
       }
-      if (changes.contains("name") && queries.roomTypeNameTaken(type.name(), id)) {
+      if (changes.contains("name") && types.nameTaken(type.name(), id)) {
         throw HousingError.ROOM_TYPE_NAME_TAKEN.exception();
       }
       long updatedVersion = write.update(type, by, clock.instant());
@@ -167,7 +167,7 @@ public class ManageRoomTypesHandler {
                       "ROOM_TYPE_INVALID", "The room type has no capacity version."));
       Optional<CapacityVersion> next =
           type.reviseCapacity(
-              latest, bedCapacity, queries.typeReferenced(id, today), UUID.randomUUID());
+              latest, bedCapacity, types.isReferenced(id, today), UUID.randomUUID());
       if (next.isEmpty()) {
         return Outcome.unchanged(view(type, stored.version(), today));
       }
@@ -208,7 +208,7 @@ public class ManageRoomTypesHandler {
               RoomType type = stored.value();
               String before = type.status().name();
               LocalDate today = calendar.today();
-              if (!type.deactivate(queries.pendingIncoming(id, today))) {
+              if (!type.deactivate(types.hasPendingIncoming(id, today))) {
                 return Outcome.unchanged(view(type, stored.version(), today));
               }
               return Outcome.changed(

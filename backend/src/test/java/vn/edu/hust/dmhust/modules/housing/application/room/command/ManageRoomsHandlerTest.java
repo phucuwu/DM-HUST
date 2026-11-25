@@ -1,8 +1,12 @@
 package vn.edu.hust.dmhust.modules.housing.application.room.command;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.time.Clock;
@@ -18,8 +22,12 @@ import vn.edu.hust.dmhust.modules.housing.application.HousingViews.RoomView;
 import vn.edu.hust.dmhust.modules.housing.application.Outcome;
 import vn.edu.hust.dmhust.modules.housing.application.port.read.HousingReadRepository;
 import vn.edu.hust.dmhust.modules.housing.contract.RoomReservationProbe;
+import vn.edu.hust.dmhust.modules.housing.domain.Building;
+import vn.edu.hust.dmhust.modules.housing.domain.HousingError;
+import vn.edu.hust.dmhust.modules.housing.domain.RecordStatus;
 import vn.edu.hust.dmhust.modules.housing.domain.Room;
 import vn.edu.hust.dmhust.modules.housing.domain.RoomStatus;
+import vn.edu.hust.dmhust.modules.housing.domain.RoomType;
 import vn.edu.hust.dmhust.modules.housing.domain.Versioned;
 import vn.edu.hust.dmhust.modules.housing.domain.repository.write.BuildingWriteRepository;
 import vn.edu.hust.dmhust.modules.housing.domain.repository.write.HousingWrite;
@@ -27,6 +35,7 @@ import vn.edu.hust.dmhust.modules.housing.domain.repository.write.RoomTypeWriteR
 import vn.edu.hust.dmhust.modules.housing.domain.repository.write.RoomWriteRepository;
 import vn.edu.hust.dmhust.modules.identity.contract.Operation;
 import vn.edu.hust.dmhust.platform.audit.AuditRecorder;
+import vn.edu.hust.dmhust.platform.error.DomainException;
 import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
 
 /**
@@ -78,5 +87,44 @@ class ManageRoomsHandlerTest {
     assertThat(view.capacityVersion()).isNull();
     assertThat(view.bedCapacity()).isNull();
     assertThat(view.monthlyRent()).isNull();
+  }
+
+  @Test
+  void createChecksNumberTakenViaRoomWriteRepository() {
+    UUID actorId = UUID.randomUUID();
+    UUID buildingId = UUID.randomUUID();
+    UUID roomTypeId = UUID.randomUUID();
+
+    HousingActor actor = mock(HousingActor.class);
+    when(actor.require(Operation.ROOM_CREATE)).thenReturn(actorId);
+
+    BuildingWriteRepository buildings = mock(BuildingWriteRepository.class);
+    when(buildings.findForShare(buildingId))
+        .thenReturn(Optional.of(Building.of(buildingId, "B1", "Address", 5, RecordStatus.ACTIVE)));
+    RoomTypeWriteRepository types = mock(RoomTypeWriteRepository.class);
+    when(types.findForShare(roomTypeId))
+        .thenReturn(Optional.of(RoomType.of(roomTypeId, "Standard", "Desc", RecordStatus.ACTIVE)));
+
+    RoomWriteRepository rooms = mock(RoomWriteRepository.class);
+    when(rooms.numberTaken(eq(buildingId), eq("101"), any())).thenReturn(true);
+
+    HousingReadRepository queries = mock(HousingReadRepository.class);
+    RoomReservationProbe reservations = mock(RoomReservationProbe.class);
+    HousingWrite write = mock(HousingWrite.class);
+    when(write.run(any())).thenAnswer(inv -> ((Supplier<?>) inv.getArgument(0)).get());
+
+    AuditRecorder audit = mock(AuditRecorder.class);
+    BusinessCalendar calendar = mock(BusinessCalendar.class);
+    Clock clock = Clock.fixed(Instant.parse("2026-11-25T00:00:00Z"), ZoneOffset.UTC);
+
+    ManageRoomsHandler handler =
+        new ManageRoomsHandler(
+            actor, buildings, types, rooms, queries, reservations, write, audit, calendar, clock);
+
+    assertThatThrownBy(() -> handler.create(buildingId, "1", "101", roomTypeId))
+        .isInstanceOf(DomainException.class)
+        .hasMessage(HousingError.ROOM_NUMBER_TAKEN.message());
+    verify(rooms).numberTaken(eq(buildingId), eq("101"), any());
+    verify(write, never()).create(any(Room.class), any(), any());
   }
 }

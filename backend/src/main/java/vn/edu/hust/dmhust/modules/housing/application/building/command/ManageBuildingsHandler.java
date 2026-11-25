@@ -9,7 +9,6 @@ import vn.edu.hust.dmhust.modules.housing.application.HousingActor;
 import vn.edu.hust.dmhust.modules.housing.application.HousingVersions;
 import vn.edu.hust.dmhust.modules.housing.application.HousingViews.BuildingView;
 import vn.edu.hust.dmhust.modules.housing.application.Outcome;
-import vn.edu.hust.dmhust.modules.housing.application.port.read.HousingReadRepository;
 import vn.edu.hust.dmhust.modules.housing.domain.Building;
 import vn.edu.hust.dmhust.modules.housing.domain.Changes;
 import vn.edu.hust.dmhust.modules.housing.domain.HousingError;
@@ -33,7 +32,6 @@ public class ManageBuildingsHandler {
 
   private final HousingActor actor;
   private final BuildingWriteRepository buildings;
-  private final HousingReadRepository queries;
   private final HousingWrite write;
   private final AuditRecorder audit;
   private final Clock clock;
@@ -41,13 +39,11 @@ public class ManageBuildingsHandler {
   public ManageBuildingsHandler(
       HousingActor actor,
       BuildingWriteRepository buildings,
-      HousingReadRepository queries,
       HousingWrite write,
       AuditRecorder audit,
       Clock clock) {
     this.actor = actor;
     this.buildings = buildings;
-    this.queries = queries;
     this.write = write;
     this.audit = audit;
     this.clock = clock;
@@ -60,7 +56,7 @@ public class ManageBuildingsHandler {
     UUID by = actor.require(Operation.BUILDING_MANAGE);
     return write.run(() -> {
       Building building = Building.create(UUID.randomUUID(), code, address, floorCount);
-      if (queries.buildingCodeTaken(building.code(), building.id())) {
+      if (buildings.codeTaken(building.code(), building.id())) {
         throw HousingError.BUILDING_CODE_TAKEN.exception();
       }
       long version = write.create(building, by, clock.instant());
@@ -82,12 +78,12 @@ public class ManageBuildingsHandler {
       Versioned<Building> stored = locked(id);
       HousingVersions.requireVersion(stored.version(), version);
       Building building = stored.value();
-      long highestUsedFloor = floorCount == null ? 0 : queries.highestUsedFloor(id);
+      long highestUsedFloor = floorCount == null ? 0 : buildings.highestUsedFloor(id);
       Changes changes = building.edit(code, address, floorCount, highestUsedFloor);
       if (changes.isEmpty()) {
         return Outcome.unchanged(view(building, stored.version()));
       }
-      if (changes.contains("code") && queries.buildingCodeTaken(building.code(), id)) {
+      if (changes.contains("code") && buildings.codeTaken(building.code(), id)) {
         throw HousingError.BUILDING_CODE_TAKEN.exception();
       }
       long updatedVersion = write.update(building, by, clock.instant());
@@ -112,7 +108,7 @@ public class ManageBuildingsHandler {
       Versioned<Building> stored = locked(id);
       Building building = stored.value();
       String before = building.status().name();
-      if (!building.deactivate(queries.buildingHasNonInactiveRoom(id))) {
+      if (!building.deactivate(buildings.hasNonInactiveRoom(id))) {
         return Outcome.unchanged(view(building, stored.version()));
       }
       return Outcome.changed(statusChanged(building, before, by, "BUILDING_DEACTIVATED"));
@@ -141,7 +137,7 @@ public class ManageBuildingsHandler {
     UUID by = actor.require(Operation.BUILDING_MANAGE);
     write.run(() -> {
       Building building = locked(id).value();
-      building.requireDeletable(queries.buildingHasAnyRoom(id));
+      building.requireDeletable(buildings.hasAnyRoom(id));
       write.softDeleteBuilding(id, by, clock.instant());
       audit.record(
           AuditEntry.byUser(

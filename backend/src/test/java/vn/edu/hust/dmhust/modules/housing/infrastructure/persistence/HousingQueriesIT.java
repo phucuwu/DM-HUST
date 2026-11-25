@@ -9,6 +9,8 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
+import vn.edu.hust.dmhust.modules.housing.domain.repository.write.BuildingWriteRepository;
+import vn.edu.hust.dmhust.modules.housing.domain.repository.write.RoomTypeWriteRepository;
 import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
 import vn.edu.hust.dmhust.support.PostgresIT;
 
@@ -21,6 +23,8 @@ class HousingQueriesIT extends PostgresIT {
   private static final LocalDate TODAY = LocalDate.of(2026, 11, 21);
 
   @Autowired HousingReadQueries queries;
+  @Autowired BuildingWriteRepository buildings;
+  @Autowired RoomTypeWriteRepository roomTypes;
   @Autowired RoomTypeRepository types;
   @Autowired JdbcTemplate jdbc;
 
@@ -46,11 +50,11 @@ class HousingQueriesIT extends PostgresIT {
     UUID later = fixtures.room(building, "1", unused, TODAY.minusMonths(1));
     fixtures.association(later, pending, TODAY.plusDays(1));
 
-    assertThat(queries.typeReferenced(used.id(), TODAY)).isTrue();
-    assertThat(queries.typeReferenced(pending.id(), TODAY)).as("pending").isTrue();
-    assertThat(queries.typeReferenced(former.id(), TODAY)).as("superseded before today").isFalse();
-    assertThat(queries.typeReferenced(unused.id(), TODAY)).as("current of 'later'").isTrue();
-    assertThat(queries.typeReferenced(fixtures.roomType(2, TODAY).id(), TODAY)).isFalse();
+    assertThat(roomTypes.isReferenced(used.id(), TODAY)).isTrue();
+    assertThat(roomTypes.isReferenced(pending.id(), TODAY)).as("pending").isTrue();
+    assertThat(roomTypes.isReferenced(former.id(), TODAY)).as("superseded before today").isFalse();
+    assertThat(roomTypes.isReferenced(unused.id(), TODAY)).as("current of 'later'").isTrue();
+    assertThat(roomTypes.isReferenced(fixtures.roomType(2, TODAY).id(), TODAY)).isFalse();
   }
 
   @Test
@@ -60,13 +64,13 @@ class HousingQueriesIT extends PostgresIT {
     HousingFixtures.Type other = fixtures.roomType(2, TODAY);
     UUID room = fixtures.room(fixtures.building(5), "1", other, TODAY);
 
-    assertThat(queries.pendingIncoming(target.id(), TODAY)).isFalse();
+    assertThat(roomTypes.hasPendingIncoming(target.id(), TODAY)).isFalse();
     fixtures.association(room, target, TODAY.plusMonths(1));
-    assertThat(queries.pendingIncoming(target.id(), TODAY)).isTrue();
-    assertThat(queries.pendingIncoming(target.id(), TODAY.plusMonths(1)))
+    assertThat(roomTypes.hasPendingIncoming(target.id(), TODAY)).isTrue();
+    assertThat(roomTypes.hasPendingIncoming(target.id(), TODAY.plusMonths(1)))
         .as("effective then")
         .isFalse();
-    assertThat(queries.pendingIncoming(other.id(), TODAY)).isFalse();
+    assertThat(roomTypes.hasPendingIncoming(other.id(), TODAY)).isFalse();
   }
 
   @Test
@@ -101,7 +105,7 @@ class HousingQueriesIT extends PostgresIT {
         .isEqualTo(700_000);
     assertThat(queries.typeFigures(first.id(), TODAY).orElseThrow().capacityVersion()).isEqualTo(2);
     assertThat(types.latestCapacityVersion(first.id()).orElseThrow().getId()).isEqualTo(v2);
-    assertThat(queries.highestUsedFloor(building)).as("integers: 10 > 9").isEqualTo(10);
-    assertThat(queries.highestUsedFloor(fixtures.building(3))).isZero();
+    assertThat(buildings.highestUsedFloor(building)).as("integers: 10 > 9").isEqualTo(10);
+    assertThat(buildings.highestUsedFloor(fixtures.building(3))).isZero();
   }
 }

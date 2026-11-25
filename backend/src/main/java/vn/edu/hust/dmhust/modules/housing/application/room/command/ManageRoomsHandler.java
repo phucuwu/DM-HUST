@@ -97,7 +97,7 @@ public class ManageRoomsHandler {
           buildings.findForShare(buildingId).orElseThrow(() -> missing("buildingId"));
       RoomType type = types.findForShare(roomTypeId).orElseThrow(() -> missing("roomTypeId"));
       Room room = Room.create(UUID.randomUUID(), building, floor, roomNumber, type);
-      if (queries.roomNumberTaken(buildingId, room.roomNumber(), room.id())) {
+      if (rooms.numberTaken(buildingId, room.roomNumber(), room.id())) {
         throw HousingError.ROOM_NUMBER_TAKEN.exception();
       }
       CapacityVersion latest =
@@ -146,7 +146,7 @@ public class ManageRoomsHandler {
       if (changes.isEmpty()) {
         return Outcome.unchanged(view(room, stored.version(), today));
       }
-      if (queries.roomNumberTaken(room.buildingId(), room.roomNumber(), id)) {
+      if (rooms.numberTaken(room.buildingId(), room.roomNumber(), id)) {
         throw HousingError.ROOM_NUMBER_TAKEN.exception();
       }
       long updatedVersion = write.update(room, by, clock.instant());
