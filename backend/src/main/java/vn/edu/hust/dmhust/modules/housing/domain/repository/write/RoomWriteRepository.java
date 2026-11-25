@@ -9,4 +9,6 @@ public interface RoomWriteRepository {
   Optional<Versioned<Room>> findForUpdate(UUID id);
 
   Optional<UUID> buildingOf(UUID id);
+
+  boolean numberTaken(UUID buildingId, String number, UUID exceptId);
 }

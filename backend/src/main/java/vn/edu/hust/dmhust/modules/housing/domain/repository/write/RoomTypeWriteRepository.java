@@ -1,5 +1,6 @@
 package vn.edu.hust.dmhust.modules.housing.domain.repository.write;
 
+import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
 import vn.edu.hust.dmhust.modules.housing.domain.CapacityVersion;
@@ -12,4 +13,10 @@ public interface RoomTypeWriteRepository {
   Optional<RoomType> findForShare(UUID id);
 
   Optional<CapacityVersion> latestCapacityVersion(UUID roomTypeId);
+
+  boolean nameTaken(String name, UUID exceptId);
+
+  boolean isReferenced(UUID roomTypeId, LocalDate today);
+
+  boolean hasPendingIncoming(UUID roomTypeId, LocalDate today);
 }

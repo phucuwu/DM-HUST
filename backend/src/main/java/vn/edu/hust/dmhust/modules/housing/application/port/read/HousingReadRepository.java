@@ -19,22 +19,6 @@ public interface HousingReadRepository {
   record TypeFigures(
       int capacityVersion, int bedCapacity, Long monthlyRent, LocalDate rentEffectiveFrom) {}
 
-  long highestUsedFloor(UUID buildingId);
-
-  boolean buildingHasNonInactiveRoom(UUID buildingId);
-
-  boolean buildingHasAnyRoom(UUID buildingId);
-
-  boolean buildingCodeTaken(String code, UUID exceptId);
-
-  boolean roomTypeNameTaken(String name, UUID exceptId);
-
-  boolean roomNumberTaken(UUID buildingId, String number, UUID exceptId);
-
-  boolean typeReferenced(UUID roomTypeId, LocalDate today);
-
-  boolean pendingIncoming(UUID roomTypeId, LocalDate today);
-
   Optional<RoomTypeAt> roomTypeAt(UUID roomId, LocalDate today);
 
   Optional<TypeFigures> typeFigures(UUID roomTypeId, LocalDate today);

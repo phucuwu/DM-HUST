@@ -9,4 +9,12 @@ public interface BuildingWriteRepository {
   Optional<Versioned<Building>> findForUpdate(UUID id);
 
   Optional<Building> findForShare(UUID id);
+
+  long highestUsedFloor(UUID buildingId);
+
+  boolean hasNonInactiveRoom(UUID buildingId);
+
+  boolean hasAnyRoom(UUID buildingId);
+
+  boolean codeTaken(String code, UUID exceptId);
 }
