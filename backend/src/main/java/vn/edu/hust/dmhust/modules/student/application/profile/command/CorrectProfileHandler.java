@@ -17,13 +17,13 @@ import vn.edu.hust.dmhust.modules.identity.contract.Permissions;
 import vn.edu.hust.dmhust.modules.student.application.ProfileAudit;
 import vn.edu.hust.dmhust.modules.student.application.StaffAccess;
 import vn.edu.hust.dmhust.modules.student.application.error.ProfileErrors;
-import vn.edu.hust.dmhust.modules.student.application.error.StudentNotFoundException;
+import vn.edu.hust.dmhust.modules.student.application.port.read.StudentDirectoryReadRepository;
 import vn.edu.hust.dmhust.modules.student.application.profile.result.StudentProfileResult;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileChanges;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileRow;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileStatus;
-import vn.edu.hust.dmhust.modules.student.domain.repository.read.StudentDirectoryReadRepository;
 import vn.edu.hust.dmhust.modules.student.domain.repository.write.StudentProfileWriteRepository;
+import vn.edu.hust.dmhust.platform.error.DomainException;
 
 /**
  * A System Administrator corrects an APPROVED profile (US-S1-F03-002; research R4), in one
@@ -91,7 +91,7 @@ public class CorrectProfileHandler {
     return directory
         .find(accountId)
         .map(row -> StudentProfileResult.of(row, StaffAccess.visibilityOf(admin)))
-        .orElseThrow(() -> new StudentNotFoundException());
+        .orElseThrow(DomainException::notFound);
   }
 
   /**
@@ -105,7 +105,7 @@ public class CorrectProfileHandler {
   public boolean apply(
       UUID admin, UUID accountId, Map<String, String> values, Long expectedVersion, UUID request) {
     if (directory.find(accountId).isEmpty()) {
-      throw new StudentNotFoundException(); // unknown, or not a Student
+      throw DomainException.notFound(); // unknown, or not a Student
     }
     Map<String, Object> before = new LinkedHashMap<>();
     Map<String, Object> after = new LinkedHashMap<>();

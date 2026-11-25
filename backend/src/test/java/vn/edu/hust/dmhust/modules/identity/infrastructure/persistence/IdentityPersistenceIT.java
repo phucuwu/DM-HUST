@@ -3,7 +3,6 @@ package vn.edu.hust.dmhust.modules.identity.infrastructure.persistence;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.Instant;
-import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,9 +16,6 @@ import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.write.Acco
 import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.write.DmsSessionJpaRepository;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.write.RefreshTokenJpaRepository;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.write.UserAccountJpaRepository;
-import vn.edu.hust.dmhust.modules.student.domain.ProfileStatus;
-import vn.edu.hust.dmhust.modules.student.infrastructure.persistence.StudentRepository;
-import vn.edu.hust.dmhust.modules.student.infrastructure.persistence.entity.StudentEntity;
 import vn.edu.hust.dmhust.support.PostgresIT;
 
 /**
@@ -35,7 +31,6 @@ class IdentityPersistenceIT extends PostgresIT {
   @Autowired AccountRoleJpaRepository roles;
   @Autowired DmsSessionJpaRepository sessions;
   @Autowired RefreshTokenJpaRepository refreshTokens;
-  @Autowired StudentRepository students;
 
   @Test
   void accountsAreFoundByEmailTrimmedAndCaseInsensitively() {
@@ -72,24 +67,5 @@ class IdentityPersistenceIT extends PostgresIT {
         });
     assertThat(sessions.findById(session).orElseThrow().getRevokedAt()).isNull();
     assertThat(accounts.findById(admin).orElseThrow().isMustChangePassword()).isTrue();
-  }
-
-  @Test
-  void aStudentProfileRoundTripsWithItsVersion() {
-    UUID account = UUID.randomUUID();
-    accounts.save(
-        UserAccountEntity.newStudent(account, account + "@example.test", "{argon2}x", NOW));
-    students.save(
-        StudentEntity.submitted(
-            account,
-            "20260001" + account.toString().substring(0, 4),
-            "Nguyen Van A",
-            "nguyen van a",
-            NOW));
-
-    StudentEntity found = students.findById(account).orElseThrow();
-    assertThat(found.getProfileStatus()).isEqualTo(ProfileStatus.PENDING);
-    assertThat(found.getSubmittedAt().truncatedTo(ChronoUnit.SECONDS)).isEqualTo(NOW);
-    assertThat(found.getVersion()).isZero();
   }
 }

@@ -6,11 +6,13 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.util.Set;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
+import vn.edu.hust.dmhust.modules.student.application.authorization.RequireStudent;
 import vn.edu.hust.dmhust.modules.student.application.home.query.StudentHomeHandler;
 import vn.edu.hust.dmhust.platform.web.ApiResponse;
 
 /** The student's own home (contracts/student-api.yaml, tag {@code me}). */
 @RestController
+@RequireStudent
 public class StudentHomeController {
 
   private final StudentHomeHandler home;

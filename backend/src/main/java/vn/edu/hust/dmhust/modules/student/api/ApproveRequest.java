@@ -5,7 +5,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 
 /** The body of {@code approveProfile}: the version the reviewer saw, nothing else. */
 @Schema(name = "ApproveRequest", additionalProperties = Schema.AdditionalPropertiesValue.FALSE)
-public final class ApproveRequest extends StrictBody {
+public final class ApproveRequest {
 
   @JsonProperty
   @Schema(

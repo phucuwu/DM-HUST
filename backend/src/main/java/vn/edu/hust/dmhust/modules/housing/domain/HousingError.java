@@ -1,5 +1,9 @@
 package vn.edu.hust.dmhust.modules.housing.domain;
 
+import java.util.List;
+import vn.edu.hust.dmhust.platform.error.DomainException;
+import vn.edu.hust.dmhust.platform.error.ValidationError;
+
 /**
  * Every answer the housing module gives besides success (contracts/housing-api.md §Error codes).
  * Messages never reveal another record's data (Constitution VI): they name what the caller sent,
@@ -56,5 +60,24 @@ public enum HousingError {
 
   public String message() {
     return message;
+  }
+
+  public DomainException exception() {
+    return switch (kind) {
+      case NOT_FOUND -> DomainException.notFound("NOT_FOUND", message);
+      case CONFLICT -> DomainException.conflict(name(), message);
+      case DETAIL -> throw new IllegalArgumentException("DETAIL error requires a field: " + name());
+    };
+  }
+
+  public DomainException exception(String field, String detailMessage) {
+    if (kind != Kind.DETAIL) {
+      return exception();
+    }
+    return DomainException.validation(List.of(new ValidationError(field, name(), detailMessage)));
+  }
+
+  public static DomainException invalid(String field, String detailMessage) {
+    return INVALID.exception(field, detailMessage);
   }
 }

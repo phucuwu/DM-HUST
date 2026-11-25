@@ -8,12 +8,12 @@ import vn.edu.hust.dmhust.modules.identity.contract.Operation;
 import vn.edu.hust.dmhust.modules.identity.contract.Permissions;
 import vn.edu.hust.dmhust.modules.student.application.StaffAccess;
 import vn.edu.hust.dmhust.modules.student.application.error.ProfileErrors;
-import vn.edu.hust.dmhust.modules.student.application.error.StudentNotFoundException;
+import vn.edu.hust.dmhust.modules.student.application.port.read.DirectoryRow;
+import vn.edu.hust.dmhust.modules.student.application.port.read.StudentDirectoryReadRepository;
 import vn.edu.hust.dmhust.modules.student.application.profile.result.StudentProfileResult;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileVisibility;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileVisibility.Visibility;
-import vn.edu.hust.dmhust.modules.student.domain.repository.read.DirectoryRow;
-import vn.edu.hust.dmhust.modules.student.domain.repository.read.StudentDirectoryReadRepository;
+import vn.edu.hust.dmhust.platform.error.DomainException;
 
 /**
  * A staff member reads one student (US-S1-F03-005). The role is checked before any lookup, so a
@@ -45,7 +45,7 @@ public class ReadStudentProfileHandler {
     Visibility visibility = StaffAccess.visibilityOf(caller);
     DirectoryRow row = directory.find(accountId).filter(r -> visible(r, visibility)).orElse(null);
     if (row == null) {
-      throw new StudentNotFoundException();
+      throw DomainException.notFound();
     }
     return StudentProfileResult.of(row, visibility);
   }

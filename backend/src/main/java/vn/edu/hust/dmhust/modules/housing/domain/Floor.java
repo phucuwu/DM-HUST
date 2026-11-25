@@ -1,6 +1,7 @@
 package vn.edu.hust.dmhust.modules.housing.domain;
 
 import java.util.regex.Pattern;
+import vn.edu.hust.dmhust.platform.error.DomainException;
 
 /**
  * A room's floor (DEC BQ-06e, BQ-13; research R8): text that is a whole number from 1 without
@@ -18,29 +19,24 @@ public record Floor(String text, long value) {
   public static final int MAX_LENGTH = 20;
 
   /**
-   * @throws HousingRuleException {@code INVALID} on field {@code floor} for a blank or malformed
-   *     text
+   * @throws DomainException {@code INVALID} on field {@code floor} for a blank or malformed text
    */
   public static Floor parse(String raw) {
     String text = raw == null ? "" : raw.strip();
     if (!FORMAT.matcher(text).matches() || text.length() > MAX_LENGTH) {
-      throw HousingRuleException.invalid(
-          "floor", "Must be a whole number from 1, without leading zeros.");
+      throw HousingError.invalid("floor", "Must be a whole number from 1, without leading zeros.");
     }
     long value = text.length() > MAX_EXACT_DIGITS ? Long.MAX_VALUE : Long.parseLong(text);
     return new Floor(text, value);
   }
 
   /**
-   * @throws HousingRuleException {@code FLOOR_OUT_OF_RANGE} when this floor is above {@code
-   *     floorCount}
+   * @throws DomainException {@code FLOOR_OUT_OF_RANGE} when this floor is above {@code floorCount}
    */
   public void requireWithin(int floorCount) {
     if (value > floorCount) {
-      throw new HousingRuleException(
-          HousingError.FLOOR_OUT_OF_RANGE,
-          "floor",
-          "Floor " + text + " is above the building's floor count of " + floorCount + ".");
+      throw HousingError.FLOOR_OUT_OF_RANGE.exception(
+          "floor", "Floor " + text + " is above the building's floor count of " + floorCount + ".");
     }
   }
 }

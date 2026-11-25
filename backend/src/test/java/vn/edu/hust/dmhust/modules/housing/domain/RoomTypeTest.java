@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import java.util.UUID;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import vn.edu.hust.dmhust.platform.error.DomainException;
 
 /** T031: room-type creation without a database. */
 class RoomTypeTest {
@@ -17,13 +18,13 @@ class RoomTypeTest {
         UUID.randomUUID(), name, null, capacity, rent, UUID.randomUUID(), UUID.randomUUID(), TODAY);
   }
 
-  private static HousingError errorOf(Runnable action) {
+  private static String errorOf(Runnable action) {
     try {
       action.run();
-    } catch (HousingRuleException e) {
-      return e.error();
+    } catch (DomainException e) {
+      return e.details().isEmpty() ? e.code() : e.details().getFirst().code();
     }
-    throw new AssertionError("expected a HousingRuleException");
+    throw new AssertionError("expected a DomainException");
   }
 
   @Test
@@ -55,14 +56,14 @@ class RoomTypeTest {
   @Tag("BR-RT-11")
   @Tag("BR-RT-26")
   void creationNeedsANameAndPositiveCapacityAndRent() {
-    assertThat(errorOf(() -> create(" ", 4, 1L))).isEqualTo(HousingError.INVALID);
-    assertThat(errorOf(() -> create(null, 4, 1L))).isEqualTo(HousingError.INVALID);
-    assertThat(errorOf(() -> create("T", 0, 1L))).isEqualTo(HousingError.INVALID);
-    assertThat(errorOf(() -> create("T", -1, 1L))).isEqualTo(HousingError.INVALID);
-    assertThat(errorOf(() -> create("T", null, 1L))).isEqualTo(HousingError.INVALID);
-    assertThat(errorOf(() -> create("T", 4, 0L))).isEqualTo(HousingError.INVALID);
-    assertThat(errorOf(() -> create("T", 4, -1L))).isEqualTo(HousingError.INVALID);
-    assertThat(errorOf(() -> create("T", 4, null))).isEqualTo(HousingError.INVALID);
+    assertThat(errorOf(() -> create(" ", 4, 1L))).isEqualTo(HousingError.INVALID.name());
+    assertThat(errorOf(() -> create(null, 4, 1L))).isEqualTo(HousingError.INVALID.name());
+    assertThat(errorOf(() -> create("T", 0, 1L))).isEqualTo(HousingError.INVALID.name());
+    assertThat(errorOf(() -> create("T", -1, 1L))).isEqualTo(HousingError.INVALID.name());
+    assertThat(errorOf(() -> create("T", null, 1L))).isEqualTo(HousingError.INVALID.name());
+    assertThat(errorOf(() -> create("T", 4, 0L))).isEqualTo(HousingError.INVALID.name());
+    assertThat(errorOf(() -> create("T", 4, -1L))).isEqualTo(HousingError.INVALID.name());
+    assertThat(errorOf(() -> create("T", 4, null))).isEqualTo(HousingError.INVALID.name());
   }
 
   @Test
@@ -70,6 +71,7 @@ class RoomTypeTest {
   void theNameIsTrimmedAndAtMost200Characters() {
     assertThat(create("n".repeat(200), 1, 1L).type().name()).hasSize(200);
     assertThat(create("  " + "n".repeat(200) + " ", 1, 1L).type().name()).hasSize(200);
-    assertThat(errorOf(() -> create("n".repeat(201), 1, 1L))).isEqualTo(HousingError.INVALID);
+    assertThat(errorOf(() -> create("n".repeat(201), 1, 1L)))
+        .isEqualTo(HousingError.INVALID.name());
   }
 }

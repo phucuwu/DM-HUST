@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class HousingReadQueries
-    implements vn.edu.hust.dmhust.modules.housing.domain.repository.read.HousingReadRepository {
+    implements vn.edu.hust.dmhust.modules.housing.application.port.read.HousingReadRepository {
 
   /** The current association of each room: the greatest {@code effective_from <= today}. */
   private static final String CURRENT_ASSOCIATIONS =
@@ -125,30 +125,38 @@ public class HousingReadQueries
   }
 
   /** A type's latest capacity version and its rent at {@code today}. */
-  public TypeFigures typeFigures(UUID roomTypeId, LocalDate today) {
-    return jdbc.queryForObject(
-        "SELECT v.version_number, v.bed_capacity, "
-            + CURRENT_RENT
-            + " AS monthly_rent,"
-            + " (SELECT p.effective_from FROM room_type_rent_price p WHERE p.room_type_id = t.id"
-            + " AND p.effective_from <= :today ORDER BY p.effective_from DESC LIMIT 1)"
-            + " FROM room_type t JOIN room_type_capacity_version v ON v.room_type_id = t.id"
-            + " WHERE t.id = :type ORDER BY v.version_number DESC LIMIT 1",
-        new MapSqlParameterSource("type", roomTypeId).addValue("today", today),
-        (rs, i) ->
-            new TypeFigures(
-                rs.getInt(1),
-                rs.getInt(2),
-                rs.getObject(3, Long.class),
-                rs.getObject(4, LocalDate.class)));
+  @Override
+  public Optional<TypeFigures> typeFigures(UUID roomTypeId, LocalDate today) {
+    return jdbc
+        .query(
+            "SELECT v.version_number, v.bed_capacity, "
+                + CURRENT_RENT
+                + " AS monthly_rent,"
+                + " (SELECT p.effective_from FROM room_type_rent_price p WHERE p.room_type_id ="
+                + " t.id AND p.effective_from <= :today ORDER BY p.effective_from DESC LIMIT 1)"
+                + " FROM room_type t JOIN room_type_capacity_version v ON v.room_type_id = t.id"
+                + " WHERE t.id = :type ORDER BY v.version_number DESC LIMIT 1",
+            new MapSqlParameterSource("type", roomTypeId).addValue("today", today),
+            (rs, i) ->
+                new TypeFigures(
+                    rs.getInt(1),
+                    rs.getInt(2),
+                    rs.getObject(3, Long.class),
+                    rs.getObject(4, LocalDate.class)))
+        .stream()
+        .findFirst();
   }
 
   /** The code of a building, deleted or not (rooms never belong to a deleted building). */
-  public String buildingCode(UUID buildingId) {
-    return jdbc.queryForObject(
-        "SELECT code FROM building WHERE id = :building",
-        new MapSqlParameterSource("building", buildingId),
-        String.class);
+  @Override
+  public Optional<String> buildingCode(UUID buildingId) {
+    return jdbc
+        .query(
+            "SELECT code FROM building WHERE id = :building",
+            new MapSqlParameterSource("building", buildingId),
+            (rs, i) -> rs.getString(1))
+        .stream()
+        .findFirst();
   }
 
   private boolean exists(String sql, MapSqlParameterSource params) {

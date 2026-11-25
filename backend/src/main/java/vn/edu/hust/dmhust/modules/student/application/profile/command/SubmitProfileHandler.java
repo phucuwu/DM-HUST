@@ -14,6 +14,7 @@ import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
 import vn.edu.hust.dmhust.modules.identity.contract.IdentityQueries;
 import vn.edu.hust.dmhust.modules.student.application.ProfileAudit;
 import vn.edu.hust.dmhust.modules.student.application.error.ProfileErrors;
+import vn.edu.hust.dmhust.modules.student.application.port.read.StudentProfileReadRepository;
 import vn.edu.hust.dmhust.modules.student.application.profile.result.ProfileResult;
 import vn.edu.hust.dmhust.modules.student.domain.AccentFolding;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileFieldRules;
@@ -42,6 +43,7 @@ public class SubmitProfileHandler {
   private final IdentityQueries identity;
   private final AccountDirectory directory;
   private final StudentProfileWriteRepository statements;
+  private final StudentProfileReadRepository readProfiles;
   private final ProfileAudit audit;
   private final TransactionTemplate transaction;
   private final Clock clock;
@@ -51,12 +53,14 @@ public class SubmitProfileHandler {
       IdentityQueries identity,
       AccountDirectory directory,
       StudentProfileWriteRepository statements,
+      StudentProfileReadRepository readProfiles,
       ProfileAudit audit,
       PlatformTransactionManager transactions,
       Clock clock) {
     this.identity = identity;
     this.directory = directory;
     this.statements = statements;
+    this.readProfiles = readProfiles;
     this.audit = audit;
     this.transaction = new TransactionTemplate(transactions);
     this.clock = clock;
@@ -111,6 +115,6 @@ public class SubmitProfileHandler {
       statements.resubmit(id, input, AccentFolding.fold(input.fullName()), now);
       audit.submitted(id, current.get().fields(), current.get().status(), input);
     }
-    return statements.find(id).orElseThrow();
+    return readProfiles.find(id).orElseThrow();
   }
 }

@@ -70,8 +70,8 @@ public final class HousingResponses {
       RoomStatus status,
       UUID roomTypeId,
       String roomTypeName,
-      int capacityVersion,
-      int bedCapacity,
+      Integer capacityVersion,
+      Integer bedCapacity,
       Long monthlyRent,
       long version) {
     public static RoomView from(

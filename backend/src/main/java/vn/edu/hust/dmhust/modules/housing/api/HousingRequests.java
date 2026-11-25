@@ -124,11 +124,9 @@ public final class HousingRequests {
 
     private String description;
 
-    @JsonProperty
     @FieldNotEditable(message = USE_TYPE_OPERATIONS)
     private Object bedCapacity;
 
-    @JsonProperty
     @FieldNotEditable(message = USE_TYPE_OPERATIONS)
     private Object monthlyRent;
 
@@ -145,6 +143,16 @@ public final class HousingRequests {
     @JsonProperty("description")
     void setDescription(String description) {
       this.description = text("description", description);
+    }
+
+    @JsonProperty("bedCapacity")
+    void setBedCapacity(Object bedCapacity) {
+      this.bedCapacity = forbidden(bedCapacity);
+    }
+
+    @JsonProperty("monthlyRent")
+    void setMonthlyRent(Object monthlyRent) {
+      this.monthlyRent = forbidden(monthlyRent);
     }
 
     Long version() {
@@ -176,10 +184,10 @@ public final class HousingRequests {
       @NotBlank @Size(max = 20) String floor,
       @NotBlank @Size(max = 20) String roomNumber,
       @NotNull UUID roomTypeId,
-      @FieldNotEditable(message = CAPACITY_AND_RENT_FROM_TYPE) Object bedCapacity,
-      @FieldNotEditable(message = CAPACITY_AND_RENT_FROM_TYPE) Object capacity,
-      @FieldNotEditable(message = CAPACITY_AND_RENT_FROM_TYPE) Object monthlyRent,
-      @FieldNotEditable(message = CAPACITY_AND_RENT_FROM_TYPE) Object rent) {
+      @JsonProperty @FieldNotEditable(message = CAPACITY_AND_RENT_FROM_TYPE) Object bedCapacity,
+      @JsonProperty @FieldNotEditable(message = CAPACITY_AND_RENT_FROM_TYPE) Object capacity,
+      @JsonProperty @FieldNotEditable(message = CAPACITY_AND_RENT_FROM_TYPE) Object monthlyRent,
+      @JsonProperty @FieldNotEditable(message = CAPACITY_AND_RENT_FROM_TYPE) Object rent) {
 
     public RoomCreate {
       floor = trim(floor);
@@ -195,35 +203,27 @@ public final class HousingRequests {
     @Size(min = 1, max = 20)
     private String roomNumber;
 
-    @JsonProperty
     @FieldNotEditable(message = ROOM_FIELD_FIXED)
     private Object buildingId;
 
-    @JsonProperty
     @FieldNotEditable(message = ROOM_FIELD_FIXED)
     private Object floor;
 
-    @JsonProperty
     @FieldNotEditable(message = ROOM_FIELD_FIXED)
     private Object roomTypeId;
 
-    @JsonProperty
     @FieldNotEditable(message = ROOM_FIELD_FIXED)
     private Object status;
 
-    @JsonProperty
     @FieldNotEditable(message = CAPACITY_AND_RENT_FROM_TYPE)
     private Object bedCapacity;
 
-    @JsonProperty
     @FieldNotEditable(message = CAPACITY_AND_RENT_FROM_TYPE)
     private Object capacity;
 
-    @JsonProperty
     @FieldNotEditable(message = CAPACITY_AND_RENT_FROM_TYPE)
     private Object monthlyRent;
 
-    @JsonProperty
     @FieldNotEditable(message = CAPACITY_AND_RENT_FROM_TYPE)
     private Object rent;
 
@@ -235,6 +235,46 @@ public final class HousingRequests {
     @JsonProperty("roomNumber")
     void setRoomNumber(String roomNumber) {
       this.roomNumber = text("roomNumber", roomNumber);
+    }
+
+    @JsonProperty("buildingId")
+    void setBuildingId(Object buildingId) {
+      this.buildingId = forbidden(buildingId);
+    }
+
+    @JsonProperty("floor")
+    void setFloor(Object floor) {
+      this.floor = forbidden(floor);
+    }
+
+    @JsonProperty("roomTypeId")
+    void setRoomTypeId(Object roomTypeId) {
+      this.roomTypeId = forbidden(roomTypeId);
+    }
+
+    @JsonProperty("status")
+    void setStatus(Object status) {
+      this.status = forbidden(status);
+    }
+
+    @JsonProperty("bedCapacity")
+    void setBedCapacity(Object bedCapacity) {
+      this.bedCapacity = forbidden(bedCapacity);
+    }
+
+    @JsonProperty("capacity")
+    void setCapacity(Object capacity) {
+      this.capacity = forbidden(capacity);
+    }
+
+    @JsonProperty("monthlyRent")
+    void setMonthlyRent(Object monthlyRent) {
+      this.monthlyRent = forbidden(monthlyRent);
+    }
+
+    @JsonProperty("rent")
+    void setRent(Object rent) {
+      this.rent = forbidden(rent);
     }
 
     Long version() {

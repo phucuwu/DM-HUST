@@ -3,7 +3,7 @@ package vn.edu.hust.dmhust.modules.student.application;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import vn.edu.hust.dmhust.modules.identity.contract.StudentAccessGate;
-import vn.edu.hust.dmhust.modules.student.domain.repository.read.StudentProfileReadRepository;
+import vn.edu.hust.dmhust.modules.student.application.port.read.StudentProfileReadRepository;
 
 /**
  * The student module's answer to identity's pre-approval gate (research B6): the profile state,

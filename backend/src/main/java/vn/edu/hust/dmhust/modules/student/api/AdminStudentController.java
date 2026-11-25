@@ -7,11 +7,13 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import vn.edu.hust.dmhust.modules.student.application.authorization.RequireOperation;
 import vn.edu.hust.dmhust.modules.student.application.profile.command.CorrectProfileHandler;
 import vn.edu.hust.dmhust.platform.web.ApiResponse;
 
 /** A System Administrator's profile correction (contracts/student-api.yaml, tag {@code admin}). */
 @RestController
+@RequireOperation(vn.edu.hust.dmhust.modules.identity.contract.Operation.STUDENT_PROFILE_CORRECT)
 @RequestMapping("/api/admin/students")
 public class AdminStudentController {
 

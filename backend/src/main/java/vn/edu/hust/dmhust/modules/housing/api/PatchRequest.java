@@ -14,8 +14,18 @@ import vn.edu.hust.dmhust.platform.web.InvalidRequestException;
  */
 abstract class PatchRequest {
 
+  private static final Object EXPLICIT_NULL = new Object();
+
   private final Set<String> given = new LinkedHashSet<>();
   private final Set<String> nulls = new LinkedHashSet<>();
+
+  /**
+   * Records that a forbidden field was sent, turning an explicit {@code null} into a non-null
+   * sentinel so {@link FieldNotEditable} rejects it instead of treating it as omitted.
+   */
+  Object forbidden(Object value) {
+    return value == null ? EXPLICIT_NULL : value;
+  }
 
   /** Records that {@code field} was sent, and returns {@code value} trimmed. */
   String text(String field, String value) {

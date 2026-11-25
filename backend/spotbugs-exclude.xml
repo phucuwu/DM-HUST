@@ -222,16 +222,6 @@
     <Bug pattern="EI_EXPOSE_REP2"/>
   </Match>
   <Match>
-    <Class name="vn.edu.hust.dmhust.modules.student.domain.RequestRow"/>
-    <Field name="changes"/>
-    <Bug pattern="EI_EXPOSE_REP"/>
-  </Match>
-  <Match>
-    <Class name="vn.edu.hust.dmhust.modules.student.domain.RequestRow"/>
-    <Field name="changes"/>
-    <Bug pattern="EI_EXPOSE_REP2"/>
-  </Match>
-  <Match>
     <Class name="vn.edu.hust.dmhust.modules.student.infrastructure.persistence.CorrectionRequestStatements"/>
     <Field name="jdbc"/>
     <Bug pattern="EI_EXPOSE_REP2"/>
@@ -308,13 +298,40 @@
   </Match>
 
   <!--
+    Forbidden patch fields are assigned by Jackson setters and read reflectively by Bean
+    Validation's FieldNotEditable constraint. PatchRequestValidationTest verifies both explicit
+    null rejection and omission. These specific fields have no application-level readers.
+  -->
+  <Match>
+    <Class name="vn.edu.hust.dmhust.modules.housing.api.HousingRequests$RoomTypeEdit"/>
+    <Or>
+      <Field name="bedCapacity"/>
+      <Field name="monthlyRent"/>
+    </Or>
+    <Bug pattern="URF_UNREAD_FIELD"/>
+  </Match>
+  <Match>
+    <Class name="vn.edu.hust.dmhust.modules.housing.api.HousingRequests$RoomUpdate"/>
+    <Or>
+      <Field name="buildingId"/>
+      <Field name="floor"/>
+      <Field name="roomTypeId"/>
+      <Field name="status"/>
+      <Field name="bedCapacity"/>
+      <Field name="capacity"/>
+      <Field name="monthlyRent"/>
+      <Field name="rent"/>
+    </Or>
+    <Bug pattern="URF_UNREAD_FIELD"/>
+  </Match>
+
+  <!--
     Baseline CT_CONSTRUCTOR_THROW exclusions: these types validate invariants in constructors
     by design and do not define finalize() (deprecated for removal in Java). Scoped to baseline
     classes so new classes remain checked.
   -->
   <Match>
     <Or>
-      <Class name="vn.edu.hust.dmhust.modules.housing.domain.HousingRuleException"/>
       <Class name="vn.edu.hust.dmhust.modules.identity.application.error.IdentityException"/>
       <Class name="vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.entity.UserAccountEntity"/>
     </Or>

@@ -9,6 +9,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BooleanSupplier;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import vn.edu.hust.dmhust.platform.error.DomainException;
 
 /** T044: every pair of the Sprint 1 room status table (data-model.md §3). */
 class RoomStatusTransitionTest {
@@ -20,8 +21,8 @@ class RoomStatusTransitionTest {
       RoomStatus from, RoomStatus to, boolean buildingActive, BooleanSupplier blocking) {
     try {
       return from.moveTo(to, buildingActive, blocking);
-    } catch (HousingRuleException e) {
-      return e.error();
+    } catch (DomainException e) {
+      return e.code();
     }
   }
 
@@ -44,9 +45,9 @@ class RoomStatusTransitionTest {
   @Tag("BR-RM-49")
   void inactiveIsRefusedWhileABlockingReservationExists() {
     assertThat(outcome(AVAILABLE, INACTIVE, true, RESERVED))
-        .isEqualTo(HousingError.ROOM_HAS_RESERVATIONS);
+        .isEqualTo(HousingError.ROOM_HAS_RESERVATIONS.name());
     assertThat(outcome(UNDER_MAINTENANCE, INACTIVE, true, RESERVED))
-        .isEqualTo(HousingError.ROOM_HAS_RESERVATIONS);
+        .isEqualTo(HousingError.ROOM_HAS_RESERVATIONS.name());
     assertThat(outcome(AVAILABLE, INACTIVE, true, NO_RESERVATION))
         .isEqualTo(RoomStatus.Transition.CHANGE);
     assertThat(outcome(UNDER_MAINTENANCE, INACTIVE, true, NO_RESERVATION))
@@ -59,9 +60,9 @@ class RoomStatusTransitionTest {
   @Tag("BR-RM-51")
   void availableNeedsCompletedMaintenanceWhichSprintOneDoesNotHave() {
     assertThat(outcome(UNDER_MAINTENANCE, AVAILABLE, true, NO_RESERVATION))
-        .isEqualTo(HousingError.MAINTENANCE_COMPLETION_REQUIRED);
+        .isEqualTo(HousingError.MAINTENANCE_COMPLETION_REQUIRED.name());
     assertThat(outcome(INACTIVE, AVAILABLE, true, NO_RESERVATION))
-        .isEqualTo(HousingError.MAINTENANCE_COMPLETION_REQUIRED);
+        .isEqualTo(HousingError.MAINTENANCE_COMPLETION_REQUIRED.name());
   }
 
   @Test
@@ -71,9 +72,9 @@ class RoomStatusTransitionTest {
     assertThat(outcome(INACTIVE, UNDER_MAINTENANCE, true, NO_RESERVATION))
         .isEqualTo(RoomStatus.Transition.CHANGE);
     assertThat(outcome(INACTIVE, UNDER_MAINTENANCE, false, NO_RESERVATION))
-        .isEqualTo(HousingError.BUILDING_INACTIVE);
+        .isEqualTo(HousingError.BUILDING_INACTIVE.name());
     assertThat(outcome(INACTIVE, AVAILABLE, false, NO_RESERVATION))
-        .isEqualTo(HousingError.BUILDING_INACTIVE);
+        .isEqualTo(HousingError.BUILDING_INACTIVE.name());
   }
 
   @Test

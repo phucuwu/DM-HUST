@@ -8,17 +8,18 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
 import vn.edu.hust.dmhust.modules.identity.contract.IdentityQueries;
 import vn.edu.hust.dmhust.modules.identity.contract.Operation;
 import vn.edu.hust.dmhust.modules.identity.contract.Permissions;
 import vn.edu.hust.dmhust.modules.student.application.StaffAccess;
 import vn.edu.hust.dmhust.modules.student.application.error.ProfileErrors;
+import vn.edu.hust.dmhust.modules.student.application.port.read.StudentDirectoryReadRepository;
 import vn.edu.hust.dmhust.modules.student.application.profile.result.StudentProfileResult;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileVisibility.Field;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileVisibility.Visibility;
 import vn.edu.hust.dmhust.modules.student.domain.StudentSearchCriteria;
-import vn.edu.hust.dmhust.modules.student.domain.repository.read.StudentDirectoryReadRepository;
 
 /**
  * The staff student search (US-S1-F03-003). The permission is checked first: a Student gets 403
@@ -45,6 +46,7 @@ public class SearchStudentsHandler {
 
   // TRACE: US-S1-F03-003 AC-S1-F03-003-01 AC-S1-F03-003-02 AC-S1-F03-003-03 AC-S1-F03-003-04
   // TRACE: AC-S1-F03-003-05 AC-S1-F03-003-06 AC-S1-F03-003-07 BR-AUTH-71
+  @Transactional(readOnly = true)
   public Page<StudentProfileResult> search(Map<String, List<String>> params) {
     CurrentAccount caller = identity.current().orElseThrow(ProfileErrors::notSignedIn);
     permissions.require(Operation.STUDENT_SEARCH);

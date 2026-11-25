@@ -11,19 +11,21 @@ import vn.edu.hust.dmhust.modules.housing.application.HousingActor;
 import vn.edu.hust.dmhust.modules.housing.application.HousingVersions;
 import vn.edu.hust.dmhust.modules.housing.application.HousingViews.RoomTypeView;
 import vn.edu.hust.dmhust.modules.housing.application.Outcome;
+import vn.edu.hust.dmhust.modules.housing.application.port.read.HousingReadRepository;
 import vn.edu.hust.dmhust.modules.housing.domain.CapacityVersion;
 import vn.edu.hust.dmhust.modules.housing.domain.Changes;
 import vn.edu.hust.dmhust.modules.housing.domain.HousingError;
-import vn.edu.hust.dmhust.modules.housing.domain.HousingRuleException;
 import vn.edu.hust.dmhust.modules.housing.domain.RecordStatus;
 import vn.edu.hust.dmhust.modules.housing.domain.RoomType;
 import vn.edu.hust.dmhust.modules.housing.domain.Versioned;
-import vn.edu.hust.dmhust.modules.housing.domain.repository.read.HousingReadRepository;
 import vn.edu.hust.dmhust.modules.housing.domain.repository.write.HousingWrite;
 import vn.edu.hust.dmhust.modules.housing.domain.repository.write.RoomTypeWriteRepository;
+import vn.edu.hust.dmhust.modules.identity.contract.Operation;
 import vn.edu.hust.dmhust.platform.audit.AuditEntry;
 import vn.edu.hust.dmhust.platform.audit.AuditRecorder;
 import vn.edu.hust.dmhust.platform.audit.AuditedOperations;
+import vn.edu.hust.dmhust.platform.error.DomainException;
+import vn.edu.hust.dmhust.platform.error.ErrorKind;
 import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
 
 /**
@@ -73,7 +75,7 @@ public class ManageRoomTypesHandler {
   // TRACE: US-S1-F04-002 AC-S1-F04-002-05
   public RoomTypeView create(
       String name, String description, Integer bedCapacity, Long monthlyRent) {
-    UUID by = actor.requireHousingManager();
+    UUID by = actor.require(Operation.ROOM_TYPE_CREATE);
     return write.run(() -> {
       LocalDate today = calendar.today();
       RoomType.Created created =
@@ -88,7 +90,7 @@ public class ManageRoomTypesHandler {
               today);
       RoomType type = created.type();
       if (queries.roomTypeNameTaken(type.name(), type.id())) {
-        throw new HousingRuleException(HousingError.ROOM_TYPE_NAME_TAKEN);
+        throw HousingError.ROOM_TYPE_NAME_TAKEN.exception();
       }
       var now = clock.instant();
       long version = write.create(type, by, now);
@@ -115,7 +117,7 @@ public class ManageRoomTypesHandler {
   // TRACE: US-S1-F04-003 AC-S1-F04-003-04
   public Outcome<RoomTypeView> edit(
       UUID id, Long version, String name, boolean descriptionGiven, String description) {
-    UUID by = actor.requireHousingManager();
+    UUID by = actor.require(Operation.ROOM_TYPE_EDIT);
     return write.run(() -> {
       Versioned<RoomType> stored = locked(id);
       HousingVersions.requireVersion(stored.version(), version);
@@ -126,7 +128,7 @@ public class ManageRoomTypesHandler {
         return Outcome.unchanged(view(type, stored.version(), today));
       }
       if (changes.contains("name") && queries.roomTypeNameTaken(type.name(), id)) {
-        throw new HousingRuleException(HousingError.ROOM_TYPE_NAME_TAKEN);
+        throw HousingError.ROOM_TYPE_NAME_TAKEN.exception();
       }
       long updatedVersion = write.update(type, by, clock.instant());
       audit.record(
@@ -152,13 +154,17 @@ public class ManageRoomTypesHandler {
   // TRACE: US-S1-F04-004 AC-S1-F04-004-04 BR-RT-18 BR-RT-19
   // TRACE: US-S1-F04-004 AC-S1-F04-004-05
   public Outcome<RoomTypeView> reviseCapacity(UUID id, Integer bedCapacity) {
-    UUID by = actor.requireHousingManager();
+    UUID by = actor.require(Operation.ROOM_TYPE_REVISE_CAPACITY);
     return write.run(() -> {
       Versioned<RoomType> stored = locked(id);
       RoomType type = stored.value();
       LocalDate today = calendar.today();
       CapacityVersion latest =
-          types.latestCapacityVersion(id).orElseThrow(IllegalStateException::new);
+          types
+              .latestCapacityVersion(id)
+              .orElseThrow(() ->
+                  DomainException.conflict(
+                      "ROOM_TYPE_INVALID", "The room type has no capacity version."));
       Optional<CapacityVersion> next =
           type.reviseCapacity(
               latest, bedCapacity, queries.typeReferenced(id, today), UUID.randomUUID());
@@ -194,7 +200,7 @@ public class ManageRoomTypesHandler {
   // TRACE: US-S1-F04-005 AC-S1-F04-005-04 BR-RT-21
   // TRACE: US-S1-F04-005 AC-S1-F04-005-06 BR-RT-21
   public Outcome<RoomTypeView> deactivate(UUID id) {
-    UUID by = actor.requireHousingManager();
+    UUID by = actor.require(Operation.ROOM_TYPE_CHANGE_ACTIVATION);
     return audited.run(
         () ->
             write.run(() -> {
@@ -209,8 +215,9 @@ public class ManageRoomTypesHandler {
                   statusChanged(type, before, by, "ROOM_TYPE_DEACTIVATED", today));
             }),
         failure ->
-            failure instanceof HousingRuleException rule
-                    && rule.error() == HousingError.ROOM_TYPE_HAS_PENDING_REASSIGNMENT
+            failure instanceof DomainException rule
+                    && rule.kind() == ErrorKind.CONFLICT
+                    && HousingError.ROOM_TYPE_HAS_PENDING_REASSIGNMENT.name().equals(rule.code())
                 ? Optional.of(
                     new AuditedOperations.Rejection(
                         AuditEntry.byUser(
@@ -220,14 +227,14 @@ public class ManageRoomTypesHandler {
                             id.toString(),
                             Map.of("status", RecordStatus.ACTIVE.name()),
                             Map.of("status", RecordStatus.INACTIVE.name())),
-                        rule.error().name()))
+                        rule.code()))
                 : Optional.empty());
   }
 
   // TRACE: US-S1-F04-005 AC-S1-F04-005-03 BR-RT-21
   // TRACE: US-S1-F04-005 AC-S1-F04-005-06 BR-RT-21
   public Outcome<RoomTypeView> reactivate(UUID id) {
-    UUID by = actor.requireHousingManager();
+    UUID by = actor.require(Operation.ROOM_TYPE_CHANGE_ACTIVATION);
     return write.run(() -> {
       Versioned<RoomType> stored = locked(id);
       RoomType type = stored.value();
@@ -255,13 +262,14 @@ public class ManageRoomTypesHandler {
   }
 
   private Versioned<RoomType> locked(UUID id) {
-    return types
-        .findForUpdate(id)
-        .orElseThrow(() -> new HousingRuleException(HousingError.NOT_FOUND));
+    return types.findForUpdate(id).orElseThrow(HousingError.NOT_FOUND::exception);
   }
 
   private RoomTypeView view(RoomType type, long version, LocalDate today) {
-    HousingReadRepository.TypeFigures figures = queries.typeFigures(type.id(), today);
+    HousingReadRepository.TypeFigures figures =
+        queries
+            .typeFigures(type.id(), today)
+            .orElse(new HousingReadRepository.TypeFigures(0, 0, null, null));
     return new RoomTypeView(
         type.id(),
         type.name(),

@@ -13,7 +13,6 @@ import org.springframework.security.access.AccessDeniedException;
 import vn.edu.hust.dmhust.modules.identity.contract.*;
 import vn.edu.hust.dmhust.modules.occupancy.application.*;
 import vn.edu.hust.dmhust.modules.occupancy.application.history.query.ReadRoomHistoryHandler;
-import vn.edu.hust.dmhust.modules.occupancy.domain.repository.read.*;
 
 class RoomHistoryAccessTest {
   @Test

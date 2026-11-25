@@ -14,11 +14,11 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
+import vn.edu.hust.dmhust.modules.student.application.port.read.StudentProfileReadRepository;
 import vn.edu.hust.dmhust.modules.student.domain.AccentFolding;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileInput;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileRow;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileStatus;
-import vn.edu.hust.dmhust.modules.student.domain.repository.read.StudentProfileReadRepository;
 import vn.edu.hust.dmhust.modules.student.domain.repository.write.StudentProfileWriteRepository;
 
 /**
@@ -100,6 +100,7 @@ public class StudentStatements
   }
 
   /** A first submission: PENDING, version 0. */
+  // TRACE: US-S1-F02-013 AC-S1-F02-013-03
   public void insertPending(UUID accountId, ProfileInput in, String fullNameSearch, Instant now) {
     jdbc.update(
         "INSERT INTO student (account_id, student_id, full_name, full_name_search, phone, faculty,"

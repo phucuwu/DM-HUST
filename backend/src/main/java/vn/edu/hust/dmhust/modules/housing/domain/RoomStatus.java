@@ -1,6 +1,7 @@
 package vn.edu.hust.dmhust.modules.housing.domain;
 
 import java.util.function.BooleanSupplier;
+import vn.edu.hust.dmhust.platform.error.DomainException;
 
 /**
  * The status of a room and its Sprint 1 transition table (Room v0.4 §1.3; data-model.md §3). Status
@@ -23,8 +24,8 @@ public enum RoomStatus {
    * @param buildingActive whether the room's building is ACTIVE
    * @param blockingReservation asked only for a move to INACTIVE: whether a current or future
    *     reservation exists (research R5)
-   * @throws HousingRuleException {@code BUILDING_INACTIVE}, {@code MAINTENANCE_COMPLETION_REQUIRED}
-   *     or {@code ROOM_HAS_RESERVATIONS}
+   * @throws DomainException {@code BUILDING_INACTIVE}, {@code MAINTENANCE_COMPLETION_REQUIRED} or
+   *     {@code ROOM_HAS_RESERVATIONS}
    */
   public Transition moveTo(
       RoomStatus target, boolean buildingActive, BooleanSupplier blockingReservation) {
@@ -33,14 +34,14 @@ public enum RoomStatus {
     }
     if (this == INACTIVE && !buildingActive) {
       // BQ-18: no room leaves Inactive while its building is Inactive.
-      throw new HousingRuleException(HousingError.BUILDING_INACTIVE);
+      throw HousingError.BUILDING_INACTIVE.exception();
     }
     if (target == AVAILABLE) {
       // TODO(maintenance): BR-RM-50/51, AR-2. Available follows completed maintenance (Sprint 2).
-      throw new HousingRuleException(HousingError.MAINTENANCE_COMPLETION_REQUIRED);
+      throw HousingError.MAINTENANCE_COMPLETION_REQUIRED.exception();
     }
     if (target == INACTIVE && blockingReservation.getAsBoolean()) {
-      throw new HousingRuleException(HousingError.ROOM_HAS_RESERVATIONS);
+      throw HousingError.ROOM_HAS_RESERVATIONS.exception();
     }
     return Transition.CHANGE;
   }

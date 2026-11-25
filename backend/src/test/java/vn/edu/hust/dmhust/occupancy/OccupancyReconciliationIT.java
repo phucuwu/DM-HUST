@@ -15,7 +15,6 @@ import vn.edu.hust.dmhust.modules.identity.application.authorization.RolePermiss
 import vn.edu.hust.dmhust.modules.identity.contract.*;
 import vn.edu.hust.dmhust.modules.occupancy.application.*;
 import vn.edu.hust.dmhust.modules.occupancy.application.dashboard.query.ReadDashboardHandler;
-import vn.edu.hust.dmhust.modules.occupancy.domain.repository.read.*;
 import vn.edu.hust.dmhust.modules.occupancy.infrastructure.persistence.SyntheticOccupancySource;
 import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
 
@@ -58,10 +57,13 @@ class OccupancyReconciliationIT {
   void capacitySwitchChangesFreeCapacityWhileTheTwoResidentsContinue() {
     var before =
         reader(SWITCH.minusNanos(1000), RoleCode.HOUSING_MANAGER)
-            .read("A", "Available")
+            .read("A", "AVAILABLE")
             .rooms()
             .getFirst();
-    var after = reader(SWITCH, RoleCode.HOUSING_MANAGER).read("A", "Available").rooms().getFirst();
+    var after = reader(SWITCH, RoleCode.HOUSING_MANAGER).read("A", "AVAILABLE").rooms().getFirst();
+    assertThat(before.roomStatus()).isEqualTo("AVAILABLE");
+    assertThat(before.typeStatus()).isEqualTo("ACTIVE");
+    assertThat(before.allocatableNow()).isTrue();
     assertThat(before.totalBeds()).isEqualTo(3);
     assertThat(before.freeCapacity()).isOne();
     assertThat(after.totalBeds()).isEqualTo(4);
@@ -76,7 +78,7 @@ class OccupancyReconciliationIT {
   @Tag("BR-RM-56")
   void compareTwoReadsWithIndependentFixtureRecords() {
     var startRows = fixtureFingerprint();
-    var report = reader(SWITCH, RoleCode.HOUSING_MANAGER).read("A", "Available");
+    var report = reader(SWITCH, RoleCode.HOUSING_MANAGER).read("A", "AVAILABLE");
     assertThat(report.rooms()).hasSize(1);
     var room = report.rooms().getFirst();
     int allocated =
@@ -95,7 +97,7 @@ class OccupancyReconciliationIT {
     assertThat(room.physical()).isEqualTo(checkedIn);
     var building = report.buildings().getFirst();
     assertThat(building.freeCapacity()).isEqualTo(room.totalBeds() - allocated - checkedIn);
-    assertThat(reader(SWITCH, RoleCode.HOUSING_MANAGER).read("A", "Available")).isEqualTo(report);
+    assertThat(reader(SWITCH, RoleCode.HOUSING_MANAGER).read("A", "AVAILABLE")).isEqualTo(report);
     assertThat(fixtureFingerprint()).isEqualTo(startRows);
   }
 
@@ -122,11 +124,12 @@ class OccupancyReconciliationIT {
   @Tag("BR-RM-56")
   void fullEmptyFutureAndUnknownBuildingTotalsStayDistinct() {
     var dashboard = reader(SWITCH, RoleCode.HOUSING_MANAGER);
-    var empty = dashboard.read("A", "UnderMaintenance").rooms().getFirst();
+    var empty = dashboard.read("A", "UNDER_MAINTENANCE").rooms().getFirst();
+    assertThat(empty.roomStatus()).isEqualTo("UNDER_MAINTENANCE");
     assertThat(empty.reserved()).isZero();
     assertThat(empty.freeCapacity()).isEqualTo(2);
     assertThat(empty.allocatableNow()).isFalse();
-    var full = dashboard.read("B", "Available").rooms().getFirst();
+    var full = dashboard.read("B", "AVAILABLE").rooms().getFirst();
     assertThat(full.reserved()).isEqualTo(2);
     assertThat(full.physical()).isOne();
     assertThat(full.freeCapacity()).isZero();
@@ -136,7 +139,7 @@ class OccupancyReconciliationIT {
     assertThat(unknown.freeCapacity()).isNull();
     assertThat(
             reader(Instant.parse("2026-12-01T00:00:00Z"), RoleCode.HOUSING_MANAGER)
-                .read("A", "Available")
+                .read("A", "AVAILABLE")
                 .rooms()
                 .getFirst()
                 .reserved())

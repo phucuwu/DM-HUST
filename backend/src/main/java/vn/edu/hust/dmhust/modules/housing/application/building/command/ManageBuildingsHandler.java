@@ -9,14 +9,14 @@ import vn.edu.hust.dmhust.modules.housing.application.HousingActor;
 import vn.edu.hust.dmhust.modules.housing.application.HousingVersions;
 import vn.edu.hust.dmhust.modules.housing.application.HousingViews.BuildingView;
 import vn.edu.hust.dmhust.modules.housing.application.Outcome;
+import vn.edu.hust.dmhust.modules.housing.application.port.read.HousingReadRepository;
 import vn.edu.hust.dmhust.modules.housing.domain.Building;
 import vn.edu.hust.dmhust.modules.housing.domain.Changes;
 import vn.edu.hust.dmhust.modules.housing.domain.HousingError;
-import vn.edu.hust.dmhust.modules.housing.domain.HousingRuleException;
 import vn.edu.hust.dmhust.modules.housing.domain.Versioned;
-import vn.edu.hust.dmhust.modules.housing.domain.repository.read.HousingReadRepository;
 import vn.edu.hust.dmhust.modules.housing.domain.repository.write.BuildingWriteRepository;
 import vn.edu.hust.dmhust.modules.housing.domain.repository.write.HousingWrite;
+import vn.edu.hust.dmhust.modules.identity.contract.Operation;
 import vn.edu.hust.dmhust.platform.audit.AuditEntry;
 import vn.edu.hust.dmhust.platform.audit.AuditRecorder;
 
@@ -57,11 +57,11 @@ public class ManageBuildingsHandler {
   // TRACE: US-S1-F04-001 AC-S1-F04-001-05
   // TRACE: US-S1-F04-001 AC-S1-F04-001-07
   public BuildingView create(String code, String address, Integer floorCount) {
-    UUID by = actor.requireHousingManager();
+    UUID by = actor.require(Operation.BUILDING_MANAGE);
     return write.run(() -> {
       Building building = Building.create(UUID.randomUUID(), code, address, floorCount);
       if (queries.buildingCodeTaken(building.code(), building.id())) {
-        throw new HousingRuleException(HousingError.BUILDING_CODE_TAKEN);
+        throw HousingError.BUILDING_CODE_TAKEN.exception();
       }
       long version = write.create(building, by, clock.instant());
       audit.record(
@@ -77,7 +77,7 @@ public class ManageBuildingsHandler {
   // TRACE: US-S1-F04-001 AC-S1-F04-001-08
   public Outcome<BuildingView> edit(
       UUID id, Long version, String code, String address, Integer floorCount) {
-    UUID by = actor.requireHousingManager();
+    UUID by = actor.require(Operation.BUILDING_MANAGE);
     return write.run(() -> {
       Versioned<Building> stored = locked(id);
       HousingVersions.requireVersion(stored.version(), version);
@@ -88,7 +88,7 @@ public class ManageBuildingsHandler {
         return Outcome.unchanged(view(building, stored.version()));
       }
       if (changes.contains("code") && queries.buildingCodeTaken(building.code(), id)) {
-        throw new HousingRuleException(HousingError.BUILDING_CODE_TAKEN);
+        throw HousingError.BUILDING_CODE_TAKEN.exception();
       }
       long updatedVersion = write.update(building, by, clock.instant());
       audit.record(
@@ -107,7 +107,7 @@ public class ManageBuildingsHandler {
   // TRACE: US-S1-F04-001 AC-S1-F04-001-05
   // TRACE: US-S1-F04-001 AC-S1-F04-001-06
   public Outcome<BuildingView> deactivate(UUID id) {
-    UUID by = actor.requireHousingManager();
+    UUID by = actor.require(Operation.BUILDING_MANAGE);
     return write.run(() -> {
       Versioned<Building> stored = locked(id);
       Building building = stored.value();
@@ -122,7 +122,7 @@ public class ManageBuildingsHandler {
   // TRACE: US-S1-F04-001 AC-S1-F04-001-03
   // TRACE: US-S1-F04-001 AC-S1-F04-001-05
   public Outcome<BuildingView> reactivate(UUID id) {
-    UUID by = actor.requireHousingManager();
+    UUID by = actor.require(Operation.BUILDING_MANAGE);
     return write.run(() -> {
       Versioned<Building> stored = locked(id);
       Building building = stored.value();
@@ -138,7 +138,7 @@ public class ManageBuildingsHandler {
   // TRACE: US-S1-F04-001 AC-S1-F04-001-05
   // TRACE: US-S1-F04-001 AC-S1-F04-001-06
   public void delete(UUID id) {
-    UUID by = actor.requireHousingManager();
+    UUID by = actor.require(Operation.BUILDING_MANAGE);
     write.run(() -> {
       Building building = locked(id).value();
       building.requireDeletable(queries.buildingHasAnyRoom(id));
@@ -169,9 +169,7 @@ public class ManageBuildingsHandler {
   }
 
   private Versioned<Building> locked(UUID id) {
-    return buildings
-        .findForUpdate(id)
-        .orElseThrow(() -> new HousingRuleException(HousingError.NOT_FOUND));
+    return buildings.findForUpdate(id).orElseThrow(HousingError.NOT_FOUND::exception);
   }
 
   private static Map<String, Object> values(Building building) {

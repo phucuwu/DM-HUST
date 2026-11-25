@@ -18,9 +18,10 @@ import org.springframework.stereotype.Repository;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
+import vn.edu.hust.dmhust.modules.student.application.port.read.CorrectionRequestReadRepository;
+import vn.edu.hust.dmhust.modules.student.application.port.read.RequestRow;
 import vn.edu.hust.dmhust.modules.student.domain.CorrectionRequestStatus;
-import vn.edu.hust.dmhust.modules.student.domain.RequestRow;
-import vn.edu.hust.dmhust.modules.student.domain.repository.read.CorrectionRequestReadRepository;
+import vn.edu.hust.dmhust.modules.student.domain.LockedCorrectionRequest;
 import vn.edu.hust.dmhust.modules.student.domain.repository.write.CorrectionRequestWriteRepository;
 
 /**
@@ -90,8 +91,19 @@ public class CorrectionRequestStatements
   }
 
   /** Reads and locks the request until the end of the transaction. */
-  public Optional<RequestRow> lock(UUID id) {
-    return jdbc.query(SELECT + " WHERE r.id = :id FOR UPDATE OF r", Map.of("id", id), row).stream()
+  public Optional<LockedCorrectionRequest> lock(UUID id) {
+    return jdbc
+        .query(
+            "SELECT id, account_id, status, requested_changes::text AS changes"
+                + " FROM profile_correction_request WHERE id = :id FOR UPDATE",
+            Map.of("id", id),
+            (rs, i) ->
+                new LockedCorrectionRequest(
+                    rs.getObject("id", UUID.class),
+                    rs.getObject("account_id", UUID.class),
+                    CorrectionRequestStatus.valueOf(rs.getString("status")),
+                    changes(rs.getString("changes"))))
+        .stream()
         .findFirst();
   }
 

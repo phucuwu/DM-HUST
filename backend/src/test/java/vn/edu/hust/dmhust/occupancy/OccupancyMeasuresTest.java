@@ -23,9 +23,9 @@ class OccupancyMeasuresTest {
   void futureArrivalStartsReservingAtItsStart() {
     Instant tomorrow = now.plusSeconds(86400);
     var stays = List.of(present, new Stay(tomorrow, null, null, null, null));
-    assertThat(Occupancy.count(now, zone, 4, "Available", "Active", true, true, stays))
+    assertThat(Occupancy.count(now, zone, 4, "AVAILABLE", "ACTIVE", true, true, stays))
         .isEqualTo(new Counts(4, 1, 1, 3, true));
-    assertThat(Occupancy.count(tomorrow, zone, 4, "Available", "Active", true, true, stays))
+    assertThat(Occupancy.count(tomorrow, zone, 4, "AVAILABLE", "ACTIVE", true, true, stays))
         .isEqualTo(new Counts(4, 2, 1, 2, true));
   }
 
@@ -36,10 +36,10 @@ class OccupancyMeasuresTest {
   @Tag("BR-RM-52")
   @Tag("BR-RM-56")
   void emptyFullAndOverReservedRoomsRetainTheirDescriptiveCounts() {
-    assertThat(count("Available", "Active", List.of())).isEqualTo(new Counts(2, 0, 0, 2, true));
-    assertThat(count("Available", "Active", List.of(allocated, present)))
+    assertThat(count("AVAILABLE", "ACTIVE", List.of())).isEqualTo(new Counts(2, 0, 0, 2, true));
+    assertThat(count("AVAILABLE", "ACTIVE", List.of(allocated, present)))
         .isEqualTo(new Counts(2, 2, 1, 0, false));
-    assertThat(count("Available", "Active", List.of(allocated, present, allocated)))
+    assertThat(count("AVAILABLE", "ACTIVE", List.of(allocated, present, allocated)))
         .isEqualTo(new Counts(2, 3, 1, 0, false));
   }
 
@@ -53,12 +53,21 @@ class OccupancyMeasuresTest {
   @Tag("BR-RM-53")
   @Tag("BR-RT-22")
   void inactiveAndMaintenancePreserveCountsAndPreventAllocation() {
-    for (String status : List.of("UnderMaintenance", "Inactive")) {
-      assertThat(count(status, "Active", List.of(present)))
+    for (String status : List.of("UNDER_MAINTENANCE", "INACTIVE")) {
+      assertThat(count(status, "ACTIVE", List.of(present)))
           .isEqualTo(new Counts(2, 1, 1, 1, false));
     }
-    assertThat(count("Available", "Inactive", List.of(allocated)))
+    assertThat(count("AVAILABLE", "INACTIVE", List.of(allocated)))
         .isEqualTo(new Counts(2, 1, 0, 1, false));
+  }
+
+  @Test
+  @Tag("AC-S1-F05-001-07")
+  @Tag("BR-RM-52")
+  @Tag("BR-RT-22")
+  void nonCanonicalStatusCasingIsNotTreatedAsAllocatable() {
+    assertThat(count("Available", "ACTIVE", List.of()).allocatableNow()).isFalse();
+    assertThat(count("AVAILABLE", "Active", List.of()).allocatableNow()).isFalse();
   }
 
   private Counts count(String room, String type, List<Stay> stays) {

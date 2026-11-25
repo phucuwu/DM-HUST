@@ -33,8 +33,8 @@ public final class HousingViews {
       RoomStatus status,
       UUID roomTypeId,
       String roomTypeName,
-      int capacityVersion,
-      int bedCapacity,
+      Integer capacityVersion,
+      Integer bedCapacity,
       Long monthlyRent,
       long version) {}
 }

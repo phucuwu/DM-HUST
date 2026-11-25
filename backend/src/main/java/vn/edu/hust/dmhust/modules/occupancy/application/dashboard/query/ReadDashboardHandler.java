@@ -9,8 +9,9 @@ import java.util.Map;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
 import vn.edu.hust.dmhust.modules.occupancy.application.DashboardAccess;
+import vn.edu.hust.dmhust.modules.occupancy.application.port.read.OccupancySource;
+import vn.edu.hust.dmhust.modules.occupancy.application.port.read.RoomFacts;
 import vn.edu.hust.dmhust.modules.occupancy.domain.Occupancy;
-import vn.edu.hust.dmhust.modules.occupancy.domain.repository.read.*;
 import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
 
 @Service

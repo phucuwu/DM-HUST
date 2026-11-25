@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.util.UUID;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import vn.edu.hust.dmhust.platform.error.DomainException;
 
 /** T025: the building rules of US-S1-F04-001 without a database. */
 class BuildingTest {
@@ -14,13 +15,13 @@ class BuildingTest {
     return Building.create(UUID.randomUUID(), "B1", "1 Dai Co Viet", floorCount);
   }
 
-  private static HousingError errorOf(Runnable action) {
+  private static String errorOf(Runnable action) {
     try {
       action.run();
-    } catch (HousingRuleException e) {
-      return e.error();
+    } catch (DomainException e) {
+      return e.details().isEmpty() ? e.code() : e.details().getFirst().code();
     }
-    throw new AssertionError("expected a HousingRuleException");
+    throw new AssertionError("expected a DomainException");
   }
 
   @Test
@@ -31,13 +32,16 @@ class BuildingTest {
     assertThat(building.floorCount()).isEqualTo(5);
 
     UUID id = UUID.randomUUID();
-    assertThat(errorOf(() -> Building.create(id, " ", "addr", 5))).isEqualTo(HousingError.INVALID);
-    assertThat(errorOf(() -> Building.create(id, "B2", null, 5))).isEqualTo(HousingError.INVALID);
-    assertThat(errorOf(() -> Building.create(id, "B2", "addr", 0))).isEqualTo(HousingError.INVALID);
+    assertThat(errorOf(() -> Building.create(id, " ", "addr", 5)))
+        .isEqualTo(HousingError.INVALID.name());
+    assertThat(errorOf(() -> Building.create(id, "B2", null, 5)))
+        .isEqualTo(HousingError.INVALID.name());
+    assertThat(errorOf(() -> Building.create(id, "B2", "addr", 0)))
+        .isEqualTo(HousingError.INVALID.name());
     assertThat(errorOf(() -> Building.create(id, "B2", "addr", -1)))
-        .isEqualTo(HousingError.INVALID);
+        .isEqualTo(HousingError.INVALID.name());
     assertThat(errorOf(() -> Building.create(id, "B2", "addr", null)))
-        .isEqualTo(HousingError.INVALID);
+        .isEqualTo(HousingError.INVALID.name());
   }
 
   @Test
@@ -46,9 +50,9 @@ class BuildingTest {
     Building building = active(12);
 
     assertThatThrownBy(() -> building.edit(null, null, 9, 10))
-        .isInstanceOf(HousingRuleException.class)
-        .extracting(e -> ((HousingRuleException) e).error())
-        .isEqualTo(HousingError.FLOOR_COUNT_BELOW_USED_FLOOR);
+        .isInstanceOf(DomainException.class)
+        .extracting(e -> ((DomainException) e).code())
+        .isEqualTo(HousingError.FLOOR_COUNT_BELOW_USED_FLOOR.name());
     assertThat(building.floorCount()).isEqualTo(12);
 
     Changes changes = building.edit(null, null, 10, 10);
@@ -71,13 +75,13 @@ class BuildingTest {
     Building building = active(5);
 
     assertThat(errorOf(() -> building.deactivate(true)))
-        .isEqualTo(HousingError.BUILDING_HAS_ACTIVE_ROOMS);
+        .isEqualTo(HousingError.BUILDING_HAS_ACTIVE_ROOMS.name());
     assertThat(building.status()).isEqualTo(RecordStatus.ACTIVE);
 
     assertThat(building.deactivate(false)).isTrue();
     assertThat(building.status()).isEqualTo(RecordStatus.INACTIVE);
     assertThat(building.deactivate(false)).as("repeat is a no-op").isFalse();
-    assertThat(errorOf(building::requireActive)).isEqualTo(HousingError.BUILDING_INACTIVE);
+    assertThat(errorOf(building::requireActive)).isEqualTo(HousingError.BUILDING_INACTIVE.name());
 
     // Reactivation takes no room argument: it cannot change any room.
     assertThat(building.reactivate()).isTrue();
@@ -90,7 +94,7 @@ class BuildingTest {
   void deletionIsRefusedWhenTheBuildingHasAnyRoom() {
     Building building = active(5);
     assertThat(errorOf(() -> building.requireDeletable(true)))
-        .isEqualTo(HousingError.BUILDING_HAS_ROOMS);
+        .isEqualTo(HousingError.BUILDING_HAS_ROOMS.name());
     building.requireDeletable(false);
   }
 
@@ -104,9 +108,9 @@ class BuildingTest {
     UUID id = UUID.randomUUID();
     Building.create(id, "x".repeat(20), "a".repeat(500), 1);
     assertThat(errorOf(() -> Building.create(id, "x".repeat(21), "addr", 1)))
-        .isEqualTo(HousingError.INVALID);
+        .isEqualTo(HousingError.INVALID.name());
     assertThat(errorOf(() -> Building.create(id, "B9", "a".repeat(501), 1)))
-        .isEqualTo(HousingError.INVALID);
+        .isEqualTo(HousingError.INVALID.name());
     assertThat(Building.create(id, " " + "x".repeat(20) + " ", "addr", 1).code()).hasSize(20);
   }
 }

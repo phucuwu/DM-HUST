@@ -45,7 +45,7 @@ class StudentContractConformanceIT extends StudentApiIT {
       List.of("/api/buildings", "/api/room-types", "/api/rooms");
   private static final Set<String> METHODS = Set.of("get", "post", "put", "patch", "delete");
   private static final Pattern RAISED =
-      Pattern.compile("new (?:ConflictException|StudentForbiddenException)\\(\\s*\"([A-Z_]+)\"");
+      Pattern.compile("DomainException\\.(?:conflict|forbidden)\\(\\s*\"([A-Z_]+)\"");
 
   private JsonNode contract;
   private JsonNode generated;

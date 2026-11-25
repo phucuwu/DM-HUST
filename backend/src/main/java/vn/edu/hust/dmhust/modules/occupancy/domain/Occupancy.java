@@ -65,8 +65,8 @@ public final class Occupancy {
     }
     Integer free = capacity != null && reservationsKnown ? Math.max(0, capacity - reserved) : null;
     Boolean eligible = null;
-    if ((roomStatus != null && !"Available".equals(roomStatus))
-        || (typeStatus != null && !"Active".equals(typeStatus))
+    if ((roomStatus != null && !"AVAILABLE".equals(roomStatus))
+        || (typeStatus != null && !"ACTIVE".equals(typeStatus))
         || Integer.valueOf(0).equals(free)) {
       eligible = false;
     } else if (free != null && roomStatus != null && typeStatus != null) {

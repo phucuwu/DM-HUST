@@ -13,7 +13,7 @@ import java.util.Optional;
  */
 @Schema(name = "ProfileCorrection", additionalProperties = Schema.AdditionalPropertiesValue.FALSE)
 @SuppressWarnings("OptionalUsedAsFieldOrParameterType") // absent, null and a value differ here
-public final class ProfileCorrectionRequest extends StrictBody {
+public final class ProfileCorrectionRequest {
 
   @JsonProperty
   @Schema(
@@ -55,7 +55,7 @@ public final class ProfileCorrectionRequest extends StrictBody {
     return version;
   }
 
-  /** The fields sent, by API name, with null for an explicit null; unknown fields included. */
+  /** The fields sent, by API name, with null for an explicit null. */
   Map<String, Object> changes() {
     Map<String, Object> changes = new LinkedHashMap<>();
     put(changes, "fullName", fullName);
@@ -64,7 +64,6 @@ public final class ProfileCorrectionRequest extends StrictBody {
     put(changes, "academicProgram", academicProgram);
     put(changes, "enrollmentStatus", enrollmentStatus);
     put(changes, "gender", gender);
-    unknownFieldNames().forEach(name -> changes.put(name, "(not allowed)"));
     return changes;
   }
 

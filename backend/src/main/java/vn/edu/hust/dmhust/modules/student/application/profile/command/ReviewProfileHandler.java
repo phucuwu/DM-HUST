@@ -14,11 +14,12 @@ import vn.edu.hust.dmhust.modules.identity.contract.Operation;
 import vn.edu.hust.dmhust.modules.identity.contract.Permissions;
 import vn.edu.hust.dmhust.modules.student.application.ProfileAudit;
 import vn.edu.hust.dmhust.modules.student.application.error.ProfileErrors;
-import vn.edu.hust.dmhust.modules.student.application.error.StudentNotFoundException;
+import vn.edu.hust.dmhust.modules.student.application.port.read.StudentProfileReadRepository;
 import vn.edu.hust.dmhust.modules.student.application.profile.result.ProfileResult;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileRow;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileStatus;
 import vn.edu.hust.dmhust.modules.student.domain.repository.write.StudentProfileWriteRepository;
+import vn.edu.hust.dmhust.platform.error.DomainException;
 
 /**
  * A Housing Manager approves or rejects a PENDING profile (DEC BQ-29b, BQ-29d; research B10). Only
@@ -36,6 +37,7 @@ public class ReviewProfileHandler {
   private final Permissions permissions;
   private final AccountDirectory directory;
   private final StudentProfileWriteRepository statements;
+  private final StudentProfileReadRepository readProfiles;
   private final ProfileAudit audit;
   private final TransactionTemplate transaction;
   private final Clock clock;
@@ -46,6 +48,7 @@ public class ReviewProfileHandler {
       Permissions permissions,
       AccountDirectory directory,
       StudentProfileWriteRepository statements,
+      StudentProfileReadRepository readProfiles,
       ProfileAudit audit,
       PlatformTransactionManager transactions,
       Clock clock) {
@@ -53,6 +56,7 @@ public class ReviewProfileHandler {
     this.permissions = permissions;
     this.directory = directory;
     this.statements = statements;
+    this.readProfiles = readProfiles;
     this.audit = audit;
     this.transaction = new TransactionTemplate(transactions);
     this.clock = clock;
@@ -97,8 +101,7 @@ public class ReviewProfileHandler {
       String reason) {
     ProfileRow row =
         transaction.execute(status -> {
-          ProfileRow current =
-              statements.lock(accountId).orElseThrow(() -> new StudentNotFoundException());
+          ProfileRow current = statements.lock(accountId).orElseThrow(DomainException::notFound);
           if (current.status() != ProfileStatus.PENDING) {
             throw ProfileErrors.stateConflict();
           }
@@ -108,7 +111,7 @@ public class ReviewProfileHandler {
           Instant now = clock.instant();
           statements.review(accountId, decision, reviewer.accountId(), reason, now);
           audit.reviewed(reviewer.accountId(), accountId, decision, reason);
-          return statements.find(accountId).orElseThrow();
+          return readProfiles.find(accountId).orElseThrow();
         });
     return ProfileResult.of(row, directory.emailsOf(List.of(accountId)).get(accountId));
   }
