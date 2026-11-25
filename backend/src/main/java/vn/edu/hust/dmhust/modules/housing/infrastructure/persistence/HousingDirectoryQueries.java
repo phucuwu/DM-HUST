@@ -133,9 +133,9 @@ public class HousingDirectoryQueries implements HousingDirectoryRepository {
   private <T> Slice<T> page(
       String sql, MapSqlParameterSource params, Window page, RowMapper<T> mapper) {
     long total =
-        Objects.requireNonNull(
-            jdbc.queryForObject(
-                "SELECT count(*) FROM (" + sql + ") directory", params, Long.class));
+        java.util.Objects.requireNonNull(
+            jdbc.queryForObject("SELECT count(*) FROM (" + sql + ") directory", params, Long.class),
+            "COUNT(*) must return a row");
     // Only the id sort is exposed by the HTTP contract; no caller string is inserted into SQL.
     String direction = page.descending() ? " DESC" : " ASC";
     var items =

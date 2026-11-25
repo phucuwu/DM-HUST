@@ -34,7 +34,9 @@ class HousingContractConformanceIT extends HousingWebIT {
   private static final List<String> HOUSING_PREFIXES =
       List.of("/api/buildings", "/api/room-types", "/api/rooms");
   private static final Pattern ROUTE_ROW =
-      Pattern.compile("^\\|\\s*`?(GET|POST|PATCH|DELETE)\\s+(/api/[^`\\s|]+)`?\\s*\\|");
+      Pattern.compile("^\\|\\s*`(POST|PATCH|DELETE)\\s+(/api/[^`]+)`\\s*\\|");
+  private static final Pattern DIRECTORY_ROUTE_ROW =
+      Pattern.compile("^\\|\\s*(GET)\\s+(/api/[^\\s|]+)\\s*\\|");
   private static final Pattern LENGTH_ROW = Pattern.compile("^\\|\\s*([^|]+)\\|\\s*(\\d+)\\s*\\|$");
   private static final Pattern ERROR_CODE_TOKEN = Pattern.compile("`([A-Z][A-Z0-9_]+)`");
 
@@ -84,7 +86,6 @@ class HousingContractConformanceIT extends HousingWebIT {
   void liveOpenApiMatchesMarkdownOperationsAndNoRoomOrRoomTypeDelete() {
     Set<String> expectedRoutes = parseContractRoutes(markdown);
     assertThat(expectedRoutes).hasSize(19);
-    assertThat(expectedRoutes.stream().filter(route -> route.startsWith("GET "))).hasSize(6);
 
     Map<String, String> liveOps = OpenApiContractSupport.operations(housingApiDocs);
     assertThat(liveOps.keySet()).containsExactlyInAnyOrderElementsOf(expectedRoutes);
@@ -93,6 +94,45 @@ class HousingContractConformanceIT extends HousingWebIT {
     assertThat(liveOps.keySet())
         .noneMatch(
             op -> op.startsWith("DELETE /api/room-types") || op.startsWith("DELETE /api/rooms"));
+  }
+
+  @Test
+  void liveOpenApiDirectoryParametersAndResponseCodesMatchContract() {
+    Map<String, Map<String, String>> params =
+        OpenApiContractSupport.queryAndPathParameters(housingApiDocs);
+    assertThat(params.get("GET /api/buildings")).containsEntry("status", "query:string");
+    assertThat(params.get("GET /api/buildings/{buildingId}"))
+        .containsEntry("buildingId", "path:string");
+    assertThat(params.get("GET /api/room-types")).containsEntry("status", "query:string");
+    assertThat(params.get("GET /api/room-types/{roomTypeId}"))
+        .containsEntry("roomTypeId", "path:string");
+    assertThat(params.get("GET /api/rooms"))
+        .containsEntry("buildingId", "query:string")
+        .containsEntry("floor", "query:string")
+        .containsEntry("status", "query:string");
+    assertThat(params.get("GET /api/rooms/{roomId}")).containsEntry("roomId", "path:string");
+
+    Map<String, Set<String>> codes = OpenApiContractSupport.responseCodes(housingApiDocs);
+    assertThat(codes.get("POST /api/buildings")).contains("201");
+    assertThat(codes.get("POST /api/room-types")).contains("201");
+    assertThat(codes.get("POST /api/rooms")).contains("201");
+    assertThat(codes.get("DELETE /api/buildings/{buildingId}"))
+        .contains("204")
+        .doesNotContain("200");
+    for (String getOp :
+        List.of(
+            "GET /api/buildings",
+            "GET /api/buildings/{buildingId}",
+            "GET /api/room-types",
+            "GET /api/room-types/{roomTypeId}",
+            "GET /api/rooms",
+            "GET /api/rooms/{roomId}")) {
+      assertThat(codes.get(getOp)).contains("200");
+    }
+
+    assertThat(housingApiDocs.at("/components/schemas/ApiResponse/properties").isObject()).isTrue();
+    assertThat(housingApiDocs.at("/components/schemas/PageResponse/properties").isObject())
+        .isTrue();
   }
 
   @Test
@@ -254,6 +294,43 @@ class HousingContractConformanceIT extends HousingWebIT {
         asManager(HttpMethod.DELETE, "/api/buildings/" + deletableBuilding.id(), null);
     assertThat(deleted.status()).isEqualTo(204);
     assertThat(deleted.body()).isNull();
+
+    // Directory reads conformance
+    Response listedBuildings = asManager(HttpMethod.GET, "/api/buildings", null);
+    assertThat(listedBuildings.status()).isEqualTo(200);
+    assertSuccessEnvelope(listedBuildings.body());
+    assertPageShape(listedBuildings.data());
+    assertThat(listedBuildings.data().get("items")).isNotEmpty();
+
+    Response gotBuilding = asManager(HttpMethod.GET, "/api/buildings/" + buildingId, null);
+    assertThat(gotBuilding.status()).isEqualTo(200);
+    assertSuccessEnvelope(gotBuilding.body());
+    assertBuildingShape(gotBuilding.data(), "ACTIVE");
+
+    Response listedTypes = asManager(HttpMethod.GET, "/api/room-types", null);
+    assertThat(listedTypes.status()).isEqualTo(200);
+    assertSuccessEnvelope(listedTypes.body());
+    assertPageShape(listedTypes.data());
+
+    Response gotType = asManager(HttpMethod.GET, "/api/room-types/" + roomTypeId, null);
+    assertThat(gotType.status()).isEqualTo(200);
+    assertSuccessEnvelope(gotType.body());
+    assertRoomTypeShape(gotType.data());
+
+    Response listedRooms = asManager(HttpMethod.GET, "/api/rooms", null);
+    assertThat(listedRooms.status()).isEqualTo(200);
+    assertSuccessEnvelope(listedRooms.body());
+    assertPageShape(listedRooms.data());
+
+    Response gotRoom = asManager(HttpMethod.GET, "/api/rooms/" + roomId, null);
+    assertThat(gotRoom.status()).isEqualTo(200);
+    assertSuccessEnvelope(gotRoom.body());
+    assertRoomShape(gotRoom.data());
+
+    Response missingBuilding =
+        asManager(HttpMethod.GET, "/api/buildings/" + UUID.randomUUID(), null);
+    assertThat(missingBuilding.status()).isEqualTo(404);
+    assertErrorEnvelope(missingBuilding.body(), "NOT_FOUND");
   }
 
   private void assertRequestProperties(
@@ -328,12 +405,25 @@ class HousingContractConformanceIT extends HousingWebIT {
     assertThat(data.get("version").isIntegralNumber()).isTrue();
   }
 
+  private static void assertPageShape(JsonNode data) {
+    assertThat(data.isObject()).isTrue();
+    for (String field : List.of("items", "page", "size", "totalElements", "totalPages")) {
+      assertThat(data.has(field)).as("missing page field: " + field).isTrue();
+    }
+    assertThat(data.get("items").isArray()).isTrue();
+  }
+
   private static Set<String> parseContractRoutes(String md) {
     Set<String> routes = new TreeSet<>();
     for (String line : md.split("\\R")) {
-      Matcher m = ROUTE_ROW.matcher(line.trim());
-      if (m.find()) {
-        routes.add(m.group(1) + " " + m.group(2));
+      String trimmed = line.trim();
+      Matcher mutation = ROUTE_ROW.matcher(trimmed);
+      if (mutation.find()) {
+        routes.add(mutation.group(1) + " " + mutation.group(2));
+      }
+      Matcher directory = DIRECTORY_ROUTE_ROW.matcher(trimmed);
+      if (directory.find()) {
+        routes.add(directory.group(1) + " " + directory.group(2));
       }
     }
     return routes;

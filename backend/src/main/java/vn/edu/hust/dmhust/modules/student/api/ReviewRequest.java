@@ -17,6 +17,7 @@ public final class ReviewRequest {
   @Schema(
       minLength = 1,
       maxLength = 500,
+      requiredMode = Schema.RequiredMode.REQUIRED,
       description = "Why the profile is rejected; shown to the student.")
   private String reason;
 
