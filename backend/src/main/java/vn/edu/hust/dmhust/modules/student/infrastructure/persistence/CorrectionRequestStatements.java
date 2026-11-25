@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -73,17 +74,21 @@ public class CorrectionRequestStatements
   /** Stores an OPEN request; a second OPEN one of the same student violates {@link #OPEN_INDEX}. */
   public void insertOpen(
       UUID id, UUID accountId, Map<String, String> changes, String reason, Instant now) {
-    jdbc.update(
-        "INSERT INTO profile_correction_request (id, account_id, status, requested_changes,"
-            + " reason, submitted_at, created_at, created_by, updated_at, updated_by, version)"
-            + " VALUES (:id, :account, 'OPEN', CAST(:changes AS jsonb), :reason, :now, :now,"
-            + " :account, :now, :account, 0)",
-        new MapSqlParameterSource()
-            .addValue("id", id)
-            .addValue("account", accountId)
-            .addValue("changes", write(changes))
-            .addValue("reason", reason)
-            .addValue("now", at(now)));
+    try {
+      jdbc.update(
+          "INSERT INTO profile_correction_request (id, account_id, status, requested_changes,"
+              + " reason, submitted_at, created_at, created_by, updated_at, updated_by, version)"
+              + " VALUES (:id, :account, 'OPEN', CAST(:changes AS jsonb), :reason, :now, :now,"
+              + " :account, :now, :account, 0)",
+          new MapSqlParameterSource()
+              .addValue("id", id)
+              .addValue("account", accountId)
+              .addValue("changes", write(changes))
+              .addValue("reason", reason)
+              .addValue("now", at(now)));
+    } catch (DataIntegrityViolationException e) {
+      throw StudentConstraintTranslator.translateCorrectionWrite(e);
+    }
   }
 
   public Optional<RequestRow> find(UUID id) {
