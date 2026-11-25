@@ -1,0 +1,150 @@
+import { useQueryClient } from '@tanstack/react-query'
+import { useState, type FormEvent } from 'react'
+import { useParams } from 'react-router'
+import type { Room, RoomStatus } from '../../api/types'
+import { housing, pages, roomStatusLabel } from '../../shared/messages'
+import { Field } from '../../shared/ui/Field'
+import { SelectField, StatusBadge } from '../../shared/ui/fields'
+import { Notice, TextInput } from '../../shared/ui/form'
+import { HOUSING_WRITER, paths } from '../auth/permissions'
+import { useCurrentUser } from '../auth/useAuth'
+import { changeRoomStatus, housingKeys, renameRoom, useRoom } from './api'
+import { actionError, button, primary, rent, roomTone } from './helpers'
+import { BackLink, DetailState } from './shared'
+
+type Done = (tone: 'success' | 'danger', message: string) => void
+
+// Only the room number changes (AC-S1-F09-004-02).
+function RenameForm({ room, onDone }: { room: Room; onDone: Done }) {
+  const queryClient = useQueryClient()
+  const [value, setValue] = useState(room.roomNumber)
+  const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault()
+    if (busy) return
+    const number = value.trim()
+    if (!number) return setError(pages.common.required)
+    if (number.length > 20) return setError(pages.common.tooLong(20))
+    if (number === room.roomNumber) return onDone('success', housing.noChange)
+    setBusy(true)
+    try {
+      await renameRoom(room.id, room.version, number)
+      await queryClient.invalidateQueries({ queryKey: housingKeys.rooms })
+      onDone('success', housing.saved)
+    } catch (cause) {
+      const err = actionError(cause)
+      if (err.conflict) {
+        await queryClient.invalidateQueries({ queryKey: housingKeys.rooms })
+        onDone('danger', err.notice!)
+      } else if (err.fields.roomNumber) setError(err.fields.roomNumber)
+      else onDone('danger', err.notice ?? pages.common.loadFailed)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <form noValidate onSubmit={(e) => void submit(e)} className="grid gap-3 rounded-xl border border-border-strong bg-surface p-5">
+      <TextInput label={housing.field.roomNumber} value={value} error={error} onChange={(e) => setValue(e.target.value)} />
+      <button type="submit" disabled={busy} className={`${primary} w-fit`}>
+        {busy ? housing.saving : housing.save}
+      </button>
+    </form>
+  )
+}
+
+// Sprint 1 offers only UnderMaintenance and Inactive (AC-S1-F09-004-03, AR-2).
+const OFFERED: RoomStatus[] = ['UNDER_MAINTENANCE', 'INACTIVE']
+
+function StatusForm({ room, onDone }: { room: Room; onDone: Done }) {
+  const queryClient = useQueryClient()
+  const options = Object.fromEntries(OFFERED.filter((s) => s !== room.status).map((s) => [s, roomStatusLabel[s]]))
+  const [value, setValue] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault()
+    if (busy) return
+    if (!value) return setError(pages.common.required)
+    setBusy(true)
+    try {
+      await changeRoomStatus(room.id, value as RoomStatus)
+      await queryClient.invalidateQueries({ queryKey: housingKeys.rooms })
+      onDone('success', housing.statusChanged)
+    } catch (cause) {
+      onDone('danger', actionError(cause).notice ?? pages.common.loadFailed)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <form noValidate onSubmit={(e) => void submit(e)} className="grid gap-3 rounded-xl border border-border-strong bg-surface p-5">
+      <SelectField label={housing.newStatus} options={options} value={value} error={error} onChange={(e) => setValue(e.target.value)} />
+      <p className="text-xs text-muted">{housing.availableNote}</p>
+      <button type="submit" disabled={busy} className={`${primary} w-fit`}>
+        {busy ? housing.saving : housing.changeStatus}
+      </button>
+    </form>
+  )
+}
+
+// AC-S1-F09-001-01, 001-02, 004-02 to 004-04. There is no delete action for rooms.
+export function RoomPage() {
+  const { roomId = '' } = useParams()
+  const user = useCurrentUser()
+  const room = useRoom(roomId)
+  const canWrite = user.roles.includes(HOUSING_WRITER)
+  const [mode, setMode] = useState<'view' | 'rename' | 'status'>('view')
+  const [notice, setNotice] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null)
+  const done: Done = (tone, message) => {
+    setMode('view')
+    setNotice({ tone, text: message })
+  }
+
+  return (
+    <section className="max-w-3xl">
+      <BackLink to={paths.rooms} />
+      <DetailState query={room}>
+        {() => {
+          const r = room.data!
+          return (
+            <>
+              <div className="mt-3 flex flex-wrap items-center gap-3">
+                <h1 className="text-lg font-semibold">
+                  {housing.field.roomNumber} {r.roomNumber} · {r.buildingCode}
+                </h1>
+                <StatusBadge tone={roomTone[r.status]}>{roomStatusLabel[r.status]}</StatusBadge>
+              </div>
+              <div className="mt-5 grid gap-4">
+                {notice && <Notice tone={notice.tone}>{notice.text}</Notice>}
+                <dl className="grid grid-cols-1 gap-x-4 gap-y-3 rounded-xl border border-border-strong bg-surface p-5 sm:grid-cols-2">
+                  <Field label={housing.field.building} value={r.buildingCode} />
+                  <Field label={housing.field.floor} value={r.floor} />
+                  <Field label={housing.field.roomType} value={r.roomTypeName} />
+                  <Field label={housing.field.bedCapacity} value={r.bedCapacity} />
+                  {r.monthlyRent !== undefined && <Field label={housing.field.monthlyRent} value={rent(r.monthlyRent)} />}
+                </dl>
+                {mode === 'rename' && <RenameForm key={r.version} room={r} onDone={done} />}
+                {mode === 'status' && <StatusForm room={r} onDone={done} />}
+                {canWrite && (
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" className={button} onClick={() => setMode(mode === 'rename' ? 'view' : 'rename')}>
+                      {mode === 'rename' ? pages.common.cancel : housing.rename}
+                    </button>
+                    <button type="button" className={button} onClick={() => setMode(mode === 'status' ? 'view' : 'status')}>
+                      {mode === 'status' ? pages.common.cancel : housing.changeStatus}
+                    </button>
+                  </div>
+                )}
+              </div>
+            </>
+          )
+        }}
+      </DetailState>
+    </section>
+  )
+}

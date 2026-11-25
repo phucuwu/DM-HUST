@@ -31,13 +31,13 @@ from the team's earlier prototype (DMHUST_FE); its Google sign-in and room card 
 | VI HTTP and contracts | PASS. Only `AGREED` operations; envelope and error codes as agreed. |
 | VII Quality | PASS planned. Tests first per story. Independent review at PR. |
 | VIII Scope | PASS. Out-of-scope screens listed in the spec. |
-| IX Traceability | PARTIAL. Test names carry AC IDs; registry entry waits on OPEN-F06-1. |
-| X Frontend | PASS planned. Depends on constitution 2.1.0 approval. |
+| IX Traceability | PARTIAL. S1-F06 is in the registry; test names carry AC IDs; G8 waits on OPEN-F06-2. |
+| X Frontend | PASS planned. Constitution 2.1.0 approved (14-approval-record FE-07). |
 | G1 | PASS (existing inventory). |
 | G2, G6 | N/A. |
-| G3 | BLOCKED until S1-F06 is in the registry. |
-| G4 | BLOCKED until the owner approves the ACs. |
-| G5 | This plan, `tasks.md`, `checklists/requirements.md`; analyze report T007. |
+| G3 | PASS. `trace.py validate --strict` passes with S1-F06 (2026-11-24). |
+| G4 | PASS. 30 ACs `ready` (14-approval-record FE-08); AC-S1-F06-004-08 unblocked 2026-11-25. |
+| G5 | This plan, `tasks.md`, `checklists/requirements.md`; [analysis.md](./analysis.md). |
 | G7 | `npm ci`, lint, build, `test:ci` in `frontend-ci`. |
 | G8 | NOT TESTED (OPEN-F06-2). |
 | G9 | Owner review at PR. |
@@ -54,8 +54,8 @@ from the team's earlier prototype (DMHUST_FE); its Google sign-in and room card 
    `refresh` promise shared by all callers, then repeat each request once. On refresh 401, emit a
    `session-expired` event. Across tabs the refresh runs inside a Web Lock (`navigator.locks`,
    name `dms-refresh`). The tab holding the lock writes the finish time to `localStorage` (a
-   timestamp, not a credential); a tab that gets the lock within 10 seconds of that time skips
-   the refresh and only repeats its request (AC-S1-F06-005-06).
+   timestamp, not a credential); a tab whose request was sent before that time skips the refresh
+   and only repeats its request (AC-S1-F06-005-06).
 4. **Session state**: `Me` is a TanStack Query (`['me']`). `AuthProvider` derives `status`
    (`loading`, `signed-out`, `must-change-password`, `profile-gate`, `ready`) from it and listens
    for `session-expired`, `PASSWORD_CHANGE_REQUIRED` and `PROFILE_NOT_APPROVED`.
@@ -64,7 +64,12 @@ from the team's earlier prototype (DMHUST_FE); its Google sign-in and room card 
    without accents.
 6. **Permissions**: `src/features/auth/permissions.ts` maps each route and menu entry to roles,
    copied from the access-control matrix. Only routes that exist are listed.
-7. **Background**: `refetchOnWindowFocus` and the start-up `Me` call pass `background: true`.
+7. **Staff home**: one block per role (FE-03). Counts use `size=1` and read `totalElements`; each
+   block's query runs only when `Me.roles` has that role, so no call is made that would return 403.
+8. **Texts**: every visible string lives in `src/shared/messages.ts`, keyed by screen, so a second
+   language can be added if FE-05 ends in B.
+9. **Background**: no refetch on window focus or reconnect; the start-up `Me` call passes
+   `background: true` (AC-S1-F06-005-05).
 
 ## Project structure
 
@@ -73,9 +78,10 @@ frontend/src/
   api/          client.ts, errors.ts, csrf.ts, types.ts (Me, StudentHome, envelopes)
   app/          App.tsx, routes.tsx, queryClient.ts
   features/
-    auth/       AuthProvider, guards, permissions, returnTo, messages,
+    auth/       AuthProvider, guards, permissions, returnTo,
                 LoginPage, RegisterPage, ChangePasswordPage, ProfileStatusPage
-    home/       StudentHomePage, StaffHomePage, api.ts
+    home/       StudentHomePage, StaffHomePage, staff blocks, api.ts
+  shared/       messages.ts (every visible text)
   shared/ui/    AppShell, NavList, MobileNav, UserMenu, Brand, Field, TextInput,
                 LoadingState, ErrorState, StatusPage, ForbiddenPage, NotFoundPage
   mocks/        handlers.ts (contract-exact), fixtures.ts, state.ts, browser.ts, server.ts

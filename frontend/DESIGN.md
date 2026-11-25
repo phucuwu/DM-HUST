@@ -39,6 +39,16 @@ Notes on how the UI looks, so new screens stay consistent.
 - Error: card with icon, short reason and a "Thử lại" button. The user stays signed in.
 - 403 / 404: centered icon, title, one sentence and "Về trang chủ".
 
+## Screens
+
+- Sign-in and registration: one centered card with logo, title, notices and the form. The
+  forgotten-password line sits under the button.
+- Change password: one card inside the shell; the temporary-password note on top.
+- Profile status: one card with a status badge and a sentence.
+- Student home: one column, room state first, then the profile summary.
+- Staff home: greeting, role names, then one card per role with an icon and a number.
+- Forms: labels above inputs, 44px fields, errors under the field in red, one primary button.
+
 ## Logo
 
 Placeholder "K" mark until the team has a logo.

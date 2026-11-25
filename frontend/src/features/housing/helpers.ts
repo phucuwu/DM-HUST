@@ -1,0 +1,53 @@
+import { ErrorCode, isApiError } from '../../api/errors'
+import type { Building } from '../../api/types'
+import { housingErrorText, messageFor, text } from '../../shared/messages'
+
+// Which form field a housing error belongs to (housing-api.md error table).
+const FIELD_OF: Record<string, string> = {
+  BUILDING_CODE_TAKEN: 'code',
+  ROOM_TYPE_NAME_TAKEN: 'name',
+  ROOM_NUMBER_TAKEN: 'roomNumber',
+  BUILDING_INACTIVE: 'buildingId',
+  ROOM_TYPE_INACTIVE: 'roomTypeId',
+  FLOOR_COUNT_BELOW_USED_FLOOR: 'floorCount',
+}
+
+export interface ActionError {
+  fields: Record<string, string>
+  notice: string | null
+  conflict: boolean
+}
+
+// Turns a failed mutation into field errors or a page notice, never the server text.
+export function actionError(cause: unknown): ActionError {
+  if (!isApiError(cause)) return { fields: {}, notice: messageFor(ErrorCode.UNKNOWN), conflict: false }
+  if (cause.code === ErrorCode.VALIDATION_FAILED && cause.details.length) {
+    const fields: Record<string, string> = {}
+    for (const d of cause.details) fields[d.field] = housingErrorText[d.code] ?? text.form.fieldInvalid
+    return { fields, notice: null, conflict: false }
+  }
+  const field = FIELD_OF[cause.code]
+  if (field) return { fields: { [field]: messageFor(cause.code) }, notice: null, conflict: false }
+  return { fields: {}, notice: messageFor(cause.code), conflict: cause.code === ErrorCode.VERSION_CONFLICT }
+}
+
+export function rent(value: number | undefined): string | null {
+  if (value === undefined) return null
+  return `${new Intl.NumberFormat('vi-VN').format(value)} đ`
+}
+
+export const cell = 'px-4 py-3'
+export const rowClass = 'border-b border-border-strong last:border-0 hover:bg-item-hover'
+export const button = 'h-10 rounded-xl border border-border-strong bg-surface px-4 text-sm font-medium hover:bg-item-hover'
+export const primary = 'h-10 rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary-hover disabled:opacity-60'
+
+export const isWhole = (value: string) => /^[1-9]\d*$/.test(value.trim())
+
+// "1".."floorCount": floors are never typed (AC-S1-F09-001-03, 004-01).
+export function floorOptions(building?: Building): Record<string, string> {
+  if (!building) return {}
+  return Object.fromEntries(Array.from({ length: building.floorCount }, (_, i) => [String(i + 1), String(i + 1)]))
+}
+
+export const roomTone = { AVAILABLE: 'success', UNDER_MAINTENANCE: 'warning', INACTIVE: 'muted' } as const
+

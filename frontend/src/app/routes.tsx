@@ -1,0 +1,79 @@
+import { Route, Routes } from 'react-router'
+import { ChangePasswordPage } from '../features/auth/ChangePasswordPage'
+import { GateGuard, PublicOnly, RequireAuth, RequireRole } from '../features/auth/guards'
+import { LoginPage } from '../features/auth/LoginPage'
+import { DASHBOARD_ROLES, DIRECTORY_ROLES, PROFILE_REVIEWER, paths, ROOM_TYPE_READERS, STAFF_ROLES } from '../features/auth/permissions'
+import { BuildingPage } from '../features/housing/BuildingPage'
+import { BuildingsPage } from '../features/housing/BuildingsPage'
+import { OccupancyPage } from '../features/housing/OccupancyPage'
+import { RoomPage } from '../features/housing/RoomPage'
+import { RoomsPage } from '../features/housing/RoomsPage'
+import { RoomTypePage } from '../features/housing/RoomTypePage'
+import { RoomTypesPage } from '../features/housing/RoomTypesPage'
+import { RegisterPage } from '../features/auth/RegisterPage'
+import { useCurrentUser } from '../features/auth/useAuth'
+import { StaffHomePage } from '../features/home/StaffHomePage'
+import { StudentHomePage } from '../features/home/StudentHomePage'
+import { CorrectionRequestPage } from '../features/profile/CorrectionRequestPage'
+import { HistoryPage } from '../features/profile/HistoryPage'
+import { ProfilePage } from '../features/profile/ProfilePage'
+import { CorrectionQueuePage } from '../features/review/CorrectionQueuePage'
+import { ReviewQueuePage } from '../features/review/ReviewQueuePage'
+import { SearchPage } from '../features/students/SearchPage'
+import { StudentPage } from '../features/students/StudentPage'
+import { AppShell } from '../shared/ui/AppShell'
+import { NotFoundPage } from '../shared/ui/NotFoundPage'
+
+function HomePage() {
+  const user = useCurrentUser()
+  return user.classification === 'STUDENT' ? <StudentHomePage /> : <StaffHomePage />
+}
+
+export function AppRoutes() {
+  return (
+    <Routes>
+      <Route element={<PublicOnly />}>
+        <Route path={paths.login} element={<LoginPage />} />
+        <Route path={paths.register} element={<RegisterPage />} />
+      </Route>
+
+      <Route element={<RequireAuth />}>
+        <Route element={<GateGuard />}>
+          <Route element={<AppShell />}>
+            <Route index element={<HomePage />} />
+            <Route path={paths.changePassword} element={<ChangePasswordPage />} />
+            <Route element={<RequireRole roles={['STUDENT']} />}>
+              <Route path={paths.profile} element={<ProfilePage />} />
+              <Route path={paths.correctionRequest} element={<CorrectionRequestPage />} />
+              <Route path={paths.history} element={<HistoryPage />} />
+            </Route>
+            <Route element={<RequireRole roles={[PROFILE_REVIEWER]} />}>
+              <Route path={paths.review} element={<ReviewQueuePage />} />
+            </Route>
+            <Route element={<RequireRole roles={['SYSTEM_ADMINISTRATOR']} />}>
+              <Route path={paths.corrections} element={<CorrectionQueuePage />} />
+            </Route>
+            <Route element={<RequireRole roles={STAFF_ROLES} />}>
+              <Route path={paths.students} element={<SearchPage />} />
+              <Route path={`${paths.students}/:accountId`} element={<StudentPage />} />
+            </Route>
+            <Route element={<RequireRole roles={DIRECTORY_ROLES} />}>
+              <Route path={paths.buildings} element={<BuildingsPage />} />
+              <Route path={`${paths.buildings}/:buildingId`} element={<BuildingPage />} />
+              <Route path={paths.rooms} element={<RoomsPage />} />
+              <Route path={`${paths.rooms}/:roomId`} element={<RoomPage />} />
+            </Route>
+            <Route element={<RequireRole roles={ROOM_TYPE_READERS} />}>
+              <Route path={paths.roomTypes} element={<RoomTypesPage />} />
+              <Route path={`${paths.roomTypes}/:roomTypeId`} element={<RoomTypePage />} />
+            </Route>
+            <Route element={<RequireRole roles={DASHBOARD_ROLES} />}>
+              <Route path={paths.occupancy} element={<OccupancyPage />} />
+            </Route>
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+        </Route>
+      </Route>
+    </Routes>
+  )
+}

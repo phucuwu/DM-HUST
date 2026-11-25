@@ -1,0 +1,44 @@
+import { text } from '../messages'
+import { BedDouble, Building2, ChartColumnBig, ClipboardCheck, DoorOpen, FilePen, House, UserRound, Users, type LucideIcon } from 'lucide-react'
+import { NavLink } from 'react-router'
+import { paths, type NavItem } from '../../features/auth/permissions'
+
+const icons: Record<string, LucideIcon> = {
+  [paths.home]: House,
+  [paths.profile]: UserRound,
+  [paths.students]: Users,
+  [paths.review]: ClipboardCheck,
+  [paths.corrections]: FilePen,
+  [paths.buildings]: Building2,
+  [paths.roomTypes]: BedDouble,
+  [paths.rooms]: DoorOpen,
+  [paths.occupancy]: ChartColumnBig,
+}
+
+export function NavList({ items, onNavigate }: { items: NavItem[]; onNavigate?: () => void }) {
+  return (
+    <nav aria-label={text.mainNav} className="flex flex-col gap-1">
+      {items.map((item) => {
+        const Icon = icons[item.to] ?? House
+        return (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            end={item.to === paths.home}
+            onClick={onNavigate}
+            className={({ isActive }) =>
+              `flex h-10 items-center gap-3 rounded-xl px-3 text-sm transition-colors ${
+                isActive
+                  ? 'bg-primary-light font-medium text-primary'
+                  : 'text-foreground/70 hover:bg-item-hover hover:text-foreground'
+              }`
+            }
+          >
+            <Icon className="size-4 shrink-0" aria-hidden />
+            <span className="truncate">{item.label}</span>
+          </NavLink>
+        )
+      })}
+    </nav>
+  )
+}

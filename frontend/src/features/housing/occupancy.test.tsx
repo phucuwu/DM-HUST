@@ -1,0 +1,74 @@
+import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { http, HttpResponse } from 'msw'
+import { afterEach, describe, expect, it } from 'vitest'
+import { occupancy } from '../../mocks/fixtures'
+import { server } from '../../mocks/server'
+import { signInAs } from '../../mocks/state'
+import { renderApp } from '../../test/renderApp'
+import { capture } from './testUtils'
+
+afterEach(() => server.events.removeAllListeners())
+
+const tables = () => screen.getAllByRole('table')
+const bodyRows = (table: HTMLElement) => within(table).getAllByRole('row').slice(1)
+
+describe('US-S1-F09-005 occupancy dashboard', () => {
+  it('AC-S1-F09-005-01 shows building totals and rooms, null as a dash, with filters', async () => {
+    const box = capture('GET', /^\/api\/occupancy$/)
+    signInAs('ha.pt@ktx.hust.edu.vn')
+    renderApp('/tinh-hinh-cho-o')
+    await waitFor(() => expect(tables()).toHaveLength(2))
+    expect(bodyRows(tables()[0])).toHaveLength(3)
+    expect(bodyRows(tables()[1])).toHaveLength(3)
+    const b9 = within(tables()[0]).getByText('B9').closest('tr')!
+    expect(within(b9).getByText('—')).toBeInTheDocument()
+    const user = userEvent.setup()
+    await user.selectOptions(screen.getByLabelText('Trạng thái phòng'), 'UnderMaintenance')
+    await waitFor(() => expect(bodyRows(tables()[1])).toHaveLength(1))
+    expect(within(tables()[1]).getByText('306')).toBeInTheDocument()
+    expect(box.url?.searchParams.get('roomStatus')).toBe('UnderMaintenance')
+    await user.selectOptions(screen.getByLabelText('Tòa'), 'B6')
+    await waitFor(() => expect(box.url?.searchParams.get('building')).toBe('B6'))
+  })
+
+  it('AC-S1-F09-005-02 labels sample data and says when the source is unavailable', async () => {
+    signInAs('huy.dq@ktx.hust.edu.vn')
+    const first = renderApp('/tinh-hinh-cho-o')
+    expect(await screen.findByText('Dữ liệu mẫu')).toBeInTheDocument()
+    first.unmount()
+    server.use(
+      http.get('/api/occupancy', () =>
+        HttpResponse.json({ success: true, data: { reference: '2026-11-25T08:00:00+07:00', source: 'UNAVAILABLE', rooms: [], buildings: [] }, message: null }),
+      ),
+    )
+    renderApp('/tinh-hinh-cho-o')
+    expect(await screen.findByText('Chưa có dữ liệu chỗ ở.')).toBeInTheDocument()
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+  })
+
+  it('AC-S1-F09-005-03 links a room only when roomId is set', async () => {
+    const id = 'e0000999-0000-4000-8000-000000000999'
+    server.use(
+      http.get('/api/occupancy', () =>
+        HttpResponse.json({
+          success: true,
+          data: { ...occupancy, rooms: [{ ...occupancy.rooms[0], roomId: id }, occupancy.rooms[1]] },
+          message: null,
+        }),
+      ),
+    )
+    signInAs('ha.pt@ktx.hust.edu.vn')
+    renderApp('/tinh-hinh-cho-o')
+    expect(await screen.findByRole('link', { name: '305' })).toHaveAttribute('href', `/phong/${id}`)
+    expect(screen.queryByRole('link', { name: '306' })).not.toBeInTheDocument()
+    expect(within(tables()[1]).getByText('306')).toBeInTheDocument()
+  })
+
+  it('AC-S1-F09-005-04 is closed to roles without the dashboard grant', async () => {
+    signInAs('lan.vt@ktx.hust.edu.vn')
+    renderApp('/tinh-hinh-cho-o')
+    expect(await screen.findByText('Bạn không có quyền xem trang này')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Tình hình chỗ ở' })).not.toBeInTheDocument()
+  })
+})
