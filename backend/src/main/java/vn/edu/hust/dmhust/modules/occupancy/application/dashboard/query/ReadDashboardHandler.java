@@ -32,6 +32,9 @@ public class ReadDashboardHandler {
   }
 
   public record Room(
+      @com.fasterxml.jackson.annotation.JsonInclude(
+              com.fasterxml.jackson.annotation.JsonInclude.Include.ALWAYS)
+          java.util.UUID roomId,
       String building,
       int floor,
       String roomNumber,
@@ -92,6 +95,7 @@ public class ReadDashboardHandler {
               fact.stays());
       rooms.add(
           new Room(
+              null,
               fact.building(),
               fact.floor(),
               fact.roomNumber(),
