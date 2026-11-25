@@ -9,8 +9,13 @@ import vn.edu.hust.dmhust.modules.student.domain.LockedCorrectionRequest;
 
 /** Persistence operations used by student write use cases. */
 public interface CorrectionRequestWriteRepository {
-  public static final String OPEN_INDEX = "ux_profile_correction_request_open";
 
+  /**
+   * Inserts an OPEN correction request.
+   *
+   * @throws vn.edu.hust.dmhust.platform.error.DomainException if the student already has an OPEN
+   *     correction request
+   */
   void insertOpen(UUID id, UUID accountId, Map<String, String> changes, String reason, Instant now);
 
   Optional<LockedCorrectionRequest> lock(UUID id);

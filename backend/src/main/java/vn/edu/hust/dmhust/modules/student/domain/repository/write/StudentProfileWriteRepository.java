@@ -10,13 +10,24 @@ import vn.edu.hust.dmhust.modules.student.domain.ProfileStatus;
 
 /** Persistence operations used by student write use cases. */
 public interface StudentProfileWriteRepository {
-  public static final String STUDENT_ID_INDEX = "ux_student_student_id_reserved";
-  public static final String PRIMARY_KEY = "pk_student";
 
   Optional<ProfileRow> lock(UUID accountId);
 
+  /**
+   * Inserts a new PENDING profile row.
+   *
+   * @throws ProfileAlreadyExistsException if a profile row already exists for {@code accountId}
+   * @throws vn.edu.hust.dmhust.platform.error.DomainException if {@code in.studentId()} is already
+   *     reserved by another PENDING or APPROVED profile
+   */
   void insertPending(UUID accountId, ProfileInput in, String fullNameSearch, Instant now);
 
+  /**
+   * Replaces a PENDING or REJECTED profile row and sets it back to PENDING.
+   *
+   * @throws vn.edu.hust.dmhust.platform.error.DomainException if {@code in.studentId()} is already
+   *     reserved by another PENDING or APPROVED profile
+   */
   void resubmit(UUID accountId, ProfileInput in, String fullNameSearch, Instant now);
 
   void updatePhone(UUID accountId, String phone, Instant now);

@@ -48,19 +48,4 @@ public final class ProfileErrors {
   public static DomainException invalid(String field, String code, String message) {
     return DomainException.validation(List.of(new ValidationError(field, code, message)));
   }
-
-  /**
-   * Whether {@code failure} was caused by a violation of the named constraint. PostgreSQL names the
-   * constraint, quoted, in the message of a unique violation; the driver is a runtime dependency
-   * only, so its exception type is not used.
-   */
-  public static boolean violates(Throwable failure, String constraint) {
-    for (Throwable t = failure; t != null; t = t.getCause()) {
-      String message = t.getMessage();
-      if (message != null && message.contains("\"" + constraint + "\"")) {
-        return true;
-      }
-    }
-    return false;
-  }
 }

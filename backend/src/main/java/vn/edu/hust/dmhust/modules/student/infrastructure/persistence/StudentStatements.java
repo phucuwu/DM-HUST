@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -102,25 +103,33 @@ public class StudentStatements
   /** A first submission: PENDING, version 0. */
   // TRACE: US-S1-F02-013 AC-S1-F02-013-03
   public void insertPending(UUID accountId, ProfileInput in, String fullNameSearch, Instant now) {
-    jdbc.update(
-        "INSERT INTO student (account_id, student_id, full_name, full_name_search, phone, faculty,"
-            + " academic_program, enrollment_status, gender, profile_status, submitted_at,"
-            + " created_at, created_by, updated_at, updated_by, version) VALUES (:id, :studentId,"
-            + " :fullName, :search, :phone, :faculty, :program, :enrollment, :gender, 'PENDING',"
-            + " :now, :now, :id, :now, :id, 0)",
-        fields(accountId, in, fullNameSearch, now));
+    try {
+      jdbc.update(
+          "INSERT INTO student (account_id, student_id, full_name, full_name_search, phone,"
+              + " faculty, academic_program, enrollment_status, gender, profile_status,"
+              + " submitted_at, created_at, created_by, updated_at, updated_by, version) VALUES"
+              + " (:id, :studentId, :fullName, :search, :phone, :faculty, :program, :enrollment,"
+              + " :gender, 'PENDING', :now, :now, :id, :now, :id, 0)",
+          fields(accountId, in, fullNameSearch, now));
+    } catch (DataIntegrityViolationException e) {
+      throw StudentConstraintTranslator.translateProfileWrite(e);
+    }
   }
 
   /** A resubmission: every field replaced, PENDING again, review cleared. */
   public void resubmit(UUID accountId, ProfileInput in, String fullNameSearch, Instant now) {
-    jdbc.update(
-        "UPDATE student SET student_id = :studentId, full_name = :fullName,"
-            + " full_name_search = :search, phone = :phone, faculty = :faculty,"
-            + " academic_program = :program, enrollment_status = :enrollment, gender = :gender,"
-            + " profile_status = 'PENDING', submitted_at = :now, reviewed_at = NULL,"
-            + " reviewed_by = NULL, rejection_reason = NULL, updated_at = :now, updated_by = :id,"
-            + " version = version + 1 WHERE account_id = :id",
-        fields(accountId, in, fullNameSearch, now));
+    try {
+      jdbc.update(
+          "UPDATE student SET student_id = :studentId, full_name = :fullName,"
+              + " full_name_search = :search, phone = :phone, faculty = :faculty,"
+              + " academic_program = :program, enrollment_status = :enrollment, gender = :gender,"
+              + " profile_status = 'PENDING', submitted_at = :now, reviewed_at = NULL,"
+              + " reviewed_by = NULL, rejection_reason = NULL, updated_at = :now, updated_by = :id,"
+              + " version = version + 1 WHERE account_id = :id",
+          fields(accountId, in, fullNameSearch, now));
+    } catch (DataIntegrityViolationException e) {
+      throw StudentConstraintTranslator.translateProfileWrite(e);
+    }
   }
 
   /** After approval: the phone alone. */
