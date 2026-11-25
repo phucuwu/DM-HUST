@@ -77,8 +77,9 @@ public class ReadHousingDirectoryHandler {
   }
 
   private HousingDirectoryRepository.Window window(Pageable p) {
+    var order = p.getSort().getOrderFor("id");
     return new HousingDirectoryRepository.Window(
-        p.getOffset(), p.getPageSize(), p.getSort().getOrderFor("id").isDescending());
+        p.getOffset(), p.getPageSize(), order != null && order.isDescending());
   }
 
   private <T> Page<T> page(HousingDirectoryRepository.Slice<T> result, Pageable p) {

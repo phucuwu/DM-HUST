@@ -65,6 +65,7 @@ public class BuildingController {
 
   @Operation(operationId = "deleteBuilding", summary = "Soft delete a building that has no room")
   @DeleteMapping("/{buildingId}")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
   public ResponseEntity<Void> delete(@PathVariable UUID buildingId) {
     buildings.delete(buildingId);
     return ResponseEntity.noContent().build();

@@ -146,6 +146,19 @@ class OpenApiContentIT extends PostgresIT {
     assertThat(doc.path("info").path("version").asText()).isNotBlank();
     assertThat(doc.path("paths").isObject()).isTrue();
     assertThat(doc.path("components").path("schemas").isObject()).isTrue();
+    doc.path("paths")
+        .properties()
+        .forEach(path ->
+            path.getValue()
+                .properties()
+                .forEach(op -> {
+                  assertThat(op.getValue().path("operationId").asText())
+                      .as(op.getKey() + " " + path.getKey() + " operationId")
+                      .isNotBlank();
+                  assertThat(op.getValue().path("responses").isObject())
+                      .as(op.getKey() + " " + path.getKey() + " responses")
+                      .isTrue();
+                }));
 
     Path targetDir =
         Files.isDirectory(Path.of("backend")) ? Path.of("backend", "target") : Path.of("target");

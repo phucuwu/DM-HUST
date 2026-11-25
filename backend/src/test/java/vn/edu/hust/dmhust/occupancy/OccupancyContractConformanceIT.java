@@ -79,6 +79,8 @@ class OccupancyContractConformanceIT {
         .isEqualTo(OpenApiContractSupport.parameters(contract));
     assertThat(OpenApiContractSupport.responseCodes(liveOccupancyDocs))
         .isEqualTo(OpenApiContractSupport.responseCodes(contract));
+    assertThat(liveOccupancyDocs.at("/components/schemas/ApiResponse/properties").propertyNames())
+        .contains("success", "data", "message");
   }
 
   @Test

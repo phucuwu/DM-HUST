@@ -84,19 +84,47 @@ public final class OpenApiContractSupport {
   }
 
   public static Map<String, Map<String, String>> parameters(JsonNode doc) {
+    return collectParameters(doc, false);
+  }
+
+  public static Map<String, Map<String, String>> queryAndPathParameters(JsonNode doc) {
+    return collectParameters(doc, true);
+  }
+
+  private static Map<String, Map<String, String>> collectParameters(
+      JsonNode doc, boolean excludeHeaders) {
     Map<String, Map<String, String>> params = new TreeMap<>();
     eachOperation(
         doc,
         (key, op) -> {
           Map<String, String> byName = new TreeMap<>();
           op.path("parameters")
-              .forEach(p ->
-                  byName.put(
-                      p.path("name").asText(),
-                      p.path("in").asText() + ":" + p.path("schema").path("type").asText()));
+              .forEach(raw -> {
+                JsonNode p = resolveSchema(doc, raw);
+                String in = p.path("in").asText();
+                if (excludeHeaders && "header".equals(in)) {
+                  return;
+                }
+                JsonNode schema = resolveSchema(doc, p.path("schema"));
+                byName.put(p.path("name").asText(), in + ":" + primaryType(schema));
+              });
           params.put(key, byName);
         });
     return params;
+  }
+
+  private static String primaryType(JsonNode schema) {
+    JsonNode typeNode = schema.path("type");
+    if (typeNode.isArray()) {
+      for (JsonNode item : typeNode) {
+        String candidate = item.asText();
+        if (!"null".equals(candidate)) {
+          return candidate;
+        }
+      }
+      return "";
+    }
+    return typeNode.asText();
   }
 
   public static JsonNode resolveSchema(JsonNode doc, JsonNode schema) {
@@ -117,6 +145,72 @@ public final class OpenApiContractSupport {
       resolved.path(combinator).forEach(part -> names.addAll(schemaProperties(doc, part)));
     }
     return names;
+  }
+
+  public static Set<String> requiredProperties(JsonNode doc, JsonNode schema) {
+    JsonNode resolved = resolveSchema(doc, schema);
+    Set<String> names = new TreeSet<>();
+    resolved.path("required").forEach(n -> names.add(n.asText()));
+    for (String combinator : List.of("allOf", "oneOf")) {
+      resolved.path(combinator).forEach(part -> names.addAll(requiredProperties(doc, part)));
+    }
+    return names;
+  }
+
+  public static Map<String, Set<String>> requestFields(JsonNode doc) {
+    Map<String, Set<String>> fields = new TreeMap<>();
+    eachOperation(
+        doc,
+        (key, op) -> {
+          JsonNode schema = op.at("/requestBody/content/application~1json/schema");
+          if (!schema.isMissingNode()) {
+            fields.put(key, schemaProperties(doc, schema));
+          }
+        });
+    return fields;
+  }
+
+  public static Map<String, Set<String>> requestRequiredFields(JsonNode doc) {
+    Map<String, Set<String>> required = new TreeMap<>();
+    eachOperation(
+        doc,
+        (key, op) -> {
+          JsonNode schema = op.at("/requestBody/content/application~1json/schema");
+          if (!schema.isMissingNode()) {
+            required.put(key, requiredProperties(doc, schema));
+          }
+        });
+    return required;
+  }
+
+  public static JsonNode responseDataSchema(JsonNode doc, String opKey, String status) {
+    String[] parts = opKey.split(" ", 2);
+    String method = parts[0].toLowerCase();
+    String path = parts[1];
+    JsonNode response =
+        resolveSchema(
+            doc, doc.path("paths").path(path).path(method).path("responses").path(status));
+    JsonNode schema = resolveSchema(doc, response.at("/content/application~1json/schema"));
+    if (schema.isMissingNode()) {
+      return schema;
+    }
+    JsonNode data = findProperty(doc, schema, "data");
+    return resolveSchema(doc, data);
+  }
+
+  private static JsonNode findProperty(JsonNode doc, JsonNode schema, String propertyName) {
+    JsonNode resolved = resolveSchema(doc, schema);
+    JsonNode direct = resolved.path("properties").path(propertyName);
+    if (!direct.isMissingNode()) {
+      return direct;
+    }
+    for (JsonNode part : resolved.path("allOf")) {
+      JsonNode found = findProperty(doc, part, propertyName);
+      if (!found.isMissingNode()) {
+        return found;
+      }
+    }
+    return resolved.path("properties").path(propertyName);
   }
 
   public static void eachOperation(JsonNode doc, BiConsumer<String, JsonNode> action) {

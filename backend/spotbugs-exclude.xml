@@ -17,6 +17,11 @@
     <Bug pattern="EI_EXPOSE_REP2"/>
   </Match>
   <Match>
+    <Class name="vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.HousingDirectoryQueries"/>
+    <Field name="jdbc"/>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+  <Match>
     <Class name="vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.HousingReadQueries"/>
     <Field name="jdbc"/>
     <Bug pattern="EI_EXPOSE_REP2"/>

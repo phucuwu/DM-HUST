@@ -20061,7 +20061,7 @@
       "id": "TC-S1-F03-007-03",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/infrastructure/web/StudentContractConformanceIT.java",
       "class_name": "vn.edu.hust.dmhust.modules.student.infrastructure.web.StudentContractConformanceIT",
-      "method": "theSameRequestBodyFields",
+      "method": "theSameRequestBodyFieldsAndRequiredness",
       "ac_ids": [
         "AC-S1-F03-007-01"
       ],
