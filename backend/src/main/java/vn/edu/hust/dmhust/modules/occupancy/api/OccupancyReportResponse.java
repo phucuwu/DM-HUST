@@ -1,7 +1,9 @@
 package vn.edu.hust.dmhust.modules.occupancy.api;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import java.time.Instant;
 import java.util.List;
+import java.util.UUID;
 import vn.edu.hust.dmhust.modules.occupancy.application.dashboard.query.ReadDashboardHandler;
 
 /** HTTP response DTO for {@code GET /api/occupancy}. */
@@ -14,6 +16,7 @@ public record OccupancyReportResponse(
   }
 
   public record RoomResponse(
+      @JsonInclude(JsonInclude.Include.ALWAYS) UUID roomId,
       String building,
       int floor,
       String roomNumber,
@@ -28,18 +31,38 @@ public record OccupancyReportResponse(
 
     public static RoomResponse from(ReadDashboardHandler.Room room) {
       return new RoomResponse(
+          room.roomId(),
           room.building(),
           room.floor(),
           room.roomNumber(),
-          room.roomStatus(),
+          publicRoomStatus(room.roomStatus()),
           room.roomType(),
-          room.typeStatus(),
+          publicTypeStatus(room.typeStatus()),
           room.totalBeds(),
           room.reserved(),
           room.physical(),
           room.freeCapacity(),
           room.allocatableNow());
     }
+  }
+
+  private static String publicRoomStatus(String status) {
+    if (status == null) return null;
+    return switch (status) {
+      case "AVAILABLE" -> "Available";
+      case "UNDER_MAINTENANCE" -> "UnderMaintenance";
+      case "INACTIVE" -> "Inactive";
+      default -> status;
+    };
+  }
+
+  private static String publicTypeStatus(String status) {
+    if (status == null) return null;
+    return switch (status) {
+      case "ACTIVE" -> "Active";
+      case "INACTIVE" -> "Inactive";
+      default -> status;
+    };
   }
 
   public record BuildingResponse(

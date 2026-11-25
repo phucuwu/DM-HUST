@@ -24,6 +24,18 @@ public final class HousingResponses {
           value.status(),
           value.version());
     }
+
+    public static BuildingView from(
+        vn.edu.hust.dmhust.modules.housing.application.port.read.DirectoryViews.BuildingView
+            value) {
+      return new BuildingView(
+          value.id(),
+          value.code(),
+          value.address(),
+          value.floorCount(),
+          value.status(),
+          value.version());
+    }
   }
 
   @Schema(
@@ -38,11 +50,28 @@ public final class HousingResponses {
       RecordStatus status,
       int capacityVersion,
       int bedCapacity,
-      Long monthlyRent,
+      @com.fasterxml.jackson.annotation.JsonInclude(
+              com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+          Long monthlyRent,
       LocalDate rentEffectiveFrom,
       long version) {
     public static RoomTypeView from(
         vn.edu.hust.dmhust.modules.housing.application.HousingViews.RoomTypeView value) {
+      return new RoomTypeView(
+          value.id(),
+          value.name(),
+          value.description(),
+          value.status(),
+          value.capacityVersion(),
+          value.bedCapacity(),
+          value.monthlyRent(),
+          value.rentEffectiveFrom(),
+          value.version());
+    }
+
+    public static RoomTypeView from(
+        vn.edu.hust.dmhust.modules.housing.application.port.read.DirectoryViews.RoomTypeView
+            value) {
       return new RoomTypeView(
           value.id(),
           value.name(),
@@ -72,10 +101,29 @@ public final class HousingResponses {
       String roomTypeName,
       Integer capacityVersion,
       Integer bedCapacity,
-      Long monthlyRent,
+      @com.fasterxml.jackson.annotation.JsonInclude(
+              com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+          Long monthlyRent,
       long version) {
     public static RoomView from(
         vn.edu.hust.dmhust.modules.housing.application.HousingViews.RoomView value) {
+      return new RoomView(
+          value.id(),
+          value.buildingId(),
+          value.buildingCode(),
+          value.floor(),
+          value.roomNumber(),
+          value.status(),
+          value.roomTypeId(),
+          value.roomTypeName(),
+          value.capacityVersion(),
+          value.bedCapacity(),
+          value.monthlyRent(),
+          value.version());
+    }
+
+    public static RoomView from(
+        vn.edu.hust.dmhust.modules.housing.application.port.read.DirectoryViews.RoomView value) {
       return new RoomView(
           value.id(),
           value.buildingId(),

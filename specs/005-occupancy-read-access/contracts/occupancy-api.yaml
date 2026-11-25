@@ -1,4 +1,6 @@
 openapi: 3.0.3
+x-status: AGREED
+x-approval: Owner implementation request and nullable roomId decision, 2026-11-25
 info:
   title: S1-F05 staff occupancy read
   version: '1'
@@ -9,7 +11,7 @@ paths:
       summary: Read the current staff member's scoped occupancy snapshot
       parameters:
         - {name: building, in: query, schema: {type: string}}
-        - {name: roomStatus, in: query, schema: {type: string}}
+        - {name: roomStatus, in: query, schema: {type: string, enum: [Available, UnderMaintenance, Inactive]}}
       responses:
         '200':
           description: The standard success envelope contains the server reference instant, source, rooms and building totals. UNAVAILABLE identifies an absent source. SYNTHETIC_DEV_ONLY identifies development data. Individual unknown measures are null.
@@ -33,6 +35,7 @@ paths:
                       buildings:
                         type: array
                         items: {$ref: '#/components/schemas/Building'}
+        '400': {description: VALIDATION_FAILED for invalid roomStatus}
         '401': {description: Sign-in required}
         '403': {description: Dashboard operation required}
   /api/occupancy/rent-history:
@@ -74,11 +77,16 @@ components:
       allOf:
         - {$ref: '#/components/schemas/Building'}
         - type: object
-          required: [floor, roomNumber, roomStatus, roomType, typeStatus, allocatableNow]
+          required: [roomId, floor, roomNumber, roomStatus, roomType, typeStatus, allocatableNow]
           properties:
+            roomId:
+              type: string
+              format: uuid
+              nullable: true
+              description: Housing UUID for navigation. Always null for SYNTHETIC_DEV_ONLY; FE enables navigation only when non-null.
             floor: {type: integer}
             roomNumber: {type: string}
-            roomStatus: {type: string}
+            roomStatus: {type: string, enum: [Available, UnderMaintenance, Inactive]}
             roomType: {type: string, nullable: true}
             typeStatus: {type: string, nullable: true}
             allocatableNow: {type: boolean, nullable: true}

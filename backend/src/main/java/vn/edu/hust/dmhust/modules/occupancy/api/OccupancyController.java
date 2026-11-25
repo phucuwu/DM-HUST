@@ -19,6 +19,9 @@ public class OccupancyController {
     this.access = access;
   }
 
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "400",
+      description = "Invalid roomStatus")
   @GetMapping
   @Operation(
       operationId = "readOccupancy",

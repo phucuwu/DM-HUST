@@ -9,7 +9,7 @@ import vn.edu.hust.dmhust.platform.web.InvalidRequestException;
 final class OccupancyQueryValidator {
   private static final int MAX_BUILDING_LENGTH = 20;
   private static final Set<String> VALID_ROOM_STATUSES =
-      Set.of("AVAILABLE", "UNDER_MAINTENANCE", "INACTIVE");
+      Set.of("Available", "UnderMaintenance", "Inactive");
 
   private OccupancyQueryValidator() {}
 
@@ -40,8 +40,13 @@ final class OccupancyQueryValidator {
               new ApiError.FieldError(
                   "roomStatus",
                   "INVALID_VALUE",
-                  "Must be one of AVAILABLE, UNDER_MAINTENANCE, INACTIVE.")));
+                  "Must be one of Available, UnderMaintenance, Inactive.")));
     }
-    return roomStatus;
+    return switch (roomStatus) {
+      case "Available" -> "AVAILABLE";
+      case "UnderMaintenance" -> "UNDER_MAINTENANCE";
+      case "Inactive" -> "INACTIVE";
+      default -> throw new IllegalArgumentException("Unexpected validated status");
+    };
   }
 }

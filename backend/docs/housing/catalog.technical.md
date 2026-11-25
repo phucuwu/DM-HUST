@@ -8,18 +8,18 @@ Feature S1-F04. Design: [plan.md](../../../specs/004-housing/plan.md), [research
 | --- | --- |
 | `modules.housing.domain` | `Building`, `RoomType`, `CapacityVersion`, `RentPrice`, `Room`, `TypeAssociation`, `Floor`, `RoomStatus` (transition table), `RecordStatus`, `Changes`, `Versioned`, `HousingError`. No framework types. |
 | `modules.housing.domain.repository.write` | Pure domain write ports: `BuildingWriteRepository`, `RoomTypeWriteRepository`, `RoomWriteRepository`, `HousingWrite` |
-| `modules.housing.application` | `ManageBuildingsHandler`, `ManageRoomTypesHandler`, `ManageRoomsHandler`, `HousingActor`, `HousingVersions`, `HousingViews`, `Outcome` |
-| `modules.housing.application.port.read` | `HousingReadRepository` (read-only query port and `RoomTypeAt`, `TypeFigures` projections) |
+| `modules.housing.application` | `ManageBuildingsHandler`, `ManageRoomTypesHandler`, `ManageRoomsHandler`, `HousingActor`, `HousingVersions`, `HousingViews`, `Outcome`, `ReadHousingDirectoryHandler` |
+| `modules.housing.application.port.read` | `HousingReadRepository` (`RoomTypeAt`, `TypeFigures` projections), `HousingDirectoryRepository`, `DirectoryViews` |
 | `modules.housing.contract` | `RoomReservationProbe`, an SPI that accommodation implements |
-| `modules.housing.api` | Controllers (`BuildingController`, `RoomTypeController`, `RoomController`), request types (`HousingRequests`, `PatchRequest`, `FieldNotEditable`), and response DTOs (`HousingResponses`) |
-| `modules.housing.infrastructure.persistence` | JPA entities in `entity/`, write adapters (`BuildingWriteAdapter`, `RoomTypeWriteAdapter`, `RoomWriteAdapter`, `HousingWriteAdapter`), Spring Data repositories, `HousingReadQueries` (R9), `HousingConstraintTranslator` (R6) |
+| `modules.housing.api` | Controllers (`BuildingController`, `RoomTypeController`, `RoomController`, `HousingDirectoryController`), request types (`HousingRequests`, `PatchRequest`, `FieldNotEditable`), and response DTOs (`HousingResponses`) |
+| `modules.housing.infrastructure.persistence` | JPA entities in `entity/`, write adapters (`BuildingWriteAdapter`, `RoomTypeWriteAdapter`, `RoomWriteAdapter`, `HousingWriteAdapter`), Spring Data repositories, `HousingDirectoryQueries`, `HousingReadQueries` (R9), `HousingConstraintTranslator` (R6) |
 | `modules.accommodation` | `room_assignment`, read only in Sprint 1: `RoomAssignmentEntity` (`@Immutable`), `RoomAssignmentReadRepository`, `RoomReservationProbeAdapter` |
 
 Housing never depends on accommodation (ArchUnit rule `housingNeverUsesAccommodation`).
 
 ## Routes
 
-All 13 routes are mutations, Housing Manager only, under `/api`, with CSRF. See the contract for bodies and error codes.
+The 13 mutation routes require Housing Manager permission and CSRF. Building, room-type and room directory list/detail reads use the permissions and rent redaction in the [directory contract](../../../specs/004-housing/contracts/housing-api.md). All routes are under `/api`. See the contract for bodies and error codes.
 
 | Route | Use case |
 | --- | --- |

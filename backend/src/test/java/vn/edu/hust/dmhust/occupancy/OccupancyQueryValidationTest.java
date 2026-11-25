@@ -82,16 +82,16 @@ class OccupancyQueryValidationTest {
 
   @Test
   @Tag("AC-S1-F05-001-01")
-  void nonCanonicalOrUnknownRoomStatusIsRejectedWithValidationFailed() throws Exception {
+  void invalidOrUnknownRoomStatusIsRejectedWithValidationFailed() throws Exception {
     MockMvc mvc = mvc();
-    for (String invalid : List.of("", "Available", "UnderMaintenance", "BOGUS")) {
+    for (String invalid : List.of("", "AVAILABLE", "UNDER_MAINTENANCE", "BOGUS")) {
       mvc.perform(get("/api/occupancy").param("roomStatus", invalid))
           .andExpect(status().isBadRequest())
           .andExpect(jsonPath("$.error.code").value("VALIDATION_FAILED"))
           .andExpect(jsonPath("$.error.details[0].field").value("roomStatus"))
           .andExpect(jsonPath("$.error.details[0].code").value("INVALID_VALUE"));
     }
-    for (String valid : List.of("AVAILABLE", "UNDER_MAINTENANCE", "INACTIVE")) {
+    for (String valid : List.of("Available", "UnderMaintenance", "Inactive")) {
       mvc.perform(get("/api/occupancy").param("roomStatus", valid))
           .andExpect(status().isOk())
           .andExpect(jsonPath("$.data.source").value("UNAVAILABLE"));
