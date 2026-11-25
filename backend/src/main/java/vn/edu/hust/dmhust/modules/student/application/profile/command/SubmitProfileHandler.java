@@ -5,7 +5,6 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -21,6 +20,7 @@ import vn.edu.hust.dmhust.modules.student.domain.ProfileFieldRules;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileInput;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileRow;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileStatus;
+import vn.edu.hust.dmhust.modules.student.domain.repository.write.ProfileAlreadyExistsException;
 import vn.edu.hust.dmhust.modules.student.domain.repository.write.StudentProfileWriteRepository;
 
 /**
@@ -81,11 +81,8 @@ public class SubmitProfileHandler {
       try {
         ProfileRow row = transaction.execute(status -> submitOnce(id, input));
         return ProfileResult.of(row, directory.emailsOf(List.of(id)).get(id));
-      } catch (DataIntegrityViolationException e) {
-        if (ProfileErrors.violates(e, StudentProfileWriteRepository.STUDENT_ID_INDEX)) {
-          throw ProfileErrors.studentIdTaken();
-        }
-        if (attempt == 0 && ProfileErrors.violates(e, StudentProfileWriteRepository.PRIMARY_KEY)) {
+      } catch (ProfileAlreadyExistsException e) {
+        if (attempt == 0) {
           continue; // a parallel first submission created the row: edit it instead
         }
         throw e;

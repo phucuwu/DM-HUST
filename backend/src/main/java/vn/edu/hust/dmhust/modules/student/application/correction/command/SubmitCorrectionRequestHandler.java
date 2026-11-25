@@ -6,7 +6,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.stereotype.Service;
@@ -85,14 +84,7 @@ public class SubmitCorrectionRequestHandler {
     }
     UUID own = account.accountId();
     UUID id = UUID.randomUUID();
-    try {
-      transaction.executeWithoutResult(status -> store(own, id, checked));
-    } catch (DataIntegrityViolationException e) {
-      if (CorrectionErrors.violates(e, CorrectionRequestWriteRepository.OPEN_INDEX)) {
-        throw CorrectionErrors.alreadyOpen();
-      }
-      throw e;
-    }
+    transaction.executeWithoutResult(status -> store(own, id, checked));
     return CorrectionRequestResult.own(readRequests.find(id).orElseThrow());
   }
 
@@ -132,15 +124,6 @@ public class SubmitCorrectionRequestHandler {
     public static DomainException stateConflict() {
       return DomainException.conflict(
           "CORRECTION_REQUEST_STATE_CONFLICT", "The correction request was already decided.");
-    }
-
-    public static boolean violates(Throwable failure, String constraint) {
-      for (Throwable t = failure; t != null; t = t.getCause()) {
-        if (t.getMessage() != null && t.getMessage().contains("\"" + constraint + "\"")) {
-          return true;
-        }
-      }
-      return false;
     }
   }
 }
