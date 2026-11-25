@@ -314,7 +314,7 @@ with the old cookie would revoke the whole session. (ERD1 §11.1 "Refresh"; AC-S
 | OPEN-F06-2 | `trace.py` does not read frontend tests (Principle X). | G8 NOT TESTED |
 | OPEN-F06-3 | The profile form, review queue, correction-request list and student search page are later features; until then the profile-status page has no actions and the staff blocks have no links or search box. | AC-S1-F06-002-07, 004-04, 004-06, 004-07 |
 | OPEN-F06-4 | Closed 2026-11-24 by FE-03: staff home blocks use existing operations. | — |
-| OPEN-F06-5 | `occupancy-api.yaml` has no `x-status: AGREED`, which Principle X requires before the client calls it. Needs the backend and frontend leads to mark it agreed. | AC-S1-F06-004-08 `blocked` |
+| OPEN-F06-5 | Closed 2026-11-25: `occupancy-api.yaml` is `AGREED` (PR #19). Was: no `x-status: AGREED`, which Principle X requires before the client calls it. Needs the backend and frontend leads to mark it agreed. | AC-S1-F06-004-08 `blocked` |
 | OPEN-F06-6 | FE-05: whether to support English is open until backend and frontend check the effort. | FR-003 |
 | OPEN-F06-7 | BA role split (`Sprint_2_Role_Responsibilities_Decision.md`, 2026-11-24) moves profile approval to Accommodation Staff; the identity contract and backend still allow only the Housing Manager. The client follows the contract (user decision 2026-11-24) and keeps the reviewer role in one constant (`PROFILE_REVIEWER`); AC-S1-F07-005-01 and AC-S1-F06-004-06 change with the backend reconciliation. | AC-S1-F07-005-01, AC-S1-F06-004-06 |
 

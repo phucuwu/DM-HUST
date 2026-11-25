@@ -4,8 +4,8 @@
 
 **Created**: 2026-11-24
 
-**Status**: Pending backend dependencies. No US or AC is written yet: they cannot be written without
-an agreed read contract (Constitution Principle X). `S1-F09` is not in
+**Status**: Dependencies delivered 2026-11-25 (PR #19, `backend/docs/reviews/sprint1/18-fe-housing-read-delivery.md`).
+US and AC are not written yet; they follow the now `AGREED` contracts and go to the PO. `S1-F09` is not in
 `docs/traceability/registry.json`.
 
 **Input**: WBS 1.08 on the frontend: Housing Manager manages buildings, room types and rooms;
@@ -36,7 +36,17 @@ Field names follow the `Building`, `RoomType` and `Room` schemas already agreed 
 `specs/004-housing/contracts/housing-api.md`. The new operations need the same agreement as D-2:
 the backend proposes them, the frontend lead confirms them.
 
-## Planned scope once unblocked
+## Delivered contract notes
+
+- Lists sort only by `id` (`sort=id,asc` or `sort=id,desc`); default order is `id` ascending.
+- Housing statuses are upper case (`ACTIVE`, `INACTIVE`; rooms `AVAILABLE`, `UNDER_MAINTENANCE`,
+  `INACTIVE`), while the occupancy `roomStatus` uses `Available`, `UnderMaintenance`, `Inactive`.
+- `monthlyRent` is absent without `CURRENT_RENT_READ` (`MAINTENANCE_STAFF`), and
+  `rentEffectiveFrom` is then `null`.
+- Dashboard `roomId` is always `null` with `SYNTHETIC_DEV_ONLY`; link to a room only when it is set.
+- GET needs no CSRF; 400 for an invalid UUID, status, floor or page.
+
+## Planned scope
 
 - Housing Manager: buildings (create, edit, deactivate, reactivate, delete when it never had a
   room), room types (create, edit name and description, revise capacity, deactivate, reactivate),

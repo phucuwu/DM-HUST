@@ -4,7 +4,8 @@
 changes no spec, contract or registry entry. The backend owns the change through the S1-F04 or
 S1-F05 spec and contract, with owner approval (Constitution Principle IX, X).
 
-**Status:** Open. Tick each item when its contract is `AGREED` and the code is on `main`.
+**Status:** Delivered for DEP-F09-1 to 4 on 2026-11-25 by PR #19 (commit `db593ef`), recorded in
+`18-fe-housing-read-delivery.md`. The two "không gấp" items stay open.
 
 **Why:** The frontend has delivered S1-F06, S1-F07 and S1-F08. WBS 1.08 (buildings, room types,
 rooms, occupancy dashboard) needs reads that do not exist yet:
@@ -24,17 +25,17 @@ Ghi vào contract với `x-status: AGREED`; trưởng nhóm FE xác nhận tên 
 theo schema `Building`, `RoomType`, `Room` đã có trong `housing-api.md`. Mọi list dùng envelope
 phân trang chung (`items`, `page`, `size`, `totalElements`, `totalPages`).
 
-- [ ] **DEP-F09-1** `GET /api/buildings` (lọc `status`) và `GET /api/buildings/{buildingId}`.
+- [x] **DEP-F09-1** `GET /api/buildings` (lọc `status`) và `GET /api/buildings/{buildingId}`.
   Trả `id`, `code`, `address`, `floorCount`, `status`, `version`. Grant
   `BUILDING_ROOM_DIRECTORY_READ`.
-- [ ] **DEP-F09-2** `GET /api/room-types` (lọc `status`) và `GET /api/room-types/{roomTypeId}`.
+- [x] **DEP-F09-2** `GET /api/room-types` (lọc `status`) và `GET /api/room-types/{roomTypeId}`.
   Trả `id`, `name`, `description`, `status`, `bedCapacity`, `monthlyRent`, `rentEffectiveFrom`,
   `capacityVersion`, `version`. Grant `ROOM_TYPE_DETAILS_READ`; `monthlyRent` chỉ trả cho role có
   `CURRENT_RENT_READ`.
-- [ ] **DEP-F09-3** `GET /api/rooms` (lọc `buildingId`, `floor`, `status`) và
+- [x] **DEP-F09-3** `GET /api/rooms` (lọc `buildingId`, `floor`, `status`) và
   `GET /api/rooms/{roomId}`. Trả các trường của schema `Room`, có `id` và `version`. Grant
   `BUILDING_ROOM_DIRECTORY_READ`.
-- [ ] **DEP-F09-4** Thêm `x-status: AGREED` cho
+- [x] **DEP-F09-4** Thêm `x-status: AGREED` cho
   `specs/005-occupancy-read-access/contracts/occupancy-api.yaml`; chốt danh sách giá trị của
   `roomStatus`; cho biết có thêm `roomId` vào từng room của dashboard không. Đang chặn
   AC-S1-F06-004-08 (OPEN-F06-5).
@@ -49,6 +50,11 @@ phân trang chung (`items`, `page`, `size`, `totalElements`, `totalPages`).
   (S1-F06 T032).
 
 ## Khi xong
+
+Đã giao: PR #19, `db593ef`; contract ở `specs/004-housing/contracts/housing-api.md` mục
+"Directory reads" và `occupancy-api.yaml` (`x-status: AGREED`, `roomId` nullable, luôn `null` với
+`SYNTHETIC_DEV_ONLY`).
+
 
 Backend ghi vào đây commit hoặc PR đã đưa từng mục lên `main`. Frontend sẽ viết US và AC cho
 S1-F09, gửi PO duyệt rồi code.
