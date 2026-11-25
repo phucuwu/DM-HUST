@@ -19,7 +19,7 @@ import vn.edu.hust.dmhust.modules.identity.contract.*;
 import vn.edu.hust.dmhust.modules.occupancy.api.OccupancyController;
 import vn.edu.hust.dmhust.modules.occupancy.application.*;
 import vn.edu.hust.dmhust.modules.occupancy.application.dashboard.query.ReadDashboardHandler;
-import vn.edu.hust.dmhust.modules.occupancy.domain.repository.read.*;
+import vn.edu.hust.dmhust.modules.occupancy.application.port.read.*;
 import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
 import vn.edu.hust.dmhust.platform.web.GlobalExceptionHandler;
 
@@ -45,13 +45,9 @@ class DashboardDenialIT {
           .setAuthentication(new TestingAuthenticationToken(ACCOUNT, null, "SIGNED_IN"));
     }
     Clock clock = Clock.systemUTC();
-    var read =
-        new ReadDashboardHandler(
-            new DashboardAccess(new RolePermissions(identity), identity),
-            source,
-            clock,
-            new BusinessCalendar(clock));
-    return MockMvcBuilders.standaloneSetup(new OccupancyController(read))
+    var access = new DashboardAccess(new RolePermissions(identity), identity);
+    var read = new ReadDashboardHandler(access, source, clock, new BusinessCalendar(clock));
+    return MockMvcBuilders.standaloneSetup(new OccupancyController(read, access))
         .setControllerAdvice(new GlobalExceptionHandler())
         .build();
   }
@@ -77,6 +73,13 @@ class DashboardDenialIT {
           .andExpect(jsonPath("$.error.code").value("FORBIDDEN"))
           .andExpect(jsonPath("$.data").doesNotExist());
     }
+  }
+
+  @Test
+  void deniedCallerReceives403BeforeQueryValidation() throws Exception {
+    dashboard(Set.of(RoleCode.FINANCE_STAFF), Optional.empty())
+        .perform(get("/api/occupancy").param("roomStatus", "BAD").param("building", " "))
+        .andExpect(status().isForbidden());
   }
 
   private static class ListOfDenied {

@@ -6,13 +6,14 @@ import java.util.Set;
 import java.util.UUID;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
 import vn.edu.hust.dmhust.modules.identity.contract.IdentityQueries;
 import vn.edu.hust.dmhust.modules.student.application.ProfileAudit;
 import vn.edu.hust.dmhust.modules.student.application.error.ProfileErrors;
+import vn.edu.hust.dmhust.modules.student.application.port.read.StudentProfileReadRepository;
 import vn.edu.hust.dmhust.modules.student.contract.CurrentRoomProvider;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileRow;
-import vn.edu.hust.dmhust.modules.student.domain.repository.read.StudentProfileReadRepository;
 import vn.edu.hust.dmhust.platform.audit.AuditQuery;
 import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
 
@@ -61,6 +62,7 @@ public class StudentHomeHandler {
   }
 
   // TRACE: US-S1-F03-006 AC-S1-F03-006-01 AC-S1-F03-006-02 BR-AUTH-04
+  @Transactional(readOnly = true)
   public Home home() {
     CurrentAccount account = identity.current().orElseThrow(ProfileErrors::notSignedIn);
     if (!account.isStudent()) {

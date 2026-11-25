@@ -13869,8 +13869,8 @@
     },
     {
       "id": "CODE-S1-F02-083",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/persistence/entity/StudentEntity.java",
-      "symbol": "StudentEntity#StudentEntity",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/persistence/StudentStatements.java",
+      "symbol": "StudentStatements#insertPending",
       "ac_ids": [
         "AC-S1-F02-013-03"
       ],
@@ -14613,8 +14613,8 @@
     },
     {
       "id": "CODE-S1-F04-061",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/infrastructure/security/SpringSecurityHousingActor.java",
-      "symbol": "SpringSecurityHousingActor#requireHousingManager",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/HousingActor.java",
+      "symbol": "HousingActor#require",
       "ac_ids": [
         "AC-S1-F04-006-07"
       ],
@@ -18672,8 +18672,8 @@
     },
     {
       "id": "TC-S1-F04-006-09",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/security/SpringSecurityHousingActorTest.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.security.SpringSecurityHousingActorTest",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/application/HousingActorTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.application.HousingActorTest",
       "method": "aHousingManagerPassesAndIsIdentifiedByTheAccountId",
       "ac_ids": [
         "AC-S1-F04-006-07"
@@ -18682,8 +18682,8 @@
     },
     {
       "id": "TC-S1-F04-006-10",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/security/SpringSecurityHousingActorTest.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.security.SpringSecurityHousingActorTest",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/application/HousingActorTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.application.HousingActorTest",
       "method": "aHousingManagerWhoIsAlsoAdministratorPasses",
       "ac_ids": [
         "AC-S1-F04-006-07"
@@ -18692,8 +18692,8 @@
     },
     {
       "id": "TC-S1-F04-006-11",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/security/SpringSecurityHousingActorTest.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.security.SpringSecurityHousingActorTest",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/application/HousingActorTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.application.HousingActorTest",
       "method": "everyOtherRoleIsRefused",
       "ac_ids": [
         "AC-S1-F04-006-07"
@@ -18702,8 +18702,8 @@
     },
     {
       "id": "TC-S1-F04-006-12",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/security/SpringSecurityHousingActorTest.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.security.SpringSecurityHousingActorTest",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/application/HousingActorTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.application.HousingActorTest",
       "method": "anAnonymousOrMissingCallerIsRefused",
       "ac_ids": [
         "AC-S1-F04-006-07"
@@ -18712,9 +18712,9 @@
     },
     {
       "id": "TC-S1-F04-006-13",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/security/SpringSecurityHousingActorTest.java",
-      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.security.SpringSecurityHousingActorTest",
-      "method": "aRoleWithoutAnAccountIdAsNameIsRefused",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/application/HousingActorTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.application.HousingActorTest",
+      "method": "aRoleWithoutAnAccountIdIsRefused",
       "ac_ids": [
         "AC-S1-F04-006-07"
       ],

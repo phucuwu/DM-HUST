@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.security.core.context.SecurityContextHolder;
 import vn.edu.hust.dmhust.modules.identity.contract.RoleCode;
 import vn.edu.hust.dmhust.modules.occupancy.application.*;
-import vn.edu.hust.dmhust.modules.occupancy.domain.repository.read.*;
+import vn.edu.hust.dmhust.modules.occupancy.application.port.read.*;
 
 class StaffReadScopeIT {
   @AfterEach
@@ -35,7 +35,7 @@ class StaffReadScopeIT {
             return campus
                 ? List.of(
                     new RoomFacts(
-                        "B", 1, "101", "Available", "Single", "Active", 1, true, true, List.of()))
+                        "B", 1, "101", "AVAILABLE", "Single", "ACTIVE", 1, true, true, List.of()))
                 : List.of();
           };
       var roles =

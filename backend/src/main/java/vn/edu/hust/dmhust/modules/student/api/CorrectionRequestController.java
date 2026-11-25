@@ -18,6 +18,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import vn.edu.hust.dmhust.modules.student.application.authorization.RequireOperation;
+import vn.edu.hust.dmhust.modules.student.application.authorization.RequireStudent;
 import vn.edu.hust.dmhust.modules.student.application.correction.command.DecideCorrectionRequestHandler;
 import vn.edu.hust.dmhust.modules.student.application.correction.command.SubmitCorrectionRequestHandler;
 import vn.edu.hust.dmhust.modules.student.application.correction.query.ListCorrectionRequestsHandler;
@@ -38,7 +40,7 @@ public class CorrectionRequestController {
   @Schema(
       name = "CorrectionRequestInput",
       additionalProperties = Schema.AdditionalPropertiesValue.FALSE)
-  public static final class CorrectionRequestInput extends StrictBody {
+  public static final class CorrectionRequestInput {
     @JsonProperty
     @Schema(
         description = "Proposed values, by field name",
@@ -54,7 +56,7 @@ public class CorrectionRequestController {
   @Schema(
       name = "CorrectionRejection",
       additionalProperties = Schema.AdditionalPropertiesValue.FALSE)
-  public static final class CorrectionRejection extends StrictBody {
+  public static final class CorrectionRejection {
     @JsonProperty
     @Schema(minLength = 1, maxLength = 500, requiredMode = Schema.RequiredMode.REQUIRED)
     private String reason;
@@ -87,15 +89,13 @@ public class CorrectionRequestController {
   @io.swagger.v3.oas.annotations.responses.ApiResponse(
       responseCode = "409",
       description = "CORRECTION_REQUEST_ALREADY_OPEN")
+  @RequireStudent
   @PostMapping("/api/me/student-profile/correction-requests")
   // TRACE: US-S1-F03-008 AC-S1-F03-008-01 AC-S1-F03-008-02 AC-S1-F03-008-03
   public ResponseEntity<ApiResponse<CorrectionRequestView>> submit(
       @RequestBody CorrectionRequestInput input) {
     Map<String, Object> changes =
         input.changes == null ? new LinkedHashMap<>() : new LinkedHashMap<>(input.changes);
-    if (!input.unknownFieldNames().isEmpty()) {
-      input.rejectUnknownFields();
-    }
     return ResponseEntity.status(HttpStatus.CREATED)
         .body(ApiResponse.ok(CorrectionRequestView.from(submit.submit(changes, input.reason))));
   }
@@ -105,6 +105,7 @@ public class CorrectionRequestController {
   @io.swagger.v3.oas.annotations.responses.ApiResponse(
       responseCode = "200",
       description = "Own requests only, newest first")
+  @RequireStudent
   @GetMapping("/api/me/student-profile/correction-requests")
   // TRACE: US-S1-F03-008 AC-S1-F03-008-09 BR-AUTH-04
   public ApiResponse<PageResponse<CorrectionRequestView>> own(
@@ -122,17 +123,17 @@ public class CorrectionRequestController {
   @io.swagger.v3.oas.annotations.responses.ApiResponse(
       responseCode = "403",
       description = "FORBIDDEN (any role but System Administrator)")
+  @RequireOperation(vn.edu.hust.dmhust.modules.identity.contract.Operation.CORRECTION_REQUEST_LIST)
   @GetMapping("/api/admin/correction-requests")
   // TRACE: US-S1-F03-008 AC-S1-F03-008-05
   public ApiResponse<PageResponse<CorrectionRequestView>> open(
       @RequestParam(name = "status", required = false) String status, PageQuery page) {
-    PageResponse<CorrectionRequestView> result =
-        PageResponse.of(list.open(page.page(), page.size()).map(CorrectionRequestView::from));
     if (!"OPEN".equals(status)) {
       throw new InvalidRequestException(
           List.of(new ApiError.FieldError("status", "NOT_ALLOWED", "Must be OPEN.")));
     }
-    return ApiResponse.ok(result);
+    return ApiResponse.ok(
+        PageResponse.of(list.open(page.page(), page.size()).map(CorrectionRequestView::from)));
   }
 
   /** Operation {@code approveCorrectionRequest}. */
@@ -149,6 +150,8 @@ public class CorrectionRequestController {
   @io.swagger.v3.oas.annotations.responses.ApiResponse(
       responseCode = "409",
       description = "CORRECTION_REQUEST_STATE_CONFLICT, or a correction failure (nothing applied)")
+  @RequireOperation(
+      vn.edu.hust.dmhust.modules.identity.contract.Operation.CORRECTION_REQUEST_DECIDE)
   @PostMapping("/api/admin/correction-requests/{requestId}/approve")
   // TRACE: US-S1-F03-008 AC-S1-F03-008-06 AC-S1-F03-008-07 AC-S1-F03-008-10
   public ApiResponse<CorrectionRequestView> approve(@PathVariable UUID requestId) {
@@ -172,11 +175,12 @@ public class CorrectionRequestController {
   @io.swagger.v3.oas.annotations.responses.ApiResponse(
       responseCode = "409",
       description = "CORRECTION_REQUEST_STATE_CONFLICT")
+  @RequireOperation(
+      vn.edu.hust.dmhust.modules.identity.contract.Operation.CORRECTION_REQUEST_DECIDE)
   @PostMapping("/api/admin/correction-requests/{requestId}/reject")
   // TRACE: US-S1-F03-008 AC-S1-F03-008-08 AC-S1-F03-008-10
   public ApiResponse<CorrectionRequestView> reject(
       @PathVariable UUID requestId, @RequestBody CorrectionRejection body) {
-    body.rejectUnknownFields();
     return ApiResponse.ok(CorrectionRequestView.from(decide.reject(requestId, body.reason)));
   }
 }

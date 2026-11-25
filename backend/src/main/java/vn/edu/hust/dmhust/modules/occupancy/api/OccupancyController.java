@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import vn.edu.hust.dmhust.modules.occupancy.application.DashboardAccess;
 import vn.edu.hust.dmhust.modules.occupancy.application.dashboard.query.ReadDashboardHandler;
 import vn.edu.hust.dmhust.platform.web.ApiResponse;
 
@@ -11,9 +12,11 @@ import vn.edu.hust.dmhust.platform.web.ApiResponse;
 @RequestMapping("/api/occupancy")
 public class OccupancyController {
   private final ReadDashboardHandler dashboard;
+  private final DashboardAccess access;
 
-  public OccupancyController(ReadDashboardHandler dashboard) {
+  public OccupancyController(ReadDashboardHandler dashboard, DashboardAccess access) {
     this.dashboard = dashboard;
+    this.access = access;
   }
 
   @io.swagger.v3.oas.annotations.responses.ApiResponse(
@@ -32,18 +35,16 @@ public class OccupancyController {
   @io.swagger.v3.oas.annotations.responses.ApiResponse(
       responseCode = "403",
       description = "Dashboard operation required")
-  public ResponseEntity<ApiResponse<ReadDashboardHandler.Report>> snapshot(
+  public ResponseEntity<ApiResponse<OccupancyReportResponse>> snapshot(
       @RequestParam(required = false) String building,
       @RequestParam(required = false) String roomStatus) {
-    if (roomStatus != null
-        && !java.util.Set.of("Available", "UnderMaintenance", "Inactive").contains(roomStatus)) {
-      throw new vn.edu.hust.dmhust.platform.web.InvalidRequestException(
-          java.util.List.of(
-              new vn.edu.hust.dmhust.platform.web.ApiError.FieldError(
-                  "roomStatus", "NOT_ALLOWED", "Use Available, UnderMaintenance or Inactive.")));
-    }
+    access.current();
+    String validBuilding = OccupancyQueryValidator.validateBuilding(building);
+    String validRoomStatus = OccupancyQueryValidator.validateRoomStatus(roomStatus);
     return ResponseEntity.ok()
         .cacheControl(CacheControl.noStore())
-        .body(ApiResponse.ok(dashboard.read(building, roomStatus)));
+        .body(
+            ApiResponse.ok(
+                OccupancyReportResponse.from(dashboard.read(validBuilding, validRoomStatus))));
   }
 }

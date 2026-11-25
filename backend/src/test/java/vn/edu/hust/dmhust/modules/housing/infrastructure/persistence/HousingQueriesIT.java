@@ -93,13 +93,13 @@ class HousingQueriesIT extends PostgresIT {
     UUID room = fixtures.room(building, "10", first, TODAY.minusMonths(1));
     fixtures.room(building, "9", first, TODAY);
 
-    vn.edu.hust.dmhust.modules.housing.domain.repository.read.HousingReadRepository.RoomTypeAt at =
+    vn.edu.hust.dmhust.modules.housing.application.port.read.HousingReadRepository.RoomTypeAt at =
         queries.roomTypeAt(room, TODAY).orElseThrow();
     assertThat(at.bedCapacity()).as("the association's version, not the latest").isEqualTo(2);
     assertThat(at.monthlyRent()).as("rent effective today").isEqualTo(800_000);
     assertThat(queries.roomTypeAt(room, TODAY.minusMonths(1)).orElseThrow().monthlyRent())
         .isEqualTo(700_000);
-    assertThat(queries.typeFigures(first.id(), TODAY).capacityVersion()).isEqualTo(2);
+    assertThat(queries.typeFigures(first.id(), TODAY).orElseThrow().capacityVersion()).isEqualTo(2);
     assertThat(types.latestCapacityVersion(first.id()).orElseThrow().getId()).isEqualTo(v2);
     assertThat(queries.highestUsedFloor(building)).as("integers: 10 > 9").isEqualTo(10);
     assertThat(queries.highestUsedFloor(fixtures.building(3))).isZero();

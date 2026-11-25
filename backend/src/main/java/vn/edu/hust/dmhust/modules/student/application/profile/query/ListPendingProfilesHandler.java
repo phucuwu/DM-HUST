@@ -8,10 +8,10 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import vn.edu.hust.dmhust.modules.identity.contract.AccountDirectory;
+import vn.edu.hust.dmhust.modules.student.application.port.read.StudentProfileReadRepository;
 import vn.edu.hust.dmhust.modules.student.application.profile.command.ReviewProfileHandler;
 import vn.edu.hust.dmhust.modules.student.application.profile.result.ProfileResult;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileRow;
-import vn.edu.hust.dmhust.modules.student.domain.repository.read.StudentProfileReadRepository;
 
 /** The Housing Manager's review queue: PENDING profiles, oldest submission first (BQ-29b). */
 // TRACE: US-S1-F02-013 AC-S1-F02-013-07 AC-S1-F02-013-11

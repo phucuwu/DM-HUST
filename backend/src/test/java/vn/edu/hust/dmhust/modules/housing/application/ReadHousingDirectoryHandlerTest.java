@@ -9,12 +9,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.*;
 import org.springframework.security.access.AccessDeniedException;
 import vn.edu.hust.dmhust.modules.housing.application.directory.query.ReadHousingDirectoryHandler;
+import vn.edu.hust.dmhust.modules.housing.application.port.read.*;
+import vn.edu.hust.dmhust.modules.housing.application.port.read.DirectoryViews.*;
 import vn.edu.hust.dmhust.modules.housing.domain.*;
-import vn.edu.hust.dmhust.modules.housing.domain.repository.read.*;
-import vn.edu.hust.dmhust.modules.housing.domain.repository.read.DirectoryViews.*;
-import vn.edu.hust.dmhust.modules.identity.application.authorization.OperationPermissions;
+import vn.edu.hust.dmhust.modules.identity.application.authorization.RolePermissions;
 import vn.edu.hust.dmhust.modules.identity.contract.*;
-import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
 
 class ReadHousingDirectoryHandlerTest {
@@ -23,16 +22,16 @@ class ReadHousingDirectoryHandlerTest {
       new BusinessCalendar(Clock.fixed(Instant.parse("2026-11-24T18:00:00Z"), ZoneOffset.UTC));
 
   private ReadHousingDirectoryHandler handler(RoleCode role) {
-    Permissions grants =
-        new Permissions() {
-          public boolean allows(Operation operation) {
-            return OperationPermissions.of(role).contains(operation);
-          }
-
-          public void require(Operation operation) {
-            if (!allows(operation)) throw new AccessDeniedException("Denied");
-          }
-        };
+    IdentityQueries identity =
+        () ->
+            Optional.of(
+                new CurrentAccount(
+                    UUID.randomUUID(),
+                    UUID.randomUUID(),
+                    role == RoleCode.STUDENT ? Classification.STUDENT : Classification.STAFF,
+                    Set.of(role),
+                    false));
+    Permissions grants = new RolePermissions(identity);
     return new ReadHousingDirectoryHandler(repository, grants, calendar);
   }
 
@@ -85,12 +84,12 @@ class ReadHousingDirectoryHandlerTest {
   }
 
   @Test
-  void unsortedPageDefaultsToAscendingId() {
-    when(repository.buildings(null, new HousingDirectoryRepository.Window(0, 20, false)))
+  void unsortedPageUsesAscendingIdOrder() {
+    var window = new HousingDirectoryRepository.Window(0, 20, false);
+    when(repository.buildings(null, window))
         .thenReturn(new HousingDirectoryRepository.Slice<>(List.of(), 0));
-
     assertThat(handler(RoleCode.HOUSING_MANAGER).buildings(null, PageRequest.of(0, 20))).isEmpty();
-    verify(repository).buildings(null, new HousingDirectoryRepository.Window(0, 20, false));
+    verify(repository).buildings(null, window);
   }
 
   @Test
@@ -98,9 +97,10 @@ class ReadHousingDirectoryHandlerTest {
     var h = handler(RoleCode.HOUSING_MANAGER);
     var id = UUID.randomUUID();
     when(repository.building(id)).thenReturn(Optional.empty());
-    assertThatThrownBy(() -> h.building(id)).isInstanceOf(HousingRuleException.class);
+    assertThatThrownBy(() -> h.building(id))
+        .isInstanceOf(vn.edu.hust.dmhust.platform.error.DomainException.class);
     for (var floor : List.of("0", "01", "bad", "-1"))
       assertThatThrownBy(() -> h.rooms(null, floor, null, PageRequest.of(0, 20, Sort.by("id"))))
-          .isInstanceOf(HousingRuleException.class);
+          .isInstanceOf(vn.edu.hust.dmhust.platform.error.DomainException.class);
   }
 }

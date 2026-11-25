@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import vn.edu.hust.dmhust.modules.student.application.authorization.RequireOperation;
 import vn.edu.hust.dmhust.modules.student.application.profile.command.ReviewProfileHandler;
 import vn.edu.hust.dmhust.modules.student.application.profile.query.ListPendingProfilesHandler;
 import vn.edu.hust.dmhust.platform.web.ApiError;
@@ -20,6 +21,7 @@ import vn.edu.hust.dmhust.platform.web.PageResponse;
 
 /** The Housing Manager's review (contracts/identity-api.yaml, tag {@code profile-review}). */
 @RestController
+@RequireOperation(vn.edu.hust.dmhust.modules.identity.contract.Operation.STUDENT_PROFILE_REVIEW)
 @RequestMapping("/api/student-profiles")
 public class ProfileReviewController {
 
@@ -66,7 +68,6 @@ public class ProfileReviewController {
   @PostMapping("/{accountId}/approve")
   public ApiResponse<ProfileView> approve(
       @PathVariable UUID accountId, @RequestBody ApproveRequest request) {
-    request.rejectUnknownFields();
     return ApiResponse.ok(ProfileView.from(review.approve(accountId, request.version(), null)));
   }
 
@@ -88,7 +89,6 @@ public class ProfileReviewController {
   // TRACE: US-S1-F02-013 AC-S1-F02-013-06 AC-S1-F02-013-07 AC-S1-F02-013-09
   public ApiResponse<ProfileView> reject(
       @PathVariable UUID accountId, @RequestBody ReviewRequest request) {
-    request.rejectUnknownFields();
     return ApiResponse.ok(
         ProfileView.from(review.reject(accountId, request.version(), request.reason())));
   }

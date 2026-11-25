@@ -5,12 +5,12 @@ import java.util.Map;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Component;
 import vn.edu.hust.dmhust.modules.housing.domain.HousingError;
-import vn.edu.hust.dmhust.modules.housing.domain.HousingRuleException;
 
 /**
  * Turns a unique violation that passed a use case's pre-check, because two requests ran at once,
- * into the 409 the pre-check would have given (research R6). The platform would otherwise answer
- * 500. Any other integrity violation is a bug and is returned unchanged.
+ * into the 409 {@link vn.edu.hust.dmhust.platform.error.DomainException} the pre-check would have
+ * given (research R6). The platform would otherwise answer 500. Any other integrity violation is a
+ * bug and is returned unchanged.
  */
 @Component
 public class HousingConstraintTranslator {
@@ -33,7 +33,7 @@ public class HousingConstraintTranslator {
     }
     for (Map.Entry<String, HousingError> known : UNIQUE.entrySet()) {
       if (names(violation, known.getKey())) {
-        return new HousingRuleException(known.getValue());
+        return known.getValue().exception();
       }
     }
     return violation;

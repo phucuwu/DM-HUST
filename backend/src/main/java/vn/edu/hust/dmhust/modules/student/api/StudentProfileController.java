@@ -6,12 +6,14 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import vn.edu.hust.dmhust.modules.student.application.authorization.RequireStudent;
 import vn.edu.hust.dmhust.modules.student.application.profile.command.SubmitProfileHandler;
 import vn.edu.hust.dmhust.modules.student.application.profile.query.OwnProfileHandler;
 import vn.edu.hust.dmhust.platform.web.ApiResponse;
 
 /** The student's own profile (contracts/identity-api.yaml, tag {@code me}). */
 @RestController
+@RequireStudent
 @RequestMapping("/api/me/student-profile")
 public class StudentProfileController {
 

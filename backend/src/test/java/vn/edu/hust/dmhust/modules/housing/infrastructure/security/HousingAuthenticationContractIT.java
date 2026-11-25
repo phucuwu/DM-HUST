@@ -23,8 +23,8 @@ import vn.edu.hust.dmhust.support.TestSessions;
 /**
  * T071, dependency DEP-1 (analysis H1; agreed in 08-approval-record A-3): through the real S1-F02
  * sign-in, a Housing Manager may create a building and an Accommodation Staff member may not. This
- * proves that S1-F02 supplies the roles as {@code ROLE_<code>} authorities and the account id as
- * the principal name, which {@link SpringSecurityHousingActor} relies on.
+ * proves that identity supplies the operation permissions and account id consumed by {@code
+ * HousingActor} through its published contracts.
  */
 @AutoConfigureMockMvc
 class HousingAuthenticationContractIT extends PostgresIT {

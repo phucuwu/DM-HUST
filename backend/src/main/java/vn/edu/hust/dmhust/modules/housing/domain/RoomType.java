@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import vn.edu.hust.dmhust.platform.error.DomainException;
 
 /**
  * A room type (Room v0.4 §2; BR-RT-*). Its identity, name and description are editable; its
@@ -53,7 +54,7 @@ public final class RoomType {
         new CapacityVersion(
             capacityVersionId, id, 1, Building.positive("bedCapacity", bedCapacity));
     if (monthlyRent == null || monthlyRent <= 0) {
-      throw HousingRuleException.invalid("monthlyRent", "Must be a positive whole number of VND.");
+      throw HousingError.invalid("monthlyRent", "Must be a positive whole number of VND.");
     }
     RentPrice rent = new RentPrice(rentId, id, monthlyRent, Objects.requireNonNull(today));
     return new Created(type, capacity, rent);
@@ -82,7 +83,7 @@ public final class RoomType {
    * The next capacity version, or empty when the capacity is unchanged (a no-op).
    *
    * @param referenced whether a room's current association, or any pending one, uses this type
-   * @throws HousingRuleException {@code ROOM_TYPE_IN_USE} when {@code referenced}
+   * @throws DomainException {@code ROOM_TYPE_IN_USE} when {@code referenced}
    */
   public Optional<CapacityVersion> reviseCapacity(
       CapacityVersion latest, Integer bedCapacity, boolean referenced, UUID newVersionId) {
@@ -91,7 +92,7 @@ public final class RoomType {
       return Optional.empty();
     }
     if (referenced) {
-      throw new HousingRuleException(HousingError.ROOM_TYPE_IN_USE);
+      throw HousingError.ROOM_TYPE_IN_USE.exception();
     }
     return Optional.of(new CapacityVersion(newVersionId, id, latest.versionNumber() + 1, capacity));
   }
@@ -101,14 +102,14 @@ public final class RoomType {
    *
    * @param pendingIncoming whether a future association targets this type
    * @return false for a no-op (already INACTIVE)
-   * @throws HousingRuleException {@code ROOM_TYPE_HAS_PENDING_REASSIGNMENT} (BR-RT-23)
+   * @throws DomainException {@code ROOM_TYPE_HAS_PENDING_REASSIGNMENT} (BR-RT-23)
    */
   public boolean deactivate(boolean pendingIncoming) {
     if (status == RecordStatus.INACTIVE) {
       return false;
     }
     if (pendingIncoming) {
-      throw new HousingRuleException(HousingError.ROOM_TYPE_HAS_PENDING_REASSIGNMENT);
+      throw HousingError.ROOM_TYPE_HAS_PENDING_REASSIGNMENT.exception();
     }
     status = RecordStatus.INACTIVE;
     return true;
@@ -126,7 +127,7 @@ public final class RoomType {
   /** New rooms need an ACTIVE type (BR-RT-34). */
   public void requireActive() {
     if (status != RecordStatus.ACTIVE) {
-      throw new HousingRuleException(HousingError.ROOM_TYPE_INACTIVE);
+      throw HousingError.ROOM_TYPE_INACTIVE.exception();
     }
   }
 

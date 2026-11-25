@@ -6,12 +6,13 @@ import java.sql.SQLException;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataIntegrityViolationException;
 import vn.edu.hust.dmhust.modules.housing.domain.HousingError;
-import vn.edu.hust.dmhust.modules.housing.domain.HousingRuleException;
+import vn.edu.hust.dmhust.platform.error.DomainException;
+import vn.edu.hust.dmhust.platform.error.ErrorKind;
 
 /**
  * T022: a unique violation that passed the use case's pre-check (two requests at once) is a 409
- * with the module code, not the platform's 500 (research R6). Any other violation is a bug and
- * stays as it is.
+ * {@link DomainException} with the module code, not the platform's 500 (research R6). Any other
+ * violation is a bug and stays as it is.
  */
 class HousingConstraintTranslatorTest {
 
@@ -28,16 +29,25 @@ class HousingConstraintTranslatorTest {
   void theThreeUniqueConstraintsBecomeTheirConflictCodes() {
     assertThat(translator.translate(violation("uq_building_code_active")))
         .isInstanceOfSatisfying(
-            HousingRuleException.class,
-            c -> assertThat(c.error()).isEqualTo(HousingError.BUILDING_CODE_TAKEN));
+            DomainException.class,
+            c -> {
+              assertThat(c.kind()).isEqualTo(ErrorKind.CONFLICT);
+              assertThat(c.code()).isEqualTo(HousingError.BUILDING_CODE_TAKEN.name());
+            });
     assertThat(translator.translate(violation("uq_room_type_name")))
         .isInstanceOfSatisfying(
-            HousingRuleException.class,
-            c -> assertThat(c.error()).isEqualTo(HousingError.ROOM_TYPE_NAME_TAKEN));
+            DomainException.class,
+            c -> {
+              assertThat(c.kind()).isEqualTo(ErrorKind.CONFLICT);
+              assertThat(c.code()).isEqualTo(HousingError.ROOM_TYPE_NAME_TAKEN.name());
+            });
     assertThat(translator.translate(violation("uq_room_building_number")))
         .isInstanceOfSatisfying(
-            HousingRuleException.class,
-            c -> assertThat(c.error()).isEqualTo(HousingError.ROOM_NUMBER_TAKEN));
+            DomainException.class,
+            c -> {
+              assertThat(c.kind()).isEqualTo(ErrorKind.CONFLICT);
+              assertThat(c.code()).isEqualTo(HousingError.ROOM_NUMBER_TAKEN.name());
+            });
   }
 
   @Test

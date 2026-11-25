@@ -18,7 +18,7 @@ class OccupancyBoundaryTest {
   private final Instant boundary = lastDay.plusDays(1).atStartOfDay(zone).toInstant();
 
   private Counts count(Instant at, List<Stay> stays) {
-    return Occupancy.count(at, zone, 2, "Available", "Active", true, true, stays);
+    return Occupancy.count(at, zone, 2, "AVAILABLE", "ACTIVE", true, true, stays);
   }
 
   @Test
@@ -56,19 +56,19 @@ class OccupancyBoundaryTest {
   @Tag("BR-RM-40")
   @Tag("BR-RM-56")
   void unknownFactsPropagateOnlyToDependentMeasures() {
-    assertThat(Occupancy.count(boundary, zone, 2, "Available", "Active", false, true, List.of()))
+    assertThat(Occupancy.count(boundary, zone, 2, "AVAILABLE", "ACTIVE", false, true, List.of()))
         .isEqualTo(new Counts(2, null, 0, null, null));
-    assertThat(Occupancy.count(boundary, zone, 2, "Available", "Active", true, false, List.of()))
+    assertThat(Occupancy.count(boundary, zone, 2, "AVAILABLE", "ACTIVE", true, false, List.of()))
         .isEqualTo(new Counts(2, 0, null, 2, true));
-    assertThat(Occupancy.count(boundary, zone, null, "Available", "Active", true, true, List.of()))
+    assertThat(Occupancy.count(boundary, zone, null, "AVAILABLE", "ACTIVE", true, true, List.of()))
         .isEqualTo(new Counts(null, 0, 0, null, null));
     assertThat(
             Occupancy.count(
-                    boundary, zone, null, "UnderMaintenance", "Active", false, false, List.of())
+                    boundary, zone, null, "UNDER_MAINTENANCE", "ACTIVE", false, false, List.of())
                 .allocatableNow())
         .isFalse();
     assertThat(
-            Occupancy.count(boundary, zone, 2, "Available", null, true, true, List.of())
+            Occupancy.count(boundary, zone, 2, "AVAILABLE", null, true, true, List.of())
                 .allocatableNow())
         .isNull();
   }

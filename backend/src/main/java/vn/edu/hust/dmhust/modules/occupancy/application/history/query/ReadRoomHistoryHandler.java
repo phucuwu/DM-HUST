@@ -6,7 +6,8 @@ import java.util.function.Function;
 import org.springframework.stereotype.Service;
 import vn.edu.hust.dmhust.modules.identity.contract.Operation;
 import vn.edu.hust.dmhust.modules.occupancy.application.DashboardAccess;
-import vn.edu.hust.dmhust.modules.occupancy.domain.repository.read.*;
+import vn.edu.hust.dmhust.modules.occupancy.application.port.read.OccupancySource;
+import vn.edu.hust.dmhust.modules.occupancy.application.port.read.RoomHistorySource;
 
 @Service
 public class ReadRoomHistoryHandler {

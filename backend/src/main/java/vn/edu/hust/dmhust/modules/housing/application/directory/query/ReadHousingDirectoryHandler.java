@@ -4,9 +4,9 @@ import java.util.UUID;
 import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.*;
+import vn.edu.hust.dmhust.modules.housing.application.port.read.*;
+import vn.edu.hust.dmhust.modules.housing.application.port.read.DirectoryViews.*;
 import vn.edu.hust.dmhust.modules.housing.domain.*;
-import vn.edu.hust.dmhust.modules.housing.domain.repository.read.*;
-import vn.edu.hust.dmhust.modules.housing.domain.repository.read.DirectoryViews.*;
 import vn.edu.hust.dmhust.modules.identity.contract.*;
 import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
 
@@ -32,9 +32,7 @@ public class ReadHousingDirectoryHandler {
 
   public BuildingView building(UUID id) {
     permissions.require(Operation.BUILDING_ROOM_DIRECTORY_READ);
-    return repository
-        .building(id)
-        .orElseThrow(() -> new HousingRuleException(HousingError.NOT_FOUND));
+    return repository.building(id).orElseThrow(HousingError.NOT_FOUND::exception);
   }
 
   public Page<RoomTypeView> roomTypes(RecordStatus status, Pageable page) {
@@ -49,9 +47,7 @@ public class ReadHousingDirectoryHandler {
   public RoomTypeView roomType(UUID id) {
     permissions.require(Operation.ROOM_TYPE_DETAILS_READ);
     return visible(
-        repository
-            .roomType(id, calendar.today())
-            .orElseThrow(() -> new HousingRuleException(HousingError.NOT_FOUND)));
+        repository.roomType(id, calendar.today()).orElseThrow(HousingError.NOT_FOUND::exception));
   }
 
   public Page<RoomView> rooms(UUID buildingId, String floor, RoomStatus status, Pageable page) {
@@ -71,9 +67,7 @@ public class ReadHousingDirectoryHandler {
   public RoomView room(UUID id) {
     permissions.require(Operation.BUILDING_ROOM_DIRECTORY_READ);
     return visible(
-        repository
-            .room(id, calendar.today())
-            .orElseThrow(() -> new HousingRuleException(HousingError.NOT_FOUND)));
+        repository.room(id, calendar.today()).orElseThrow(HousingError.NOT_FOUND::exception));
   }
 
   private HousingDirectoryRepository.Window window(Pageable p) {

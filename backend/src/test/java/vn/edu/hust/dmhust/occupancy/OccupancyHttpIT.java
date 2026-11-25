@@ -89,7 +89,8 @@ class OccupancyHttpIT {
         .andExpect(status().isBadRequest());
     mvc.perform(get("/api/occupancy").cookie(manager.cookie()).param("roomStatus", "Available"))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.data.rooms[0].roomId").value(org.hamcrest.Matchers.nullValue()));
+        .andExpect(jsonPath("$.data.rooms[0].roomId").value(org.hamcrest.Matchers.nullValue()))
+        .andExpect(jsonPath("$.data.rooms[0].roomStatus").value("Available"));
     jdbc.update("delete from occupancy_demo.staff_building where account_id=?", staff.accountId());
     mvc.perform(get("/api/occupancy").cookie(staff.cookie()))
         .andExpect(jsonPath("$.data.rooms").isEmpty());
@@ -149,7 +150,8 @@ class OccupancyHttpIT {
         .andExpect(status().isBadRequest());
     mvc.perform(get("/api/occupancy").cookie(manager.cookie()).param("roomStatus", "Available"))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.data.rooms[0].roomId").value(org.hamcrest.Matchers.nullValue()));
+        .andExpect(jsonPath("$.data.rooms[0].roomId").value(org.hamcrest.Matchers.nullValue()))
+        .andExpect(jsonPath("$.data.rooms[0].roomStatus").value("Available"));
     jdbc.update("delete from occupancy_demo.staff_building where account_id=?", staff.accountId());
     mvc.perform(get(url).cookie(staff.cookie())).andExpect(jsonPath("$.data.entries").isEmpty());
   }

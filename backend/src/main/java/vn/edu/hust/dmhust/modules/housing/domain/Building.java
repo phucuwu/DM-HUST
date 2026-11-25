@@ -2,6 +2,7 @@ package vn.edu.hust.dmhust.modules.housing.domain;
 
 import java.util.Objects;
 import java.util.UUID;
+import vn.edu.hust.dmhust.platform.error.DomainException;
 
 /**
  * A dormitory building (DEC Q-08, BQ-06, BQ-12, BQ-13, BQ-18; data-model.md §3). Its code and
@@ -49,8 +50,8 @@ public final class Building {
    *
    * @param highestUsedFloor the highest floor a room of this building uses, 0 when none
    * @return what changed; empty for a no-op
-   * @throws HousingRuleException {@code FLOOR_COUNT_BELOW_USED_FLOOR} when the new floor count is
-   *     below {@code highestUsedFloor}
+   * @throws DomainException {@code FLOOR_COUNT_BELOW_USED_FLOOR} when the new floor count is below
+   *     {@code highestUsedFloor}
    */
   public Changes edit(
       String newCode, String newAddress, Integer newFloorCount, long highestUsedFloor) {
@@ -63,7 +64,7 @@ public final class Building {
     changes.put("address", address, nextAddress);
     if (changes.put("floorCount", floorCount, nextFloorCount)
         && nextFloorCount < highestUsedFloor) {
-      throw new HousingRuleException(HousingError.FLOOR_COUNT_BELOW_USED_FLOOR);
+      throw HousingError.FLOOR_COUNT_BELOW_USED_FLOOR.exception();
     }
     code = nextCode;
     address = nextAddress;
@@ -80,7 +81,7 @@ public final class Building {
       return false;
     }
     if (hasNonInactiveRoom) {
-      throw new HousingRuleException(HousingError.BUILDING_HAS_ACTIVE_ROOMS);
+      throw HousingError.BUILDING_HAS_ACTIVE_ROOMS.exception();
     }
     status = RecordStatus.INACTIVE;
     return true;
@@ -98,14 +99,14 @@ public final class Building {
   /** A building that has, or had, a room cannot be deleted (BQ-12). */
   public void requireDeletable(boolean hasAnyRoom) {
     if (hasAnyRoom) {
-      throw new HousingRuleException(HousingError.BUILDING_HAS_ROOMS);
+      throw HousingError.BUILDING_HAS_ROOMS.exception();
     }
   }
 
   /** Room creation and leaving Inactive need an ACTIVE building (BQ-18). */
   public void requireActive() {
     if (status != RecordStatus.ACTIVE) {
-      throw new HousingRuleException(HousingError.BUILDING_INACTIVE);
+      throw HousingError.BUILDING_INACTIVE.exception();
     }
   }
 
@@ -132,17 +133,17 @@ public final class Building {
   static String requiredText(String field, String value, int max) {
     String trimmed = value == null ? "" : value.strip();
     if (trimmed.isEmpty()) {
-      throw HousingRuleException.invalid(field, "Is required.");
+      throw HousingError.invalid(field, "Is required.");
     }
     if (trimmed.length() > max) {
-      throw HousingRuleException.invalid(field, "Must have at most " + max + " characters.");
+      throw HousingError.invalid(field, "Must have at most " + max + " characters.");
     }
     return trimmed;
   }
 
   static int positive(String field, Integer value) {
     if (value == null || value <= 0) {
-      throw HousingRuleException.invalid(field, "Must be a positive whole number.");
+      throw HousingError.invalid(field, "Must be a positive whole number.");
     }
     return value;
   }

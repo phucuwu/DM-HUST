@@ -28,6 +28,4 @@ public interface StudentProfileWriteRepository {
   void markHistoryViewed(UUID accountId, Instant now);
 
   void review(UUID accountId, ProfileStatus decision, UUID reviewer, String reason, Instant now);
-
-  Optional<ProfileRow> find(UUID accountId);
 }

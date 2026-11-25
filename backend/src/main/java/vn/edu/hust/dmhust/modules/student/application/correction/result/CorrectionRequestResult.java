@@ -3,7 +3,7 @@ package vn.edu.hust.dmhust.modules.student.application.correction.result;
 import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
-import vn.edu.hust.dmhust.modules.student.domain.RequestRow;
+import vn.edu.hust.dmhust.modules.student.application.port.read.RequestRow;
 
 /**
  * {@code CorrectionRequest} of contracts/student-api.yaml. The Student ID and full name are present

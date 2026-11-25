@@ -26,7 +26,7 @@ public final class HousingResponses {
     }
 
     public static BuildingView from(
-        vn.edu.hust.dmhust.modules.housing.domain.repository.read.DirectoryViews.BuildingView
+        vn.edu.hust.dmhust.modules.housing.application.port.read.DirectoryViews.BuildingView
             value) {
       return new BuildingView(
           value.id(),
@@ -70,7 +70,7 @@ public final class HousingResponses {
     }
 
     public static RoomTypeView from(
-        vn.edu.hust.dmhust.modules.housing.domain.repository.read.DirectoryViews.RoomTypeView
+        vn.edu.hust.dmhust.modules.housing.application.port.read.DirectoryViews.RoomTypeView
             value) {
       return new RoomTypeView(
           value.id(),
@@ -99,8 +99,8 @@ public final class HousingResponses {
       RoomStatus status,
       UUID roomTypeId,
       String roomTypeName,
-      int capacityVersion,
-      int bedCapacity,
+      Integer capacityVersion,
+      Integer bedCapacity,
       @com.fasterxml.jackson.annotation.JsonInclude(
               com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
           Long monthlyRent,
@@ -123,7 +123,7 @@ public final class HousingResponses {
     }
 
     public static RoomView from(
-        vn.edu.hust.dmhust.modules.housing.domain.repository.read.DirectoryViews.RoomView value) {
+        vn.edu.hust.dmhust.modules.housing.application.port.read.DirectoryViews.RoomView value) {
       return new RoomView(
           value.id(),
           value.buildingId(),

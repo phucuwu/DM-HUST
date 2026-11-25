@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.util.Set;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
+import vn.edu.hust.dmhust.modules.student.application.authorization.RequireStudent;
 import vn.edu.hust.dmhust.modules.student.application.history.query.ReadOwnHistoryHandler;
 import vn.edu.hust.dmhust.platform.web.ApiResponse;
 import vn.edu.hust.dmhust.platform.web.PageQuery;
@@ -17,6 +18,7 @@ import vn.edu.hust.dmhust.platform.web.PageResponse;
  * 11-approval-record.md R-1). Only {@code page} and {@code size} are accepted.
  */
 @RestController
+@RequireStudent
 public class StudentHistoryController {
 
   private final ReadOwnHistoryHandler history;

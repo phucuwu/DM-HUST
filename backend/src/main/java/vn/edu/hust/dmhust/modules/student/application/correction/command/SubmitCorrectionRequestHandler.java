@@ -17,15 +17,14 @@ import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
 import vn.edu.hust.dmhust.modules.identity.contract.IdentityQueries;
 import vn.edu.hust.dmhust.modules.student.application.ProfileAudit;
 import vn.edu.hust.dmhust.modules.student.application.correction.result.CorrectionRequestResult;
-import vn.edu.hust.dmhust.modules.student.application.error.ConflictException;
-import vn.edu.hust.dmhust.modules.student.application.error.InvalidRequestException;
-import vn.edu.hust.dmhust.modules.student.application.error.StudentForbiddenException;
-import vn.edu.hust.dmhust.modules.student.application.error.ValidationError;
+import vn.edu.hust.dmhust.modules.student.application.port.read.CorrectionRequestReadRepository;
 import vn.edu.hust.dmhust.modules.student.domain.CorrectionRequestRules;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileRow;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileStatus;
 import vn.edu.hust.dmhust.modules.student.domain.repository.write.CorrectionRequestWriteRepository;
 import vn.edu.hust.dmhust.modules.student.domain.repository.write.StudentProfileWriteRepository;
+import vn.edu.hust.dmhust.platform.error.DomainException;
+import vn.edu.hust.dmhust.platform.error.ValidationError;
 
 /**
  * An approved student asks for a correction (US-S1-F03-008; DEC Ã‚Â§4.11 P-1). The request is
@@ -43,6 +42,7 @@ public class SubmitCorrectionRequestHandler {
   private final AccountDirectory accounts;
   private final StudentProfileWriteRepository students;
   private final CorrectionRequestWriteRepository requests;
+  private final CorrectionRequestReadRepository readRequests;
   private final ProfileAudit audit;
   private final TransactionTemplate transaction;
   private final Clock clock;
@@ -52,6 +52,7 @@ public class SubmitCorrectionRequestHandler {
       AccountDirectory accounts,
       StudentProfileWriteRepository students,
       CorrectionRequestWriteRepository requests,
+      CorrectionRequestReadRepository readRequests,
       ProfileAudit audit,
       PlatformTransactionManager transactions,
       Clock clock) {
@@ -59,6 +60,7 @@ public class SubmitCorrectionRequestHandler {
     this.accounts = accounts;
     this.students = students;
     this.requests = requests;
+    this.readRequests = readRequests;
     this.audit = audit;
     this.transaction = new TransactionTemplate(transactions);
     this.clock = clock;
@@ -76,7 +78,7 @@ public class SubmitCorrectionRequestHandler {
     }
     CorrectionRequestRules.Checked checked = CorrectionRequestRules.check(changes, reason);
     if (!checked.valid()) {
-      throw new InvalidRequestException(
+      throw DomainException.validation(
           checked.violations().stream()
               .map(v -> new ValidationError(v.field(), v.code(), v.message()))
               .toList());
@@ -91,7 +93,7 @@ public class SubmitCorrectionRequestHandler {
       }
       throw e;
     }
-    return CorrectionRequestResult.own(requests.find(id).orElseThrow());
+    return CorrectionRequestResult.own(readRequests.find(id).orElseThrow());
   }
 
   private void store(UUID own, UUID id, CorrectionRequestRules.Checked checked) {
@@ -117,18 +119,18 @@ public class SubmitCorrectionRequestHandler {
   public static final class CorrectionErrors {
     private CorrectionErrors() {}
 
-    public static StudentForbiddenException profileNotApproved() {
-      return new StudentForbiddenException(
+    public static DomainException profileNotApproved() {
+      return DomainException.forbidden(
           "PROFILE_NOT_APPROVED", "The student profile is not approved yet.");
     }
 
-    public static ConflictException alreadyOpen() {
-      return new ConflictException(
+    public static DomainException alreadyOpen() {
+      return DomainException.conflict(
           "CORRECTION_REQUEST_ALREADY_OPEN", "A correction request is already open.");
     }
 
-    public static ConflictException stateConflict() {
-      return new ConflictException(
+    public static DomainException stateConflict() {
+      return DomainException.conflict(
           "CORRECTION_REQUEST_STATE_CONFLICT", "The correction request was already decided.");
     }
 

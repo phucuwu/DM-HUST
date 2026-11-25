@@ -16,11 +16,11 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.ResultSetExtractor;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
+import vn.edu.hust.dmhust.modules.occupancy.application.port.read.OccupancySource;
+import vn.edu.hust.dmhust.modules.occupancy.application.port.read.RoomFacts;
+import vn.edu.hust.dmhust.modules.occupancy.application.port.read.RoomHistorySource;
+import vn.edu.hust.dmhust.modules.occupancy.application.port.read.RoomHistorySource.Scope;
 import vn.edu.hust.dmhust.modules.occupancy.domain.Occupancy.Stay;
-import vn.edu.hust.dmhust.modules.occupancy.domain.repository.read.OccupancySource;
-import vn.edu.hust.dmhust.modules.occupancy.domain.repository.read.RoomFacts;
-import vn.edu.hust.dmhust.modules.occupancy.domain.repository.read.RoomHistorySource;
-import vn.edu.hust.dmhust.modules.occupancy.domain.repository.read.RoomHistorySource.Scope;
 
 /** Reads only the separately installed synthetic fixture with one PostgreSQL statement snapshot. */
 @Repository
@@ -60,6 +60,7 @@ public class SyntheticOccupancySource implements OccupancySource, RoomHistorySou
   @Override
   public List<RoomFacts> rooms(
       Instant reference, UUID accountId, boolean campus, String building, String roomStatus) {
+    String demoStatus = toDemoRoomStatus(roomStatus);
     try {
       return jdbc.query(
           QUERY,
@@ -69,8 +70,8 @@ public class SyntheticOccupancySource implements OccupancySource, RoomHistorySou
           accountId,
           building,
           building,
-          roomStatus,
-          roomStatus);
+          demoStatus,
+          demoStatus);
     } catch (DataAccessException ex) {
       throw sourceFailure(ex);
     }
@@ -187,15 +188,50 @@ public class SyntheticOccupancySource implements OccupancySource, RoomHistorySou
               building,
               floor,
               number,
-              status,
+              fromDemoRoomStatus(status),
               type,
-              typeStatus,
+              fromDemoTypeStatus(typeStatus),
               capacity,
               reservationsKnown,
               physicalKnown,
               stays));
     }
     return result;
+  }
+
+  private static String toDemoRoomStatus(String canonical) {
+    if (canonical == null) {
+      return null;
+    }
+    return switch (canonical) {
+      case "AVAILABLE" -> "Available";
+      case "UNDER_MAINTENANCE" -> "UnderMaintenance";
+      case "INACTIVE" -> "Inactive";
+      default -> canonical;
+    };
+  }
+
+  private static String fromDemoRoomStatus(String demo) {
+    if (demo == null) {
+      return null;
+    }
+    return switch (demo) {
+      case "Available" -> "AVAILABLE";
+      case "UnderMaintenance" -> "UNDER_MAINTENANCE";
+      case "Inactive" -> "INACTIVE";
+      default -> demo;
+    };
+  }
+
+  private static String fromDemoTypeStatus(String demo) {
+    if (demo == null) {
+      return null;
+    }
+    return switch (demo) {
+      case "Active" -> "ACTIVE";
+      case "Inactive" -> "INACTIVE";
+      default -> demo;
+    };
   }
 
   private static Instant instant(ResultSet rows, String column) throws SQLException {

@@ -4,7 +4,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.stereotype.Service;
 import vn.edu.hust.dmhust.modules.identity.contract.*;
-import vn.edu.hust.dmhust.modules.occupancy.domain.repository.read.RoomHistorySource.Scope;
+import vn.edu.hust.dmhust.modules.occupancy.application.port.read.RoomHistorySource.Scope;
 
 @Service
 public class DashboardAccess {

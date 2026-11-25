@@ -6,7 +6,7 @@ import vn.edu.hust.dmhust.modules.student.domain.ProfileInput;
 
 /** {@code StudentProfileInput} of contracts/identity-api.yaml. Enumerations arrive as text. */
 @Schema(name = "StudentProfileInput", additionalProperties = Schema.AdditionalPropertiesValue.FALSE)
-public final class StudentProfileRequest extends StrictBody {
+public final class StudentProfileRequest {
 
   @JsonProperty
   @Schema(minLength = 1, maxLength = 20, requiredMode = Schema.RequiredMode.REQUIRED)
@@ -41,7 +41,6 @@ public final class StudentProfileRequest extends StrictBody {
   private String gender;
 
   ProfileInput toInput() {
-    rejectUnknownFields();
     return new ProfileInput(
         studentId, fullName, phone, faculty, academicProgram, enrollmentStatus, gender);
   }

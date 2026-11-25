@@ -6,9 +6,9 @@ import org.springframework.data.domain.*;
 import org.springframework.jdbc.core.*;
 import org.springframework.jdbc.core.namedparam.*;
 import org.springframework.stereotype.Repository;
+import vn.edu.hust.dmhust.modules.housing.application.port.read.*;
+import vn.edu.hust.dmhust.modules.housing.application.port.read.DirectoryViews.*;
 import vn.edu.hust.dmhust.modules.housing.domain.*;
-import vn.edu.hust.dmhust.modules.housing.domain.repository.read.*;
-import vn.edu.hust.dmhust.modules.housing.domain.repository.read.DirectoryViews.*;
 
 @Repository
 public class HousingDirectoryQueries implements HousingDirectoryRepository {

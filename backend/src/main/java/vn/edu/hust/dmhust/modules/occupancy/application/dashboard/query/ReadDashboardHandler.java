@@ -9,8 +9,9 @@ import java.util.Map;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
 import vn.edu.hust.dmhust.modules.occupancy.application.DashboardAccess;
+import vn.edu.hust.dmhust.modules.occupancy.application.port.read.OccupancySource;
+import vn.edu.hust.dmhust.modules.occupancy.application.port.read.RoomFacts;
 import vn.edu.hust.dmhust.modules.occupancy.domain.Occupancy;
-import vn.edu.hust.dmhust.modules.occupancy.domain.repository.read.*;
 import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
 
 @Service
@@ -32,9 +33,7 @@ public class ReadDashboardHandler {
   }
 
   public record Room(
-      @com.fasterxml.jackson.annotation.JsonInclude(
-              com.fasterxml.jackson.annotation.JsonInclude.Include.ALWAYS)
-          java.util.UUID roomId,
+      java.util.UUID roomId,
       String building,
       int floor,
       String roomNumber,

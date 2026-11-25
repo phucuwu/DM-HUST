@@ -6,17 +6,20 @@ Feature S1-F04. Design: [plan.md](../../../specs/004-housing/plan.md), [research
 
 | Package | Holds |
 | --- | --- |
-| `modules.housing.domain` | `Building`, `RoomType`, `CapacityVersion`, `RentPrice`, `Room`, `Floor`, `RoomStatus` (transition table), `HousingError`. No framework types. |
-| `modules.housing.application` | `ManageBuildings`, `ManageRoomTypes`, `ManageRooms`; the `HousingActor` port; `HousingWrite` (one transaction, flush, constraint translation) |
-| `modules.housing.api` | `RoomReservationProbe`, an SPI that accommodation implements |
-| `modules.housing.infrastructure` | JPA entities and repositories with lock finders, `HousingReadQueries` (R9), `HousingConstraintTranslator` (R6), `SpringSecurityHousingActor`, controllers and request types, `HousingExceptionHandler` |
+| `modules.housing.domain` | `Building`, `RoomType`, `CapacityVersion`, `RentPrice`, `Room`, `TypeAssociation`, `Floor`, `RoomStatus` (transition table), `RecordStatus`, `Changes`, `Versioned`, `HousingError`. No framework types. |
+| `modules.housing.domain.repository.write` | Pure domain write ports: `BuildingWriteRepository`, `RoomTypeWriteRepository`, `RoomWriteRepository`, `HousingWrite` |
+| `modules.housing.application` | `ManageBuildingsHandler`, `ManageRoomTypesHandler`, `ManageRoomsHandler`, `HousingActor`, `HousingVersions`, `HousingViews`, `Outcome`, `ReadHousingDirectoryHandler` |
+| `modules.housing.application.port.read` | `HousingReadRepository` (`RoomTypeAt`, `TypeFigures` projections), `HousingDirectoryRepository`, `DirectoryViews` |
+| `modules.housing.contract` | `RoomReservationProbe`, an SPI that accommodation implements |
+| `modules.housing.api` | Controllers (`BuildingController`, `RoomTypeController`, `RoomController`, `HousingDirectoryController`), request types (`HousingRequests`, `PatchRequest`, `FieldNotEditable`), and response DTOs (`HousingResponses`) |
+| `modules.housing.infrastructure.persistence` | JPA entities in `entity/`, write adapters (`BuildingWriteAdapter`, `RoomTypeWriteAdapter`, `RoomWriteAdapter`, `HousingWriteAdapter`), Spring Data repositories, `HousingDirectoryQueries`, `HousingReadQueries` (R9), `HousingConstraintTranslator` (R6) |
 | `modules.accommodation` | `room_assignment`, read only in Sprint 1: `RoomAssignmentEntity` (`@Immutable`), `RoomAssignmentReadRepository`, `RoomReservationProbeAdapter` |
 
 Housing never depends on accommodation (ArchUnit rule `housingNeverUsesAccommodation`).
 
 ## Routes
 
-All 13 routes are mutations, Housing Manager only, under `/api`, with CSRF. See the contract for bodies and error codes.
+The 13 mutation routes require Housing Manager permission and CSRF. Building, room-type and room directory list/detail reads use the permissions and rent redaction in the [directory contract](../../../specs/004-housing/contracts/housing-api.md). All routes are under `/api`. See the contract for bodies and error codes.
 
 | Route | Use case |
 | --- | --- |
@@ -28,7 +31,7 @@ There is no read route (S1-F05), no rent route and no delete route for rooms or 
 
 ## Permission checks
 
-Every use case starts with `HousingActor.requireHousingManager()`. `SpringSecurityHousingActor` requires the authority `ROLE_HOUSING_MANAGER` and returns the principal name as the account id. This is dependency DEP-1, which S1-F02's `DmsAuthentication` meets (`HousingAuthenticationContractIT`). A refusal is an `AccessDeniedException`, which the platform answers with 403, or 401 for an anonymous caller.
+Every use case starts with `HousingActor.require(Operation)`. `HousingActor` delegates role checks to `identity.contract.Permissions` and resolves the caller's account id through `identity.contract.IdentityQueries`. This is dependency DEP-1, which S1-F02's `DmsAuthentication` meets (`HousingAuthenticationContractIT`). A refusal throws `AccessDeniedException`, which `GlobalExceptionHandler` answers with 403, or 401 for an anonymous caller. All domain and application errors use `platform.error.DomainException` and flow through `GlobalExceptionHandler`.
 
 ## Input rules
 
@@ -68,7 +71,7 @@ The G6 re-check is in [04-design-gate.md](../reviews/sprint1/04-design-gate.md).
 | Layer | Tests |
 | --- | --- |
 | Domain | `BuildingTest`, `RoomTypeTest`, `FloorTest`, `RoomStatusTransitionTest` |
-| Unit | `SpringSecurityHousingActorTest`, `HousingConstraintTranslatorTest` |
+| Unit | `HousingActorTest`, `HousingConstraintTranslatorTest`, `PatchRequestValidationTest`, `ManageRoomsHandlerTest` |
 | Schema | `BuildingSchemaIT`, `RoomTypeSchemaIT`, `RoomSchemaIT`, `RoomAssignmentSchemaIT` |
 | API | `BuildingApiIT`, `CreateRoomTypeApiIT`, `EditRoomTypeApiIT`, `ReviseCapacityApiIT`, `RoomTypeStatusApiIT`, `CreateRoomApiIT`, `UpdateRoomApiIT`, `RoomStatusApiIT` |
 | Authorization | `HousingAuthorizationIT`: every route × every other role, plus a route inventory; `HousingAuthenticationContractIT` uses the real sign-in |

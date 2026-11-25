@@ -6,12 +6,13 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
 import vn.edu.hust.dmhust.modules.identity.contract.IdentityQueries;
 import vn.edu.hust.dmhust.modules.identity.contract.Operation;
 import vn.edu.hust.dmhust.modules.identity.contract.Permissions;
 import vn.edu.hust.dmhust.modules.student.application.correction.result.CorrectionRequestResult;
-import vn.edu.hust.dmhust.modules.student.domain.repository.read.CorrectionRequestReadRepository;
+import vn.edu.hust.dmhust.modules.student.application.port.read.CorrectionRequestReadRepository;
 
 /**
  * The two lists of correction requests (US-S1-F03-008): a student's own, newest first, which never
@@ -34,6 +35,7 @@ public class ListCorrectionRequestsHandler {
   }
 
   // TRACE: US-S1-F03-008 AC-S1-F03-008-09 BR-AUTH-04
+  @Transactional(readOnly = true)
   public Page<CorrectionRequestResult> own(int page, int size) {
     CurrentAccount account = signedIn();
     if (!account.isStudent()) {
@@ -48,6 +50,7 @@ public class ListCorrectionRequestsHandler {
   }
 
   // TRACE: US-S1-F03-008 AC-S1-F03-008-05
+  @Transactional(readOnly = true)
   public Page<CorrectionRequestResult> open(int page, int size) {
     signedIn();
     permissions.require(Operation.CORRECTION_REQUEST_LIST);

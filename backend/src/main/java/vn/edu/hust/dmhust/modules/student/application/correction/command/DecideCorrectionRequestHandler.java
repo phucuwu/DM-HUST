@@ -13,14 +13,15 @@ import vn.edu.hust.dmhust.modules.identity.contract.Permissions;
 import vn.edu.hust.dmhust.modules.student.application.ProfileAudit;
 import vn.edu.hust.dmhust.modules.student.application.correction.command.SubmitCorrectionRequestHandler.CorrectionErrors;
 import vn.edu.hust.dmhust.modules.student.application.correction.result.CorrectionRequestResult;
-import vn.edu.hust.dmhust.modules.student.application.error.InvalidRequestException;
-import vn.edu.hust.dmhust.modules.student.application.error.StudentNotFoundException;
-import vn.edu.hust.dmhust.modules.student.application.error.ValidationError;
+import vn.edu.hust.dmhust.modules.student.application.port.read.CorrectionRequestReadRepository;
+import vn.edu.hust.dmhust.modules.student.application.port.read.RequestRow;
 import vn.edu.hust.dmhust.modules.student.application.profile.command.CorrectProfileHandler;
 import vn.edu.hust.dmhust.modules.student.domain.CorrectionRequestRules;
 import vn.edu.hust.dmhust.modules.student.domain.CorrectionRequestStatus;
-import vn.edu.hust.dmhust.modules.student.domain.RequestRow;
+import vn.edu.hust.dmhust.modules.student.domain.LockedCorrectionRequest;
 import vn.edu.hust.dmhust.modules.student.domain.repository.write.CorrectionRequestWriteRepository;
+import vn.edu.hust.dmhust.platform.error.DomainException;
+import vn.edu.hust.dmhust.platform.error.ValidationError;
 
 /**
  * A System Administrator approves or rejects an OPEN correction request (US-S1-F03-008; DEC Â§4.11
@@ -40,6 +41,7 @@ public class DecideCorrectionRequestHandler {
   private final IdentityQueries identity;
   private final Permissions permissions;
   private final CorrectionRequestWriteRepository requests;
+  private final CorrectionRequestReadRepository readRequests;
   private final CorrectProfileHandler correct;
   private final ProfileAudit audit;
   private final TransactionTemplate transaction;
@@ -49,6 +51,7 @@ public class DecideCorrectionRequestHandler {
       IdentityQueries identity,
       Permissions permissions,
       CorrectionRequestWriteRepository requests,
+      CorrectionRequestReadRepository readRequests,
       CorrectProfileHandler correct,
       ProfileAudit audit,
       PlatformTransactionManager transactions,
@@ -56,6 +59,7 @@ public class DecideCorrectionRequestHandler {
     this.identity = identity;
     this.permissions = permissions;
     this.requests = requests;
+    this.readRequests = readRequests;
     this.correct = correct;
     this.audit = audit;
     this.transaction = new TransactionTemplate(transactions);
@@ -65,18 +69,20 @@ public class DecideCorrectionRequestHandler {
   // TRACE: US-S1-F03-008 AC-S1-F03-008-06 AC-S1-F03-008-07 AC-S1-F03-008-10 BR-AUTH-143 BR-AUTH-146
   public CorrectionRequestResult approve(UUID requestId) {
     UUID admin = administrator();
-    RequestRow seen =
-        requests.find(requestId).orElseThrow(DecideCorrectionRequestHandler::notFound);
+    RequestRow seen = readRequests.find(requestId).orElseThrow(DomainException::notFound);
+    if (!seen.status().mayBecome(CorrectionRequestStatus.APPROVED)) {
+      throw CorrectionErrors.stateConflict();
+    }
     transaction.executeWithoutResult(status -> {
       correct.apply(admin, seen.accountId(), seen.changes(), null, requestId);
-      RequestRow locked = lockOpen(requestId);
+      LockedCorrectionRequest locked = lockOpen(requestId);
       if (!locked.changes().equals(seen.changes())) {
         throw CorrectionErrors.stateConflict(); // never happens: requests are immutable
       }
       requests.decide(requestId, CorrectionRequestStatus.APPROVED, admin, null, clock.instant());
       audit.correctionRequestDecided(admin, seen.accountId(), requestId, null);
     });
-    return CorrectionRequestResult.forAdministrator(requests.find(requestId).orElseThrow());
+    return CorrectionRequestResult.forAdministrator(readRequests.find(requestId).orElseThrow());
   }
 
   // TRACE: US-S1-F03-008 AC-S1-F03-008-08 AC-S1-F03-008-10
@@ -90,11 +96,11 @@ public class DecideCorrectionRequestHandler {
       throw invalid("TOO_LONG", "Must have at most 500 characters.");
     }
     transaction.executeWithoutResult(status -> {
-      RequestRow locked = lockOpen(requestId);
+      LockedCorrectionRequest locked = lockOpen(requestId);
       requests.decide(requestId, CorrectionRequestStatus.REJECTED, admin, trimmed, clock.instant());
       audit.correctionRequestDecided(admin, locked.accountId(), requestId, trimmed);
     });
-    return CorrectionRequestResult.forAdministrator(requests.find(requestId).orElseThrow());
+    return CorrectionRequestResult.forAdministrator(readRequests.find(requestId).orElseThrow());
   }
 
   private UUID administrator() {
@@ -106,21 +112,17 @@ public class DecideCorrectionRequestHandler {
     return account.accountId();
   }
 
-  private RequestRow lockOpen(UUID requestId) {
-    RequestRow locked =
-        requests.lock(requestId).orElseThrow(DecideCorrectionRequestHandler::notFound);
+  private LockedCorrectionRequest lockOpen(UUID requestId) {
+    LockedCorrectionRequest locked =
+        requests.lock(requestId).orElseThrow(DomainException::notFound);
     if (!locked.status().mayBecome(CorrectionRequestStatus.APPROVED)) {
       throw CorrectionErrors.stateConflict();
     }
     return locked;
   }
 
-  private static StudentNotFoundException notFound() {
-    return new StudentNotFoundException();
-  }
-
-  private static InvalidRequestException invalid(String code, String message) {
-    return new InvalidRequestException(
+  private static DomainException invalid(String code, String message) {
+    return DomainException.validation(
         java.util.List.of(new ValidationError("reason", code, message)));
   }
 }
