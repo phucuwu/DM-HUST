@@ -9,7 +9,11 @@ import vn.edu.hust.dmhust.modules.housing.domain.repository.read.DirectoryViews.
 public interface HousingDirectoryRepository {
   record Window(long offset, int size, boolean descending) {}
 
-  record Slice<T>(List<T> items, long total) {}
+  record Slice<T>(List<T> items, long total) {
+    public Slice {
+      items = List.copyOf(items);
+    }
+  }
 
   Slice<BuildingView> buildings(String status, Window page);
 

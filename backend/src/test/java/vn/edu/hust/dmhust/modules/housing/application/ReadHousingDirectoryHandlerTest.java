@@ -12,8 +12,9 @@ import vn.edu.hust.dmhust.modules.housing.application.directory.query.ReadHousin
 import vn.edu.hust.dmhust.modules.housing.domain.*;
 import vn.edu.hust.dmhust.modules.housing.domain.repository.read.*;
 import vn.edu.hust.dmhust.modules.housing.domain.repository.read.DirectoryViews.*;
+import vn.edu.hust.dmhust.modules.identity.application.authorization.OperationPermissions;
 import vn.edu.hust.dmhust.modules.identity.contract.*;
-import vn.edu.hust.dmhust.modules.identity.domain.*;
+import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
 
 class ReadHousingDirectoryHandlerTest {
@@ -81,6 +82,15 @@ class ReadHousingDirectoryHandlerTest {
                 .getFirst()
                 .monthlyRent())
         .isNull();
+  }
+
+  @Test
+  void unsortedPageDefaultsToAscendingId() {
+    when(repository.buildings(null, new HousingDirectoryRepository.Window(0, 20, false)))
+        .thenReturn(new HousingDirectoryRepository.Slice<>(List.of(), 0));
+
+    assertThat(handler(RoleCode.HOUSING_MANAGER).buildings(null, PageRequest.of(0, 20))).isEmpty();
+    verify(repository).buildings(null, new HousingDirectoryRepository.Window(0, 20, false));
   }
 
   @Test
