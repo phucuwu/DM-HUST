@@ -13504,8 +13504,8 @@
       "id": "AC-S1-F06-004-08",
       "story_id": "US-S1-F06-004",
       "kind": "positive",
-      "given_when_then": "Given an Accommodation Staff account, When the home loads, Then a block shows the building totals from `readOccupancy` (total beds, reserved, physical, free). When `source` is `SYNTHETIC_DEV_ONLY` the block is labelled \"Dữ liệu mẫu\"; when it is `UNAVAILABLE` the block says the data is not available yet. A `null` measure shows \"—\". (`specs/005-occupancy-read-access/spec.md`, dashboard slice; 14-approval-record FE-03) *Blocked by OPEN-F06-5.*",
-      "status": "blocked",
+      "given_when_then": "Given an Accommodation Staff account, When the home loads, Then a block shows the building totals from `readOccupancy` (total beds, reserved, physical, free). When `source` is `SYNTHETIC_DEV_ONLY` the block is labelled \"Dữ liệu mẫu\"; when it is `UNAVAILABLE` the block says the data is not available yet. A `null` measure shows \"—\". (`specs/005-occupancy-read-access/spec.md`, dashboard slice; 14-approval-record FE-03)",
+      "status": "ready",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint1/14-approval-record.md FE-08 (\"A\", relayed 2026-11-24)",
@@ -13515,9 +13515,6 @@
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
           "locator": "| Q-15 |"
         }
-      ],
-      "blocked_by": [
-        "OPEN-F06-5"
       ]
     },
     {

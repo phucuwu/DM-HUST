@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { request } from '../../api/client'
-import type { Page, StudentHome } from '../../api/types'
+import type { OccupancySnapshot, Page, StudentHome } from '../../api/types'
 
 export function useStudentHome() {
   return useQuery({ queryKey: ['me', 'home'], queryFn: () => request<StudentHome>('/api/me/home') })
@@ -24,4 +24,9 @@ export function useOpenCorrectionCount(enabled: boolean) {
     select: (page) => page.totalElements,
     enabled,
   })
+}
+
+// readOccupancy (occupancy-api.yaml, AGREED 2026-11-25). Building totals only (AC-S1-F06-004-08).
+export function useOccupancy() {
+  return useQuery({ queryKey: ['occupancy'], queryFn: () => request<OccupancySnapshot>('/api/occupancy') })
 }

@@ -69,9 +69,20 @@ export interface OccupancyBuilding extends OccupancyMeasures {
   building: string
 }
 
+export interface OccupancyRoom extends OccupancyBuilding {
+  roomId: string | null
+  floor: number
+  roomNumber: string
+  roomStatus: 'Available' | 'UnderMaintenance' | 'Inactive'
+  roomType: string | null
+  typeStatus: string | null
+  allocatableNow: boolean | null
+}
+
 export interface OccupancySnapshot {
   reference: string
   source: 'SYNTHETIC_DEV_ONLY' | 'UNAVAILABLE'
+  rooms: OccupancyRoom[]
   buildings: OccupancyBuilding[]
 }
 

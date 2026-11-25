@@ -131,6 +131,17 @@ export const text = {
     pendingProfiles: 'Hồ sơ sinh viên chờ duyệt',
     openCorrections: 'Yêu cầu sửa hồ sơ chờ xử lý',
     countLoadFailed: 'Không tải được số liệu.',
+    occupancy: {
+      title: 'Tình hình chỗ ở các tòa được giao',
+      sample: 'Dữ liệu mẫu',
+      unavailable: 'Chưa có dữ liệu chỗ ở.',
+      noBuildings: 'Bạn chưa được giao tòa nào.',
+      building: 'Tòa',
+      totalBeds: 'Tổng chỗ',
+      reserved: 'Đã đặt',
+      physical: 'Đang ở',
+      freeCapacity: 'Còn trống',
+    },
   },
 }
 

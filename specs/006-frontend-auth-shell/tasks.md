@@ -58,7 +58,7 @@ AC ID (Principle X). `[P]` = different files, no open dependency.
 - [x] T025 [P] Tests AC-S1-F06-004-01 and 004-02 in frontend/src/shared/ui/AppShell.test.tsx
 - [x] T026 [P] Tests AC-S1-F06-004-03 and 004-05 in frontend/src/features/home/StudentHomePage.test.tsx; AC-S1-F06-004-04, 004-06, 004-07, 004-08 in frontend/src/features/home/StaffHomePage.test.tsx
 - [x] T027 `useStudentHome` in frontend/src/features/home/api.ts and StudentHomePage.tsx
-- [x] T028 StaffHomePage with the role blocks (pending profiles, open correction requests, occupancy totals) in frontend/src/features/home/StaffHomePage.tsx and its hooks in frontend/src/features/home/api.ts; the occupancy block waits on OPEN-F06-5
+- [x] T028 StaffHomePage with the role blocks (pending profiles, open correction requests, occupancy totals) in frontend/src/features/home/StaffHomePage.tsx and its hooks in frontend/src/features/home/api.ts; occupancy block added 2026-11-25 after OPEN-F06-5 closed
 
 ## Phase 7: US-S1-F06-005 Sign out and expiry (P3)
 

@@ -6,6 +6,7 @@ import { Link } from 'react-router'
 import { PROFILE_REVIEWER, paths } from '../auth/permissions'
 import { useCurrentUser } from '../auth/useAuth'
 import { useOpenCorrectionCount, usePendingProfileCount } from './api'
+import { OccupancyBlock } from './OccupancyBlock'
 
 function CountBlock({ icon: Icon, label, query, to }: { icon: LucideIcon; label: string; query: UseQueryResult<number>; to: string }) {
   return (
@@ -39,8 +40,7 @@ function CountBlock({ icon: Icon, label, query, to }: { icon: LucideIcon; label:
   )
 }
 
-// Greeting, roles and one block per role (AC-S1-F06-004-04, 004-06, 004-07).
-// The Accommodation Staff occupancy block (004-08) waits on OPEN-F06-5.
+// Greeting, roles and one block per role (AC-S1-F06-004-04, 004-06, 004-07, 004-08).
 export function StaffHomePage() {
   const user = useCurrentUser()
   const isReviewer = user.roles.includes(PROFILE_REVIEWER)
@@ -51,6 +51,7 @@ export function StaffHomePage() {
   const blocks = user.roles.flatMap((role) => {
     if (role === PROFILE_REVIEWER) return [<CountBlock key={role} icon={ClipboardCheck} label={text.home.pendingProfiles} query={pending} to={paths.review} />]
     if (role === 'SYSTEM_ADMINISTRATOR') return [<CountBlock key={role} icon={FilePen} label={text.home.openCorrections} query={corrections} to={paths.corrections} />]
+    if (role === 'ACCOMMODATION_STAFF') return [<OccupancyBlock key={role} />]
     return []
   })
 

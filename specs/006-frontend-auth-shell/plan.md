@@ -36,7 +36,7 @@ from the team's earlier prototype (DMHUST_FE); its Google sign-in and room card 
 | G1 | PASS (existing inventory). |
 | G2, G6 | N/A. |
 | G3 | PASS. `trace.py validate --strict` passes with S1-F06 (2026-11-24). |
-| G4 | PASS. 29 ACs `ready`, AC-S1-F06-004-08 `blocked` (14-approval-record FE-08). |
+| G4 | PASS. 30 ACs `ready` (14-approval-record FE-08); AC-S1-F06-004-08 unblocked 2026-11-25. |
 | G5 | This plan, `tasks.md`, `checklists/requirements.md`; [analysis.md](./analysis.md). |
 | G7 | `npm ci`, lint, build, `test:ci` in `frontend-ci`. |
 | G8 | NOT TESTED (OPEN-F06-2). |

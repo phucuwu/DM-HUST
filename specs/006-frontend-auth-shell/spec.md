@@ -5,7 +5,8 @@
 **Created**: 2026-11-23
 
 **Status**: Approved 2026-11-24 (`backend/docs/reviews/sprint1/14-approval-record.md` FE-08).
-29 ACs are `ready`; AC-S1-F06-004-08 is `blocked` by OPEN-F06-5.
+All 30 ACs are `ready`; AC-S1-F06-004-08 was `blocked` by OPEN-F06-5 until
+2026-11-25, when `occupancy-api.yaml` became `AGREED` (PR #19).
 
 **Input**: "Start the Sprint 1 frontend: register, sign in, sign out, change password, session
 expiry and the role-based home, using the agreed identity API."
@@ -18,7 +19,7 @@ expiry and the role-based home, using the agreed identity API."
   - `specs/003-student-accounts/contracts/student-api.yaml`, operations `getStudentHome` and
     `listCorrectionRequests` (count only)
   - `specs/005-occupancy-read-access/contracts/occupancy-api.yaml`, operation `readOccupancy`
-    (building totals only), once it is marked AGREED (OPEN-F06-5)
+    (building totals only), `AGREED` since 2026-11-25
 - Access: `backend/docs/ba/access-control-matrix.md`; DEC §4.2.
 
 This feature adds no business rule. Each story names the backend story whose behavior it shows;
@@ -228,7 +229,7 @@ links to the request list once that page exists. No other role makes this call.
 building totals from `readOccupancy` (total beds, reserved, physical, free). When `source` is
 `SYNTHETIC_DEV_ONLY` the block is labelled "Dữ liệu mẫu"; when it is `UNAVAILABLE` the block says
 the data is not available yet. A `null` measure shows "—". (`specs/005-occupancy-read-access/spec.md`,
-dashboard slice; 14-approval-record FE-03) *Blocked by OPEN-F06-5.*
+dashboard slice; 14-approval-record FE-03)
 
 ### US-S1-F06-005 Sign out and session expiry (P3)
 
