@@ -4,8 +4,10 @@ name: backend-ci
 
 on:
   pull_request:
-  push:
-    branches: [main, develop]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -114,7 +116,6 @@ jobs:
           echo "Integration verification failed because Docker is unavailable, as required."
 
   image-smoke:
-    needs: verify
     runs-on: ubuntu-latest
     steps:
       - name: Check out

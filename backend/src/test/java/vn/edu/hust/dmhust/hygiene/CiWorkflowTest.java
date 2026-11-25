@@ -40,14 +40,14 @@ class CiWorkflowTest {
   @Test
   @Tag("AC-S1-F01-001-02")
   @SuppressWarnings("unchecked")
-  void runsOnPullRequestsAndProtectedBranches() throws Exception {
+  void runsOnPullRequestsWithConcurrencyCancellation() throws Exception {
     Map<String, Object> wf = workflow();
     // YAML 1.1 reads the key "on" as boolean true.
     Map<String, Object> triggers =
         (Map<String, Object>) (wf.containsKey("on") ? wf.get("on") : wf.get(true));
-    assertThat(triggers).containsKey("pull_request");
-    Map<String, Object> push = (Map<String, Object>) triggers.get("push");
-    assertThat((List<String>) push.get("branches")).contains("main", "develop");
+    assertThat(triggers).containsKey("pull_request").doesNotContainKey("push");
+    Map<String, Object> concurrency = (Map<String, Object>) wf.get("concurrency");
+    assertThat(concurrency).isNotNull().containsEntry("cancel-in-progress", true);
   }
 
   @Test
@@ -132,10 +132,10 @@ class CiWorkflowTest {
 
   @Test
   @Tag("AC-S1-F01-010-01")
-  void imageSmokeJobBuildsAndChecksTheImageAfterVerify() throws Exception {
+  void imageSmokeJobBuildsAndChecksTheImageInParallel() throws Exception {
     Map<String, Object> job = job("image-smoke");
     assertThat(job).as("job image-smoke").isNotNull();
-    assertThat(String.valueOf(job.get("needs"))).contains("verify");
+    assertThat(job.get("needs")).isNull();
     String runs =
         String.join(
             "\n", steps("image-smoke").stream().map(s -> String.valueOf(s.get("run"))).toList());

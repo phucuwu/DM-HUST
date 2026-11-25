@@ -74,7 +74,7 @@ A backend developer clones the clean repository and gets one command that builds
 
 ##### AC-S1-F01-001-02 (positive · TECHNICAL)
 
-**Given** a pull request, or a push to `main` (or to `develop` once that branch exists), **When** CI runs, **Then** the `verify` job runs and reports pass or fail. A skipped check is reported as skipped, never as passed.
+**Given** a pull request, **When** CI runs, **Then** the `verify` job runs and reports pass or fail. A newer run for the same pull request cancels the superseded run. Skipped and cancelled checks retain their respective statuses.
 
 ##### AC-S1-F01-001-03 (negative · TECHNICAL)
 
@@ -417,7 +417,7 @@ This evidence is stored separately from JUnit results.
 **Build and CI**
 
 - **FR-001**: The repository MUST build and run all tests from a clean checkout with one documented command. Prerequisites: JDK 21 and Docker. *(AC-S1-F01-001-01)*
-- **FR-002**: CI MUST run the full verification on every pull request and on pushes to protected branches. It MUST fail on any failing, erroring or missing test. *(AC-S1-F01-001-02, AC-S1-F01-001-04, AC-S1-F01-001-05)*
+- **FR-002**: CI MUST run the full verification on every pull request and cancel superseded runs for that pull request. It MUST fail on any failing, erroring or missing test. *(AC-S1-F01-001-02, AC-S1-F01-001-04, AC-S1-F01-001-05)*
 - **FR-003**: CI MUST package the service and keep the JUnit XML reports, together with the commit SHA, as run artifacts. *(AC-S1-F01-001-06)*
 
 **Migrations**
@@ -482,7 +482,7 @@ No business entity (account, student, building, room) is created by this feature
   - GitHub Actions.
 
   Naming them in ACs makes the ACs executable. It is not a new product decision.
-- **CI branches**: pull requests, plus pushes to `main`. `develop` is included once it exists; it does not exist on the remote today. Making `verify` a required check is a repository setting that the owner applies (`development.md` §Git and review).
+- **CI trigger**: pull requests. Making `verify` a required check is a repository setting that the owner applies (`development.md` §Git and review).
 - **Platform stories US-S1-F01-004 to US-S1-F01-006** stay in this feature, as assigned in the candidate baseline 00C. Their IDs are immutable. They are platform mechanisms and contain no business behavior.
 - **Test-only fixtures** (endpoints, entities and audited operations) exist only in test sources. They are the evidence for conventions before any business module exists.
 - **Profiles**: `default` behaves as production-like, with documentation denied. `local` is for development on localhost (BQ-14). `shared-dev` follows `deployment.technical.md`, but is not deployed in Sprint 1.
