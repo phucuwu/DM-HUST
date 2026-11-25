@@ -3,9 +3,6 @@ package vn.edu.hust.dmhust.modules.identity.infrastructure.web;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -18,10 +15,13 @@ import java.util.TreeSet;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.yaml.snakeyaml.Yaml;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 import vn.edu.hust.dmhust.modules.identity.application.error.IdentityErrorCode;
 import vn.edu.hust.dmhust.support.PostgresIT;
 
@@ -55,8 +55,8 @@ class ContractConformanceIT extends PostgresIT {
     Path occupancy =
         Path.of("..", "specs", "005-occupancy-read-access", "contracts", "occupancy-api.yaml");
     JsonNode dashboard = json.valueToTree(new Yaml().load(Files.readString(occupancy)));
-    ((com.fasterxml.jackson.databind.node.ObjectNode) contract.get("paths"))
-        .setAll((com.fasterxml.jackson.databind.node.ObjectNode) dashboard.get("paths"));
+    ((tools.jackson.databind.node.ObjectNode) contract.get("paths"))
+        .setAll((tools.jackson.databind.node.ObjectNode) dashboard.get("paths"));
     generated =
         json.readTree(
             mvc.perform(get("/v3/api-docs")).andReturn().getResponse().getContentAsString());
@@ -65,8 +65,8 @@ class ContractConformanceIT extends PostgresIT {
     ObjectNode paths = (ObjectNode) generated.get("paths");
     List<String> otherFeatures = new ArrayList<>();
     paths
-        .fieldNames()
-        .forEachRemaining(path -> {
+        .propertyNames()
+        .forEach(path -> {
           if (OTHER_FEATURE_PREFIXES.stream().anyMatch(path::startsWith)) {
             otherFeatures.add(path);
           }
@@ -74,7 +74,7 @@ class ContractConformanceIT extends PostgresIT {
     paths.remove(otherFeatures);
     // The S1-F03 operations have their own contract (StudentContractConformanceIT).
     JsonNode student = json.valueToTree(new Yaml().load(Files.readString(STUDENT_CONTRACT)));
-    student.get("paths").fieldNames().forEachRemaining(paths::remove);
+    student.get("paths").propertyNames().forEach(paths::remove);
   }
 
   private static final List<String> OTHER_FEATURE_PREFIXES =
@@ -133,7 +133,7 @@ class ContractConformanceIT extends PostgresIT {
                 .forEach(op -> {
                   if (METHODS.contains(op.getKey())) {
                     Set<String> statuses = new TreeSet<>();
-                    op.getValue().path("responses").fieldNames().forEachRemaining(statuses::add);
+                    op.getValue().path("responses").propertyNames().forEach(statuses::add);
                     codes.put(op.getKey().toUpperCase() + " " + path.getKey(), statuses);
                   }
                 }));
@@ -164,7 +164,7 @@ class ContractConformanceIT extends PostgresIT {
       return properties(doc, doc.at("/" + ref));
     }
     Set<String> names = new TreeSet<>();
-    schema.path("properties").fieldNames().forEachRemaining(names::add);
+    schema.path("properties").propertyNames().forEach(names::add);
     for (String combinator : List.of("allOf", "oneOf")) {
       schema.path(combinator).forEach(part -> names.addAll(properties(doc, part)));
     }

@@ -1,11 +1,14 @@
 package vn.edu.hust.dmhust.modules.identity.domain.repository.write;
 
-import vn.edu.hust.dmhust.modules.identity.domain.entity.AccountRoleEntity;
-import vn.edu.hust.dmhust.modules.identity.domain.repository.read.RoleReadRepository;
+import java.util.List;
+import java.util.UUID;
+import vn.edu.hust.dmhust.modules.identity.domain.AccountRole;
 
 /** Identity persistence contract; operations participate in the caller transaction. */
-public interface RoleWriteRepository extends RoleReadRepository {
-  AccountRoleEntity save(AccountRoleEntity role);
+public interface RoleWriteRepository {
+  List<AccountRole> findByAccountId(UUID accountId);
 
-  AccountRoleEntity saveAndFlush(AccountRoleEntity role);
+  AccountRole save(AccountRole role);
+
+  AccountRole saveAndFlush(AccountRole role);
 }

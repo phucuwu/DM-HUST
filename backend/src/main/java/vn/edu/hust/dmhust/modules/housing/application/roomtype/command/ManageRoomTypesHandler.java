@@ -17,9 +17,7 @@ import vn.edu.hust.dmhust.modules.housing.domain.HousingError;
 import vn.edu.hust.dmhust.modules.housing.domain.HousingRuleException;
 import vn.edu.hust.dmhust.modules.housing.domain.RecordStatus;
 import vn.edu.hust.dmhust.modules.housing.domain.RoomType;
-import vn.edu.hust.dmhust.modules.housing.domain.entity.CapacityVersionEntity;
-import vn.edu.hust.dmhust.modules.housing.domain.entity.RentPriceEntity;
-import vn.edu.hust.dmhust.modules.housing.domain.entity.RoomTypeEntity;
+import vn.edu.hust.dmhust.modules.housing.domain.Versioned;
 import vn.edu.hust.dmhust.modules.housing.domain.repository.read.HousingReadRepository;
 import vn.edu.hust.dmhust.modules.housing.domain.repository.write.HousingWrite;
 import vn.edu.hust.dmhust.modules.housing.domain.repository.write.RoomTypeWriteRepository;
@@ -93,10 +91,9 @@ public class ManageRoomTypesHandler {
         throw new HousingRuleException(HousingError.ROOM_TYPE_NAME_TAKEN);
       }
       var now = clock.instant();
-      RoomTypeEntity entity = RoomTypeEntity.created(type, by, now);
-      write.persist(entity);
-      write.persist(new CapacityVersionEntity(created.capacity(), by, now));
-      write.persist(new RentPriceEntity(created.rent(), by, now));
+      long version = write.create(type, by, now);
+      write.persist(created.capacity(), by, now);
+      write.persist(created.rent(), by, now);
       write.flush();
       Map<String, Object> values = new LinkedHashMap<>();
       values.put("name", type.name());
@@ -108,7 +105,7 @@ public class ManageRoomTypesHandler {
       values.put("rentEffectiveFrom", created.rent().effectiveFrom().toString());
       audit.record(
           AuditEntry.byUser(by, "ROOM_TYPE_CREATED", TARGET, type.id().toString(), null, values));
-      return view(entity, today);
+      return view(type, version, today);
     });
   }
 
@@ -120,19 +117,18 @@ public class ManageRoomTypesHandler {
       UUID id, Long version, String name, boolean descriptionGiven, String description) {
     UUID by = actor.requireHousingManager();
     return write.run(() -> {
-      RoomTypeEntity entity = locked(id);
-      HousingVersions.requireVersion(entity.getVersion(), version);
-      RoomType type = entity.toDomain();
+      Versioned<RoomType> stored = locked(id);
+      HousingVersions.requireVersion(stored.version(), version);
+      RoomType type = stored.value();
       Changes changes = type.edit(name, descriptionGiven, description);
       LocalDate today = calendar.today();
       if (changes.isEmpty()) {
-        return Outcome.unchanged(view(entity, today));
+        return Outcome.unchanged(view(type, stored.version(), today));
       }
       if (changes.contains("name") && queries.roomTypeNameTaken(type.name(), id)) {
         throw new HousingRuleException(HousingError.ROOM_TYPE_NAME_TAKEN);
       }
-      entity.apply(type, by, clock.instant());
-      write.flush();
+      long updatedVersion = write.update(type, by, clock.instant());
       audit.record(
           AuditEntry.byUser(
               by,
@@ -141,7 +137,7 @@ public class ManageRoomTypesHandler {
               id.toString(),
               changes.oldValues(),
               changes.newValues()));
-      return Outcome.changed(view(entity, today));
+      return Outcome.changed(view(type, updatedVersion, today));
     });
   }
 
@@ -158,19 +154,18 @@ public class ManageRoomTypesHandler {
   public Outcome<RoomTypeView> reviseCapacity(UUID id, Integer bedCapacity) {
     UUID by = actor.requireHousingManager();
     return write.run(() -> {
-      RoomTypeEntity entity = locked(id);
+      Versioned<RoomType> stored = locked(id);
+      RoomType type = stored.value();
       LocalDate today = calendar.today();
       CapacityVersion latest =
-          types.latestCapacityVersion(id).orElseThrow(IllegalStateException::new).toDomain();
+          types.latestCapacityVersion(id).orElseThrow(IllegalStateException::new);
       Optional<CapacityVersion> next =
-          entity
-              .toDomain()
-              .reviseCapacity(
-                  latest, bedCapacity, queries.typeReferenced(id, today), UUID.randomUUID());
+          type.reviseCapacity(
+              latest, bedCapacity, queries.typeReferenced(id, today), UUID.randomUUID());
       if (next.isEmpty()) {
-        return Outcome.unchanged(view(entity, today));
+        return Outcome.unchanged(view(type, stored.version(), today));
       }
-      write.persist(new CapacityVersionEntity(next.get(), by, clock.instant()));
+      write.persist(next.get(), by, clock.instant());
       write.flush();
       audit.record(
           AuditEntry.byUser(
@@ -185,7 +180,7 @@ public class ManageRoomTypesHandler {
                   next.get().versionNumber(),
                   "bedCapacity",
                   next.get().bedCapacity())));
-      return Outcome.changed(view(entity, today));
+      return Outcome.changed(view(type, stored.version(), today));
     });
   }
 
@@ -203,14 +198,15 @@ public class ManageRoomTypesHandler {
     return audited.run(
         () ->
             write.run(() -> {
-              RoomTypeEntity entity = locked(id);
-              RoomType type = entity.toDomain();
+              Versioned<RoomType> stored = locked(id);
+              RoomType type = stored.value();
+              String before = type.status().name();
               LocalDate today = calendar.today();
               if (!type.deactivate(queries.pendingIncoming(id, today))) {
-                return Outcome.unchanged(view(entity, today));
+                return Outcome.unchanged(view(type, stored.version(), today));
               }
               return Outcome.changed(
-                  statusChanged(entity, type, by, "ROOM_TYPE_DEACTIVATED", today));
+                  statusChanged(type, before, by, "ROOM_TYPE_DEACTIVATED", today));
             }),
         failure ->
             failure instanceof HousingRuleException rule
@@ -233,49 +229,48 @@ public class ManageRoomTypesHandler {
   public Outcome<RoomTypeView> reactivate(UUID id) {
     UUID by = actor.requireHousingManager();
     return write.run(() -> {
-      RoomTypeEntity entity = locked(id);
-      RoomType type = entity.toDomain();
+      Versioned<RoomType> stored = locked(id);
+      RoomType type = stored.value();
+      String before = type.status().name();
       LocalDate today = calendar.today();
       if (!type.reactivate()) {
-        return Outcome.unchanged(view(entity, today));
+        return Outcome.unchanged(view(type, stored.version(), today));
       }
-      return Outcome.changed(statusChanged(entity, type, by, "ROOM_TYPE_REACTIVATED", today));
+      return Outcome.changed(statusChanged(type, before, by, "ROOM_TYPE_REACTIVATED", today));
     });
   }
 
   private RoomTypeView statusChanged(
-      RoomTypeEntity entity, RoomType type, UUID by, String eventType, LocalDate today) {
-    String before = entity.getStatus().name();
-    entity.apply(type, by, clock.instant());
-    write.flush();
+      RoomType type, String before, UUID by, String eventType, LocalDate today) {
+    long updatedVersion = write.update(type, by, clock.instant());
     audit.record(
         AuditEntry.byUser(
             by,
             eventType,
             TARGET,
-            entity.getId().toString(),
+            type.id().toString(),
             Map.of("status", before),
             Map.of("status", type.status().name())));
-    return view(entity, today);
+    return view(type, updatedVersion, today);
   }
 
-  private RoomTypeEntity locked(UUID id) {
+  private Versioned<RoomType> locked(UUID id) {
     return types
         .findForUpdate(id)
         .orElseThrow(() -> new HousingRuleException(HousingError.NOT_FOUND));
   }
 
-  private RoomTypeView view(RoomTypeEntity entity, LocalDate today) {
-    HousingReadRepository.TypeFigures figures = queries.typeFigures(entity.getId(), today);
+  private RoomTypeView view(RoomType type, long version, LocalDate today) {
+    HousingReadRepository.TypeFigures figures = queries.typeFigures(type.id(), today);
     return new RoomTypeView(
-        entity.getId(),
-        entity.getName(),
-        entity.getDescription(),
-        entity.getStatus(),
+        type.id(),
+        type.name(),
+        type.description(),
+        type.status(),
         figures.capacityVersion(),
         figures.bedCapacity(),
         figures.monthlyRent(),
         figures.rentEffectiveFrom(),
-        entity.getVersion());
+        version);
   }
 }

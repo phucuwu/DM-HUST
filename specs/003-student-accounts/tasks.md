@@ -107,7 +107,7 @@ All paths are repository-relative. In this file, `<pkg>` stands for `backend/src
 - [X] T012 Include T009–T011 in `backend/src/main/resources/db/changelog/db.changelog-master.xml`, after the S1-F02 changesets.
 - [X] T013 Implement `<pkg>/platform/audit/AuditQuery.java`: a read-only API `forTarget(String targetType, String targetId, Set<String> eventTypes, PageQuery page)` returning immutable views of `occurredAt`, `eventType`, `oldValues`, `newValues`. It never returns `actor_account_id`; that field stays internal (research R7). Makes T005 pass.
 - [X] T014 [P] Implement `<pkg>/modules/student/domain/ProfileVisibility.java`, a pure function from (caller roles, caller-is-owner, profile state) to (visible fields, may-see-state). No Spring or JPA. Makes T006 pass.
-- [X] T015 Add the S1-F03 operations to `<pkg>/modules/identity/domain/OperationPermissions.java` (S1-F02 T078):
+- [X] T015 Add the S1-F03 operations to `<pkg>/modules/identity/application/authorization/OperationPermissions.java` (S1-F02 T078):
   - `readStudentProfile`: Housing Manager, Accommodation Staff, Finance Staff, Maintenance Staff, System Administrator;
   - `searchStudents`: same roles;
   - `correctStudentProfile`, `deactivateAccount`, `reactivateAccount`, `listCorrectionRequests`, `decideCorrectionRequest`: System Administrator only.

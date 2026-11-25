@@ -22,7 +22,7 @@ import vn.edu.hust.dmhust.modules.identity.application.error.ValidationError;
 import vn.edu.hust.dmhust.modules.identity.domain.LockoutPolicy;
 import vn.edu.hust.dmhust.modules.identity.domain.LoginEmail;
 import vn.edu.hust.dmhust.modules.identity.domain.PasswordPolicy;
-import vn.edu.hust.dmhust.modules.identity.domain.entity.UserAccountEntity;
+import vn.edu.hust.dmhust.modules.identity.domain.UserAccount;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.AccountSecurityRepository;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.AccountWriteRepository;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.SessionWriteRepository;
@@ -97,26 +97,26 @@ public class SignInHandler {
     String email = LoginEmail.trimmed(rawEmail);
     validate(email, password);
 
-    Optional<UserAccountEntity> found = accounts.findByLoginEmail(email);
+    Optional<UserAccount> found = accounts.findByLoginEmail(email);
     if (found.isEmpty()) {
       hasher.matchesDummy(password);
       throw invalidCredentials();
     }
-    UserAccountEntity account = found.get();
-    UUID accountId = account.getId();
+    UserAccount account = found.get();
+    UUID accountId = account.id();
     afterAccountRead.ifAvailable(hook -> hook.accountRead(accountId));
 
     // Stored with microsecond precision; truncating keeps comparisons with stored values exact.
     Instant now = clock.instant().truncatedTo(ChronoUnit.MICROS);
-    if (isLocked(account.getLockedUntil(), now)) {
+    if (isLocked(account.lockedUntil(), now)) {
       hasher.matchesDummy(password);
       throw invalidCredentials();
     }
-    if (!hasher.matches(password, account.getPasswordHash())) {
+    if (!hasher.matches(password, account.passwordHash())) {
       transaction.executeWithoutResult(status -> recordFailure(accountId, now));
       throw invalidCredentials();
     }
-    String verifiedHash = account.getPasswordHash();
+    String verifiedHash = account.passwordHash();
     return transaction.execute(status -> open(accountId, verifiedHash, now));
   }
 

@@ -2,7 +2,6 @@ package vn.edu.hust.dmhust.modules.student.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -12,6 +11,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mock.web.MockHttpServletResponse;
+import tools.jackson.databind.JsonNode;
 import vn.edu.hust.dmhust.modules.identity.contract.AccountLifecycle;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 import vn.edu.hust.dmhust.modules.student.StudentApiIT;
@@ -133,7 +133,7 @@ class StudentSearchIT extends StudentApiIT {
     for (RoleCode role : List.of(RoleCode.FINANCE_STAFF, RoleCode.MAINTENANCE_STAFF)) {
       JsonNode item = search("", fx.staff(role)).get("items").get(0);
       List<String> keys = new ArrayList<>();
-      item.fieldNames().forEachRemaining(keys::add);
+      item.propertyNames().forEach(keys::add);
       assertThat(keys)
           .as(role.name())
           .containsExactly("accountId", "studentId", "fullName", "email");

@@ -1,19 +1,18 @@
 package vn.edu.hust.dmhust.modules.identity.infrastructure.security;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.Set;
-import org.springframework.http.MediaType;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
-import vn.edu.hust.dmhust.modules.identity.api.IdentityHttpErrors;
+import tools.jackson.databind.ObjectMapper;
 import vn.edu.hust.dmhust.modules.identity.application.error.IdentityErrorCode;
-import vn.edu.hust.dmhust.platform.web.ApiErrorResponse;
+import vn.edu.hust.dmhust.platform.security.EnvelopeWriter;
 
 /**
  * The forced password change (DEC BQ-27c; AC-S1-F02-011-07). While an account's password is
@@ -52,11 +51,8 @@ public final class ForcedPasswordChangeFilter extends OncePerRequestFilter {
         && !ALLOWED.contains(request.getMethod() + " " + path(request))
         && !publicOperations.contains(request.getMethod() + " " + path(request))) {
       IdentityErrorCode code = IdentityErrorCode.PASSWORD_CHANGE_REQUIRED;
-      response.setStatus(IdentityHttpErrors.status(code).value());
-      response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-      response.setCharacterEncoding("UTF-8");
-      mapper.writeValue(
-          response.getOutputStream(), ApiErrorResponse.of(code.name(), code.message()));
+      EnvelopeWriter.write(
+          mapper, response, HttpStatus.FORBIDDEN.value(), code.name(), code.message());
       return;
     }
     chain.doFilter(request, response);

@@ -5,7 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.sql.SQLException;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataIntegrityViolationException;
-import vn.edu.hust.dmhust.platform.web.ConflictException;
+import vn.edu.hust.dmhust.modules.housing.domain.HousingError;
+import vn.edu.hust.dmhust.modules.housing.domain.HousingRuleException;
 
 /**
  * T022: a unique violation that passed the use case's pre-check (two requests at once) is a 409
@@ -27,13 +28,16 @@ class HousingConstraintTranslatorTest {
   void theThreeUniqueConstraintsBecomeTheirConflictCodes() {
     assertThat(translator.translate(violation("uq_building_code_active")))
         .isInstanceOfSatisfying(
-            ConflictException.class, c -> assertThat(c.code()).isEqualTo("BUILDING_CODE_TAKEN"));
+            HousingRuleException.class,
+            c -> assertThat(c.error()).isEqualTo(HousingError.BUILDING_CODE_TAKEN));
     assertThat(translator.translate(violation("uq_room_type_name")))
         .isInstanceOfSatisfying(
-            ConflictException.class, c -> assertThat(c.code()).isEqualTo("ROOM_TYPE_NAME_TAKEN"));
+            HousingRuleException.class,
+            c -> assertThat(c.error()).isEqualTo(HousingError.ROOM_TYPE_NAME_TAKEN));
     assertThat(translator.translate(violation("uq_room_building_number")))
         .isInstanceOfSatisfying(
-            ConflictException.class, c -> assertThat(c.code()).isEqualTo("ROOM_NUMBER_TAKEN"));
+            HousingRuleException.class,
+            c -> assertThat(c.error()).isEqualTo(HousingError.ROOM_NUMBER_TAKEN));
   }
 
   @Test

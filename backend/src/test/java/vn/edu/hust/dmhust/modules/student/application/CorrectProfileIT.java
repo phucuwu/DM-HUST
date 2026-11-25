@@ -2,13 +2,13 @@ package vn.edu.hust.dmhust.modules.student.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletResponse;
+import tools.jackson.databind.JsonNode;
 import vn.edu.hust.dmhust.modules.student.StudentApiIT;
 import vn.edu.hust.dmhust.support.TestSessions.Session;
 

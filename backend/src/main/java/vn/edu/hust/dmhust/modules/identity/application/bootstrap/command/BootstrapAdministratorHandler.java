@@ -12,13 +12,13 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import vn.edu.hust.dmhust.modules.identity.application.audit.IdentityAuditEvents;
 import vn.edu.hust.dmhust.modules.identity.application.auth.port.PasswordHashing;
+import vn.edu.hust.dmhust.modules.identity.domain.AccountRole;
 import vn.edu.hust.dmhust.modules.identity.domain.AccountRules;
 import vn.edu.hust.dmhust.modules.identity.domain.Classification;
 import vn.edu.hust.dmhust.modules.identity.domain.LoginEmail;
 import vn.edu.hust.dmhust.modules.identity.domain.PasswordPolicy;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
-import vn.edu.hust.dmhust.modules.identity.domain.entity.AccountRoleEntity;
-import vn.edu.hust.dmhust.modules.identity.domain.entity.UserAccountEntity;
+import vn.edu.hust.dmhust.modules.identity.domain.UserAccount;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.AccountWriteRepository;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.BootstrapRepository;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.RoleWriteRepository;
@@ -145,8 +145,8 @@ public class BootstrapAdministratorHandler {
         Classification.STAFF, List.of(RoleCode.SYSTEM_ADMINISTRATOR));
     Instant now = clock.instant();
     UUID id = UUID.randomUUID();
-    accounts.saveAndFlush(UserAccountEntity.newStaff(id, email, fullName, hash, true, now, null));
-    roles.saveAndFlush(new AccountRoleEntity(id, RoleCode.SYSTEM_ADMINISTRATOR, now, null));
+    accounts.saveAndFlush(UserAccount.newStaff(id, email, fullName, hash, true, now, null));
+    roles.saveAndFlush(new AccountRole(id, RoleCode.SYSTEM_ADMINISTRATOR, now, null));
     bootstrap.complete(KEY, id, now);
     audit.record(
         AuditEntry.withoutAccount(

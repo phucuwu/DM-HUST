@@ -17,10 +17,10 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 import vn.edu.hust.dmhust.modules.student.domain.AccentFolding;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileInput;
+import vn.edu.hust.dmhust.modules.student.domain.ProfileRow;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileStatus;
 import vn.edu.hust.dmhust.modules.student.domain.StudentSearchCriteria;
 import vn.edu.hust.dmhust.modules.student.domain.repository.read.DirectoryRow;
-import vn.edu.hust.dmhust.modules.student.domain.repository.read.ProfileRow;
 import vn.edu.hust.dmhust.modules.student.domain.repository.read.StudentDirectoryReadRepository;
 
 /**

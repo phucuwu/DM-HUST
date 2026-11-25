@@ -6,13 +6,15 @@ import java.util.UUID;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Repository;
-import vn.edu.hust.dmhust.modules.identity.domain.entity.UserAccountEntity;
+import vn.edu.hust.dmhust.modules.identity.domain.UserAccount;
+import vn.edu.hust.dmhust.modules.identity.domain.repository.read.AccountReadRepository;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.AccountWriteRepository;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.DuplicateAccountEmailException;
+import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.entity.UserAccountEntity;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.write.UserAccountJpaRepository;
 
 @Repository
-public class AccountRepositoryAdapter implements AccountWriteRepository {
+public class AccountRepositoryAdapter implements AccountReadRepository, AccountWriteRepository {
   private final UserAccountJpaRepository jpa;
 
   public AccountRepositoryAdapter(UserAccountJpaRepository jpa) {
@@ -20,29 +22,29 @@ public class AccountRepositoryAdapter implements AccountWriteRepository {
   }
 
   @Override
-  public Optional<UserAccountEntity> findById(UUID id) {
-    return jpa.findById(id);
+  public Optional<UserAccount> findById(UUID id) {
+    return jpa.findById(id).map(UserAccountEntity::toDomain);
   }
 
   @Override
-  public Optional<UserAccountEntity> findByLoginEmail(String email) {
-    return jpa.findByLoginEmail(email);
+  public Optional<UserAccount> findByLoginEmail(String email) {
+    return jpa.findByLoginEmail(email).map(UserAccountEntity::toDomain);
   }
 
   @Override
-  public List<UserAccountEntity> findAllById(Iterable<UUID> ids) {
-    return jpa.findAllById(ids);
+  public List<UserAccount> findAllById(Iterable<UUID> ids) {
+    return jpa.findAllById(ids).stream().map(UserAccountEntity::toDomain).toList();
   }
 
   @Override
-  public UserAccountEntity saveAndFlush(UserAccountEntity account) {
-    return jpa.saveAndFlush(account);
+  public UserAccount saveAndFlush(UserAccount account) {
+    return jpa.saveAndFlush(UserAccountEntity.fromDomain(account)).toDomain();
   }
 
   @Override
-  public UserAccountEntity register(UserAccountEntity account) {
+  public UserAccount register(UserAccount account) {
     try {
-      return jpa.saveAndFlush(account);
+      return jpa.saveAndFlush(UserAccountEntity.fromDomain(account)).toDomain();
     } catch (DataIntegrityViolationException e) {
       for (Throwable t = e; t != null; t = t.getCause()) {
         if (t instanceof ConstraintViolationException v

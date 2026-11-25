@@ -5,7 +5,7 @@ import java.util.Map;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Component;
 import vn.edu.hust.dmhust.modules.housing.domain.HousingError;
-import vn.edu.hust.dmhust.platform.web.ConflictException;
+import vn.edu.hust.dmhust.modules.housing.domain.HousingRuleException;
 
 /**
  * Turns a unique violation that passed a use case's pre-check, because two requests ran at once,
@@ -33,8 +33,7 @@ public class HousingConstraintTranslator {
     }
     for (Map.Entry<String, HousingError> known : UNIQUE.entrySet()) {
       if (names(violation, known.getKey())) {
-        HousingError error = known.getValue();
-        return new ConflictException(error.name(), error.message());
+        return new HousingRuleException(known.getValue());
       }
     }
     return violation;

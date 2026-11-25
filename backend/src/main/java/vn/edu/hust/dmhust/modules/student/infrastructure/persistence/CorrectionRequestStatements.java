@@ -1,8 +1,5 @@
 package vn.edu.hust.dmhust.modules.student.infrastructure.persistence;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
@@ -18,9 +15,12 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 import vn.edu.hust.dmhust.modules.student.domain.CorrectionRequestStatus;
+import vn.edu.hust.dmhust.modules.student.domain.RequestRow;
 import vn.edu.hust.dmhust.modules.student.domain.repository.read.CorrectionRequestReadRepository;
-import vn.edu.hust.dmhust.modules.student.domain.repository.read.RequestRow;
 import vn.edu.hust.dmhust.modules.student.domain.repository.write.CorrectionRequestWriteRepository;
 
 /**
@@ -153,7 +153,7 @@ public class CorrectionRequestStatements
   private String write(Map<String, String> changes) {
     try {
       return json.writeValueAsString(changes);
-    } catch (JsonProcessingException e) {
+    } catch (JacksonException e) {
       throw new IllegalStateException("Cannot write the requested changes", e);
     }
   }
@@ -161,7 +161,7 @@ public class CorrectionRequestStatements
   private Map<String, String> changes(String text) {
     try {
       return json.readValue(text, CHANGES);
-    } catch (JsonProcessingException e) {
+    } catch (JacksonException e) {
       throw new IllegalStateException("Cannot read the requested changes", e);
     }
   }

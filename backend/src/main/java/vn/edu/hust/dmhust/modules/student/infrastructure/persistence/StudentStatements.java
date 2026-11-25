@@ -16,13 +16,13 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 import vn.edu.hust.dmhust.modules.student.domain.AccentFolding;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileInput;
+import vn.edu.hust.dmhust.modules.student.domain.ProfileRow;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileStatus;
-import vn.edu.hust.dmhust.modules.student.domain.repository.read.ProfileRow;
 import vn.edu.hust.dmhust.modules.student.domain.repository.read.StudentProfileReadRepository;
 import vn.edu.hust.dmhust.modules.student.domain.repository.write.StudentProfileWriteRepository;
 
 /**
- * The {@code student} statements (ERD v1 Â§7; research B10). Every change locks or conditions on
+ * The {@code student} statements (ERD v1 Ã‚Â§7; research B10). Every change locks or conditions on
  * the row and increments {@code version}, the review token, so a review of a stale version is
  * refused.
  */

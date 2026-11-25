@@ -7,7 +7,6 @@ import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
 import vn.edu.hust.dmhust.modules.identity.contract.IdentityQueries;
 import vn.edu.hust.dmhust.modules.identity.contract.Operation;
 import vn.edu.hust.dmhust.modules.identity.contract.Permissions;
-import vn.edu.hust.dmhust.modules.identity.domain.OperationPermissions;
 
 /** {@link Permissions} from the current request's roles and {@link OperationPermissions}. */
 // TRACE: US-S1-F02-005 AC-S1-F02-005-01 AC-S1-F02-005-03

@@ -6,7 +6,6 @@ import static vn.edu.hust.dmhust.modules.student.application.CorrectionRequestIT
 import static vn.edu.hust.dmhust.modules.student.application.CorrectionRequestIT.changes;
 import static vn.edu.hust.dmhust.modules.student.application.CorrectionRequestIT.request;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -14,6 +13,7 @@ import java.util.Map;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletResponse;
+import tools.jackson.databind.JsonNode;
 import vn.edu.hust.dmhust.modules.student.StudentApiIT;
 import vn.edu.hust.dmhust.modules.student.StudentFixtures;
 import vn.edu.hust.dmhust.support.TestSessions;

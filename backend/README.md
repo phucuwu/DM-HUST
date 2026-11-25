@@ -1,6 +1,6 @@
 ﻿# Backend
 
-HUST Dormitory Management System backend: one Spring Boot 3.5 modular monolith on Java 21, with PostgreSQL and Liquibase. Architecture and rules: [`docs/architecture.md`](docs/architecture.md) and the project constitution (`.specify/memory/constitution.md`).
+HUST Dormitory Management System backend: one Spring Boot 4 modular monolith on Java 21, with PostgreSQL and Liquibase. Architecture and rules: [`docs/architecture.md`](docs/architecture.md) and the project constitution (`.specify/memory/constitution.md`).
 
 ## Prerequisites
 
@@ -49,7 +49,11 @@ The service reads its settings only from the environment or `backend/.env`. A mi
 ./mvnw verify
 ```
 
-This runs the format check (Spotless), unit tests (`*Test`) and PostgreSQL integration tests (`*IT`). A run that finds no tests fails, and so does a run where Docker is unavailable. Run `./mvnw spotless:apply` to fix formatting.
+This runs the format check (Spotless), unit tests (`*Test`), PostgreSQL integration tests (`*IT`), and static analysis (SpotBugs, configured with `backend/spotbugs-exclude.xml`). A run that finds no tests fails, and so does a run where Docker is unavailable. Run `./mvnw spotless:apply` to fix formatting.
+
+In CI (`.github/workflows/backend-ci.yml`), `verify` also validates and lints `backend/target/openapi.json` with `@redocly/cli` (`--extends=minimal`, failing if missing) and scans `backend` dependencies for fixable `HIGH`/`CRITICAL` CVEs with Trivy. The `image-smoke` job scans the built `dms-backend` container image with Trivy before running smoke checks.
+
+`OpenApiContentIT` exports the live schema during integration verification. Housing and occupancy contract tests complement the existing identity and student checks. SpotBugs baseline exclusions name the existing classes and, for mutable references, individual fields; new findings require a fix or a documented review. See the [issue 15 vulnerability review](docs/security/issue-15-vulnerability-review.md) for the Spring MVC findings addressed by the Boot 4 migration. No CVE exceptions are enabled.
 
 ## Database migrations
 

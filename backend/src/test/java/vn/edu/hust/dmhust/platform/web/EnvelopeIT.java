@@ -5,18 +5,18 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.UUID;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.RequestBuilder;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import vn.edu.hust.dmhust.support.PostgresIT;
 import vn.edu.hust.fixtures.FixtureConfig;
 import vn.edu.hust.fixtures.FixtureSecurity;
@@ -56,8 +56,7 @@ class EnvelopeIT extends PostgresIT {
 
     JsonNode page = body(get("/api/fixtures/items").with(FixtureSecurity.testUser()), 200);
     assertSuccessEnvelope(page);
-    assertThat(page.get("data").fieldNames())
-        .toIterable()
+    assertThat(page.get("data").propertyNames())
         .containsExactly("items", "page", "size", "totalElements", "totalPages");
   }
 
@@ -84,9 +83,7 @@ class EnvelopeIT extends PostgresIT {
     assertErrorEnvelope(error, "VALIDATION_FAILED");
     JsonNode details = error.get("error").get("details");
     assertThat(details).hasSize(1);
-    assertThat(details.get(0).fieldNames())
-        .toIterable()
-        .containsExactly("field", "code", "message");
+    assertThat(details.get(0).propertyNames()).containsExactly("field", "code", "message");
     assertThat(details.get(0).get("field").asText()).isEqualTo("name");
     assertThat(details.get(0).get("code").asText()).isEqualTo("NOT_BLANK");
     assertThat(details.get(0).get("message").asText()).isNotBlank();
@@ -125,17 +122,15 @@ class EnvelopeIT extends PostgresIT {
   }
 
   private static void assertSuccessEnvelope(JsonNode body) {
-    assertThat(body.fieldNames()).toIterable().containsExactly("success", "data", "message");
+    assertThat(body.propertyNames()).containsExactly("success", "data", "message");
     assertThat(body.get("success").asBoolean()).isTrue();
   }
 
   static void assertErrorEnvelope(JsonNode body, String code) {
-    assertThat(body.fieldNames()).toIterable().containsExactly("success", "data", "error");
+    assertThat(body.propertyNames()).containsExactly("success", "data", "error");
     assertThat(body.get("success").asBoolean()).isFalse();
     assertThat(body.get("data").isNull()).isTrue();
-    assertThat(body.get("error").fieldNames())
-        .toIterable()
-        .containsExactly("code", "message", "details");
+    assertThat(body.get("error").propertyNames()).containsExactly("code", "message", "details");
     assertThat(body.get("error").get("code").asText()).isEqualTo(code);
     assertThat(body.get("error").get("message").asText()).isNotBlank();
     assertThat(body.get("error").get("details").isArray()).isTrue();

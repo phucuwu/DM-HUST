@@ -3,12 +3,14 @@ package vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.adapter;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Repository;
-import vn.edu.hust.dmhust.modules.identity.domain.entity.AccountRoleEntity;
+import vn.edu.hust.dmhust.modules.identity.domain.AccountRole;
+import vn.edu.hust.dmhust.modules.identity.domain.repository.read.RoleReadRepository;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.RoleWriteRepository;
+import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.entity.AccountRoleEntity;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.write.AccountRoleJpaRepository;
 
 @Repository
-public class RoleRepositoryAdapter implements RoleWriteRepository {
+public class RoleRepositoryAdapter implements RoleReadRepository, RoleWriteRepository {
   private final AccountRoleJpaRepository jpa;
 
   public RoleRepositoryAdapter(AccountRoleJpaRepository jpa) {
@@ -16,17 +18,17 @@ public class RoleRepositoryAdapter implements RoleWriteRepository {
   }
 
   @Override
-  public List<AccountRoleEntity> findByAccountId(UUID accountId) {
-    return jpa.findByAccountId(accountId);
+  public List<AccountRole> findByAccountId(UUID accountId) {
+    return jpa.findByAccountId(accountId).stream().map(AccountRoleEntity::toDomain).toList();
   }
 
   @Override
-  public AccountRoleEntity save(AccountRoleEntity role) {
-    return jpa.save(role);
+  public AccountRole save(AccountRole role) {
+    return jpa.save(AccountRoleEntity.fromDomain(role)).toDomain();
   }
 
   @Override
-  public AccountRoleEntity saveAndFlush(AccountRoleEntity role) {
-    return jpa.saveAndFlush(role);
+  public AccountRole saveAndFlush(AccountRole role) {
+    return jpa.saveAndFlush(AccountRoleEntity.fromDomain(role)).toDomain();
   }
 }
