@@ -50,7 +50,7 @@ public class PageRequestResolver implements HandlerMethodArgumentResolver {
 
     Sortable sortable = parameter.getParameterAnnotation(Sortable.class);
     Set<String> allowed = sortable == null ? Set.of() : Set.of(sortable.value());
-    String tieBreaker = sortable == null ? "id" : sortable.tieBreaker();
+    String tieBreaker = sortable == null ? null : sortable.tieBreaker();
 
     List<Sort.Order> orders = new ArrayList<>();
     String[] sorts = request.getParameterValues("sort");
@@ -65,7 +65,9 @@ public class PageRequestResolver implements HandlerMethodArgumentResolver {
     if (!errors.isEmpty()) {
       throw new InvalidRequestException(errors);
     }
-    if (orders.stream().noneMatch(o -> o.getProperty().equals(tieBreaker))) {
+    if (tieBreaker != null
+        && !tieBreaker.isBlank()
+        && orders.stream().noneMatch(o -> o.getProperty().equals(tieBreaker))) {
       orders.add(Sort.Order.asc(tieBreaker));
     }
     return new PageQuery(page, size, Sort.by(orders));

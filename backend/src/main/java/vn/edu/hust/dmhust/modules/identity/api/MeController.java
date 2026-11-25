@@ -12,7 +12,6 @@ import vn.edu.hust.dmhust.modules.identity.api.response.MeResponse;
 import vn.edu.hust.dmhust.modules.identity.application.account.query.DescribeAccount;
 import vn.edu.hust.dmhust.modules.identity.application.auth.command.ChangePasswordHandler;
 import vn.edu.hust.dmhust.modules.identity.application.error.IdentityErrorCode;
-import vn.edu.hust.dmhust.modules.identity.application.error.IdentityException;
 import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
 import vn.edu.hust.dmhust.modules.identity.contract.IdentityQueries;
 import vn.edu.hust.dmhust.platform.web.ApiResponse;
@@ -47,7 +46,6 @@ public class MeController {
       description = "AUTH_REQUIRED")
   @PostMapping("/password")
   public ResponseEntity<Void> changePassword(@RequestBody ChangePasswordRequest request) {
-    request.rejectUnknownFields();
     changePassword.change(request.currentPassword(), request.newPassword());
     return ResponseEntity.noContent().build();
   }
@@ -64,9 +62,7 @@ public class MeController {
   @GetMapping
   public ApiResponse<MeResponse> getMe() {
     CurrentAccount account =
-        identity
-            .current()
-            .orElseThrow(() -> new IdentityException(IdentityErrorCode.AUTH_REQUIRED));
+        identity.current().orElseThrow(IdentityErrorCode.AUTH_REQUIRED::toException);
     return ApiResponse.ok(MeResponse.of(describe.describe(account.accountId())));
   }
 }

@@ -12,14 +12,13 @@ import org.springframework.transaction.support.TransactionTemplate;
 import vn.edu.hust.dmhust.modules.identity.application.audit.IdentityAuditEvents;
 import vn.edu.hust.dmhust.modules.identity.application.auth.port.PasswordHashing;
 import vn.edu.hust.dmhust.modules.identity.application.error.IdentityErrorCode;
-import vn.edu.hust.dmhust.modules.identity.application.error.IdentityException;
-import vn.edu.hust.dmhust.modules.identity.application.error.ValidationError;
 import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
 import vn.edu.hust.dmhust.modules.identity.contract.IdentityQueries;
 import vn.edu.hust.dmhust.modules.identity.domain.PasswordPolicy;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.AccountSecurityRepository;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.SessionWriteRepository;
 import vn.edu.hust.dmhust.platform.audit.AuditEntry;
+import vn.edu.hust.dmhust.platform.error.ValidationError;
 
 /**
  * A user changes their own password (DEC BQ-27b; research B11), in one transaction: lock the
@@ -69,18 +68,16 @@ public class ChangePasswordHandler {
 
   public void change(String currentPassword, String newPassword) {
     CurrentAccount account =
-        identity
-            .current()
-            .orElseThrow(() -> new IdentityException(IdentityErrorCode.AUTH_REQUIRED));
+        identity.current().orElseThrow(IdentityErrorCode.AUTH_REQUIRED::toException);
     validate(currentPassword, newPassword);
     String newHash = hasher.hash(newPassword);
     transaction.executeWithoutResult(status -> {
       String stored =
           statements
               .lockPasswordHash(account.accountId())
-              .orElseThrow(() -> new IdentityException(IdentityErrorCode.AUTH_REQUIRED));
+              .orElseThrow(IdentityErrorCode.AUTH_REQUIRED::toException);
       if (!hasher.matches(currentPassword, stored)) {
-        throw IdentityException.validation(
+        throw IdentityErrorCode.validation(
             List.of(
                 new ValidationError(
                     "currentPassword", "INCORRECT", "The current password is incorrect.")));
@@ -107,6 +104,9 @@ public class ChangePasswordHandler {
     List<ValidationError> details = new ArrayList<>();
     if (currentPassword == null || currentPassword.isEmpty()) {
       details.add(new ValidationError("currentPassword", "REQUIRED", "Is required."));
+    } else if (PasswordPolicy.length(currentPassword) > PasswordPolicy.MAX_LENGTH) {
+      // No stored password is longer (contract maxLength 64): refused before Argon2id hashing.
+      details.add(new ValidationError("currentPassword", "TOO_LONG", "Is too long."));
     }
     if (newPassword == null || newPassword.isEmpty()) {
       details.add(new ValidationError("newPassword", "REQUIRED", "Is required."));
@@ -118,7 +118,7 @@ public class ChangePasswordHandler {
       }
     }
     if (!details.isEmpty()) {
-      throw IdentityException.validation(details);
+      throw IdentityErrorCode.validation(details);
     }
   }
 }

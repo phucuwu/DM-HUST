@@ -4955,7 +4955,7 @@
       "source_refs": [
         {
           "path": "backend/docs/architecture.md",
-          "locator": "domain policies and repository contracts remain independent of frameworks."
+          "locator": "The canonical layout keeps domains framework-free"
         },
         {
           "path": "backend/docs/reviews/sprint1/05-approval-record.md",
@@ -12649,14 +12649,14 @@
       "id": "AC-S1-F05-002-01",
       "story_id": "US-S1-F05-002",
       "kind": "security",
-      "given_when_then": "Given the delegated room/building directory proposal for Housing Manager, Accommodation Staff, Finance Staff and Maintenance Staff, when a user requests the list, then a caller with an approved directory grant receives only the records in that grant’s scope. A caller without it is denied. System Administrator or Student alone receives no list. The directory stays closed pending the grant and scope decision.",
-      "status": "deferred",
+      "given_when_then": "Given the delegated room/building directory proposal for Housing Manager, Accommodation Staff, Finance Staff and Maintenance Staff, when a user requests the list, then a caller with an approved directory grant receives only the records in that grant’s scope. A caller without it is denied. System Administrator or Student alone receives no list. The owner released the directory on 2026-11-25 using the existing DEC section 4.2 grants.",
+      "status": "in_progress",
       "basis": "DECISION",
       "br_ids": [
         "BR-AUTH-04",
         "BR-AUTH-49"
       ],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint1/18-fe-housing-read-delivery.md section Owner authorization",
       "design_findings": [
         "F05-SCOPE"
       ],
@@ -12689,8 +12689,7 @@
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-49 |"
         }
-      ],
-      "reason": "User decision 5 on 2026-11-22 defers the general directory."
+      ]
     },
     {
       "id": "AC-S1-F05-002-02",
@@ -15146,7 +15145,7 @@
     },
     {
       "id": "CODE-S1-F02-029",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/domain/OperationPermissions.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/authorization/OperationPermissions.java",
       "symbol": "OperationPermissions#OperationPermissions",
       "ac_ids": [
         "AC-S1-F02-005-01",
@@ -15157,7 +15156,7 @@
     },
     {
       "id": "CODE-S1-F02-030",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/domain/OperationPermissions.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/authorization/OperationPermissions.java",
       "symbol": "OperationPermissions#OperationPermissions",
       "ac_ids": [
         "AC-S1-F02-005-05"
@@ -15168,7 +15167,7 @@
     },
     {
       "id": "CODE-S1-F02-031",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/domain/OperationPermissions.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/authorization/OperationPermissions.java",
       "symbol": "OperationPermissions#allows",
       "ac_ids": [
         "AC-S1-F02-005-04",
@@ -15228,7 +15227,7 @@
     },
     {
       "id": "CODE-S1-F02-037",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/domain/entity/AccountRoleEntity.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/entity/AccountRoleEntity.java",
       "symbol": "AccountRoleEntity#AccountRoleEntity",
       "ac_ids": [
         "AC-S1-F02-006-01",
@@ -15238,7 +15237,7 @@
     },
     {
       "id": "CODE-S1-F02-038",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/domain/entity/AccountRoleEntity.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/entity/AccountRoleEntity.java",
       "symbol": "AccountRoleEntity#AccountRoleEntity",
       "ac_ids": [
         "AC-S1-F02-006-02"
@@ -15247,7 +15246,7 @@
     },
     {
       "id": "CODE-S1-F02-039",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/domain/entity/DmsSessionEntity.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/entity/DmsSessionEntity.java",
       "symbol": "DmsSessionEntity#DmsSessionEntity",
       "ac_ids": [
         "AC-S1-F02-003-09"
@@ -15297,7 +15296,7 @@
     },
     {
       "id": "CODE-S1-F02-044",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/domain/entity/RefreshTokenEntity.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/entity/RefreshTokenEntity.java",
       "symbol": "RefreshTokenEntity#RefreshTokenEntity",
       "ac_ids": [
         "AC-S1-F02-003-05"
@@ -15306,7 +15305,7 @@
     },
     {
       "id": "CODE-S1-F02-045",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/domain/entity/SystemBootstrapEntity.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/entity/SystemBootstrapEntity.java",
       "symbol": "SystemBootstrapEntity#SystemBootstrapEntity",
       "ac_ids": [
         "AC-S1-F02-001-05"
@@ -15315,7 +15314,7 @@
     },
     {
       "id": "CODE-S1-F02-046",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/domain/entity/UserAccountEntity.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/entity/UserAccountEntity.java",
       "symbol": "UserAccountEntity#UserAccountEntity",
       "ac_ids": [
         "AC-S1-F02-006-01",
@@ -15545,8 +15544,8 @@
     },
     {
       "id": "CODE-S1-F02-070",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/error/IdentityException.java",
-      "symbol": "IdentityException#IdentityException",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/error/DomainException.java",
+      "symbol": "DomainException#DomainException",
       "ac_ids": [
         "AC-S1-F02-011-02"
       ],
@@ -15554,8 +15553,8 @@
     },
     {
       "id": "CODE-S1-F02-071",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/api/IdentityExceptionHandler.java",
-      "symbol": "IdentityExceptionHandler#identity",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/web/GlobalExceptionHandler.java",
+      "symbol": "GlobalExceptionHandler#domain",
       "ac_ids": [
         "AC-S1-F02-011-02"
       ],
@@ -15602,8 +15601,8 @@
     },
     {
       "id": "CODE-S1-F02-076",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/api/request/StrictRequest.java",
-      "symbol": "StrictRequest#unknownField",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/web/GlobalExceptionHandler.java",
+      "symbol": "GlobalExceptionHandler#handleHttpMessageNotReadable",
       "ac_ids": [
         "AC-S1-F02-010-04"
       ],
@@ -15676,7 +15675,7 @@
     },
     {
       "id": "CODE-S1-F02-083",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/domain/entity/StudentEntity.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/persistence/entity/StudentEntity.java",
       "symbol": "StudentEntity#StudentEntity",
       "ac_ids": [
         "AC-S1-F02-013-03"
@@ -15685,7 +15684,7 @@
     },
     {
       "id": "CODE-S1-F02-084",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/domain/repository/read/ProfileRow.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/domain/ProfileRow.java",
       "symbol": "ProfileRow#ProfileRow",
       "ac_ids": [
         "AC-S1-F02-013-02",
@@ -17220,6 +17219,18 @@
         "BR-AUTH-04",
         "BR-AUTH-49"
       ]
+    },
+    {
+      "id": "CODE-S1-F05-DIRECTORY",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/directory/query/ReadHousingDirectoryHandler.java",
+      "symbol": "ReadHousingDirectoryHandler",
+      "ac_ids": [
+        "AC-S1-F05-002-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
     }
   ],
   "test_links": [
@@ -17665,7 +17676,7 @@
       "id": "TC-S1-F01-005-11",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditSchemaIT.java",
       "class_name": "vn.edu.hust.dmhust.platform.audit.AuditSchemaIT",
-      "method": "bothIndexesExistWithTheirColumnOrder",
+      "method": "indexesExistWithTheirColumnOrder",
       "ac_ids": [
         "AC-S1-F01-005-01"
       ],
@@ -18889,8 +18900,8 @@
     },
     {
       "id": "TC-S1-F02-005-01",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/domain/OperationPermissionsTest.java",
-      "class_name": "vn.edu.hust.dmhust.modules.identity.domain.OperationPermissionsTest",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/authorization/OperationPermissionsTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.authorization.OperationPermissionsTest",
       "method": "aStudentHoldsNoStaffOrAdministratorOperation",
       "ac_ids": [
         "AC-S1-F02-005-01"
@@ -18901,8 +18912,8 @@
     },
     {
       "id": "TC-S1-F02-005-02",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/domain/OperationPermissionsTest.java",
-      "class_name": "vn.edu.hust.dmhust.modules.identity.domain.OperationPermissionsTest",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/authorization/OperationPermissionsTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.authorization.OperationPermissionsTest",
       "method": "aSystemAdministratorAloneInheritsNoHousingOrAccommodationPermission",
       "ac_ids": [
         "AC-S1-F02-005-03",
@@ -18912,8 +18923,8 @@
     },
     {
       "id": "TC-S1-F02-005-03",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/domain/OperationPermissionsTest.java",
-      "class_name": "vn.edu.hust.dmhust.modules.identity.domain.OperationPermissionsTest",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/authorization/OperationPermissionsTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.authorization.OperationPermissionsTest",
       "method": "accommodationStaffAloneCannotConfigureRoomsButAHousingManagerCan",
       "ac_ids": [
         "AC-S1-F02-005-04"
@@ -18922,8 +18933,8 @@
     },
     {
       "id": "TC-S1-F02-005-04",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/domain/OperationPermissionsTest.java",
-      "class_name": "vn.edu.hust.dmhust.modules.identity.domain.OperationPermissionsTest",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/authorization/OperationPermissionsTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.authorization.OperationPermissionsTest",
       "method": "combinedRolesHaveTheUnion",
       "ac_ids": [
         "AC-S1-F02-005-05"
@@ -18935,8 +18946,8 @@
     },
     {
       "id": "TC-S1-F02-005-05",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/domain/OperationPermissionsTest.java",
-      "class_name": "vn.edu.hust.dmhust.modules.identity.domain.OperationPermissionsTest",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/authorization/OperationPermissionsTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.authorization.OperationPermissionsTest",
       "method": "theReadGrantsFollowSection42",
       "ac_ids": [
         "AC-S1-F02-005-06"
@@ -21176,8 +21187,8 @@
     },
     {
       "id": "TC-S1-F03-005-01",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/domain/OperationPermissionsTest.java",
-      "class_name": "vn.edu.hust.dmhust.modules.identity.domain.OperationPermissionsTest",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/authorization/OperationPermissionsTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.authorization.OperationPermissionsTest",
       "method": "everyStaffRoleReadsAndSearchesStudentsAndNoStudentDoes",
       "ac_ids": [
         "AC-S1-F03-005-04",
@@ -21189,8 +21200,8 @@
     },
     {
       "id": "TC-S1-F03-004-01",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/domain/OperationPermissionsTest.java",
-      "class_name": "vn.edu.hust.dmhust.modules.identity.domain.OperationPermissionsTest",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/authorization/OperationPermissionsTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.authorization.OperationPermissionsTest",
       "method": "onlyASystemAdministratorCorrectsArchivesReactivatesAndDecidesRequests",
       "ac_ids": [
         "AC-S1-F03-004-04"
@@ -22255,6 +22266,19 @@
       "br_ids": [
         "BR-AUTH-143",
         "BR-AUTH-144"
+      ]
+    },
+    {
+      "id": "TC-S1-F05-002-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/HousingDirectoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.HousingDirectoryIT",
+      "method": "readGrantsAndInvalidInputs",
+      "ac_ids": [
+        "AC-S1-F05-002-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-04",
+        "BR-AUTH-49"
       ]
     }
   ],

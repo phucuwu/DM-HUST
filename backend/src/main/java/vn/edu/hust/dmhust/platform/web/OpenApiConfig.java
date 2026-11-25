@@ -32,6 +32,7 @@ public class OpenApiConfig {
         .info(
             new Info()
                 .title("HUST Dormitory Management System API")
+                .version("0.1.0")
                 .description("Business routes live under /api, with no version segment."))
         .components(new Components());
   }

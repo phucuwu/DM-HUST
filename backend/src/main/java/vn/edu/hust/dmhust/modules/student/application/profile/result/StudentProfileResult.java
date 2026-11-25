@@ -4,10 +4,10 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
+import vn.edu.hust.dmhust.modules.student.domain.ProfileRow;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileVisibility.Field;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileVisibility.Visibility;
 import vn.edu.hust.dmhust.modules.student.domain.repository.read.DirectoryRow;
-import vn.edu.hust.dmhust.modules.student.domain.repository.read.ProfileRow;
 
 /**
  * A student as one staff caller may see it ({@code StudentProfileResult} of

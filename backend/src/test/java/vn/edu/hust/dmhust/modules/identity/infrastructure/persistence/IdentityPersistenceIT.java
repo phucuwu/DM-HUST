@@ -9,17 +9,17 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import vn.edu.hust.dmhust.modules.identity.domain.Classification;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
-import vn.edu.hust.dmhust.modules.identity.domain.entity.AccountRoleEntity;
-import vn.edu.hust.dmhust.modules.identity.domain.entity.DmsSessionEntity;
-import vn.edu.hust.dmhust.modules.identity.domain.entity.RefreshTokenEntity;
-import vn.edu.hust.dmhust.modules.identity.domain.entity.UserAccountEntity;
+import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.entity.AccountRoleEntity;
+import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.entity.DmsSessionEntity;
+import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.entity.RefreshTokenEntity;
+import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.entity.UserAccountEntity;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.write.AccountRoleJpaRepository;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.write.DmsSessionJpaRepository;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.write.RefreshTokenJpaRepository;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.write.UserAccountJpaRepository;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileStatus;
-import vn.edu.hust.dmhust.modules.student.domain.entity.StudentEntity;
 import vn.edu.hust.dmhust.modules.student.infrastructure.persistence.StudentRepository;
+import vn.edu.hust.dmhust.modules.student.infrastructure.persistence.entity.StudentEntity;
 import vn.edu.hust.dmhust.support.PostgresIT;
 
 /**

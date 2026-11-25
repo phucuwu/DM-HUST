@@ -1,11 +1,10 @@
 package vn.edu.hust.dmhust.platform.web;
 
-import com.fasterxml.jackson.databind.JsonMappingException;
-import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException;
 import jakarta.validation.ConstraintViolationException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.TypeMismatchException;
@@ -16,7 +15,6 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
-import org.springframework.lang.Nullable;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AuthenticationTrustResolverImpl;
 import org.springframework.security.core.Authentication;
@@ -32,6 +30,10 @@ import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.exc.UnrecognizedPropertyException;
+import vn.edu.hust.dmhust.platform.error.DomainException;
+import vn.edu.hust.dmhust.platform.error.ErrorKind;
 
 /**
  * The one place where exceptions become HTTP responses (research R5, contracts/platform-http.md).
@@ -51,6 +53,32 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
   private static final AuthenticationTrustResolverImpl TRUST =
       new AuthenticationTrustResolverImpl();
 
+  // TRACE: US-S1-F02-011 AC-S1-F02-011-02
+  @ExceptionHandler(DomainException.class)
+  ResponseEntity<Object> domain(DomainException ex) {
+    HttpStatus status =
+        switch (ex.kind()) {
+          case UNAUTHENTICATED -> HttpStatus.UNAUTHORIZED;
+          case FORBIDDEN -> HttpStatus.FORBIDDEN;
+          case NOT_FOUND -> HttpStatus.NOT_FOUND;
+          case CONFLICT -> HttpStatus.CONFLICT;
+          case VALIDATION_FAILED -> HttpStatus.BAD_REQUEST;
+          case RATE_LIMITED -> HttpStatus.TOO_MANY_REQUESTS;
+        };
+    List<ApiError.FieldError> details =
+        ex.details().stream()
+            .map(d -> new ApiError.FieldError(d.field(), d.code(), d.message()))
+            .toList();
+    ResponseEntity.BodyBuilder response =
+        ResponseEntity.status(status).contentType(MediaType.APPLICATION_JSON);
+    if (ex.kind() == ErrorKind.RATE_LIMITED && ex.retryAfter() != null) {
+      response.header(
+          HttpHeaders.RETRY_AFTER, Long.toString(Math.max(1, ex.retryAfter().toSeconds())));
+    }
+    return response.body(ApiErrorResponse.of(new ApiError(ex.code(), ex.getMessage(), details)));
+  }
+
+  // TRACE: US-S1-F01-003 AC-S1-F01-003-02 AC-S1-F01-003-03 AC-S1-F01-003-06
   @ExceptionHandler(ConflictException.class)
   ResponseEntity<Object> conflict(ConflictException ex) {
     return envelope(HttpStatus.CONFLICT, new ApiError(ex.code(), ex.getMessage(), List.of()));
@@ -157,6 +185,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
    */
   // TRACE: US-S1-F04-006 AC-S1-F04-006-04 BR-RM-39
   @Override
+  // TRACE: US-S1-F02-010 AC-S1-F02-010-04
   protected ResponseEntity<Object> handleHttpMessageNotReadable(
       HttpMessageNotReadableException ex,
       HttpHeaders headers,
@@ -174,12 +203,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
   /** {@code bed_capacity}, or {@code items[0].bed_capacity} inside a nested body. */
   private static String fieldPath(UnrecognizedPropertyException unknown) {
     StringBuilder path = new StringBuilder();
-    for (JsonMappingException.Reference reference : unknown.getPath()) {
-      if (reference.getFieldName() != null) {
+    for (JacksonException.Reference reference : unknown.getPath()) {
+      if (reference.getPropertyName() != null) {
         if (!path.isEmpty()) {
           path.append('.');
         }
-        path.append(reference.getFieldName());
+        path.append(reference.getPropertyName());
       } else if (reference.getIndex() >= 0) {
         path.append('[').append(reference.getIndex()).append(']');
       }
@@ -209,7 +238,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
       HttpStatusCode statusCode,
       WebRequest request) {
     HttpStatusCode status =
-        statusCode.value() == HttpStatus.UNPROCESSABLE_ENTITY.value()
+        statusCode.value() == HttpStatus.UNPROCESSABLE_CONTENT.value()
             ? HttpStatus.BAD_REQUEST
             : statusCode;
     if (status.is5xxServerError()) {

@@ -17,16 +17,16 @@ import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpHeaders;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.MockMvc;
 import vn.edu.hust.dmhust.modules.identity.application.auth.command.RefreshCredentialHandler;
 import vn.edu.hust.dmhust.modules.identity.application.auth.command.SignInHandler;
-import vn.edu.hust.dmhust.modules.identity.application.error.IdentityException;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.AuthCookies;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.DmsJwtCodec;
+import vn.edu.hust.dmhust.platform.error.DomainException;
 import vn.edu.hust.dmhust.support.IdentityFixtures;
 import vn.edu.hust.dmhust.support.PostgresIT;
 
@@ -107,7 +107,7 @@ class RefreshIT extends PostgresIT {
                 try {
                   refreshCredential.refresh(session.refreshToken());
                   return true;
-                } catch (IdentityException e) {
+                } catch (DomainException e) {
                   return false;
                 }
               }));

@@ -9,13 +9,14 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
-import org.springframework.boot.autoconfigure.http.HttpMessageConvertersAutoConfiguration;
-import org.springframework.boot.autoconfigure.jackson.JacksonAutoConfiguration;
-import org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration;
-import org.springframework.boot.autoconfigure.web.servlet.WebMvcAutoConfiguration;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.http.converter.autoconfigure.HttpMessageConvertersAutoConfiguration;
+import org.springframework.boot.jackson.autoconfigure.JacksonAutoConfiguration;
+import org.springframework.boot.security.autoconfigure.SecurityAutoConfiguration;
+import org.springframework.boot.security.autoconfigure.web.servlet.ServletWebSecurityAutoConfiguration;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
+import org.springframework.boot.webmvc.autoconfigure.WebMvcAutoConfiguration;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpMethod;
@@ -64,31 +65,52 @@ class PlatformSecurityContributionTest {
 
   @Test
   void aContributionCannotOpenWildcardsOrPathsOutsideApi() {
-    for (String path : List.of("/api/**", "/api/admin/*", "/actuator/env", "/login")) {
-      new WebApplicationContextRunner()
-          .withConfiguration(
-              AutoConfigurations.of(
-                  SecurityAutoConfiguration.class,
-                  JacksonAutoConfiguration.class,
-                  HttpMessageConvertersAutoConfiguration.class,
-                  WebMvcAutoConfiguration.class))
-          .withUserConfiguration(PlatformSecurityConfig.class)
-          .withBean(
-              PlatformSecurityContribution.class,
-              () ->
-                  new PlatformSecurityContribution() {
-                    @Override
-                    public List<PublicEndpoint> publicEndpoints() {
-                      return List.of(new PublicEndpoint(HttpMethod.GET, path));
-                    }
-                  })
-          .run(context ->
-              assertThat(context)
-                  .as(path)
-                  .hasFailed()
-                  .getFailure()
-                  .hasStackTraceContaining("public endpoint"));
+    for (String path :
+        List.of(
+            "/api/**",
+            "/api/admin/*",
+            "/actuator/env",
+            "/login",
+            "/api/../actuator",
+            "/api/open?debug=true",
+            "/api/open#frag",
+            "/api/open path")) {
+      assertEndpointRejected(HttpMethod.GET, path);
     }
+    assertEndpointRejected(HttpMethod.TRACE, "/api/open");
+  }
+
+  @Test
+  void securityChainIsStateless() throws Exception {
+    var result = mvc.perform(post("/api/open").with(csrf())).andReturn();
+    assertThat(result.getRequest().getSession(false)).isNull();
+  }
+
+  private static void assertEndpointRejected(HttpMethod method, String path) {
+    new WebApplicationContextRunner()
+        .withConfiguration(
+            AutoConfigurations.of(
+                SecurityAutoConfiguration.class,
+                ServletWebSecurityAutoConfiguration.class,
+                JacksonAutoConfiguration.class,
+                HttpMessageConvertersAutoConfiguration.class,
+                WebMvcAutoConfiguration.class))
+        .withUserConfiguration(PlatformSecurityConfig.class)
+        .withBean(
+            PlatformSecurityContribution.class,
+            () ->
+                new PlatformSecurityContribution() {
+                  @Override
+                  public List<PublicEndpoint> publicEndpoints() {
+                    return List.of(new PublicEndpoint(method, path));
+                  }
+                })
+        .run(context ->
+            assertThat(context)
+                .as("%s %s", method, path)
+                .hasFailed()
+                .getFailure()
+                .hasStackTraceContaining("public endpoint"));
   }
 
   private int status(org.springframework.test.web.servlet.RequestBuilder request) throws Exception {

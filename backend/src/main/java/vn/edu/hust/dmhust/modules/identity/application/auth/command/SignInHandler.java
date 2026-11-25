@@ -17,17 +17,17 @@ import vn.edu.hust.dmhust.modules.identity.application.audit.IdentityAuditEvents
 import vn.edu.hust.dmhust.modules.identity.application.auth.RefreshTokens;
 import vn.edu.hust.dmhust.modules.identity.application.auth.port.PasswordHashing;
 import vn.edu.hust.dmhust.modules.identity.application.error.IdentityErrorCode;
-import vn.edu.hust.dmhust.modules.identity.application.error.IdentityException;
-import vn.edu.hust.dmhust.modules.identity.application.error.ValidationError;
+import vn.edu.hust.dmhust.modules.identity.application.port.read.AccountReadRepository;
 import vn.edu.hust.dmhust.modules.identity.domain.LockoutPolicy;
 import vn.edu.hust.dmhust.modules.identity.domain.LoginEmail;
 import vn.edu.hust.dmhust.modules.identity.domain.PasswordPolicy;
-import vn.edu.hust.dmhust.modules.identity.domain.entity.UserAccountEntity;
+import vn.edu.hust.dmhust.modules.identity.domain.UserAccount;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.AccountSecurityRepository;
-import vn.edu.hust.dmhust.modules.identity.domain.repository.write.AccountWriteRepository;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.SessionWriteRepository;
 import vn.edu.hust.dmhust.platform.audit.ActorType;
 import vn.edu.hust.dmhust.platform.audit.AuditEntry;
+import vn.edu.hust.dmhust.platform.error.DomainException;
+import vn.edu.hust.dmhust.platform.error.ValidationError;
 
 /**
  * Password sign-in (US-S1-F02-011; DEC BQ-25, BQ-27d; research B3, B4):
@@ -59,7 +59,7 @@ public class SignInHandler {
     void accountRead(UUID accountId);
   }
 
-  private final AccountWriteRepository accounts;
+  private final AccountReadRepository accounts;
   private final PasswordHashing hasher;
   private final AccountSecurityRepository statements;
   private final SessionWriteRepository sessions;
@@ -69,7 +69,7 @@ public class SignInHandler {
   private final ObjectProvider<AfterAccountRead> afterAccountRead;
 
   public SignInHandler(
-      AccountWriteRepository accounts,
+      AccountReadRepository accounts,
       PasswordHashing hasher,
       AccountSecurityRepository statements,
       SessionWriteRepository sessions,
@@ -88,7 +88,7 @@ public class SignInHandler {
   }
 
   /**
-   * @throws IdentityException {@code VALIDATION_FAILED} for a missing or oversized field, {@code
+   * @throws DomainException {@code VALIDATION_FAILED} for a missing or oversized field, {@code
    *     AUTH_INVALID_CREDENTIALS} for an unknown email, a wrong password or a locked account, and
    *     {@code ACCOUNT_NOT_ELIGIBLE} for a correct password on an Inactive or role-less account
    */
@@ -97,26 +97,26 @@ public class SignInHandler {
     String email = LoginEmail.trimmed(rawEmail);
     validate(email, password);
 
-    Optional<UserAccountEntity> found = accounts.findByLoginEmail(email);
+    Optional<UserAccount> found = accounts.findByLoginEmail(email);
     if (found.isEmpty()) {
       hasher.matchesDummy(password);
       throw invalidCredentials();
     }
-    UserAccountEntity account = found.get();
-    UUID accountId = account.getId();
+    UserAccount account = found.get();
+    UUID accountId = account.id();
     afterAccountRead.ifAvailable(hook -> hook.accountRead(accountId));
 
     // Stored with microsecond precision; truncating keeps comparisons with stored values exact.
     Instant now = clock.instant().truncatedTo(ChronoUnit.MICROS);
-    if (isLocked(account.getLockedUntil(), now)) {
+    if (isLocked(account.lockedUntil(), now)) {
       hasher.matchesDummy(password);
       throw invalidCredentials();
     }
-    if (!hasher.matches(password, account.getPasswordHash())) {
+    if (!hasher.matches(password, account.passwordHash())) {
       transaction.executeWithoutResult(status -> recordFailure(accountId, now));
       throw invalidCredentials();
     }
-    String verifiedHash = account.getPasswordHash();
+    String verifiedHash = account.passwordHash();
     return transaction.execute(status -> open(accountId, verifiedHash, now));
   }
 
@@ -130,7 +130,7 @@ public class SignInHandler {
       throw invalidCredentials();
     }
     if (!current.active() || current.roleCount() == 0) {
-      throw new IdentityException(IdentityErrorCode.ACCOUNT_NOT_ELIGIBLE);
+      throw IdentityErrorCode.ACCOUNT_NOT_ELIGIBLE.toException();
     }
     statements.recordSuccessfulSignIn(accountId);
     UUID sessionId = UUID.randomUUID();
@@ -172,11 +172,11 @@ public class SignInHandler {
       details.add(new ValidationError("password", "TOO_LONG", "Is too long."));
     }
     if (!details.isEmpty()) {
-      throw IdentityException.validation(details);
+      throw IdentityErrorCode.validation(details);
     }
   }
 
-  private static IdentityException invalidCredentials() {
-    return new IdentityException(IdentityErrorCode.AUTH_INVALID_CREDENTIALS);
+  private static DomainException invalidCredentials() {
+    return IdentityErrorCode.AUTH_INVALID_CREDENTIALS.toException();
   }
 }

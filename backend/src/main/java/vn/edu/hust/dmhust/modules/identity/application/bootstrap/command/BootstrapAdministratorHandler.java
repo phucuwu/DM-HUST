@@ -12,13 +12,14 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import vn.edu.hust.dmhust.modules.identity.application.audit.IdentityAuditEvents;
 import vn.edu.hust.dmhust.modules.identity.application.auth.port.PasswordHashing;
+import vn.edu.hust.dmhust.modules.identity.application.port.read.AccountReadRepository;
+import vn.edu.hust.dmhust.modules.identity.domain.AccountRole;
 import vn.edu.hust.dmhust.modules.identity.domain.AccountRules;
 import vn.edu.hust.dmhust.modules.identity.domain.Classification;
 import vn.edu.hust.dmhust.modules.identity.domain.LoginEmail;
 import vn.edu.hust.dmhust.modules.identity.domain.PasswordPolicy;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
-import vn.edu.hust.dmhust.modules.identity.domain.entity.AccountRoleEntity;
-import vn.edu.hust.dmhust.modules.identity.domain.entity.UserAccountEntity;
+import vn.edu.hust.dmhust.modules.identity.domain.UserAccount;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.AccountWriteRepository;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.BootstrapRepository;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.RoleWriteRepository;
@@ -67,6 +68,7 @@ public class BootstrapAdministratorHandler {
     }
   }
 
+  private final AccountReadRepository readAccounts;
   private final AccountWriteRepository accounts;
   private final RoleWriteRepository roles;
   private final BootstrapRepository bootstrap;
@@ -77,6 +79,7 @@ public class BootstrapAdministratorHandler {
   private final Clock clock;
 
   public BootstrapAdministratorHandler(
+      AccountReadRepository readAccounts,
       AccountWriteRepository accounts,
       RoleWriteRepository roles,
       BootstrapRepository bootstrap,
@@ -85,6 +88,7 @@ public class BootstrapAdministratorHandler {
       IdentityAuditEvents audit,
       AuditedOperations audited,
       Clock clock) {
+    this.readAccounts = readAccounts;
     this.accounts = accounts;
     this.roles = roles;
     this.bootstrap = bootstrap;
@@ -138,15 +142,15 @@ public class BootstrapAdministratorHandler {
     if (bootstrap.completed(KEY)) {
       throw new Rejected("bootstrap is already complete");
     }
-    if (accounts.findByLoginEmail(email).isPresent()) {
+    if (readAccounts.findByLoginEmail(email).isPresent()) {
       throw new Rejected("the email is already used by an account");
     }
     AccountRules.requireRolesForCreation(
         Classification.STAFF, List.of(RoleCode.SYSTEM_ADMINISTRATOR));
     Instant now = clock.instant();
     UUID id = UUID.randomUUID();
-    accounts.saveAndFlush(UserAccountEntity.newStaff(id, email, fullName, hash, true, now, null));
-    roles.saveAndFlush(new AccountRoleEntity(id, RoleCode.SYSTEM_ADMINISTRATOR, now, null));
+    accounts.saveAndFlush(UserAccount.newStaff(id, email, fullName, hash, true, now, null));
+    roles.saveAndFlush(AccountRole.assign(id, RoleCode.SYSTEM_ADMINISTRATOR, now, null));
     bootstrap.complete(KEY, id, now);
     audit.record(
         AuditEntry.withoutAccount(

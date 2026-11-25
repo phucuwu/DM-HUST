@@ -23,6 +23,10 @@ The owner extended the identity rework to every business module and explicitly s
 
 ## Core Principles
 
+### Owner update for issue 15 (2026-11-25)
+
+The owner explicitly selected "Move entities into infrastructure" and "Migrate to Spring Boot 4" during implementation of issue #15. JPA mappings now belong in `modules.<name>.infrastructure.persistence`; business domains are framework-free, and their repository contracts expose pure domain types. This supersedes the 2026-11-24 `domain.entity` JPA exception above. The Boot 4 migration retains Java 21 and the existing business behavior, schema, HTTP contracts and security boundaries. CVE scanning remains enabled without non-applicability exceptions. Other prior owner decisions remain applicable. `[OWNER]`
+
 ### I. Source Provenance and Bounded Authority
 
 - Every approved behavior MUST trace to at least one of: an actual repo-relative source path plus

@@ -13,6 +13,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+import vn.edu.hust.dmhust.platform.web.PageQuery;
 
 /**
  * Reads successful audit rows of one target (S1-F03 research R7), for pages such as a student's own
@@ -51,6 +52,12 @@ public class AuditQuery {
   @Transactional(readOnly = true)
   public Page<AuditView> forTarget(
       String targetType, String targetId, Set<String> eventTypes, int page, int size) {
+    if (page < 0) {
+      throw new IllegalArgumentException("page must be >= 0");
+    }
+    if (size < 1 || size > PageQuery.MAX_SIZE) {
+      throw new IllegalArgumentException("size must be between 1 and " + PageQuery.MAX_SIZE);
+    }
     PageRequest request = PageRequest.of(page, size);
     if (eventTypes.isEmpty()) {
       return new PageImpl<>(List.of(), request, 0);

@@ -227,7 +227,22 @@ class HousingAuthorizationIT extends HousingWebIT {
                         .forEach(p -> live.add(m.name() + " " + p)));
           }
         });
-    assertThat(live).hasSize(13);
+    // The directory cases exercise real DMS sessions in HousingDirectoryIT.
+    var reads =
+        Set.of(
+            "GET /api/buildings",
+            "GET /api/buildings/{buildingId}",
+            "GET /api/room-types",
+            "GET /api/room-types/{roomTypeId}",
+            "GET /api/rooms",
+            "GET /api/rooms/{roomId}");
+    assertThat(
+            live.stream()
+                .filter(route -> route.startsWith("GET "))
+                .collect(java.util.stream.Collectors.toSet()))
+        .isEqualTo(reads);
+    COVERED.addAll(reads);
+    assertThat(live).hasSize(19);
     assertThat(COVERED).containsAll(live);
   }
 }

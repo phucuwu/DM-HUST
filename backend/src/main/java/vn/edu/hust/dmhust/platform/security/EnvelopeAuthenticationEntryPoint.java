@@ -1,11 +1,11 @@
 package vn.edu.hust.dmhust.platform.security;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.AuthenticationEntryPoint;
+import tools.jackson.databind.ObjectMapper;
 
 /** 401 {@code AUTH_REQUIRED} in the error envelope (contracts/platform-http.md, SD-06). */
 // TRACE: US-S1-F01-008 AC-S1-F01-008-02 AC-S1-F01-008-04

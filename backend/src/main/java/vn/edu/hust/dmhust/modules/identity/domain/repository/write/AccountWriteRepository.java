@@ -1,11 +1,10 @@
 package vn.edu.hust.dmhust.modules.identity.domain.repository.write;
 
-import vn.edu.hust.dmhust.modules.identity.domain.entity.UserAccountEntity;
-import vn.edu.hust.dmhust.modules.identity.domain.repository.read.AccountReadRepository;
+import vn.edu.hust.dmhust.modules.identity.domain.UserAccount;
 
 /** Identity persistence contract; operations participate in the caller transaction. */
-public interface AccountWriteRepository extends AccountReadRepository {
-  UserAccountEntity register(UserAccountEntity account);
+public interface AccountWriteRepository {
+  UserAccount register(UserAccount account);
 
-  UserAccountEntity saveAndFlush(UserAccountEntity account);
+  UserAccount saveAndFlush(UserAccount account);
 }

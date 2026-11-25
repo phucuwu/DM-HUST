@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 import vn.edu.hust.dmhust.modules.identity.application.error.IdentityErrorCode;
-import vn.edu.hust.dmhust.modules.identity.application.error.IdentityException;
+import vn.edu.hust.dmhust.platform.error.DomainException;
 import vn.edu.hust.dmhust.support.MutableClock;
 
 /**
@@ -30,9 +30,9 @@ class RegistrationRateLimiterTest {
     }
     clock.advance(Duration.ofMinutes(20));
 
-    IdentityException refused =
-        catchThrowableOfType(IdentityException.class, () -> limiter.acquire(from("203.0.113.7")));
-    assertThat(refused.code()).isEqualTo(IdentityErrorCode.RATE_LIMITED);
+    DomainException refused =
+        catchThrowableOfType(DomainException.class, () -> limiter.acquire(from("203.0.113.7")));
+    assertThat(refused.code()).isEqualTo(IdentityErrorCode.RATE_LIMITED.name());
     assertThat(refused.retryAfter()).isEqualTo(Duration.ofMinutes(40));
   }
 
@@ -81,6 +81,16 @@ class RegistrationRateLimiterTest {
         .isTrue();
   }
 
+  @Test
+  @Tag("AC-S1-F02-010-11")
+  void trackedKeysStayBoundedUnderMoreThanTenThousandUniqueClients() {
+    RegistrationRateLimiter limiter = limiter("");
+    for (int i = 0; i < 12_000; i++) {
+      limiter.acquire(from("198.51." + (i / 256) + "." + (i % 256)));
+    }
+    assertThat(limiter.trackedKeys()).isLessThanOrEqualTo(RegistrationRateLimiter.MAX_ENTRIES);
+  }
+
   private RegistrationRateLimiter limiter(String trustedProxies) {
     return new RegistrationRateLimiter(10, Duration.ofHours(1), trustedProxies, clock);
   }
@@ -101,8 +111,8 @@ class RegistrationRateLimiterTest {
     try {
       limiter.acquire(request);
       return false;
-    } catch (IdentityException e) {
-      return e.code() == IdentityErrorCode.RATE_LIMITED;
+    } catch (DomainException e) {
+      return IdentityErrorCode.RATE_LIMITED.name().equals(e.code());
     }
   }
 

@@ -18,7 +18,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -28,9 +28,9 @@ import vn.edu.hust.dmhust.modules.identity.api.MeController;
 import vn.edu.hust.dmhust.modules.identity.application.account.query.DescribeAccount;
 import vn.edu.hust.dmhust.modules.identity.application.auth.SessionGuard;
 import vn.edu.hust.dmhust.modules.identity.application.auth.command.ChangePasswordHandler;
+import vn.edu.hust.dmhust.modules.identity.contract.Classification;
 import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
-import vn.edu.hust.dmhust.modules.identity.domain.Classification;
-import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
+import vn.edu.hust.dmhust.modules.identity.contract.RoleCode;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.AuthCookies;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.DmsJwtCodec;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.IdentitySecurityConfig;
@@ -108,7 +108,13 @@ class ForcedPasswordChangeWebTest {
     when(describe.describe(id))
         .thenReturn(
             new DescribeAccount.AccountView(
-                id, "admin@example.test", Classification.STAFF, "Admin", List.of(), false, null));
+                id,
+                "admin@example.test",
+                vn.edu.hust.dmhust.modules.identity.domain.Classification.STAFF,
+                "Admin",
+                List.of(),
+                false,
+                null));
     String token = signedIn(id, Classification.STAFF, RoleCode.SYSTEM_ADMINISTRATOR, false);
     MockHttpServletResponse response = perform(get("/api/me"), token);
     assertThat(response.getStatus()).isEqualTo(200);

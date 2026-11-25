@@ -5,8 +5,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileInput;
+import vn.edu.hust.dmhust.modules.student.domain.ProfileRow;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileStatus;
-import vn.edu.hust.dmhust.modules.student.domain.repository.read.ProfileRow;
 
 /** Persistence operations used by student write use cases. */
 public interface StudentProfileWriteRepository {

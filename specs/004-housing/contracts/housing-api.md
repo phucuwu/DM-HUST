@@ -5,14 +5,14 @@
 **Common rules.**
 
 - **Authentication.** Every route requires an authenticated DMS session (401 otherwise).
-- **Authorization.** Every route below is a mutation for **Housing Manager only**. Any other role gets 403 `FORBIDDEN`, and nothing changes (research R2).
-- **CSRF.** Every route is an unsafe method, so it needs the `X-XSRF-TOKEN` header (SD-05).
+- **Authorization.** Every mutation below is for **Housing Manager only**. Read grants are specified in the directory addendum. Any other role gets 403 `FORBIDDEN`, and nothing changes (research R2).
+- **CSRF.** Every mutation is an unsafe method, so it needs the `X-XSRF-TOKEN` header (SD-05).
 - **Unknown fields.** A JSON field the DTO does not declare gives 400 `VALIDATION_FAILED` (research R3, step 2).
 - **Forbidden fields.** A forbidden field that is present gives 400 `VALIDATION_FAILED` with a detail whose code is `FIELD_NOT_EDITABLE` (research R3, step 1).
 - **No-op.** A request that changes nothing gives 200, the current record and `"message": "No change"`, and writes no audit row (DA-11).
 - **Edit conflicts.** Edits carry `version`. A stale value gives 409 `VERSION_CONFLICT` (research R10).
 - **Missing records.** A missing or soft-deleted target gives 404 `NOT_FOUND`. A missing or deleted reference in the body gives 400 `VALIDATION_FAILED` with detail code `REFERENCE_NOT_FOUND`.
-- **Reads.** Lists, details and price history are S1-F05. Every response below returns the record it created or changed.
+- **Reads.** Lists and details are covered by the directory addendum (FE-04); price history remains S1-F05. Every response below returns the record it created or changed.
 
 ## Edits and field lengths (addendum, AGREED)
 
@@ -87,3 +87,33 @@ There is **no** `DELETE` route for rooms (BR-RM-13).
 | `FIELD_NOT_EDITABLE`, `FLOOR_OUT_OF_RANGE`, `REFERENCE_NOT_FOUND` | 400 detail codes | Inside `error.details` of `VALIDATION_FAILED` |
 
 Messages never reveal another record's data (Constitution VI). For example, `ROOM_NUMBER_TAKEN` names the number the caller sent, not the existing room's id.
+
+## Directory reads (DEP-F09-1, DEP-F09-2, DEP-F09-3)
+
+x-status: AGREED
+
+Owner authorized these FE dependencies on 2026-11-25. FE-04 approval is recorded in
+`backend/docs/reviews/sprint1/14-approval-record.md` on branch `docs/fe-s1-f09-housing-pending`.
+Field names reuse the schemas above.
+
+| Route | Optional filters | Required operation | Response data |
+| --- | --- | --- | --- |
+| GET /api/buildings | status: ACTIVE, INACTIVE | BUILDING_ROOM_DIRECTORY_READ | Page of Building |
+| GET /api/buildings/{buildingId} | none | BUILDING_ROOM_DIRECTORY_READ | Building |
+| GET /api/room-types | status: ACTIVE, INACTIVE | ROOM_TYPE_DETAILS_READ | Page of RoomType |
+| GET /api/room-types/{roomTypeId} | none | ROOM_TYPE_DETAILS_READ | RoomType |
+| GET /api/rooms | buildingId: UUID, floor: positive numeric text, status: AVAILABLE, UNDER_MAINTENANCE, INACTIVE | BUILDING_ROOM_DIRECTORY_READ | Page of Room |
+| GET /api/rooms/{roomId} | none | BUILDING_ROOM_DIRECTORY_READ | Room |
+
+- Standard success/data/message envelope. Lists return items/page/size/totalElements/totalPages.
+  Defaults: page=0, size=20; page >= 0, size=1..100. Beyond-last pages retain correct totals.
+- Stable default order: id ascending. sort=id,asc or sort=id,desc; other sort fields return 400.
+- Omitted filters include all statuses. Deleted buildings are excluded from lists and details.
+  A nonexistent buildingId filter returns an empty page. Floor matches stored text exactly.
+- Current business date determines rent and room associations. Type capacity is its latest
+  version; room capacity uses its current association's pinned version. Future rent is excluded.
+- monthlyRent is omitted from RoomType and Room without CURRENT_RENT_READ;
+  rentEffectiveFrom is null when hidden. Role grants remain the existing operation matrix.
+- 401 unauthenticated; 403 missing operation; 404 missing/deleted detail;
+  400 VALIDATION_FAILED for invalid UUID, status, floor or pagination. GET needs no CSRF.
+- List items and totals share a read-only repeatable-read transaction.

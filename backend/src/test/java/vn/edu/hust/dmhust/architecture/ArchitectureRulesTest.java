@@ -10,6 +10,7 @@ import com.tngtech.archunit.core.domain.Dependency;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.domain.JavaMethod;
+import com.tngtech.archunit.core.domain.JavaMethodCall;
 import com.tngtech.archunit.core.domain.JavaParameterizedType;
 import com.tngtech.archunit.core.domain.JavaType;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
@@ -20,6 +21,7 @@ import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.EvaluationResult;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
 import jakarta.persistence.Entity;
+import java.time.Clock;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -35,6 +37,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.Repository;
 import vn.edu.hust.dmhust.platform.persistence.softdelete.SoftDeletableEntity;
+import vn.edu.hust.dmhust.platform.persistence.softdelete.SoftDeleteRepository;
 
 /**
  * The module-boundary rules (research R7). Each rule is a function of a root package, and has two
@@ -172,8 +175,6 @@ class ArchitectureRulesTest {
     return noClasses()
         .that()
         .resideInAPackage(root + "..domain..")
-        .and()
-        .resideOutsideOfPackage(root + ".modules.*.domain.entity..")
         .should()
         .dependOnClassesThat()
         .resideInAnyPackage(
@@ -258,8 +259,12 @@ class ArchitectureRulesTest {
         .resideInAPackage(root + "..")
         .and()
         .areAssignableTo(Repository.class)
+        .and()
+        .doNotHaveFullyQualifiedName(SoftDeleteRepository.class.getName())
         .should(notHardDeleteASoftDeletableEntity())
-        .as("no repository of a soft-deletable entity can hard delete");
+        .as(
+            "repositories managing a soft-deletable entity extend SoftDeleteRepository and cannot"
+                + " hard delete");
   }
 
   @Test
@@ -304,6 +309,11 @@ class ArchitectureRulesTest {
     List<String> details = details(result);
     assertThat(details)
         .anyMatch(d -> d.contains("HardDeleteRepository") && d.contains("CrudRepository"))
+        .anyMatch(d ->
+            d.contains("HardDeleteRepository") && d.contains("must extend SoftDeleteRepository"))
+        .anyMatch(d ->
+            d.contains("PlainRepositoryWithoutSoftDeleteBase")
+                && d.contains("must extend SoftDeleteRepository"))
         .anyMatch(d -> d.contains("DeclaresDeleteRepository") && d.contains("deleteByIdIn"))
         .noneMatch(d -> d.contains("AllowedRepository"));
   }
@@ -340,6 +350,153 @@ class ArchitectureRulesTest {
         .isNotEmpty()
         .allMatch(d -> d.contains("UsesAccommodation"))
         .anyMatch(d -> d.contains("ReservationLookup"));
+  }
+
+  // Issue #15 stricter boundary guards ------------------------------------------------------------
+
+  static ArchRule infrastructureNeverUsesApiOrPlatformWeb(String root) {
+    return noClasses()
+        .that()
+        .resideInAPackage(root + ".modules.*.infrastructure..")
+        .should()
+        .dependOnClassesThat()
+        .resideInAnyPackage(root + ".modules.*.api..", root + ".platform.web..")
+        .as("business infrastructure never depends on module api or platform.web");
+  }
+
+  @Test
+  void productionInfrastructureNeverUsesApiOrPlatformWeb() {
+    infrastructureNeverUsesApiOrPlatformWeb(PRODUCTION).allowEmptyShould(true).check(production);
+  }
+
+  @Test
+  void infrastructureUsingApiOrPlatformWebFails() {
+    EvaluationResult result = infrastructureNeverUsesApiOrPlatformWeb(FIXTURE).evaluate(fixtures);
+
+    assertThat(result.hasViolation()).isTrue();
+    assertThat(details(result))
+        .anyMatch(d -> d.contains("InfraUsesApi") && d.contains("AlphaApiMarker"))
+        .anyMatch(d -> d.contains("InfraUsesPlatformWeb") && d.contains("WebMarker"))
+        .noneMatch(d -> d.contains("AlphaEntity") || d.contains("BetaInternal"));
+  }
+
+  static ArchRule domainNeverUsesContracts(String root) {
+    return noClasses()
+        .that()
+        .resideInAPackage(root + ".modules.*.domain..")
+        .should()
+        .dependOnClassesThat()
+        .resideInAPackage(root + ".modules.*.contract..")
+        .as("module domain never depends on module contract packages");
+  }
+
+  @Test
+  void productionDomainNeverUsesContracts() {
+    domainNeverUsesContracts(PRODUCTION).allowEmptyShould(true).check(production);
+  }
+
+  @Test
+  void domainUsingContractFails() {
+    EvaluationResult result = domainNeverUsesContracts(FIXTURE).evaluate(fixtures);
+
+    assertThat(result.hasViolation()).isTrue();
+    assertThat(details(result))
+        .isNotEmpty()
+        .allMatch(d -> d.contains("DomainUsesContract"))
+        .anyMatch(d -> d.contains("AlphaContractMarker"))
+        .noneMatch(d -> d.contains("PureDomain"));
+  }
+
+  static ArchRule writeRepositoriesNeverUseApplicationOrReadProjections(String root) {
+    return noClasses()
+        .that()
+        .resideInAPackage(root + ".modules.*.domain.repository.write..")
+        .should()
+        .dependOnClassesThat()
+        .resideInAnyPackage(
+            root + ".modules.*.application..",
+            root + ".modules.*.domain.repository.read..",
+            root + "..projection..",
+            root + "..read..")
+        .as("write repositories never depend on application or read projection packages");
+  }
+
+  @Test
+  void productionWriteRepositoriesNeverUseApplicationOrReadProjections() {
+    writeRepositoriesNeverUseApplicationOrReadProjections(PRODUCTION)
+        .allowEmptyShould(true)
+        .check(production);
+  }
+
+  @Test
+  void writeRepositoryUsingApplicationOrReadProjectionFails() {
+    EvaluationResult result =
+        writeRepositoriesNeverUseApplicationOrReadProjections(FIXTURE).evaluate(fixtures);
+
+    assertThat(result.hasViolation()).isTrue();
+    assertThat(details(result))
+        .anyMatch(d -> d.contains("WriteRepoUsesApplication") && d.contains("UsesBetaApi"))
+        .anyMatch(
+            d -> d.contains("WriteRepoUsesReadProjection") && d.contains("AlphaReadProjection"))
+        .noneMatch(d -> d.contains("ValidWriteRepository"));
+  }
+
+  static ArchRule nonIdentityModulesNeverUseSecurityContextHolder(String root) {
+    return noClasses()
+        .that()
+        .resideInAPackage(root + ".modules..")
+        .and()
+        .resideOutsideOfPackage(root + ".modules.identity..")
+        .should()
+        .dependOnClassesThat()
+        .haveFullyQualifiedName("org.springframework.security.core.context.SecurityContextHolder")
+        .as("business modules outside identity never use SecurityContextHolder directly");
+  }
+
+  @Test
+  void productionNonIdentityModulesNeverUseSecurityContextHolder() {
+    nonIdentityModulesNeverUseSecurityContextHolder(PRODUCTION)
+        .allowEmptyShould(true)
+        .check(production);
+  }
+
+  @Test
+  void nonIdentityModuleUsingSecurityContextHolderFails() {
+    EvaluationResult result =
+        nonIdentityModulesNeverUseSecurityContextHolder(FIXTURE).evaluate(fixtures);
+
+    assertThat(result.hasViolation()).isTrue();
+    assertThat(details(result))
+        .isNotEmpty()
+        .allMatch(d -> d.contains("UsesSecurityContextHolder"))
+        .noneMatch(d -> d.contains("IdentityUsesSecurityContextHolder"));
+  }
+
+  static ArchRule modulesUseClockOrBusinessCalendarOverSystemNow(String root) {
+    return classes()
+        .that()
+        .resideInAPackage(root + ".modules..")
+        .should(notCallNondeterministicNow())
+        .as("business modules use injected Clock or BusinessCalendar instead of *.now()");
+  }
+
+  @Test
+  void productionModulesUseClockOrBusinessCalendarOverSystemNow() {
+    modulesUseClockOrBusinessCalendarOverSystemNow(PRODUCTION)
+        .allowEmptyShould(true)
+        .check(production);
+  }
+
+  @Test
+  void nondeterministicNowInModuleFails() {
+    EvaluationResult result =
+        modulesUseClockOrBusinessCalendarOverSystemNow(FIXTURE).evaluate(fixtures);
+
+    assertThat(result.hasViolation()).isTrue();
+    assertThat(details(result))
+        .anyMatch(d -> d.contains("UsesLocalDateNow") && d.contains("LocalDate.now()"))
+        .anyMatch(d -> d.contains("UsesInstantNow") && d.contains("Instant.now()"))
+        .noneMatch(d -> d.contains("UsesClockAndCalendar"));
   }
 
   // Conditions ------------------------------------------------------------------------------------
@@ -418,6 +575,13 @@ class ArchitectureRulesTest {
         if (!softDeletable) {
           return;
         }
+        if (!repository.isAssignableTo(SoftDeleteRepository.class)) {
+          events.add(
+              SimpleConditionEvent.violated(
+                  repository,
+                  repository.getName()
+                      + " manages a SoftDeletableEntity and must extend SoftDeleteRepository"));
+        }
         if (repository.isAssignableTo(CrudRepository.class)) {
           events.add(
               SimpleConditionEvent.violated(
@@ -448,6 +612,29 @@ class ArchitectureRulesTest {
       types.addAll(managedTypes(base.toErasure()));
     }
     return types;
+  }
+
+  private static ArchCondition<JavaClass> notCallNondeterministicNow() {
+    return new ArchCondition<>("not call nondeterministic java.time.*.now() without a Clock") {
+      @Override
+      public void check(JavaClass origin, ConditionEvents events) {
+        for (JavaMethodCall call : origin.getMethodCallsFromSelf()) {
+          if (!"now".equals(call.getTarget().getName())) {
+            continue;
+          }
+          String ownerPackage = call.getTarget().getOwner().getPackageName();
+          if (!"java.time".equals(ownerPackage)) {
+            continue;
+          }
+          boolean takesClock =
+              call.getTarget().getRawParameterTypes().stream()
+                  .anyMatch(param -> Clock.class.getName().equals(param.getName()));
+          if (!takesClock) {
+            events.add(SimpleConditionEvent.violated(call, call.getDescription()));
+          }
+        }
+      }
+    };
   }
 
   private static List<String> details(EvaluationResult result) {

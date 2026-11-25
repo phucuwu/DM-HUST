@@ -8,7 +8,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -16,17 +16,15 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
-import vn.edu.hust.dmhust.modules.identity.api.IdentityExceptionHandler;
-import vn.edu.hust.dmhust.modules.identity.api.IdentityHttpErrors;
 import vn.edu.hust.dmhust.modules.identity.application.error.IdentityErrorCode;
-import vn.edu.hust.dmhust.modules.identity.application.error.IdentityException;
 import vn.edu.hust.dmhust.platform.security.PlatformSecurityConfig;
+import vn.edu.hust.dmhust.platform.web.GlobalExceptionHandler;
 
 /** SD-06: exactly these identity error codes, with these statuses, in the S1-F01 envelope. */
 @WebMvcTest(controllers = IdentityErrorCodeTest.Thrower.class)
 @Import({
   PlatformSecurityConfig.class,
-  IdentityExceptionHandler.class,
+  GlobalExceptionHandler.class,
   IdentityErrorCodeTest.Thrower.class
 })
 class IdentityErrorCodeTest {
@@ -57,9 +55,9 @@ class IdentityErrorCodeTest {
     String fail(@PathVariable String code) {
       IdentityErrorCode error = IdentityErrorCode.valueOf(code);
       if (error == IdentityErrorCode.RATE_LIMITED) {
-        throw IdentityException.rateLimited(Duration.ofSeconds(42));
+        throw IdentityErrorCode.rateLimited(Duration.ofSeconds(42));
       }
-      throw new IdentityException(error);
+      throw error.toException();
     }
   }
 
@@ -69,7 +67,16 @@ class IdentityErrorCodeTest {
   void theCodesAreExactlyThoseOfSd06() {
     Map<String, Integer> actual = new LinkedHashMap<>();
     for (IdentityErrorCode code : IdentityErrorCode.values()) {
-      actual.put(code.name(), IdentityHttpErrors.status(code).value());
+      int status =
+          switch (code.kind()) {
+            case UNAUTHENTICATED -> 401;
+            case FORBIDDEN -> 403;
+            case NOT_FOUND -> 404;
+            case CONFLICT -> 409;
+            case VALIDATION_FAILED -> 400;
+            case RATE_LIMITED -> 429;
+          };
+      actual.put(code.name(), status);
     }
     assertThat(actual).containsExactlyInAnyOrderEntriesOf(SD06);
   }

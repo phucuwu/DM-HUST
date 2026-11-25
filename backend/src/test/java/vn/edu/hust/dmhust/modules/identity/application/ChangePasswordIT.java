@@ -6,24 +6,24 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.Cookie;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.MockMvc;
+import tools.jackson.databind.ObjectMapper;
 import vn.edu.hust.dmhust.modules.identity.application.auth.command.SignInHandler;
 import vn.edu.hust.dmhust.modules.identity.application.error.IdentityErrorCode;
-import vn.edu.hust.dmhust.modules.identity.application.error.IdentityException;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.AuthCookies;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.DmsJwtCodec;
+import vn.edu.hust.dmhust.platform.error.DomainException;
 import vn.edu.hust.dmhust.support.IdentityFixtures;
 import vn.edu.hust.dmhust.support.PostgresIT;
 
@@ -54,9 +54,9 @@ class ChangePasswordIT extends PostgresIT {
     assertThat(me(b)).as("session B").isEqualTo(401);
     assertThat(me(a)).as("session A, even though the password was temporary").isEqualTo(200);
     assertThat(signIn.signIn(email, NEW).accountId()).isEqualTo(account);
-    IdentityException old =
-        catchThrowableOfType(IdentityException.class, () -> signIn.signIn(email, OLD));
-    assertThat(old.code()).isEqualTo(IdentityErrorCode.AUTH_INVALID_CREDENTIALS);
+    DomainException old =
+        catchThrowableOfType(DomainException.class, () -> signIn.signIn(email, OLD));
+    assertThat(old.code()).isEqualTo(IdentityErrorCode.AUTH_INVALID_CREDENTIALS.name());
     assertThat(
             jdbc.queryForObject(
                 "SELECT must_change_password FROM user_account WHERE id = ?",

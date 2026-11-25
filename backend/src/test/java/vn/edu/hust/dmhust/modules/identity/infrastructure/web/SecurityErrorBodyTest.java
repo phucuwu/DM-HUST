@@ -7,8 +7,6 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.nimbusds.jose.JOSEObjectType;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSHeader;
@@ -29,13 +27,15 @@ import java.util.UUID;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import vn.edu.hust.dmhust.modules.identity.api.AdminAccountController;
 import vn.edu.hust.dmhust.modules.identity.api.MeController;
 import vn.edu.hust.dmhust.modules.identity.application.account.command.ResetPasswordHandler;
@@ -43,10 +43,9 @@ import vn.edu.hust.dmhust.modules.identity.application.account.query.DescribeAcc
 import vn.edu.hust.dmhust.modules.identity.application.auth.SessionGuard;
 import vn.edu.hust.dmhust.modules.identity.application.auth.command.ChangePasswordHandler;
 import vn.edu.hust.dmhust.modules.identity.application.error.IdentityErrorCode;
-import vn.edu.hust.dmhust.modules.identity.application.error.IdentityException;
+import vn.edu.hust.dmhust.modules.identity.contract.Classification;
 import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
-import vn.edu.hust.dmhust.modules.identity.domain.Classification;
-import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
+import vn.edu.hust.dmhust.modules.identity.contract.RoleCode;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.AuthCookies;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.DmsJwtCodec;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.IdentitySecurityConfig;
@@ -93,7 +92,7 @@ class SecurityErrorBodyTest {
                     Classification.STAFF,
                     Set.of(RoleCode.FINANCE_STAFF),
                     false)));
-    when(resetPassword.reset(any())).thenThrow(new IdentityException(IdentityErrorCode.FORBIDDEN));
+    when(resetPassword.reset(any())).thenThrow(IdentityErrorCode.FORBIDDEN.toException());
     Cookie cookie = new Cookie(AuthCookies.ACCESS, codec.encode(account, session));
 
     check(mvc.perform(get("/api/me")).andReturn().getResponse(), 401, "AUTH_REQUIRED");
@@ -133,7 +132,7 @@ class SecurityErrorBodyTest {
             new DescribeAccount.AccountView(
                 account,
                 "finance@example.test",
-                Classification.STAFF,
+                vn.edu.hust.dmhust.modules.identity.domain.Classification.STAFF,
                 "Finance",
                 List.of("FINANCE_STAFF"),
                 false,

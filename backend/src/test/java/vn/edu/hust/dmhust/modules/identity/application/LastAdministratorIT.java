@@ -18,10 +18,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.jdbc.core.JdbcTemplate;
 import vn.edu.hust.dmhust.modules.identity.application.error.IdentityErrorCode;
-import vn.edu.hust.dmhust.modules.identity.application.error.IdentityException;
 import vn.edu.hust.dmhust.modules.identity.contract.AccountLifecycle;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.IdentityStatements;
+import vn.edu.hust.dmhust.platform.error.DomainException;
 import vn.edu.hust.dmhust.support.AppRunner;
 import vn.edu.hust.dmhust.support.IdentityFixtures;
 import vn.edu.hust.dmhust.support.SharedPostgres;
@@ -64,13 +64,10 @@ class LastAdministratorIT {
             .staff(IdentityFixtures.email("hm"), "pw-irrelevant", false, RoleCode.HOUSING_MANAGER);
 
     for (UUID actor : List.of(admin, other)) {
-      IdentityException refused =
-          catchThrowableOfType(IdentityException.class, () -> lifecycle.deactivate(actor, admin));
-      assertThat(refused.code()).isEqualTo(IdentityErrorCode.LAST_ADMINISTRATOR);
-      assertThat(
-              vn.edu.hust.dmhust.modules.identity.api.IdentityHttpErrors.status(refused.code())
-                  .value())
-          .isEqualTo(409);
+      DomainException refused =
+          catchThrowableOfType(DomainException.class, () -> lifecycle.deactivate(actor, admin));
+      assertThat(refused.code()).isEqualTo(IdentityErrorCode.LAST_ADMINISTRATOR.name());
+      assertThat(refused.kind()).isEqualTo(vn.edu.hust.dmhust.platform.error.ErrorKind.CONFLICT);
     }
     assertThat(
             jdbc.queryForObject(
@@ -150,8 +147,8 @@ class LastAdministratorIT {
     try {
       lifecycle.deactivate(actor, target);
       return null;
-    } catch (IdentityException e) {
-      return e.code();
+    } catch (DomainException e) {
+      return IdentityErrorCode.valueOf(e.code());
     }
   }
 

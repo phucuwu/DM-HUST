@@ -23,7 +23,6 @@ import vn.edu.hust.dmhust.modules.identity.application.auth.command.RefreshCrede
 import vn.edu.hust.dmhust.modules.identity.application.auth.command.RegisterStudentHandler;
 import vn.edu.hust.dmhust.modules.identity.application.auth.command.SignInHandler;
 import vn.edu.hust.dmhust.modules.identity.application.error.IdentityErrorCode;
-import vn.edu.hust.dmhust.modules.identity.application.error.IdentityException;
 import vn.edu.hust.dmhust.modules.identity.contract.IdentityQueries;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.AuthCookies;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.DmsJwtCodec;
@@ -92,7 +91,6 @@ public class AuthController {
   public ResponseEntity<ApiResponse<AccountSummaryResponse>> register(
       @RequestBody RegisterRequest request, HttpServletRequest http) {
     registrationLimit.acquire(http);
-    request.rejectUnknownFields();
     RegisterStudentHandler.Registered registered =
         registerStudent.register(request.email(), request.password());
     return ResponseEntity.status(HttpStatus.CREATED)
@@ -120,7 +118,6 @@ public class AuthController {
   @PostMapping("/login")
   // TRACE: US-S1-F02-011 AC-S1-F02-011-01 AC-S1-F02-011-02 AC-S1-F02-011-03 AC-S1-F02-011-08
   public ResponseEntity<ApiResponse<MeResponse>> login(@RequestBody LoginRequest request) {
-    request.rejectUnknownFields();
     SignInHandler.SignedIn signedIn = signIn.signIn(request.email(), request.password());
     String accessToken = codec.encode(signedIn.accountId(), signedIn.sessionId());
     return ResponseEntity.ok()
@@ -155,10 +152,7 @@ public class AuthController {
       description = "The session end could not be recorded")
   @PostMapping("/logout")
   public ResponseEntity<Void> logout() {
-    var account =
-        identity
-            .current()
-            .orElseThrow(() -> new IdentityException(IdentityErrorCode.AUTH_REQUIRED));
+    var account = identity.current().orElseThrow(IdentityErrorCode.AUTH_REQUIRED::toException);
     logout.logout(account.sessionId());
     return ResponseEntity.noContent()
         .header(HttpHeaders.SET_COOKIE, cookies.expiredAccess().toString())

@@ -206,7 +206,7 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
 > **T025, T026 (2026-11-21).** `AuthCookiesTest` (4) and `IdentityErrorCodeTest` (3).
 >
 > - `[ENG]` cookie lifetimes: `access_token` has `Max-Age` equal to the token lifetime (10 minutes); `refresh_token` is a session cookie (no `Max-Age`), because a refresh token is valid only while its DMS session is and SD-03 sets no separate lifetime. `dms.cookie.domain` (`DMS_COOKIE_DOMAIN`) was added to `application.yml`; empty means host-only.
-> - `IdentityErrorCode` holds exactly the 14 SD-06 codes; the test fails on any extra, missing or re-mapped code. `IdentityExceptionHandler` runs before the platform catch-all, answers in the S1-F01 envelope with a generic message per code, and sets `Retry-After` for `RATE_LIMITED`.
+> - `IdentityErrorCode` holds exactly the 14 SD-06 codes; the test fails on any extra, missing or re-mapped code. (Historical S1-F02 note: originally mapped by a per-module `IdentityExceptionHandler`; #12/#13 converge identity errors onto the shared `platform` `DomainException` contract and `GlobalExceptionHandler`, which answer in the S1-F01 envelope with a generic message per code and set `Retry-After` for `RATE_LIMITED`.)
 - [X] T027 Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/SessionGuard.java` and `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/SessionAuthenticationFilter.java` (SD-04):
   - read and verify the `access_token` cookie with `DmsJwtCodec`;
   - for an ordinary request, run **one** statement that touches and checks at once: `UPDATE dms_session s SET last_activity_at = :now FROM user_account a WHERE s.id = :sid AND s.revoked_at IS NULL AND s.last_activity_at > :now - interval '30 minutes' AND a.id = s.account_id AND a.is_active`;
@@ -271,7 +271,7 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
 > **T031 to T036 (2026-11-21).** `RegistrationWebTest` (7, real security chain and controller, repositories mocked), `RegistrationIT` (3, PostgreSQL), `RegistrationRateLimiterTest` (4).
 >
 > - Validation lives in `RegisterStudent` and `LoginEmail`: the email is trimmed, then must be non-empty, at most 254 characters and of the plain shape `local@domain.tld` (any domain, BQ-31); the password goes through `PasswordPolicy` (BQ-27a). Each failure is a `VALIDATION_FAILED` detail (`REQUIRED`, `TOO_LONG`, `EMAIL`, `TOO_SHORT`, `COMMON`).
-> - `additionalProperties: false` is enforced by `RegisterRequest` collecting unknown fields and answering `VALIDATION_FAILED` with one `NOT_ALLOWED` detail per field: Spring Boot ignores unknown JSON fields by default, so a forged `classification`, `roles`, `status` or `profileStatus` would otherwise be dropped silently.
+> - `additionalProperties: false` is enforced globally by `spring.jackson.deserialization.fail-on-unknown-properties: true` and `GlobalExceptionHandler`, answering 400 `VALIDATION_FAILED` with detail code `UNKNOWN_FIELD` so forged fields such as `classification`, `roles`, `status` or `profileStatus` are never dropped silently. (Historical S1-F02 note: originally enforced per-DTO via `StrictRequest` and `NOT_ALLOWED`, superseded by the canonical #12/#13 global Jackson contract.)
 > - A duplicate email is refused by the unique index `ux_user_account_login_email` (no read-then-insert race); the violation maps to 409 `EMAIL_ALREADY_USED` and the transaction rolls back, so nothing changes.
 > - Audit: one `ACCOUNT_REGISTERED`, actor `SYSTEM`, target `USER_ACCOUNT`/account id, new values `classification`, `roles`, `active`. `[ENG]` The email is not copied into the audit values; the target id identifies the account.
 > - Rate limit `[ENG]`: every attempt counts, whatever its outcome, so the limit also slows probing for emails in use. `DMS_TRUSTED_PROXIES` takes exact addresses (no CIDR); behind a trusted proxy the client is the right-most untrusted `X-Forwarded-For` hop. Settings: `dms.registration.*` in `application.yml`. Tests set a high limit in `application-test.yml` because many tests register from the same MockMvc address.
@@ -324,7 +324,7 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
 > - `SignIn`: the unknown-email and locked paths verify the dummy hash and throw the same `AUTH_INVALID_CREDENTIALS`; the locked path touches neither counter nor lock. The correct-password path re-reads the account `FOR SHARE` in the session transaction (`IdentityStatements.lockForSignIn`), and also re-checks the lock there, so a lock set by a parallel failure after the first read still wins. Session and first refresh token are one statement (`openSession`). Times are truncated to microseconds, the precision PostgreSQL stores.
 > - `LOGIN_LOCKED` (actor `SYSTEM`) is written by the failure statement whose result count is exactly 5: counts rise by one per serialized statement and restart at 1 after an expired lock, so exactly one statement per lock reaches 5. Comparing `locked_until` would not work, because parallel attempts share the same instant.
 > - Refresh tokens (`RefreshTokens`): 256 random bits, Base64URL in the cookie, SHA-256 hex in `refresh_token.token_hash` (SD-03).
-> - `login` validates presence and the contract `maxLength` (email 254, password 64 NFC code points) before any lookup, so the 400 says nothing about accounts. Unknown fields are refused as for `register` (`StrictRequest`).
+> - `login` validates presence and the contract `maxLength` (email 254, password 64 NFC code points) before any lookup, so the 400 says nothing about accounts. Unknown fields are refused globally as `UNKNOWN_FIELD` via Jackson `fail-on-unknown-properties: true` and `GlobalExceptionHandler` (originally enforced via `StrictRequest` / `NOT_ALLOWED`).
 > - `GET /api/me` and the `login` body share `DescribeAccount`; `profileStatus` is `NOT_SUBMITTED` for a Student until US13 provides the `StudentAccessGate`, null for Staff.
 > - `AuthController` is web-only (`@ConditionalOnWebApplication`), like the `DmsJwtCodec` it needs, so non-web contexts still start without a signing key.
 > - `[ENG]` `ForcedPasswordChangeFilter` also lets `GET /api/auth/csrf` through: it changes nothing, and without it a user whose CSRF cookie expired could neither change the password nor log out. Order: session, forced change, pre-approval, so a Student with a temporary password sees `PASSWORD_CHANGE_REQUIRED` first.
@@ -513,7 +513,7 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
 
 ### Tests for User Story 5 ⚠️
 
-- [X] T075 [P] [US5] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/domain/OperationPermissionsTest.java`:
+- [X] T075 [P] [US5] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/authorization/OperationPermissionsTest.java`:
   - STUDENT has no staff or administrator operation [AC-S1-F02-005-01; BR-AUTH-04];
   - SYSTEM_ADMINISTRATOR alone has no room, room-type, building mutation, dashboard, rent-history or capacity-history permission [AC-S1-F02-005-03, 005-06];
   - ACCOMMODATION_STAFF alone cannot create rooms or types or change room status, and HOUSING_MANAGER can [AC-S1-F02-005-04];
@@ -528,7 +528,7 @@ All paths are repository-relative. Main code: `backend/src/main/java/vn/edu/hust
 
 ### Implementation for User Story 5
 
-- [X] T078 [US5] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/domain/OperationPermissions.java`: an immutable role-to-operation map from `backend/docs/ba/access-control-matrix.md` and `01-ba-decisions.md` §4.2, plus profile review for HOUSING_MANAGER (BQ-29b) and password reset for SYSTEM_ADMINISTRATOR. Expose `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/api/Permissions.java` for other modules' method-security checks. Marker: `// TRACE: US-S1-F02-005 AC-S1-F02-005-01 AC-S1-F02-005-03 AC-S1-F02-005-04 AC-S1-F02-005-05 BR-AUTH-04 BR-AUTH-49`.
+- [X] T078 [US5] Implement `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/authorization/OperationPermissions.java`: an immutable role-to-operation map from `backend/docs/ba/access-control-matrix.md` and `01-ba-decisions.md` §4.2, plus profile review for HOUSING_MANAGER (BQ-29b) and password reset for SYSTEM_ADMINISTRATOR. Expose `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/api/Permissions.java` for other modules' method-security checks. Marker: `// TRACE: US-S1-F02-005 AC-S1-F02-005-01 AC-S1-F02-005-03 AC-S1-F02-005-04 AC-S1-F02-005-05 BR-AUTH-04 BR-AUTH-49`.
 
 > **T075, T077, T078 (2026-11-21).** `OperationPermissionsTest` (5), `SecurityErrorBodyTest` (2). **T076 stays open:** it needs the S1-F03, S1-F04 and S1-F05 endpoints, as the task says.
 >

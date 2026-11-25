@@ -1,6 +1,6 @@
 ﻿# Backend
 
-HUST Dormitory Management System backend: one Spring Boot 3.5 modular monolith on Java 21, with PostgreSQL and Liquibase. Architecture and rules: [`docs/architecture.md`](docs/architecture.md) and the project constitution (`.specify/memory/constitution.md`).
+HUST Dormitory Management System backend: one Spring Boot 4 modular monolith on Java 21, with PostgreSQL and Liquibase. Architecture and rules: [`docs/architecture.md`](docs/architecture.md) and the project constitution (`.specify/memory/constitution.md`).
 
 ## Prerequisites
 
@@ -49,8 +49,44 @@ The service reads its settings only from the environment or `backend/.env`. A mi
 ./mvnw verify
 ```
 
-This runs the format check (Spotless), unit tests (`*Test`) and PostgreSQL integration tests (`*IT`). A run that finds no tests fails, and so does a run where Docker is unavailable. Run `./mvnw spotless:apply` to fix formatting.
+This runs the format check (Spotless), unit tests (`*Test`), PostgreSQL integration tests (`*IT`), and static analysis (SpotBugs, configured with `backend/spotbugs-exclude.xml`). A run that finds no tests fails, and so does a run where Docker is unavailable. Run `./mvnw spotless:apply` to fix formatting.
+
+In CI (`.github/workflows/backend-ci.yml`), `verify` also validates and lints `backend/target/openapi.json` with `@redocly/cli` (`--extends=minimal`, failing if missing) and scans `backend` dependencies for fixable `HIGH`/`CRITICAL` CVEs with Trivy. The `image-smoke` job scans the built `dms-backend` container image with Trivy before running smoke checks.
+
+`OpenApiContentIT` exports the live schema during integration verification. Housing and occupancy contract tests complement the existing identity and student checks. SpotBugs baseline exclusions name the existing classes and, for mutable references, individual fields; new findings require a fix or a documented review. See the [issue 15 vulnerability review](docs/security/issue-15-vulnerability-review.md) for the Spring MVC findings addressed by the Boot 4 migration. No CVE exceptions are enabled.
 
 ## Database migrations
 
 See [`src/main/resources/db/changelog/README.md`](src/main/resources/db/changelog/README.md).
+
+## Operations and runtime
+
+### Request correlation and logs
+
+Responses echo `X-Request-Id` and `X-Trace-Id`. Incoming IDs may contain ASCII letters, digits, dots, underscores and hyphens, up to 64 characters after trimming. Missing or invalid IDs receive UUIDs. The same IDs appear as `requestId` and `traceId` in log MDC and remain stable across async and error redispatches. The filter does not log request bodies, cookies, authorization headers or rejected ID values.
+
+The `local` profile uses readable console logs. All other profiles use ECS JSON console logs with correlation fields.
+
+### Prometheus metrics
+
+Prometheus metrics are disabled when `management.server.port` is unset. Port `8080` serves only the readiness and liveness probes (and OpenAPI docs when `dms.docs.public=true`) and denies `/actuator/prometheus`.
+
+To expose `/actuator/prometheus` on a separate internal listener, set `MANAGEMENT_SERVER_PORT` to a port other than `8080` (for example `9090`). The management listener binds to `127.0.0.1` by default (`MANAGEMENT_SERVER_ADDRESS`) and allows only `GET` and `HEAD` requests to `/actuator/health`, `/actuator/health/readiness`, `/actuator/health/liveness`, and `/actuator/prometheus`.
+
+With a separate management listener, actuator health probes also move to that listener. Point deployment probes there. For a collector outside the container, explicitly bind `MANAGEMENT_SERVER_ADDRESS` to the internal container interface and restrict access with the deployment network policy. The image exposes only port `8080`; publish the management port only on an internal network.
+
+### Graceful shutdown and database timeouts
+
+`server.shutdown` is set to `graceful` with `DMS_SHUTDOWN_TIMEOUT` defaulting to `30s`.
+
+HikariCP and PostgreSQL JDBC timeouts use explicit bounds in `application.yml`:
+
+- `DMS_DB_POOL_MAX_SIZE` (default `10`) and `DMS_DB_POOL_MIN_IDLE` (default `2`)
+- `DMS_DB_CONNECTION_TIMEOUT_MS` (default `5000`) and `DMS_DB_VALIDATION_TIMEOUT_MS` (default `3000`)
+- `DMS_DB_IDLE_TIMEOUT_MS` (default `600000`) and `DMS_DB_MAX_LIFETIME_MS` (default `1800000`)
+- `DMS_DB_LEAK_DETECTION_THRESHOLD_MS` (default `60000`)
+- `DMS_DB_CONNECT_TIMEOUT_S` (default `5`), `DMS_DB_SOCKET_TIMEOUT_S` (default `30`), and `DMS_DB_PG_OPTIONS` (default `-c statement_timeout=30000`)
+
+### Container runtime
+
+`backend/Dockerfile` runs as non-root user `10001` with `-XX:MaxRAMPercentage=75.0`, `-Duser.timezone=UTC`, and `-XX:+ExitOnOutOfMemoryError`, and carries OCI `org.opencontainers.image.*` labels.

@@ -1,25 +1,36 @@
 package vn.edu.hust.dmhust.modules.housing.support;
 
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
+import vn.edu.hust.dmhust.modules.identity.contract.Classification;
+import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
+import vn.edu.hust.dmhust.modules.identity.contract.RoleCode;
+import vn.edu.hust.dmhust.modules.identity.infrastructure.security.DmsAuthentication;
 
 /**
- * Test principals shaped as S1-F02 authenticates (DEP-1): roles as {@code ROLE_<code>} authorities
- * and the account id as the name. Each has a fixed id and a real {@code user_account} row, because
- * the housing {@code *_by} columns reference it (T024).
+ * Test principals shaped as S1-F02 authenticates (DEP-1): a {@link DmsAuthentication} carrying the
+ * account id and roles. Each has a fixed id and a real {@code user_account} row, because the
+ * housing {@code *_by} columns reference it (T024).
  */
 public final class HousingPrincipals {
 
   /** One test caller: a fixed account id and its roles. */
   public record Principal(String label, UUID accountId, List<String> roles) {
     public RequestPostProcessor auth() {
-      return user(accountId.toString()).roles(roles.toArray(String[]::new));
+      Set<RoleCode> codes = roles.stream().map(RoleCode::valueOf).collect(Collectors.toSet());
+      Classification classification =
+          codes.contains(RoleCode.STUDENT) ? Classification.STUDENT : Classification.STAFF;
+      return authentication(
+          new DmsAuthentication(
+              new CurrentAccount(accountId, UUID.randomUUID(), classification, codes, false)));
     }
   }
 
@@ -80,5 +91,13 @@ public final class HousingPrincipals {
             p.label() + "-" + p.accountId() + "@example.test",
             kind,
             kind.equals("STAFF") ? "Fixture " + p.label() : null));
+    // Exercise housing role authorization with an approved student, beyond the profile gate.
+    jdbc.update(
+        "INSERT INTO student (account_id, student_id, full_name, profile_status, submitted_at,"
+            + " reviewed_at, reviewed_by, created_at, updated_at, version)"
+            + " VALUES (?, 'HOUSING-FIXTURE', 'Housing fixture student', 'APPROVED', now(),"
+            + " now(), ?, now(), now(), 0) ON CONFLICT (account_id) DO NOTHING",
+        STUDENT.accountId(),
+        HOUSING_MANAGER.accountId());
   }
 }

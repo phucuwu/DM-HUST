@@ -1,12 +1,12 @@
 package vn.edu.hust.dmhust.platform.security;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.web.csrf.CsrfException;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * 403 in the error envelope: {@code CSRF_INVALID} for a missing or invalid CSRF token, {@code
