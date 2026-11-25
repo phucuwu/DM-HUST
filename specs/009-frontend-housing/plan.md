@@ -14,9 +14,9 @@ table pattern of S1-F08.
 | --- | --- |
 | I, VI, X | PASS planned. Only `AGREED` operations (`housing-api.md` incl. directory addendum, `occupancy-api.yaml`). |
 | III | PASS planned. Mutations through the shared client (CSRF); actions shown by grant, backend decides. |
-| IX | Waits on OPEN-F09-1 (registry). G8 NOT TESTED (Principle X). |
-| G4 | BLOCKED until the PO approves the ACs. |
-| G5 | This plan, tasks.md, checklist; analyze before code this time (lesson from S1-F07, S1-F08 P1). |
+| IX | S1-F09 in the registry. G8 NOT TESTED (Principle X). |
+| G4 | PASS. 20 ACs `ready` (19-approval-record FE-11). |
+| G5 | PASS. [analysis.md](./analysis.md) run before code. |
 
 ## Design decisions
 

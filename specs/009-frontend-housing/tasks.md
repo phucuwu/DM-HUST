@@ -4,9 +4,9 @@ Tests first, named with the AC ID. **Gate**: Phase 1 and later only after T001â€
 
 ## Phase 0: Approvals
 
-- [ ] T001 Record the PO answer to FE-11 in backend/docs/reviews/sprint1/19-approval-record.md
-- [ ] T002 Add S1-F09, its 5 stories and 20 ACs to docs/traceability/registry.json; `trace.py validate --strict`
-- [ ] T003 Run analyze; save specs/009-frontend-housing/analysis.md
+- [x] T001 Record the PO answer to FE-11 in backend/docs/reviews/sprint1/19-approval-record.md
+- [x] T002 Add S1-F09, its 5 stories and 20 ACs to docs/traceability/registry.json; `trace.py validate --strict`
+- [x] T003 Run analyze; save specs/009-frontend-housing/analysis.md
 
 ## Phase 1: Foundation
 

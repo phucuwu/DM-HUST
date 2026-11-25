@@ -4,8 +4,8 @@
 
 **Created**: 2026-11-24. **Revised**: 2026-11-25 (US and AC written after the backend delivery).
 
-**Status**: Draft. All ACs are `draft` until the PO approves them. `S1-F09` is not in
-`docs/traceability/registry.json` yet.
+**Status**: Approved 2026-11-25 (`backend/docs/reviews/sprint1/19-approval-record.md` FE-11). All
+ACs are `ready`.
 
 **Input**: WBS 1.08 on the frontend: the Housing Manager manages buildings, room types and rooms;
 staff with directory grants read them; the Housing Manager and Accommodation Staff read the
@@ -227,7 +227,7 @@ address shows the 403 page. (AC-S1-F05-001-03)
 
 | ID | Item | Effect |
 | --- | --- | --- |
-| OPEN-F09-1 | PO approval of S1-F09 and its ACs; registry entry. | G3, G4 |
+| OPEN-F09-1 | Closed 2026-11-25: FE-11 approved; registry entry added. | — |
 | OPEN-F09-2 | Dashboard data is `SYNTHETIC_DEV_ONLY` until live accommodation sources exist (S1-F05). | AC-S1-F09-005-02 |
 | OPEN-F09-3 | Run against the real backend needs Docker or PostgreSQL on a team machine. | SC-002 |
 

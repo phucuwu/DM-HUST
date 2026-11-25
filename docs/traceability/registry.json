@@ -107,6 +107,14 @@
         "1.07"
       ],
       "spec_path": "specs/008-frontend-student-admin/spec.md"
+    },
+    {
+      "id": "S1-F09",
+      "title": "Frontend buildings, room types, rooms and occupancy",
+      "wbs": [
+        "1.08"
+      ],
+      "spec_path": "specs/009-frontend-housing/spec.md"
     }
   ],
   "business_rules": [
@@ -4732,6 +4740,96 @@
         {
           "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
           "locator": "2,1.07,"
+        }
+      ]
+    },
+    {
+      "id": "US-S1-F09-001",
+      "feature": "S1-F09",
+      "title": "Read buildings, room types and rooms",
+      "persona": "Staff",
+      "wbs": [
+        "1.08"
+      ],
+      "spec_path": "specs/009-frontend-housing/spec.md",
+      "status": "ready",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.08,"
+        }
+      ]
+    },
+    {
+      "id": "US-S1-F09-002",
+      "feature": "S1-F09",
+      "title": "Manage buildings",
+      "persona": "Staff",
+      "wbs": [
+        "1.08"
+      ],
+      "spec_path": "specs/009-frontend-housing/spec.md",
+      "status": "ready",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.08,"
+        }
+      ]
+    },
+    {
+      "id": "US-S1-F09-003",
+      "feature": "S1-F09",
+      "title": "Manage room types",
+      "persona": "Staff",
+      "wbs": [
+        "1.08"
+      ],
+      "spec_path": "specs/009-frontend-housing/spec.md",
+      "status": "ready",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.08,"
+        }
+      ]
+    },
+    {
+      "id": "US-S1-F09-004",
+      "feature": "S1-F09",
+      "title": "Manage rooms",
+      "persona": "Staff",
+      "wbs": [
+        "1.08"
+      ],
+      "spec_path": "specs/009-frontend-housing/spec.md",
+      "status": "ready",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.08,"
+        }
+      ]
+    },
+    {
+      "id": "US-S1-F09-005",
+      "feature": "S1-F09",
+      "title": "Occupancy dashboard",
+      "persona": "Staff",
+      "wbs": [
+        "1.08"
+      ],
+      "spec_path": "specs/009-frontend-housing/spec.md",
+      "status": "ready",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.08,"
         }
       ]
     }
@@ -14547,6 +14645,751 @@
         {
           "path": "backend/docs/reviews/sprint1/05-approval-record.md",
           "locator": "### 10. S1-F02: đăng ký, đăng nhập, duyệt hồ sơ, phiên (73 AC) ==> Tất cả đều ok"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F09-001-01",
+      "story_id": "US-S1-F09-001",
+      "kind": "positive",
+      "given_when_then": "Given a staff user with the directory grant, When they open \"Tòa nhà\", \"Loại phòng\" or \"Phòng\", Then the list loads from `GET /api/buildings`, `GET /api/room-types` or `GET /api/rooms`, 20 per page, ordered by `id`, with a status filter (rooms also by building and floor), and an empty message when nothing matches. Opening a row shows its detail from the matching `GET .../{id}`. (AC-S1-F05-002-01)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/19-approval-record.md FE-11 (\"A\", relayed 2026-11-25)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.03,"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "## Permissions still outside this reconciliation"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Q-13 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Building and room directory |"
+        },
+        {
+          "path": "backend/docs/conventions/api-specification.md",
+          "locator": "| Authorization | HTTP, operation-permission, and resource-specific checks | TD-023 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-49 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F09-001-02",
+      "story_id": "US-S1-F09-001",
+      "kind": "security",
+      "given_when_then": "Given a `MAINTENANCE_STAFF` user, Then no \"Loại phòng\" entry or page is offered, and rent is never shown; for any role, a `monthlyRent` absent from the response is shown as nothing, not as zero. (AC-S1-F05-002-01; DEC §4.2)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/19-approval-record.md FE-11 (\"A\", relayed 2026-11-25)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.03,"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "## Permissions still outside this reconciliation"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Q-13 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Building and room directory |"
+        },
+        {
+          "path": "backend/docs/conventions/api-specification.md",
+          "locator": "| Authorization | HTTP, operation-permission, and resource-specific checks | TD-023 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-49 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F09-001-03",
+      "story_id": "US-S1-F09-001",
+      "kind": "positive",
+      "given_when_then": "Given the room list, When the user filters by building, floor and status, Then the client sends `buildingId`, `floor` (text, as stored) and `status` (`AVAILABLE`, `UNDER_MAINTENANCE`, `INACTIVE`); the floor choices are \"1\" to the building's floor count. (AC-S1-F04-006-06)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/19-approval-record.md FE-11 (\"A\", relayed 2026-11-25)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-13 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-02 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F09-001-04",
+      "story_id": "US-S1-F09-001",
+      "kind": "security",
+      "given_when_then": "Given a `SYSTEM_ADMINISTRATOR` or `STUDENT` user without other roles, Then no housing entry is shown and every housing address shows the 403 page. (AC-S1-F05-002-01)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/19-approval-record.md FE-11 (\"A\", relayed 2026-11-25)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.03,"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "## Permissions still outside this reconciliation"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Q-13 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Building and room directory |"
+        },
+        {
+          "path": "backend/docs/conventions/api-specification.md",
+          "locator": "| Authorization | HTTP, operation-permission, and resource-specific checks | TD-023 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-49 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F09-002-01",
+      "story_id": "US-S1-F09-002",
+      "kind": "positive",
+      "given_when_then": "Given a Housing Manager, When they create a building with code (≤ 20), address (≤ 500) and a floor count greater than 0, Then `POST /api/buildings` is sent and the new building shows as Active. A 409 `BUILDING_CODE_TAKEN` shows on the code field. Non-Housing Manager users see no create or edit action. (AC-S1-F04-001-01, 001-07)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/19-approval-record.md FE-11 (\"A\", relayed 2026-11-25)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Q-08 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-06d |"
+        },
+        {
+          "path": "backend/docs/design/erd-v1.md",
+          "locator": "| A-5 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-22e |"
+        },
+        {
+          "path": "backend/docs/conventions/api-specification.md",
+          "locator": "**Approved three-level validation (TD-018):**"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/08-approval-record-s1-f04-analyze.md",
+          "locator": "## Câu 1."
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F09-002-02",
+      "story_id": "US-S1-F09-002",
+      "kind": "negative",
+      "given_when_then": "Given a building, When the Housing Manager edits it, Then only changed fields are sent with `version`. 409 `FLOOR_COUNT_BELOW_USED_FLOOR` says rooms use a higher floor; 409 `VERSION_CONFLICT` says the building changed meanwhile and reloads it. (AC-S1-F04-001-02, 001-08)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/19-approval-record.md FE-11 (\"A\", relayed 2026-11-25)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 4.4 Buildings and floors"
+        },
+        {
+          "path": "backend/docs/design/erd-v1.md",
+          "locator": "`version` provides optimistic locking for single-row edit conflicts only."
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| D-2 |"
+        },
+        {
+          "path": "backend/docs/conventions/api-specification.md",
+          "locator": "patch/update semantics for omitted versus explicit-null values"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/08-approval-record-s1-f04-analyze.md",
+          "locator": "## Câu 1."
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F09-002-03",
+      "story_id": "US-S1-F09-002",
+      "kind": "negative",
+      "given_when_then": "Given a building, When the Housing Manager deactivates it after confirming, Then `deactivate` is sent; 409 `BUILDING_HAS_ACTIVE_ROOMS` says every room must be Inactive first. An Inactive building offers \"Kích hoạt lại\". (AC-S1-F04-001-03)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/19-approval-record.md FE-11 (\"A\", relayed 2026-11-25)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-06b |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-06c |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F09-002-04",
+      "story_id": "US-S1-F09-002",
+      "kind": "negative",
+      "given_when_then": "Given a building, When the Housing Manager deletes it after confirming that this cannot be undone, Then `DELETE` is sent and the building leaves the list; 409 `BUILDING_HAS_ROOMS` says a building that ever had a room cannot be deleted. (AC-S1-F04-001-04)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/19-approval-record.md FE-11 (\"A\", relayed 2026-11-25)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-12 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| PLAT-1 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F09-003-01",
+      "story_id": "US-S1-F09-003",
+      "kind": "positive",
+      "given_when_then": "Given a Housing Manager, When they create a room type with a name (≤ 200), optional description, and positive whole numbers for capacity and monthly rent, Then `POST /api/room-types` is sent; 409 `ROOM_TYPE_NAME_TAKEN` shows on the name field. (AC-S1-F04-002-01, 002-02)",
+      "status": "ready",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RT-02",
+        "BR-RT-05",
+        "BR-RT-07",
+        "BR-RT-10",
+        "BR-RT-11",
+        "BR-RT-19",
+        "BR-RT-21",
+        "BR-RT-26"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/19-approval-record.md FE-11 (\"A\", relayed 2026-11-25)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-02 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-05 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-07 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-10 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F09-003-02",
+      "story_id": "US-S1-F09-003",
+      "kind": "positive",
+      "given_when_then": "Given a room type, When the Housing Manager edits it, Then only the name and description can be changed and are sent with `version`; capacity and rent are shown read-only. (AC-S1-F04-003-01)",
+      "status": "ready",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RT-10",
+        "BR-RT-25",
+        "BR-RT-28",
+        "BR-RT-31"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/19-approval-record.md FE-11 (\"A\", relayed 2026-11-25)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-10 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-25 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-28 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-31 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F09-003-03",
+      "story_id": "US-S1-F09-003",
+      "kind": "negative",
+      "given_when_then": "Given a room type, When the Housing Manager revises its capacity, Then `capacity-versions` is sent with the new positive capacity; 409 `ROOM_TYPE_IN_USE` says a type used by a room cannot change capacity; a 200 with \"No change\" says nothing changed. (AC-S1-F04-004-01, 004-02)",
+      "status": "ready",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RT-18",
+        "BR-RT-19",
+        "BR-RT-29",
+        "BR-RT-30"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/19-approval-record.md FE-11 (\"A\", relayed 2026-11-25)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-18 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-19 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-29 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-30 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F09-003-04",
+      "story_id": "US-S1-F09-003",
+      "kind": "negative",
+      "given_when_then": "Given a room type, When the Housing Manager deactivates or reactivates it after confirming, Then the action is sent; 409 `ROOM_TYPE_HAS_PENDING_REASSIGNMENT` is explained. (AC-S1-F04-005-01, 005-02, 005-03)",
+      "status": "ready",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RT-21",
+        "BR-RT-22",
+        "BR-RT-34",
+        "BR-RT-23",
+        "BR-RT-10"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/19-approval-record.md FE-11 (\"A\", relayed 2026-11-25)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-21 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-22 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-34 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-23 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-10 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F09-004-01",
+      "story_id": "US-S1-F09-004",
+      "kind": "positive",
+      "given_when_then": "Given a Housing Manager, When they create a room by choosing an Active building, a floor from \"1\" to its floor count, a room number (≤ 20) and an Active room type, Then `POST /api/rooms` is sent with exactly those four fields; capacity and rent are not asked. 409 `ROOM_NUMBER_TAKEN`, `BUILDING_INACTIVE`, `ROOM_TYPE_INACTIVE` and the 400 detail `FLOOR_OUT_OF_RANGE` show next to their fields. (AC-S1-F04-006-01, 006-02, 006-04, 006-05, 006-06)",
+      "status": "ready",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-02",
+        "BR-RM-03",
+        "BR-RM-38",
+        "BR-RM-39",
+        "BR-RT-19",
+        "BR-RM-47",
+        "BR-RT-09",
+        "BR-RT-11",
+        "BR-RM-52",
+        "BR-RT-34"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/19-approval-record.md FE-11 (\"A\", relayed 2026-11-25)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-02 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-03 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-38 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-39 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-47 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-09 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-11 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-52 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-34 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-13 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F09-004-02",
+      "story_id": "US-S1-F09-004",
+      "kind": "negative",
+      "given_when_then": "Given a room, When the Housing Manager renames it, Then only `roomNumber` is sent with `version`; building, floor and type are not editable. 409 `ROOM_NUMBER_TAKEN` and `VERSION_CONFLICT` are explained. (AC-S1-F04-007-01, 007-02)",
+      "status": "ready",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-03",
+        "BR-RM-38",
+        "BR-RM-35"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/19-approval-record.md FE-11 (\"A\", relayed 2026-11-25)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-03 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-38 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| Housing Manager attempts to change the building or floor |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-35 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F09-004-03",
+      "story_id": "US-S1-F09-004",
+      "kind": "negative",
+      "given_when_then": "Given a room, When the Housing Manager changes its status, Then only `UNDER_MAINTENANCE` and `INACTIVE` are offered in Sprint 1, with a note that Available needs maintenance completion (AR-2). 409 `MAINTENANCE_COMPLETION_REQUIRED`, `ROOM_HAS_RESERVATIONS` and `BUILDING_INACTIVE` are explained. (AC-S1-F04-008-01, 008-03, 008-04)",
+      "status": "ready",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-08",
+        "BR-RM-09",
+        "BR-RM-38",
+        "BR-RM-50",
+        "BR-RM-51"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/19-approval-record.md FE-11 (\"A\", relayed 2026-11-25)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-08 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-09 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-38 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-05 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-50 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-51 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| Inactive | UnderMaintenance | Yes | None. |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-18 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F09-004-04",
+      "story_id": "US-S1-F09-004",
+      "kind": "security",
+      "given_when_then": "Given any room, Then no delete action exists; an Inactive room stays listed and readable. (AC-S1-F04-008-07)",
+      "status": "ready",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-13",
+        "BR-RM-15"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint1/19-approval-record.md FE-11 (\"A\", relayed 2026-11-25)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-13 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-15 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F09-005-01",
+      "story_id": "US-S1-F09-005",
+      "kind": "positive",
+      "given_when_then": "Given a Housing Manager or Accommodation Staff user, When they open \"Tình hình chỗ ở\", Then the page shows the building totals and a room table (building, floor, room, status, type, total beds, reserved, physical, free, can take a new allocation) from `readOccupancy`, with filters by building and `roomStatus` (`Available`, `UnderMaintenance`, `Inactive`). A `null` measure shows \"—\". (AC-S1-F05-001-01, 001-07)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/19-approval-record.md FE-11 (\"A\", relayed 2026-11-25)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.08,"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 4.7 Occupancy dashboard (Q-07, BQ-07)"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Q-07 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Q-17 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-07 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "#### Assignment and occupancy definitions"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "### 2.7 Effective-dated interpretation"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-40 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-52 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-56 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "#### Room statuses"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "### 2.5 Deactivate or Reactivate Room Type"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "## Business constraints on granted operations"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-05 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-09 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-15 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-53 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-22 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F09-005-02",
+      "story_id": "US-S1-F09-005",
+      "kind": "positive",
+      "given_when_then": "Given the dashboard, When `source` is `SYNTHETIC_DEV_ONLY`, Then a \"Dữ liệu mẫu\" label shows; when it is `UNAVAILABLE`, Then the page says the data is not available yet instead of showing zeros. (AC-S1-F05-001-09)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/19-approval-record.md FE-11 (\"A\", relayed 2026-11-25)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.08,"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "### 4.7 Occupancy dashboard (Q-07, BQ-07)"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "#### Assignment and occupancy definitions"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "### 2.7 Effective-dated interpretation"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-40 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-56 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F09-005-03",
+      "story_id": "US-S1-F09-005",
+      "kind": "positive",
+      "given_when_then": "Given a dashboard room, When its `roomId` is a UUID, Then the room number links to the room detail; when it is `null` (always for `SYNTHETIC_DEV_ONLY`), Then it is plain text. (`18-fe-housing-read-delivery.md`, nullable roomId)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/19-approval-record.md FE-11 (\"A\", relayed 2026-11-25)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Q-13 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F09-005-04",
+      "story_id": "US-S1-F09-005",
+      "kind": "security",
+      "given_when_then": "Given a user without `OCCUPANCY_DASHBOARD_READ`, Then no dashboard entry is shown and the address shows the 403 page. (AC-S1-F05-001-03)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/19-approval-record.md FE-11 (\"A\", relayed 2026-11-25)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "## Reconciled operation grants"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Occupancy dashboard | ✓"
+        },
+        {
+          "path": "backend/docs/conventions/api-specification.md",
+          "locator": "| Authorization | HTTP, operation-permission, and resource-specific checks | TD-023 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-49 |"
         }
       ]
     }
