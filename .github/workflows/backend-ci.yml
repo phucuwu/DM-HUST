@@ -125,6 +125,8 @@ jobs:
           test "$body" = '{"status":"UP"}' || { echo "::error::readiness was: $body"; exit 1; }
           code="$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/api/anything)"
           test "$code" = "401" || { echo "::error::/api/anything returned $code"; exit 1; }
+          prom_code="$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/actuator/prometheus)"
+          test "$prom_code" = "401" || test "$prom_code" = "403" || test "$prom_code" = "404" || { echo "::error::/actuator/prometheus on 8080 returned $prom_code"; exit 1; }
           uid="$(docker exec app id -u)"
           test "$uid" != "0" || { echo "::error::the process runs as root"; exit 1; }
           echo "Image smoke check passed: readiness UP, /api 401, uid $uid."
