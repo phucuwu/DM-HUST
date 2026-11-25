@@ -2,7 +2,6 @@ package vn.edu.hust.dmhust.modules.student.application.correction.command;
 
 import java.time.Clock;
 import java.util.UUID;
-import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -13,6 +12,7 @@ import vn.edu.hust.dmhust.modules.identity.contract.Permissions;
 import vn.edu.hust.dmhust.modules.student.application.ProfileAudit;
 import vn.edu.hust.dmhust.modules.student.application.correction.command.SubmitCorrectionRequestHandler.CorrectionErrors;
 import vn.edu.hust.dmhust.modules.student.application.correction.result.CorrectionRequestResult;
+import vn.edu.hust.dmhust.modules.student.application.error.ProfileErrors;
 import vn.edu.hust.dmhust.modules.student.application.port.read.CorrectionRequestReadRepository;
 import vn.edu.hust.dmhust.modules.student.application.port.read.RequestRow;
 import vn.edu.hust.dmhust.modules.student.application.profile.command.CorrectProfileHandler;
@@ -104,10 +104,7 @@ public class DecideCorrectionRequestHandler {
   }
 
   private UUID administrator() {
-    CurrentAccount account =
-        identity
-            .current()
-            .orElseThrow(() -> new AuthenticationCredentialsNotFoundException("Not signed in"));
+    CurrentAccount account = identity.current().orElseThrow(ProfileErrors::notSignedIn);
     permissions.require(Operation.CORRECTION_REQUEST_DECIDE);
     return account.accountId();
   }
