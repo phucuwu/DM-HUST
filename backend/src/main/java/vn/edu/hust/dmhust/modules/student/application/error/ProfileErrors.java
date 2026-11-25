@@ -1,8 +1,6 @@
 package vn.edu.hust.dmhust.modules.student.application.error;
 
 import java.util.List;
-import org.springframework.security.access.AccessDeniedException;
-import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileFieldRules;
 import vn.edu.hust.dmhust.platform.error.DomainException;
 import vn.edu.hust.dmhust.platform.error.ValidationError;
@@ -30,12 +28,12 @@ public final class ProfileErrors {
         "PROFILE_STATE_CONFLICT", "The profile is not in a state that allows this.");
   }
 
-  public static AccessDeniedException forbidden(String why) {
-    return new AccessDeniedException(why);
+  public static DomainException forbidden(String why) {
+    return DomainException.forbidden("FORBIDDEN", why);
   }
 
-  public static AuthenticationCredentialsNotFoundException notSignedIn() {
-    return new AuthenticationCredentialsNotFoundException("No signed-in account");
+  public static DomainException notSignedIn() {
+    return DomainException.unauthenticated("AUTH_REQUIRED", "Authentication is required.");
   }
 
   public static DomainException invalid(List<ProfileFieldRules.Violation> violations) {

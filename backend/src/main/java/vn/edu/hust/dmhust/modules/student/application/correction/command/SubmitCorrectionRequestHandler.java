@@ -7,8 +7,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.security.access.AccessDeniedException;
-import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -17,6 +15,7 @@ import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
 import vn.edu.hust.dmhust.modules.identity.contract.IdentityQueries;
 import vn.edu.hust.dmhust.modules.student.application.ProfileAudit;
 import vn.edu.hust.dmhust.modules.student.application.correction.result.CorrectionRequestResult;
+import vn.edu.hust.dmhust.modules.student.application.error.ProfileErrors;
 import vn.edu.hust.dmhust.modules.student.application.port.read.CorrectionRequestReadRepository;
 import vn.edu.hust.dmhust.modules.student.domain.CorrectionRequestRules;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileRow;
@@ -69,12 +68,9 @@ public class SubmitCorrectionRequestHandler {
   // TRACE: US-S1-F03-008 AC-S1-F03-008-01 AC-S1-F03-008-02 AC-S1-F03-008-03 AC-S1-F03-008-04
   // TRACE: BR-AUTH-160
   public CorrectionRequestResult submit(Map<String, ?> changes, String reason) {
-    CurrentAccount account =
-        identity
-            .current()
-            .orElseThrow(() -> new AuthenticationCredentialsNotFoundException("Not signed in"));
+    CurrentAccount account = identity.current().orElseThrow(ProfileErrors::notSignedIn);
     if (!account.isStudent()) {
-      throw new AccessDeniedException("Only a Student account requests corrections");
+      throw ProfileErrors.forbidden("Only a Student account requests corrections");
     }
     CorrectionRequestRules.Checked checked = CorrectionRequestRules.check(changes, reason);
     if (!checked.valid()) {

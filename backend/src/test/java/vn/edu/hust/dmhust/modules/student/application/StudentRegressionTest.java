@@ -18,7 +18,6 @@ import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.Sort;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.transaction.PlatformTransactionManager;
 import vn.edu.hust.dmhust.modules.identity.contract.AccountDirectory;
 import vn.edu.hust.dmhust.modules.identity.contract.Classification;
@@ -31,6 +30,7 @@ import vn.edu.hust.dmhust.modules.student.api.CorrectionRequestController;
 import vn.edu.hust.dmhust.modules.student.application.correction.command.DecideCorrectionRequestHandler;
 import vn.edu.hust.dmhust.modules.student.application.correction.command.SubmitCorrectionRequestHandler;
 import vn.edu.hust.dmhust.modules.student.application.correction.query.ListCorrectionRequestsHandler;
+import vn.edu.hust.dmhust.modules.student.application.error.ProfileErrors;
 import vn.edu.hust.dmhust.modules.student.application.port.read.CorrectionRequestReadRepository;
 import vn.edu.hust.dmhust.modules.student.application.port.read.RequestRow;
 import vn.edu.hust.dmhust.modules.student.application.port.read.StudentProfileReadRepository;
@@ -64,7 +64,14 @@ class StudentRegressionTest {
                     false)));
     OwnProfileHandler handler = new OwnProfileHandler(identity, directory, profiles);
 
-    assertThatThrownBy(handler::get).isInstanceOf(AccessDeniedException.class);
+    assertThatThrownBy(handler::get)
+        .isInstanceOf(DomainException.class)
+        .satisfies(ex -> {
+          DomainException de = (DomainException) ex;
+          assertThat(de.kind()).isEqualTo(ErrorKind.FORBIDDEN);
+          assertThat(de.code()).isEqualTo("FORBIDDEN");
+          assertThat(de.getMessage()).isEqualTo("Only a Student account has a student profile");
+        });
     verify(profiles, never()).find(any());
   }
 
@@ -145,5 +152,98 @@ class StudentRegressionTest {
     verify(readRequests, never()).open(anyInt(), anyInt());
     verify(readRequests, never()).countOpen();
     verify(permissions, never()).require(Operation.CORRECTION_REQUEST_LIST);
+  }
+
+  @Test
+  void profileErrorsProduceCanonicalDomainExceptions() {
+    DomainException unauthenticated = ProfileErrors.notSignedIn();
+    assertThat(unauthenticated.kind()).isEqualTo(ErrorKind.UNAUTHENTICATED);
+    assertThat(unauthenticated.code()).isEqualTo("AUTH_REQUIRED");
+    assertThat(unauthenticated.getMessage()).isEqualTo("Authentication is required.");
+
+    DomainException forbidden = ProfileErrors.forbidden("Only a Student account may access this");
+    assertThat(forbidden.kind()).isEqualTo(ErrorKind.FORBIDDEN);
+    assertThat(forbidden.code()).isEqualTo("FORBIDDEN");
+    assertThat(forbidden.getMessage()).isEqualTo("Only a Student account may access this");
+  }
+
+  @Test
+  void correctionHandlersThrowDomainExceptionForUnauthenticatedAndNonStudentCallers() {
+    IdentityQueries identity = mock(IdentityQueries.class);
+    Permissions permissions = mock(Permissions.class);
+    CorrectionRequestWriteRepository writeRequests = mock(CorrectionRequestWriteRepository.class);
+    CorrectionRequestReadRepository readRequests = mock(CorrectionRequestReadRepository.class);
+    PlatformTransactionManager txManager = mock(PlatformTransactionManager.class);
+    Clock clock = Clock.fixed(NOW, ZoneOffset.UTC);
+
+    SubmitCorrectionRequestHandler submitHandler =
+        new SubmitCorrectionRequestHandler(
+            identity,
+            mock(AccountDirectory.class),
+            mock(
+                vn.edu.hust.dmhust.modules.student.domain.repository.write
+                    .StudentProfileWriteRepository.class),
+            writeRequests,
+            readRequests,
+            mock(ProfileAudit.class),
+            txManager,
+            clock);
+    ListCorrectionRequestsHandler listHandler =
+        new ListCorrectionRequestsHandler(identity, permissions, readRequests);
+    DecideCorrectionRequestHandler decideHandler =
+        new DecideCorrectionRequestHandler(
+            identity,
+            permissions,
+            writeRequests,
+            readRequests,
+            mock(CorrectProfileHandler.class),
+            mock(ProfileAudit.class),
+            txManager,
+            clock);
+
+    when(identity.current()).thenReturn(Optional.empty());
+    assertUnauthenticated(() -> submitHandler.submit(Map.of("fullName", "A"), "typo"));
+    assertUnauthenticated(() -> listHandler.own(0, 20));
+    assertUnauthenticated(() -> listHandler.open(0, 20));
+    assertUnauthenticated(() -> decideHandler.approve(UUID.randomUUID()));
+    assertUnauthenticated(() -> decideHandler.reject(UUID.randomUUID(), "no"));
+    verify(permissions, never()).require(any());
+
+    when(identity.current())
+        .thenReturn(
+            Optional.of(
+                new CurrentAccount(
+                    UUID.randomUUID(),
+                    UUID.randomUUID(),
+                    Classification.STAFF,
+                    Set.of(RoleCode.HOUSING_MANAGER),
+                    false)));
+    assertForbidden(
+        () -> submitHandler.submit(Map.of("fullName", "A"), "typo"),
+        "Only a Student account requests corrections");
+    assertForbidden(() -> listHandler.own(0, 20), "Only a Student account has correction requests");
+  }
+
+  private static void assertUnauthenticated(
+      org.assertj.core.api.ThrowableAssert.ThrowingCallable call) {
+    assertThatThrownBy(call)
+        .isInstanceOf(DomainException.class)
+        .satisfies(ex -> {
+          DomainException de = (DomainException) ex;
+          assertThat(de.kind()).isEqualTo(ErrorKind.UNAUTHENTICATED);
+          assertThat(de.code()).isEqualTo("AUTH_REQUIRED");
+        });
+  }
+
+  private static void assertForbidden(
+      org.assertj.core.api.ThrowableAssert.ThrowingCallable call, String expectedMessage) {
+    assertThatThrownBy(call)
+        .isInstanceOf(DomainException.class)
+        .satisfies(ex -> {
+          DomainException de = (DomainException) ex;
+          assertThat(de.kind()).isEqualTo(ErrorKind.FORBIDDEN);
+          assertThat(de.code()).isEqualTo("FORBIDDEN");
+          assertThat(de.getMessage()).isEqualTo(expectedMessage);
+        });
   }
 }
