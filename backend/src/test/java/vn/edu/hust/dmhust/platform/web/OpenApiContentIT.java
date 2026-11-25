@@ -77,7 +77,13 @@ class OpenApiContentIT extends PostgresIT {
           "POST /api/admin/correction-requests/{requestId}/approve",
           "POST /api/admin/correction-requests/{requestId}/reject",
           // S1-F04 (T068): the 13 routes of specs/004-housing/contracts/housing-api.md, all
-          // mutations. No read, rent, delete-room or delete-type route.
+          // mutations, plus the six FE-04 directory reads. No rent mutation or room/type delete.
+          "GET /api/buildings",
+          "GET /api/buildings/{buildingId}",
+          "GET /api/room-types",
+          "GET /api/room-types/{roomTypeId}",
+          "GET /api/rooms",
+          "GET /api/rooms/{roomId}",
           "POST /api/buildings",
           "PATCH /api/buildings/{buildingId}",
           "POST /api/buildings/{buildingId}/deactivate",

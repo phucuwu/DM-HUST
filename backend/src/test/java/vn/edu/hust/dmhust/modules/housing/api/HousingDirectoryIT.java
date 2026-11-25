@@ -10,15 +10,51 @@ import org.junit.jupiter.api.Test;
 import vn.edu.hust.dmhust.modules.housing.support.HousingWebIT;
 
 class HousingDirectoryIT extends HousingWebIT {
+  @org.springframework.beans.factory.annotation.Autowired
+  vn.edu.hust.dmhust.modules.identity.application.auth.command.SignInHandler signIn;
+
+  @org.springframework.beans.factory.annotation.Autowired
+  vn.edu.hust.dmhust.modules.identity.infrastructure.security.DmsJwtCodec codec;
+
+  private final java.util.Map<String, vn.edu.hust.dmhust.support.TestSessions.Session> sessions =
+      new java.util.HashMap<>();
+
+  private Response read(
+      String path,
+      vn.edu.hust.dmhust.modules.housing.support.HousingPrincipals.Principal principal) {
+    if (principal == null) return call(GET, path, null, null);
+    var session =
+        sessions.computeIfAbsent(
+            principal.label(),
+            key -> {
+              var factory = new vn.edu.hust.dmhust.support.TestSessions(jdbc, signIn, codec);
+              return principal == STUDENT
+                  ? factory.student("directory")
+                  : factory.staff(
+                      "directory",
+                      principal.roles().stream()
+                          .map(vn.edu.hust.dmhust.modules.identity.domain.RoleCode::valueOf)
+                          .toArray(vn.edu.hust.dmhust.modules.identity.domain.RoleCode[]::new));
+            });
+    return call(
+        GET,
+        path,
+        null,
+        request -> {
+          request.setCookies(session.cookie());
+          return request;
+        });
+  }
+
   @Test
   void buildingsExposeVersionAndHideDeletedRecords() {
     var id = createBuilding(unique("B"), 3);
-    var detail = asManager(GET, "/api/buildings/" + id, null);
+    var detail = read("/api/buildings/" + id, HOUSING_MANAGER);
     assertThat(detail.status()).isEqualTo(200);
     assertThat(detail.data().get("version").asLong()).isZero();
     asManager(org.springframework.http.HttpMethod.DELETE, "/api/buildings/" + id, null);
-    assertThat(asManager(GET, "/api/buildings/" + id, null).status()).isEqualTo(404);
-    var page = asManager(GET, "/api/buildings?size=100", null);
+    assertThat(read("/api/buildings/" + id, HOUSING_MANAGER).status()).isEqualTo(404);
+    var page = read("/api/buildings?size=100", HOUSING_MANAGER);
     assertThat(page.status()).isEqualTo(200);
     assertThat(page.data().get("items").toString()).doesNotContain(id.toString());
   }
@@ -29,24 +65,20 @@ class HousingDirectoryIT extends HousingWebIT {
     var type = createRoomType(unique("T"), 4, 500000);
     var room = room(building, "2", "201", type);
     var path = "/api/rooms?buildingId=" + building + "&floor=2&status=AVAILABLE&size=1";
-    var page = asManager(GET, path, null);
+    var page = read(path, HOUSING_MANAGER);
     assertThat(page.status()).isEqualTo(200);
     assertThat(page.data().get("totalElements").asLong()).isEqualTo(1);
     assertThat(page.data().get("items").get(0).get("id").asText()).isEqualTo(room.toString());
     assertThat(page.data().get("items").get(0).get("monthlyRent").asLong()).isEqualTo(500000);
-    var hidden = call(GET, path, null, MAINTENANCE_STAFF.auth());
+    var hidden = read(path, MAINTENANCE_STAFF);
     assertThat(hidden.status()).isEqualTo(200);
     assertThat(hidden.data().get("items").get(0).has("monthlyRent")).isFalse();
-    assertThat(
-            call(GET, "/api/rooms/" + room, null, MAINTENANCE_STAFF.auth())
-                .data()
-                .has("monthlyRent"))
-        .isFalse();
-    var beyond = asManager(GET, path + "&page=1", null);
+    assertThat(read("/api/rooms/" + room, MAINTENANCE_STAFF).data().has("monthlyRent")).isFalse();
+    var beyond = read(path + "&page=1", HOUSING_MANAGER);
     assertThat(beyond.data().get("items").isEmpty()).isTrue();
     assertThat(beyond.data().get("totalElements").asLong()).isEqualTo(1);
     assertThat(
-            asManager(GET, "/api/rooms?buildingId=" + building + "&floor=1", null)
+            read("/api/rooms?buildingId=" + building + "&floor=1", HOUSING_MANAGER)
                 .data()
                 .get("items")
                 .isEmpty())
@@ -62,19 +94,19 @@ class HousingDirectoryIT extends HousingWebIT {
         type,
         900000,
         TODAY.plusDays(1));
-    var detail = asManager(GET, "/api/room-types/" + type, null);
+    var detail = read("/api/room-types/" + type, HOUSING_MANAGER);
     assertThat(detail.status()).isEqualTo(200);
     assertThat(detail.data().get("monthlyRent").asLong()).isEqualTo(500000);
     assertThat(detail.data().get("capacityVersion").asInt()).isEqualTo(1);
     post("/api/room-types/" + type + "/deactivate", null);
     assertThat(
-            asManager(GET, "/api/room-types?status=INACTIVE&size=100", null)
+            read("/api/room-types?status=INACTIVE&size=100", HOUSING_MANAGER)
                 .data()
                 .get("items")
                 .toString())
         .contains(type.toString());
     assertThat(
-            asManager(GET, "/api/room-types?status=ACTIVE&size=100", null)
+            read("/api/room-types?status=ACTIVE&size=100", HOUSING_MANAGER)
                 .data()
                 .get("items")
                 .toString())
@@ -88,22 +120,20 @@ class HousingDirectoryIT extends HousingWebIT {
   void readGrantsAndInvalidInputs() {
     for (var route : List.of("/api/buildings", "/api/room-types", "/api/rooms")) {
       for (var principal : List.of(HOUSING_MANAGER, ACCOMMODATION_STAFF, FINANCE_STAFF))
-        assertThat(call(GET, route, null, principal.auth()).status()).isEqualTo(200);
+        assertThat(read(route, principal).status()).isEqualTo(200);
       for (var principal : List.of(SYSTEM_ADMINISTRATOR, STUDENT)) {
-        assertThat(call(GET, route, null, principal.auth()).status()).isEqualTo(403);
-        assertThat(call(GET, route + "/" + UUID.randomUUID(), null, principal.auth()).status())
-            .isEqualTo(403);
+        assertThat(read(route, principal).status()).isEqualTo(403);
+        assertThat(read(route + "/" + UUID.randomUUID(), principal).status()).isEqualTo(403);
       }
-      assertThat(call(GET, route, null, null).status()).isEqualTo(401);
-      assertThat(asManager(GET, route + "?status=BAD", null).status()).isEqualTo(400);
-      assertThat(asManager(GET, route + "?size=101", null).status()).isEqualTo(400);
-      assertThat(asManager(GET, route + "?page=-1", null).status()).isEqualTo(400);
-      assertThat(asManager(GET, route + "?sort=name,asc", null).status()).isEqualTo(400);
-      assertThat(asManager(GET, route + "/" + UUID.randomUUID(), null).status()).isEqualTo(404);
+      assertThat(read(route, null).status()).isEqualTo(401);
+      assertThat(read(route + "?status=BAD", HOUSING_MANAGER).status()).isEqualTo(400);
+      assertThat(read(route + "?size=101", HOUSING_MANAGER).status()).isEqualTo(400);
+      assertThat(read(route + "?page=-1", HOUSING_MANAGER).status()).isEqualTo(400);
+      assertThat(read(route + "?sort=name,asc", HOUSING_MANAGER).status()).isEqualTo(400);
+      assertThat(read(route + "/" + UUID.randomUUID(), HOUSING_MANAGER).status()).isEqualTo(404);
     }
-    assertThat(call(GET, "/api/room-types", null, MAINTENANCE_STAFF.auth()).status())
-        .isEqualTo(403);
-    assertThat(asManager(GET, "/api/rooms?floor=bad", null).status()).isEqualTo(400);
-    assertThat(asManager(GET, "/api/rooms?buildingId=bad", null).status()).isEqualTo(400);
+    assertThat(read("/api/room-types", MAINTENANCE_STAFF).status()).isEqualTo(403);
+    assertThat(read("/api/rooms?floor=bad", HOUSING_MANAGER).status()).isEqualTo(400);
+    assertThat(read("/api/rooms?buildingId=bad", HOUSING_MANAGER).status()).isEqualTo(400);
   }
 }
