@@ -1,4 +1,4 @@
-import { ClipboardCheck, FilePen, type LucideIcon } from 'lucide-react'
+import { ArrowUpRight, ClipboardCheck, FilePen, type LucideIcon } from 'lucide-react'
 import type { UseQueryResult } from '@tanstack/react-query'
 import { displayName } from '../../shared/displayName'
 import { roleLabel, text } from '../../shared/messages'
@@ -10,9 +10,12 @@ import { OccupancyBlock } from './OccupancyBlock'
 
 function CountBlock({ icon: Icon, label, query, to }: { icon: LucideIcon; label: string; query: UseQueryResult<number>; to: string }) {
   return (
-    <Link to={to} className="block rounded-xl border border-border-strong bg-surface p-5 transition-colors hover:bg-item-hover">
-      <span className="grid size-10 place-items-center rounded-xl bg-primary-light text-primary">
-        <Icon className="size-5" aria-hidden />
+    <Link to={to} className="group flex flex-col rounded-xl border border-border-strong bg-surface p-5 transition-colors hover:bg-item-hover">
+      <span className="flex items-center justify-between">
+        <span className="grid size-10 place-items-center rounded-xl bg-primary-light text-primary">
+          <Icon className="size-5" aria-hidden />
+        </span>
+        <ArrowUpRight className="size-4 text-muted group-hover:text-foreground" aria-hidden />
       </span>
       <h2 className="mt-4 text-sm text-muted">{label}</h2>
       {query.isPending ? (
@@ -58,10 +61,9 @@ export function StaffHomePage() {
   return (
     <>
       <p className="text-sm text-muted">{text.home.hello(displayName(user))}</p>
-      <h1 className="mt-1 text-lg font-semibold">{text.home.title}</h1>
-      <p className="mt-2 text-sm">
-        <span className="text-muted">{text.home.yourRoles}: </span>
-        {user.roles.map((role) => roleLabel[role]).join(', ')}
+      <h1 className="mt-1 text-xl font-semibold">{text.home.title}</h1>
+      <p className="mt-1 text-xs text-muted">
+        {text.home.yourRoles}: {user.roles.map((role) => roleLabel[role]).join(', ')}
       </p>
       {blocks.length > 0 && <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">{blocks}</div>}
     </>

@@ -83,6 +83,11 @@ export const text = {
     currentPasswordWrong: 'Mật khẩu hiện tại không đúng.',
     fieldInvalid: 'Giá trị không hợp lệ.',
   },
+  authPanel: {
+    tagline: 'Hồ sơ, phòng ở và thông tin ký túc xá ở một nơi.',
+    detail: 'Sinh viên nộp hồ sơ, theo dõi duyệt hồ sơ. Cán bộ quản lý tòa, phòng và chỗ trống.',
+    school: 'Đại học Bách khoa Hà Nội',
+  },
   login: {
     title: 'Đăng nhập Ký túc xá Bách khoa',
     subtitle: 'Xem hồ sơ và thông tin ở ký túc xá.',
@@ -119,6 +124,7 @@ export const text = {
     title: 'Trang chủ',
     student: 'Mã sinh viên',
     roomTitle: 'Phòng ở',
+    viewProfile: 'Xem hồ sơ đầy đủ',
     unassigned: 'Chưa được xếp phòng',
     unassignedDetail: 'Khi Ban quản lý xếp phòng cho bạn, thông tin phòng sẽ hiện ở đây.',
     adminChanged: (date: string) => `Ban quản lý đã cập nhật hồ sơ của bạn ngày ${date}.`,
@@ -138,6 +144,7 @@ export const text = {
       reserved: 'Đã đặt',
       physical: 'Đang ở',
       freeCapacity: 'Còn trống',
+      details: 'Xem chi tiết',
     },
   },
 }
@@ -273,6 +280,7 @@ export const pages = {
     title: 'Sinh viên',
     search: 'Tìm',
     query: 'Từ khóa',
+    placeholder: 'Nhập tên, MSSV hoặc email',
     searchBy: 'Tìm theo',
     studentId: 'Mã sinh viên',
     name: 'Họ tên',

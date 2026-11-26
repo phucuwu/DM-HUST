@@ -1,6 +1,7 @@
 import { CircleAlert, CircleCheck, Clock, Eye, EyeOff, Info } from 'lucide-react'
 import { useId, useState, type InputHTMLAttributes, type ReactNode } from 'react'
 import { text } from '../messages'
+import { Brand } from './Brand'
 import { LanguageSwitch } from './LanguageSwitch'
 
 interface TextInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id'> {
@@ -95,21 +96,36 @@ export function SubmitButton({ busy, children, busyLabel }: { busy: boolean; chi
   )
 }
 
-// Centered card for the pages used before sign-in.
+// Sign-in and registration: HUST red panel on wide screens, the form on the right (FE UI option B).
 export function AuthCard({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
   return (
-    <div className="grid min-h-dvh place-items-center px-4 py-10">
-      <div className="w-full max-w-sm rounded-2xl border border-border-strong bg-surface p-6 sm:p-8">
-        <div className="flex items-start justify-between gap-3">
-          <span className="grid size-10 place-items-center rounded-xl bg-primary text-base font-semibold text-primary-foreground" aria-hidden>
+    <div className="grid min-h-dvh grid-cols-1 lg:grid-cols-2">
+      <section className="hidden flex-col justify-between bg-primary p-10 text-primary-foreground lg:flex">
+        <span className="flex items-center gap-2 font-semibold">
+          <span className="grid size-10 place-items-center rounded-xl bg-white/15" aria-hidden>
             K
+          </span>
+          {text.brand}
+        </span>
+        <div>
+          <p className="max-w-md text-3xl font-semibold leading-tight">{text.authPanel.tagline}</p>
+          <p className="mt-3 max-w-md text-sm text-white/80">{text.authPanel.detail}</p>
+        </div>
+        <p className="text-xs text-white/70">{text.authPanel.school}</p>
+      </section>
+      <section className="flex flex-col bg-surface px-4 py-8 sm:px-10">
+        <div className="flex items-center justify-between gap-3">
+          <span className="lg:invisible">
+            <Brand />
           </span>
           <LanguageSwitch />
         </div>
-        <h1 className="mt-6 text-xl font-semibold">{title}</h1>
-        <p className="mt-1 text-sm text-muted">{subtitle}</p>
-        <div className="mt-6">{children}</div>
-      </div>
+        <div className="mx-auto my-auto w-full max-w-sm py-10">
+          <h1 className="text-2xl font-semibold">{title}</h1>
+          <p className="mt-1 text-sm text-muted">{subtitle}</p>
+          <div className="mt-8">{children}</div>
+        </div>
+      </section>
     </div>
   )
 }

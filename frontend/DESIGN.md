@@ -41,13 +41,19 @@ Notes on how the UI looks, so new screens stay consistent.
 
 ## Screens
 
-- Sign-in and registration: one centered card with logo, title, notices and the form. The
-  forgotten-password line sits under the button.
+- Sign-in and registration: from `lg`, a HUST red panel on the left (name, one line about the
+  system, school name) and the form on the right; phones show the form only. Language switch top
+  right. The forgotten-password line sits under the button.
 - Change password: one card inside the shell; the temporary-password note on top.
 - Profile status: one card with a status badge and a sentence.
-- Student home: one column, room state first, then the profile summary.
-- Staff home: greeting, role names, then one card per role with an icon and a number.
+- Student home: one column, a room row first, then a profile card (initials, name, student ID,
+  status badge, email, "Xem hồ sơ đầy đủ").
+- Staff home: greeting, title, roles in small muted text, then one card per role: count cards
+  link to their list (arrow in the corner), occupancy table with "Xem chi tiết".
 - Forms: labels above inputs, 44px fields, errors under the field in red, one primary button.
+- Lists: search row on top (search-by select, search box with icon, button), filters in one row
+  below, result count and sort right above the table, status as badges, pager `‹ 1 2 … n ›`.
+- Selects: native `<select>` with our own chevron (`SelectField`).
 
 ## Logo
 
