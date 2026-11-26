@@ -15,7 +15,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
-import vn.edu.hust.dmhust.modules.identity.application.auth.command.SignInHandler;
+import vn.edu.hust.dmhust.modules.identity.application.session.ManageSessionHandler;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.DmsJwtCodec;
 import vn.edu.hust.dmhust.support.TestSessions;
@@ -35,7 +35,11 @@ public final class StudentFixtures {
   private Session administrator;
 
   public StudentFixtures(
-      MockMvc mvc, ObjectMapper json, JdbcTemplate jdbc, SignInHandler signIn, DmsJwtCodec codec) {
+      MockMvc mvc,
+      ObjectMapper json,
+      JdbcTemplate jdbc,
+      ManageSessionHandler signIn,
+      DmsJwtCodec codec) {
     this.mvc = mvc;
     this.json = json;
     this.sessions = new TestSessions(jdbc, signIn, codec);

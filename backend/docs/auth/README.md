@@ -1,81 +1,86 @@
 # Identity and student modules
 
-This page describes the code. It is repository guidance derived from the specification, not a BA source. The rules come from the [corrected Auth specification](../ba/Business%20Process%20Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md), the [confirmed repository decisions](../ba/README.md) and feature S1-F02 ([`specs/002-identity-session`](../../../specs/002-identity-session/spec.md)): password sign-in, DMS sessions, student self-registration and profile approval, and the minimum administrator provisioning. Google sign-in is Sprint 2.
+This page describes the code. It is repository guidance derived from the specification, not a BA source. The rules come from the [corrected Auth specification](../ba/Business%20Process%20Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md), the [confirmed repository decisions](../ba/README.md), and feature S1-F02 ([`specs/002-identity-session`](../../../specs/002-identity-session/spec.md)): password sign-in, DMS sessions, student self-registration and profile approval, and the minimum administrator provisioning. Google sign-in is Sprint 2.
 
-Two modules hold the work. The `student` module sees `identity` only through `identity.contract` (research B6), and ArchUnit tests enforce that.
+Two modules hold the work. The `student` module depends on `identity` only through `identity.contract` (research B6), enforced by ArchUnit tests.
 
 ## `modules.identity`
 
 | Package | Responsibility |
 | --- | --- |
-| `api` | HTTP controllers and request/response DTOs. |
-| `contract` | Published Java interfaces consumed by student and housing. |
-| `application.auth.command` | Registration, sign-in, password change, logout and refresh handlers, injected directly. |
-| `application.account.command` | Administrator reset, email correction and account lifecycle handlers. |
-| `application.account.query` | Account descriptions and directory queries through read contracts. |
-| `application.bootstrap.command` | Initial administrator and development seed handlers. |
+| `api` | HTTP controllers (`AuthController`, `MeController`, `AccountController`) and single-record request/response DTOs. |
+| `api.port` | HTTP-facing `AuthCookieDelivery` and `RegistrationThrottle` interfaces implemented by `infrastructure.security`. |
+| `contract` | Published Java interfaces (`AccountAdministration`, `AccountDirectory`, `AccountLifecycle`, `IdentityQueries`, `Permissions`, `StudentAccessGate`) consumed by `student`, `housing`, and `occupancy`. |
+| `application.account` | `ManageAccountHandler` (registration, password change, administrator reset, email correction, deactivation/reactivation with the last-administrator guard) and `ReadAccountHandler` (`describe`, `emailsOf`). |
+| `application.session` | `ManageSessionHandler` (sign-in, logout, refresh rotation, activity-extending session authentication) and `ReadSessionHandler` (read-only background session authentication). |
+| `application.startup` | `BootstrapAdministratorHandler` and `SeedStaffAccountsHandler`, invoked only by start-up runners. |
+| `application.authorization` | `OperationPermissions` and `RolePermissions`. |
+| `application.audit` | `IdentityAuditEvents`. |
+| `application.auth` | `RefreshTokens`, `TemporaryPasswordGenerator`, and `application.auth.port.PasswordHashing`. |
 | `application.error` | Application errors and validation details without HTTP dependencies. |
-| `application.auth.port` | Password hashing interface implemented by the security adapter. |
-| `api.port` | HTTP-facing cookie delivery and registration throttling interfaces implemented by security adapters. |
-| `application.port.read` | Read-only query ports and projections on the existing single datasource. |
-| `domain` | Account, role, password, lockout and session policies. |
-| `domain.repository.write` | Focused write persistence contracts on the existing single datasource. |
-| `infrastructure.persistence` | JPA entities, persistence adapters and `IdentityStatements` atomic SQL implementations. |
-| `infrastructure.security` | JWT/cookie handling, Argon2id implementation, throttling and security filters. |
-| `infrastructure.config` | Startup runners. |
+| `application.port.read` | Read-only repository ports (`AccountReadRepository`, `SessionReadRepository`) and read projections (`RefreshOwnerRow`). |
+| `domain` | Account, role, password, lockout, and session policies, plus domain models (`UserAccount`, `AccountRole`, `SignInAccount`, `SessionAccount`). |
+| `domain.repository.write` | Write repository contracts (`AccountWriteRepository`, `SessionWriteRepository`, `BootstrapWriteRepository`). |
+| `infrastructure.persistence.entity` | JPA entity mappings for `user_account`, `account_role`, `dms_session`, `refresh_token`, and `system_bootstrap`. |
+| `infrastructure.persistence.jpa` | Spring Data JPA repositories for those entities. |
+| `infrastructure.persistence.adapter` | Repository adapters (`AccountWriteRepositoryAdapter`, `AccountReadRepositoryAdapter`, `SessionWriteRepositoryAdapter`, `SessionReadRepositoryAdapter`, `BootstrapWriteRepositoryAdapter`). |
+| `infrastructure.security` | JWT/cookie delivery adapter, Argon2id `PasswordHasher`, rate-limiting `RegistrationRateLimiter`, and security filters. |
+| `infrastructure.config` | `BootstrapRunner` and `StaffSeedRunner`. |
 
-Application code depends on repository contracts and domain models. Infrastructure implements those contracts and holds JPA entities. Application handlers own transaction orchestration; SQL remains atomic for lockout, refresh rotation and revocation. HTTP status mapping belongs to `platform.web.GlobalExceptionHandler`.
+Application code depends on repository contracts and domain models. Infrastructure implements those contracts and holds JPA entities and Spring Data JPA interfaces. Command handlers orchestrate transactions explicitly with `TransactionTemplate` (and `AuditedOperations` where rejection audits require an independent transaction; `correctEmail` joins the caller transaction with `Propagation.MANDATORY`). Read handlers are annotated with `@Transactional(readOnly = true)` and inject only read repositories. SQL remains atomic for lockout, refresh rotation, session touch, and revocation. HTTP status mapping belongs to `platform.web.GlobalExceptionHandler`.
 
-The current layout follows [backend architecture](../architecture.md). The 2026-11-25 decision moved JPA mappings into `infrastructure.persistence` and kept domain models framework-free, superseding the earlier allowance for JPA-backed domain entities. Handlers remain directly injected and use one datasource. Endpoint paths, payloads, error codes, database schema and business policies are preserved.
+`BootstrapWriteRepository` is a startup-only write contract in `domain.repository.write` for the `system_bootstrap` marker row (`completed` and `complete`). Only `application.startup.BootstrapAdministratorHandler` injects it; `BootstrapWriteRepositoryAdapter` joins that handler's `AuditedOperations` transaction, keeping startup marker persistence separate from `AccountWriteRepository`.
 
-Cookie delivery uses `api.port.AuthCookieDelivery`. Its infrastructure adapter signs access JWTs and builds the existing credential cookie headers. The controller writes those headers for login, refresh and logout. Cookie names, servlet requests and proxy-header policy stay in the HTTP layer; application and domain code do not depend on these ports.
+The layout follows [backend architecture](../architecture.md). JPA mappings sit in `infrastructure.persistence.entity` while domain models stay framework-free, superseding the earlier allowance for JPA-backed domain entities. Handlers are injected directly and share the primary datasource. See the process table below for the current account routes.
+
+Cookie delivery uses `api.port.AuthCookieDelivery`. Its infrastructure adapter signs access JWTs and builds credential cookie headers. `AuthController` writes those headers for login, refresh, and logout. Cookie names, servlet requests, and proxy-header policy stay in the HTTP layer.
 
 ## Following a request through the layers
 
-For registration, start at `api.AuthController.register`. It accepts `api.request.RegisterRequest`, applies request throttling through `api.port.RegistrationThrottle`, and invokes `application.auth.command.RegisterStudentHandler` directly. The handler validates domain policies, coordinates the transaction and audit, and calls `domain.repository.write.AccountWriteRepository` and `RoleWriteRepository`.
+For registration, `api.AuthController.register` accepts `api.request.RegisterRequest`, checks rate limits through `api.port.RegistrationThrottle`, and calls `application.account.ManageAccountHandler.register`. The handler validates `PasswordPolicy` and `AccountRules`, opens a transaction via `TransactionTemplate`, hashes the password via `PasswordHashing`, and writes the account and `STUDENT` role through `domain.repository.write.AccountWriteRepository`.
 
-Spring injects `infrastructure.persistence.adapter.AccountRepositoryAdapter` and `RoleRepositoryAdapter` for those interfaces. They use concrete repositories in `infrastructure.persistence` to persist the JPA entities. The account adapter translates the email constraint violation into `DuplicateAccountEmailException`; the handler turns that into the application error `EMAIL_ALREADY_USED`. `platform.web.GlobalExceptionHandler` chooses HTTP 409 and builds the existing error envelope.
+Spring injects `infrastructure.persistence.adapter.AccountWriteRepositoryAdapter` for `AccountWriteRepository`. It delegates entity inserts to `UserAccountJpaRepository` and `AccountRoleJpaRepository` in `infrastructure.persistence.jpa`, translating `ux_user_account_login_email` violations into `DuplicateAccountEmailException`, which the handler maps to `EMAIL_ALREADY_USED`. `platform.web.GlobalExceptionHandler` turns that into HTTP 409.
 
-Account/session concurrency operations follow the same dependency direction. `SignInHandler` depends on `AccountSecurityRepository` and `SessionWriteRepository`; `IdentityStatements` implements those interfaces with the existing atomic SQL. Application code cannot import that implementation. Query handlers inject read contracts. Write contracts may include reads needed inside a write transaction, and both use the same primary datasource.
-
-The repository interfaces do not start separate transactions. Handler transaction boundaries, mandatory participation for email correction, explicit flush timing, and audit rollback behavior are preserved.
+For sign-in and activity-extending checks, `ManageSessionHandler` uses the account and session read and write repositories. `ReadSessionHandler` uses the account and session read repositories for background checks.
 
 ## `modules.student`
 
 | Package | Contents |
 | --- | --- |
 | `domain` | `ProfileInput`, `ProfileFieldRules` (required fields, lengths, enumerations, "only the phone after approval"), `ProfileStatus`, `EnrollmentStatus`, `Gender`, `AccentFolding`. |
-| `application` | Direct command/query handlers for profiles, review, correction, directory, home and account archive workflows. |
-| `application.port.read` / `domain.repository.write` | Focused persistence contracts, sharing the primary datasource. |
-| `infrastructure.persistence` | JPA-backed student entities, persistence adapters and `StudentStatements` (plain SQL, `FOR UPDATE`, `version` as the review token). |
+| `application` | Command/query handlers per resource for profiles, review, correction, directory, and home workflows. |
+| `application.port.read` / `domain.repository.write` | Per-resource persistence contracts sharing the primary datasource. |
+| `infrastructure.persistence` | JPA entities, Spring Data JPA interfaces, and repository adapters (`FOR UPDATE`, `version` as the review token). |
 | `api` | Student HTTP controllers and request/response DTOs. Error mapping uses `platform.web.GlobalExceptionHandler`. |
 
 ## Processes and use cases
 
-| Process or rule | Use case | Operation |
+| Process or rule | Handler method | Endpoint or entry point |
 | --- | --- | --- |
-| Student self-registration (BQ-26) | `RegisterStudentHandler` | `POST /api/auth/register` |
-| Password sign-in, lockout (BQ-25, BQ-27d) | `SignInHandler` | `POST /api/auth/login` |
-| PR-AUTH-02, logout of the current session | `LogoutHandler` | `POST /api/auth/logout` |
-| Refresh rotation (SD-03) | `RefreshCredentialHandler` | `POST /api/auth/refresh` |
-| Session check on every request (SD-04) | `SessionGuard` | every authenticated request |
-| Own account | `DescribeAccount` | `GET /api/me` |
-| Password change (BQ-27b) | `ChangePasswordHandler` | `POST /api/me/password` |
-| Administrator reset (BQ-27c) | `ResetPasswordHandler` | `POST /api/admin/accounts/{accountId}/password-reset` |
-| PR-AUTH-07, initial administrator (BQ-33) | `BootstrapAdministratorHandler` | start-up variables only |
-| Demo staff seed (BQ-10) | `SeedStaffAccountsHandler` | `local` and `shared-dev` start-up only |
-| PR-AUTH-04 guard, last administrator | `AdministratorGuardHandler` | `AccountLifecycle#deactivate`, for S1-F03 |
-| Profile submission and review (BQ-29) | `SubmitProfile`, `ReviewProfile`, `ListPendingProfiles`, `OwnProfile` | `/api/me/student-profile`, `/api/student-profiles` |
+| Student self-registration (BQ-26) | `ManageAccountHandler#register` | `POST /api/auth/register` |
+| Password sign-in, lockout (BQ-25, BQ-27d) | `ManageSessionHandler#signIn` | `POST /api/auth/login` |
+| PR-AUTH-02, logout of the current session | `ManageSessionHandler#logout` | `POST /api/auth/logout` |
+| Refresh rotation (SD-03) | `ManageSessionHandler#refresh` | `POST /api/auth/refresh` |
+| Activity-extending session check (SD-04) | `ManageSessionHandler#authenticate` | ordinary authenticated requests |
+| Read-only session check (SD-04, BR-AUTH-17) | `ReadSessionHandler#authenticate` | background, refresh, login, register requests |
+| Own account | `ReadAccountHandler#describe` | `GET /api/me` |
+| Password change (BQ-27b) | `ManageAccountHandler#changePassword` | `POST /api/me/password` |
+| Administrator reset (BQ-27c) | `ManageAccountHandler#resetPassword` | `POST /api/accounts/{accountId}/password-reset` |
+| PR-AUTH-04 / PR-AUTH-05 archive/reactivate | `ManageAccountHandler#deactivate`, `#reactivate` | `POST /api/accounts/{accountId}/deactivate`, `/reactivate` |
+| Email correction (S1-F03) | `ManageAccountHandler#correctEmail` | `AccountAdministration#correctEmail` |
+| PR-AUTH-07, initial administrator (BQ-33) | `BootstrapAdministratorHandler#run` | `BootstrapRunner` at start-up |
+| Demo staff seed (BQ-10) | `SeedStaffAccountsHandler#seed` | `StaffSeedRunner` under `local`, `shared-dev` |
+| Profile submission and review (BQ-29) | `ManageStudentProfileHandler`, `ReadStudentProfileHandler` | `/api/me/student-profile`, `/api/student-profiles` |
 
 The HTTP contract is [`contracts/identity-api.yaml`](../../../specs/002-identity-session/contracts/identity-api.yaml); `ContractConformanceIT` compares the generated OpenAPI with it.
 
 ## Related and future workflows
 
 - Google sign-in and account linking (Sprint 2, BQ-28, BQ-30).
-- Student owns the administrative deactivation/reactivation and correction endpoints. It calls identity's `AccountLifecycle` and `AccountAdministration` contracts; identity retains account writes and session revocation.
+- `identity` exposes `AccountController` for `/api/accounts/{accountId}/password-reset`, `/deactivate`, and `/reactivate`. `student` calls `AccountAdministration#correctEmail` during profile correction inside its own transaction.
 - Administrator staff provisioning and role assignment remain future work. Startup bootstrap and development seeds remain implemented.
 - Password reset by email (Sprint 2).
 
 ## Configuration
 
-`DMS_JWT_SIGNING_KEY` is required by the web application; `DMS_JWT_PREVIOUS_SIGNING_KEY` is optional during a key rotation. The bootstrap reads `DMS_BOOTSTRAP_ADMIN_EMAIL`, `_PASSWORD` and `_FULL_NAME`; the seed reads `DMS_SEED_*`; registration reads `DMS_REGISTRATION_RATE_LIMIT`, `DMS_REGISTRATION_RATE_WINDOW` and `DMS_TRUSTED_PROXIES`. [`.env.example`](../../.env.example) lists them, with no values.
+`DMS_JWT_SIGNING_KEY` is required by the web application; `DMS_JWT_PREVIOUS_SIGNING_KEY` is optional during a key rotation. Bootstrap reads `DMS_BOOTSTRAP_ADMIN_EMAIL`, `_PASSWORD`, and `_FULL_NAME`; seeding reads `DMS_SEED_*`; registration reads `DMS_REGISTRATION_RATE_LIMIT`, `DMS_REGISTRATION_RATE_WINDOW`, and `DMS_TRUSTED_PROXIES`. [`.env.example`](../../.env.example) lists them with no values.

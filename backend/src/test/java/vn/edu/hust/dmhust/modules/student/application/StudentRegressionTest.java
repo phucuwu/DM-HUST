@@ -27,17 +27,17 @@ import vn.edu.hust.dmhust.modules.identity.contract.Operation;
 import vn.edu.hust.dmhust.modules.identity.contract.Permissions;
 import vn.edu.hust.dmhust.modules.identity.contract.RoleCode;
 import vn.edu.hust.dmhust.modules.student.api.CorrectionRequestController;
-import vn.edu.hust.dmhust.modules.student.application.correction.command.DecideCorrectionRequestHandler;
-import vn.edu.hust.dmhust.modules.student.application.correction.command.SubmitCorrectionRequestHandler;
-import vn.edu.hust.dmhust.modules.student.application.correction.query.ListCorrectionRequestsHandler;
+import vn.edu.hust.dmhust.modules.student.application.correctionrequest.ManageCorrectionRequestHandler;
+import vn.edu.hust.dmhust.modules.student.application.correctionrequest.ReadCorrectionRequestHandler;
 import vn.edu.hust.dmhust.modules.student.application.error.ProfileErrors;
 import vn.edu.hust.dmhust.modules.student.application.port.read.CorrectionRequestReadRepository;
-import vn.edu.hust.dmhust.modules.student.application.port.read.RequestRow;
+import vn.edu.hust.dmhust.modules.student.application.port.read.CorrectionRequestRow;
 import vn.edu.hust.dmhust.modules.student.application.port.read.StudentProfileReadRepository;
-import vn.edu.hust.dmhust.modules.student.application.profile.command.CorrectProfileHandler;
-import vn.edu.hust.dmhust.modules.student.application.profile.query.OwnProfileHandler;
+import vn.edu.hust.dmhust.modules.student.application.student.ManageStudentHandler;
+import vn.edu.hust.dmhust.modules.student.application.studentprofile.ReadStudentProfileHandler;
 import vn.edu.hust.dmhust.modules.student.domain.CorrectionRequestStatus;
 import vn.edu.hust.dmhust.modules.student.domain.repository.write.CorrectionRequestWriteRepository;
+import vn.edu.hust.dmhust.modules.student.domain.repository.write.StudentProfileWriteRepository;
 import vn.edu.hust.dmhust.platform.error.DomainException;
 import vn.edu.hust.dmhust.platform.error.ErrorKind;
 import vn.edu.hust.dmhust.platform.web.InvalidRequestException;
@@ -62,9 +62,10 @@ class StudentRegressionTest {
                     Classification.STAFF,
                     Set.of(RoleCode.HOUSING_MANAGER),
                     false)));
-    OwnProfileHandler handler = new OwnProfileHandler(identity, directory, profiles);
+    ReadStudentProfileHandler handler =
+        new ReadStudentProfileHandler(identity, mock(Permissions.class), directory, profiles);
 
-    assertThatThrownBy(handler::get)
+    assertThatThrownBy(handler::own)
         .isInstanceOf(DomainException.class)
         .satisfies(ex -> {
           DomainException de = (DomainException) ex;
@@ -81,7 +82,7 @@ class StudentRegressionTest {
     Permissions permissions = mock(Permissions.class);
     CorrectionRequestWriteRepository writeRequests = mock(CorrectionRequestWriteRepository.class);
     CorrectionRequestReadRepository readRequests = mock(CorrectionRequestReadRepository.class);
-    CorrectProfileHandler correct = mock(CorrectProfileHandler.class);
+    ManageStudentHandler manageStudent = mock(ManageStudentHandler.class);
     ProfileAudit audit = mock(ProfileAudit.class);
     PlatformTransactionManager txManager = mock(PlatformTransactionManager.class);
 
@@ -99,7 +100,7 @@ class StudentRegressionTest {
     when(readRequests.find(requestId))
         .thenReturn(
             Optional.of(
-                new RequestRow(
+                new CorrectionRequestRow(
                     requestId,
                     UUID.randomUUID(),
                     CorrectionRequestStatus.APPROVED,
@@ -112,13 +113,15 @@ class StudentRegressionTest {
                     "Old Name",
                     1L)));
 
-    DecideCorrectionRequestHandler handler =
-        new DecideCorrectionRequestHandler(
+    ManageCorrectionRequestHandler handler =
+        new ManageCorrectionRequestHandler(
             identity,
             permissions,
+            mock(AccountDirectory.class),
+            mock(StudentProfileWriteRepository.class),
             writeRequests,
             readRequests,
-            correct,
+            manageStudent,
             audit,
             txManager,
             Clock.fixed(NOW, ZoneOffset.UTC));
@@ -130,7 +133,7 @@ class StudentRegressionTest {
           assertThat(de.kind()).isEqualTo(ErrorKind.CONFLICT);
           assertThat(de.code()).isEqualTo("CORRECTION_REQUEST_STATE_CONFLICT");
         });
-    verify(correct, never()).apply(any(), any(), any(), any(), any());
+    verify(manageStudent, never()).apply(any(), any(), any(), any(), any());
     verify(writeRequests, never()).lock(any());
   }
 
@@ -139,13 +142,10 @@ class StudentRegressionTest {
     IdentityQueries identity = mock(IdentityQueries.class);
     Permissions permissions = mock(Permissions.class);
     CorrectionRequestReadRepository readRequests = mock(CorrectionRequestReadRepository.class);
-    ListCorrectionRequestsHandler list =
-        new ListCorrectionRequestsHandler(identity, permissions, readRequests);
+    ReadCorrectionRequestHandler read =
+        new ReadCorrectionRequestHandler(identity, permissions, readRequests);
     CorrectionRequestController controller =
-        new CorrectionRequestController(
-            mock(SubmitCorrectionRequestHandler.class),
-            list,
-            mock(DecideCorrectionRequestHandler.class));
+        new CorrectionRequestController(read, mock(ManageCorrectionRequestHandler.class));
 
     assertThatThrownBy(() -> controller.open("CLOSED", new PageQuery(0, 20, Sort.unsorted())))
         .isInstanceOf(InvalidRequestException.class);
@@ -176,37 +176,27 @@ class StudentRegressionTest {
     PlatformTransactionManager txManager = mock(PlatformTransactionManager.class);
     Clock clock = Clock.fixed(NOW, ZoneOffset.UTC);
 
-    SubmitCorrectionRequestHandler submitHandler =
-        new SubmitCorrectionRequestHandler(
-            identity,
-            mock(AccountDirectory.class),
-            mock(
-                vn.edu.hust.dmhust.modules.student.domain.repository.write
-                    .StudentProfileWriteRepository.class),
-            writeRequests,
-            readRequests,
-            mock(ProfileAudit.class),
-            txManager,
-            clock);
-    ListCorrectionRequestsHandler listHandler =
-        new ListCorrectionRequestsHandler(identity, permissions, readRequests);
-    DecideCorrectionRequestHandler decideHandler =
-        new DecideCorrectionRequestHandler(
+    ManageCorrectionRequestHandler manageHandler =
+        new ManageCorrectionRequestHandler(
             identity,
             permissions,
+            mock(AccountDirectory.class),
+            mock(StudentProfileWriteRepository.class),
             writeRequests,
             readRequests,
-            mock(CorrectProfileHandler.class),
+            mock(ManageStudentHandler.class),
             mock(ProfileAudit.class),
             txManager,
             clock);
+    ReadCorrectionRequestHandler readHandler =
+        new ReadCorrectionRequestHandler(identity, permissions, readRequests);
 
     when(identity.current()).thenReturn(Optional.empty());
-    assertUnauthenticated(() -> submitHandler.submit(Map.of("fullName", "A"), "typo"));
-    assertUnauthenticated(() -> listHandler.own(0, 20));
-    assertUnauthenticated(() -> listHandler.open(0, 20));
-    assertUnauthenticated(() -> decideHandler.approve(UUID.randomUUID()));
-    assertUnauthenticated(() -> decideHandler.reject(UUID.randomUUID(), "no"));
+    assertUnauthenticated(() -> manageHandler.submit(Map.of("fullName", "A"), "typo"));
+    assertUnauthenticated(() -> readHandler.own(0, 20));
+    assertUnauthenticated(() -> readHandler.open(0, 20));
+    assertUnauthenticated(() -> manageHandler.approve(UUID.randomUUID()));
+    assertUnauthenticated(() -> manageHandler.reject(UUID.randomUUID(), "no"));
     verify(permissions, never()).require(any());
 
     when(identity.current())
@@ -219,9 +209,9 @@ class StudentRegressionTest {
                     Set.of(RoleCode.HOUSING_MANAGER),
                     false)));
     assertForbidden(
-        () -> submitHandler.submit(Map.of("fullName", "A"), "typo"),
+        () -> manageHandler.submit(Map.of("fullName", "A"), "typo"),
         "Only a Student account requests corrections");
-    assertForbidden(() -> listHandler.own(0, 20), "Only a Student account has correction requests");
+    assertForbidden(() -> readHandler.own(0, 20), "Only a Student account has correction requests");
   }
 
   private static void assertUnauthenticated(

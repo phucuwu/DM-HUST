@@ -16,7 +16,7 @@ import vn.edu.hust.dmhust.support.TestSessions.Session;
 class CorrectProfileIT extends StudentApiIT {
 
   private MockHttpServletResponse correct(UUID account, Map<String, Object> body) throws Exception {
-    return patch("/api/admin/students/" + account, fx.administrator(), body);
+    return patch("/api/students/" + account, fx.administrator(), body);
   }
 
   private Map<String, Object> body(UUID account, Object... pairs) throws Exception {

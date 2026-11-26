@@ -9,8 +9,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import vn.edu.hust.dmhust.modules.identity.api.request.ChangePasswordRequest;
 import vn.edu.hust.dmhust.modules.identity.api.response.MeResponse;
-import vn.edu.hust.dmhust.modules.identity.application.account.query.DescribeAccount;
-import vn.edu.hust.dmhust.modules.identity.application.auth.command.ChangePasswordHandler;
+import vn.edu.hust.dmhust.modules.identity.application.account.ManageAccountHandler;
+import vn.edu.hust.dmhust.modules.identity.application.account.ReadAccountHandler;
 import vn.edu.hust.dmhust.modules.identity.application.error.IdentityErrorCode;
 import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
 import vn.edu.hust.dmhust.modules.identity.contract.IdentityQueries;
@@ -22,14 +22,16 @@ import vn.edu.hust.dmhust.platform.web.ApiResponse;
 public class MeController {
 
   private final IdentityQueries identity;
-  private final DescribeAccount describe;
-  private final ChangePasswordHandler changePassword;
+  private final ReadAccountHandler readAccounts;
+  private final ManageAccountHandler manageAccounts;
 
   public MeController(
-      IdentityQueries identity, DescribeAccount describe, ChangePasswordHandler changePassword) {
+      IdentityQueries identity,
+      ReadAccountHandler readAccounts,
+      ManageAccountHandler manageAccounts) {
     this.identity = identity;
-    this.describe = describe;
-    this.changePassword = changePassword;
+    this.readAccounts = readAccounts;
+    this.manageAccounts = manageAccounts;
   }
 
   /** Operation {@code changePassword}: other sessions end; this one continues. */
@@ -46,7 +48,7 @@ public class MeController {
       description = "AUTH_REQUIRED")
   @PostMapping("/password")
   public ResponseEntity<Void> changePassword(@RequestBody ChangePasswordRequest request) {
-    changePassword.change(request.currentPassword(), request.newPassword());
+    manageAccounts.changePassword(request.currentPassword(), request.newPassword());
     return ResponseEntity.noContent().build();
   }
 
@@ -63,6 +65,6 @@ public class MeController {
   public ApiResponse<MeResponse> getMe() {
     CurrentAccount account =
         identity.current().orElseThrow(IdentityErrorCode.AUTH_REQUIRED::toException);
-    return ApiResponse.ok(MeResponse.of(describe.describe(account.accountId())));
+    return ApiResponse.ok(MeResponse.of(readAccounts.describe(account.accountId())));
   }
 }

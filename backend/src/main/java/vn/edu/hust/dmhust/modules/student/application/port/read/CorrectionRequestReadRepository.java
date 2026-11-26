@@ -7,13 +7,13 @@ import java.util.UUID;
 /** Read-only query port used by correction request read use cases. */
 public interface CorrectionRequestReadRepository {
 
-  Optional<RequestRow> find(UUID id);
+  Optional<CorrectionRequestRow> find(UUID id);
 
-  List<RequestRow> ofStudent(UUID accountId, int page, int size);
+  List<CorrectionRequestRow> ofStudent(UUID accountId, int page, int size);
 
   long countOfStudent(UUID accountId);
 
-  List<RequestRow> open(int page, int size);
+  List<CorrectionRequestRow> open(int page, int size);
 
   long countOpen();
 }

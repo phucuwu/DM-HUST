@@ -45,7 +45,7 @@ class OwnHistoryIT extends StudentApiIT {
     correction.put("version", fx.version(student.accountId()));
     correction.put("faculty", "School of Chemistry");
     assertThat(
-            patch("/api/admin/students/" + student.accountId(), fx.administrator(), correction)
+            patch("/api/students/" + student.accountId(), fx.administrator(), correction)
                 .getStatus())
         .isEqualTo(200);
     profile.put("faculty", "School of Chemistry");

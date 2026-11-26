@@ -27,9 +27,7 @@ class AdminChangeNoticeIT extends StudentApiIT {
     Map<String, Object> body = new LinkedHashMap<>();
     body.put("version", fx.version(student.accountId()));
     body.put("faculty", faculty);
-    assertThat(
-            patch("/api/admin/students/" + student.accountId(), fx.administrator(), body)
-                .getStatus())
+    assertThat(patch("/api/students/" + student.accountId(), fx.administrator(), body).getStatus())
         .isEqualTo(200);
   }
 

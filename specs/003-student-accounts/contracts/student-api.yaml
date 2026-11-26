@@ -148,7 +148,6 @@ paths:
                   - properties: {data: {$ref: '#/components/schemas/StudentProfileView'}}
         '403': {description: FORBIDDEN, before any lookup (Students and roles without read permission)}
         '404': {description: NOT_FOUND (unknown id, Staff account, or a state the role may not see; one body)}
-  /api/admin/students/{accountId}:
     patch:
       tags: [admin]
       operationId: correctStudentProfile
@@ -168,7 +167,7 @@ paths:
         '403': {description: FORBIDDEN (not a System Administrator)}
         '404': {description: NOT_FOUND}
         '409': {description: EMAIL_ALREADY_USED, PROFILE_STATE_CONFLICT or PROFILE_VERSION_CONFLICT}
-  /api/admin/accounts/{accountId}/deactivate:
+  /api/accounts/{accountId}/deactivate:
     post:
       tags: [admin]
       operationId: deactivateAccount
@@ -189,7 +188,7 @@ paths:
         '403': {description: FORBIDDEN}
         '404': {description: NOT_FOUND}
         '409': {description: LAST_ADMINISTRATOR}
-  /api/admin/accounts/{accountId}/reactivate:
+  /api/accounts/{accountId}/reactivate:
     post:
       tags: [admin]
       operationId: reactivateAccount
@@ -209,7 +208,7 @@ paths:
                   - properties: {data: {$ref: '#/components/schemas/AccountStateChange'}}
         '403': {description: FORBIDDEN}
         '404': {description: NOT_FOUND}
-  /api/admin/correction-requests:
+  /api/correction-requests:
     get:
       tags: [admin]
       operationId: listCorrectionRequests
@@ -229,7 +228,7 @@ paths:
                   - $ref: '#/components/schemas/SuccessEnvelope'
                   - properties: {data: {$ref: '#/components/schemas/CorrectionRequestPage'}}
         '403': {description: FORBIDDEN (any role but System Administrator)}
-  /api/admin/correction-requests/{requestId}/approve:
+  /api/correction-requests/{requestId}/approve:
     post:
       tags: [admin]
       operationId: approveCorrectionRequest
@@ -243,7 +242,7 @@ paths:
         '403': {description: FORBIDDEN}
         '404': {description: NOT_FOUND}
         '409': {description: 'CORRECTION_REQUEST_STATE_CONFLICT, or a correction failure such as EMAIL_ALREADY_USED (nothing applied; the request stays OPEN)'}
-  /api/admin/correction-requests/{requestId}/reject:
+  /api/correction-requests/{requestId}/reject:
     post:
       tags: [admin]
       operationId: rejectCorrectionRequest

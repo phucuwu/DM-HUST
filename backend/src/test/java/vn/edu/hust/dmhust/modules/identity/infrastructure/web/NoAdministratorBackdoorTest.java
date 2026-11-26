@@ -34,17 +34,14 @@ class NoAdministratorBackdoorTest {
   void noHandlerCreatesAnAccountOrAssignsARole() throws Exception {
     List<String> routes = productionRoutes();
     assertThat(routes).isNotEmpty();
-    assertThat(routes.stream().filter(r -> r.contains("/api/admin")))
-        .as("the administrator routes of S1-F02 (password reset) and S1-F03 (SD-07, approved D-2)")
+    assertThat(routes.stream().filter(r -> r.split(" ", 2)[1].startsWith("/api/accounts")))
+        .as("account management routes")
         .containsExactlyInAnyOrder(
-            "POST /api/admin/accounts/{accountId}/password-reset",
-            "POST /api/admin/accounts/{accountId}/deactivate",
-            "POST /api/admin/accounts/{accountId}/reactivate",
-            "PATCH /api/admin/students/{accountId}",
-            "GET /api/admin/correction-requests",
-            "POST /api/admin/correction-requests/{requestId}/approve",
-            "POST /api/admin/correction-requests/{requestId}/reject");
+            "POST /api/accounts/{accountId}/password-reset",
+            "POST /api/accounts/{accountId}/deactivate",
+            "POST /api/accounts/{accountId}/reactivate");
     assertThat(routes)
+        .noneMatch(r -> r.contains(" /api/admin/") || r.endsWith(" /api/admin"))
         .noneMatch(r -> r.toLowerCase().contains("bootstrap"))
         .noneMatch(r -> r.toLowerCase().contains("role"))
         .noneMatch(r -> r.toLowerCase().contains("promote"));

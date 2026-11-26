@@ -22,13 +22,12 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import vn.edu.hust.dmhust.modules.identity.api.AuthController;
-import vn.edu.hust.dmhust.modules.identity.application.account.query.DescribeAccount;
-import vn.edu.hust.dmhust.modules.identity.application.auth.SessionGuard;
-import vn.edu.hust.dmhust.modules.identity.application.auth.command.LogoutHandler;
-import vn.edu.hust.dmhust.modules.identity.application.auth.command.RefreshCredentialHandler;
-import vn.edu.hust.dmhust.modules.identity.application.auth.command.RegisterStudentHandler;
-import vn.edu.hust.dmhust.modules.identity.application.auth.command.SignInHandler;
+import vn.edu.hust.dmhust.modules.identity.application.account.ManageAccountHandler;
+import vn.edu.hust.dmhust.modules.identity.application.account.ReadAccountHandler;
 import vn.edu.hust.dmhust.modules.identity.application.error.IdentityErrorCode;
+import vn.edu.hust.dmhust.modules.identity.application.session.ManageSessionHandler;
+import vn.edu.hust.dmhust.modules.identity.application.session.ReadSessionHandler;
+import vn.edu.hust.dmhust.modules.identity.application.session.RefreshedResult;
 import vn.edu.hust.dmhust.modules.identity.contract.Classification;
 import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
 import vn.edu.hust.dmhust.modules.identity.contract.RoleCode;
@@ -56,19 +55,17 @@ class AuthSessionWebTest {
   @Autowired MockMvc mvc;
   @Autowired DmsJwtCodec codec;
 
-  @MockitoBean RegisterStudentHandler registerStudent;
-  @MockitoBean SignInHandler signIn;
-  @MockitoBean DescribeAccount describe;
-  @MockitoBean LogoutHandler logout;
-  @MockitoBean RefreshCredentialHandler refresh;
-  @MockitoBean SessionGuard sessions;
+  @MockitoBean ManageAccountHandler manageAccounts;
+  @MockitoBean ReadAccountHandler readAccounts;
+  @MockitoBean ManageSessionHandler manageSessions;
+  @MockitoBean ReadSessionHandler readSessions;
 
   @Test
   void refreshUsesOnlyTheRefreshCookieAndDeliversCredentialsWithoutABody() throws Exception {
     UUID accountId = UUID.randomUUID();
     UUID sessionId = UUID.randomUUID();
-    when(refresh.refresh("old-refresh"))
-        .thenReturn(new RefreshCredentialHandler.Refreshed(accountId, sessionId, "new-refresh"));
+    when(manageSessions.refresh("old-refresh"))
+        .thenReturn(new RefreshedResult(accountId, sessionId, "new-refresh"));
 
     MockHttpServletResponse response =
         mvc.perform(
@@ -94,26 +91,26 @@ class AuthSessionWebTest {
                 .startsWith("refresh_token=new-refresh;")
                 .contains("Path=/api/auth/refresh", "HttpOnly", "Secure", "SameSite=Strict")
                 .doesNotContain("Max-Age", "Expires"));
-    verify(refresh).refresh("old-refresh");
-    verifyNoInteractions(sessions);
+    verify(manageSessions).refresh("old-refresh");
+    verifyNoInteractions(readSessions);
   }
 
   @Test
   void missingRefreshCredentialIsUnauthorizedAndDoesNotSetCookies() throws Exception {
-    when(refresh.refresh(null)).thenThrow(IdentityErrorCode.AUTH_REQUIRED.toException());
+    when(manageSessions.refresh(null)).thenThrow(IdentityErrorCode.AUTH_REQUIRED.toException());
     MockHttpServletResponse response =
         mvc.perform(post("/api/auth/refresh").with(csrf())).andReturn().getResponse();
     assertThat(response.getStatus()).isEqualTo(401);
     assertThat(response.getContentAsString()).contains("AUTH_REQUIRED");
     assertThat(response.getHeaders(HttpHeaders.SET_COOKIE)).isEmpty();
-    verify(refresh).refresh(null);
+    verify(manageSessions).refresh(null);
   }
 
   @Test
   void logoutEndsTheAuthenticatedSessionAndExpiresBothCookies() throws Exception {
     UUID accountId = UUID.randomUUID();
     UUID sessionId = UUID.randomUUID();
-    when(sessions.authenticate(accountId, sessionId, false))
+    when(manageSessions.authenticate(accountId, sessionId))
         .thenReturn(
             Optional.of(
                 new CurrentAccount(
@@ -140,12 +137,12 @@ class AuthSessionWebTest {
             assertThat(c)
                 .startsWith("refresh_token=;")
                 .contains("Path=/api/auth/refresh", "SameSite=Strict"));
-    verify(logout).logout(sessionId);
+    verify(manageSessions).logout(sessionId);
   }
 
   @Test
   void registrationThrottleCountsFailedAttemptsAndReturnsRetryAfter() throws Exception {
-    when(registerStudent.register("bad", "short"))
+    when(manageAccounts.register("bad", "short"))
         .thenThrow(IdentityErrorCode.VALIDATION_FAILED.toException());
     for (int attempt = 0; attempt < 3; attempt++) {
       MockHttpServletResponse response =
@@ -168,6 +165,6 @@ class AuthSessionWebTest {
             .isBetween(1, 3600);
       }
     }
-    verify(registerStudent, times(2)).register("bad", "short");
+    verify(manageAccounts, times(2)).register("bad", "short");
   }
 }

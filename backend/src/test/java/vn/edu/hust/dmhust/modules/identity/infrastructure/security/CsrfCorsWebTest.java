@@ -24,13 +24,10 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import vn.edu.hust.dmhust.modules.identity.api.AuthController;
 import vn.edu.hust.dmhust.modules.identity.api.MeController;
-import vn.edu.hust.dmhust.modules.identity.application.account.query.DescribeAccount;
-import vn.edu.hust.dmhust.modules.identity.application.auth.SessionGuard;
-import vn.edu.hust.dmhust.modules.identity.application.auth.command.ChangePasswordHandler;
-import vn.edu.hust.dmhust.modules.identity.application.auth.command.LogoutHandler;
-import vn.edu.hust.dmhust.modules.identity.application.auth.command.RefreshCredentialHandler;
-import vn.edu.hust.dmhust.modules.identity.application.auth.command.RegisterStudentHandler;
-import vn.edu.hust.dmhust.modules.identity.application.auth.command.SignInHandler;
+import vn.edu.hust.dmhust.modules.identity.application.account.ManageAccountHandler;
+import vn.edu.hust.dmhust.modules.identity.application.account.ReadAccountHandler;
+import vn.edu.hust.dmhust.modules.identity.application.session.ManageSessionHandler;
+import vn.edu.hust.dmhust.modules.identity.application.session.ReadSessionHandler;
 import vn.edu.hust.dmhust.platform.security.PlatformSecurityConfig;
 import vn.edu.hust.dmhust.platform.time.TimeConfig;
 import vn.edu.hust.dmhust.support.TestKeys;
@@ -60,13 +57,10 @@ class CsrfCorsWebTest {
 
   @Autowired MockMvc mvc;
 
-  @MockitoBean RegisterStudentHandler registerStudent;
-  @MockitoBean SignInHandler signIn;
-  @MockitoBean DescribeAccount describe;
-  @MockitoBean ChangePasswordHandler changePassword;
-  @MockitoBean LogoutHandler logout;
-  @MockitoBean RefreshCredentialHandler refresh;
-  @MockitoBean SessionGuard sessions;
+  @MockitoBean ManageAccountHandler manageAccounts;
+  @MockitoBean ReadAccountHandler readAccounts;
+  @MockitoBean ManageSessionHandler manageSessions;
+  @MockitoBean ReadSessionHandler readSessions;
 
   @Test
   @Tag("AC-S1-F02-003-07")
@@ -92,7 +86,7 @@ class CsrfCorsWebTest {
             .header("X-XSRF-TOKEN", "another-value")
             .contentType(MediaType.APPLICATION_JSON)
             .content("{}"));
-    verifyNoInteractions(registerStudent, signIn, logout, refresh);
+    verifyNoInteractions(manageAccounts, readAccounts, manageSessions, readSessions);
   }
 
   @Test

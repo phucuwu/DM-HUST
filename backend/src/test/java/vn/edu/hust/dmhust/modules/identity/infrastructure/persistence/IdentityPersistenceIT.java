@@ -12,10 +12,10 @@ import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.entity.Acc
 import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.entity.DmsSessionEntity;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.entity.RefreshTokenEntity;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.entity.UserAccountEntity;
-import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.write.AccountRoleJpaRepository;
-import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.write.DmsSessionJpaRepository;
-import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.write.RefreshTokenJpaRepository;
-import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.write.UserAccountJpaRepository;
+import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.jpa.AccountRoleJpaRepository;
+import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.jpa.DmsSessionJpaRepository;
+import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.jpa.RefreshTokenJpaRepository;
+import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.jpa.UserAccountJpaRepository;
 import vn.edu.hust.dmhust.support.PostgresIT;
 
 /**

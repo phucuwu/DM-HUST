@@ -2,7 +2,6 @@ package vn.edu.hust.dmhust.modules.identity.infrastructure.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -25,9 +24,11 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import vn.edu.hust.dmhust.modules.identity.api.MeController;
-import vn.edu.hust.dmhust.modules.identity.application.account.query.DescribeAccount;
-import vn.edu.hust.dmhust.modules.identity.application.auth.SessionGuard;
-import vn.edu.hust.dmhust.modules.identity.application.auth.command.ChangePasswordHandler;
+import vn.edu.hust.dmhust.modules.identity.application.account.AccountViewResult;
+import vn.edu.hust.dmhust.modules.identity.application.account.ManageAccountHandler;
+import vn.edu.hust.dmhust.modules.identity.application.account.ReadAccountHandler;
+import vn.edu.hust.dmhust.modules.identity.application.session.ManageSessionHandler;
+import vn.edu.hust.dmhust.modules.identity.application.session.ReadSessionHandler;
 import vn.edu.hust.dmhust.modules.identity.contract.Classification;
 import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
 import vn.edu.hust.dmhust.modules.identity.contract.RoleCode;
@@ -60,9 +61,10 @@ class ForcedPasswordChangeWebTest {
   @Autowired MockMvc mvc;
   @Autowired DmsJwtCodec codec;
 
-  @MockitoBean SessionGuard sessions;
-  @MockitoBean DescribeAccount describe;
-  @MockitoBean ChangePasswordHandler changePassword;
+  @MockitoBean ManageSessionHandler manageSessions;
+  @MockitoBean ReadSessionHandler readSessions;
+  @MockitoBean ReadAccountHandler readAccounts;
+  @MockitoBean ManageAccountHandler manageAccounts;
 
   @Test
   @Tag("AC-S1-F02-011-07")
@@ -73,8 +75,8 @@ class ForcedPasswordChangeWebTest {
             get("/api/me"),
             get("/api/student-profiles"),
             put("/api/me/student-profile").with(csrf()),
-            delete("/api/admin/accounts/" + UUID.randomUUID()).with(csrf()),
-            post("/api/admin/accounts").with(csrf()))) {
+            delete("/api/accounts/" + UUID.randomUUID()).with(csrf()),
+            post("/api/accounts").with(csrf()))) {
       MockHttpServletResponse response = perform(blocked, token);
       assertThat(response.getStatus()).isEqualTo(403);
       assertThat(response.getContentAsString()).contains(REQUIRED);
@@ -105,9 +107,9 @@ class ForcedPasswordChangeWebTest {
   @Tag("AC-S1-F02-011-07")
   void onceThePasswordIsNotTemporaryGetMeAnswers() throws Exception {
     UUID id = UUID.randomUUID();
-    when(describe.describe(id))
+    when(readAccounts.describe(id))
         .thenReturn(
-            new DescribeAccount.AccountView(
+            new AccountViewResult(
                 id,
                 "admin@example.test",
                 vn.edu.hust.dmhust.modules.identity.domain.Classification.STAFF,
@@ -128,7 +130,12 @@ class ForcedPasswordChangeWebTest {
   private String signedIn(
       UUID accountId, Classification classification, RoleCode role, boolean mustChange) {
     UUID sessionId = UUID.randomUUID();
-    when(sessions.authenticate(any(), any(), anyBoolean()))
+    when(manageSessions.authenticate(any(), any()))
+        .thenReturn(
+            Optional.of(
+                new CurrentAccount(
+                    accountId, sessionId, classification, Set.of(role), mustChange)));
+    when(readSessions.authenticate(any(), any()))
         .thenReturn(
             Optional.of(
                 new CurrentAccount(

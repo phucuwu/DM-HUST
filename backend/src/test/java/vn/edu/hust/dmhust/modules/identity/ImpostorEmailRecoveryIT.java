@@ -47,7 +47,7 @@ class ImpostorEmailRecoveryIT extends StudentApiIT {
     String replacement = IdentityFixtures.email("impostor-corrected");
     var corrected =
         patch(
-            "/api/admin/students/" + impostorId,
+            "/api/students/" + impostorId,
             fx.administrator(),
             Map.of("version", fx.version(impostorId), "email", replacement));
     assertThat(corrected.getStatus()).as(corrected.getContentAsString()).isEqualTo(200);

@@ -15,10 +15,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
-import vn.edu.hust.dmhust.modules.identity.application.auth.command.SignInHandler;
 import vn.edu.hust.dmhust.modules.identity.application.error.IdentityErrorCode;
+import vn.edu.hust.dmhust.modules.identity.application.session.ManageSessionHandler;
+import vn.edu.hust.dmhust.modules.identity.application.session.SignedInResult;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
-import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.IdentityStatements;
+import vn.edu.hust.dmhust.modules.identity.domain.repository.write.SessionWriteRepository;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.DmsJwtCodec;
 import vn.edu.hust.dmhust.platform.error.DomainException;
 import vn.edu.hust.dmhust.support.IdentityFixtures;
@@ -37,9 +38,9 @@ class PasswordResetConcurrencyIT extends PostgresIT {
 
   @Autowired MockMvc mvc;
   @Autowired JdbcTemplate jdbc;
-  @Autowired SignInHandler signIn;
+  @Autowired ManageSessionHandler signIn;
   @Autowired DmsJwtCodec codec;
-  @Autowired IdentityStatements statements;
+  @Autowired SessionWriteRepository statements;
 
   @Test
   @Tag("AC-S1-F02-012-04")
@@ -51,7 +52,7 @@ class PasswordResetConcurrencyIT extends PostgresIT {
       for (int run = 0; run < RUNS; run++) {
         String email = IdentityFixtures.email("reset-race");
         UUID target = new IdentityFixtures(jdbc).student(email, TestSessions.PASSWORD);
-        SignInHandler.SignedIn existing = signIn.signIn(email, TestSessions.PASSWORD);
+        SignedInResult existing = signIn.signIn(email, TestSessions.PASSWORD);
 
         Object[] signInRace =
             ChangePasswordConcurrencyIT.together(
@@ -66,7 +67,7 @@ class PasswordResetConcurrencyIT extends PostgresIT {
                 });
         assertThat(signInRace[0]).as("run %d", run).isEqualTo(200);
 
-        SignInHandler.SignedIn another = openSessionDirectly(target);
+        SignedInResult another = openSessionDirectly(target);
         ChangePasswordConcurrencyIT.together(
             pool,
             () -> reset(admin, target),
@@ -97,17 +98,15 @@ class PasswordResetConcurrencyIT extends PostgresIT {
   }
 
   /** A live session of {@code account} opened before the next reset (its password is unknown). */
-  private SignInHandler.SignedIn openSessionDirectly(UUID account) {
+  private SignedInResult openSessionDirectly(UUID account) {
     UUID session = UUID.randomUUID();
     statements.openSession(session, account, UUID.randomUUID().toString(), Instant.now());
-    return new SignInHandler.SignedIn(account, session, null);
+    return new SignedInResult(account, session, null);
   }
 
   private int reset(Session admin, UUID target) throws Exception {
     return mvc.perform(
-            post("/api/admin/accounts/" + target + "/password-reset")
-                .with(csrf())
-                .cookie(admin.cookie()))
+            post("/api/accounts/" + target + "/password-reset").with(csrf()).cookie(admin.cookie()))
         .andReturn()
         .getResponse()
         .getStatus();

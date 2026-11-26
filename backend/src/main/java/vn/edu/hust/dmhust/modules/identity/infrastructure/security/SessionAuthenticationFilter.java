@@ -6,17 +6,21 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.Optional;
 import java.util.Set;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
-import vn.edu.hust.dmhust.modules.identity.application.auth.SessionGuard;
+import vn.edu.hust.dmhust.modules.identity.application.session.ManageSessionHandler;
+import vn.edu.hust.dmhust.modules.identity.application.session.ReadSessionHandler;
+import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
 
 /**
  * Authenticates a request from its {@code access_token} cookie (research SD-03, SD-04): the token
- * must be a valid DMS token, and its session must pass {@link SessionGuard}. A request marked
- * {@code X-Background-Request: true} or targeting {@code /api/auth/refresh}, {@code
- * /api/auth/login}, or {@code /api/auth/register} is checked without extending the session.
+ * must be a valid DMS token, and its session must pass {@link ManageSessionHandler} or {@link
+ * ReadSessionHandler}. A request marked {@code X-Background-Request: true} or targeting {@code
+ * /api/auth/refresh}, {@code /api/auth/login}, or {@code /api/auth/register} is checked without
+ * extending the session.
  *
  * <p>A missing or invalid credential leaves the request anonymous, so that sign-in and registration
  * still work with a stale cookie; the authorization rules then answer 401 {@code AUTH_REQUIRED} on
@@ -30,11 +34,14 @@ public final class SessionAuthenticationFilter extends OncePerRequestFilter {
       Set.of("/api/auth/refresh", "/api/auth/login", "/api/auth/register");
 
   private final DmsJwtCodec codec;
-  private final SessionGuard guard;
+  private final ManageSessionHandler manageSessions;
+  private final ReadSessionHandler readSessions;
 
-  public SessionAuthenticationFilter(DmsJwtCodec codec, SessionGuard guard) {
+  public SessionAuthenticationFilter(
+      DmsJwtCodec codec, ManageSessionHandler manageSessions, ReadSessionHandler readSessions) {
     this.codec = codec;
-    this.guard = guard;
+    this.manageSessions = manageSessions;
+    this.readSessions = readSessions;
   }
 
   @Override
@@ -50,13 +57,15 @@ public final class SessionAuthenticationFilter extends OncePerRequestFilter {
         boolean background =
             "true".equalsIgnoreCase(request.getHeader(BACKGROUND_HEADER))
                 || NO_TOUCH_PATHS.contains(path(request));
-        guard
-            .authenticate(access.accountId(), access.sessionId(), background)
-            .ifPresent(account -> {
-              SecurityContext context = SecurityContextHolder.createEmptyContext();
-              context.setAuthentication(new DmsAuthentication(account));
-              SecurityContextHolder.setContext(context);
-            });
+        Optional<CurrentAccount> authenticated =
+            background
+                ? readSessions.authenticate(access.accountId(), access.sessionId())
+                : manageSessions.authenticate(access.accountId(), access.sessionId());
+        authenticated.ifPresent(account -> {
+          SecurityContext context = SecurityContextHolder.createEmptyContext();
+          context.setAuthentication(new DmsAuthentication(account));
+          SecurityContextHolder.setContext(context);
+        });
       } catch (DmsJwtCodec.InvalidTokenException ignored) {
         // Anonymous: protected routes answer 401.
       }

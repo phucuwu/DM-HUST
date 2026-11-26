@@ -34,15 +34,15 @@ export function useStudent(accountId: string) {
 }
 
 export function correctStudent(accountId: string, body: ProfileCorrection) {
-  return request<StudentProfileView>(`/api/admin/students/${accountId}`, { method: 'PATCH', body })
+  return request<StudentProfileView>(`/api/students/${accountId}`, { method: 'PATCH', body })
 }
 
 export function setAccountActive(accountId: string, active: boolean) {
-  return request<AccountStateChange>(`/api/admin/accounts/${accountId}/${active ? 'reactivate' : 'deactivate'}`, {
+  return request<AccountStateChange>(`/api/accounts/${accountId}/${active ? 'reactivate' : 'deactivate'}`, {
     method: 'POST',
   })
 }
 
 export function resetPassword(accountId: string) {
-  return request<{ temporaryPassword: string }>(`/api/admin/accounts/${accountId}/password-reset`, { method: 'POST' })
+  return request<{ temporaryPassword: string }>(`/api/accounts/${accountId}/password-reset`, { method: 'POST' })
 }

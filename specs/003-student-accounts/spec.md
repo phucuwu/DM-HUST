@@ -110,7 +110,7 @@ Visibility by profile state (approved, D-1e): Accommodation Staff, Finance and M
 | --- | --- | --- | --- |
 | SD-07 | S1-F03 API contract: routes, DTO names, error codes (as SD-06 did for S1-F02) | Routes and error codes below | **Approved by the PO (D-2 A, 2026-11-21).** The frontend lead fixes the field names when the OpenAPI file is sent with the plan. |
 
-**Routes (approved under SD-07; field names accepted, `10-approval-record.md` K-4):** `GET /api/me` and `GET /api/me/student-profile` (from S1-F02); `GET /api/me/home`; `GET /api/students` (search); `GET /api/students/{accountId}`; `PATCH /api/admin/students/{accountId}` (corrections); `POST /api/admin/accounts/{accountId}/deactivate` and `/reactivate`.
+**Current routes.** [The student API contract](contracts/student-api.yaml) carries the field names accepted in `10-approval-record.md` K-4. The 26 November resource-path update moved profile correction to `PATCH /api/students/{accountId}`, account deactivation and reactivation to `POST /api/accounts/{accountId}/deactivate` and `/reactivate`, and staff correction-request operations to `/api/correction-requests`. The contract also lists student self-service and staff directory reads.
 
 **Error choice (403 vs 404).** Role checks run **before** any lookup: a caller without the operation permission gets 403 whether the target exists or not, so 403 reveals nothing. A caller with the permission gets 404 for an unknown account, a Staff account, or a profile outside its visible states, so 404 does not separate "does not exist" from "not visible to you" (Constitution VI existence hiding).
 

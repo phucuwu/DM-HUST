@@ -9,8 +9,12 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
+import vn.edu.hust.dmhust.modules.housing.application.port.read.RoomReadRepository;
+import vn.edu.hust.dmhust.modules.housing.application.port.read.RoomTypeAtRow;
+import vn.edu.hust.dmhust.modules.housing.application.port.read.RoomTypeReadRepository;
 import vn.edu.hust.dmhust.modules.housing.domain.repository.write.BuildingWriteRepository;
 import vn.edu.hust.dmhust.modules.housing.domain.repository.write.RoomTypeWriteRepository;
+import vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.jpa.RoomTypeJpaRepository;
 import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
 import vn.edu.hust.dmhust.support.PostgresIT;
 
@@ -22,10 +26,11 @@ class HousingQueriesIT extends PostgresIT {
 
   private static final LocalDate TODAY = LocalDate.of(2026, 11, 21);
 
-  @Autowired HousingReadQueries queries;
+  @Autowired RoomReadRepository roomReads;
+  @Autowired RoomTypeReadRepository roomTypeReads;
   @Autowired BuildingWriteRepository buildings;
   @Autowired RoomTypeWriteRepository roomTypes;
-  @Autowired RoomTypeRepository types;
+  @Autowired RoomTypeJpaRepository types;
   @Autowired JdbcTemplate jdbc;
 
   private HousingFixtures fixtures;
@@ -97,13 +102,13 @@ class HousingQueriesIT extends PostgresIT {
     UUID room = fixtures.room(building, "10", first, TODAY.minusMonths(1));
     fixtures.room(building, "9", first, TODAY);
 
-    vn.edu.hust.dmhust.modules.housing.application.port.read.HousingReadRepository.RoomTypeAt at =
-        queries.roomTypeAt(room, TODAY).orElseThrow();
+    RoomTypeAtRow at = roomReads.roomTypeAt(room, TODAY).orElseThrow();
     assertThat(at.bedCapacity()).as("the association's version, not the latest").isEqualTo(2);
     assertThat(at.monthlyRent()).as("rent effective today").isEqualTo(800_000);
-    assertThat(queries.roomTypeAt(room, TODAY.minusMonths(1)).orElseThrow().monthlyRent())
+    assertThat(roomReads.roomTypeAt(room, TODAY.minusMonths(1)).orElseThrow().monthlyRent())
         .isEqualTo(700_000);
-    assertThat(queries.typeFigures(first.id(), TODAY).orElseThrow().capacityVersion()).isEqualTo(2);
+    assertThat(roomTypeReads.typeFigures(first.id(), TODAY).orElseThrow().capacityVersion())
+        .isEqualTo(2);
     assertThat(types.latestCapacityVersion(first.id()).orElseThrow().getId()).isEqualTo(v2);
     assertThat(buildings.highestUsedFloor(building)).as("integers: 10 > 9").isEqualTo(10);
     assertThat(buildings.highestUsedFloor(fixtures.building(3))).isZero();

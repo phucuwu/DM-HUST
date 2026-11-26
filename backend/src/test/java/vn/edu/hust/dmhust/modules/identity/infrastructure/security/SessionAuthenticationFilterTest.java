@@ -16,7 +16,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.core.context.SecurityContextHolder;
-import vn.edu.hust.dmhust.modules.identity.application.auth.SessionGuard;
+import vn.edu.hust.dmhust.modules.identity.application.session.ManageSessionHandler;
+import vn.edu.hust.dmhust.modules.identity.application.session.ReadSessionHandler;
 import vn.edu.hust.dmhust.support.TestKeys;
 
 class SessionAuthenticationFilterTest {
@@ -50,16 +51,22 @@ class SessionAuthenticationFilterTest {
   }
 
   private void assertBackgroundFlag(String uri, boolean expectedBackground) throws Exception {
-    SessionGuard guard = mock(SessionGuard.class);
+    ManageSessionHandler manage = mock(ManageSessionHandler.class);
+    ReadSessionHandler read = mock(ReadSessionHandler.class);
     UUID accountId = UUID.randomUUID();
     UUID sessionId = UUID.randomUUID();
-    when(guard.authenticate(accountId, sessionId, expectedBackground)).thenReturn(Optional.empty());
+    when(manage.authenticate(accountId, sessionId)).thenReturn(Optional.empty());
+    when(read.authenticate(accountId, sessionId)).thenReturn(Optional.empty());
 
-    SessionAuthenticationFilter filter = new SessionAuthenticationFilter(codec, guard);
+    SessionAuthenticationFilter filter = new SessionAuthenticationFilter(codec, manage, read);
     MockHttpServletRequest request = new MockHttpServletRequest("POST", uri);
     request.setCookies(new Cookie(AuthCookies.ACCESS, codec.encode(accountId, sessionId)));
 
     filter.doFilter(request, new MockHttpServletResponse(), mock(FilterChain.class));
-    verify(guard).authenticate(accountId, sessionId, expectedBackground);
+    if (expectedBackground) {
+      verify(read).authenticate(accountId, sessionId);
+    } else {
+      verify(manage).authenticate(accountId, sessionId);
+    }
   }
 }

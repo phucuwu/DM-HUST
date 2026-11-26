@@ -10,6 +10,9 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
+import vn.edu.hust.dmhust.modules.housing.api.request.PatchRequest;
+import vn.edu.hust.dmhust.modules.housing.api.request.RoomTypeEditRequest;
+import vn.edu.hust.dmhust.modules.housing.api.request.RoomUpdateRequest;
 
 /**
  * Regression test: explicit {@code null} on forbidden fields of a {@link PatchRequest} must be
@@ -23,12 +26,11 @@ class PatchRequestValidationTest {
   @Test
   @Tag("AC-S1-F04-003-04")
   void roomTypeEditRejectsExplicitNullBedCapacityAndMonthlyRent() {
-    HousingRequests.RoomTypeEdit edit =
+    RoomTypeEditRequest edit =
         json.readValue(
-            "{\"version\":0,\"bedCapacity\":null,\"monthlyRent\":null}",
-            HousingRequests.RoomTypeEdit.class);
+            "{\"version\":0,\"bedCapacity\":null,\"monthlyRent\":null}", RoomTypeEditRequest.class);
 
-    Set<ConstraintViolation<HousingRequests.RoomTypeEdit>> violations = validator.validate(edit);
+    Set<ConstraintViolation<RoomTypeEditRequest>> violations = validator.validate(edit);
 
     assertThat(violations)
         .extracting(
@@ -42,12 +44,11 @@ class PatchRequestValidationTest {
   @Test
   @Tag("AC-S1-F04-007-03")
   void roomUpdateRejectsExplicitNullStatusAndBedCapacity() {
-    HousingRequests.RoomUpdate update =
+    RoomUpdateRequest update =
         json.readValue(
-            "{\"version\":0,\"status\":null,\"bedCapacity\":null}",
-            HousingRequests.RoomUpdate.class);
+            "{\"version\":0,\"status\":null,\"bedCapacity\":null}", RoomUpdateRequest.class);
 
-    Set<ConstraintViolation<HousingRequests.RoomUpdate>> violations = validator.validate(update);
+    Set<ConstraintViolation<RoomUpdateRequest>> violations = validator.validate(update);
 
     assertThat(violations)
         .extracting(
@@ -61,8 +62,8 @@ class PatchRequestValidationTest {
   @Test
   @Tag("AC-S1-F04-007-03")
   void omittedForbiddenFieldsRemainValid() {
-    HousingRequests.RoomUpdate update =
-        json.readValue("{\"version\":0,\"roomNumber\":\"101\"}", HousingRequests.RoomUpdate.class);
+    RoomUpdateRequest update =
+        json.readValue("{\"version\":0,\"roomNumber\":\"101\"}", RoomUpdateRequest.class);
 
     assertThat(validator.validate(update)).isEmpty();
   }

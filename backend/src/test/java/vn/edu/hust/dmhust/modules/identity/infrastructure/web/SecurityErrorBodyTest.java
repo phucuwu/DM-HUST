@@ -2,7 +2,6 @@ package vn.edu.hust.dmhust.modules.identity.infrastructure.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -36,13 +35,14 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
-import vn.edu.hust.dmhust.modules.identity.api.AdminAccountController;
+import vn.edu.hust.dmhust.modules.identity.api.AccountController;
 import vn.edu.hust.dmhust.modules.identity.api.MeController;
-import vn.edu.hust.dmhust.modules.identity.application.account.command.ResetPasswordHandler;
-import vn.edu.hust.dmhust.modules.identity.application.account.query.DescribeAccount;
-import vn.edu.hust.dmhust.modules.identity.application.auth.SessionGuard;
-import vn.edu.hust.dmhust.modules.identity.application.auth.command.ChangePasswordHandler;
+import vn.edu.hust.dmhust.modules.identity.application.account.AccountViewResult;
+import vn.edu.hust.dmhust.modules.identity.application.account.ManageAccountHandler;
+import vn.edu.hust.dmhust.modules.identity.application.account.ReadAccountHandler;
 import vn.edu.hust.dmhust.modules.identity.application.error.IdentityErrorCode;
+import vn.edu.hust.dmhust.modules.identity.application.session.ManageSessionHandler;
+import vn.edu.hust.dmhust.modules.identity.application.session.ReadSessionHandler;
 import vn.edu.hust.dmhust.modules.identity.contract.Classification;
 import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
 import vn.edu.hust.dmhust.modules.identity.contract.RoleCode;
@@ -59,7 +59,7 @@ import vn.edu.hust.dmhust.support.TestKeys;
  * AC-S1-F02-002-18: only a DMS access token in the {@code access_token} cookie authenticates.
  */
 @WebMvcTest(
-    controllers = {MeController.class, AdminAccountController.class},
+    controllers = {MeController.class, AccountController.class},
     properties = "DMS_JWT_SIGNING_KEY=" + TestKeys.JWT_SIGNING_KEY)
 @Import({
   PlatformSecurityConfig.class,
@@ -73,17 +73,18 @@ class SecurityErrorBodyTest {
   @Autowired ObjectMapper json;
   @Autowired DmsJwtCodec codec;
 
-  @MockitoBean SessionGuard sessions;
-  @MockitoBean DescribeAccount describe;
-  @MockitoBean ChangePasswordHandler changePassword;
-  @MockitoBean ResetPasswordHandler resetPassword;
+  @MockitoBean ManageSessionHandler manageSessions;
+  @MockitoBean ReadSessionHandler readSessions;
+  @MockitoBean ReadAccountHandler readAccounts;
+  @MockitoBean ManageAccountHandler manageAccounts;
+  @MockitoBean vn.edu.hust.dmhust.modules.identity.contract.Permissions permissions;
 
   @Test
   @Tag("AC-S1-F02-005-07")
   void unauthenticatedAndForbiddenBodiesAreTheEnvelopeAndRevealNothing() throws Exception {
     UUID account = UUID.randomUUID();
     UUID session = UUID.randomUUID();
-    when(sessions.authenticate(any(), any(), anyBoolean()))
+    when(manageSessions.authenticate(any(), any()))
         .thenReturn(
             Optional.of(
                 new CurrentAccount(
@@ -92,7 +93,7 @@ class SecurityErrorBodyTest {
                     Classification.STAFF,
                     Set.of(RoleCode.FINANCE_STAFF),
                     false)));
-    when(resetPassword.reset(any())).thenThrow(IdentityErrorCode.FORBIDDEN.toException());
+    when(manageAccounts.resetPassword(any())).thenThrow(IdentityErrorCode.FORBIDDEN.toException());
     Cookie cookie = new Cookie(AuthCookies.ACCESS, codec.encode(account, session));
 
     check(mvc.perform(get("/api/me")).andReturn().getResponse(), 401, "AUTH_REQUIRED");
@@ -102,7 +103,7 @@ class SecurityErrorBodyTest {
         "CSRF_INVALID");
     check(
         mvc.perform(
-                post("/api/admin/accounts/" + UUID.randomUUID() + "/password-reset")
+                post("/api/accounts/" + UUID.randomUUID() + "/password-reset")
                     .with(
                         org.springframework.security.test.web.servlet.request
                             .SecurityMockMvcRequestPostProcessors.csrf())
@@ -118,7 +119,7 @@ class SecurityErrorBodyTest {
   void onlyADmsTokenInTheAccessCookieAuthenticates() throws Exception {
     UUID account = UUID.randomUUID();
     UUID session = UUID.randomUUID();
-    when(sessions.authenticate(any(), any(), anyBoolean()))
+    when(manageSessions.authenticate(any(), any()))
         .thenReturn(
             Optional.of(
                 new CurrentAccount(
@@ -127,9 +128,9 @@ class SecurityErrorBodyTest {
                     Classification.STAFF,
                     Set.of(RoleCode.FINANCE_STAFF),
                     false)));
-    when(describe.describe(account))
+    when(readAccounts.describe(account))
         .thenReturn(
-            new DescribeAccount.AccountView(
+            new AccountViewResult(
                 account,
                 "finance@example.test",
                 vn.edu.hust.dmhust.modules.identity.domain.Classification.STAFF,

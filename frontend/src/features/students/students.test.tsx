@@ -18,11 +18,11 @@ const KHOA = 'a1f0c2d4-0004-4000-8000-000000000004'
 const rows = () => within(screen.getByRole('table')).getAllByRole('row').slice(1)
 const dialog = () => screen.getAllByRole('dialog').find((d) => d.hasAttribute('aria-labelledby'))!
 
-function lastQuery(path: string) {
+function lastRequest(path: string, method: 'GET' | 'PATCH') {
   const box: { url?: URL; body?: unknown } = {}
   server.events.on('request:start', async ({ request }) => {
     const url = new URL(request.url)
-    if (url.pathname === path) {
+    if (url.pathname === path && request.method === method) {
       box.url = url
       if (request.method !== 'GET') box.body = await request.clone().json().catch(() => null)
     }
@@ -32,7 +32,7 @@ function lastQuery(path: string) {
 
 describe('US-S1-F08-001 search', () => {
   it('AC-S1-F08-001-01 searches by name with filters and shows the full columns', async () => {
-    const box = lastQuery('/api/students')
+    const box = lastRequest('/api/students', 'GET')
     signInAs('ha.pt@ktx.hust.edu.vn')
     renderApp('/sinh-vien')
     await waitFor(() => expect(rows()).toHaveLength(4))
@@ -114,7 +114,7 @@ async function openAsAdmin(id = AN) {
 
 describe('US-S1-F08-003 correction', () => {
   it('AC-S1-F08-003-01 sends only changed fields with the version', async () => {
-    const box = lastQuery(`/api/admin/students/${AN}`)
+    const box = lastRequest(`/api/students/${AN}`, 'PATCH')
     const user = await openAsAdmin()
     await user.click(screen.getByRole('button', { name: 'Sửa hồ sơ' }))
     expect(screen.getByLabelText('Mã sinh viên')).toBeDisabled()
@@ -140,7 +140,7 @@ describe('US-S1-F08-003 correction', () => {
 
   it('AC-S1-F08-003-03 reloads on a version conflict', async () => {
     server.use(
-      http.patch(`/api/admin/students/${AN}`, () =>
+      http.patch(`/api/students/${AN}`, () =>
         HttpResponse.json({ success: false, data: null, error: { code: 'PROFILE_VERSION_CONFLICT', message: 'x' } }, { status: 409 }),
       ),
     )
@@ -168,7 +168,7 @@ describe('US-S1-F08-004 archive and reactivate', () => {
 
   it('AC-S1-F08-004-01 says when the account was already archived', async () => {
     server.use(
-      http.post(`/api/admin/accounts/${AN}/deactivate`, () =>
+      http.post(`/api/accounts/${AN}/deactivate`, () =>
         HttpResponse.json({ success: true, data: { accountId: AN, accountStatus: 'INACTIVE', changed: false }, message: null }),
       ),
     )
@@ -211,7 +211,7 @@ describe('US-S1-F08-005 password reset', () => {
   })
 
   it('AC-S1-F08-005-02 explains that an administrator cannot reset their own password', async () => {
-    failWith('post', `/api/admin/accounts/${AN}/password-reset`, 403, 'FORBIDDEN')
+    failWith('post', `/api/accounts/${AN}/password-reset`, 403, 'FORBIDDEN')
     const user = await openAsAdmin()
     await user.click(screen.getByRole('button', { name: 'Đặt lại mật khẩu' }))
     await user.click(within(dialog()).getByRole('button', { name: 'Đặt lại mật khẩu' }))

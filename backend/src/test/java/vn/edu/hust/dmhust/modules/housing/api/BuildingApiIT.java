@@ -7,13 +7,13 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
-import vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.BuildingRepository;
+import vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.jpa.BuildingJpaRepository;
 import vn.edu.hust.dmhust.modules.housing.support.HousingWebIT;
 
 /** T026: the building routes of contracts/housing-api.md §Buildings, as a Housing Manager. */
 class BuildingApiIT extends HousingWebIT {
 
-  @Autowired BuildingRepository buildings;
+  @Autowired BuildingJpaRepository buildings;
 
   private Response create(String code, String address, Object floorCount) {
     return post(

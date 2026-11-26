@@ -17,7 +17,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.ObjectMapper;
-import vn.edu.hust.dmhust.modules.identity.application.auth.command.SignInHandler;
+import vn.edu.hust.dmhust.modules.identity.application.session.ManageSessionHandler;
+import vn.edu.hust.dmhust.modules.identity.application.session.SignedInResult;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.DmsJwtCodec;
 import vn.edu.hust.dmhust.support.IdentityFixtures;
@@ -32,7 +33,7 @@ class AdminPasswordResetIT extends PostgresIT {
   @Autowired MockMvc mvc;
   @Autowired JdbcTemplate jdbc;
   @Autowired ObjectMapper json;
-  @Autowired SignInHandler signIn;
+  @Autowired ManageSessionHandler signIn;
   @Autowired DmsJwtCodec codec;
 
   private TestSessions sessions;
@@ -48,8 +49,8 @@ class AdminPasswordResetIT extends PostgresIT {
     Session admin = sessions.staff("admin", RoleCode.SYSTEM_ADMINISTRATOR);
     String email = IdentityFixtures.email("reset-target");
     UUID target = new IdentityFixtures(jdbc).student(email, TestSessions.PASSWORD);
-    SignInHandler.SignedIn first = signIn.signIn(email, TestSessions.PASSWORD);
-    SignInHandler.SignedIn second = signIn.signIn(email, TestSessions.PASSWORD);
+    SignedInResult first = signIn.signIn(email, TestSessions.PASSWORD);
+    SignedInResult second = signIn.signIn(email, TestSessions.PASSWORD);
 
     MockHttpServletResponse response = reset(admin, target);
 
@@ -58,7 +59,7 @@ class AdminPasswordResetIT extends PostgresIT {
     String temporary =
         json.readTree(response.getContentAsString()).get("data").get("temporaryPassword").asText();
     assertThat(temporary).hasSize(16).doesNotContainAnyWhitespaces().matches("[^0O1lI]+");
-    for (SignInHandler.SignedIn old : List.of(first, second)) {
+    for (SignedInResult old : List.of(first, second)) {
       assertThat(
               mvc.perform(
                       get("/api/me")
@@ -70,7 +71,7 @@ class AdminPasswordResetIT extends PostgresIT {
                   .getStatus())
           .isEqualTo(401);
     }
-    SignInHandler.SignedIn next = signIn.signIn(email, temporary);
+    SignedInResult next = signIn.signIn(email, temporary);
     assertThat(
             mvc.perform(
                     get("/api/me")
@@ -127,9 +128,7 @@ class AdminPasswordResetIT extends PostgresIT {
 
   private MockHttpServletResponse reset(Session as, UUID target) throws Exception {
     return mvc.perform(
-            post("/api/admin/accounts/" + target + "/password-reset")
-                .with(csrf())
-                .cookie(as.cookie()))
+            post("/api/accounts/" + target + "/password-reset").with(csrf()).cookie(as.cookie()))
         .andReturn()
         .getResponse();
   }
