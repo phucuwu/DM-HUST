@@ -30,7 +30,7 @@ class ResourceNamingRulesTest {
 
   // Remove each module once it adopts the per-resource layout.
   private static final List<String> TEMPORARY_EXCEPTIONS =
-      List.of("housing", "identity", "occupancy", "accommodation");
+      List.of("identity", "occupancy", "accommodation");
 
   @Test
   void productionFollowsResourceNaming() {

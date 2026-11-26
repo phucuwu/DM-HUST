@@ -6,8 +6,8 @@ import java.util.UUID;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import vn.edu.hust.dmhust.modules.housing.application.building.command.ManageBuildingsHandler;
-import vn.edu.hust.dmhust.modules.housing.application.room.command.ManageRoomsHandler;
+import vn.edu.hust.dmhust.modules.housing.application.building.ManageBuildingHandler;
+import vn.edu.hust.dmhust.modules.housing.application.room.ManageRoomHandler;
 import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
 import vn.edu.hust.dmhust.modules.housing.support.HousingWebIT;
 import vn.edu.hust.dmhust.modules.housing.support.Race;
@@ -21,8 +21,8 @@ class BuildingRoomRaceIT extends HousingWebIT {
 
   private static final int REPETITIONS = 20;
 
-  @Autowired ManageBuildingsHandler buildings;
-  @Autowired ManageRoomsHandler rooms;
+  @Autowired ManageBuildingHandler buildings;
+  @Autowired ManageRoomHandler rooms;
 
   private long roomsIn(UUID building) {
     return count("SELECT count(*) FROM room WHERE building_id = ?", building);

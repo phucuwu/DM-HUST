@@ -13,38 +13,65 @@
   -->
   <Match>
     <Class name="vn.edu.hust.dmhust.modules.housing.api.BuildingController"/>
-    <Field name="buildings"/>
+    <Or>
+      <Field name="buildings"/>
+      <Field name="readBuildings"/>
+    </Or>
     <Bug pattern="EI_EXPOSE_REP2"/>
   </Match>
-  <!-- HousingDirectoryQueries stores the same injected shared JDBC bean as HousingReadQueries. -->
   <Match>
-    <Class name="vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.BuildingWriteAdapter"/>
+    <Class name="vn.edu.hust.dmhust.modules.housing.api.RoomController"/>
+    <Or>
+      <Field name="rooms"/>
+      <Field name="readRooms"/>
+    </Or>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+  <Match>
+    <Class name="vn.edu.hust.dmhust.modules.housing.api.RoomTypeController"/>
+    <Or>
+      <Field name="types"/>
+      <Field name="readTypes"/>
+    </Or>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+  <Match>
+    <Class name="vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.adapter.BuildingReadRepositoryAdapter"/>
     <Field name="jdbc"/>
     <Bug pattern="EI_EXPOSE_REP2"/>
   </Match>
   <Match>
-    <Class name="vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.HousingDirectoryQueries"/>
+    <Class name="vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.adapter.BuildingWriteRepositoryAdapter"/>
+    <Or>
+      <Field name="jdbc"/>
+      <Field name="entityManager"/>
+    </Or>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+  <Match>
+    <Class name="vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.adapter.RoomReadRepositoryAdapter"/>
     <Field name="jdbc"/>
     <Bug pattern="EI_EXPOSE_REP2"/>
   </Match>
   <Match>
-    <Class name="vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.HousingReadQueries"/>
+    <Class name="vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.adapter.RoomTypeReadRepositoryAdapter"/>
     <Field name="jdbc"/>
     <Bug pattern="EI_EXPOSE_REP2"/>
   </Match>
   <Match>
-    <Class name="vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.RoomTypeWriteAdapter"/>
-    <Field name="jdbc"/>
+    <Class name="vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.adapter.RoomTypeWriteRepositoryAdapter"/>
+    <Or>
+      <Field name="jdbc"/>
+      <Field name="entityManager"/>
+    </Or>
     <Bug pattern="EI_EXPOSE_REP2"/>
   </Match>
   <Match>
-    <Class name="vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.RoomWriteAdapter"/>
-    <Field name="jdbc"/>
-    <Bug pattern="EI_EXPOSE_REP2"/>
-  </Match>
-  <Match>
-    <Class name="vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.HousingWriteAdapter"/>
-    <Field name="entityManager"/>
+    <Class name="vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.adapter.RoomWriteRepositoryAdapter"/>
+    <Or>
+      <Field name="jdbc"/>
+      <Field name="entityManager"/>
+    </Or>
     <Bug pattern="EI_EXPOSE_REP2"/>
   </Match>
   <Match>
@@ -268,7 +295,7 @@
     null rejection and omission. These specific fields have no application-level readers.
   -->
   <Match>
-    <Class name="vn.edu.hust.dmhust.modules.housing.api.HousingRequests$RoomTypeEdit"/>
+    <Class name="vn.edu.hust.dmhust.modules.housing.api.request.RoomTypeEditRequest"/>
     <Or>
       <Field name="bedCapacity"/>
       <Field name="monthlyRent"/>
@@ -276,7 +303,7 @@
     <Bug pattern="URF_UNREAD_FIELD"/>
   </Match>
   <Match>
-    <Class name="vn.edu.hust.dmhust.modules.housing.api.HousingRequests$RoomUpdate"/>
+    <Class name="vn.edu.hust.dmhust.modules.housing.api.request.RoomUpdateRequest"/>
     <Or>
       <Field name="buildingId"/>
       <Field name="floor"/>
