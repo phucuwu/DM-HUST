@@ -17638,7 +17638,7 @@
     {
       "id": "CODE-S1-F03-026",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/domain/StudentSearchCriteria.java",
-      "symbol": "StudentSearchCriteria#parse",
+      "symbol": "StudentSearchCriteria#from",
       "ac_ids": [
         "AC-S1-F03-003-01",
         "AC-S1-F03-003-05",
