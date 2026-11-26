@@ -9,6 +9,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import vn.edu.hust.dmhust.modules.identity.api.port.RegistrationThrottle;
 import vn.edu.hust.dmhust.modules.identity.application.error.IdentityErrorCode;
 import vn.edu.hust.dmhust.platform.error.DomainException;
 
@@ -26,7 +27,7 @@ import vn.edu.hust.dmhust.platform.error.DomainException;
  * in Sprint 1, BQ-14).
  */
 // TRACE: US-S1-F02-010 AC-S1-F02-010-11
-public final class RegistrationRateLimiter {
+public final class RegistrationRateLimiter implements RegistrationThrottle {
 
   static final String FORWARDED_FOR = "X-Forwarded-For";
   static final int MAX_ENTRIES = 10_000;
@@ -70,6 +71,7 @@ public final class RegistrationRateLimiter {
    * @throws DomainException {@code RATE_LIMITED}, with the time left in the window, when the source
    *     has used up its limit
    */
+  @Override
   public void acquire(HttpServletRequest request) {
     String source = clientAddress(request);
     Instant now = clock.instant();

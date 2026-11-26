@@ -8,7 +8,7 @@ Two modules hold the work. The `student` module sees `identity` only through `id
 
 | Package | Responsibility |
 | --- | --- |
-| `api` | HTTP controllers, request/response DTOs, and error-to-status mapping. |
+| `api` | HTTP controllers and request/response DTOs. |
 | `contract` | Published Java interfaces consumed by student and housing. |
 | `application.auth.command` | Registration, sign-in, password change, logout and refresh handlers, injected directly. |
 | `application.account.command` | Administrator reset, email correction and account lifecycle handlers. |
@@ -16,24 +16,25 @@ Two modules hold the work. The `student` module sees `identity` only through `id
 | `application.bootstrap.command` | Initial administrator and development seed handlers. |
 | `application.error` | Application errors and validation details without HTTP dependencies. |
 | `application.auth.port` | Password hashing interface implemented by the security adapter. |
+| `api.port` | HTTP-facing cookie delivery and registration throttling interfaces implemented by security adapters. |
+| `application.port.read` | Read-only query ports and projections on the existing single datasource. |
 | `domain` | Account, role, password, lockout and session policies. |
-| `domain.entity` | JPA-backed account, role, session, refresh-token and bootstrap models. |
-| `domain.repository.read` / `write` | Focused persistence contracts on the existing single datasource. |
-| `infrastructure.persistence.write` | Concrete Spring Data JPA repositories, shared by read/write adapters on the primary datasource. |
-| `infrastructure.persistence.IdentityStatements` | Atomic SQL implementation of the account-security and session repository contracts. |
-| `infrastructure.persistence.adapter` | Implementations of account, role, lifecycle, email and bootstrap persistence contracts. |
+| `domain.repository.write` | Focused write persistence contracts on the existing single datasource. |
+| `infrastructure.persistence` | JPA entities, persistence adapters and `IdentityStatements` atomic SQL implementations. |
 | `infrastructure.security` | JWT/cookie handling, Argon2id implementation, throttling and security filters. |
 | `infrastructure.config` | Startup runners. |
 
-Application code depends on repository contracts and domain entities. Infrastructure implements those contracts. Application handlers own transaction orchestration; SQL remains atomic for lockout, refresh rotation and revocation. HTTP status mapping belongs to `api.IdentityHttpErrors` and `api.IdentityExceptionHandler`.
+Application code depends on repository contracts and domain models. Infrastructure implements those contracts and holds JPA entities. Application handlers own transaction orchestration; SQL remains atomic for lockout, refresh rotation and revocation. HTTP status mapping belongs to `platform.web.GlobalExceptionHandler`.
 
-The owner approved this PLM-inspired identity rework on 2026-11-22: HTTP in `api`, published contracts in `contract`, JPA-backed domain entities, directly injected handlers, focused repository contracts, and one datasource. These decisions supersede conflicting previous identity layout rules. The owner extended this layout to all business modules on 2026-11-24; platform retains its technical packages. Endpoint paths, payloads, error codes, database schema and business policies are preserved.
+The current layout follows [backend architecture](../architecture.md). The 2026-11-25 decision moved JPA mappings into `infrastructure.persistence` and kept domain models framework-free, superseding the earlier allowance for JPA-backed domain entities. Handlers remain directly injected and use one datasource. Endpoint paths, payloads, error codes, database schema and business policies are preserved.
+
+Cookie delivery uses `api.port.AuthCookieDelivery`. Its infrastructure adapter signs access JWTs and builds the existing credential cookie headers. The controller writes those headers for login, refresh and logout. Cookie names, servlet requests and proxy-header policy stay in the HTTP layer; application and domain code do not depend on these ports.
 
 ## Following a request through the layers
 
-For registration, start at `api.AuthController.register`. It accepts `api.request.RegisterRequest`, applies request throttling, and invokes `application.auth.command.RegisterStudentHandler` directly. The handler validates domain policies, coordinates the transaction and audit, and calls `domain.repository.write.AccountWriteRepository` and `RoleWriteRepository`.
+For registration, start at `api.AuthController.register`. It accepts `api.request.RegisterRequest`, applies request throttling through `api.port.RegistrationThrottle`, and invokes `application.auth.command.RegisterStudentHandler` directly. The handler validates domain policies, coordinates the transaction and audit, and calls `domain.repository.write.AccountWriteRepository` and `RoleWriteRepository`.
 
-Spring injects `infrastructure.persistence.adapter.AccountRepositoryAdapter` and `RoleRepositoryAdapter` for those interfaces. They use concrete repositories in `infrastructure.persistence.write` to persist the JPA-backed domain entities. The account adapter translates the email constraint violation into `DuplicateAccountEmailException`; the handler turns that into the application error `EMAIL_ALREADY_USED`. `api.IdentityExceptionHandler` chooses HTTP 409 and builds the existing error envelope.
+Spring injects `infrastructure.persistence.adapter.AccountRepositoryAdapter` and `RoleRepositoryAdapter` for those interfaces. They use concrete repositories in `infrastructure.persistence` to persist the JPA entities. The account adapter translates the email constraint violation into `DuplicateAccountEmailException`; the handler turns that into the application error `EMAIL_ALREADY_USED`. `platform.web.GlobalExceptionHandler` chooses HTTP 409 and builds the existing error envelope.
 
 Account/session concurrency operations follow the same dependency direction. `SignInHandler` depends on `AccountSecurityRepository` and `SessionWriteRepository`; `IdentityStatements` implements those interfaces with the existing atomic SQL. Application code cannot import that implementation. Query handlers inject read contracts. Write contracts may include reads needed inside a write transaction, and both use the same primary datasource.
 
@@ -43,12 +44,11 @@ The repository interfaces do not start separate transactions. Handler transactio
 
 | Package | Contents |
 | --- | --- |
-| `domain` | `ProfileInput`, `ProfileFieldRules` (required fields, lengths, enumerations, "only the phone after approval"), `ProfileStatus`, `EnrollmentStatus`, `Gender`, `FullNameSearch`. |
+| `domain` | `ProfileInput`, `ProfileFieldRules` (required fields, lengths, enumerations, "only the phone after approval"), `ProfileStatus`, `EnrollmentStatus`, `Gender`, `AccentFolding`. |
 | `application` | Direct command/query handlers for profiles, review, correction, directory, home and account archive workflows. |
-| `domain.entity` | JPA-backed student records. |
-| `domain.repository.read` / `write` | Focused persistence contracts, sharing the primary datasource. |
-| `infrastructure.persistence` | `StudentStatements` (plain SQL, `FOR UPDATE`, `version` as the review token). |
-| `api` | Student HTTP controllers, request/response DTOs and HTTP error mapping. |
+| `application.port.read` / `domain.repository.write` | Focused persistence contracts, sharing the primary datasource. |
+| `infrastructure.persistence` | JPA-backed student entities, persistence adapters and `StudentStatements` (plain SQL, `FOR UPDATE`, `version` as the review token). |
+| `api` | Student HTTP controllers and request/response DTOs. Error mapping uses `platform.web.GlobalExceptionHandler`. |
 
 ## Processes and use cases
 

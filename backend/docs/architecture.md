@@ -13,6 +13,7 @@ The backend is one Spring Boot modular monolith with PostgreSQL and Liquibase. T
 | Package | Responsibility |
 | --- | --- |
 | `api` | HTTP controllers and request/response DTOs |
+| `api/port` | Narrow HTTP-facing interfaces, where needed, implemented by infrastructure adapters |
 | `contract` | Published Java interfaces and types used by other modules |
 | `application/<feature>/command` | State-changing use-case handlers and transaction boundaries |
 | `application/<feature>/query` | Read use-case handlers |
@@ -23,6 +24,8 @@ The backend is one Spring Boot modular monolith with PostgreSQL and Liquibase. T
 | `infrastructure` | Persistence adapters, SQL/JPA repositories, security and configuration |
 
 Controllers inject command/query handlers directly. There is no command bus. Application handlers depend on repository contracts rather than infrastructure implementations. Read and write interfaces share the existing datasource and transaction manager. A module only introduces packages for responsibilities it implements; accommodation has no HTTP endpoints.
+
+Identity controllers use `api.port` interfaces for credential cookie delivery and request throttling. Infrastructure may implement these HTTP-facing interfaces, but cannot depend on controllers or request/response DTOs. Application and domain code do not depend on HTTP ports. Identity's HTTP layer cannot depend directly on infrastructure classes.
 
 A module may depend on identity only through `identity.contract`; the same rule applies to every module's `contract` package. Platform code must not depend on business modules. Platform retains technical packages for shared security, audit, pagination, persistence support and time. Application/domain errors use the framework-free `platform.error.DomainException` contract. `platform.web.GlobalExceptionHandler` chooses HTTP statuses and serializes the shared error envelope. Return DTOs, never JPA entities.
 

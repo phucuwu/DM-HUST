@@ -48,6 +48,15 @@ class ModuleLayersTest {
               "jakarta.servlet..");
 
   @ArchTest
+  static final ArchRule identityApiDoesNotDependOnInfrastructure =
+      noClasses()
+          .that()
+          .resideInAPackage("..modules.identity.api..")
+          .should()
+          .dependOnClassesThat()
+          .resideInAPackage("..modules.*.infrastructure..");
+
+  @ArchTest
   static final ArchRule publishedContractsStayIndependent =
       noClasses()
           .that()

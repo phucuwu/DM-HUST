@@ -13,6 +13,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.csrf.CsrfFilter;
 import tools.jackson.databind.ObjectMapper;
+import vn.edu.hust.dmhust.modules.identity.api.port.AuthCookieDelivery;
 import vn.edu.hust.dmhust.modules.identity.application.auth.SessionGuard;
 import vn.edu.hust.dmhust.modules.identity.contract.StudentAccessGate;
 import vn.edu.hust.dmhust.platform.security.PlatformSecurityContribution;
@@ -50,6 +51,11 @@ public class IdentitySecurityConfig {
       @Value("${DMS_JWT_PREVIOUS_SIGNING_KEY:}") String previousKey,
       Clock clock) {
     return new DmsJwtCodec(signingKey, previousKey, clock);
+  }
+
+  @Bean
+  AuthCookieDelivery authCookieDelivery(DmsJwtCodec codec, AuthCookies cookies) {
+    return new CookieAuthDelivery(codec, cookies);
   }
 
   @Bean
