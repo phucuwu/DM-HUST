@@ -115,6 +115,22 @@
         "1.08"
       ],
       "spec_path": "specs/009-frontend-housing/spec.md"
+    },
+    {
+      "id": "S1-F10",
+      "title": "Frontend room rent and capacity history",
+      "wbs": [
+        "1.08"
+      ],
+      "spec_path": "specs/010-frontend-room-history/spec.md"
+    },
+    {
+      "id": "S1-F11",
+      "title": "Frontend Vietnamese and English interface",
+      "wbs": [
+        "1.06"
+      ],
+      "spec_path": "specs/011-frontend-language/spec.md"
     }
   ],
   "business_rules": [
@@ -4830,6 +4846,42 @@
         {
           "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
           "locator": "2,1.08,"
+        }
+      ]
+    },
+    {
+      "id": "US-S1-F10-001",
+      "feature": "S1-F10",
+      "title": "Read room rent and capacity history",
+      "persona": "Student / Staff",
+      "wbs": [
+        "1.08"
+      ],
+      "spec_path": "specs/010-frontend-room-history/spec.md",
+      "status": "ready",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.08,"
+        }
+      ]
+    },
+    {
+      "id": "US-S1-F11-001",
+      "feature": "S1-F11",
+      "title": "Switch the interface language",
+      "persona": "Student / Staff",
+      "wbs": [
+        "1.06"
+      ],
+      "spec_path": "specs/011-frontend-language/spec.md",
+      "status": "ready",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.06,"
         }
       ]
     }
@@ -15390,6 +15442,219 @@
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-49 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F10-001-01",
+      "story_id": "US-S1-F10-001",
+      "kind": "positive",
+      "given_when_then": "Given a Housing Manager or Accommodation Staff user, When they open \"Lịch sử phòng\", Then the rent tab lists the entries of `readRoomRentHistory` in the order returned, each with building, floor, room, room type, effective date and monthly rent in đồng; an entry whose effective date is after today is labelled \"Sắp áp dụng\". (AC-S1-F05-002-02)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/20-approval-record.md FE-12 (\"A\", relayed 2026-11-26)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Rent history and pending schedules |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "## Permissions still outside this reconciliation"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-49 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F10-001-02",
+      "story_id": "US-S1-F10-001",
+      "kind": "positive",
+      "given_when_then": "Given the same page, When the user opens the capacity tab, Then it lists the entries of `readRoomCapacityHistory` with building, floor, room, room type, effective date and beds, with the same \"Sắp áp dụng\" label for future entries. (AC-S1-F05-002-03)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/20-approval-record.md FE-12 (\"A\", relayed 2026-11-26)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Capacity-version history |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "## Permissions still outside this reconciliation"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-49 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F10-001-03",
+      "story_id": "US-S1-F10-001",
+      "kind": "positive",
+      "given_when_then": "Given either tab, When the user picks a building, Then the client sends `building` with that label and shows only its entries; the choices are the buildings present in the unfiltered history, so no label is typed. The tab and building live in the URL. (AC-S1-F05-002-02, 002-03)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/20-approval-record.md FE-12 (\"A\", relayed 2026-11-26)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Rent history and pending schedules |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "## Permissions still outside this reconciliation"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-49 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F10-001-04",
+      "story_id": "US-S1-F10-001",
+      "kind": "boundary",
+      "given_when_then": "Given either tab, When `source` is `SYNTHETIC_DEV_ONLY`, Then a \"Dữ liệu mẫu\" label shows; when it is `UNAVAILABLE`, Then the tab says the data is not available yet; when there are no entries, Then an empty message shows. (AC-S1-F05-002-02, 002-03)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/20-approval-record.md FE-12 (\"A\", relayed 2026-11-26)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Rent history and pending schedules |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "## Permissions still outside this reconciliation"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-49 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F10-001-05",
+      "story_id": "US-S1-F10-001",
+      "kind": "security",
+      "given_when_then": "Given a user without the room history grants (`FINANCE_STAFF`, `MAINTENANCE_STAFF`, `SYSTEM_ADMINISTRATOR`, `STUDENT`), Then no \"Lịch sử phòng\" entry is shown and the address shows the 403 page. (AC-S1-F05-002-02, 002-03)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/20-approval-record.md FE-12 (\"A\", relayed 2026-11-26)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Rent history and pending schedules |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "## Permissions still outside this reconciliation"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-49 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F11-001-01",
+      "story_id": "US-S1-F11-001",
+      "kind": "positive",
+      "given_when_then": "Given the sign-in page or the user menu, Then a \"Tiếng Việt / English\" choice is shown, and choosing a language changes the interface at once. (FE-13 bullet 1)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/20-approval-record.md FE-13 (\"A\", relayed 2026-11-26)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.06,"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F11-001-02",
+      "story_id": "US-S1-F11-001",
+      "kind": "positive",
+      "given_when_then": "Given a language was chosen, When the page is reloaded or opened again in the same browser, Then that language is used; with no choice stored, the interface is Vietnamese. Only the language code is stored, never a credential. (FE-13 bullet 2; Principle X)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/20-approval-record.md FE-13 (\"A\", relayed 2026-11-26)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.06,"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F11-001-03",
+      "story_id": "US-S1-F11-001",
+      "kind": "positive",
+      "given_when_then": "Given English is chosen, Then every interface text, every error message, dates and money amounts are shown in English formats (for example \"25 Nov 2026\" style dates and \"350,000 VND\"). (FE-13 bullet 3)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/20-approval-record.md FE-13 (\"A\", relayed 2026-11-26)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.06,"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F11-001-04",
+      "story_id": "US-S1-F11-001",
+      "kind": "negative",
+      "given_when_then": "Given English is chosen, Then data entered by people (full names, faculties, addresses, room type names, reasons) is shown exactly as stored, not translated. (FE-13 bullet 4)",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint1/20-approval-record.md FE-13 (\"A\", relayed 2026-11-26)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,1.06,"
         }
       ]
     }

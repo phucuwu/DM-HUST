@@ -1,11 +1,11 @@
 # Feature Specification: S1-F10 Frontend room rent and capacity history
 
-**Feature Branch**: `docs/fe-s1-f10-room-history`
+**Feature Branch**: `docs/fe-s1-f10-room-history` (spec), `feat/fe-s1-f10-f11` (code)
 
 **Created**: 2026-11-26
 
-**Status**: Draft. All ACs are `draft` until the PO approves them. `S1-F10` is not in
-`docs/traceability/registry.json` yet.
+**Status**: Approved 2026-11-26 (`backend/docs/reviews/sprint1/20-approval-record.md` FE-12). All
+ACs are `ready`.
 
 **Input**: The last Sprint 1 read permission on the frontend (DEC §4.2 "Rent history and pending
 schedules", "Capacity-version history"): staff read each room's rent and capacity history.
@@ -91,7 +91,7 @@ shows the 403 page. (AC-S1-F05-002-02, 002-03)
 
 | ID | Item | Effect |
 | --- | --- | --- |
-| OPEN-F10-1 | PO approval of S1-F10 and its ACs; registry entry. | G3, G4 |
+| OPEN-F10-1 | Closed 2026-11-26: FE-12 approved; registry entry added. | — |
 | OPEN-F10-2 | The history source is `SYNTHETIC_DEV_ONLY` locally and `UNAVAILABLE` elsewhere until live sources exist (S1-F05). | AC-S1-F10-001-04 |
 
 ## Assumptions
