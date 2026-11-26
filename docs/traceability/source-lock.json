@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "review_ref": "https://github.com/phucuwu/DM-HUST/pull/20 merge main Spring Boot 4 and issue 13",
+  "review_ref": "https://github.com/phucuwu/DM-HUST/pull/28 student search boundary refactor; architecture impact reviewed for CI fix",
   "files": {
     "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv": "4fc22d6d15a67225889fd16693e0f435b1d179c4b8c3bd9d662f089301be1d48",
-    "backend/docs/architecture.md": "4db74d5320a532f69d0b5da20d0fb22e0dfbf12b8b5350c6e054a94823d5ae3d",
+    "backend/docs/architecture.md": "fe82b44eb5cf83cc2a3a1aba14aa13742b72db72f622cbe8f6586da132d94c91",
     "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md": "1fe9d13e9d743f7c98a7a8501a2a83a537bbb8a7b9e136aa7f121a1c0d4f46eb",
     "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md": "b65e9e4d6cc26656bfaeb8ba2574c96b6a4c4b49709df2ca87a25a66909fd814",
     "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md": "e6e6b24045a239d0d62649ec5d5715dabad45b506648fb6d59ef0435f84ca216",

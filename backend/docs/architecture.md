@@ -44,6 +44,8 @@ Security permits GET health probes and documentation GETs when configured. Ident
 
 CSRF is enabled for every unsafe method: the browser reads the `XSRF-TOKEN` cookie and sends it in `X-XSRF-TOKEN`. CORS allows only the origins in `DMS_CORS_ALLOWED_ORIGINS`; an empty list sends no CORS headers and a wildcard stops startup (SD-05). Sign-in is by email and password with DMS-issued credentials (Auth v0.4; BQ-25 to BQ-30); a personal Google account can be linked from Sprint 2 and never creates or links an account by itself. Never infer staff roles from arbitrary provider claims. Token delivery, logout, revocation and the inactivity timeout are decided in SD-03 to SD-06 (`reviews/sprint1/01-ba-decisions.md` §2.6).
 
+Student directory search decodes HTTP parameter names, repeated values, comma-separated filters, sort direction and numeric pagination in `api.StudentSearchQueryParser`. It passes a typed `SearchStudentsQuery` to the application handler. The handler checks identity and search permission before reporting transport or business validation errors, and preserves field ordering in error details. The domain validates typed filter values, lengths, sort keys and page bounds, applies defaults, and derives the filtered fields. The handler rejects filters on fields hidden from the caller before querying persistence.
+
 ## Operational scope
 
 Compose runs PostgreSQL only, bound to localhost. Required database settings have no application credential defaults. Health details are hidden; readiness checks the database. Secrets enter the process through its environment.

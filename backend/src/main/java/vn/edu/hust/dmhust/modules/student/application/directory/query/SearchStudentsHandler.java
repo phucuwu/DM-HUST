@@ -1,8 +1,9 @@
 package vn.edu.hust.dmhust.modules.student.application.directory.query;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -17,6 +18,7 @@ import vn.edu.hust.dmhust.modules.student.application.StaffAccess;
 import vn.edu.hust.dmhust.modules.student.application.error.ProfileErrors;
 import vn.edu.hust.dmhust.modules.student.application.port.read.StudentDirectoryReadRepository;
 import vn.edu.hust.dmhust.modules.student.application.profile.result.StudentProfileResult;
+import vn.edu.hust.dmhust.modules.student.domain.ProfileFieldRules;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileVisibility.Field;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileVisibility.Visibility;
 import vn.edu.hust.dmhust.modules.student.domain.StudentSearchCriteria;
@@ -47,13 +49,47 @@ public class SearchStudentsHandler {
   // TRACE: US-S1-F03-003 AC-S1-F03-003-01 AC-S1-F03-003-02 AC-S1-F03-003-03 AC-S1-F03-003-04
   // TRACE: AC-S1-F03-003-05 AC-S1-F03-003-06 AC-S1-F03-003-07 BR-AUTH-71
   @Transactional(readOnly = true)
-  public Page<StudentProfileResult> search(Map<String, List<String>> params) {
+  public Page<StudentProfileResult> search(SearchStudentsQuery query) {
     CurrentAccount caller = identity.current().orElseThrow(ProfileErrors::notSignedIn);
     permissions.require(Operation.STUDENT_SEARCH);
     Visibility visibility = StaffAccess.visibilityOf(caller);
-    StudentSearchCriteria.Parsed parsed = StudentSearchCriteria.parse(params);
-    if (parsed.criteria() == null) {
-      throw ProfileErrors.invalid(parsed.violations());
+    StudentSearchCriteria.Parsed parsed =
+        StudentSearchCriteria.from(
+            query.studentId(),
+            query.name(),
+            query.email(),
+            query.phone(),
+            query.faculties(),
+            query.programs(),
+            query.enrollmentStatuses(),
+            query.genders(),
+            query.accountStatuses(),
+            query.profileStatuses(),
+            query.sortKey(),
+            query.descending(),
+            query.page(),
+            query.size());
+    List<ProfileFieldRules.Violation> violations = new ArrayList<>(query.transportViolations());
+    violations.addAll(parsed.violations());
+    if (!violations.isEmpty()) {
+      // Keep the public error detail order when transport and business validation both fail.
+      List<String> fields =
+          List.of(
+              "studentId",
+              "name",
+              "email",
+              "phone",
+              "faculty",
+              "program",
+              "enrollmentStatus",
+              "gender",
+              "accountStatus",
+              "profileStatus",
+              "sort",
+              "page",
+              "size");
+      violations.sort(Comparator.comparingInt(v -> fields.indexOf(v.field())));
+      throw ProfileErrors.invalid(violations);
     }
     StudentSearchCriteria criteria = parsed.criteria();
     Set<Field> hidden = EnumSet.noneOf(Field.class);
