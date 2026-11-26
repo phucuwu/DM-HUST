@@ -39,7 +39,7 @@ export function RoomHistoryPage() {
         <h1 className="text-xl font-semibold">{housing.history.title}</h1>
         {history.data?.source === 'SYNTHETIC_DEV_ONLY' && <StatusBadge tone="warning">{text.home.occupancy.sample}</StatusBadge>}
       </div>
-      <div className="mt-4 flex flex-wrap items-end gap-3">
+      <div className="mt-4 flex flex-wrap items-end gap-3 rounded-xl border border-border-strong bg-surface p-4">
         <div role="tablist" className="flex gap-1 rounded-xl border border-border-strong bg-surface p-1">
           {(['rent', 'capacity'] as Tab[]).map((t) => (
             <button key={t} type="button" role="tab" aria-selected={tab === t} className={tabClass(tab === t)} onClick={() => update('tab', t === 'rent' ? '' : t)}>
@@ -61,7 +61,7 @@ export function RoomHistoryPage() {
         ) : history.isError ? (
           <ErrorState title={pages.common.loadFailed} detail={text.checkNetwork} onRetry={() => void history.refetch()} />
         ) : history.data.source === 'UNAVAILABLE' ? (
-          <p className="text-sm text-muted">{text.home.occupancy.unavailable}</p>
+          <EmptyState>{text.home.occupancy.unavailable}</EmptyState>
         ) : history.data.entries.length === 0 ? (
           <EmptyState>{housing.empty}</EmptyState>
         ) : (

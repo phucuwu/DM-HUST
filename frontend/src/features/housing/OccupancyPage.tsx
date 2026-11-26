@@ -8,11 +8,18 @@ import { paths } from '../auth/permissions'
 import { useOccupancyReport } from './api'
 import { cell, rowClass } from './helpers'
 import { Table } from './shared'
+import { EmptyState } from '../../shared/ui/EmptyState'
 
 const MEASURES: (keyof OccupancyMeasures)[] = ['totalBeds', 'reserved', 'physical', 'freeCapacity']
 const show = (value: number | null) => (value === null ? '—' : String(value))
 
 // Occupancy dashboard (AC-S1-F09-005-01 to 005-03). The backend scopes the buildings.
+const occupancyTone: Record<string, 'success' | 'warning' | 'muted'> = {
+  Available: 'success',
+  UnderMaintenance: 'warning',
+  Inactive: 'muted',
+}
+
 export function OccupancyPage() {
   const [params, setParams] = useSearchParams()
   const building = params.get('building') ?? ''
@@ -51,13 +58,13 @@ export function OccupancyPage() {
         ) : report.isError ? (
           <ErrorState title={pages.common.loadFailed} detail={text.checkNetwork} onRetry={() => void report.refetch()} />
         ) : report.data.source === 'UNAVAILABLE' ? (
-          <p className="text-sm text-muted">{text.home.occupancy.unavailable}</p>
+          <EmptyState>{text.home.occupancy.unavailable}</EmptyState>
         ) : (
           <>
             <div>
               <h2 className="mb-2 text-sm font-medium text-muted">{housing.occupancy.buildings}</h2>
               {report.data.buildings.length === 0 ? (
-                <p className="text-sm text-muted">{housing.empty}</p>
+                <EmptyState>{housing.empty}</EmptyState>
               ) : (
                 <Table head={[housing.field.building, ...measureHead]}>
                   {report.data.buildings.map((b) => (
@@ -76,7 +83,7 @@ export function OccupancyPage() {
             <div>
               <h2 className="mb-2 text-sm font-medium text-muted">{housing.occupancy.rooms}</h2>
               {report.data.rooms.length === 0 ? (
-                <p className="text-sm text-muted">{housing.empty}</p>
+                <EmptyState>{housing.empty}</EmptyState>
               ) : (
                 <Table head={[housing.field.building, housing.field.floor, housing.field.roomNumber, housing.field.status, housing.field.roomType, ...measureHead, housing.occupancy.allocatable]}>
                   {report.data.rooms.map((r) => (
@@ -92,8 +99,10 @@ export function OccupancyPage() {
                           r.roomNumber
                         )}
                       </td>
-                      <td className={cell}>{occupancyStatusLabel[r.roomStatus]}</td>
-                      <td className={cell}>{r.roomType ?? '—'}</td>
+                      <td className={cell}>
+                        <StatusBadge tone={occupancyTone[r.roomStatus]}>{occupancyStatusLabel[r.roomStatus]}</StatusBadge>
+                      </td>
+                      <td className={`${cell} whitespace-nowrap`}>{r.roomType ?? '—'}</td>
                       {MEASURES.map((m) => (
                         <td key={m} className={`${cell} tabular-nums`}>
                           {show(r[m])}

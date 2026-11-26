@@ -147,9 +147,9 @@ export function RoomsPage() {
                   </td>
                   <td className={cell}>{r.buildingCode}</td>
                   <td className={`${cell} tabular-nums`}>{r.floor}</td>
-                  <td className={cell}>{r.roomTypeName}</td>
+                  <td className={`${cell} whitespace-nowrap`}>{r.roomTypeName}</td>
                   <td className={`${cell} tabular-nums`}>{r.bedCapacity}</td>
-                  {showRent && <td className={`${cell} tabular-nums`}>{rent(r.monthlyRent)}</td>}
+                  {showRent && <td className={`${cell} whitespace-nowrap tabular-nums`}>{rent(r.monthlyRent)}</td>}
                   <td className={cell}>
                     <StatusBadge tone={roomTone[r.status]}>{roomStatusLabel[r.status]}</StatusBadge>
                   </td>
