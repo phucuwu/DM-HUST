@@ -75,8 +75,8 @@ class ForcedPasswordChangeWebTest {
             get("/api/me"),
             get("/api/student-profiles"),
             put("/api/me/student-profile").with(csrf()),
-            delete("/api/admin/accounts/" + UUID.randomUUID()).with(csrf()),
-            post("/api/admin/accounts").with(csrf()))) {
+            delete("/api/accounts/" + UUID.randomUUID()).with(csrf()),
+            post("/api/accounts").with(csrf()))) {
       MockHttpServletResponse response = perform(blocked, token);
       assertThat(response.getStatus()).isEqualTo(403);
       assertThat(response.getContentAsString()).contains(REQUIRED);

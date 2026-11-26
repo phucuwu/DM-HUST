@@ -108,7 +108,7 @@ class IdentityAuditIT extends PostgresIT {
     Session admin = sessions.staff("audit-admin", RoleCode.SYSTEM_ADMINISTRATOR);
     Session target = sessions.staff("audit-target", RoleCode.MAINTENANCE_STAFF);
     mvc.perform(
-            post("/api/admin/accounts/" + target.accountId() + "/password-reset")
+            post("/api/accounts/" + target.accountId() + "/password-reset")
                 .with(csrf())
                 .cookie(admin.cookie()))
         .andReturn();

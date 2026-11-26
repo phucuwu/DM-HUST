@@ -102,7 +102,7 @@ describe('US-S1-F07-006 System Administrator correction queue', () => {
   })
 
   it('AC-S1-F07-006-02 keeps the request open when the email is used', async () => {
-    failWith('post', '/api/admin/correction-requests/:requestId/approve', 409, 'EMAIL_ALREADY_USED')
+    failWith('post', '/api/correction-requests/:requestId/approve', 409, 'EMAIL_ALREADY_USED')
     const user = await openCorrections()
     await user.click(screen.getByRole('button', { name: 'Chấp nhận' }))
     await user.click(within(dialog()).getByRole('button', { name: 'Chấp nhận' }))
@@ -121,7 +121,7 @@ describe('US-S1-F07-006 System Administrator correction queue', () => {
   })
 
   it('AC-S1-F07-006-04 reports a request already decided', async () => {
-    failWith('post', '/api/admin/correction-requests/:requestId/reject', 409, 'CORRECTION_REQUEST_STATE_CONFLICT')
+    failWith('post', '/api/correction-requests/:requestId/reject', 409, 'CORRECTION_REQUEST_STATE_CONFLICT')
     const user = await openCorrections()
     await user.click(screen.getByRole('button', { name: 'Từ chối' }))
     await user.type(within(dialog()).getByRole('textbox', { name: 'Lý do' }), 'x')

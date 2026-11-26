@@ -24,7 +24,7 @@ import vn.edu.hust.dmhust.platform.web.PageResponse;
 
 /** The System Administrator's correction request queue and decisions. */
 @RestController
-@RequestMapping("/api/admin/correction-requests")
+@RequestMapping("/api/correction-requests")
 @Tag(name = "correction-request-controller")
 public class CorrectionRequestController {
 

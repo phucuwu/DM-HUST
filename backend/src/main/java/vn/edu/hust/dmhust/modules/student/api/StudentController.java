@@ -92,7 +92,7 @@ public class StudentController {
       responseCode = "409",
       description = "EMAIL_ALREADY_USED, PROFILE_STATE_CONFLICT or PROFILE_VERSION_CONFLICT")
   @RequireOperation(vn.edu.hust.dmhust.modules.identity.contract.Operation.STUDENT_PROFILE_CORRECT)
-  @PatchMapping("/api/admin/students/{accountId}")
+  @PatchMapping("/api/students/{accountId}")
   // TRACE: US-S1-F03-007 AC-S1-F03-007-01
   // TRACE: US-S1-F03-002 AC-S1-F03-002-03 AC-S1-F03-002-04 AC-S1-F03-002-09
   public ApiResponse<StudentProfileResponse> correct(

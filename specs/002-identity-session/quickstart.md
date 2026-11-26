@@ -1,19 +1,20 @@
 # Quickstart validation: S1-F02
 
-**Status:** NOT RUNNABLE YET. No backend code exists (S1-F01 is not implemented), and S1-F02 implementation is gated (plan §Constitution Check). This guide states how the feature will be proven once it is built. Nothing here may be reported as PASS until it has actually run (Constitution VIII).
+Run the automated checks from a clean checkout. The manual walkthrough uses the local profile.
 
 ## Prerequisites
 
-- S1-F01 delivered: `./mvnw verify` green on a clean checkout; PostgreSQL via Compose; profiles `local` and `default`.
-- Approvals in place: SD-03 to SD-06 (owner), constitution 2.0.0 (owner, by PR), C6 human review of FND-37, FND-38 and ERD1 revisions 2.1 to 3, and `approval_ref` on the ACs to be built.
+- JDK 21 and Docker. Use PostgreSQL via Compose for the manual walkthrough. [Backend setup](../../backend/README.md)
 - `.env` (never committed) with at least `DMS_JWT_SIGNING_KEY`, `DMS_BOOTSTRAP_ADMIN_EMAIL`, `DMS_BOOTSTRAP_ADMIN_PASSWORD`, `DMS_BOOTSTRAP_ADMIN_FULL_NAME`, the database settings, and, under `local`, the seed variables (research B8, B9).
 
 ## Automated proof (primary)
 
-```text
+```sh
+cd backend
 ./mvnw verify
-python tools/traceability/traceability/trace.py --source-prefix backend/docs/ --strict validate
-python tools/traceability/traceability/trace.py --source-prefix backend/docs/ --strict evidence --reports backend/target/surefire-reports backend/target/failsafe-reports
+cd ..
+python tools/traceability/traceability/trace.py validate --source-prefix backend/docs/ --strict
+python tools/traceability/traceability/trace.py evidence --source-prefix backend/docs/ --strict --reports backend/target/surefire-reports backend/target/failsafe-reports
 ```
 
 The test classes and tags are listed in [research.md](research.md) B12. Expected: every in-scope S1-F02 AC has a method-level `@Tag` test that passed in the JUnit XML.
@@ -36,7 +37,7 @@ The routes, codes and shapes are in [contracts/identity-api.yaml](contracts/iden
 | 10 | Lan edits the Student ID | Rejected; the phone edit is saved | AC-S1-F02-013-08 |
 | 11 | Sign in with a wrong password five times, then the right one | 401 each time, identical bodies; locked until 15 minutes pass | AC-S1-F02-011-02, 011-04, 011-08 |
 | 12 | Open two sessions, log out of one | The other still works; the logged-out credential gets 401 at once | AC-S1-F02-003-04, 003-09 |
-| 13 | Administrator resets Lan's password | Temporary password shown once; Lan's sessions revoked | AC-S1-F02-012-04 |
+| 13 | Administrator resets Lan's password with `POST /api/accounts/{accountId}/password-reset` | Temporary password shown once; Lan's sessions revoked | AC-S1-F02-012-04 |
 | 14 | Start under `default` with the seed variables | No staff seeded | AC-S1-F02-004-02 |
 
 Time-based checks (30-minute expiry, 15-minute lock) are proven in the automated suite with the injectable clock, not by waiting.

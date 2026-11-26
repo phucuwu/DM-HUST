@@ -64,7 +64,7 @@ class OpenApiContentIT extends PostgresIT {
           "GET /api/occupancy/rent-history",
           "GET /api/occupancy/capacity-history",
           "POST /api/me/password",
-          "POST /api/admin/accounts/{accountId}/password-reset",
+          "POST /api/accounts/{accountId}/password-reset",
           // S1-F03 (specs/003-student-accounts/contracts/student-api.yaml, SD-07)
           "GET /api/me/home",
           "GET /api/me/student-profile/history",
@@ -72,12 +72,12 @@ class OpenApiContentIT extends PostgresIT {
           "POST /api/me/student-profile/correction-requests",
           "GET /api/students",
           "GET /api/students/{accountId}",
-          "PATCH /api/admin/students/{accountId}",
-          "POST /api/admin/accounts/{accountId}/deactivate",
-          "POST /api/admin/accounts/{accountId}/reactivate",
-          "GET /api/admin/correction-requests",
-          "POST /api/admin/correction-requests/{requestId}/approve",
-          "POST /api/admin/correction-requests/{requestId}/reject",
+          "PATCH /api/students/{accountId}",
+          "POST /api/accounts/{accountId}/deactivate",
+          "POST /api/accounts/{accountId}/reactivate",
+          "GET /api/correction-requests",
+          "POST /api/correction-requests/{requestId}/approve",
+          "POST /api/correction-requests/{requestId}/reject",
           // S1-F04 (T068): the 13 routes of specs/004-housing/contracts/housing-api.md, all
           // mutations, plus the six FE-04 directory reads. No rent mutation or room/type delete.
           "GET /api/buildings",

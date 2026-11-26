@@ -61,8 +61,8 @@ class CorrectionConcurrencyIT extends StudentApiIT {
 
       List<Object> results =
           race(
-              () -> patch("/api/admin/students/" + a.accountId(), admin1, toA),
-              () -> patch("/api/admin/students/" + b.accountId(), admin2, toB));
+              () -> patch("/api/students/" + a.accountId(), admin1, toA),
+              () -> patch("/api/students/" + b.accountId(), admin2, toB));
 
       MockHttpServletResponse first = (MockHttpServletResponse) results.get(0);
       MockHttpServletResponse second = (MockHttpServletResponse) results.get(1);
@@ -97,7 +97,7 @@ class CorrectionConcurrencyIT extends StudentApiIT {
       List<Object> results =
           race(
               () -> put("/api/me/student-profile", student, phone),
-              () -> patch("/api/admin/students/" + student.accountId(), admin, correction));
+              () -> patch("/api/students/" + student.accountId(), admin, correction));
 
       int byStudent = ((MockHttpServletResponse) results.get(0)).getStatus();
       MockHttpServletResponse byAdmin = (MockHttpServletResponse) results.get(1);

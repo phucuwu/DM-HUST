@@ -22,7 +22,7 @@ import vn.edu.hust.dmhust.support.TestSessions.Session;
 class AccountControllerIT extends StudentApiIT {
 
   private MockHttpServletResponse change(String action, UUID account, Session as) throws Exception {
-    return post("/api/admin/accounts/" + account + "/" + action, as, null);
+    return post("/api/accounts/" + account + "/" + action, as, null);
   }
 
   private List<String> roles(UUID account) {
@@ -155,8 +155,7 @@ class AccountControllerIT extends StudentApiIT {
     Map<String, Object> body = new LinkedHashMap<>();
     body.put("version", fx.version(id));
     body.put("email", fresh);
-    assertThat(patch("/api/admin/students/" + id, fx.administrator(), body).getStatus())
-        .isEqualTo(200);
+    assertThat(patch("/api/students/" + id, fx.administrator(), body).getStatus()).isEqualTo(200);
 
     change("reactivate", id, fx.administrator());
 

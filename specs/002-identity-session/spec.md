@@ -150,7 +150,7 @@ Conceptual notation is not a physical schema. A crow's-foot "UK" or an entity bo
 
 ### User-facing routes
 
-**Agreed 2026-11-21** with the owner and the frontend lead (SD-06, DEC §2.6). The authoritative contract is [contracts/identity-api.yaml](contracts/identity-api.yaml); the table below is a summary.
+**Agreed 2026-11-21** with the owner and the frontend lead (SD-06, DEC §2.6). The current routes are summarized below and defined in [contracts/identity-api.yaml](contracts/identity-api.yaml). The 26 November resource-path update moved the administrator password reset under `/api/accounts`.
 
 | Purpose | Route | Status |
 | --- | --- | --- |
@@ -158,7 +158,7 @@ Conceptual notation is not a physical schema. A crow's-foot "UK" or an entity bo
 | Sign in with email and password | `POST /api/auth/login` | AGREED |
 | Log out of the current session | `POST /api/auth/logout` → 204 | AGREED |
 | Change own password | `POST /api/me/password` | AGREED |
-| Administrator reset to a temporary password | `POST /api/admin/accounts/{accountId}/password-reset` | AGREED |
+| Administrator reset to a temporary password | `POST /api/accounts/{accountId}/password-reset` | AGREED |
 | Current account, roles and profile state | `GET /api/me` | AGREED |
 | View, edit and submit own student profile | `GET`, `PUT /api/me/student-profile` | AGREED |
 | List pending profiles; approve; reject | `GET /api/student-profiles?status=PENDING`; `POST …/{accountId}/approve`; `POST …/{accountId}/reject` | AGREED |

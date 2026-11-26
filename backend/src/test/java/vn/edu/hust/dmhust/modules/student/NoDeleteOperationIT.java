@@ -46,11 +46,10 @@ class NoDeleteOperationIT extends StudentApiIT {
             deletes.add(path.getKey());
           }
         });
-    assertThat(doc.get("paths").has("/api/admin/accounts/{accountId}/deactivate")).isTrue();
+    assertThat(doc.get("paths").has("/api/accounts/{accountId}/deactivate")).isTrue();
     assertThat(deletes)
         .noneMatch(p -> p.startsWith("/api/students"))
-        .noneMatch(p -> p.startsWith("/api/admin/accounts"))
-        .noneMatch(p -> p.startsWith("/api/admin/students"))
+        .noneMatch(p -> p.startsWith("/api/accounts"))
         .noneMatch(p -> p.startsWith("/api/me"));
   }
 

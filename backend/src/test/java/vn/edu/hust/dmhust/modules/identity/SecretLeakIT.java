@@ -127,7 +127,7 @@ class SecretLeakIT extends PostgresIT {
     TestSessions.Session admin = sessions.staff("leak-admin", RoleCode.SYSTEM_ADMINISTRATOR);
     MockHttpServletResponse reset =
         mvc.perform(
-                post("/api/admin/accounts/" + account + "/password-reset")
+                post("/api/accounts/" + account + "/password-reset")
                     .with(csrf())
                     .cookie(admin.cookie()))
             .andReturn()

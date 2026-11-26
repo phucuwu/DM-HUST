@@ -8,10 +8,10 @@
 
 | Structure | Owner | Used for |
 | --- | --- | --- |
-| `user_account` | identity | Email correction (through `identity.api`), Active/Inactive state (archive, reactivation) |
+| `user_account` | identity | Email correction through `identity.contract.AccountAdministration`. The identity module owns archive and reactivation. |
 | `student` | student | Viewing, corrections, search, history target |
 | `audit_event` | platform | Audit of every change; source of the change history and the notice |
-| `role`, `account_role` | identity | Caller roles, through `identity.api.Permissions` |
+| `role`, `account_role` | identity | Caller roles, through `identity.contract.Permissions` |
 
 ## New in revision 4 (approved)
 

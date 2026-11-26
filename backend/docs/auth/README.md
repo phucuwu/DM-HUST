@@ -31,7 +31,7 @@ Application code depends on repository contracts and domain models. Infrastructu
 
 `BootstrapWriteRepository` is a startup-only write contract in `domain.repository.write` for the `system_bootstrap` marker row (`completed` and `complete`). Only `application.startup.BootstrapAdministratorHandler` injects it; `BootstrapWriteRepositoryAdapter` joins that handler's `AuditedOperations` transaction, keeping startup marker persistence separate from `AccountWriteRepository`.
 
-The layout follows [backend architecture](../architecture.md). JPA mappings sit in `infrastructure.persistence.entity` while domain models stay framework-free, superseding the earlier allowance for JPA-backed domain entities. Handlers are injected directly and share the primary datasource. Endpoint paths, payloads, error codes, database schema, and business policies stay unchanged.
+The layout follows [backend architecture](../architecture.md). JPA mappings sit in `infrastructure.persistence.entity` while domain models stay framework-free, superseding the earlier allowance for JPA-backed domain entities. Handlers are injected directly and share the primary datasource. See the process table below for the current account routes.
 
 Cookie delivery uses `api.port.AuthCookieDelivery`. Its infrastructure adapter signs access JWTs and builds credential cookie headers. `AuthController` writes those headers for login, refresh, and logout. Cookie names, servlet requests, and proxy-header policy stay in the HTTP layer.
 
@@ -41,7 +41,7 @@ For registration, `api.AuthController.register` accepts `api.request.RegisterReq
 
 Spring injects `infrastructure.persistence.adapter.AccountWriteRepositoryAdapter` for `AccountWriteRepository`. It delegates entity inserts to `UserAccountJpaRepository` and `AccountRoleJpaRepository` in `infrastructure.persistence.jpa`, translating `ux_user_account_login_email` violations into `DuplicateAccountEmailException`, which the handler maps to `EMAIL_ALREADY_USED`. `platform.web.GlobalExceptionHandler` turns that into HTTP 409.
 
-Sign-in and session checks follow the same dependency boundary. `ManageSessionHandler` and `ReadSessionHandler` depend on `AccountReadRepository`, `AccountWriteRepository`, `SessionReadRepository`, and `SessionWriteRepository`; `infrastructure.persistence.adapter` implements read ports without write dependencies and write ports with the conditional single-statement updates.
+For sign-in and activity-extending checks, `ManageSessionHandler` uses the account and session read and write repositories. `ReadSessionHandler` uses the account and session read repositories for background checks.
 
 ## `modules.student`
 
@@ -65,8 +65,8 @@ Sign-in and session checks follow the same dependency boundary. `ManageSessionHa
 | Read-only session check (SD-04, BR-AUTH-17) | `ReadSessionHandler#authenticate` | background, refresh, login, register requests |
 | Own account | `ReadAccountHandler#describe` | `GET /api/me` |
 | Password change (BQ-27b) | `ManageAccountHandler#changePassword` | `POST /api/me/password` |
-| Administrator reset (BQ-27c) | `ManageAccountHandler#resetPassword` | `POST /api/admin/accounts/{accountId}/password-reset` |
-| PR-AUTH-04 / PR-AUTH-05 archive/reactivate | `ManageAccountHandler#deactivate`, `#reactivate` | `POST /api/admin/accounts/{accountId}/deactivate`, `/reactivate` |
+| Administrator reset (BQ-27c) | `ManageAccountHandler#resetPassword` | `POST /api/accounts/{accountId}/password-reset` |
+| PR-AUTH-04 / PR-AUTH-05 archive/reactivate | `ManageAccountHandler#deactivate`, `#reactivate` | `POST /api/accounts/{accountId}/deactivate`, `/reactivate` |
 | Email correction (S1-F03) | `ManageAccountHandler#correctEmail` | `AccountAdministration#correctEmail` |
 | PR-AUTH-07, initial administrator (BQ-33) | `BootstrapAdministratorHandler#run` | `BootstrapRunner` at start-up |
 | Demo staff seed (BQ-10) | `SeedStaffAccountsHandler#seed` | `StaffSeedRunner` under `local`, `shared-dev` |
@@ -77,7 +77,7 @@ The HTTP contract is [`contracts/identity-api.yaml`](../../../specs/002-identity
 ## Related and future workflows
 
 - Google sign-in and account linking (Sprint 2, BQ-28, BQ-30).
-- `identity` exposes `AccountController` for `/api/admin/accounts/{accountId}/password-reset`, `/deactivate`, and `/reactivate`. `student` calls `AccountAdministration#correctEmail` during profile correction inside its own transaction.
+- `identity` exposes `AccountController` for `/api/accounts/{accountId}/password-reset`, `/deactivate`, and `/reactivate`. `student` calls `AccountAdministration#correctEmail` during profile correction inside its own transaction.
 - Administrator staff provisioning and role assignment remain future work. Startup bootstrap and development seeds remain implemented.
 - Password reset by email (Sprint 2).
 

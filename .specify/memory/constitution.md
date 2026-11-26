@@ -1,5 +1,6 @@
 <!--
 Sync Impact Report
+- 2.1.1 (PATCH), 2026-11-26: owner ratified Principle IV wording at 756fbcb to reflect the existing owner decisions on backend architecture.
 - Version: 2.0.1 -> 2.1.0 (MINOR: new Principle X, frontend scope added)
 - Added: Principle X "Frontend Client"; frontend rows in the gate table
 - Changed: title and scope paragraph now include `frontend/`; Workflow: contributors open pull
@@ -155,17 +156,26 @@ Before planning a feature that a diagram affects, an agent MUST:
 
 ### IV. Modular Monolith
 
-The following are `[ENG]` unless marked otherwise:
+The following are `[ENG]` unless marked otherwise. The
+[2026-11-24 backend architecture override](#backend-architecture-override-owner-2026-11-24)
+and the [2026-11-25 owner update for issue 15](#owner-update-for-issue-15-2026-11-25)
+record the decisions behind the current rules.
 
-- Java 21, Spring Boot 3.5, Maven Wrapper, one PostgreSQL schema, Liquibase. Modular monolith with
-  one schema: `[BA]` ARCHOV §1–3.
-- Root package `vn.edu.hust.dmhust`; business modules under `modules.<name>`; shared code under
-  `platform`.
-- Each business module owns `api`, `application`, `domain` and `infrastructure`; HTTP controllers
-  and DTOs live in `infrastructure.web`. `[BA]` ARCHOV §3, APISPEC TD-005, TD-007
-- A module MUST reach another module only through that module's public Java `api`. `platform`
-  MUST NOT import any business module. `[DEC]` PLAT-1 (for `platform`)
-- `domain` MUST NOT depend on HTTP, Spring or JPA. API responses MUST NOT expose JPA entities.
+- Java 21, Maven Wrapper, Liquibase and one PostgreSQL schema. Modular monolith with one
+  schema `[BA]` ARCHOV §1–3. Use Spring Boot 4 `[OWNER]` issue #15.
+- Root package `vn.edu.hust.dmhust`. Business modules live under `modules.<name>` and shared
+  technical code lives under `platform`.
+- Business modules use `api`, `contract`, `application`, `domain` and `infrastructure` as
+  needed. HTTP controllers and DTOs live in `api`, and controllers inject application command
+  and query handlers directly. `[OWNER]` 2026-11-24 architecture override.
+- A module MUST reach another module only through the target module's published Java
+  `contract`. `[OWNER]` 2026-11-24 architecture override. `platform` MUST NOT import any
+  business module. `[DEC]` PLAT-1.
+- `domain` MUST NOT depend on HTTP, Spring or JPA. Keep JPA mappings in
+  `infrastructure.persistence`. Domain repository contracts expose pure domain types.
+  `[OWNER]` issue #15. Focused read and write repository interfaces share one datasource
+  and transaction manager. `[OWNER]` 2026-11-24 architecture override. API responses MUST NOT
+  expose JPA entities.
 - ArchUnit tests MUST enforce these boundaries.
 - Modules and tables MUST NOT be created for behavior that is not approved for the current
   sprint. The single sanctioned exception is the Sprint 1 `room_assignment` table, read-only in
@@ -457,4 +467,4 @@ are filled by `01-diagram-audit.md` §5 and §11, and by `01-ba-decisions.md`.
   `docs/traceability/TRACEABILITY_CONTRACT.md` and, for the frontend, `frontend/README.md`.
   Where they conflict with this file, raise an amendment rather than choosing silently.
 
-**Version**: 2.1.0 (approved by the PO 2026-11-24: `backend/docs/reviews/sprint1/14-approval-record.md` FE-07; 2.0.1 approved 2026-11-21: `05-approval-record.md` items 1 and 2) | **Ratified**: 2026-11-21 | **Last Amended**: 2026-11-24
+**Version**: 2.1.1 (Principle IV ratified by the owner 2026-11-26); 2.1.0 (approved by the PO 2026-11-24: `backend/docs/reviews/sprint1/14-approval-record.md` FE-07; 2.0.1 approved 2026-11-21: `05-approval-record.md` items 1 and 2) | **Ratified**: 2026-11-21 | **Last Amended**: 2026-11-26

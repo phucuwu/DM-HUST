@@ -1,5 +1,7 @@
 # Implementation Plan: S1-F02 Registration, password sign-in, profile approval, DMS sessions and minimum administrator provisioning
 
+This plan records the original feature design. See the [Identity and session guide](../../backend/docs/auth/README.md) for the current implementation.
+
 **Branch**: `docs/sprint1-preflight` (the setup script reported `002-identity-session`, the spec directory name; no branch was created) | **Date**: 2026-11-21 | **Spec**: [spec.md](spec.md)
 
 **Input**: Feature specification from `specs/002-identity-session/spec.md` (revision 2.1)

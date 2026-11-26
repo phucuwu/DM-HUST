@@ -103,7 +103,7 @@ class SecurityErrorBodyTest {
         "CSRF_INVALID");
     check(
         mvc.perform(
-                post("/api/admin/accounts/" + UUID.randomUUID() + "/password-reset")
+                post("/api/accounts/" + UUID.randomUUID() + "/password-reset")
                     .with(
                         org.springframework.security.test.web.servlet.request
                             .SecurityMockMvcRequestPostProcessors.csrf())

@@ -54,15 +54,12 @@ class StudentAuthorizationBeforeValidationIT extends StudentApiIT {
     assertThat(code(reject)).isEqualTo("FORBIDDEN");
 
     MockHttpServletResponse rejectCorrection =
-        post(
-            "/api/admin/correction-requests/" + target + "/reject",
-            manager,
-            Map.of("unknownField", 1));
+        post("/api/correction-requests/" + target + "/reject", manager, Map.of("unknownField", 1));
     assertThat(rejectCorrection.getStatus()).isEqualTo(403);
     assertThat(code(rejectCorrection)).isEqualTo("FORBIDDEN");
 
     MockHttpServletResponse listCorrections =
-        get("/api/admin/correction-requests?status=CLOSED", manager);
+        get("/api/correction-requests?status=CLOSED", manager);
     assertThat(listCorrections.getStatus()).isEqualTo(403);
     assertThat(code(listCorrections)).isEqualTo("FORBIDDEN");
   }
@@ -96,7 +93,7 @@ class StudentAuthorizationBeforeValidationIT extends StudentApiIT {
 
     MockHttpServletResponse rejectCorrection =
         post(
-            "/api/admin/correction-requests/" + UUID.randomUUID() + "/reject",
+            "/api/correction-requests/" + UUID.randomUUID() + "/reject",
             admin,
             Map.of("reason", "no", "extra", "x"));
     assertUnknownField(rejectCorrection, "extra");

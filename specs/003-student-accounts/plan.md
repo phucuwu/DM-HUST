@@ -1,5 +1,7 @@
 # Implementation Plan: S1-F03 Student profile viewing, corrections, search, archive and profile processes
 
+This plan records the original feature design. See the [Student profiles guide](../../backend/docs/student/profiles.technical.md) for the current implementation.
+
 **Branch**: `docs/s1-f03-profile-processes` | **Date**: 2026-11-21 | **Spec**: [spec.md](spec.md)
 
 **Input**: Feature specification from `specs/003-student-accounts/spec.md`: 51 ACs `ready`, 1 `deferred`, 10 `superseded`.

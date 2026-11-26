@@ -128,9 +128,7 @@ class AdminPasswordResetIT extends PostgresIT {
 
   private MockHttpServletResponse reset(Session as, UUID target) throws Exception {
     return mvc.perform(
-            post("/api/admin/accounts/" + target + "/password-reset")
-                .with(csrf())
-                .cookie(as.cookie()))
+            post("/api/accounts/" + target + "/password-reset").with(csrf()).cookie(as.cookie()))
         .andReturn()
         .getResponse();
   }

@@ -7,31 +7,31 @@ Feature S1-F04. Design: [plan.md](../../../specs/004-housing/plan.md), [research
 | Package | Holds |
 | --- | --- |
 | `modules.housing.domain` | `Building`, `RoomType`, `CapacityVersion`, `RentPrice`, `Room`, `TypeAssociation`, `Floor`, `RoomStatus` (transition table), `RecordStatus`, `Changes`, `Versioned`, `HousingError`. No framework types. |
-| `modules.housing.domain.repository.write` | Pure domain write ports: `BuildingWriteRepository`, `RoomTypeWriteRepository`, `RoomWriteRepository`, `HousingWrite` |
-| `modules.housing.application` | `ManageBuildingsHandler`, `ManageRoomTypesHandler`, `ManageRoomsHandler`, `HousingActor`, `HousingVersions`, `HousingViews`, `Outcome`, `ReadHousingDirectoryHandler` |
-| `modules.housing.application.port.read` | `HousingReadRepository` (`RoomTypeAt`, `TypeFigures` projections), `HousingDirectoryRepository`, `DirectoryViews` |
-| `modules.housing.contract` | `RoomReservationProbe`, an SPI that accommodation implements |
-| `modules.housing.api` | Controllers (`BuildingController`, `RoomTypeController`, `RoomController`, `HousingDirectoryController`), request types (`HousingRequests`, `PatchRequest`, `FieldNotEditable`), and response DTOs (`HousingResponses`) |
-| `modules.housing.infrastructure.persistence` | JPA entities in `entity/`, write adapters (`BuildingWriteAdapter`, `RoomTypeWriteAdapter`, `RoomWriteAdapter`, `HousingWriteAdapter`), Spring Data repositories, `HousingDirectoryQueries`, `HousingReadQueries` (R9), `HousingConstraintTranslator` (R6) |
-| `modules.accommodation` | `room_assignment`, read only in Sprint 1: `RoomAssignmentEntity` (`@Immutable`), `RoomAssignmentReadRepository`, `RoomReservationProbeAdapter` |
+| `modules.housing.domain.repository.write` | `BuildingWriteRepository`, `RoomTypeWriteRepository`, `RoomWriteRepository`. They own state changes and the database checks that guard them. |
+| `modules.housing.application.building`, `.roomtype`, `.room` | Each resource has a `Manage<Resource>Handler`, a `Read<Resource>Handler`, and a result record. Shared types include `HousingActor`, `HousingVersions`, and `Outcome`. |
+| `modules.housing.application.port.read` | `BuildingReadRepository`, `RoomTypeReadRepository`, `RoomReadRepository`, and their row records. |
+| `modules.housing.contract` | `RoomReservationProbe`, implemented by accommodation. |
+| `modules.housing.api` | `BuildingController`, `RoomTypeController`, and `RoomController` serve reads and writes. DTOs live in `api.request` and `api.response`. |
+| `modules.housing.infrastructure.persistence` | JPA entities in `entity`, Spring Data interfaces in `jpa`, and per-resource read and write implementations in `adapter`. `HousingConstraintTranslator` maps database constraint failures. |
+| `modules.accommodation` | `RoomReservationProbeAdapter` delegates to `ReadRoomAssignmentHandler`, which reads `room_assignment` via `RoomAssignmentReadRepository`. `RoomAssignmentEntity` is immutable. |
 
 Housing never depends on accommodation (ArchUnit rule `housingNeverUsesAccommodation`).
 
 ## Routes
 
-The 13 mutation routes require Housing Manager permission and CSRF. Building, room-type and room directory list/detail reads use the permissions and rent redaction in the [directory contract](../../../specs/004-housing/contracts/housing-api.md). All routes are under `/api`. See the contract for bodies and error codes.
+The 13 mutation routes require Housing Manager permission and CSRF. See the [housing contract](../../../specs/004-housing/contracts/housing-api.md) for request bodies and error codes.
 
-| Route | Use case |
+| Mutation routes | Handler |
 | --- | --- |
-| `POST /api/buildings`, `PATCH /api/buildings/{id}`, `POST …/deactivate`, `POST …/reactivate`, `DELETE /api/buildings/{id}` | `ManageBuildings` |
-| `POST /api/room-types`, `PATCH /api/room-types/{id}`, `POST …/capacity-versions`, `POST …/deactivate`, `POST …/reactivate` | `ManageRoomTypes` |
-| `POST /api/rooms`, `PATCH /api/rooms/{id}`, `POST /api/rooms/{id}/status` | `ManageRooms` |
+| `POST /api/buildings`, `PATCH /api/buildings/{buildingId}`, `POST …/deactivate`, `POST …/reactivate`, `DELETE /api/buildings/{buildingId}` | `ManageBuildingHandler` |
+| `POST /api/room-types`, `PATCH /api/room-types/{roomTypeId}`, `POST …/capacity-versions`, `POST …/deactivate`, `POST …/reactivate` | `ManageRoomTypeHandler` |
+| `POST /api/rooms`, `PATCH /api/rooms/{roomId}`, `POST /api/rooms/{roomId}/status` | `ManageRoomHandler` |
 
-There is no read route (S1-F05), no rent route and no delete route for rooms or room types.
+Each resource also exposes list and detail GET endpoints under the same resource path. The [directory contract](../../../specs/004-housing/contracts/housing-api.md#directory-reads-dep-f09-1-dep-f09-2-dep-f09-3) defines the read permissions and rent redaction. Rent and capacity history live in the [occupancy API](../../../specs/005-occupancy-read-access/contracts/occupancy-api.yaml).
 
 ## Permission checks
 
-Every use case starts with `HousingActor.require(Operation)`. `HousingActor` delegates role checks to `identity.contract.Permissions` and resolves the caller's account id through `identity.contract.IdentityQueries`. This is dependency DEP-1, which S1-F02's `DmsAuthentication` meets (`HousingAuthenticationContractIT`). A refusal throws `AccessDeniedException`, which `GlobalExceptionHandler` answers with 403, or 401 for an anonymous caller. All domain and application errors use `platform.error.DomainException` and flow through `GlobalExceptionHandler`.
+Every mutation starts with `HousingActor.require(Operation)`. The directory read handlers apply their own read permissions. `HousingActor` delegates role checks to `identity.contract.Permissions` and resolves the caller's account id through `identity.contract.IdentityQueries`. This is dependency DEP-1, which S1-F02's `DmsAuthentication` meets (`HousingAuthenticationContractIT`). A refusal throws `AccessDeniedException`, which `GlobalExceptionHandler` answers with 403, or 401 for an anonymous caller. All domain and application errors use `platform.error.DomainException` and flow through `GlobalExceptionHandler`.
 
 ## Input rules
 
@@ -53,7 +53,7 @@ The isolation level is READ COMMITTED. Locks are taken in the order building, ro
 | Room update | `room` FOR UPDATE |
 | Room status | `building` FOR SHARE, then `room` FOR UPDATE; then `RoomReservationProbe` |
 
-Single-row edits also carry `version` (409 `VERSION_CONFLICT`). A unique violation that slips past a pre-check is mapped by constraint name to its 409 code. Type deactivation runs through `AuditedOperations`, which writes the REJECTED audit row after the rollback, so it never runs inside a transaction.
+Single-row edits also carry `version` (409 `VERSION_CONFLICT`). A unique violation that slips past a pre-check is mapped by constraint name to its 409 code. Type deactivation runs through `AuditedOperations`, which writes the REJECTED audit row after the rollback in a separate transaction.
 
 ## Migrations
 
@@ -71,7 +71,7 @@ The G6 re-check is in [04-design-gate.md](../reviews/sprint1/04-design-gate.md).
 | Layer | Tests |
 | --- | --- |
 | Domain | `BuildingTest`, `RoomTypeTest`, `FloorTest`, `RoomStatusTransitionTest` |
-| Unit | `HousingActorTest`, `HousingConstraintTranslatorTest`, `PatchRequestValidationTest`, `ManageRoomsHandlerTest` |
+| Unit | `HousingActorTest`, `HousingConstraintTranslatorTest`, `PatchRequestValidationTest`, `ManageRoomHandlerTest` |
 | Schema | `BuildingSchemaIT`, `RoomTypeSchemaIT`, `RoomSchemaIT`, `RoomAssignmentSchemaIT` |
 | API | `BuildingApiIT`, `CreateRoomTypeApiIT`, `EditRoomTypeApiIT`, `ReviseCapacityApiIT`, `RoomTypeStatusApiIT`, `CreateRoomApiIT`, `UpdateRoomApiIT`, `RoomStatusApiIT` |
 | Authorization | `HousingAuthorizationIT`: every route × every other role, plus a route inventory; `HousingAuthenticationContractIT` uses the real sign-in |

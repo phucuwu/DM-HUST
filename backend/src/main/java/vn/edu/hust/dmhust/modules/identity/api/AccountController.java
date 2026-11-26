@@ -18,11 +18,11 @@ import vn.edu.hust.dmhust.modules.identity.contract.Permissions;
 import vn.edu.hust.dmhust.platform.web.ApiResponse;
 
 /**
- * Administrative account operations under {@code /api/admin/accounts}: password reset (BQ-27c) and
+ * Administrative account operations under {@code /api/accounts}: password reset (BQ-27c) and
  * account deactivation/reactivation (BR-AUTH-25, BR-AUTH-36, BR-AUTH-68).
  */
 @RestController
-@RequestMapping("/api/admin/accounts")
+@RequestMapping("/api/accounts")
 public class AccountController {
 
   private final IdentityQueries identity;
