@@ -40,7 +40,7 @@ export function rent(value: number | undefined): string | null {
 export const cell = 'px-4 py-3'
 export const rowClass = 'border-b border-border-strong last:border-0 hover:bg-item-hover'
 export const button = 'h-10 rounded-xl border border-border-strong bg-surface px-4 text-sm font-medium hover:bg-item-hover'
-export const primary = 'h-10 rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary-hover disabled:opacity-60'
+export const primary = 'h-10 rounded-xl bg-primary bg-brand px-4 text-sm font-medium text-primary-foreground transition-[filter] hover:brightness-110 disabled:opacity-60'
 
 export const isWhole = (value: string) => /^[1-9]\d*$/.test(value.trim())
 

@@ -93,7 +93,7 @@ export function CorrectionQueuePage() {
                     <button
                       type="button"
                       onClick={() => setPending({ kind: 'approve', request: r })}
-                      className="h-10 rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary-hover"
+                      className="h-10 rounded-xl bg-primary bg-brand px-4 text-sm font-medium text-primary-foreground transition-[filter] hover:brightness-110"
                     >
                       {pages.corrections.approve}
                     </button>

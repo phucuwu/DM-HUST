@@ -11,6 +11,17 @@ export function formatDate(iso: string): string {
   return dateFormats[getLanguage()].format(new Date(iso))
 }
 
+const longDateFormats = {
+  vi: new Intl.DateTimeFormat('vi-VN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' }),
+  en: new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' }),
+}
+
+// Today on the home banner: "Thứ Năm, 26 tháng 11, 2026" / "Thursday 26 November 2026".
+export function formatLongDate(date: Date): string {
+  const text = longDateFormats[getLanguage()].format(date)
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
 // Money in VND: 350.000 đ / 350,000 VND.
 export function formatMoney(value: number): string {
   return getLanguage() === 'en'

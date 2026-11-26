@@ -103,7 +103,7 @@ export function SearchPage() {
               className="h-11 w-full rounded-xl border border-border-strong bg-surface pl-9 pr-3 text-sm outline-none focus:border-border-focus focus:ring-3 focus:ring-ring-focus"
             />
           </label>
-          <button type="submit" className="h-11 rounded-xl bg-primary px-5 text-sm font-medium text-primary-foreground hover:bg-primary-hover">
+          <button type="submit" className="h-11 rounded-xl bg-primary bg-brand px-5 text-sm font-medium text-primary-foreground transition-[filter] hover:brightness-110">
             {pages.students.search}
           </button>
         </div>

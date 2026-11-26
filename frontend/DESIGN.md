@@ -31,6 +31,12 @@ Notes on how the UI looks, so new screens stay consistent.
   students and profiles `cat-1` blue, occupancy and beds `cat-2` teal, buildings `cat-3` violet,
   rooms and room types `cat-4` fuchsia. Tokens in `src/index.css`.
 - Red stays for actions, links and the selected nav item; status colors stay on badges.
+- Vivid: primary buttons use `bg-primary bg-brand` (red to raspberry `--accent-to`), hover
+  `brightness-110`. Home count cards get a light wash of their kind's color.
+- Sidebar and the phone menu are deep HUST red (`--sidebar`) with white text; the selected item is
+  white with red text.
+- Home pages open with `HomeBanner`: the dormitory illustration under a dark red layer, greeting,
+  title and today's date.
 
 ## App shell
 

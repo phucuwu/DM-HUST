@@ -86,7 +86,7 @@ export function SubmitButton({ busy, children, busyLabel }: { busy: boolean; chi
       type="submit"
       disabled={busy}
       aria-busy={busy}
-      className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary-hover disabled:opacity-70"
+      className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary bg-brand px-4 text-sm font-medium text-primary-foreground transition-[filter] hover:brightness-110 disabled:opacity-70"
     >
       {busy && (
         <span className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white motion-reduce:animate-none" aria-hidden />

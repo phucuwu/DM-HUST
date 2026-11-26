@@ -10,6 +10,8 @@ import { paths } from '../auth/permissions'
 import { useCurrentUser } from '../auth/useAuth'
 import { useStudentHome } from './api'
 import { IconTile } from '../../shared/ui/IconTile'
+import { HomeBanner } from '../../shared/ui/HomeBanner'
+import { displayName } from '../../shared/displayName'
 
 const statusTone: Record<ProfileStatus, 'muted' | 'warning' | 'success' | 'danger'> = {
   NOT_SUBMITTED: 'muted',
@@ -48,7 +50,9 @@ export function StudentHomePage() {
 
   return (
     <>
-      <h1 className="mb-6 text-xl font-semibold">{text.home.title}</h1>
+      <div className="mb-6 max-w-3xl">
+        <HomeBanner greeting={text.home.hello(displayName(user))} title={text.home.title} />
+      </div>
       <div className="grid max-w-3xl grid-cols-1 gap-4">
         {home.isPending ? (
           <Skeleton />

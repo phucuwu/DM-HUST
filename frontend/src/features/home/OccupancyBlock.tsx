@@ -17,7 +17,7 @@ export function OccupancyBlock() {
   const occupancy = useOccupancy()
 
   return (
-    <section className="rounded-xl border border-border-strong bg-surface p-5 sm:col-span-2">
+    <section className="rounded-xl border border-cat-2/15 bg-surface bg-linear-to-b from-cat-2/8 to-transparent to-40% p-5 sm:col-span-2">
       <div className="flex flex-wrap items-center gap-3">
         <IconTile icon={BedDouble} kind="occupancy" />
         <h2 className="text-sm font-medium">{text.home.occupancy.title}</h2>
