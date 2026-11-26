@@ -28,8 +28,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 class ResourceNamingRulesTest {
 
-  // Remove each module once it adopts the per-resource layout.
-  private static final List<String> TEMPORARY_EXCEPTIONS = List.of("accommodation");
+  // All business modules follow the per-resource layout; no temporary exceptions remain.
+  private static final List<String> TEMPORARY_EXCEPTIONS = List.of();
 
   @Test
   void productionFollowsResourceNaming() {
@@ -44,7 +44,7 @@ class ResourceNamingRulesTest {
             repositoryAdapters(PRODUCTION),
             jpaRepositories(PRODUCTION),
             resourceHandlers(PRODUCTION))
-        .forEach(rule -> rule.allowEmptyShould(true).check(production));
+        .forEach(rule -> rule.check(production));
   }
 
   @Test
@@ -193,6 +193,9 @@ class ResourceNamingRulesTest {
   }
 
   private static DescribedPredicate<JavaClass> migratedModules(String root) {
+    if (TEMPORARY_EXCEPTIONS.isEmpty()) {
+      return resideInAPackage(root + ".modules..");
+    }
     String[] exceptions =
         TEMPORARY_EXCEPTIONS.stream()
             .map(module -> root + ".modules." + module + "..")

@@ -1,4 +1,4 @@
-package vn.edu.hust.dmhust.modules.accommodation.infrastructure.persistence.read;
+package vn.edu.hust.dmhust.modules.accommodation.infrastructure.persistence.jpa;
 
 import java.time.LocalDate;
 import java.util.UUID;
@@ -8,7 +8,7 @@ import org.springframework.data.repository.query.Param;
 import vn.edu.hust.dmhust.modules.accommodation.infrastructure.persistence.entity.RoomAssignmentEntity;
 
 /** Reads of {@code room_assignment}. It has no save or delete method: Sprint 1 never writes. */
-public interface RoomAssignmentJpaReadRepository extends Repository<RoomAssignmentEntity, UUID> {
+public interface RoomAssignmentJpaRepository extends Repository<RoomAssignmentEntity, UUID> {
 
   /**
    * The Inactive guard (research R5; ERD v1 §8 revision 3.1): a CHECKED_IN row, whatever its dates,

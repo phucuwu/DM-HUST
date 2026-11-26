@@ -53,7 +53,7 @@ Put contracts that change state in `domain/repository/write` as `<Resource>Write
 
 Give each repository interface a dedicated implementation in `infrastructure/persistence/adapter` named `<Interface>Adapter`. A prefix can identify an implementation such as `SyntheticOccupancyReadRepositoryAdapter`. An adapter implements read or write repositories exclusively. Name Spring Data interfaces `<Entity>JpaRepository` in `infrastructure/persistence/jpa`.
 
-The ArchUnit naming rules have temporary exceptions for student, housing, identity, occupancy and accommodation. Remove each module's exception once it adopts this layout.
+The ArchUnit naming rules enforce this layout across all business modules without exceptions.
 
 ## Persistence and concurrency
 

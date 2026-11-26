@@ -1,4 +1,4 @@
-package vn.edu.hust.dmhust.modules.accommodation.domain.repository.read;
+package vn.edu.hust.dmhust.modules.accommodation.application.port.read;
 
 import java.time.LocalDate;
 import java.util.UUID;

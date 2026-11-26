@@ -1,17 +1,19 @@
-package vn.edu.hust.dmhust.modules.accommodation.application.reservation.query;
+package vn.edu.hust.dmhust.modules.accommodation.application.roomassignment;
 
 import java.time.LocalDate;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
-import vn.edu.hust.dmhust.modules.accommodation.domain.repository.read.RoomAssignmentReadRepository;
+import org.springframework.transaction.annotation.Transactional;
+import vn.edu.hust.dmhust.modules.accommodation.application.port.read.RoomAssignmentReadRepository;
 
 /** Answers the room reservation guard within the caller transaction. */
 @Service
-public class BlockingReservationQueryHandler {
+@Transactional(readOnly = true)
+public class ReadRoomAssignmentHandler {
 
   private final RoomAssignmentReadRepository assignments;
 
-  public BlockingReservationQueryHandler(RoomAssignmentReadRepository assignments) {
+  public ReadRoomAssignmentHandler(RoomAssignmentReadRepository assignments) {
     this.assignments = assignments;
   }
 
