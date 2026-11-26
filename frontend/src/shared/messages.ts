@@ -360,7 +360,7 @@ export const housingErrorText: Record<string, string> = {
 }
 
 export const housing = {
-  nav: { buildings: 'Tòa nhà', roomTypes: 'Loại phòng', rooms: 'Phòng', occupancy: 'Tình hình chỗ ở' },
+  nav: { buildings: 'Tòa nhà', roomTypes: 'Loại phòng', rooms: 'Phòng', occupancy: 'Tình hình chỗ ở', history: 'Lịch sử phòng' },
   field: {
     code: 'Mã tòa',
     address: 'Địa chỉ',
@@ -413,6 +413,14 @@ export const housing = {
   rename: 'Đổi số phòng',
   positiveWhole: 'Hãy nhập số nguyên lớn hơn 0.',
   chooseBuildingFirst: 'Chọn tòa trước',
+  history: {
+    title: 'Lịch sử phòng',
+    rent: 'Giá thuê',
+    capacity: 'Sức chứa',
+    effectiveFrom: 'Áp dụng từ',
+    beds: 'Số giường',
+    upcoming: 'Sắp áp dụng',
+  },
   occupancy: {
     title: 'Tình hình chỗ ở',
     buildings: 'Theo tòa',

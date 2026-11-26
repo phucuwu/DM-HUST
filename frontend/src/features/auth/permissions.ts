@@ -22,6 +22,8 @@ export const STAFF_ROLES: Role[] = [
 export const DIRECTORY_ROLES: Role[] = ['HOUSING_MANAGER', 'ACCOMMODATION_STAFF', 'FINANCE_STAFF', 'MAINTENANCE_STAFF']
 export const ROOM_TYPE_READERS: Role[] = ['HOUSING_MANAGER', 'ACCOMMODATION_STAFF', 'FINANCE_STAFF']
 export const DASHBOARD_ROLES: Role[] = ['HOUSING_MANAGER', 'ACCOMMODATION_STAFF']
+// ROOM_RENT_HISTORY_READ and ROOM_CAPACITY_HISTORY_READ; not Finance (T014 decision).
+export const HISTORY_ROLES: Role[] = ['HOUSING_MANAGER', 'ACCOMMODATION_STAFF']
 export const HOUSING_WRITER: Role = 'HOUSING_MANAGER'
 
 export const paths = {
@@ -42,6 +44,7 @@ export const paths = {
   rooms: '/phong',
   room: (id: string) => `/phong/${id}`,
   occupancy: '/tinh-hinh-cho-o',
+  roomHistory: '/lich-su-phong',
   home: '/',
 } as const
 
@@ -66,6 +69,7 @@ const ROUTES: { path: string; roles: Rule; prefix?: boolean }[] = [
   { path: paths.roomTypes, roles: ROOM_TYPE_READERS, prefix: true },
   { path: paths.rooms, roles: DIRECTORY_ROLES, prefix: true },
   { path: paths.occupancy, roles: DASHBOARD_ROLES },
+  { path: paths.roomHistory, roles: HISTORY_ROLES },
 ]
 
 const NAV: (NavItem & { roles: Rule })[] = [
@@ -78,6 +82,7 @@ const NAV: (NavItem & { roles: Rule })[] = [
   { to: paths.buildings, label: housing.nav.buildings, roles: DIRECTORY_ROLES },
   { to: paths.roomTypes, label: housing.nav.roomTypes, roles: ROOM_TYPE_READERS },
   { to: paths.rooms, label: housing.nav.rooms, roles: DIRECTORY_ROLES },
+  { to: paths.roomHistory, label: housing.nav.history, roles: HISTORY_ROLES },
 ]
 
 const allows = (rule: Rule, roles: Role[]) => rule === 'any' || rule.some((r) => roles.includes(r))

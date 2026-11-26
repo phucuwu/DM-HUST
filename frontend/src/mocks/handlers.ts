@@ -1,5 +1,5 @@
 import { http, HttpResponse, type HttpHandler } from 'msw'
-import { MOCK_PASSWORD, occupancy } from './fixtures'
+import { capacityHistory, MOCK_PASSWORD, occupancy, rentHistory } from './fixtures'
 import { housingHandlers } from './housingHandlers'
 import { profileHandlers } from './profileHandlers'
 import { currentAccount, findAccount, mockState } from './state'
@@ -138,6 +138,20 @@ export const handlers: HttpHandler[] = [
     const buildings = occupancy.buildings.filter((b) => !building || b.building === building)
     return ok({ ...occupancy, rooms, buildings })
   }),
+  ...(['rent-history', 'capacity-history'] as const).map((kind) =>
+    http.get('/api/occupancy/' + kind, ({ request }) => {
+      const account = signedIn()
+      if (!account) return authRequired()
+      // ROOM_*_HISTORY_READ: Housing Manager and Accommodation Staff only (T014).
+      if (!account.me.roles.some((r) => r === 'HOUSING_MANAGER' || r === 'ACCOMMODATION_STAFF')) return forbidden()
+      const building = new URL(request.url).searchParams.get('building')
+      if (building !== null && !building.trim()) {
+        return fail(400, 'VALIDATION_FAILED', 'Invalid', [{ field: 'building', code: 'NOT_BLANK', message: 'x' }])
+      }
+      const data = kind === 'rent-history' ? rentHistory : capacityHistory
+      return ok({ ...data, entries: data.entries.filter((e) => !building || e.building === building) })
+    }),
+  ),
   ...profileHandlers,
   ...housingHandlers,
 ]

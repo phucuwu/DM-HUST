@@ -2,10 +2,11 @@ import { Route, Routes } from 'react-router'
 import { ChangePasswordPage } from '../features/auth/ChangePasswordPage'
 import { GateGuard, PublicOnly, RequireAuth, RequireRole } from '../features/auth/guards'
 import { LoginPage } from '../features/auth/LoginPage'
-import { DASHBOARD_ROLES, DIRECTORY_ROLES, PROFILE_REVIEWER, paths, ROOM_TYPE_READERS, STAFF_ROLES } from '../features/auth/permissions'
+import { DASHBOARD_ROLES, DIRECTORY_ROLES, HISTORY_ROLES, PROFILE_REVIEWER, paths, ROOM_TYPE_READERS, STAFF_ROLES } from '../features/auth/permissions'
 import { BuildingPage } from '../features/housing/BuildingPage'
 import { BuildingsPage } from '../features/housing/BuildingsPage'
 import { OccupancyPage } from '../features/housing/OccupancyPage'
+import { RoomHistoryPage } from '../features/housing/RoomHistoryPage'
 import { RoomPage } from '../features/housing/RoomPage'
 import { RoomsPage } from '../features/housing/RoomsPage'
 import { RoomTypePage } from '../features/housing/RoomTypePage'
@@ -69,6 +70,9 @@ export function AppRoutes() {
             </Route>
             <Route element={<RequireRole roles={DASHBOARD_ROLES} />}>
               <Route path={paths.occupancy} element={<OccupancyPage />} />
+            </Route>
+            <Route element={<RequireRole roles={HISTORY_ROLES} />}>
+              <Route path={paths.roomHistory} element={<RoomHistoryPage />} />
             </Route>
             <Route path="*" element={<NotFoundPage />} />
           </Route>
