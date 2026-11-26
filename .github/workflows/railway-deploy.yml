@@ -12,8 +12,29 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  check-main:
     runs-on: ubuntu-latest
+    outputs:
+      deploy: ${{ steps.main.outputs.deploy }}
+    steps:
+      - name: Check this commit is still the tip of main
+        id: main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head_sha="$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq .commit.sha)"
+          if [[ "$head_sha" == "$GITHUB_SHA" ]]; then
+            echo 'deploy=true' >> "$GITHUB_OUTPUT"
+          else
+            echo "Skipping superseded commit $GITHUB_SHA (main is $head_sha)"
+          fi
+  deploy:
+    needs: check-main
+    if: needs.check-main.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://dms-production-1dbb5910.up.railway.app
     timeout-minutes: 25
     env:
       RAILWAY_PROJECT: 689c1763-4fed-4896-a7ee-c9714ed59fad
@@ -27,19 +48,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Check this commit is still the tip of main
-        id: main
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          head_sha="$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq .commit.sha)"
-          if [[ "$head_sha" == "$GITHUB_SHA" ]]; then
-            echo 'deploy=true' >> "$GITHUB_OUTPUT"
-          else
-            echo "Skipping superseded commit $GITHUB_SHA (main is $head_sha)"
-          fi
       - name: Deploy this commit
-        if: steps.main.outputs.deploy == 'true'
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_PRODUCTION_TOKEN }}
         run: |
