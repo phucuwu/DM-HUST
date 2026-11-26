@@ -99,8 +99,17 @@ export function SubmitButton({ busy, children, busyLabel }: { busy: boolean; chi
 // Sign-in and registration: HUST red panel on wide screens, the form on the right (FE UI option B).
 export function AuthCard({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
   return (
-    <div className="grid min-h-dvh grid-cols-1 lg:grid-cols-2">
-      <section className="hidden flex-col justify-between bg-primary p-10 text-primary-foreground lg:flex">
+    <div className="grid min-h-dvh grid-cols-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      {/* Campus photo under a dark red layer so the white text stays readable; red alone if the photo is missing.
+          The panel takes 5/12 of the width and stays one screen tall, so the photo is cropped, not the text. */}
+      <section
+        className="hidden flex-col justify-between gap-8 bg-primary bg-cover p-8 text-primary-foreground lg:sticky lg:top-0 lg:flex lg:h-dvh xl:p-10"
+        style={{
+          backgroundImage:
+            'linear-gradient(to bottom, rgb(40 6 10 / 0.35), rgb(40 6 10 / 0.1) 30%, rgb(40 6 10 / 0.55) 55%, rgb(20 3 6 / 0.85)), url(/auth-campus.svg)',
+          backgroundPosition: 'center, 50% 80%',
+        }}
+      >
         <span className="flex items-center gap-2 font-semibold">
           <span className="grid size-10 place-items-center rounded-xl bg-white/15" aria-hidden>
             K
@@ -108,12 +117,12 @@ export function AuthCard({ title, subtitle, children }: { title: string; subtitl
           {text.brand}
         </span>
         <div>
-          <p className="max-w-md text-3xl font-semibold leading-tight">{text.authPanel.tagline}</p>
+          <p className="max-w-md text-balance text-2xl font-semibold leading-tight xl:text-3xl">{text.authPanel.tagline}</p>
           <p className="mt-3 max-w-md text-sm text-white/80">{text.authPanel.detail}</p>
         </div>
         <p className="text-xs text-white/70">{text.authPanel.school}</p>
       </section>
-      <section className="flex flex-col bg-surface px-4 py-8 sm:px-10">
+      <section className="flex min-w-0 flex-col bg-surface px-4 py-8 sm:px-10">
         <div className="flex items-center justify-between gap-3">
           <span className="lg:invisible">
             <Brand />
