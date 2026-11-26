@@ -1,13 +1,20 @@
-import { text } from '../messages'
 import { Link } from 'react-router'
+import { text } from '../messages'
 
-export function Brand() {
+export function Brand({ full = false }: { full?: boolean }) {
   return (
-    <Link to="/" className="flex items-center gap-2 rounded-lg font-semibold">
-      <span className="grid size-8 place-items-center rounded-lg bg-primary text-sm text-primary-foreground" aria-hidden>
+    <Link to="/" className="flex min-w-0 items-center gap-2.5 rounded-lg">
+      <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary text-sm font-semibold text-primary-foreground" aria-hidden>
         K
       </span>
-      <span className="text-[15px]">{text.brand}</span>
+      {full ? (
+        <span className="min-w-0 leading-tight">
+          <span className="block truncate text-[10px] font-medium uppercase tracking-wide text-muted">{text.authPanel.school}</span>
+          <span className="block truncate text-[15px] font-semibold">{text.brand}</span>
+        </span>
+      ) : (
+        <span className="truncate text-[15px] font-semibold">{text.brand}</span>
+      )}
     </Link>
   )
 }

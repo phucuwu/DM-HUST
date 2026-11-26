@@ -155,11 +155,11 @@ export function SearchPage() {
               <table className="w-full min-w-[40rem] text-left text-sm">
                 <thead className="border-b border-border-strong text-xs text-muted">
                   <tr>
-                    <th className="px-4 py-3 font-medium">{pages.students.studentId}</th>
-                    <th className="px-4 py-3 font-medium">{pages.students.name}</th>
-                    <th className="px-4 py-3 font-medium">{pages.students.email}</th>
-                    {showState && <th className="px-4 py-3 font-medium">{fieldLabel.profileStatus}</th>}
-                    {full && <th className="px-4 py-3 font-medium">{fieldLabel.accountStatus}</th>}
+                    <th className="whitespace-nowrap px-4 py-3 font-medium">{pages.students.studentId}</th>
+                    <th className="whitespace-nowrap px-4 py-3 font-medium">{pages.students.name}</th>
+                    <th className="whitespace-nowrap px-4 py-3 font-medium">{pages.students.email}</th>
+                    {showState && <th className="whitespace-nowrap px-4 py-3 font-medium">{fieldLabel.profileStatus}</th>}
+                    {full && <th className="whitespace-nowrap px-4 py-3 font-medium">{fieldLabel.accountStatus}</th>}
                   </tr>
                 </thead>
                 <tbody>

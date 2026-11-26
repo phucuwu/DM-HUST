@@ -11,6 +11,7 @@ import { Notice } from '../../shared/ui/form'
 import { LoadingState } from '../../shared/ui/LoadingState'
 import { valueText } from '../profile/valueText'
 import { approveCorrection, correctionQueueKey, rejectCorrection, useCorrectionQueue } from './api'
+import { EmptyState } from '../../shared/ui/EmptyState'
 
 type Pending = { kind: 'approve' | 'reject'; request: CorrectionRequest } | null
 
@@ -54,7 +55,7 @@ export function CorrectionQueuePage() {
 
   return (
     <section className="max-w-3xl">
-      <h1 className="text-lg font-semibold">{pages.corrections.title}</h1>
+      <h1 className="text-xl font-semibold">{pages.corrections.title}</h1>
       <div className="mt-5 grid gap-4">
         {notice && <Notice tone={notice.tone}>{notice.text}</Notice>}
         {queue.isPending ? (
@@ -62,7 +63,7 @@ export function CorrectionQueuePage() {
         ) : queue.isError ? (
           <ErrorState title={pages.common.loadFailed} detail={text.checkNetwork} onRetry={() => void queue.refetch()} />
         ) : queue.data.items.length === 0 ? (
-          <p className="text-sm text-muted">{pages.corrections.empty}</p>
+          <EmptyState>{pages.corrections.empty}</EmptyState>
         ) : (
           <>
             <ul className="grid gap-3">

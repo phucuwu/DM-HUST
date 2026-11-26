@@ -12,6 +12,7 @@ import { useCurrentUser } from '../auth/useAuth'
 import { createRoom, housingKeys, useBuildings, useRooms, useRoomTypes } from './api'
 import { actionError, cell, floorOptions, primary, rent, roomTone, rowClass } from './helpers'
 import { Table } from './shared'
+import { EmptyState } from '../../shared/ui/EmptyState'
 
 type Field = 'buildingId' | 'floor' | 'roomNumber' | 'roomTypeId'
 
@@ -107,7 +108,7 @@ export function RoomsPage() {
   return (
     <section>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-lg font-semibold">{housing.nav.rooms}</h1>
+        <h1 className="text-xl font-semibold">{housing.nav.rooms}</h1>
         {canWrite && (
           <button type="button" className={primary} onClick={() => setCreating(true)}>
             {housing.create.room}
@@ -116,7 +117,7 @@ export function RoomsPage() {
       </div>
       <div className="mt-4 grid gap-4">
         {notice && <Notice tone="success">{notice}</Notice>}
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 rounded-xl border border-border-strong bg-surface p-4 sm:grid-cols-3">
           <SelectField
             label={housing.field.building}
             options={Object.fromEntries((buildings.data?.items ?? []).map((b) => [b.id, b.code]))}
@@ -131,7 +132,7 @@ export function RoomsPage() {
         ) : list.isError ? (
           <ErrorState title={pages.common.loadFailed} detail={text.checkNetwork} onRetry={() => void list.refetch()} />
         ) : list.data.items.length === 0 ? (
-          <p className="text-sm text-muted">{housing.empty}</p>
+          <EmptyState>{housing.empty}</EmptyState>
         ) : (
           <>
             <Table

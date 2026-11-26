@@ -33,10 +33,10 @@ export function OccupancyPage() {
   return (
     <section>
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-lg font-semibold">{housing.occupancy.title}</h1>
+        <h1 className="text-xl font-semibold">{housing.occupancy.title}</h1>
         {report.data?.source === 'SYNTHETIC_DEV_ONLY' && <StatusBadge tone="warning">{text.home.occupancy.sample}</StatusBadge>}
       </div>
-      <div className="mt-4 grid gap-3 sm:max-w-xl sm:grid-cols-2">
+      <div className="mt-4 grid grid-cols-1 gap-3 rounded-xl border border-border-strong bg-surface p-4 sm:grid-cols-2">
         <SelectField
           label={housing.field.building}
           options={Object.fromEntries((all.data?.buildings ?? []).map((b) => [b.building, b.building]))}

@@ -8,6 +8,7 @@ import { Pager } from '../../shared/ui/fields'
 import { LoadingState } from '../../shared/ui/LoadingState'
 import { useOwnHistory } from './api'
 import { valueText } from './valueText'
+import { EmptyState } from '../../shared/ui/EmptyState'
 
 function Entry({ entry }: { entry: HistoryEntry }) {
   return (
@@ -52,14 +53,14 @@ export function HistoryPage() {
 
   return (
     <section className="max-w-3xl">
-      <h1 className="text-lg font-semibold">{pages.history.title}</h1>
+      <h1 className="text-xl font-semibold">{pages.history.title}</h1>
       <div className="mt-5">
         {history.isPending ? (
           <LoadingState />
         ) : history.isError ? (
           <ErrorState title={pages.common.loadFailed} detail={text.checkNetwork} onRetry={() => void history.refetch()} />
         ) : history.data.items.length === 0 ? (
-          <p className="text-sm text-muted">{pages.history.empty}</p>
+          <EmptyState>{pages.history.empty}</EmptyState>
         ) : (
           <>
             <ol className="grid gap-3">

@@ -114,7 +114,7 @@ export function RoomPage() {
           return (
             <>
               <div className="mt-3 flex flex-wrap items-center gap-3">
-                <h1 className="text-lg font-semibold">
+                <h1 className="text-xl font-semibold">
                   {housing.field.roomNumber} {r.roomNumber} · {r.buildingCode}
                 </h1>
                 <StatusBadge tone={roomTone[r.status]}>{roomStatusLabel[r.status]}</StatusBadge>

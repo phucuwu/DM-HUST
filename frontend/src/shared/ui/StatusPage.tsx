@@ -8,7 +8,7 @@ export function StatusPage({ icon: Icon, title, detail }: { icon: LucideIcon; ti
       <span className="mx-auto grid size-12 place-items-center rounded-full bg-surface text-muted ring-1 ring-border-strong">
         <Icon className="size-5" aria-hidden />
       </span>
-      <h1 className="mt-4 text-lg font-semibold">{title}</h1>
+      <h1 className="mt-4 text-xl font-semibold">{title}</h1>
       <p className="mt-1 text-sm text-muted">{detail}</p>
       <Link
         to="/"

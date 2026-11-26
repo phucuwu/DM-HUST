@@ -154,7 +154,7 @@ export function CorrectionRequestPage() {
 
   return (
     <section className="max-w-3xl">
-      <h1 className="text-lg font-semibold">{pages.correction.title}</h1>
+      <h1 className="text-xl font-semibold">{pages.correction.title}</h1>
       <div className="mt-5 grid gap-5">
         {requests.isPending ? (
           <LoadingState />

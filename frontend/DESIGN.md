@@ -57,4 +57,12 @@ Notes on how the UI looks, so new screens stay consistent.
 
 ## Logo
 
-Placeholder "K" mark until the team has a logo.
+Placeholder "K" mark until the team has a logo. In the sidebar the brand has two lines like the
+school portals: school name small and uppercase, "KTX Bách khoa" under it.
+
+## Page parts
+
+- Page titles `text-xl font-semibold`.
+- Filters sit in a white card above the table.
+- Empty lists use `EmptyState` (card, icon, one sentence).
+- Table headers do not wrap.

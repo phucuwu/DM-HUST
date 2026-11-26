@@ -181,7 +181,7 @@ export function StudentPage() {
         {pages.students.back}
       </Link>
       <div className="mt-3 flex flex-wrap items-center gap-3">
-        <h1 className="break-words text-lg font-semibold">{profile.fullName ?? profile.studentId}</h1>
+        <h1 className="break-words text-xl font-semibold">{profile.fullName ?? profile.studentId}</h1>
         {profile.accountStatus && (
           <StatusBadge tone={profile.accountStatus === 'ACTIVE' ? 'success' : 'muted'}>{accountStatusLabel[profile.accountStatus]}</StatusBadge>
         )}

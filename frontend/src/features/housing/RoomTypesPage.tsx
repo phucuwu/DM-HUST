@@ -13,6 +13,7 @@ import { useCurrentUser } from '../auth/useAuth'
 import { createRoomType, housingKeys, updateRoomType, useRoomTypes } from './api'
 import { actionError, cell, isWhole, primary, rent, rowClass } from './helpers'
 import { Table } from './shared'
+import { EmptyState } from '../../shared/ui/EmptyState'
 
 type Field = 'name' | 'description' | 'bedCapacity' | 'monthlyRent'
 
@@ -118,7 +119,7 @@ export function RoomTypesPage() {
   return (
     <section>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-lg font-semibold">{housing.nav.roomTypes}</h1>
+        <h1 className="text-xl font-semibold">{housing.nav.roomTypes}</h1>
         {canWrite && (
           <button type="button" className={primary} onClick={() => setCreating(true)}>
             {housing.create.roomType}
@@ -127,13 +128,15 @@ export function RoomTypesPage() {
       </div>
       <div className="mt-4 grid gap-4">
         {notice && <Notice tone="success">{notice}</Notice>}
-        <SelectField className="max-w-60" label={housing.field.status} options={recordStatusLabel} value={status} onChange={(e) => update('status', e.target.value)} />
+        <div className="rounded-xl border border-border-strong bg-surface p-4">
+          <SelectField className="max-w-60" label={housing.field.status} options={recordStatusLabel} value={status} onChange={(e) => update('status', e.target.value)} />
+        </div>
         {list.isPending ? (
           <LoadingState />
         ) : list.isError ? (
           <ErrorState title={pages.common.loadFailed} detail={text.checkNetwork} onRetry={() => void list.refetch()} />
         ) : list.data.items.length === 0 ? (
-          <p className="text-sm text-muted">{housing.empty}</p>
+          <EmptyState>{housing.empty}</EmptyState>
         ) : (
           <>
             <Table head={[housing.field.name, housing.field.bedCapacity, ...(showRent ? [housing.field.monthlyRent] : []), housing.field.status]}>

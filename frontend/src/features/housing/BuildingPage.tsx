@@ -58,7 +58,7 @@ export function BuildingPage() {
           return (
             <>
               <div className="mt-3 flex flex-wrap items-center gap-3">
-                <h1 className="text-lg font-semibold">
+                <h1 className="text-xl font-semibold">
                   {housing.field.building} {b.code}
                 </h1>
                 <StatusBadge tone={b.status === 'ACTIVE' ? 'success' : 'muted'}>{recordStatusLabel[b.status]}</StatusBadge>

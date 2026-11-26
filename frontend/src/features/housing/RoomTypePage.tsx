@@ -89,7 +89,7 @@ export function RoomTypePage() {
           return (
             <>
               <div className="mt-3 flex flex-wrap items-center gap-3">
-                <h1 className="break-words text-lg font-semibold">{t.name}</h1>
+                <h1 className="break-words text-xl font-semibold">{t.name}</h1>
                 <StatusBadge tone={t.status === 'ACTIVE' ? 'success' : 'muted'}>{recordStatusLabel[t.status]}</StatusBadge>
               </div>
               <div className="mt-5 grid gap-4">

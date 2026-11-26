@@ -22,7 +22,7 @@ export function ProfilePage() {
   return (
     <section className="max-w-3xl">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-lg font-semibold">{text.profileStatus.title}</h1>
+        <h1 className="text-xl font-semibold">{text.profileStatus.title}</h1>
         <StatusBadge tone={tone[status]}>{profileStatusLabel[status]}</StatusBadge>
       </div>
 

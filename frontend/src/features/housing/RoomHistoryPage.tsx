@@ -8,6 +8,7 @@ import { LoadingState } from '../../shared/ui/LoadingState'
 import { useRoomHistory } from './api'
 import { cell, rent, rowClass } from './helpers'
 import { Table } from './shared'
+import { EmptyState } from '../../shared/ui/EmptyState'
 
 type Tab = 'rent' | 'capacity'
 
@@ -35,7 +36,7 @@ export function RoomHistoryPage() {
   return (
     <section>
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-lg font-semibold">{housing.history.title}</h1>
+        <h1 className="text-xl font-semibold">{housing.history.title}</h1>
         {history.data?.source === 'SYNTHETIC_DEV_ONLY' && <StatusBadge tone="warning">{text.home.occupancy.sample}</StatusBadge>}
       </div>
       <div className="mt-4 flex flex-wrap items-end gap-3">
@@ -62,7 +63,7 @@ export function RoomHistoryPage() {
         ) : history.data.source === 'UNAVAILABLE' ? (
           <p className="text-sm text-muted">{text.home.occupancy.unavailable}</p>
         ) : history.data.entries.length === 0 ? (
-          <p className="text-sm text-muted">{housing.empty}</p>
+          <EmptyState>{housing.empty}</EmptyState>
         ) : (
           <Table
             head={[

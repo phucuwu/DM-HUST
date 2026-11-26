@@ -35,7 +35,7 @@ export function Table({ head, children }: { head: string[]; children: ReactNode 
         <thead className="border-b border-border-strong text-xs text-muted">
           <tr>
             {head.map((h) => (
-              <th key={h} className="px-4 py-3 font-medium">
+              <th key={h} className="whitespace-nowrap px-4 py-3 font-medium">
                 {h}
               </th>
             ))}
