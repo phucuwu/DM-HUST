@@ -51,7 +51,7 @@ The service reads its settings only from the environment or `backend/.env`. A mi
 
 This runs the format check (Spotless), unit tests (`*Test`), PostgreSQL integration tests (`*IT`), and static analysis (SpotBugs, configured with `backend/spotbugs-exclude.xml`). A run that finds no tests fails, and so does a run where Docker is unavailable. Run `./mvnw spotless:apply` to fix formatting.
 
-In CI (`.github/workflows/backend-ci.yml`), `verify` also validates and lints `backend/target/openapi.json` with `@redocly/cli` (`--extends=minimal`, failing if missing) and scans `backend` dependencies for fixable `HIGH`/`CRITICAL` CVEs with Trivy. The `image-smoke` job scans the built `dms-backend` container image with Trivy before running smoke checks.
+In CI (`.github/workflows/backend-ci.yml`), `verify` also validates and lints `backend/target/openapi.json` with `@redocly/cli` (`--extends=minimal`, failing if missing) and scans `backend` dependencies for fixable `HIGH`/`CRITICAL` CVEs with Trivy. The parallel `image-smoke` job builds and scans the root Railway image with Trivy, then runs `ContainerImageIT` against it. The final `backend-verify` check combines the Maven and image smoke JUnit reports for strict traceability before publishing the application JAR.
 
 `OpenApiContentIT` exports the live schema during integration verification. Housing and occupancy contract tests complement the existing identity and student checks. SpotBugs baseline exclusions name the existing classes and, for mutable references, individual fields; new findings require a fix or a documented review. See the [issue 15 vulnerability review](docs/security/issue-15-vulnerability-review.md) for the Spring MVC findings addressed by the Boot 4 migration. No CVE exceptions are enabled.
 
