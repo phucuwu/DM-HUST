@@ -20,7 +20,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import vn.edu.hust.dmhust.modules.identity.application.error.IdentityErrorCode;
 import vn.edu.hust.dmhust.modules.identity.contract.AccountLifecycle;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
-import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.IdentityStatements;
+import vn.edu.hust.dmhust.modules.identity.domain.repository.write.SessionWriteRepository;
 import vn.edu.hust.dmhust.platform.error.DomainException;
 import vn.edu.hust.dmhust.support.AppRunner;
 import vn.edu.hust.dmhust.support.IdentityFixtures;
@@ -35,14 +35,14 @@ class LastAdministratorIT {
   private static ConfigurableApplicationContext app;
   private static JdbcTemplate jdbc;
   private static AccountLifecycle lifecycle;
-  private static IdentityStatements statements;
+  private static SessionWriteRepository statements;
 
   @BeforeAll
   static void start() {
     app = AppRunner.start(AppRunner.database(SharedPostgres.freshDatabase()), null);
     jdbc = app.getBean(JdbcTemplate.class);
     lifecycle = app.getBean(AccountLifecycle.class);
-    statements = app.getBean(IdentityStatements.class);
+    statements = app.getBean(SessionWriteRepository.class);
   }
 
   @AfterAll

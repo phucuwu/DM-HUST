@@ -19,8 +19,9 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
-import vn.edu.hust.dmhust.modules.identity.application.auth.command.SignInHandler;
 import vn.edu.hust.dmhust.modules.identity.application.error.IdentityErrorCode;
+import vn.edu.hust.dmhust.modules.identity.application.session.ManageSessionHandler;
+import vn.edu.hust.dmhust.modules.identity.application.session.SignedInResult;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.AuthCookies;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.DmsJwtCodec;
 import vn.edu.hust.dmhust.platform.error.DomainException;
@@ -44,7 +45,7 @@ class SignInDeactivationRaceIT extends PostgresIT {
     static final AtomicReference<CountDownLatch> RESUME = new AtomicReference<>();
 
     @Bean
-    SignInHandler.AfterAccountRead pauseAfterAccountRead() {
+    ManageSessionHandler.AfterAccountRead pauseAfterAccountRead() {
       return accountId -> {
         CountDownLatch read = READ.get();
         CountDownLatch resume = RESUME.get();
@@ -61,7 +62,7 @@ class SignInDeactivationRaceIT extends PostgresIT {
     }
   }
 
-  @Autowired SignInHandler signIn;
+  @Autowired ManageSessionHandler signIn;
   @Autowired DmsJwtCodec codec;
   @Autowired MockMvc mvc;
   @Autowired JdbcTemplate jdbc;
@@ -100,7 +101,7 @@ class SignInDeactivationRaceIT extends PostgresIT {
     resume.countDown();
     Object outcome = attempt.get(60, TimeUnit.SECONDS);
 
-    if (outcome instanceof SignInHandler.SignedIn signedIn) {
+    if (outcome instanceof SignedInResult signedIn) {
       // Whatever was issued must not work.
       String token = codec.encode(signedIn.accountId(), signedIn.sessionId());
       assertThat(
@@ -129,7 +130,7 @@ class SignInDeactivationRaceIT extends PostgresIT {
     String email = IdentityFixtures.email("race-after");
     IdentityFixtures fixtures = new IdentityFixtures(jdbc);
     UUID account = fixtures.student(email, PASSWORD);
-    SignInHandler.SignedIn signedIn = signIn.signIn(email, PASSWORD);
+    SignedInResult signedIn = signIn.signIn(email, PASSWORD);
     String token = codec.encode(signedIn.accountId(), signedIn.sessionId());
 
     fixtures.deactivate(account);

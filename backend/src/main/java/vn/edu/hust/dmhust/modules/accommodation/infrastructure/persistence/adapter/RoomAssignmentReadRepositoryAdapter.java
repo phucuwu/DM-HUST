@@ -3,15 +3,15 @@ package vn.edu.hust.dmhust.modules.accommodation.infrastructure.persistence.adap
 import java.time.LocalDate;
 import java.util.UUID;
 import org.springframework.stereotype.Repository;
-import vn.edu.hust.dmhust.modules.accommodation.domain.repository.read.RoomAssignmentReadRepository;
-import vn.edu.hust.dmhust.modules.accommodation.infrastructure.persistence.read.RoomAssignmentJpaReadRepository;
+import vn.edu.hust.dmhust.modules.accommodation.application.port.read.RoomAssignmentReadRepository;
+import vn.edu.hust.dmhust.modules.accommodation.infrastructure.persistence.jpa.RoomAssignmentJpaRepository;
 
 @Repository
 public class RoomAssignmentReadRepositoryAdapter implements RoomAssignmentReadRepository {
 
-  private final RoomAssignmentJpaReadRepository jpa;
+  private final RoomAssignmentJpaRepository jpa;
 
-  public RoomAssignmentReadRepositoryAdapter(RoomAssignmentJpaReadRepository jpa) {
+  public RoomAssignmentReadRepositoryAdapter(RoomAssignmentJpaRepository jpa) {
     this.jpa = jpa;
   }
 

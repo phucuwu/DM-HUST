@@ -7,7 +7,7 @@
 
 ## 1\. Purpose and scope
 
-This document is the single developer-facing reference for the **HTTP API** of the DMS Spring Boot backend. It covers routes, HTTP and JSON response conventions, errors, validation, pagination, authentication, authorization, OpenAPI documentation, and API testing. It does **not** replace approved BA process specifications, the authorization ERD, or individual endpoint contracts. It does not define the internal Java contracts in each module's `api` package.
+This document is the single developer-facing reference for the **HTTP API** of the DMS Spring Boot backend. It covers routes, HTTP and JSON response conventions, errors, validation, pagination, authentication, authorization, OpenAPI documentation, and API testing. It does **not** replace approved BA process specifications, the authorization ERD, or individual endpoint contracts. Published Java contracts for cross-module calls live in each module's `contract` package and are outside this document's HTTP scope.
 
 ## 2\. API principles
 
@@ -35,6 +35,8 @@ Each business module may publish Java interfaces in its `contract` package so ot
 ## 3\. Routing and change management
 
 **Approved:** Business endpoints begin with `/api`, without an explicit API version segment.
+
+Name routes after resources, regardless of who can use them. Enforce access through operation permissions and resource-specific checks. For example, `GET /api/students/{accountId}` reads a profile and `PATCH /api/students/{accountId}` corrects it. Each method has its own permission.
 
 ```http
 GET /api/rooms
@@ -264,7 +266,7 @@ sequenceDiagram
 
 ### Implementation boundary
 
-- Controllers reside in the owning business module's `infrastructure.web` package.  
+- Controllers reside in the owning business module's `api` package.
 - Controllers accept request DTOs, invoke application use cases, and return response DTOs in the established envelope when ordinary JSON is appropriate.  
 - Application services enforce permissions and business constraints. They own transactional boundaries where needed.  
 - Controllers do not return JPA entities, bypass application use cases, or query another module's tables directly.  
@@ -278,19 +280,15 @@ sequenceDiagram
 
 **Open:** Exact CORS origin allowlist, HTTPS/proxy/secure-cookie topology where relevant, request tracing fields, rate-limit policy, download/file-upload limits, idempotency rules, and API-specific operational metrics. These have not been decided by TD-001–TD-025 and must not be presented as established project policy.
 
-## 12\. Illustrative endpoint inventory, not yet approved
+## 12\. Delivered endpoint contracts
 
-The following examples help organize future feature contracts. They are **not a claim that route names or endpoints have been formally specified**.
-
-| Potential domain | Illustrative route | Readiness / caution |
+| Area | Example operations | Contract |
 | :---- | :---- | :---- |
-| Room management | `GET /api/rooms`, `GET /api/rooms/{roomId}` | Business scope exists; exact response fields to approve |
-| Room management | `POST /api/rooms`, `PATCH /api/rooms/{roomId}` | Approved create/update rules exist; contract details to specify |
-| Student profile | `GET /api/students/{studentId}` | Must enforce ownership and staff permissions; one universal `student_id` |
-| Authentication | Login, callback, token renewal, logout routes | **Paths and token lifecycle not yet decided** |
-| Applications, allocation, payments, maintenance | Feature-specific routes | BA processes and API contracts not sufficiently finalized |
+| Housing catalog | `GET /api/rooms`, `GET /api/rooms/{roomId}`, `POST /api/rooms`, `PATCH /api/rooms/{roomId}` | [Housing API](../../../specs/004-housing/contracts/housing-api.md) |
+| Staff student profiles | `GET /api/students/{accountId}`, `PATCH /api/students/{accountId}` | [Student API](../../../specs/003-student-accounts/contracts/student-api.yaml) |
+| Authentication and sessions | `POST /api/auth/login`, `POST /api/auth/refresh`, `POST /api/auth/logout` | [Identity API](../../../specs/002-identity-session/contracts/identity-api.yaml) |
 
-Do not infer that every endpoint should permit `DELETE`, or that a physical delete is valid for rooms or students. Such behavior must be approved by BA rules.
+The student profile path takes the account UUID. The university-issued `studentId` is a separate directory search filter. Consult each contract for permission requirements and supported operations. Any new deletion behavior requires BA approval.
 
 ### Template for each future endpoint contract
 

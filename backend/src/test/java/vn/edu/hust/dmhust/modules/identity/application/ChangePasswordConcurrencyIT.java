@@ -22,9 +22,10 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.ObjectMapper;
-import vn.edu.hust.dmhust.modules.identity.application.auth.command.SignInHandler;
 import vn.edu.hust.dmhust.modules.identity.application.error.IdentityErrorCode;
-import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.IdentityStatements;
+import vn.edu.hust.dmhust.modules.identity.application.session.ManageSessionHandler;
+import vn.edu.hust.dmhust.modules.identity.application.session.SignedInResult;
+import vn.edu.hust.dmhust.modules.identity.domain.repository.write.SessionWriteRepository;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.AuthCookies;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.DmsJwtCodec;
 import vn.edu.hust.dmhust.platform.error.DomainException;
@@ -45,9 +46,9 @@ class ChangePasswordConcurrencyIT extends PostgresIT {
   @Autowired MockMvc mvc;
   @Autowired JdbcTemplate jdbc;
   @Autowired ObjectMapper json;
-  @Autowired SignInHandler signIn;
+  @Autowired ManageSessionHandler signIn;
   @Autowired DmsJwtCodec codec;
-  @Autowired IdentityStatements statements;
+  @Autowired SessionWriteRepository statements;
 
   @Test
   @Tag("AC-S1-F02-012-01")
@@ -57,7 +58,7 @@ class ChangePasswordConcurrencyIT extends PostgresIT {
       for (int run = 0; run < RUNS; run++) {
         String email = IdentityFixtures.email("change-race");
         UUID account = new IdentityFixtures(jdbc).student(email, OLD);
-        SignInHandler.SignedIn current = signIn.signIn(email, OLD);
+        SignedInResult current = signIn.signIn(email, OLD);
 
         Object[] results =
             together(
@@ -89,8 +90,8 @@ class ChangePasswordConcurrencyIT extends PostgresIT {
       for (int run = 0; run < RUNS; run++) {
         String email = IdentityFixtures.email("change-touch");
         UUID account = new IdentityFixtures(jdbc).student(email, OLD);
-        SignInHandler.SignedIn current = signIn.signIn(email, OLD);
-        SignInHandler.SignedIn other = signIn.signIn(email, OLD);
+        SignedInResult current = signIn.signIn(email, OLD);
+        SignedInResult other = signIn.signIn(email, OLD);
 
         together(
             pool,
@@ -110,7 +111,7 @@ class ChangePasswordConcurrencyIT extends PostgresIT {
     }
   }
 
-  private int change(SignInHandler.SignedIn session) throws Exception {
+  private int change(SignedInResult session) throws Exception {
     return mvc.perform(
             post("/api/me/password")
                 .with(csrf())

@@ -1,5 +1,7 @@
 # Implementation Plan: S1-F04 Dormitory room and room-type catalog
 
+This plan records the original feature design. See the [Housing catalog guide](../../backend/docs/housing/catalog.technical.md) for the current implementation.
+
 **Branch**: `docs/s1-f04-spec` (the setup script reported `004-housing`, the spec directory name; no branch was created) | **Date**: 2026-11-21 | **Spec**: [spec.md](spec.md)
 
 **Input**: Feature specification from `specs/004-housing/spec.md` (approved: 53 Sprint 1 ACs `ready`, 7 `deferred`)

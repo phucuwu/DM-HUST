@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import vn.edu.hust.dmhust.modules.housing.domain.RoomStatus;
+import vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.jpa.RoomJpaRepository;
 import vn.edu.hust.dmhust.modules.housing.support.HousingWebIT;
 
 /**
@@ -15,7 +16,7 @@ import vn.edu.hust.dmhust.modules.housing.support.HousingWebIT;
  */
 class InactiveRoomHistoryIT extends HousingWebIT {
 
-  @Autowired RoomRepository rooms;
+  @Autowired RoomJpaRepository rooms;
 
   @Test
   @Tag("AC-S1-F04-008-07")

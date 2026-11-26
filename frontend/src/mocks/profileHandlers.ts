@@ -196,7 +196,7 @@ export const profileHandlers: HttpHandler[] = [
   }),
 
   // Correction queue (student-api)
-  http.get('/api/admin/correction-requests', ({ request }) => {
+  http.get('/api/correction-requests', ({ request }) => {
     const me = caller()
     if (!me) return fail(401, 'AUTH_REQUIRED')
     if (!has(me.me.roles, 'SYSTEM_ADMINISTRATOR')) return fail(403, 'FORBIDDEN')
@@ -207,7 +207,7 @@ export const profileHandlers: HttpHandler[] = [
   }),
 
   ...(['approve', 'reject'] as const).map((action) =>
-    http.post(`/api/admin/correction-requests/:requestId/${action}`, async ({ request, params }) => {
+    http.post(`/api/correction-requests/:requestId/${action}`, async ({ request, params }) => {
       if (!csrfOk(request)) return fail(403, 'CSRF_INVALID')
       const me = caller()
       if (!me) return fail(401, 'AUTH_REQUIRED')
@@ -273,7 +273,7 @@ export const profileHandlers: HttpHandler[] = [
     return ok(viewFor(me.me.roles, s.profile, s.accountStatus))
   }),
 
-  http.patch('/api/admin/students/:accountId', async ({ request, params }) => {
+  http.patch('/api/students/:accountId', async ({ request, params }) => {
     if (!csrfOk(request)) return fail(403, 'CSRF_INVALID')
     const me = caller()
     if (!me) return fail(401, 'AUTH_REQUIRED')
@@ -303,7 +303,7 @@ export const profileHandlers: HttpHandler[] = [
   }),
 
   ...(['deactivate', 'reactivate'] as const).map((action) =>
-    http.post(`/api/admin/accounts/:accountId/${action}`, ({ request, params }) => {
+    http.post(`/api/accounts/:accountId/${action}`, ({ request, params }) => {
       if (!csrfOk(request)) return fail(403, 'CSRF_INVALID')
       const me = caller()
       if (!me) return fail(401, 'AUTH_REQUIRED')
@@ -317,7 +317,7 @@ export const profileHandlers: HttpHandler[] = [
     }),
   ),
 
-  http.post('/api/admin/accounts/:accountId/password-reset', ({ request, params }) => {
+  http.post('/api/accounts/:accountId/password-reset', ({ request, params }) => {
     if (!csrfOk(request)) return fail(403, 'CSRF_INVALID')
     const me = caller()
     if (!me) return fail(401, 'AUTH_REQUIRED')

@@ -20,8 +20,9 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.ObjectMapper;
 import vn.edu.hust.dmhust.modules.identity.application.audit.IdentityAuditEvents;
-import vn.edu.hust.dmhust.modules.identity.application.auth.command.SignInHandler;
-import vn.edu.hust.dmhust.modules.identity.application.bootstrap.command.SeedStaffAccountsHandler;
+import vn.edu.hust.dmhust.modules.identity.application.session.ManageSessionHandler;
+import vn.edu.hust.dmhust.modules.identity.application.session.SignedInResult;
+import vn.edu.hust.dmhust.modules.identity.application.startup.SeedStaffAccountsHandler;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.AuthCookies;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.DmsJwtCodec;
@@ -43,7 +44,7 @@ class IdentityAuditIT extends PostgresIT {
   @Autowired MockMvc mvc;
   @Autowired JdbcTemplate jdbc;
   @Autowired ObjectMapper json;
-  @Autowired SignInHandler signIn;
+  @Autowired ManageSessionHandler signIn;
   @Autowired DmsJwtCodec codec;
   @Autowired SeedStaffAccountsHandler seeder;
 
@@ -107,7 +108,7 @@ class IdentityAuditIT extends PostgresIT {
     Session admin = sessions.staff("audit-admin", RoleCode.SYSTEM_ADMINISTRATOR);
     Session target = sessions.staff("audit-target", RoleCode.MAINTENANCE_STAFF);
     mvc.perform(
-            post("/api/admin/accounts/" + target.accountId() + "/password-reset")
+            post("/api/accounts/" + target.accountId() + "/password-reset")
                 .with(csrf())
                 .cookie(admin.cookie()))
         .andReturn();
@@ -141,7 +142,7 @@ class IdentityAuditIT extends PostgresIT {
     // SESSIONS_REVOKED by SYSTEM (refresh-token reuse)
     String reuseEmail = IdentityFixtures.email("audit-reuse");
     UUID reuseAccount = new IdentityFixtures(jdbc).student(reuseEmail, TestSessions.PASSWORD);
-    SignInHandler.SignedIn session = signIn.signIn(reuseEmail, TestSessions.PASSWORD);
+    SignedInResult session = signIn.signIn(reuseEmail, TestSessions.PASSWORD);
     refresh(session.refreshToken());
     refresh(session.refreshToken());
     assertOne(IdentityAuditEvents.SESSIONS_REVOKED, reuseAccount, "SYSTEM", null, "SUCCESS");

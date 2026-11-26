@@ -14,7 +14,7 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import tools.jackson.databind.JsonNode;
 import vn.edu.hust.dmhust.modules.student.StudentApiIT;
-import vn.edu.hust.dmhust.modules.student.infrastructure.persistence.StudentDirectoryStatements;
+import vn.edu.hust.dmhust.modules.student.application.port.read.StudentReadRepository;
 import vn.edu.hust.dmhust.support.TestSessions.Session;
 
 /**
@@ -23,7 +23,7 @@ import vn.edu.hust.dmhust.support.TestSessions.Session;
  */
 class StudentCrossAccessIT extends StudentApiIT {
 
-  @MockitoSpyBean StudentDirectoryStatements directory;
+  @MockitoSpyBean StudentReadRepository directory;
 
   @Test
   @Tag("AC-S1-F03-002-01")

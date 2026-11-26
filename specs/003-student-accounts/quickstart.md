@@ -1,21 +1,23 @@
 # Quickstart validation: S1-F03
 
-**Status (2026-11-21): automated proof runnable; manual walkthrough run, 12 of 12 PASS ([record](walkthrough-2026-11-21.md)).** S1-F03 is implemented on `feat/s1-f03-student-profiles`. The automated proof below runs locally; the strict gates need the source lock renewed with a PO review reference first. Nothing here may be reported as PASS until it has run (Constitution VIII).
+The original manual walkthrough passed all 12 checks on 21 November 2026. Use the current contract for the routes when repeating it. [Walkthrough record](walkthrough-2026-11-21.md)
 
 ## Prerequisites
 
-- S1-F01 and S1-F02 implemented and green.
+- JDK 21 and Docker. [Backend setup](../../backend/README.md)
 - Local profile with the development seed: one Housing Manager and one Accommodation Staff account. Test fixtures add one Finance Staff, one Maintenance Staff and one System Administrator besides the bootstrap administrator, plus three students: A approved, B approved, C pending.
 
 ## Automated proof (primary)
 
-```text
+```sh
+cd backend
 ./mvnw verify
-python tools/traceability/traceability/trace.py --source-prefix backend/docs/ --strict validate
-python tools/traceability/traceability/trace.py --source-prefix backend/docs/ --strict evidence --reports backend/target/surefire-reports backend/target/failsafe-reports
+cd ..
+python tools/traceability/traceability/trace.py validate --source-prefix backend/docs/ --strict
+python tools/traceability/traceability/trace.py evidence --source-prefix backend/docs/ --strict --reports backend/target/surefire-reports backend/target/failsafe-reports
 ```
 
-Test layers and tags: [research.md](research.md) R12. Expected: every `ready` S1-F03 AC has a passing method-level tagged test.
+Test layers and tags: [research.md](research.md) R12. Expected: every `implemented` S1-F03 AC has passing evidence from its linked tests.
 
 ## Manual walkthrough
 

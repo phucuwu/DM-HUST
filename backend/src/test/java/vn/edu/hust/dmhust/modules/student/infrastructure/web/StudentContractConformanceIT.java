@@ -106,11 +106,11 @@ class StudentContractConformanceIT extends StudentApiIT {
     for (String opKey :
         List.of(
             "GET /api/students/{accountId}",
-            "PATCH /api/admin/students/{accountId}",
-            "POST /api/admin/accounts/{accountId}/deactivate",
-            "POST /api/admin/accounts/{accountId}/reactivate",
-            "POST /api/admin/correction-requests/{requestId}/approve",
-            "POST /api/admin/correction-requests/{requestId}/reject")) {
+            "PATCH /api/students/{accountId}",
+            "POST /api/accounts/{accountId}/deactivate",
+            "POST /api/accounts/{accountId}/reactivate",
+            "POST /api/correction-requests/{requestId}/approve",
+            "POST /api/correction-requests/{requestId}/reject")) {
       assertThat(actualParams.get(opKey))
           .as(opKey + " parameters")
           .isEqualTo(expectedParams.get(opKey));

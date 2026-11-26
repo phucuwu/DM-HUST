@@ -26,7 +26,7 @@ class CorrectEmailIT extends StudentApiIT {
     Map<String, Object> body = new LinkedHashMap<>();
     body.put("version", fx.version(account));
     body.put("email", email);
-    return patch("/api/admin/students/" + account, fx.administrator(), body);
+    return patch("/api/students/" + account, fx.administrator(), body);
   }
 
   @Test

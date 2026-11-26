@@ -3,7 +3,7 @@ package vn.edu.hust.dmhust.modules.accommodation.infrastructure.housing;
 import java.time.LocalDate;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
-import vn.edu.hust.dmhust.modules.accommodation.application.reservation.query.BlockingReservationQueryHandler;
+import vn.edu.hust.dmhust.modules.accommodation.application.roomassignment.ReadRoomAssignmentHandler;
 import vn.edu.hust.dmhust.modules.housing.contract.RoomReservationProbe;
 
 /**
@@ -13,9 +13,9 @@ import vn.edu.hust.dmhust.modules.housing.contract.RoomReservationProbe;
 @Component
 public class RoomReservationProbeAdapter implements RoomReservationProbe {
 
-  private final BlockingReservationQueryHandler reservations;
+  private final ReadRoomAssignmentHandler reservations;
 
-  public RoomReservationProbeAdapter(BlockingReservationQueryHandler reservations) {
+  public RoomReservationProbeAdapter(ReadRoomAssignmentHandler reservations) {
     this.reservations = reservations;
   }
 

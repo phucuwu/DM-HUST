@@ -68,7 +68,7 @@ class PlatformSecurityContributionTest {
     for (String path :
         List.of(
             "/api/**",
-            "/api/admin/*",
+            "/api/accounts/*",
             "/actuator/env",
             "/login",
             "/api/../actuator",

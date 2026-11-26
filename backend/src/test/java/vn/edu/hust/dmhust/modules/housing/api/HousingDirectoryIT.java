@@ -11,7 +11,7 @@ import vn.edu.hust.dmhust.modules.housing.support.HousingWebIT;
 
 class HousingDirectoryIT extends HousingWebIT {
   @org.springframework.beans.factory.annotation.Autowired
-  vn.edu.hust.dmhust.modules.identity.application.auth.command.SignInHandler signIn;
+  vn.edu.hust.dmhust.modules.identity.application.session.ManageSessionHandler signIn;
 
   @org.springframework.beans.factory.annotation.Autowired
   vn.edu.hust.dmhust.modules.identity.infrastructure.security.DmsJwtCodec codec;

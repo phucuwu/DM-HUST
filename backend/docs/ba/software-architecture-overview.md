@@ -64,8 +64,8 @@ The business-module list is **candidate grouping based on known BA scope**. Boun
 
 **Approved policies:**
 
-- Four packages per business module: `api`, `application`, `domain`, `infrastructure`.  
-- Cross-module business interactions use published `api` contracts, not imports of internal entities/services/repositories.  
+- Business modules organize code under `api`, `contract`, `application`, `domain`, and `infrastructure` as needed. HTTP controllers and their DTOs live in `api`.
+- Cross-module business interactions go through the target module's published Java `contract` package. See the [backend architecture guide](../architecture.md) for layer responsibilities.
 - Database foreign keys may reference tables owned by another module  
 - Shared platform infrastructure may be called via public APIs but must not depend on the business modules.  
 - Transactions are owned by use cases; explicit DB row locks protect capacity-critical operations.
@@ -112,7 +112,7 @@ sequenceDiagram
 
 ## 6\. Example vertical slice: creating a room
 
-1. `POST /api/rooms` enters the room module's `infrastructure.web` controller.  
+1. The housing module's `api.RoomController` receives `POST /api/rooms`.
 2. Jakarta Bean Validation rejects missing or malformed request fields.  
 3. The authenticated DMS account is checked for the relevant create-room permission.  
 4. The module application use case applies business rules, including duplicate room numbers within the approved location scope.  

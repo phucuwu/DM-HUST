@@ -1,5 +1,7 @@
 # Research: S1-F04 housing catalog
 
+This research records the original feature design. See the [Housing catalog guide](../../backend/docs/housing/catalog.technical.md) for the current implementation.
+
 **Date**: 2026-11-21. **Spec**: [spec.md](spec.md) (approved, 47 Sprint 1 ACs `ready`). **R1–R12 accepted** by the architect (D-4, "A"); R3 step 2 approved as D-3 (`backend/docs/reviews/sprint1/07-approval-record-s1-f04-plan.md`).
 
 Every decision is labelled. `[ENG]` decisions are engineering choices, binding as process but not BA requirements (Constitution I). Each was checked against the S1-F01 code on branch `feat/s1-f01-platform-foundation` (commit `49b4697`), not against older documents (Constitution VII).

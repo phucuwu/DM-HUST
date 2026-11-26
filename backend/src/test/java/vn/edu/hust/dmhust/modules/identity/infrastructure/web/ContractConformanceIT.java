@@ -112,7 +112,7 @@ class ContractConformanceIT extends PostgresIT {
         List.of(
             "POST /api/student-profiles/{accountId}/approve",
             "POST /api/student-profiles/{accountId}/reject",
-            "POST /api/admin/accounts/{accountId}/password-reset")) {
+            "POST /api/accounts/{accountId}/password-reset")) {
       assertThat(actualParams.get(opKey)).isEqualTo(expectedParams.get(opKey));
     }
     assertThat(generated.at("/components/schemas/ApiResponse/properties").propertyNames())

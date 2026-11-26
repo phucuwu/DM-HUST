@@ -1,5 +1,7 @@
 # Research: S1-F02 identity, sessions and profile approval
 
+This research records the original feature design. See the [Identity and session guide](../../backend/docs/auth/README.md) for the current implementation.
+
 **Feature**: [spec.md](spec.md) | **Plan**: [plan.md](plan.md) | **Date**: 2026-11-21
 
 Each item gives the decision, the rationale and the alternatives considered.

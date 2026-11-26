@@ -105,8 +105,7 @@ class StudentPerformanceIT extends StudentApiIT {
                       Map<String, Object> body = new LinkedHashMap<>();
                       body.put("version", 0);
                       body.put("faculty", "Corrected");
-                      MockHttpServletResponse response =
-                          patch("/api/admin/students/" + id, admin, body);
+                      MockHttpServletResponse response = patch("/api/students/" + id, admin, body);
                       assertThat(response.getStatus()).isEqualTo(200);
                       return null;
                     })

@@ -1,5 +1,7 @@
 # Research: S1-F03 student profile viewing, corrections, search, archive and profile processes
 
+This research records the original feature design. See the [Student profiles guide](../../backend/docs/student/profiles.technical.md) for the current implementation.
+
 **Feature**: [spec.md](spec.md) | **Plan**: [plan.md](plan.md) | **Date**: 2026-11-21
 
 **Labels.** `[ENG]` marks engineering policy (Constitution IV, VII). `[APPROVAL NEEDED]` marked a choice that changes an approved contract, the schema or a module rule. **All such choices were approved on 2026-11-21** (`backend/docs/reviews/sprint1/10-approval-record.md`, K-1 to K-5).

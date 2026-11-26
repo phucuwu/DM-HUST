@@ -11,7 +11,7 @@ afterEach(() => server.events.removeAllListeners())
 describe('US-S1-F06-004 staff home', () => {
   it('AC-S1-F06-004-04 greets the user and lists the roles; Finance sees no block', async () => {
     const profiles = countCalls('/api/student-profiles')
-    const corrections = countCalls('/api/admin/correction-requests')
+    const corrections = countCalls('/api/correction-requests')
     signInAs('lan.vt@ktx.hust.edu.vn')
     renderApp('/')
     expect(await screen.findByText('Xin chào, Vũ Thị Lan')).toBeInTheDocument()
@@ -21,7 +21,7 @@ describe('US-S1-F06-004 staff home', () => {
   })
 
   it('AC-S1-F06-004-06 shows the pending profile count to a Housing Manager only', async () => {
-    const corrections = countCalls('/api/admin/correction-requests')
+    const corrections = countCalls('/api/correction-requests')
     signInAs('ha.pt@ktx.hust.edu.vn')
     renderApp('/')
     expect(await screen.findByText('Hồ sơ sinh viên chờ duyệt')).toBeInTheDocument()

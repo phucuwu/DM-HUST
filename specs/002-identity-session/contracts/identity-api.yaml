@@ -298,7 +298,7 @@ paths:
         '400': {description: VALIDATION_FAILED (missing reason)}
         '403': {description: FORBIDDEN}
         '409': {description: PROFILE_VERSION_CONFLICT or PROFILE_STATE_CONFLICT}
-  /api/admin/accounts/{accountId}/password-reset:
+  /api/accounts/{accountId}/password-reset:
     post:
       tags: [admin]
       operationId: resetPassword

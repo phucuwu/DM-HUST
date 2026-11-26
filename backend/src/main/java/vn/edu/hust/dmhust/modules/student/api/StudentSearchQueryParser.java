@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import vn.edu.hust.dmhust.modules.student.application.directory.query.SearchStudentsQuery;
+import vn.edu.hust.dmhust.modules.student.application.student.SearchStudentsQuery;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileFieldRules;
 import vn.edu.hust.dmhust.modules.student.domain.StudentSearchCriteria;
 

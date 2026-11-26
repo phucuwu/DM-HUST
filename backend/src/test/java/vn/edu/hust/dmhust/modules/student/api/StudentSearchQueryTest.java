@@ -21,10 +21,10 @@ import vn.edu.hust.dmhust.modules.identity.contract.IdentityQueries;
 import vn.edu.hust.dmhust.modules.identity.contract.Operation;
 import vn.edu.hust.dmhust.modules.identity.contract.Permissions;
 import vn.edu.hust.dmhust.modules.identity.contract.RoleCode;
-import vn.edu.hust.dmhust.modules.student.application.directory.query.SearchStudentsHandler;
-import vn.edu.hust.dmhust.modules.student.application.directory.query.SearchStudentsQuery;
 import vn.edu.hust.dmhust.modules.student.application.error.ProfileErrors;
-import vn.edu.hust.dmhust.modules.student.application.port.read.StudentDirectoryReadRepository;
+import vn.edu.hust.dmhust.modules.student.application.port.read.StudentReadRepository;
+import vn.edu.hust.dmhust.modules.student.application.student.ReadStudentHandler;
+import vn.edu.hust.dmhust.modules.student.application.student.SearchStudentsQuery;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileFieldRules.Violation;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileVisibility.Field;
 import vn.edu.hust.dmhust.modules.student.domain.StudentSearchCriteria;
@@ -86,7 +86,7 @@ class StudentSearchQueryTest {
                 "page", new String[] {"abc"},
                 "size", new String[] {"101"}));
 
-    SearchStudentsHandler handler = handler(RoleCode.HOUSING_MANAGER);
+    ReadStudentHandler handler = handler(RoleCode.HOUSING_MANAGER);
     assertThatThrownBy(() -> handler.search(query))
         .isInstanceOfSatisfying(
             DomainException.class,
@@ -134,9 +134,9 @@ class StudentSearchQueryTest {
   void controllerDefersMalformedQueryErrorsUntilAfterAuthorization() {
     IdentityQueries identity = mock(IdentityQueries.class);
     Permissions permissions = mock(Permissions.class);
-    StudentDirectoryReadRepository directory = mock(StudentDirectoryReadRepository.class);
-    SearchStudentsHandler handler = new SearchStudentsHandler(identity, permissions, directory);
-    StudentDirectoryController controller = new StudentDirectoryController(handler, null);
+    StudentReadRepository directory = mock(StudentReadRepository.class);
+    ReadStudentHandler handler = new ReadStudentHandler(identity, permissions, directory);
+    StudentController controller = new StudentController(handler, null);
     MockHttpServletRequest request = new MockHttpServletRequest();
     request.addParameter("size", "bad");
     request.addParameter("gender", "invalid");
@@ -155,7 +155,7 @@ class StudentSearchQueryTest {
 
   @Test
   void explicitHiddenAccountFilterIsDeniedButImplicitActiveDefaultIsAllowed() {
-    SearchStudentsHandler handler = handler(RoleCode.FINANCE_STAFF);
+    ReadStudentHandler handler = handler(RoleCode.FINANCE_STAFF);
     assertThat(handler.search(StudentSearchQueryParser.parse(Map.of())).getContent()).isEmpty();
     assertThatThrownBy(() ->
             handler.search(
@@ -164,12 +164,12 @@ class StudentSearchQueryTest {
             DomainException.class, e -> assertThat(e.code()).isEqualTo("FORBIDDEN"));
   }
 
-  private static SearchStudentsHandler handler(RoleCode role) {
+  private static ReadStudentHandler handler(RoleCode role) {
     IdentityQueries identity = mock(IdentityQueries.class);
     when(identity.current()).thenReturn(Optional.of(account(role)));
-    StudentDirectoryReadRepository directory = mock(StudentDirectoryReadRepository.class);
+    StudentReadRepository directory = mock(StudentReadRepository.class);
     when(directory.search(any(), any())).thenReturn(List.of());
-    return new SearchStudentsHandler(identity, mock(Permissions.class), directory);
+    return new ReadStudentHandler(identity, mock(Permissions.class), directory);
   }
 
   private static CurrentAccount account(RoleCode role) {

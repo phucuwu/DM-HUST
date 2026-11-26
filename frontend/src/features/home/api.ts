@@ -20,7 +20,7 @@ export function usePendingProfileCount(enabled: boolean) {
 export function useOpenCorrectionCount(enabled: boolean) {
   return useQuery({
     queryKey: ['correction-requests', 'open', 'count'],
-    queryFn: () => request<Page<unknown>>('/api/admin/correction-requests', { query: { status: 'OPEN', size: 1 } }),
+    queryFn: () => request<Page<unknown>>('/api/correction-requests', { query: { status: 'OPEN', size: 1 } }),
     select: (page) => page.totalElements,
     enabled,
   })

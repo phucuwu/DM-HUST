@@ -57,7 +57,7 @@ class StudentModuleBoundaryTest {
   void theScanSeesTheStudentModuleAndTheFixture() {
     assertThat(
             production.contain(
-                PRODUCTION + ".modules.student.application.profile.command.CorrectProfileHandler"))
+                PRODUCTION + ".modules.student.application.student.ManageStudentHandler"))
         .isTrue();
     assertThat(fixtures.contain(FIXTURE + ".modules.student.application.UsesOtherModule")).isTrue();
   }

@@ -20,7 +20,7 @@ import vn.edu.hust.dmhust.support.TestSessions.Session;
 class CorrectionRequestIT extends StudentApiIT {
 
   static final String OWN = "/api/me/student-profile/correction-requests";
-  static final String QUEUE = "/api/admin/correction-requests";
+  static final String QUEUE = "/api/correction-requests";
 
   static Map<String, Object> request(Map<String, Object> changes, String reason) {
     Map<String, Object> body = new LinkedHashMap<>();
@@ -188,8 +188,7 @@ class CorrectionRequestIT extends StudentApiIT {
     Map<String, Object> body = new LinkedHashMap<>();
     body.put("version", fx.version(other.accountId()));
     body.put("email", email.toUpperCase());
-    assertThat(
-            patch("/api/admin/students/" + other.accountId(), fx.administrator(), body).getStatus())
+    assertThat(patch("/api/students/" + other.accountId(), fx.administrator(), body).getStatus())
         .isEqualTo(200);
     Map<String, Object> profile = studentRow(student.accountId());
 

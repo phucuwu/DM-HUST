@@ -15,7 +15,8 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.csrf.CsrfFilter;
 import tools.jackson.databind.ObjectMapper;
 import vn.edu.hust.dmhust.modules.identity.api.port.AuthCookieDelivery;
-import vn.edu.hust.dmhust.modules.identity.application.auth.SessionGuard;
+import vn.edu.hust.dmhust.modules.identity.application.session.ManageSessionHandler;
+import vn.edu.hust.dmhust.modules.identity.application.session.ReadSessionHandler;
 import vn.edu.hust.dmhust.modules.identity.contract.StudentAccessGate;
 import vn.edu.hust.dmhust.platform.security.PlatformSecurityContribution;
 
@@ -63,7 +64,8 @@ public class IdentitySecurityConfig {
   @Bean
   PlatformSecurityContribution identitySecurityContribution(
       DmsJwtCodec codec,
-      SessionGuard guard,
+      ManageSessionHandler manageSessions,
+      ReadSessionHandler readSessions,
       ObjectProvider<StudentAccessGate> gate,
       ObjectMapper mapper) {
     return new PlatformSecurityContribution() {
@@ -74,7 +76,8 @@ public class IdentitySecurityConfig {
 
       @Override
       public void addFilters(HttpSecurity http) {
-        http.addFilterAfter(new SessionAuthenticationFilter(codec, guard), CsrfFilter.class);
+        http.addFilterAfter(
+            new SessionAuthenticationFilter(codec, manageSessions, readSessions), CsrfFilter.class);
         Set<String> publicOperations =
             PUBLIC.stream()
                 .map(e -> e.method().name() + " " + e.path())

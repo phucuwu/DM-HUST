@@ -71,7 +71,8 @@ class StudentSqlWhitelistTest {
   void theScanFindsTheRelationsTheModuleUses() throws IOException {
     String directory =
         Files.readString(
-            SOURCES.resolve("infrastructure/persistence/StudentDirectoryStatements.java"));
+            SOURCES.resolve(
+                "infrastructure/persistence/adapter/StudentReadRepositoryAdapter.java"));
     assertThat(relations(directory)).contains("student", "account_directory");
   }
 

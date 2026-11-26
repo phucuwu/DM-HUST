@@ -59,7 +59,7 @@ The brief's Scope A and Scope B were written before some BA rounds. Where they d
 | CF-F04-1 | Building and floor management endpoints are OPEN/PROPOSAL; a labelled reference seed is acceptable for the Sprint 1 demo | DEC Q-08: "Làm luôn API phần này, không seed"; BQ-06a–e, BQ-12, BQ-13, BQ-18 define the rules | **Follow DEC** (a recorded BA decision ranks above the brief). Building management is US-S1-F04-001, basis DECISION, `draft`. No building seed. |
 | CF-F04-2 | Edit room-type information, capacity revision and type status (PR-RT-03, 04, 05) are Scope B, "implement only after sprint contract approval" | DEC §7: "Room types (PR-RT-02, 03, 04, 05) — **IN**" | **Sprint 1, like Scope A.** All their ACs are `draft`; nothing is built before `ready`, which is the sprint contract approval the brief asks for. |
 | CF-F04-3 | "Floor belonging to Building" | DEC §4.4, BQ-06e, BQ-13: no floor entity; a floor is an integer label from 1 to the building's floor count | Floor ownership means "the label is valid for **this** building's floor count" (AC-S1-F04-006-06). |
-| CF-F04-4 | Housing Manager can "view relevant details" | Read grants are S1-F05 (US-S1-F05-002, DEC §4.2) | **Out of this spec;** S1-F05 owns read endpoints. The responses of S1-F04 operations return the created or changed record. |
+| CF-F04-4 | Housing Manager can "view relevant details" | Read grants are S1-F05 (US-S1-F05-002, DEC §4.2) | The [directory addendum](contracts/housing-api.md#directory-reads-dep-f09-1-dep-f09-2-dep-f09-3) defines the list and detail reads. S1-F05 covers history. Mutation responses return the created or changed record. |
 | CF-F04-5 | Rent schedule and type reassignment: Scope B, defer until billing and reservation interfaces exist | DEC Q-11: Sprint 2 | **Deferred** (US-S1-F04-009). Temporal counterexamples are kept as `deferred` ACs with their rules, never claimed as PASS. |
 
 ### Adversarial check of the housing ERDs (the brief's ERD challenge)
@@ -575,7 +575,7 @@ Rent schedules, room-type reassignment, allocation, check-in and checkout stay t
 ## Assumptions
 
 - DA-1 to DA-11 above.
-- Read endpoints (lists, details, price history) belong to S1-F05; S1-F04 operations return only the record they created or changed.
+- The [housing contract](contracts/housing-api.md) covers directory lists and details. The [S1-F05 contract](../005-occupancy-read-access/contracts/occupancy-api.yaml) covers rent and capacity history.
 - The S1-F01 platform (audit, soft-delete filter, business calendar, HTTP envelope and error codes) is available; S1-F02 provides authentication and roles. Until S1-F02 is implemented, tests use test-time principals.
 - Route names, DTO field names and error codes are agreed with the frontend at plan time (Constitution VI); none is fixed here.
 - Rent values are whole VND; capacity is a whole number of beds.

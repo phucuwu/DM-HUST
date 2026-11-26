@@ -22,14 +22,18 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
-import vn.edu.hust.dmhust.modules.identity.application.auth.command.SignInHandler;
-import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.IdentityStatements;
+import vn.edu.hust.dmhust.modules.identity.application.session.ManageSessionHandler;
+import vn.edu.hust.dmhust.modules.identity.application.session.SignedInResult;
+import vn.edu.hust.dmhust.modules.identity.domain.repository.write.SessionWriteRepository;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.AuthCookies;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.DmsJwtCodec;
 import vn.edu.hust.dmhust.support.IdentityFixtures;
 import vn.edu.hust.dmhust.support.PostgresIT;
 
-/** LogoutHandler ends the current session only, at once, and never falsely (US-S1-F02-003). */
+/**
+ * {@link ManageSessionHandler#logout} ends the current session only, at once, and never falsely
+ * (US-S1-F02-003).
+ */
 @AutoConfigureMockMvc
 class LogoutIT extends PostgresIT {
 
@@ -37,9 +41,9 @@ class LogoutIT extends PostgresIT {
 
   @Autowired MockMvc mvc;
   @Autowired JdbcTemplate jdbc;
-  @Autowired SignInHandler signIn;
+  @Autowired ManageSessionHandler signIn;
   @Autowired DmsJwtCodec codec;
-  @MockitoSpyBean IdentityStatements statements;
+  @MockitoSpyBean SessionWriteRepository statements;
 
   @Test
   @Tag("AC-S1-F02-003-04")
@@ -52,8 +56,8 @@ class LogoutIT extends PostgresIT {
   void loggingOutOfOneSessionEndsItAtOnceAndLeavesTheOtherAndTheAccountAlone() throws Exception {
     String email = IdentityFixtures.email("logout");
     UUID account = new IdentityFixtures(jdbc).student(email, PASSWORD);
-    SignInHandler.SignedIn a = signIn.signIn(email, PASSWORD);
-    SignInHandler.SignedIn b = signIn.signIn(email, PASSWORD);
+    SignedInResult a = signIn.signIn(email, PASSWORD);
+    SignedInResult b = signIn.signIn(email, PASSWORD);
     Map<String, Object> accountBefore = row("SELECT * FROM user_account WHERE id = ?", account);
     List<String> rolesBefore = roles(account);
 
@@ -91,7 +95,7 @@ class LogoutIT extends PostgresIT {
   void whenTheRevocationCannotBeRecordedTheLogoutIsNotReportedAsSuccessful() throws Exception {
     String email = IdentityFixtures.email("logout-fail");
     new IdentityFixtures(jdbc).student(email, PASSWORD);
-    SignInHandler.SignedIn session = signIn.signIn(email, PASSWORD);
+    SignedInResult session = signIn.signIn(email, PASSWORD);
     doThrow(new DataAccessResourceFailureException("database unavailable"))
         .when(statements)
         .revokeSession(any(), any(), any());
@@ -116,8 +120,8 @@ class LogoutIT extends PostgresIT {
   void anExpiredOrRevokedSessionIsUnauthenticatedAndNeverRestored() throws Exception {
     String email = IdentityFixtures.email("logout-dead");
     new IdentityFixtures(jdbc).student(email, PASSWORD);
-    SignInHandler.SignedIn revoked = signIn.signIn(email, PASSWORD);
-    SignInHandler.SignedIn idle = signIn.signIn(email, PASSWORD);
+    SignedInResult revoked = signIn.signIn(email, PASSWORD);
+    SignedInResult idle = signIn.signIn(email, PASSWORD);
     assertThat(logout(token(revoked)).getStatus()).isEqualTo(204);
     jdbc.update(
         "UPDATE dms_session SET last_activity_at = now() - interval '31 minutes' WHERE id = ?",
@@ -128,7 +132,7 @@ class LogoutIT extends PostgresIT {
             Timestamp.class,
             idle.sessionId());
 
-    for (SignInHandler.SignedIn dead : List.of(revoked, idle)) {
+    for (SignedInResult dead : List.of(revoked, idle)) {
       assertThat(logout(token(dead)).getStatus()).isEqualTo(401);
       assertThat(me(token(dead))).isEqualTo(401);
     }
@@ -141,7 +145,7 @@ class LogoutIT extends PostgresIT {
         .isEqualTo(idleSince);
   }
 
-  private String token(SignInHandler.SignedIn session) {
+  private String token(SignedInResult session) {
     return codec.encode(session.accountId(), session.sessionId());
   }
 
