@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileVisibility.Field;
 
@@ -60,30 +59,46 @@ public record StudentSearchCriteria(
         filteredFields.isEmpty() ? Set.of() : Set.copyOf(EnumSet.copyOf(filteredFields));
   }
 
-  /** Reads the query parameters, each with all its values. Unknown parameters are ignored. */
+  /** Validates typed search inputs and applies domain defaults and normalization. */
   // TRACE: US-S1-F03-003 AC-S1-F03-003-01 AC-S1-F03-003-05 AC-S1-F03-003-06
-  public static Parsed parse(Map<String, List<String>> params) {
+  public static Parsed from(
+      String rawStudentId,
+      String rawName,
+      String rawEmail,
+      String rawPhone,
+      List<String> rawFaculties,
+      List<String> rawPrograms,
+      List<String> rawEnrollmentStatuses,
+      List<String> rawGenders,
+      List<String> rawAccountStatuses,
+      List<String> rawProfileStatuses,
+      String rawSortKey,
+      boolean descending,
+      int page,
+      int size) {
     List<ProfileFieldRules.Violation> errors = new ArrayList<>();
     Set<Field> used = EnumSet.noneOf(Field.class);
-    String studentId = text(params, "studentId", STUDENT_ID_MAX, Field.STUDENT_ID, used, errors);
-    String name = text(params, "name", NAME_MAX, Field.FULL_NAME, used, errors);
-    String email = text(params, "email", EMAIL_MAX, Field.EMAIL, used, errors);
-    String phone = text(params, "phone", PHONE_MAX, Field.PHONE, used, errors);
-    List<String> faculties = values(params, "faculty", null, Field.FACULTY, used, errors);
-    List<String> programs = values(params, "program", null, Field.ACADEMIC_PROGRAM, used, errors);
+    String studentId =
+        text(rawStudentId, "studentId", STUDENT_ID_MAX, Field.STUDENT_ID, used, errors);
+    String name = text(rawName, "name", NAME_MAX, Field.FULL_NAME, used, errors);
+    String email = text(rawEmail, "email", EMAIL_MAX, Field.EMAIL, used, errors);
+    String phone = text(rawPhone, "phone", PHONE_MAX, Field.PHONE, used, errors);
+    List<String> faculties = values(rawFaculties, "faculty", null, Field.FACULTY, used, errors);
+    List<String> programs =
+        values(rawPrograms, "program", null, Field.ACADEMIC_PROGRAM, used, errors);
     List<String> enrollment =
         values(
-            params,
+            rawEnrollmentStatuses,
             "enrollmentStatus",
             names(EnrollmentStatus.values()),
             Field.ENROLLMENT_STATUS,
             used,
             errors);
     List<String> genders =
-        values(params, "gender", names(Gender.values()), Field.GENDER, used, errors);
+        values(rawGenders, "gender", names(Gender.values()), Field.GENDER, used, errors);
     List<String> accounts =
         values(
-            params,
+            rawAccountStatuses,
             "accountStatus",
             List.of("ACTIVE", "INACTIVE"),
             Field.ACCOUNT_STATUS,
@@ -91,28 +106,19 @@ public record StudentSearchCriteria(
             errors);
     List<String> profiles =
         values(
-            params,
+            rawProfileStatuses,
             "profileStatus",
             names(ProfileStatus.values()),
             Field.PROFILE_STATUS,
             used,
             errors);
-    String sortKey = "studentId";
-    boolean descending = false;
-    List<String> sorts = params.getOrDefault("sort", List.of());
-    if (sorts.size() > 1) {
-      errors.add(new ProfileFieldRules.Violation("sort", "NOT_ALLOWED", "Give one sort key."));
-    } else if (sorts.size() == 1) {
-      String sort = sorts.get(0).strip();
-      descending = sort.startsWith("-");
-      sortKey = descending ? sort.substring(1) : sort;
-      if (!SORT_KEYS.contains(sortKey)) {
-        errors.add(
-            new ProfileFieldRules.Violation("sort", "NOT_ALLOWED", "This field cannot be sorted."));
-      }
+    String sortKey = rawSortKey == null ? "studentId" : rawSortKey;
+    if (!SORT_KEYS.contains(sortKey)) {
+      errors.add(
+          new ProfileFieldRules.Violation("sort", "NOT_ALLOWED", "This field cannot be sorted."));
     }
-    int page = integer(params, "page", 0, 0, Integer.MAX_VALUE, errors);
-    int size = integer(params, "size", DEFAULT_SIZE, 1, MAX_SIZE, errors);
+    int checkedPage = integer(page, "page", 0, 0, Integer.MAX_VALUE, errors);
+    int checkedSize = integer(size, "size", DEFAULT_SIZE, 1, MAX_SIZE, errors);
     if (!errors.isEmpty()) {
       return new Parsed(null, errors);
     }
@@ -131,27 +137,22 @@ public record StudentSearchCriteria(
             used,
             sortKey,
             descending,
-            page,
-            size),
+            checkedPage,
+            checkedSize),
         List.of());
   }
 
   private static String text(
-      Map<String, List<String>> params,
+      String raw,
       String name,
       int max,
       Field field,
       Set<Field> used,
       List<ProfileFieldRules.Violation> errors) {
-    List<String> values = params.getOrDefault(name, List.of());
-    if (values.isEmpty()) {
+    if (raw == null) {
       return null;
     }
-    if (values.size() > 1) {
-      errors.add(new ProfileFieldRules.Violation(name, "NOT_ALLOWED", "Give one value."));
-      return null;
-    }
-    String value = values.get(0).strip();
+    String value = raw.strip();
     if (value.isEmpty()) {
       return null;
     }
@@ -165,16 +166,19 @@ public record StudentSearchCriteria(
   }
 
   private static List<String> values(
-      Map<String, List<String>> params,
+      List<String> rawValues,
       String name,
       List<String> allowed,
       Field field,
       Set<Field> used,
       List<ProfileFieldRules.Violation> errors) {
     Set<String> values = new LinkedHashSet<>();
-    for (String raw : params.getOrDefault(name, List.of())) {
-      for (String part : raw.split(",")) {
-        String value = part.strip();
+    if (rawValues != null) {
+      for (String raw : rawValues) {
+        if (raw == null) {
+          continue;
+        }
+        String value = raw.strip();
         if (value.isEmpty()) {
           continue;
         }
@@ -197,25 +201,16 @@ public record StudentSearchCriteria(
   }
 
   private static int integer(
-      Map<String, List<String>> params,
+      int value,
       String name,
       int fallback,
       int min,
       int max,
       List<ProfileFieldRules.Violation> errors) {
-    List<String> values = params.getOrDefault(name, List.of());
-    if (values.isEmpty() || values.get(0).isBlank()) {
-      return fallback;
+    if (value >= min && value <= max) {
+      return value;
     }
-    try {
-      int value = Integer.parseInt(values.get(0).strip());
-      if (value >= min && value <= max) {
-        return value;
-      }
-      errors.add(new ProfileFieldRules.Violation(name, "OUT_OF_RANGE", "Is out of range."));
-    } catch (NumberFormatException e) {
-      errors.add(new ProfileFieldRules.Violation(name, "TYPE_MISMATCH", "Must be a whole number."));
-    }
+    errors.add(new ProfileFieldRules.Violation(name, "OUT_OF_RANGE", "Is out of range."));
     return fallback;
   }
 
