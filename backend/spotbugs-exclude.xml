@@ -148,88 +148,21 @@
     <Bug pattern="EI_EXPOSE_REP2"/>
   </Match>
   <Match>
-    <Class name="vn.edu.hust.dmhust.modules.student.api.CorrectionRequestView"/>
-    <Field name="changes"/>
-    <Bug pattern="EI_EXPOSE_REP"/>
-  </Match>
-  <Match>
-    <Class name="vn.edu.hust.dmhust.modules.student.api.CorrectionRequestView"/>
-    <Field name="changes"/>
+    <Class name="vn.edu.hust.dmhust.modules.student.application.correctionrequest.ManageCorrectionRequestHandler"/>
+    <Or>
+      <Field name="students"/>
+      <Field name="requests"/>
+    </Or>
     <Bug pattern="EI_EXPOSE_REP2"/>
   </Match>
   <Match>
-    <Class name="vn.edu.hust.dmhust.modules.student.api.HistoryEntryResponse"/>
-    <Field name="changes"/>
-    <Bug pattern="EI_EXPOSE_REP"/>
-  </Match>
-  <Match>
-    <Class name="vn.edu.hust.dmhust.modules.student.api.HistoryEntryResponse"/>
-    <Field name="changes"/>
+    <Class name="vn.edu.hust.dmhust.modules.student.application.student.ManageStudentHandler"/>
+    <Field name="profiles"/>
     <Bug pattern="EI_EXPOSE_REP2"/>
   </Match>
   <Match>
-    <Class name="vn.edu.hust.dmhust.modules.student.api.StudentProfileView"/>
-    <Field name="fields"/>
-    <Bug pattern="EI_EXPOSE_REP"/>
-  </Match>
-  <Match>
-    <Class name="vn.edu.hust.dmhust.modules.student.api.StudentProfileView"/>
-    <Field name="fields"/>
-    <Bug pattern="EI_EXPOSE_REP2"/>
-  </Match>
-  <Match>
-    <Class name="vn.edu.hust.dmhust.modules.student.application.correction.command.DecideCorrectionRequestHandler"/>
-    <Field name="requests"/>
-    <Bug pattern="EI_EXPOSE_REP2"/>
-  </Match>
-  <Match>
-    <Class name="vn.edu.hust.dmhust.modules.student.application.correction.command.SubmitCorrectionRequestHandler"/>
-    <Field name="requests"/>
-    <Bug pattern="EI_EXPOSE_REP2"/>
-  </Match>
-  <Match>
-    <Class name="vn.edu.hust.dmhust.modules.student.application.correction.command.SubmitCorrectionRequestHandler"/>
-    <Field name="students"/>
-    <Bug pattern="EI_EXPOSE_REP2"/>
-  </Match>
-  <Match>
-    <Class name="vn.edu.hust.dmhust.modules.student.application.correction.result.CorrectionRequestResult"/>
-    <Field name="changes"/>
-    <Bug pattern="EI_EXPOSE_REP"/>
-  </Match>
-  <Match>
-    <Class name="vn.edu.hust.dmhust.modules.student.application.correction.result.CorrectionRequestResult"/>
-    <Field name="changes"/>
-    <Bug pattern="EI_EXPOSE_REP2"/>
-  </Match>
-  <Match>
-    <Class name="vn.edu.hust.dmhust.modules.student.application.history.query.ReadOwnHistoryHandler"/>
-    <Field name="statements"/>
-    <Bug pattern="EI_EXPOSE_REP2"/>
-  </Match>
-  <Match>
-    <Class name="vn.edu.hust.dmhust.modules.student.application.history.query.ReadOwnHistoryHandler$HistoryEntry"/>
-    <Field name="changes"/>
-    <Bug pattern="EI_EXPOSE_REP"/>
-  </Match>
-  <Match>
-    <Class name="vn.edu.hust.dmhust.modules.student.application.history.query.ReadOwnHistoryHandler$HistoryEntry"/>
-    <Field name="changes"/>
-    <Bug pattern="EI_EXPOSE_REP2"/>
-  </Match>
-  <Match>
-    <Class name="vn.edu.hust.dmhust.modules.student.application.profile.command.CorrectProfileHandler"/>
-    <Field name="statements"/>
-    <Bug pattern="EI_EXPOSE_REP2"/>
-  </Match>
-  <Match>
-    <Class name="vn.edu.hust.dmhust.modules.student.application.profile.command.ReviewProfileHandler"/>
-    <Field name="statements"/>
-    <Bug pattern="EI_EXPOSE_REP2"/>
-  </Match>
-  <Match>
-    <Class name="vn.edu.hust.dmhust.modules.student.application.profile.command.SubmitProfileHandler"/>
-    <Field name="statements"/>
+    <Class name="vn.edu.hust.dmhust.modules.student.application.studentprofile.ManageStudentProfileHandler"/>
+    <Field name="profiles"/>
     <Bug pattern="EI_EXPOSE_REP2"/>
   </Match>
   <Match>
@@ -243,22 +176,33 @@
     <Bug pattern="EI_EXPOSE_REP2"/>
   </Match>
   <Match>
-    <Class name="vn.edu.hust.dmhust.modules.student.infrastructure.persistence.CorrectionRequestStatements"/>
+    <Class name="vn.edu.hust.dmhust.modules.student.infrastructure.persistence.adapter.CorrectionRequestReadRepositoryAdapter"/>
+    <Or>
+      <Field name="jdbc"/>
+      <Field name="json"/>
+    </Or>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+  <Match>
+    <Class name="vn.edu.hust.dmhust.modules.student.infrastructure.persistence.adapter.CorrectionRequestWriteRepositoryAdapter"/>
+    <Or>
+      <Field name="jdbc"/>
+      <Field name="json"/>
+    </Or>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+  <Match>
+    <Class name="vn.edu.hust.dmhust.modules.student.infrastructure.persistence.adapter.StudentProfileReadRepositoryAdapter"/>
     <Field name="jdbc"/>
     <Bug pattern="EI_EXPOSE_REP2"/>
   </Match>
   <Match>
-    <Class name="vn.edu.hust.dmhust.modules.student.infrastructure.persistence.CorrectionRequestStatements"/>
-    <Field name="json"/>
-    <Bug pattern="EI_EXPOSE_REP2"/>
-  </Match>
-  <Match>
-    <Class name="vn.edu.hust.dmhust.modules.student.infrastructure.persistence.StudentDirectoryStatements"/>
+    <Class name="vn.edu.hust.dmhust.modules.student.infrastructure.persistence.adapter.StudentProfileWriteRepositoryAdapter"/>
     <Field name="jdbc"/>
     <Bug pattern="EI_EXPOSE_REP2"/>
   </Match>
   <Match>
-    <Class name="vn.edu.hust.dmhust.modules.student.infrastructure.persistence.StudentStatements"/>
+    <Class name="vn.edu.hust.dmhust.modules.student.infrastructure.persistence.adapter.StudentReadRepositoryAdapter"/>
     <Field name="jdbc"/>
     <Bug pattern="EI_EXPOSE_REP2"/>
   </Match>
@@ -368,18 +312,6 @@
     <Bug pattern="DMI_RANDOM_USED_ONLY_ONCE"/>
   </Match>
 
-  <!--
-    Spring's TransactionTemplate.execute(...) is annotated @Nullable, but the callbacks in
-    ReviewProfileHandler and SubmitProfileHandler always return a non-null ProfileRow or throw.
-    Scoped to these two handlers so NPE checks remain enforced everywhere else.
-  -->
-  <Match>
-    <Or>
-      <Class name="vn.edu.hust.dmhust.modules.student.application.profile.command.ReviewProfileHandler"/>
-      <Class name="vn.edu.hust.dmhust.modules.student.application.profile.command.SubmitProfileHandler"/>
-    </Or>
-    <Bug pattern="NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE"/>
-  </Match>
 
   <!--
     AbstractAuthenticationToken implements Serializable, while CurrentAccount is a record.

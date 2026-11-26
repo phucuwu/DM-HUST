@@ -18,6 +18,8 @@ import org.springframework.jdbc.core.namedparam.SqlParameterSource;
 import tools.jackson.databind.ObjectMapper;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileInput;
 import vn.edu.hust.dmhust.modules.student.domain.repository.write.ProfileAlreadyExistsException;
+import vn.edu.hust.dmhust.modules.student.infrastructure.persistence.adapter.CorrectionRequestWriteRepositoryAdapter;
+import vn.edu.hust.dmhust.modules.student.infrastructure.persistence.adapter.StudentProfileWriteRepositoryAdapter;
 import vn.edu.hust.dmhust.platform.error.DomainException;
 import vn.edu.hust.dmhust.platform.error.ErrorKind;
 
@@ -34,7 +36,7 @@ class StudentConstraintTranslatorTest {
   void studentIdConstraintBecomesConflictWithoutSqlInMessage() {
     RuntimeException translated =
         StudentConstraintTranslator.translateProfileWrite(
-            violation(StudentStatements.STUDENT_ID_INDEX));
+            violation(StudentConstraintTranslator.STUDENT_ID_INDEX));
 
     assertThat(translated)
         .isInstanceOfSatisfying(
@@ -49,7 +51,8 @@ class StudentConstraintTranslatorTest {
   @Test
   void primaryKeyConstraintBecomesProfileAlreadyExistsException() {
     RuntimeException translated =
-        StudentConstraintTranslator.translateProfileWrite(violation(StudentStatements.PRIMARY_KEY));
+        StudentConstraintTranslator.translateProfileWrite(
+            violation(StudentConstraintTranslator.PRIMARY_KEY));
 
     assertThat(translated).isInstanceOf(ProfileAlreadyExistsException.class);
   }
@@ -58,7 +61,7 @@ class StudentConstraintTranslatorTest {
   void openCorrectionConstraintBecomesConflictWithoutSqlInMessage() {
     RuntimeException translated =
         StudentConstraintTranslator.translateCorrectionWrite(
-            violation(CorrectionRequestStatements.OPEN_INDEX));
+            violation(StudentConstraintTranslator.OPEN_INDEX));
 
     assertThat(translated)
         .isInstanceOfSatisfying(
@@ -82,21 +85,20 @@ class StudentConstraintTranslatorTest {
   }
 
   @Test
-  void studentStatementsTranslatesInsertAndResubmitConstraintViolations() {
+  void studentProfileWriteAdapterTranslatesInsertAndResubmitConstraintViolations() {
     NamedParameterJdbcTemplate jdbc = mock(NamedParameterJdbcTemplate.class);
-    StudentStatements statements = new StudentStatements(jdbc);
+    StudentProfileWriteRepositoryAdapter adapter = new StudentProfileWriteRepositoryAdapter(jdbc);
     ProfileInput input = new ProfileInput("20260001", "Nguyen Van A", null, null, null, null, null);
     Instant now = Instant.parse("2026-11-25T10:00:00Z");
 
     when(jdbc.update(anyString(), any(SqlParameterSource.class)))
-        .thenThrow(violation(StudentStatements.PRIMARY_KEY))
-        .thenThrow(violation(StudentStatements.STUDENT_ID_INDEX));
+        .thenThrow(violation(StudentConstraintTranslator.PRIMARY_KEY))
+        .thenThrow(violation(StudentConstraintTranslator.STUDENT_ID_INDEX));
 
-    assertThatThrownBy(
-            () -> statements.insertPending(UUID.randomUUID(), input, "nguyen van a", now))
+    assertThatThrownBy(() -> adapter.insertPending(UUID.randomUUID(), input, "nguyen van a", now))
         .isInstanceOf(ProfileAlreadyExistsException.class);
 
-    assertThatThrownBy(() -> statements.resubmit(UUID.randomUUID(), input, "nguyen van a", now))
+    assertThatThrownBy(() -> adapter.resubmit(UUID.randomUUID(), input, "nguyen van a", now))
         .isInstanceOfSatisfying(
             DomainException.class,
             conflict -> {
@@ -106,17 +108,17 @@ class StudentConstraintTranslatorTest {
   }
 
   @Test
-  void correctionRequestStatementsTranslatesOpenIndexViolation() {
+  void correctionRequestWriteAdapterTranslatesOpenIndexViolation() {
     NamedParameterJdbcTemplate jdbc = mock(NamedParameterJdbcTemplate.class);
-    CorrectionRequestStatements statements =
-        new CorrectionRequestStatements(jdbc, new ObjectMapper());
+    CorrectionRequestWriteRepositoryAdapter adapter =
+        new CorrectionRequestWriteRepositoryAdapter(jdbc, new ObjectMapper());
     Instant now = Instant.parse("2026-11-25T10:00:00Z");
 
     when(jdbc.update(anyString(), any(SqlParameterSource.class)))
-        .thenThrow(violation(CorrectionRequestStatements.OPEN_INDEX));
+        .thenThrow(violation(StudentConstraintTranslator.OPEN_INDEX));
 
     assertThatThrownBy(() ->
-            statements.insertOpen(
+            adapter.insertOpen(
                 UUID.randomUUID(), UUID.randomUUID(), Map.of("faculty", "IT"), "typo", now))
         .isInstanceOfSatisfying(
             DomainException.class,

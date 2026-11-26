@@ -33,9 +33,11 @@ import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
 import vn.edu.hust.dmhust.modules.identity.contract.RoleCode;
 import vn.edu.hust.dmhust.modules.identity.contract.StudentAccessGate;
 import vn.edu.hust.dmhust.modules.identity.contract.StudentAccessGate.ProfileGateState;
-import vn.edu.hust.dmhust.modules.student.api.StudentProfileController;
-import vn.edu.hust.dmhust.modules.student.application.profile.command.SubmitProfileHandler;
-import vn.edu.hust.dmhust.modules.student.application.profile.query.OwnProfileHandler;
+import vn.edu.hust.dmhust.modules.student.api.MeStudentProfileController;
+import vn.edu.hust.dmhust.modules.student.application.correctionrequest.ManageCorrectionRequestHandler;
+import vn.edu.hust.dmhust.modules.student.application.correctionrequest.ReadCorrectionRequestHandler;
+import vn.edu.hust.dmhust.modules.student.application.studentprofile.ManageStudentProfileHandler;
+import vn.edu.hust.dmhust.modules.student.application.studentprofile.ReadStudentProfileHandler;
 import vn.edu.hust.dmhust.platform.security.PlatformSecurityConfig;
 import vn.edu.hust.dmhust.platform.time.TimeConfig;
 import vn.edu.hust.dmhust.support.TestKeys;
@@ -47,7 +49,7 @@ import vn.edu.hust.probe.OpenProbeController;
  * later is denied until it is listed.
  */
 @WebMvcTest(
-    controllers = {MeController.class, StudentProfileController.class, OpenProbeController.class},
+    controllers = {MeController.class, MeStudentProfileController.class, OpenProbeController.class},
     properties = "DMS_JWT_SIGNING_KEY=" + TestKeys.JWT_SIGNING_KEY)
 @Import({
   PlatformSecurityConfig.class,
@@ -67,8 +69,10 @@ class PreApprovalGateWebTest {
   @MockitoBean StudentAccessGate gate;
   @MockitoBean DescribeAccount describe;
   @MockitoBean ChangePasswordHandler changePassword;
-  @MockitoBean OwnProfileHandler ownProfile;
-  @MockitoBean SubmitProfileHandler submitProfile;
+  @MockitoBean ReadStudentProfileHandler readProfile;
+  @MockitoBean ManageStudentProfileHandler manageProfile;
+  @MockitoBean ReadCorrectionRequestHandler readCorrectionRequests;
+  @MockitoBean ManageCorrectionRequestHandler manageCorrectionRequests;
 
   @Test
   @Tag("AC-S1-F02-013-01")
