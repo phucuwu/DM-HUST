@@ -1,0 +1,36 @@
+{
+	admin off
+	auto_https off
+}
+
+:{$PORT:8080} {
+	root * /app/site
+	encode gzip
+
+	@backend path /api /api/* /actuator /actuator/* /v3/api-docs /v3/api-docs/* /swagger-ui.html /swagger-ui /swagger-ui/* /swagger /swagger/*
+	handle @backend {
+		reverse_proxy 127.0.0.1:8090 {
+			header_up -Forwarded
+			header_up -X-Forwarded-Port
+			header_up -X-Forwarded-Prefix
+			header_up X-Forwarded-Proto https
+		}
+	}
+
+	handle /assets/* {
+		file_server
+	}
+
+	@page method GET HEAD
+	handle @page {
+		route {
+			try_files {path} /index.html
+			header /index.html Cache-Control "no-cache"
+			file_server
+		}
+	}
+
+	handle {
+		respond 404
+	}
+}

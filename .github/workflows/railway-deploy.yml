@@ -1,0 +1,83 @@
+name: Deploy to Railway
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: railway-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      RAILWAY_PROJECT: 689c1763-4fed-4896-a7ee-c9714ed59fad
+      RAILWAY_ENVIRONMENT: c73e3abe-bfc3-46a0-94b9-f4a25af9fadb
+      RAILWAY_SERVICE: bb6bcbc6-7e99-4c38-a13d-a2de73019164
+      APP_URL: https://dms-production-1dbb5910.up.railway.app
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check this commit is still the tip of main
+        id: main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head_sha="$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq .commit.sha)"
+          if [[ "$head_sha" == "$GITHUB_SHA" ]]; then
+            echo 'deploy=true' >> "$GITHUB_OUTPUT"
+          else
+            echo "Skipping superseded commit $GITHUB_SHA (main is $head_sha)"
+          fi
+      - name: Deploy this commit
+        if: steps.main.outputs.deploy == 'true'
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_PRODUCTION_TOKEN }}
+        run: |
+          set -euo pipefail
+          source_dir="$(mktemp -d)"
+          git archive "$GITHUB_SHA" Dockerfile .dockerignore deploy/railway \
+            backend/.mvn backend/mvnw backend/pom.xml backend/src frontend |
+            tar -x -C "$source_dir"
+
+          cd "$source_dir"
+          railway=(npx --yes @railway/cli@5.75.0)
+          target=(--project "$RAILWAY_PROJECT" --environment "$RAILWAY_ENVIRONMENT" --service "$RAILWAY_SERVICE")
+          message="main $GITHUB_SHA (GitHub run $GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT)"
+          "${railway[@]}" up "${target[@]}" --detach --message "$message"
+
+          # Follow this upload rather than the prior deployment serving the same URL.
+          deadline=$((SECONDS + 900))
+          while (( SECONDS < deadline )); do
+            deployment="$("${railway[@]}" deployment list "${target[@]}" --limit 10 --json |
+              jq -c --arg message "$message" 'first(.[] | select(.meta.cliMessage == $message))')"
+            if [[ -n "$deployment" ]]; then
+              status="$(jq -r '.status' <<< "$deployment")"
+              case "$status" in
+                SUCCESS) break ;;
+                FAILED|CRASHED|REMOVED|SKIPPED|CANCELED|CANCELLED)
+                  echo "Railway deployment $(jq -r '.id' <<< "$deployment") ended with $status"
+                  exit 1
+                  ;;
+              esac
+            fi
+            sleep 10
+          done
+          if [[ "${status:-}" != SUCCESS ]]; then
+            echo 'Timed out waiting for Railway readiness'
+            exit 1
+          fi
+
+          curl --fail --silent --show-error --retry 4 --max-time 15 "$APP_URL/actuator/health/readiness" |
+            jq -e '.status == "UP"'
+          page="$(curl --fail --silent --show-error --retry 4 --max-time 15 "$APP_URL/dang-nhap")"
+          grep -Fq '<div id="root"></div>' <<< "$page"
