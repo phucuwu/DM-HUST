@@ -3,10 +3,6 @@ package vn.edu.hust.dmhust.modules.student.api;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.servlet.http.HttpServletRequest;
-import java.util.Arrays;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -46,9 +42,11 @@ public class StudentDirectoryController {
   // TRACE: US-S1-F03-003 AC-S1-F03-003-01 AC-S1-F03-003-03 AC-S1-F03-003-06
   public ApiResponse<PageResponse<StudentProfileView>> search(
       @Parameter(hidden = true) HttpServletRequest request) {
-    Map<String, List<String>> params = new LinkedHashMap<>();
-    request.getParameterMap().forEach((name, values) -> params.put(name, Arrays.asList(values)));
-    return ApiResponse.ok(PageResponse.of(search.search(params).map(StudentProfileView::from)));
+    return ApiResponse.ok(
+        PageResponse.of(
+            search
+                .search(StudentSearchQueryParser.parse(request.getParameterMap()))
+                .map(StudentProfileView::from)));
   }
 
   /** Operation {@code getStudentProfile}. */
