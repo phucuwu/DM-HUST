@@ -1,3 +1,4 @@
+import { BedDouble } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
@@ -14,6 +15,7 @@ import { createRoomType, housingKeys, updateRoomType, useRoomTypes } from './api
 import { actionError, cell, isWhole, primary, rent, rowClass } from './helpers'
 import { Table } from './shared'
 import { EmptyState } from '../../shared/ui/EmptyState'
+import { PageTitle } from '../../shared/ui/PageTitle'
 
 type Field = 'name' | 'description' | 'bedCapacity' | 'monthlyRent'
 
@@ -119,7 +121,7 @@ export function RoomTypesPage() {
   return (
     <section>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-semibold">{housing.nav.roomTypes}</h1>
+        <PageTitle icon={BedDouble} kind="rooms">{housing.nav.roomTypes}</PageTitle>
         {canWrite && (
           <button type="button" className={primary} onClick={() => setCreating(true)}>
             {housing.create.roomType}

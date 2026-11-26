@@ -1,3 +1,4 @@
+import { Building2 } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
@@ -12,6 +13,7 @@ import { deleteBuilding, housingKeys, setBuildingActive, useBuilding } from './a
 import { BuildingForm } from './BuildingsPage'
 import { actionError, button } from './helpers'
 import { BackLink, DetailState } from './shared'
+import { PageTitle } from '../../shared/ui/PageTitle'
 
 type Action = 'deactivate' | 'reactivate' | 'delete' | null
 
@@ -58,9 +60,9 @@ export function BuildingPage() {
           return (
             <>
               <div className="mt-3 flex flex-wrap items-center gap-3">
-                <h1 className="text-xl font-semibold">
+                <PageTitle icon={Building2} kind="buildings">
                   {housing.field.building} {b.code}
-                </h1>
+                </PageTitle>
                 <StatusBadge tone={b.status === 'ACTIVE' ? 'success' : 'muted'}>{recordStatusLabel[b.status]}</StatusBadge>
               </div>
               <div className="mt-5 grid gap-4">

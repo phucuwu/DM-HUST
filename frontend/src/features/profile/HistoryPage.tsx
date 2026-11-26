@@ -1,3 +1,4 @@
+import { ScrollText } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import type { HistoryEntry } from '../../api/types'
@@ -9,6 +10,7 @@ import { LoadingState } from '../../shared/ui/LoadingState'
 import { useOwnHistory } from './api'
 import { valueText } from './valueText'
 import { EmptyState } from '../../shared/ui/EmptyState'
+import { PageTitle } from '../../shared/ui/PageTitle'
 
 function Entry({ entry }: { entry: HistoryEntry }) {
   return (
@@ -53,7 +55,7 @@ export function HistoryPage() {
 
   return (
     <section className="max-w-3xl">
-      <h1 className="text-xl font-semibold">{pages.history.title}</h1>
+      <PageTitle icon={ScrollText} kind="students">{pages.history.title}</PageTitle>
       <div className="mt-5">
         {history.isPending ? (
           <LoadingState />

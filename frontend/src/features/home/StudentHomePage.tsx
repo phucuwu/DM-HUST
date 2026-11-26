@@ -9,6 +9,7 @@ import { Link } from 'react-router'
 import { paths } from '../auth/permissions'
 import { useCurrentUser } from '../auth/useAuth'
 import { useStudentHome } from './api'
+import { IconTile } from '../../shared/ui/IconTile'
 
 const statusTone: Record<ProfileStatus, 'muted' | 'warning' | 'success' | 'danger'> = {
   NOT_SUBMITTED: 'muted',
@@ -65,9 +66,7 @@ export function StudentHomePage() {
             )}
 
             <section aria-labelledby="room-title" className="flex items-center gap-4 rounded-xl border border-border-strong bg-surface p-5">
-              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-background text-muted">
-                <BedDouble className="size-5" aria-hidden />
-              </span>
+              <IconTile icon={BedDouble} kind="rooms" />
               <div className="min-w-0">
                 <h2 id="room-title" className="sr-only">
                   {text.home.roomTitle}

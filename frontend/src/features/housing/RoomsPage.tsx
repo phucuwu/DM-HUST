@@ -1,3 +1,4 @@
+import { DoorOpen } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
@@ -13,6 +14,8 @@ import { createRoom, housingKeys, useBuildings, useRooms, useRoomTypes } from '.
 import { actionError, cell, floorOptions, primary, rent, roomTone, rowClass } from './helpers'
 import { Table } from './shared'
 import { EmptyState } from '../../shared/ui/EmptyState'
+import { PageTitle } from '../../shared/ui/PageTitle'
+import { IconTile } from '../../shared/ui/IconTile'
 
 type Field = 'buildingId' | 'floor' | 'roomNumber' | 'roomTypeId'
 
@@ -108,7 +111,7 @@ export function RoomsPage() {
   return (
     <section>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-semibold">{housing.nav.rooms}</h1>
+        <PageTitle icon={DoorOpen} kind="rooms">{housing.nav.rooms}</PageTitle>
         {canWrite && (
           <button type="button" className={primary} onClick={() => setCreating(true)}>
             {housing.create.room}
@@ -141,9 +144,12 @@ export function RoomsPage() {
               {list.data.items.map((r) => (
                 <tr key={r.id} className={rowClass}>
                   <td className={cell}>
-                    <Link to={paths.room(r.id)} className="font-medium text-primary hover:underline">
+                    <span className="flex items-center gap-2.5">
+                      <IconTile icon={DoorOpen} kind="rooms" size="sm" />
+                      <Link to={paths.room(r.id)} className="font-medium text-primary hover:underline">
                       {r.roomNumber}
                     </Link>
+                    </span>
                   </td>
                   <td className={cell}>{r.buildingCode}</td>
                   <td className={`${cell} tabular-nums`}>{r.floor}</td>

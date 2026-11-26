@@ -1,3 +1,4 @@
+import { History } from 'lucide-react'
 import { useSearchParams } from 'react-router'
 import type { CapacityHistoryEntry, RentHistoryEntry } from '../../api/types'
 import { formatDate } from '../../shared/format'
@@ -9,6 +10,7 @@ import { useRoomHistory } from './api'
 import { cell, rent, rowClass } from './helpers'
 import { Table } from './shared'
 import { EmptyState } from '../../shared/ui/EmptyState'
+import { PageTitle } from '../../shared/ui/PageTitle'
 
 type Tab = 'rent' | 'capacity'
 
@@ -36,7 +38,7 @@ export function RoomHistoryPage() {
   return (
     <section>
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-xl font-semibold">{housing.history.title}</h1>
+        <PageTitle icon={History} kind="occupancy">{housing.history.title}</PageTitle>
         {history.data?.source === 'SYNTHETIC_DEV_ONLY' && <StatusBadge tone="warning">{text.home.occupancy.sample}</StatusBadge>}
       </div>
       <div className="mt-4 flex flex-wrap items-end gap-3 rounded-xl border border-border-strong bg-surface p-4">

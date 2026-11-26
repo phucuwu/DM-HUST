@@ -1,4 +1,4 @@
-import { Search } from 'lucide-react'
+import { Search, Users } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import type { ProfileStatus, Role } from '../../api/types'
@@ -9,6 +9,7 @@ import { LoadingState } from '../../shared/ui/LoadingState'
 import { paths } from '../auth/permissions'
 import { useCurrentUser } from '../auth/useAuth'
 import { useStudentSearch, type SearchParams } from './api'
+import { PageTitle } from '../../shared/ui/PageTitle'
 
 // Finance and Maintenance may search only by Student ID, name and email (AC-S1-F08-001-02).
 const fullAccess = (roles: Role[]) =>
@@ -78,7 +79,7 @@ export function SearchPage() {
 
   return (
     <section>
-      <h1 className="text-xl font-semibold">{pages.students.title}</h1>
+      <PageTitle icon={Users} kind="students">{pages.students.title}</PageTitle>
 
       <form onSubmit={submit} className="mt-5 rounded-xl border border-border-strong bg-surface p-4">
         <div className="flex flex-col gap-3 sm:flex-row">

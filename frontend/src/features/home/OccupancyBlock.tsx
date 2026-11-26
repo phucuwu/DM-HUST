@@ -5,6 +5,7 @@ import { StatusBadge } from '../../shared/ui/fields'
 import { Link } from 'react-router'
 import { paths } from '../auth/permissions'
 import { useOccupancy } from './api'
+import { IconTile } from '../../shared/ui/IconTile'
 
 const MEASURES: (keyof OccupancyMeasures)[] = ['totalBeds', 'reserved', 'physical', 'freeCapacity']
 
@@ -18,9 +19,7 @@ export function OccupancyBlock() {
   return (
     <section className="rounded-xl border border-border-strong bg-surface p-5 sm:col-span-2">
       <div className="flex flex-wrap items-center gap-3">
-        <span className="grid size-10 place-items-center rounded-xl bg-primary-light text-primary">
-          <BedDouble className="size-5" aria-hidden />
-        </span>
+        <IconTile icon={BedDouble} kind="occupancy" />
         <h2 className="text-sm font-medium">{text.home.occupancy.title}</h2>
         {occupancy.data?.source === 'SYNTHETIC_DEV_ONLY' && <StatusBadge tone="warning">{text.home.occupancy.sample}</StatusBadge>}
         <Link to={paths.occupancy} className="ml-auto text-sm font-medium text-primary hover:underline">

@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, ClipboardCheck } from 'lucide-react'
 import { useState } from 'react'
 import { ErrorCode, isApiError } from '../../api/errors'
 import type { StudentProfile } from '../../api/types'
@@ -13,6 +13,7 @@ import { Notice } from '../../shared/ui/form'
 import { LoadingState } from '../../shared/ui/LoadingState'
 import { approveProfile, rejectProfile, reviewKey, useReviewQueue } from './api'
 import { EmptyState } from '../../shared/ui/EmptyState'
+import { PageTitle } from '../../shared/ui/PageTitle'
 
 type Pending = { kind: 'approve' | 'reject'; profile: StudentProfile } | null
 
@@ -53,7 +54,7 @@ export function ReviewQueuePage() {
 
   return (
     <section className="max-w-3xl">
-      <h1 className="text-xl font-semibold">{pages.review.title}</h1>
+      <PageTitle icon={ClipboardCheck} kind="students">{pages.review.title}</PageTitle>
       <div className="mt-5 grid gap-4">
         {notice && <Notice tone={notice.tone}>{notice.text}</Notice>}
         {queue.isPending ? (

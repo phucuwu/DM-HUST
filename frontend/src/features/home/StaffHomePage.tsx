@@ -7,14 +7,13 @@ import { PROFILE_REVIEWER, paths } from '../auth/permissions'
 import { useCurrentUser } from '../auth/useAuth'
 import { useOpenCorrectionCount, usePendingProfileCount } from './api'
 import { OccupancyBlock } from './OccupancyBlock'
+import { IconTile } from '../../shared/ui/IconTile'
 
 function CountBlock({ icon: Icon, label, query, to }: { icon: LucideIcon; label: string; query: UseQueryResult<number>; to: string }) {
   return (
     <Link to={to} className="group flex flex-col rounded-xl border border-border-strong bg-surface p-5 transition-colors hover:bg-item-hover">
       <span className="flex items-center justify-between">
-        <span className="grid size-10 place-items-center rounded-xl bg-primary-light text-primary">
-          <Icon className="size-5" aria-hidden />
-        </span>
+        <IconTile icon={Icon} kind="students" />
         <ArrowUpRight className="size-4 text-muted group-hover:text-foreground" aria-hidden />
       </span>
       <h2 className="mt-4 text-sm text-muted">{label}</h2>

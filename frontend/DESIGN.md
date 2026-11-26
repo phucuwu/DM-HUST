@@ -25,6 +25,13 @@ Notes on how the UI looks, so new screens stay consistent.
 - Empty fields show "Chưa cập nhật" in muted text.
 - No dark mode for now.
 
+## Tone (Tinted)
+
+- One color per kind of data, only on icon tiles (`IconTile`, `PageTitle`), never on text:
+  students and profiles `cat-1` blue, occupancy and beds `cat-2` teal, buildings `cat-3` violet,
+  rooms and room types `cat-4` fuchsia. Tokens in `src/index.css`.
+- Red stays for actions, links and the selected nav item; status colors stay on badges.
+
 ## App shell
 
 - Desktop (≥768px): sidebar on the left, 240px wide, with the logo and nav. Header on top of the

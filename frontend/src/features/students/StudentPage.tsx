@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, Copy, UserX } from 'lucide-react'
+import { ArrowLeft, Copy, UserRound, UserX } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router'
 import { ErrorCode, isApiError } from '../../api/errors'
@@ -17,6 +17,7 @@ import { paths } from '../auth/permissions'
 import { useCurrentUser } from '../auth/useAuth'
 import { emailError } from '../auth/validation'
 import { correctStudent, resetPassword, setAccountActive, studentKey, useStudent } from './api'
+import { PageTitle } from '../../shared/ui/PageTitle'
 
 type Editable = 'fullName' | 'email' | 'faculty' | 'academicProgram' | 'enrollmentStatus' | 'gender'
 const EDITABLE: Editable[] = ['fullName', 'email', 'faculty', 'academicProgram', 'enrollmentStatus', 'gender']
@@ -181,7 +182,7 @@ export function StudentPage() {
         {pages.students.back}
       </Link>
       <div className="mt-3 flex flex-wrap items-center gap-3">
-        <h1 className="break-words text-xl font-semibold">{profile.fullName ?? profile.studentId}</h1>
+        <PageTitle icon={UserRound} kind="students" className="break-words">{profile.fullName ?? profile.studentId}</PageTitle>
         {profile.accountStatus && (
           <StatusBadge tone={profile.accountStatus === 'ACTIVE' ? 'success' : 'muted'}>{accountStatusLabel[profile.accountStatus]}</StatusBadge>
         )}

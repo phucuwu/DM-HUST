@@ -1,3 +1,4 @@
+import { FilePen } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { ErrorCode, isApiError } from '../../api/errors'
@@ -12,6 +13,7 @@ import { LoadingState } from '../../shared/ui/LoadingState'
 import { valueText } from '../profile/valueText'
 import { approveCorrection, correctionQueueKey, rejectCorrection, useCorrectionQueue } from './api'
 import { EmptyState } from '../../shared/ui/EmptyState'
+import { PageTitle } from '../../shared/ui/PageTitle'
 
 type Pending = { kind: 'approve' | 'reject'; request: CorrectionRequest } | null
 
@@ -55,7 +57,7 @@ export function CorrectionQueuePage() {
 
   return (
     <section className="max-w-3xl">
-      <h1 className="text-xl font-semibold">{pages.corrections.title}</h1>
+      <PageTitle icon={FilePen} kind="students">{pages.corrections.title}</PageTitle>
       <div className="mt-5 grid gap-4">
         {notice && <Notice tone={notice.tone}>{notice.text}</Notice>}
         {queue.isPending ? (

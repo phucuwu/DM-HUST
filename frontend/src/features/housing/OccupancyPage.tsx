@@ -1,3 +1,4 @@
+import { ChartColumnBig } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
 import type { OccupancyMeasures } from '../../api/types'
 import { housing, occupancyStatusLabel, pages, text } from '../../shared/messages'
@@ -9,6 +10,7 @@ import { useOccupancyReport } from './api'
 import { cell, rowClass } from './helpers'
 import { Table } from './shared'
 import { EmptyState } from '../../shared/ui/EmptyState'
+import { PageTitle } from '../../shared/ui/PageTitle'
 
 const MEASURES: (keyof OccupancyMeasures)[] = ['totalBeds', 'reserved', 'physical', 'freeCapacity']
 const show = (value: number | null) => (value === null ? '—' : String(value))
@@ -40,7 +42,7 @@ export function OccupancyPage() {
   return (
     <section>
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-xl font-semibold">{housing.occupancy.title}</h1>
+        <PageTitle icon={ChartColumnBig} kind="occupancy">{housing.occupancy.title}</PageTitle>
         {report.data?.source === 'SYNTHETIC_DEV_ONLY' && <StatusBadge tone="warning">{text.home.occupancy.sample}</StatusBadge>}
       </div>
       <div className="mt-4 grid grid-cols-1 gap-3 rounded-xl border border-border-strong bg-surface p-4 sm:grid-cols-2">

@@ -1,3 +1,4 @@
+import { BedDouble } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { useParams } from 'react-router'
@@ -14,6 +15,7 @@ import { housingKeys, reviseCapacity, setRoomTypeActive, useRoomType } from './a
 import { RoomTypeForm } from './RoomTypesPage'
 import { actionError, button, isWhole, primary, rent } from './helpers'
 import { BackLink, DetailState } from './shared'
+import { PageTitle } from '../../shared/ui/PageTitle'
 
 // New capacity version (AC-S1-F09-003-03).
 function CapacityForm({ roomType, onDone }: { roomType: RoomType; onDone: (tone: 'success' | 'danger', message: string) => void }) {
@@ -89,7 +91,7 @@ export function RoomTypePage() {
           return (
             <>
               <div className="mt-3 flex flex-wrap items-center gap-3">
-                <h1 className="break-words text-xl font-semibold">{t.name}</h1>
+                <PageTitle icon={BedDouble} kind="rooms" className="break-words">{t.name}</PageTitle>
                 <StatusBadge tone={t.status === 'ACTIVE' ? 'success' : 'muted'}>{recordStatusLabel[t.status]}</StatusBadge>
               </div>
               <div className="mt-5 grid gap-4">

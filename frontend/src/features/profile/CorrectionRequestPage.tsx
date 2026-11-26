@@ -1,3 +1,4 @@
+import { FilePen } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useRef, useState, type FormEvent } from 'react'
 import { ErrorCode, isApiError } from '../../api/errors'
@@ -11,6 +12,7 @@ import { LoadingState } from '../../shared/ui/LoadingState'
 import { emailError, serverFieldErrors, type FieldErrors } from '../auth/validation'
 import { valueText } from './valueText'
 import { ownRequestsKey, submitCorrectionRequest, useOwnRequests } from './api'
+import { PageTitle } from '../../shared/ui/PageTitle'
 
 // Student ID and phone are never offered (AC-S1-F07-003-01).
 const FIELDS: CorrectableField[] = ['fullName', 'email', 'faculty', 'academicProgram', 'enrollmentStatus', 'gender']
@@ -154,7 +156,7 @@ export function CorrectionRequestPage() {
 
   return (
     <section className="max-w-3xl">
-      <h1 className="text-xl font-semibold">{pages.correction.title}</h1>
+      <PageTitle icon={FilePen} kind="students">{pages.correction.title}</PageTitle>
       <div className="mt-5 grid gap-5">
         {requests.isPending ? (
           <LoadingState />
