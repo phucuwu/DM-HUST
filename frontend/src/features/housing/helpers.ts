@@ -1,6 +1,7 @@
 import { ErrorCode, isApiError } from '../../api/errors'
 import type { Building } from '../../api/types'
 import { housingErrorText, messageFor, text } from '../../shared/messages'
+import { formatMoney } from '../../shared/format'
 
 // Which form field a housing error belongs to (housing-api.md error table).
 const FIELD_OF: Record<string, string> = {
@@ -33,7 +34,7 @@ export function actionError(cause: unknown): ActionError {
 
 export function rent(value: number | undefined): string | null {
   if (value === undefined) return null
-  return `${new Intl.NumberFormat('vi-VN').format(value)} đ`
+  return formatMoney(value)
 }
 
 export const cell = 'px-4 py-3'

@@ -1,6 +1,7 @@
 import { CircleAlert, CircleCheck, Clock, Eye, EyeOff, Info } from 'lucide-react'
 import { useId, useState, type InputHTMLAttributes, type ReactNode } from 'react'
 import { text } from '../messages'
+import { LanguageSwitch } from './LanguageSwitch'
 
 interface TextInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id'> {
   label: string
@@ -99,9 +100,12 @@ export function AuthCard({ title, subtitle, children }: { title: string; subtitl
   return (
     <div className="grid min-h-dvh place-items-center px-4 py-10">
       <div className="w-full max-w-sm rounded-2xl border border-border-strong bg-surface p-6 sm:p-8">
-        <span className="grid size-10 place-items-center rounded-xl bg-primary text-base font-semibold text-primary-foreground" aria-hidden>
-          K
-        </span>
+        <div className="flex items-start justify-between gap-3">
+          <span className="grid size-10 place-items-center rounded-xl bg-primary text-base font-semibold text-primary-foreground" aria-hidden>
+            K
+          </span>
+          <LanguageSwitch />
+        </div>
         <h1 className="mt-6 text-xl font-semibold">{title}</h1>
         <p className="mt-1 text-sm text-muted">{subtitle}</p>
         <div className="mt-6">{children}</div>

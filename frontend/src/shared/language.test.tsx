@@ -1,0 +1,73 @@
+import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it } from 'vitest'
+import { signInAs } from '../mocks/state'
+import { renderApp } from '../test/renderApp'
+import { reloadLanguage } from './language'
+import { en } from './messages.en'
+import { vi } from './messages.vi'
+
+const rows = () => within(screen.getByRole('table')).getAllByRole('row').slice(1)
+
+function keys(value: unknown, prefix = ''): string[] {
+  if (typeof value !== 'object' || value === null) return [prefix]
+  return Object.entries(value).flatMap(([k, v]) => keys(v, prefix ? `${prefix}.${k}` : k))
+}
+
+describe('US-S1-F11-001 language switch', () => {
+  it('AC-S1-F11-001-01 switches on the sign-in page and in the user menu at once', async () => {
+    const user = userEvent.setup()
+    const first = renderApp('/dang-nhap')
+    expect(await screen.findByRole('heading', { name: vi.text.login.title })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'English' }))
+    expect(screen.getByRole('heading', { name: en.text.login.title })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: en.text.login.submit })).toBeInTheDocument()
+    expect(document.documentElement.lang).toBe('en')
+    first.unmount()
+
+    signInAs('ha.pt@ktx.hust.edu.vn')
+    renderApp('/')
+    await user.click(await screen.findByRole('button', { name: /Phạm Thu Hà/ }))
+    const menu = screen.getByRole('menu')
+    expect(within(menu).getByText(en.text.signOut)).toBeInTheDocument()
+    await user.click(within(menu).getByRole('button', { name: 'Tiếng Việt' }))
+    expect(within(menu).getByText(vi.text.signOut)).toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: vi.housing.nav.buildings }).length).toBeGreaterThan(0)
+    expect(document.documentElement.lang).toBe('vi')
+  })
+
+  it('AC-S1-F11-001-02 keeps the choice after reload, defaults to Vietnamese and stores only the code', async () => {
+    const first = renderApp('/dang-nhap')
+    expect(await screen.findByRole('heading', { name: vi.text.login.title })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Tiếng Việt' })).toHaveAttribute('aria-pressed', 'true')
+    await userEvent.setup().click(screen.getByRole('button', { name: 'English' }))
+    expect(localStorage.getItem('dms.lang')).toBe('en')
+    expect(Object.keys(localStorage)).toEqual(['dms.lang'])
+    first.unmount()
+    renderApp('/dang-nhap')
+    expect(await screen.findByRole('heading', { name: en.text.login.title })).toBeInTheDocument()
+  })
+
+  it('AC-S1-F11-001-03 shows texts, dates and money in English formats', async () => {
+    expect(keys(en).sort()).toEqual(keys(vi).sort())
+    localStorage.setItem('dms.lang', 'en')
+    reloadLanguage()
+    signInAs('ha.pt@ktx.hust.edu.vn')
+    renderApp('/lich-su-phong')
+    await waitFor(() => expect(rows()).toHaveLength(4))
+    expect(screen.getByRole('heading', { name: en.housing.history.title })).toBeInTheDocument()
+    expect(within(rows()[0]).getByText('300,000 VND')).toBeInTheDocument()
+    expect(within(rows()[0]).getByText(/^1 Sept? 2025$/)).toBeInTheDocument()
+    expect(within(rows()[3]).getByText(en.housing.history.upcoming)).toBeInTheDocument()
+  })
+
+  it('AC-S1-F11-001-04 does not translate data people entered', async () => {
+    localStorage.setItem('dms.lang', 'en')
+    reloadLanguage()
+    signInAs('ha.pt@ktx.hust.edu.vn')
+    renderApp('/toa-nha')
+    expect((await screen.findAllByText('Số 1 Đại Cồ Việt, Hai Bà Trưng, Hà Nội')).length).toBeGreaterThan(0)
+    expect(screen.getByRole('columnheader', { name: en.housing.field.address })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Phạm Thu Hà/ })).toBeInTheDocument()
+  })
+})

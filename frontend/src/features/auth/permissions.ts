@@ -73,16 +73,16 @@ const ROUTES: { path: string; roles: Rule; prefix?: boolean }[] = [
 ]
 
 const NAV: (NavItem & { roles: Rule })[] = [
-  { to: paths.home, label: text.nav.home, roles: 'any' },
-  { to: paths.profile, label: text.nav.profile, roles: ['STUDENT'] },
-  { to: paths.students, label: text.nav.students, roles: STAFF_ROLES },
-  { to: paths.review, label: text.nav.review, roles: [PROFILE_REVIEWER] },
-  { to: paths.corrections, label: text.nav.corrections, roles: ['SYSTEM_ADMINISTRATOR'] },
-  { to: paths.occupancy, label: housing.nav.occupancy, roles: DASHBOARD_ROLES },
-  { to: paths.buildings, label: housing.nav.buildings, roles: DIRECTORY_ROLES },
-  { to: paths.roomTypes, label: housing.nav.roomTypes, roles: ROOM_TYPE_READERS },
-  { to: paths.rooms, label: housing.nav.rooms, roles: DIRECTORY_ROLES },
-  { to: paths.roomHistory, label: housing.nav.history, roles: HISTORY_ROLES },
+  { to: paths.home, get label() { return text.nav.home }, roles: 'any' },
+  { to: paths.profile, get label() { return text.nav.profile }, roles: ['STUDENT'] },
+  { to: paths.students, get label() { return text.nav.students }, roles: STAFF_ROLES },
+  { to: paths.review, get label() { return text.nav.review }, roles: [PROFILE_REVIEWER] },
+  { to: paths.corrections, get label() { return text.nav.corrections }, roles: ['SYSTEM_ADMINISTRATOR'] },
+  { to: paths.occupancy, get label() { return housing.nav.occupancy }, roles: DASHBOARD_ROLES },
+  { to: paths.buildings, get label() { return housing.nav.buildings }, roles: DIRECTORY_ROLES },
+  { to: paths.roomTypes, get label() { return housing.nav.roomTypes }, roles: ROOM_TYPE_READERS },
+  { to: paths.rooms, get label() { return housing.nav.rooms }, roles: DIRECTORY_ROLES },
+  { to: paths.roomHistory, get label() { return housing.nav.history }, roles: HISTORY_ROLES },
 ]
 
 const allows = (rule: Rule, roles: Role[]) => rule === 'any' || rule.some((r) => roles.includes(r))

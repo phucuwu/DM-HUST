@@ -16,7 +16,7 @@ const fullAccess = (roles: Role[]) =>
 const seesProfileState = (roles: Role[]) => roles.some((r) => r === 'HOUSING_MANAGER' || r === 'SYSTEM_ADMINISTRATOR')
 
 const FILTERS = ['enrollmentStatus', 'gender', 'profileStatus', 'accountStatus'] as const
-const reviewStates = { PENDING: profileStatusLabel.PENDING, APPROVED: profileStatusLabel.APPROVED, REJECTED: profileStatusLabel.REJECTED }
+const reviewStates = () => ({ PENDING: profileStatusLabel.PENDING, APPROVED: profileStatusLabel.APPROVED, REJECTED: profileStatusLabel.REJECTED })
 
 // AC-S1-F08-001-01 to 001-05. Filters live in the URL so Back keeps them (FR-003).
 export function SearchPage() {
@@ -65,7 +65,7 @@ export function SearchPage() {
   const filterOptions: Record<(typeof FILTERS)[number], Record<string, string>> = {
     enrollmentStatus: enrollmentLabel,
     gender: genderLabel,
-    profileStatus: reviewStates,
+    profileStatus: reviewStates(),
     accountStatus: accountStatusLabel,
   }
 

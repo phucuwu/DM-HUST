@@ -1,4 +1,7 @@
+import { useEffect } from 'react'
 import { Route, Routes } from 'react-router'
+import { useLanguage } from '../shared/language'
+import { text } from '../shared/messages'
 import { ChangePasswordPage } from '../features/auth/ChangePasswordPage'
 import { GateGuard, PublicOnly, RequireAuth, RequireRole } from '../features/auth/guards'
 import { LoginPage } from '../features/auth/LoginPage'
@@ -31,6 +34,10 @@ function HomePage() {
 }
 
 export function AppRoutes() {
+  const lang = useLanguage() // re-render every page when the language changes (AC-S1-F11-001-01)
+  useEffect(() => {
+    document.title = text.appTitle
+  }, [lang])
   return (
     <Routes>
       <Route element={<PublicOnly />}>
