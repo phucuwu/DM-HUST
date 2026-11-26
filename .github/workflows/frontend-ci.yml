@@ -2,16 +2,15 @@ name: frontend-ci
 
 on:
   pull_request:
-    paths: ["frontend/**", ".github/workflows/frontend-ci.yml"]
   push:
     branches: [main, develop]
-    paths: ["frontend/**", ".github/workflows/frontend-ci.yml"]
 
 permissions:
   contents: read
 
 jobs:
   verify:
+    name: frontend-verify
     runs-on: ubuntu-latest
     defaults:
       run:
