@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   verify:
-    name: backend-verify
+    name: backend-tests
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -29,7 +29,7 @@ jobs:
           java-version: "21"
           cache: maven
       - name: Build, format check, unit, integration tests, and SpotBugs
-        run: ./mvnw -B verify
+        run: ./mvnw -B verify -Dit.test='*IT,!ContainerImageIT'
       - name: Set up Node.js for OpenAPI lint
         uses: actions/setup-node@v4
         with:
@@ -61,16 +61,36 @@ jobs:
             backend/target/surefire-reports/
             backend/target/failsafe-reports/
           if-no-files-found: warn
+  evidence:
+    name: backend-verify
+    needs: [verify, image-smoke]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: junit-${{ github.sha }}
+          path: backend/target
+      - uses: actions/download-artifact@v4
+        with:
+          name: image-junit-${{ github.sha }}
+          path: backend/target/image-reports
       # Constitution G8: strict validation and strict evidence gate the build before any JAR is kept.
       - name: Validate the traceability registry strictly
-        working-directory: .
         run: python3 tools/traceability/traceability/trace.py validate --source-prefix backend/docs/ --strict
       - name: Check passing test evidence strictly
-        working-directory: .
         run: >-
           python3 tools/traceability/traceability/trace.py evidence --source-prefix backend/docs/ --strict
-          --reports backend/target/surefire-reports backend/target/failsafe-reports
+          --reports backend/target/surefire-reports backend/target/failsafe-reports backend/target/image-reports
           --commit "${{ github.sha }}" --out backend/target/traceability
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Package the application JAR after verification
+        working-directory: backend
+        run: ./mvnw -B -Dmaven.test.skip=true package
       - name: Keep the application JAR
         if: success()
         uses: actions/upload-artifact@v4
@@ -122,49 +142,32 @@ jobs:
       - name: Check out
         uses: actions/checkout@v4
       - name: Build the image
-        run: docker build -t dms-backend:${{ github.sha }} backend
+        run: docker build -t dms-railway:${{ github.sha }} .
       - name: Scan container image for CVEs
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: "image"
-          image-ref: "dms-backend:${{ github.sha }}"
+          image-ref: "dms-railway:${{ github.sha }}"
           scanners: "vuln"
           vuln-type: "os,library"
           format: "table"
           severity: "CRITICAL,HIGH"
           ignore-unfixed: true
           exit-code: "1"
-      # PostgreSQL runs with a password, and the service with a JWT signing key, generated for this
-      # run only, so no credential is committed.
-      - name: Start PostgreSQL and the image
-        run: |
-          PGPASS="$(openssl rand -hex 16)"
-          echo "::add-mask::$PGPASS"
-          JWTKEY="$(openssl rand -base64 32)"
-          echo "::add-mask::$JWTKEY"
-          docker network create dms-smoke
-          docker run -d --name db --network dms-smoke             -e POSTGRES_DB=dms -e POSTGRES_USER=dms -e POSTGRES_PASSWORD="$PGPASS" postgres:17
-          for i in $(seq 1 30); do
-            docker exec db pg_isready -h 127.0.0.1 -U dms -d dms && break
-            sleep 2
-          done
-          docker run -d --name app --network dms-smoke -p 8080:8080             -e DB_URL=jdbc:postgresql://db:5432/dms -e DB_USERNAME=dms -e DB_PASSWORD="$PGPASS" -e DMS_JWT_SIGNING_KEY="$JWTKEY"             dms-backend:${{ github.sha }}
-      - name: Readiness is UP, /api is 401, and the process is not root
-        run: |
-          body=""
-          for i in $(seq 1 60); do
-            body="$(curl -s http://localhost:8080/actuator/health/readiness || true)"
-            [ "$body" = '{"status":"UP"}' ] && break
-            sleep 2
-          done
-          test "$body" = '{"status":"UP"}' || { echo "::error::readiness was: $body"; exit 1; }
-          code="$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/api/anything)"
-          test "$code" = "401" || { echo "::error::/api/anything returned $code"; exit 1; }
-          prom_code="$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/actuator/prometheus)"
-          test "$prom_code" = "401" || test "$prom_code" = "403" || test "$prom_code" = "404" || { echo "::error::/actuator/prometheus on 8080 returned $prom_code"; exit 1; }
-          uid="$(docker exec app id -u)"
-          test "$uid" != "0" || { echo "::error::the process runs as root"; exit 1; }
-          echo "Image smoke check passed: readiness UP, /api 401, uid $uid."
-      - name: Application log on failure
-        if: failure()
-        run: docker logs app || true
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Smoke-test the Railway image
+        working-directory: backend
+        run: >-
+          ./mvnw -B -Dit.test=ContainerImageIT -Ddms.smoke.image=dms-railway:${{ github.sha }}
+          test-compile failsafe:integration-test failsafe:verify
+      - name: Keep image smoke test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: image-junit-${{ github.sha }}
+          path: backend/target/failsafe-reports/TEST-*ContainerImageIT.xml
+          if-no-files-found: error

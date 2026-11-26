@@ -84,8 +84,13 @@ class CiWorkflowTest {
   @Tag("AC-S1-F01-001-04")
   @Tag("AC-S1-F01-001-06")
   void applicationJarIsKeptOnlyOnSuccess() throws Exception {
+    // The JAR is published by the final evidence job, not by the test job.
     assertThat(steps("verify"))
+        .noneSatisfy(
+            s -> assertThat(String.valueOf(s.get("with"))).contains("app-${{ github.sha }}"));
+    assertThat(steps("evidence"))
         .anySatisfy(s -> {
+          assertThat(String.valueOf(s.get("uses"))).startsWith("actions/upload-artifact");
           assertThat(String.valueOf(s.get("with"))).contains("app-${{ github.sha }}");
           assertThat(String.valueOf(s.get("if"))).isEqualTo("success()");
         });
@@ -103,10 +108,17 @@ class CiWorkflowTest {
 
   @Test
   @Tag("AC-S1-F01-001-02")
+  @SuppressWarnings("unchecked")
   void strictTraceabilityGateRunsAfterTestsAndBeforeTheJarIsKept() throws Exception {
     // Constitution G8: the gate is `validate --strict` and `evidence --strict`.
-    List<Map<String, Object>> steps = steps("verify");
-    int build = indexOfRun(steps, "./mvnw -B verify");
+    assertThat(indexOfRun(steps("verify"), "./mvnw -B verify"))
+        .as("build step")
+        .isGreaterThanOrEqualTo(0);
+    assertThat((List<Object>) job("evidence").get("needs"))
+        .as("the gate waits for both test jobs")
+        .contains("verify", "image-smoke");
+
+    List<Map<String, Object>> steps = steps("evidence");
     int validate = indexOfRun(steps, "trace.py validate", "--strict");
     int evidence =
         indexOfRun(
@@ -114,15 +126,16 @@ class CiWorkflowTest {
             "trace.py evidence",
             "--strict",
             "backend/target/surefire-reports",
-            "backend/target/failsafe-reports");
+            "backend/target/failsafe-reports",
+            "backend/target/image-reports");
     int jar = -1;
     for (int i = 0; i < steps.size(); i++) {
       if (String.valueOf(steps.get(i).get("with")).contains("app-${{ github.sha }}")) {
         jar = i;
       }
     }
-    assertThat(validate).as("strict validate step").isGreaterThan(build);
-    assertThat(evidence).as("strict evidence step").isGreaterThan(build);
+    assertThat(validate).as("strict validate step").isGreaterThanOrEqualTo(0);
+    assertThat(evidence).as("strict evidence step").isGreaterThan(validate);
     assertThat(jar)
         .as("JAR upload comes after the gate")
         .isGreaterThan(Math.max(validate, evidence));
@@ -136,25 +149,27 @@ class CiWorkflowTest {
     Map<String, Object> job = job("image-smoke");
     assertThat(job).as("job image-smoke").isNotNull();
     assertThat(job.get("needs")).isNull();
-    String runs =
-        String.join(
-            "\n", steps("image-smoke").stream().map(s -> String.valueOf(s.get("run"))).toList());
+    List<Map<String, Object>> steps = steps("image-smoke");
+    String runs = String.join("\n", steps.stream().map(s -> String.valueOf(s.get("run"))).toList());
     assertThat(runs)
-        .contains("docker build -t dms-backend:${{ github.sha }} backend")
-        .contains("postgres:17")
-        .contains("DB_URL")
-        .contains("DB_USERNAME")
-        .contains("DB_PASSWORD")
-        .contains("/actuator/health/readiness")
-        .contains("{\"status\":\"UP\"}")
-        .contains("/api/anything")
-        .contains("401")
-        .contains("id -u");
-    // S1-F02: the service needs a signing key; it is generated per run and masked, never stored.
-    assertThat(runs)
-        .contains("JWTKEY=\"$(openssl rand -base64 32)\"")
-        .contains("::add-mask::$JWTKEY")
-        .contains("-e DMS_JWT_SIGNING_KEY=\"$JWTKEY\"");
+        .contains("docker build -t dms-railway:${{ github.sha }} .")
+        .contains("./mvnw -B -Dit.test=ContainerImageIT")
+        .contains("-Ddms.smoke.image=dms-railway:${{ github.sha }}")
+        .contains("failsafe:integration-test failsafe:verify");
+    // The readiness, authentication, non-root and JWT checks live in ContainerImageIT, which
+    // supplies its own PostgreSQL container and random signing key, so the JUnit XML is evidence.
+    assertThat(steps)
+        .anySatisfy(s -> {
+          assertThat(String.valueOf(s.get("uses"))).startsWith("aquasecurity/trivy-action");
+          assertThat(String.valueOf(s.get("with"))).contains("dms-railway:${{ github.sha }}");
+        });
+    assertThat(steps)
+        .anySatisfy(s -> {
+          assertThat(String.valueOf(s.get("uses"))).startsWith("actions/upload-artifact");
+          assertThat(String.valueOf(s.get("if"))).isEqualTo("always()");
+          assertThat(String.valueOf(s.get("with"))).contains("image-junit-${{ github.sha }}");
+          assertThat(String.valueOf(s.get("with"))).contains("TEST-*ContainerImageIT.xml");
+        });
   }
 
   @Test
