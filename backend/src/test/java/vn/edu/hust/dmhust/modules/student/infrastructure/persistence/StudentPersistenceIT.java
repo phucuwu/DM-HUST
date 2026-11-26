@@ -8,7 +8,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.entity.UserAccountEntity;
-import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.write.UserAccountJpaRepository;
+import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.jpa.UserAccountJpaRepository;
 import vn.edu.hust.dmhust.modules.student.application.port.read.StudentProfileReadRepository;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileInput;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileStatus;

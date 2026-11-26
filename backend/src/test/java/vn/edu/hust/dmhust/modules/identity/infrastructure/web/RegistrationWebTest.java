@@ -2,6 +2,7 @@ package vn.edu.hust.dmhust.modules.identity.infrastructure.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -24,26 +25,29 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionStatus;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import vn.edu.hust.dmhust.modules.identity.api.AuthController;
-import vn.edu.hust.dmhust.modules.identity.application.account.query.DescribeAccount;
+import vn.edu.hust.dmhust.modules.identity.application.account.ManageAccountHandler;
+import vn.edu.hust.dmhust.modules.identity.application.account.ReadAccountHandler;
 import vn.edu.hust.dmhust.modules.identity.application.audit.IdentityAuditEvents;
-import vn.edu.hust.dmhust.modules.identity.application.auth.SessionGuard;
-import vn.edu.hust.dmhust.modules.identity.application.auth.command.LogoutHandler;
-import vn.edu.hust.dmhust.modules.identity.application.auth.command.RefreshCredentialHandler;
-import vn.edu.hust.dmhust.modules.identity.application.auth.command.RegisterStudentHandler;
-import vn.edu.hust.dmhust.modules.identity.application.auth.command.SignInHandler;
+import vn.edu.hust.dmhust.modules.identity.application.auth.TemporaryPasswordGenerator;
+import vn.edu.hust.dmhust.modules.identity.application.session.ManageSessionHandler;
+import vn.edu.hust.dmhust.modules.identity.application.session.ReadSessionHandler;
+import vn.edu.hust.dmhust.modules.identity.contract.Permissions;
 import vn.edu.hust.dmhust.modules.identity.domain.UserAccount;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.AccountWriteRepository;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.DuplicateAccountEmailException;
-import vn.edu.hust.dmhust.modules.identity.domain.repository.write.RoleWriteRepository;
+import vn.edu.hust.dmhust.modules.identity.domain.repository.write.SessionWriteRepository;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.AuthCookies;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.IdentitySecurityConfig;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.PasswordHashingConfig;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.RegistrationConfig;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.SecurityContextIdentityQueries;
 import vn.edu.hust.dmhust.platform.audit.AuditRecorder;
+import vn.edu.hust.dmhust.platform.audit.AuditedOperations;
 import vn.edu.hust.dmhust.platform.security.PlatformSecurityConfig;
 import vn.edu.hust.dmhust.platform.time.TimeConfig;
 import vn.edu.hust.dmhust.support.TestKeys;
@@ -68,7 +72,7 @@ import vn.edu.hust.dmhust.support.TestKeys;
   AuthCookies.class,
   SecurityContextIdentityQueries.class,
   IdentityAuditEvents.class,
-  RegisterStudentHandler.class
+  ManageAccountHandler.class
 })
 class RegistrationWebTest {
 
@@ -76,16 +80,19 @@ class RegistrationWebTest {
   @Autowired ObjectMapper json;
 
   @MockitoBean AccountWriteRepository accounts;
-  @MockitoBean RoleWriteRepository roles;
+  @MockitoBean SessionWriteRepository sessions;
+  @MockitoBean Permissions permissions;
+  @MockitoBean TemporaryPasswordGenerator generator;
   @MockitoBean AuditRecorder audit;
-  @MockitoBean SessionGuard sessions;
-  @MockitoBean LogoutHandler logout;
-  @MockitoBean RefreshCredentialHandler refreshCredential;
-  @MockitoBean SignInHandler signIn;
-  @MockitoBean DescribeAccount describe;
+  @MockitoBean AuditedOperations audited;
+  @MockitoBean PlatformTransactionManager transactions;
+  @MockitoBean ManageSessionHandler manageSessions;
+  @MockitoBean ReadSessionHandler readSessions;
+  @MockitoBean ReadAccountHandler readAccounts;
 
   @BeforeEach
   void saveReturnsItsArgument() {
+    when(transactions.getTransaction(any())).thenReturn(mock(TransactionStatus.class));
     when(accounts.register(any())).thenAnswer(call -> call.getArgument(0));
   }
 
@@ -203,7 +210,7 @@ class RegistrationWebTest {
     JsonNode error = json.readTree(response.getContentAsString()).get("error");
     assertThat(error.get("code").asText()).isEqualTo("EMAIL_ALREADY_USED");
     assertThat(error.get("message").asText()).containsIgnoringCase("email").contains("already");
-    verify(roles, never()).save(any());
+    verify(accounts, never()).saveRole(any());
     verify(audit, never()).record(any());
   }
 

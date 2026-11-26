@@ -85,47 +85,52 @@
     <Bug pattern="EI_EXPOSE_REP2"/>
   </Match>
   <Match>
-    <Class name="vn.edu.hust.dmhust.modules.identity.application.account.command.ResetPasswordHandler"/>
-    <Field name="statements"/>
-    <Bug pattern="EI_EXPOSE_REP2"/>
-  </Match>
-  <Match>
-    <Class name="vn.edu.hust.dmhust.modules.identity.application.account.query.DescribeAccount$AccountView"/>
+    <Class name="vn.edu.hust.dmhust.modules.identity.application.account.AccountViewResult"/>
     <Field name="roles"/>
     <Bug pattern="EI_EXPOSE_REP"/>
   </Match>
   <Match>
-    <Class name="vn.edu.hust.dmhust.modules.identity.application.account.query.DescribeAccount$AccountView"/>
+    <Class name="vn.edu.hust.dmhust.modules.identity.application.account.AccountViewResult"/>
     <Field name="roles"/>
     <Bug pattern="EI_EXPOSE_REP2"/>
   </Match>
   <Match>
-    <Class name="vn.edu.hust.dmhust.modules.identity.application.auth.command.ChangePasswordHandler"/>
-    <Field name="statements"/>
+    <Class name="vn.edu.hust.dmhust.modules.identity.application.account.ManageAccountHandler"/>
+    <Field name="accounts"/>
     <Bug pattern="EI_EXPOSE_REP2"/>
   </Match>
   <Match>
-    <Class name="vn.edu.hust.dmhust.modules.identity.application.auth.command.SignInHandler"/>
-    <Field name="statements"/>
+    <Class name="vn.edu.hust.dmhust.modules.identity.application.session.ManageSessionHandler"/>
+    <Field name="writeAccounts"/>
     <Bug pattern="EI_EXPOSE_REP2"/>
   </Match>
   <Match>
-    <Class name="vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.IdentityStatements"/>
+    <Class name="vn.edu.hust.dmhust.modules.identity.application.startup.BootstrapAdministratorHandler"/>
+    <Field name="accounts"/>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+  <Match>
+    <Class name="vn.edu.hust.dmhust.modules.identity.application.startup.SeedStaffAccountsHandler"/>
+    <Field name="accounts"/>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+  <Match>
+    <Class name="vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.adapter.AccountWriteRepositoryAdapter"/>
     <Field name="jdbc"/>
     <Bug pattern="EI_EXPOSE_REP2"/>
   </Match>
   <Match>
-    <Class name="vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.adapter.AccountEmailRepositoryAdapter"/>
+    <Class name="vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.adapter.SessionReadRepositoryAdapter"/>
     <Field name="jdbc"/>
     <Bug pattern="EI_EXPOSE_REP2"/>
   </Match>
   <Match>
-    <Class name="vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.adapter.AccountLifecycleRepositoryAdapter"/>
+    <Class name="vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.adapter.SessionWriteRepositoryAdapter"/>
     <Field name="jdbc"/>
     <Bug pattern="EI_EXPOSE_REP2"/>
   </Match>
   <Match>
-    <Class name="vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.adapter.BootstrapRepositoryAdapter"/>
+    <Class name="vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.adapter.BootstrapWriteRepositoryAdapter"/>
     <Field name="jdbc"/>
     <Bug pattern="EI_EXPOSE_REP2"/>
   </Match>

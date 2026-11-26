@@ -15723,8 +15723,8 @@
     },
     {
       "id": "CODE-S1-F02-004",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/account/command/AdministratorGuardHandler.java",
-      "symbol": "AdministratorGuardHandler#AdministratorGuardHandler",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/account/ManageAccountHandler.java",
+      "symbol": "ManageAccountHandler#ManageAccountHandler",
       "ac_ids": [
         "AC-S1-F02-008-01",
         "AC-S1-F02-008-02"
@@ -15737,7 +15737,7 @@
     },
     {
       "id": "CODE-S1-F02-005",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/bootstrap/command/BootstrapAdministratorHandler.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/startup/BootstrapAdministratorHandler.java",
       "symbol": "BootstrapAdministratorHandler#Settings",
       "ac_ids": [
         "AC-S1-F02-001-01",
@@ -15748,7 +15748,7 @@
     },
     {
       "id": "CODE-S1-F02-006",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/bootstrap/command/BootstrapAdministratorHandler.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/startup/BootstrapAdministratorHandler.java",
       "symbol": "BootstrapAdministratorHandler#run",
       "ac_ids": [
         "AC-S1-F02-001-07"
@@ -15757,7 +15757,7 @@
     },
     {
       "id": "CODE-S1-F02-007",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/bootstrap/command/BootstrapAdministratorHandler.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/startup/BootstrapAdministratorHandler.java",
       "symbol": "BootstrapAdministratorHandler#create",
       "ac_ids": [
         "AC-S1-F02-001-06"
@@ -15766,7 +15766,7 @@
     },
     {
       "id": "CODE-S1-F02-008",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/bootstrap/command/BootstrapAdministratorHandler.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/startup/BootstrapAdministratorHandler.java",
       "symbol": "BootstrapAdministratorHandler#create",
       "ac_ids": [
         "AC-S1-F02-006-04"
@@ -15775,8 +15775,8 @@
     },
     {
       "id": "CODE-S1-F02-009",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/auth/command/ChangePasswordHandler.java",
-      "symbol": "ChangePasswordHandler#ChangePasswordHandler",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/account/ManageAccountHandler.java",
+      "symbol": "ManageAccountHandler#ManageAccountHandler",
       "ac_ids": [
         "AC-S1-F02-012-01",
         "AC-S1-F02-012-02",
@@ -15786,8 +15786,8 @@
     },
     {
       "id": "CODE-S1-F02-010",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/account/query/DescribeAccount.java",
-      "symbol": "DescribeAccount#AccountView",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/account/ReadAccountHandler.java",
+      "symbol": "ReadAccountHandler#ReadAccountHandler",
       "ac_ids": [
         "AC-S1-F02-011-06"
       ],
@@ -15807,8 +15807,8 @@
     },
     {
       "id": "CODE-S1-F02-012",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/auth/command/LogoutHandler.java",
-      "symbol": "LogoutHandler#LogoutHandler",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/session/ManageSessionHandler.java",
+      "symbol": "ManageSessionHandler#logout",
       "ac_ids": [
         "AC-S1-F02-003-04",
         "AC-S1-F02-003-09"
@@ -15820,8 +15820,8 @@
     },
     {
       "id": "CODE-S1-F02-013",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/auth/command/RefreshCredentialHandler.java",
-      "symbol": "RefreshCredentialHandler#Refreshed",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/session/ManageSessionHandler.java",
+      "symbol": "ManageSessionHandler#refresh",
       "ac_ids": [
         "AC-S1-F02-003-05"
       ],
@@ -15829,8 +15829,8 @@
     },
     {
       "id": "CODE-S1-F02-014",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/auth/command/RegisterStudentHandler.java",
-      "symbol": "RegisterStudentHandler#Registered",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/account/ManageAccountHandler.java",
+      "symbol": "ManageAccountHandler#register",
       "ac_ids": [
         "AC-S1-F02-010-01",
         "AC-S1-F02-010-02"
@@ -15843,8 +15843,8 @@
     },
     {
       "id": "CODE-S1-F02-015",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/auth/command/RegisterStudentHandler.java",
-      "symbol": "RegisterStudentHandler#register",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/account/ManageAccountHandler.java",
+      "symbol": "ManageAccountHandler#register",
       "ac_ids": [
         "AC-S1-F02-010-08"
       ],
@@ -15852,8 +15852,8 @@
     },
     {
       "id": "CODE-S1-F02-016",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/account/command/ResetPasswordHandler.java",
-      "symbol": "ResetPasswordHandler#ResetPasswordHandler",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/account/ManageAccountHandler.java",
+      "symbol": "ManageAccountHandler#ManageAccountHandler",
       "ac_ids": [
         "AC-S1-F02-012-04",
         "AC-S1-F02-012-05"
@@ -15872,7 +15872,7 @@
     },
     {
       "id": "CODE-S1-F02-018",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/bootstrap/command/SeedStaffAccountsHandler.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/startup/SeedStaffAccountsHandler.java",
       "symbol": "SeedStaffAccountsHandler#Seed",
       "ac_ids": [
         "AC-S1-F02-004-01",
@@ -15885,7 +15885,7 @@
     },
     {
       "id": "CODE-S1-F02-019",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/bootstrap/command/SeedStaffAccountsHandler.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/startup/SeedStaffAccountsHandler.java",
       "symbol": "SeedStaffAccountsHandler#seedOne",
       "ac_ids": [
         "AC-S1-F02-006-04"
@@ -15894,19 +15894,18 @@
     },
     {
       "id": "CODE-S1-F02-020",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/auth/SessionGuard.java",
-      "symbol": "SessionGuard#SessionGuard",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/session/ManageSessionHandler.java",
+      "symbol": "ManageSessionHandler#ManageSessionHandler",
       "ac_ids": [
         "AC-S1-F02-003-01",
-        "AC-S1-F02-003-02",
         "AC-S1-F02-003-09"
       ],
       "br_ids": []
     },
     {
       "id": "CODE-S1-F02-021",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/auth/SessionGuard.java",
-      "symbol": "SessionGuard#authenticate",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/session/ManageSessionHandler.java",
+      "symbol": "ManageSessionHandler#authenticate",
       "ac_ids": [
         "AC-S1-F02-003-11"
       ],
@@ -15914,8 +15913,8 @@
     },
     {
       "id": "CODE-S1-F02-022",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/auth/command/SignInHandler.java",
-      "symbol": "SignInHandler#SignedIn",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/session/ManageSessionHandler.java",
+      "symbol": "ManageSessionHandler#ManageSessionHandler",
       "ac_ids": [
         "AC-S1-F02-011-01",
         "AC-S1-F02-011-02",
@@ -15927,8 +15926,8 @@
     },
     {
       "id": "CODE-S1-F02-023",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/auth/command/SignInHandler.java",
-      "symbol": "SignInHandler#signIn",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/session/ManageSessionHandler.java",
+      "symbol": "ManageSessionHandler#signIn",
       "ac_ids": [
         "AC-S1-F02-011-08"
       ],
@@ -15936,8 +15935,8 @@
     },
     {
       "id": "CODE-S1-F02-024",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/auth/command/SignInHandler.java",
-      "symbol": "SignInHandler#open",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/session/ManageSessionHandler.java",
+      "symbol": "ManageSessionHandler#open",
       "ac_ids": [
         "AC-S1-F02-011-03",
         "AC-S1-F02-011-09"
@@ -16095,8 +16094,8 @@
     },
     {
       "id": "CODE-S1-F02-040",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/IdentityStatements.java",
-      "symbol": "IdentityStatements#IdentityStatements",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/adapter/AccountWriteRepositoryAdapter.java",
+      "symbol": "AccountWriteRepositoryAdapter#AccountWriteRepositoryAdapter",
       "ac_ids": [
         "AC-S1-F02-011-04",
         "AC-S1-F02-011-05"
@@ -16105,19 +16104,18 @@
     },
     {
       "id": "CODE-S1-F02-041",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/IdentityStatements.java",
-      "symbol": "IdentityStatements#IdentityStatements",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/adapter/SessionWriteRepositoryAdapter.java",
+      "symbol": "SessionWriteRepositoryAdapter#SessionWriteRepositoryAdapter",
       "ac_ids": [
         "AC-S1-F02-003-01",
-        "AC-S1-F02-003-02",
         "AC-S1-F02-003-09"
       ],
       "br_ids": []
     },
     {
       "id": "CODE-S1-F02-042",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/IdentityStatements.java",
-      "symbol": "IdentityStatements#touchSession",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/adapter/SessionWriteRepositoryAdapter.java",
+      "symbol": "SessionWriteRepositoryAdapter#touchSession",
       "ac_ids": [
         "AC-S1-F02-003-03",
         "AC-S1-F02-003-06",
@@ -16127,8 +16125,8 @@
     },
     {
       "id": "CODE-S1-F02-043",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/IdentityStatements.java",
-      "symbol": "IdentityStatements#recordFailedSignIn",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/adapter/AccountWriteRepositoryAdapter.java",
+      "symbol": "AccountWriteRepositoryAdapter#recordFailedSignIn",
       "ac_ids": [
         "AC-S1-F02-011-05"
       ],
@@ -16164,7 +16162,7 @@
     },
     {
       "id": "CODE-S1-F02-047",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/write/UserAccountJpaRepository.java",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/jpa/UserAccountJpaRepository.java",
       "symbol": "UserAccountJpaRepository#findByLoginEmail",
       "ac_ids": [
         "AC-S1-F02-010-02"
@@ -16303,8 +16301,8 @@
     },
     {
       "id": "CODE-S1-F02-062",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/api/AdminAccountController.java",
-      "symbol": "AdminAccountController#resetPassword",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/api/AccountController.java",
+      "symbol": "AccountController#resetPassword",
       "ac_ids": [
         "AC-S1-F02-012-04",
         "AC-S1-F02-012-05"
@@ -16367,7 +16365,7 @@
     {
       "id": "CODE-S1-F02-068",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/api/request/ChangePasswordRequest.java",
-      "symbol": "ChangePasswordRequest#currentPassword",
+      "symbol": "ChangePasswordRequest#ChangePasswordRequest",
       "ac_ids": [
         "AC-S1-F02-012-01"
       ],
@@ -16403,7 +16401,7 @@
     {
       "id": "CODE-S1-F02-072",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/api/request/LoginRequest.java",
-      "symbol": "LoginRequest#email",
+      "symbol": "LoginRequest#LoginRequest",
       "ac_ids": [
         "AC-S1-F02-011-01"
       ],
@@ -16433,7 +16431,7 @@
     {
       "id": "CODE-S1-F02-075",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/api/request/RegisterRequest.java",
-      "symbol": "RegisterRequest#email",
+      "symbol": "RegisterRequest#RegisterRequest",
       "ac_ids": [
         "AC-S1-F02-010-04"
       ],
@@ -17349,8 +17347,8 @@
     },
     {
       "id": "CODE-S1-F03-001",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/account/command/AccountEmailCorrectionHandler.java",
-      "symbol": "AccountEmailCorrectionHandler#correctEmail",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/account/ManageAccountHandler.java",
+      "symbol": "ManageAccountHandler#correctEmail",
       "ac_ids": [
         "AC-S1-F03-002-06",
         "AC-S1-F03-002-07",
@@ -17363,8 +17361,8 @@
     },
     {
       "id": "CODE-S1-F03-002",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/account/command/AdministratorGuardHandler.java",
-      "symbol": "AdministratorGuardHandler#reactivate",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/account/ManageAccountHandler.java",
+      "symbol": "ManageAccountHandler#reactivate",
       "ac_ids": [
         "AC-S1-F03-004-03"
       ],
@@ -18095,6 +18093,35 @@
         "BR-AUTH-04",
         "BR-AUTH-49"
       ]
+    },
+    {
+      "id": "CODE-S1-F02-093",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/session/ReadSessionHandler.java",
+      "symbol": "ReadSessionHandler#ReadSessionHandler",
+      "ac_ids": [
+        "AC-S1-F02-003-02",
+        "AC-S1-F02-003-11"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-094",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/adapter/SessionReadRepositoryAdapter.java",
+      "symbol": "SessionReadRepositoryAdapter#SessionReadRepositoryAdapter",
+      "ac_ids": [
+        "AC-S1-F02-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F02-095",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/adapter/BootstrapWriteRepositoryAdapter.java",
+      "symbol": "BootstrapWriteRepositoryAdapter#BootstrapWriteRepositoryAdapter",
+      "ac_ids": [
+        "AC-S1-F02-001-02",
+        "AC-S1-F02-001-03"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -19962,8 +19989,8 @@
     },
     {
       "id": "TC-S1-F02-011-14",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/IdentityStatementsIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.IdentityStatementsIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/IdentityRepositoryAdaptersIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.IdentityRepositoryAdaptersIT",
       "method": "theFailureStatementBehavesExactlyLikeTheLockoutModel",
       "ac_ids": [
         "AC-S1-F02-011-04"
@@ -19972,8 +19999,8 @@
     },
     {
       "id": "TC-S1-F02-011-15",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/IdentityStatementsIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.IdentityStatementsIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/IdentityRepositoryAdaptersIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.IdentityRepositoryAdaptersIT",
       "method": "parallelFailuresLockOnceAnchoredAtTheFirstCrossing",
       "ac_ids": [
         "AC-S1-F02-011-05"
@@ -19982,8 +20009,8 @@
     },
     {
       "id": "TC-S1-F02-003-13",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/IdentityStatementsIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.IdentityStatementsIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/IdentityRepositoryAdaptersIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.IdentityRepositoryAdaptersIT",
       "method": "revokingAnAccountsSessionsRevokesOnlyLiveOnesAndTheirUnrotatedRefreshTokens",
       "ac_ids": [
         "AC-S1-F02-003-09"
@@ -19995,8 +20022,8 @@
     },
     {
       "id": "TC-S1-F02-012-09",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/IdentityStatementsIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.IdentityStatementsIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/IdentityRepositoryAdaptersIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.IdentityRepositoryAdaptersIT",
       "method": "revokingAllButOneSessionKeepsTheCurrentOne",
       "ac_ids": [
         "AC-S1-F02-012-01"
@@ -20005,8 +20032,8 @@
     },
     {
       "id": "TC-S1-F02-003-14",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/IdentityStatementsIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.IdentityStatementsIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/IdentityRepositoryAdaptersIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.IdentityRepositoryAdaptersIT",
       "method": "aRefreshTokenRotatesOnceAndItsReuseIsDetected",
       "ac_ids": [
         "AC-S1-F02-003-05"
@@ -20015,8 +20042,8 @@
     },
     {
       "id": "TC-S1-F02-003-15",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/IdentityStatementsIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.IdentityStatementsIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/IdentityRepositoryAdaptersIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.IdentityRepositoryAdaptersIT",
       "method": "aRefreshTokenOfARevokedSessionDoesNotRotate",
       "ac_ids": [
         "AC-S1-F02-003-05"
@@ -20025,8 +20052,8 @@
     },
     {
       "id": "TC-S1-F02-003-16",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/IdentityStatementsIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.IdentityStatementsIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/IdentityRepositoryAdaptersIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.IdentityRepositoryAdaptersIT",
       "method": "anOrdinaryRequestTouchesALiveSessionAndReturnsItsAccount",
       "ac_ids": [
         "AC-S1-F02-003-01"
@@ -20041,8 +20068,8 @@
     },
     {
       "id": "TC-S1-F02-003-17",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/IdentityStatementsIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.IdentityStatementsIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/IdentityRepositoryAdaptersIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.IdentityRepositoryAdaptersIT",
       "method": "aSessionIdleForThirtyMinutesIsExpiredToTheSecond",
       "ac_ids": [
         "AC-S1-F02-003-01"
@@ -20057,8 +20084,8 @@
     },
     {
       "id": "TC-S1-F02-003-18",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/IdentityStatementsIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.IdentityStatementsIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/IdentityRepositoryAdaptersIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.IdentityRepositoryAdaptersIT",
       "method": "aBackgroundRequestChecksWithoutExtendingTheSession",
       "ac_ids": [
         "AC-S1-F02-003-02"
@@ -20069,8 +20096,8 @@
     },
     {
       "id": "TC-S1-F02-003-19",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/IdentityStatementsIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.IdentityStatementsIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/IdentityRepositoryAdaptersIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.IdentityRepositoryAdaptersIT",
       "method": "aRevokedSessionAnInactiveAccountOrAnotherAccountsTokenIsRefused",
       "ac_ids": [
         "AC-S1-F02-003-09"

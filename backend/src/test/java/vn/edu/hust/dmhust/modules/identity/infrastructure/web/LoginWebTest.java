@@ -3,6 +3,7 @@ package vn.edu.hust.dmhust.modules.identity.infrastructure.web;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -28,23 +29,24 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionStatus;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import vn.edu.hust.dmhust.modules.identity.api.AuthController;
-import vn.edu.hust.dmhust.modules.identity.application.account.query.DescribeAccount;
+import vn.edu.hust.dmhust.modules.identity.application.account.ManageAccountHandler;
+import vn.edu.hust.dmhust.modules.identity.application.account.ReadAccountHandler;
 import vn.edu.hust.dmhust.modules.identity.application.audit.IdentityAuditEvents;
-import vn.edu.hust.dmhust.modules.identity.application.auth.SessionGuard;
-import vn.edu.hust.dmhust.modules.identity.application.auth.command.LogoutHandler;
-import vn.edu.hust.dmhust.modules.identity.application.auth.command.RefreshCredentialHandler;
-import vn.edu.hust.dmhust.modules.identity.application.auth.command.RegisterStudentHandler;
-import vn.edu.hust.dmhust.modules.identity.application.auth.command.SignInHandler;
 import vn.edu.hust.dmhust.modules.identity.application.port.read.AccountReadRepository;
-import vn.edu.hust.dmhust.modules.identity.application.port.read.RoleReadRepository;
+import vn.edu.hust.dmhust.modules.identity.application.port.read.SessionReadRepository;
+import vn.edu.hust.dmhust.modules.identity.application.session.ManageSessionHandler;
+import vn.edu.hust.dmhust.modules.identity.application.session.ReadSessionHandler;
 import vn.edu.hust.dmhust.modules.identity.domain.AccountRole;
 import vn.edu.hust.dmhust.modules.identity.domain.LockoutPolicy;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
+import vn.edu.hust.dmhust.modules.identity.domain.SignInAccount;
 import vn.edu.hust.dmhust.modules.identity.domain.UserAccount;
-import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.IdentityStatements;
+import vn.edu.hust.dmhust.modules.identity.domain.repository.write.AccountWriteRepository;
+import vn.edu.hust.dmhust.modules.identity.domain.repository.write.SessionWriteRepository;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.AuthCookies;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.IdentitySecurityConfig;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.PasswordHashingConfig;
@@ -57,9 +59,9 @@ import vn.edu.hust.dmhust.support.TestKeys;
 
 /**
  * {@code POST /api/auth/login} through the real security chain, controller and {@link
- * SignInHandler}, with the persistence mocked (contracts/identity-api.yaml operation {@code
+ * ManageSessionHandler}, with the persistence mocked (contracts/identity-api.yaml operation {@code
  * login}). The database side, the lock timing and the races are the {@code Login*IT} and {@code
- * SignInHandler*IT} tests.
+ * SignIn*IT} tests.
  */
 @WebMvcTest(
     controllers = AuthController.class,
@@ -73,8 +75,8 @@ import vn.edu.hust.dmhust.support.TestKeys;
   AuthCookies.class,
   SecurityContextIdentityQueries.class,
   IdentityAuditEvents.class,
-  SignInHandler.class,
-  DescribeAccount.class
+  ManageSessionHandler.class,
+  ReadAccountHandler.class
 })
 class LoginWebTest {
 
@@ -85,19 +87,19 @@ class LoginWebTest {
   @Autowired ObjectMapper json;
 
   @MockitoBean AccountReadRepository accounts;
-  @MockitoBean RoleReadRepository roles;
-  @MockitoBean IdentityStatements statements;
+  @MockitoBean AccountWriteRepository writeAccounts;
+  @MockitoBean SessionReadRepository readSessions;
+  @MockitoBean SessionWriteRepository writeSessions;
   @MockitoBean AuditRecorder audit;
   @MockitoBean PlatformTransactionManager transactions;
-  @MockitoBean SessionGuard sessions;
-  @MockitoBean LogoutHandler logout;
-  @MockitoBean RefreshCredentialHandler refreshCredential;
-  @MockitoBean RegisterStudentHandler registerStudent;
+  @MockitoBean ReadSessionHandler readSessionHandler;
+  @MockitoBean ManageAccountHandler manageAccounts;
 
   private UserAccount account;
 
   @BeforeEach
   void anActiveStudent() {
+    when(transactions.getTransaction(any())).thenReturn(mock(TransactionStatus.class));
     UUID id = UUID.randomUUID();
     account =
         UserAccount.newStudent(
@@ -105,13 +107,12 @@ class LoginWebTest {
     when(accounts.findByLoginEmail(anyString())).thenReturn(Optional.empty());
     when(accounts.findByLoginEmail(EMAIL)).thenReturn(Optional.of(account));
     when(accounts.findById(id)).thenReturn(Optional.of(account));
-    when(roles.findByAccountId(id))
+    when(accounts.findRolesByAccountId(id))
         .thenReturn(List.of(AccountRole.assign(id, RoleCode.STUDENT, Instant.now(), null)));
-    when(statements.lockForSignIn(id))
-        .thenReturn(
-            Optional.of(
-                new IdentityStatements.SignInAccount(true, null, 1, account.passwordHash())));
-    when(statements.recordFailedSignIn(any(), any())).thenReturn(new LockoutPolicy.State(1, null));
+    when(writeAccounts.lockForSignIn(id))
+        .thenReturn(Optional.of(new SignInAccount(true, null, 1, account.passwordHash())));
+    when(writeAccounts.recordFailedSignIn(any(), any()))
+        .thenReturn(new LockoutPolicy.State(1, null));
   }
 
   @Test
@@ -155,7 +156,7 @@ class LoginWebTest {
         .doesNotContain(value(refresh))
         .doesNotContain("argon2")
         .doesNotContain(PASSWORD);
-    verify(statements).openSession(any(), any(), any(), any());
+    verify(writeSessions).openSession(any(), any(), any(), any());
     verify(accounts).findByLoginEmail(EMAIL);
   }
 
@@ -179,7 +180,7 @@ class LoginWebTest {
         .isEqualTo(locked.getContentAsByteArray());
     assertThat(json.readTree(wrong.getContentAsString()).get("error").get("code").asText())
         .isEqualTo("AUTH_INVALID_CREDENTIALS");
-    verify(statements, never()).openSession(any(), any(), any(), any());
+    verify(writeSessions, never()).openSession(any(), any(), any(), any());
   }
 
   @Test
@@ -188,8 +189,8 @@ class LoginWebTest {
     when(accounts.findByLoginEmail(EMAIL)).thenReturn(Optional.of(lockedAccount()));
     mvc.perform(login(EMAIL, "not the passphrase")).andReturn();
     mvc.perform(login(EMAIL, PASSWORD)).andReturn();
-    verify(statements, never()).recordFailedSignIn(any(), any());
-    verify(statements, never()).lockForSignIn(any());
+    verify(writeAccounts, never()).recordFailedSignIn(any(), any());
+    verify(writeAccounts, never()).lockForSignIn(any());
   }
 
   @Test
@@ -197,11 +198,11 @@ class LoginWebTest {
   @Tag("BR-AUTH-03")
   @Tag("BR-AUTH-27")
   void aCorrectPasswordOnAnInactiveOrRoleLessAccountIsNotEligible() throws Exception {
-    for (IdentityStatements.SignInAccount state :
+    for (SignInAccount state :
         List.of(
-            new IdentityStatements.SignInAccount(false, null, 1, account.passwordHash()),
-            new IdentityStatements.SignInAccount(true, null, 0, account.passwordHash()))) {
-      when(statements.lockForSignIn(account.id())).thenReturn(Optional.of(state));
+            new SignInAccount(false, null, 1, account.passwordHash()),
+            new SignInAccount(true, null, 0, account.passwordHash()))) {
+      when(writeAccounts.lockForSignIn(account.id())).thenReturn(Optional.of(state));
       MockHttpServletResponse response =
           mvc.perform(login(EMAIL, PASSWORD)).andReturn().getResponse();
       assertThat(response.getStatus()).as(state.toString()).isEqualTo(403);
@@ -209,8 +210,8 @@ class LoginWebTest {
           .isEqualTo("ACCOUNT_NOT_ELIGIBLE");
       assertThat(response.getHeaders(HttpHeaders.SET_COOKIE)).isEmpty();
     }
-    verify(statements, never()).openSession(any(), any(), any(), any());
-    verify(statements, never()).recordSuccessfulSignIn(any());
+    verify(writeSessions, never()).openSession(any(), any(), any(), any());
+    verify(writeAccounts, never()).recordSuccessfulSignIn(any());
   }
 
   @Test
@@ -233,7 +234,7 @@ class LoginWebTest {
       assertThat(response.getStatus()).as(body).isEqualTo(400);
       assertThat(response.getContentAsString()).contains("\"code\":\"VALIDATION_FAILED\"");
     }
-    verify(statements, never()).recordFailedSignIn(any(), any());
+    verify(writeAccounts, never()).recordFailedSignIn(any(), any());
   }
 
   @Test

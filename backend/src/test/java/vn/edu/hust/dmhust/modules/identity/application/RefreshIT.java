@@ -22,8 +22,8 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.MockMvc;
-import vn.edu.hust.dmhust.modules.identity.application.auth.command.RefreshCredentialHandler;
-import vn.edu.hust.dmhust.modules.identity.application.auth.command.SignInHandler;
+import vn.edu.hust.dmhust.modules.identity.application.session.ManageSessionHandler;
+import vn.edu.hust.dmhust.modules.identity.application.session.SignedInResult;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.AuthCookies;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.DmsJwtCodec;
 import vn.edu.hust.dmhust.platform.error.DomainException;
@@ -38,14 +38,13 @@ class RefreshIT extends PostgresIT {
 
   @Autowired MockMvc mvc;
   @Autowired JdbcTemplate jdbc;
-  @Autowired SignInHandler signIn;
-  @Autowired RefreshCredentialHandler refreshCredential;
+  @Autowired ManageSessionHandler signIn;
   @Autowired DmsJwtCodec codec;
 
   @Test
   @Tag("AC-S1-F02-003-05")
   void aRotatedTokenPresentedAgainRevokesTheWholeSession() throws Exception {
-    SignInHandler.SignedIn session = newSession("refresh-reuse");
+    SignedInResult session = newSession("refresh-reuse");
 
     MockHttpServletResponse first = refresh(session.refreshToken(), null);
     assertThat(first.getStatus()).isEqualTo(204);
@@ -63,18 +62,18 @@ class RefreshIT extends PostgresIT {
   @Test
   @Tag("AC-S1-F02-003-05")
   void aRevokedIdleOrInactiveSessionIsRefusedAndNothingIsIssued() throws Exception {
-    SignInHandler.SignedIn revoked = newSession("refresh-revoked");
+    SignedInResult revoked = newSession("refresh-revoked");
     jdbc.update(
         "UPDATE dms_session SET revoked_at = now(), revocation_reason = 'LOGOUT' WHERE id = ?",
         revoked.sessionId());
-    SignInHandler.SignedIn idle = newSession("refresh-idle");
+    SignedInResult idle = newSession("refresh-idle");
     jdbc.update(
         "UPDATE dms_session SET last_activity_at = now() - interval '31 minutes' WHERE id = ?",
         idle.sessionId());
-    SignInHandler.SignedIn inactive = newSession("refresh-inactive");
+    SignedInResult inactive = newSession("refresh-inactive");
     new IdentityFixtures(jdbc).deactivate(inactive.accountId());
 
-    for (SignInHandler.SignedIn dead : List.of(revoked, idle, inactive)) {
+    for (SignedInResult dead : List.of(revoked, idle, inactive)) {
       MockHttpServletResponse response = refresh(dead.refreshToken(), null);
       assertThat(response.getStatus()).isEqualTo(401);
       assertThat(response.getContentAsString()).contains("\"code\":\"AUTH_REQUIRED\"");
@@ -97,7 +96,7 @@ class RefreshIT extends PostgresIT {
     ExecutorService pool = Executors.newFixedThreadPool(2);
     try {
       for (int run = 0; run < 20; run++) {
-        SignInHandler.SignedIn session = newSession("refresh-parallel");
+        SignedInResult session = newSession("refresh-parallel");
         CountDownLatch start = new CountDownLatch(1);
         List<Future<Boolean>> attempts = new ArrayList<>();
         for (int i = 0; i < 2; i++) {
@@ -105,7 +104,7 @@ class RefreshIT extends PostgresIT {
               pool.submit(() -> {
                 start.await();
                 try {
-                  refreshCredential.refresh(session.refreshToken());
+                  signIn.refresh(session.refreshToken());
                   return true;
                 } catch (DomainException e) {
                   return false;
@@ -137,7 +136,7 @@ class RefreshIT extends PostgresIT {
   @Tag("AC-S1-F02-003-02")
   @Tag("BR-AUTH-17")
   void aRefreshIsNotActivityEvenWithAValidAccessCookie() throws Exception {
-    SignInHandler.SignedIn session = newSession("refresh-activity");
+    SignedInResult session = newSession("refresh-activity");
     jdbc.update(
         "UPDATE dms_session SET last_activity_at = now() - interval '10 minutes' WHERE id = ?",
         session.sessionId());
@@ -151,7 +150,7 @@ class RefreshIT extends PostgresIT {
 
   // helpers ---------------------------------------------------------------------------------------
 
-  private SignInHandler.SignedIn newSession(String prefix) {
+  private SignedInResult newSession(String prefix) {
     String email = IdentityFixtures.email(prefix);
     new IdentityFixtures(jdbc).student(email, PASSWORD);
     return signIn.signIn(email, PASSWORD);

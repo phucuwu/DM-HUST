@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
-import vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.IdentityStatements;
+import vn.edu.hust.dmhust.modules.identity.domain.repository.write.SessionWriteRepository;
 import vn.edu.hust.dmhust.support.IdentityFixtures;
 import vn.edu.hust.dmhust.support.PostgresIT;
 
@@ -27,7 +27,7 @@ class RevocationVsTouchConcurrencyIT extends PostgresIT {
 
   private static final int RUNS = 100;
 
-  @Autowired IdentityStatements statements;
+  @Autowired SessionWriteRepository statements;
   @Autowired JdbcTemplate jdbc;
 
   @Test

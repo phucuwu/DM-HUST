@@ -2,7 +2,6 @@ package vn.edu.hust.dmhust.modules.identity.infrastructure.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -25,9 +24,10 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import vn.edu.hust.dmhust.modules.identity.api.MeController;
-import vn.edu.hust.dmhust.modules.identity.application.account.query.DescribeAccount;
-import vn.edu.hust.dmhust.modules.identity.application.auth.SessionGuard;
-import vn.edu.hust.dmhust.modules.identity.application.auth.command.ChangePasswordHandler;
+import vn.edu.hust.dmhust.modules.identity.application.account.ManageAccountHandler;
+import vn.edu.hust.dmhust.modules.identity.application.account.ReadAccountHandler;
+import vn.edu.hust.dmhust.modules.identity.application.session.ManageSessionHandler;
+import vn.edu.hust.dmhust.modules.identity.application.session.ReadSessionHandler;
 import vn.edu.hust.dmhust.modules.identity.contract.Classification;
 import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
 import vn.edu.hust.dmhust.modules.identity.contract.RoleCode;
@@ -65,10 +65,11 @@ class PreApprovalGateWebTest {
   @Autowired MockMvc mvc;
   @Autowired DmsJwtCodec codec;
 
-  @MockitoBean SessionGuard sessions;
+  @MockitoBean ManageSessionHandler manageSessions;
+  @MockitoBean ReadSessionHandler readSessions;
   @MockitoBean StudentAccessGate gate;
-  @MockitoBean DescribeAccount describe;
-  @MockitoBean ChangePasswordHandler changePassword;
+  @MockitoBean ReadAccountHandler readAccounts;
+  @MockitoBean ManageAccountHandler manageAccounts;
   @MockitoBean ReadStudentProfileHandler readProfile;
   @MockitoBean ManageStudentProfileHandler manageProfile;
   @MockitoBean ReadCorrectionRequestHandler readCorrectionRequests;
@@ -133,7 +134,7 @@ class PreApprovalGateWebTest {
   private Cookie signedIn(Classification classification, RoleCode role, ProfileGateState state) {
     UUID account = UUID.randomUUID();
     UUID session = UUID.randomUUID();
-    when(sessions.authenticate(any(), any(), anyBoolean()))
+    when(manageSessions.authenticate(any(), any()))
         .thenReturn(
             Optional.of(new CurrentAccount(account, session, classification, Set.of(role), false)));
     when(gate.stateFor(any())).thenReturn(state);

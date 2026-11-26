@@ -19,12 +19,13 @@ import vn.edu.hust.dmhust.modules.identity.api.request.LoginRequest;
 import vn.edu.hust.dmhust.modules.identity.api.request.RegisterRequest;
 import vn.edu.hust.dmhust.modules.identity.api.response.AccountSummaryResponse;
 import vn.edu.hust.dmhust.modules.identity.api.response.MeResponse;
-import vn.edu.hust.dmhust.modules.identity.application.account.query.DescribeAccount;
-import vn.edu.hust.dmhust.modules.identity.application.auth.command.LogoutHandler;
-import vn.edu.hust.dmhust.modules.identity.application.auth.command.RefreshCredentialHandler;
-import vn.edu.hust.dmhust.modules.identity.application.auth.command.RegisterStudentHandler;
-import vn.edu.hust.dmhust.modules.identity.application.auth.command.SignInHandler;
+import vn.edu.hust.dmhust.modules.identity.application.account.AccountRegistrationResult;
+import vn.edu.hust.dmhust.modules.identity.application.account.ManageAccountHandler;
+import vn.edu.hust.dmhust.modules.identity.application.account.ReadAccountHandler;
 import vn.edu.hust.dmhust.modules.identity.application.error.IdentityErrorCode;
+import vn.edu.hust.dmhust.modules.identity.application.session.ManageSessionHandler;
+import vn.edu.hust.dmhust.modules.identity.application.session.RefreshedResult;
+import vn.edu.hust.dmhust.modules.identity.application.session.SignedInResult;
 import vn.edu.hust.dmhust.modules.identity.contract.IdentityQueries;
 import vn.edu.hust.dmhust.platform.web.ApiResponse;
 
@@ -34,31 +35,25 @@ import vn.edu.hust.dmhust.platform.web.ApiResponse;
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
 public class AuthController {
 
-  private final RegisterStudentHandler registerStudent;
+  private final ManageAccountHandler manageAccounts;
+  private final ReadAccountHandler readAccounts;
   private final RegistrationThrottle registrationLimit;
-  private final SignInHandler signIn;
-  private final DescribeAccount describe;
+  private final ManageSessionHandler sessions;
   private final AuthCookieDelivery cookieDelivery;
-  private final LogoutHandler logout;
-  private final RefreshCredentialHandler refresh;
   private final IdentityQueries identity;
 
   public AuthController(
-      RegisterStudentHandler registerStudent,
+      ManageAccountHandler manageAccounts,
+      ReadAccountHandler readAccounts,
       RegistrationThrottle registrationLimit,
-      SignInHandler signIn,
-      DescribeAccount describe,
+      ManageSessionHandler sessions,
       AuthCookieDelivery cookieDelivery,
-      LogoutHandler logout,
-      RefreshCredentialHandler refresh,
       IdentityQueries identity) {
-    this.registerStudent = registerStudent;
+    this.manageAccounts = manageAccounts;
+    this.readAccounts = readAccounts;
     this.registrationLimit = registrationLimit;
-    this.signIn = signIn;
-    this.describe = describe;
+    this.sessions = sessions;
     this.cookieDelivery = cookieDelivery;
-    this.logout = logout;
-    this.refresh = refresh;
     this.identity = identity;
   }
 
@@ -84,8 +79,8 @@ public class AuthController {
   public ResponseEntity<ApiResponse<AccountSummaryResponse>> register(
       @RequestBody RegisterRequest request, HttpServletRequest http) {
     registrationLimit.acquire(http);
-    RegisterStudentHandler.Registered registered =
-        registerStudent.register(request.email(), request.password());
+    AccountRegistrationResult registered =
+        manageAccounts.register(request.email(), request.password());
     return ResponseEntity.status(HttpStatus.CREATED)
         .body(ApiResponse.ok(AccountSummaryResponse.of(registered)));
   }
@@ -111,13 +106,13 @@ public class AuthController {
   @PostMapping("/login")
   // TRACE: US-S1-F02-011 AC-S1-F02-011-01 AC-S1-F02-011-02 AC-S1-F02-011-03 AC-S1-F02-011-08
   public ResponseEntity<ApiResponse<MeResponse>> login(@RequestBody LoginRequest request) {
-    SignInHandler.SignedIn signedIn = signIn.signIn(request.email(), request.password());
+    SignedInResult signedIn = sessions.signIn(request.email(), request.password());
     AuthCookieDelivery.CookiePair issued =
         cookieDelivery.issue(signedIn.accountId(), signedIn.sessionId(), signedIn.refreshToken());
     return ResponseEntity.ok()
         .header(HttpHeaders.SET_COOKIE, issued.accessHeader())
         .header(HttpHeaders.SET_COOKIE, issued.refreshHeader())
-        .body(ApiResponse.ok(MeResponse.of(describe.describe(signedIn.accountId()))));
+        .body(ApiResponse.ok(MeResponse.of(readAccounts.describe(signedIn.accountId()))));
   }
 
   /** Operation {@code getCsrfToken}: sets the readable {@code XSRF-TOKEN} cookie (SD-05). */
@@ -147,7 +142,7 @@ public class AuthController {
   @PostMapping("/logout")
   public ResponseEntity<Void> logout() {
     var account = identity.current().orElseThrow(IdentityErrorCode.AUTH_REQUIRED::toException);
-    logout.logout(account.sessionId());
+    sessions.logout(account.sessionId());
     AuthCookieDelivery.CookiePair expired = cookieDelivery.expire();
     return ResponseEntity.noContent()
         .header(HttpHeaders.SET_COOKIE, expired.accessHeader())
@@ -171,7 +166,7 @@ public class AuthController {
   public ResponseEntity<Void> refresh(
       @CookieValue(name = AuthCookieDelivery.REFRESH_COOKIE, required = false)
           String refreshToken) {
-    RefreshCredentialHandler.Refreshed refreshed = refresh.refresh(refreshToken);
+    RefreshedResult refreshed = sessions.refresh(refreshToken);
     AuthCookieDelivery.CookiePair issued =
         cookieDelivery.issue(
             refreshed.accountId(), refreshed.sessionId(), refreshed.refreshToken());

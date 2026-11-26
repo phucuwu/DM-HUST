@@ -4,7 +4,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
-import vn.edu.hust.dmhust.modules.identity.application.bootstrap.command.BootstrapAdministratorHandler;
+import vn.edu.hust.dmhust.modules.identity.application.startup.BootstrapAdministratorHandler;
 
 /**
  * Runs the administrator bootstrap once per start-up, from the start-up environment only
