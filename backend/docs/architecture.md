@@ -15,13 +15,15 @@ The backend is one Spring Boot modular monolith with PostgreSQL and Liquibase. T
 | `api` | HTTP controllers and request/response DTOs |
 | `api/port` | Narrow HTTP-facing interfaces, where needed, implemented by infrastructure adapters |
 | `contract` | Published Java interfaces and types used by other modules |
-| `application/<feature>/command` | State-changing use-case handlers and transaction boundaries |
-| `application/<feature>/query` | Read use-case handlers |
+| `application/<resource>` | Command and query handlers, with their result records |
 | `domain` | Business rules, values and policies |
-| `application/port/read` | Read-only query ports and projections |
-| `domain/repository/write` | Domain-state persistence and invariant checks |
-| `infrastructure/persistence` | JPA entities and persistence adapters |
-| `infrastructure` | Persistence adapters, SQL/JPA repositories, security and configuration |
+| `application/port/read` | Read repositories and their row records |
+| `domain/repository/write` | Write repositories for state changes and invariant checks |
+| `infrastructure/persistence` | Constraint translators and persistence support |
+| `infrastructure/persistence/adapter` | Implementations of read and write repositories |
+| `infrastructure/persistence/entity` | JPA entities |
+| `infrastructure/persistence/jpa` | Spring Data repository interfaces |
+| `infrastructure` | Module infrastructure, including security and configuration |
 
 Controllers inject command/query handlers directly. There is no command bus. Application handlers depend on repository contracts rather than infrastructure implementations. Read and write interfaces share the existing datasource and transaction manager. A module only introduces packages for responsibilities it implements; accommodation has no HTTP endpoints.
 
@@ -29,7 +31,29 @@ Identity controllers use `api.port` interfaces for credential cookie delivery an
 
 A module may depend on identity only through `identity.contract`; the same rule applies to every module's `contract` package. Platform code must not depend on business modules. Platform retains technical packages for shared security, audit, pagination, persistence support and time. Application/domain errors use the framework-free `platform.error.DomainException` contract. `platform.web.GlobalExceptionHandler` chooses HTTP statuses and serializes the shared error envelope. Return DTOs, never JPA entities.
 
-ArchUnit checks platform isolation, domain dependencies, cross-module imports, and module cycles. Application code cannot depend on HTTP, JDBC, JPA or infrastructure implementations. The canonical layout keeps domains framework-free and places JPA mappings in `infrastructure.persistence`. Domain types and repository contracts expose no infrastructure types. Identity read-only ports live in `application.port.read`. Behavioral and PostgreSQL concurrency tests verify the implemented workflows.
+ArchUnit checks platform isolation, domain dependencies, cross-module imports, and module cycles. Application code cannot depend on HTTP, JDBC, JPA or infrastructure implementations. The canonical layout keeps domains framework-free and places JPA mappings in `infrastructure.persistence.entity`. Domain types and repository contracts expose no infrastructure types. Behavioral and PostgreSQL concurrency tests verify the implemented workflows.
+
+## Per-resource layout
+
+Use the resource name to find its controllers, handlers and repositories. A resource only needs files for the operations it supports.
+
+| Module | Resources |
+| --- | --- |
+| Identity | `Account`, `Session` |
+| Student | `Student` for staff directory and corrections, `StudentProfile`, `CorrectionRequest`, `Home` |
+| Housing | `Building`, `Room`, `RoomType` |
+| Occupancy | `Occupancy` for the dashboard and rent and capacity history |
+| Accommodation | `RoomAssignment` |
+
+Use one controller per resource and audience in `api`. REST controller names end in `Controller`. Use the `Me` prefix for controllers serving a student's own data under `/api/me/...`. Put request records in `api/request` and `*Response` records in `api/response`, one record per file.
+
+Use one `Manage<Resource>Handler` for commands and one `Read<Resource>Handler` for queries per resource. Put both directly in `application/<resource>` alongside any `*Result` records they return. Commands use `TransactionTemplate` and queries use `@Transactional(readOnly = true)`. Read handlers cannot depend on write repositories. Administrator bootstrap and staff seeding have their own handlers in `application/startup` and are exempt from resource handler naming.
+
+Put contracts that change state in `domain/repository/write` as `<Resource>WriteRepository`. Put read-only contracts in `application/port/read` as `<Resource>ReadRepository`, alongside the `*Row` records they return. Give each row and result record its own file. Ports for other responsibilities, such as password hashing and the interfaces in `api/port`, keep their own names.
+
+Give each repository interface a dedicated implementation in `infrastructure/persistence/adapter` named `<Interface>Adapter`. A prefix can identify an implementation such as `SyntheticOccupancyReadRepositoryAdapter`. An adapter implements read or write repositories exclusively. Name Spring Data interfaces `<Entity>JpaRepository` in `infrastructure/persistence/jpa`.
+
+The ArchUnit naming rules have temporary exceptions for student, housing, identity, occupancy and accommodation. Remove each module's exception once it adopts this layout.
 
 ## Persistence and concurrency
 
