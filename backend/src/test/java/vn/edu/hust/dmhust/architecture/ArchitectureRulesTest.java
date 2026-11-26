@@ -1,5 +1,7 @@
 package vn.edu.hust.dmhust.architecture;
 
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAnyPackage;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideOutsideOfPackage;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
@@ -359,9 +361,11 @@ class ArchitectureRulesTest {
         .that()
         .resideInAPackage(root + ".modules.*.infrastructure..")
         .should()
-        .dependOnClassesThat()
-        .resideInAnyPackage(root + ".modules.*.api..", root + ".platform.web..")
-        .as("business infrastructure never depends on module api or platform.web");
+        .dependOnClassesThat(
+            resideInAnyPackage(root + ".modules.*.api..", root + ".platform.web..")
+                .and(resideOutsideOfPackage(root + ".modules.identity.api.port..")))
+        .as(
+            "business infrastructure uses HTTP ports only, never controllers, DTOs or platform.web");
   }
 
   @Test

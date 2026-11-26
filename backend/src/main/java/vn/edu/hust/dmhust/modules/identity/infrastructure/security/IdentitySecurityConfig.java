@@ -9,10 +9,12 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.csrf.CsrfFilter;
 import tools.jackson.databind.ObjectMapper;
+import vn.edu.hust.dmhust.modules.identity.api.port.AuthCookieDelivery;
 import vn.edu.hust.dmhust.modules.identity.application.auth.SessionGuard;
 import vn.edu.hust.dmhust.modules.identity.contract.StudentAccessGate;
 import vn.edu.hust.dmhust.platform.security.PlatformSecurityContribution;
@@ -33,6 +35,7 @@ import vn.edu.hust.dmhust.platform.security.PlatformSecurityContribution;
  */
 // TRACE: US-S1-F02-003 AC-S1-F02-003-07 AC-S1-F02-003-08
 @Configuration(proxyBeanMethods = false)
+@Import(AuthCookies.class)
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
 public class IdentitySecurityConfig {
 
@@ -50,6 +53,11 @@ public class IdentitySecurityConfig {
       @Value("${DMS_JWT_PREVIOUS_SIGNING_KEY:}") String previousKey,
       Clock clock) {
     return new DmsJwtCodec(signingKey, previousKey, clock);
+  }
+
+  @Bean
+  AuthCookieDelivery authCookieDelivery(DmsJwtCodec codec, AuthCookies cookies) {
+    return new CookieAuthDelivery(codec, cookies);
   }
 
   @Bean

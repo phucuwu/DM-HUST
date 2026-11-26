@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import vn.edu.hust.dmhust.modules.identity.api.port.AuthCookieDelivery;
+import vn.edu.hust.dmhust.modules.identity.api.port.RegistrationThrottle;
 import vn.edu.hust.dmhust.modules.identity.api.request.LoginRequest;
 import vn.edu.hust.dmhust.modules.identity.api.request.RegisterRequest;
 import vn.edu.hust.dmhust.modules.identity.api.response.AccountSummaryResponse;
@@ -24,37 +26,29 @@ import vn.edu.hust.dmhust.modules.identity.application.auth.command.RegisterStud
 import vn.edu.hust.dmhust.modules.identity.application.auth.command.SignInHandler;
 import vn.edu.hust.dmhust.modules.identity.application.error.IdentityErrorCode;
 import vn.edu.hust.dmhust.modules.identity.contract.IdentityQueries;
-import vn.edu.hust.dmhust.modules.identity.infrastructure.security.AuthCookies;
-import vn.edu.hust.dmhust.modules.identity.infrastructure.security.DmsJwtCodec;
-import vn.edu.hust.dmhust.modules.identity.infrastructure.security.RegistrationRateLimiter;
 import vn.edu.hust.dmhust.platform.web.ApiResponse;
 
-/**
- * The {@code auth} operations of contracts/identity-api.yaml. A web application only, like the
- * {@link DmsJwtCodec} it needs.
- */
+/** The {@code auth} operations of contracts/identity-api.yaml. */
 @RestController
 @RequestMapping("/api/auth")
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
 public class AuthController {
 
   private final RegisterStudentHandler registerStudent;
-  private final RegistrationRateLimiter registrationLimit;
+  private final RegistrationThrottle registrationLimit;
   private final SignInHandler signIn;
   private final DescribeAccount describe;
-  private final DmsJwtCodec codec;
-  private final AuthCookies cookies;
+  private final AuthCookieDelivery cookieDelivery;
   private final LogoutHandler logout;
   private final RefreshCredentialHandler refresh;
   private final IdentityQueries identity;
 
   public AuthController(
       RegisterStudentHandler registerStudent,
-      RegistrationRateLimiter registrationLimit,
+      RegistrationThrottle registrationLimit,
       SignInHandler signIn,
       DescribeAccount describe,
-      DmsJwtCodec codec,
-      AuthCookies cookies,
+      AuthCookieDelivery cookieDelivery,
       LogoutHandler logout,
       RefreshCredentialHandler refresh,
       IdentityQueries identity) {
@@ -62,8 +56,7 @@ public class AuthController {
     this.registrationLimit = registrationLimit;
     this.signIn = signIn;
     this.describe = describe;
-    this.codec = codec;
-    this.cookies = cookies;
+    this.cookieDelivery = cookieDelivery;
     this.logout = logout;
     this.refresh = refresh;
     this.identity = identity;
@@ -119,10 +112,11 @@ public class AuthController {
   // TRACE: US-S1-F02-011 AC-S1-F02-011-01 AC-S1-F02-011-02 AC-S1-F02-011-03 AC-S1-F02-011-08
   public ResponseEntity<ApiResponse<MeResponse>> login(@RequestBody LoginRequest request) {
     SignInHandler.SignedIn signedIn = signIn.signIn(request.email(), request.password());
-    String accessToken = codec.encode(signedIn.accountId(), signedIn.sessionId());
+    AuthCookieDelivery.CookiePair issued =
+        cookieDelivery.issue(signedIn.accountId(), signedIn.sessionId(), signedIn.refreshToken());
     return ResponseEntity.ok()
-        .header(HttpHeaders.SET_COOKIE, cookies.access(accessToken).toString())
-        .header(HttpHeaders.SET_COOKIE, cookies.refresh(signedIn.refreshToken()).toString())
+        .header(HttpHeaders.SET_COOKIE, issued.accessHeader())
+        .header(HttpHeaders.SET_COOKIE, issued.refreshHeader())
         .body(ApiResponse.ok(MeResponse.of(describe.describe(signedIn.accountId()))));
   }
 
@@ -154,9 +148,10 @@ public class AuthController {
   public ResponseEntity<Void> logout() {
     var account = identity.current().orElseThrow(IdentityErrorCode.AUTH_REQUIRED::toException);
     logout.logout(account.sessionId());
+    AuthCookieDelivery.CookiePair expired = cookieDelivery.expire();
     return ResponseEntity.noContent()
-        .header(HttpHeaders.SET_COOKIE, cookies.expiredAccess().toString())
-        .header(HttpHeaders.SET_COOKIE, cookies.expiredRefresh().toString())
+        .header(HttpHeaders.SET_COOKIE, expired.accessHeader())
+        .header(HttpHeaders.SET_COOKIE, expired.refreshHeader())
         .build();
   }
 
@@ -174,12 +169,15 @@ public class AuthController {
       description = "AUTH_REQUIRED")
   @PostMapping("/refresh")
   public ResponseEntity<Void> refresh(
-      @CookieValue(name = AuthCookies.REFRESH, required = false) String refreshToken) {
+      @CookieValue(name = AuthCookieDelivery.REFRESH_COOKIE, required = false)
+          String refreshToken) {
     RefreshCredentialHandler.Refreshed refreshed = refresh.refresh(refreshToken);
-    String accessToken = codec.encode(refreshed.accountId(), refreshed.sessionId());
+    AuthCookieDelivery.CookiePair issued =
+        cookieDelivery.issue(
+            refreshed.accountId(), refreshed.sessionId(), refreshed.refreshToken());
     return ResponseEntity.noContent()
-        .header(HttpHeaders.SET_COOKIE, cookies.access(accessToken).toString())
-        .header(HttpHeaders.SET_COOKIE, cookies.refresh(refreshed.refreshToken()).toString())
+        .header(HttpHeaders.SET_COOKIE, issued.accessHeader())
+        .header(HttpHeaders.SET_COOKIE, issued.refreshHeader())
         .build();
   }
 }

@@ -4,6 +4,7 @@ import java.time.Duration;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Component;
+import vn.edu.hust.dmhust.modules.identity.api.port.AuthCookieDelivery;
 
 /**
  * The two credential cookies of SD-05. JavaScript never reads either one ({@code HttpOnly}); the
@@ -24,7 +25,7 @@ import org.springframework.stereotype.Component;
 public class AuthCookies {
 
   public static final String ACCESS = "access_token";
-  public static final String REFRESH = "refresh_token";
+  public static final String REFRESH = AuthCookieDelivery.REFRESH_COOKIE;
   static final String ACCESS_PATH = "/api";
   static final String REFRESH_PATH = "/api/auth/refresh";
 
