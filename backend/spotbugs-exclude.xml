@@ -145,37 +145,7 @@
     <Bug pattern="EI_EXPOSE_REP2"/>
   </Match>
   <Match>
-    <Class name="vn.edu.hust.dmhust.modules.occupancy.application.dashboard.query.ReadDashboardHandler$Report"/>
-    <Field name="buildings"/>
-    <Bug pattern="EI_EXPOSE_REP"/>
-  </Match>
-  <Match>
-    <Class name="vn.edu.hust.dmhust.modules.occupancy.application.dashboard.query.ReadDashboardHandler$Report"/>
-    <Field name="buildings"/>
-    <Bug pattern="EI_EXPOSE_REP2"/>
-  </Match>
-  <Match>
-    <Class name="vn.edu.hust.dmhust.modules.occupancy.application.dashboard.query.ReadDashboardHandler$Report"/>
-    <Field name="rooms"/>
-    <Bug pattern="EI_EXPOSE_REP"/>
-  </Match>
-  <Match>
-    <Class name="vn.edu.hust.dmhust.modules.occupancy.application.dashboard.query.ReadDashboardHandler$Report"/>
-    <Field name="rooms"/>
-    <Bug pattern="EI_EXPOSE_REP2"/>
-  </Match>
-  <Match>
-    <Class name="vn.edu.hust.dmhust.modules.occupancy.application.history.query.ReadRoomHistoryHandler$History"/>
-    <Field name="entries"/>
-    <Bug pattern="EI_EXPOSE_REP"/>
-  </Match>
-  <Match>
-    <Class name="vn.edu.hust.dmhust.modules.occupancy.application.history.query.ReadRoomHistoryHandler$History"/>
-    <Field name="entries"/>
-    <Bug pattern="EI_EXPOSE_REP2"/>
-  </Match>
-  <Match>
-    <Class name="vn.edu.hust.dmhust.modules.occupancy.infrastructure.persistence.SyntheticOccupancySource"/>
+    <Class name="vn.edu.hust.dmhust.modules.occupancy.infrastructure.persistence.adapter.SyntheticOccupancyReadRepositoryAdapter"/>
     <Field name="jdbc"/>
     <Bug pattern="EI_EXPOSE_REP2"/>
   </Match>

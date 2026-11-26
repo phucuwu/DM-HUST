@@ -29,7 +29,7 @@ import org.springframework.web.bind.annotation.RestController;
 class ResourceNamingRulesTest {
 
   // Remove each module once it adopts the per-resource layout.
-  private static final List<String> TEMPORARY_EXCEPTIONS = List.of("occupancy", "accommodation");
+  private static final List<String> TEMPORARY_EXCEPTIONS = List.of("accommodation");
 
   @Test
   void productionFollowsResourceNaming() {

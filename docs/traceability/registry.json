@@ -17938,8 +17938,8 @@
     },
     {
       "id": "CODE-S1-F05-006",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/occupancy/application/dashboard/query/ReadDashboardHandler.java",
-      "symbol": "ReadDashboardHandler#read",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/occupancy/application/occupancy/ReadOccupancyHandler.java",
+      "symbol": "ReadOccupancyHandler#read",
       "ac_ids": [
         "AC-S1-F05-001-01"
       ],
@@ -17951,8 +17951,8 @@
     },
     {
       "id": "CODE-S1-F05-007",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/occupancy/application/dashboard/query/ReadDashboardHandler.java",
-      "symbol": "ReadDashboardHandler#read",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/occupancy/application/occupancy/ReadOccupancyHandler.java",
+      "symbol": "ReadOccupancyHandler#read",
       "ac_ids": [
         "AC-S1-F05-001-08"
       ],
@@ -17963,8 +17963,8 @@
     },
     {
       "id": "CODE-S1-F05-008",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/occupancy/application/dashboard/query/ReadDashboardHandler.java",
-      "symbol": "ReadDashboardHandler#read",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/occupancy/application/occupancy/ReadOccupancyHandler.java",
+      "symbol": "ReadOccupancyHandler#read",
       "ac_ids": [
         "AC-S1-F05-001-09"
       ],
@@ -17999,8 +17999,8 @@
     },
     {
       "id": "CODE-S1-F05-011",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/occupancy/infrastructure/persistence/SyntheticOccupancySource.java",
-      "symbol": "SyntheticOccupancySource#rooms",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/occupancy/infrastructure/persistence/adapter/SyntheticOccupancyReadRepositoryAdapter.java",
+      "symbol": "SyntheticOccupancyReadRepositoryAdapter#rooms",
       "ac_ids": [
         "AC-S1-F05-001-06"
       ],
@@ -18012,8 +18012,8 @@
     },
     {
       "id": "CODE-S1-F05-012",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/occupancy/infrastructure/persistence/SyntheticOccupancySource.java",
-      "symbol": "SyntheticOccupancySource#rooms",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/occupancy/infrastructure/persistence/adapter/SyntheticOccupancyReadRepositoryAdapter.java",
+      "symbol": "SyntheticOccupancyReadRepositoryAdapter#rooms",
       "ac_ids": [
         "AC-S1-F05-001-08"
       ],
@@ -18024,8 +18024,8 @@
     },
     {
       "id": "CODE-S1-F05-013",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/occupancy/infrastructure/persistence/SyntheticOccupancySource.java",
-      "symbol": "SyntheticOccupancySource#rooms",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/occupancy/infrastructure/persistence/adapter/SyntheticOccupancyReadRepositoryAdapter.java",
+      "symbol": "SyntheticOccupancyReadRepositoryAdapter#rooms",
       "ac_ids": [
         "AC-S1-F05-002-05"
       ],
@@ -18036,8 +18036,8 @@
     },
     {
       "id": "CODE-S1-F05-032",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/occupancy/application/history/query/ReadRoomHistoryHandler.java",
-      "symbol": "ReadRoomHistoryHandler#rents",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/occupancy/application/occupancy/ReadOccupancyHandler.java",
+      "symbol": "ReadOccupancyHandler#rents",
       "ac_ids": [
         "AC-S1-F05-002-02"
       ],
@@ -18048,8 +18048,8 @@
     },
     {
       "id": "CODE-S1-F05-033",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/occupancy/application/history/query/ReadRoomHistoryHandler.java",
-      "symbol": "ReadRoomHistoryHandler#capacities",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/occupancy/application/occupancy/ReadOccupancyHandler.java",
+      "symbol": "ReadOccupancyHandler#capacities",
       "ac_ids": [
         "AC-S1-F05-002-03"
       ],
@@ -22856,8 +22856,8 @@
     },
     {
       "id": "TC-S1-F05-001-001",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/occupancy/DashboardDenialIT.java",
-      "class_name": "vn.edu.hust.dmhust.occupancy.DashboardDenialIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/occupancy/api/DashboardDenialIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.occupancy.api.DashboardDenialIT",
       "method": "ungrantedRolesReceive403BeforeTheSourceIsRead",
       "ac_ids": [
         "AC-S1-F05-001-03"
@@ -22869,8 +22869,8 @@
     },
     {
       "id": "TC-S1-F05-001-002",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/occupancy/OccupancyBoundaryTest.java",
-      "class_name": "vn.edu.hust.dmhust.occupancy.OccupancyBoundaryTest",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/occupancy/domain/OccupancyBoundaryTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.occupancy.domain.OccupancyBoundaryTest",
       "method": "releasesAtLocalMidnightAndReplacementStartsAtThatInstant",
       "ac_ids": [
         "AC-S1-F05-001-05"
@@ -22882,8 +22882,8 @@
     },
     {
       "id": "TC-S1-F05-001-003",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/occupancy/OccupancyBoundaryTest.java",
-      "class_name": "vn.edu.hust.dmhust.occupancy.OccupancyBoundaryTest",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/occupancy/domain/OccupancyBoundaryTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.occupancy.domain.OccupancyBoundaryTest",
       "method": "recordedDepartureUsesItsEffectiveInstantAndOverstayContinuesUntilThen",
       "ac_ids": [
         "AC-S1-F05-001-05"
@@ -22894,8 +22894,8 @@
     },
     {
       "id": "TC-S1-F05-001-004",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/occupancy/OccupancyBoundaryTest.java",
-      "class_name": "vn.edu.hust.dmhust.occupancy.OccupancyBoundaryTest",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/occupancy/domain/OccupancyBoundaryTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.occupancy.domain.OccupancyBoundaryTest",
       "method": "unknownFactsPropagateOnlyToDependentMeasures",
       "ac_ids": [
         "AC-S1-F05-001-09"
@@ -22907,8 +22907,8 @@
     },
     {
       "id": "TC-S1-F05-001-005",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/occupancy/OccupancyHttpIT.java",
-      "class_name": "vn.edu.hust.dmhust.occupancy.OccupancyHttpIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/occupancy/api/OccupancyHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.occupancy.api.OccupancyHttpIT",
       "method": "signedInStaffUseOnlyTheirCurrentBuildingGrants",
       "ac_ids": [
         "AC-S1-F05-001-01",
@@ -22924,8 +22924,8 @@
     },
     {
       "id": "TC-S1-F05-001-006",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/occupancy/OccupancyMeasuresTest.java",
-      "class_name": "vn.edu.hust.dmhust.occupancy.OccupancyMeasuresTest",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/occupancy/domain/OccupancyMeasuresTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.occupancy.domain.OccupancyMeasuresTest",
       "method": "futureArrivalStartsReservingAtItsStart",
       "ac_ids": [
         "AC-S1-F05-001-02"
@@ -22936,8 +22936,8 @@
     },
     {
       "id": "TC-S1-F05-001-007",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/occupancy/OccupancyMeasuresTest.java",
-      "class_name": "vn.edu.hust.dmhust.occupancy.OccupancyMeasuresTest",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/occupancy/domain/OccupancyMeasuresTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.occupancy.domain.OccupancyMeasuresTest",
       "method": "emptyFullAndOverReservedRoomsRetainTheirDescriptiveCounts",
       "ac_ids": [
         "AC-S1-F05-001-04"
@@ -22951,8 +22951,8 @@
     },
     {
       "id": "TC-S1-F05-001-008",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/occupancy/OccupancyMeasuresTest.java",
-      "class_name": "vn.edu.hust.dmhust.occupancy.OccupancyMeasuresTest",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/occupancy/domain/OccupancyMeasuresTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.occupancy.domain.OccupancyMeasuresTest",
       "method": "inactiveAndMaintenancePreserveCountsAndPreventAllocation",
       "ac_ids": [
         "AC-S1-F05-001-07"
@@ -22969,8 +22969,8 @@
     },
     {
       "id": "TC-S1-F05-001-009",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/occupancy/OccupancyReconciliationIT.java",
-      "class_name": "vn.edu.hust.dmhust.occupancy.OccupancyReconciliationIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/occupancy/application/occupancy/OccupancyReconciliationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.occupancy.application.occupancy.OccupancyReconciliationIT",
       "method": "capacitySwitchChangesFreeCapacityWhileTheTwoResidentsContinue",
       "ac_ids": [
         "AC-S1-F05-001-06"
@@ -22986,8 +22986,8 @@
     },
     {
       "id": "TC-S1-F05-001-010",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/occupancy/OccupancyReconciliationIT.java",
-      "class_name": "vn.edu.hust.dmhust.occupancy.OccupancyReconciliationIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/occupancy/application/occupancy/OccupancyReconciliationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.occupancy.application.occupancy.OccupancyReconciliationIT",
       "method": "compareTwoReadsWithIndependentFixtureRecords",
       "ac_ids": [
         "AC-S1-F05-001-01",
@@ -23001,8 +23001,8 @@
     },
     {
       "id": "TC-S1-F05-002-001",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/occupancy/OccupancyReconciliationIT.java",
-      "class_name": "vn.edu.hust.dmhust.occupancy.OccupancyReconciliationIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/occupancy/application/occupancy/OccupancyReconciliationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.occupancy.application.occupancy.OccupancyReconciliationIT",
       "method": "postgresRestrictsAssignedBuildingsBeforeTotals",
       "ac_ids": [
         "AC-S1-F05-002-05"
@@ -23014,8 +23014,8 @@
     },
     {
       "id": "TC-S1-F05-001-011",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/occupancy/OccupancyReconciliationIT.java",
-      "class_name": "vn.edu.hust.dmhust.occupancy.OccupancyReconciliationIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/occupancy/application/occupancy/OccupancyReconciliationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.occupancy.application.occupancy.OccupancyReconciliationIT",
       "method": "fullEmptyFutureAndUnknownBuildingTotalsStayDistinct",
       "ac_ids": [
         "AC-S1-F05-001-08",
@@ -23028,8 +23028,8 @@
     },
     {
       "id": "TC-S1-F05-001-012",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/occupancy/OccupancySourceProfileTest.java",
-      "class_name": "vn.edu.hust.dmhust.occupancy.OccupancySourceProfileTest",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/occupancy/infrastructure/persistence/adapter/OccupancySourceProfileTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.occupancy.infrastructure.persistence.adapter.OccupancySourceProfileTest",
       "method": "fixtureRequiresDevProfileAndExplicitOptIn",
       "ac_ids": [
         "AC-S1-F05-001-09"
@@ -23041,8 +23041,8 @@
     },
     {
       "id": "TC-S1-F05-002-002",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/occupancy/StaffReadScopeIT.java",
-      "class_name": "vn.edu.hust.dmhust.occupancy.StaffReadScopeIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/occupancy/api/StaffReadScopeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.occupancy.api.StaffReadScopeIT",
       "method": "trustedRoleDeterminesScopeAndForeignBuildingContributesNoTotals",
       "ac_ids": [
         "AC-S1-F05-002-05"
@@ -23054,8 +23054,8 @@
     },
     {
       "id": "TC-S1-F05-002-003",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/occupancy/StaffReadScopeIT.java",
-      "class_name": "vn.edu.hust.dmhust.occupancy.StaffReadScopeIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/occupancy/api/StaffReadScopeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.occupancy.api.StaffReadScopeIT",
       "method": "anonymousHasNoReport",
       "ac_ids": [
         "AC-S1-F05-002-05"
@@ -23066,8 +23066,8 @@
     },
     {
       "id": "TC-S1-F05-001-013",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/occupancy/StaffReadScopeIT.java",
-      "class_name": "vn.edu.hust.dmhust.occupancy.StaffReadScopeIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/occupancy/api/StaffReadScopeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.occupancy.api.StaffReadScopeIT",
       "method": "productionWithoutAReaderReturnsUnavailable",
       "ac_ids": [
         "AC-S1-F05-001-09"
@@ -23079,8 +23079,8 @@
     },
     {
       "id": "TC-S1-F05-002-004",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/occupancy/OccupancyHttpIT.java",
-      "class_name": "vn.edu.hust.dmhust.occupancy.OccupancyHttpIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/occupancy/api/OccupancyHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.occupancy.api.OccupancyHttpIT",
       "method": "rentHistoryIncludesApplicableRatesAndPendingSchedulesOnlyWithinScope",
       "ac_ids": [
         "AC-S1-F05-002-02"
@@ -23092,8 +23092,8 @@
     },
     {
       "id": "TC-S1-F05-002-005",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/occupancy/OccupancyHttpIT.java",
-      "class_name": "vn.edu.hust.dmhust.occupancy.OccupancyHttpIT",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/occupancy/api/OccupancyHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.occupancy.api.OccupancyHttpIT",
       "method": "capacityHistoryReturnsAllAssociatedVersionsOnlyWithinScope",
       "ac_ids": [
         "AC-S1-F05-002-03"
@@ -23105,8 +23105,8 @@
     },
     {
       "id": "TC-S1-F05-002-006",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/occupancy/RoomHistoryAccessTest.java",
-      "class_name": "vn.edu.hust.dmhust.occupancy.RoomHistoryAccessTest",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/occupancy/application/occupancy/RoomHistoryAccessTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.occupancy.application.occupancy.RoomHistoryAccessTest",
       "method": "eachReadRequiresItsOwnOperationEvenWithoutADataSource",
       "ac_ids": [
         "AC-S1-F05-002-02",
