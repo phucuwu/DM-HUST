@@ -1,1 +1,2 @@
-org.springframework.boot.EnvironmentPostProcessor=vn.edu.hust.dmhust.platform.management.ManagementExposureEnvironmentPostProcessor
+org.springframework.boot.EnvironmentPostProcessor=vn.edu.hust.dmhust.platform.management.ManagementExposureEnvironmentPostProcessor,\
+vn.edu.hust.dmhust.platform.config.DatabaseUrlEnvironmentPostProcessor
