@@ -1,0 +1,67 @@
+name: Deploy to Heroku
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: heroku-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      APP_NAME: dm-hust
+      APP_URL: https://dm-hust-fef89ae08599.herokuapp.com
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Log in to Heroku registry
+        env:
+          HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$HEROKU_API_KEY"
+          printf '%s' "$HEROKU_API_KEY" | docker login registry.heroku.com --username _ --password-stdin
+      - name: Build and push image
+        run: |
+          set -euo pipefail
+          docker buildx build --platform linux/amd64 --provenance=false \
+            --output "type=image,name=registry.heroku.com/$APP_NAME/web,push=true,oci-mediatypes=false" .
+      - name: Release if this is still the tip of main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
+        run: |
+          set -euo pipefail
+          head_sha="$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq .commit.sha)"
+          if [[ "$head_sha" != "$GITHUB_SHA" ]]; then
+            echo "Skipping superseded commit $GITHUB_SHA (main is $head_sha)"
+            exit 0
+          fi
+          image_id="$(docker buildx imagetools inspect --raw "registry.heroku.com/$APP_NAME/web:latest" | jq -er '.config.digest')"
+          payload="$(jq -nc --arg image "$image_id" '{updates:[{type:"web",docker_image:$image}]}')"
+          curl --fail --silent --show-error --request PATCH \
+            -H "Authorization: Bearer $HEROKU_API_KEY" \
+            -H 'Accept: application/vnd.heroku+json; version=3.docker-releases' \
+            -H 'Content-Type: application/json' --data "$payload" \
+            "https://api.heroku.com/apps/$APP_NAME/formation" > /dev/null
+          for attempt in {1..36}; do
+            if curl --fail --silent --show-error --max-time 10 "$APP_URL/actuator/health/readiness" | jq -e '.status == "UP"' > /dev/null; then
+              exit 0
+            fi
+            sleep 10
+          done
+          echo 'Timed out waiting for Heroku readiness' >&2
+          exit 1
+      - name: Log out of registry
+        if: always()
+        run: docker logout registry.heroku.com

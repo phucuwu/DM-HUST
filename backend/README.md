@@ -43,6 +43,8 @@ Maven is provided by the wrapper (`./mvnw`); no separate installation is needed.
 
 The service reads its settings only from the environment or `backend/.env`. A missing or wrong secret stops startup with a message naming the variable, never its value.
 
+For Heroku Postgres, the application also accepts Heroku's `DATABASE_URL` and derives the JDBC connection and credentials at startup, requiring TLS. Explicit `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` settings take precedence, so leave them unset when using Heroku's managed URL. Set `DMS_JWT_SIGNING_KEY` and, for a fresh database, the `DMS_BOOTSTRAP_ADMIN_*` settings described in `.env.example`. Start one web dyno initially so Liquibase can initialize the database.
+
 ## Build and test
 
 ```sh
