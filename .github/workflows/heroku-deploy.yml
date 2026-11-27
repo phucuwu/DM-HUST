@@ -13,9 +13,27 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    if: github.ref == 'refs/heads/main'
+  check-main:
     runs-on: ubuntu-latest
+    outputs:
+      deploy: ${{ steps.main.outputs.deploy }}
+    steps:
+      - name: Check this commit is still the tip of main
+        id: main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head_sha="$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq .commit.sha)"
+          if [[ "$head_sha" == "$GITHUB_SHA" ]]; then
+            echo 'deploy=true' >> "$GITHUB_OUTPUT"
+          fi
+  deploy:
+    needs: check-main
+    if: github.ref == 'refs/heads/main' && needs.check-main.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: heroku
+      url: https://dm-hust-fef89ae08599.herokuapp.com
     timeout-minutes: 30
     env:
       APP_NAME: dm-hust
@@ -44,8 +62,8 @@ jobs:
           set -euo pipefail
           head_sha="$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq .commit.sha)"
           if [[ "$head_sha" != "$GITHUB_SHA" ]]; then
-            echo "Skipping superseded commit $GITHUB_SHA (main is $head_sha)"
-            exit 0
+            echo "Commit $GITHUB_SHA was superseded by $head_sha before release" >&2
+            exit 1
           fi
           image_id="$(docker buildx imagetools inspect --raw "registry.heroku.com/$APP_NAME/web:latest" | jq -er '.config.digest')"
           payload="$(jq -nc --arg image "$image_id" '{updates:[{type:"web",docker_image:$image}]}')"
