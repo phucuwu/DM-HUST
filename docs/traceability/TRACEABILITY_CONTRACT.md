@@ -58,7 +58,7 @@ docs/                             # already exists: DO NOT duplicate BA/ERD sour
 specs/<active-feature>/spec.md     # US/AC prose and exact IDs
 specs/<active-feature>/plan.md
 specs/<active-feature>/tasks.md    # task IDs must mention US/AC/BR
-tools/traceability/trace.py       # provided, stdlib Python
+tools/traceability/traceability/trace.py  # provided, stdlib Python
 src/main/java/...                 # code with TRACE marker where use cases live
 src/test/java/...                 # JUnit @Test + method-level @Tag
 src/main/resources/db/changelog/  # append-only migrations
@@ -86,30 +86,30 @@ Registry JSON fields and required formats are specified in `templates/traceabili
 
 ## 6. Verification commands
 
-From repository root, after copying `tooling/tools/traceability/` to `tools/traceability/`:
+From repository root:
 
 ```bash
 # Test the checker itself (no external Python dependencies)
-python3 -m unittest discover -s tools/traceability/tests -p 'test_*.py'
+python3 -m unittest discover -s tools/traceability/traceability/tests -p 'test_*.py'
 
 # Baseline audit before Spec Kit specs and human approval exist
-python3 tools/traceability/trace.py validate
+python3 tools/traceability/traceability/trace.py validate
 
 # After PO/BA/source-owner has reviewed the actual source snapshot
-python3 tools/traceability/trace.py lock --review-id 'approved PR / decision reference'
+python3 tools/traceability/traceability/trace.py lock --review-id 'approved PR / decision reference'
 
 # CI / pre-merge: block dangling links + unreviewed docs changes
-python3 tools/traceability/trace.py validate --strict
+python3 tools/traceability/traceability/trace.py validate --source-prefix backend/docs/ --strict
 
 # Actual Maven test execution (postponed until real code/tests exist)
 ./mvnw -B -ntp clean verify
-python3 tools/traceability/trace.py evidence --strict --reports target/surefire-reports target/failsafe-reports
+python3 tools/traceability/traceability/trace.py evidence --source-prefix backend/docs/ --strict --reports target/surefire-reports target/failsafe-reports
 
 # Reverse lookup by BR, AC, US, exact JUnit class#method or file
-python3 tools/traceability/trace.py impact --br BR-RM-03
-python3 tools/traceability/trace.py impact --ac AC-S1-F04-001-01
-python3 tools/traceability/trace.py impact --test 'vn.edu.hust.dmhust.modules.room.RoomServiceIT#duplicateRoomNumberRejected'
-python3 tools/traceability/trace.py impact --file src/main/java/path/to/RoomService.java
+python3 tools/traceability/traceability/trace.py impact --br BR-RM-03
+python3 tools/traceability/traceability/trace.py impact --ac AC-S1-F04-001-01
+python3 tools/traceability/traceability/trace.py impact --test 'vn.edu.hust.dmhust.modules.room.RoomServiceIT#duplicateRoomNumberRejected'
+python3 tools/traceability/traceability/trace.py impact --file src/main/java/path/to/RoomService.java
 ```
 
 Generated reports: `target/traceability/trace-evidence.json` and `target/traceability/trace-evidence.md`. Put these in CI artifacts; never make source changes in CI to appease a failed gate. The source lock is a change detector, not a human approval mechanism: an agent must not use `lock` to silently bless modified BA files.
