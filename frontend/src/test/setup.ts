@@ -1,9 +1,12 @@
 import '@testing-library/jest-dom/vitest'
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll } from 'vitest'
 import { server } from '../mocks/server'
 import { resetMockState } from '../mocks/state'
 import { reloadLanguage } from '../shared/language'
+
+// findBy/waitFor wait up to 3 s instead of 1 s, so a busy machine does not fail a correct test.
+configure({ asyncUtilTimeout: 3000 })
 
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
 

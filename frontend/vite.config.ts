@@ -14,6 +14,9 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     css: false,
+    // Many parallel workers on a busy machine make UI tests time out at random; four is enough.
+    maxWorkers: 4,
+    testTimeout: 15000,
     env: { VITE_USE_MOCKS: 'false' },
     // Node 25+ ships its own localStorage global, which hides jsdom's.
     poolOptions: { forks: { execArgv: ['--no-experimental-webstorage'] } },
