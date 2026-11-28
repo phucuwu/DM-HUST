@@ -12,11 +12,13 @@ Retain the existing **Accommodation Staff** role as the single accommodation rol
 | --- | --- |
 | Housing Manager | Buildings, rooms, room types, capacity versions, operational room status, room-type associations and effective-dated rent schedules under existing Room rules. |
 | Accommodation Staff | Student profile approval; application windows, eligibility and priority policies; application review, offers, allocation, check-in, transfers and checkout; Accommodation Staff building assignments. |
-| Finance Staff | Metering/billing responsibilities as refined in 2.06, payment confirmation and debt management. Meter-reading operator assignment remains open. |
+| Finance Staff | Under the approved 2.06 to 2.08 walkthrough, all Active Finance Staff manage meter readings, utility tariffs, billing, payment confirmation/corrections, debt reports/CSV and financial audit history across the dormitory. Each workflow permits direct action by one Finance member. |
 | System Administrator | DMS account creation/administration, role assignment, account status and administrator credential operations. This role alone grants no dormitory operational authority. |
 | Maintenance Staff | Existing maintenance duties; this decision does not transfer maintenance processes to another role. |
 
 Setting rent schedules remains with Housing Manager; calculating and collecting the resulting obligations remains with Finance Staff. Other roles may read operational information only through explicit grants and record scopes.
+
+On 29/11/2026, the BA user approved the consolidated walkthrough with the message **"approve"**. The [Sprint 2 approval record](Sprint_2_Business_Process_Specifications.md#approval-record) and each BSP's decision table record the resulting Finance grants, including financial audit access for any Active Finance Staff member. Accommodation history follows its source-process scope.
 
 ## Superseded responsibility assignments
 

@@ -2,9 +2,9 @@
 
 **Project:** Dormitory Management for HUST  
 **Group:** 6  
-**Version:** 0.1  
-**Status:** BA Draft  
-**Date:** 24/11/2026  
+**Version:** 0.2\
+**Status:** BA approved for implementation within the recorded scope\
+**Date:** 29/11/2026\
 **Sprint task:** WBS 2.05
 
 ## 1 Overview
@@ -17,16 +17,16 @@ Assign rooms to ranked, approved applicants within available capacity. Record ar
 
 | Actor | Responsibility |
 | --- | --- |
-| Student | View their own room assignment and cancellation outcome. Submit or withdraw their own pre-arrival cancellation request. Request a transfer or checkout through Accommodation Staff under the proposed flow. |
-| Accommodation Staff | Match and allocate rooms, review cancellation requests and record check-in, transfers and checkout within authorized building scope. Check a limited finance clearance result when closing a stay under the proposal in section 2.4. |
+| Student | View their own room assignment and cancellation outcome. Submit or withdraw their own pre-arrival cancellation request. Request a transfer or checkout through Accommodation Staff under the approved flow. |
+| Accommodation Staff | Match and allocate rooms, review cancellation requests and record check-in, transfers and checkout within authorized building scope. Check a limited finance clearance result when closing a stay under section 2.4. |
 | Housing Manager | Maintain rooms, room types, capacity and rent schedules under Room v0.4. |
 | Finance Staff | Maintain issued charges and confirmed payments and supply the authorized balance or clearance result through 2.06. |
 
-The draft applies the adopted Accommodation Staff role. Building-assignment authority belongs to the separate 2.03 process. The proposed transfer rule requires the acting Accommodation Staff member to be authorized for both rooms. [Role responsibilities](Sprint_2_Role_Responsibilities_Decision.md) · [Permission matrix](../access-control-matrix.md)
+This specification applies the adopted Accommodation Staff role. Building-assignment authority belongs to the separate 2.03 process. The approved transfer rule requires the acting Accommodation Staff member to be authorized for both rooms. [Role responsibilities](Sprint_2_Role_Responsibilities_Decision.md) · [Permission matrix](../access-control-matrix.md)
 
 ### 1.3 Sources and decision status
 
-The charter, Room v0.4 and prior BA decisions establish the state and capacity rules. Sections 5.1 and 5.2 retain the BA's confirmed allocation and cancellation choices. Remaining policies in section 5.3 are draft recommendations.
+The charter, Room v0.4 and prior BA decisions establish the state and capacity rules. Sections 5.1 and 5.2 retain the BA's confirmed allocation and cancellation choices. Section 5.3 consolidates the approved walkthrough decisions and their rationale.
 
 - [Sprint plan, WBS 2.05](../../DMS_3_Sprint_Agile_Plan%28Agile%20Sprint%20Plan%29.csv)
 - [Project charter, sections 6.3.1 to 6.3.3](../HUST_Dormitory_Management_Project_Charter_v0.4.md)
@@ -55,12 +55,12 @@ Use effective event time and retain the time the event was recorded. A date-only
 | Process ID | PR-S2-RES-01 |
 | Primary actor | Accommodation Staff |
 | Trigger | The 2.04 ranked queue is available and allocation is open. |
-| Basis | Charter section 6.3.2, 2.04 ranking handoff and BR-RM-01, 40, 52 and 56. Matching choices below are proposed under RES-Q05. |
+| Basis | Charter section 6.3.2, 2.04 ranking handoff and BR-RM-01, 40, 52 and 56. Matching follows the approved RES-Q05 decision. |
 
-Use the approved application, queue order, requested stay, preferences, scoped rooms, effective type and capacity, and applicable room-matching restrictions.
+Use the approved application, queue order, requested stay, preferences, scoped rooms, effective type and capacity. Intakes share eligible room capacity within the acting staff member's building scope. Sprint 2 applies no gender restriction.
 
-1. Use the order produced by 2.04. For the room being assigned, consider the first unallocated candidate in that order who qualifies for it. Apply the published allocation closing date. The proposed cutoff is the end of that date in Vietnam time.
-2. Check current eligibility, including STUDYING, and the candidate's ownership of the application. Review applicable room restrictions. Treat optional room preferences as guidance within suitable rooms under the draft proposal.
+1. Use the order produced by 2.04. For the room being assigned, consider the first unallocated candidate in that order who qualifies for it. Accommodation Staff configures an exact allocation closing date and time before intake publication. Show it to students and staff in Vietnam time. Reject allocation confirmation at or after that instant. Existing reservations support check-in during their own valid periods.
+2. Check current eligibility, including STUDYING, and the candidate's ownership of the application. Treat optional room preferences as guidance. Staff may allocate a suitable room outside those preferences. Explain this policy before students apply.
 3. Identify Available rooms with Active effective room types and enough capacity throughout the requested stay. Check each interval where reservations or the effective capacity version change.
 4. If a higher-ranked candidate does not qualify for the specific room, record the reason and leave their rank unchanged. An applicant with no suitable room remains in the ranked queue while it is open. A staff member's building scope limits which rooms they may act on.
 5. Review the intended room, stay dates and effective rent basis and pass the selection to PR-S2-RES-02.
@@ -90,23 +90,23 @@ If two staff members try to assign the last capacity unit, only the first valid 
 | Process ID | PR-S2-RES-03 |
 | Primary actor | Accommodation Staff |
 | Trigger | A student arrives or staff records an authorized room move. |
-| Basis | Charter section 6.3.3, Room v0.4 and WBS 2.05 atomic transfers. Transfer authorization and arrival exceptions are proposed under RES-Q02. |
+| Basis | Charter section 6.3.3, Room v0.4 and WBS 2.05 atomic transfers. Transfer authorization and arrival handling follow the approved RES-Q02 decision. |
 
 **Check-in**
 
 1. Verify that the student has an Allocated assignment effective for the arrival and that the room is Available. Use the existing approved student identity. A type that became Inactive after allocation does not by itself invalidate that reservation.
 2. Check whether a cancellation request is Pending. If so, leave both records unchanged until the student withdraws the request or staff reviews it. Rejection removes this block. Approval cancels the assignment.
 3. Record actual arrival and move the existing assignment to CheckedIn with its capacity reservation intact. Record a repeat of the same check-in as already completed. Refer a conflicting time or identity to correction.
-4. If the student arrives outside the valid reservation interval or the room is unavailable, refer the case to Accommodation Staff for a valid assignment before check-in. The draft proposes keeping a valid reservation while the room issue is resolved. Under the draft, a change away from STUDYING after allocation prompts scoped staff review and does not itself cancel the reservation or block check-in. Confirm this handling under RES-Q02.
+4. If the student arrives outside the valid reservation interval or the room is unavailable, refer the case to Accommodation Staff for a valid assignment before check-in. Keep a valid reservation while the room issue is resolved. A change away from STUDYING after allocation prompts scoped staff review. An otherwise valid reservation remains eligible for check-in during that review.
 
 **Transfer**
 
-1. Record the resident, proposed target room, actual move time and reason. The draft proposes that Accommodation Staff approves and records a move within their authorized scope. A transfer begins from a CheckedIn assignment.
+1. Record the resident, proposed target room, actual move time and reason. Accommodation Staff approves and records a move directly, with access to both source and destination rooms. A transfer begins from a CheckedIn assignment.
 2. Validate the target room and its Active effective type, capacity throughout the resulting stay and the student's other assignments. Preserve the planned end unless staff explicitly authorizes a valid revised end as part of the move.
 3. At the same effective instant, end the old assignment as CheckedOut with a transfer reason and open a linked CheckedIn assignment in the target room. Confirm both changes together so the resident has one effective room at the move time.
-4. Publish the linked move to billing and occupancy. A transfer is a continuation of residence for the draft clearance process. If any target check fails, keep the original assignment and reservation.
+4. Publish the linked move to billing and occupancy. A transfer is a continuation of residence for the clearance process. If any target check fails, keep the original assignment and reservation.
 
-For a late-recorded event, preserve the actual effective time and recorded time. Under the correction proposal, authorized staff records the reason and original/corrected values, checks the affected history for conflicts and hands issued charge differences to 2.06. If an overstay conflicts with a future reservation, flag the affected room for resolution before another allocation or arrival. The continuing student's known occupation remains visible.
+For a late-recorded event, preserve the actual effective time and recorded time. Scoped Accommodation Staff may correct events directly, recording the reason and original/corrected values, checking affected history for conflicts and handing issued charge differences to 2.06. If an overstay conflicts with a future reservation, flag the affected room for resolution before another allocation or arrival. The continuing student's known occupation remains visible.
 
 ### 2.4 Cancel before check-in or record checkout
 
@@ -115,7 +115,7 @@ For a late-recorded event, preserve the actual effective time and recorded time.
 | Process ID | PR-S2-RES-04 |
 | Primary actor | Student for the cancellation request. Accommodation Staff for disposition and departure. |
 | Trigger | A student asks to cancel an allocated room or a resident leaves. |
-| Basis | BA decisions in section 5.2, charter section 6.3.3 and WBS 2.05. Staff-initiated cancellation and financial clearance are proposals. |
+| Basis | BA decisions in section 5.2, charter section 6.3.3 and WBS 2.05. Staff-initiated cancellation and financial clearance follow RES-Q01 and RES-Q03. |
 
 **Student cancellation before check-in**
 
@@ -125,25 +125,28 @@ For a late-recorded event, preserve the actual effective time and recorded time.
 4. Approval cancels the assignment and releases capacity at the effective cancellation. Rejection leaves the assignment in place. The student may make a new reasoned request before check-in after rejection.
 5. Show the student the decision. Preserve the source application and assignment. Cancellation does not return the old application to the queue. Any new application must meet the open-window and eligibility rules in 2.04.
 
-**Staff-initiated cancellation or no-show, proposed under RES-Q01**
+**Staff-initiated cancellation or no-show**
 
 - When an Allocated stay with a date-only end passes its existing capacity cutoff without check-in, flag it for staff review. The cutoff releases its counted capacity and leaves the record available for review.
-- The proposal is to let scoped staff record cancellation for a documented no-show or unusable assignment, with a reason and the recorded and effective times. Resolve any Pending student request through its existing review first. A room becoming unavailable alone does not cancel an assignment.
+- Scoped staff may record cancellation for a documented no-show or unusable assignment, with a reason and the recorded and effective times. Resolve any Pending student request through its existing review first. A room becoming unavailable alone does not cancel an assignment.
+- Before the reservation cutoff, permit late check-in when the assignment and room are valid. After the cutoff, require a valid assignment before check-in. Open-ended reservations have no automatic no-show cutoff.
+- Sprint 2 charges no separate no-show fee. A reservation without check-in contributes zero billable nights to 2.06.
 - A checked-in resident uses checkout. A past planned end alone cannot cancel or end their stay.
 
-**Checkout and financial clearance, proposed under RES-Q03**
+**Checkout and financial clearance**
 
-1. For a resident who requests checkout or reaches the planned end, verify the actual departure. An early departure is handled by scoped Accommodation Staff, with the reason and actual date/time recorded under the draft policy.
+1. For a resident who requests checkout or reaches the planned end, verify the actual departure. Scoped Accommodation Staff records a verified early departure directly with its reason and actual date/time.
 2. Record actual departure as CheckedOut at its effective time. Release the occupancy and capacity counts from that instant. Preserve outstanding balances and charge history for Finance Staff.
 3. Keep administrative clearance separate from the departure record. Request the 2.06 result for the student's positive posted outstanding balances, including amounts still within their due period, and whether applicable final charges have been resolved. Show authorized Accommodation Staff only the information needed to complete clearance.
-4. Under the proposal, finalize administrative clearance only when the finance result is complete and no positive balance remains. Pending payment claims do not reduce that balance. Keep clearance pending when debt or incomplete final charges prevent it. Recheck when Finance records a change.
-5. Preserve both the departure and clearance records and their timestamps. Transfer effective residency facts to billing. A checkout event is never evidence of payment.
+4. Finalize administrative clearance only when the finance result is complete and no positive posted balance remains across all the student's dormitory invoices. Pending payment claims do not reduce that balance. Keep clearance pending when debt or incomplete final charges prevent it. Recheck when Finance records a change.
+5. A final partial month may await regular month-end billing under 2.06. Keep clearance pending until final charges are reconciled. Credit on another invoice does not offset positive debt, and pending payment claims leave posted debt outstanding.
+6. Preserve both the departure and clearance records and their timestamps. Transfer effective residency facts to billing. A checkout event is never evidence of payment.
 
-WBS 2.05 requires debt to block checkout. The charter records departure and handles remaining obligations separately. RES-Q03 records the proposed interpretation and the debt scope to review.
+WBS 2.05 requires debt to block checkout. The charter records departure and handles remaining obligations separately. RES-Q03 resolves the conflict by recording verified departure immediately and holding administrative financial clearance for all positive posted debt and unresolved final charges.
 
 ## 3 Business rules
 
-Existing rule IDs retain their source ownership. Proposed rules in this draft carry no registered requirement IDs.
+Existing rule IDs retain their source ownership. The approved local decisions in section 5 require derived implementation specifications and traceability.
 
 | Basis | Rule |
 | --- | --- |
@@ -152,18 +155,18 @@ Existing rule IDs retain their source ownership. Proposed rules in this draft ca
 | Source: BQ-11 and Q-06 / DEC-18 | Prevent overlapping assignments for the same student. One reservation consumes one bed-capacity unit. Room capacity provides the count without individually inventoried beds. |
 | Source: WBS 2.05 | A transfer must either record both linked room changes or leave the prior assignment intact. |
 | BA decisions: sections 5.1 and 5.2 | Assign the room immediately. A Pending pre-arrival cancellation request preserves the reservation and blocks check-in. |
-| Proposal: RES-Q03 | Record verified physical departure and evaluate administrative financial clearance separately. |
+| BA decision: RES-Q03 | Record verified physical departure and evaluate administrative financial clearance separately. |
 
 ## 4 Cross-process handoffs
 
 | Counterpart | Information exchanged |
 | --- | --- |
 | [2.04 Applications](HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md) | Ranked candidates, application revision and approval, preferences, dates and allocation cutoff. Allocation locks the application and removes it from the unallocated queue. |
-| [2.06 Billing and debt](HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md) | Room and effective assignment events, including corrections and linked transfers. Finance returns the balance basis and final-charge readiness needed for the proposed clearance. |
+| [2.06 Billing and debt](HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md) | Room and effective assignment events, including corrections and linked transfers. Finance returns the balance basis and final-charge readiness needed for clearance. |
 | [Occupancy](../../../../specs/005-occupancy-read-access/spec.md) | Recorded effective reservation and arrival/departure facts. Keep unavailable data distinct from zero. |
-| [2.08 Notifications and debt reports](HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md) | Recorded allocation, cancellation, transfer and departure outcomes for the approved recipient policy and audit trail. |
+| [2.08 Notifications and debt reports](HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md) | Recorded allocation, cancellation and transfer outcomes for 2.08 notices, plus residency events for the source audit trail. |
 
-## 5 BA decisions and proposals to review
+## 5 BA decisions and approval
 
 ### 5.1 Immediate room allocation
 
@@ -173,19 +176,21 @@ On 24/11/2026 the BA confirmed that staff assignment gives the student the room 
 
 The BA confirmed staff review, a mandatory student reason, an optional staff reason, withdrawal while Pending, resubmission after rejection and one Pending request per assignment. The request blocks check-in until withdrawn or decided. Approval cancels the allocation. After check-in, requests to leave use checkout.
 
-### 5.3 Proposals and source conflicts
+### 5.3 Approved walkthrough decisions
 
-| ID | Draft recommendation for BA review |
+The BA user approved the consolidated walkthrough decisions on 29/11/2026 with the message **"approve"** in this conversation. This section records that human approval and the agreed scope and deferrals.
+
+| ID | Approved decision and rationale |
 | --- | --- |
-| RES-Q01 | Flag no-shows after the applicable reservation cutoff. Allow reasoned staff cancellation for documented no-shows or unusable assignments. Review valid student requests while the assignment remains Allocated and record the decision. Confirm decision criteria, late-arrival exceptions and any no-show charges with 2.06. |
-| RES-Q02 | Use actual arrival, move and departure times, retain recorded times and reasoned corrections, and require both room scopes for transfer. Confirm early departure approval, treatment of post-allocation enrollment changes, and authorizations for exceptions and corrections. |
-| RES-Q03 | Let verified departure release occupancy and capacity. Hold administrative clearance on any positive posted outstanding balance or unresolved final charges. Confirm the interpretation of the WBS debt block, scope of debt and any approved exception. |
-| RES-Q04 | Interpret WBS unique bed allocation as a unique capacity reservation under existing Q-06 / DEC-18. Review literal numbered-bed tracking only as a change to that decision. |
-| RES-Q05 | Match by the existing queue order per suitable room, keep skip reasons, treat preferences as optional, and close allocation at the end of the published date in Vietnam time. Confirm room-specific restrictions and permitted intake/room scope. |
+| RES-Q01 | Review no-shows at the existing reservation cutoff. Scoped staff may cancel documented no-shows or unusable assignments with a reason after resolving pending student requests. Valid late arrivals can check in within the reservation interval. Require a valid assignment after expiry. Open-ended reservations have no automatic cutoff. No separate no-show fee applies. This retains existing capacity boundaries. |
+| RES-Q02 | Scoped Accommodation Staff directly records verified early departures and reasoned event corrections. Transfers require both room scopes. Retain actual and recorded times and check history conflicts. Post-allocation enrollment changes prompt review while otherwise valid check-in remains available. This supplies timely residency facts to occupancy and billing. |
+| RES-Q03 | Record actual departure and release capacity immediately. Hold financial clearance for all the student's positive posted dormitory balances, including amounts within their due period, and unresolved final charges. Await regular month-end final billing where needed. Pending claims and credits on other invoices do not clear debt. |
+| RES-Q04 | Reserve one room-capacity unit per allocation under Q-06 / DEC-18. Sprint 2 uses room-level reservations. |
+| RES-Q05 | Follow the approved ranked queue per suitable room and record eligibility-based skips. Preferences are advisory. Intakes share eligible rooms within staff building scope. Sprint 2 applies no gender restriction. Publish an exact allocation closing date and time before intake publication and reject confirmation at or after it. This refines the date supplied by approved 2.04. |
 
 ## 6 Review scenarios
 
-| Scenario | Expected result under this draft |
+| Scenario | Expected result |
 | --- | --- |
 | Two allocation attempts compete for the last place. | At most one reservation succeeds. No second allocation notice is generated. |
 | A candidate stops STUDYING before staff allocates. | Do not allocate. Preserve the application for the 2.04 eligibility and queue rules. |
@@ -195,12 +200,15 @@ The BA confirmed staff review, a mandatory student reason, an optional staff rea
 | The student arrives with a Pending cancellation request. | Block check-in. Withdrawal or rejection removes the request block. After cancellation approval the assignment is ineligible for check-in. |
 | A future allocation is viewed before its start. | The assignment view can show it as upcoming. The current-room lookup continues to use the effective reference. The reservation counts only in its period and adds no physical occupant before check-in. |
 | The type becomes Inactive after a valid allocation, or the room becomes UnderMaintenance. | Type deactivation alone preserves the reservation. Check-in is blocked while the room is unavailable. |
-| A date-only reservation ends on 30 June without check-in. | It stops counting at local midnight starting 1 July. The draft flags the case for no-show review. |
+| A date-only reservation ends on 30 June without check-in. | It stops counting at local midnight starting 1 July. Flag the case for no-show review. |
 | A move to another building fails its scope or capacity check. | Preserve the old assignment. A successful move supplies one linked pair of events at the same effective time. |
-| A student leaves at 09:00 and staff records it at 11:00 with a balance still due. | Reconstructed occupancy releases at 09:00. Under the proposal, debt holds administrative clearance and remains payable. |
+| A student leaves at 09:00 and staff records it at 11:00 with a balance still due. | Reconstructed occupancy releases at 09:00. Debt holds administrative clearance and remains payable. |
+| Allocation confirmation reaches the published cutoff exactly. | Refuse the allocation. Existing reservations retain their own check-in intervals. |
+| The highest-ranked eligible candidate prefers a different room or has no recorded gender. | A suitable allocation may proceed within staff scope. Preferences are advisory and gender is not a matching restriction. |
 
 ## 7 Revision history
 
 | Version | Date | Change |
 | --- | --- | --- |
 | 0.1 | 24/11/2026 | Expanded matching, immediate allocation, residency changes, cancellation and checkout for BA review. Retained confirmed decisions and identified proposed policies. |
+| 0.2 | 29/11/2026 | Consolidated RES-Q01 to RES-Q05 walkthrough decisions and recorded the BA user's explicit approval. |

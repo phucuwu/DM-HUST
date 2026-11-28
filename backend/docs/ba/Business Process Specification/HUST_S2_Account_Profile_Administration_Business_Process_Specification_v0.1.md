@@ -2,9 +2,9 @@
 
 **Project:** Dormitory Management for HUST  
 **Group:** 6  
-**Version:** 0.1  
-**Status:** Draft for BA review; not approved for implementation  
-**Date:** 24/11/2026  
+**Version:** 0.2\
+**Status:** BA approved for implementation within the recorded scope\
+**Date:** 29/11/2026\
 **Sprint task:** WBS 2.03
 
 **Adopted role update:** [Facilities/accommodation responsibilities](Sprint_2_Role_Responsibilities_Decision.md) supersede earlier actor assignments where they conflict. Accommodation Staff is one role, including profile approval, application policy and staff building assignments. Reconcile historical sources and implementation before delivery.
@@ -17,7 +17,7 @@ Complete user administration while preserving the student self-registration and 
 
 ### 1.2 Scope
 
-Staff provisioning, staff role changes, account status management, password administration, self-service Forgot password recovery by emailed reset link, and personal Google linking. Student registration, approval, profile corrections, search and history remain owned by their existing specifications. No administrator creation or bulk import of Student accounts.
+Staff provisioning, staff role changes, account status management, password administration, self-service Forgot password recovery by emailed reset link, and personal Google linking. Carry forward working Sprint 1 flows, update affected screens, and verify their end-to-end delivery. Complete profile-review role reconciliation, mandatory reasons on existing student account actions, and the profile evidence/enrollment handoff to approved 2.04. Student registration, approval, profile corrections, search and history remain owned by their existing specifications. No administrator creation or bulk import of Student accounts.
 
 ### 1.3 Actors
 
@@ -27,7 +27,7 @@ System Administrator manages DMS accounts and staff roles through administrative
 
 Primary references: Auth v0.4 §§4–7, 9–13; S1-F03 student specification and profiles.business.md; sprint plan WBS 2.03.
 
-“Source” below means a requirement is present in an existing source, not a new approval of this draft. In a source conflict, use the confirmed decisions in the BA source guide and record the remaining conflict for BA resolution. New process IDs, state vocabulary and detailed workflow arrangements in this document are proposals unless explicitly attributed to an existing process. No technical contract, role grant or production readiness is implied.
+Source references retain their original ownership. Sections 5.1 through 5.24 preserve the earlier BA decisions. Sections 5.25 and 5.26 consolidate the remaining walkthrough decisions and the BA user's approval. Derive implementation contracts and acceptance criteria from this version, including its recorded refinement items.
 
 - [Sprint plan](../../DMS_3_Sprint_Agile_Plan%28Agile%20Sprint%20Plan%29.csv)
 - [Project charter v0.4](../HUST_Dormitory_Management_Project_Charter_v0.4.md)
@@ -76,7 +76,7 @@ Full name, unique email and one or more staff roles.
 
 Duplicate email, missing role or Student role: reject without creating an account. Unauthorized actor: deny.
 
-If the temporary-password email fails or the password expires, the account owner requests a replacement email directly from DMS under §2.5. No manual administrator reissue is required. DMS generates and emails a new temporary password to the registered email address, immediately invalidates the previous one and starts a fresh one-hour validity period. The same recovery applies to administrator-reset temporary passwords.
+If the temporary-password email fails or the password expires, the account owner requests a replacement email directly from DMS under §2.5. No manual administrator reissue is required. DMS first verifies inbox access with a confirmation link. After the owner confirms, it generates and emails a new temporary password, invalidates the previous one and starts a fresh one-hour validity period. The same recovery applies to administrator-reset temporary passwords.
 
 #### Postconditions
 
@@ -195,32 +195,34 @@ At most one immutable Google identity is linked; no new DMS account is created.
 | --- | --- |
 | Process ID | PR-S2-ACC-05 |
 | Primary actor | Account owner |
-| Trigger | The initial or administrator-reset temporary-password email failed, or the temporary password expired |
-| Basis | BA correction recorded in §5.5 |
+| Trigger | An initial or administrator-reset temporary password needs replacement after email failure or expiry. |
+| Basis | Earlier BA decisions in sections 5.5 to 5.8, refined by approved ACC-Q05 in section 5.25. |
 
 #### Preconditions
 
-The request concerns an initial staff or administrator-reset temporary-password flow. The owner can request a replacement from the sign-in page without a signed-in session. At least 30 seconds must have elapsed since the initial temporary-password email request or the most recent accepted replacement request for that account. Other eligibility restrictions remain under ACC-Q05.
-
-#### Required information
-
-Registered email address entered on the sign-in page. The delivery destination remains that account's registered email address. Any additional request-verification controls remain under ACC-Q05.
+The account is Active and has a pending initial-staff or administrator-reset temporary-password flow. An expired temporary password can still qualify for replacement. The owner requests replacement from the sign-in page using the registered email address.
 
 #### Main flow
 
-1. The account owner opens the replacement-email action on the sign-in page and enters their registered email address.
-2. DMS checks eligibility and atomically enforces both the per-account 30-second interval and five-replacement-email rolling 24-hour cap on the server. Denial by either limit sends no email, issues no password and invalidates no existing password. Concurrent requests cannot bypass either limit. Only user-requested replacements count; initial staff-account and administrator-reset emails are excluded. Each accepted replacement request consumes one allowance unit even if delivery fails; denied requests do not consume allowance.
-3. DMS generates a new temporary password and immediately invalidates the previous temporary password.
-4. DMS emails the replacement to the registered email address. Its one-hour validity starts at issuance.
-5. DMS counts the accepted request against the rolling allowance at acceptance time and starts a new 30-second cooldown even if email delivery fails. Failure does not refund allowance. The mandatory password-change requirement remains. No manual administrator action is required to reissue.
+1. The owner enters the registered email address. Use the same public acknowledgement for accepted and denied requests.
+2. Check eligibility and shared platform limits. Retain the confirmed 30-second cooldown and five accepted replacement requests per account per rolling 24 hours. Initial staff-account and administrator-reset emails are excluded from that allowance and start the cooldown. Both initial and reset replacements share the replacement policy. Forgot password has its own allowance and cooldown.
+3. Send a confirmation link to the registered address to verify inbox access. Retain the current temporary password until the owner confirms.
+4. After confirmation, recheck account eligibility and the pending credential flow, then issue and email the replacement temporary password. Invalidate the previous temporary password at issuance. Start a new one-hour password validity period and retain the forced-change requirement.
+5. Record request, confirmation and delivery metadata without credential or link secrets. Accepted requests count even when delivery fails. Denied requests issue no credential and leave existing credentials valid under their previous expiry.
+
+#### Controls and technical refinement
+
+Apply per-IP protection and shared platform limits to the request and confirmation stages, including confirmation-email sends. Counter coordination across those stages, per-IP thresholds, confirmation-link expiry and replay protection, and concurrent-flow handling require technical refinement. These details must enforce the approved replacement allowance and cooldown. The one-hour temporary-password expiry starts only when that password is issued.
+
+Deactivation invalidates outstanding confirmation links under the existing all-account-action-link rule. A successful Forgot password completion supersedes the pending temporary-password flow under section 5.22.
 
 #### Alternative flows
 
-If delivery fails again or the replacement expires, the owner may request another replacement under the same request controls. Recovery for an established permanent password uses the separate Forgot password process in section 2.8. The initial administrator reset remains administrator-controlled.
+For unknown, Inactive or ineligible accounts, send no replacement-flow email and use the common acknowledgement. For a completed permanent-password flow, use Forgot password in section 2.8. If a confirmation or delivery fails, the owner may request recovery subject to the shared controls.
 
 #### Postconditions
 
-A replacement has been issued and emailed, the previous temporary password is invalid and the replacement has a fresh one-hour validity period. Request and delivery metadata can be audited without credentials; specific controls remain subject to ACC-Q05.
+A successful owner confirmation issues a replacement temporary password with a fresh one-hour validity period. Requesting a confirmation email alone preserves the credential state.
 
 ### 2.6 Browse and filter the staff administration directory
 
@@ -231,7 +233,7 @@ A replacement has been issued and emailed, the previous temporary password is in
 | Process ID | PR-S2-ACC-06 |
 | Primary actor | System Administrator |
 | Trigger | Administrator needs to find a staff account |
-| Basis | Directory proposal reviewed by the BA; filtering refined in section 5.10 |
+| Basis | Directory decision reviewed by the BA; filtering refined in section 5.10 |
 
 #### Preconditions
 
@@ -239,7 +241,7 @@ An authenticated System Administrator opens the staff administration directory.
 
 #### Required information
 
-Optional filters for every displayed column except ID. The proposed displayed business columns are full name, email, roles and account status. If ID is displayed, it has no filter. Adding any other displayed column requires a corresponding filter unless it is ID.
+Optional filters for every displayed column except ID. The displayed business columns are full name, email, roles and account status. If ID is displayed, it has no filter. Adding any other displayed column requires a corresponding filter unless it is ID.
 
 #### Main flow
 
@@ -277,10 +279,10 @@ Target Accommodation Staff account, buildings to assign or remove and a mandator
 
 #### Main flow
 
-1. Accommodation Staff opens the operational building-access management function. Show Accommodation Staff name, email, account status and assigned buildings, with filters on every displayed column except ID, then let the manager select an account.
+1. Accommodation Staff opens the operational building-access management function. Show Accommodation Staff name, email, account status and assigned buildings, with filters on every displayed column except ID, then let the staff member select another account.
 2. Display the selected account's existing building assignments and eligible buildings.
 3. Accommodation Staff selects building assignments to add or remove and enters the required reason. Reject a missing or blank reason before making changes.
-4. Validate actor authority, target role and building references, then apply the assignments with immediate effect without changing the account's roles.
+4. Validate actor authority, target role and building references, reject changes to the actor's own assignments, then apply the other staff member's assignments with immediate effect. Preserve the target's account roles. Any building can be assigned, including one outside the actor's operational scope. Assignment authority preserves the actor's existing student/residency access scope.
 5. Audit the actor, time, previous/new assignments and reason. Keep staff signed in and enforce the updated scope on every subsequent request, including requests made through existing sessions. Removed building access must not remain usable through stale authorization data. Building-scope changes alone do not invalidate sessions.
 
 #### Alternative flows
@@ -330,7 +332,7 @@ After successful completion, the owner has chosen a new password, the link has b
 
 ## 3 Business rules
 
-Existing BR/PR identifiers retain their original owner and meaning. New BR-S2 identifiers below are local to this draft. Rows marked BA decision record the specific decisions in §5; other new rules remain proposals. The complete document is still under review, and these identifiers have not been added to the traceability registry.
+Existing BR/PR identifiers retain their original owner and meaning. Local BR-S2 identifiers and the decisions in section 5 describe the approved business scope. Derived implementation specifications and registry links follow the traceability process.
 
 | Status | Reference | Rule |
 | --- | --- | --- |
@@ -340,7 +342,7 @@ Existing BR/PR identifiers retain their original owner and meaning. New BR-S2 id
 | BA decision, 24/11/2026 | BR-S2-ACC-01; §5.2 | DMS emails the initial temporary password to the newly created staff member's registered email address. First-sign-in password change remains required. |
 | BA decision, 24/11/2026 | BR-S2-ACC-02; §5.3 | DMS emails administrator-reset temporary passwords to the account owner's registered email address. Session invalidation and required password change remain in effect. |
 | BA decision, 24/11/2026 | BR-S2-ACC-03; §5.4 | Both initial staff and administrator-reset temporary passwords expire one hour after issuance and cannot be used at or after expiry. |
-| BA decision, corrected in chat | BR-S2-ACC-04; §5.5 | After email failure or expiry in either case, the account owner requests a replacement email directly from DMS. DMS issues and emails a new temporary password without manual administrator reissue. The previous password becomes invalid immediately; the replacement expires one hour after issuance. |
+| BA decision, corrected in chat | BR-S2-ACC-04; §5.5 | After email failure or expiry, the owner requests recovery from DMS. Approved ACC-Q05 adds inbox confirmation before issuance. Successful confirmation issues and emails a new temporary password, invalidates the previous one and starts its one-hour validity. |
 | BA decision, confirmed in chat | BR-S2-ACC-05; §5.6 | A nonblank reason is mandatory for staff role changes, account deactivation, account reactivation and administrator password reset, and is recorded with the audited operation. |
 | BA decision, confirmed in chat | BR-S2-ACC-06; §5.7 | Owners request replacement from the sign-in page using their registered email. Enforce at least 30 seconds between the initial email request and a replacement, and between successive accepted replacement requests for the same account. Reject early requests before changing credentials or sending email. |
 | BA decision, confirmed in chat | BR-S2-ACC-07; section 5.8 | Limit temporary-password emails to five per account in any rolling 24-hour window alongside the 30-second cooldown; only user-requested replacements count, excluding initial staff-account and administrator-reset emails; each accepted replacement request counts even if delivery fails; denied requests do not count. |
@@ -351,7 +353,9 @@ Existing BR/PR identifiers retain their original owner and meaning. New BR-S2 id
 
 Use the [Sprint 2 reading guide](Sprint_2_Business_Process_Specifications.md) for upstream and downstream ownership. All consumers must preserve the source record, its effective period and the viewer's permissions. Detailed timing, correction and failure policies remain subject to the decisions below.
 
-## 5 BA decisions and remaining questions
+## 5 BA decisions and approval
+
+Sections 5.1 to 5.24 preserve earlier decision records. Their historical review-status wording refers to that earlier stage. Sections 5.25 and 5.26 state the consolidated decisions and current approval.
 
 ### 5.1 Confirmed scope, 24/11/2026
 
@@ -449,22 +453,28 @@ The BA selected **"Adopt the split, one accomodation"**. The [role responsibilit
 
 On 24/11/2026, the BA answered **"only another staff"**. Accommodation Staff may change only another staff member's building assignments. Reject any attempt to add, remove or otherwise change their own building assignments. Mandatory reasons, audit history and immediate scope enforcement while keeping staff signed in remain unchanged. The BA then answered **"any building"**: Accommodation Staff may assign another Accommodation Staff member to any building, including buildings outside the actor's own assignments. Assignment authority does not itself grant operational access to student or residency records outside the actor's assigned buildings.
 
-### 5.25 Remaining questions
+### 5.25 Approved remaining walkthrough decisions
 
-These are questions, not selected defaults. A flow that depends on an unanswered question remains incomplete for implementation.
+| ID | Decision and rationale |
+| --- | --- |
+| ACC-Q01 | Carry forward working Sprint 1 flows and update affected screens. Verify profile-review role changes, required reasons on student account actions, and the approved 2.04 handoff for Active account status, approved profile, STUDYING enrollment and scoped profile evidence. Verify delivery rather than infer completion from code presence. |
+| ACC-Q02 | Retain the earlier directory fields, filters, matching rules and mandatory administration reasons in sections 5.6 and 5.9 to 5.11. |
+| ACC-Q03 | Retain the adopted Accommodation Staff actor and sections 5.23 to 5.24. Staff changes only another staff member's buildings, may assign any building, provides a reason, and stays signed in with immediate scope enforcement. |
+| ACC-Q04 | Retain emailed initial/reset temporary passwords, one-hour expiry and owner-requested replacement. Apply ACC-Q05 inbox confirmation before generating a replacement. |
+| ACC-Q05 | Active accounts with a pending temporary-password flow qualify, including expired temporary credentials. Verify inbox access through an emailed confirmation link before replacing the password. Use common public acknowledgement, the confirmed replacement limits and per-IP protection. Limit confirmation emails through the shared platform module. This prevents an email-only request from invalidating a credential before its owner confirms. |
+| ACC-Q06 | Retain all reviewed Forgot password decisions in sections 5.16 to 5.22, including independent limits, reset-link lifecycle, session invalidation, common acknowledgement, deactivation invalidation and superseding pending temporary passwords. |
 
-| ID | Decision needed | Affected area |
-| --- | --- | --- |
-| ACC-Q01 | Scope confirmed: all four areas are included. Remaining delivery reconciliation: identify which existing Sprint 1 account/profile screens are complete and which need completion under 2.03. | Sprint boundary and acceptance scope |
-| ACC-Q02 | Resolved for the reviewed directory: full name, email, roles and account status; filter every displayed column except ID; partial text matching ignores case and Vietnamese accents; selectable role/status values; AND across columns and OR within a column. Mandatory administrator reasons are also confirmed. Any future displayed non-ID columns must have filters. | Administrative UI and operating procedure |
-| ACC-Q03 | Superseding actor decision in section 5.23: Accommodation Staff assigns/removes Accommodation Staff building access, with a mandatory reason and immediate enforcement while keeping staff signed in. The operational screen shows staff name, email, account status and assigned buildings; every displayed column except ID has a filter. System Administrator gains no operational authority from that role alone. Section 5.24 confirms changes to other staff only; changes to own assignments are prohibited. The BA confirmed assignment of other staff to any building, including buildings outside the actor's own assignments; operational record access remains scoped. | Account roles versus operational record scope |
-| ACC-Q04 | Resolved for user-requested replacement: email both kinds of password; expire after one hour; the owner requests a new email after failure or expiry; DMS invalidates the previous temporary password and starts a new hour without manual administrator reissue. See §§5.2–5.5. | Credential delivery and recovery |
-| ACC-Q05 | Five user-requested replacement emails per account in a rolling 24-hour window and a 30-second cooldown are confirmed. Initial staff-account and administrator-reset emails are excluded from the five-email allowance. Accepted replacements count even on delivery failure; denied requests do not count. What additional verification, network limits and account-status restrictions apply? | Replacement-email request controls |
-| ACC-Q06 | Resolved for the reviewed recovery behavior: separate rate limits; single-use links; earlier-link invalidation; all-session invalidation and fresh sign-in after success; common public acknowledgement with no email for unknown/Inactive accounts; permanent link invalidation on deactivation; successful recovery invalidates pending temporary passwords and clears their forced-change requirement. Remaining API and implementation details belong to technical refinement. | Self-service password recovery |
+Earlier quoted replacement decisions are historical. The inbox-confirmation step in ACC-Q05 governs the approved replacement workflow.
+
+### 5.26 Approval and implementation refinement
+
+The BA user approved the consolidated walkthrough decisions on 29/11/2026 with the message **"approve"** in this conversation. This section records that human approval and the agreed scope and deferrals.
+
+ACC-Q01 delivery verification remains implementation work. Confirmation-link lifecycle, counter coordination, per-IP thresholds, API contracts, storage and concurrency details require technical refinement. The shared [rate-limiting task](Sprint_2_Platform_Rate_Limiting_Task.md) must cover confirmation emails as well as replacement and Forgot password requests.
 
 ## 6 Review scenarios
 
-These scenarios are review aids, not approved acceptance criteria. Cases that depend on an open policy need expected outcomes added after the decision.
+Use these scenarios to derive implementation acceptance criteria from the approved decisions. Historical replacement examples below apply credential invalidation and password issuance at successful inbox confirmation.
 
 - Creating a Student through the staff-account flow is refused.
 - Removing the only Active System Administrator's administrator role is refused.
@@ -472,7 +482,7 @@ These scenarios are review aids, not approved acceptance criteria. Cases that de
 - Staff creation emails the initial temporary password to the staff member's registered email; first sign-in still requires a password change.
 - Administrator reset emails the temporary password to the account owner, invalidates existing sessions and requires a password change at the next sign-in.
 - For both issuance cases, a temporary password is rejected at exactly one hour after issuance and thereafter; email delivery does not extend its validity.
-- The owner requests a replacement email after failure or expiry without manual administrator reissue; the old temporary password is rejected immediately and the replacement has a fresh one-hour validity period. This applies to both creation and reset.
+- The owner requests replacement after failure or expiry. DMS sends an inbox-confirmation link. The previous credential keeps its existing validity until the owner confirms. Confirmation issues the replacement, immediately invalidates the previous credential and starts the replacement's one-hour validity. This applies to both creation and reset.
 - Role change, deactivation, reactivation and administrator reset with a missing or blank reason are refused. A permitted operation records the provided reason in its audit trail.
 - A replacement request before 30 seconds is rejected without email or credential changes. At exactly 30 seconds it may proceed if otherwise eligible. An accepted replacement starts another 30-second cooldown; simultaneous requests cannot each issue a replacement.
 
@@ -508,9 +518,12 @@ These scenarios are review aids, not approved acceptance criteria. Cases that de
 
 - Complete Forgot password while an initial or administrator-reset temporary password is pending: the temporary password stops working, its forced-change requirement is cleared and all sessions are invalidated. Fresh sign-in with the chosen password must not require another change for the superseded temporary password. A failed reset leaves those states unchanged. Verify concurrent replacement cannot restore the old flow after successful recovery.
 
+- Unknown, Inactive and ineligible accounts receive the common acknowledgement and no replacement-flow email. Verify shared controls cover confirmation emails. A completed Forgot password or deactivation prevents an outstanding confirmation from restoring a superseded temporary-password flow.
+
 ## 7 Revision history
 
 | Version | Date | Change |
 | --- | --- | --- |
 | 0.1 | 24/11/2026 | Initial WBS 2.03 business process draft, retaining existing source rules and listing unresolved decisions. |
+| 0.2 | 29/11/2026 | Consolidated remaining ACC decisions, added inbox verification before temporary-password replacement and recorded the BA user's explicit approval. |
 

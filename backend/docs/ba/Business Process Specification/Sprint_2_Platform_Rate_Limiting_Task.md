@@ -15,11 +15,12 @@ Create a reusable backend platform module for rate limiting. The BA explicitly r
 - Keep account eligibility, temporary-password generation and email delivery in the consuming feature. The platform module owns rate-limit decisions and their enforcement support.
 - Integrate the first consumer: [temporary-password replacement email](HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md), PR-S2-ACC-05 and BR-S2-ACC-06.
 - Integrate the BA-added self-service Forgot password flow, PR-S2-ACC-08: emailed reset links with a 30-second cooldown and five accepted requests per account per rolling 24 hours. Use a separate per-account allowance and cooldown for reset links; do not share counters or cooldown state with temporary-password replacements. Each policy permits five accepted requests per rolling 24 hours with its own 30-second cooldown.
+- Cover the approved ACC-Q05 inbox-confirmation stage, confirmation-email limits and per-IP protection. Reconcile stage counters and confirmation-link controls during technical refinement while enforcing the approved per-account cap and cooldown.
 - Deliver this capability before the replacement-email and Forgot password flows are considered complete. Other consumers and migration of existing limits require explicit implementation scope.
 
 ## First consumer's confirmed policy
 
-Owners request replacement from the sign-in page using their registered email address. Enforce at least 30 seconds after the initial email request and after each accepted replacement request for the same account. Reject early requests before sending email, generating a replacement or invalidating the current temporary password. An accepted replacement still invalidates the old temporary password and expires one hour after issuance.
+Owners request replacement from the sign-in page using their registered email address. Enforce at least 30 seconds after the initial email request and after each accepted replacement request for the same account. Reject early requests before sending email, generating a replacement or invalidating the current temporary password. Approved ACC-Q05 now verifies inbox access before issuing a replacement. A request sends a confirmation link while the existing temporary password retains its previous validity. Successful owner confirmation issues the new temporary password, invalidates the previous one and starts a fresh one-hour validity period.
 
 The BA selected **five user-requested replacement emails per account in any rolling 24-hour window**, replacing the hourly proposal. Enforce the cap atomically alongside the cooldown. Denied requests have no email or credential side effects. Events exactly 24 hours old no longer consume allowance; midnight does not reset the counter. Only replacements count: initial staff-account emails and initial administrator-reset emails are excluded from this allowance, but still start the 30-second cooldown. Replacements across both flows share the account allowance. Each accepted replacement request counts even if email delivery fails; denied requests do not consume allowance.
 
@@ -40,9 +41,11 @@ These criteria describe the proposed implementation work. They do not select a s
 
 - Policy interface, algorithm and counter storage, including multiple-instance and restart behavior.
 - Failure behavior when the limiting store is unavailable.
-- Additional network-based limits and consuming endpoints; accepted replacements already count even on delivery failure.
+- Per-IP thresholds, consuming endpoints and counter coordination across confirmation requests and replacement issuance. Accepted replacement requests count even on delivery failure, and confirmation emails require shared platform protection.
 - Key normalization, privacy and the public response behavior for unknown or ineligible accounts.
 
 ## Decision record
 
 The BA requested: **"add creating a platform module for rate limiting to this sprint"**. Sprint scope is confirmed; technical design, estimate and assignment remain open.
+
+The BA user's **"approve"** message on 29/11/2026 approved the consolidated 2.03 walkthrough, including inbox verification before temporary-password replacement and shared-module protection of confirmation emails. This updates the consumer dependency. Platform technical design, estimate and assignment remain implementation planning work.
