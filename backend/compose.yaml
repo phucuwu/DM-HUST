@@ -8,7 +8,9 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in backend/.env}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in backend/.env}
     ports:
-      - "127.0.0.1:5432:5432"
+      # POSTGRES_PORT moves the host side when 5432 is taken (for example by a PostgreSQL
+      # installed on the machine); DB_URL in backend/.env must use the same port.
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - dms-postgres:/var/lib/postgresql/data
 
