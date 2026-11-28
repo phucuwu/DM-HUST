@@ -24247,7 +24247,7 @@
     },
     {
       "id": "DELIVERY-S1-F01-002",
-      "path": "backend/Dockerfile",
+      "path": "Dockerfile",
       "kind": "container-image",
       "ac_ids": [
         "AC-S1-F01-010-01"

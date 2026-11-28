@@ -99,4 +99,4 @@ HikariCP and PostgreSQL JDBC timeouts use explicit bounds in `application.yml`:
 
 ### Container runtime
 
-`backend/Dockerfile` runs as non-root user `10001` with `-XX:MaxRAMPercentage=75.0`, `-Duser.timezone=UTC`, and `-XX:+ExitOnOutOfMemoryError`, and carries OCI `org.opencontainers.image.*` labels.
+The deployed image comes from the root `Dockerfile`: the backend plus the built frontend behind Caddy, running as non-root user `10001`. The backend runs with `-XX:MaxRAMPercentage=70.0`, `-Duser.timezone=UTC`, and `-XX:+ExitOnOutOfMemoryError`. Hosting and deploys: [`docs/deployment.technical.md`](docs/deployment.technical.md).
