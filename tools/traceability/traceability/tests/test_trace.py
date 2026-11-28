@@ -1,6 +1,7 @@
 """Executable self-tests for the traceability checker (stdlib unittest)."""
 import importlib.util
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -250,6 +251,17 @@ class RoomServiceTest {
             self.assertTrue(any("not found" in e for e in errors), errors)
         finally:
             trace.SOURCE_PREFIXES = old
+
+    def test_cli_impact_prints_vietnamese_on_a_non_utf8_console(self):
+        # A Windows console defaults to a legacy code page; cp1252 reproduces that on any OS.
+        reg = json.loads(json.dumps(self.registry))
+        reg["business_rules"][0]["source_refs"][0]["locator"] = "BR-RM-03 Số phòng"
+        self.write("docs/traceability/registry.json", json.dumps(reg))
+        cmd = [sys.executable, str(MODULE), "impact", "--root", str(self.root), "--br", "BR-RM-03"]
+        env = dict(os.environ, PYTHONIOENCODING="cp1252")
+        result = subprocess.run(cmd, capture_output=True, env=env)
+        self.assertEqual(result.returncode, 0, result.stderr.decode("utf-8", "replace"))
+        self.assertIn("Số phòng", result.stdout.decode("utf-8"))
 
     def test_cli_source_prefix_rejects_escaping_path(self):
         cmd = [sys.executable, str(MODULE), "validate", "--root", str(self.root), "--source-prefix", "../x/"]
