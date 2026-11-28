@@ -99,6 +99,8 @@ public class BootstrapAdministratorHandler {
   public Outcome run(Settings settings) {
     String email = LoginEmail.trimmed(settings.email());
     if (email == null || email.isEmpty()) {
+      // Say so: on a fresh database this is why nobody can sign in as staff.
+      LOG.info("Bootstrap skipped: DMS_BOOTSTRAP_ADMIN_EMAIL is not set.");
       return Outcome.NOT_CONFIGURED;
     }
     String fullName = settings.fullName() == null ? null : settings.fullName().strip();
