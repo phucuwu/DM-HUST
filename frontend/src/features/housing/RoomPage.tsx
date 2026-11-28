@@ -1,3 +1,4 @@
+import { DoorOpen } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { useParams } from 'react-router'
@@ -11,6 +12,7 @@ import { useCurrentUser } from '../auth/useAuth'
 import { changeRoomStatus, housingKeys, renameRoom, useRoom } from './api'
 import { actionError, button, primary, rent, roomTone } from './helpers'
 import { BackLink, DetailState } from './shared'
+import { PageTitle } from '../../shared/ui/PageTitle'
 
 type Done = (tone: 'success' | 'danger', message: string) => void
 
@@ -114,9 +116,9 @@ export function RoomPage() {
           return (
             <>
               <div className="mt-3 flex flex-wrap items-center gap-3">
-                <h1 className="text-lg font-semibold">
+                <PageTitle icon={DoorOpen} kind="rooms">
                   {housing.field.roomNumber} {r.roomNumber} · {r.buildingCode}
-                </h1>
+                </PageTitle>
                 <StatusBadge tone={roomTone[r.status]}>{roomStatusLabel[r.status]}</StatusBadge>
               </div>
               <div className="mt-5 grid gap-4">

@@ -1,9 +1,10 @@
+import { FilePen } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useRef, useState, type FormEvent } from 'react'
 import { ErrorCode, isApiError } from '../../api/errors'
 import type { CorrectableField, CorrectionRequest } from '../../api/types'
 import { formatDate } from '../../shared/format'
-import { enrollmentLabel, fieldLabel, genderLabel, messageFor, pages, requestStatusLabel, text } from '../../shared/messages'
+import { enrollmentLabel, fieldLabel, genderLabel, localize, messageFor, pages, requestStatusLabel, text } from '../../shared/messages'
 import { ErrorState } from '../../shared/ui/ErrorState'
 import { SelectField, StatusBadge } from '../../shared/ui/fields'
 import { Notice, SubmitButton, TextInput } from '../../shared/ui/form'
@@ -11,6 +12,7 @@ import { LoadingState } from '../../shared/ui/LoadingState'
 import { emailError, serverFieldErrors, type FieldErrors } from '../auth/validation'
 import { valueText } from './valueText'
 import { ownRequestsKey, submitCorrectionRequest, useOwnRequests } from './api'
+import { PageTitle } from '../../shared/ui/PageTitle'
 
 // Student ID and phone are never offered (AC-S1-F07-003-01).
 const FIELDS: CorrectableField[] = ['fullName', 'email', 'faculty', 'academicProgram', 'enrollmentStatus', 'gender']
@@ -110,7 +112,7 @@ function RequestForm() {
             </label>
           ))}
         </div>
-        {errors.fields && <p className="mt-1.5 text-xs text-danger">{errors.fields}</p>}
+        {errors.fields && <p className="mt-1.5 text-xs text-danger">{localize(errors.fields)}</p>}
       </fieldset>
 
       {chosen.map((field) =>
@@ -154,7 +156,7 @@ export function CorrectionRequestPage() {
 
   return (
     <section className="max-w-3xl">
-      <h1 className="text-lg font-semibold">{pages.correction.title}</h1>
+      <PageTitle icon={FilePen} kind="students">{pages.correction.title}</PageTitle>
       <div className="mt-5 grid gap-5">
         {requests.isPending ? (
           <LoadingState />

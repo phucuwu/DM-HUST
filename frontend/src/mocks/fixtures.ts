@@ -58,3 +58,23 @@ export const occupancy = {
     { roomId: null, building: 'B6', floor: 1, roomNumber: '101', roomStatus: 'Inactive' as const, roomType: 'Phòng 4 người', typeStatus: 'ACTIVE', allocatableNow: false, totalBeds: 4, reserved: 0, physical: 0, freeCapacity: null },
   ],
 }
+
+// readRoomRentHistory / readRoomCapacityHistory (S1-F10). One future entry per list.
+export const rentHistory = {
+  source: 'SYNTHETIC_DEV_ONLY' as const,
+  entries: [
+    { building: 'B5', floor: 3, roomNumber: '305', roomType: 'Phòng 8 người', effectiveFrom: '2025-09-01T00:00:00+07:00', monthlyRentVnd: 300000 },
+    { building: 'B5', floor: 3, roomNumber: '305', roomType: 'Phòng 8 người', effectiveFrom: '2026-09-01T00:00:00+07:00', monthlyRentVnd: 350000 },
+    { building: 'B6', floor: 1, roomNumber: '101', roomType: 'Phòng 4 người', effectiveFrom: '2026-09-01T00:00:00+07:00', monthlyRentVnd: 900000 },
+    { building: 'B6', floor: 1, roomNumber: '101', roomType: 'Phòng 4 người', effectiveFrom: '2099-01-01T00:00:00+07:00', monthlyRentVnd: 950000 },
+  ],
+}
+
+export const capacityHistory = {
+  source: 'SYNTHETIC_DEV_ONLY' as const,
+  entries: [
+    { building: 'B5', floor: 3, roomNumber: '305', roomType: 'Phòng 8 người', effectiveFrom: '2025-09-01T00:00:00+07:00', beds: 8 },
+    { building: 'B6', floor: 1, roomNumber: '101', roomType: 'Phòng 4 người', effectiveFrom: '2026-09-01T00:00:00+07:00', beds: 4 },
+    { building: 'B6', floor: 1, roomNumber: '101', roomType: 'Phòng 4 người', effectiveFrom: '2099-01-01T00:00:00+07:00', beds: 3 },
+  ],
+}

@@ -25,6 +25,19 @@ Notes on how the UI looks, so new screens stay consistent.
 - Empty fields show "Chưa cập nhật" in muted text.
 - No dark mode for now.
 
+## Tone (Tinted)
+
+- One color per kind of data, only on icon tiles (`IconTile`, `PageTitle`), never on text:
+  students and profiles `cat-1` blue, occupancy and beds `cat-2` teal, buildings `cat-3` violet,
+  rooms and room types `cat-4` fuchsia. Tokens in `src/index.css`.
+- Red stays for actions, links and the selected nav item; status colors stay on badges.
+- Vivid: primary buttons use `bg-primary bg-brand` (red to raspberry `--accent-to`), hover
+  `brightness-110`. Home count cards get a light wash of their kind's color.
+- Sidebar and the phone menu are deep HUST red (`--sidebar`) with white text; the selected item is
+  white with red text.
+- Home pages open with `HomeBanner`: the dormitory illustration under a dark red layer, greeting,
+  title and today's date.
+
 ## App shell
 
 - Desktop (≥768px): sidebar on the left, 240px wide, with the logo and nav. Header on top of the
@@ -41,14 +54,28 @@ Notes on how the UI looks, so new screens stay consistent.
 
 ## Screens
 
-- Sign-in and registration: one centered card with logo, title, notices and the form. The
-  forgotten-password line sits under the button.
+- Sign-in and registration: from `lg`, a HUST red panel on the left (name, one line about the
+  system, school name) and the form on the right; phones show the form only. Language switch top
+  right. The forgotten-password line sits under the button.
 - Change password: one card inside the shell; the temporary-password note on top.
 - Profile status: one card with a status badge and a sentence.
-- Student home: one column, room state first, then the profile summary.
-- Staff home: greeting, role names, then one card per role with an icon and a number.
+- Student home: one column, a room row first, then a profile card (initials, name, student ID,
+  status badge, email, "Xem hồ sơ đầy đủ").
+- Staff home: greeting, title, roles in small muted text, then one card per role: count cards
+  link to their list (arrow in the corner), occupancy table with "Xem chi tiết".
 - Forms: labels above inputs, 44px fields, errors under the field in red, one primary button.
+- Lists: search row on top (search-by select, search box with icon, button), filters in one row
+  below, result count and sort right above the table, status as badges, pager `‹ 1 2 … n ›`.
+- Selects: native `<select>` with our own chevron (`SelectField`).
 
 ## Logo
 
-Placeholder "K" mark until the team has a logo.
+Placeholder "K" mark until the team has a logo. In the sidebar the brand has two lines like the
+school portals: school name small and uppercase, "KTX Bách khoa" under it.
+
+## Page parts
+
+- Page titles `text-xl font-semibold`.
+- Filters sit in a white card above the table.
+- Empty lists use `EmptyState` (card, icon, one sentence).
+- Table headers do not wrap.

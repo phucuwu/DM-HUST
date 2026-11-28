@@ -1,3 +1,4 @@
+import { FilePen } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { ErrorCode, isApiError } from '../../api/errors'
@@ -11,6 +12,8 @@ import { Notice } from '../../shared/ui/form'
 import { LoadingState } from '../../shared/ui/LoadingState'
 import { valueText } from '../profile/valueText'
 import { approveCorrection, correctionQueueKey, rejectCorrection, useCorrectionQueue } from './api'
+import { EmptyState } from '../../shared/ui/EmptyState'
+import { PageTitle } from '../../shared/ui/PageTitle'
 
 type Pending = { kind: 'approve' | 'reject'; request: CorrectionRequest } | null
 
@@ -54,7 +57,7 @@ export function CorrectionQueuePage() {
 
   return (
     <section className="max-w-3xl">
-      <h1 className="text-lg font-semibold">{pages.corrections.title}</h1>
+      <PageTitle icon={FilePen} kind="students">{pages.corrections.title}</PageTitle>
       <div className="mt-5 grid gap-4">
         {notice && <Notice tone={notice.tone}>{notice.text}</Notice>}
         {queue.isPending ? (
@@ -62,7 +65,7 @@ export function CorrectionQueuePage() {
         ) : queue.isError ? (
           <ErrorState title={pages.common.loadFailed} detail={text.checkNetwork} onRetry={() => void queue.refetch()} />
         ) : queue.data.items.length === 0 ? (
-          <p className="text-sm text-muted">{pages.corrections.empty}</p>
+          <EmptyState>{pages.corrections.empty}</EmptyState>
         ) : (
           <>
             <ul className="grid gap-3">
@@ -90,7 +93,7 @@ export function CorrectionQueuePage() {
                     <button
                       type="button"
                       onClick={() => setPending({ kind: 'approve', request: r })}
-                      className="h-10 rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary-hover"
+                      className="h-10 rounded-xl bg-primary bg-brand px-4 text-sm font-medium text-primary-foreground transition-[filter] hover:brightness-110"
                     >
                       {pages.corrections.approve}
                     </button>

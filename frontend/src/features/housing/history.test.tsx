@@ -1,0 +1,88 @@
+import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { http, HttpResponse } from 'msw'
+import { afterEach, describe, expect, it } from 'vitest'
+import { server } from '../../mocks/server'
+import { signInAs } from '../../mocks/state'
+import { renderApp } from '../../test/renderApp'
+import { vi } from '../../shared/messages.vi'
+import { capture } from './testUtils'
+
+afterEach(() => server.events.removeAllListeners())
+
+const rows = () => within(screen.getByRole('table')).getAllByRole('row').slice(1)
+
+describe('US-S1-F10-001 room rent and capacity history', () => {
+  it('AC-S1-F10-001-01 lists rent entries in server order with dates, rent and the upcoming label', async () => {
+    signInAs('ha.pt@ktx.hust.edu.vn')
+    renderApp('/lich-su-phong')
+    await waitFor(() => expect(rows()).toHaveLength(4))
+    expect(within(rows()[0]).getByText(/300\.000\s?đ/)).toBeInTheDocument()
+    expect(within(rows()[0]).getByText('01/09/2025')).toBeInTheDocument()
+    expect(within(rows()[3]).getByText('Sắp áp dụng')).toBeInTheDocument()
+    expect(within(rows()[0]).queryByText('Sắp áp dụng')).not.toBeInTheDocument()
+  })
+
+  it('AC-S1-F10-001-02 shows capacity entries on the capacity tab', async () => {
+    signInAs('huy.dq@ktx.hust.edu.vn')
+    const app = renderApp('/lich-su-phong')
+    await waitFor(() => expect(rows()).toHaveLength(4))
+    await userEvent.setup().click(screen.getByRole('tab', { name: 'Sức chứa' }))
+    await waitFor(() => expect(rows()).toHaveLength(3))
+    expect(screen.getByRole('columnheader', { name: 'Số giường' })).toBeInTheDocument()
+    expect(within(rows()[2]).getByText('Sắp áp dụng')).toBeInTheDocument()
+    expect(app.location()).toBe('/lich-su-phong?tab=capacity')
+  })
+
+  it('AC-S1-F10-001-03 filters by a building from the unfiltered history and keeps it in the URL', async () => {
+    const box = capture('GET', /^\/api\/occupancy\/rent-history$/)
+    signInAs('ha.pt@ktx.hust.edu.vn')
+    const app = renderApp('/lich-su-phong')
+    await waitFor(() => expect(rows()).toHaveLength(4))
+    const select = screen.getByLabelText('Tòa') as HTMLSelectElement
+    expect(Array.from(select.options).map((o) => o.text)).toEqual(['Chưa chọn', 'B5', 'B6'])
+    await userEvent.setup().selectOptions(select, 'B6')
+    await waitFor(() => expect(rows()).toHaveLength(2))
+    expect(box.url?.searchParams.get('building')).toBe('B6')
+    expect(app.location()).toBe('/lich-su-phong?building=B6')
+  })
+
+  it('AC-S1-F10-001-04 labels sample data, says when unavailable and shows an empty message', async () => {
+    signInAs('ha.pt@ktx.hust.edu.vn')
+    const first = renderApp('/lich-su-phong')
+    expect(await screen.findByText('Dữ liệu mẫu')).toBeInTheDocument()
+    first.unmount()
+    server.use(
+      http.get('/api/occupancy/rent-history', () => HttpResponse.json({ success: true, data: { source: 'UNAVAILABLE', entries: [] }, message: null })),
+    )
+    const second = renderApp('/lich-su-phong')
+    expect(await screen.findByText('Chưa có dữ liệu chỗ ở.')).toBeInTheDocument()
+    second.unmount()
+    server.use(
+      http.get('/api/occupancy/rent-history', () => HttpResponse.json({ success: true, data: { source: 'SYNTHETIC_DEV_ONLY', entries: [] }, message: null })),
+    )
+    renderApp('/lich-su-phong')
+    expect(await screen.findByText('Không có dữ liệu.')).toBeInTheDocument()
+  })
+
+  it('AC-S1-F10-001-05 is closed to roles without the history grants', async () => {
+    for (const email of ['lan.vt@ktx.hust.edu.vn', 'tung.hv@ktx.hust.edu.vn', 'long.bd@ktx.hust.edu.vn', 'an.nv213001@sis.hust.edu.vn']) {
+      signInAs(email)
+      const app = renderApp('/lich-su-phong')
+      expect(await screen.findByText('Bạn không có quyền xem trang này')).toBeInTheDocument()
+      expect(screen.queryByRole('link', { name: 'Lịch sử phòng' })).not.toBeInTheDocument()
+      app.unmount()
+    }
+  })
+
+  it('AC-S1-F10-001-05 keeps no copy of the history after the page is left', async () => {
+    signInAs('ha.pt@ktx.hust.edu.vn')
+    const app = renderApp('/lich-su-phong')
+    await waitFor(() => expect(rows()).toHaveLength(4))
+    const history = () => app.queryClient.getQueryCache().findAll({ queryKey: ['room-history'] })
+    expect(history()).not.toHaveLength(0)
+    await userEvent.setup().click(screen.getAllByRole('link', { name: vi.housing.nav.buildings })[0])
+    await waitFor(() => expect(app.location()).toBe('/toa-nha'))
+    await waitFor(() => expect(history()).toHaveLength(0))
+  })
+})

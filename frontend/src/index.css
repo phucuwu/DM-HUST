@@ -31,6 +31,18 @@
   --success-bg: #10b9811a;
   --warning-bg: #f59e0b1a;
 
+  /* Sắc: Tinted (P17). One color per kind of data, for icon tiles only, never for text:
+     cat-1 students and profiles, cat-2 occupancy and beds, cat-3 buildings, cat-4 rooms and room types.
+     Red stays for actions and the selected nav item. */
+  --cat-1: #2563eb;
+  --cat-2: #0d9488;
+  --cat-3: #7c3aed;
+  --cat-4: #c026d3;
+  /* Sắc: Vivid. Gradient end for primary buttons (red -> raspberry, 27°, white text 6:1). */
+  --accent-to: #be185d;
+  /* Sidebar: deep HUST red, white text. */
+  --sidebar: #8f1919;
+
   --elevation-popover: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
   --elevation-modal: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
 }
@@ -61,6 +73,13 @@
   --color-success-bg: var(--success-bg);
   --color-warning-bg: var(--warning-bg);
 
+  --color-cat-1: var(--cat-1);
+  --color-cat-2: var(--cat-2);
+  --color-cat-3: var(--cat-3);
+  --color-cat-4: var(--cat-4);
+  --color-accent-to: var(--accent-to);
+  --color-sidebar: var(--sidebar);
+
   --shadow-popover: var(--elevation-popover);
   --shadow-modal: var(--elevation-modal);
 }
@@ -86,3 +105,8 @@ body {
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 9999px; }
 ::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--foreground) 40%, transparent); }
+
+/* Primary buttons: HUST red to raspberry (Sắc Vivid). Keep bg-primary as the plain fallback. */
+@utility bg-brand {
+  background-image: linear-gradient(to right, var(--primary), var(--accent-to));
+}

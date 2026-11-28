@@ -1,3 +1,4 @@
+import { ChartColumnBig } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
 import type { OccupancyMeasures } from '../../api/types'
 import { housing, occupancyStatusLabel, pages, text } from '../../shared/messages'
@@ -8,11 +9,19 @@ import { paths } from '../auth/permissions'
 import { useOccupancyReport } from './api'
 import { cell, rowClass } from './helpers'
 import { Table } from './shared'
+import { EmptyState } from '../../shared/ui/EmptyState'
+import { PageTitle } from '../../shared/ui/PageTitle'
 
 const MEASURES: (keyof OccupancyMeasures)[] = ['totalBeds', 'reserved', 'physical', 'freeCapacity']
 const show = (value: number | null) => (value === null ? '—' : String(value))
 
 // Occupancy dashboard (AC-S1-F09-005-01 to 005-03). The backend scopes the buildings.
+const occupancyTone: Record<string, 'success' | 'warning' | 'muted'> = {
+  Available: 'success',
+  UnderMaintenance: 'warning',
+  Inactive: 'muted',
+}
+
 export function OccupancyPage() {
   const [params, setParams] = useSearchParams()
   const building = params.get('building') ?? ''
@@ -33,10 +42,10 @@ export function OccupancyPage() {
   return (
     <section>
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-lg font-semibold">{housing.occupancy.title}</h1>
+        <PageTitle icon={ChartColumnBig} kind="occupancy">{housing.occupancy.title}</PageTitle>
         {report.data?.source === 'SYNTHETIC_DEV_ONLY' && <StatusBadge tone="warning">{text.home.occupancy.sample}</StatusBadge>}
       </div>
-      <div className="mt-4 grid gap-3 sm:max-w-xl sm:grid-cols-2">
+      <div className="mt-4 grid grid-cols-1 gap-3 rounded-xl border border-border-strong bg-surface p-4 sm:grid-cols-2">
         <SelectField
           label={housing.field.building}
           options={Object.fromEntries((all.data?.buildings ?? []).map((b) => [b.building, b.building]))}
@@ -51,13 +60,13 @@ export function OccupancyPage() {
         ) : report.isError ? (
           <ErrorState title={pages.common.loadFailed} detail={text.checkNetwork} onRetry={() => void report.refetch()} />
         ) : report.data.source === 'UNAVAILABLE' ? (
-          <p className="text-sm text-muted">{text.home.occupancy.unavailable}</p>
+          <EmptyState>{text.home.occupancy.unavailable}</EmptyState>
         ) : (
           <>
             <div>
               <h2 className="mb-2 text-sm font-medium text-muted">{housing.occupancy.buildings}</h2>
               {report.data.buildings.length === 0 ? (
-                <p className="text-sm text-muted">{housing.empty}</p>
+                <EmptyState>{housing.empty}</EmptyState>
               ) : (
                 <Table head={[housing.field.building, ...measureHead]}>
                   {report.data.buildings.map((b) => (
@@ -76,7 +85,7 @@ export function OccupancyPage() {
             <div>
               <h2 className="mb-2 text-sm font-medium text-muted">{housing.occupancy.rooms}</h2>
               {report.data.rooms.length === 0 ? (
-                <p className="text-sm text-muted">{housing.empty}</p>
+                <EmptyState>{housing.empty}</EmptyState>
               ) : (
                 <Table head={[housing.field.building, housing.field.floor, housing.field.roomNumber, housing.field.status, housing.field.roomType, ...measureHead, housing.occupancy.allocatable]}>
                   {report.data.rooms.map((r) => (
@@ -92,8 +101,10 @@ export function OccupancyPage() {
                           r.roomNumber
                         )}
                       </td>
-                      <td className={cell}>{occupancyStatusLabel[r.roomStatus]}</td>
-                      <td className={cell}>{r.roomType ?? '—'}</td>
+                      <td className={cell}>
+                        <StatusBadge tone={occupancyTone[r.roomStatus]}>{occupancyStatusLabel[r.roomStatus]}</StatusBadge>
+                      </td>
+                      <td className={`${cell} whitespace-nowrap`}>{r.roomType ?? '—'}</td>
                       {MEASURES.map((m) => (
                         <td key={m} className={`${cell} tabular-nums`}>
                           {show(r[m])}

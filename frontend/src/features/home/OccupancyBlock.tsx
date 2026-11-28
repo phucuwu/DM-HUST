@@ -2,7 +2,10 @@ import { BedDouble } from 'lucide-react'
 import type { OccupancyMeasures } from '../../api/types'
 import { text } from '../../shared/messages'
 import { StatusBadge } from '../../shared/ui/fields'
+import { Link } from 'react-router'
+import { paths } from '../auth/permissions'
 import { useOccupancy } from './api'
+import { IconTile } from '../../shared/ui/IconTile'
 
 const MEASURES: (keyof OccupancyMeasures)[] = ['totalBeds', 'reserved', 'physical', 'freeCapacity']
 
@@ -14,13 +17,14 @@ export function OccupancyBlock() {
   const occupancy = useOccupancy()
 
   return (
-    <section className="rounded-xl border border-border-strong bg-surface p-5 sm:col-span-2">
+    <section className="rounded-xl border border-cat-2/15 bg-surface bg-linear-to-b from-cat-2/8 to-transparent to-40% p-5 sm:col-span-2">
       <div className="flex flex-wrap items-center gap-3">
-        <span className="grid size-10 place-items-center rounded-xl bg-primary-light text-primary">
-          <BedDouble className="size-5" aria-hidden />
-        </span>
-        <h2 className="text-sm text-muted">{text.home.occupancy.title}</h2>
+        <IconTile icon={BedDouble} kind="occupancy" />
+        <h2 className="text-sm font-medium">{text.home.occupancy.title}</h2>
         {occupancy.data?.source === 'SYNTHETIC_DEV_ONLY' && <StatusBadge tone="warning">{text.home.occupancy.sample}</StatusBadge>}
+        <Link to={paths.occupancy} className="ml-auto text-sm font-medium text-primary hover:underline">
+          {text.home.occupancy.details}
+        </Link>
       </div>
 
       {occupancy.isPending ? (
@@ -40,7 +44,7 @@ export function OccupancyBlock() {
         <p className="mt-4 text-sm text-muted">{text.home.occupancy.noBuildings}</p>
       ) : (
         <div className="mt-4 overflow-x-auto">
-          <table className="w-full min-w-[28rem] text-left text-sm">
+          <table className="w-full min-w-[30rem] text-left text-sm">
             <thead className="text-xs text-muted">
               <tr>
                 <th className="py-2 pr-4 font-medium">{text.home.occupancy.building}</th>
@@ -54,9 +58,14 @@ export function OccupancyBlock() {
             <tbody>
               {occupancy.data.buildings.map((b) => (
                 <tr key={b.building} className="border-t border-border-strong">
-                  <td className="py-2 pr-4 font-medium">{b.building}</td>
+                  <td className="py-2.5 pr-4 font-medium">{b.building}</td>
                   {MEASURES.map((m) => (
-                    <td key={m} className="py-2 pr-4 text-right tabular-nums">
+                    <td
+                      key={m}
+                      className={`py-2.5 pr-4 text-right tabular-nums last:pr-0 ${
+                        m === 'freeCapacity' ? `font-semibold ${b[m] === 0 ? 'text-danger' : ''}` : ''
+                      }`}
+                    >
                       {show(b[m])}
                     </td>
                   ))}

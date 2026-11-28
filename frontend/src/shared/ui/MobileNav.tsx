@@ -31,7 +31,7 @@ export function MobileNav({ open, onClose, children }: { open: boolean; onClose:
         aria-modal="true"
         aria-label="Menu"
         tabIndex={-1}
-        className={`fixed inset-y-0 left-0 z-50 flex w-72 max-w-[calc(100vw-56px)] flex-col bg-surface p-3 shadow-modal outline-none transition-transform ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-72 max-w-[calc(100vw-56px)] flex-col bg-sidebar p-3 shadow-modal outline-none transition-transform ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none ${
           open ? 'translate-x-0 duration-500' : '-translate-x-full duration-[350ms]'
         }`}
       >

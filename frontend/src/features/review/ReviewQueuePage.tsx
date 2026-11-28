@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, ClipboardCheck } from 'lucide-react'
 import { useState } from 'react'
 import { ErrorCode, isApiError } from '../../api/errors'
 import type { StudentProfile } from '../../api/types'
@@ -12,6 +12,8 @@ import { Pager } from '../../shared/ui/fields'
 import { Notice } from '../../shared/ui/form'
 import { LoadingState } from '../../shared/ui/LoadingState'
 import { approveProfile, rejectProfile, reviewKey, useReviewQueue } from './api'
+import { EmptyState } from '../../shared/ui/EmptyState'
+import { PageTitle } from '../../shared/ui/PageTitle'
 
 type Pending = { kind: 'approve' | 'reject'; profile: StudentProfile } | null
 
@@ -52,7 +54,7 @@ export function ReviewQueuePage() {
 
   return (
     <section className="max-w-3xl">
-      <h1 className="text-lg font-semibold">{pages.review.title}</h1>
+      <PageTitle icon={ClipboardCheck} kind="students">{pages.review.title}</PageTitle>
       <div className="mt-5 grid gap-4">
         {notice && <Notice tone={notice.tone}>{notice.text}</Notice>}
         {queue.isPending ? (
@@ -60,7 +62,7 @@ export function ReviewQueuePage() {
         ) : queue.isError ? (
           <ErrorState title={pages.common.loadFailed} detail={text.checkNetwork} onRetry={() => void queue.refetch()} />
         ) : queue.data.items.length === 0 ? (
-          <p className="text-sm text-muted">{pages.review.empty}</p>
+          <EmptyState>{pages.review.empty}</EmptyState>
         ) : (
           <>
             <ul className="grid gap-3">
@@ -98,7 +100,7 @@ export function ReviewQueuePage() {
                           <button
                             type="button"
                             onClick={() => setPending({ kind: 'approve', profile: p })}
-                            className="h-10 rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary-hover"
+                            className="h-10 rounded-xl bg-primary bg-brand px-4 text-sm font-medium text-primary-foreground transition-[filter] hover:brightness-110"
                           >
                             {pages.review.approve}
                           </button>

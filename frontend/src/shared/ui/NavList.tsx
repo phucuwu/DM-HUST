@@ -1,5 +1,5 @@
 import { text } from '../messages'
-import { BedDouble, Building2, ChartColumnBig, ClipboardCheck, DoorOpen, FilePen, House, UserRound, Users, type LucideIcon } from 'lucide-react'
+import { BedDouble, Building2, ChartColumnBig, ClipboardCheck, DoorOpen, FilePen, History, House, UserRound, Users, type LucideIcon } from 'lucide-react'
 import { NavLink } from 'react-router'
 import { paths, type NavItem } from '../../features/auth/permissions'
 
@@ -13,9 +13,10 @@ const icons: Record<string, LucideIcon> = {
   [paths.roomTypes]: BedDouble,
   [paths.rooms]: DoorOpen,
   [paths.occupancy]: ChartColumnBig,
+  [paths.roomHistory]: History,
 }
 
-export function NavList({ items, onNavigate }: { items: NavItem[]; onNavigate?: () => void }) {
+export function NavList({ items, onNavigate, onDark = false }: { items: NavItem[]; onNavigate?: () => void; onDark?: boolean }) {
   return (
     <nav aria-label={text.mainNav} className="flex flex-col gap-1">
       {items.map((item) => {
@@ -29,8 +30,12 @@ export function NavList({ items, onNavigate }: { items: NavItem[]; onNavigate?: 
             className={({ isActive }) =>
               `flex h-10 items-center gap-3 rounded-xl px-3 text-sm transition-colors ${
                 isActive
-                  ? 'bg-primary-light font-medium text-primary'
-                  : 'text-foreground/70 hover:bg-item-hover hover:text-foreground'
+                  ? onDark
+                    ? 'bg-white font-medium text-primary'
+                    : 'bg-primary-light font-medium text-primary'
+                  : onDark
+                    ? 'text-white/80 hover:bg-white/10 hover:text-white'
+                    : 'text-foreground/70 hover:bg-item-hover hover:text-foreground'
               }`
             }
           >
