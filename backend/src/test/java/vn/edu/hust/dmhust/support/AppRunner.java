@@ -26,7 +26,7 @@ public final class AppRunner {
   /**
    * Starts with exactly {@code props}. They are passed as command-line arguments, which outrank
    * every profile file, as an operator's environment does. A local {@code .env} file is ignored so
-   * a developer's file cannot change a test.
+   * a developer's file cannot change a test ({@link IgnoreLocalEnvFile}).
    */
   public static ConfigurableApplicationContext start(
       Map<String, String> props, String profile, Class<?>... extraSources) {
@@ -56,7 +56,6 @@ public final class AppRunner {
       String profile,
       Class<?>... extraSources) {
     Map<String, String> all = new LinkedHashMap<>(props);
-    all.putIfAbsent("spring.config.import", "");
     List<Class<?>> sources = new ArrayList<>(List.of(DmsApplication.class));
     sources.addAll(List.of(extraSources));
     SpringApplicationBuilder builder =
