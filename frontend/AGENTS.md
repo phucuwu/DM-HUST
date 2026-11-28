@@ -10,7 +10,9 @@ React + TypeScript (strict) with Vite, TanStack Query, MSW mocks and Vitest. Run
 | Run against the backend | `npm run dev` (backend on `localhost:8080`) |
 | Run with mocks | set `VITE_USE_MOCKS=true` in `.env.local`, then `npm run dev` |
 | CI-equivalent check | `npm run lint`, `npm run build`, `npm run test:ci` |
-| Tests only | `npm test` |
+| Tests only | `npm test` (about 15 s) |
+| One test file | `npm test -- src/features/housing/rooms.test.tsx` |
+| Tests whose name matches | `npm test -- -t "AC-S1-F06-001-03"` |
 
 ## Things that are easy to get wrong
 
