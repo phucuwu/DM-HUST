@@ -31,7 +31,11 @@ public class DatabaseUrlEnvironmentPostProcessor implements EnvironmentPostProce
           || uri.getFragment() != null) {
         throw new IllegalArgumentException();
       }
-      String host = uri.getHost().contains(":") ? "[" + uri.getHost() + "]" : uri.getHost();
+      String rawHost = uri.getHost();
+      String host =
+          rawHost.contains(":") && !(rawHost.startsWith("[") && rawHost.endsWith("]"))
+              ? "[" + rawHost + "]"
+              : rawHost;
       String port = uri.getPort() == -1 ? "" : ":" + uri.getPort();
       environment
           .getPropertySources()
