@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { server } from '../../mocks/server'
 import { signInAs } from '../../mocks/state'
 import { renderApp } from '../../test/renderApp'
+import { vi } from '../../shared/messages.vi'
 import { capture } from './testUtils'
 
 afterEach(() => server.events.removeAllListeners())
@@ -72,5 +73,16 @@ describe('US-S1-F10-001 room rent and capacity history', () => {
       expect(screen.queryByRole('link', { name: 'Lịch sử phòng' })).not.toBeInTheDocument()
       app.unmount()
     }
+  })
+
+  it('AC-S1-F10-001-05 keeps no copy of the history after the page is left', async () => {
+    signInAs('ha.pt@ktx.hust.edu.vn')
+    const app = renderApp('/lich-su-phong')
+    await waitFor(() => expect(rows()).toHaveLength(4))
+    const history = () => app.queryClient.getQueryCache().findAll({ queryKey: ['room-history'] })
+    expect(history()).not.toHaveLength(0)
+    await userEvent.setup().click(screen.getAllByRole('link', { name: vi.housing.nav.buildings })[0])
+    await waitFor(() => expect(app.location()).toBe('/toa-nha'))
+    await waitFor(() => expect(history()).toHaveLength(0))
   })
 })

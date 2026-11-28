@@ -84,9 +84,11 @@ export const changeRoomStatus = (id: string, status: RoomStatus) =>
   request<Room>(`/api/rooms/${id}/status`, { method: 'POST', body: { status } })
 
 // Room history (S1-F10). `building` is sent only when chosen: a blank value gives 400.
+// `gcTime: 0` drops the entries as soon as the page is left (spec edge case: no copy kept).
 export function useRoomHistory(kind: 'rent' | 'capacity', building?: string) {
   return useQuery({
     queryKey: ['room-history', kind, building ?? ''],
+    gcTime: 0,
     queryFn: () =>
       request<RoomHistory<RentHistoryEntry | CapacityHistoryEntry>>(`/api/occupancy/${kind}-history`, { query: { building } }),
   })
