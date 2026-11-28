@@ -34,21 +34,21 @@ export function AppShell() {
 
   return (
     <div className="flex min-h-dvh">
-      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-border-strong bg-surface p-3 md:flex">
+      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col bg-sidebar p-3 md:flex">
         <div className="flex h-11 items-center px-2">
-          <Brand />
+          <Brand full onDark />
         </div>
         <div className="mt-4">
-          <NavList items={items} />
+          <NavList items={items} onDark />
         </div>
       </aside>
 
       <MobileNav open={menuOpen} onClose={closeMenu}>
         <div className="flex h-11 items-center px-2">
-          <Brand />
+          <Brand full onDark />
         </div>
         <div className="mt-4">
-          <NavList items={items} onNavigate={closeMenu} />
+          <NavList items={items} onNavigate={closeMenu} onDark />
         </div>
       </MobileNav>
 

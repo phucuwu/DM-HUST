@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
-import { pages } from '../messages'
+import { localize, pages } from '../messages'
 
 interface DialogProps {
   title: string
@@ -85,7 +85,7 @@ export function ConfirmDialog({ title, detail, confirmLabel, danger, reasonLabel
             disabled={busy}
             aria-busy={busy}
             className={`h-10 rounded-xl px-4 text-sm font-medium disabled:opacity-60 ${
-              danger ? 'bg-danger-bg text-danger hover:bg-danger-bg-hover' : 'bg-primary text-primary-foreground hover:bg-primary-hover'
+              danger ? 'bg-danger-bg text-danger hover:bg-danger-bg-hover' : 'bg-primary bg-brand text-primary-foreground transition-[filter] hover:brightness-110'
             }`}
           >
             {confirmLabel}
@@ -110,7 +110,7 @@ export function ConfirmDialog({ title, detail, confirmLabel, danger, reasonLabel
               error ? 'border-danger' : 'border-border-strong'
             }`}
           />
-          {error && <p className="mt-1 text-xs text-danger">{error}</p>}
+          {error && <p className="mt-1 text-xs text-danger">{localize(error)}</p>}
         </div>
       )}
     </Dialog>

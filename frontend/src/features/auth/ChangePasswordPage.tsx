@@ -68,7 +68,7 @@ export function ChangePasswordPage() {
 
   return (
     <section className="max-w-md">
-      <h1 className="text-lg font-semibold">{text.changePasswordPage.title}</h1>
+      <h1 className="text-xl font-semibold">{text.changePasswordPage.title}</h1>
       <form noValidate onSubmit={(e) => void submit(e)} className="mt-5 grid gap-4 rounded-xl border border-border-strong bg-surface p-5 sm:p-6">
         {forced && <Notice tone="warning">{text.changePasswordPage.forced}</Notice>}
         {notice && <Notice tone={notice.tone}>{notice.text}</Notice>}

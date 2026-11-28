@@ -220,3 +220,25 @@ export interface Room {
   monthlyRent?: number
   version: number
 }
+
+// S1-F10: readRoomRentHistory, readRoomCapacityHistory (occupancy-api.yaml)
+export interface RoomHistoryEntryBase {
+  building: string
+  floor: number
+  roomNumber: string
+  roomType: string | null
+  effectiveFrom: string
+}
+
+export interface RentHistoryEntry extends RoomHistoryEntryBase {
+  monthlyRentVnd: number
+}
+
+export interface CapacityHistoryEntry extends RoomHistoryEntryBase {
+  beds: number
+}
+
+export interface RoomHistory<T> {
+  source: 'SYNTHETIC_DEV_ONLY' | 'UNAVAILABLE'
+  entries: T[]
+}

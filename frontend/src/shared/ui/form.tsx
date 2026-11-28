@@ -1,6 +1,8 @@
 import { CircleAlert, CircleCheck, Clock, Eye, EyeOff, Info } from 'lucide-react'
-import { useId, useState, type InputHTMLAttributes, type ReactNode } from 'react'
-import { text } from '../messages'
+import { Children, useId, useState, type InputHTMLAttributes, type ReactNode } from 'react'
+import { localize, text } from '../messages'
+import { Brand } from './Brand'
+import { LanguageSwitch } from './LanguageSwitch'
 
 interface TextInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id'> {
   label: string
@@ -27,7 +29,7 @@ export function TextInput({ label, error, hint, className = '', ...props }: Text
       />
       {error ? (
         <p id={`${id}-error`} className="mt-1.5 text-xs text-danger">
-          {error}
+          {localize(error)}
         </p>
       ) : (
         hint && (
@@ -73,7 +75,7 @@ export function Notice({ tone, children }: { tone: Tone; children: ReactNode }) 
   return (
     <div role={tone === 'danger' || tone === 'warning' ? 'alert' : 'status'} className={`flex items-start gap-3 rounded-xl p-3.5 text-sm ${toneClass[tone]}`}>
       <Icon className="mt-0.5 size-4 shrink-0" aria-hidden />
-      <div className="min-w-0">{children}</div>
+      <div className="min-w-0">{Children.map(children, localize)}</div>
     </div>
   )
 }
@@ -84,7 +86,7 @@ export function SubmitButton({ busy, children, busyLabel }: { busy: boolean; chi
       type="submit"
       disabled={busy}
       aria-busy={busy}
-      className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary-hover disabled:opacity-70"
+      className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary bg-brand px-4 text-sm font-medium text-primary-foreground transition-[filter] hover:brightness-110 disabled:opacity-70"
     >
       {busy && (
         <span className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white motion-reduce:animate-none" aria-hidden />
@@ -94,18 +96,45 @@ export function SubmitButton({ busy, children, busyLabel }: { busy: boolean; chi
   )
 }
 
-// Centered card for the pages used before sign-in.
+// Sign-in and registration: HUST red panel on wide screens, the form on the right (FE UI option B).
 export function AuthCard({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
   return (
-    <div className="grid min-h-dvh place-items-center px-4 py-10">
-      <div className="w-full max-w-sm rounded-2xl border border-border-strong bg-surface p-6 sm:p-8">
-        <span className="grid size-10 place-items-center rounded-xl bg-primary text-base font-semibold text-primary-foreground" aria-hidden>
-          K
+    <div className="grid min-h-dvh grid-cols-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      {/* Campus photo under a dark red layer so the white text stays readable; red alone if the photo is missing.
+          The panel takes 5/12 of the width and stays one screen tall, so the photo is cropped, not the text. */}
+      <section
+        className="hidden flex-col justify-between gap-8 bg-primary bg-cover p-8 text-primary-foreground lg:sticky lg:top-0 lg:flex lg:h-dvh xl:p-10"
+        style={{
+          backgroundImage:
+            'linear-gradient(to bottom, rgb(40 6 10 / 0.35), rgb(40 6 10 / 0.1) 30%, rgb(40 6 10 / 0.55) 55%, rgb(20 3 6 / 0.85)), url(/auth-campus.svg)',
+          backgroundPosition: 'center, 50% 80%',
+        }}
+      >
+        <span className="flex items-center gap-2 font-semibold">
+          <span className="grid size-10 place-items-center rounded-xl bg-white/15" aria-hidden>
+            K
+          </span>
+          {text.brand}
         </span>
-        <h1 className="mt-6 text-xl font-semibold">{title}</h1>
-        <p className="mt-1 text-sm text-muted">{subtitle}</p>
-        <div className="mt-6">{children}</div>
-      </div>
+        <div>
+          <p className="max-w-md text-balance text-2xl font-semibold leading-tight xl:text-3xl">{text.authPanel.tagline}</p>
+          <p className="mt-3 max-w-md text-sm text-white/80">{text.authPanel.detail}</p>
+        </div>
+        <p className="text-xs text-white/70">{text.authPanel.school}</p>
+      </section>
+      <section className="flex min-w-0 flex-col bg-surface px-4 py-8 sm:px-10">
+        <div className="flex items-center justify-between gap-3">
+          <span className="lg:invisible">
+            <Brand />
+          </span>
+          <LanguageSwitch />
+        </div>
+        <div className="mx-auto my-auto w-full max-w-sm py-10">
+          <h1 className="text-2xl font-semibold">{title}</h1>
+          <p className="mt-1 text-sm text-muted">{subtitle}</p>
+          <div className="mt-8">{children}</div>
+        </div>
+      </section>
     </div>
   )
 }

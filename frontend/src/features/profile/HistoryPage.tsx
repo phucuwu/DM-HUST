@@ -1,3 +1,4 @@
+import { ScrollText } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import type { HistoryEntry } from '../../api/types'
@@ -8,6 +9,8 @@ import { Pager } from '../../shared/ui/fields'
 import { LoadingState } from '../../shared/ui/LoadingState'
 import { useOwnHistory } from './api'
 import { valueText } from './valueText'
+import { EmptyState } from '../../shared/ui/EmptyState'
+import { PageTitle } from '../../shared/ui/PageTitle'
 
 function Entry({ entry }: { entry: HistoryEntry }) {
   return (
@@ -52,14 +55,14 @@ export function HistoryPage() {
 
   return (
     <section className="max-w-3xl">
-      <h1 className="text-lg font-semibold">{pages.history.title}</h1>
+      <PageTitle icon={ScrollText} kind="students">{pages.history.title}</PageTitle>
       <div className="mt-5">
         {history.isPending ? (
           <LoadingState />
         ) : history.isError ? (
           <ErrorState title={pages.common.loadFailed} detail={text.checkNetwork} onRetry={() => void history.refetch()} />
         ) : history.data.items.length === 0 ? (
-          <p className="text-sm text-muted">{pages.history.empty}</p>
+          <EmptyState>{pages.history.empty}</EmptyState>
         ) : (
           <>
             <ol className="grid gap-3">

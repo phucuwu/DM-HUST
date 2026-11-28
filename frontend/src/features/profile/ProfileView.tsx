@@ -68,7 +68,7 @@ export function ProfileView({ profile }: { profile: StudentProfile }) {
         <button
           type="submit"
           disabled={busy}
-          className="h-10 w-fit rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary-hover disabled:opacity-60"
+          className="h-10 w-fit rounded-xl bg-primary bg-brand px-4 text-sm font-medium text-primary-foreground transition-[filter] hover:brightness-110 disabled:opacity-60"
         >
           {busy ? pages.profile.saving : pages.profile.savePhone}
         </button>

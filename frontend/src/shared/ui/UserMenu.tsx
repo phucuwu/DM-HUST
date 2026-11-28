@@ -4,7 +4,8 @@ import { Link } from 'react-router'
 import type { Me } from '../../api/types'
 import { paths } from '../../features/auth/permissions'
 import { displayName } from '../displayName'
-import { roleLabel, text } from '../messages'
+import { languageLabel, roleLabel, text } from '../messages'
+import { LanguageSwitch } from './LanguageSwitch'
 
 function initials(name: string) {
   if (name.includes('@')) return name.charAt(0).toUpperCase()
@@ -74,6 +75,10 @@ export function UserMenu({ user, onSignOut, signingOut = false }: UserMenuProps)
           <p className="break-words text-sm font-medium">{name}</p>
           <p className="break-all text-xs text-muted">{user.email}</p>
           <p className="mt-1 text-xs text-muted">{roles}</p>
+        </div>
+        <div className="flex items-center justify-between gap-2 px-3 py-2">
+          <span className="text-xs text-muted">{languageLabel()}</span>
+          <LanguageSwitch />
         </div>
         <div className="my-1 h-px bg-border-strong" />
         <Link

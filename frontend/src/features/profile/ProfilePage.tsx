@@ -1,3 +1,4 @@
+import { UserRound } from 'lucide-react'
 import { Link } from 'react-router'
 import type { ProfileStatus } from '../../api/types'
 import { pages, profileStatusLabel, text } from '../../shared/messages'
@@ -10,6 +11,7 @@ import { useCurrentUser } from '../auth/useAuth'
 import { useOwnProfile } from './api'
 import { ProfileForm } from './ProfileForm'
 import { ProfileView } from './ProfileView'
+import { PageTitle } from '../../shared/ui/PageTitle'
 
 const tone = { NOT_SUBMITTED: 'muted', PENDING: 'warning', APPROVED: 'success', REJECTED: 'danger' } as const
 
@@ -22,7 +24,7 @@ export function ProfilePage() {
   return (
     <section className="max-w-3xl">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-lg font-semibold">{text.profileStatus.title}</h1>
+        <PageTitle icon={UserRound} kind="students">{text.profileStatus.title}</PageTitle>
         <StatusBadge tone={tone[status]}>{profileStatusLabel[status]}</StatusBadge>
       </div>
 

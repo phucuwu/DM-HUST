@@ -1,3 +1,4 @@
+import { Building2 } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router'
@@ -13,6 +14,9 @@ import { useCurrentUser } from '../auth/useAuth'
 import { createBuilding, housingKeys, updateBuilding, useBuildings } from './api'
 import { actionError, cell, isWhole, primary, rowClass } from './helpers'
 import { Table } from './shared'
+import { EmptyState } from '../../shared/ui/EmptyState'
+import { PageTitle } from '../../shared/ui/PageTitle'
+import { IconTile } from '../../shared/ui/IconTile'
 
 type Field = 'code' | 'address' | 'floorCount'
 
@@ -108,7 +112,7 @@ export function BuildingsPage() {
   return (
     <section>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-lg font-semibold">{housing.nav.buildings}</h1>
+        <PageTitle icon={Building2} kind="buildings">{housing.nav.buildings}</PageTitle>
         {canWrite && (
           <button type="button" className={primary} onClick={() => setCreating(true)}>
             {housing.create.building}
@@ -117,22 +121,27 @@ export function BuildingsPage() {
       </div>
       <div className="mt-4 grid gap-4">
         {notice && <Notice tone="success">{notice}</Notice>}
-        <SelectField className="max-w-60" label={housing.field.status} options={recordStatusLabel} value={status} onChange={(e) => update('status', e.target.value)} />
+        <div className="rounded-xl border border-border-strong bg-surface p-4">
+          <SelectField className="max-w-60" label={housing.field.status} options={recordStatusLabel} value={status} onChange={(e) => update('status', e.target.value)} />
+        </div>
         {list.isPending ? (
           <LoadingState />
         ) : list.isError ? (
           <ErrorState title={pages.common.loadFailed} detail={text.checkNetwork} onRetry={() => void list.refetch()} />
         ) : list.data.items.length === 0 ? (
-          <p className="text-sm text-muted">{housing.empty}</p>
+          <EmptyState>{housing.empty}</EmptyState>
         ) : (
           <>
             <Table head={[housing.field.code, housing.field.address, housing.field.floorCount, housing.field.status]}>
               {list.data.items.map((b) => (
                 <tr key={b.id} className={rowClass}>
                   <td className={cell}>
-                    <Link to={paths.building(b.id)} className="font-medium text-primary hover:underline">
+                    <span className="flex items-center gap-2.5">
+                      <IconTile icon={Building2} kind="buildings" size="sm" />
+                      <Link to={paths.building(b.id)} className="font-medium text-primary hover:underline">
                       {b.code}
                     </Link>
+                    </span>
                   </td>
                   <td className={`${cell} text-muted`}>{b.address}</td>
                   <td className={`${cell} tabular-nums`}>{b.floorCount}</td>

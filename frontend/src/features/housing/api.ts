@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { request } from '../../api/client'
-import type { Building, OccupancySnapshot, Page, Room, RoomStatus, RoomType } from '../../api/types'
+import type { Building, CapacityHistoryEntry, OccupancySnapshot, Page, RentHistoryEntry, Room, RoomHistory, RoomStatus, RoomType } from '../../api/types'
 
 // Directory reads and housing mutations (housing-api.md, AGREED; S1-F09).
 
@@ -82,3 +82,14 @@ export const renameRoom = (id: string, version: number, roomNumber: string) =>
   request<Room>(`/api/rooms/${id}`, { method: 'PATCH', body: { version, roomNumber } })
 export const changeRoomStatus = (id: string, status: RoomStatus) =>
   request<Room>(`/api/rooms/${id}/status`, { method: 'POST', body: { status } })
+
+// Room history (S1-F10). `building` is sent only when chosen: a blank value gives 400.
+// `gcTime: 0` drops the entries as soon as the page is left (spec edge case: no copy kept).
+export function useRoomHistory(kind: 'rent' | 'capacity', building?: string) {
+  return useQuery({
+    queryKey: ['room-history', kind, building ?? ''],
+    gcTime: 0,
+    queryFn: () =>
+      request<RoomHistory<RentHistoryEntry | CapacityHistoryEntry>>(`/api/occupancy/${kind}-history`, { query: { building } }),
+  })
+}

@@ -1,22 +1,30 @@
+import { Search, Users } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import type { Role } from '../../api/types'
+import type { ProfileStatus, Role } from '../../api/types'
 import { accountStatusLabel, enrollmentLabel, fieldLabel, genderLabel, pages, profileStatusLabel, text } from '../../shared/messages'
 import { ErrorState } from '../../shared/ui/ErrorState'
 import { Pager, SelectField, StatusBadge } from '../../shared/ui/fields'
-import { TextInput } from '../../shared/ui/form'
 import { LoadingState } from '../../shared/ui/LoadingState'
 import { paths } from '../auth/permissions'
 import { useCurrentUser } from '../auth/useAuth'
 import { useStudentSearch, type SearchParams } from './api'
+import { PageTitle } from '../../shared/ui/PageTitle'
 
 // Finance and Maintenance may search only by Student ID, name and email (AC-S1-F08-001-02).
 const fullAccess = (roles: Role[]) =>
   roles.some((r) => r === 'HOUSING_MANAGER' || r === 'ACCOMMODATION_STAFF' || r === 'SYSTEM_ADMINISTRATOR')
 const seesProfileState = (roles: Role[]) => roles.some((r) => r === 'HOUSING_MANAGER' || r === 'SYSTEM_ADMINISTRATOR')
 
+const profileTone: Record<ProfileStatus, 'muted' | 'warning' | 'success' | 'danger'> = {
+  NOT_SUBMITTED: 'muted',
+  PENDING: 'warning',
+  APPROVED: 'success',
+  REJECTED: 'danger',
+}
+
 const FILTERS = ['enrollmentStatus', 'gender', 'profileStatus', 'accountStatus'] as const
-const reviewStates = { PENDING: profileStatusLabel.PENDING, APPROVED: profileStatusLabel.APPROVED, REJECTED: profileStatusLabel.REJECTED }
+const reviewStates = () => ({ PENDING: profileStatusLabel.PENDING, APPROVED: profileStatusLabel.APPROVED, REJECTED: profileStatusLabel.REJECTED })
 
 // AC-S1-F08-001-01 to 001-05. Filters live in the URL so Back keeps them (FR-003).
 export function SearchPage() {
@@ -65,29 +73,43 @@ export function SearchPage() {
   const filterOptions: Record<(typeof FILTERS)[number], Record<string, string>> = {
     enrollmentStatus: enrollmentLabel,
     gender: genderLabel,
-    profileStatus: reviewStates,
+    profileStatus: reviewStates(),
     accountStatus: accountStatusLabel,
   }
 
   return (
     <section>
-      <h1 className="text-lg font-semibold">{pages.students.title}</h1>
+      <PageTitle icon={Users} kind="students">{pages.students.title}</PageTitle>
 
-      <form onSubmit={submit} className="mt-5 grid gap-3 rounded-xl border border-border-strong bg-surface p-4 sm:grid-cols-[10rem_1fr_auto] sm:items-end">
-        <SelectField
-          label={pages.students.searchBy}
-          allowEmpty={false}
-          options={{ name: pages.students.name, studentId: pages.students.studentId, email: pages.students.email }}
-          value={field}
-          onChange={(e) => setField(e.target.value as typeof field)}
-        />
-        <TextInput label={pages.students.query} value={term} onChange={(e) => setTerm(e.target.value)} maxLength={field === 'email' ? 254 : field === 'name' ? 200 : 20} />
-        <button type="submit" className="h-11 rounded-xl bg-primary px-5 text-sm font-medium text-primary-foreground hover:bg-primary-hover">
-          {pages.students.search}
-        </button>
+      <form onSubmit={submit} className="mt-5 rounded-xl border border-border-strong bg-surface p-4">
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <SelectField
+            label={pages.students.searchBy}
+            hideLabel
+            allowEmpty={false}
+            className="sm:w-36"
+            options={{ name: pages.students.name, studentId: pages.students.studentId, email: pages.students.email }}
+            value={field}
+            onChange={(e) => setField(e.target.value as typeof field)}
+          />
+          <label className="relative block min-w-0 flex-1">
+            <span className="sr-only">{pages.students.query}</span>
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
+            <input
+              value={term}
+              onChange={(e) => setTerm(e.target.value)}
+              maxLength={field === 'email' ? 254 : field === 'name' ? 200 : 20}
+              placeholder={pages.students.placeholder}
+              className="h-11 w-full rounded-xl border border-border-strong bg-surface pl-9 pr-3 text-sm outline-none focus:border-border-focus focus:ring-3 focus:ring-ring-focus"
+            />
+          </label>
+          <button type="submit" className="h-11 rounded-xl bg-primary bg-brand px-5 text-sm font-medium text-primary-foreground transition-[filter] hover:brightness-110">
+            {pages.students.search}
+          </button>
+        </div>
 
         {full && (
-          <div className="grid gap-3 sm:col-span-3 sm:grid-cols-4">
+          <div className="mt-3 grid grid-cols-1 gap-3 border-t border-border-strong pt-3 sm:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto] lg:items-end">
             {FILTERS.filter((f) => f !== 'profileStatus' || showState).map((f) => (
               <SelectField
                 key={f}
@@ -97,21 +119,11 @@ export function SearchPage() {
                 onChange={(e) => update({ [f]: e.target.value || null })}
               />
             ))}
+            <button type="button" onClick={clear} className="h-11 justify-self-start rounded-xl px-3 text-sm font-medium text-primary hover:bg-item-hover sm:col-span-2 lg:col-span-1">
+              {pages.students.clear}
+            </button>
           </div>
         )}
-        <div className="flex flex-wrap items-end gap-3 sm:col-span-3">
-          <SelectField
-            label={pages.students.sort}
-            allowEmpty={false}
-            className="min-w-48"
-            options={pages.students.sortOptions}
-            value={params.get('sort') ?? 'studentId'}
-            onChange={(e) => update({ sort: e.target.value })}
-          />
-          <button type="button" onClick={clear} className="h-11 rounded-xl border border-border-strong px-4 text-sm font-medium hover:bg-item-hover">
-            {pages.students.clear}
-          </button>
-        </div>
       </form>
 
       <div className="mt-5">
@@ -128,16 +140,27 @@ export function SearchPage() {
           </div>
         ) : (
           <>
-            <p className="mb-2 text-sm text-muted">{pages.students.total(result.data.totalElements)}</p>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm text-muted tabular-nums">{pages.students.total(result.data.totalElements)}</p>
+              <SelectField
+                label={pages.students.sort}
+                hideLabel
+                allowEmpty={false}
+                className="w-48"
+                options={pages.students.sortOptions}
+                value={params.get('sort') ?? 'studentId'}
+                onChange={(e) => update({ sort: e.target.value })}
+              />
+            </div>
             <div className="overflow-x-auto rounded-xl border border-border-strong bg-surface">
-              <table className="w-full min-w-[36rem] text-left text-sm">
+              <table className="w-full min-w-[40rem] text-left text-sm">
                 <thead className="border-b border-border-strong text-xs text-muted">
                   <tr>
-                    <th className="px-4 py-3 font-medium">{pages.students.studentId}</th>
-                    <th className="px-4 py-3 font-medium">{pages.students.name}</th>
-                    <th className="px-4 py-3 font-medium">{pages.students.email}</th>
-                    {showState && <th className="px-4 py-3 font-medium">{fieldLabel.profileStatus}</th>}
-                    {full && <th className="px-4 py-3 font-medium">{fieldLabel.accountStatus}</th>}
+                    <th className="whitespace-nowrap px-4 py-3 font-medium">{pages.students.studentId}</th>
+                    <th className="whitespace-nowrap px-4 py-3 font-medium">{pages.students.name}</th>
+                    <th className="whitespace-nowrap px-4 py-3 font-medium">{pages.students.email}</th>
+                    {showState && <th className="whitespace-nowrap px-4 py-3 font-medium">{fieldLabel.profileStatus}</th>}
+                    {full && <th className="whitespace-nowrap px-4 py-3 font-medium">{fieldLabel.accountStatus}</th>}
                   </tr>
                 </thead>
                 <tbody>
@@ -149,8 +172,12 @@ export function SearchPage() {
                         </Link>
                       </td>
                       <td className="px-4 py-3">{s.fullName}</td>
-                      <td className="break-all px-4 py-3 text-muted">{s.email}</td>
-                      {showState && <td className="px-4 py-3">{s.profileStatus && profileStatusLabel[s.profileStatus]}</td>}
+                      <td className="max-w-64 break-all px-4 py-3 text-muted">{s.email}</td>
+                      {showState && (
+                        <td className="px-4 py-3">
+                          {s.profileStatus && <StatusBadge tone={profileTone[s.profileStatus]}>{profileStatusLabel[s.profileStatus]}</StatusBadge>}
+                        </td>
+                      )}
                       {full && (
                         <td className="px-4 py-3">
                           {s.accountStatus && (
