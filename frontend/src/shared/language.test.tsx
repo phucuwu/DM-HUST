@@ -61,6 +61,32 @@ describe('US-S1-F11-001 language switch', () => {
     expect(within(rows()[3]).getByText(en.housing.history.upcoming)).toBeInTheDocument()
   })
 
+  it('AC-S1-F11-001-03 translates errors already shown when the language changes', async () => {
+    const user = userEvent.setup()
+    renderApp('/dang-nhap')
+    await user.click(await screen.findByRole('button', { name: vi.text.login.submit }))
+    expect(screen.getByText(vi.text.form.emailRequired)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'English' }))
+    expect(screen.getByText(en.text.form.emailRequired)).toBeInTheDocument()
+    expect(screen.queryByText(vi.text.form.emailRequired)).not.toBeInTheDocument()
+
+    await user.type(screen.getByLabelText(en.text.form.email), 'ha.pt@ktx.hust.edu.vn')
+    await user.type(screen.getByLabelText(en.text.form.password), 'sai-mat-khau')
+    await user.click(screen.getByRole('button', { name: en.text.login.submit }))
+    expect(await screen.findByText(en.errorText.AUTH_INVALID_CREDENTIALS)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Tiếng Việt' }))
+    expect(screen.getByText(vi.errorText.AUTH_INVALID_CREDENTIALS)).toBeInTheDocument()
+  })
+
+  it('AC-S1-F11-001-03 translates a text built with values, such as a length limit', async () => {
+    const { localize, pages } = await import('./messages')
+    const shown = pages.common.tooLong(50)
+    expect(shown).toBe(vi.pages.common.tooLong(50))
+    localStorage.setItem('dms.lang', 'en')
+    reloadLanguage()
+    expect(localize(shown)).toBe(en.pages.common.tooLong(50))
+  })
+
   it('AC-S1-F11-001-04 does not translate data people entered', async () => {
     localStorage.setItem('dms.lang', 'en')
     reloadLanguage()

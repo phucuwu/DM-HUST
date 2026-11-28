@@ -4,7 +4,7 @@ import { useRef, useState, type FormEvent } from 'react'
 import { ErrorCode, isApiError } from '../../api/errors'
 import type { CorrectableField, CorrectionRequest } from '../../api/types'
 import { formatDate } from '../../shared/format'
-import { enrollmentLabel, fieldLabel, genderLabel, messageFor, pages, requestStatusLabel, text } from '../../shared/messages'
+import { enrollmentLabel, fieldLabel, genderLabel, localize, messageFor, pages, requestStatusLabel, text } from '../../shared/messages'
 import { ErrorState } from '../../shared/ui/ErrorState'
 import { SelectField, StatusBadge } from '../../shared/ui/fields'
 import { Notice, SubmitButton, TextInput } from '../../shared/ui/form'
@@ -112,7 +112,7 @@ function RequestForm() {
             </label>
           ))}
         </div>
-        {errors.fields && <p className="mt-1.5 text-xs text-danger">{errors.fields}</p>}
+        {errors.fields && <p className="mt-1.5 text-xs text-danger">{localize(errors.fields)}</p>}
       </fieldset>
 
       {chosen.map((field) =>

@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
-import { pages } from '../messages'
+import { localize, pages } from '../messages'
 
 interface DialogProps {
   title: string
@@ -110,7 +110,7 @@ export function ConfirmDialog({ title, detail, confirmLabel, danger, reasonLabel
               error ? 'border-danger' : 'border-border-strong'
             }`}
           />
-          {error && <p className="mt-1 text-xs text-danger">{error}</p>}
+          {error && <p className="mt-1 text-xs text-danger">{localize(error)}</p>}
         </div>
       )}
     </Dialog>

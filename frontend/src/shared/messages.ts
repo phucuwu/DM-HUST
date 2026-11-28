@@ -21,18 +21,76 @@ const dictionaries: Record<'vi' | 'en', Dictionary> = { vi, en }
 
 const dictionary = () => dictionaries[getLanguage()]
 
-function live<K extends keyof Dictionary>(key: K): Dictionary[K] {
-  const target = vi[key] as object
-  const now = () => dictionary()[key] as object
-  return new Proxy(target, {
-    get: (_, prop) => Reflect.get(now(), prop),
+type Path = string[]
+
+const valueAt = (root: unknown, path: Path): unknown =>
+  path.reduce<unknown>((node, key) => (node as Record<string, unknown> | undefined)?.[key], root)
+
+// Texts produced by a function (with their arguments), so `localize` can produce them again in
+// the other language.
+const produced = new Map<string, { path: Path; args: unknown[] }>()
+
+const proxies = new Map<string, object>()
+
+function liveAt(path: Path): object {
+  const id = path.join('.')
+  const cached = proxies.get(id)
+  if (cached) return cached
+  const now = () => valueAt(dictionary(), path) as object
+  const proxy = new Proxy(valueAt(vi, path) as object, {
+    get: (_, prop) => {
+      const value = Reflect.get(now(), prop)
+      if (typeof prop !== 'string') return value
+      if (typeof value === 'function') {
+        return (...args: unknown[]) => {
+          const out = (value as (...a: unknown[]) => unknown)(...args)
+          if (typeof out === 'string') produced.set(out, { path: [...path, prop], args })
+          return out
+        }
+      }
+      if (value && typeof value === 'object') return liveAt([...path, prop])
+      return value
+    },
     has: (_, prop) => Reflect.has(now(), prop),
     ownKeys: () => Reflect.ownKeys(now()),
     getOwnPropertyDescriptor: (_, prop) => {
       const descriptor = Reflect.getOwnPropertyDescriptor(now(), prop)
       return descriptor && { ...descriptor, configurable: true }
     },
-  }) as Dictionary[K]
+  })
+  proxies.set(id, proxy)
+  return proxy
+}
+
+const live = <K extends keyof Dictionary>(key: K) => liveAt([key]) as Dictionary[K]
+
+// Every fixed text of both languages, mapped back to its key.
+const keyOf = new Map<string, Path>()
+function index(node: unknown, path: Path) {
+  if (typeof node === 'string') {
+    if (!keyOf.has(node)) keyOf.set(node, path)
+  } else if (node && typeof node === 'object') {
+    for (const [key, child] of Object.entries(node)) index(child, [...path, key])
+  }
+}
+index(vi, [])
+index(en, [])
+
+// A text kept in component state (an error, a notice) in the language that was current when it
+// was set, shown in the current language (AC-S1-F11-001-03). Other text is returned as is.
+export function localize<T>(value: T): T | string {
+  if (typeof value !== 'string') return value
+  const call = produced.get(value)
+  if (call) {
+    const fn = valueAt(dictionary(), call.path)
+    if (typeof fn === 'function') return String((fn as (...a: unknown[]) => unknown)(...call.args))
+  }
+  const path = keyOf.get(value)
+  if (path) {
+    const current = valueAt(dictionary(), path)
+    if (typeof current === 'string') return current
+  }
+  return value
 }
 
 export const roleLabel = live('roleLabel')

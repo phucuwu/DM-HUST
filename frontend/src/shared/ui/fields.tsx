@@ -1,6 +1,6 @@
 import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useId, type SelectHTMLAttributes } from 'react'
-import { pages } from '../messages'
+import { localize, pages } from '../messages'
 
 interface SelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement>, 'id'> {
   label: string
@@ -36,7 +36,7 @@ export function SelectField({ label, options, error, allowEmpty = true, hideLabe
         </select>
         <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
       </span>
-      {error && <p className="mt-1.5 text-xs text-danger">{error}</p>}
+      {error && <p className="mt-1.5 text-xs text-danger">{localize(error)}</p>}
     </div>
   )
 }

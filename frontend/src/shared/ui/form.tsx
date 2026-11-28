@@ -1,6 +1,6 @@
 import { CircleAlert, CircleCheck, Clock, Eye, EyeOff, Info } from 'lucide-react'
-import { useId, useState, type InputHTMLAttributes, type ReactNode } from 'react'
-import { text } from '../messages'
+import { Children, useId, useState, type InputHTMLAttributes, type ReactNode } from 'react'
+import { localize, text } from '../messages'
 import { Brand } from './Brand'
 import { LanguageSwitch } from './LanguageSwitch'
 
@@ -29,7 +29,7 @@ export function TextInput({ label, error, hint, className = '', ...props }: Text
       />
       {error ? (
         <p id={`${id}-error`} className="mt-1.5 text-xs text-danger">
-          {error}
+          {localize(error)}
         </p>
       ) : (
         hint && (
@@ -75,7 +75,7 @@ export function Notice({ tone, children }: { tone: Tone; children: ReactNode }) 
   return (
     <div role={tone === 'danger' || tone === 'warning' ? 'alert' : 'status'} className={`flex items-start gap-3 rounded-xl p-3.5 text-sm ${toneClass[tone]}`}>
       <Icon className="mt-0.5 size-4 shrink-0" aria-hidden />
-      <div className="min-w-0">{children}</div>
+      <div className="min-w-0">{Children.map(children, localize)}</div>
     </div>
   )
 }
