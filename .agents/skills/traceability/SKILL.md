@@ -16,7 +16,7 @@ The chain is: BA source (BR, WBS, decision) → user story (`US-S1-Fnn-NNN`) →
 
 ## Running the tool
 
-Run from the repository root. On Windows, set `PYTHONIOENCODING=utf-8` first, or output containing Vietnamese text fails with a `charmap` error. Use `python` if `python3` is not on the path.
+Run from the repository root. Use `python` if `python3` is not on the path. The self-tests run with `python3 -m unittest discover -s tools/traceability/traceability/tests -p 'test_*.py'`.
 
 ```sh
 # Structural check: the pre-PR gate

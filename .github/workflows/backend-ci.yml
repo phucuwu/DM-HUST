@@ -75,6 +75,9 @@ jobs:
         with:
           name: image-junit-${{ github.sha }}
           path: backend/target/image-reports
+      # The checker gates every PR, so its own tests run first.
+      - name: Test the traceability checker
+        run: python3 -m unittest discover -s tools/traceability/traceability/tests -p 'test_*.py'
       # Constitution G8: strict validation and strict evidence gate the build before any JAR is kept.
       - name: Validate the traceability registry strictly
         run: python3 tools/traceability/traceability/trace.py validate --source-prefix backend/docs/ --strict

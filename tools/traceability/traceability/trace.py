@@ -558,6 +558,11 @@ def check_lock(root: Path, reg: dict, path: Path) -> list[str]:
 
 
 def main() -> int:
+    # Registry and source text is Vietnamese. A Windows console defaults to a legacy code page,
+    # which made every print of it fail with a 'charmap' error, so always write UTF-8.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("command", choices=["validate", "evidence", "impact", "matrix", "lock", "check-lock"])
     cli.add_argument("--root", default=".", help="Repository root")

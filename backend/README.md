@@ -22,11 +22,15 @@ Maven is provided by the wrapper (`./mvnw`); no separate installation is needed.
 
    The service does not start without `DMS_JWT_SIGNING_KEY` (at least 256 bits, Base64).
 
+   To be able to sign in, also fill in `DMS_BOOTSTRAP_ADMIN_EMAIL`, `DMS_BOOTSTRAP_ADMIN_FULL_NAME` and `DMS_BOOTSTRAP_ADMIN_PASSWORD` (8 to 64 characters, not a common password). On a fresh database the first start creates that System Administrator, who must change the password at first sign-in. Without them the log says `Bootstrap skipped: DMS_BOOTSTRAP_ADMIN_EMAIL is not set.` and only self-registered students can sign in.
+
 2. Start PostgreSQL. It listens on `127.0.0.1:5432` only.
 
    ```sh
    docker compose up -d
    ```
+
+   If this fails with `ports are not available` or `bind: ... forbidden`, another PostgreSQL already uses 5432. Set `POSTGRES_PORT=5433` in `.env`, change `DB_URL` to `jdbc:postgresql://127.0.0.1:5433/dms`, and run the command again.
 
 3. Start the service with the `local` profile. On first start the migrations create the schema.
 
@@ -41,6 +45,8 @@ Maven is provided by the wrapper (`./mvnw`); no separate installation is needed.
    # {"status":"UP"}
    ```
 
+   `spring-boot:run` starts the service as a separate Java process. If the shell that ran `./mvnw` is killed (for example a background job stopped by a tool), that Java process keeps running and holds port 8080 (seen on Windows); stop the process listening on 8080.
+
 The service reads its settings only from the environment or `backend/.env`. A missing or wrong secret stops startup with a message naming the variable, never its value.
 
 For Heroku Postgres, the application also accepts Heroku's `DATABASE_URL` and derives the JDBC connection and credentials at startup, requiring TLS. Explicit `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` settings take precedence, so leave them unset when using Heroku's managed URL. Set `DMS_JWT_SIGNING_KEY` and, for a fresh database, the `DMS_BOOTSTRAP_ADMIN_*` settings described in `.env.example`. Start one web dyno initially so Liquibase can initialize the database.
@@ -52,6 +58,8 @@ For Heroku Postgres, the application also accepts Heroku's `DATABASE_URL` and de
 ```
 
 This runs the format check (Spotless), unit tests (`*Test`), PostgreSQL integration tests (`*IT`), and static analysis (SpotBugs, configured with `backend/spotbugs-exclude.xml`). A run that finds no tests fails, and so does a run where Docker is unavailable. Run `./mvnw spotless:apply` to fix formatting.
+
+Locally, `verify` also runs `ContainerImageIT`. It builds the deployed image from the root `Dockerfile` with the `docker` CLI (backend, built frontend and proxy; first build about a minute or more, cached after that, kept as `dms-railway-it:local`) and checks it the same way CI does. CI runs that test in a separate job against the image it already built, so the CI main job is `./mvnw verify -Dit.test='*IT,!ContainerImageIT'`. Faster commands for one test class are in [`AGENTS.md`](AGENTS.md).
 
 In CI (`.github/workflows/backend-ci.yml`), `verify` also validates and lints `backend/target/openapi.json` with `@redocly/cli` (`--extends=minimal`, failing if missing) and scans `backend` dependencies for fixable `HIGH`/`CRITICAL` CVEs with Trivy. The parallel `image-smoke` job builds and scans the root Railway image with Trivy, then runs `ContainerImageIT` against it. The final `backend-verify` check combines the Maven and image smoke JUnit reports for strict traceability before publishing the application JAR.
 
@@ -91,4 +99,4 @@ HikariCP and PostgreSQL JDBC timeouts use explicit bounds in `application.yml`:
 
 ### Container runtime
 
-`backend/Dockerfile` runs as non-root user `10001` with `-XX:MaxRAMPercentage=75.0`, `-Duser.timezone=UTC`, and `-XX:+ExitOnOutOfMemoryError`, and carries OCI `org.opencontainers.image.*` labels.
+The deployed image comes from the root `Dockerfile`: the backend plus the built frontend behind Caddy, running as non-root user `10001`. The backend runs with `-XX:MaxRAMPercentage=70.0`, `-Duser.timezone=UTC`, and `-XX:+ExitOnOutOfMemoryError`. Hosting and deploys: [`docs/deployment.technical.md`](docs/deployment.technical.md).

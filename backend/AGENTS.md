@@ -4,15 +4,16 @@ Java 21, Spring Boot 4 modular monolith, PostgreSQL, Liquibase. Run commands fro
 
 ## Commands
 
-| Task | Command |
-| --- | --- |
-| Fix formatting | `./mvnw spotless:apply` |
-| Unit tests only (`*Test`, no Docker) | `./mvnw test` |
-| One test class | `./mvnw test -Dtest=ClassName` (unit) or `./mvnw verify -Dit.test=ClassNameIT` (integration) |
-| Full CI-equivalent check | `./mvnw verify` (format, unit, PostgreSQL integration tests, SpotBugs) |
-| Run locally | `docker compose up -d`, then `./mvnw spring-boot:run -Dspring-boot.run.profiles=local` |
+| Task | Command | Time |
+| --- | --- | --- |
+| Fix formatting | `./mvnw spotless:apply` | |
+| Unit tests only (`*Test`, no Docker) | `./mvnw test` | ~1.5 min |
+| One unit test class | `./mvnw test -Dtest=ClassName` | ~10 s |
+| One integration test class (Docker) | `./mvnw test-compile failsafe:integration-test failsafe:verify -Dit.test=ClassNameIT` | ~40 s |
+| Full check (Docker) | `./mvnw verify` (format, unit, PostgreSQL integration tests, SpotBugs) | ~7 min |
+| Run locally | `docker compose up -d`, then `./mvnw spring-boot:run -Dspring-boot.run.profiles=local` | |
 
-`./mvnw verify` needs Docker. A run that finds no tests also fails.
+`./mvnw verify` needs Docker. A run that finds no tests also fails. `-Dit.test` and `-Dtest` accept comma-separated names. The one-class integration command skips the unit tests and SpotBugs that `verify -Dit.test=…` would run first; finish with a full `verify`. Locally `verify` also builds an image for `ContainerImageIT`; CI's main job leaves it out with `-Dit.test='*IT,!ContainerImageIT'`.
 
 ## Things that are easy to get wrong
 

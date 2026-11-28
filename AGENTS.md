@@ -35,6 +35,8 @@ Specs 001 to 005 are backend features; 006 to 009 are frontend features. AC IDs 
    python3 tools/traceability/traceability/trace.py validate --source-prefix backend/docs/ --strict
    ```
 
-   Use the `traceability` skill (`.agents/skills/traceability/SKILL.md`) for what to update when it fails or when you change requirements, code or tests.
+   Use the `traceability` skill (`.agents/skills/traceability/SKILL.md`) for what to update when it fails or when you change requirements, code or tests. After changing `tools/traceability/`, also run its self-tests: `python3 -m unittest discover -s tools/traceability/traceability/tests -p 'test_*.py'`.
+
+Every check CI runs, with run times, is listed in `README.md` under "Check your work".
 
 An agent never approves its own requirement and never invents an approval or review ID (constitution, Principle IX).
