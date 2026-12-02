@@ -1,5 +1,7 @@
 # Feature Specification: S1-F04 Dormitory room and room-type catalog with correct capacity, status and historical invariants
 
+> Sprint 2 source update, 2026-12-02: Room v0.4 immutable rent/type schedules remain authoritative. Approved 2.05 adds room-capacity reservations and scoped residency writes; 2.06 supplies real issued obligations and billing history for schedule protection. Derive contracts and recheck the design gate before implementing deferred scheduling/allocation work. See the [source reconciliation](../../backend/docs/reviews/sprint2/00-source-reconciliation.md).
+
 **Feature Branch**: `docs/s1-f04-spec` (spec directory `specs/004-housing`; the registry's `spec_path` already points here)
 
 **Created**: 2026-11-21

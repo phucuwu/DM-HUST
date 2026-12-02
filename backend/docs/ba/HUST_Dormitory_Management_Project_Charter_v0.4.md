@@ -1,5 +1,7 @@
 # Dormitory Management for HUST
 
+> Source precedence, 2026-12-02: the [approved Sprint 2 BSPs](Business%20Process%20Specification/Sprint_2_Business_Process_Specifications.md) refine application ranking, immediate allocation, physical departure versus financial clearance, billing, verified Finance payments and notices. Their [reconciliation report](../reviews/sprint2/00-source-reconciliation.md) names the resolved conflicts. Original charter wording remains historical where superseded; no new delivery is implied.
+
 **Project Charter and Business Context**
 
 Group 6  

@@ -1,5 +1,7 @@
 # Feature Specification: S1-F01 Backend foundation, reliable database bootstrap, shared API/security foundations and CI
 
+> Sprint 2 source update, 2026-12-02: S2-PLAT-RL adds shared rate limiting for password recovery and inbox-confirmation emails. NOT-Q04 adds retention requirements for future notification, financial and accommodation records. Derive the platform design and delivery ACs separately. See the [source reconciliation](../../backend/docs/reviews/sprint2/00-source-reconciliation.md).
+
 **Feature Branch**: `docs/sprint1-preflight` (spec directory `specs/001-platform-foundation`; the registry's `spec_path` already points here)
 
 **Created**: 2026-11-21

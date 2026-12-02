@@ -2,6 +2,8 @@
 
 HUST Dormitory Management System (DMS): a Spring Boot 4 backend on Java 21 with PostgreSQL, and a React + TypeScript frontend. Requirements are traced from the BA sources to code and tests.
 
+Current business requirements include the [approved Sprint 2 BSPs](backend/docs/ba/Business%20Process%20Specification/Sprint_2_Business_Process_Specifications.md). The [source reconciliation](backend/docs/reviews/sprint2/00-source-reconciliation.md) records their precedence, source-lock coverage and pending changes to Sprint 1 contracts and screens. Business approval and source registration do not establish delivery.
+
 | Folder | What it holds |
 | --- | --- |
 | [`backend/`](backend/README.md) | API service, database migrations, backend tests |

@@ -1,15 +1,25 @@
 {
   "schema_version": 1,
-  "review_ref": "Owner review of a1d08ee on 2026-11-28",
+  "review_ref": "Owner review of a1d08ee on 2026-11-28; Sprint 2 BA approval recorded in backend/docs/ba/Business Process Specification/Sprint_2_Business_Process_Specifications.md#approval-record, merged at add93b2; documentation/source-lock synchronization requested by the user on 2026-12-02, recorded in backend/docs/reviews/sprint2/00-source-reconciliation.md",
   "files": {
     "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv": "4fc22d6d15a67225889fd16693e0f435b1d179c4b8c3bd9d662f089301be1d48",
     "backend/docs/architecture.md": "9ee47de56c12f882b5426d73422d8009f652488c0a9e5440766055028fbd9bcd",
     "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md": "1fe9d13e9d743f7c98a7a8501a2a83a537bbb8a7b9e136aa7f121a1c0d4f46eb",
-    "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md": "b65e9e4d6cc26656bfaeb8ba2574c96b6a4c4b49709df2ca87a25a66909fd814",
+    "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md": "5991ed4aec68b4b251ab858b2e8943fbf77d63ee5dfb9467d4cf2ff7bcb52e4a",
     "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md": "e6e6b24045a239d0d62649ec5d5715dabad45b506648fb6d59ef0435f84ca216",
-    "backend/docs/ba/HUST_Dormitory_Management_Project_Charter_v0.4.md": "26617651673271142e8054d4c120f37abc41ad9981f75133b0c1049c2eb73986",
-    "backend/docs/ba/README.md": "5ed9c4454a52a80a29dfeebe05340b32d62000147d07aeae679d7d131f1ced8e",
-    "backend/docs/ba/access-control-matrix.md": "584547e3eb6ef81a5543f3063cf7a500cf1c660dd68cd8ae3e48cf304151f93c",
+    "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_BA_Walkthrough_Record.md": "e9d0d3dcdad2f24d5ebed2fafe7771ef015ea1d1b7af2563660b936a9797307b",
+    "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md": "b965eebc877fc2334803726e37847ec90048ee4c17af95c6e9c4971e8bedb674",
+    "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md": "cb4bff0704f58f330f9a384726938202a2406e0f9594fb6fd85d076d86bd8dc3",
+    "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md": "c529534159e4937f1621cb19c5d6fd6df3d310ad77fb6f3ca6bd1ba49662363e",
+    "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md": "db9338b84eb803275b495d139357d03bed64bed386c478eb154f6f4b8da76d77",
+    "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md": "ff3032a77e7ad6da981e46a4b18809430bb318794f2a07d07589bd0422b90177",
+    "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md": "d2e55f3ea0181ac97d0a1cd4afa6d1720d5e465948650359ce8ddb4e13b1dbdd",
+    "backend/docs/ba/Business Process Specification/Sprint_2_Business_Process_Specifications.md": "9aafe0151eecfe73e85be5106ab064e6f12fd40c11fa6ff3f93a63ca6d4544ff",
+    "backend/docs/ba/Business Process Specification/Sprint_2_Platform_Rate_Limiting_Task.md": "f20de7a1bb2097043fc49ee28837a7575c0ad42ca964c730b55cbc3c1d06a4b3",
+    "backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md": "9aabaefaed627db63ff9471e651c53f9c23f8213895a0f01207d3f4ebc57e714",
+    "backend/docs/ba/HUST_Dormitory_Management_Project_Charter_v0.4.md": "a613fc035bfbeb1c980350ceee18108cc9affa9a8feaf1f5d4c0c6c24365ee7e",
+    "backend/docs/ba/README.md": "eafcac7a08c069a674824b6e77b78d5645b6daa8a65be584f47dcd4a103c72a9",
+    "backend/docs/ba/access-control-matrix.md": "1f5c40bed99dd5e1a220b55a00b6ab2bf3bc9ae85eeea982a075b6f86b10b605",
     "backend/docs/ba/software-architecture-overview.md": "890bbe58e1b4fcf4deba52eb604ade486d1d45d5ab4bcaec914bf0088f225953",
     "backend/docs/conventions/api-specification.md": "d145af876e7b5f63ef84824d2a18161cb6a7f01ac08e38f78c0d835238af229d",
     "backend/docs/conventions/development.md": "fb7d79c21f84394c27ff779b6cd7524f9ef276e1ce6f927994f7be7b0ccee87b",
@@ -23,6 +33,7 @@
     "backend/docs/reviews/sprint1/08-approval-record-s1-f04-analyze.md": "48795682868c645c60c366ee6b68571a71e3a4ad94b713b6e3114cf4ad2e833b",
     "backend/docs/reviews/sprint1/08-approval-record.md": "8e6be1fabd6cdfcbb78d008d5603772a4708fdcfd234cd1e1e41116bfaee7e07",
     "backend/docs/reviews/sprint1/09-approval-record.md": "717245975e947498fe5bd28260df425902209c95e45ee9e5ca770260ed27abd4",
-    "backend/docs/reviews/sprint1/11-approval-record.md": "36a969e270d1813909eb48700f28744abc5a1d0b2b78371185560b6bdc06f6c9"
+    "backend/docs/reviews/sprint1/11-approval-record.md": "36a969e270d1813909eb48700f28744abc5a1d0b2b78371185560b6bdc06f6c9",
+    "backend/docs/reviews/sprint2/00-source-reconciliation.md": "1a74b2468399c37dcd79beb4a9748d6200153bde3867671fa703a8fb6401139c"
   }
 }
