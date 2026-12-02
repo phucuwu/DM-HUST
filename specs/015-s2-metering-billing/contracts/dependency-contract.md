@@ -1,5 +1,9 @@
 # S2-F15 candidate dependency contract p03-draft-1
 
+## P06 current handoff
+
+The concrete selected dependency/guard/permission/failure protocol is [external-handoff.md](external-handoff.md), revision p06-concrete-1. The following P03/P05 text is historical context, not a second normative contract. C has supplied exact v1 offers and technical values in [engineering-resolutions.md](../engineering-resolutions.md); only E01–E04 actual external actions remain. Offered version is not claimed delivered/accepted.
+
 ## P05 selected architecture, residual real handoffs
 
 The human user now confirms the proposed directions (see [refinement-decisions.md](../refinement-decisions.md)); use one finance module for F15/F16, consumer-owned input ports and the DAG below as the selected C-owned baseline. Local revision is **p05-refined-1**; `p03-draft-1` rows below are the historical input, not actual producer versions. No A/D/housing adapter version, delivery date, global lock participation or consumer sign-off has been supplied by this choice. R04–R08/R09/R10 remain external or underspecified; do not instantiate a production fake to satisfy them.

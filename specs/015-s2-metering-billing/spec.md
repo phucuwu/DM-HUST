@@ -1,5 +1,10 @@
 # Feature Specification: S2-F15 Metering, Monthly Billing and Debt
 
+## P06 current concrete resolution baseline
+
+The user explicitly delegates choosing/applying engineering solutions; [engineering-resolutions.md](engineering-resolutions.md) answers all63 remaining questions with concrete limits and protocols. Current contract revision **p06-concrete-1** supersedes P03/P05 draft details. Earlier R01–R10 issue tables and unresolved-value prose are historical input, not the current C-owned choices. Four real external actions E01–E04 remain: authorized source/checker/gate work, actual producers/global adoption, actual consumer/shared review, real storage provisioning. No fake approvals, owner delivery, ready status or implementation is inferred; existing AC IDs/statuses/GWT/source/BR links stay intact.
+
+
 ## P05 current refinement baseline
 
 The user has now explicitly confirmed the DOCX proposed directions and all five P02 choices; see [refinement-decisions.md](refinement-decisions.md) for the verbatim instruction, exact directions and residual R01–R10. This supersedes earlier “user selection only, awaiting selection” wording as to the user's own choice, while retaining historical records. Use the selected directions for refinement, do not ask Q1–Q5 again. Missing concrete inputs and other-owner/global/canonical approvals remain named blockers, not silently supplied. No ready/implemented status, code delivery or A/D/lead acceptance is asserted by this note.
@@ -1090,7 +1095,7 @@ For each issued invoice at reference R: adjusted charges = original charges + po
 
 Use Vietnam business dates and actual month lengths. A billable night inspects the state immediately before the midnight ending a day; occupancy at that exact midnight is a distinct reference. Financial as-of includes events posted at or before R, separately from their service periods. Do not reconstruct financial history only from service-month filtering or current assignment status.
 
-Whole-VND half-up, largest remainder and tie-break rules in BIL section 5.2 remain proposals. In clarification Q1 the user selected this proposal for lead review: sum exact student rent then round half-up to whole VND, floor each segment and allocate remaining dong by descending remainder (ties: earlier segment); round each room utility charge half-up, floor resident shares and allocate remaining dong by descending remainder (ties: ascending stable student.account_id UUID, not mutable Student ID). This is a selected proposal, not an approved money/storage contract. No precise fractional outcome is normative until F15-P00-03 is resolved. No meter/file scale, maximum, anomaly threshold, tolerance, throughput or latency target is invented.
+Whole-VND half-up, largest remainder and tie-break rules in BIL section 5.2 remain proposals. In clarification Q1 the user selected this proposal for lead review: sum exact student rent then round half-up to whole VND, floor each segment and allocate remaining dong by descending remainder (ties: earlier segment); round each room utility charge half-up, floor resident shares and allocate remaining dong by descending remainder (ties: ascending stable student.account_id UUID, not mutable Student ID). This is a selected proposal, not an approved money/storage contract. No precise fractional outcome is normative until F15-P00-03 is resolved. P06 supplies explicit user-delegated technical numeric/file bounds; these are not claimed BA rule texts. No unsourced anomaly threshold, tolerance or BA throughput/latency target is invented.
 
 Sources: `backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md` — `### 1.4 Definitions`, `### 2.4 Adjust issued charges and calculate debt`, `### 5.2 Deferred case and technical refinement`.
 
@@ -1195,3 +1200,13 @@ P02 recorded five user-selected proposals on 2026-12-02; see [P02 review and lea
 - AC-S2-F15-001-01/02: foundational authorization evidence is a partial proof until all relevant real routes/workflows have HTTP evidence. No FinanceAccess controller/table/repositories are introduced merely to satisfy these ACs. Full AC completion waits for the route matrix in T139.
 
 These clarify existing observable requirements and repair candidate contracts/tasks, not supersede any historical US/AC or add a new BR. Contract field refinements still need the affected-consumer freeze required by R09.
+
+## P06 concrete TECHNICAL choices under actual user delegation
+
+Use [contracts/validation-limits.json](contracts/validation-limits.json), [engineering-resolutions.md](engineering-resolutions.md) Q01–Q63 and [contracts/external-handoff.md](contracts/external-handoff.md) as the current chosen limits/protocols. This is explicit engineering provenance from the user, not newly invented BR text. Reading/rate18,6; final money28,0; file5MiB/50000 CSV vs500 manual rows; batch250; identifiers128/reasons1000/revisions128; tariff meter-assignment-specific; intervals half-open; body/query requestId; no new503 ErrorKind. Original business requirements and all original GWT remain intact.
+
+Correction cardinality: one origin sourceCorrectionId may affect several invoices, with at most one delta per invoice+sourceCorrectionId. This refines duplicate prevention, not a new charge. A globally unique adjustment origin would incorrectly prevent correcting all residents for one room reading.
+
+FinancialReference pins both asOf and committed ledgerRevision; only committed visible events satisfying both cut/time participate. postedAt is accepted posting instant under transaction fence, not a falsely claimed physical DB commit timestamp. Repeating referenceId is immutable; two free time-only requests may capture different cuts. This is an explicit E03 temporal consumer review item. If consumers require exact physical-commit-at-wall-clock, block affected historical work instead of secretly promising it. No service-date backdating, no cross-invoice credit offset, no clearance from partial/unknown source.
+
+Outside F15: D administrative transition after completed-clearance correction remains D/BA; C emits changed finance result and never reopens assignment/clearance state. Vacant-month utilities remain deferred unless separately activated; no new A report/CSV/notification or F16 QR/self-service implementation is assigned to C-F15.

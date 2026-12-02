@@ -1,23 +1,21 @@
-# S2-F15 research and open decisions
+# S2-F15 selected engineering decisions and actual external dependencies — P06
 
-## P05 current refinement baseline
+Actual current user authorization and all63 concrete answers: [engineering-resolutions.md](engineering-resolutions.md), recorded2026-12-03 Asia/Saigon. Earlier P03/P05 research is retained in Git/decision records; do not ask the same selection questions again. No Java/library/version upgrade is proposed. These are chosen technical values, not invented BRs or external reviewer signatures.
 
-The user has now explicitly confirmed the DOCX proposed directions and all five P02 choices; see [refinement-decisions.md](refinement-decisions.md) for the verbatim instruction, exact directions and residual R01–R10. This supersedes earlier “user selection only, awaiting selection” wording as to the user's own choice, while retaining historical records. Use the selected directions for refinement, do not ask Q1–Q5 again. Missing concrete inputs and other-owner/global/canonical approvals remain named blockers, not silently supplied. No ready/implemented status, code delivery or A/D/lead acceptance is asserted by this note.
+| Topic | Selected technical design | Actual remaining action |
+| --- | --- | --- |
+| Ownership | one finance module/F15+F16, consumer-owned input ports, no foreign SQL/cycles | E02 actual owner adapters, E03 consumer/global adoption |
+| Time | injected Clock, UTC microseconds, Vietnam month/day boundaries, half-open sources, no default-zero | E02 real historical source, E03 exact reference semantics |
+| Money | input18,6/output28,0, rational basis, half-up/largest remainder, unsigned UUID-byte comparator | E03 review/G6, actual tests later |
+| Files | raw UTF8 CSV5MiB/50000 vs manual500 with full-source equality; bounded paginated row report | E04 actual private S3, E03 wire review |
+| Meter/tariff | one room/utility meter, guarded interval history, assignment-specific tariff, append-only amendments/corrections | E02 room facts/guards, E03 schema/adoption |
+| Issuance |250 max, explicit stale conflict, requestId, same-transaction all-new results/outcomes, retain old | E02 all writers, E03 contract acceptance; real race tests NOT RUN |
+| Correction | immutable origin UUID, UNIQUE(invoice,sourceCorrection), many-invoice fanout exactly once | real T023/T024 tests; E03 |
+| Reference | FinancialReference(asOf,committed cut) with last-tier fence and retained ID; not physical commit-wall-clock guarantee | E03 explicit temporal consumer review |
+| Clearance | minimal trusted D projection, all-month completeness and synchronous student guard check; C emits changed result, no D state transition | E02 actual D, D-owned post-clearance workflow outside C |
+| Schema | typed append-only revisions, support/guard/evidence, ledger/outcome/reference; deferred current-pointer FKs | E01 G6/master, E03 review; DB tests NOT RUN |
+| Retention | NOT-Q04 policy, chosen Jan–Dec calendar default, dependency holds/no F15 deletion, private archive | E03 Finance/operator policy fit, E04 provision/backups |
+| HTTP/security | full34-operation candidate, no503/shared ErrorKind or new CORS header, ActiveFinance/noAdmininheritance | E03 actual A catalog/consumer freeze |
+| Source/trace | assigned IDs/source refs/statuses retained, exact shared-checker patch recipe, no lock command | E01 actual coordinated tooling/source/registry/canonical gate |
 
-**Status: user-confirmed design directions, concrete input and external handoff research incomplete.** Phase 0 is not complete while R01–R10 lack actual values, contracts or mandatory reviews. Do not reopen the user's confirmed selections. Repository evidence suffices for current stack/layout; no external version/library change proposed.
-
-| Topic | Evidence / proposed decision | Rationale / alternative | Disposition |
-| --- | --- | --- | --- |
-| Ownership | backend/docs/architecture.md Module layout; housing.contract.RoomReservationProbe | One finance module and consumer-owned input ports selected; separate mutually importing billing/payment modules rejected | Direction confirmed; R04/R05 real owner handoff and global participation pending |
-| Time | BIL 1.4/2.2, RES 2.3 | Left side of day-ending midnight is billable-night basis; effective occupancy is not posted financial history | Business confirmed, producer revision OPEN 01/02 |
-| Money | BIL 5.2; spec Q1; refinement-decisions.md Q09 | Confirmed half-up whole-VND totals, remainder shares, unsigned canonical-byte UUID order and exact rational intermediates; no float | Direction/comparator confirmed; R01 scale/maxima and source tie validity still unspecified |
-| Meter | BIL 2.1; Q3/Q4 | Selected calendar coverage and one active meter per room/utility; no relabeling late observations | OPEN 08, operational evidence/temporal constraint review |
-| Issuance | BIL 2.3; Q2; NOT 2.2 | Selected atomic new-result visibility, delivery separate; progressive commit not selected | OPEN 04/06, batch bounds/common locks |
-| Balance | BIL 2.4; PAY 2.3/2.4 | Immutable linked financial events, authoritative per-invoice positive debt/credit; mutable student net balance rejected | OPEN 05, F16 integration |
-| Clearance | RES-Q03; Q5 | Minimal aggregate projection; a revision alone does not serialize D commit against new debt | OPEN 05/06/07, D/lead |
-| Schema | Existing assignment/audit changesets | Reuse source identities, no cloned residency/audit; temporal constraints need real PostgreSQL review | G6 OPEN |
-| Files | BIL input; NOT-Q04; PAY refinement | Candidate private durable bounded storage, generated opaque refs and authorized retrieval; public URL/ephemeral container files rejected for retained evidence | OPEN 08/10, no provider/limit invented |
-| Report snapshot | NOT 2.3; BIL-Q05 | Same reference/snapshot for details/totals/export; multiple READ COMMITTED statements may differ | OPEN 05/06, A/C |
-| Trace IDs | trace.py US_RE/AC_RE/BR_RE/TEST_RE | Assigned S2 IDs currently rejected; preserve IDs/gates, coordinate reviewed compatibility change with checker self-tests | OPEN 11, lead |
-
-Concrete R01–R10 persist; the user's direction selection and original Q1–Q5 answers are settled and preserved verbatim. Remaining research concerns missing values/producer delivery and external acceptance, not asking the same user to select again. No other owner is impersonated and no approval_ref is manufactured. A chosen principle does not instantiate missing contracts or storage/lock parameters.
+All C-owned choice holes have concrete answers; actual delivery/provisioning and mandatory review are not facts that can be invented. Named actual assignee/SHA/date remain with E01–E04 owners. See contracts/external-handoff.md for each handoff's exact inputs/outputs/transaction/failure/authorization/tests. No production fake/unavailable-to-zero source or frontend deliverable.

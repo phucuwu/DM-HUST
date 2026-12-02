@@ -1,0 +1,96 @@
+{
+  "status": "Synthetic contract design fixtures only, not JUnit/runtime delivery",
+  "revision": "p06-concrete-1",
+  "decimalValid": [
+    "0",
+    "1.5",
+    "999999999999.999999"
+  ],
+  "decimalInvalid": [
+    "-1",
+    "1.0000001",
+    "1000000000000",
+    "1e3",
+    "NaN",
+    "1\\x5",
+    "01.5",
+    "1,5"
+  ],
+  "utilityEqualNights": {
+    "roomChargeVnd": "100000",
+    "residents": [
+      {
+        "studentAccountId": "80000000-0000-0000-0000-000000000000",
+        "nights": 10,
+        "expectedVnd": "33333"
+      },
+      {
+        "studentAccountId": "00000000-0000-0000-0000-000000000001",
+        "nights": 10,
+        "expectedVnd": "33334"
+      },
+      {
+        "studentAccountId": "7fffffff-ffff-ffff-ffff-ffffffffffff",
+        "nights": 10,
+        "expectedVnd": "33333"
+      }
+    ]
+  },
+  "rentSegments": {
+    "monthDays": 30,
+    "segments": [
+      {
+        "monthlyRateVnd": "1200000",
+        "nights": 10,
+        "expectedVnd": "400000"
+      },
+      {
+        "monthlyRateVnd": "1500000",
+        "nights": 20,
+        "expectedVnd": "1000000"
+      }
+    ],
+    "expectedTotalVnd": "1400000"
+  },
+  "correctionFanout": {
+    "sourceCorrectionId": "00000000-0000-0000-0000-000000000100",
+    "invoiceIds": [
+      "00000000-0000-0000-0000-000000000101",
+      "00000000-0000-0000-0000-000000000102",
+      "00000000-0000-0000-0000-000000000103"
+    ],
+    "expectedEffectsAfterFirst": 3,
+    "expectedEffectsAfterRetry": 3
+  },
+  "partialDebtProjection": {
+    "complete": false,
+    "netAdjustmentsVnd": null,
+    "netReceiptsVnd": null,
+    "outstandingVnd": null,
+    "creditVnd": null,
+    "knownAmounts": {
+      "netAdjustmentsVnd": "0",
+      "netReceiptsVnd": null,
+      "outstandingVnd": null,
+      "creditVnd": null
+    },
+    "completenessReasons": [
+      "SOURCE_UNAVAILABLE"
+    ]
+  },
+  "referenceCounterexample": {
+    "before": {
+      "referenceId": "00000000-0000-0000-0000-000000000201",
+      "ledgerRevision": "10",
+      "asOf": "2026-12-03T00:00:00Z"
+    },
+    "writer": {
+      "revision": "11",
+      "acceptedPostedAt": "2026-12-03T00:00:00Z",
+      "commitsAfterBeforeReference": true
+    },
+    "repeatOldReferenceIncludesWriter": false,
+    "freshTimeOnlyReferenceMayIncludeWriter": true,
+    "physicalCommitTimestampClaimed": false
+  }
+}

@@ -1,5 +1,10 @@
 # S2-F15 refinement decision record — 2026-12-02
 
+## P06 current concrete resolution baseline
+
+The user explicitly delegates choosing/applying engineering solutions; [engineering-resolutions.md](engineering-resolutions.md) answers all63 remaining questions with concrete limits and protocols. Current contract revision **p06-concrete-1** supersedes P03/P05 draft details. Earlier R01–R10 issue tables and unresolved-value prose are historical input, not the current C-owned choices. Four real external actions E01–E04 remain: authorized source/checker/gate work, actual producers/global adoption, actual consumer/shared review, real storage provisioning. No fake approvals, owner delivery, ready status or implementation is inferred; existing AC IDs/statuses/GWT/source/BR links stay intact.
+
+
 ## Actual user instruction (verbatim)
 
 > à thế thì như này nhé, bây giờ tất cả các vấn đề và câu hỏi đều đã có phương án đề xuất rồi (như trong file docx đó)

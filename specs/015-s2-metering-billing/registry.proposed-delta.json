@@ -4,7 +4,7 @@
   "target_registry": "docs/traceability/registry.json",
   "status": "draft",
   "feature_id": "S2-F15",
-  "review_note": "P05 actual user confirmation and all 32 selected directions are recorded in specs/015-s2-metering-billing/refinement-decisions.md. Existing source refs/IDs/statuses retained, no approval_ref invented. Concrete R01-R10, required owner/consumer/canonical source review and unchanged S2 checker incompatibility still block admission. This delta is not applied to the canonical registry.",
+  "review_note": "P06 current user delegates engineering choices; engineering-resolutions.md answers all63 questions, concrete limits/full API/physical model/typed handoffs supplied. E01-E04 require actual external delivery/review; no approval_ref, source-lock or canonical registry changes; all original IDs/GWT/source/BR/status preserved.",
   "proposed_additions": {
     "features": [
       {

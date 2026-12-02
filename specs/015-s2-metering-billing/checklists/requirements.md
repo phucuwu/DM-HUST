@@ -1,5 +1,9 @@
 # Specification Quality Checklist: S2-F15 Metering, Monthly Billing and Debt
 
+## P06 reviewer context
+
+Concrete choices now supplied in [engineering-resolutions.md](../engineering-resolutions.md), not another request for63 answers. Re-evaluate existing unchecked quality items against p06 contracts/model/tasks; preserve every old checkbox. E01–E04 are real external actions, no forged readiness.
+
 ## P05 review context
 
 The user confirmed the proposed directions and P02 Q1–Q5; [refinement-decisions.md](../refinement-decisions.md) distinguishes selected design from concrete residual R01–R10. Historical checklist markers below are retained, not newly approved. AN04/05/06/07 now have text/schema corrections; runtime proof and affected-owner/consumer acceptance remain pending. Evaluate the unchecked questions against this current baseline; do not treat the DOCX confirmation as fabricated A/D/lead signatures.
