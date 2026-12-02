@@ -378,6 +378,15 @@
 | `US-S1-F09-005` | `AC-S1-F09-005-02` | DECISION | ready | `specs/009-frontend-housing/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F09-005` | `AC-S1-F09-005-03` | DECISION | ready | `specs/009-frontend-housing/spec.md` | NOT_LINKED | NOT_LINKED |
 | `US-S1-F09-005` | `AC-S1-F09-005-04` | DECISION | ready | `specs/009-frontend-housing/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F10-001` | `AC-S1-F10-001-01` | DECISION | ready | `specs/010-frontend-room-history/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F10-001` | `AC-S1-F10-001-02` | DECISION | ready | `specs/010-frontend-room-history/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F10-001` | `AC-S1-F10-001-03` | DECISION | ready | `specs/010-frontend-room-history/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F10-001` | `AC-S1-F10-001-04` | DECISION | ready | `specs/010-frontend-room-history/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F10-001` | `AC-S1-F10-001-05` | DECISION | ready | `specs/010-frontend-room-history/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F11-001` | `AC-S1-F11-001-01` | DECISION | ready | `specs/011-frontend-language/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F11-001` | `AC-S1-F11-001-02` | DECISION | ready | `specs/011-frontend-language/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F11-001` | `AC-S1-F11-001-03` | DECISION | ready | `specs/011-frontend-language/spec.md` | NOT_LINKED | NOT_LINKED |
+| `US-S1-F11-001` | `AC-S1-F11-001-04` | DECISION | ready | `specs/011-frontend-language/spec.md` | NOT_LINKED | NOT_LINKED |
 
 ## BR -> AC -> US reverse index
 
@@ -607,6 +616,23 @@
 - **BR-RT-32** [confirmed]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RT-32 |), `backend/docs/ba/access-control-matrix.md` (BR-RT-32) -> AC-S1-F04-009-01 (US-S1-F04-009), AC-S1-F04-009-04 (US-S1-F04-009)
 - **BR-RT-33** [draft]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RT-33 |) -> AC-S1-F04-009-01 (US-S1-F04-009)
 - **BR-RT-34** [confirmed]: `backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md` (| BR-RT-34 |) -> AC-S1-F04-005-01 (US-S1-F04-005), AC-S1-F04-006-05 (US-S1-F04-006), AC-S1-F09-003-04 (US-S1-F09-003), AC-S1-F09-004-01 (US-S1-F09-004)
+
+## Source document inventory
+
+Source status and drift detection only. This inventory claims no implementation coverage.
+
+| Source ID | Status | Source and locator |
+| --- | --- | --- |
+| SRC-S2-ACC | approved | `backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md` (# Business Process Specification: Account, Profile and User Administration) |
+| SRC-S2-APP | approved | `backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md` (# Business Process Specification: Accommodation Applications and Priority Ranking) |
+| SRC-S2-APP-HISTORY | historical | `backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_BA_Walkthrough_Record.md` (# Business Process Specification: Accommodation Applications and Priority Ranking) |
+| SRC-S2-BIL | approved | `backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md` (# Business Process Specification: Meter Readings, Monthly Billing and Debt) |
+| SRC-S2-INDEX | approved | `backend/docs/ba/Business Process Specification/Sprint_2_Business_Process_Specifications.md` (# Sprint 2 business process specifications) |
+| SRC-S2-NOT | approved | `backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md` (# Business Process Specification: Application and Invoice Notifications with Debt Reports) |
+| SRC-S2-PAY | approved | `backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md` (# Business Process Specification: Invoice Viewing, Bank Transfer and Payment Confirmation) |
+| SRC-S2-PLATFORM | scope_confirmed | `backend/docs/ba/Business Process Specification/Sprint_2_Platform_Rate_Limiting_Task.md` (# Sprint 2 task: shared platform rate limiting) |
+| SRC-S2-RES | approved | `backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md` (# Business Process Specification: Room Allocation and Residency) |
+| SRC-S2-ROLES | scope_confirmed | `backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md` (# Sprint 2 role responsibilities decision) |
 
 ## Interpretation
 

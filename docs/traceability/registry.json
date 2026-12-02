@@ -32,7 +32,7 @@
       ]
     }
   ],
-  "generated_note": "Candidate baseline (00C). DRAFT until BA/PO sign-off. No approvals recorded. Implementation links intentionally empty.",
+  "generated_note": "Living implementation traceability registry. Sprint 1 approvals and delivery links retain their recorded scope. source_documents inventories approved/scoped/historical Sprint 2 inputs before implementation AC derivation; it claims no Sprint 2 delivery.",
   "trace_root": "repository root; run trace.py with --source-prefix backend/docs/ (TRC-LAYOUT option B, chosen by the user 2026-11-21)",
   "features": [
     {
@@ -7660,9 +7660,18 @@
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
           "locator": "| BR-AUTH-44 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "## 5 BA decisions and approval"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
       ],
-      "reason": "PR-AUTH-03 Staff provisioning is Sprint 2 (BQ-23 A); required before any shared deployment."
+      "reason": "PR-AUTH-03 Staff provisioning is Sprint 2 (BQ-23 A); required before any shared deployment.",
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F02-007-02",
@@ -7701,9 +7710,18 @@
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-33 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "## 5 BA decisions and approval"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
       ],
-      "reason": "Role management (PR-AUTH-06) is Sprint 2 (WBS 2.03; 01-ba-decisions §7)."
+      "reason": "Role management (PR-AUTH-06) is Sprint 2 (WBS 2.03; 01-ba-decisions §7).",
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F02-007-03",
@@ -7782,10 +7800,19 @@
         {
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
           "locator": "| BQ-34 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "## 5 BA decisions and approval"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
       ],
       "reason": "BQ-34 A: student CSV/XLSX import is dropped; students get accounts only by self-registration.",
-      "superseded_by": []
+      "superseded_by": [],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F02-007-04",
@@ -7830,10 +7857,19 @@
         {
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
           "locator": "| BQ-29g |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "## 5 BA decisions and approval"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
       ],
       "reason": "BQ-29g drops the check-in identity check; BQ-28 removes binding by email.",
-      "superseded_by": []
+      "superseded_by": [],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F02-007-05",
@@ -7870,9 +7906,18 @@
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md",
           "locator": "| Requested roles are unchanged | Inform administrator; do not invalidate sessions. |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "## 5 BA decisions and approval"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
       ],
-      "reason": "PR-AUTH-06 role management is Sprint 2 (DEC Q-05); no Sprint 1 path changes an existing account's roles (AC-S1-F02-004-03)."
+      "reason": "PR-AUTH-06 role management is Sprint 2 (DEC Q-05); no Sprint 1 path changes an existing account's roles (AC-S1-F02-004-03).",
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F02-007-06",
@@ -7897,9 +7942,18 @@
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-67 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "## 5 BA decisions and approval"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
       ],
-      "reason": "Role removal (PR-AUTH-06) is Sprint 2 (DEC Q-05); the mixed race needs it."
+      "reason": "Role removal (PR-AUTH-06) is Sprint 2 (DEC Q-05); the mixed race needs it.",
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F02-008-01",
@@ -8626,8 +8680,17 @@
         {
           "path": "backend/docs/reviews/sprint1/05-approval-record.md",
           "locator": "### 10. S1-F02: đăng ký, đăng nhập, duyệt hồ sơ, phiên (73 AC) ==> Tất cả đều ok"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.26 Approval and implementation refinement"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F02-012-02",
@@ -8647,8 +8710,17 @@
         {
           "path": "backend/docs/reviews/sprint1/05-approval-record.md",
           "locator": "### 10. S1-F02: đăng ký, đăng nhập, duyệt hồ sơ, phiên (73 AC) ==> Tất cả đều ok"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.26 Approval and implementation refinement"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F02-012-03",
@@ -8668,8 +8740,17 @@
         {
           "path": "backend/docs/reviews/sprint1/05-approval-record.md",
           "locator": "### 10. S1-F02: đăng ký, đăng nhập, duyệt hồ sơ, phiên (73 AC) ==> Tất cả đều ok"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.26 Approval and implementation refinement"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F02-012-04",
@@ -8693,8 +8774,17 @@
         {
           "path": "backend/docs/reviews/sprint1/05-approval-record.md",
           "locator": "### 10. S1-F02: đăng ký, đăng nhập, duyệt hồ sơ, phiên (73 AC) ==> Tất cả đều ok"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.26 Approval and implementation refinement"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F02-012-05",
@@ -8714,8 +8804,17 @@
         {
           "path": "backend/docs/reviews/sprint1/05-approval-record.md",
           "locator": "### 10. S1-F02: đăng ký, đăng nhập, duyệt hồ sơ, phiên (73 AC) ==> Tất cả đều ok"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.26 Approval and implementation refinement"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F02-012-06",
@@ -8735,9 +8834,18 @@
         {
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
           "locator": "| BQ-30 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.26 Approval and implementation refinement"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
       ],
-      "reason": "Self-service reset by email is Sprint 2 (BQ-27c, BQ-30); needs an email service."
+      "reason": "Self-service reset by email is Sprint 2 (BQ-27c, BQ-30); needs an email service.",
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F02-013-01",
@@ -8761,8 +8869,17 @@
         {
           "path": "backend/docs/reviews/sprint1/11-approval-record.md",
           "locator": "## R-1. Sinh viên chưa được duyệt có xem được lịch sử không: chỗ vướng với S1-F02"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md",
+          "locator": "## Superseded responsibility assignments"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F02-013-02",
@@ -8786,8 +8903,17 @@
         {
           "path": "backend/docs/reviews/sprint1/05-approval-record.md",
           "locator": "### 10. S1-F02: đăng ký, đăng nhập, duyệt hồ sơ, phiên (73 AC) ==> Tất cả đều ok"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md",
+          "locator": "## Superseded responsibility assignments"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F02-013-03",
@@ -8813,8 +8939,17 @@
         {
           "path": "backend/docs/reviews/sprint1/05-approval-record.md",
           "locator": "### 10. S1-F02: đăng ký, đăng nhập, duyệt hồ sơ, phiên (73 AC) ==> Tất cả đều ok"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md",
+          "locator": "## Superseded responsibility assignments"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F02-013-04",
@@ -8838,8 +8973,17 @@
         {
           "path": "backend/docs/reviews/sprint1/05-approval-record.md",
           "locator": "### 10. S1-F02: đăng ký, đăng nhập, duyệt hồ sơ, phiên (73 AC) ==> Tất cả đều ok"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md",
+          "locator": "## Superseded responsibility assignments"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F02-013-05",
@@ -8863,8 +9007,17 @@
         {
           "path": "backend/docs/reviews/sprint1/05-approval-record.md",
           "locator": "### 10. S1-F02: đăng ký, đăng nhập, duyệt hồ sơ, phiên (73 AC) ==> Tất cả đều ok"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md",
+          "locator": "## Superseded responsibility assignments"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F02-013-06",
@@ -8884,8 +9037,17 @@
         {
           "path": "backend/docs/reviews/sprint1/05-approval-record.md",
           "locator": "### 10. S1-F02: đăng ký, đăng nhập, duyệt hồ sơ, phiên (73 AC) ==> Tất cả đều ok"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md",
+          "locator": "## Superseded responsibility assignments"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F02-013-07",
@@ -8909,8 +9071,17 @@
         {
           "path": "backend/docs/reviews/sprint1/05-approval-record.md",
           "locator": "### 10. S1-F02: đăng ký, đăng nhập, duyệt hồ sơ, phiên (73 AC) ==> Tất cả đều ok"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md",
+          "locator": "## Superseded responsibility assignments"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F02-013-08",
@@ -8941,8 +9112,17 @@
         {
           "path": "backend/docs/reviews/sprint1/05-approval-record.md",
           "locator": "### 10. S1-F02: đăng ký, đăng nhập, duyệt hồ sơ, phiên (73 AC) ==> Tất cả đều ok"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md",
+          "locator": "## Superseded responsibility assignments"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F02-013-09",
@@ -8966,8 +9146,17 @@
         {
           "path": "backend/docs/reviews/sprint1/05-approval-record.md",
           "locator": "### 10. S1-F02: đăng ký, đăng nhập, duyệt hồ sơ, phiên (73 AC) ==> Tất cả đều ok"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md",
+          "locator": "## Superseded responsibility assignments"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F02-013-10",
@@ -8987,8 +9176,17 @@
         {
           "path": "backend/docs/reviews/sprint1/05-approval-record.md",
           "locator": "### 10. S1-F02: đăng ký, đăng nhập, duyệt hồ sơ, phiên (73 AC) ==> Tất cả đều ok"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md",
+          "locator": "## Superseded responsibility assignments"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F02-013-11",
@@ -9008,8 +9206,17 @@
         {
           "path": "backend/docs/reviews/sprint1/05-approval-record.md",
           "locator": "### 10. S1-F02: đăng ký, đăng nhập, duyệt hồ sơ, phiên (73 AC) ==> Tất cả đều ok"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md",
+          "locator": "## Superseded responsibility assignments"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F02-014-01",
@@ -9031,9 +9238,18 @@
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-72 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Link personal Google identity"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
       ],
-      "reason": "Google linking is Sprint 2 (BQ-30)."
+      "reason": "Google linking is Sprint 2 (BQ-30).",
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F02-014-02",
@@ -9060,9 +9276,18 @@
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-155 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Link personal Google identity"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
       ],
-      "reason": "Google linking is Sprint 2 (BQ-30)."
+      "reason": "Google linking is Sprint 2 (BQ-30).",
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F04-001-01",
@@ -10478,9 +10703,18 @@
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
           "locator": "| BR-RT-06 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "## 3 Business rules"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
       ],
-      "reason": "Moved to Sprint 2 with payment obligations (Q-11)."
+      "reason": "Moved to Sprint 2 with payment obligations (Q-11).",
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F04-009-02",
@@ -10523,9 +10757,18 @@
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
           "locator": "| BR-RM-45 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "## 3 Business rules"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
       ],
-      "reason": "Moved to Sprint 2 with payment obligations (Q-11)."
+      "reason": "Moved to Sprint 2 with payment obligations (Q-11).",
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F04-009-03",
@@ -10570,9 +10813,18 @@
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
           "locator": "| BR-RM-52 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "## 3 Business rules"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
       ],
-      "reason": "Allocation, check-in and checkout are Sprint 2 (Q-15, BQ-11)."
+      "reason": "Allocation, check-in and checkout are Sprint 2 (Q-15, BQ-11).",
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F04-009-04",
@@ -10601,9 +10853,18 @@
         {
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
           "locator": "| Q-11 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "## 3 Business rules"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
       ],
-      "reason": "Sprint 2: no payment obligation exists in Sprint 1 (Q-11)."
+      "reason": "Sprint 2: no payment obligation exists in Sprint 1 (Q-11).",
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F04-009-05",
@@ -10632,9 +10893,18 @@
         {
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
           "locator": "| Q-11 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "## 3 Business rules"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
       ],
-      "reason": "Sprint 2 with payment obligations (Q-11)."
+      "reason": "Sprint 2 with payment obligations (Q-11).",
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F04-009-06",
@@ -10657,9 +10927,18 @@
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
           "locator": "| BR-RT-19 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "## 3 Business rules"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
       ],
-      "reason": "Sprint 2: only a reassignment (PR-RM-05) can create a second association for a room."
+      "reason": "Sprint 2: only a reassignment (PR-RM-05) can create a second association for a room.",
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F04-009-07",
@@ -10686,9 +10965,18 @@
         {
           "path": "backend/docs/ba/README.md",
           "locator": "### Approved reconciliation"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "## 3 Business rules"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
       ],
-      "reason": "Sprint 2 (Q-11)."
+      "reason": "Sprint 2 (Q-11).",
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F03-001-01",
@@ -11429,6 +11717,14 @@
         {
           "path": "backend/docs/reviews/sprint1/11-approval-record.md",
           "locator": "## R-2. \"Tài khoản Google không bị ảnh hưởng khi lưu trữ\" (BR-AUTH-29) ở Sprint 1"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.6 Confirmed mandatory administrator reasons"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
       ],
       "br_not_applicable": [
@@ -11437,7 +11733,8 @@
           "reason": "No Google account can be linked in Sprint 1; re-added in Sprint 2.",
           "approval": "backend/docs/reviews/sprint1/11-approval-record.md R-2"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F03-004-02",
@@ -11459,8 +11756,17 @@
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-25 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.6 Confirmed mandatory administrator reasons"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F03-004-03",
@@ -11498,8 +11804,17 @@
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-39 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.6 Confirmed mandatory administrator reasons"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F03-004-04",
@@ -11522,8 +11837,17 @@
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-36 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.6 Confirmed mandatory administrator reasons"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F03-004-05",
@@ -11561,12 +11885,21 @@
         {
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
           "locator": "| BQ-24 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.6 Confirmed mandatory administrator reasons"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
       ],
       "superseded_by": [
         "AC-S1-F02-008-02"
       ],
-      "reason": "BQ-24 A: the last-administrator race is owned by S1-F02."
+      "reason": "BQ-24 A: the last-administrator race is owned by S1-F02.",
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F03-004-06",
@@ -11584,8 +11917,17 @@
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-68 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.6 Confirmed mandatory administrator reasons"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F03-004-07",
@@ -11618,8 +11960,17 @@
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-144 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.6 Confirmed mandatory administrator reasons"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F03-004-08",
@@ -11635,8 +11986,17 @@
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "### 10.2 Main flow"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.6 Confirmed mandatory administrator reasons"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F03-005-01",
@@ -11656,8 +12016,17 @@
         {
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
           "locator": "### 4.3 Students (Q-10, BQ-04, BQ-09)"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.25 Approved remaining walkthrough decisions"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F03-005-02",
@@ -11677,8 +12046,17 @@
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "Finance and Maintenance roles do not receive unrestricted access to complete student profiles."
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.25 Approved remaining walkthrough decisions"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F03-005-03",
@@ -11700,8 +12078,17 @@
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "System Administrators may view profiles for account administration."
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.25 Approved remaining walkthrough decisions"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F03-005-04",
@@ -11723,8 +12110,17 @@
         {
           "path": "backend/docs/ba/software-architecture-overview.md",
           "locator": "Student profile access must compare the requested student record with the authenticated account-to-student association"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.25 Approved remaining walkthrough decisions"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F03-005-05",
@@ -11740,8 +12136,17 @@
         {
           "path": "backend/docs/conventions/api-specification.md",
           "locator": "### 5.1 Status mapping"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.25 Approved remaining walkthrough decisions"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F03-005-06",
@@ -11757,8 +12162,17 @@
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "Housing Managers and Accommodation Staff may view student profiles for authorized accommodation operations"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.25 Approved remaining walkthrough decisions"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F03-006-01",
@@ -12144,8 +12558,17 @@
         {
           "path": "backend/docs/reviews/sprint1/09-approval-record.md",
           "locator": "## Phần 2. Danh sách 18 tiêu chí"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md",
+          "locator": "## Superseded responsibility assignments"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F03-009-02",
@@ -12169,8 +12592,17 @@
         {
           "path": "backend/docs/reviews/sprint1/09-approval-record.md",
           "locator": "## Phần 2. Danh sách 18 tiêu chí"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md",
+          "locator": "## Superseded responsibility assignments"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F03-009-03",
@@ -12194,8 +12626,17 @@
         {
           "path": "backend/docs/reviews/sprint1/09-approval-record.md",
           "locator": "## Phần 2. Danh sách 18 tiêu chí"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md",
+          "locator": "## Superseded responsibility assignments"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F03-009-04",
@@ -12221,8 +12662,17 @@
         {
           "path": "backend/docs/reviews/sprint1/09-approval-record.md",
           "locator": "## Phần 2. Danh sách 18 tiêu chí"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md",
+          "locator": "## Superseded responsibility assignments"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F03-009-05",
@@ -12246,8 +12696,17 @@
         {
           "path": "backend/docs/reviews/sprint1/09-approval-record.md",
           "locator": "## Phần 2. Danh sách 18 tiêu chí"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md",
+          "locator": "## Superseded responsibility assignments"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F03-010-01",
@@ -12271,8 +12730,17 @@
         {
           "path": "backend/docs/reviews/sprint1/09-approval-record.md",
           "locator": "## Phần 2. Danh sách 18 tiêu chí"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "## 4 Cross-process handoffs"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F03-010-02",
@@ -12296,8 +12764,17 @@
         {
           "path": "backend/docs/reviews/sprint1/09-approval-record.md",
           "locator": "## Phần 2. Danh sách 18 tiêu chí"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "## 4 Cross-process handoffs"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F03-010-03",
@@ -12321,8 +12798,17 @@
         {
           "path": "backend/docs/reviews/sprint1/09-approval-record.md",
           "locator": "## Phần 2. Danh sách 18 tiêu chí"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "## 4 Cross-process handoffs"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F03-010-04",
@@ -12346,9 +12832,18 @@
         {
           "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
           "locator": "2,2.08,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "## 4 Cross-process handoffs"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
       ],
-      "reason": "In-app and email notifications are Sprint 2 (WBS 2.08; DEC §2.10 P-3)."
+      "reason": "In-app and email notifications are Sprint 2 (WBS 2.08; DEC §2.10 P-3).",
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F05-001-01",
@@ -13126,9 +13621,18 @@
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
           "locator": "| BR-RT-11 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.4 Assignment states and dates"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
       ],
-      "reason": "Production accommodation belongs to WBS 2.05. The BED proposal was rejected by Q-06."
+      "reason": "Production accommodation belongs to WBS 2.05. The BED proposal was rejected by Q-06.",
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F05-003-02",
@@ -13194,9 +13698,18 @@
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
           "locator": "| BR-RM-56 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.4 Assignment states and dates"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
       ],
-      "reason": "Requires approved Sprint 2 writers and their command-specific lifecycle and effective-time rules."
+      "reason": "Requires approved Sprint 2 writers and their command-specific lifecycle and effective-time rules.",
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F05-003-03",
@@ -13240,9 +13753,18 @@
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
           "locator": "| BR-RM-56 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.4 Assignment states and dates"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
       ],
-      "reason": "Requires real Sprint 2 writing paths and contention tests. Read fixtures provide no concurrency evidence."
+      "reason": "Requires real Sprint 2 writing paths and contention tests. Read fixtures provide no concurrency evidence.",
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F06-001-01",
@@ -13545,8 +14067,17 @@
         {
           "path": "backend/docs/ba/access-control-matrix.md",
           "locator": "# Current working permission matrix"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md",
+          "locator": "## Superseded responsibility assignments"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F06-004-02",
@@ -13562,8 +14093,17 @@
         {
           "path": "backend/docs/ba/access-control-matrix.md",
           "locator": "# Current working permission matrix"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md",
+          "locator": "## Superseded responsibility assignments"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F06-004-03",
@@ -13579,8 +14119,17 @@
         {
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
           "locator": "| Q-15 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md",
+          "locator": "## Superseded responsibility assignments"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F06-004-04",
@@ -13596,8 +14145,17 @@
         {
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
           "locator": "| BQ-29a |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md",
+          "locator": "## Superseded responsibility assignments"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F06-004-05",
@@ -13613,8 +14171,17 @@
         {
           "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
           "locator": "2,1.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md",
+          "locator": "## Superseded responsibility assignments"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F06-004-06",
@@ -13630,8 +14197,17 @@
         {
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
           "locator": "| BQ-29b |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md",
+          "locator": "## Superseded responsibility assignments"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F06-004-07",
@@ -13647,8 +14223,17 @@
         {
           "path": "backend/docs/ba/access-control-matrix.md",
           "locator": "# Current working permission matrix"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md",
+          "locator": "## Superseded responsibility assignments"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F06-004-08",
@@ -13664,8 +14249,17 @@
         {
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
           "locator": "| Q-15 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md",
+          "locator": "## Superseded responsibility assignments"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F06-005-01",
@@ -14132,8 +14726,17 @@
         {
           "path": "backend/docs/reviews/sprint1/05-approval-record.md",
           "locator": "### 10. S1-F02: đăng ký, đăng nhập, duyệt hồ sơ, phiên (73 AC) ==> Tất cả đều ok"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md",
+          "locator": "## Superseded responsibility assignments"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F07-005-02",
@@ -14157,8 +14760,17 @@
         {
           "path": "backend/docs/reviews/sprint1/05-approval-record.md",
           "locator": "### 10. S1-F02: đăng ký, đăng nhập, duyệt hồ sơ, phiên (73 AC) ==> Tất cả đều ok"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md",
+          "locator": "## Superseded responsibility assignments"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F07-005-03",
@@ -14178,8 +14790,17 @@
         {
           "path": "backend/docs/reviews/sprint1/05-approval-record.md",
           "locator": "### 10. S1-F02: đăng ký, đăng nhập, duyệt hồ sơ, phiên (73 AC) ==> Tất cả đều ok"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md",
+          "locator": "## Superseded responsibility assignments"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F07-005-04",
@@ -14203,8 +14824,17 @@
         {
           "path": "backend/docs/reviews/sprint1/05-approval-record.md",
           "locator": "### 10. S1-F02: đăng ký, đăng nhập, duyệt hồ sơ, phiên (73 AC) ==> Tất cả đều ok"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md",
+          "locator": "## Superseded responsibility assignments"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F07-006-01",
@@ -14588,8 +15218,17 @@
         {
           "path": "backend/docs/reviews/sprint1/11-approval-record.md",
           "locator": "## R-2. \"Tài khoản Google không bị ảnh hưởng khi lưu trữ\" (BR-AUTH-29) ở Sprint 1"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.6 Confirmed mandatory administrator reasons"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F08-004-02",
@@ -14627,8 +15266,17 @@
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-39 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.6 Confirmed mandatory administrator reasons"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F08-004-03",
@@ -14651,8 +15299,17 @@
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-36 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.6 Confirmed mandatory administrator reasons"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F08-005-01",
@@ -14676,8 +15333,17 @@
         {
           "path": "backend/docs/reviews/sprint1/05-approval-record.md",
           "locator": "### 10. S1-F02: đăng ký, đăng nhập, duyệt hồ sơ, phiên (73 AC) ==> Tất cả đều ok"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.6 Confirmed mandatory administrator reasons"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F08-005-02",
@@ -14697,8 +15363,17 @@
         {
           "path": "backend/docs/reviews/sprint1/05-approval-record.md",
           "locator": "### 10. S1-F02: đăng ký, đăng nhập, duyệt hồ sơ, phiên (73 AC) ==> Tất cả đều ok"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.6 Confirmed mandatory administrator reasons"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "## Downstream implementation impact"
         }
-      ]
+      ],
+      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F09-001-01",
@@ -24963,6 +25638,127 @@
         "BR-AUTH-143",
         "BR-AUTH-144"
       ]
+    }
+  ],
+  "source_documents": [
+    {
+      "id": "SRC-S2-ACC",
+      "status": "approved",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "# Business Process Specification: Account, Profile and User Administration"
+        }
+      ],
+      "notes": "Document-level source inventory only; derived Sprint 2 implementation ACs and executable coverage are not established.",
+      "approval_ref": "backend/docs/ba/Business Process Specification/Sprint_2_Business_Process_Specifications.md#approval-record"
+    },
+    {
+      "id": "SRC-S2-APP",
+      "status": "approved",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "# Business Process Specification: Accommodation Applications and Priority Ranking"
+        }
+      ],
+      "notes": "Document-level source inventory only; derived Sprint 2 implementation ACs and executable coverage are not established.",
+      "approval_ref": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md#6-revision-history"
+    },
+    {
+      "id": "SRC-S2-RES",
+      "status": "approved",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "# Business Process Specification: Room Allocation and Residency"
+        }
+      ],
+      "notes": "Document-level source inventory only; derived Sprint 2 implementation ACs and executable coverage are not established.",
+      "approval_ref": "backend/docs/ba/Business Process Specification/Sprint_2_Business_Process_Specifications.md#approval-record"
+    },
+    {
+      "id": "SRC-S2-BIL",
+      "status": "approved",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "# Business Process Specification: Meter Readings, Monthly Billing and Debt"
+        }
+      ],
+      "notes": "Document-level source inventory only; derived Sprint 2 implementation ACs and executable coverage are not established.",
+      "approval_ref": "backend/docs/ba/Business Process Specification/Sprint_2_Business_Process_Specifications.md#approval-record"
+    },
+    {
+      "id": "SRC-S2-PAY",
+      "status": "approved",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "# Business Process Specification: Invoice Viewing, Bank Transfer and Payment Confirmation"
+        }
+      ],
+      "notes": "Document-level source inventory only; derived Sprint 2 implementation ACs and executable coverage are not established.",
+      "approval_ref": "backend/docs/ba/Business Process Specification/Sprint_2_Business_Process_Specifications.md#approval-record"
+    },
+    {
+      "id": "SRC-S2-NOT",
+      "status": "approved",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "# Business Process Specification: Application and Invoice Notifications with Debt Reports"
+        }
+      ],
+      "notes": "Document-level source inventory only; derived Sprint 2 implementation ACs and executable coverage are not established.",
+      "approval_ref": "backend/docs/ba/Business Process Specification/Sprint_2_Business_Process_Specifications.md#approval-record"
+    },
+    {
+      "id": "SRC-S2-INDEX",
+      "status": "approved",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Business_Process_Specifications.md",
+          "locator": "# Sprint 2 business process specifications"
+        }
+      ],
+      "notes": "Document-level source inventory only; derived Sprint 2 implementation ACs and executable coverage are not established.",
+      "approval_ref": "backend/docs/ba/Business Process Specification/Sprint_2_Business_Process_Specifications.md#approval-record"
+    },
+    {
+      "id": "SRC-S2-ROLES",
+      "status": "scope_confirmed",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md",
+          "locator": "# Sprint 2 role responsibilities decision"
+        }
+      ],
+      "notes": "Document-level source inventory only; derived Sprint 2 implementation ACs and executable coverage are not established.",
+      "approval_ref": "backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md#decision"
+    },
+    {
+      "id": "SRC-S2-PLATFORM",
+      "status": "scope_confirmed",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Platform_Rate_Limiting_Task.md",
+          "locator": "# Sprint 2 task: shared platform rate limiting"
+        }
+      ],
+      "notes": "Document-level source inventory only; derived Sprint 2 implementation ACs and executable coverage are not established.",
+      "approval_ref": "backend/docs/ba/Business Process Specification/Sprint_2_Platform_Rate_Limiting_Task.md#decision-record"
+    },
+    {
+      "id": "SRC-S2-APP-HISTORY",
+      "status": "historical",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_BA_Walkthrough_Record.md",
+          "locator": "# Business Process Specification: Accommodation Applications and Priority Ranking"
+        }
+      ],
+      "notes": "Document-level source inventory only; derived Sprint 2 implementation ACs and executable coverage are not established."
     }
   ]
 }

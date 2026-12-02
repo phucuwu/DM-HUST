@@ -76,6 +76,8 @@ The HTTP contract is [`contracts/identity-api.yaml`](../../../specs/002-identity
 
 ## Related and future workflows
 
+The [approved Sprint 2 account BSP](../ba/Business%20Process%20Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md) now governs administration and recovery scope. It moves profile approval to Accommodation Staff, requires audited reasons for account actions, emails initial/reset temporary passwords with one-hour expiry, verifies inbox access before replacements, and adds self-service Forgot password. Each recovery policy has an independent 30-second cooldown and five accepted requests per account per rolling 24 hours through S2-PLAT-RL. Reset-link lifecycle, session/link invalidation and delivery-failure counting follow that BSP. See the [reconciliation report](../reviews/sprint2/00-source-reconciliation.md) for pending contracts and technical refinement. The implemented routes above do not prove these additions have shipped.
+
 - Google sign-in and account linking (Sprint 2, BQ-28, BQ-30).
 - `identity` exposes `AccountController` for `/api/accounts/{accountId}/password-reset`, `/deactivate`, and `/reactivate`. `student` calls `AccountAdministration#correctEmail` during profile correction inside its own transaction.
 - Administrator staff provisioning and role assignment remain future work. Startup bootstrap and development seeds remain implemented.

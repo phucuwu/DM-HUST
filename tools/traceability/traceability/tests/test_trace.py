@@ -108,6 +108,58 @@ class RoomServiceTest {
         self.write("docs/RoomBA.md", "# Changed\nBR-RM-03 New wording\n")
         self.assertTrue(any("SOURCE_DRIFT" in issue for issue in trace.check_lock(self.root, self.registry, lock)))
 
+    def _add_sprint2_source(self):
+        self.write("docs/Sprint2.md", "# Approved scope\n## Approval record\nBA approved the business scope.\n")
+        self.registry["source_documents"] = [{
+            "id": "SRC-S2-ACC", "status": "approved",
+            "approval_ref": "docs/Sprint2.md#approval-record",
+            "source_refs": [{"path": "docs/Sprint2.md", "locator": "# Approved scope"}]
+        }]
+
+    def test_source_without_implementation_acs_is_validated_and_locked(self):
+        self._add_sprint2_source()
+        self.assertEqual(trace.validate(self.root, self.registry, strict=True), [])
+        self.assertIn("docs/Sprint2.md", trace.source_paths(self.registry))
+        matrix = trace.render_matrix(self.registry)
+        self.assertIn("SRC-S2-ACC | approved | `docs/Sprint2.md`", matrix)
+        self.assertIn("no implementation coverage", matrix)
+        lock = self.root / "docs/traceability/source-lock.json"
+        trace.lock_sources(self.root, self.registry, lock, "Reviewed source snapshot")
+        self.assertEqual(trace.check_lock(self.root, self.registry, lock), [])
+        self.write("docs/Sprint2.md", "# Approved scope\nChanged policy\n")
+        self.assertTrue(any("SOURCE_DRIFT docs/Sprint2.md" in e
+                            for e in trace.check_lock(self.root, self.registry, lock)))
+
+    def test_adding_source_document_requires_a_lock_update(self):
+        lock = self.root / "docs/traceability/source-lock.json"
+        trace.lock_sources(self.root, self.registry, lock, "Reviewed source snapshot")
+        self._add_sprint2_source()
+        self.assertTrue(any("Source path set changed" in e
+                            for e in trace.check_lock(self.root, self.registry, lock)))
+
+    def test_source_document_rejects_missing_file_locator_and_approval(self):
+        self._add_sprint2_source()
+        doc = self.registry["source_documents"][0]
+        doc["source_refs"][0]["locator"] = "Absent heading"
+        del doc["approval_ref"]
+        errors = trace.validate(self.root, self.registry, strict=True)
+        self.assertTrue(any("locator" in e for e in errors), errors)
+        self.assertTrue(any("human decision reference" in e for e in errors), errors)
+        (self.root / "docs/Sprint2.md").unlink()
+        self.assertTrue(any("file missing" in e
+                            for e in trace.validate(self.root, self.registry, strict=True)))
+
+    def test_source_document_rejects_invalid_collection_duplicate_id_and_status(self):
+        self.registry["source_documents"] = {}
+        self.assertIn("source_documents must be an array",
+                      trace.validate(self.root, self.registry, strict=True))
+        self._add_sprint2_source()
+        self.registry["source_documents"][0]["status"] = "implemented"
+        self.registry["source_documents"].append(self.registry["source_documents"][0].copy())
+        errors = trace.validate(self.root, self.registry, strict=True)
+        self.assertTrue(any("duplicate id" in e for e in errors), errors)
+        self.assertTrue(any("source status must be" in e for e in errors), errors)
+
     def test_source_lock_ignores_line_endings_but_not_content(self):
         # A checkout with CRLF (Windows autocrlf) and one with LF (Linux CI) hold the same
         # reviewed text; the lock must agree on both, and still catch a real edit.

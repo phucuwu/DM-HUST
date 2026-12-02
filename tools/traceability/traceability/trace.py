@@ -119,6 +119,18 @@ def validate(root: Path, reg: dict, strict: bool) -> list[str]:
             errors.append(f"Missing array: {key}")
     if errors:
         return errors
+    # Sources can be reviewed before implementation stories/ACs are derived.
+    # Keep them in the drift gate without inventing acceptance or delivery evidence.
+    documents = reg.get("source_documents", [])
+    if not isinstance(documents, list):
+        errors.append("source_documents must be an array")
+    else:
+        for sid, item in unique_index(documents, "SOURCE", errors).items():
+            check_source_refs(root, sid, item.get("source_refs"), errors)
+            if item.get("status") not in {"approved", "scope_confirmed", "historical"}:
+                errors.append(f"{sid}: source status must be approved/scope_confirmed/historical")
+            if item.get("status") in {"approved", "scope_confirmed"} and not item.get("approval_ref"):
+                errors.append(f"{sid}: source status requires a recorded human decision reference")
     br = unique_index(reg["business_rules"], "BR", errors)
     us = unique_index(reg["stories"], "US", errors)
     ac = unique_index(reg["acceptance_criteria"], "AC", errors)
@@ -507,6 +519,14 @@ def render_matrix(reg: dict) -> str:
         refs = ", ".join(f"`{r['path']}` ({r['locator']})" for r in rule.get('source_refs', []))
         links = ", ".join(f"{a['id']} ({a.get('story_id', '')})" for a in matching) or "UNMAPPED"
         lines.append(f"- **{rid}** [{rule.get('status', '')}]: {refs} -> {links}")
+    if reg.get("source_documents"):
+        lines.extend(["", "## Source document inventory", "",
+                      "Source status and drift detection only. This inventory claims no implementation coverage.", "",
+                      "| Source ID | Status | Source and locator |",
+                      "| --- | --- | --- |"])
+        for document in sorted(reg["source_documents"], key=lambda x: x["id"]):
+            refs = "; ".join(f"`{r['path']}` ({r['locator']})" for r in document["source_refs"])
+            lines.append(f"| {document['id']} | {document['status']} | {refs.replace('|', '/')} |")
     lines.extend(["", "## Interpretation", "",
                   "- This table proves navigable references only, not the correctness of a BA rule, an assertion, or an actual CI execution.",
                   "- Use `trace.py evidence --strict` and actual JUnit XML for PASS/FAILED/SKIPPED/NOT_RUN evidence.",
@@ -516,8 +536,13 @@ def render_matrix(reg: dict) -> str:
 
 def source_paths(reg: dict) -> list[str]:
     paths = set()
-    for group in ("business_rules", "stories", "acceptance_criteria"):
-        for obj in reg.get(group, []):
+    for group in ("source_documents", "business_rules", "stories", "acceptance_criteria"):
+        entries = reg.get(group, [])
+        if not isinstance(entries, list):
+            continue  # validate() reports malformed collections before they can be accepted.
+        for obj in entries:
+            if not isinstance(obj, dict):
+                continue
             paths.update(r["path"] for r in obj.get("source_refs", []) if isinstance(r.get("path"), str))
     return sorted(paths)
 

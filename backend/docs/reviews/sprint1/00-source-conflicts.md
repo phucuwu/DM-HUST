@@ -1,5 +1,7 @@
 # Sprint 1 pre-flight: source conflicts and authority
 
+> Historical Sprint 1 conflict audit. The [Sprint 2 reconciliation](../sprint2/00-source-reconciliation.md) records later resolutions for profile-review ownership, recovery, ranking overrides, immediate allocation, checkout clearance and Finance scope. Preserve the older decisions below as dated evidence.
+
 **Type:** Read-only audit output. Prepared 2026-11-19. Source IDs (SRC-xx) and diagram IDs (D-xx) refer to the [source inventory](00-source-inventory.md).
 
 ## 0 How authority is decided

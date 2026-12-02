@@ -2,6 +2,8 @@
 
 Implementation of [specs/003-student-accounts](../../../specs/003-student-accounts/). Contract: [student-api.yaml](../../../specs/003-student-accounts/contracts/student-api.yaml). Schema: ERD v1 revision 4.
 
+The routes, permission checks and tests below describe the delivered Sprint 1 implementation. The [Sprint 2 reconciliation](../reviews/sprint2/00-source-reconciliation.md) requires Accommodation Staff profile review, scoped supporting-file access and mandatory account-action reasons. Update the agreed identity/student contracts, authorization, field/state visibility, handlers, audit role output and corresponding UI/tests together. New source registration does not change executable grants or establish those contracts.
+
 ## Routes and permission checks
 
 Staff and administrator operations check the relevant `identity.contract.Operation` before looking up the target. An unauthorized caller gets the same 403 for every target. The account routes belong to identity's `AccountController`.

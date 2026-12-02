@@ -1,5 +1,7 @@
 # Feature Specification: S1-F09 Frontend buildings, room types, rooms and occupancy
 
+> Sprint 2 source update, 2026-12-02: Housing Manager retains facilities and room/type schedules. Accommodation Staff owns application/residency work, including immediate allocation and verified departure independent of financial clearance. Existing housing/occupancy views consume the agreed Sprint 1 contracts until the derived Sprint 2 operations are delivered. See the [source reconciliation](../../backend/docs/reviews/sprint2/00-source-reconciliation.md).
+
 **Feature Branch**: `docs/fe-s1-f09-housing-pending`
 
 **Created**: 2026-11-24. **Revised**: 2026-11-25 (US and AC written after the backend delivery).
