@@ -1,5 +1,9 @@
 # S2-F15 backend validation guide
 
+## P05 current refinement baseline
+
+The user has now explicitly confirmed the DOCX proposed directions and all five P02 choices; see [refinement-decisions.md](refinement-decisions.md) for the verbatim instruction, exact directions and residual R01–R10. This supersedes earlier “user selection only, awaiting selection” wording as to the user's own choice, while retaining historical records. Use the selected directions for refinement, do not ask Q1–Q5 again. Missing concrete inputs and other-owner/global/canonical approvals remain named blockers, not silently supplied. No ready/implemented status, code delivery or A/D/lead acceptance is asserted by this note.
+
 **Future protocol, not working F15 endpoints today.** Use synthetic isolated data only. Existing commands below are real, new test class/method names are intentionally not invented as executed evidence.
 
 From root:

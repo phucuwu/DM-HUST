@@ -1,5 +1,9 @@
 # Feature Specification: S2-F15 Metering, Monthly Billing and Debt
 
+## P05 current refinement baseline
+
+The user has now explicitly confirmed the DOCX proposed directions and all five P02 choices; see [refinement-decisions.md](refinement-decisions.md) for the verbatim instruction, exact directions and residual R01–R10. This supersedes earlier “user selection only, awaiting selection” wording as to the user's own choice, while retaining historical records. Use the selected directions for refinement, do not ask Q1–Q5 again. Missing concrete inputs and other-owner/global/canonical approvals remain named blockers, not silently supplied. No ready/implemented status, code delivery or A/D/lead acceptance is asserted by this note.
+
 **Feature directory**: `specs/015-s2-metering-billing`
 
 **Feature ID / WBS**: `S2-F15` / `2.06`
@@ -8,7 +12,7 @@
 
 **Created**: 2026-12-02
 
-**Status**: Draft specification; affected US/AC are blocked below. No implementation-spec approval.
+**Status**: User-confirmed design directions; implementation admission remains blocked by concrete residuals and external gates. Historical draft/blocked AC statuses retained; no blanket implementation-spec approval inferred.
 
 **Audited HEAD**: `add93b272a0335ba1fd634bdfb4722e650742929`
 
@@ -1182,3 +1186,12 @@ These are acceptance targets, not measured achievements. No unsourced performanc
 See [review findings and proposed design gate](review-findings.md), [proposed registry delta](registry.proposed-delta.json), and [quality checklist](checklists/requirements.md). G3 structural baseline passed at P00, but F15 is not registered/locked. F15 G2/G4/G5/G6/G9 approvals/evidence are absent. F15-P00-11 additionally blocks registration: unchanged checker regexes reject assigned S2 US/AC/original BR formats (63 format errors, zero other in-memory validation errors); keep assigned IDs and coordinate a reviewed tooling change with lead. Backend build/test evidence is NOT RUN for this draft.
 
 P02 recorded five user-selected proposals on 2026-12-02; see [P02 review and lead handoff](clarification-handoff.md). Next is owner review of the selected proposals and unresolved contracts. Only accepted slices may enter planning; dependent implementation remains blocked. Do not generate Java/migrations or plan blocked choices as accepted. Do not invent approval references, update source-lock, supersede historical requirements, push/merge/deploy, or implement frontend work as part of this artifact. Documentation commits on the feature branch follow the user's explicit per-step commit instruction.
+
+## P05 observable refinements (same original AC IDs)
+
+- AC-S2-F15-005-03: preview lines expose `calculation` and authorized `sourceReferences` in the refined candidate OpenAPI. Explain service interval, quantity/unit/rate, resident and denominator nights, actual month days, exact rational amount and allocated rounding adjustment/rule version. No raw evidence/public URL or other residents' identities are exposed. Missing basis holds readiness; an opaque revision alone is not an explanation.
+- AC-S2-F15-008-04: when `complete=false`, authoritative net adjustment/receipt/outstanding/credit totals are null. `knownAmounts` is a separate partial projection, never clearance or reconciled-report proof; `completenessReasons` explains missing coverage. A complete response has actual authoritative totals and no incompleteness reasons. Original issued charges remain immutable. Amount arithmetic/source completeness are application invariants, not proven just by JSON typing.
+- AC-S2-F15-005-02: selected Q1 and the unsigned canonical 16-byte UUID comparator above are the deterministic direction. Exact input/storage bounds remain R01; do not infer a scale/maxima from “integer final VND”.
+- AC-S2-F15-001-01/02: foundational authorization evidence is a partial proof until all relevant real routes/workflows have HTTP evidence. No FinanceAccess controller/table/repositories are introduced merely to satisfy these ACs. Full AC completion waits for the route matrix in T139.
+
+These clarify existing observable requirements and repair candidate contracts/tasks, not supersede any historical US/AC or add a new BR. Contract field refinements still need the affected-consumer freeze required by R09.

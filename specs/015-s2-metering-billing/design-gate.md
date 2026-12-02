@@ -1,25 +1,31 @@
-# S2-F15 P03 proposed design gate
+# S2-F15 refined design gate — P05
 
-**2026-12-02: BLOCKED for implementation and Phase 1 freeze.** This feature-local proposal is not approval or modification of the canonical historical gate. The user requests concrete artifacts with blocked items isolated; generic skill instructions to resolve research unknowns cannot manufacture human decisions.
+**User-confirmed design directions; implementation admission BLOCKED on concrete residuals.** The actual user instruction is recorded verbatim in [refinement-decisions.md](refinement-decisions.md), with all 32 DOCX directions and five P02 choices. The user's own selection is settled; do not ask for it again. No lead/BA role, other-owner acceptance, ready AC or canonical gate update is inferred.
 
-All 11 findings in review-findings.md remain open. Single finance ownership and consumer-owned input ports are candidates, not closure of findings 01/02/05/06/07. Q1..Q4 remain selected proposals under 03/04/08; retention 10, trace/governance 09 and S2 checker 11 still require owner action. Zero ACs ready; no approval_ref/source-lock/canonical registry changes.
+## Current disposition
 
-| Package | Admission / reviewer |
-| --- | --- |
-| plan/research | Confirmed requirements distinguished from candidate design; Phase 0 incomplete due explicit NEEDS CLARIFICATION |
-| data-model | ERD/constraints/upgrade proposal, G6 blocked; C/lead plus D/housing/F16 owners |
-| HTTP/OpenAPI proposal | Exact candidate routes/DTOs only, not runtime OpenAPI or agreed API; lead and affected consumer/frontend reviewers must freeze before code |
-| dependency contract | Candidate p03-draft-1, ownership/locks/freshness unaccepted; A/D/C/housing/lead |
-| quickstart | Future evidence guide; no working F15 endpoint or test result claimed |
+| Area | P05 outcome | Remaining admission condition |
+| --- | --- | --- |
+| Q1 money | Confirmed whole-VND half-up/largest remainder, stable unsigned canonical-byte UUID tie order | R01 numeric/storage limits and same-start segment contract |
+| Q2 batch | Confirmed atomic newly-created invoice/no-charge/outcome results, preserve prior outputs, post-commit delivery | R05 exact idempotency/bounds/global guards and A/D acceptance |
+| Q3/Q4 metering | Confirmed calendar midnight coverage and at most one meter/room/utility | R02/R03 evidence/input limits/temporal write and constraint contract |
+| Q5 clearance | Confirmed minimal aggregate/completeness projection and no false zero | R04/R06/R07 trusted D contract, freshness and post-clearance behavior |
+| Architecture | One finance module, consumer-owned input ports, no cyclic imports selected | Actual adapters/owners/versions and global participation R04/R05 |
+| AN04 migration order | Addressed in tasks: schema-only Liquibase prefix tests before T027 full production-master/upgrade/Hibernate proof | Real G6/coordination R08/R10 and executed tests later |
+| AN05 auth order | Addressed in tasks: T028–T038 foundational subset; T139 full actual-route/workflow proof | Actual permission mapping/consumer contract R09; no fake resource |
+| AN06 preview DTO | Addressed in p05-refined-1: calculation + authorized sourceReferences | Exact limits/vocabularies/full routes and affected-consumer freeze R01/R09 |
+| AN07 incomplete DTO | Addressed in p05-refined-1: authoritative null totals, separate knownAmounts/reasons | Consumer freeze and real outage/HTTP proof R09 |
+| Decimal regex | Corrected candidate regex that rejected decimal `1.5` and admitted backslash variants | Static regex checks only; no runtime validator delivered |
+| Source/checker/governance | Original IDs and source data preserved | R10 authorized source/registry/gate/checker action; no agent lock |
 
-Adversarial cases: concurrent inserts both see absent invoice; producer changes after preview; two receipt moves lock opposite invoices; debit arrives between debt check and D commit; current price differs from billed month; posted timestamp predates visibility of a committed event; tariff/meter overlap invalidates accepted import assumptions; delivery fails after source commit. Contracts/test protocol must resolve each; prose alone is not proof.
+“Addressed in text/schema” is not human finding closure, implemented behavior or tested concurrency. Original F15-P00-01..11 remain unresolved in part as mapped to R01–R10; historical counterexamples/non-defects in review-findings.md remain valid. No original diagram/BA/old gate modified.
 
-Before implementation: accepted spec and ready ACs, approved numeric/input/cardinality rules, API/producer/consumer/DAG/global locks, source/checker compatibility via lead, approved G6 schema, then tasks/analyze and required reviews. No executable tasks.md now. Independent accepted slices may later proceed without D only when their own gates pass.
+## Gates and allowed next work
 
-## P03 validation evidence
+G1 source inventory exists with residual source-set review; G2 feature-local gate proposal only, canonical review pending; G3 baseline canonical strict structural result separate from F15 delta; G4 5 draft/45 blocked/0 ready pending exact admission; G5 refined artifacts and saved analyze report exist, review not asserted; G6 exact schema/coordination blocked; G7/G8 F15 runtime/evidence NOT TESTED; G9 external/human semantic review scope incomplete. Independent US001–003 is the selected first-slice direction, not a claim its own R01/R02/R03/R08/R09/R10 are resolved.
 
-Canonical `python tools/traceability/traceability/trace.py validate --source-prefix backend/docs/ --strict` passed structurally on 2026-12-02; it does not register or approve F15. Static inspection confirmed eight review artifacts, local Markdown links/fences, whitespace and all schema references for 13 candidate operations. Auth cookie name was checked against actual AuthCookies.ACCESS; unsafe operations document CSRF. This is not OpenAPI lint, HTTP execution, schema migration execution or semantic contract approval. Full backend/CI evidence remains NOT RUN. Original spec/ACs, canonical registry/source-lock, Java/migrations and pre-existing frontend contents were not edited in P03. No extension hooks registered. Commit/push of documentation follows the user's standing authorization; no merge/deploy.
+GO only for feature-owned refinement, contract preparation and review. Do not run implementation against draft/blocked ACs, provide production fake adapters, touch frontend or coordinate shared internals by direct edits. Retain actual user confirmation; resolve concrete missing inputs/owner actions rather than asking the same policy questions again.
 
-## P04 task/checklist handoff
+## Historical evidence
 
-On 2026-12-02, tasks.md adds 140 conditional tasks with exact feature-qualified IDs, dependencies, planned files and evidence, including 50 AC-specific RED-test/implementation pairs. Seven isolated pure-domain test-authoring tasks have conditional [P]; shared catalogs/master/registry are serialized. checklists/requirements.md preserves all old markers and appends 24 unchecked reviewer-owned quality questions at the user-requested destination. data-model.md adds candidate Entity.field locator anchors for migration task citations without approving schema. Existing G2/G4/G6/G9 and F15-P00 blockers remain; G5 analysis/acceptance is still missing. Lead review of the concrete task/contract/schema/requirements package is requested before implementation. No task completed or new test executed by generation.
+P03/P04 baseline canonical strict PASS was structural only. No new Java/migrations/tests or backend CI runtime claim in P05. See [analysis-report.md](analysis-report.md) for reproducible static validation and limitations at this refinement baseline.

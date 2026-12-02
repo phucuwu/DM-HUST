@@ -1,5 +1,9 @@
 # S2-F15 — P02 clarification and lead handoff
 
+## P05 current refinement baseline
+
+The user has now explicitly confirmed the DOCX proposed directions and all five P02 choices; see [refinement-decisions.md](refinement-decisions.md) for the verbatim instruction, exact directions and residual R01–R10. This supersedes earlier “user selection only, awaiting selection” wording as to the user's own choice, while retaining historical records. Use the selected directions for refinement, do not ask Q1–Q5 again. Missing concrete inputs and other-owner/global/canonical approvals remain named blockers, not silently supplied. No ready/implemented status, code delivery or A/D/lead acceptance is asserted by this note.
+
 **Session date**: 2026-12-02, Asia/Saigon.
 
 **Reviewed implementation baseline**: `add93b272a0335ba1fd634bdfb4722e650742929`. **P01 input commit**: `a1a61fdc3c7281c4445bf48487aee1143477f736`. **Actual Git branch**: `feat/s2-metering-billing`.

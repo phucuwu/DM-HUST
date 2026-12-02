@@ -1,5 +1,11 @@
 # S2-F15 candidate dependency contract p03-draft-1
 
+## P05 selected architecture, residual real handoffs
+
+The human user now confirms the proposed directions (see [refinement-decisions.md](../refinement-decisions.md)); use one finance module for F15/F16, consumer-owned input ports and the DAG below as the selected C-owned baseline. Local revision is **p05-refined-1**; `p03-draft-1` rows below are the historical input, not actual producer versions. No A/D/housing adapter version, delivery date, global lock participation or consumer sign-off has been supplied by this choice. R04–R08/R09/R10 remain external or underspecified; do not instantiate a production fake to satisfy them.
+
+The minimum C-D projection and no-false-zero direction are confirmed. The refined Invoice unknown/known wire fields do not enlarge D's purpose-scoped projection. D remains sole owner of departure, capacity release and administrative clearance. Post-completed-clearance workflow remains a D/BA decision because the DOCX did not specify a concrete transition. B-D application/queue/capacity delivery is a context dependency owned by B/D, not permission for C to edit their internals.
+
 All names/versions are PROPOSALS, no producer/consumer acceptance. Compile-time arrows below mean imports, not business information direction.
 
 ```mermaid

@@ -1,5 +1,9 @@
 # S2-F15 candidate ERD delta
 
+## P05 current refinement baseline
+
+The user has now explicitly confirmed the DOCX proposed directions and all five P02 choices; see [refinement-decisions.md](refinement-decisions.md) for the verbatim instruction, exact directions and residual R01–R10. This supersedes earlier “user selection only, awaiting selection” wording as to the user's own choice, while retaining historical records. Use the selected directions for refinement, do not ask Q1–Q5 again. Missing concrete inputs and other-owner/global/canonical approvals remain named blockers, not silently supplied. No ready/implemented status, code delivery or A/D/lead acceptance is asserted by this note.
+
 **PROPOSAL / G6 BLOCKED**. Sources: BIL 2.1-2.4, Room BR-RM-39/54/55 and BR-RT-03/04/15/16/32, PAY receipt rules and NOT-Q04; exact paths/locators are retained in spec.md. No DDL/changesets generated.
 
 ```mermaid
@@ -29,7 +33,7 @@ Actual existing student key is account_id UUID. ROOM, room_type_rent_price, room
 | finance_receipt / effect | F16-owned in candidate finance module. Trusted receiving-account-scoped receipt identity UNIQUE; multiple effect history entries, at most one active invoice effect per receipt via reviewed constraint. Not UNIQUE invoice_id: installments permitted. Eligible reverse/repost atomic across two invoices. |
 | finance_outcome | Candidate stable event/source id+revision, owner/recipient, type/posted time. Originating outcome atomic with source, delivery separate. Coordinate with A: an accepted transactional outcome port may replace this new table. Never clone audit_event. |
 
-No numeric(p,s), length/size/provider, UUID comparator or temporal exclusion strategy is claimed approved. Derived debt/credit/overdue/settlement are not independent authoritative persisted balances. UTC timestamps; business dates use injected Clock/BusinessCalendar.
+The user confirmed unsigned canonical-byte UUID ordering for the selected money rule, as recorded in refinement-decisions.md. No numeric(p,s), length/size/provider or physical temporal exclusion strategy has been supplied or claimed G6-approved. Derived debt/credit/overdue/settlement are not independent authoritative persisted balances. UTC timestamps; business dates use injected Clock/BusinessCalendar.
 
 ## Conditional append-only migration sequence
 

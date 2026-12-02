@@ -4,7 +4,7 @@
   "target_registry": "docs/traceability/registry.json",
   "status": "draft",
   "feature_id": "S2-F15",
-  "review_note": "Not a replacement registry; not applied. Review source-set expansion and additions first. Existing records remain unchanged; no approval_ref or source-lock edits. In-memory validation with the unchanged checker has 63 assigned-S2 ID-format rejections and zero other validation errors. Requires lead-coordinated compatibility review; no ID renaming or gate weakening.",
+  "review_note": "P05 actual user confirmation and all 32 selected directions are recorded in specs/015-s2-metering-billing/refinement-decisions.md. Existing source refs/IDs/statuses retained, no approval_ref invented. Concrete R01-R10, required owner/consumer/canonical source review and unchanged S2 checker incompatibility still block admission. This delta is not applied to the canonical registry.",
   "proposed_additions": {
     "features": [
       {
@@ -1226,7 +1226,8 @@
           "F15-P00-01",
           "F15-P00-03",
           "F15-P00-08"
-        ]
+        ],
+        "notes": "P05: preview calculation/sourceReferences explain periods, units, rates, nights, rational exact basis, rounding. Same original GWT; see spec.md P05 observable refinements. R01/R09 and relevant producer dependencies remain."
       },
       {
         "id": "AC-S2-F15-005-04",
@@ -1723,7 +1724,8 @@
         ],
         "blocked_by": [
           "F15-P00-05"
-        ]
+        ],
+        "notes": "P05: incomplete authoritative totals null; knownAmounts partial and completenessReasons separate, never final reconciled zero. Same original GWT; affected-consumer freeze remains R09."
       },
       {
         "id": "AC-S2-F15-008-05",
@@ -2112,8 +2114,16 @@
       "disposition": "user-selected all-or-nothing issuance proposal; C/lead and A/D consumer review pending",
       "spec_path": "specs/015-s2-metering-billing/spec.md",
       "spec_locator": "### Session 2026-12-02",
-      "affected_findings": ["F15-P00-04"],
-      "affected_ac_ids": ["AC-S2-F15-006-02", "AC-S2-F15-006-03", "AC-S2-F15-006-04", "AC-S2-F15-006-05", "AC-S2-F15-006-06"],
+      "affected_findings": [
+        "F15-P00-04"
+      ],
+      "affected_ac_ids": [
+        "AC-S2-F15-006-02",
+        "AC-S2-F15-006-03",
+        "AC-S2-F15-006-04",
+        "AC-S2-F15-006-05",
+        "AC-S2-F15-006-06"
+      ],
       "approval_claimed": false
     },
     {
@@ -2124,8 +2134,14 @@
       "disposition": "user-selected calendar-month meter cutoff proposal; C/lead review pending",
       "spec_path": "specs/015-s2-metering-billing/spec.md",
       "spec_locator": "### Session 2026-12-02",
-      "affected_findings": ["F15-P00-08"],
-      "affected_ac_ids": ["AC-S2-F15-002-05", "AC-S2-F15-002-06", "AC-S2-F15-005-03"],
+      "affected_findings": [
+        "F15-P00-08"
+      ],
+      "affected_ac_ids": [
+        "AC-S2-F15-002-05",
+        "AC-S2-F15-002-06",
+        "AC-S2-F15-005-03"
+      ],
       "approval_claimed": false
     },
     {
@@ -2136,8 +2152,13 @@
       "disposition": "user-selected reverse meter cardinality proposal; C/lead review pending",
       "spec_path": "specs/015-s2-metering-billing/spec.md",
       "spec_locator": "### Session 2026-12-02",
-      "affected_findings": ["F15-P00-08"],
-      "affected_ac_ids": ["AC-S2-F15-002-01", "AC-S2-F15-002-06"],
+      "affected_findings": [
+        "F15-P00-08"
+      ],
+      "affected_ac_ids": [
+        "AC-S2-F15-002-01",
+        "AC-S2-F15-002-06"
+      ],
       "approval_claimed": false
     },
     {
@@ -2148,8 +2169,17 @@
       "disposition": "user-selected minimal clearance payload proposal; C/D/lead review pending",
       "spec_path": "specs/015-s2-metering-billing/spec.md",
       "spec_locator": "### Session 2026-12-02",
-      "affected_findings": ["F15-P00-05", "F15-P00-06", "F15-P00-07"],
-      "affected_ac_ids": ["AC-S2-F15-001-04", "AC-S2-F15-009-01", "AC-S2-F15-009-02", "AC-S2-F15-009-03"],
+      "affected_findings": [
+        "F15-P00-05",
+        "F15-P00-06",
+        "F15-P00-07"
+      ],
+      "affected_ac_ids": [
+        "AC-S2-F15-001-04",
+        "AC-S2-F15-009-01",
+        "AC-S2-F15-009-02",
+        "AC-S2-F15-009-03"
+      ],
       "approval_claimed": false
     }
   ]

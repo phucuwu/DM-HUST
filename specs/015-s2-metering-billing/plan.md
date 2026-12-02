@@ -1,8 +1,12 @@
 # Implementation Plan: S2-F15 metering, billing and debt
 
+## P05 current refinement baseline
+
+The user has now explicitly confirmed the DOCX proposed directions and all five P02 choices; see [refinement-decisions.md](refinement-decisions.md) for the verbatim instruction, exact directions and residual R01–R10. This supersedes earlier “user selection only, awaiting selection” wording as to the user's own choice, while retaining historical records. Use the selected directions for refinement, do not ask Q1–Q5 again. Missing concrete inputs and other-owner/global/canonical approvals remain named blockers, not silently supplied. No ready/implemented status, code delivery or A/D/lead acceptance is asserted by this note.
+
 **Branch**: feat/s2-metering-billing | **Date**: 2026-12-02 | **Spec**: [spec.md](spec.md)
 
-**Status: review package, implementation admission BLOCKED.** Five ACs remain draft and 45 blocked. P02 choices are selected proposals, not lead approvals. Confirmed business requirements are the basis below; candidate architecture/schema/API details are isolated in the proposal appendices. No Phase 0/1 acceptance or resolved design is asserted. Source HEAD: e85c5a69e0afcdcb0d5d2d8212dbcf3751da3b2e.
+**Status: refined user-confirmed design baseline, implementation admission BLOCKED by R01–R10 and required external reviews.** Five ACs remain draft and 45 blocked. The actual user confirmation is recorded; other-owner/lead role or acceptance is not inferred. Confirmed business requirements are the basis below; candidate architecture/schema/API details are isolated in the proposal appendices. No Phase 0/1 acceptance or resolved design is asserted. Source HEAD: e85c5a69e0afcdcb0d5d2d8212dbcf3751da3b2e.
 
 ## Summary
 
@@ -31,7 +35,7 @@ Pre-research and post-proposed-design verdict remains BLOCKED; no exception gran
 | IX traceability | Canonical registry and source-lock unchanged; S2 checker compatibility and accepted ACs still blocked. |
 | X frontend | No frontend edits, tasks, tests, IDs/status/link changes. Consumer review grants no UI implementation authority. |
 
-G1 inventory drafted; G2 design BLOCKED; G3 canonical structural baseline only, F15 not registered; G4 accepted spec BLOCKED; G5 draft plan and P04 conditional tasks present, analyze/acceptance absent; G6 schema BLOCKED; G7/G8 runtime evidence NOT RUN; G9 human review absent. See design-gate.md.
+G1 inventory drafted; G2 design BLOCKED; G3 canonical structural baseline only, F15 not registered; G4 accepted spec BLOCKED; G5 refined plan/tasks/checklist and saved P05 analysis present, required acceptance still pending; G6 schema BLOCKED; G7/G8 runtime evidence NOT RUN; G9 human review absent. See design-gate.md.
 
 ## Project Structure
 
@@ -71,3 +75,9 @@ Existing D allocation/transfer paths retain shared room locks and fresh capacity
 ## Complexity Tracking
 
 No architecture exception authorized. Single candidate finance module for F15/F16 prevents mutual billing/payment imports; consumer-owned input ports prevent C-D/housing cycles. Separate report balance logic, cloned assignment/audit tables and production fake/default adapters are rejected. If the DAG is not accepted, keep dependent work blocked.
+
+## P05 delta and delivery order
+
+Use [refinement-decisions.md](refinement-decisions.md) as the current selected-direction record and [analysis-report.md](analysis-report.md) for this refinement check. Changes: preview DTO explains exact calculations; incomplete financial totals cannot impersonate zero; schema-only prefix Liquibase tests precede production-master proof; foundational Finance authorization no longer demands an unbuilt issue/import workflow. No invented FinanceAccess endpoint/persistence. Actual all-route evidence closes only at T139 after the real resource tasks.
+
+The selected architecture, half-up/remainder rule, unsigned canonical UUID comparator, midnight meter coverage/cardinality, atomic issue and minimal D projection are now confirmed by the user. Exact unprovided numeric/input/storage/contract values are not manufactured. Current contract draft revision p05-refined-1 changes only an unshipped proposal, not agreed Sprint 1 endpoints. Complete R01–R10 for the affected slice; no API/source-lock/shared catalog/checker/master changes included here.

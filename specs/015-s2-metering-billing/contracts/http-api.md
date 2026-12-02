@@ -1,6 +1,19 @@
 # S2-F15 backend HTTP handoff — p03-draft-1
 
-**PROPOSED, NOT AGREED, NOT IMPLEMENTED.** Exact review candidate in [openapi.proposed.json](openapi.proposed.json), not runtime springdoc output. Lead and affected consumers, including the frontend contract reviewer, must freeze routes, DTOs and errors before code. No frontend implementation is assigned. Input numeric/file/resource bounds and error/freshness details remain blocked; no green API gate asserted.
+## P05 refinement and actual acceptance boundary
+
+The user confirmed the proposed directions and Q1–Q5; see [refinement-decisions.md](../refinement-decisions.md). Current candidate revision: **p05-refined-1**. The original P03 surface below is retained for trace context; this is not a shipped API or an assertion of affected-consumer agreement. Existing 13 routes remain candidate routes; no FinanceAccess authorization-only endpoint is added. R01/R02/R03/R09 still prevent a complete API freeze.
+
+### Refined preview and incomplete-balance wire requirements
+
+- `Line.calculation`: `periodStart`, `periodEnd`, `unit`, `quantity`, `unitRateVnd`, `residentBillableNights`, `actualMonthDays`, utility-only `roomBillableNights`/`roomConsumption`/`roundedRoomChargeVnd`, `exactAmountVnd {numerator,denominator}`, `roundingAdjustmentVnd`, `roundingRuleVersion`. Exact rational basis avoids pretending that 1/3 has a finite decimal. Rent formula and utility share semantics are documented on the schema. Server verifies interval and line/room/invoice reconciliation under selected Q1; missing basis holds readiness.
+- `Line.sourceReferences`: authorized opaque source kind/identity/revision only, no raw private evidence, URLs, filesystem paths or co-resident identity list. Source-kind/reason vocabularies and final field constraints remain in the R09 wire freeze.
+- `Invoice.complete=false`: authoritative `netAdjustmentsVnd`, `netReceiptsVnd`, `outstandingVnd`, `creditVnd` are null, `completenessReasons` nonempty. `knownAmounts` contains separately named partial quantities, each nullable if unknown. No reconciled-report/clearance success can be inferred from partial zero. `complete=true` requires non-null totals and empty incompleteness reasons. Original posted charges/lines remain immutable; current response completeness is derived, not a new mutable ledger state.
+- Money amount fields follow selected whole-VND final outputs; exact rates/register inputs remain decimal strings with R01 precision/maxima unresolved. Corrected decimal regex accepts `1.5` as a decimal instead of a backslash-containing string. No source quantities are parsed as binary floating point.
+
+These detailed fields repair AN06/AN07 in the candidate; they are not silently designated consumer-approved by a general choice of direction. Missing upload/history/correction actions, exact permissions/errors and limits must be frozen with the appropriate owners before code.
+
+**USER-CONFIRMED DESIGN DIRECTION; AFFECTED-CONSUMER WIRE FREEZE PENDING; NOT IMPLEMENTED.** Exact refined candidate in [openapi.proposed.json](openapi.proposed.json), not runtime springdoc output. Lead and affected consumers, including the frontend contract reviewer, must freeze routes, DTOs and errors before code. No frontend implementation is assigned. Input numeric/file/resource bounds and error/freshness details remain blocked; no green API gate asserted.
 
 ## Authentication, authorization and compatibility
 

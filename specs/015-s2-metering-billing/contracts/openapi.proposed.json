@@ -1,9 +1,9 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "S2-F15 PROPOSED API - not implemented or agreed",
-    "version": "p03-draft-1",
-    "description": "Review appendix only. Zero ready F15 ACs. Required lead and affected consumer freeze absent. Numeric/upload/resource limits remain open; these schemas are not production-ready."
+    "title": "S2-F15 refined candidate API - not implemented or consumer-frozen",
+    "version": "p05-refined-1",
+    "description": "User-confirmed design directions recorded in refinement-decisions.md. Preview and incomplete-balance schemas refined; concrete bounds, full missing routes and affected-consumer freeze remain blocked by R01-R10. No runtime API or ready AC is claimed."
   },
   "paths": {
     "/api/finance/meters": {
@@ -2072,11 +2072,21 @@
           },
           "amountVnd": {
             "type": "string",
-            "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
-            "description": "Exact decimal string; accepted scale/maxima pending. No binary floating point."
+            "pattern": "^[0-9]+$",
+            "description": "Nonnegative whole VND; final total/allocated amount, bounds pending R01."
           },
           "sourceRevision": {
             "type": "string"
+          },
+          "calculation": {
+            "$ref": "#/components/schemas/LineCalculation"
+          },
+          "sourceReferences": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CalculationSourceReference"
+            },
+            "minItems": 1
           }
         },
         "required": [
@@ -2086,7 +2096,9 @@
           "serviceMonth",
           "kind",
           "amountVnd",
-          "sourceRevision"
+          "sourceRevision",
+          "calculation",
+          "sourceReferences"
         ]
       },
       "Batch": {
@@ -2218,8 +2230,8 @@
           },
           "deltaVnd": {
             "type": "string",
-            "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
-            "description": "Exact decimal string; accepted scale/maxima pending. No binary floating point."
+            "pattern": "^-?[0-9]+$",
+            "description": "Exact whole VND; signed net adjustments/receipt reversals only where allowed by the approved invariant."
           },
           "reason": {
             "type": "string",
@@ -2252,8 +2264,8 @@
           },
           "deltaVnd": {
             "type": "string",
-            "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
-            "description": "Exact decimal string; accepted scale/maxima pending. No binary floating point."
+            "pattern": "^-?[0-9]+$",
+            "description": "Exact whole VND; signed net adjustments/receipt reversals only where allowed by the approved invariant."
           },
           "reason": {
             "type": "string"
@@ -2321,28 +2333,40 @@
           },
           "originalTotalVnd": {
             "type": "string",
-            "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
-            "description": "Exact decimal string; accepted scale/maxima pending. No binary floating point."
+            "pattern": "^[0-9]+$",
+            "description": "Nonnegative whole VND; final total/allocated amount, bounds pending R01."
           },
           "netAdjustmentsVnd": {
-            "type": "string",
-            "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
-            "description": "Exact decimal string; accepted scale/maxima pending. No binary floating point."
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^-?[0-9]+$",
+            "description": "Exact whole VND; signed net adjustments/receipt reversals only where allowed by the approved invariant."
           },
           "netReceiptsVnd": {
-            "type": "string",
-            "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
-            "description": "Exact decimal string; accepted scale/maxima pending. No binary floating point."
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^-?[0-9]+$",
+            "description": "Exact whole VND; signed net adjustments/receipt reversals only where allowed by the approved invariant."
           },
           "outstandingVnd": {
-            "type": "string",
-            "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
-            "description": "Exact decimal string; accepted scale/maxima pending. No binary floating point."
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9]+$",
+            "description": "Nonnegative whole VND; final total/allocated amount, bounds pending R01."
           },
           "creditVnd": {
-            "type": "string",
-            "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
-            "description": "Exact decimal string; accepted scale/maxima pending. No binary floating point."
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9]+$",
+            "description": "Nonnegative whole VND; final total/allocated amount, bounds pending R01."
           },
           "asOf": {
             "type": "string",
@@ -2359,6 +2383,16 @@
             "items": {
               "$ref": "#/components/schemas/Line"
             }
+          },
+          "knownAmounts": {
+            "$ref": "#/components/schemas/KnownInvoiceAmounts"
+          },
+          "completenessReasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Safe reason vocabulary remains R09; no source internals or private evidence."
           }
         },
         "required": [
@@ -2376,7 +2410,69 @@
           "asOf",
           "complete",
           "revision",
-          "lines"
+          "lines",
+          "knownAmounts",
+          "completenessReasons"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "complete": {
+                  "const": true
+                }
+              },
+              "required": [
+                "complete"
+              ]
+            },
+            "then": {
+              "properties": {
+                "netAdjustmentsVnd": {
+                  "type": "string",
+                  "pattern": "^-?[0-9]+$",
+                  "description": "Exact whole VND; signed net adjustments/receipt reversals only where allowed by the approved invariant."
+                },
+                "netReceiptsVnd": {
+                  "type": "string",
+                  "pattern": "^-?[0-9]+$",
+                  "description": "Exact whole VND; signed net adjustments/receipt reversals only where allowed by the approved invariant."
+                },
+                "outstandingVnd": {
+                  "type": "string",
+                  "pattern": "^[0-9]+$",
+                  "description": "Nonnegative whole VND; final total/allocated amount, bounds pending R01."
+                },
+                "creditVnd": {
+                  "type": "string",
+                  "pattern": "^[0-9]+$",
+                  "description": "Nonnegative whole VND; final total/allocated amount, bounds pending R01."
+                },
+                "completenessReasons": {
+                  "maxItems": 0
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "netAdjustmentsVnd": {
+                  "type": "null"
+                },
+                "netReceiptsVnd": {
+                  "type": "null"
+                },
+                "outstandingVnd": {
+                  "type": "null"
+                },
+                "creditVnd": {
+                  "type": "null"
+                },
+                "completenessReasons": {
+                  "minItems": 1
+                }
+              }
+            }
+          }
         ]
       },
       "InvoicePage": {
@@ -2466,6 +2562,184 @@
           "data",
           "error"
         ]
+      },
+      "ExactRational": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "numerator": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        },
+        "required": [
+          "numerator",
+          "denominator"
+        ]
+      },
+      "CalculationSourceReference": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "description": "Authorized source kind; exact vocabulary frozen under R09."
+          },
+          "resourceId": {
+            "type": "string",
+            "description": "Opaque source identity, never an arbitrary URL or filesystem path."
+          },
+          "revision": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "resourceId",
+          "revision"
+        ]
+      },
+      "LineCalculation": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "periodStart": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "periodEnd": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "unit": {
+            "type": "string",
+            "description": "Billing unit (resident-night, kWh or m3); final encoding frozen with consumer."
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^[0-9]+(\\.[0-9]+)?$",
+            "description": "Nonnegative exact decimal; precision/scale/maxima require R01, no binary floating point."
+          },
+          "unitRateVnd": {
+            "type": "string",
+            "pattern": "^[0-9]+(\\.[0-9]+)?$",
+            "description": "Nonnegative exact decimal; precision/scale/maxima require R01, no binary floating point."
+          },
+          "residentBillableNights": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "actualMonthDays": {
+            "type": "integer",
+            "enum": [
+              28,
+              29,
+              30,
+              31
+            ]
+          },
+          "roomBillableNights": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Utility denominator across every billable resident, null for rent."
+          },
+          "roomConsumption": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9]+(\\.[0-9]+)?$",
+            "description": "Nonnegative exact decimal; precision/scale/maxima require R01, no binary floating point."
+          },
+          "roundedRoomChargeVnd": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9]+$",
+            "description": "Nonnegative whole VND; final total/allocated amount, bounds pending R01."
+          },
+          "exactAmountVnd": {
+            "$ref": "#/components/schemas/ExactRational"
+          },
+          "roundingAdjustmentVnd": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "description": "Nonnegative whole VND; final total/allocated amount, bounds pending R01."
+          },
+          "roundingRuleVersion": {
+            "type": "string",
+            "description": "Identifies the selected algorithm, scale contract and comparator once R01 is frozen."
+          }
+        },
+        "required": [
+          "periodStart",
+          "periodEnd",
+          "unit",
+          "quantity",
+          "unitRateVnd",
+          "residentBillableNights",
+          "actualMonthDays",
+          "roomBillableNights",
+          "roomConsumption",
+          "roundedRoomChargeVnd",
+          "exactAmountVnd",
+          "roundingAdjustmentVnd",
+          "roundingRuleVersion"
+        ],
+        "description": "Refined proposal for AC-S2-F15-005-03. Rent unitRateVnd is effective monthly rent, quantity/residentBillableNights is segment nights, exact amount divides by actualMonthDays. Utility quantity is room consumption, unitRateVnd is tariff, resident/room nights form share of rounded room charge. Room-only fields are null for rent. Remainder allocation adjustment is relative to floor(exactAmountVnd). period/source validity and sum reconciliation checked by server. No float approximation of a repeating rational."
+      },
+      "KnownInvoiceAmounts": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "netAdjustmentsVnd": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^-?[0-9]+$",
+            "description": "Exact whole VND; signed net adjustments/receipt reversals only where allowed by the approved invariant."
+          },
+          "netReceiptsVnd": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^-?[0-9]+$",
+            "description": "Exact whole VND; signed net adjustments/receipt reversals only where allowed by the approved invariant."
+          },
+          "outstandingVnd": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9]+$",
+            "description": "Nonnegative whole VND; final total/allocated amount, bounds pending R01."
+          },
+          "creditVnd": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9]+$",
+            "description": "Nonnegative whole VND; final total/allocated amount, bounds pending R01."
+          }
+        },
+        "required": [
+          "netAdjustmentsVnd",
+          "netReceiptsVnd",
+          "outstandingVnd",
+          "creditVnd"
+        ],
+        "description": "Partial known amounts only, null if even partial amount is unavailable. Never an authoritative final total or debt-free proof; cannot be used for clearance or reconciled export."
       }
     }
   }
