@@ -1,0 +1,2090 @@
+{
+  "proposal_type": "feature-specific-registry-append-proposal",
+  "schema_version": 1,
+  "target_registry": "docs/traceability/registry.json",
+  "status": "draft",
+  "feature_id": "S2-F15",
+  "review_note": "Not a replacement registry; not applied. Review source-set expansion and additions first. Existing records remain unchanged; no approval_ref or source-lock edits. In-memory validation with the unchanged checker has 63 assigned-S2 ID-format rejections and zero other validation errors. Requires lead-coordinated compatibility review; no ID renaming or gate weakening.",
+  "proposed_additions": {
+    "features": [
+      {
+        "id": "S2-F15",
+        "title": "Backend metering, monthly billing and posted debt",
+        "wbs": [
+          "2.06"
+        ],
+        "spec_path": "specs/015-s2-metering-billing/spec.md"
+      }
+    ],
+    "business_rules": [
+      {
+        "id": "BR-S2-NOT-01",
+        "status": "draft",
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+            "locator": "| BA decision: BR-S2-NOT-01 |"
+          }
+        ],
+        "notes": "Real source BR; proposed registration only. No approval or implementation claimed."
+      },
+      {
+        "id": "BR-S2-NOT-02",
+        "status": "draft",
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+            "locator": "| BA decision: BR-S2-NOT-02 |"
+          }
+        ],
+        "notes": "Real source BR; proposed registration only. No approval or implementation claimed."
+      },
+      {
+        "id": "BR-S2-PAY-02",
+        "status": "draft",
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+            "locator": "| BA decision: BR-S2-PAY-02 |"
+          }
+        ],
+        "notes": "Real source BR; proposed registration only. No approval or implementation claimed."
+      }
+    ],
+    "stories": [
+      {
+        "id": "US-S2-F15-001",
+        "feature": "S2-F15",
+        "title": "Authorize Finance without broadening other roles",
+        "persona": "Active Finance Staff",
+        "wbs": [
+          "2.06"
+        ],
+        "spec_path": "specs/015-s2-metering-billing/spec.md",
+        "status": "blocked",
+        "wbs_evidence": "Original WBS 2.06 is planning evidence, not current completion status.",
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,2.06,"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 1.2 Actors and access"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "| BIL-Q01 |"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "| BIL-Q04 |"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "| BIL-Q05 |"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md",
+            "locator": "## Decision"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-05",
+          "F15-P00-07"
+        ]
+      },
+      {
+        "id": "US-S2-F15-002",
+        "feature": "S2-F15",
+        "title": "Accept trustworthy room utility readings",
+        "persona": "Active Finance Staff",
+        "wbs": [
+          "2.06"
+        ],
+        "spec_path": "specs/015-s2-metering-billing/spec.md",
+        "status": "draft",
+        "wbs_evidence": "Original WBS 2.06 is planning evidence, not current completion status.",
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,2.06,"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.1 Capture, import and validate meter readings"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "| BIL-Q01 |"
+          }
+        ]
+      },
+      {
+        "id": "US-S2-F15-003",
+        "feature": "S2-F15",
+        "title": "Maintain effective utility tariffs separately from rent",
+        "persona": "Active Finance Staff",
+        "wbs": [
+          "2.06"
+        ],
+        "spec_path": "specs/015-s2-metering-billing/spec.md",
+        "status": "blocked",
+        "wbs_evidence": "Original WBS 2.06 is planning evidence, not current completion status.",
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,2.06,"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.2 Prepare and reconcile monthly charges"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "| BIL-Q03 |"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-03",
+          "F15-P00-08"
+        ]
+      },
+      {
+        "id": "US-S2-F15-004",
+        "feature": "S2-F15",
+        "title": "Calculate rent from effective billable nights",
+        "persona": "Active Finance Staff",
+        "wbs": [
+          "2.06"
+        ],
+        "spec_path": "specs/015-s2-metering-billing/spec.md",
+        "status": "blocked",
+        "wbs_evidence": "Original WBS 2.06 is planning evidence, not current completion status.",
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,2.06,"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.2 Prepare and reconcile monthly charges"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "| BIL-Q02 |"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 1.4 Definitions"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-01",
+          "F15-P00-02",
+          "F15-P00-03",
+          "F15-P00-05",
+          "F15-P00-06"
+        ]
+      },
+      {
+        "id": "US-S2-F15-005",
+        "feature": "S2-F15",
+        "title": "Allocate room utilities and reconcile previews",
+        "persona": "Active Finance Staff",
+        "wbs": [
+          "2.06"
+        ],
+        "spec_path": "specs/015-s2-metering-billing/spec.md",
+        "status": "blocked",
+        "wbs_evidence": "Original WBS 2.06 is planning evidence, not current completion status.",
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,2.06,"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.2 Prepare and reconcile monthly charges"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "| BIL-Q03 |"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 5.2 Deferred case and technical refinement"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-01",
+          "F15-P00-03",
+          "F15-P00-08"
+        ]
+      },
+      {
+        "id": "US-S2-F15-006",
+        "feature": "S2-F15",
+        "title": "Issue unique recoverable monthly results",
+        "persona": "Active Finance Staff",
+        "wbs": [
+          "2.06"
+        ],
+        "spec_path": "specs/015-s2-metering-billing/spec.md",
+        "status": "blocked",
+        "wbs_evidence": "Original WBS 2.06 is planning evidence, not current completion status.",
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,2.06,"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.3 Issue monthly invoices and recover a run"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "| BIL-Q04 |"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-01",
+          "F15-P00-04",
+          "F15-P00-06"
+        ]
+      },
+      {
+        "id": "US-S2-F15-007",
+        "feature": "S2-F15",
+        "title": "Correct charges without rewriting originals",
+        "persona": "Active Finance Staff",
+        "wbs": [
+          "2.06"
+        ],
+        "spec_path": "specs/015-s2-metering-billing/spec.md",
+        "status": "blocked",
+        "wbs_evidence": "Original WBS 2.06 is planning evidence, not current completion status.",
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,2.06,"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.4 Adjust issued charges and calculate debt"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "| BIL-Q05 |"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-04",
+          "F15-P00-05"
+        ]
+      },
+      {
+        "id": "US-S2-F15-008",
+        "feature": "S2-F15",
+        "title": "Supply one authoritative current and as-of balance",
+        "persona": "Finance Staff and authorized consumers",
+        "wbs": [
+          "2.06"
+        ],
+        "spec_path": "specs/015-s2-metering-billing/spec.md",
+        "status": "blocked",
+        "wbs_evidence": "Original WBS 2.06 is planning evidence, not current completion status.",
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,2.06,"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.4 Adjust issued charges and calculate debt"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "| BIL-Q05 |"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.3 Generate, reconcile and export a debt report"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-05",
+          "F15-P00-06"
+        ]
+      },
+      {
+        "id": "US-S2-F15-009",
+        "feature": "S2-F15",
+        "title": "Supply financial readiness for administrative clearance",
+        "persona": "Authorized Accommodation Staff through D",
+        "wbs": [
+          "2.06"
+        ],
+        "spec_path": "specs/015-s2-metering-billing/spec.md",
+        "status": "blocked",
+        "wbs_evidence": "Original WBS 2.06 is planning evidence, not current completion status.",
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,2.06,"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.4 Adjust issued charges and calculate debt"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.4 Cancel before check-in or record checkout"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "| BIL-Q05 |"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-01",
+          "F15-P00-04",
+          "F15-P00-05",
+          "F15-P00-06"
+        ]
+      },
+      {
+        "id": "US-S2-F15-010",
+        "feature": "S2-F15",
+        "title": "Retain evidence and publish authorized financial outcomes",
+        "persona": "Finance Staff and source-owning consumers",
+        "wbs": [
+          "2.06"
+        ],
+        "spec_path": "specs/015-s2-metering-billing/spec.md",
+        "status": "blocked",
+        "wbs_evidence": "Original WBS 2.06 is planning evidence, not current completion status.",
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,2.06,"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.3 Issue monthly invoices and recover a run"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.4 Adjust issued charges and calculate debt"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.4 Review the trail of sensitive changes"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.5 Retain notices, financial records and accommodation audit history"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-06",
+          "F15-P00-07",
+          "F15-P00-10"
+        ]
+      }
+    ],
+    "acceptance_criteria": [
+      {
+        "id": "AC-S2-F15-001-01",
+        "story_id": "US-S2-F15-001",
+        "title": "Finance-wide operations",
+        "kind": "security",
+        "given_when_then": "Given an Active Finance Staff account and valid data in another building, When it captures/accepts readings, maintains utility tariffs, previews, issues or adjusts charges, Then authorize that finance operation across buildings without requiring an Accommodation building assignment.",
+        "status": "blocked",
+        "basis": "BR",
+        "basis_reason": "Existing source BRs constrain this scenario; BSP decisions refine Sprint 2 behavior.",
+        "br_ids": [
+          "BR-AUTH-03",
+          "BR-AUTH-49"
+        ],
+        "design_findings": [
+          "F15-P00-07"
+        ],
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "| BIL-Q01 |"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "| BIL-Q03 |"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "| BIL-Q04 |"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "| BIL-Q05 |"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+            "locator": "| BR-AUTH-03 |"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+            "locator": "| BR-AUTH-49 |"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-07"
+        ]
+      },
+      {
+        "id": "AC-S2-F15-001-02",
+        "story_id": "US-S2-F15-001",
+        "title": "One actor and optional review",
+        "kind": "positive",
+        "given_when_then": "Given one authorized Finance member, When that member prepares, reviews and issues a ready batch or accepts a valid import, Then no mandatory second approver is required; optional review never replaces validity checks.",
+        "status": "draft",
+        "basis": "DECISION",
+        "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
+        "br_ids": [],
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "| BIL-Q01 |"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "| BIL-Q04 |"
+          }
+        ]
+      },
+      {
+        "id": "AC-S2-F15-001-03",
+        "story_id": "US-S2-F15-001",
+        "title": "Deny unrelated roles",
+        "kind": "security",
+        "given_when_then": "Given an account holding only Student, Housing Manager, Accommodation Staff, Maintenance Staff or System Administrator, When it requests a Finance mutation without a Finance grant, Then deny it without financial effect; explicit multiple roles grant only their actual permission union.",
+        "status": "blocked",
+        "basis": "BR",
+        "basis_reason": "Existing source BRs constrain this scenario; BSP decisions refine Sprint 2 behavior.",
+        "br_ids": [
+          "BR-AUTH-04",
+          "BR-AUTH-49"
+        ],
+        "design_findings": [
+          "F15-P00-07"
+        ],
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md",
+            "locator": "## Decision"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 1.2 Actors and access"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+            "locator": "| BR-AUTH-04 |"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+            "locator": "| BR-AUTH-49 |"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-07"
+        ]
+      },
+      {
+        "id": "AC-S2-F15-001-04",
+        "story_id": "US-S2-F15-001",
+        "title": "Purpose-limited disclosure",
+        "kind": "security",
+        "given_when_then": "Given Finance needs billing facts or Accommodation Staff needs clearance, When information is requested, Then provide only authorized information for that purpose; Finance receives no unrestricted profile/evidence access and clearance exposes no raw receipt evidence.",
+        "status": "blocked",
+        "basis": "DECISION",
+        "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
+        "br_ids": [],
+        "design_findings": [
+          "F15-P00-05",
+          "F15-P00-07"
+        ],
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 1.2 Actors and access"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.4 Cancel before check-in or record checkout"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+            "locator": "## 4 Cross-process handoffs"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-05",
+          "F15-P00-07"
+        ]
+      },
+      {
+        "id": "AC-S2-F15-001-05",
+        "story_id": "US-S2-F15-001",
+        "title": "Existing authentication and CSRF boundary",
+        "kind": "security",
+        "given_when_then": "Given no valid active DMS session, or an unsafe request missing a valid CSRF token, When a protected F15 operation is requested, Then existing authentication/CSRF denials apply and no mutation occurs; billing introduces no alternative credential transport or bypass of existing account gates.",
+        "status": "blocked",
+        "basis": "TECHNICAL",
+        "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
+        "br_ids": [],
+        "design_findings": [
+          "F15-P00-07"
+        ],
+        "source_refs": [
+          {
+            "path": "backend/docs/architecture.md",
+            "locator": "## HTTP and security"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-07"
+        ]
+      },
+      {
+        "id": "AC-S2-F15-002-01",
+        "story_id": "US-S2-F15-002",
+        "title": "Effective meter assignment and history",
+        "kind": "positive",
+        "given_when_then": "Given room-level electricity in kWh or water in cubic metres, When a reading is accepted, Then establish room, meter identity, utility, unit, observed instant, cumulative value and effective assignment; each billed meter serves one room at that time and assignment/replacement history remains available.",
+        "status": "blocked",
+        "basis": "DECISION",
+        "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
+        "br_ids": [],
+        "design_findings": [
+          "F15-P00-08"
+        ],
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.1 Capture, import and validate meter readings"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "| BIL-Q01 |"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-08"
+        ]
+      },
+      {
+        "id": "AC-S2-F15-002-02",
+        "story_id": "US-S2-F15-002",
+        "title": "Whole-file validation and acceptance",
+        "kind": "negative",
+        "given_when_then": "Given valid rows and one invalid/unresolved row, including the final row, When Finance attempts acceptance, Then accept no new row from that file; identify valid, duplicate and exception rows and permit corrected resubmission.",
+        "status": "draft",
+        "basis": "DECISION",
+        "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
+        "br_ids": [],
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.1 Capture, import and validate meter readings"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "| BIL-Q01 |"
+          }
+        ]
+      },
+      {
+        "id": "AC-S2-F15-002-03",
+        "story_id": "US-S2-F15-002",
+        "title": "Identical duplicate has one effect",
+        "kind": "concurrency",
+        "given_when_then": "Given identical values for the same meter and observed instant within a file or against accepted data, When validation and acceptance repeat, Then identify the duplicate, count it once and add no duplicate consumption.",
+        "status": "draft",
+        "basis": "DECISION",
+        "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
+        "br_ids": [],
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.1 Capture, import and validate meter readings"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "| BIL-Q01 |"
+          }
+        ]
+      },
+      {
+        "id": "AC-S2-F15-002-04",
+        "story_id": "US-S2-F15-002",
+        "title": "Conflicting duplicate preserves accepted value",
+        "kind": "negative",
+        "given_when_then": "Given different values for the same meter and observed instant, When acceptance is requested, Then preserve the accepted value and hold the entire file until the conflict is resolved.",
+        "status": "draft",
+        "basis": "DECISION",
+        "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
+        "br_ids": [],
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.1 Capture, import and validate meter readings"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "| BIL-Q01 |"
+          }
+        ]
+      },
+      {
+        "id": "AC-S2-F15-002-05",
+        "story_id": "US-S2-F15-002",
+        "title": "Baseline and supported chronological coverage",
+        "kind": "boundary",
+        "given_when_then": "Given a first usable reading or reversed/out-of-sequence values, a missing cutoff or gap, When consumption is prepared, Then the first reading establishes only a baseline; use the preceding accepted closing as the next opening, retain actual observation times and hold unsupported input instead of inventing zero consumption.",
+        "status": "blocked",
+        "basis": "DECISION",
+        "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
+        "br_ids": [],
+        "design_findings": [
+          "F15-P00-08"
+        ],
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.1 Capture, import and validate meter readings"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-08"
+        ]
+      },
+      {
+        "id": "AC-S2-F15-002-06",
+        "story_id": "US-S2-F15-002",
+        "title": "Replacement and rollover evidence",
+        "kind": "boundary",
+        "given_when_then": "Given replacement old-final/new-opening readings or a rollover with documented register limit and observations, When consumption is prepared, Then sum supported continuous segments; missing evidence remains an exception blocking affected issuance.",
+        "status": "blocked",
+        "basis": "DECISION",
+        "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
+        "br_ids": [],
+        "design_findings": [
+          "F15-P00-08"
+        ],
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.1 Capture, import and validate meter readings"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "| BIL-Q01 |"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-08"
+        ]
+      },
+      {
+        "id": "AC-S2-F15-002-07",
+        "story_id": "US-S2-F15-002",
+        "title": "Review anomalies and preserve acceptance trail",
+        "kind": "positive",
+        "given_when_then": "Given unusual consumption or another exception, When Finance resolves it and accepts a fully valid import, Then preserve inputs, resulting consumption, actor, source, observed/accepted times and exception resolution; unverified input cannot make an affected charge ready.",
+        "status": "blocked",
+        "basis": "DECISION",
+        "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
+        "br_ids": [],
+        "design_findings": [
+          "F15-P00-08"
+        ],
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.1 Capture, import and validate meter readings"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "| BIL-Q01 |"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-08"
+        ]
+      },
+      {
+        "id": "AC-S2-F15-002-08",
+        "story_id": "US-S2-F15-002",
+        "title": "Correction before and after issuance",
+        "kind": "positive",
+        "given_when_then": "Given an accepted reading is corrected, When its charge is unissued, Then require a new preview; Given its charge has issued, When correction proceeds, Then preserve original billing inputs and use the linked adjustment process.",
+        "status": "blocked",
+        "basis": "DECISION",
+        "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
+        "br_ids": [],
+        "design_findings": [
+          "F15-P00-04",
+          "F15-P00-05"
+        ],
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.1 Capture, import and validate meter readings"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.4 Adjust issued charges and calculate debt"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "| BIL-Q05 |"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-04",
+          "F15-P00-05"
+        ]
+      },
+      {
+        "id": "AC-S2-F15-003-01",
+        "story_id": "US-S2-F15-003",
+        "title": "Future-month tariff changes",
+        "kind": "boundary",
+        "given_when_then": "Given an ordinary tariff change requested during a month, When its effective period is scheduled, Then it starts on the first day of a future month; an ordinary mid-month or retrospective effective date is rejected.",
+        "status": "blocked",
+        "basis": "DECISION",
+        "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
+        "br_ids": [],
+        "design_findings": [
+          "F15-P00-08"
+        ],
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.2 Prepare and reconcile monthly charges"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "| BIL-Q03 |"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-08"
+        ]
+      },
+      {
+        "id": "AC-S2-F15-003-02",
+        "story_id": "US-S2-F15-003",
+        "title": "Unique applicable monthly tariff",
+        "kind": "positive",
+        "given_when_then": "Given accepted consumption and tariff history, When preparing a room utility charge, Then use one effective tariff per utility/meter assignment for the billing month, retain the historical rate and hold missing/inconsistent tariffs before issuance.",
+        "status": "blocked",
+        "basis": "DECISION",
+        "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
+        "br_ids": [],
+        "design_findings": [
+          "F15-P00-03",
+          "F15-P00-08"
+        ],
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.2 Prepare and reconcile monthly charges"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "| BIL-Q03 |"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-03",
+          "F15-P00-08"
+        ]
+      },
+      {
+        "id": "AC-S2-F15-003-03",
+        "story_id": "US-S2-F15-003",
+        "title": "No room rent or capacity override",
+        "kind": "positive",
+        "given_when_then": "Given a tariff operation or billing input, When a room-level rent/capacity override is offered, Then reject the override; rent and capacity remain derived from the effective type, and Housing Manager retains rent-schedule authority.",
+        "status": "draft",
+        "basis": "BR",
+        "basis_reason": "Existing source BRs constrain this scenario; BSP decisions refine Sprint 2 behavior.",
+        "br_ids": [
+          "BR-RM-39",
+          "BR-RT-01",
+          "BR-RT-09"
+        ],
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.2 Prepare and reconcile monthly charges"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md",
+            "locator": "Setting rent schedules remains with Housing Manager;"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+            "locator": "| BR-RM-39 |"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+            "locator": "| BR-RT-01 |"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+            "locator": "| BR-RT-09 |"
+          }
+        ]
+      },
+      {
+        "id": "AC-S2-F15-004-01",
+        "story_id": "US-S2-F15-004",
+        "title": "Day-ending midnight reference",
+        "kind": "boundary",
+        "given_when_then": "Given an effective CheckedIn stay, When each day is billed in Vietnam time, Then count one night only if CheckedIn immediately before the midnight ending that day; check-in exactly at that midnight adds no preceding night.",
+        "status": "blocked",
+        "basis": "DECISION",
+        "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
+        "br_ids": [],
+        "design_findings": [
+          "F15-P00-01"
+        ],
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.2 Prepare and reconcile monthly charges"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "| BIL-Q02 |"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 1.4 Definitions"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-01"
+        ]
+      },
+      {
+        "id": "AC-S2-F15-004-02",
+        "story_id": "US-S2-F15-004",
+        "title": "Transfer exactly at midnight",
+        "kind": "boundary",
+        "given_when_then": "Given a linked transfer A to B at local midnight, When billing the night ending at that instant, Then attribute it once to A, occupied immediately before midnight; subsequent nights use effective destination facts.",
+        "status": "blocked",
+        "basis": "DECISION",
+        "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
+        "br_ids": [],
+        "design_findings": [
+          "F15-P00-01"
+        ],
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.2 Prepare and reconcile monthly charges"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "| BIL-Q02 |"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.3 Record check-in or a transfer"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 1.4 Definitions"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-01"
+        ]
+      },
+      {
+        "id": "AC-S2-F15-004-03",
+        "story_id": "US-S2-F15-004",
+        "title": "Same-day, allocation and temporary absence",
+        "kind": "boundary",
+        "given_when_then": "Given arrival/departure before the same day-ending midnight, an Allocated/no-show stay, or a temporarily absent CheckedIn student retaining the place, When nights are counted, Then the first two contribute zero nights with no separate no-show fee, while the retained CheckedIn place remains billable until actual effective checkout/transfer.",
+        "status": "blocked",
+        "basis": "DECISION",
+        "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
+        "br_ids": [],
+        "design_findings": [
+          "F15-P00-01"
+        ],
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.2 Prepare and reconcile monthly charges"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "| BIL-Q02 |"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.4 Cancel before check-in or record checkout"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-01"
+        ]
+      },
+      {
+        "id": "AC-S2-F15-004-04",
+        "story_id": "US-S2-F15-004",
+        "title": "Actual month length and rent segment",
+        "kind": "boundary",
+        "given_when_then": "Given known nights and effective room/type monthly rents, When rent is prepared, Then exact segment rent is monthly rent multiplied by segment nights divided by actual days in the billed month, including leap/non-leap February and 30/31-day months.",
+        "status": "blocked",
+        "basis": "BR",
+        "basis_reason": "Existing source BRs constrain this scenario; BSP decisions refine Sprint 2 behavior.",
+        "br_ids": [
+          "BR-RT-04",
+          "BR-RT-09",
+          "BR-RT-14"
+        ],
+        "design_findings": [
+          "F15-P00-01",
+          "F15-P00-02",
+          "F15-P00-03"
+        ],
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.2 Prepare and reconcile monthly charges"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "| BIL-Q02 |"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+            "locator": "| BR-RT-04 |"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+            "locator": "| BR-RT-09 |"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+            "locator": "| BR-RT-14 |"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-01",
+          "F15-P00-02",
+          "F15-P00-03"
+        ]
+      },
+      {
+        "id": "AC-S2-F15-004-05",
+        "story_id": "US-S2-F15-004",
+        "title": "Historical prices and generated-obligation protection",
+        "kind": "positive",
+        "given_when_then": "Given a later price/type change and previously generated paid/unpaid obligations including later months beyond a gap, When billing selects source facts or supplies scheduling attribution, Then use billed-period type/rent history, preserve existing obligations and retain room/type/month attribution protecting the latest affected billed month.",
+        "status": "blocked",
+        "basis": "BR",
+        "basis_reason": "Existing source BRs constrain this scenario; BSP decisions refine Sprint 2 behavior.",
+        "br_ids": [
+          "BR-RM-39",
+          "BR-RT-03",
+          "BR-RT-04",
+          "BR-RT-05",
+          "BR-RT-07",
+          "BR-RT-09",
+          "BR-RT-14",
+          "BR-RT-15",
+          "BR-RT-16",
+          "BR-RT-17",
+          "BR-RT-32",
+          "BR-RM-54",
+          "BR-RM-55"
+        ],
+        "design_findings": [
+          "F15-P00-02",
+          "F15-P00-06"
+        ],
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.2 Prepare and reconcile monthly charges"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.3 Issue monthly invoices and recover a run"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+            "locator": "### 2.7 Effective-dated interpretation"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+            "locator": "| BR-RM-39 |"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+            "locator": "| BR-RT-03 |"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+            "locator": "| BR-RT-04 |"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+            "locator": "| BR-RT-05 |"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+            "locator": "| BR-RT-07 |"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+            "locator": "| BR-RT-09 |"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+            "locator": "| BR-RT-14 |"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+            "locator": "| BR-RT-15 |"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+            "locator": "| BR-RT-16 |"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+            "locator": "| BR-RT-17 |"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+            "locator": "| BR-RT-32 |"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+            "locator": "| BR-RM-54 |"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+            "locator": "| BR-RM-55 |"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-02",
+          "F15-P00-06"
+        ]
+      },
+      {
+        "id": "AC-S2-F15-004-06",
+        "story_id": "US-S2-F15-004",
+        "title": "Late residency correction and continuing overstay",
+        "kind": "positive",
+        "given_when_then": "Given late-recorded residency or a correction, When charges are prepared/revisited, Then use D-owned effective facts and retain recorded-time/source basis; expected end alone does not end CheckedIn residence, and issued differences use adjustments rather than overwritten originals.",
+        "status": "blocked",
+        "basis": "DECISION",
+        "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
+        "br_ids": [],
+        "design_findings": [
+          "F15-P00-01",
+          "F15-P00-05"
+        ],
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.2 Prepare and reconcile monthly charges"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.4 Adjust issued charges and calculate debt"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.3 Record check-in or a transfer"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.4 Cancel before check-in or record checkout"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-01",
+          "F15-P00-05"
+        ]
+      },
+      {
+        "id": "AC-S2-F15-005-01",
+        "story_id": "US-S2-F15-005",
+        "title": "All-resident proportional denominator",
+        "kind": "positive",
+        "given_when_then": "Given room utility charges and billable resident nights, When a selected student/batch is calculated, Then share each charge by resident nights divided by all billable resident nights in that room; selection or scope filtering must not shrink that denominator.",
+        "status": "blocked",
+        "basis": "DECISION",
+        "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
+        "br_ids": [],
+        "design_findings": [
+          "F15-P00-01",
+          "F15-P00-03"
+        ],
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.2 Prepare and reconcile monthly charges"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "| BIL-Q03 |"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-01",
+          "F15-P00-03"
+        ]
+      },
+      {
+        "id": "AC-S2-F15-005-02",
+        "story_id": "US-S2-F15-005",
+        "title": "Deterministic exact reconciliation",
+        "kind": "boundary",
+        "given_when_then": "Given approved precision and remainder/tie rules with complete inputs, When preparing rent segments and utility shares, Then exact/decimal arithmetic yields shares reconciling to room charges and lines reconciling to invoice totals; repeat calculation and ties produce identical outcomes under the approved rule.",
+        "status": "blocked",
+        "basis": "DECISION",
+        "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
+        "br_ids": [],
+        "design_findings": [
+          "F15-P00-03"
+        ],
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.2 Prepare and reconcile monthly charges"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 5.2 Deferred case and technical refinement"
+          },
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,2.06,"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-03"
+        ]
+      },
+      {
+        "id": "AC-S2-F15-005-03",
+        "story_id": "US-S2-F15-005",
+        "title": "Explain exceptions and hold selected batch",
+        "kind": "negative",
+        "given_when_then": "Given missing/unverified reading, residency or tariff data, unsupported segments or unreconciled shares, When Finance previews selected cases, Then expose authorized source periods, units, rates, nights, rounding and exceptions and hold affected invoices and the entire selected issuance batch.",
+        "status": "blocked",
+        "basis": "DECISION",
+        "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
+        "br_ids": [],
+        "design_findings": [
+          "F15-P00-01",
+          "F15-P00-03",
+          "F15-P00-08"
+        ],
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.1 Capture, import and validate meter readings"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.2 Prepare and reconcile monthly charges"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "| BIL-Q04 |"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-01",
+          "F15-P00-03",
+          "F15-P00-08"
+        ]
+      },
+      {
+        "id": "AC-S2-F15-005-04",
+        "story_id": "US-S2-F15-005",
+        "title": "Zero resident nights",
+        "kind": "boundary",
+        "given_when_then": "Given a resident has zero billable nights in a room with other billable residents, When utilities are allocated, Then that resident receives zero share there; a whole month with no billable residents is a deferred case, not silently charged as zero.",
+        "status": "blocked",
+        "basis": "DECISION",
+        "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
+        "br_ids": [],
+        "design_findings": [
+          "F15-P00-01",
+          "F15-P00-03"
+        ],
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.2 Prepare and reconcile monthly charges"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "| BIL-Q02 |"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "| BIL-Q03 |"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 5.2 Deferred case and technical refinement"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-01",
+          "F15-P00-03"
+        ]
+      },
+      {
+        "id": "AC-S2-F15-006-01",
+        "story_id": "US-S2-F15-006",
+        "title": "Month-end and due-date boundary",
+        "kind": "boundary",
+        "given_when_then": "Given selected month and Finance-selected due date, When issuing, Then reject advance issuance and due dates before issuance; after month-end allow a due date on/after issuance, with payment on time through the end of that Vietnam date.",
+        "status": "blocked",
+        "basis": "DECISION",
+        "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
+        "br_ids": [],
+        "design_findings": [
+          "F15-P00-04"
+        ],
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.3 Issue monthly invoices and recover a run"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "| BIL-Q04 |"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-04"
+        ]
+      },
+      {
+        "id": "AC-S2-F15-006-02",
+        "story_id": "US-S2-F15-006",
+        "title": "Whole selected batch and stale previews",
+        "kind": "concurrency",
+        "given_when_then": "Given one selected case is incomplete or a preview changed due to newer facts, When issuing, Then create no new invoice for that unready selected batch; refresh unissued stale calculations and require every selected case to pass before issue.",
+        "status": "blocked",
+        "basis": "DECISION",
+        "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
+        "br_ids": [],
+        "design_findings": [
+          "F15-P00-01",
+          "F15-P00-04"
+        ],
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.2 Prepare and reconcile monthly charges"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.3 Issue monthly invoices and recover a run"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "| BIL-Q04 |"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-01",
+          "F15-P00-04"
+        ]
+      },
+      {
+        "id": "AC-S2-F15-006-03",
+        "story_id": "US-S2-F15-006",
+        "title": "One original invoice and preserved basis",
+        "kind": "positive",
+        "given_when_then": "Given ready eligible student-months, When issuing, Then create at most one original invoice per student-month with stable reference, issuance/due dates, original lines and total; retain residency, room/type/rent, reading, tariff and rounding attribution.",
+        "status": "blocked",
+        "basis": "BR",
+        "basis_reason": "Existing source BRs constrain this scenario; BSP decisions refine Sprint 2 behavior.",
+        "br_ids": [
+          "BR-RT-03",
+          "BR-RM-55"
+        ],
+        "design_findings": [
+          "F15-P00-04"
+        ],
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.3 Issue monthly invoices and recover a run"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "| BIL-Q04 |"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+            "locator": "| BR-RT-03 |"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+            "locator": "| BR-RM-55 |"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-04"
+        ]
+      },
+      {
+        "id": "AC-S2-F15-006-04",
+        "story_id": "US-S2-F15-006",
+        "title": "Completed no-charge result",
+        "kind": "boundary",
+        "given_when_then": "Given a fully reconciled zero total, When the case completes, Then retain a completed no-charge student-month result and basis without a collectible invoice; reruns find that completed result.",
+        "status": "blocked",
+        "basis": "DECISION",
+        "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
+        "br_ids": [],
+        "design_findings": [
+          "F15-P00-04"
+        ],
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.3 Issue monthly invoices and recover a run"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.4 Adjust issued charges and calculate debt"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-04"
+        ]
+      },
+      {
+        "id": "AC-S2-F15-006-05",
+        "story_id": "US-S2-F15-006",
+        "title": "Concurrent rerun and interruption recovery",
+        "kind": "concurrency",
+        "given_when_then": "Given overlapping concurrent batches, repeated requests or technical interruption, When recovering, Then preserve completed invoices/no-charge results, revalidate pending work and prevent duplicate originals, lost issued outputs and newly issued unready cases; exact atomic/recovery boundaries await design review.",
+        "status": "blocked",
+        "basis": "DECISION",
+        "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
+        "br_ids": [],
+        "design_findings": [
+          "F15-P00-04"
+        ],
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.3 Issue monthly invoices and recover a run"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "| BIL-Q04 |"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 5.2 Deferred case and technical refinement"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-04"
+        ]
+      },
+      {
+        "id": "AC-S2-F15-006-06",
+        "story_id": "US-S2-F15-006",
+        "title": "Publish recorded issuance once",
+        "kind": "positive",
+        "given_when_then": "Given issuance succeeds or rolls back, When outcomes reach the owner and 2.08, Then each issued invoice is published to its owner once, retries create no second logical issuance outcome and rolled-back issuance produces no success outcome.",
+        "status": "blocked",
+        "basis": "BR",
+        "basis_reason": "Existing source BRs constrain this scenario; BSP decisions refine Sprint 2 behavior.",
+        "br_ids": [
+          "BR-S2-NOT-01"
+        ],
+        "design_findings": [
+          "F15-P00-04",
+          "F15-P00-06"
+        ],
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.3 Issue monthly invoices and recover a run"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.2 Create, read and recover notices"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+            "locator": "| BA decision: BR-S2-NOT-01 |"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-04",
+          "F15-P00-06"
+        ]
+      },
+      {
+        "id": "AC-S2-F15-007-01",
+        "story_id": "US-S2-F15-007",
+        "title": "Reasoned positive and negative adjustments",
+        "kind": "positive",
+        "given_when_then": "Given an issued obligation and authorized correction, When Finance posts an adjustment, Then retain amount, nonblank reason, actor, affected period, recorded time and source linkage with original lines and prior adjustments unchanged; missing reason or adjusted charges below zero is rejected without financial effect.",
+        "status": "blocked",
+        "basis": "BR",
+        "basis_reason": "Existing source BRs constrain this scenario; BSP decisions refine Sprint 2 behavior.",
+        "br_ids": [
+          "BR-RT-03"
+        ],
+        "design_findings": [
+          "F15-P00-05"
+        ],
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.4 Adjust issued charges and calculate debt"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "| BIL-Q05 |"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+            "locator": "| BR-RT-03 |"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-05"
+        ]
+      },
+      {
+        "id": "AC-S2-F15-007-02",
+        "story_id": "US-S2-F15-007",
+        "title": "Correction delta applied once",
+        "kind": "concurrency",
+        "given_when_then": "Given corrected residency/reading inputs and existing linked adjustments, When correction repeats or races, Then show and apply only the difference against the already-posted basis once; correction of a prior adjustment remains a linked audited entry.",
+        "status": "blocked",
+        "basis": "DECISION",
+        "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
+        "br_ids": [],
+        "design_findings": [
+          "F15-P00-05"
+        ],
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.4 Adjust issued charges and calculate debt"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-05"
+        ]
+      },
+      {
+        "id": "AC-S2-F15-007-03",
+        "story_id": "US-S2-F15-007",
+        "title": "Original due date and immediate overdue debit",
+        "kind": "boundary",
+        "given_when_then": "Given the original due date ended in Vietnam time, When a debit adjustment creates positive outstanding, Then retain that due date and show the positive amount overdue immediately; no new payment period is granted.",
+        "status": "blocked",
+        "basis": "DECISION",
+        "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
+        "br_ids": [],
+        "design_findings": [
+          "F15-P00-05"
+        ],
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.4 Adjust issued charges and calculate debt"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "| BIL-Q05 |"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+            "locator": "### 1.4 Payment and settlement states"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-05"
+        ]
+      },
+      {
+        "id": "AC-S2-F15-007-04",
+        "story_id": "US-S2-F15-007",
+        "title": "Credit stays on source invoice",
+        "kind": "positive",
+        "given_when_then": "Given confirmed receipts exceed charges after a downward adjustment, When recalculating, Then report invoice credit separately without offsetting another invoice, transferring credit, refunding or writing off genuine debt.",
+        "status": "blocked",
+        "basis": "DECISION",
+        "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
+        "br_ids": [],
+        "design_findings": [
+          "F15-P00-05"
+        ],
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.4 Adjust issued charges and calculate debt"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "| BIL-Q05 |"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-05"
+        ]
+      },
+      {
+        "id": "AC-S2-F15-007-05",
+        "story_id": "US-S2-F15-007",
+        "title": "Corrected no-charge first issuance",
+        "kind": "positive",
+        "given_when_then": "Given a closed no-charge month becomes chargeable after authorized correction, When reopened for controlled first issuance, Then preserve the old no-charge result and correction trail with the same student-month key; rerun alone does not reopen it.",
+        "status": "blocked",
+        "basis": "DECISION",
+        "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
+        "br_ids": [],
+        "design_findings": [
+          "F15-P00-04",
+          "F15-P00-05"
+        ],
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.4 Adjust issued charges and calculate debt"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 5.2 Deferred case and technical refinement"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-04",
+          "F15-P00-05"
+        ]
+      },
+      {
+        "id": "AC-S2-F15-008-01",
+        "story_id": "US-S2-F15-008",
+        "title": "Net verified postings only",
+        "kind": "positive",
+        "given_when_then": "Given original charges, debit/credit adjustments and net confirmed receipt postings with authorized reversals, When calculating an invoice, Then adjusted charges are original charges plus net adjustments and balance is adjusted charges minus net confirmed receipts; Pending/rejected/withdrawn claims have no financial effect.",
+        "status": "blocked",
+        "basis": "BR",
+        "basis_reason": "Existing source BRs constrain this scenario; BSP decisions refine Sprint 2 behavior.",
+        "br_ids": [
+          "BR-S2-PAY-02"
+        ],
+        "design_findings": [
+          "F15-P00-05"
+        ],
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.4 Adjust issued charges and calculate debt"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.3 Verify receipt and confirm payment"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.4 Resolve a rejected claim or incorrect posting"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+            "locator": "| BA decision: BR-S2-PAY-02 |"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-05"
+        ]
+      },
+      {
+        "id": "AC-S2-F15-008-02",
+        "story_id": "US-S2-F15-008",
+        "title": "Positive balances aggregate before credits",
+        "kind": "positive",
+        "given_when_then": "Given invoice A owes 600000 VND and B has 700000 VND credit, When returning student totals, Then positive outstanding is 600000 VND and credit is separate; netting the invoices must not produce a debt-free result.",
+        "status": "blocked",
+        "basis": "DECISION",
+        "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
+        "br_ids": [],
+        "design_findings": [
+          "F15-P00-05"
+        ],
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.4 Adjust issued charges and calculate debt"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "| BIL-Q05 |"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.3 Generate, reconcile and export a debt report"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-05"
+        ]
+      },
+      {
+        "id": "AC-S2-F15-008-03",
+        "story_id": "US-S2-F15-008",
+        "title": "Posting time distinct from service month",
+        "kind": "boundary",
+        "given_when_then": "Given a correction posted later for an earlier service month, When querying before, at and after its posting reference, Then include only issued invoices/events posted at or before each reference and preserve service attribution without changing earlier posted balances.",
+        "status": "blocked",
+        "basis": "DECISION",
+        "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
+        "br_ids": [],
+        "design_findings": [
+          "F15-P00-05"
+        ],
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.4 Adjust issued charges and calculate debt"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "| BIL-Q05 |"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.3 Generate, reconcile and export a debt report"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-05"
+        ]
+      },
+      {
+        "id": "AC-S2-F15-008-04",
+        "story_id": "US-S2-F15-008",
+        "title": "Incomplete input never becomes zero",
+        "kind": "negative",
+        "given_when_then": "Given an unavailable/incomplete financial input, When totals are requested, Then flag affected results incomplete and retain known amounts separately; only a complete set proving zero returns zero, and no final reconciled total is supplied for incomplete results.",
+        "status": "blocked",
+        "basis": "DECISION",
+        "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
+        "br_ids": [],
+        "design_findings": [
+          "F15-P00-05"
+        ],
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.4 Adjust issued charges and calculate debt"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.3 Generate, reconcile and export a debt report"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-05"
+        ]
+      },
+      {
+        "id": "AC-S2-F15-008-05",
+        "story_id": "US-S2-F15-008",
+        "title": "Payment and report consumers reconcile",
+        "kind": "positive",
+        "given_when_then": "Given the same authorized records and reference, When payment, report/export and clearance consumers obtain balances, Then original/adjusted charges, net receipts, outstanding, credit and due interpretation agree with the finance query; consumers do not invent an independent balance basis.",
+        "status": "blocked",
+        "basis": "DECISION",
+        "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
+        "br_ids": [],
+        "design_findings": [
+          "F15-P00-05",
+          "F15-P00-06"
+        ],
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.4 Adjust issued charges and calculate debt"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "## 4 Cross-process handoffs"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.3 Generate, reconcile and export a debt report"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-05",
+          "F15-P00-06"
+        ]
+      },
+      {
+        "id": "AC-S2-F15-009-01",
+        "story_id": "US-S2-F15-009",
+        "title": "All positive posted debt including not-yet-due",
+        "kind": "positive",
+        "given_when_then": "Given positive dormitory invoice balances after departure, including amounts still within due date, When D requests clearance information, Then return authorized total positive posted outstanding across all student invoices; Pending claims and other-invoice credits do not clear it.",
+        "status": "blocked",
+        "basis": "DECISION",
+        "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
+        "br_ids": [],
+        "design_findings": [
+          "F15-P00-05",
+          "F15-P00-06"
+        ],
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.4 Adjust issued charges and calculate debt"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.4 Cancel before check-in or record checkout"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+            "locator": "| RES-Q03 |"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-05",
+          "F15-P00-06"
+        ]
+      },
+      {
+        "id": "AC-S2-F15-009-02",
+        "story_id": "US-S2-F15-009",
+        "title": "Resolve every final student-month",
+        "kind": "positive",
+        "given_when_then": "Given all applicable student-months for a stay, When final-charge readiness is evaluated, Then complete only when each month has a reconciled issued invoice or no-charge result and known corrections are resolved; awaiting normal final month-end billing remains incomplete despite departure.",
+        "status": "blocked",
+        "basis": "DECISION",
+        "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
+        "br_ids": [],
+        "design_findings": [
+          "F15-P00-01",
+          "F15-P00-04",
+          "F15-P00-05"
+        ],
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.4 Adjust issued charges and calculate debt"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.4 Cancel before check-in or record checkout"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "| BIL-Q04 |"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-01",
+          "F15-P00-04",
+          "F15-P00-05"
+        ]
+      },
+      {
+        "id": "AC-S2-F15-009-03",
+        "story_id": "US-S2-F15-009",
+        "title": "Reevaluation versus concurrent changes and failure",
+        "kind": "concurrency",
+        "given_when_then": "Given an earlier readiness result and later receipt/reversal/adjustment, When D reevaluates clearance, Then supply the authoritative result under the reviewed version/freshness contract; concurrent changes or producer failure must not silently reuse stale debt-free information or default to zero.",
+        "status": "blocked",
+        "basis": "DECISION",
+        "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
+        "br_ids": [],
+        "design_findings": [
+          "F15-P00-05",
+          "F15-P00-06"
+        ],
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.4 Adjust issued charges and calculate debt"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.4 Cancel before check-in or record checkout"
+          },
+          {
+            "path": "backend/docs/architecture.md",
+            "locator": "## Persistence and concurrency"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-05",
+          "F15-P00-06"
+        ]
+      },
+      {
+        "id": "AC-S2-F15-009-04",
+        "story_id": "US-S2-F15-009",
+        "title": "Residency and clearance transitions stay D-owned",
+        "kind": "positive",
+        "given_when_then": "Given departure, transfer or finance-query failure, When finance supplies its result, Then finance neither modifies assignment records nor releases capacity nor transitions administrative clearance; departure alone changes no posted debt.",
+        "status": "blocked",
+        "basis": "DECISION",
+        "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
+        "br_ids": [],
+        "design_findings": [
+          "F15-P00-01",
+          "F15-P00-06"
+        ],
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.4 Adjust issued charges and calculate debt"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.3 Record check-in or a transfer"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.4 Cancel before check-in or record checkout"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-01",
+          "F15-P00-06"
+        ]
+      },
+      {
+        "id": "AC-S2-F15-010-01",
+        "story_id": "US-S2-F15-010",
+        "title": "Source-linked financial audit",
+        "kind": "positive",
+        "given_when_then": "Given meter acceptance, tariff change, issuance or adjustment, When recorded, Then retain actor, source identity, recorded time, effective/service period where applicable, original/correcting values and required reason so authorized reviewers can explain the financial outcome.",
+        "status": "blocked",
+        "basis": "DECISION",
+        "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
+        "br_ids": [],
+        "design_findings": [
+          "F15-P00-06"
+        ],
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.1 Capture, import and validate meter readings"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.2 Prepare and reconcile monthly charges"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.3 Issue monthly invoices and recover a run"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.4 Adjust issued charges and calculate debt"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.4 Review the trail of sensitive changes"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-06"
+        ]
+      },
+      {
+        "id": "AC-S2-F15-010-02",
+        "story_id": "US-S2-F15-010",
+        "title": "Consumer delivery failure leaves posting intact",
+        "kind": "positive",
+        "given_when_then": "Given an invoice issued or adjustment changing amount owed, When 2.08 delivery is delayed, duplicated or fails, Then retain the finance outcome and stable source identity for deduplication; delivery and read state do not alter invoice or balance state.",
+        "status": "blocked",
+        "basis": "BR",
+        "basis_reason": "Existing source BRs constrain this scenario; BSP decisions refine Sprint 2 behavior.",
+        "br_ids": [
+          "BR-S2-NOT-01"
+        ],
+        "design_findings": [
+          "F15-P00-06"
+        ],
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.3 Issue monthly invoices and recover a run"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.4 Adjust issued charges and calculate debt"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.1 Select events, recipients and content"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.2 Create, read and recover notices"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+            "locator": "| BA decision: BR-S2-NOT-01 |"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-06"
+        ]
+      },
+      {
+        "id": "AC-S2-F15-010-03",
+        "story_id": "US-S2-F15-010",
+        "title": "Retention and financial dependency extensions",
+        "kind": "positive",
+        "given_when_then": "Given records supporting issued charges/confirmed receipts and linked financial audit, When retention eligibility is evaluated, Then retain at least ten years from relevant accounting year-end, extend for unresolved balances/disputes and longer applicable requirements, and preserve links needed to reproduce balances; archive/disposal mechanics await refinement.",
+        "status": "blocked",
+        "basis": "DECISION",
+        "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
+        "br_ids": [],
+        "design_findings": [
+          "F15-P00-10"
+        ],
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.5 Retain notices, financial records and accommodation audit history"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+            "locator": "| NOT-Q04 |"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-10"
+        ]
+      },
+      {
+        "id": "AC-S2-F15-010-04",
+        "story_id": "US-S2-F15-010",
+        "title": "Protect history and evidence retrieval",
+        "kind": "security",
+        "given_when_then": "Given an audit query or consumer link, When access is evaluated, Then apply current source permissions, omit credentials/raw receipt copies/profile files from audit responses and retrieve evidence only through its authorized owner record; report unavailable expected history as a gap.",
+        "status": "blocked",
+        "basis": "BR",
+        "basis_reason": "Existing source BRs constrain this scenario; BSP decisions refine Sprint 2 behavior.",
+        "br_ids": [
+          "BR-S2-NOT-02"
+        ],
+        "design_findings": [
+          "F15-P00-07",
+          "F15-P00-10"
+        ],
+        "source_refs": [
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+            "locator": "### 2.4 Review the trail of sensitive changes"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+            "locator": "### 1.2 Actors and access"
+          },
+          {
+            "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+            "locator": "| BA decision: BR-S2-NOT-02 |"
+          }
+        ],
+        "blocked_by": [
+          "F15-P00-07",
+          "F15-P00-10"
+        ]
+      }
+    ],
+    "code_links": [],
+    "test_links": [],
+    "db_links": [],
+    "design_links": [],
+    "delivery_links": []
+  },
+  "reuse_existing_business_rule_ids": [
+    "BR-AUTH-03",
+    "BR-AUTH-04",
+    "BR-AUTH-49",
+    "BR-RM-39",
+    "BR-RM-54",
+    "BR-RM-55",
+    "BR-RT-01",
+    "BR-RT-03",
+    "BR-RT-04",
+    "BR-RT-05",
+    "BR-RT-07",
+    "BR-RT-09",
+    "BR-RT-14",
+    "BR-RT-15",
+    "BR-RT-16",
+    "BR-RT-17",
+    "BR-RT-32"
+  ],
+  "deferred_scope": [
+    {
+      "subject": "Wholly vacant-month utilities",
+      "reason": "BA deferral; conditional dormitory-cost fallback only if necessary and recorded.",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.2 Deferred case and technical refinement"
+        }
+      ]
+    },
+    {
+      "subject": "Refunds, credit reassignment and write-offs",
+      "reason": "BA deferral; credit remains at source invoice.",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q05 |"
+        }
+      ]
+    }
+  ],
+  "preservation": "No historical spec, existing BR status, frontend ID/status/link or source-lock change.",
+  "global_registration_blockers": [
+    "F15-P00-09",
+    "F15-P00-11"
+  ]
+}
