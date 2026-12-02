@@ -31,11 +31,11 @@ Pre-research and post-proposed-design verdict remains BLOCKED; no exception gran
 | IX traceability | Canonical registry and source-lock unchanged; S2 checker compatibility and accepted ACs still blocked. |
 | X frontend | No frontend edits, tasks, tests, IDs/status/link changes. Consumer review grants no UI implementation authority. |
 
-G1 inventory drafted; G2 design BLOCKED; G3 canonical structural baseline only, F15 not registered; G4 accepted spec BLOCKED; G5 draft plan present but tasks/analyze absent; G6 schema BLOCKED; G7/G8 runtime evidence NOT RUN; G9 human review absent. See design-gate.md.
+G1 inventory drafted; G2 design BLOCKED; G3 canonical structural baseline only, F15 not registered; G4 accepted spec BLOCKED; G5 draft plan and P04 conditional tasks present, analyze/acceptance absent; G6 schema BLOCKED; G7/G8 runtime evidence NOT RUN; G9 human review absent. See design-gate.md.
 
 ## Project Structure
 
-Feature artifacts: plan.md, research.md, data-model.md, quickstart.md, design-gate.md and contracts/{http-api.md,openapi.proposed.json,dependency-contract.md}. No tasks.md generated.
+Feature artifacts: plan.md, research.md, data-model.md, quickstart.md, design-gate.md and contracts/{http-api.md,openapi.proposed.json,dependency-contract.md}. P04 adds a conditional tasks.md review backlog; it does not authorize implementation.
 
 Candidate backend module (requires lead approval): modules/finance under backend/src/main/java/vn/edu/hust/dmhust. HTTP controllers and request/response records in api (one type/file); published interfaces and input ports in contract; application/<resource>/Manage<Resource>Handler and Read<Resource>Handler; pure domain; focused application/port/read repositories/rows and domain/repository/write repositories; dedicated adapters in infrastructure/persistence/adapter, JPA entities in infrastructure/persistence/entity, JpaRepository interfaces in infrastructure/persistence/jpa. TransactionTemplate for commands, read-only transactions for queries. Read handlers never depend on write repositories. No modules.auth or api-as-intermodule contract; platform imports no business module.
 

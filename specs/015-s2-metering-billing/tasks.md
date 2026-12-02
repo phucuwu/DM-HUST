@@ -1,0 +1,1222 @@
+# Tasks: S2-F15 backend metering, billing and debt
+
+**Date**: 2026-12-02 | **Branch**: feat/s2-metering-billing | **Input baseline**: ef94025 (P03).
+
+**Conditional review backlog, not an implementation authorization.** No accepted F15 implementation plan/spec exists; all 50 ACs remain 5 draft/45 blocked. User requests tasks from accepted behavior: source-confirmed requirements are mapped below, while all code/test/schema work is explicitly BLOCKED until accepted ACs/contracts and gates exist. P02/P03 proposals do not become approved through task generation. Only review-preparation tasks marked REVIEW_READY may proceed now. No Java, SQL migration or new test source is generated in P04.
+
+## Format and evidence rules
+
+Txxx is local; S2-F15:Txxx is the unique feature-qualified reference. Every checkbox is initially unchecked. USn labels map to US-S2-F15-00n (US10 -> 010). Proposed TC IDs/class#method names are stable review allocations, not existing registered tests. Before renaming, review/update the mapping and owning tasks. TC-S2 formats remain blocked by F15-P00-11. Every test method needs @Tag("AC-...") and each linked @Tag("BR-...") at method level; never claim class-level coverage. Relevant Java methods need TRACE US/AC/BR, not fabricated BRs for technical tasks.
+
+Tests first: each implementation task depends on its behavioral test's meaningful RED assertion (not syntax/infrastructure failure), then the final delivery task requires passing JUnit XML and CI evidence at the real SHA. Proposed method names contain no assertion by themselves. No local PASS or skipped test promotes an AC. Registry links are added with actual code/tests in the same implementation PR; source-lock only authorized humans, never agent trace.py lock.
+
+## Phase 1: Review setup / contract PR (no project reinitialization)
+
+- [ ] T001 [S2-F15:T001]  Prepare separate contract-review PR content and completion-gap inventory; do not open/send automatically.
+
+  - **Owner/files**: C: `specs/015-s2-metering-billing/contracts/http-api.md`, `contracts/openapi.proposed.json`, `contracts/dependency-contract.md`, `design-gate.md`.
+  - **Depends on**: None; **status**: REVIEW_READY; **blockers**: None for drafting; actual review/approval remains external.
+  - **Assertion**: Every proposed endpoint/DTO has an AC purpose; missing meter/tariff/history/evidence read/upload contracts are explicit blocking gaps, not silently outside coverage.
+  - **Evidence**: Reviewable backend contract-only diff with unresolved choices and named A/D/housing/frontend-consumer reviewers; no invented approvals.
+
+- [ ] T002 [S2-F15:T002]  Record real spec/design and refined money/input/retention decisions and obtain lead review before implementation.
+
+  - **Owner/files**: C documentation only: `specs/015-s2-metering-billing/spec.md`, `research.md`, `data-model.md`, `design-gate.md`; human approval owner lead/BA as applicable.
+  - **Depends on**: T001; **status**: BLOCKED; **blockers**: G2/G4/G6/G9; F15-P00-09/11; relevant AC/source contract approval absent.
+  - **Assertion**: Each AC to execute is actually ready with verifiable approval; unresolved scale/maxima/comparator/cardinality/cutoff/retention stays blocked.
+  - **Evidence**: Actual human decision text/date/role and reviewed diff, not agent-generated approval_ref.
+
+- [ ] T003 [S2-F15:T003]  Coordinate S2 checker and source-set compatibility as separate lead-owned engineering work; preserve old IDs/gates.
+
+  - **Owner/files**: Lead-coordinated owner: `tools/traceability/traceability/trace.py`, checker tests, canonical `docs/traceability/registry.json`; source-lock change only authorized human.
+  - **Depends on**: T001; **status**: BLOCKED; **blockers**: G2/G4/G6/G9; F15-P00-09/11; relevant AC/source contract approval absent.
+  - **Assertion**: Assigned S2 US/AC/BR/TC accepted while malformed IDs and Sprint 1 regressions still rejected; no renaming or disabling checks.
+  - **Evidence**: Authorized separate engineering review, checker self-tests and strict validation; no checker changes assigned unilaterally to C.
+
+- [ ] T004 [S2-F15:T004]  Freeze real producer/consumer contracts, version, global guards and transaction ordering.
+
+  - **Owner/files**: C with D/A/assigned housing owner: `specs/015-s2-metering-billing/contracts/dependency-contract.md`, `plan.md`.
+  - **Depends on**: T001, T002; **status**: BLOCKED; **blockers**: G2/G4/G6/G9; F15-P00-09/11; relevant AC/source contract approval absent.
+  - **Assertion**: Every producer has actual accepted revision; effective facts and posted-time facts differ correctly; no cyclic imports, stale clearance or default-zero source.
+  - **Evidence**: Actual owner acceptances and contract test inventory. Current p03-draft-1 is PROPOSED, all actual upstream versions absent.
+
+- [ ] T005 [S2-F15:T005]  Freeze complete backend HTTP/security/file contract and shared operation catalog handoff.
+
+  - **Owner/files**: C+A+lead and affected consumers: `specs/015-s2-metering-billing/contracts/http-api.md`, `contracts/openapi.proposed.json`; reviewed proposed changes to `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/contract/Operation.java` and authorization map owned by A.
+  - **Depends on**: T002, T004; **status**: BLOCKED; **blockers**: G2/G4/G6/G9; F15-P00-09/11; relevant AC/source contract approval absent.
+  - **Assertion**: Existing cookie/CSRF/status semantics preserved; every in-scope history/exception/evidence action has agreed DTO/permission/scope/error/limits; proposed 503 mapping is not assumed agreed.
+  - **Evidence**: Frozen contract version and named consumer approval, all schema fields/limits testable, no frontend code.
+
+## Phase 2: Foundational migration and contract evidence (serialized)
+
+No shared catalog/master/registry parallel editing. Proposed data-model constraints below remain blocked until T002/T004/T005 and G6; one change per changeset.
+
+- [ ] T006 [S2-F15:T006] [WBS 2.06][TECHNICAL] Write architecture and existing-authentication contract regressions first.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/FinanceBoundariesTest.java`, `api/FinanceAuthenticationIT.java`; existing `backend/src/test/java/vn/edu/hust/dmhust/architecture/ArchitectureRulesTest.java` coordinated with owner.
+  - **Depends on**: T002, T003, T004, T005; **status**: BLOCKED; **blockers**: G2/G4/G6/G9; F15-P00-09/11; relevant AC/source contract approval absent.
+  - **Assertion**: No foreign repository/API import or cycle; platform isolated; unauthorized/CSRF/expired-session requests have zero financial effect.
+  - **Evidence**: Meaningful red boundary/security fixtures, then real JUnit XML after implementation; source `backend/docs/architecture.md`, Module layout / HTTP and security.
+
+- [ ] T007 [S2-F15:T007] [WBS 2.06][TECHNICAL] Write PostgreSQL schema/upgrade assertions for candidate finance_meter before its changesets.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/MeterSchemaIT.java`.
+  - **Depends on**: T002, T003, T004, T005, T006; **status**: BLOCKED; **blockers**: G2/G4/G6/G9; F15-P00-09/11; relevant AC/source contract approval absent.
+  - **Assertion**: Exercise accepted finance_meter constraints against real PostgreSQL, including invalid insert and fresh/populated-Sprint-1 upgrade. Resolve: `data-model.md` -> `finance_meter.id`, `data-model.md` -> `finance_meter.utility`, `data-model.md` -> `finance_meter.unit`, `data-model.md` -> `finance_meter.register_identity`, `data-model.md` -> `finance_meter.register_limit`, `data-model.md` -> `finance_meter.evidence_revision`. Never guess pending constraints.
+  - **Evidence**: Red behavioral/schema report distinguishing missing constraint from broken infrastructure; no H2, no fabricated production backfill.
+
+- [ ] T008 [S2-F15:T008] [WBS 2.06][TECHNICAL] Add only approved append-only finance_meter persistence and changesets after its failing schema test.
+
+  - **Owner/files**: `backend/src/main/resources/db/changelog/finance/001-finance-meter.xml`; `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/entity/MeterEntity.java`; `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/MeterSchemaIT.java`.
+  - **Depends on**: T007; **status**: BLOCKED; **blockers**: G2/G4/G6/G9; F15-P00-09/11; relevant AC/source contract approval absent.
+  - **Assertion**: Implement only reviewed fields/invariants: `data-model.md` -> `finance_meter.id`, `data-model.md` -> `finance_meter.utility`, `data-model.md` -> `finance_meter.unit`, `data-model.md` -> `finance_meter.register_identity`, `data-model.md` -> `finance_meter.register_limit`, `data-model.md` -> `finance_meter.evidence_revision`. Separate table/index/FK/check into individual changesets within the new file; keep old assignment/audit/Room schema and identity intact. Source: data-model.md candidate relation row and migration sequence.
+  - **Evidence**: G6 approval plus passing exact schema methods/JUnit XML, new immutable changeset IDs and valid Hibernate mappings. F16 receipt/effect tables are dependencies, not created here.
+
+- [ ] T009 [S2-F15:T009] [WBS 2.06][TECHNICAL] Write PostgreSQL schema/upgrade assertions for candidate finance_meter_assignment before its changesets.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/MeterAssignmentSchemaIT.java`.
+  - **Depends on**: T002, T003, T004, T005, T008; **status**: BLOCKED; **blockers**: G2/G4/G6/G9; F15-P00-09/11; relevant AC/source contract approval absent.
+  - **Assertion**: Exercise accepted finance_meter_assignment constraints against real PostgreSQL, including invalid insert and fresh/populated-Sprint-1 upgrade. Resolve: `data-model.md` -> `finance_meter_assignment.id`, `data-model.md` -> `finance_meter_assignment.meter_id`, `data-model.md` -> `finance_meter_assignment.room_id`, `data-model.md` -> `finance_meter_assignment.effective_from`, `data-model.md` -> `finance_meter_assignment.effective_to`, `data-model.md` -> `finance_meter_assignment.evidence_reference`, `data-model.md` -> `finance_meter_assignment.utility`. Never guess pending constraints.
+  - **Evidence**: Red behavioral/schema report distinguishing missing constraint from broken infrastructure; no H2, no fabricated production backfill.
+
+- [ ] T010 [S2-F15:T010] [WBS 2.06][TECHNICAL] Add only approved append-only finance_meter_assignment persistence and changesets after its failing schema test.
+
+  - **Owner/files**: `backend/src/main/resources/db/changelog/finance/002-finance-meter-assignment.xml`; `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/entity/MeterAssignmentEntity.java`; `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/MeterAssignmentSchemaIT.java`.
+  - **Depends on**: T009; **status**: BLOCKED; **blockers**: G2/G4/G6/G9; F15-P00-09/11; relevant AC/source contract approval absent.
+  - **Assertion**: Implement only reviewed fields/invariants: `data-model.md` -> `finance_meter_assignment.id`, `data-model.md` -> `finance_meter_assignment.meter_id`, `data-model.md` -> `finance_meter_assignment.room_id`, `data-model.md` -> `finance_meter_assignment.effective_from`, `data-model.md` -> `finance_meter_assignment.effective_to`, `data-model.md` -> `finance_meter_assignment.evidence_reference`, `data-model.md` -> `finance_meter_assignment.utility`. Separate table/index/FK/check into individual changesets within the new file; keep old assignment/audit/Room schema and identity intact. Source: data-model.md candidate relation row and migration sequence.
+  - **Evidence**: G6 approval plus passing exact schema methods/JUnit XML, new immutable changeset IDs and valid Hibernate mappings. F16 receipt/effect tables are dependencies, not created here.
+
+- [ ] T011 [S2-F15:T011] [WBS 2.06][TECHNICAL] Write PostgreSQL schema/upgrade assertions for candidate finance_import before its changesets.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ImportSchemaIT.java`.
+  - **Depends on**: T002, T003, T004, T005, T010; **status**: BLOCKED; **blockers**: G2/G4/G6/G9; F15-P00-09/11; relevant AC/source contract approval absent.
+  - **Assertion**: Exercise accepted finance_import constraints against real PostgreSQL, including invalid insert and fresh/populated-Sprint-1 upgrade. Resolve: `data-model.md` -> `finance_import.id`, `data-model.md` -> `finance_import.source_digest`, `data-model.md` -> `finance_import.source_reference`, `data-model.md` -> `finance_import.actor`, `data-model.md` -> `finance_import.outcome`, `data-model.md` -> `finance_import.revision`, `data-model.md` -> `finance_import.recorded_at`. Never guess pending constraints.
+  - **Evidence**: Red behavioral/schema report distinguishing missing constraint from broken infrastructure; no H2, no fabricated production backfill.
+
+- [ ] T012 [S2-F15:T012] [WBS 2.06][TECHNICAL] Add only approved append-only finance_import persistence and changesets after its failing schema test.
+
+  - **Owner/files**: `backend/src/main/resources/db/changelog/finance/003-finance-import.xml`; `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/entity/ImportEntity.java`; `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ImportSchemaIT.java`.
+  - **Depends on**: T011; **status**: BLOCKED; **blockers**: G2/G4/G6/G9; F15-P00-09/11; relevant AC/source contract approval absent.
+  - **Assertion**: Implement only reviewed fields/invariants: `data-model.md` -> `finance_import.id`, `data-model.md` -> `finance_import.source_digest`, `data-model.md` -> `finance_import.source_reference`, `data-model.md` -> `finance_import.actor`, `data-model.md` -> `finance_import.outcome`, `data-model.md` -> `finance_import.revision`, `data-model.md` -> `finance_import.recorded_at`. Separate table/index/FK/check into individual changesets within the new file; keep old assignment/audit/Room schema and identity intact. Source: data-model.md candidate relation row and migration sequence.
+  - **Evidence**: G6 approval plus passing exact schema methods/JUnit XML, new immutable changeset IDs and valid Hibernate mappings. F16 receipt/effect tables are dependencies, not created here.
+
+- [ ] T013 [S2-F15:T013] [WBS 2.06][TECHNICAL] Write PostgreSQL schema/upgrade assertions for candidate finance_reading before its changesets.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ReadingSchemaIT.java`.
+  - **Depends on**: T002, T003, T004, T005, T012; **status**: BLOCKED; **blockers**: G2/G4/G6/G9; F15-P00-09/11; relevant AC/source contract approval absent.
+  - **Assertion**: Exercise accepted finance_reading constraints against real PostgreSQL, including invalid insert and fresh/populated-Sprint-1 upgrade. Resolve: `data-model.md` -> `finance_reading.id`, `data-model.md` -> `finance_reading.meter_id`, `data-model.md` -> `finance_reading.observed_at`, `data-model.md` -> `finance_reading.accepted_at`, `data-model.md` -> `finance_reading.register_value`, `data-model.md` -> `finance_reading.unit`, `data-model.md` -> `finance_reading.import_id`, `data-model.md` -> `finance_reading.source_revision`. Never guess pending constraints.
+  - **Evidence**: Red behavioral/schema report distinguishing missing constraint from broken infrastructure; no H2, no fabricated production backfill.
+
+- [ ] T014 [S2-F15:T014] [WBS 2.06][TECHNICAL] Add only approved append-only finance_reading persistence and changesets after its failing schema test.
+
+  - **Owner/files**: `backend/src/main/resources/db/changelog/finance/004-finance-reading.xml`; `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/entity/ReadingEntity.java`; `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ReadingSchemaIT.java`.
+  - **Depends on**: T013; **status**: BLOCKED; **blockers**: G2/G4/G6/G9; F15-P00-09/11; relevant AC/source contract approval absent.
+  - **Assertion**: Implement only reviewed fields/invariants: `data-model.md` -> `finance_reading.id`, `data-model.md` -> `finance_reading.meter_id`, `data-model.md` -> `finance_reading.observed_at`, `data-model.md` -> `finance_reading.accepted_at`, `data-model.md` -> `finance_reading.register_value`, `data-model.md` -> `finance_reading.unit`, `data-model.md` -> `finance_reading.import_id`, `data-model.md` -> `finance_reading.source_revision`. Separate table/index/FK/check into individual changesets within the new file; keep old assignment/audit/Room schema and identity intact. Source: data-model.md candidate relation row and migration sequence.
+  - **Evidence**: G6 approval plus passing exact schema methods/JUnit XML, new immutable changeset IDs and valid Hibernate mappings. F16 receipt/effect tables are dependencies, not created here.
+
+- [ ] T015 [S2-F15:T015] [WBS 2.06][TECHNICAL] Write PostgreSQL schema/upgrade assertions for candidate finance_tariff before its changesets.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/TariffSchemaIT.java`.
+  - **Depends on**: T002, T003, T004, T005, T014; **status**: BLOCKED; **blockers**: G2/G4/G6/G9; F15-P00-09/11; relevant AC/source contract approval absent.
+  - **Assertion**: Exercise accepted finance_tariff constraints against real PostgreSQL, including invalid insert and fresh/populated-Sprint-1 upgrade. Resolve: `data-model.md` -> `finance_tariff.id`, `data-model.md` -> `finance_tariff.utility`, `data-model.md` -> `finance_tariff.assignment_scope`, `data-model.md` -> `finance_tariff.unit_price`, `data-model.md` -> `finance_tariff.effective_month`, `data-model.md` -> `finance_tariff.actor`, `data-model.md` -> `finance_tariff.recorded_at`. Never guess pending constraints.
+  - **Evidence**: Red behavioral/schema report distinguishing missing constraint from broken infrastructure; no H2, no fabricated production backfill.
+
+- [ ] T016 [S2-F15:T016] [WBS 2.06][TECHNICAL] Add only approved append-only finance_tariff persistence and changesets after its failing schema test.
+
+  - **Owner/files**: `backend/src/main/resources/db/changelog/finance/005-finance-tariff.xml`; `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/entity/TariffEntity.java`; `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/TariffSchemaIT.java`.
+  - **Depends on**: T015; **status**: BLOCKED; **blockers**: G2/G4/G6/G9; F15-P00-09/11; relevant AC/source contract approval absent.
+  - **Assertion**: Implement only reviewed fields/invariants: `data-model.md` -> `finance_tariff.id`, `data-model.md` -> `finance_tariff.utility`, `data-model.md` -> `finance_tariff.assignment_scope`, `data-model.md` -> `finance_tariff.unit_price`, `data-model.md` -> `finance_tariff.effective_month`, `data-model.md` -> `finance_tariff.actor`, `data-model.md` -> `finance_tariff.recorded_at`. Separate table/index/FK/check into individual changesets within the new file; keep old assignment/audit/Room schema and identity intact. Source: data-model.md candidate relation row and migration sequence.
+  - **Evidence**: G6 approval plus passing exact schema methods/JUnit XML, new immutable changeset IDs and valid Hibernate mappings. F16 receipt/effect tables are dependencies, not created here.
+
+- [ ] T017 [S2-F15:T017] [WBS 2.06][TECHNICAL] Write PostgreSQL schema/upgrade assertions for candidate finance_month_result before its changesets.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/MonthResultSchemaIT.java`.
+  - **Depends on**: T002, T003, T004, T005, T016; **status**: BLOCKED; **blockers**: G2/G4/G6/G9; F15-P00-09/11; relevant AC/source contract approval absent.
+  - **Assertion**: Exercise accepted finance_month_result constraints against real PostgreSQL, including invalid insert and fresh/populated-Sprint-1 upgrade. Resolve: `data-model.md` -> `finance_month_result.id`, `data-model.md` -> `finance_month_result.student_account_id`, `data-model.md` -> `finance_month_result.billing_month`, `data-model.md` -> `finance_month_result.revision`, `data-model.md` -> `finance_month_result.result_history`. Never guess pending constraints.
+  - **Evidence**: Red behavioral/schema report distinguishing missing constraint from broken infrastructure; no H2, no fabricated production backfill.
+
+- [ ] T018 [S2-F15:T018] [WBS 2.06][TECHNICAL] Add only approved append-only finance_month_result persistence and changesets after its failing schema test.
+
+  - **Owner/files**: `backend/src/main/resources/db/changelog/finance/006-finance-month-result.xml`; `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/entity/MonthResultEntity.java`; `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/MonthResultSchemaIT.java`.
+  - **Depends on**: T017; **status**: BLOCKED; **blockers**: G2/G4/G6/G9; F15-P00-09/11; relevant AC/source contract approval absent.
+  - **Assertion**: Implement only reviewed fields/invariants: `data-model.md` -> `finance_month_result.id`, `data-model.md` -> `finance_month_result.student_account_id`, `data-model.md` -> `finance_month_result.billing_month`, `data-model.md` -> `finance_month_result.revision`, `data-model.md` -> `finance_month_result.result_history`. Separate table/index/FK/check into individual changesets within the new file; keep old assignment/audit/Room schema and identity intact. Source: data-model.md candidate relation row and migration sequence.
+  - **Evidence**: G6 approval plus passing exact schema methods/JUnit XML, new immutable changeset IDs and valid Hibernate mappings. F16 receipt/effect tables are dependencies, not created here.
+
+- [ ] T019 [S2-F15:T019] [WBS 2.06][TECHNICAL] Write PostgreSQL schema/upgrade assertions for candidate finance_invoice before its changesets.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/InvoiceSchemaIT.java`.
+  - **Depends on**: T002, T003, T004, T005, T018; **status**: BLOCKED; **blockers**: G2/G4/G6/G9; F15-P00-09/11; relevant AC/source contract approval absent.
+  - **Assertion**: Exercise accepted finance_invoice constraints against real PostgreSQL, including invalid insert and fresh/populated-Sprint-1 upgrade. Resolve: `data-model.md` -> `finance_invoice.id`, `data-model.md` -> `finance_invoice.month_result_id`, `data-model.md` -> `finance_invoice.reference`, `data-model.md` -> `finance_invoice.issued_at`, `data-model.md` -> `finance_invoice.due_date`, `data-model.md` -> `finance_invoice.original_total`, `data-model.md` -> `finance_invoice.basis_revision`. Never guess pending constraints.
+  - **Evidence**: Red behavioral/schema report distinguishing missing constraint from broken infrastructure; no H2, no fabricated production backfill.
+
+- [ ] T020 [S2-F15:T020] [WBS 2.06][TECHNICAL] Add only approved append-only finance_invoice persistence and changesets after its failing schema test.
+
+  - **Owner/files**: `backend/src/main/resources/db/changelog/finance/007-finance-invoice.xml`; `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/entity/InvoiceEntity.java`; `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/InvoiceSchemaIT.java`.
+  - **Depends on**: T019; **status**: BLOCKED; **blockers**: G2/G4/G6/G9; F15-P00-09/11; relevant AC/source contract approval absent.
+  - **Assertion**: Implement only reviewed fields/invariants: `data-model.md` -> `finance_invoice.id`, `data-model.md` -> `finance_invoice.month_result_id`, `data-model.md` -> `finance_invoice.reference`, `data-model.md` -> `finance_invoice.issued_at`, `data-model.md` -> `finance_invoice.due_date`, `data-model.md` -> `finance_invoice.original_total`, `data-model.md` -> `finance_invoice.basis_revision`. Separate table/index/FK/check into individual changesets within the new file; keep old assignment/audit/Room schema and identity intact. Source: data-model.md candidate relation row and migration sequence.
+  - **Evidence**: G6 approval plus passing exact schema methods/JUnit XML, new immutable changeset IDs and valid Hibernate mappings. F16 receipt/effect tables are dependencies, not created here.
+
+- [ ] T021 [S2-F15:T021] [WBS 2.06][TECHNICAL] Write PostgreSQL schema/upgrade assertions for candidate finance_invoice_line before its changesets.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/InvoiceLineSchemaIT.java`.
+  - **Depends on**: T002, T003, T004, T005, T020; **status**: BLOCKED; **blockers**: G2/G4/G6/G9; F15-P00-09/11; relevant AC/source contract approval absent.
+  - **Assertion**: Exercise accepted finance_invoice_line constraints against real PostgreSQL, including invalid insert and fresh/populated-Sprint-1 upgrade. Resolve: `data-model.md` -> `finance_invoice_line.id`, `data-model.md` -> `finance_invoice_line.invoice_id`, `data-model.md` -> `finance_invoice_line.room_id`, `data-model.md` -> `finance_invoice_line.room_type_id`, `data-model.md` -> `finance_invoice_line.service_month`, `data-model.md` -> `finance_invoice_line.assignment_revision`, `data-model.md` -> `finance_invoice_line.rent_revision`, `data-model.md` -> `finance_invoice_line.reading_revision`, `data-model.md` -> `finance_invoice_line.tariff_revision`, `data-model.md` -> `finance_invoice_line.nights`, `data-model.md` -> `finance_invoice_line.month_days`, `data-model.md` -> `finance_invoice_line.quantity`, `data-model.md` -> `finance_invoice_line.exact_basis`, `data-model.md` -> `finance_invoice_line.rounded_amount`, `data-model.md` -> `finance_invoice_line.rounding_rule_version`. Never guess pending constraints.
+  - **Evidence**: Red behavioral/schema report distinguishing missing constraint from broken infrastructure; no H2, no fabricated production backfill.
+
+- [ ] T022 [S2-F15:T022] [WBS 2.06][TECHNICAL] Add only approved append-only finance_invoice_line persistence and changesets after its failing schema test.
+
+  - **Owner/files**: `backend/src/main/resources/db/changelog/finance/008-finance-invoice-line.xml`; `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/entity/InvoiceLineEntity.java`; `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/InvoiceLineSchemaIT.java`.
+  - **Depends on**: T021; **status**: BLOCKED; **blockers**: G2/G4/G6/G9; F15-P00-09/11; relevant AC/source contract approval absent.
+  - **Assertion**: Implement only reviewed fields/invariants: `data-model.md` -> `finance_invoice_line.id`, `data-model.md` -> `finance_invoice_line.invoice_id`, `data-model.md` -> `finance_invoice_line.room_id`, `data-model.md` -> `finance_invoice_line.room_type_id`, `data-model.md` -> `finance_invoice_line.service_month`, `data-model.md` -> `finance_invoice_line.assignment_revision`, `data-model.md` -> `finance_invoice_line.rent_revision`, `data-model.md` -> `finance_invoice_line.reading_revision`, `data-model.md` -> `finance_invoice_line.tariff_revision`, `data-model.md` -> `finance_invoice_line.nights`, `data-model.md` -> `finance_invoice_line.month_days`, `data-model.md` -> `finance_invoice_line.quantity`, `data-model.md` -> `finance_invoice_line.exact_basis`, `data-model.md` -> `finance_invoice_line.rounded_amount`, `data-model.md` -> `finance_invoice_line.rounding_rule_version`. Separate table/index/FK/check into individual changesets within the new file; keep old assignment/audit/Room schema and identity intact. Source: data-model.md candidate relation row and migration sequence.
+  - **Evidence**: G6 approval plus passing exact schema methods/JUnit XML, new immutable changeset IDs and valid Hibernate mappings. F16 receipt/effect tables are dependencies, not created here.
+
+- [ ] T023 [S2-F15:T023] [WBS 2.06][TECHNICAL] Write PostgreSQL schema/upgrade assertions for candidate finance_adjustment before its changesets.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/AdjustmentSchemaIT.java`.
+  - **Depends on**: T002, T003, T004, T005, T022; **status**: BLOCKED; **blockers**: G2/G4/G6/G9; F15-P00-09/11; relevant AC/source contract approval absent.
+  - **Assertion**: Exercise accepted finance_adjustment constraints against real PostgreSQL, including invalid insert and fresh/populated-Sprint-1 upgrade. Resolve: `data-model.md` -> `finance_adjustment.id`, `data-model.md` -> `finance_adjustment.invoice_id`, `data-model.md` -> `finance_adjustment.amount`, `data-model.md` -> `finance_adjustment.reason`, `data-model.md` -> `finance_adjustment.actor`, `data-model.md` -> `finance_adjustment.posted_at`, `data-model.md` -> `finance_adjustment.service_period`, `data-model.md` -> `finance_adjustment.source_correction_identity`. Never guess pending constraints.
+  - **Evidence**: Red behavioral/schema report distinguishing missing constraint from broken infrastructure; no H2, no fabricated production backfill.
+
+- [ ] T024 [S2-F15:T024] [WBS 2.06][TECHNICAL] Add only approved append-only finance_adjustment persistence and changesets after its failing schema test.
+
+  - **Owner/files**: `backend/src/main/resources/db/changelog/finance/009-finance-adjustment.xml`; `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/entity/AdjustmentEntity.java`; `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/AdjustmentSchemaIT.java`.
+  - **Depends on**: T023; **status**: BLOCKED; **blockers**: G2/G4/G6/G9; F15-P00-09/11; relevant AC/source contract approval absent.
+  - **Assertion**: Implement only reviewed fields/invariants: `data-model.md` -> `finance_adjustment.id`, `data-model.md` -> `finance_adjustment.invoice_id`, `data-model.md` -> `finance_adjustment.amount`, `data-model.md` -> `finance_adjustment.reason`, `data-model.md` -> `finance_adjustment.actor`, `data-model.md` -> `finance_adjustment.posted_at`, `data-model.md` -> `finance_adjustment.service_period`, `data-model.md` -> `finance_adjustment.source_correction_identity`. Separate table/index/FK/check into individual changesets within the new file; keep old assignment/audit/Room schema and identity intact. Source: data-model.md candidate relation row and migration sequence.
+  - **Evidence**: G6 approval plus passing exact schema methods/JUnit XML, new immutable changeset IDs and valid Hibernate mappings. F16 receipt/effect tables are dependencies, not created here.
+
+- [ ] T025 [S2-F15:T025] [WBS 2.06][TECHNICAL] Write PostgreSQL schema/upgrade assertions for candidate finance_outcome before its changesets.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/OutcomeSchemaIT.java`.
+  - **Depends on**: T002, T003, T004, T005, T024; **status**: BLOCKED; **blockers**: G2/G4/G6/G9; F15-P00-09/11; relevant AC/source contract approval absent.
+  - **Assertion**: Exercise accepted finance_outcome constraints against real PostgreSQL, including invalid insert and fresh/populated-Sprint-1 upgrade. Resolve: `data-model.md` -> `finance_outcome.event_id`, `data-model.md` -> `finance_outcome.source_id`, `data-model.md` -> `finance_outcome.source_revision`, `data-model.md` -> `finance_outcome.owner`, `data-model.md` -> `finance_outcome.recipient`, `data-model.md` -> `finance_outcome.type`, `data-model.md` -> `finance_outcome.posted_at`. Never guess pending constraints.
+  - **Evidence**: Red behavioral/schema report distinguishing missing constraint from broken infrastructure; no H2, no fabricated production backfill.
+
+- [ ] T026 [S2-F15:T026] [WBS 2.06][TECHNICAL] Add only approved append-only finance_outcome persistence and changesets after its failing schema test.
+
+  - **Owner/files**: `backend/src/main/resources/db/changelog/finance/010-finance-outcome.xml`; `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/entity/OutcomeEntity.java`; `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/OutcomeSchemaIT.java`.
+  - **Depends on**: T025; **status**: BLOCKED; **blockers**: G2/G4/G6/G9; F15-P00-09/11; relevant AC/source contract approval absent.
+  - **Assertion**: Implement only reviewed fields/invariants: `data-model.md` -> `finance_outcome.event_id`, `data-model.md` -> `finance_outcome.source_id`, `data-model.md` -> `finance_outcome.source_revision`, `data-model.md` -> `finance_outcome.owner`, `data-model.md` -> `finance_outcome.recipient`, `data-model.md` -> `finance_outcome.type`, `data-model.md` -> `finance_outcome.posted_at`. Separate table/index/FK/check into individual changesets within the new file; keep old assignment/audit/Room schema and identity intact. Source: data-model.md candidate relation row and migration sequence.
+  - **Evidence**: G6 approval plus passing exact schema methods/JUnit XML, new immutable changeset IDs and valid Hibernate mappings. F16 receipt/effect tables are dependencies, not created here.
+
+- [ ] T027 [S2-F15:T027] [WBS 2.06][TECHNICAL] Coordinate finance master include order and run fresh/upgrade atomicity tests.
+
+  - **Owner/files**: `backend/src/main/resources/db/changelog/db.changelog-master.xml` (lead-coordinated); `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/FinanceMigrationIT.java`.
+  - **Depends on**: T008, T010, T012, T014, T016, T018, T020, T022, T024, T026; **status**: BLOCKED; **blockers**: G2/G4/G6/G9; F15-P00-09/11; relevant AC/source contract approval absent.
+  - **Assertion**: Include finance after referenced identity/student/housing/accommodation; files meter -> assignment -> import -> reading -> tariff -> month result/history -> invoice -> lines -> adjustment -> outcome; failed changeset rolls back itself and startup never double-applies.
+  - **Evidence**: Real PostgreSQL empty+populated-upgrade+failed-change+schema-validation XML, old row/history comparison, reviewed include diff. No applied changeset edits.
+
+## Phase 3: US-S2-F15-001 - Authorize Finance without broadening other roles (P1)
+
+**Goal / independent criterion**: satisfy all 5 source-linked cases below with authorized actors and real inputs. Isolated calculation fixtures prove arithmetic only; absent actual D/housing/F16 producer keeps integration BLOCKED.
+
+**Upstream**: p03-draft-1 is proposed, not an accepted producer version.
+
+### Behavioral tests FIRST
+
+- [ ] T028 [S2-F15:T028] [US1] [US-S2-F15-001][AC-S2-F15-001-01][BR-AUTH-03][BR-AUTH-49] Write failing TC-S2-F15-001-01 behavioral method `FinanceF1500101IT#provesAc00101` for Finance-wide operations.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500101IT.java`.
+  - **Depends on**: T006, T027, T002, T003, T004, T005; **status**: BLOCKED; **blockers**: F15-P00-07, F15-P00-09, F15-P00-11; AC blocked; accepted contract missing.
+  - **Assertion**: Given an Active Finance Staff account and valid data in another building, When it captures/accepts readings, maintains utility tariffs, previews, issues or adjusts charges, Then authorize that finance operation across buildings without requiring an Accommodation building assignment. Real HTTP for permission/resource/CSRF cases; PostgreSQL for persisted/history/negative outcomes, compare before/after rows and financial effects. Required method tags: @Tag("AC-S2-F15-001-01"), @Tag("BR-AUTH-03"), @Tag("BR-AUTH-49").
+  - **Evidence**: Meaningful RED assertion before implementation; capture actual class#method, command/SHA and XML. Proposed TC is NOT RUN/unregistered, not evidence of delivery.
+
+- [ ] T029 [S2-F15:T029] [US1] [US-S2-F15-001][AC-S2-F15-001-02] Write failing TC-S2-F15-001-02 behavioral method `FinanceF1500102IT#provesAc00102` for One actor and optional review.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500102IT.java`.
+  - **Depends on**: T006, T027, T002, T003, T004, T005; **status**: BLOCKED; **blockers**: F15-P00-09, F15-P00-11; AC draft; accepted contract missing.
+  - **Assertion**: Given one authorized Finance member, When that member prepares, reviews and issues a ready batch or accepts a valid import, Then no mandatory second approver is required; optional review never replaces validity checks. Real HTTP for permission/resource/CSRF cases; PostgreSQL for persisted/history/negative outcomes, compare before/after rows and financial effects. Required method tags: @Tag("AC-S2-F15-001-02").
+  - **Evidence**: Meaningful RED assertion before implementation; capture actual class#method, command/SHA and XML. Proposed TC is NOT RUN/unregistered, not evidence of delivery.
+
+- [ ] T030 [S2-F15:T030] [US1] [US-S2-F15-001][AC-S2-F15-001-03][BR-AUTH-04][BR-AUTH-49] Write failing TC-S2-F15-001-03 behavioral method `FinanceF1500103IT#provesAc00103` for Deny unrelated roles.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500103IT.java`.
+  - **Depends on**: T006, T027, T002, T003, T004, T005; **status**: BLOCKED; **blockers**: F15-P00-07, F15-P00-09, F15-P00-11; AC blocked; accepted contract missing.
+  - **Assertion**: Given an account holding only Student, Housing Manager, Accommodation Staff, Maintenance Staff or System Administrator, When it requests a Finance mutation without a Finance grant, Then deny it without financial effect; explicit multiple roles grant only their actual permission union. Real HTTP for permission/resource/CSRF cases; PostgreSQL for persisted/history/negative outcomes, compare before/after rows and financial effects. Required method tags: @Tag("AC-S2-F15-001-03"), @Tag("BR-AUTH-04"), @Tag("BR-AUTH-49").
+  - **Evidence**: Meaningful RED assertion before implementation; capture actual class#method, command/SHA and XML. Proposed TC is NOT RUN/unregistered, not evidence of delivery.
+
+- [ ] T031 [S2-F15:T031] [US1] [US-S2-F15-001][AC-S2-F15-001-04] Write failing TC-S2-F15-001-04 behavioral method `FinanceF1500104IT#provesAc00104` for Purpose-limited disclosure.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500104IT.java`.
+  - **Depends on**: T006, T027, T002, T003, T004, T005; **status**: BLOCKED; **blockers**: F15-P00-05, F15-P00-07, F15-P00-09, F15-P00-11; AC blocked; accepted contract missing.
+  - **Assertion**: Given Finance needs billing facts or Accommodation Staff needs clearance, When information is requested, Then provide only authorized information for that purpose; Finance receives no unrestricted profile/evidence access and clearance exposes no raw receipt evidence. Real HTTP for permission/resource/CSRF cases; PostgreSQL for persisted/history/negative outcomes, compare before/after rows and financial effects. Required method tags: @Tag("AC-S2-F15-001-04").
+  - **Evidence**: Meaningful RED assertion before implementation; capture actual class#method, command/SHA and XML. Proposed TC is NOT RUN/unregistered, not evidence of delivery.
+
+- [ ] T032 [S2-F15:T032] [US1] [US-S2-F15-001][AC-S2-F15-001-05] Write failing TC-S2-F15-001-05 behavioral method `FinanceF1500105IT#provesAc00105` for Existing authentication and CSRF boundary.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500105IT.java`.
+  - **Depends on**: T006, T027, T002, T003, T004, T005; **status**: BLOCKED; **blockers**: F15-P00-07, F15-P00-09, F15-P00-11; AC blocked; accepted contract missing.
+  - **Assertion**: Given no valid active DMS session, or an unsafe request missing a valid CSRF token, When a protected F15 operation is requested, Then existing authentication/CSRF denials apply and no mutation occurs; billing introduces no alternative credential transport or bypass of existing account gates. Real HTTP for permission/resource/CSRF cases; PostgreSQL for persisted/history/negative outcomes, compare before/after rows and financial effects. Required method tags: @Tag("AC-S2-F15-001-05").
+  - **Evidence**: Meaningful RED assertion before implementation; capture actual class#method, command/SHA and XML. Proposed TC is NOT RUN/unregistered, not evidence of delivery.
+
+### Implementation AFTER failing behavior (serialized shared resource files)
+
+- [ ] T033 [S2-F15:T033] [US1] [US-S2-F15-001][AC-S2-F15-001-01][BR-AUTH-03][BR-AUTH-49] Implement the accepted vertical slice for AC-S2-F15-001-01; do not expand scope to another owner.
+
+  - **Owner/files**: `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/authorization/ManageFinanceAccessHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/authorization/ReadFinanceAccessHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/FinanceAccessPolicy.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/FinanceAccessReadRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/FinanceAccessWriteRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/FinanceAccessReadRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/FinanceAccessWriteRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceAccessController.java` and its frozen request/response DTOs in `api/request/` and `api/response/` (T005 records exact accepted names before coding)
+  - **Depends on**: T028; **status**: BLOCKED; **blockers**: F15-P00-07, F15-P00-09, F15-P00-11; accepted AC/G6/global locks absent.
+  - **Assertion**: Satisfy the exact scenario in T028 with real contracts; preserve source basis, immutable history, scope and agreed transaction/locks. Commands use TransactionTemplate, reads focused read ports; pure domain and no foreign-table SQL. No default-success/unavailable-to-zero adapter.
+  - **Evidence**: Passing TC-S2-F15-001-01 method XML after real RED; exact TRACE markers, reviewed owned files, updated real code/test/db links in docs/traceability/registry.json serialized with delivery. No status promotion without relevant CI SHA.
+
+- [ ] T034 [S2-F15:T034] [US1] [US-S2-F15-001][AC-S2-F15-001-02] Implement the accepted vertical slice for AC-S2-F15-001-02; do not expand scope to another owner.
+
+  - **Owner/files**: `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/authorization/ManageFinanceAccessHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/authorization/ReadFinanceAccessHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/FinanceAccessPolicy.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/FinanceAccessReadRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/FinanceAccessWriteRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/FinanceAccessReadRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/FinanceAccessWriteRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceAccessController.java` and its frozen request/response DTOs in `api/request/` and `api/response/` (T005 records exact accepted names before coding)
+  - **Depends on**: T029, T033; **status**: BLOCKED; **blockers**: F15-P00-09, F15-P00-11; accepted AC/G6/global locks absent.
+  - **Assertion**: Satisfy the exact scenario in T029 with real contracts; preserve source basis, immutable history, scope and agreed transaction/locks. Commands use TransactionTemplate, reads focused read ports; pure domain and no foreign-table SQL. No default-success/unavailable-to-zero adapter.
+  - **Evidence**: Passing TC-S2-F15-001-02 method XML after real RED; exact TRACE markers, reviewed owned files, updated real code/test/db links in docs/traceability/registry.json serialized with delivery. No status promotion without relevant CI SHA.
+
+- [ ] T035 [S2-F15:T035] [US1] [US-S2-F15-001][AC-S2-F15-001-03][BR-AUTH-04][BR-AUTH-49] Implement the accepted vertical slice for AC-S2-F15-001-03; do not expand scope to another owner.
+
+  - **Owner/files**: `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/authorization/ManageFinanceAccessHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/authorization/ReadFinanceAccessHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/FinanceAccessPolicy.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/FinanceAccessReadRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/FinanceAccessWriteRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/FinanceAccessReadRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/FinanceAccessWriteRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceAccessController.java` and its frozen request/response DTOs in `api/request/` and `api/response/` (T005 records exact accepted names before coding)
+  - **Depends on**: T030, T034; **status**: BLOCKED; **blockers**: F15-P00-07, F15-P00-09, F15-P00-11; accepted AC/G6/global locks absent.
+  - **Assertion**: Satisfy the exact scenario in T030 with real contracts; preserve source basis, immutable history, scope and agreed transaction/locks. Commands use TransactionTemplate, reads focused read ports; pure domain and no foreign-table SQL. No default-success/unavailable-to-zero adapter.
+  - **Evidence**: Passing TC-S2-F15-001-03 method XML after real RED; exact TRACE markers, reviewed owned files, updated real code/test/db links in docs/traceability/registry.json serialized with delivery. No status promotion without relevant CI SHA.
+
+- [ ] T036 [S2-F15:T036] [US1] [US-S2-F15-001][AC-S2-F15-001-04] Implement the accepted vertical slice for AC-S2-F15-001-04; do not expand scope to another owner.
+
+  - **Owner/files**: `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/authorization/ManageFinanceAccessHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/authorization/ReadFinanceAccessHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/FinanceAccessPolicy.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/FinanceAccessReadRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/FinanceAccessWriteRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/FinanceAccessReadRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/FinanceAccessWriteRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceAccessController.java` and its frozen request/response DTOs in `api/request/` and `api/response/` (T005 records exact accepted names before coding)
+  - **Depends on**: T031, T035; **status**: BLOCKED; **blockers**: F15-P00-05, F15-P00-07, F15-P00-09, F15-P00-11; accepted AC/G6/global locks absent.
+  - **Assertion**: Satisfy the exact scenario in T031 with real contracts; preserve source basis, immutable history, scope and agreed transaction/locks. Commands use TransactionTemplate, reads focused read ports; pure domain and no foreign-table SQL. No default-success/unavailable-to-zero adapter.
+  - **Evidence**: Passing TC-S2-F15-001-04 method XML after real RED; exact TRACE markers, reviewed owned files, updated real code/test/db links in docs/traceability/registry.json serialized with delivery. No status promotion without relevant CI SHA.
+
+- [ ] T037 [S2-F15:T037] [US1] [US-S2-F15-001][AC-S2-F15-001-05] Implement the accepted vertical slice for AC-S2-F15-001-05; do not expand scope to another owner.
+
+  - **Owner/files**: `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/authorization/ManageFinanceAccessHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/authorization/ReadFinanceAccessHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/FinanceAccessPolicy.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/FinanceAccessReadRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/FinanceAccessWriteRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/FinanceAccessReadRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/FinanceAccessWriteRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceAccessController.java` and its frozen request/response DTOs in `api/request/` and `api/response/` (T005 records exact accepted names before coding)
+  - **Depends on**: T032, T036; **status**: BLOCKED; **blockers**: F15-P00-07, F15-P00-09, F15-P00-11; accepted AC/G6/global locks absent.
+  - **Assertion**: Satisfy the exact scenario in T032 with real contracts; preserve source basis, immutable history, scope and agreed transaction/locks. Commands use TransactionTemplate, reads focused read ports; pure domain and no foreign-table SQL. No default-success/unavailable-to-zero adapter.
+  - **Evidence**: Passing TC-S2-F15-001-05 method XML after real RED; exact TRACE markers, reviewed owned files, updated real code/test/db links in docs/traceability/registry.json serialized with delivery. No status promotion without relevant CI SHA.
+
+- [ ] T038 [S2-F15:T038] [US1] [US-S2-F15-001][AC-S2-F15-001-01][AC-S2-F15-001-02][AC-S2-F15-001-03][AC-S2-F15-001-04][AC-S2-F15-001-05] Reconcile US-S2-F15-001 behavioral evidence, HTTP/producer coverage and owned trace links.
+
+  - **Owner/files**: `specs/015-s2-metering-billing/spec.md`, `tasks.md`, `contracts/`; exact test/handler files of this phase; serialized `docs/traceability/registry.json`.
+  - **Depends on**: T033, T034, T035, T036, T037; **status**: BLOCKED; **blockers**: G2/G4/G6/G9; F15-P00-09/11; relevant AC/source contract approval absent.
+  - **Assertion**: All source-linked cases run with true producer revisions where needed; denied/failed actions have no partial effects, exact assertions are independent. No missing endpoint/history/evidence contract masquerades as implemented coverage.
+  - **Evidence**: Actual per-method XML, accepted contract revision/consumer evidence and registry links for real files only. Untested upstream stays BLOCKED/NOT RUN.
+
+**Parallel example**: No [P] in this phase: shared resource files, database/producer transactions or owned evidence require serialization. Never parallel-edit identity permissions, migration master, registry or source-lock.
+
+## Phase 4: US-S2-F15-002 - Accept trustworthy room utility readings (P1)
+
+**Goal / independent criterion**: satisfy all 8 source-linked cases below with authorized actors and real inputs. Isolated calculation fixtures prove arithmetic only; absent actual D/housing/F16 producer keeps integration BLOCKED.
+
+**Upstream**: p03-draft-1 is proposed, not an accepted producer version.
+
+### Behavioral tests FIRST
+
+- [ ] T039 [S2-F15:T039] [US2] [US-S2-F15-002][AC-S2-F15-002-01] Write failing TC-S2-F15-002-01 behavioral method `FinanceF1500201IT#provesAc00201` for Effective meter assignment and history.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500201IT.java`.
+  - **Depends on**: T006, T027, T002, T003, T004, T005, T038; **status**: BLOCKED; **blockers**: F15-P00-08, F15-P00-09, F15-P00-11; AC blocked; accepted contract missing.
+  - **Assertion**: Given room-level electricity in kWh or water in cubic metres, When a reading is accepted, Then establish room, meter identity, utility, unit, observed instant, cumulative value and effective assignment; each billed meter serves one room at that time and assignment/replacement history remains available. Real HTTP for permission/resource/CSRF cases; PostgreSQL for persisted/history/negative outcomes, compare before/after rows and financial effects. Required method tags: @Tag("AC-S2-F15-002-01").
+  - **Evidence**: Meaningful RED assertion before implementation; capture actual class#method, command/SHA and XML. Proposed TC is NOT RUN/unregistered, not evidence of delivery.
+
+- [ ] T040 [S2-F15:T040] [US2] [US-S2-F15-002][AC-S2-F15-002-02] Write failing TC-S2-F15-002-02 behavioral method `FinanceF1500202IT#provesAc00202` for Whole-file validation and acceptance.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500202IT.java`.
+  - **Depends on**: T006, T027, T002, T003, T004, T005, T038; **status**: BLOCKED; **blockers**: F15-P00-09, F15-P00-11; AC draft; accepted contract missing.
+  - **Assertion**: Given valid rows and one invalid/unresolved row, including the final row, When Finance attempts acceptance, Then accept no new row from that file; identify valid, duplicate and exception rows and permit corrected resubmission. Real HTTP for permission/resource/CSRF cases; PostgreSQL for persisted/history/negative outcomes, compare before/after rows and financial effects. Required method tags: @Tag("AC-S2-F15-002-02").
+  - **Evidence**: Meaningful RED assertion before implementation; capture actual class#method, command/SHA and XML. Proposed TC is NOT RUN/unregistered, not evidence of delivery.
+
+- [ ] T041 [S2-F15:T041] [US2] [US-S2-F15-002][AC-S2-F15-002-03] Write failing TC-S2-F15-002-03 behavioral method `FinanceF1500203IT#provesAc00203` for Identical duplicate has one effect.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500203IT.java`.
+  - **Depends on**: T006, T027, T002, T003, T004, T005, T038; **status**: BLOCKED; **blockers**: F15-P00-09, F15-P00-11; AC draft; accepted contract missing.
+  - **Assertion**: Given identical values for the same meter and observed instant within a file or against accepted data, When validation and acceptance repeat, Then identify the duplicate, count it once and add no duplicate consumption. Real PostgreSQL with independent transactions/latches for concurrent attempts, injected mid-command failure and post-rollback query assertions; no sleeps as race proof. Required method tags: @Tag("AC-S2-F15-002-03").
+  - **Evidence**: Meaningful RED assertion before implementation; capture actual class#method, command/SHA and XML. Proposed TC is NOT RUN/unregistered, not evidence of delivery.
+
+- [ ] T042 [S2-F15:T042] [US2] [US-S2-F15-002][AC-S2-F15-002-04] Write failing TC-S2-F15-002-04 behavioral method `FinanceF1500204IT#provesAc00204` for Conflicting duplicate preserves accepted value.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500204IT.java`.
+  - **Depends on**: T006, T027, T002, T003, T004, T005, T038; **status**: BLOCKED; **blockers**: F15-P00-09, F15-P00-11; AC draft; accepted contract missing.
+  - **Assertion**: Given different values for the same meter and observed instant, When acceptance is requested, Then preserve the accepted value and hold the entire file until the conflict is resolved. Real HTTP for permission/resource/CSRF cases; PostgreSQL for persisted/history/negative outcomes, compare before/after rows and financial effects. Required method tags: @Tag("AC-S2-F15-002-04").
+  - **Evidence**: Meaningful RED assertion before implementation; capture actual class#method, command/SHA and XML. Proposed TC is NOT RUN/unregistered, not evidence of delivery.
+
+- [ ] T043 [S2-F15:T043] [US2] [US-S2-F15-002][AC-S2-F15-002-05] Write failing TC-S2-F15-002-05 behavioral method `FinanceF1500205IT#provesAc00205` for Baseline and supported chronological coverage.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500205IT.java`.
+  - **Depends on**: T006, T027, T002, T003, T004, T005, T038; **status**: BLOCKED; **blockers**: F15-P00-08, F15-P00-09, F15-P00-11; AC blocked; accepted contract missing.
+  - **Assertion**: Given a first usable reading or reversed/out-of-sequence values, a missing cutoff or gap, When consumption is prepared, Then the first reading establishes only a baseline; use the preceding accepted closing as the next opening, retain actual observation times and hold unsupported input instead of inventing zero consumption. Real HTTP for permission/resource/CSRF cases; PostgreSQL for persisted/history/negative outcomes, compare before/after rows and financial effects. Required method tags: @Tag("AC-S2-F15-002-05").
+  - **Evidence**: Meaningful RED assertion before implementation; capture actual class#method, command/SHA and XML. Proposed TC is NOT RUN/unregistered, not evidence of delivery.
+
+- [ ] T044 [S2-F15:T044] [US2] [US-S2-F15-002][AC-S2-F15-002-06] Write failing TC-S2-F15-002-06 behavioral method `FinanceF1500206IT#provesAc00206` for Replacement and rollover evidence.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500206IT.java`.
+  - **Depends on**: T006, T027, T002, T003, T004, T005, T038; **status**: BLOCKED; **blockers**: F15-P00-08, F15-P00-09, F15-P00-11; AC blocked; accepted contract missing.
+  - **Assertion**: Given replacement old-final/new-opening readings or a rollover with documented register limit and observations, When consumption is prepared, Then sum supported continuous segments; missing evidence remains an exception blocking affected issuance. Real HTTP for permission/resource/CSRF cases; PostgreSQL for persisted/history/negative outcomes, compare before/after rows and financial effects. Required method tags: @Tag("AC-S2-F15-002-06").
+  - **Evidence**: Meaningful RED assertion before implementation; capture actual class#method, command/SHA and XML. Proposed TC is NOT RUN/unregistered, not evidence of delivery.
+
+- [ ] T045 [S2-F15:T045] [US2] [US-S2-F15-002][AC-S2-F15-002-07] Write failing TC-S2-F15-002-07 behavioral method `FinanceF1500207IT#provesAc00207` for Review anomalies and preserve acceptance trail.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500207IT.java`.
+  - **Depends on**: T006, T027, T002, T003, T004, T005, T038; **status**: BLOCKED; **blockers**: F15-P00-08, F15-P00-09, F15-P00-11; AC blocked; accepted contract missing.
+  - **Assertion**: Given unusual consumption or another exception, When Finance resolves it and accepts a fully valid import, Then preserve inputs, resulting consumption, actor, source, observed/accepted times and exception resolution; unverified input cannot make an affected charge ready. Real HTTP for permission/resource/CSRF cases; PostgreSQL for persisted/history/negative outcomes, compare before/after rows and financial effects. Required method tags: @Tag("AC-S2-F15-002-07").
+  - **Evidence**: Meaningful RED assertion before implementation; capture actual class#method, command/SHA and XML. Proposed TC is NOT RUN/unregistered, not evidence of delivery.
+
+- [ ] T046 [S2-F15:T046] [US2] [US-S2-F15-002][AC-S2-F15-002-08] Write failing TC-S2-F15-002-08 behavioral method `FinanceF1500208IT#provesAc00208` for Correction before and after issuance.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500208IT.java`.
+  - **Depends on**: T006, T027, T002, T003, T004, T005, T038; **status**: BLOCKED; **blockers**: F15-P00-04, F15-P00-05, F15-P00-09, F15-P00-11; AC blocked; accepted contract missing.
+  - **Assertion**: Given an accepted reading is corrected, When its charge is unissued, Then require a new preview; Given its charge has issued, When correction proceeds, Then preserve original billing inputs and use the linked adjustment process. Real HTTP for permission/resource/CSRF cases; PostgreSQL for persisted/history/negative outcomes, compare before/after rows and financial effects. Required method tags: @Tag("AC-S2-F15-002-08").
+  - **Evidence**: Meaningful RED assertion before implementation; capture actual class#method, command/SHA and XML. Proposed TC is NOT RUN/unregistered, not evidence of delivery.
+
+### Implementation AFTER failing behavior (serialized shared resource files)
+
+- [ ] T047 [S2-F15:T047] [US2] [US-S2-F15-002][AC-S2-F15-002-01] Implement the accepted vertical slice for AC-S2-F15-002-01; do not expand scope to another owner.
+
+  - **Owner/files**: `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/meterimport/ManageMeterImportHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/meterimport/ReadMeterImportHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/MeterReadingPolicy.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/MeterImportReadRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/MeterImportWriteRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/MeterImportReadRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/MeterImportWriteRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/MeterImportController.java` and its frozen request/response DTOs in `api/request/` and `api/response/` (T005 records exact accepted names before coding); meter identity/assignment additionally `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/meter/ManageMeterHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/MeterController.java`
+  - **Depends on**: T039, T038; **status**: BLOCKED; **blockers**: F15-P00-08, F15-P00-09, F15-P00-11; accepted AC/G6/global locks absent.
+  - **Assertion**: Satisfy the exact scenario in T039 with real contracts; preserve source basis, immutable history, scope and agreed transaction/locks. Commands use TransactionTemplate, reads focused read ports; pure domain and no foreign-table SQL. No default-success/unavailable-to-zero adapter.
+  - **Evidence**: Passing TC-S2-F15-002-01 method XML after real RED; exact TRACE markers, reviewed owned files, updated real code/test/db links in docs/traceability/registry.json serialized with delivery. No status promotion without relevant CI SHA.
+
+- [ ] T048 [S2-F15:T048] [US2] [US-S2-F15-002][AC-S2-F15-002-02] Implement the accepted vertical slice for AC-S2-F15-002-02; do not expand scope to another owner.
+
+  - **Owner/files**: `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/meterimport/ManageMeterImportHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/meterimport/ReadMeterImportHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/MeterReadingPolicy.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/MeterImportReadRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/MeterImportWriteRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/MeterImportReadRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/MeterImportWriteRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/MeterImportController.java` and its frozen request/response DTOs in `api/request/` and `api/response/` (T005 records exact accepted names before coding); meter identity/assignment additionally `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/meter/ManageMeterHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/MeterController.java`
+  - **Depends on**: T040, T047, T038; **status**: BLOCKED; **blockers**: F15-P00-09, F15-P00-11; accepted AC/G6/global locks absent.
+  - **Assertion**: Satisfy the exact scenario in T040 with real contracts; preserve source basis, immutable history, scope and agreed transaction/locks. Commands use TransactionTemplate, reads focused read ports; pure domain and no foreign-table SQL. No default-success/unavailable-to-zero adapter.
+  - **Evidence**: Passing TC-S2-F15-002-02 method XML after real RED; exact TRACE markers, reviewed owned files, updated real code/test/db links in docs/traceability/registry.json serialized with delivery. No status promotion without relevant CI SHA.
+
+- [ ] T049 [S2-F15:T049] [US2] [US-S2-F15-002][AC-S2-F15-002-03] Implement the accepted vertical slice for AC-S2-F15-002-03; do not expand scope to another owner.
+
+  - **Owner/files**: `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/meterimport/ManageMeterImportHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/meterimport/ReadMeterImportHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/MeterReadingPolicy.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/MeterImportReadRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/MeterImportWriteRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/MeterImportReadRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/MeterImportWriteRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/MeterImportController.java` and its frozen request/response DTOs in `api/request/` and `api/response/` (T005 records exact accepted names before coding); meter identity/assignment additionally `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/meter/ManageMeterHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/MeterController.java`
+  - **Depends on**: T041, T048, T038; **status**: BLOCKED; **blockers**: F15-P00-09, F15-P00-11; accepted AC/G6/global locks absent.
+  - **Assertion**: Satisfy the exact scenario in T041 with real contracts; preserve source basis, immutable history, scope and agreed transaction/locks. Commands use TransactionTemplate, reads focused read ports; pure domain and no foreign-table SQL. No default-success/unavailable-to-zero adapter.
+  - **Evidence**: Passing TC-S2-F15-002-03 method XML after real RED; exact TRACE markers, reviewed owned files, updated real code/test/db links in docs/traceability/registry.json serialized with delivery. No status promotion without relevant CI SHA.
+
+- [ ] T050 [S2-F15:T050] [US2] [US-S2-F15-002][AC-S2-F15-002-04] Implement the accepted vertical slice for AC-S2-F15-002-04; do not expand scope to another owner.
+
+  - **Owner/files**: `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/meterimport/ManageMeterImportHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/meterimport/ReadMeterImportHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/MeterReadingPolicy.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/MeterImportReadRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/MeterImportWriteRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/MeterImportReadRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/MeterImportWriteRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/MeterImportController.java` and its frozen request/response DTOs in `api/request/` and `api/response/` (T005 records exact accepted names before coding); meter identity/assignment additionally `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/meter/ManageMeterHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/MeterController.java`
+  - **Depends on**: T042, T049, T038; **status**: BLOCKED; **blockers**: F15-P00-09, F15-P00-11; accepted AC/G6/global locks absent.
+  - **Assertion**: Satisfy the exact scenario in T042 with real contracts; preserve source basis, immutable history, scope and agreed transaction/locks. Commands use TransactionTemplate, reads focused read ports; pure domain and no foreign-table SQL. No default-success/unavailable-to-zero adapter.
+  - **Evidence**: Passing TC-S2-F15-002-04 method XML after real RED; exact TRACE markers, reviewed owned files, updated real code/test/db links in docs/traceability/registry.json serialized with delivery. No status promotion without relevant CI SHA.
+
+- [ ] T051 [S2-F15:T051] [US2] [US-S2-F15-002][AC-S2-F15-002-05] Implement the accepted vertical slice for AC-S2-F15-002-05; do not expand scope to another owner.
+
+  - **Owner/files**: `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/meterimport/ManageMeterImportHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/meterimport/ReadMeterImportHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/MeterReadingPolicy.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/MeterImportReadRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/MeterImportWriteRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/MeterImportReadRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/MeterImportWriteRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/MeterImportController.java` and its frozen request/response DTOs in `api/request/` and `api/response/` (T005 records exact accepted names before coding); meter identity/assignment additionally `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/meter/ManageMeterHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/MeterController.java`
+  - **Depends on**: T043, T050, T038; **status**: BLOCKED; **blockers**: F15-P00-08, F15-P00-09, F15-P00-11; accepted AC/G6/global locks absent.
+  - **Assertion**: Satisfy the exact scenario in T043 with real contracts; preserve source basis, immutable history, scope and agreed transaction/locks. Commands use TransactionTemplate, reads focused read ports; pure domain and no foreign-table SQL. No default-success/unavailable-to-zero adapter.
+  - **Evidence**: Passing TC-S2-F15-002-05 method XML after real RED; exact TRACE markers, reviewed owned files, updated real code/test/db links in docs/traceability/registry.json serialized with delivery. No status promotion without relevant CI SHA.
+
+- [ ] T052 [S2-F15:T052] [US2] [US-S2-F15-002][AC-S2-F15-002-06] Implement the accepted vertical slice for AC-S2-F15-002-06; do not expand scope to another owner.
+
+  - **Owner/files**: `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/meterimport/ManageMeterImportHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/meterimport/ReadMeterImportHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/MeterReadingPolicy.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/MeterImportReadRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/MeterImportWriteRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/MeterImportReadRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/MeterImportWriteRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/MeterImportController.java` and its frozen request/response DTOs in `api/request/` and `api/response/` (T005 records exact accepted names before coding); meter identity/assignment additionally `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/meter/ManageMeterHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/MeterController.java`
+  - **Depends on**: T044, T051, T038; **status**: BLOCKED; **blockers**: F15-P00-08, F15-P00-09, F15-P00-11; accepted AC/G6/global locks absent.
+  - **Assertion**: Satisfy the exact scenario in T044 with real contracts; preserve source basis, immutable history, scope and agreed transaction/locks. Commands use TransactionTemplate, reads focused read ports; pure domain and no foreign-table SQL. No default-success/unavailable-to-zero adapter.
+  - **Evidence**: Passing TC-S2-F15-002-06 method XML after real RED; exact TRACE markers, reviewed owned files, updated real code/test/db links in docs/traceability/registry.json serialized with delivery. No status promotion without relevant CI SHA.
+
+- [ ] T053 [S2-F15:T053] [US2] [US-S2-F15-002][AC-S2-F15-002-07] Implement the accepted vertical slice for AC-S2-F15-002-07; do not expand scope to another owner.
+
+  - **Owner/files**: `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/meterimport/ManageMeterImportHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/meterimport/ReadMeterImportHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/MeterReadingPolicy.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/MeterImportReadRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/MeterImportWriteRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/MeterImportReadRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/MeterImportWriteRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/MeterImportController.java` and its frozen request/response DTOs in `api/request/` and `api/response/` (T005 records exact accepted names before coding); meter identity/assignment additionally `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/meter/ManageMeterHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/MeterController.java`
+  - **Depends on**: T045, T052, T038; **status**: BLOCKED; **blockers**: F15-P00-08, F15-P00-09, F15-P00-11; accepted AC/G6/global locks absent.
+  - **Assertion**: Satisfy the exact scenario in T045 with real contracts; preserve source basis, immutable history, scope and agreed transaction/locks. Commands use TransactionTemplate, reads focused read ports; pure domain and no foreign-table SQL. No default-success/unavailable-to-zero adapter.
+  - **Evidence**: Passing TC-S2-F15-002-07 method XML after real RED; exact TRACE markers, reviewed owned files, updated real code/test/db links in docs/traceability/registry.json serialized with delivery. No status promotion without relevant CI SHA.
+
+- [ ] T054 [S2-F15:T054] [US2] [US-S2-F15-002][AC-S2-F15-002-08] Implement the accepted vertical slice for AC-S2-F15-002-08; do not expand scope to another owner.
+
+  - **Owner/files**: `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/meterimport/ManageMeterImportHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/meterimport/ReadMeterImportHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/MeterReadingPolicy.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/MeterImportReadRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/MeterImportWriteRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/MeterImportReadRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/MeterImportWriteRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/MeterImportController.java` and its frozen request/response DTOs in `api/request/` and `api/response/` (T005 records exact accepted names before coding); meter identity/assignment additionally `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/meter/ManageMeterHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/MeterController.java`
+  - **Depends on**: T046, T053, T038; **status**: BLOCKED; **blockers**: F15-P00-04, F15-P00-05, F15-P00-09, F15-P00-11; accepted AC/G6/global locks absent.
+  - **Assertion**: Satisfy the exact scenario in T046 with real contracts; preserve source basis, immutable history, scope and agreed transaction/locks. Commands use TransactionTemplate, reads focused read ports; pure domain and no foreign-table SQL. No default-success/unavailable-to-zero adapter.
+  - **Evidence**: Passing TC-S2-F15-002-08 method XML after real RED; exact TRACE markers, reviewed owned files, updated real code/test/db links in docs/traceability/registry.json serialized with delivery. No status promotion without relevant CI SHA.
+
+- [ ] T055 [S2-F15:T055] [US2] [US-S2-F15-002][AC-S2-F15-002-01][AC-S2-F15-002-02][AC-S2-F15-002-03][AC-S2-F15-002-04][AC-S2-F15-002-05][AC-S2-F15-002-06][AC-S2-F15-002-07][AC-S2-F15-002-08] Reconcile US-S2-F15-002 behavioral evidence, HTTP/producer coverage and owned trace links.
+
+  - **Owner/files**: `specs/015-s2-metering-billing/spec.md`, `tasks.md`, `contracts/`; exact test/handler files of this phase; serialized `docs/traceability/registry.json`.
+  - **Depends on**: T047, T048, T049, T050, T051, T052, T053, T054; **status**: BLOCKED; **blockers**: G2/G4/G6/G9; F15-P00-09/11; relevant AC/source contract approval absent.
+  - **Assertion**: All source-linked cases run with true producer revisions where needed; denied/failed actions have no partial effects, exact assertions are independent. No missing endpoint/history/evidence contract masquerades as implemented coverage.
+  - **Evidence**: Actual per-method XML, accepted contract revision/consumer evidence and registry links for real files only. Untested upstream stays BLOCKED/NOT RUN.
+
+**Parallel example**: No [P] in this phase: shared resource files, database/producer transactions or owned evidence require serialization. Never parallel-edit identity permissions, migration master, registry or source-lock.
+
+## Phase 5: US-S2-F15-003 - Maintain effective utility tariffs separately from rent (P1)
+
+**Goal / independent criterion**: satisfy all 3 source-linked cases below with authorized actors and real inputs. Isolated calculation fixtures prove arithmetic only; absent actual D/housing/F16 producer keeps integration BLOCKED.
+
+**Upstream**: p03-draft-1 is proposed, not an accepted producer version.
+
+### Behavioral tests FIRST
+
+- [ ] T056 [S2-F15:T056] [US3] [US-S2-F15-003][AC-S2-F15-003-01] Write failing TC-S2-F15-003-01 behavioral method `FinanceF1500301IT#provesAc00301` for Future-month tariff changes.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500301IT.java`.
+  - **Depends on**: T006, T027, T002, T003, T004, T005, T038; **status**: BLOCKED; **blockers**: F15-P00-08, F15-P00-09, F15-P00-11; AC blocked; accepted contract missing.
+  - **Assertion**: Given an ordinary tariff change requested during a month, When its effective period is scheduled, Then it starts on the first day of a future month; an ordinary mid-month or retrospective effective date is rejected. Real HTTP for permission/resource/CSRF cases; PostgreSQL for persisted/history/negative outcomes, compare before/after rows and financial effects. Required method tags: @Tag("AC-S2-F15-003-01").
+  - **Evidence**: Meaningful RED assertion before implementation; capture actual class#method, command/SHA and XML. Proposed TC is NOT RUN/unregistered, not evidence of delivery.
+
+- [ ] T057 [S2-F15:T057] [US3] [US-S2-F15-003][AC-S2-F15-003-02] Write failing TC-S2-F15-003-02 behavioral method `FinanceF1500302IT#provesAc00302` for Unique applicable monthly tariff.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500302IT.java`.
+  - **Depends on**: T006, T027, T002, T003, T004, T005, T038; **status**: BLOCKED; **blockers**: F15-P00-03, F15-P00-08, F15-P00-09, F15-P00-11; AC blocked; accepted contract missing.
+  - **Assertion**: Given accepted consumption and tariff history, When preparing a room utility charge, Then use one effective tariff per utility/meter assignment for the billing month, retain the historical rate and hold missing/inconsistent tariffs before issuance. Real HTTP for permission/resource/CSRF cases; PostgreSQL for persisted/history/negative outcomes, compare before/after rows and financial effects. Required method tags: @Tag("AC-S2-F15-003-02").
+  - **Evidence**: Meaningful RED assertion before implementation; capture actual class#method, command/SHA and XML. Proposed TC is NOT RUN/unregistered, not evidence of delivery.
+
+- [ ] T058 [S2-F15:T058] [US3] [US-S2-F15-003][AC-S2-F15-003-03][BR-RM-39][BR-RT-01][BR-RT-09] Write failing TC-S2-F15-003-03 behavioral method `FinanceF1500303IT#provesAc00303` for No room rent or capacity override.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500303IT.java`.
+  - **Depends on**: T006, T027, T002, T003, T004, T005, T038; **status**: BLOCKED; **blockers**: F15-P00-09, F15-P00-11; AC draft; accepted contract missing.
+  - **Assertion**: Given a tariff operation or billing input, When a room-level rent/capacity override is offered, Then reject the override; rent and capacity remain derived from the effective type, and Housing Manager retains rent-schedule authority. Real HTTP for permission/resource/CSRF cases; PostgreSQL for persisted/history/negative outcomes, compare before/after rows and financial effects. Required method tags: @Tag("AC-S2-F15-003-03"), @Tag("BR-RM-39"), @Tag("BR-RT-01"), @Tag("BR-RT-09").
+  - **Evidence**: Meaningful RED assertion before implementation; capture actual class#method, command/SHA and XML. Proposed TC is NOT RUN/unregistered, not evidence of delivery.
+
+### Implementation AFTER failing behavior (serialized shared resource files)
+
+- [ ] T059 [S2-F15:T059] [US3] [US-S2-F15-003][AC-S2-F15-003-01] Implement the accepted vertical slice for AC-S2-F15-003-01; do not expand scope to another owner.
+
+  - **Owner/files**: `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/utilitytariff/ManageUtilityTariffHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/utilitytariff/ReadUtilityTariffHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/UtilityTariffPolicy.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/UtilityTariffReadRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/UtilityTariffWriteRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/UtilityTariffReadRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/UtilityTariffWriteRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/UtilityTariffController.java` and its frozen request/response DTOs in `api/request/` and `api/response/` (T005 records exact accepted names before coding)
+  - **Depends on**: T056, T038; **status**: BLOCKED; **blockers**: F15-P00-08, F15-P00-09, F15-P00-11; accepted AC/G6/global locks absent.
+  - **Assertion**: Satisfy the exact scenario in T056 with real contracts; preserve source basis, immutable history, scope and agreed transaction/locks. Commands use TransactionTemplate, reads focused read ports; pure domain and no foreign-table SQL. No default-success/unavailable-to-zero adapter.
+  - **Evidence**: Passing TC-S2-F15-003-01 method XML after real RED; exact TRACE markers, reviewed owned files, updated real code/test/db links in docs/traceability/registry.json serialized with delivery. No status promotion without relevant CI SHA.
+
+- [ ] T060 [S2-F15:T060] [US3] [US-S2-F15-003][AC-S2-F15-003-02] Implement the accepted vertical slice for AC-S2-F15-003-02; do not expand scope to another owner.
+
+  - **Owner/files**: `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/utilitytariff/ManageUtilityTariffHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/utilitytariff/ReadUtilityTariffHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/UtilityTariffPolicy.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/UtilityTariffReadRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/UtilityTariffWriteRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/UtilityTariffReadRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/UtilityTariffWriteRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/UtilityTariffController.java` and its frozen request/response DTOs in `api/request/` and `api/response/` (T005 records exact accepted names before coding)
+  - **Depends on**: T057, T059, T038; **status**: BLOCKED; **blockers**: F15-P00-03, F15-P00-08, F15-P00-09, F15-P00-11; accepted AC/G6/global locks absent.
+  - **Assertion**: Satisfy the exact scenario in T057 with real contracts; preserve source basis, immutable history, scope and agreed transaction/locks. Commands use TransactionTemplate, reads focused read ports; pure domain and no foreign-table SQL. No default-success/unavailable-to-zero adapter.
+  - **Evidence**: Passing TC-S2-F15-003-02 method XML after real RED; exact TRACE markers, reviewed owned files, updated real code/test/db links in docs/traceability/registry.json serialized with delivery. No status promotion without relevant CI SHA.
+
+- [ ] T061 [S2-F15:T061] [US3] [US-S2-F15-003][AC-S2-F15-003-03][BR-RM-39][BR-RT-01][BR-RT-09] Implement the accepted vertical slice for AC-S2-F15-003-03; do not expand scope to another owner.
+
+  - **Owner/files**: `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/utilitytariff/ManageUtilityTariffHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/utilitytariff/ReadUtilityTariffHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/UtilityTariffPolicy.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/UtilityTariffReadRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/UtilityTariffWriteRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/UtilityTariffReadRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/UtilityTariffWriteRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/UtilityTariffController.java` and its frozen request/response DTOs in `api/request/` and `api/response/` (T005 records exact accepted names before coding)
+  - **Depends on**: T058, T060, T038; **status**: BLOCKED; **blockers**: F15-P00-09, F15-P00-11; accepted AC/G6/global locks absent.
+  - **Assertion**: Satisfy the exact scenario in T058 with real contracts; preserve source basis, immutable history, scope and agreed transaction/locks. Commands use TransactionTemplate, reads focused read ports; pure domain and no foreign-table SQL. No default-success/unavailable-to-zero adapter.
+  - **Evidence**: Passing TC-S2-F15-003-03 method XML after real RED; exact TRACE markers, reviewed owned files, updated real code/test/db links in docs/traceability/registry.json serialized with delivery. No status promotion without relevant CI SHA.
+
+- [ ] T062 [S2-F15:T062] [US3] [US-S2-F15-003][AC-S2-F15-003-01][AC-S2-F15-003-02][AC-S2-F15-003-03] Reconcile US-S2-F15-003 behavioral evidence, HTTP/producer coverage and owned trace links.
+
+  - **Owner/files**: `specs/015-s2-metering-billing/spec.md`, `tasks.md`, `contracts/`; exact test/handler files of this phase; serialized `docs/traceability/registry.json`.
+  - **Depends on**: T059, T060, T061; **status**: BLOCKED; **blockers**: G2/G4/G6/G9; F15-P00-09/11; relevant AC/source contract approval absent.
+  - **Assertion**: All source-linked cases run with true producer revisions where needed; denied/failed actions have no partial effects, exact assertions are independent. No missing endpoint/history/evidence contract masquerades as implemented coverage.
+  - **Evidence**: Actual per-method XML, accepted contract revision/consumer evidence and registry links for real files only. Untested upstream stays BLOCKED/NOT RUN.
+
+**Parallel example**: No [P] in this phase: shared resource files, database/producer transactions or owned evidence require serialization. Never parallel-edit identity permissions, migration master, registry or source-lock.
+
+## Phase 6: US-S2-F15-004 - Calculate rent from effective billable nights (P1)
+
+**Goal / independent criterion**: satisfy all 6 source-linked cases below with authorized actors and real inputs. Isolated calculation fixtures prove arithmetic only; absent actual D/housing/F16 producer keeps integration BLOCKED.
+
+**Upstream**: p03-draft-1 is proposed, not an accepted producer version. D/housing facts, locks and revision required.
+
+### Behavioral tests FIRST
+
+- [ ] T063 [S2-F15:T063] [P] [US4] [US-S2-F15-004][AC-S2-F15-004-01] Write failing TC-S2-F15-004-01 behavioral method `FinanceF1500401Test#provesAc00401` for Day-ending midnight reference.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/FinanceF1500401Test.java`.
+  - **Depends on**: T006, T027, T002, T003, T004, T005, T038, T055, T062; **status**: BLOCKED; **blockers**: F15-P00-01, F15-P00-09, F15-P00-11; AC blocked; accepted contract missing.
+  - **Assertion**: Given an effective CheckedIn stay, When each day is billed in Vietnam time, Then count one night only if CheckedIn immediately before the midnight ending that day; check-in exactly at that midnight adds no preceding night. Independent exact expected values and immutable Clock/business-calendar inputs; no mirror-of-implementation assertions. Required method tags: @Tag("AC-S2-F15-004-01").
+  - **Evidence**: Meaningful RED assertion before implementation; capture actual class#method, command/SHA and XML. Proposed TC is NOT RUN/unregistered, not evidence of delivery.
+
+- [ ] T064 [S2-F15:T064] [P] [US4] [US-S2-F15-004][AC-S2-F15-004-02] Write failing TC-S2-F15-004-02 behavioral method `FinanceF1500402Test#provesAc00402` for Transfer exactly at midnight.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/FinanceF1500402Test.java`.
+  - **Depends on**: T006, T027, T002, T003, T004, T005, T038, T055, T062; **status**: BLOCKED; **blockers**: F15-P00-01, F15-P00-09, F15-P00-11; AC blocked; accepted contract missing.
+  - **Assertion**: Given a linked transfer A to B at local midnight, When billing the night ending at that instant, Then attribute it once to A, occupied immediately before midnight; subsequent nights use effective destination facts. Independent exact expected values and immutable Clock/business-calendar inputs; no mirror-of-implementation assertions. Required method tags: @Tag("AC-S2-F15-004-02").
+  - **Evidence**: Meaningful RED assertion before implementation; capture actual class#method, command/SHA and XML. Proposed TC is NOT RUN/unregistered, not evidence of delivery.
+
+- [ ] T065 [S2-F15:T065] [P] [US4] [US-S2-F15-004][AC-S2-F15-004-03] Write failing TC-S2-F15-004-03 behavioral method `FinanceF1500403Test#provesAc00403` for Same-day, allocation and temporary absence.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/FinanceF1500403Test.java`.
+  - **Depends on**: T006, T027, T002, T003, T004, T005, T038, T055, T062; **status**: BLOCKED; **blockers**: F15-P00-01, F15-P00-09, F15-P00-11; AC blocked; accepted contract missing.
+  - **Assertion**: Given arrival/departure before the same day-ending midnight, an Allocated/no-show stay, or a temporarily absent CheckedIn student retaining the place, When nights are counted, Then the first two contribute zero nights with no separate no-show fee, while the retained CheckedIn place remains billable until actual effective checkout/transfer. Independent exact expected values and immutable Clock/business-calendar inputs; no mirror-of-implementation assertions. Required method tags: @Tag("AC-S2-F15-004-03").
+  - **Evidence**: Meaningful RED assertion before implementation; capture actual class#method, command/SHA and XML. Proposed TC is NOT RUN/unregistered, not evidence of delivery.
+
+- [ ] T066 [S2-F15:T066] [P] [US4] [US-S2-F15-004][AC-S2-F15-004-04][BR-RT-04][BR-RT-09][BR-RT-14] Write failing TC-S2-F15-004-04 behavioral method `FinanceF1500404Test#provesAc00404` for Actual month length and rent segment.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/FinanceF1500404Test.java`.
+  - **Depends on**: T006, T027, T002, T003, T004, T005, T038, T055, T062; **status**: BLOCKED; **blockers**: F15-P00-01, F15-P00-02, F15-P00-03, F15-P00-09, F15-P00-11; AC blocked; accepted contract missing.
+  - **Assertion**: Given known nights and effective room/type monthly rents, When rent is prepared, Then exact segment rent is monthly rent multiplied by segment nights divided by actual days in the billed month, including leap/non-leap February and 30/31-day months. Independent exact expected values and immutable Clock/business-calendar inputs; no mirror-of-implementation assertions. Required method tags: @Tag("AC-S2-F15-004-04"), @Tag("BR-RT-04"), @Tag("BR-RT-09"), @Tag("BR-RT-14").
+  - **Evidence**: Meaningful RED assertion before implementation; capture actual class#method, command/SHA and XML. Proposed TC is NOT RUN/unregistered, not evidence of delivery.
+
+- [ ] T067 [S2-F15:T067] [US4] [US-S2-F15-004][AC-S2-F15-004-05][BR-RM-39][BR-RT-03][BR-RT-04][BR-RT-05][BR-RT-07][BR-RT-09][BR-RT-14][BR-RT-15][BR-RT-16][BR-RT-17][BR-RT-32][BR-RM-54][BR-RM-55] Write failing TC-S2-F15-004-05 behavioral method `FinanceF1500405IT#provesAc00405` for Historical prices and generated-obligation protection.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500405IT.java`.
+  - **Depends on**: T006, T027, T002, T003, T004, T005, T038, T055, T062; **status**: BLOCKED; **blockers**: F15-P00-02, F15-P00-06, F15-P00-09, F15-P00-11; AC blocked; accepted contract missing.
+  - **Assertion**: Given a later price/type change and previously generated paid/unpaid obligations including later months beyond a gap, When billing selects source facts or supplies scheduling attribution, Then use billed-period type/rent history, preserve existing obligations and retain room/type/month attribution protecting the latest affected billed month. Real HTTP for permission/resource/CSRF cases; PostgreSQL for persisted/history/negative outcomes, compare before/after rows and financial effects. Required method tags: @Tag("AC-S2-F15-004-05"), @Tag("BR-RM-39"), @Tag("BR-RT-03"), @Tag("BR-RT-04"), @Tag("BR-RT-05"), @Tag("BR-RT-07"), @Tag("BR-RT-09"), @Tag("BR-RT-14"), @Tag("BR-RT-15"), @Tag("BR-RT-16"), @Tag("BR-RT-17"), @Tag("BR-RT-32"), @Tag("BR-RM-54"), @Tag("BR-RM-55").
+  - **Evidence**: Meaningful RED assertion before implementation; capture actual class#method, command/SHA and XML. Proposed TC is NOT RUN/unregistered, not evidence of delivery.
+
+- [ ] T068 [S2-F15:T068] [US4] [US-S2-F15-004][AC-S2-F15-004-06] Write failing TC-S2-F15-004-06 behavioral method `FinanceF1500406IT#provesAc00406` for Late residency correction and continuing overstay.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500406IT.java`.
+  - **Depends on**: T006, T027, T002, T003, T004, T005, T038, T055, T062; **status**: BLOCKED; **blockers**: F15-P00-01, F15-P00-05, F15-P00-09, F15-P00-11; AC blocked; accepted contract missing.
+  - **Assertion**: Given late-recorded residency or a correction, When charges are prepared/revisited, Then use D-owned effective facts and retain recorded-time/source basis; expected end alone does not end CheckedIn residence, and issued differences use adjustments rather than overwritten originals. Real HTTP for permission/resource/CSRF cases; PostgreSQL for persisted/history/negative outcomes, compare before/after rows and financial effects. Required method tags: @Tag("AC-S2-F15-004-06").
+  - **Evidence**: Meaningful RED assertion before implementation; capture actual class#method, command/SHA and XML. Proposed TC is NOT RUN/unregistered, not evidence of delivery.
+
+### Implementation AFTER failing behavior (serialized shared resource files)
+
+- [ ] T069 [S2-F15:T069] [US4] [US-S2-F15-004][AC-S2-F15-004-01] Implement the accepted vertical slice for AC-S2-F15-004-01; do not expand scope to another owner.
+
+  - **Owner/files**: `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/calculation/ManageChargePreviewHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/calculation/ReadChargePreviewHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/BillableNightPolicy.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/ChargePreviewReadRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/ChargePreviewWriteRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/ChargePreviewReadRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/ChargePreviewWriteRepositoryAdapter.java`
+  - **Depends on**: T063, T038, T055, T062; **status**: BLOCKED; **blockers**: F15-P00-01, F15-P00-09, F15-P00-11; accepted AC/G6/global locks absent.
+  - **Assertion**: Satisfy the exact scenario in T063 with real contracts; preserve source basis, immutable history, scope and agreed transaction/locks. Commands use TransactionTemplate, reads focused read ports; pure domain and no foreign-table SQL. No default-success/unavailable-to-zero adapter.
+  - **Evidence**: Passing TC-S2-F15-004-01 method XML after real RED; exact TRACE markers, reviewed owned files, updated real code/test/db links in docs/traceability/registry.json serialized with delivery. No status promotion without relevant CI SHA.
+
+- [ ] T070 [S2-F15:T070] [US4] [US-S2-F15-004][AC-S2-F15-004-02] Implement the accepted vertical slice for AC-S2-F15-004-02; do not expand scope to another owner.
+
+  - **Owner/files**: `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/calculation/ManageChargePreviewHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/calculation/ReadChargePreviewHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/BillableNightPolicy.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/ChargePreviewReadRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/ChargePreviewWriteRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/ChargePreviewReadRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/ChargePreviewWriteRepositoryAdapter.java`
+  - **Depends on**: T064, T069, T038, T055, T062; **status**: BLOCKED; **blockers**: F15-P00-01, F15-P00-09, F15-P00-11; accepted AC/G6/global locks absent.
+  - **Assertion**: Satisfy the exact scenario in T064 with real contracts; preserve source basis, immutable history, scope and agreed transaction/locks. Commands use TransactionTemplate, reads focused read ports; pure domain and no foreign-table SQL. No default-success/unavailable-to-zero adapter.
+  - **Evidence**: Passing TC-S2-F15-004-02 method XML after real RED; exact TRACE markers, reviewed owned files, updated real code/test/db links in docs/traceability/registry.json serialized with delivery. No status promotion without relevant CI SHA.
+
+- [ ] T071 [S2-F15:T071] [US4] [US-S2-F15-004][AC-S2-F15-004-03] Implement the accepted vertical slice for AC-S2-F15-004-03; do not expand scope to another owner.
+
+  - **Owner/files**: `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/calculation/ManageChargePreviewHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/calculation/ReadChargePreviewHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/BillableNightPolicy.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/ChargePreviewReadRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/ChargePreviewWriteRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/ChargePreviewReadRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/ChargePreviewWriteRepositoryAdapter.java`
+  - **Depends on**: T065, T070, T038, T055, T062; **status**: BLOCKED; **blockers**: F15-P00-01, F15-P00-09, F15-P00-11; accepted AC/G6/global locks absent.
+  - **Assertion**: Satisfy the exact scenario in T065 with real contracts; preserve source basis, immutable history, scope and agreed transaction/locks. Commands use TransactionTemplate, reads focused read ports; pure domain and no foreign-table SQL. No default-success/unavailable-to-zero adapter.
+  - **Evidence**: Passing TC-S2-F15-004-03 method XML after real RED; exact TRACE markers, reviewed owned files, updated real code/test/db links in docs/traceability/registry.json serialized with delivery. No status promotion without relevant CI SHA.
+
+- [ ] T072 [S2-F15:T072] [US4] [US-S2-F15-004][AC-S2-F15-004-04][BR-RT-04][BR-RT-09][BR-RT-14] Implement the accepted vertical slice for AC-S2-F15-004-04; do not expand scope to another owner.
+
+  - **Owner/files**: `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/calculation/ManageChargePreviewHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/calculation/ReadChargePreviewHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/BillableNightPolicy.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/ChargePreviewReadRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/ChargePreviewWriteRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/ChargePreviewReadRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/ChargePreviewWriteRepositoryAdapter.java`
+  - **Depends on**: T066, T071, T038, T055, T062; **status**: BLOCKED; **blockers**: F15-P00-01, F15-P00-02, F15-P00-03, F15-P00-09, F15-P00-11; accepted AC/G6/global locks absent.
+  - **Assertion**: Satisfy the exact scenario in T066 with real contracts; preserve source basis, immutable history, scope and agreed transaction/locks. Commands use TransactionTemplate, reads focused read ports; pure domain and no foreign-table SQL. No default-success/unavailable-to-zero adapter.
+  - **Evidence**: Passing TC-S2-F15-004-04 method XML after real RED; exact TRACE markers, reviewed owned files, updated real code/test/db links in docs/traceability/registry.json serialized with delivery. No status promotion without relevant CI SHA.
+
+- [ ] T073 [S2-F15:T073] [US4] [US-S2-F15-004][AC-S2-F15-004-05][BR-RM-39][BR-RT-03][BR-RT-04][BR-RT-05][BR-RT-07][BR-RT-09][BR-RT-14][BR-RT-15][BR-RT-16][BR-RT-17][BR-RT-32][BR-RM-54][BR-RM-55] Implement the accepted vertical slice for AC-S2-F15-004-05; do not expand scope to another owner.
+
+  - **Owner/files**: `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/calculation/ManageChargePreviewHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/calculation/ReadChargePreviewHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/BillableNightPolicy.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/ChargePreviewReadRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/ChargePreviewWriteRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/ChargePreviewReadRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/ChargePreviewWriteRepositoryAdapter.java`
+  - **Depends on**: T067, T072, T038, T055, T062; **status**: BLOCKED; **blockers**: F15-P00-02, F15-P00-06, F15-P00-09, F15-P00-11; accepted AC/G6/global locks absent.
+  - **Assertion**: Satisfy the exact scenario in T067 with real contracts; preserve source basis, immutable history, scope and agreed transaction/locks. Commands use TransactionTemplate, reads focused read ports; pure domain and no foreign-table SQL. No default-success/unavailable-to-zero adapter.
+  - **Evidence**: Passing TC-S2-F15-004-05 method XML after real RED; exact TRACE markers, reviewed owned files, updated real code/test/db links in docs/traceability/registry.json serialized with delivery. No status promotion without relevant CI SHA.
+
+- [ ] T074 [S2-F15:T074] [US4] [US-S2-F15-004][AC-S2-F15-004-06] Implement the accepted vertical slice for AC-S2-F15-004-06; do not expand scope to another owner.
+
+  - **Owner/files**: `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/calculation/ManageChargePreviewHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/calculation/ReadChargePreviewHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/BillableNightPolicy.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/ChargePreviewReadRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/ChargePreviewWriteRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/ChargePreviewReadRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/ChargePreviewWriteRepositoryAdapter.java`
+  - **Depends on**: T068, T073, T038, T055, T062; **status**: BLOCKED; **blockers**: F15-P00-01, F15-P00-05, F15-P00-09, F15-P00-11; accepted AC/G6/global locks absent.
+  - **Assertion**: Satisfy the exact scenario in T068 with real contracts; preserve source basis, immutable history, scope and agreed transaction/locks. Commands use TransactionTemplate, reads focused read ports; pure domain and no foreign-table SQL. No default-success/unavailable-to-zero adapter.
+  - **Evidence**: Passing TC-S2-F15-004-06 method XML after real RED; exact TRACE markers, reviewed owned files, updated real code/test/db links in docs/traceability/registry.json serialized with delivery. No status promotion without relevant CI SHA.
+
+- [ ] T075 [S2-F15:T075] [US4] [US-S2-F15-004][AC-S2-F15-004-01][AC-S2-F15-004-02][AC-S2-F15-004-03][AC-S2-F15-004-04][AC-S2-F15-004-05][AC-S2-F15-004-06] Reconcile US-S2-F15-004 behavioral evidence, HTTP/producer coverage and owned trace links.
+
+  - **Owner/files**: `specs/015-s2-metering-billing/spec.md`, `tasks.md`, `contracts/`; exact test/handler files of this phase; serialized `docs/traceability/registry.json`.
+  - **Depends on**: T069, T070, T071, T072, T073, T074; **status**: BLOCKED; **blockers**: G2/G4/G6/G9; F15-P00-09/11; relevant AC/source contract approval absent.
+  - **Assertion**: All source-linked cases run with true producer revisions where needed; denied/failed actions have no partial effects, exact assertions are independent. No missing endpoint/history/evidence contract masquerades as implemented coverage.
+  - **Evidence**: Actual per-method XML, accepted contract revision/consumer evidence and registry links for real files only. Untested upstream stays BLOCKED/NOT RUN.
+
+**Parallel example**: After all listed prerequisites, author the separate pure-domain test files marked [P] concurrently; each has its own immutable facts/Clock. Compile/test execution remains serialized in the shared backend target. Never parallel-edit identity permissions, migration master, registry or source-lock.
+
+## Phase 7: US-S2-F15-005 - Allocate room utilities and reconcile previews (P1)
+
+**Goal / independent criterion**: satisfy all 4 source-linked cases below with authorized actors and real inputs. Isolated calculation fixtures prove arithmetic only; absent actual D/housing/F16 producer keeps integration BLOCKED.
+
+**Upstream**: p03-draft-1 is proposed, not an accepted producer version. D/housing facts, locks and revision required.
+
+### Behavioral tests FIRST
+
+- [ ] T076 [S2-F15:T076] [P] [US5] [US-S2-F15-005][AC-S2-F15-005-01] Write failing TC-S2-F15-005-01 behavioral method `FinanceF1500501Test#provesAc00501` for All-resident proportional denominator.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/FinanceF1500501Test.java`.
+  - **Depends on**: T006, T027, T002, T003, T004, T005, T075; **status**: BLOCKED; **blockers**: F15-P00-01, F15-P00-03, F15-P00-09, F15-P00-11; AC blocked; accepted contract missing.
+  - **Assertion**: Given room utility charges and billable resident nights, When a selected student/batch is calculated, Then share each charge by resident nights divided by all billable resident nights in that room; selection or scope filtering must not shrink that denominator. Independent exact expected values and immutable Clock/business-calendar inputs; no mirror-of-implementation assertions. Required method tags: @Tag("AC-S2-F15-005-01").
+  - **Evidence**: Meaningful RED assertion before implementation; capture actual class#method, command/SHA and XML. Proposed TC is NOT RUN/unregistered, not evidence of delivery.
+
+- [ ] T077 [S2-F15:T077] [P] [US5] [US-S2-F15-005][AC-S2-F15-005-02] Write failing TC-S2-F15-005-02 behavioral method `FinanceF1500502Test#provesAc00502` for Deterministic exact reconciliation.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/FinanceF1500502Test.java`.
+  - **Depends on**: T006, T027, T002, T003, T004, T005, T075; **status**: BLOCKED; **blockers**: F15-P00-03, F15-P00-09, F15-P00-11; AC blocked; accepted contract missing.
+  - **Assertion**: Given approved precision and remainder/tie rules with complete inputs, When preparing rent segments and utility shares, Then exact/decimal arithmetic yields shares reconciling to room charges and lines reconciling to invoice totals; repeat calculation and ties produce identical outcomes under the approved rule. Independent exact expected values and immutable Clock/business-calendar inputs; no mirror-of-implementation assertions. Required method tags: @Tag("AC-S2-F15-005-02").
+  - **Evidence**: Meaningful RED assertion before implementation; capture actual class#method, command/SHA and XML. Proposed TC is NOT RUN/unregistered, not evidence of delivery.
+
+- [ ] T078 [S2-F15:T078] [US5] [US-S2-F15-005][AC-S2-F15-005-03] Write failing TC-S2-F15-005-03 behavioral method `FinanceF1500503IT#provesAc00503` for Explain exceptions and hold selected batch.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500503IT.java`.
+  - **Depends on**: T006, T027, T002, T003, T004, T005, T075; **status**: BLOCKED; **blockers**: F15-P00-01, F15-P00-03, F15-P00-08, F15-P00-09, F15-P00-11; AC blocked; accepted contract missing.
+  - **Assertion**: Given missing/unverified reading, residency or tariff data, unsupported segments or unreconciled shares, When Finance previews selected cases, Then expose authorized source periods, units, rates, nights, rounding and exceptions and hold affected invoices and the entire selected issuance batch. Real HTTP for permission/resource/CSRF cases; PostgreSQL for persisted/history/negative outcomes, compare before/after rows and financial effects. Required method tags: @Tag("AC-S2-F15-005-03").
+  - **Evidence**: Meaningful RED assertion before implementation; capture actual class#method, command/SHA and XML. Proposed TC is NOT RUN/unregistered, not evidence of delivery.
+
+- [ ] T079 [S2-F15:T079] [P] [US5] [US-S2-F15-005][AC-S2-F15-005-04] Write failing TC-S2-F15-005-04 behavioral method `FinanceF1500504Test#provesAc00504` for Zero resident nights.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/FinanceF1500504Test.java`.
+  - **Depends on**: T006, T027, T002, T003, T004, T005, T075; **status**: BLOCKED; **blockers**: F15-P00-01, F15-P00-03, F15-P00-09, F15-P00-11; AC blocked; accepted contract missing.
+  - **Assertion**: Given a resident has zero billable nights in a room with other billable residents, When utilities are allocated, Then that resident receives zero share there; a whole month with no billable residents is a deferred case, not silently charged as zero. Independent exact expected values and immutable Clock/business-calendar inputs; no mirror-of-implementation assertions. Required method tags: @Tag("AC-S2-F15-005-04").
+  - **Evidence**: Meaningful RED assertion before implementation; capture actual class#method, command/SHA and XML. Proposed TC is NOT RUN/unregistered, not evidence of delivery.
+
+### Implementation AFTER failing behavior (serialized shared resource files)
+
+- [ ] T080 [S2-F15:T080] [US5] [US-S2-F15-005][AC-S2-F15-005-01] Implement the accepted vertical slice for AC-S2-F15-005-01; do not expand scope to another owner.
+
+  - **Owner/files**: `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/calculation/ManageChargePreviewHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/calculation/ReadChargePreviewHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/UtilitySharePolicy.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/ChargePreviewReadRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/ChargePreviewWriteRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/ChargePreviewReadRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/ChargePreviewWriteRepositoryAdapter.java`
+  - **Depends on**: T076, T075; **status**: BLOCKED; **blockers**: F15-P00-01, F15-P00-03, F15-P00-09, F15-P00-11; accepted AC/G6/global locks absent.
+  - **Assertion**: Satisfy the exact scenario in T076 with real contracts; preserve source basis, immutable history, scope and agreed transaction/locks. Commands use TransactionTemplate, reads focused read ports; pure domain and no foreign-table SQL. No default-success/unavailable-to-zero adapter.
+  - **Evidence**: Passing TC-S2-F15-005-01 method XML after real RED; exact TRACE markers, reviewed owned files, updated real code/test/db links in docs/traceability/registry.json serialized with delivery. No status promotion without relevant CI SHA.
+
+- [ ] T081 [S2-F15:T081] [US5] [US-S2-F15-005][AC-S2-F15-005-02] Implement the accepted vertical slice for AC-S2-F15-005-02; do not expand scope to another owner.
+
+  - **Owner/files**: `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/calculation/ManageChargePreviewHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/calculation/ReadChargePreviewHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/UtilitySharePolicy.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/ChargePreviewReadRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/ChargePreviewWriteRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/ChargePreviewReadRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/ChargePreviewWriteRepositoryAdapter.java`
+  - **Depends on**: T077, T080, T075; **status**: BLOCKED; **blockers**: F15-P00-03, F15-P00-09, F15-P00-11; accepted AC/G6/global locks absent.
+  - **Assertion**: Satisfy the exact scenario in T077 with real contracts; preserve source basis, immutable history, scope and agreed transaction/locks. Commands use TransactionTemplate, reads focused read ports; pure domain and no foreign-table SQL. No default-success/unavailable-to-zero adapter.
+  - **Evidence**: Passing TC-S2-F15-005-02 method XML after real RED; exact TRACE markers, reviewed owned files, updated real code/test/db links in docs/traceability/registry.json serialized with delivery. No status promotion without relevant CI SHA.
+
+- [ ] T082 [S2-F15:T082] [US5] [US-S2-F15-005][AC-S2-F15-005-03] Implement the accepted vertical slice for AC-S2-F15-005-03; do not expand scope to another owner.
+
+  - **Owner/files**: `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/calculation/ManageChargePreviewHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/calculation/ReadChargePreviewHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/UtilitySharePolicy.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/ChargePreviewReadRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/ChargePreviewWriteRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/ChargePreviewReadRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/ChargePreviewWriteRepositoryAdapter.java`
+  - **Depends on**: T078, T081, T075; **status**: BLOCKED; **blockers**: F15-P00-01, F15-P00-03, F15-P00-08, F15-P00-09, F15-P00-11; accepted AC/G6/global locks absent.
+  - **Assertion**: Satisfy the exact scenario in T078 with real contracts; preserve source basis, immutable history, scope and agreed transaction/locks. Commands use TransactionTemplate, reads focused read ports; pure domain and no foreign-table SQL. No default-success/unavailable-to-zero adapter.
+  - **Evidence**: Passing TC-S2-F15-005-03 method XML after real RED; exact TRACE markers, reviewed owned files, updated real code/test/db links in docs/traceability/registry.json serialized with delivery. No status promotion without relevant CI SHA.
+
+- [ ] T083 [S2-F15:T083] [US5] [US-S2-F15-005][AC-S2-F15-005-04] Implement the accepted vertical slice for AC-S2-F15-005-04; do not expand scope to another owner.
+
+  - **Owner/files**: `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/calculation/ManageChargePreviewHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/calculation/ReadChargePreviewHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/UtilitySharePolicy.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/ChargePreviewReadRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/ChargePreviewWriteRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/ChargePreviewReadRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/ChargePreviewWriteRepositoryAdapter.java`
+  - **Depends on**: T079, T082, T075; **status**: BLOCKED; **blockers**: F15-P00-01, F15-P00-03, F15-P00-09, F15-P00-11; accepted AC/G6/global locks absent.
+  - **Assertion**: Satisfy the exact scenario in T079 with real contracts; preserve source basis, immutable history, scope and agreed transaction/locks. Commands use TransactionTemplate, reads focused read ports; pure domain and no foreign-table SQL. No default-success/unavailable-to-zero adapter.
+  - **Evidence**: Passing TC-S2-F15-005-04 method XML after real RED; exact TRACE markers, reviewed owned files, updated real code/test/db links in docs/traceability/registry.json serialized with delivery. No status promotion without relevant CI SHA.
+
+- [ ] T084 [S2-F15:T084] [US5] [US-S2-F15-005][AC-S2-F15-005-01][AC-S2-F15-005-02][AC-S2-F15-005-03][AC-S2-F15-005-04] Reconcile US-S2-F15-005 behavioral evidence, HTTP/producer coverage and owned trace links.
+
+  - **Owner/files**: `specs/015-s2-metering-billing/spec.md`, `tasks.md`, `contracts/`; exact test/handler files of this phase; serialized `docs/traceability/registry.json`.
+  - **Depends on**: T080, T081, T082, T083; **status**: BLOCKED; **blockers**: G2/G4/G6/G9; F15-P00-09/11; relevant AC/source contract approval absent.
+  - **Assertion**: All source-linked cases run with true producer revisions where needed; denied/failed actions have no partial effects, exact assertions are independent. No missing endpoint/history/evidence contract masquerades as implemented coverage.
+  - **Evidence**: Actual per-method XML, accepted contract revision/consumer evidence and registry links for real files only. Untested upstream stays BLOCKED/NOT RUN.
+
+**Parallel example**: After all listed prerequisites, author the separate pure-domain test files marked [P] concurrently; each has its own immutable facts/Clock. Compile/test execution remains serialized in the shared backend target. Never parallel-edit identity permissions, migration master, registry or source-lock.
+
+## Phase 8: US-S2-F15-006 - Issue unique recoverable monthly results (P1)
+
+**Goal / independent criterion**: satisfy all 6 source-linked cases below with authorized actors and real inputs. Isolated calculation fixtures prove arithmetic only; absent actual D/housing/F16 producer keeps integration BLOCKED.
+
+**Upstream**: p03-draft-1 is proposed, not an accepted producer version. D/housing facts, locks and revision required. A event/report/retention consumer acceptance required.
+
+### Behavioral tests FIRST
+
+- [ ] T085 [S2-F15:T085] [US6] [US-S2-F15-006][AC-S2-F15-006-01] Write failing TC-S2-F15-006-01 behavioral method `FinanceF1500601IT#provesAc00601` for Month-end and due-date boundary.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500601IT.java`.
+  - **Depends on**: T006, T027, T002, T003, T004, T005, T055, T062, T075, T084; **status**: BLOCKED; **blockers**: F15-P00-04, F15-P00-09, F15-P00-11; AC blocked; accepted contract missing.
+  - **Assertion**: Given selected month and Finance-selected due date, When issuing, Then reject advance issuance and due dates before issuance; after month-end allow a due date on/after issuance, with payment on time through the end of that Vietnam date. Real HTTP for permission/resource/CSRF cases; PostgreSQL for persisted/history/negative outcomes, compare before/after rows and financial effects. Required method tags: @Tag("AC-S2-F15-006-01").
+  - **Evidence**: Meaningful RED assertion before implementation; capture actual class#method, command/SHA and XML. Proposed TC is NOT RUN/unregistered, not evidence of delivery.
+
+- [ ] T086 [S2-F15:T086] [US6] [US-S2-F15-006][AC-S2-F15-006-02] Write failing TC-S2-F15-006-02 behavioral method `FinanceF1500602IT#provesAc00602` for Whole selected batch and stale previews.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500602IT.java`.
+  - **Depends on**: T006, T027, T002, T003, T004, T005, T055, T062, T075, T084; **status**: BLOCKED; **blockers**: F15-P00-01, F15-P00-04, F15-P00-09, F15-P00-11; AC blocked; accepted contract missing.
+  - **Assertion**: Given one selected case is incomplete or a preview changed due to newer facts, When issuing, Then create no new invoice for that unready selected batch; refresh unissued stale calculations and require every selected case to pass before issue. Real PostgreSQL with independent transactions/latches for concurrent attempts, injected mid-command failure and post-rollback query assertions; no sleeps as race proof. Required method tags: @Tag("AC-S2-F15-006-02").
+  - **Evidence**: Meaningful RED assertion before implementation; capture actual class#method, command/SHA and XML. Proposed TC is NOT RUN/unregistered, not evidence of delivery.
+
+- [ ] T087 [S2-F15:T087] [US6] [US-S2-F15-006][AC-S2-F15-006-03][BR-RT-03][BR-RM-55] Write failing TC-S2-F15-006-03 behavioral method `FinanceF1500603IT#provesAc00603` for One original invoice and preserved basis.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500603IT.java`.
+  - **Depends on**: T006, T027, T002, T003, T004, T005, T055, T062, T075, T084; **status**: BLOCKED; **blockers**: F15-P00-04, F15-P00-09, F15-P00-11; AC blocked; accepted contract missing.
+  - **Assertion**: Given ready eligible student-months, When issuing, Then create at most one original invoice per student-month with stable reference, issuance/due dates, original lines and total; retain residency, room/type/rent, reading, tariff and rounding attribution. Real HTTP for permission/resource/CSRF cases; PostgreSQL for persisted/history/negative outcomes, compare before/after rows and financial effects. Required method tags: @Tag("AC-S2-F15-006-03"), @Tag("BR-RT-03"), @Tag("BR-RM-55").
+  - **Evidence**: Meaningful RED assertion before implementation; capture actual class#method, command/SHA and XML. Proposed TC is NOT RUN/unregistered, not evidence of delivery.
+
+- [ ] T088 [S2-F15:T088] [US6] [US-S2-F15-006][AC-S2-F15-006-04] Write failing TC-S2-F15-006-04 behavioral method `FinanceF1500604IT#provesAc00604` for Completed no-charge result.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500604IT.java`.
+  - **Depends on**: T006, T027, T002, T003, T004, T005, T055, T062, T075, T084; **status**: BLOCKED; **blockers**: F15-P00-04, F15-P00-09, F15-P00-11; AC blocked; accepted contract missing.
+  - **Assertion**: Given a fully reconciled zero total, When the case completes, Then retain a completed no-charge student-month result and basis without a collectible invoice; reruns find that completed result. Real HTTP for permission/resource/CSRF cases; PostgreSQL for persisted/history/negative outcomes, compare before/after rows and financial effects. Required method tags: @Tag("AC-S2-F15-006-04").
+  - **Evidence**: Meaningful RED assertion before implementation; capture actual class#method, command/SHA and XML. Proposed TC is NOT RUN/unregistered, not evidence of delivery.
+
+- [ ] T089 [S2-F15:T089] [US6] [US-S2-F15-006][AC-S2-F15-006-05] Write failing TC-S2-F15-006-05 behavioral method `FinanceF1500605IT#provesAc00605` for Concurrent rerun and interruption recovery.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500605IT.java`.
+  - **Depends on**: T006, T027, T002, T003, T004, T005, T055, T062, T075, T084; **status**: BLOCKED; **blockers**: F15-P00-04, F15-P00-09, F15-P00-11; AC blocked; accepted contract missing.
+  - **Assertion**: Given overlapping concurrent batches, repeated requests or technical interruption, When recovering, Then preserve completed invoices/no-charge results, revalidate pending work and prevent duplicate originals, lost issued outputs and newly issued unready cases; exact atomic/recovery boundaries await design review. Real PostgreSQL with independent transactions/latches for concurrent attempts, injected mid-command failure and post-rollback query assertions; no sleeps as race proof. Required method tags: @Tag("AC-S2-F15-006-05").
+  - **Evidence**: Meaningful RED assertion before implementation; capture actual class#method, command/SHA and XML. Proposed TC is NOT RUN/unregistered, not evidence of delivery.
+
+- [ ] T090 [S2-F15:T090] [US6] [US-S2-F15-006][AC-S2-F15-006-06][BR-S2-NOT-01] Write failing TC-S2-F15-006-06 behavioral method `FinanceF1500606IT#provesAc00606` for Publish recorded issuance once.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500606IT.java`.
+  - **Depends on**: T006, T027, T002, T003, T004, T005, T055, T062, T075, T084; **status**: BLOCKED; **blockers**: F15-P00-04, F15-P00-06, F15-P00-09, F15-P00-11; AC blocked; accepted contract missing.
+  - **Assertion**: Given issuance succeeds or rolls back, When outcomes reach the owner and 2.08, Then each issued invoice is published to its owner once, retries create no second logical issuance outcome and rolled-back issuance produces no success outcome. Real HTTP for permission/resource/CSRF cases; PostgreSQL for persisted/history/negative outcomes, compare before/after rows and financial effects. Required method tags: @Tag("AC-S2-F15-006-06"), @Tag("BR-S2-NOT-01").
+  - **Evidence**: Meaningful RED assertion before implementation; capture actual class#method, command/SHA and XML. Proposed TC is NOT RUN/unregistered, not evidence of delivery.
+
+### Implementation AFTER failing behavior (serialized shared resource files)
+
+- [ ] T091 [S2-F15:T091] [US6] [US-S2-F15-006][AC-S2-F15-006-01] Implement the accepted vertical slice for AC-S2-F15-006-01; do not expand scope to another owner.
+
+  - **Owner/files**: `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billingbatch/ManageBillingBatchHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billingbatch/ReadBillingBatchHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/InvoiceIssuancePolicy.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/BillingBatchReadRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/BillingBatchWriteRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/BillingBatchReadRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/BillingBatchWriteRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/BillingBatchController.java` and its frozen request/response DTOs in `api/request/` and `api/response/` (T005 records exact accepted names before coding)
+  - **Depends on**: T085, T055, T062, T075, T084; **status**: BLOCKED; **blockers**: F15-P00-04, F15-P00-09, F15-P00-11; accepted AC/G6/global locks absent.
+  - **Assertion**: Satisfy the exact scenario in T085 with real contracts; preserve source basis, immutable history, scope and agreed transaction/locks. Commands use TransactionTemplate, reads focused read ports; pure domain and no foreign-table SQL. No default-success/unavailable-to-zero adapter.
+  - **Evidence**: Passing TC-S2-F15-006-01 method XML after real RED; exact TRACE markers, reviewed owned files, updated real code/test/db links in docs/traceability/registry.json serialized with delivery. No status promotion without relevant CI SHA.
+
+- [ ] T092 [S2-F15:T092] [US6] [US-S2-F15-006][AC-S2-F15-006-02] Implement the accepted vertical slice for AC-S2-F15-006-02; do not expand scope to another owner.
+
+  - **Owner/files**: `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billingbatch/ManageBillingBatchHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billingbatch/ReadBillingBatchHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/InvoiceIssuancePolicy.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/BillingBatchReadRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/BillingBatchWriteRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/BillingBatchReadRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/BillingBatchWriteRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/BillingBatchController.java` and its frozen request/response DTOs in `api/request/` and `api/response/` (T005 records exact accepted names before coding)
+  - **Depends on**: T086, T091, T055, T062, T075, T084; **status**: BLOCKED; **blockers**: F15-P00-01, F15-P00-04, F15-P00-09, F15-P00-11; accepted AC/G6/global locks absent.
+  - **Assertion**: Satisfy the exact scenario in T086 with real contracts; preserve source basis, immutable history, scope and agreed transaction/locks. Commands use TransactionTemplate, reads focused read ports; pure domain and no foreign-table SQL. No default-success/unavailable-to-zero adapter.
+  - **Evidence**: Passing TC-S2-F15-006-02 method XML after real RED; exact TRACE markers, reviewed owned files, updated real code/test/db links in docs/traceability/registry.json serialized with delivery. No status promotion without relevant CI SHA.
+
+- [ ] T093 [S2-F15:T093] [US6] [US-S2-F15-006][AC-S2-F15-006-03][BR-RT-03][BR-RM-55] Implement the accepted vertical slice for AC-S2-F15-006-03; do not expand scope to another owner.
+
+  - **Owner/files**: `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billingbatch/ManageBillingBatchHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billingbatch/ReadBillingBatchHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/InvoiceIssuancePolicy.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/BillingBatchReadRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/BillingBatchWriteRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/BillingBatchReadRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/BillingBatchWriteRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/BillingBatchController.java` and its frozen request/response DTOs in `api/request/` and `api/response/` (T005 records exact accepted names before coding)
+  - **Depends on**: T087, T092, T055, T062, T075, T084; **status**: BLOCKED; **blockers**: F15-P00-04, F15-P00-09, F15-P00-11; accepted AC/G6/global locks absent.
+  - **Assertion**: Satisfy the exact scenario in T087 with real contracts; preserve source basis, immutable history, scope and agreed transaction/locks. Commands use TransactionTemplate, reads focused read ports; pure domain and no foreign-table SQL. No default-success/unavailable-to-zero adapter.
+  - **Evidence**: Passing TC-S2-F15-006-03 method XML after real RED; exact TRACE markers, reviewed owned files, updated real code/test/db links in docs/traceability/registry.json serialized with delivery. No status promotion without relevant CI SHA.
+
+- [ ] T094 [S2-F15:T094] [US6] [US-S2-F15-006][AC-S2-F15-006-04] Implement the accepted vertical slice for AC-S2-F15-006-04; do not expand scope to another owner.
+
+  - **Owner/files**: `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billingbatch/ManageBillingBatchHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billingbatch/ReadBillingBatchHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/InvoiceIssuancePolicy.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/BillingBatchReadRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/BillingBatchWriteRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/BillingBatchReadRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/BillingBatchWriteRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/BillingBatchController.java` and its frozen request/response DTOs in `api/request/` and `api/response/` (T005 records exact accepted names before coding)
+  - **Depends on**: T088, T093, T055, T062, T075, T084; **status**: BLOCKED; **blockers**: F15-P00-04, F15-P00-09, F15-P00-11; accepted AC/G6/global locks absent.
+  - **Assertion**: Satisfy the exact scenario in T088 with real contracts; preserve source basis, immutable history, scope and agreed transaction/locks. Commands use TransactionTemplate, reads focused read ports; pure domain and no foreign-table SQL. No default-success/unavailable-to-zero adapter.
+  - **Evidence**: Passing TC-S2-F15-006-04 method XML after real RED; exact TRACE markers, reviewed owned files, updated real code/test/db links in docs/traceability/registry.json serialized with delivery. No status promotion without relevant CI SHA.
+
+- [ ] T095 [S2-F15:T095] [US6] [US-S2-F15-006][AC-S2-F15-006-05] Implement the accepted vertical slice for AC-S2-F15-006-05; do not expand scope to another owner.
+
+  - **Owner/files**: `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billingbatch/ManageBillingBatchHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billingbatch/ReadBillingBatchHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/InvoiceIssuancePolicy.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/BillingBatchReadRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/BillingBatchWriteRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/BillingBatchReadRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/BillingBatchWriteRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/BillingBatchController.java` and its frozen request/response DTOs in `api/request/` and `api/response/` (T005 records exact accepted names before coding)
+  - **Depends on**: T089, T094, T055, T062, T075, T084; **status**: BLOCKED; **blockers**: F15-P00-04, F15-P00-09, F15-P00-11; accepted AC/G6/global locks absent.
+  - **Assertion**: Satisfy the exact scenario in T089 with real contracts; preserve source basis, immutable history, scope and agreed transaction/locks. Commands use TransactionTemplate, reads focused read ports; pure domain and no foreign-table SQL. No default-success/unavailable-to-zero adapter.
+  - **Evidence**: Passing TC-S2-F15-006-05 method XML after real RED; exact TRACE markers, reviewed owned files, updated real code/test/db links in docs/traceability/registry.json serialized with delivery. No status promotion without relevant CI SHA.
+
+- [ ] T096 [S2-F15:T096] [US6] [US-S2-F15-006][AC-S2-F15-006-06][BR-S2-NOT-01] Implement the accepted vertical slice for AC-S2-F15-006-06; do not expand scope to another owner.
+
+  - **Owner/files**: `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billingbatch/ManageBillingBatchHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billingbatch/ReadBillingBatchHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/InvoiceIssuancePolicy.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/BillingBatchReadRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/BillingBatchWriteRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/BillingBatchReadRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/BillingBatchWriteRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/BillingBatchController.java` and its frozen request/response DTOs in `api/request/` and `api/response/` (T005 records exact accepted names before coding)
+  - **Depends on**: T090, T095, T055, T062, T075, T084; **status**: BLOCKED; **blockers**: F15-P00-04, F15-P00-06, F15-P00-09, F15-P00-11; accepted AC/G6/global locks absent.
+  - **Assertion**: Satisfy the exact scenario in T090 with real contracts; preserve source basis, immutable history, scope and agreed transaction/locks. Commands use TransactionTemplate, reads focused read ports; pure domain and no foreign-table SQL. No default-success/unavailable-to-zero adapter.
+  - **Evidence**: Passing TC-S2-F15-006-06 method XML after real RED; exact TRACE markers, reviewed owned files, updated real code/test/db links in docs/traceability/registry.json serialized with delivery. No status promotion without relevant CI SHA.
+
+- [ ] T097 [S2-F15:T097] [US6] [US-S2-F15-006][AC-S2-F15-006-01][AC-S2-F15-006-02][AC-S2-F15-006-03][AC-S2-F15-006-04][AC-S2-F15-006-05][AC-S2-F15-006-06] Reconcile US-S2-F15-006 behavioral evidence, HTTP/producer coverage and owned trace links.
+
+  - **Owner/files**: `specs/015-s2-metering-billing/spec.md`, `tasks.md`, `contracts/`; exact test/handler files of this phase; serialized `docs/traceability/registry.json`.
+  - **Depends on**: T091, T092, T093, T094, T095, T096; **status**: BLOCKED; **blockers**: G2/G4/G6/G9; F15-P00-09/11; relevant AC/source contract approval absent.
+  - **Assertion**: All source-linked cases run with true producer revisions where needed; denied/failed actions have no partial effects, exact assertions are independent. No missing endpoint/history/evidence contract masquerades as implemented coverage.
+  - **Evidence**: Actual per-method XML, accepted contract revision/consumer evidence and registry links for real files only. Untested upstream stays BLOCKED/NOT RUN.
+
+**Parallel example**: No [P] in this phase: shared resource files, database/producer transactions or owned evidence require serialization. Never parallel-edit identity permissions, migration master, registry or source-lock.
+
+## Phase 9: US-S2-F15-007 - Correct charges without rewriting originals (P1)
+
+**Goal / independent criterion**: satisfy all 5 source-linked cases below with authorized actors and real inputs. Isolated calculation fixtures prove arithmetic only; absent actual D/housing/F16 producer keeps integration BLOCKED.
+
+**Upstream**: p03-draft-1 is proposed, not an accepted producer version. F16 verified posting/reversal producer required.
+
+### Behavioral tests FIRST
+
+- [ ] T098 [S2-F15:T098] [US7] [US-S2-F15-007][AC-S2-F15-007-01][BR-RT-03] Write failing TC-S2-F15-007-01 behavioral method `FinanceF1500701IT#provesAc00701` for Reasoned positive and negative adjustments.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500701IT.java`.
+  - **Depends on**: T006, T027, T002, T003, T004, T005, T097; **status**: BLOCKED; **blockers**: F15-P00-05, F15-P00-09, F15-P00-11; AC blocked; accepted contract missing.
+  - **Assertion**: Given an issued obligation and authorized correction, When Finance posts an adjustment, Then retain amount, nonblank reason, actor, affected period, recorded time and source linkage with original lines and prior adjustments unchanged; missing reason or adjusted charges below zero is rejected without financial effect. Real HTTP for permission/resource/CSRF cases; PostgreSQL for persisted/history/negative outcomes, compare before/after rows and financial effects. Required method tags: @Tag("AC-S2-F15-007-01"), @Tag("BR-RT-03").
+  - **Evidence**: Meaningful RED assertion before implementation; capture actual class#method, command/SHA and XML. Proposed TC is NOT RUN/unregistered, not evidence of delivery.
+
+- [ ] T099 [S2-F15:T099] [US7] [US-S2-F15-007][AC-S2-F15-007-02] Write failing TC-S2-F15-007-02 behavioral method `FinanceF1500702IT#provesAc00702` for Correction delta applied once.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500702IT.java`.
+  - **Depends on**: T006, T027, T002, T003, T004, T005, T097; **status**: BLOCKED; **blockers**: F15-P00-05, F15-P00-09, F15-P00-11; AC blocked; accepted contract missing.
+  - **Assertion**: Given corrected residency/reading inputs and existing linked adjustments, When correction repeats or races, Then show and apply only the difference against the already-posted basis once; correction of a prior adjustment remains a linked audited entry. Real PostgreSQL with independent transactions/latches for concurrent attempts, injected mid-command failure and post-rollback query assertions; no sleeps as race proof. Required method tags: @Tag("AC-S2-F15-007-02").
+  - **Evidence**: Meaningful RED assertion before implementation; capture actual class#method, command/SHA and XML. Proposed TC is NOT RUN/unregistered, not evidence of delivery.
+
+- [ ] T100 [S2-F15:T100] [US7] [US-S2-F15-007][AC-S2-F15-007-03] Write failing TC-S2-F15-007-03 behavioral method `FinanceF1500703IT#provesAc00703` for Original due date and immediate overdue debit.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500703IT.java`.
+  - **Depends on**: T006, T027, T002, T003, T004, T005, T097; **status**: BLOCKED; **blockers**: F15-P00-05, F15-P00-09, F15-P00-11; AC blocked; accepted contract missing.
+  - **Assertion**: Given the original due date ended in Vietnam time, When a debit adjustment creates positive outstanding, Then retain that due date and show the positive amount overdue immediately; no new payment period is granted. Real HTTP for permission/resource/CSRF cases; PostgreSQL for persisted/history/negative outcomes, compare before/after rows and financial effects. Required method tags: @Tag("AC-S2-F15-007-03").
+  - **Evidence**: Meaningful RED assertion before implementation; capture actual class#method, command/SHA and XML. Proposed TC is NOT RUN/unregistered, not evidence of delivery.
+
+- [ ] T101 [S2-F15:T101] [US7] [US-S2-F15-007][AC-S2-F15-007-04] Write failing TC-S2-F15-007-04 behavioral method `FinanceF1500704IT#provesAc00704` for Credit stays on source invoice.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500704IT.java`.
+  - **Depends on**: T006, T027, T002, T003, T004, T005, T097; **status**: BLOCKED; **blockers**: F15-P00-05, F15-P00-09, F15-P00-11; AC blocked; accepted contract missing.
+  - **Assertion**: Given confirmed receipts exceed charges after a downward adjustment, When recalculating, Then report invoice credit separately without offsetting another invoice, transferring credit, refunding or writing off genuine debt. Real HTTP for permission/resource/CSRF cases; PostgreSQL for persisted/history/negative outcomes, compare before/after rows and financial effects. Required method tags: @Tag("AC-S2-F15-007-04").
+  - **Evidence**: Meaningful RED assertion before implementation; capture actual class#method, command/SHA and XML. Proposed TC is NOT RUN/unregistered, not evidence of delivery.
+
+- [ ] T102 [S2-F15:T102] [US7] [US-S2-F15-007][AC-S2-F15-007-05] Write failing TC-S2-F15-007-05 behavioral method `FinanceF1500705IT#provesAc00705` for Corrected no-charge first issuance.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500705IT.java`.
+  - **Depends on**: T006, T027, T002, T003, T004, T005, T097; **status**: BLOCKED; **blockers**: F15-P00-04, F15-P00-05, F15-P00-09, F15-P00-11; AC blocked; accepted contract missing.
+  - **Assertion**: Given a closed no-charge month becomes chargeable after authorized correction, When reopened for controlled first issuance, Then preserve the old no-charge result and correction trail with the same student-month key; rerun alone does not reopen it. Real HTTP for permission/resource/CSRF cases; PostgreSQL for persisted/history/negative outcomes, compare before/after rows and financial effects. Required method tags: @Tag("AC-S2-F15-007-05").
+  - **Evidence**: Meaningful RED assertion before implementation; capture actual class#method, command/SHA and XML. Proposed TC is NOT RUN/unregistered, not evidence of delivery.
+
+### Implementation AFTER failing behavior (serialized shared resource files)
+
+- [ ] T103 [S2-F15:T103] [US7] [US-S2-F15-007][AC-S2-F15-007-01][BR-RT-03] Implement the accepted vertical slice for AC-S2-F15-007-01; do not expand scope to another owner.
+
+  - **Owner/files**: `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/invoice/ManageInvoiceHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/invoice/ReadInvoiceHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/ChargeAdjustmentPolicy.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/InvoiceReadRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/InvoiceWriteRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/InvoiceReadRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/InvoiceWriteRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/InvoiceController.java` and its frozen request/response DTOs in `api/request/` and `api/response/` (T005 records exact accepted names before coding)
+  - **Depends on**: T098, T097; **status**: BLOCKED; **blockers**: F15-P00-05, F15-P00-09, F15-P00-11; accepted AC/G6/global locks absent.
+  - **Assertion**: Satisfy the exact scenario in T098 with real contracts; preserve source basis, immutable history, scope and agreed transaction/locks. Commands use TransactionTemplate, reads focused read ports; pure domain and no foreign-table SQL. No default-success/unavailable-to-zero adapter.
+  - **Evidence**: Passing TC-S2-F15-007-01 method XML after real RED; exact TRACE markers, reviewed owned files, updated real code/test/db links in docs/traceability/registry.json serialized with delivery. No status promotion without relevant CI SHA.
+
+- [ ] T104 [S2-F15:T104] [US7] [US-S2-F15-007][AC-S2-F15-007-02] Implement the accepted vertical slice for AC-S2-F15-007-02; do not expand scope to another owner.
+
+  - **Owner/files**: `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/invoice/ManageInvoiceHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/invoice/ReadInvoiceHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/ChargeAdjustmentPolicy.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/InvoiceReadRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/InvoiceWriteRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/InvoiceReadRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/InvoiceWriteRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/InvoiceController.java` and its frozen request/response DTOs in `api/request/` and `api/response/` (T005 records exact accepted names before coding)
+  - **Depends on**: T099, T103, T097; **status**: BLOCKED; **blockers**: F15-P00-05, F15-P00-09, F15-P00-11; accepted AC/G6/global locks absent.
+  - **Assertion**: Satisfy the exact scenario in T099 with real contracts; preserve source basis, immutable history, scope and agreed transaction/locks. Commands use TransactionTemplate, reads focused read ports; pure domain and no foreign-table SQL. No default-success/unavailable-to-zero adapter.
+  - **Evidence**: Passing TC-S2-F15-007-02 method XML after real RED; exact TRACE markers, reviewed owned files, updated real code/test/db links in docs/traceability/registry.json serialized with delivery. No status promotion without relevant CI SHA.
+
+- [ ] T105 [S2-F15:T105] [US7] [US-S2-F15-007][AC-S2-F15-007-03] Implement the accepted vertical slice for AC-S2-F15-007-03; do not expand scope to another owner.
+
+  - **Owner/files**: `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/invoice/ManageInvoiceHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/invoice/ReadInvoiceHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/ChargeAdjustmentPolicy.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/InvoiceReadRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/InvoiceWriteRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/InvoiceReadRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/InvoiceWriteRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/InvoiceController.java` and its frozen request/response DTOs in `api/request/` and `api/response/` (T005 records exact accepted names before coding)
+  - **Depends on**: T100, T104, T097; **status**: BLOCKED; **blockers**: F15-P00-05, F15-P00-09, F15-P00-11; accepted AC/G6/global locks absent.
+  - **Assertion**: Satisfy the exact scenario in T100 with real contracts; preserve source basis, immutable history, scope and agreed transaction/locks. Commands use TransactionTemplate, reads focused read ports; pure domain and no foreign-table SQL. No default-success/unavailable-to-zero adapter.
+  - **Evidence**: Passing TC-S2-F15-007-03 method XML after real RED; exact TRACE markers, reviewed owned files, updated real code/test/db links in docs/traceability/registry.json serialized with delivery. No status promotion without relevant CI SHA.
+
+- [ ] T106 [S2-F15:T106] [US7] [US-S2-F15-007][AC-S2-F15-007-04] Implement the accepted vertical slice for AC-S2-F15-007-04; do not expand scope to another owner.
+
+  - **Owner/files**: `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/invoice/ManageInvoiceHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/invoice/ReadInvoiceHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/ChargeAdjustmentPolicy.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/InvoiceReadRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/InvoiceWriteRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/InvoiceReadRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/InvoiceWriteRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/InvoiceController.java` and its frozen request/response DTOs in `api/request/` and `api/response/` (T005 records exact accepted names before coding)
+  - **Depends on**: T101, T105, T097; **status**: BLOCKED; **blockers**: F15-P00-05, F15-P00-09, F15-P00-11; accepted AC/G6/global locks absent.
+  - **Assertion**: Satisfy the exact scenario in T101 with real contracts; preserve source basis, immutable history, scope and agreed transaction/locks. Commands use TransactionTemplate, reads focused read ports; pure domain and no foreign-table SQL. No default-success/unavailable-to-zero adapter.
+  - **Evidence**: Passing TC-S2-F15-007-04 method XML after real RED; exact TRACE markers, reviewed owned files, updated real code/test/db links in docs/traceability/registry.json serialized with delivery. No status promotion without relevant CI SHA.
+
+- [ ] T107 [S2-F15:T107] [US7] [US-S2-F15-007][AC-S2-F15-007-05] Implement the accepted vertical slice for AC-S2-F15-007-05; do not expand scope to another owner.
+
+  - **Owner/files**: `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/invoice/ManageInvoiceHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/invoice/ReadInvoiceHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/ChargeAdjustmentPolicy.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/InvoiceReadRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/InvoiceWriteRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/InvoiceReadRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/InvoiceWriteRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/InvoiceController.java` and its frozen request/response DTOs in `api/request/` and `api/response/` (T005 records exact accepted names before coding)
+  - **Depends on**: T102, T106, T097; **status**: BLOCKED; **blockers**: F15-P00-04, F15-P00-05, F15-P00-09, F15-P00-11; accepted AC/G6/global locks absent.
+  - **Assertion**: Satisfy the exact scenario in T102 with real contracts; preserve source basis, immutable history, scope and agreed transaction/locks. Commands use TransactionTemplate, reads focused read ports; pure domain and no foreign-table SQL. No default-success/unavailable-to-zero adapter.
+  - **Evidence**: Passing TC-S2-F15-007-05 method XML after real RED; exact TRACE markers, reviewed owned files, updated real code/test/db links in docs/traceability/registry.json serialized with delivery. No status promotion without relevant CI SHA.
+
+- [ ] T108 [S2-F15:T108] [US7] [US-S2-F15-007][AC-S2-F15-007-01][AC-S2-F15-007-02][AC-S2-F15-007-03][AC-S2-F15-007-04][AC-S2-F15-007-05] Reconcile US-S2-F15-007 behavioral evidence, HTTP/producer coverage and owned trace links.
+
+  - **Owner/files**: `specs/015-s2-metering-billing/spec.md`, `tasks.md`, `contracts/`; exact test/handler files of this phase; serialized `docs/traceability/registry.json`.
+  - **Depends on**: T103, T104, T105, T106, T107; **status**: BLOCKED; **blockers**: G2/G4/G6/G9; F15-P00-09/11; relevant AC/source contract approval absent.
+  - **Assertion**: All source-linked cases run with true producer revisions where needed; denied/failed actions have no partial effects, exact assertions are independent. No missing endpoint/history/evidence contract masquerades as implemented coverage.
+  - **Evidence**: Actual per-method XML, accepted contract revision/consumer evidence and registry links for real files only. Untested upstream stays BLOCKED/NOT RUN.
+
+**Parallel example**: No [P] in this phase: shared resource files, database/producer transactions or owned evidence require serialization. Never parallel-edit identity permissions, migration master, registry or source-lock.
+
+## Phase 10: US-S2-F15-008 - Supply one authoritative current and as-of balance (P1)
+
+**Goal / independent criterion**: satisfy all 5 source-linked cases below with authorized actors and real inputs. Isolated calculation fixtures prove arithmetic only; absent actual D/housing/F16 producer keeps integration BLOCKED.
+
+**Upstream**: p03-draft-1 is proposed, not an accepted producer version. F16 verified posting/reversal producer required. A event/report/retention consumer acceptance required.
+
+### Behavioral tests FIRST
+
+- [ ] T109 [S2-F15:T109] [US8] [US-S2-F15-008][AC-S2-F15-008-01][BR-S2-PAY-02] Write failing TC-S2-F15-008-01 behavioral method `FinanceF1500801IT#provesAc00801` for Net verified postings only.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500801IT.java`.
+  - **Depends on**: T006, T027, T002, T003, T004, T005, T097, T108; **status**: BLOCKED; **blockers**: F15-P00-05, F15-P00-09, F15-P00-11; AC blocked; accepted contract missing.
+  - **Assertion**: Given original charges, debit/credit adjustments and net confirmed receipt postings with authorized reversals, When calculating an invoice, Then adjusted charges are original charges plus net adjustments and balance is adjusted charges minus net confirmed receipts; Pending/rejected/withdrawn claims have no financial effect. Real HTTP for permission/resource/CSRF cases; PostgreSQL for persisted/history/negative outcomes, compare before/after rows and financial effects. Required method tags: @Tag("AC-S2-F15-008-01"), @Tag("BR-S2-PAY-02").
+  - **Evidence**: Meaningful RED assertion before implementation; capture actual class#method, command/SHA and XML. Proposed TC is NOT RUN/unregistered, not evidence of delivery.
+
+- [ ] T110 [S2-F15:T110] [US8] [US-S2-F15-008][AC-S2-F15-008-02] Write failing TC-S2-F15-008-02 behavioral method `FinanceF1500802IT#provesAc00802` for Positive balances aggregate before credits.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500802IT.java`.
+  - **Depends on**: T006, T027, T002, T003, T004, T005, T097, T108; **status**: BLOCKED; **blockers**: F15-P00-05, F15-P00-09, F15-P00-11; AC blocked; accepted contract missing.
+  - **Assertion**: Given invoice A owes 600000 VND and B has 700000 VND credit, When returning student totals, Then positive outstanding is 600000 VND and credit is separate; netting the invoices must not produce a debt-free result. Real HTTP for permission/resource/CSRF cases; PostgreSQL for persisted/history/negative outcomes, compare before/after rows and financial effects. Required method tags: @Tag("AC-S2-F15-008-02").
+  - **Evidence**: Meaningful RED assertion before implementation; capture actual class#method, command/SHA and XML. Proposed TC is NOT RUN/unregistered, not evidence of delivery.
+
+- [ ] T111 [S2-F15:T111] [US8] [US-S2-F15-008][AC-S2-F15-008-03] Write failing TC-S2-F15-008-03 behavioral method `FinanceF1500803IT#provesAc00803` for Posting time distinct from service month.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500803IT.java`.
+  - **Depends on**: T006, T027, T002, T003, T004, T005, T097, T108; **status**: BLOCKED; **blockers**: F15-P00-05, F15-P00-09, F15-P00-11; AC blocked; accepted contract missing.
+  - **Assertion**: Given a correction posted later for an earlier service month, When querying before, at and after its posting reference, Then include only issued invoices/events posted at or before each reference and preserve service attribution without changing earlier posted balances. Real HTTP for permission/resource/CSRF cases; PostgreSQL for persisted/history/negative outcomes, compare before/after rows and financial effects. Required method tags: @Tag("AC-S2-F15-008-03").
+  - **Evidence**: Meaningful RED assertion before implementation; capture actual class#method, command/SHA and XML. Proposed TC is NOT RUN/unregistered, not evidence of delivery.
+
+- [ ] T112 [S2-F15:T112] [US8] [US-S2-F15-008][AC-S2-F15-008-04] Write failing TC-S2-F15-008-04 behavioral method `FinanceF1500804IT#provesAc00804` for Incomplete input never becomes zero.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500804IT.java`.
+  - **Depends on**: T006, T027, T002, T003, T004, T005, T097, T108; **status**: BLOCKED; **blockers**: F15-P00-05, F15-P00-09, F15-P00-11; AC blocked; accepted contract missing.
+  - **Assertion**: Given an unavailable/incomplete financial input, When totals are requested, Then flag affected results incomplete and retain known amounts separately; only a complete set proving zero returns zero, and no final reconciled total is supplied for incomplete results. Real HTTP for permission/resource/CSRF cases; PostgreSQL for persisted/history/negative outcomes, compare before/after rows and financial effects. Required method tags: @Tag("AC-S2-F15-008-04").
+  - **Evidence**: Meaningful RED assertion before implementation; capture actual class#method, command/SHA and XML. Proposed TC is NOT RUN/unregistered, not evidence of delivery.
+
+- [ ] T113 [S2-F15:T113] [US8] [US-S2-F15-008][AC-S2-F15-008-05] Write failing TC-S2-F15-008-05 behavioral method `FinanceF1500805IT#provesAc00805` for Payment and report consumers reconcile.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500805IT.java`.
+  - **Depends on**: T006, T027, T002, T003, T004, T005, T097, T108; **status**: BLOCKED; **blockers**: F15-P00-05, F15-P00-06, F15-P00-09, F15-P00-11; AC blocked; accepted contract missing.
+  - **Assertion**: Given the same authorized records and reference, When payment, report/export and clearance consumers obtain balances, Then original/adjusted charges, net receipts, outstanding, credit and due interpretation agree with the finance query; consumers do not invent an independent balance basis. Real HTTP for permission/resource/CSRF cases; PostgreSQL for persisted/history/negative outcomes, compare before/after rows and financial effects. Required method tags: @Tag("AC-S2-F15-008-05").
+  - **Evidence**: Meaningful RED assertion before implementation; capture actual class#method, command/SHA and XML. Proposed TC is NOT RUN/unregistered, not evidence of delivery.
+
+### Implementation AFTER failing behavior (serialized shared resource files)
+
+- [ ] T114 [S2-F15:T114] [US8] [US-S2-F15-008][AC-S2-F15-008-01][BR-S2-PAY-02] Implement the accepted vertical slice for AC-S2-F15-008-01; do not expand scope to another owner.
+
+  - **Owner/files**: `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/balance/ManageBalanceHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/balance/ReadBalanceHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/PostedBalancePolicy.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/BalanceReadRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/BalanceWriteRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/BalanceReadRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/BalanceWriteRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/InvoiceController.java` and its frozen request/response DTOs in `api/request/` and `api/response/` (T005 records exact accepted names before coding)
+  - **Depends on**: T109, T097, T108; **status**: BLOCKED; **blockers**: F15-P00-05, F15-P00-09, F15-P00-11; accepted AC/G6/global locks absent.
+  - **Assertion**: Satisfy the exact scenario in T109 with real contracts; preserve source basis, immutable history, scope and agreed transaction/locks. Commands use TransactionTemplate, reads focused read ports; pure domain and no foreign-table SQL. No default-success/unavailable-to-zero adapter.
+  - **Evidence**: Passing TC-S2-F15-008-01 method XML after real RED; exact TRACE markers, reviewed owned files, updated real code/test/db links in docs/traceability/registry.json serialized with delivery. No status promotion without relevant CI SHA.
+
+- [ ] T115 [S2-F15:T115] [US8] [US-S2-F15-008][AC-S2-F15-008-02] Implement the accepted vertical slice for AC-S2-F15-008-02; do not expand scope to another owner.
+
+  - **Owner/files**: `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/balance/ManageBalanceHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/balance/ReadBalanceHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/PostedBalancePolicy.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/BalanceReadRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/BalanceWriteRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/BalanceReadRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/BalanceWriteRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/InvoiceController.java` and its frozen request/response DTOs in `api/request/` and `api/response/` (T005 records exact accepted names before coding)
+  - **Depends on**: T110, T114, T097, T108; **status**: BLOCKED; **blockers**: F15-P00-05, F15-P00-09, F15-P00-11; accepted AC/G6/global locks absent.
+  - **Assertion**: Satisfy the exact scenario in T110 with real contracts; preserve source basis, immutable history, scope and agreed transaction/locks. Commands use TransactionTemplate, reads focused read ports; pure domain and no foreign-table SQL. No default-success/unavailable-to-zero adapter.
+  - **Evidence**: Passing TC-S2-F15-008-02 method XML after real RED; exact TRACE markers, reviewed owned files, updated real code/test/db links in docs/traceability/registry.json serialized with delivery. No status promotion without relevant CI SHA.
+
+- [ ] T116 [S2-F15:T116] [US8] [US-S2-F15-008][AC-S2-F15-008-03] Implement the accepted vertical slice for AC-S2-F15-008-03; do not expand scope to another owner.
+
+  - **Owner/files**: `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/balance/ManageBalanceHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/balance/ReadBalanceHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/PostedBalancePolicy.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/BalanceReadRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/BalanceWriteRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/BalanceReadRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/BalanceWriteRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/InvoiceController.java` and its frozen request/response DTOs in `api/request/` and `api/response/` (T005 records exact accepted names before coding)
+  - **Depends on**: T111, T115, T097, T108; **status**: BLOCKED; **blockers**: F15-P00-05, F15-P00-09, F15-P00-11; accepted AC/G6/global locks absent.
+  - **Assertion**: Satisfy the exact scenario in T111 with real contracts; preserve source basis, immutable history, scope and agreed transaction/locks. Commands use TransactionTemplate, reads focused read ports; pure domain and no foreign-table SQL. No default-success/unavailable-to-zero adapter.
+  - **Evidence**: Passing TC-S2-F15-008-03 method XML after real RED; exact TRACE markers, reviewed owned files, updated real code/test/db links in docs/traceability/registry.json serialized with delivery. No status promotion without relevant CI SHA.
+
+- [ ] T117 [S2-F15:T117] [US8] [US-S2-F15-008][AC-S2-F15-008-04] Implement the accepted vertical slice for AC-S2-F15-008-04; do not expand scope to another owner.
+
+  - **Owner/files**: `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/balance/ManageBalanceHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/balance/ReadBalanceHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/PostedBalancePolicy.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/BalanceReadRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/BalanceWriteRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/BalanceReadRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/BalanceWriteRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/InvoiceController.java` and its frozen request/response DTOs in `api/request/` and `api/response/` (T005 records exact accepted names before coding)
+  - **Depends on**: T112, T116, T097, T108; **status**: BLOCKED; **blockers**: F15-P00-05, F15-P00-09, F15-P00-11; accepted AC/G6/global locks absent.
+  - **Assertion**: Satisfy the exact scenario in T112 with real contracts; preserve source basis, immutable history, scope and agreed transaction/locks. Commands use TransactionTemplate, reads focused read ports; pure domain and no foreign-table SQL. No default-success/unavailable-to-zero adapter.
+  - **Evidence**: Passing TC-S2-F15-008-04 method XML after real RED; exact TRACE markers, reviewed owned files, updated real code/test/db links in docs/traceability/registry.json serialized with delivery. No status promotion without relevant CI SHA.
+
+- [ ] T118 [S2-F15:T118] [US8] [US-S2-F15-008][AC-S2-F15-008-05] Implement the accepted vertical slice for AC-S2-F15-008-05; do not expand scope to another owner.
+
+  - **Owner/files**: `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/balance/ManageBalanceHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/balance/ReadBalanceHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/PostedBalancePolicy.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/BalanceReadRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/BalanceWriteRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/BalanceReadRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/BalanceWriteRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/InvoiceController.java` and its frozen request/response DTOs in `api/request/` and `api/response/` (T005 records exact accepted names before coding)
+  - **Depends on**: T113, T117, T097, T108; **status**: BLOCKED; **blockers**: F15-P00-05, F15-P00-06, F15-P00-09, F15-P00-11; accepted AC/G6/global locks absent.
+  - **Assertion**: Satisfy the exact scenario in T113 with real contracts; preserve source basis, immutable history, scope and agreed transaction/locks. Commands use TransactionTemplate, reads focused read ports; pure domain and no foreign-table SQL. No default-success/unavailable-to-zero adapter.
+  - **Evidence**: Passing TC-S2-F15-008-05 method XML after real RED; exact TRACE markers, reviewed owned files, updated real code/test/db links in docs/traceability/registry.json serialized with delivery. No status promotion without relevant CI SHA.
+
+- [ ] T119 [S2-F15:T119] [US8] [US-S2-F15-008][AC-S2-F15-008-01][AC-S2-F15-008-02][AC-S2-F15-008-03][AC-S2-F15-008-04][AC-S2-F15-008-05] Reconcile US-S2-F15-008 behavioral evidence, HTTP/producer coverage and owned trace links.
+
+  - **Owner/files**: `specs/015-s2-metering-billing/spec.md`, `tasks.md`, `contracts/`; exact test/handler files of this phase; serialized `docs/traceability/registry.json`.
+  - **Depends on**: T114, T115, T116, T117, T118; **status**: BLOCKED; **blockers**: G2/G4/G6/G9; F15-P00-09/11; relevant AC/source contract approval absent.
+  - **Assertion**: All source-linked cases run with true producer revisions where needed; denied/failed actions have no partial effects, exact assertions are independent. No missing endpoint/history/evidence contract masquerades as implemented coverage.
+  - **Evidence**: Actual per-method XML, accepted contract revision/consumer evidence and registry links for real files only. Untested upstream stays BLOCKED/NOT RUN.
+
+**Parallel example**: No [P] in this phase: shared resource files, database/producer transactions or owned evidence require serialization. Never parallel-edit identity permissions, migration master, registry or source-lock.
+
+## Phase 11: US-S2-F15-009 - Supply financial readiness for administrative clearance (P1)
+
+**Goal / independent criterion**: satisfy all 4 source-linked cases below with authorized actors and real inputs. Isolated calculation fixtures prove arithmetic only; absent actual D/housing/F16 producer keeps integration BLOCKED.
+
+**Upstream**: p03-draft-1 is proposed, not an accepted producer version. D/housing facts, locks and revision required. F16 verified posting/reversal producer required.
+
+### Behavioral tests FIRST
+
+- [ ] T120 [S2-F15:T120] [US9] [US-S2-F15-009][AC-S2-F15-009-01] Write failing TC-S2-F15-009-01 behavioral method `FinanceF1500901IT#provesAc00901` for All positive posted debt including not-yet-due.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500901IT.java`.
+  - **Depends on**: T006, T027, T002, T003, T004, T005, T075, T097, T108, T119; **status**: BLOCKED; **blockers**: F15-P00-05, F15-P00-06, F15-P00-09, F15-P00-11; AC blocked; accepted contract missing.
+  - **Assertion**: Given positive dormitory invoice balances after departure, including amounts still within due date, When D requests clearance information, Then return authorized total positive posted outstanding across all student invoices; Pending claims and other-invoice credits do not clear it. Real HTTP for permission/resource/CSRF cases; PostgreSQL for persisted/history/negative outcomes, compare before/after rows and financial effects. Required method tags: @Tag("AC-S2-F15-009-01").
+  - **Evidence**: Meaningful RED assertion before implementation; capture actual class#method, command/SHA and XML. Proposed TC is NOT RUN/unregistered, not evidence of delivery.
+
+- [ ] T121 [S2-F15:T121] [US9] [US-S2-F15-009][AC-S2-F15-009-02] Write failing TC-S2-F15-009-02 behavioral method `FinanceF1500902IT#provesAc00902` for Resolve every final student-month.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500902IT.java`.
+  - **Depends on**: T006, T027, T002, T003, T004, T005, T075, T097, T108, T119; **status**: BLOCKED; **blockers**: F15-P00-01, F15-P00-04, F15-P00-05, F15-P00-09, F15-P00-11; AC blocked; accepted contract missing.
+  - **Assertion**: Given all applicable student-months for a stay, When final-charge readiness is evaluated, Then complete only when each month has a reconciled issued invoice or no-charge result and known corrections are resolved; awaiting normal final month-end billing remains incomplete despite departure. Real HTTP for permission/resource/CSRF cases; PostgreSQL for persisted/history/negative outcomes, compare before/after rows and financial effects. Required method tags: @Tag("AC-S2-F15-009-02").
+  - **Evidence**: Meaningful RED assertion before implementation; capture actual class#method, command/SHA and XML. Proposed TC is NOT RUN/unregistered, not evidence of delivery.
+
+- [ ] T122 [S2-F15:T122] [US9] [US-S2-F15-009][AC-S2-F15-009-03] Write failing TC-S2-F15-009-03 behavioral method `FinanceF1500903IT#provesAc00903` for Reevaluation versus concurrent changes and failure.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500903IT.java`.
+  - **Depends on**: T006, T027, T002, T003, T004, T005, T075, T097, T108, T119; **status**: BLOCKED; **blockers**: F15-P00-05, F15-P00-06, F15-P00-09, F15-P00-11; AC blocked; accepted contract missing.
+  - **Assertion**: Given an earlier readiness result and later receipt/reversal/adjustment, When D reevaluates clearance, Then supply the authoritative result under the reviewed version/freshness contract; concurrent changes or producer failure must not silently reuse stale debt-free information or default to zero. Real PostgreSQL with independent transactions/latches for concurrent attempts, injected mid-command failure and post-rollback query assertions; no sleeps as race proof. Required method tags: @Tag("AC-S2-F15-009-03").
+  - **Evidence**: Meaningful RED assertion before implementation; capture actual class#method, command/SHA and XML. Proposed TC is NOT RUN/unregistered, not evidence of delivery.
+
+- [ ] T123 [S2-F15:T123] [US9] [US-S2-F15-009][AC-S2-F15-009-04] Write failing TC-S2-F15-009-04 behavioral method `FinanceF1500904IT#provesAc00904` for Residency and clearance transitions stay D-owned.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500904IT.java`.
+  - **Depends on**: T006, T027, T002, T003, T004, T005, T075, T097, T108, T119; **status**: BLOCKED; **blockers**: F15-P00-01, F15-P00-06, F15-P00-09, F15-P00-11; AC blocked; accepted contract missing.
+  - **Assertion**: Given departure, transfer or finance-query failure, When finance supplies its result, Then finance neither modifies assignment records nor releases capacity nor transitions administrative clearance; departure alone changes no posted debt. Real HTTP for permission/resource/CSRF cases; PostgreSQL for persisted/history/negative outcomes, compare before/after rows and financial effects. Required method tags: @Tag("AC-S2-F15-009-04").
+  - **Evidence**: Meaningful RED assertion before implementation; capture actual class#method, command/SHA and XML. Proposed TC is NOT RUN/unregistered, not evidence of delivery.
+
+### Implementation AFTER failing behavior (serialized shared resource files)
+
+- [ ] T124 [S2-F15:T124] [US9] [US-S2-F15-009][AC-S2-F15-009-01] Implement the accepted vertical slice for AC-S2-F15-009-01; do not expand scope to another owner.
+
+  - **Owner/files**: `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/clearance/ManageFinancialReadinessHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/clearance/ReadFinancialReadinessHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/FinalChargePolicy.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/FinancialReadinessReadRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/FinancialReadinessWriteRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/FinancialReadinessReadRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/FinancialReadinessWriteRepositoryAdapter.java`; published `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/contract/FinancialReadinessQuery.java` (D owns transitions)
+  - **Depends on**: T120, T075, T097, T108, T119; **status**: BLOCKED; **blockers**: F15-P00-05, F15-P00-06, F15-P00-09, F15-P00-11; accepted AC/G6/global locks absent.
+  - **Assertion**: Satisfy the exact scenario in T120 with real contracts; preserve source basis, immutable history, scope and agreed transaction/locks. Commands use TransactionTemplate, reads focused read ports; pure domain and no foreign-table SQL. No default-success/unavailable-to-zero adapter.
+  - **Evidence**: Passing TC-S2-F15-009-01 method XML after real RED; exact TRACE markers, reviewed owned files, updated real code/test/db links in docs/traceability/registry.json serialized with delivery. No status promotion without relevant CI SHA.
+
+- [ ] T125 [S2-F15:T125] [US9] [US-S2-F15-009][AC-S2-F15-009-02] Implement the accepted vertical slice for AC-S2-F15-009-02; do not expand scope to another owner.
+
+  - **Owner/files**: `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/clearance/ManageFinancialReadinessHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/clearance/ReadFinancialReadinessHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/FinalChargePolicy.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/FinancialReadinessReadRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/FinancialReadinessWriteRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/FinancialReadinessReadRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/FinancialReadinessWriteRepositoryAdapter.java`; published `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/contract/FinancialReadinessQuery.java` (D owns transitions)
+  - **Depends on**: T121, T124, T075, T097, T108, T119; **status**: BLOCKED; **blockers**: F15-P00-01, F15-P00-04, F15-P00-05, F15-P00-09, F15-P00-11; accepted AC/G6/global locks absent.
+  - **Assertion**: Satisfy the exact scenario in T121 with real contracts; preserve source basis, immutable history, scope and agreed transaction/locks. Commands use TransactionTemplate, reads focused read ports; pure domain and no foreign-table SQL. No default-success/unavailable-to-zero adapter.
+  - **Evidence**: Passing TC-S2-F15-009-02 method XML after real RED; exact TRACE markers, reviewed owned files, updated real code/test/db links in docs/traceability/registry.json serialized with delivery. No status promotion without relevant CI SHA.
+
+- [ ] T126 [S2-F15:T126] [US9] [US-S2-F15-009][AC-S2-F15-009-03] Implement the accepted vertical slice for AC-S2-F15-009-03; do not expand scope to another owner.
+
+  - **Owner/files**: `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/clearance/ManageFinancialReadinessHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/clearance/ReadFinancialReadinessHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/FinalChargePolicy.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/FinancialReadinessReadRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/FinancialReadinessWriteRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/FinancialReadinessReadRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/FinancialReadinessWriteRepositoryAdapter.java`; published `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/contract/FinancialReadinessQuery.java` (D owns transitions)
+  - **Depends on**: T122, T125, T075, T097, T108, T119; **status**: BLOCKED; **blockers**: F15-P00-05, F15-P00-06, F15-P00-09, F15-P00-11; accepted AC/G6/global locks absent.
+  - **Assertion**: Satisfy the exact scenario in T122 with real contracts; preserve source basis, immutable history, scope and agreed transaction/locks. Commands use TransactionTemplate, reads focused read ports; pure domain and no foreign-table SQL. No default-success/unavailable-to-zero adapter.
+  - **Evidence**: Passing TC-S2-F15-009-03 method XML after real RED; exact TRACE markers, reviewed owned files, updated real code/test/db links in docs/traceability/registry.json serialized with delivery. No status promotion without relevant CI SHA.
+
+- [ ] T127 [S2-F15:T127] [US9] [US-S2-F15-009][AC-S2-F15-009-04] Implement the accepted vertical slice for AC-S2-F15-009-04; do not expand scope to another owner.
+
+  - **Owner/files**: `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/clearance/ManageFinancialReadinessHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/clearance/ReadFinancialReadinessHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/FinalChargePolicy.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/FinancialReadinessReadRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/FinancialReadinessWriteRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/FinancialReadinessReadRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/FinancialReadinessWriteRepositoryAdapter.java`; published `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/contract/FinancialReadinessQuery.java` (D owns transitions)
+  - **Depends on**: T123, T126, T075, T097, T108, T119; **status**: BLOCKED; **blockers**: F15-P00-01, F15-P00-06, F15-P00-09, F15-P00-11; accepted AC/G6/global locks absent.
+  - **Assertion**: Satisfy the exact scenario in T123 with real contracts; preserve source basis, immutable history, scope and agreed transaction/locks. Commands use TransactionTemplate, reads focused read ports; pure domain and no foreign-table SQL. No default-success/unavailable-to-zero adapter.
+  - **Evidence**: Passing TC-S2-F15-009-04 method XML after real RED; exact TRACE markers, reviewed owned files, updated real code/test/db links in docs/traceability/registry.json serialized with delivery. No status promotion without relevant CI SHA.
+
+- [ ] T128 [S2-F15:T128] [US9] [US-S2-F15-009][AC-S2-F15-009-01][AC-S2-F15-009-02][AC-S2-F15-009-03][AC-S2-F15-009-04] Reconcile US-S2-F15-009 behavioral evidence, HTTP/producer coverage and owned trace links.
+
+  - **Owner/files**: `specs/015-s2-metering-billing/spec.md`, `tasks.md`, `contracts/`; exact test/handler files of this phase; serialized `docs/traceability/registry.json`.
+  - **Depends on**: T124, T125, T126, T127; **status**: BLOCKED; **blockers**: G2/G4/G6/G9; F15-P00-09/11; relevant AC/source contract approval absent.
+  - **Assertion**: All source-linked cases run with true producer revisions where needed; denied/failed actions have no partial effects, exact assertions are independent. No missing endpoint/history/evidence contract masquerades as implemented coverage.
+  - **Evidence**: Actual per-method XML, accepted contract revision/consumer evidence and registry links for real files only. Untested upstream stays BLOCKED/NOT RUN.
+
+**Parallel example**: No [P] in this phase: shared resource files, database/producer transactions or owned evidence require serialization. Never parallel-edit identity permissions, migration master, registry or source-lock.
+
+## Phase 12: US-S2-F15-010 - Retain evidence and publish authorized financial outcomes (P1)
+
+**Goal / independent criterion**: satisfy all 4 source-linked cases below with authorized actors and real inputs. Isolated calculation fixtures prove arithmetic only; absent actual D/housing/F16 producer keeps integration BLOCKED.
+
+**Upstream**: p03-draft-1 is proposed, not an accepted producer version. A event/report/retention consumer acceptance required.
+
+### Behavioral tests FIRST
+
+- [ ] T129 [S2-F15:T129] [US10] [US-S2-F15-010][AC-S2-F15-010-01] Write failing TC-S2-F15-010-01 behavioral method `FinanceF1501001IT#provesAc01001` for Source-linked financial audit.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1501001IT.java`.
+  - **Depends on**: T006, T027, T002, T003, T004, T005, T055, T062, T097, T108, T119; **status**: BLOCKED; **blockers**: F15-P00-06, F15-P00-09, F15-P00-11; AC blocked; accepted contract missing.
+  - **Assertion**: Given meter acceptance, tariff change, issuance or adjustment, When recorded, Then retain actor, source identity, recorded time, effective/service period where applicable, original/correcting values and required reason so authorized reviewers can explain the financial outcome. Real HTTP for permission/resource/CSRF cases; PostgreSQL for persisted/history/negative outcomes, compare before/after rows and financial effects. Required method tags: @Tag("AC-S2-F15-010-01").
+  - **Evidence**: Meaningful RED assertion before implementation; capture actual class#method, command/SHA and XML. Proposed TC is NOT RUN/unregistered, not evidence of delivery.
+
+- [ ] T130 [S2-F15:T130] [US10] [US-S2-F15-010][AC-S2-F15-010-02][BR-S2-NOT-01] Write failing TC-S2-F15-010-02 behavioral method `FinanceF1501002IT#provesAc01002` for Consumer delivery failure leaves posting intact.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1501002IT.java`.
+  - **Depends on**: T006, T027, T002, T003, T004, T005, T055, T062, T097, T108, T119; **status**: BLOCKED; **blockers**: F15-P00-06, F15-P00-09, F15-P00-11; AC blocked; accepted contract missing.
+  - **Assertion**: Given an invoice issued or adjustment changing amount owed, When 2.08 delivery is delayed, duplicated or fails, Then retain the finance outcome and stable source identity for deduplication; delivery and read state do not alter invoice or balance state. Real HTTP for permission/resource/CSRF cases; PostgreSQL for persisted/history/negative outcomes, compare before/after rows and financial effects. Required method tags: @Tag("AC-S2-F15-010-02"), @Tag("BR-S2-NOT-01").
+  - **Evidence**: Meaningful RED assertion before implementation; capture actual class#method, command/SHA and XML. Proposed TC is NOT RUN/unregistered, not evidence of delivery.
+
+- [ ] T131 [S2-F15:T131] [US10] [US-S2-F15-010][AC-S2-F15-010-03] Write failing TC-S2-F15-010-03 behavioral method `FinanceF1501003IT#provesAc01003` for Retention and financial dependency extensions.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1501003IT.java`.
+  - **Depends on**: T006, T027, T002, T003, T004, T005, T055, T062, T097, T108, T119; **status**: BLOCKED; **blockers**: F15-P00-10, F15-P00-09, F15-P00-11; AC blocked; accepted contract missing.
+  - **Assertion**: Given records supporting issued charges/confirmed receipts and linked financial audit, When retention eligibility is evaluated, Then retain at least ten years from relevant accounting year-end, extend for unresolved balances/disputes and longer applicable requirements, and preserve links needed to reproduce balances; archive/disposal mechanics await refinement. Real HTTP for permission/resource/CSRF cases; PostgreSQL for persisted/history/negative outcomes, compare before/after rows and financial effects. Required method tags: @Tag("AC-S2-F15-010-03").
+  - **Evidence**: Meaningful RED assertion before implementation; capture actual class#method, command/SHA and XML. Proposed TC is NOT RUN/unregistered, not evidence of delivery.
+
+- [ ] T132 [S2-F15:T132] [US10] [US-S2-F15-010][AC-S2-F15-010-04][BR-S2-NOT-02] Write failing TC-S2-F15-010-04 behavioral method `FinanceF1501004IT#provesAc01004` for Protect history and evidence retrieval.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1501004IT.java`.
+  - **Depends on**: T006, T027, T002, T003, T004, T005, T055, T062, T097, T108, T119; **status**: BLOCKED; **blockers**: F15-P00-07, F15-P00-10, F15-P00-09, F15-P00-11; AC blocked; accepted contract missing.
+  - **Assertion**: Given an audit query or consumer link, When access is evaluated, Then apply current source permissions, omit credentials/raw receipt copies/profile files from audit responses and retrieve evidence only through its authorized owner record; report unavailable expected history as a gap. Real HTTP for permission/resource/CSRF cases; PostgreSQL for persisted/history/negative outcomes, compare before/after rows and financial effects. Required method tags: @Tag("AC-S2-F15-010-04"), @Tag("BR-S2-NOT-02").
+  - **Evidence**: Meaningful RED assertion before implementation; capture actual class#method, command/SHA and XML. Proposed TC is NOT RUN/unregistered, not evidence of delivery.
+
+### Implementation AFTER failing behavior (serialized shared resource files)
+
+- [ ] T133 [S2-F15:T133] [US10] [US-S2-F15-010][AC-S2-F15-010-01] Implement the accepted vertical slice for AC-S2-F15-010-01; do not expand scope to another owner.
+
+  - **Owner/files**: `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/history/ManageFinancialHistoryHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/history/ReadFinancialHistoryHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/FinancialEvidencePolicy.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/FinancialHistoryReadRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/FinancialHistoryWriteRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/FinancialHistoryReadRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/FinancialHistoryWriteRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinancialHistoryController.java` and its frozen request/response DTOs in `api/request/` and `api/response/` (T005 records exact accepted names before coding)
+  - **Depends on**: T129, T055, T062, T097, T108, T119; **status**: BLOCKED; **blockers**: F15-P00-06, F15-P00-09, F15-P00-11; accepted AC/G6/global locks absent.
+  - **Assertion**: Satisfy the exact scenario in T129 with real contracts; preserve source basis, immutable history, scope and agreed transaction/locks. Commands use TransactionTemplate, reads focused read ports; pure domain and no foreign-table SQL. No default-success/unavailable-to-zero adapter.
+  - **Evidence**: Passing TC-S2-F15-010-01 method XML after real RED; exact TRACE markers, reviewed owned files, updated real code/test/db links in docs/traceability/registry.json serialized with delivery. No status promotion without relevant CI SHA.
+
+- [ ] T134 [S2-F15:T134] [US10] [US-S2-F15-010][AC-S2-F15-010-02][BR-S2-NOT-01] Implement the accepted vertical slice for AC-S2-F15-010-02; do not expand scope to another owner.
+
+  - **Owner/files**: `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/history/ManageFinancialHistoryHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/history/ReadFinancialHistoryHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/FinancialEvidencePolicy.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/FinancialHistoryReadRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/FinancialHistoryWriteRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/FinancialHistoryReadRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/FinancialHistoryWriteRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinancialHistoryController.java` and its frozen request/response DTOs in `api/request/` and `api/response/` (T005 records exact accepted names before coding)
+  - **Depends on**: T130, T133, T055, T062, T097, T108, T119; **status**: BLOCKED; **blockers**: F15-P00-06, F15-P00-09, F15-P00-11; accepted AC/G6/global locks absent.
+  - **Assertion**: Satisfy the exact scenario in T130 with real contracts; preserve source basis, immutable history, scope and agreed transaction/locks. Commands use TransactionTemplate, reads focused read ports; pure domain and no foreign-table SQL. No default-success/unavailable-to-zero adapter.
+  - **Evidence**: Passing TC-S2-F15-010-02 method XML after real RED; exact TRACE markers, reviewed owned files, updated real code/test/db links in docs/traceability/registry.json serialized with delivery. No status promotion without relevant CI SHA.
+
+- [ ] T135 [S2-F15:T135] [US10] [US-S2-F15-010][AC-S2-F15-010-03] Implement the accepted vertical slice for AC-S2-F15-010-03; do not expand scope to another owner.
+
+  - **Owner/files**: `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/history/ManageFinancialHistoryHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/history/ReadFinancialHistoryHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/FinancialEvidencePolicy.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/FinancialHistoryReadRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/FinancialHistoryWriteRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/FinancialHistoryReadRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/FinancialHistoryWriteRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinancialHistoryController.java` and its frozen request/response DTOs in `api/request/` and `api/response/` (T005 records exact accepted names before coding)
+  - **Depends on**: T131, T134, T055, T062, T097, T108, T119; **status**: BLOCKED; **blockers**: F15-P00-10, F15-P00-09, F15-P00-11; accepted AC/G6/global locks absent.
+  - **Assertion**: Satisfy the exact scenario in T131 with real contracts; preserve source basis, immutable history, scope and agreed transaction/locks. Commands use TransactionTemplate, reads focused read ports; pure domain and no foreign-table SQL. No default-success/unavailable-to-zero adapter.
+  - **Evidence**: Passing TC-S2-F15-010-03 method XML after real RED; exact TRACE markers, reviewed owned files, updated real code/test/db links in docs/traceability/registry.json serialized with delivery. No status promotion without relevant CI SHA.
+
+- [ ] T136 [S2-F15:T136] [US10] [US-S2-F15-010][AC-S2-F15-010-04][BR-S2-NOT-02] Implement the accepted vertical slice for AC-S2-F15-010-04; do not expand scope to another owner.
+
+  - **Owner/files**: `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/history/ManageFinancialHistoryHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/history/ReadFinancialHistoryHandler.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/FinancialEvidencePolicy.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/FinancialHistoryReadRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/FinancialHistoryWriteRepository.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/FinancialHistoryReadRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/FinancialHistoryWriteRepositoryAdapter.java`, `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinancialHistoryController.java` and its frozen request/response DTOs in `api/request/` and `api/response/` (T005 records exact accepted names before coding)
+  - **Depends on**: T132, T135, T055, T062, T097, T108, T119; **status**: BLOCKED; **blockers**: F15-P00-07, F15-P00-10, F15-P00-09, F15-P00-11; accepted AC/G6/global locks absent.
+  - **Assertion**: Satisfy the exact scenario in T132 with real contracts; preserve source basis, immutable history, scope and agreed transaction/locks. Commands use TransactionTemplate, reads focused read ports; pure domain and no foreign-table SQL. No default-success/unavailable-to-zero adapter.
+  - **Evidence**: Passing TC-S2-F15-010-04 method XML after real RED; exact TRACE markers, reviewed owned files, updated real code/test/db links in docs/traceability/registry.json serialized with delivery. No status promotion without relevant CI SHA.
+
+- [ ] T137 [S2-F15:T137] [US10] [US-S2-F15-010][AC-S2-F15-010-01][AC-S2-F15-010-02][AC-S2-F15-010-03][AC-S2-F15-010-04] Reconcile US-S2-F15-010 behavioral evidence, HTTP/producer coverage and owned trace links.
+
+  - **Owner/files**: `specs/015-s2-metering-billing/spec.md`, `tasks.md`, `contracts/`; exact test/handler files of this phase; serialized `docs/traceability/registry.json`.
+  - **Depends on**: T133, T134, T135, T136; **status**: BLOCKED; **blockers**: G2/G4/G6/G9; F15-P00-09/11; relevant AC/source contract approval absent.
+  - **Assertion**: All source-linked cases run with true producer revisions where needed; denied/failed actions have no partial effects, exact assertions are independent. No missing endpoint/history/evidence contract masquerades as implemented coverage.
+  - **Evidence**: Actual per-method XML, accepted contract revision/consumer evidence and registry links for real files only. Untested upstream stays BLOCKED/NOT RUN.
+
+**Parallel example**: No [P] in this phase: shared resource files, database/producer transactions or owned evidence require serialization. Never parallel-edit identity permissions, migration master, registry or source-lock.
+
+## Final Phase: Regression, backend contract and CI proof
+
+- [ ] T138 [S2-F15:T138] [WBS 2.06][TECHNICAL] Prove Sprint 1 regressions and real cross-owner capacity/billing guard races.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/persistence/RoomStatusRaceIT.java`, `CapacityRevisionRaceIT.java`; C-owned `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/integration/ResidencyBillingContractIT.java`; actual B/D tests remain owned by B/D.
+  - **Depends on**: T038, T055, T062, T075, T084, T097, T108, T119, T128, T137; **status**: BLOCKED; **blockers**: G2/G4/G6/G9; F15-P00-09/11; relevant AC/source contract approval absent.
+  - **Assertion**: Real D allocation vs allocation proves last bed at most once; transfer/price schedule vs allocation/issuance preserves atomicity and old obligations. Existing room FK/guards, auth/profile and F05 denial/time semantics unchanged. Source: plan.md transactions and dependency-contract.md B->D context.
+  - **Evidence**: Real producer command race XML and unchanged Sprint 1 behavioral XML; no fixture-only result claimed as producer delivery.
+
+- [ ] T139 [S2-F15:T139] [WBS 2.06][TECHNICAL] Verify complete agreed HTTP wire contract and code-first OpenAPI; reject placeholders and unrelated API regressions.
+
+  - **Owner/files**: `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceHttpContractIT.java`, `backend/src/test/java/vn/edu/hust/dmhust/platform/web/OpenApiContentIT.java` (shared owner coordination), `specs/015-s2-metering-billing/contracts/openapi.proposed.json`.
+  - **Depends on**: T138, T005; **status**: BLOCKED; **blockers**: G2/G4/G6/G9; F15-P00-09/11; relevant AC/source contract approval absent.
+  - **Assertion**: Every frozen route/field/error/ownership/CSRF/pagination/sort matches real requests and exported OpenAPI, including accepted history/upload/error refinements missing from P03 candidate. No unimplemented route published.
+  - **Evidence**: Actual backend HTTP XML and exported OpenAPI lint under unchanged CI; consumer handoff acceptance, no frontend test claim.
+
+- [ ] T140 [S2-F15:T140] [WBS 2.06][TECHNICAL] Run full backend/evidence and final lead review; commit/push owned implementation only after evidence.
+
+  - **Owner/files**: `backend/pom.xml` and `.github/workflows/backend-ci.yml` read-only command sources; generated `backend/target/surefire-reports/`, `failsafe-reports/`, image reports, `traceability/`; `specs/015-s2-metering-billing/quickstart.md` and PR description.
+  - **Depends on**: T139; **status**: BLOCKED; **blockers**: G2/G4/G6/G9; F15-P00-09/11; relevant AC/source contract approval absent.
+  - **Assertion**: Spotless then clean verify (Docker), actual HTTP/OpenAPI, SpotBugs, CVE/image-smoke and strict trace evidence all meet existing gates at actual SHA; skips/missing/upstream absence never PASS. No source BA edits/lock command/security/CI weakening.
+  - **Evidence**: Real command results/JUnit+image artifacts/CI URL and SHA; distinguish COMPLETE/PARTIAL/BLOCKED/NOT RUN, retain source/consumer revisions, request human review. No agent merge/deploy.
+
+## Dependencies and incremental strategy
+
+Review contract PR -> actual approvals/tool/source acceptance -> shared contracts/G6/schema evidence -> story slices -> Sprint 1/HTTP/OpenAPI regressions -> full CI proof. Each task lists exact predecessor IDs; references are feature-local Txxx in this file, unique qualified ID alongside. Story dependency graph:
+
+```mermaid
+flowchart LR
+  US1 --> US2
+  US1 --> US3
+  US2 --> US4
+  US3 --> US4
+  US4 --> US5
+  US5 --> US6
+  US6 --> US7
+  US7 --> US8
+  US8 --> US9
+  US8 --> US10
+```
+
+Smallest useful delivery proposal: admission/authorization plus accepted meter/import/tariff slice (US001/002/003), independently of D only after these exact contracts/ACs are ready. US1 alone proves access policy but is not a useful standalone billing product. This is not authorization to merge partial financial behavior. Do not merge a dependent path with production fake occupancy/debt. Evidence/registry/master changes are serialized. Per-step commits/push follow standing user authorization; no merge/deploy.
+
+## Proposed TC allocation (not canonical registry or runtime evidence)
+
+| AC | Stable proposed TC | Owning file and JUnit class#method | RED task -> implementation task |
+| --- | --- | --- | --- |
+
+| AC-S2-F15-001-01 | TC-S2-F15-001-01 | `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500101IT.java` / `FinanceF1500101IT#provesAc00101` | T028 -> T033 |
+| AC-S2-F15-001-02 | TC-S2-F15-001-02 | `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500102IT.java` / `FinanceF1500102IT#provesAc00102` | T029 -> T034 |
+| AC-S2-F15-001-03 | TC-S2-F15-001-03 | `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500103IT.java` / `FinanceF1500103IT#provesAc00103` | T030 -> T035 |
+| AC-S2-F15-001-04 | TC-S2-F15-001-04 | `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500104IT.java` / `FinanceF1500104IT#provesAc00104` | T031 -> T036 |
+| AC-S2-F15-001-05 | TC-S2-F15-001-05 | `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500105IT.java` / `FinanceF1500105IT#provesAc00105` | T032 -> T037 |
+| AC-S2-F15-002-01 | TC-S2-F15-002-01 | `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500201IT.java` / `FinanceF1500201IT#provesAc00201` | T039 -> T047 |
+| AC-S2-F15-002-02 | TC-S2-F15-002-02 | `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500202IT.java` / `FinanceF1500202IT#provesAc00202` | T040 -> T048 |
+| AC-S2-F15-002-03 | TC-S2-F15-002-03 | `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500203IT.java` / `FinanceF1500203IT#provesAc00203` | T041 -> T049 |
+| AC-S2-F15-002-04 | TC-S2-F15-002-04 | `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500204IT.java` / `FinanceF1500204IT#provesAc00204` | T042 -> T050 |
+| AC-S2-F15-002-05 | TC-S2-F15-002-05 | `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500205IT.java` / `FinanceF1500205IT#provesAc00205` | T043 -> T051 |
+| AC-S2-F15-002-06 | TC-S2-F15-002-06 | `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500206IT.java` / `FinanceF1500206IT#provesAc00206` | T044 -> T052 |
+| AC-S2-F15-002-07 | TC-S2-F15-002-07 | `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500207IT.java` / `FinanceF1500207IT#provesAc00207` | T045 -> T053 |
+| AC-S2-F15-002-08 | TC-S2-F15-002-08 | `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500208IT.java` / `FinanceF1500208IT#provesAc00208` | T046 -> T054 |
+| AC-S2-F15-003-01 | TC-S2-F15-003-01 | `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500301IT.java` / `FinanceF1500301IT#provesAc00301` | T056 -> T059 |
+| AC-S2-F15-003-02 | TC-S2-F15-003-02 | `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500302IT.java` / `FinanceF1500302IT#provesAc00302` | T057 -> T060 |
+| AC-S2-F15-003-03 | TC-S2-F15-003-03 | `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500303IT.java` / `FinanceF1500303IT#provesAc00303` | T058 -> T061 |
+| AC-S2-F15-004-01 | TC-S2-F15-004-01 | `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/FinanceF1500401Test.java` / `FinanceF1500401Test#provesAc00401` | T063 -> T069 |
+| AC-S2-F15-004-02 | TC-S2-F15-004-02 | `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/FinanceF1500402Test.java` / `FinanceF1500402Test#provesAc00402` | T064 -> T070 |
+| AC-S2-F15-004-03 | TC-S2-F15-004-03 | `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/FinanceF1500403Test.java` / `FinanceF1500403Test#provesAc00403` | T065 -> T071 |
+| AC-S2-F15-004-04 | TC-S2-F15-004-04 | `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/FinanceF1500404Test.java` / `FinanceF1500404Test#provesAc00404` | T066 -> T072 |
+| AC-S2-F15-004-05 | TC-S2-F15-004-05 | `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500405IT.java` / `FinanceF1500405IT#provesAc00405` | T067 -> T073 |
+| AC-S2-F15-004-06 | TC-S2-F15-004-06 | `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500406IT.java` / `FinanceF1500406IT#provesAc00406` | T068 -> T074 |
+| AC-S2-F15-005-01 | TC-S2-F15-005-01 | `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/FinanceF1500501Test.java` / `FinanceF1500501Test#provesAc00501` | T076 -> T080 |
+| AC-S2-F15-005-02 | TC-S2-F15-005-02 | `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/FinanceF1500502Test.java` / `FinanceF1500502Test#provesAc00502` | T077 -> T081 |
+| AC-S2-F15-005-03 | TC-S2-F15-005-03 | `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500503IT.java` / `FinanceF1500503IT#provesAc00503` | T078 -> T082 |
+| AC-S2-F15-005-04 | TC-S2-F15-005-04 | `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/FinanceF1500504Test.java` / `FinanceF1500504Test#provesAc00504` | T079 -> T083 |
+| AC-S2-F15-006-01 | TC-S2-F15-006-01 | `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500601IT.java` / `FinanceF1500601IT#provesAc00601` | T085 -> T091 |
+| AC-S2-F15-006-02 | TC-S2-F15-006-02 | `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500602IT.java` / `FinanceF1500602IT#provesAc00602` | T086 -> T092 |
+| AC-S2-F15-006-03 | TC-S2-F15-006-03 | `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500603IT.java` / `FinanceF1500603IT#provesAc00603` | T087 -> T093 |
+| AC-S2-F15-006-04 | TC-S2-F15-006-04 | `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500604IT.java` / `FinanceF1500604IT#provesAc00604` | T088 -> T094 |
+| AC-S2-F15-006-05 | TC-S2-F15-006-05 | `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500605IT.java` / `FinanceF1500605IT#provesAc00605` | T089 -> T095 |
+| AC-S2-F15-006-06 | TC-S2-F15-006-06 | `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500606IT.java` / `FinanceF1500606IT#provesAc00606` | T090 -> T096 |
+| AC-S2-F15-007-01 | TC-S2-F15-007-01 | `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500701IT.java` / `FinanceF1500701IT#provesAc00701` | T098 -> T103 |
+| AC-S2-F15-007-02 | TC-S2-F15-007-02 | `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500702IT.java` / `FinanceF1500702IT#provesAc00702` | T099 -> T104 |
+| AC-S2-F15-007-03 | TC-S2-F15-007-03 | `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500703IT.java` / `FinanceF1500703IT#provesAc00703` | T100 -> T105 |
+| AC-S2-F15-007-04 | TC-S2-F15-007-04 | `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500704IT.java` / `FinanceF1500704IT#provesAc00704` | T101 -> T106 |
+| AC-S2-F15-007-05 | TC-S2-F15-007-05 | `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500705IT.java` / `FinanceF1500705IT#provesAc00705` | T102 -> T107 |
+| AC-S2-F15-008-01 | TC-S2-F15-008-01 | `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500801IT.java` / `FinanceF1500801IT#provesAc00801` | T109 -> T114 |
+| AC-S2-F15-008-02 | TC-S2-F15-008-02 | `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500802IT.java` / `FinanceF1500802IT#provesAc00802` | T110 -> T115 |
+| AC-S2-F15-008-03 | TC-S2-F15-008-03 | `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500803IT.java` / `FinanceF1500803IT#provesAc00803` | T111 -> T116 |
+| AC-S2-F15-008-04 | TC-S2-F15-008-04 | `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500804IT.java` / `FinanceF1500804IT#provesAc00804` | T112 -> T117 |
+| AC-S2-F15-008-05 | TC-S2-F15-008-05 | `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500805IT.java` / `FinanceF1500805IT#provesAc00805` | T113 -> T118 |
+| AC-S2-F15-009-01 | TC-S2-F15-009-01 | `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500901IT.java` / `FinanceF1500901IT#provesAc00901` | T120 -> T124 |
+| AC-S2-F15-009-02 | TC-S2-F15-009-02 | `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500902IT.java` / `FinanceF1500902IT#provesAc00902` | T121 -> T125 |
+| AC-S2-F15-009-03 | TC-S2-F15-009-03 | `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500903IT.java` / `FinanceF1500903IT#provesAc00903` | T122 -> T126 |
+| AC-S2-F15-009-04 | TC-S2-F15-009-04 | `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1500904IT.java` / `FinanceF1500904IT#provesAc00904` | T123 -> T127 |
+| AC-S2-F15-010-01 | TC-S2-F15-010-01 | `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1501001IT.java` / `FinanceF1501001IT#provesAc01001` | T129 -> T133 |
+| AC-S2-F15-010-02 | TC-S2-F15-010-02 | `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1501002IT.java` / `FinanceF1501002IT#provesAc01002` | T130 -> T134 |
+| AC-S2-F15-010-03 | TC-S2-F15-010-03 | `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1501003IT.java` / `FinanceF1501003IT#provesAc01003` | T131 -> T135 |
+| AC-S2-F15-010-04 | TC-S2-F15-010-04 | `backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceF1501004IT.java` / `FinanceF1501004IT#provesAc01004` | T132 -> T136 |
+
+## P04 admission and completion
+
+Lead review is requested on this concrete backlog, the requirement checklist and outstanding contract/G6/source decisions before any implementation. No checkbox is completed by generation. File paths and TC names are planned assets, not claims they exist. The tests/implementations remain blocked even when tests can be authored in parallel after future admission. No task grants authority to write source-lock or another owner internals.
+
+
+## Supplemental schema/architecture/contract test allocations
+
+These are proposed exact class/method IDs and method-level tags for foundational/final test tasks, not canonical registrations. Each source-grounded technical test is linked to the actual behavioral AC it strengthens; its assertions remain those in the owning task. Finalize/reconcile trace IDs with the reviewed checker before implementation, never weaken ID validation.
+
+| Owning task | Proposed TC / JUnit method | AC/BR method tags |
+| --- | --- | --- |
+| T007 | `TC-S2-F15-002-101` / `MeterSchemaIT#rejectsInvalidMeterAndPreservesUpgradeHistory` | `@Tag("AC-S2-F15-002-01")` |
+| T009 | `TC-S2-F15-002-102` / `MeterAssignmentSchemaIT#rejectsInvalidMeterAssignmentAndPreservesUpgradeHistory` | `@Tag("AC-S2-F15-002-01")` |
+| T011 | `TC-S2-F15-002-103` / `ImportSchemaIT#rejectsInvalidImportAndPreservesUpgradeHistory` | `@Tag("AC-S2-F15-002-02")` |
+| T013 | `TC-S2-F15-002-104` / `ReadingSchemaIT#rejectsInvalidReadingAndPreservesUpgradeHistory` | `@Tag("AC-S2-F15-002-03")` |
+| T015 | `TC-S2-F15-003-105` / `TariffSchemaIT#rejectsInvalidTariffAndPreservesUpgradeHistory` | `@Tag("AC-S2-F15-003-02")` |
+| T017 | `TC-S2-F15-006-106` / `MonthResultSchemaIT#rejectsInvalidMonthResultAndPreservesUpgradeHistory` | `@Tag("AC-S2-F15-006-04")` |
+| T019 | `TC-S2-F15-006-107` / `InvoiceSchemaIT#rejectsInvalidInvoiceAndPreservesUpgradeHistory` | `@Tag("AC-S2-F15-006-03"), @Tag("BR-RT-03"), @Tag("BR-RM-55")` |
+| T021 | `TC-S2-F15-005-108` / `InvoiceLineSchemaIT#rejectsInvalidInvoiceLineAndPreservesUpgradeHistory` | `@Tag("AC-S2-F15-005-02")` |
+| T023 | `TC-S2-F15-007-109` / `AdjustmentSchemaIT#rejectsInvalidAdjustmentAndPreservesUpgradeHistory` | `@Tag("AC-S2-F15-007-01"), @Tag("BR-RT-03")` |
+| T025 | `TC-S2-F15-006-110` / `OutcomeSchemaIT#rejectsInvalidOutcomeAndPreservesUpgradeHistory` | `@Tag("AC-S2-F15-006-06"), @Tag("BR-S2-NOT-01")` |
+| T006 | `TC-S2-F15-001-201` / `FinanceBoundariesTest#rejectsForeignModuleInternals`; `TC-S2-F15-001-202` / `FinanceAuthenticationIT#deniesInvalidSessionAndCsrf` | `@Tag("AC-S2-F15-001-05")`; source architecture and existing auth contract; no fabricated BR |
+| T138 | `TC-S2-F15-004-201` / `ResidencyBillingContractIT#realProducerRacePreservesCapacityAndBilledHistory` | `@Tag("AC-S2-F15-004-05")` and each BR from that AC where actually asserted; do not use tags to claim untested rules |
+| T139 | `TC-S2-F15-001-203` / `FinanceHttpContractIT#agreedRoutesEnforceScopeAndWireContract` | `@Tag("AC-S2-F15-001-01")`, `@Tag("BR-AUTH-03")`, `@Tag("BR-AUTH-49")` where asserted; route-specific AC tags on separate methods for all remaining assertions |
+
+Supplemental methods may need additional separate negative/race methods during approved implementation. Allocate new stable TC IDs deliberately, retain method-level AC/BR tags and update actual registry links only when real methods exist. Existing Sprint 1 methods keep their original TC IDs/tags and receive no invented new proof from this table.
