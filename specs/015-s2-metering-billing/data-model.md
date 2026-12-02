@@ -1,0 +1,41 @@
+# S2-F15 candidate ERD delta
+
+**PROPOSAL / G6 BLOCKED**. Sources: BIL 2.1-2.4, Room BR-RM-39/54/55 and BR-RT-03/04/15/16/32, PAY receipt rules and NOT-Q04; exact paths/locators are retained in spec.md. No DDL/changesets generated.
+
+```mermaid
+erDiagram
+    STUDENT ||--o{ FINANCE_MONTH_RESULT : owns
+    FINANCE_MONTH_RESULT ||--o| FINANCE_INVOICE : issues
+    FINANCE_INVOICE ||--|{ FINANCE_INVOICE_LINE : itemizes
+    FINANCE_INVOICE ||--o{ FINANCE_ADJUSTMENT : corrects
+    FINANCE_INVOICE ||--o{ FINANCE_RECEIPT_EFFECT : settles
+    FINANCE_RECEIPT ||--o{ FINANCE_RECEIPT_EFFECT : history
+    FINANCE_METER ||--o{ FINANCE_METER_ASSIGNMENT : serves
+    ROOM ||--o{ FINANCE_METER_ASSIGNMENT : metered
+    FINANCE_METER ||--o{ FINANCE_READING : observed
+```
+
+Actual existing student key is account_id UUID. ROOM, room_type_rent_price, room_type_association, room_assignment and platform audit_event remain their owners' structures. Cross-module FK allowed after review; foreign table/repository queries by C forbidden. ERD cardinality is conceptual; transactional initial-line/row requirements cannot all be expressed by FK alone.
+
+| Candidate relation | Fields/constraints and unresolved choices |
+| --- | --- |
+| finance_meter | UUID PK; utility ELECTRICITY/WATER, unit kWh/m3, stable register identity, versioned register limit/evidence for rollover. Numeric limits OPEN. |
+| finance_meter_assignment | UUID PK, meter FK, existing room FK, effective UTC interval, evidence; nonempty interval, no meter serving two rooms simultaneously. Q4 reverse room+utility nonoverlap proposed. A cross-table CHECK cannot enforce utility identity: review composite key/copied immutable utility consistency or serialized guard. |
+| finance_import / finance_reading | Import id/source digest/object/ref, actor/outcome/revision/times; reading id/meter/observed/accepted times, exact decimal value/unit, optional import id for manual entry. Duplicate meter+observed instant counts once, conflict held; preserve reading correction revisions and billed basis. First reading is baseline only. |
+| finance_tariff | id, utility/assignment applicability, exact decimal price, effective month, actor/time; one applicable monthly price, immutable history. Scope/precision OPEN. |
+| finance_month_result | id, student_account_id FK, billing_month day 1, UNIQUE(student,billing_month), current revision and immutable result history. Completed no-charge correction reopens same identity, preserving previous result; exact lifecycle OPEN. |
+| finance_invoice / line | Invoice id, month-result UNIQUE FK, reference UNIQUE, issue instant/due date, immutable original total/basis revision. Lines have invoice FK, room/type/month attribution and source assignment/rent/reading/tariff revisions, nights/days/quantity/exact basis/rounded amount/rule version. Retain reproducible minimum snapshots, no profile/evidence dump. Due >= business issue date application invariant. |
+| finance_adjustment | id/invoice FK, signed amount, nonblank reason, actor/posted instant/service period, source correction identity UNIQUE. No overwriting prior events. Adjusted-charge >=0 enforced under invoice guard, not a single-row CHECK. |
+| finance_receipt / effect | F16-owned in candidate finance module. Trusted receiving-account-scoped receipt identity UNIQUE; multiple effect history entries, at most one active invoice effect per receipt via reviewed constraint. Not UNIQUE invoice_id: installments permitted. Eligible reverse/repost atomic across two invoices. |
+| finance_outcome | Candidate stable event/source id+revision, owner/recipient, type/posted time. Originating outcome atomic with source, delivery separate. Coordinate with A: an accepted transactional outcome port may replace this new table. Never clone audit_event. |
+
+No numeric(p,s), length/size/provider, UUID comparator or temporal exclusion strategy is claimed approved. Derived debt/credit/overdue/settlement are not independent authoritative persisted balances. UTC timestamps; business dates use injected Clock/BusinessCalendar.
+
+## Conditional append-only migration sequence
+
+1. Accepted schema/lock/source/API decisions and G6 before any new changeset. Lead coordinates master include after referenced identity/student/housing/accommodation migrations.
+2. New finance files in dependency order: meter, assignments, imports/readings, tariffs, month-result/history, invoice/lines, adjustments, outcomes; F16 receipt/claims have separate admission. One logical change per changeset (separate tables, indexes, FKs and checks). Never edit applied Sprint 1 files.
+3. PostgreSQL range exclusion/btree_gist versus guarded writes needs extension availability and owner review. Optimistic version alone cannot prevent temporal overlaps.
+4. Test fresh empty DB and upgrade from applied Sprint 1 baseline populated with synthetic accounts/stays/prices/history/audit; compare old identities and amounts. No fabricated readings/debt backfill. Discover existing future obligations explicitly before any import/reconciliation.
+5. Failed new changeset rolls back that change. Applied mistakes get later corrective changesets, no production down migration/data deletion. Concurrent startup cannot double-apply; Hibernate validates after both upgrade paths.
+6. Private evidence storage retains dependencies for issued invoices/unresolved disputes; orphan cleanup must not delete linked evidence. Storage/archive/disposal remains review-blocked.

@@ -1,0 +1,41 @@
+# S2-F15 backend validation guide
+
+**Future protocol, not working F15 endpoints today.** Use synthetic isolated data only. Existing commands below are real, new test class/method names are intentionally not invented as executed evidence.
+
+From root:
+
+```powershell
+python tools/traceability/traceability/trace.py validate --source-prefix backend/docs/ --strict
+```
+
+This validates canonical registered links, not the proposed F15 delta. Agent never runs trace.py lock. A reviewed shared-tool change requires its owner's checker self-tests, without gate weakening.
+
+After implementation is actually admitted, JDK 21 and Docker/Testcontainers PostgreSQL are required. In backend/:
+
+```powershell
+.\mvnw.cmd spotless:apply
+.\mvnw.cmd -B clean verify
+```
+
+Back at root, inspect actual JUnit XML from this build/SHA, then:
+
+```powershell
+python tools/traceability/traceability/trace.py evidence --source-prefix backend/docs/ --strict --reports backend/target/surefire-reports backend/target/failsafe-reports --out backend/target/traceability
+```
+
+CI additionally includes image-smoke reports, scans and OpenAPI lint under current backend-ci.yml. Unit PASS is not full verify. Missing Docker fails, never skips. Do not reuse old reports or claim another SHA's results.
+
+## Conditional acceptance protocol
+
+1. Empty DB and upgrade from populated Sprint 1 synthetic baseline: schema validates, old identities/history/amounts retained; failed new changeset leaves no partial change.
+2. Genuine D/housing producer commands create synthetic effective stays/prices. Absent producers mean BLOCKED/NOT RUN, not successful fake integration. Direct fixtures prove only local invariants.
+3. Real cookie/CSRF HTTP tests cover each Finance operation across buildings, unrelated roles/Admin-only, inactive/revoked account, missing CSRF, target scope and field privacy. Student-own invoice access is F16 with profile/ownership gates.
+4. Invalid-final-row whole-file rollback; exact/conflicting duplicate; baseline, cutoff, replacement/rollover evidence; temporal meter overlap. Exact input limits use accepted refinements, not assumed P02 approval.
+5. Leap/month length, initial historical price, midnight check-in/transfer, same-day departure, absence/no-show/zero nights, all-resident denominator, exact remainder ties; independent arithmetic reconciliation.
+6. Concurrent overlapping batches with latches, mid-batch injected failure, lost-response retry, stale source changes. Accepted Q2 semantics yield no partial new results and at most one original; no-charge history survives rerun/reopen.
+7. Source corrections, adjustment delta once/nonnegative adjusted charges; duplicate receipt across invoices, partial/excess and wrong-invoice correction. Failure rolls back both eligible balance changes and preserves identity/history.
+8. Receipt/debit versus D clearance under actual shared guard; incomplete source/final month, not-yet-due and other-invoice credit. D alone records departure/releases capacity/transitions clearance.
+9. Posted-as-of before/at/after correction; concurrent A CSV and scope loss. Detail/total/export same reference/snapshot, no final reconciled result on incomplete data; delivery retry leaves balance unchanged.
+10. Accounting-year-end retention boundary, unresolved/longer financial dependency extensions, authorized archive retrieval and evidence privacy.
+
+Later every implemented AC needs exact TRACE markers, method-level AC/BR tags, registry links and real CI JUnit evidence at its SHA. No frontend tests, merge/deploy or real data mutation in this guide.
