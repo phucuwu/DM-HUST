@@ -10,6 +10,8 @@
 
 ## Proposed verdict
 
+**P02 update, 2026-12-02**: Five user-selected proposals and a fresh counter-review of every finding are recorded in [clarification-handoff.md](clarification-handoff.md) and [spec.md, Clarifications](spec.md#clarifications). Selections cover rounding, whole-attempt issuance visibility, meter cutoffs/cardinality and D's minimal clearance payload. Required C/lead/D/A review is not claimed; all original findings remain open and no AC status is promoted. P01 results below are historical evidence, not the current questioning count.
+
 **GO** for draft specification, provenance checks, review and targeted clarification. **BLOCKED** for implementation/migrations until the affected ACs have accepted wording, named dependencies are resolved and the applicable gates pass. This proposal is not a canonical gate approval. It does not modify the constitution's existing gate record at `backend/docs/reviews/sprint1/04-design-gate.md`.
 
 BA approval recorded in the 0.2 BSPs on 2026-11-29 covers business process scope. It does not approve this F15 spec, new API/schema, rounding or contracts. Human review references remain absent. Current strict trace PASS covers registered structural links, not the unregistered F15 additions or semantic correctness.

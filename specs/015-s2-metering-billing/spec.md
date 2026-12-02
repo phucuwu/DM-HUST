@@ -16,6 +16,32 @@
 
 BA approval recorded on 2026-11-29 in version 0.2 BSPs is business-process provenance. It does not approve these newly derived US/AC, API contracts, schema or module choices. Every draft needs human specification review; blocked criteria additionally need their named blocker resolved. No ready/implemented/PASS status or approval reference is fabricated.
 
+## Clarifications
+
+### Session 2026-12-02
+
+Decision provenance: the current human user selected the proposals recorded below on 2026-12-02 (Asia/Saigon). No name or lead/BA role has been asserted. Answers are preserved verbatim; selecting a proposal for lead review is not implementation-spec or lead approval. Affected ACs retain their existing draft/blocked statuses.
+
+- Q: Bạn chọn phương án làm tròn tiền nào để đưa vào đề xuất trình lead? → A: A — Đề xuất tiền cuối cùng là số nguyên VND; 0,5 đồng làm tròn lên. Tiền phòng: làm tròn tổng, lấy phần nguyên từng đoạn rồi chia đồng dư theo phần lẻ giảm dần, bằng nhau ưu tiên đoạn sớm hơn. Điện/nước: làm tròn tổng tiền phòng, chia theo số đêm, phân đồng dư theo phần lẻ giảm dần; bằng nhau ưu tiên UUID student.account_id tăng dần. Test: chia 100.000 cho ba người bằng số đêm, nhiều đoạn thuê, đổi mã sinh viên vẫn cho cùng kết quả. C + lead cần review.
+
+- Q: Nếu đang phát hành một đợt hóa đơn mà có lỗi kỹ thuật, bạn muốn những hóa đơn mới trong đợt đó xuất hiện theo cách nào? → A: A — Cả đợt cùng hoàn tất hoặc không có kết quả mới nào được ghi nhận: lỗi giữa chừng thì rollback hóa đơn mới, kết quả không phát sinh phí và bản ghi sự kiện của đợt. Giữ nguyên kết quả đã có từ trước; chạy lại an toàn. Gửi thông báo thực tế có thể retry sau khi đợt đã commit. Nguồn: BIL §2.3, NOT §2.2. Test: lỗi ở sinh viên thứ hai không để lại hóa đơn mới của người thứ nhất; mất response rồi chạy lại không trùng. C + lead cần review.
+
+- Q: Bạn muốn đề xuất chốt chỉ số điện/nước ở thời điểm nào để xác định đủ dữ liệu cho tháng tính tiền? → A: A — Đề xuất mốc mở là 00:00 ngày đầu tháng, mốc đóng là 00:00 ngày đầu tháng sau, theo giờ Việt Nam. Phải có bằng chứng chỉ số bao phủ đúng các mốc, kể cả các đoạn thay công tơ. Ghi nhận dữ liệu muộn vẫn giữ giờ quan sát thật; thiếu mốc thì chặn phần tính tiền liên quan, không tự nội suy hay coi là 0. Test: chốt đúng mốc, lệch mốc một phút, thiếu chỉ số mở và thay công tơ giữa kỳ. C + lead cần review.
+
+- Q: Với mỗi phòng, bạn muốn đề xuất cho phép bao nhiêu công tơ cùng hoạt động cho cùng một loại tiện ích tại một thời điểm? → A: A — Tối đa một công tơ điện và một công tơ nước đang có hiệu lực cho mỗi phòng tại một thời điểm. Khi thay công tơ, các khoảng hiệu lực nối tiếp, không chồng lấn; vẫn cộng đủ các đoạn có bằng chứng trong tháng. Nguồn: BIL §2.1 về công tơ theo phòng và thay công tơ; giới hạn một công tơ mỗi loại là đề xuất bổ sung. Test: từ chối hai công tơ điện chồng thời gian; thay tại đúng ranh giới không trùng hoặc mất tiêu thụ. C + lead cần review.
+
+- Q: Bạn muốn đề xuất D được nhận những thông tin tài chính nào để xét clearance khi sinh viên rời ký túc xá? → A: A — Đề xuất chỉ trả định danh sinh viên/lượt ở, tổng nợ dương được phép xem, trạng thái dữ liệu đầy đủ, trạng thái phí cuối kỳ hoàn tất, lý do đang chặn, thời điểm và revision của kết quả. Không trả danh sách hóa đơn, số tài khoản ngân hàng, ảnh/chứng từ hay khoản thu chi tiết. Nguồn lỗi/thiếu dữ liệu phải biểu thị chưa đầy đủ, không thay bằng nợ 0. Test: nợ chưa đến hạn vẫn chặn, credit hóa đơn khác không bù nợ, Finance thay đổi thì D phải kiểm tra lại; Accommodation Staff không xem chi tiết tài chính ngoài scope. C + D + lead cần review.
+
+Q1 applies to F15-P00-03 and AC-S2-F15-005-02 (with dependent amount scenarios). Status: user-selected proposal, pending C/lead review; reading/tariff numeric scale and limits remain unresolved. The exact byte/text ordering of UUIDs and fallback ordering for indistinguishable rent-segment ties require deterministic contract wording before approval.
+
+Q2 applies to F15-P00-04 and AC-S2-F15-006-02/03/04/05/06. Status: user-selected all-or-nothing visibility/recovery proposal, pending C/lead and A/D consumer review. A failed attempt rolls back newly created invoices, no-charge results and source outcome records together; committed pre-existing outputs are preserved. Actual delivery occurs after commit and is retriable without changing the posted result. Resource limits, lock/revalidation and transaction mechanism remain design work.
+
+Q3 applies to F15-P00-08 and AC-S2-F15-002-05/06, with dependent readiness AC-S2-F15-005-03. Status: user-selected calendar-month cutoff proposal, pending C/lead review. Opening and closing coverage references are local midnight starting the month and the next month; delayed recording never changes the actual observation instant. Off-cutoff observations alone are insufficient; no silent interpolation, time relabeling or zero consumption. Evidence and exception-resolution format remain contract refinements.
+
+Q4 applies to F15-P00-08 and AC-S2-F15-002-01/06. Status: user-selected additional room/utility cardinality constraint, pending C/lead review. At a reference, each room has at most one active electricity assignment and one active water assignment; each meter still serves at most one room. Sequential replacements may create multiple supported segments during a month. This reverse cardinality was not already approved by BIL-Q01; do not silently add a production uniqueness constraint before review.
+
+Q5 applies to F15-P00-05/06/07 and AC-S2-F15-001-04, AC-S2-F15-009-01/02/03. Status: user-selected minimal clearance payload, pending C+D+lead review. Limit D's finance result to authorized student/stay identity, aggregate positive debt, source completeness, final-charge completeness, blocking reasons, reference and revision. Do not expose invoice-level or banking/evidence details. Missing-source known amounts are not a complete total and cannot prove debt-free readiness. Exact field names, reason codes, access checks and freshness/transaction protocol remain draft contract details in the handoff.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### Source inventory and authority
@@ -1046,13 +1072,21 @@ Sources: `backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billin
 
 All requirements are draft/blocked as their ACs specify, never automatically ready because a process is approved.
 
+Selected refinement for FR-006 (Q2, pending owner review): a selected issuance attempt exposes no partial newly created financial results. Either all new invoice/no-charge results and their originating outcome records commit, or none do. Existing committed results are retained on retry. Notification delivery failures after commit do not roll back the financial result. This narrows the proposed observable recovery behavior; it does not approve schema or implementation details and does not unblock the existing ACs.
+
+Selected refinement for FR-002 (Q3, pending C/lead review): utility coverage is from 00:00 on the month's first Vietnam business date to 00:00 on the following month's first date. Required endpoint evidence and valid replacement/rollover segments must cover those boundaries. A reading recorded later preserves its actual observed time; an unsupported boundary blocks affected charge readiness and therefore the selected batch containing it. No approximation/interpolation is authorized.
+
+Selected refinement for FR-002 (Q4, pending C/lead review): no overlapping effective meter assignments for the same room and utility. A replacement boundary ends the old assignment and starts the next without simultaneous assignment; both evidenced consumption segments remain in the monthly basis. This is a proposed temporal constraint, not a schema change or proof that legacy data already satisfies it.
+
+Selected refinement for FR-009 and FR-001 (Q5, pending C+D+lead review): D receives only authorized student/stay identity, aggregate positive posted outstanding, completeness of sources and final charges, blocking reasons, reference and revision. It receives no invoice list, receiving-bank details, receipt copies or individual payment history. A source failure marks the result incomplete instead of creating a zero-debt success. D must re-evaluate finance after financial changes; C never performs D's clearance transitions. See the candidate field/scope contract in [P02 handoff](clarification-handoff.md).
+
 ### Financial and temporal interpretation
 
 For each issued invoice at reference R: adjusted charges = original charges + posted debit adjustments - posted credit adjustments, with adjusted charges >= 0. Net confirmed receipts include authorized reversals. Balance = adjusted charges - net confirmed receipts; outstanding = max(balance, 0), credit = max(-balance, 0). Sum positive outstanding per invoice before aggregating by student. These are observable interpretations of BIL section 2.4, not a decision to store mutable balances or settlement states.
 
 Use Vietnam business dates and actual month lengths. A billable night inspects the state immediately before the midnight ending a day; occupancy at that exact midnight is a distinct reference. Financial as-of includes events posted at or before R, separately from their service periods. Do not reconstruct financial history only from service-month filtering or current assignment status.
 
-Whole-VND half-up, largest remainder and tie-break rules in BIL section 5.2 remain proposals. No precise fractional outcome is normative until F15-P00-03 is resolved. No meter/file scale, maximum, anomaly threshold, tolerance, throughput or latency target is invented.
+Whole-VND half-up, largest remainder and tie-break rules in BIL section 5.2 remain proposals. In clarification Q1 the user selected this proposal for lead review: sum exact student rent then round half-up to whole VND, floor each segment and allocate remaining dong by descending remainder (ties: earlier segment); round each room utility charge half-up, floor resident shares and allocate remaining dong by descending remainder (ties: ascending stable student.account_id UUID, not mutable Student ID). This is a selected proposal, not an approved money/storage contract. No precise fractional outcome is normative until F15-P00-03 is resolved. No meter/file scale, maximum, anomaly threshold, tolerance, throughput or latency target is invented.
 
 Sources: `backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md` — `### 1.4 Definitions`, `### 2.4 Adjust issued charges and calculate debt`, `### 5.2 Deferred case and technical refinement`.
 
@@ -1068,7 +1102,7 @@ These are conceptual relationships, not approved table names/schema or a decisio
 
 | Concept | Business identity and relationship |
 | --- | --- |
-| Room utility meter assignment | A billed meter serves one room at a time, preserving utility/unit and assignment/replacement history. Further room-to-meter cardinality requires refinement. |
+| Room utility meter assignment | A billed meter serves one room at a time, preserving utility/unit and assignment/replacement history. Q4 selects a proposed reverse limit of one active meter per room/utility, pending C/lead review. Sequential replacement segments remain distinct. |
 | Reading / accepted import | Meter plus observed instant identifies duplicate/conflict checks. Whole-file acceptance retains source/actor, observation and acceptance times. |
 | Utility tariff | Effective history, one applicable price per utility/meter assignment in the billed month. |
 | Residency / effective housing facts | D/housing-owned historical inputs with existing stable room/student identity. C must not clone their lifecycle. |
@@ -1107,7 +1141,7 @@ Every handoff needs exact producer/consumer revision, inputs/outputs, permission
 | AC-S1-F01-002-01..05; AC-S1-F01-003-06/07 | Preserve module boundaries and only-agreed OpenAPI behavior. Coordinate shared backend route-inventory test changes with real implementation, without exclusions. |
 | Specs 006..011 and frontend registry records | Preserve all wording, IDs, statuses and links. UI rendering/interactions belong to frontend owners outside C delivery. |
 
-Evidence: `specs/004-housing/spec.md` — `### US-S1-F04-009`; `specs/005-occupancy-read-access/spec.md` — `### US-S1-F05-001`, `### US-S1-F05-002`; `specs/002-identity-session/spec.md` — `### US-S1-F02-005`, `### US-S1-F02-013`; `specs/003-student-accounts/spec.md` — `US-S1-F03-003`; `backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md` — `## Reconciliation required before implementation`.
+Evidence: `specs/004-housing/spec.md` — `### US-S1-F04-009`; `specs/005-occupancy-read-access/spec.md` — `### US-S1-F05-001`, `### US-S1-F05-002`; `specs/002-identity-session/spec.md` — `### US-S1-F02-005`, `### US-S1-F02-013`; `specs/003-student-accounts/spec.md` — `### US-S1-F03-005`; `backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md` — `## Reconciliation required before implementation`.
 
 No supersession is performed. Any later incompatible change needs exact old/new AC impact and authorized decision before editing historical wording/status. Historical Room protections for previously generated future bills remain applicable although new advance issuance is outside F15 scope.
 
@@ -1147,4 +1181,4 @@ These are acceptance targets, not measured achievements. No unsourced performanc
 
 See [review findings and proposed design gate](review-findings.md), [proposed registry delta](registry.proposed-delta.json), and [quality checklist](checklists/requirements.md). G3 structural baseline passed at P00, but F15 is not registered/locked. F15 G2/G4/G5/G6/G9 approvals/evidence are absent. F15-P00-11 additionally blocks registration: unchanged checker regexes reject assigned S2 US/AC/original BR formats (63 format errors, zero other in-memory validation errors); keep assigned IDs and coordinate a reviewed tooling change with lead. Backend build/test evidence is NOT RUN for this draft.
 
-Next is human review, followed by targeted clarification. Do not generate Java/migrations or plan blocked choices as accepted. Do not invent approval references, update source-lock, supersede historical requirements, commit/push/merge/deploy, or implement frontend work as part of this artifact.
+P02 recorded five user-selected proposals on 2026-12-02; see [P02 review and lead handoff](clarification-handoff.md). Next is owner review of the selected proposals and unresolved contracts. Only accepted slices may enter planning; dependent implementation remains blocked. Do not generate Java/migrations or plan blocked choices as accepted. Do not invent approval references, update source-lock, supersede historical requirements, push/merge/deploy, or implement frontend work as part of this artifact. Documentation commits on the feature branch follow the user's explicit per-step commit instruction.

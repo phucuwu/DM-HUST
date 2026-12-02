@@ -2086,5 +2086,71 @@
   "global_registration_blockers": [
     "F15-P00-09",
     "F15-P00-11"
+  ],
+  "clarifications": [
+    {
+      "question": "Q1: Bạn chọn phương án làm tròn tiền nào để đưa vào đề xuất trình lead?",
+      "answer_verbatim": "A — Đề xuất tiền cuối cùng là số nguyên VND; 0,5 đồng làm tròn lên. Tiền phòng: làm tròn tổng, lấy phần nguyên từng đoạn rồi chia đồng dư theo phần lẻ giảm dần, bằng nhau ưu tiên đoạn sớm hơn. Điện/nước: làm tròn tổng tiền phòng, chia theo số đêm, phân đồng dư theo phần lẻ giảm dần; bằng nhau ưu tiên UUID student.account_id tăng dần. Test: chia 100.000 cho ba người bằng số đêm, nhiều đoạn thuê, đổi mã sinh viên vẫn cho cùng kết quả. C + lead cần review.",
+      "recorded_date": "2026-12-02",
+      "actor": "Current human user; no lead/BA role asserted",
+      "disposition": "user-selected proposal; C/lead review pending",
+      "spec_path": "specs/015-s2-metering-billing/spec.md",
+      "spec_locator": "### Session 2026-12-02",
+      "affected_findings": [
+        "F15-P00-03"
+      ],
+      "affected_ac_ids": [
+        "AC-S2-F15-005-02"
+      ],
+      "approval_claimed": false
+    },
+    {
+      "question": "Q2: Nếu đang phát hành một đợt hóa đơn mà có lỗi kỹ thuật, bạn muốn những hóa đơn mới trong đợt đó xuất hiện theo cách nào?",
+      "answer_verbatim": "A — Cả đợt cùng hoàn tất hoặc không có kết quả mới nào được ghi nhận: lỗi giữa chừng thì rollback hóa đơn mới, kết quả không phát sinh phí và bản ghi sự kiện của đợt. Giữ nguyên kết quả đã có từ trước; chạy lại an toàn. Gửi thông báo thực tế có thể retry sau khi đợt đã commit. Nguồn: BIL §2.3, NOT §2.2. Test: lỗi ở sinh viên thứ hai không để lại hóa đơn mới của người thứ nhất; mất response rồi chạy lại không trùng. C + lead cần review.",
+      "recorded_date": "2026-12-02",
+      "actor": "Current human user; no lead/BA role asserted",
+      "disposition": "user-selected all-or-nothing issuance proposal; C/lead and A/D consumer review pending",
+      "spec_path": "specs/015-s2-metering-billing/spec.md",
+      "spec_locator": "### Session 2026-12-02",
+      "affected_findings": ["F15-P00-04"],
+      "affected_ac_ids": ["AC-S2-F15-006-02", "AC-S2-F15-006-03", "AC-S2-F15-006-04", "AC-S2-F15-006-05", "AC-S2-F15-006-06"],
+      "approval_claimed": false
+    },
+    {
+      "question": "Q3: Bạn muốn đề xuất chốt chỉ số điện/nước ở thời điểm nào để xác định đủ dữ liệu cho tháng tính tiền?",
+      "answer_verbatim": "A — Đề xuất mốc mở là 00:00 ngày đầu tháng, mốc đóng là 00:00 ngày đầu tháng sau, theo giờ Việt Nam. Phải có bằng chứng chỉ số bao phủ đúng các mốc, kể cả các đoạn thay công tơ. Ghi nhận dữ liệu muộn vẫn giữ giờ quan sát thật; thiếu mốc thì chặn phần tính tiền liên quan, không tự nội suy hay coi là 0. Test: chốt đúng mốc, lệch mốc một phút, thiếu chỉ số mở và thay công tơ giữa kỳ. C + lead cần review.",
+      "recorded_date": "2026-12-02",
+      "actor": "Current human user; no lead/BA role asserted",
+      "disposition": "user-selected calendar-month meter cutoff proposal; C/lead review pending",
+      "spec_path": "specs/015-s2-metering-billing/spec.md",
+      "spec_locator": "### Session 2026-12-02",
+      "affected_findings": ["F15-P00-08"],
+      "affected_ac_ids": ["AC-S2-F15-002-05", "AC-S2-F15-002-06", "AC-S2-F15-005-03"],
+      "approval_claimed": false
+    },
+    {
+      "question": "Q4: Với mỗi phòng, bạn muốn đề xuất cho phép bao nhiêu công tơ cùng hoạt động cho cùng một loại tiện ích tại một thời điểm?",
+      "answer_verbatim": "A — Tối đa một công tơ điện và một công tơ nước đang có hiệu lực cho mỗi phòng tại một thời điểm. Khi thay công tơ, các khoảng hiệu lực nối tiếp, không chồng lấn; vẫn cộng đủ các đoạn có bằng chứng trong tháng. Nguồn: BIL §2.1 về công tơ theo phòng và thay công tơ; giới hạn một công tơ mỗi loại là đề xuất bổ sung. Test: từ chối hai công tơ điện chồng thời gian; thay tại đúng ranh giới không trùng hoặc mất tiêu thụ. C + lead cần review.",
+      "recorded_date": "2026-12-02",
+      "actor": "Current human user; no lead/BA role asserted",
+      "disposition": "user-selected reverse meter cardinality proposal; C/lead review pending",
+      "spec_path": "specs/015-s2-metering-billing/spec.md",
+      "spec_locator": "### Session 2026-12-02",
+      "affected_findings": ["F15-P00-08"],
+      "affected_ac_ids": ["AC-S2-F15-002-01", "AC-S2-F15-002-06"],
+      "approval_claimed": false
+    },
+    {
+      "question": "Q5: Bạn muốn đề xuất D được nhận những thông tin tài chính nào để xét clearance khi sinh viên rời ký túc xá?",
+      "answer_verbatim": "A — Đề xuất chỉ trả định danh sinh viên/lượt ở, tổng nợ dương được phép xem, trạng thái dữ liệu đầy đủ, trạng thái phí cuối kỳ hoàn tất, lý do đang chặn, thời điểm và revision của kết quả. Không trả danh sách hóa đơn, số tài khoản ngân hàng, ảnh/chứng từ hay khoản thu chi tiết. Nguồn lỗi/thiếu dữ liệu phải biểu thị chưa đầy đủ, không thay bằng nợ 0. Test: nợ chưa đến hạn vẫn chặn, credit hóa đơn khác không bù nợ, Finance thay đổi thì D phải kiểm tra lại; Accommodation Staff không xem chi tiết tài chính ngoài scope. C + D + lead cần review.",
+      "recorded_date": "2026-12-02",
+      "actor": "Current human user; no lead/BA role asserted",
+      "disposition": "user-selected minimal clearance payload proposal; C/D/lead review pending",
+      "spec_path": "specs/015-s2-metering-billing/spec.md",
+      "spec_locator": "### Session 2026-12-02",
+      "affected_findings": ["F15-P00-05", "F15-P00-06", "F15-P00-07"],
+      "affected_ac_ids": ["AC-S2-F15-001-04", "AC-S2-F15-009-01", "AC-S2-F15-009-02", "AC-S2-F15-009-03"],
+      "approval_claimed": false
+    }
   ]
 }
