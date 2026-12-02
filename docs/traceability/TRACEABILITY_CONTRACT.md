@@ -12,8 +12,11 @@ This contract supplements (does not replace) the v2 adversarial diagram/design g
 `source_documents` array for reviewed business sources whose implementation stories/ACs have
 not yet been derived. Each entry has a unique `id`, nonempty `source_refs` with real path and
 literal locator, and status `approved`, `scope_confirmed` or `historical`. The first two require
-an `approval_ref` to an existing recorded human decision. The checker validates these references
-and includes their paths in the source lock. These entries establish source inventory and drift
+an `approval_ref` in the form `path.md#heading-anchor` to an existing recorded human decision.
+The path is relative to the repository root, and the anchor is the slug of a plain Markdown
+`#` heading (lowercase, punctuation removed except hyphens and underscores, spaces replaced
+with hyphens). The checker verifies that the file and heading exist. The source lock tracks
+the paths in `source_refs`. These entries establish source inventory and drift
 detection, not requirement/test coverage. No BR, US, AC or implementation approval is invented
 to make an approved source lockable. See `backend/docs/reviews/sprint2/00-source-reconciliation.md`.
 

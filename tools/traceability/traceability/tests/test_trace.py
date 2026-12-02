@@ -149,6 +149,31 @@ class RoomServiceTest {
         self.assertTrue(any("file missing" in e
                             for e in trace.validate(self.root, self.registry, strict=True)))
 
+    def test_source_approval_must_resolve_to_a_markdown_heading(self):
+        self._add_sprint2_source()
+        self.write("docs/Sprint 2 decisions.md",
+                   "## 6. Revision history ##\n"
+                   "The phrase missing-decision is ordinary text.\n"
+                   "```md\n## Example approval\n```\n")
+        doc = self.registry["source_documents"][0]
+        for status in ("approved", "scope_confirmed"):
+            doc["status"] = status
+            for reference, expected in (
+                (True, "expected a recorded human decision reference"),
+                ({"path": "docs/Sprint2.md"}, "expected a recorded human decision reference"),
+                ("docs/Sprint2.md", "expected a recorded human decision reference"),
+                ("docs/does-not-exist.md#nonexistent-decision", "file missing"),
+                ("docs/Sprint 2 decisions.md#missing-decision", "heading anchor"),
+                ("docs/Sprint 2 decisions.md#example-approval", "heading anchor"),
+            ):
+                with self.subTest(status=status, reference=reference):
+                    doc["approval_ref"] = reference
+                    errors = trace.validate(self.root, self.registry, strict=True)
+                    self.assertTrue(any(e.startswith("SRC-S2-ACC: approval_ref:") and expected in e
+                                        for e in errors), errors)
+            doc["approval_ref"] = "docs/Sprint 2 decisions.md#6-revision-history"
+            self.assertEqual(trace.validate(self.root, self.registry, strict=True), [])
+
     def test_source_document_rejects_invalid_collection_duplicate_id_and_status(self):
         self.registry["source_documents"] = {}
         self.assertIn("source_documents must be an array",

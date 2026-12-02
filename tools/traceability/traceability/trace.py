@@ -95,6 +95,37 @@ def check_source_refs(root: Path, owner: str, refs: object, problems: list[str])
                 print(f"UNVERIFIED_VISUAL {owner}: {path} locator={locator!r}")
 
 
+def check_source_approval(root: Path, owner: str, reference: object, problems: list[str]) -> None:
+    label = f"{owner}: approval_ref"
+    path, separator, anchor = reference.partition("#") if isinstance(reference, str) else ("", "", "")
+    if (not separator or not path.strip() or Path(path).is_absolute()
+            or Path(path).suffix.lower() != ".md" or not re.fullmatch(r"[\w-]+", anchor)):
+        problems.append(f"{label}: expected a recorded human decision reference as path.md#heading-anchor")
+        return
+    file = path_check(root, path, problems, label)
+    if file is None or not file.is_file():
+        return
+    fence = ""
+    for line in file.read_text(encoding="utf-8", errors="replace").splitlines():
+        marker = re.match(r"^ {0,3}(`{3,}|~{3,})(.*)$", line)
+        if marker:
+            run, rest = marker.groups()
+            if not fence:
+                fence = run
+            elif run.startswith(fence) and not rest.strip():
+                fence = ""
+            continue
+        if fence:
+            continue
+        heading = re.match(r"^ {0,3}#{1,6}[ \t]+(.+)$", line)
+        if heading:
+            title = re.sub(r"[ \t]+#+[ \t]*$", "", heading[1]).strip().lower()
+            slug = re.sub(r"[^\w -]", "", title).replace(" ", "-")
+            if slug == anchor:
+                return
+    problems.append(f"{label}: heading anchor {anchor!r} not found in {path}")
+
+
 def method_annotation_tags(text: str, method: str) -> tuple[set[str], bool] | None:
     method = re.escape(method)
     # Deliberately support simple, named JUnit 5 test methods; complex annotations
@@ -129,8 +160,8 @@ def validate(root: Path, reg: dict, strict: bool) -> list[str]:
             check_source_refs(root, sid, item.get("source_refs"), errors)
             if item.get("status") not in {"approved", "scope_confirmed", "historical"}:
                 errors.append(f"{sid}: source status must be approved/scope_confirmed/historical")
-            if item.get("status") in {"approved", "scope_confirmed"} and not item.get("approval_ref"):
-                errors.append(f"{sid}: source status requires a recorded human decision reference")
+            if item.get("status") in {"approved", "scope_confirmed"}:
+                check_source_approval(root, sid, item.get("approval_ref"), errors)
     br = unique_index(reg["business_rules"], "BR", errors)
     us = unique_index(reg["stories"], "US", errors)
     ac = unique_index(reg["acceptance_criteria"], "AC", errors)
