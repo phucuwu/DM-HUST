@@ -1,0 +1,1869 @@
+{
+  "proposal": {
+    "feature": "S2-F05",
+    "status": "PROPOSED, NOT APPLIED to docs/traceability/registry.json",
+    "why_not_applied": [
+      "OPEN-12 / DR-16: trace.py accepts only US-S1-/AC-S1-/TC-S1- IDs; applying this delta fails validation until the lead changes the ID patterns.",
+      "DR-17: the new source paths below change the locked source set; strict validation fails until an authorized human reviews them and runs trace.py lock.",
+      "No AC is approved; every approval_ref is null."
+    ],
+    "new_source_paths_requiring_human_review_and_lock": [
+      "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+      "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+      "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+      "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+      "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+      "backend/docs/ba/Business Process Specification/Sprint_2_Business_Process_Specifications.md",
+      "backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md"
+    ],
+    "business_rules": "No new BR entries. Reused BRs are already registered; BR-RM-05 and BR-RM-56 have status draft (DR-18).",
+    "sprint1_links_proposed": [
+      {
+        "ac_id": "AC-S1-F04-009-03",
+        "status_kept": "deferred",
+        "realized_by": [
+          "AC-S2-F05-001-06",
+          "AC-S2-F05-001-07",
+          "AC-S2-F05-001-09",
+          "AC-S2-F05-002-01",
+          "AC-S2-F05-006-01"
+        ],
+        "decision": "OPEN-09"
+      },
+      {
+        "ac_id": "AC-S1-F05-003-01",
+        "status_kept": "deferred",
+        "realized_by": [
+          "US-S2-F05-001",
+          "US-S2-F05-002",
+          "US-S2-F05-003",
+          "US-S2-F05-006"
+        ],
+        "decision": "OPEN-09"
+      },
+      {
+        "ac_id": "AC-S1-F05-003-02",
+        "status_kept": "deferred",
+        "realized_by": [
+          "AC-S2-F05-001-08",
+          "AC-S2-F05-003-05"
+        ],
+        "decision": "OPEN-09"
+      },
+      {
+        "ac_id": "AC-S1-F05-003-03",
+        "status_kept": "deferred",
+        "realized_by": [
+          "AC-S2-F05-001-08",
+          "AC-S2-F05-003-05"
+        ],
+        "decision": "OPEN-09"
+      },
+      {
+        "ac_id": "AC-S1-F05-002-04",
+        "status_kept": "deferred",
+        "realized_by": [
+          "AC-S2-F05-008-03"
+        ],
+        "decision": "OPEN-09"
+      },
+      {
+        "ac_id": "AC-S1-F03-006-01",
+        "status_kept": "implemented",
+        "impact": "Its 'covering today' wording follows ERD v1 §8; AC-S2-F05-008-03 changes the home room state once OPEN-11 is approved.",
+        "decision": "OPEN-11"
+      }
+    ]
+  },
+  "features": [
+    {
+      "id": "S2-F05",
+      "title": "Room allocation and residency lifecycle (backend)",
+      "wbs": [
+        "2.05"
+      ],
+      "spec_path": "specs/012-allocation-residency/spec.md"
+    }
+  ],
+  "stories": [
+    {
+      "id": "US-S2-F05-001",
+      "feature": "S2-F05",
+      "title": "Allocate a room to the next eligible ranked applicant",
+      "persona": "Accommodation Staff",
+      "wbs": [
+        "2.05"
+      ],
+      "spec_path": "specs/012-allocation-residency/spec.md",
+      "status": "draft",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 Match a ranked applicant to a room"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Confirm immediate allocation"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.1 Immediate room allocation"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| RES-Q04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| RES-Q05 |"
+        },
+        {
+          "path": "backend/docs/ba/HUST_Dormitory_Management_Project_Charter_v0.4.md",
+          "locator": "#### 6.3.2 Application review and room allocation"
+        },
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.05,"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| Allocate a room to a student |"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F05-002",
+      "feature": "S2-F05",
+      "title": "Record a student's check-in",
+      "persona": "Accommodation Staff",
+      "wbs": [
+        "2.05"
+      ],
+      "spec_path": "specs/012-allocation-residency/spec.md",
+      "status": "draft",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Record check-in or a transfer"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Check-in**"
+        },
+        {
+          "path": "backend/docs/ba/HUST_Dormitory_Management_Project_Charter_v0.4.md",
+          "locator": "#### 6.3.3 Student check-in and checkout"
+        },
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.05,"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| Record student check-in |"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F05-003",
+      "feature": "S2-F05",
+      "title": "Transfer a resident between rooms atomically",
+      "persona": "Accommodation Staff",
+      "wbs": [
+        "2.05"
+      ],
+      "spec_path": "specs/012-allocation-residency/spec.md",
+      "status": "draft",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Record check-in or a transfer"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Transfer**"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| RES-Q02 |"
+        },
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.05,"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F05-004",
+      "feature": "S2-F05",
+      "title": "Request, withdraw and decide a pre-arrival cancellation",
+      "persona": "Student; Accommodation Staff",
+      "wbs": [
+        "2.05"
+      ],
+      "spec_path": "specs/012-allocation-residency/spec.md",
+      "status": "draft",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Cancel before check-in or record checkout"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Student cancellation before check-in**"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.2 Student request to cancel before arrival"
+        },
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.05,"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F05-005",
+      "feature": "S2-F05",
+      "title": "Handle no-shows and staff cancellations",
+      "persona": "Accommodation Staff",
+      "wbs": [
+        "2.05"
+      ],
+      "spec_path": "specs/012-allocation-residency/spec.md",
+      "status": "draft",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Staff-initiated cancellation or no-show**"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| RES-Q01 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.4 Assignment states and dates"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F05-006",
+      "feature": "S2-F05",
+      "title": "Record checkout and keep financial clearance separate",
+      "persona": "Accommodation Staff",
+      "wbs": [
+        "2.05"
+      ],
+      "spec_path": "specs/012-allocation-residency/spec.md",
+      "status": "draft",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Checkout and financial clearance**"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| RES-Q03 |"
+        },
+        {
+          "path": "backend/docs/ba/HUST_Dormitory_Management_Project_Charter_v0.4.md",
+          "locator": "#### 6.3.3 Student check-in and checkout"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| Record student checkout |"
+        },
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.05,"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F05-007",
+      "feature": "S2-F05",
+      "title": "Correct residency events with a preserved history",
+      "persona": "Accommodation Staff",
+      "wbs": [
+        "2.05"
+      ],
+      "spec_path": "specs/012-allocation-residency/spec.md",
+      "status": "draft",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Record check-in or a transfer"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| RES-Q02 |"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F05-008",
+      "feature": "S2-F05",
+      "title": "Let a student read their own assignments",
+      "persona": "Student",
+      "wbs": [
+        "2.05"
+      ],
+      "spec_path": "specs/012-allocation-residency/spec.md",
+      "status": "draft",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.2 Actors and access"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| A future allocation is viewed before its start. |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F05-009",
+      "feature": "S2-F05",
+      "title": "Authorize, scope, audit and hand off every operation",
+      "persona": "Accommodation Staff; Student; other staff roles",
+      "wbs": [
+        "2.05"
+      ],
+      "spec_path": "specs/012-allocation-residency/spec.md",
+      "status": "draft",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| Allocate a room to a student |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md",
+          "locator": "## Building-assignment authority and record scope"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Review the trail of sensitive changes"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-49 |"
+        }
+      ]
+    }
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC-S2-F05-001-01",
+      "story_id": "US-S2-F05-001",
+      "kind": "functional",
+      "given_when_then": "Given an in-scope Accommodation Staff member, an intake whose allocation closing instant has not passed, the latest approved and unallocated application of a STUDYING student, and a room that satisfies AC-S2-F05-001-06 and 001-07 for the requested stay, when staff confirms the allocation, then in one transaction exactly one Allocated assignment is created for the requested stay. It reserves one capacity unit and references the application, room and stay dates. The application is locked against student edits and leaves the unallocated queue, and one outcome record and one audit entry are written. There is no offer, acceptance step or expiry.",
+      "status": "blocked",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-40"
+      ],
+      "approval_ref": null,
+      "design_findings": [
+        "DR-07",
+        "DR-08"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Confirm immediate allocation"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.1 Immediate room allocation"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| RES-Q04 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Q-06 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-40 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Rank and maintain the allocation queue"
+        },
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.05,"
+        }
+      ],
+      "blocked_by": [
+        "OPEN-01",
+        "DR-07",
+        "DR-08"
+      ]
+    },
+    {
+      "id": "AC-S2-F05-001-02",
+      "story_id": "US-S2-F05-001",
+      "kind": "functional",
+      "given_when_then": "Given candidates A then B in queue order and a room for which A does not qualify, when staff allocates that room to B with a recorded reason for skipping A, then the allocation succeeds and A keeps their queue position. Without a recorded skip reason, or when A qualifies for that room, the allocation to B is refused and nothing changes. A candidate with no suitable room stays queued until the allocation closing instant.",
+      "status": "blocked",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 Match a ranked applicant to a room"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| RES-Q05 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Rank and maintain the allocation queue"
+        }
+      ],
+      "blocked_by": [
+        "OPEN-01"
+      ]
+    },
+    {
+      "id": "AC-S2-F05-001-03",
+      "story_id": "US-S2-F05-001",
+      "kind": "functional",
+      "given_when_then": "Given the highest-ranked qualifying candidate, who prefers another room or has no recorded gender, when staff allocates a suitable in-scope room, then the allocation is accepted. Neither the preference nor missing gender data blocks it.",
+      "status": "blocked",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 Match a ranked applicant to a room"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| RES-Q05 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| The highest-ranked eligible candidate prefers a different room or has no recorded gender. |"
+        }
+      ],
+      "blocked_by": [
+        "OPEN-01"
+      ]
+    },
+    {
+      "id": "AC-S2-F05-001-04",
+      "story_id": "US-S2-F05-001",
+      "kind": "temporal",
+      "given_when_then": "Given an intake whose allocation closing instant is T, when staff confirms an otherwise valid allocation one second before T, then it can succeed. At T or later it is refused and nothing changes. Assignments created before T keep their own check-in intervals after T. T is compared as an instant against the server clock.",
+      "status": "blocked",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 Match a ranked applicant to a room"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| RES-Q05 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| Allocation confirmation reaches the published cutoff exactly. |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.4 Definitions and dates"
+        }
+      ],
+      "blocked_by": [
+        "OPEN-01"
+      ]
+    },
+    {
+      "id": "AC-S2-F05-001-05",
+      "story_id": "US-S2-F05-001",
+      "kind": "negative",
+      "given_when_then": "Given a candidate whose enrollment status is not STUDYING, or whose application has since been edited back to review, withdrawn or allocated, when staff confirms an allocation, then it is refused, no assignment or queue change is made and the application is preserved for the 2.04 rules. Two confirmations of the same application never produce two assignments.",
+      "status": "blocked",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [
+        "DR-11"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Confirm immediate allocation"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| A candidate stops STUDYING before staff allocates. |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Rank and maintain the allocation queue"
+        }
+      ],
+      "blocked_by": [
+        "OPEN-01",
+        "OPEN-13"
+      ]
+    },
+    {
+      "id": "AC-S2-F05-001-06",
+      "story_id": "US-S2-F05-001",
+      "kind": "negative",
+      "given_when_then": "Given a room that is UnderMaintenance or Inactive, or an Available room whose currently effective type is Inactive, when staff confirms a new allocation into it, then it is refused and nothing is recorded. An Available room with an Active effective type stays eligible even when other periods are fully reserved.",
+      "status": "blocked",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-05",
+        "BR-RM-52"
+      ],
+      "approval_ref": null,
+      "design_findings": [
+        "DR-07",
+        "DR-18"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-05 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-52 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "#### Room statuses"
+        },
+        {
+          "path": "backend/docs/ba/HUST_Dormitory_Management_Project_Charter_v0.4.md",
+          "locator": "#### 6.3.2 Application review and room allocation"
+        }
+      ],
+      "blocked_by": [
+        "DR-07"
+      ]
+    },
+    {
+      "id": "AC-S2-F05-001-07",
+      "story_id": "US-S2-F05-001",
+      "kind": "temporal",
+      "given_when_then": "Given a requested stay during which existing reservations or the room's effective capacity version change, when staff confirms the allocation, then simultaneous Allocated and CheckedIn reservations are compared with the effective capacity separately in every interval where either changes. The allocation is refused if any interval would exceed it, and the room stays Available. Intervals are half-open: a stay ending at instant t does not overlap one starting at t.",
+      "status": "blocked",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-01",
+        "BR-RM-40",
+        "BR-RM-56"
+      ],
+      "approval_ref": null,
+      "design_findings": [
+        "DR-03",
+        "DR-07",
+        "DR-18"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-01 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-40 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-56 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "#### Assignment and occupancy definitions"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "### 2.7 Effective-dated interpretation"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.4 Assignment states and dates"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| The room is Available but an assigned period is full or a scheduled capacity change makes part of it full. |"
+        }
+      ],
+      "blocked_by": [
+        "DR-07",
+        "DR-03"
+      ]
+    },
+    {
+      "id": "AC-S2-F05-001-08",
+      "story_id": "US-S2-F05-001",
+      "kind": "concurrency",
+      "given_when_then": "Given two staff members confirming otherwise valid allocations for the last capacity unit over overlapping periods at the same time, when both commit, then exactly one succeeds and the other is refused after rechecking under the room lock. No interval then exceeds capacity and only one success outcome record exists. A real concurrent PostgreSQL test proves it.",
+      "status": "blocked",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-01"
+      ],
+      "approval_ref": null,
+      "design_findings": [
+        "DR-07"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Confirm immediate allocation"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| Two allocation attempts compete for the last place. |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-01 |"
+        },
+        {
+          "path": "backend/docs/design/erd-v1.md",
+          "locator": "### 11.2 Sprint 2 operations"
+        },
+        {
+          "path": "backend/docs/architecture.md",
+          "locator": "## Persistence and concurrency"
+        }
+      ],
+      "blocked_by": [
+        "DR-07"
+      ]
+    },
+    {
+      "id": "AC-S2-F05-001-09",
+      "story_id": "US-S2-F05-001",
+      "kind": "concurrency",
+      "given_when_then": "Given a student who holds an Allocated or CheckedIn assignment overlapping the requested stay, when staff confirms any allocation for that student, including concurrently with a transfer or another allocation for the same student, then at most one of the overlapping assignments commits and the existing assignment is unchanged.",
+      "status": "blocked",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [
+        "DR-02",
+        "DR-03"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-11 |"
+        },
+        {
+          "path": "backend/docs/ba/HUST_Dormitory_Management_Project_Charter_v0.4.md",
+          "locator": "#### 6.3.2 Application review and room allocation"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "## 3 Business rules"
+        },
+        {
+          "path": "backend/docs/design/erd-v1.md",
+          "locator": "## 7 Constraints the diagrams cannot show"
+        }
+      ],
+      "blocked_by": [
+        "DR-02",
+        "DR-03"
+      ]
+    },
+    {
+      "id": "AC-S2-F05-001-10",
+      "story_id": "US-S2-F05-001",
+      "kind": "negative",
+      "given_when_then": "Given any refused, stale or failed allocation attempt, when it ends, then there is no assignment, no capacity reservation, no queue or application change and no success outcome record. Only the REJECTED audit entry written after rollback remains.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Confirm immediate allocation"
+        },
+        {
+          "path": "backend/docs/design/erd-v1.md",
+          "locator": "## 1 Conventions"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F05-001-11",
+      "story_id": "US-S2-F05-001",
+      "kind": "temporal",
+      "given_when_then": "Given a room whose CheckedIn resident has expected end E and no recorded checkout, when staff confirms a new allocation for a stay starting after E, or for the resident's own next application, then the resident's reservation is counted over the horizon the BA chooses under OPEN-10: either until actual checkout, or through E for future intervals with any overstay flagged under AC-S2-F05-007-03.",
+      "status": "blocked",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-01",
+        "BR-RM-40"
+      ],
+      "approval_ref": null,
+      "design_findings": [
+        "DR-04"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.4 Assignment states and dates"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Record check-in or a transfer"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| S4-9 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-40 |"
+        }
+      ],
+      "blocked_by": [
+        "OPEN-10"
+      ]
+    },
+    {
+      "id": "AC-S2-F05-002-01",
+      "story_id": "US-S2-F05-002",
+      "kind": "functional",
+      "given_when_then": "Given an in-scope Allocated assignment whose reservation interval contains actual arrival time t, with t not later than the recording time, no Pending cancellation request and an Available room, when staff records check-in, then the same assignment becomes CheckedIn, keeps its capacity reservation and stores t and the recording time separately. No identity check beyond the approved student profile is required.",
+      "status": "blocked",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-40"
+      ],
+      "approval_ref": null,
+      "design_findings": [
+        "DR-07",
+        "DR-10"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Check-in**"
+        },
+        {
+          "path": "backend/docs/ba/HUST_Dormitory_Management_Project_Charter_v0.4.md",
+          "locator": "#### 6.3.3 Student check-in and checkout"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-29g |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-40 |"
+        }
+      ],
+      "blocked_by": [
+        "DR-07"
+      ]
+    },
+    {
+      "id": "AC-S2-F05-002-02",
+      "story_id": "US-S2-F05-002",
+      "kind": "functional",
+      "given_when_then": "Given an assignment already CheckedIn at time t, when the same check-in at t is recorded again, then the response reports it as already completed and nothing changes. A repeat with a different arrival time is refused as a conflict and referred to correction (US-S2-F05-007).",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Check-in**"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F05-002-03",
+      "story_id": "US-S2-F05-002",
+      "kind": "negative",
+      "given_when_then": "Given an Allocated assignment with a Pending student cancellation request, when staff records check-in, then it is refused and both records are unchanged. After the student withdraws or staff rejects the request, check-in can succeed. After approval the assignment is Cancelled and cannot be checked in.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Check-in**"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.2 Student request to cancel before arrival"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| The student arrives with a Pending cancellation request. |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F05-002-04",
+      "story_id": "US-S2-F05-002",
+      "kind": "negative",
+      "given_when_then": "Given a valid Allocated assignment whose room is UnderMaintenance or Inactive, when staff records check-in, then it is refused and the assignment and its reservation remain. Given instead that only the room's effective type became Inactive after allocation, check-in succeeds.",
+      "status": "blocked",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-52"
+      ],
+      "approval_ref": null,
+      "design_findings": [
+        "DR-01",
+        "DR-07"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Check-in**"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| The type becomes Inactive after a valid allocation, or the room becomes UnderMaintenance. |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-52 |"
+        },
+        {
+          "path": "backend/docs/ba/HUST_Dormitory_Management_Project_Charter_v0.4.md",
+          "locator": "#### 6.3.3 Student check-in and checkout"
+        },
+        {
+          "path": "backend/docs/design/erd-v1.md",
+          "locator": "### 11.2 Sprint 2 operations"
+        }
+      ],
+      "blocked_by": [
+        "DR-01",
+        "DR-07"
+      ]
+    },
+    {
+      "id": "AC-S2-F05-002-05",
+      "story_id": "US-S2-F05-002",
+      "kind": "temporal",
+      "given_when_then": "Given an Allocated assignment, when staff records an arrival before its start, or at or after the date-only cutoff (00:00 business time on the day after the expected end), then check-in is refused and the assignment is unchanged. A late arrival before the cutoff is accepted. An open-ended reservation has no cutoff.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.4 Assignment states and dates"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Check-in**"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| RES-Q01 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F05-002-06",
+      "story_id": "US-S2-F05-002",
+      "kind": "functional",
+      "given_when_then": "Given an otherwise valid Allocated assignment whose student changed away from STUDYING after allocation, when staff records check-in, then it succeeds and the assignment is surfaced for scoped staff review in the way decided under OPEN-06.",
+      "status": "blocked",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Check-in**"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| RES-Q02 |"
+        }
+      ],
+      "blocked_by": [
+        "OPEN-06",
+        "OPEN-13"
+      ]
+    },
+    {
+      "id": "AC-S2-F05-003-01",
+      "story_id": "US-S2-F05-003",
+      "kind": "functional",
+      "given_when_then": "Given an in-scope CheckedIn assignment in R1 and a valid target R2, when staff records a transfer with actual move time t and a nonblank reason, then in one transaction the R1 assignment becomes CheckedOut at t with reason transfer and a new CheckedIn assignment in R2 starting exactly at t is created and linked to it. The planned end carries over unless staff gives a valid revised end. The student never holds zero or two effective rooms, and R2 counts the resident from t, not from the start of t's day.",
+      "status": "blocked",
+      "basis": "WBS",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [
+        "DR-03",
+        "DR-11"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Transfer**"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "## 3 Business rules"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "#### Assignment and occupancy definitions"
+        },
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.05,"
+        }
+      ],
+      "blocked_by": [
+        "DR-03"
+      ]
+    },
+    {
+      "id": "AC-S2-F05-003-02",
+      "story_id": "US-S2-F05-003",
+      "kind": "negative",
+      "given_when_then": "Given a target room that is not Available, has an Inactive effective type, lacks capacity anywhere in the resulting stay, or would overlap another assignment of the same student, when staff records the transfer, then it is refused and the source assignment and reservation are unchanged.",
+      "status": "blocked",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-01",
+        "BR-RM-52",
+        "BR-RM-56"
+      ],
+      "approval_ref": null,
+      "design_findings": [
+        "DR-02",
+        "DR-07",
+        "DR-18"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Transfer**"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| A move to another building fails its scope or capacity check. |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-01 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-52 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-56 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-11 |"
+        }
+      ],
+      "blocked_by": [
+        "DR-07",
+        "DR-02"
+      ]
+    },
+    {
+      "id": "AC-S2-F05-003-03",
+      "story_id": "US-S2-F05-003",
+      "kind": "negative",
+      "given_when_then": "Given an Allocated, Cancelled or CheckedOut assignment, when staff requests a transfer from it, then the request is refused and nothing changes.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Transfer**"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F05-003-04",
+      "story_id": "US-S2-F05-003",
+      "kind": "security",
+      "given_when_then": "Given a staff member whose building scope covers only one of R1 and R2, when they record a transfer, then it is refused without revealing the out-of-scope room and nothing changes.",
+      "status": "blocked",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-04"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.2 Actors and access"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Transfer**"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| RES-Q02 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.7 Assign or remove Accommodation Staff building access"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        }
+      ],
+      "blocked_by": [
+        "OPEN-02"
+      ]
+    },
+    {
+      "id": "AC-S2-F05-003-05",
+      "story_id": "US-S2-F05-003",
+      "kind": "concurrency",
+      "given_when_then": "Given two moves in opposite directions between the same rooms, or a move and an allocation competing for the last unit, when they run concurrently, then the rooms are locked in ascending id order, each operation rechecks after locking, committed state never exceeds capacity and a failed operation leaves no partial change. A real concurrent PostgreSQL test proves it.",
+      "status": "blocked",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-01"
+      ],
+      "approval_ref": null,
+      "design_findings": [
+        "DR-02",
+        "DR-07",
+        "DR-09"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/design/erd-v1.md",
+          "locator": "### 11.2 Sprint 2 operations"
+        },
+        {
+          "path": "backend/docs/architecture.md",
+          "locator": "## Persistence and concurrency"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-01 |"
+        },
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.05,"
+        }
+      ],
+      "blocked_by": [
+        "DR-07",
+        "DR-02"
+      ]
+    },
+    {
+      "id": "AC-S2-F05-004-01",
+      "story_id": "US-S2-F05-004",
+      "kind": "functional",
+      "given_when_then": "Given a student's own Allocated assignment with no Pending request, when the student submits a cancellation request with a nonblank reason, then one Pending request is recorded and the assignment and its reservation are unchanged. A blank reason, or a second request while one is Pending, is refused and the existing records are unchanged.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Student cancellation before check-in**"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.2 Student request to cancel before arrival"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| A student submits a second cancellation request, or one with a blank reason. |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F05-004-02",
+      "story_id": "US-S2-F05-004",
+      "kind": "security",
+      "given_when_then": "Given another student's assignment, when a student submits or withdraws a request against it, then the response does not reveal that the assignment exists. Given the student's own CheckedIn, Cancelled or CheckedOut assignment, the request is refused; a resident who wants to leave uses checkout.",
+      "status": "draft",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-04"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Student cancellation before check-in**"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.2 Student request to cancel before arrival"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F05-004-03",
+      "story_id": "US-S2-F05-004",
+      "kind": "functional",
+      "given_when_then": "Given a Pending request, when the student withdraws it, then it becomes Withdrawn and is preserved, the assignment is unchanged and any later decision on it is refused.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Student cancellation before check-in**"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.2 Student request to cancel before arrival"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F05-004-04",
+      "story_id": "US-S2-F05-004",
+      "kind": "functional",
+      "given_when_then": "Given a Pending request on an assignment in the reviewer's scope, when staff approves it with or without a reason, then the request records reviewer, decision and time, and the assignment becomes Cancelled and stops reserving capacity from the effective cancellation. When staff rejects it with or without a reason, the assignment stays Allocated, the check-in block is lifted and the student may submit a new reasoned request before check-in.",
+      "status": "draft",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-40"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Student cancellation before check-in**"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.2 Student request to cancel before arrival"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| Staff approves or rejects a cancellation without a staff reason. |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-40 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F05-004-05",
+      "story_id": "US-S2-F05-004",
+      "kind": "integration",
+      "given_when_then": "Given an approved cancellation, when it completes, then the source application and assignment are preserved and the application does not re-enter the unallocated queue.",
+      "status": "blocked",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Student cancellation before check-in**"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Rank and maintain the allocation queue"
+        }
+      ],
+      "blocked_by": [
+        "OPEN-01"
+      ]
+    },
+    {
+      "id": "AC-S2-F05-005-01",
+      "story_id": "US-S2-F05-005",
+      "kind": "temporal",
+      "given_when_then": "Given an Allocated assignment with expected end date D and no check-in, when the clock reaches 00:00 business time on D + 1, then the assignment stops counting against capacity from that instant, keeps status Allocated and appears in the scoped no-show review list. An open-ended Allocated reservation has no automatic cutoff.",
+      "status": "draft",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-40"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.4 Assignment states and dates"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Staff-initiated cancellation or no-show**"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| A date-only reservation ends on 30 June without check-in. |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-40 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F05-005-02",
+      "story_id": "US-S2-F05-005",
+      "kind": "functional",
+      "given_when_then": "Given an Allocated assignment in scope, when staff records a cancellation with a nonblank reason and an effective time, then the assignment becomes Cancelled and stores the effective and recorded times. If a student request is Pending, the staff cancellation is refused until that request is decided.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Staff-initiated cancellation or no-show**"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| RES-Q01 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F05-005-03",
+      "story_id": "US-S2-F05-005",
+      "kind": "negative",
+      "given_when_then": "Given a room that becomes UnderMaintenance, its assignments are not cancelled. A cancelled or no-show reservation records no fee. Given a CheckedIn assignment past its planned end, the stay is neither ended nor cancelled, and a staff cancellation of a CheckedIn assignment is refused.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Staff-initiated cancellation or no-show**"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| RES-Q01 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| S4-9 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q02 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F05-006-01",
+      "story_id": "US-S2-F05-006",
+      "kind": "temporal",
+      "given_when_then": "Given an in-scope CheckedIn assignment, whatever the room's current operational status, when staff records a verified checkout (early with a reason, or at the planned end) with actual departure time t not later than the recording time, then the assignment becomes CheckedOut at t, stores the recording time separately and stops reserving capacity from t, even when t is earlier than the recording time and the student owes money.",
+      "status": "blocked",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-40"
+      ],
+      "approval_ref": null,
+      "design_findings": [
+        "DR-01",
+        "DR-03"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Checkout and financial clearance**"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| A student leaves at 09:00 and staff records it at 11:00 with a balance still due. |"
+        },
+        {
+          "path": "backend/docs/ba/HUST_Dormitory_Management_Project_Charter_v0.4.md",
+          "locator": "#### 6.3.3 Student check-in and checkout"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-40 |"
+        },
+        {
+          "path": "backend/docs/design/erd-v1.md",
+          "locator": "### 11.2 Sprint 2 operations"
+        }
+      ],
+      "blocked_by": [
+        "DR-01"
+      ]
+    },
+    {
+      "id": "AC-S2-F05-006-02",
+      "story_id": "US-S2-F05-006",
+      "kind": "integration",
+      "given_when_then": "Given a recorded checkout, when the finance result is incomplete, a positive posted balance remains on any of the student's dormitory invoices or final charges are unresolved, then a clearance record linked to the departure exists in a pending state. The departure record is unaffected.",
+      "status": "blocked",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Checkout and financial clearance**"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| RES-Q03 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Adjust issued charges and calculate debt"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "## 4 Cross-process handoffs"
+        }
+      ],
+      "blocked_by": [
+        "OPEN-03"
+      ]
+    },
+    {
+      "id": "AC-S2-F05-006-03",
+      "story_id": "US-S2-F05-006",
+      "kind": "integration",
+      "given_when_then": "Given a pending clearance, when Finance reports a complete final-charge result and no positive posted balance across all the student's dormitory invoices, then clearance finalizes. Pending payment claims do not reduce the balance and a credit on another invoice does not offset positive debt.",
+      "status": "blocked",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Checkout and financial clearance**"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| RES-Q03 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q05 |"
+        }
+      ],
+      "blocked_by": [
+        "OPEN-03"
+      ]
+    },
+    {
+      "id": "AC-S2-F05-006-04",
+      "story_id": "US-S2-F05-006",
+      "kind": "integration",
+      "given_when_then": "Given a pending clearance, when Finance records a change to the student's posted balances or final charges, then clearance is evaluated again with the new result. A finalized clearance and the departure keep their timestamps.",
+      "status": "blocked",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Checkout and financial clearance**"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| RES-Q03 |"
+        }
+      ],
+      "blocked_by": [
+        "OPEN-03"
+      ]
+    },
+    {
+      "id": "AC-S2-F05-006-05",
+      "story_id": "US-S2-F05-006",
+      "kind": "security",
+      "given_when_then": "Given an Accommodation Staff member closing a stay in scope, when they read its clearance, then they see the clearance state and whether debt or final charges block it, without invoice lines, payments or other students' financial data.",
+      "status": "blocked",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-04"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.2 Actors and access"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Checkout and financial clearance**"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.2 Actors and access"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        }
+      ],
+      "blocked_by": [
+        "OPEN-03",
+        "OPEN-04"
+      ]
+    },
+    {
+      "id": "AC-S2-F05-006-06",
+      "story_id": "US-S2-F05-006",
+      "kind": "negative",
+      "given_when_then": "Given any checkout, when it is recorded, then no balance, invoice or payment record is created or changed by 2.05.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Checkout and financial clearance**"
+        },
+        {
+          "path": "backend/docs/ba/HUST_Dormitory_Management_Project_Charter_v0.4.md",
+          "locator": "#### 6.3.3 Student check-in and checkout"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F05-007-01",
+      "story_id": "US-S2-F05-007",
+      "kind": "audit",
+      "given_when_then": "Given a recorded check-in, transfer or checkout in scope, when staff corrects its effective time with a nonblank reason, then the original and corrected values, reason, actor and time are preserved and the effective history uses the corrected value. A correction that would exceed capacity in any interval, or overlap another assignment of the student, is refused with no change.",
+      "status": "draft",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-01"
+      ],
+      "approval_ref": null,
+      "design_findings": [
+        "DR-10"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Record check-in or a transfer"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| RES-Q02 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-01 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-11 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F05-007-02",
+      "story_id": "US-S2-F05-007",
+      "kind": "integration",
+      "given_when_then": "Given a correction that changes nights in a month with issued charges, when it is recorded, then exactly one outcome record identifies the corrected residency fact for 2.06. 2.05 changes no charge.",
+      "status": "blocked",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [
+        "DR-14"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Record check-in or a transfer"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "## 4 Cross-process handoffs"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "## 4 Cross-process handoffs"
+        }
+      ],
+      "blocked_by": [
+        "OPEN-08"
+      ]
+    },
+    {
+      "id": "AC-S2-F05-007-03",
+      "story_id": "US-S2-F05-007",
+      "kind": "temporal",
+      "given_when_then": "Given a CheckedIn resident past their planned end and a later reservation in the same room that the overstay would push over capacity, when the conflict exists, then the room is flagged for resolution with the effect decided under OPEN-07. The continuing resident stays visible as present.",
+      "status": "blocked",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [
+        "DR-04"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Record check-in or a transfer"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| S4-9 |"
+        }
+      ],
+      "blocked_by": [
+        "OPEN-07",
+        "OPEN-10"
+      ]
+    },
+    {
+      "id": "AC-S2-F05-008-01",
+      "story_id": "US-S2-F05-008",
+      "kind": "security",
+      "given_when_then": "Given a signed-in student with an upcoming Allocated assignment and a past one, when they request their assignments, then both are returned with status, room, stay dates and any cancellation request outcome. The upcoming one is marked upcoming and adds no physical occupancy before check-in. No other student's data appears.",
+      "status": "draft",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-04",
+        "BR-RM-40"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.2 Actors and access"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| A future allocation is viewed before its start. |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-40 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F05-008-02",
+      "story_id": "US-S2-F05-008",
+      "kind": "security",
+      "given_when_then": "Given student S2's assignment identifier, when student S1 requests it, then the response reveals nothing about it, as if it did not exist.",
+      "status": "draft",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-04"
+      ],
+      "approval_ref": null,
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.2 Actors and access"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F05-008-03",
+      "story_id": "US-S2-F05-008",
+      "kind": "integration",
+      "given_when_then": "Given a student who is CheckedIn past their expected end without a recorded checkout, or who holds an Allocated assignment effective today, when the student-home use case asks accommodation for the student's current room, then accommodation returns the room the student holds under RES §1.4: an overstaying CheckedIn resident still has their room. The home response changes only after the StudentHome contract owner approves the new room state (OPEN-11).",
+      "status": "blocked",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-40"
+      ],
+      "approval_ref": null,
+      "design_findings": [
+        "DR-05",
+        "DR-06"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.4 Assignment states and dates"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| S4-9 |"
+        },
+        {
+          "path": "backend/docs/design/erd-v1.md",
+          "locator": "## 8 Derived values"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-40 |"
+        }
+      ],
+      "blocked_by": [
+        "OPEN-11"
+      ]
+    },
+    {
+      "id": "AC-S2-F05-009-01",
+      "story_id": "US-S2-F05-009",
+      "kind": "security",
+      "given_when_then": "Given an account without the Accommodation Staff role (System Administrator, Housing Manager, Finance Staff or Maintenance Staff alone), when it calls any staff 2.05 command, then it is denied with 403. A Student reaches only its own cancellation request, withdrawal and assignment reads. An account holding Accommodation Staff, alone or with other roles, is permitted. An unauthenticated call gets 401 before any business check, and an unsafe call without a valid CSRF token gets 403 CSRF_INVALID.",
+      "status": "blocked",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ],
+      "approval_ref": null,
+      "design_findings": [
+        "DR-12"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| Allocate a room to a student |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| Record student check-in |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| Record student checkout |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md",
+          "locator": "## Decision"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-49 |"
+        },
+        {
+          "path": "backend/docs/architecture.md",
+          "locator": "## HTTP and security"
+        }
+      ],
+      "blocked_by": [
+        "OPEN-04"
+      ]
+    },
+    {
+      "id": "AC-S2-F05-009-02",
+      "story_id": "US-S2-F05-009",
+      "kind": "security",
+      "given_when_then": "Given Accommodation Staff assigned only to building A, when they act on or read an assignment, room, request or clearance in building B, then the response reveals nothing about the B record and nothing changes. A change to their building assignments applies from the next request without signing them out.",
+      "status": "blocked",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-04"
+      ],
+      "approval_ref": null,
+      "design_findings": [
+        "DR-13"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.2 Actors and access"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 Match a ranked applicant to a room"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.7 Assign or remove Accommodation Staff building access"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.14 Confirmed session behavior for building-scope changes"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md",
+          "locator": "## Building-assignment authority and record scope"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        }
+      ],
+      "blocked_by": [
+        "OPEN-02"
+      ]
+    },
+    {
+      "id": "AC-S2-F05-009-03",
+      "story_id": "US-S2-F05-009",
+      "kind": "audit",
+      "given_when_then": "Given any successful 2.05 write (allocation, skip record, check-in, transfer, cancellation request, withdrawal or decision, staff cancellation, checkout, correction, clearance change), when it commits, then one audit entry in the same transaction records actor, action, affected records, old and new values, reason when given, and effective and recorded times. A refused write changes no business record and leaves only its REJECTED audit entry.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [
+        "DR-10"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Review the trail of sensitive changes"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Student cancellation before check-in**"
+        },
+        {
+          "path": "backend/docs/design/erd-v1.md",
+          "locator": "## 1 Conventions"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F05-009-04",
+      "story_id": "US-S2-F05-009",
+      "kind": "integration",
+      "given_when_then": "Given a committed allocation, cancellation decision, staff cancellation, transfer, check-in, checkout or correction, when it commits, then exactly one outcome record with outcome, references and effective time is stored in the same transaction for 2.06, 2.08 and occupancy to consume. A refused or rolled-back command stores none. 2.05 delivers no notification.",
+      "status": "blocked",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [
+        "DR-14"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "## 4 Cross-process handoffs"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| Room allocated, transferred or cancelled, or cancellation request decided |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "## 4 Cross-process handoffs"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Business_Process_Specifications.md",
+          "locator": "## Shared handoffs"
+        }
+      ],
+      "blocked_by": [
+        "OPEN-08"
+      ]
+    },
+    {
+      "id": "AC-S2-F05-009-05",
+      "story_id": "US-S2-F05-009",
+      "kind": "integration",
+      "given_when_then": "Given assignment rows written by 2.05 commands instead of Sprint 1 fixtures, when a Housing Manager sets a room Inactive, then the guard gives the results of AC-S1-F04-008-02, 008-10 and 008-11: current or future Allocated rows and every CheckedIn row block; an Allocated no-show past its date-only cutoff, and Cancelled or CheckedOut rows, do not.",
+      "status": "draft",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-06",
+        "BR-RM-49"
+      ],
+      "approval_ref": null,
+      "design_findings": [
+        "DR-04"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-06 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-49 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| S4-9 |"
+        },
+        {
+          "path": "backend/docs/design/erd-v1.md",
+          "locator": "## 8 Derived values"
+        }
+      ]
+    }
+  ]
+}
