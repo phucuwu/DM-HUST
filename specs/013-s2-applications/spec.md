@@ -502,8 +502,8 @@ Given a committed review or appeal decision, when 2.08 reads outcomes, then each
 | --- | --- | --- | --- | --- | --- |
 | C-01 | Student eligibility: account Active, profile approved, enrollment status | A → B (also D) | none | read contract in `student.contract` (same need as D's C-03) | A |
 | C-02 | Profile evidence files with immutable versions and upload time; "files as of instant" | A → B | none | read contract (F13-A-02) | A + lead |
-| C-03 | Student assignment overlap over inclusive dates | D → B | none | `hasOverlappingAssignment` (F13-D-01) | D |
-| C-04 | Ranked candidates and claim inside the allocating transaction | B → D | none | queue read and `claimForAllocation` (F13-D-02; D's C-01 and C-02) | D + lead |
+| C-03 | Student assignment overlap over inclusive dates | D → B | none | `hasOverlappingAssignment`, [contracts/allocation-queue.md](contracts/allocation-queue.md) §6 (F13-D-01) | D |
+| C-04 | Ranked candidates and claim inside the allocating transaction | B → D | none | `AllocationQueue` and `AllocationClaim`, [contracts/allocation-queue.md](contracts/allocation-queue.md) r1 (F13-D-02; D's C-01 and C-02) | D + lead |
 | C-05 | Operation grants | A/lead → B | `ACCOMMODATION_APPLICATION_REVIEW` only | intake and appeal operations (F13-OW-02) | lead |
 | C-06 | Review and appeal outcomes | B → 2.08 | none | pull read contract (F13-D-03) | 2.08 owner + lead |
 
