@@ -1,5 +1,7 @@
 # Sprint 2 task: shared platform rate limiting
 
+> Source reconciliation, 2026-12-02: this document is registered and included in source-drift checks. See the [reconciliation report](../../reviews/sprint2/00-source-reconciliation.md) for precedence, downstream changes and remaining implementation work. Registration does not establish delivery.
+
 **Task ID:** S2-PLAT-RL  
 **Sprint:** 2  
 **Status:** Added to sprint scope by the BA in chat; implementation not started  

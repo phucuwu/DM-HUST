@@ -1,5 +1,7 @@
 # Business Process Specification: Authentication and Authorization
 
+> Source precedence, 2026-12-02: Later approved Sprint 2 decisions assign profile approval to Accommodation Staff and add administration reasons, emailed one-hour temporary passwords, inbox-confirmed replacements and self-service Forgot password. See the [Sprint 2 index](Sprint_2_Business_Process_Specifications.md) and [reconciliation report](../../reviews/sprint2/00-source-reconciliation.md). The original rule wording below is preserved; conflicting actor/recovery statements yield to those later decisions. This notice does not claim implementation delivery.
+
 **Project:** Dormitory Management for HUST
 
 **Group:** 6

@@ -1,5 +1,7 @@
 # S1-F05 — Read-only room occupancy/free-capacity reporting and future-safe reservation integration
 
+> Sprint 2 source update, 2026-12-02: Approved 2.05 supplies immediate allocation, scoped atomic transfers, effective/recorded residency events and verified departure separate from financial clearance. Existing occupancy interval rules remain inputs; deferred own-room and accommodation writes require their own implementation evidence. See the [source reconciliation](../../backend/docs/reviews/sprint2/00-source-reconciliation.md).
+
 **Created** 2026-11-21 · **Status** Approved synthetic dashboard slice in progress · **Feature directory** `specs/005-occupancy-read-access/`
 
 Sprint 1 will report total beds, reserved beds, physical occupants, free capacity and eligibility for a new allocation. A fully reserved room can still have operational status Available. A maintenance room can have free beds while remaining ineligible. Production allocation, transfers, check-in and checkout belong principally to Sprint 2 WBS 2.05. [Sprint plan, WBS 1.04, 1.08 and 2.05][WBS] · [BA decisions, Q-06, Q-07, BQ-07 and Q-15][DEC]

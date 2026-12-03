@@ -1,5 +1,7 @@
 # Business Process Specification: Accommodation Applications and Priority Ranking
 
+> Source reconciliation, 2026-12-02: this document is registered and included in source-drift checks. See the [reconciliation report](../../reviews/sprint2/00-source-reconciliation.md) for precedence, downstream changes and remaining implementation work. Registration does not establish delivery.
+
 **Project:** Dormitory Management for HUST  
 **Group:** 6  
 **Version:** 0.1  
@@ -23,7 +25,7 @@ The [role responsibilities decision](Sprint_2_Role_Responsibilities_Decision.md)
 
 ### 1.3 Sources and decision status
 
-The confirmed BA choices below govern this draft. Earlier sources remain unchanged pending reconciliation. Process IDs are stable draft IDs; new requirements have not been registered or source-locked. Individual decisions do not constitute final approval of the entire specification.
+This version 0.1 records approved business scope, as stated in its header and revision history and confirmed by the later Sprint 2 index. Process IDs remain stable. Source registration and locking now cover this document; derived implementation ACs, contracts and delivery evidence remain subsequent work.
 
 - [Sprint plan](../../DMS_3_Sprint_Agile_Plan%28Agile%20Sprint%20Plan%29.csv)
 - [Project charter v0.4](../HUST_Dormitory_Management_Project_Charter_v0.4.md)
@@ -118,7 +120,7 @@ Staff may continue reviewing timely applications after closure. An unsupported p
 
 ### 2.5 Submit and review a formal appeal
 
-**Process ID:** PR-S2-APP-05, new local draft identifier  
+**Process ID:** PR-S2-APP-05, stable local identifier
 **Actors:** Student and Accommodation Staff
 
 1. Make the rejection and its reason visible in DMS. The appeal period starts from that calendar date in Vietnam time.
@@ -130,7 +132,7 @@ Staff may continue reviewing timely applications after closure. An unsupported p
 
 ## 3 Business rules and source reconciliation
 
-Existing BR/PR identifiers retain their owner and meaning. The prior BR-S2-APP-01 reproducibility proposal is retained as a confirmed draft rule below; none of these local identifiers has been registered for implementation.
+Existing BR/PR identifiers retain their owner and meaning. BR-S2-APP-01 below belongs to the approved business scope. Document-level source registration does not establish implementation ACs or test coverage for these local identifiers.
 
 | Reference | Current rule or reconciliation |
 | --- | --- |
@@ -159,7 +161,7 @@ Existing BR/PR identifiers retain their owner and meaning. The prior BR-S2-APP-0
 | APP-Q03 | No reopening, policy fixed from publication, no manual overrides. WBS reconciliation remains required. |
 | APP-Q04 | Active states, edits, withdrawals, corrected applications, ranked queue and formal appeals settled in section 2. |
 
-This version is ready for final BA confirmation of the consolidated understanding. Source reconciliation, traceability registration and implementation are subsequent work, not completed by this draft.
+The recorded BA approval covers this consolidated version 0.1. Source reconciliation and document registration are recorded in the linked report. Implementation specifications, acceptance contracts and executable delivery remain subsequent work.
 
 ## 5 Review scenarios
 

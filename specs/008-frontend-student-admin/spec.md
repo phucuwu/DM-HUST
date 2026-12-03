@@ -1,5 +1,7 @@
 # Feature Specification: S1-F08 Frontend staff student management
 
+> Sprint 2 source update, 2026-12-02: Approved 2.03 requires nonblank audited reasons for deactivation, reactivation and administrator password reset, and adds temporary-password expiry/email recovery. The existing forms/contracts below need a reviewed implementation update. New staff administration and operational building assignment remain separate workflows. See the [source reconciliation](../../backend/docs/reviews/sprint2/00-source-reconciliation.md).
+
 **Feature Branch**: `docs/fe-s1-f07-f08-specs` (spec)
 
 **Created**: 2026-11-24

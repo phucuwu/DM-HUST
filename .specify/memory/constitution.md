@@ -10,6 +10,8 @@ Sync Impact Report
 
 # HUST Dormitory Management System (DMS) Constitution
 
+**Source synchronization, 2026-12-02:** Version 2.2.0 is a draft amendment aligning references with the existing Sprint 2 BA approvals. The prior 2.1.1 ratification is preserved; this edit records no new ratification. Later recorded business decisions govern their stated scope under Principle I and Governance. See `backend/docs/reviews/sprint2/00-source-reconciliation.md` for sources and pending implementation changes.
+
 This constitution governs the backend in `backend/`, the frontend in `frontend/` (Principle X) and
 the traceability assets in `docs/traceability/` and `tools/traceability/`. Original BA sources live under `backend/docs/`; repository-root `docs/`
 holds traceability only (layout TRC-LAYOUT option B).
@@ -39,7 +41,7 @@ The owner explicitly selected "Move entities into infrastructure" and "Migrate t
   CONFLICT, OPEN, FUTURE or RETIRED (definitions in §Source Authority). `[ENG]`
 - A later, recorded owner or BA reconciliation resolves the historical conflict it names, and only
   that conflict. Draft prose and diagram labels MUST NOT be treated as approved by default.
-  `[OWNER]` (`ba/README.md`: "The source specifications remain drafts.")
+  `[OWNER]` (`ba/README.md`, source-specific approval and confirmed decisions)
 - Contributors and agents MUST NOT invent APIs, role grants, student fields, tables, enum values or
   state transitions. A gap is recorded as OPEN with the question to ask, never filled silently.
   `[ENG]`
@@ -102,9 +104,39 @@ Before planning a feature that a diagram affects, an agent MUST:
   `[DEC]` BQ-28
 - Staff roles and permissions MUST come only from DMS records, never from provider claims. `[ENG]`
   (ARCH §HTTP and security)
-- Rules of Auth v0.3 that assume SSO-only sign-in or administrator provisioning of students
-  (BR-AUTH-01, 05, 42, 46, 73, 78–80, 84, 90–92, 94, 138) are `disputed` until the BA revises
-  Auth v0.3. `[OWNER]` BQ-25
+- Auth v0.4 is the current identity source authorized for official use. Auth v0.3 and its
+  SSO-only/admin-provisioned-student assumptions remain historical; consult the registry for
+  individual rule status. Later approved Sprint 2 decisions override conflicting Auth v0.4
+  actor, administration and recovery wording within their stated scope. `[OWNER]` BQ-25;
+  `[BA]` Sprint 2 index approval record and account BSP section 5.
+
+**Approved Sprint 2 responsibilities and boundaries.**
+
+- Accommodation Staff owns student profile approval, intake windows/policies and scoped
+  accommodation processing. Housing Manager retains facilities and room/type rent scheduling.
+  Preserve profile states, the pre-approval gate, reasons and audit. `[BA]` Sprint 2 role decision;
+  ACC-Q01 and ACC-Q03.
+- Accommodation Staff may change only another Accommodation Staff member's building assignments,
+  for any building, with an audited nonblank reason. Enforce the new scope immediately without
+  invalidating sessions. Assignment authority grants no wider operational record access and no
+  administrator staff directory. Account-role changes remain administrator-only and invalidate
+  sessions. `[BA]` account BSP sections 5.23 to 5.24; ACC-Q03.
+- Every Active Finance Staff member may manage metering, tariffs, billing, receipt confirmation
+  and corrections, debt reports/CSV and financial audit across the dormitory. These grants do not
+  broaden student-profile/evidence access. `[BA]` BIL-Q01, BIL-Q04, PAY-Q04, NOT-Q03, NOT-Q04.
+- Self-service Forgot password and inbox-confirmed temporary-password replacement are approved
+  Sprint 2 scope. Each policy has a separate per-account 30-second cooldown and five accepted
+  requests per rolling 24 hours. Accepted requests count even if delivery fails; denials do not.
+  Preserve the approved reset-link and credential lifecycle. Per-IP controls, confirmation-link
+  details and shared counter design remain technical refinement. `[BA]` ACC-Q05, ACC-Q06;
+  S2-PLAT-RL.
+- Use the approved ranked queue without manual ranking overrides and allocate immediately under
+  the published exact cutoff. Record verified departure and release capacity separately from
+  financial clearance. Pending claims and credits on other invoices do not clear positive posted
+  debt. `[BA]` APP-Q03; RES-Q03 to RES-Q05.
+
+These business approvals do not establish Sprint 2 delivery. Derive reviewed implementation ACs
+and contracts before changing executable behavior; retain historical Sprint 1 evidence.
 
 **Accounts and roles.**
 
@@ -379,7 +411,7 @@ that only a browser client needs. The principle was approved with amendment 2.1.
 
 | Category | Meaning |
 | --- | --- |
-| AUTHORITATIVE | Owns the normative wording (BR texts in Auth v0.3 and Room v0.4; owner decisions). Approval of each BR is tracked separately in the registry. |
+| AUTHORITATIVE | Owns the normative wording, including Auth v0.4, Room v0.4 and approved Sprint 2 BSPs within their recorded scope. Approval of each implementation BR/AC remains separately tracked. |
 | CONFIRMED DECISION | An explicit owner or BA answer recorded verbatim (`ba/README.md`, `access-control-matrix.md`, DEC rounds 1–4). |
 | DRAFT | Source prose not individually confirmed. Evidence, not approval. |
 | PROPOSAL | A design under delegated authority or by a contributor, awaiting acceptance. |
@@ -392,7 +424,11 @@ that only a browser client needs. The principle was approved with amendment 2.1.
 
 1. A recorded owner decision.
 2. A recorded BA decision in DEC, which records any departure from a BR as an accepted risk (AR-2–AR-4, AR-6, AR-7; AR-1 and AR-5 retired).
-3. The current BA specifications (Auth v0.3, Room v0.4), then the Charter v0.4 and APISPEC "Approved" items.
+   Later recorded BA decisions in the Sprint 2 role decision and approved BSPs supersede earlier
+   BA assignments/policies within the conflicts they resolve. The 29 November consolidated index
+   confirms 2.04 version 0.1 and approves the five other BSPs at version 0.2. Its historical
+   walkthrough remains below the approved specification.
+3. The current BA specifications (Auth v0.4, Room v0.4 and approved Sprint 2 BSPs), then the Charter v0.4 and APISPEC "Approved" items.
 4. ARCHOV and repository conventions.
 5. Delegated designs (DEC §4, ERD v1).
 6. Original diagrams, which are always below text.
@@ -426,6 +462,10 @@ that only a browser client needs. The principle was approved with amendment 2.1.
 **Frontend gates.** G1, G3, G4, G5 and G9 apply as written. G2 and G6 do not apply (no schema).
 G7 is `npm ci`, `npm run lint`, `npm run build` and `npm test` in `frontend/` from a clean
 checkout. G8 is NOT TESTED until `trace.py` reads frontend evidence (Principle X). `[ENG]`
+
+For Sprint 2, G1 also requires `backend/docs/reviews/sprint2/00-source-reconciliation.md`
+and the registry's `source_documents` inventory. Locking an approved business source before
+implementation ACs are derived does not satisfy G4, G7 or G8 for that source's delivery.
 
 **Design-review artifacts** (`backend/docs/reviews/sprint1/`):
 
@@ -467,4 +507,4 @@ are filled by `01-diagram-audit.md` §5 and §11, and by `01-ba-decisions.md`.
   `docs/traceability/TRACEABILITY_CONTRACT.md` and, for the frontend, `frontend/README.md`.
   Where they conflict with this file, raise an amendment rather than choosing silently.
 
-**Version**: 2.1.1 (Principle IV ratified by the owner 2026-11-26); 2.1.0 (approved by the PO 2026-11-24: `backend/docs/reviews/sprint1/14-approval-record.md` FE-07; 2.0.1 approved 2026-11-21: `05-approval-record.md` items 1 and 2) | **Ratified**: 2026-11-21 | **Last Amended**: 2026-11-26
+**Version**: 2.2.0 draft, source reconciliation dated 2026-12-02, pending owner ratification. **Prior ratified version**: 2.1.1 (Principle IV ratified by the owner 2026-11-26); 2.1.0 (approved by the PO 2026-11-24: `backend/docs/reviews/sprint1/14-approval-record.md` FE-07; 2.0.1 approved 2026-11-21: `05-approval-record.md` items 1 and 2) | **Ratified**: 2026-11-21 | **Last ratified amendment**: 2026-11-26

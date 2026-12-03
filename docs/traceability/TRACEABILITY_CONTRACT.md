@@ -8,6 +8,18 @@ This contract supplements (does not replace) the v2 adversarial diagram/design g
 
 ## 2. Canonical ownership and IDs
 
+**Sprint 2 source baseline, 2026-12-02.** `registry.json` also holds an optional
+`source_documents` array for reviewed business sources whose implementation stories/ACs have
+not yet been derived. Each entry has a unique `id`, nonempty `source_refs` with real path and
+literal locator, and status `approved`, `scope_confirmed` or `historical`. The first two require
+an `approval_ref` in the form `path.md#heading-anchor` to an existing recorded human decision.
+The path is relative to the repository root, and the anchor is the slug of a plain Markdown
+`#` heading (lowercase, punctuation removed except hyphens and underscores, spaces replaced
+with hyphens). The checker verifies that the file and heading exist. The source lock tracks
+the paths in `source_refs`. These entries establish source inventory and drift
+detection, not requirement/test coverage. No BR, US, AC or implementation approval is invented
+to make an approved source lockable. See `backend/docs/reviews/sprint2/00-source-reconciliation.md`.
+
 | Node | ID convention | Definition lives in | Provenance rule |
 | --- | --- | --- | --- |
 | Sprint/feature | `S1-F01` ... `S1-F05`, WBS `1.01`...`1.09` | Original sprint CSV | Do not rename older WBS items |
@@ -121,5 +133,5 @@ Generated reports: `target/traceability/trace-evidence.json` and `target/traceab
 - A JUnit PASS does **not** guarantee meaningful assertions, realistic fixtures, correct concurrency, real Google OIDC, real deployment or adequate coverage; those need code review and environment-specific checks. There is no fake '100% business rule coverage' metric.
 - Java source method/tag scanning deliberately supports simple JUnit 5 method annotations; parameterized tests or renamed display cases require exact `junit_case_name` and careful review, and may need a project-specific scanner extension. Never weaken the gate by skipping unreadable cases.
 - For image/diagram evidence, the CLI only checks file presence and prints `UNVERIFIED_VISUAL`; actual human/agent visual interpretation and v2 design gate remain mandatory.
-- Tool only checks registered source files. It cannot discover a BA rule never entered into registry. `00-preflight-audit.md`, `00A`, `00B`, `00C` and independent sprint audit must identify omitted requirements.
+- Tool only checks registered source files, including `source_documents` when present. It cannot discover an unregistered document or a BA rule never mapped to an implementation AC. Source-only Sprint 2 entries are not included in the AC reverse matrix or JUnit coverage. `00-preflight-audit.md`, `00A`, `00B`, `00C` and sprint source reconciliation must identify omitted requirements.
 - Preserve full source hashes and test results as immutable CI artifacts per commit; do not assert historical CI results using local tests from a different commit.

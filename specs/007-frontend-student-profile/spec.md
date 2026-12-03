@@ -1,5 +1,7 @@
 # Feature Specification: S1-F07 Frontend student profile, review, corrections and history
 
+> Sprint 2 source update, 2026-12-02: Approved 2.03 confirms Accommodation Staff as profile reviewer; 2.04 adds scoped profile evidence and application-only STUDYING gates. OPEN-F07-3 still identifies the pending backend/contract/UI delivery change. Housing Manager review ACs below describe the Sprint 1 agreement and do not prove delivery of the new role split. See the [source reconciliation](../../backend/docs/reviews/sprint2/00-source-reconciliation.md).
+
 **Feature Branch**: `docs/fe-s1-f07-f08-specs` (spec)
 
 **Created**: 2026-11-24

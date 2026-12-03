@@ -1,5 +1,7 @@
 # Sprint 2 business process specifications
 
+> Source reconciliation, 2026-12-02: this document is registered and included in source-drift checks. See the [reconciliation report](../../reviews/sprint2/00-source-reconciliation.md) for precedence, downstream changes and remaining implementation work. Registration does not establish delivery.
+
 **Project:** Dormitory Management for HUST  
 **Version:** 0.2\
 **Date:** 29/11/2026\
