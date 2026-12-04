@@ -1,0 +1,384 @@
+{
+  "proposal": {
+    "feature": "S2-F13",
+    "spec": "specs/013-s2-applications/spec.md",
+    "status": "PROPOSED, NOT APPLIED to docs/traceability/registry.json",
+    "why_not_applied": [
+      "OPEN-10: trace.py accepts only US-S1-/AC-S1-/TC-S1- IDs, and BR-S2-APP-01 does not match the BR pattern.",
+      "Q6: new source paths change the locked source set; an authorized human must review them and run trace.py lock.",
+      "No AC is approved; every approval_ref is null."
+    ],
+    "new_source_paths_requiring_human_review_and_lock": [
+      "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+      "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+      "backend/docs/ba/Business Process Specification/Sprint_2_Business_Process_Specifications.md",
+      "backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md"
+    ],
+    "business_rules": "No new registered BR. BR-AUTH-03, 04 and 49 are reused. BR-S2-APP-01 is cited by locator only (OPEN-10).",
+    "user_stories": [
+      {
+        "id": "US-S2-F13-001",
+        "title": "Configure and publish an intake",
+        "priority": "P1",
+        "ac": [
+          {
+            "id": "AC-S2-F13-001-01",
+            "title": "Publish only a complete intake",
+            "status": "draft",
+            "approval_ref": null
+          },
+          {
+            "id": "AC-S2-F13-001-02",
+            "title": "Keep a published policy fixed",
+            "status": "draft",
+            "approval_ref": null
+          },
+          {
+            "id": "AC-S2-F13-001-03",
+            "title": "Close the window at its closing instant and never reopen it",
+            "status": "draft",
+            "approval_ref": null
+          },
+          {
+            "id": "AC-S2-F13-001-04",
+            "title": "Let students read published intakes only",
+            "status": "draft",
+            "approval_ref": null
+          }
+        ]
+      },
+      {
+        "id": "US-S2-F13-002",
+        "title": "Submit an application",
+        "priority": "P1",
+        "ac": [
+          {
+            "id": "AC-S2-F13-002-01",
+            "title": "Record a valid submission without reserving capacity",
+            "status": "blocked",
+            "approval_ref": null
+          },
+          {
+            "id": "AC-S2-F13-002-02",
+            "title": "Refuse ineligible students",
+            "status": "blocked",
+            "approval_ref": null
+          },
+          {
+            "id": "AC-S2-F13-002-03",
+            "title": "Accept submissions only inside the window",
+            "status": "draft",
+            "approval_ref": null
+          },
+          {
+            "id": "AC-S2-F13-002-04",
+            "title": "Require stay dates inside the intake's dates",
+            "status": "draft",
+            "approval_ref": null
+          },
+          {
+            "id": "AC-S2-F13-002-05",
+            "title": "Refuse a second active application or an overlapping one",
+            "status": "draft",
+            "approval_ref": null
+          },
+          {
+            "id": "AC-S2-F13-002-06",
+            "title": "Refuse a stay that overlaps the student's room assignment",
+            "status": "blocked",
+            "approval_ref": null
+          },
+          {
+            "id": "AC-S2-F13-002-07",
+            "title": "Let only one of two simultaneous submissions succeed",
+            "status": "draft",
+            "approval_ref": null
+          },
+          {
+            "id": "AC-S2-F13-002-08",
+            "title": "Require profile evidence for each claimed priority category",
+            "status": "blocked",
+            "approval_ref": null
+          },
+          {
+            "id": "AC-S2-F13-002-09",
+            "title": "Block a new application while an appeal for the intake is pending",
+            "status": "draft",
+            "approval_ref": null
+          }
+        ]
+      },
+      {
+        "id": "US-S2-F13-003",
+        "title": "Read one's own application",
+        "priority": "P2",
+        "ac": [
+          {
+            "id": "AC-S2-F13-003-01",
+            "title": "Return the student's own applications with result and position",
+            "status": "draft",
+            "approval_ref": null
+          },
+          {
+            "id": "AC-S2-F13-003-02",
+            "title": "Hide other applicants",
+            "status": "draft",
+            "approval_ref": null
+          }
+        ]
+      },
+      {
+        "id": "US-S2-F13-004",
+        "title": "Edit, withdraw and reapply",
+        "priority": "P1",
+        "ac": [
+          {
+            "id": "AC-S2-F13-004-01",
+            "title": "Accept edits before closure and allocation",
+            "status": "draft",
+            "approval_ref": null
+          },
+          {
+            "id": "AC-S2-F13-004-02",
+            "title": "Send an edited Approved application back to review",
+            "status": "draft",
+            "approval_ref": null
+          },
+          {
+            "id": "AC-S2-F13-004-03",
+            "title": "Refuse edits after closure or allocation",
+            "status": "blocked",
+            "approval_ref": null
+          },
+          {
+            "id": "AC-S2-F13-004-04",
+            "title": "Withdraw before allocation with an optional reason",
+            "status": "draft",
+            "approval_ref": null
+          },
+          {
+            "id": "AC-S2-F13-004-05",
+            "title": "Refuse withdrawal after allocation",
+            "status": "blocked",
+            "approval_ref": null
+          },
+          {
+            "id": "AC-S2-F13-004-06",
+            "title": "Reapply as a new application",
+            "status": "draft",
+            "approval_ref": null
+          },
+          {
+            "id": "AC-S2-F13-004-07",
+            "title": "Serialize edits and withdrawals with reviews and allocation",
+            "status": "blocked",
+            "approval_ref": null
+          }
+        ]
+      },
+      {
+        "id": "US-S2-F13-005",
+        "title": "Review an application",
+        "priority": "P1",
+        "ac": [
+          {
+            "id": "AC-S2-F13-005-01",
+            "title": "Approve or reject with a recorded decision",
+            "status": "blocked",
+            "approval_ref": null
+          },
+          {
+            "id": "AC-S2-F13-005-02",
+            "title": "Require STUDYING at review",
+            "status": "blocked",
+            "approval_ref": null
+          },
+          {
+            "id": "AC-S2-F13-005-03",
+            "title": "Award zero to two priority points",
+            "status": "blocked",
+            "approval_ref": null
+          },
+          {
+            "id": "AC-S2-F13-005-04",
+            "title": "Re-review after an evidence change before closure",
+            "status": "blocked",
+            "approval_ref": null
+          },
+          {
+            "id": "AC-S2-F13-005-05",
+            "title": "Use only pre-closure evidence after closure",
+            "status": "blocked",
+            "approval_ref": null
+          },
+          {
+            "id": "AC-S2-F13-005-06",
+            "title": "Continue reviewing timely applications after closure",
+            "status": "draft",
+            "approval_ref": null
+          },
+          {
+            "id": "AC-S2-F13-005-07",
+            "title": "Refuse a review of content the reviewer did not see",
+            "status": "draft",
+            "approval_ref": null
+          }
+        ]
+      },
+      {
+        "id": "US-S2-F13-006",
+        "title": "Maintain one reproducible ranked queue",
+        "priority": "P1",
+        "ac": [
+          {
+            "id": "AC-S2-F13-006-01",
+            "title": "Order the shared queue by score, time and reference",
+            "status": "draft",
+            "approval_ref": null
+          },
+          {
+            "id": "AC-S2-F13-006-02",
+            "title": "Wait for all timely reviews before the first ranking",
+            "status": "blocked",
+            "approval_ref": null
+          },
+          {
+            "id": "AC-S2-F13-006-03",
+            "title": "Keep the queue limited to approved, unallocated candidates",
+            "status": "draft",
+            "approval_ref": null
+          },
+          {
+            "id": "AC-S2-F13-006-04",
+            "title": "Allow no manual reordering",
+            "status": "draft",
+            "approval_ref": null
+          },
+          {
+            "id": "AC-S2-F13-006-05",
+            "title": "Reproduce any ranking from its retained inputs",
+            "status": "draft",
+            "approval_ref": null
+          },
+          {
+            "id": "AC-S2-F13-006-06",
+            "title": "Expire candidates at their intake's allocation closing instant",
+            "status": "blocked",
+            "approval_ref": null
+          },
+          {
+            "id": "AC-S2-F13-006-07",
+            "title": "Do not requeue a cancelled allocation",
+            "status": "blocked",
+            "approval_ref": null
+          }
+        ]
+      },
+      {
+        "id": "US-S2-F13-007",
+        "title": "Hand candidates to allocation atomically",
+        "priority": "P1",
+        "ac": [
+          {
+            "id": "AC-S2-F13-007-01",
+            "title": "Claim a current candidate inside the allocating transaction",
+            "status": "blocked",
+            "approval_ref": null
+          },
+          {
+            "id": "AC-S2-F13-007-02",
+            "title": "Refuse a stale or ineligible claim without change",
+            "status": "blocked",
+            "approval_ref": null
+          },
+          {
+            "id": "AC-S2-F13-007-03",
+            "title": "Never allocate one application twice",
+            "status": "blocked",
+            "approval_ref": null
+          },
+          {
+            "id": "AC-S2-F13-007-04",
+            "title": "Leave no trace when the allocating transaction rolls back",
+            "status": "blocked",
+            "approval_ref": null
+          }
+        ]
+      },
+      {
+        "id": "US-S2-F13-008",
+        "title": "File and decide a formal appeal",
+        "priority": "P2",
+        "ac": [
+          {
+            "id": "AC-S2-F13-008-01",
+            "title": "Accept one appeal per rejection until the end of the seventh day",
+            "status": "draft",
+            "approval_ref": null
+          },
+          {
+            "id": "AC-S2-F13-008-02",
+            "title": "Accept optional supporting files with an appeal",
+            "status": "blocked",
+            "approval_ref": null
+          },
+          {
+            "id": "AC-S2-F13-008-03",
+            "title": "Keep the rejection in force while an appeal is pending",
+            "status": "draft",
+            "approval_ref": null
+          },
+          {
+            "id": "AC-S2-F13-008-04",
+            "title": "Let any Accommodation Staff member decide, once and finally",
+            "status": "draft",
+            "approval_ref": null
+          },
+          {
+            "id": "AC-S2-F13-008-05",
+            "title": "Apply a successful appeal without displacing allocations",
+            "status": "blocked",
+            "approval_ref": null
+          },
+          {
+            "id": "AC-S2-F13-008-06",
+            "title": "Correct records only after allocation closes",
+            "status": "draft",
+            "approval_ref": null
+          }
+        ]
+      },
+      {
+        "id": "US-S2-F13-009",
+        "title": "Authorize and audit every operation",
+        "priority": "P1",
+        "ac": [
+          {
+            "id": "AC-S2-F13-009-01",
+            "title": "Grant intake, review and appeal operations to Accommodation Staff only",
+            "status": "blocked",
+            "approval_ref": null
+          },
+          {
+            "id": "AC-S2-F13-009-02",
+            "title": "Restrict student operations to the student's own records",
+            "status": "draft",
+            "approval_ref": null
+          },
+          {
+            "id": "AC-S2-F13-009-03",
+            "title": "Audit every write",
+            "status": "draft",
+            "approval_ref": null
+          },
+          {
+            "id": "AC-S2-F13-009-04",
+            "title": "Publish each review and appeal outcome once for notifications",
+            "status": "blocked",
+            "approval_ref": null
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,70 @@
+# S2-F13 HTTP API (draft)
+
+**Status:** DRAFT. Not agreed. Endpoints, DTOs and error codes are proposals for the lead and, before shipping, the frontend lead (architecture.md: "freeze each endpoint's DTOs with the frontend before shipping it"). Operation names wait for F13-OW-02.
+
+## Common rules
+
+- Existing session rules apply: `access_token` HttpOnly cookie, CSRF (`XSRF-TOKEN` cookie, `X-XSRF-TOKEN` header) on every unsafe method, existing CORS allowlist. No new authentication path.
+- Success and error bodies use the agreed envelope; collections use the paginated envelope (`page` from 0, `size` default 20, maximum 100) with a stable unique tie-breaker.
+- The operation is checked before any validation or lookup. A student asking for another student's record gets the same `404 NOT_FOUND` as for a missing one (AC-S2-F13-003-02).
+- Commands on an existing application send the `revision` the caller saw; a different stored revision gives `409 APPLICATION_REVISION_CHANGED`.
+- Times are ISO-8601 instants in UTC; dates are `yyyy-MM-dd`.
+
+## Staff (Accommodation Staff)
+
+| Method and path | Operation (proposed) | Request → response | Success | AC |
+| --- | --- | --- | --- | --- |
+| POST `/api/intakes` | `ACCOMMODATION_INTAKE_MANAGE` | IntakeDraft → Intake | 201 | 001-01 |
+| PATCH `/api/intakes/{intakeId}` | `ACCOMMODATION_INTAKE_MANAGE` | IntakeDraft + `version` → Intake | 200 | 001-01, 001-02 |
+| POST `/api/intakes/{intakeId}/publish` | `ACCOMMODATION_INTAKE_MANAGE` | `{version}` → Intake | 200 | 001-01 |
+| GET `/api/intakes` | `ACCOMMODATION_INTAKE_MANAGE` | `published`, page → IntakePage | 200 | 001-01 |
+| GET `/api/intakes/{intakeId}` | `ACCOMMODATION_INTAKE_MANAGE` | → Intake | 200 | 001-01 |
+| GET `/api/applications` | `ACCOMMODATION_APPLICATION_REVIEW` | `intakeId`, `status`, page; default sort `submittedAt,asc` then `reference` → ApplicationSummaryPage | 200 | 005-01 |
+| GET `/api/applications/{applicationId}` | `ACCOMMODATION_APPLICATION_REVIEW` | → StaffApplication (revisions, reviews, appeal) | 200 | 005-01 |
+| POST `/api/applications/{applicationId}/approve` | `ACCOMMODATION_APPLICATION_REVIEW` | `{revision, disabilityPoint, hardshipPoint, evidenceRefs}` → StaffApplication | 200 | 005-01 to 005-03, 005-07 |
+| POST `/api/applications/{applicationId}/reject` | `ACCOMMODATION_APPLICATION_REVIEW` | `{revision, reason}` → StaffApplication | 200 | 005-01, 005-02, 005-07 |
+| GET `/api/allocation-queue` | `ACCOMMODATION_APPLICATION_REVIEW` | page → QueueEntryPage (order of contract r1 §2) | 200 | 006-01 |
+| GET `/api/appeals` | `ACCOMMODATION_APPEAL_REVIEW` | `status`, page; default sort `filedAt,asc` then `id` → AppealPage | 200 | 008-04 |
+| POST `/api/appeals/{appealId}/uphold` | `ACCOMMODATION_APPEAL_REVIEW` | `{decisionNote, disabilityPoint, hardshipPoint, evidenceRefs}` → Appeal | 200 | 008-04 to 008-06 |
+| POST `/api/appeals/{appealId}/dismiss` | `ACCOMMODATION_APPEAL_REVIEW` | `{decisionNote}` → Appeal | 200 | 008-04 |
+
+No endpoint moves a queue position or reopens an intake (AC-S2-F13-001-03, 006-04).
+
+## Student (own records only)
+
+| Method and path | Request → response | Success | AC |
+| --- | --- | --- | --- |
+| GET `/api/me/intakes` | page → PublishedIntakePage | 200 | 001-04 |
+| POST `/api/me/applications` | `{intakeId, stayStart, stayEnd, preferences, claimsDisability, claimsHardship, declarationAccepted}` → OwnApplication | 201 | 002-01 to 002-09 |
+| GET `/api/me/applications` | page → OwnApplicationPage | 200 | 003-01 |
+| GET `/api/me/applications/{applicationId}` | → OwnApplication | 200 | 003-01, 003-02 |
+| PATCH `/api/me/applications/{applicationId}` | `{revision, stayStart, stayEnd, preferences, claimsDisability, claimsHardship}` → OwnApplication | 200 | 004-01 to 004-03 |
+| POST `/api/me/applications/{applicationId}/withdraw` | `{revision, reason?}` → OwnApplication | 200 | 004-04, 004-05 |
+| POST `/api/me/applications/{applicationId}/appeals` | `{reason}` → OwnApplication | 201 | 008-01, 008-03 |
+
+Student operations require classification STUDENT and act only on the caller's own records (AC-S2-F13-009-02). `OwnApplication` contains the reference, intake, status, dates, preferences, claims, `submittedAt`, `applicationTime`, `revision`, latest decision (result, reason, score), appeal (status, outcome, `appealOpenUntil`) and `queuePosition` with `positionMayChange: true`. It never contains another applicant's data or evidence.
+
+## Error codes (proposed)
+
+| Code | HTTP | When |
+| --- | --- | --- |
+| `VALIDATION_FAILED` | 400 | Syntax, required fields, lengths, `stayStart > stayEnd`, blank rejection or appeal reason |
+| `AUTH_REQUIRED`, `FORBIDDEN`, `CSRF_INVALID` | 401, 403, 403 | Existing |
+| `NOT_FOUND` | 404 | Missing or not the caller's |
+| `INTAKE_INCOMPLETE` | 409 | Publish without a required field (001-01) |
+| `INTAKE_PUBLISHED` | 409 | Any change to a published intake (001-02) |
+| `INTAKE_NOT_OPEN` | 409 | Unpublished, not yet open, or at/after `closesAt` for submissions and edits (001-03, 002-03, 004-03) |
+| `STUDENT_NOT_ELIGIBLE` | 409 | Account Inactive, profile not approved, or not STUDYING; `details` names the failed gate (002-02) |
+| `STAY_OUTSIDE_INTAKE` | 409 | Dates outside the intake's stay range (002-04) |
+| `APPLICATION_ACTIVE_EXISTS` | 409 | Another active application in the same intake (002-05) |
+| `APPLICATION_STAY_OVERLAP` | 409 | Overlap with an active application in another intake (002-05) |
+| `ASSIGNMENT_STAY_OVERLAP` | 409 | Overlap with an Allocated or CheckedIn assignment (002-06) |
+| `EVIDENCE_REQUIRED` | 409 | A claim without supporting profile files (002-08, blocked) |
+| `APPEAL_PENDING` | 409 | New application while an appeal for the intake is pending (002-09) |
+| `APPLICATION_REVISION_CHANGED` | 409 | Stale `revision` (005-07 and every command) |
+| `APPLICATION_STATE_CONFLICT` | 409 | Command not allowed in the current status |
+| `APPLICATION_ALLOCATED` | 409 | Edit or withdrawal after allocation (004-03, 004-05) |
+| `APPEAL_WINDOW_CLOSED` | 409 | At or after `appealOpenUntil` (008-01) |
+| `APPEAL_EXISTS` | 409 | Second appeal against one rejection (008-01) |
+| `APPEAL_DECIDED` | 409 | Second decision on an appeal (008-04) |
+| `STUDENT_NOT_STUDYING` | 409 | Approval of a non-STUDYING student (005-02) |
