@@ -1,11 +1,12 @@
-# S2-F14 design review r5 and proposed design gate
+# S2-F14 design review r6 and proposed design gate
 
-**Feature** S2-F14, WBS 2.05 (owner D) · **Spec** [spec.md](spec.md) revision 6 · **Data model** [data-model.md](data-model.md) (draft) · **Handoff** [lead-handoff.md](lead-handoff.md) · **Date** 2026-12-05 · **Status** PROPOSAL by an AI reviewer.
+**Feature** S2-F14, WBS 2.05 (owner D) · **Spec** [spec.md](spec.md) revision 7 · **Data model** [data-model.md](data-model.md) (draft) · **Handoff** [lead-handoff.md](lead-handoff.md) · **Date** 2026-12-05 · **Status** PROPOSAL by an AI reviewer.
 
-r5 applies the round-2 answers relayed in [DEC3] to every finding they touch (section 4c) and adds DR-38, which the BA-10 answer exposes. It also follows the renumbering of the feature from S2-F05 to S2-F14 ([DEC3] L-1); r1 to r4 are in `specs/012-allocation-residency/design-review.md` at the commits they name (r4 at `8f80f02`). r4 re-tested every finding DR-01 to DR-28 and the data-model open points DM-1 to DM-9 against a concrete counterexample (section 3) and added DR-29 to DR-37 (section 4b). A finding is closed only when a human reviewer confirms it (constitution §II, condition C6). **No human has approved any finding.** The only human input on record is:
+r6 applies the round-3 answers in [DEC4] (L-13 and C-6) in section 4d. r5 applied the round-2 answers relayed in [DEC3] to every finding they touch (section 4c) and adds DR-38, which the BA-10 answer exposes. It also follows the renumbering of the feature from S2-F05 to S2-F14 ([DEC3] L-1); r1 to r4 are in `specs/012-allocation-residency/design-review.md` at the commits they name (r4 at `8f80f02`). r4 re-tested every finding DR-01 to DR-28 and the data-model open points DM-1 to DM-9 against a concrete counterexample (section 3) and added DR-29 to DR-37 (section 4b). A finding is closed only when a human reviewer confirms it (constitution §II, condition C6). **No human has approved any finding.** The only human input on record is:
 
 - the answers relayed on 2026-12-05 in [`01-approval-record-s2-f05.md`](../../backend/docs/reviews/sprint2/01-approval-record-s2-f05.md) ([DEC2]), which carry no approver name, role or date and are cited per item only where one applies;
 - the answers relayed on 2026-12-05 in [`02-approval-record-s2-f14.md`](../../backend/docs/reviews/sprint2/02-approval-record-s2-f14.md) ([DEC3]), with the same limits;
+- the answers in [`03-approval-record-s2-f14.md`](../../backend/docs/reviews/sprint2/03-approval-record-s2-f14.md) ([DEC4]): L-13 and C-6 by "PO (lead)" on 2026-12-05, and the PO's sign-off of [DEC2] and [DEC3] on the same date, with no name given. The sign-off confirms the answers; it closes no design finding;
 - the Sprint 2 source lock of PR #43.
 
 Status words: **CONFIRMED** (the counterexample holds), **REJECTED** (the counterexample fails; the reason is recorded), **SUPERSEDED**, **RESOLVED** (a source or a relayed decision answers it; still awaiting human closure under C6), **UNRESOLVED** (cannot be decided from the repository).
@@ -14,7 +15,7 @@ Status words: **CONFIRMED** (the counterexample holds), **REJECTED** (the counte
 
 | Item | Value |
 | --- | --- |
-| Branch | `docs/s2-f05-spec` (name kept after the renumbering), spec revision 5 at `8f80f02` plus this change; in sync with origin |
+| Branch | `docs/s2-f05-spec` (name kept after the renumbering), spec revision 6 at `5b7b187` plus this change; in sync with origin |
 | `origin/main` | `46dca7e`, unchanged since r3 |
 | Other Sprint 2 work read | B: `specs/013-s2-applications/` on main (contract r1, `http-api.md`, `data-model.md`). C: `origin/feat/s2-metering-billing` `6464f80` (p06 `contracts/external-handoff.md`, `contracts/validation-limits.json`, `data-model.md`). A: no 2.03 or 2.08 spec on any remote branch. The folders of B (013) and C (015) match [DEC3] L-1. |
 | Code facts | `identity.contract.Operation` has three 2.05 operations, B's `ACCOMMODATION_APPLICATION_REVIEW`, and the module-served audit reads `ROOM_AUDIT_READ`, `ACCOUNT_AUDIT_READ`. `backend/src/main` has no `@Scheduled` or `@EnableScheduling`. `application.yml` sets `statement_timeout=30000` and no `lock_timeout`. `platform/audit` writes `audit_event`. |
@@ -49,14 +50,14 @@ Each row states the counterexample used in r4, the verdict, the disposition with
 | DR-04 | X is CheckedIn to 30 June; Y is allocated from 1 July into the one-bed room. "Until actual checkout" refuses Y and X's own renewal. | RESOLVED | Reading B in 001-11 and 007-03 | 001-11, 007-03, 009-05 | [DEC2] BA-1 |
 | DR-05 | X overstays on 2 July; a provider following ERD v1 §8 returns no room while the Inactive guard treats X as present. | CONFIRMED, P2 | A corrects the javadoc (A-5) | 008-03 | none |
 | DR-06 | D registers `CurrentRoomProvider`; `ReadHomeHandler` returns `ASSIGNED`, outside the agreed enum `[UNASSIGNED]`. | CONFIRMED, P2 | Provider stays off until A's reviewed change (A-3, OPEN-11) | 008-03; AC-S1-F03-006-01 | none |
-| DR-07 | D reads room status unlocked while a Housing Manager sets UnderMaintenance (PR-RM-03 locks building then room); the allocation commits into a closed room. | CONFIRMED, P1 | Housing's `RoomCapacityLock`; housing still has no owner, because [DEC3] L-1 assigns features only (OPEN-14, L-13) | every capacity-affecting AC | none |
+| DR-07 | D reads room status unlocked while a Housing Manager sets UnderMaintenance (PR-RM-03 locks building then room); the allocation commits into a closed room. | CONFIRMED, P1 | Housing's `RoomCapacityLock`, written by D under lead review ([DEC4] L-13); D designs it for the architect (G6) | every capacity-affecting AC | none |
 | DR-08 | G6 has no reviewed model for the new tables while ERD v2 is missing. | RESOLVED (process) | Feature-local `data-model.md`, reviewed at G6 | all schema | [DEC2] L-5 |
 | DR-09 | — | SUPERSEDED by DR-22 | — | — | — |
 | DR-10 | Staff corrects X's checkout from 30 to 20 November after the November invoice. With only the current `checked_out_at` and audit JSON, C cannot tell which fact revision it billed or reproduce the original. | CONFIRMED, P1 | `residency_event` with stay revision proposed; architect; C-1 decides how C uses it | 002-01, 007-01, 007-02, 009-03 | none |
 | DR-11 | A transfer row copies `application_id`; `UNIQUE (application_id)` rejects the transfer. | CONFIRMED, P3 | Addressed in data-model §2; architect | 001-05, 003-01 | none |
 | DR-12 | A transfer endpoint has no `Operation`: it is unguarded or reuses `ROOM_ALLOCATE`, granting transfer to whoever may allocate. | CONFIRMED, P2 | One catalog change decided; delivery pending. Round 2 may add a finalize operation (BA-8) and an audit read (L-9) | 009-01, 006-05 | [DEC2] L-4 |
 | DR-13 | Staff assigned to building A request a building-B assignment; only the synthetic `occupancy_demo.staff_building` exists. | CONFIRMED, P2 | A supplies scope with `scopeRevision` (A-2, OPEN-02) | 003-04, 006-05, 009-02 | none |
-| DR-14 | An allocation commits and nothing tells 2.08, so no notice is created. | RESOLVED (mechanism) | Cursor feed decided. 2.08 belongs to A, who agrees its shape (OPEN-23); occupancy has no owner (OPEN-14); DR-30 | 009-04 | [DEC2] L-8; [DEC3] L-1 |
+| DR-14 | An allocation commits and nothing tells 2.08, so no notice is created. | RESOLVED (mechanism) | Cursor feed decided. 2.08 belongs to A, who agrees its shape (OPEN-23); D reads it for occupancy ([DEC4] L-13); DR-30 | 009-04 | [DEC2] L-8; [DEC3] L-1; [DEC4] L-13 |
 | DR-15 | Searched for a historical PNG contradiction not yet recorded; none found (FND-01 to 03, 15 to 17 cover them). | REJECTED (INFO) | No action | — | — |
 | DR-16 | Applying the delta today: `validate` fails "Invalid AC ID format" for every S2 ID. | CONFIRMED, P2 | One checker patch decided; lead delivery | registry; BR link of 009-04 | [DEC2] L-3 |
 | DR-17 | Registering a Sprint 2 source fails `check-lock`; on main after PR #43 it passes. | RESOLVED | The same rule now applies to [DEC2], which an authorized human must lock | registry | PR #43 (human source lock) |
@@ -188,7 +189,7 @@ Each row states the counterexample used in r4, the verdict, the disposition with
 - **Tests:** approval → exactly one outcome with the request id; rejection → one outcome; staff cancellation → one `CANCELLED`.
 - **Affects:** 004-04, 009-04.
 
-### DR-31 · P1 · CONFIRMED gap (C ↔ D, platform), C-6 unanswered · No finance change signal reaches D, and nothing could run it
+### DR-31 · P1 · RESOLVED (mechanism) by [DEC4] C-6, C's delivery pending · No finance change signal reaches D, and nothing could run it
 
 - **Locator:** RES `**Checkout and financial clearance**` step 4 ("Recheck when Finance records a change"); AC-S2-F14-006-04, 006-07; C `contracts/external-handoff.md` rows `FinancialReadinessQuery v1 / C→D` (a query) and `FinancialOutcomeFeed v1 / C→A` (A is its only consumer); C's lock order ("no earlier-tier acquisition in callbacks"); no `@Scheduled` or `@EnableScheduling` in `backend/src/main`.
 - **Counterexample:** X's clearance is PENDING on debt. Finance posts X's payment; nothing tells D, so clearance stays PENDING until someone happens to reopen it. A synchronous callback from C's posting into D would run under C's finance student guard and then take D's per-student key, an earlier tier, which [DEC2] L-2 forbids. After a final clearance (BA-4) the review item is never raised.
@@ -280,19 +281,40 @@ Each round-2 finding is run again against its own counterexample with the relaye
 | Reversing a cancellation after the unit was allocated again overfills the room | 007-05 refuses a reversal that would exceed capacity in any interval. |
 | The category "positive posted balance" (BA-9) reveals debt in a building outside the scope | It reveals no amount, invoice or building. A limited clearance result about the student is exactly what the matrix row `| Receive the limited financial-clearance result for an authorized stay |` grants. |
 
-## 5 Proposed gate (S2-F14), r5
+## 4d Round-3 answers applied in r6
+
+The lead answered L-13 and C-6 ([DEC4]). Each affected finding is run again against its counterexample. This section supersedes the DR-31 and DR-07 rows of section 4c.
+
+| ID | Answer ([DEC4]) | Counterexample run again | Verdict | Remaining owner | Affected |
+| --- | --- | --- | --- | --- | --- |
+| DR-31, DM-8 | C-6 "A" | X pays at 02:00. C's feed carries the event; D's job reads it at the next poll and evaluates clearance again under D's locks, so it becomes FINAL. Reading the event twice raises one review item at most. | RESOLVED (mechanism); delivery pending | C opens the feed to D (R-10); D adds the job and the scheduler | 006-04, 006-07 |
+| DR-07 | L-13 "A" | An allocation races a Housing Manager closing the room. Once D's `RoomCapacityLock` takes the room lock that PR-RM-03 takes, the two serialize. Still holds until the lock exists. | CONFIRMED, P1; owner D | D designs it for the architect (G6); the lead reviews the housing change | every capacity-affecting AC |
+| DR-02 (C-14) | L-13 "A" | An overlapping allocation and a transfer for one student serialize on the per-student key once B or D adds it. | Owner decided | The first of B and D to need it | 001-09, now `draft` |
+| R-14 (occupancy) | L-13 "A" | The live report still reads `occupancy_demo` until D switches it to the feed and residency reads. | Owner D | D, lead review | AC-S1-F05-001-01, 002-04 |
+| R-15 (scheduler) | L-13 "A" with C-6 "A" | Nothing runs D's poll until a scheduler exists. | Owner D (first consumer) | D, lead review | 006-04, 006-07 |
+
+### Candidates checked and rejected in r6
+
+| Candidate | Why it is not a defect |
+| --- | --- |
+| Two application instances poll C's feed at once and raise a review item twice | `clearance_review_item` has `UNIQUE (clearance_id, finance_event_id)`, and each evaluation runs under the per-student key; the second insert finds the first. Re-evaluating a PENDING clearance twice gives the same result. |
+| The poller's checkpoint becomes a lock tier before the per-student key | Each event is handled in its own transaction, and the checkpoint advances afterwards in a separate one (data model DM-8). No lock is held before the per-student key; a crash between the two replays the event, which the unique key absorbs. |
+| C prunes feed events before a stopped D poller reads them, so a payment is never seen | C's handoff routes any cleanup through `FinanceRetentionHolds v1` (C→A/D/archive owner; "unknown availability means hold"), and NOT §2.5 defers cleanup in Sprint 2. D answers "hold" while its checkpoint is behind. |
+| L-13 lets D change housing behavior that Sprint 1 ACs cover | `RoomCapacityLock` is a new contract; existing housing commands keep their behavior, the Sprint 1 regression tests stay, and the lead reviews the change. |
+
+## 5 Proposed gate (S2-F14), r6
 
 The verdict is recorded in `backend/docs/reviews/sprint2/04-design-gate.md` once the lead creates it ([DEC2] L-6) and the architect decides (AR-1). Until then this table is a proposal.
 
 | Area | Proposed verdict | Blocking items |
 | --- | --- | --- |
-| Spec revision 6, data-model draft, this review, the lead handoff | **GO** (documents only; constitution §VII forbids code before G4 and G5) | — |
-| Draft ACs: 001-10, 002-02, 002-03, 002-05, 003-03, 004-01 to 004-03, 005-01, 005-03, 006-06, 008-01, 008-02, 009-03, 009-05 | **GO for planning**; schema needs G6; PO-1 per AC | No open P0/P1 finding |
-| Outcome feed (009-04) | **BLOCKED** | OPEN-14 (occupancy owner), OPEN-23 (2.08 shape), DR-30 review |
-| Capacity-affecting commands (allocation, check-in, continuation, transfer, cancellation approval, staff cancellation, checkout, corrections, reversals) | **BLOCKED** | DR-07 and OPEN-14; G6; DR-38 review; DM-1 and DM-2 decided, delivery pending |
+| Spec revision 7, data-model draft, this review, the lead handoff | **GO** (documents only; constitution §VII forbids code before G4 and G5) | — |
+| Draft ACs: 001-09, 001-10, 002-02, 002-03, 002-05, 003-03, 004-01 to 004-03, 005-01, 005-03, 006-06, 008-01, 008-02, 009-03, 009-05 | **GO for planning**; schema needs G6; PO-1 per AC | No open P0/P1 finding |
+| Outcome feed (009-04) | **BLOCKED** | OPEN-23 (2.08 shape), DR-30 review |
+| Capacity-affecting commands (allocation, check-in, continuation, transfer, cancellation approval, staff cancellation, checkout, corrections, reversals) | **BLOCKED** | DR-07 (D designs `RoomCapacityLock`; architect and lead review); G6; DR-38 review; DM-1 and DM-2 decided, delivery pending |
 | Ranked allocation | **BLOCKED** | OPEN-01, OPEN-13 |
 | Residency facts for billing | **BLOCKED** | OPEN-15, C-09 agreement |
-| Clearance | **BLOCKED** | OPEN-03, OPEN-17 |
+| Clearance | **BLOCKED** | OPEN-03 (C's readiness contract and its feed to D) |
 | Scope and permissions | **BLOCKED** | OPEN-02, OPEN-04 delivery |
 | Audit scope check (009-06) | **BLOCKED** | OPEN-02, OPEN-23 |
 | Current-room provider | **BLOCKED** | OPEN-11 |
@@ -309,20 +331,20 @@ Letters ([DEC3] L-1): A 2.03 with S2-PLAT-RL (S2-F12) and 2.08 (S2-F17), B 2.04 
 | 3 | `StudentEligibility` (Active account, approved profile, enrollment) | A → B, D | none; no A proposal | needed by B DR-01 and D C-03 | A + lead | 001-05, 002-06 |
 | 4 | Accommodation building scope + `scopeRevision` | A → D (and C via D's context) | synthetic `occupancy_demo.staff_building` only | none yet | A + lead | 003-04, 009-02, 006-05 |
 | 5 | `identity.contract.Operation` additions | lead/A → all | 3 ops for 2.05 | D 7 ops, B intake/appeal, C finance catalog, in one change | lead + A + PO | 009-01, 006-05 |
-| 6 | Room lock + room facts over an interval | housing → D | only `RoomReservationProbe` (inverse) | D's `RoomCapacityLock` (DR-07) | owner unassigned; lead assigns + architect | every capacity-affecting AC |
-| 7 | `EffectiveHousingFactsPort`, `GeneratedObligationGuard` | housing ↔ C | none | C p06 v1 offer | owner unassigned + C + lead | context: shares housing locks with D |
+| 6 | Room lock + room facts over an interval | housing → D | only `RoomReservationProbe` (inverse) | D's `RoomCapacityLock` (DR-07), written by D ([DEC4] L-13) | lead review + architect | every capacity-affecting AC |
+| 7 | `EffectiveHousingFactsPort`, `GeneratedObligationGuard` | housing ↔ C | none | C p06 v1 offer | C writes it under the L-13 rule ([DEC4]) + lead review | context: shares housing locks with D |
 | 8 | `RoomReservationProbe` (Inactive guard) | D implements → housing | implemented S1-F04 | unchanged; recheck after DR-04/DR-19 | housing owner | 009-05 |
 | 9 | `ResidencyFactsPort` incl. billing guard | D implements → C (`finance.contract`) | none | C p06 v1 offer; spec revision 3 adopts it as C-09 (r2 had the opposite direction) | C + D + lead (DR-20b, DR-21) | 007-02, 009-04 |
 | 10 | `FinancialReadinessQuery` + readiness-changed event | C → D (`finance.contract`) | none | C p06 v1 offer; D spec C-10 | C + D + lead; DR-24, DR-25 | 006-02 to 006-05 |
 | 11 | Assignment outcomes for notices and audit | D → 2.08 (A, [DEC3] L-1) | none | D C-11; align with C's `FinancialOutcomeFeed` | A + D + lead (OPEN-23) | 009-04 |
-| 12 | Residency history for occupancy | D → occupancy | none (synthetic source) | D C-09 | occupancy owner unassigned + lead | AC-S1-F05-001-01 (theirs) |
+| 12 | Residency history for occupancy | D → occupancy | none (synthetic source) | D C-09 | D switches it ([DEC4] L-13) + lead review | AC-S1-F05-001-01, 002-04 |
 | 13 | `CurrentRoomProvider` | D implements → A (`student.contract`) | SPI, no implementation | RES §1.4 semantics | A + D | 008-03 |
 | 14 | HTTP `StudentHome.room` | A → frontend | AGREED enum `[UNASSIGNED]` (`specs/003-student-accounts/contracts/student-api.yaml`) | A's reviewed change before #13 is enabled | A + frontend lead (handoff only) | 008-03 |
 | 15 | Checker ID patterns, gate location, global lock order, constitution text | lead → all | S1 only; constitution order housing/identity only | DR-16, DR-22, DR-28 | lead (source lock by an authorized human) | registry; every locked path |
-| 16 | Shared per-student lock (if advisory) | platform → B, C, D | none | DR-02/DR-22 | platform owner unassigned + lead | 001-09, 003-05 |
-| 17 | Finance change signal for the clearance recheck | C → D | none; C's feed serves A only | C-6 options | C + D + lead | 006-04, 006-07 |
+| 16 | Shared per-student lock (if advisory) | platform → B, C, D | none | DR-02/DR-22 | the first of B and D to need it ([DEC4] L-13) + lead review | 001-09, 003-05 |
+| 17 | Finance change signal for the clearance recheck | C → D | none; C's feed serves A only | C's cursor feed opened to D, polled by D ([DEC4] C-6) | C delivers; lead | 006-04, 006-07 |
 | 18 | Accommodation audit-history review and its scope check | 2.08 (A) serves staff; D implements the scope check (C-15) | `audit_event` writes only | [DEC3] L-9 | A + D + lead (OPEN-23) | 009-06 |
-| 19 | Scheduler for polling consumers | platform → D, and 2.08 for its feeds | none | needed by C-6 option A and by any feed consumer | platform owner (OPEN-14) + lead | 006-04, 006-07 |
+| 19 | Scheduler for polling consumers | platform → D, and 2.08 for its feeds | none | added by D as its first consumer ([DEC4] L-13, C-6) | D + lead review | 006-04, 006-07 |
 
 ## 7 Implementation delta after the gates (D only)
 
@@ -331,6 +353,7 @@ Letters ([DEC3] L-1): A 2.03 with S2-PLAT-RL (S2-F12) and 2.08 (S2-F17), B 2.04 
 - **Tests:** unit (interval arithmetic, states); Testcontainers PostgreSQL (constraints, queries); latched concurrency for every crossing in DR-22; HTTP security incl. CSRF and cross-scope existence hiding; ArchUnit cycle rule for every new port; `OpenApiContentIT`.
 - **r4 additions:** outcome columns `cancellation_request_id` and `decision` (DR-30); a scheduled consumer of C's change signal if C-6 chooses polling (DM-8); a staff skip-reason column only if BA-12 allows it (DM-9).
 - **r5 additions:** reversals of cancellations, transfers and continuations as `REVERSED` events on the existing `residency_event`, with DM-10 deciding how the transfer-created assignment is closed; no staff skip-reason column (BA-12); no finalize operation or actor (BA-8); an adapter for 2.08's scope check (C-15); `btree_gist` from the `platform/` changeset (L-11).
+- **r6 additions:** `RoomCapacityLock` in housing (DR-07); the switch of occupancy to the feed and residency reads; a platform scheduler and D's poller of C's feed with its checkpoint (DM-8); the per-student key if D needs it before B.
 
 ## 8 Remaining decisions (none can be made by an agent)
 
@@ -338,17 +361,18 @@ The questions with options, evidence, consequences, tests and owners, and the re
 
 | Decision | Who |
 | --- | --- |
-| Owners for the housing, occupancy and platform changes that 2.05 needs (L-13; the rest of L-1 is answered) | Lead |
 | Deliver the decided checker patch, catalog change, constitution lock order (with the DM-3 tier), Sprint 2 gate file, changelog order (L-10), `btree_gist` changeset (L-11) and timeout policy (L-12) | Lead (and A for the catalog) |
-| C-6 finance change signal | C + D + lead |
+| Open the cursor feed to D (C-6) and confirm the readiness categories (BA-9) in C's handoff | C |
+| Estimate and design of the work L-13 adds to D: `RoomCapacityLock`, occupancy switch, scheduler | D, then lead and architect |
 | 2.08's contracts with D: feed shape and audit scope check (OPEN-23, A-4) | A + D + lead |
 | G2 and G6 verdict on this review and `data-model.md`, including DR-30, DR-38 and DM-10 (AR-1) | Architect |
 | Round 1 still open: B-1, B-4, B-5 (B); C-1 to C-5 (C); A-1 to A-5 (A) | B, C, A |
 | Objections, if any, to the new proposals P-10 and P-11 | PO, A |
-| Per-AC acceptance of spec revision 6 (PO-1) | PO |
+| Per-AC acceptance of spec revision 7 (PO-1); the PO's sign-off of the decision records accepts no AC | PO |
 | References to S2-F05 and folder 012 in B's documents (R-18) | B |
-| Names, roles and dates for the relayed answers in [DEC2] and [DEC3] | Whoever answered |
-| Human review and lock of [DEC2] and [DEC3] before the registry delta is applied | Authorized human |
+| Names for the answers in [DEC2] to [DEC4], which carry a role and a date only | Whoever answered |
+| Human review and lock of [DEC2], [DEC3] and [DEC4] before the registry delta is applied | Authorized human |
 
 [DEC2]: ../../backend/docs/reviews/sprint2/01-approval-record-s2-f05.md
 [DEC3]: ../../backend/docs/reviews/sprint2/02-approval-record-s2-f14.md
+[DEC4]: ../../backend/docs/reviews/sprint2/03-approval-record-s2-f14.md

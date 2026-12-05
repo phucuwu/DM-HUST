@@ -1,7 +1,7 @@
 # S2-F14 handoff to the lead: round-2 outcome, open questions and reconciliation proposals
 
-**Feature** S2-F14 (formerly S2-F05), WBS 2.05 (owner D) · **Date** 2026-12-05 · **Revision** 2, round-2 answers applied · **Status** PROPOSAL for review. No implementation, no migration, no approval by an agent.
-**Inputs** [spec.md](spec.md) revision 6 · [design-review.md](design-review.md) r5 · [data-model.md](data-model.md) (draft) · [DEC2] and [DEC3] relayed answers of 2026-12-05.
+**Feature** S2-F14 (formerly S2-F05), WBS 2.05 (owner D) · **Date** 2026-12-05 · **Revision** 3, round-3 answers applied · **Status** PROPOSAL for review. No implementation, no migration, no approval by an agent.
+**Inputs** [spec.md](spec.md) revision 7 · [design-review.md](design-review.md) r6 · [data-model.md](data-model.md) (draft) · [DEC2] to [DEC4], answers of 2026-12-05.
 
 This handoff does four things:
 
@@ -12,7 +12,7 @@ This handoff does four things:
 
 D has edited none of those files. Every AC affected by an open question stays `blocked` until its owner answers (section 5).
 
-**How answers are recorded.** D copies each answer verbatim, with the answerer's name, role and date when given, into a numbered record under `backend/docs/reviews/sprint2/`. Round 2 is in [DEC3] (`02-approval-record-s2-f14.md`); the next round goes into a `03-` record. An authorized human then locks each record. D does not complete a partial answer, and does not treat a recommendation as a decision. An answer without a name, role and date is recorded as "relayed", as in [DEC2] and [DEC3].
+**How answers are recorded.** D copies each answer verbatim, with the answerer's name, role and date when given, into a numbered record under `backend/docs/reviews/sprint2/`. Round 2 is in [DEC3] (`02-approval-record-s2-f14.md`) and round 3 in [DEC4] (`03-approval-record-s2-f14.md`), which also records the PO's sign-off of [DEC2] and [DEC3]. A later round goes into a new numbered record. An authorized human then locks each record. D does not complete a partial answer, and does not treat a recommendation as a decision. An answer without a name, role and date is recorded as "relayed", as in [DEC2] and [DEC3].
 
 ## 1 Status of 2.05 behavior
 
@@ -31,6 +31,7 @@ D has edited none of those files. Every AC affected by an open question stays `b
 | Business dates use Vietnam time. | RES `### 2.1` ("Vietnam time"); C `validation-limits.json` `businessTimezone` |
 | Two intervals per assignment. Continuation check-in. Reversal of a mistaken check-in or checkout. A review item after a final clearance. No allocation to an Inactive account. An overstay blocks a conflicting allocation or arrival. No extra no-show list. Effective times are not in the future. Sprint 1 dispositions. Global lock order, checker patch, catalog change, gate file, dependency rule, cursor feed, effective-start column and `EXCLUDE`. | [DEC2] BA-1 to BA-7, PO-1, PO-2, L-2 to L-8, AR-2. These are relayed answers; no approver name, role or date is recorded. |
 | Feature folder and IDs (S2-F14, `specs/014-s2-allocation-residency/`) and 2.08 owned by A. Clearance finalizes automatically and staff see only state, blocking categories and reference time. Skip reasons are system-determined. A transfer may only keep or shorten the stay. Cancellations, transfers and continuations can be reversed. 2.08 serves the accommodation audit review with D's scope check. `application/` before `accommodation/`, `btree_gist` in `platform/`, one timeout and retry policy. | [DEC3] L-1, BA-8 to BA-12, L-9 to L-12. Relayed answers; no approver name, role or date is recorded. |
+| A change in a shared module is made by the feature that needs it, under lead review: D writes housing's `RoomCapacityLock`, switches occupancy and adds the scheduler; the first of B and D adds the per-student key. C opens a cursor feed to D, which a scheduled D job reads. The PO approved and signed [DEC2] and [DEC3]. | [DEC4] L-13, C-6; "PO (lead)", 2026-12-05; no name given. |
 
 ### 1.2 Proposed by D, open to objection (no question asked)
 
@@ -80,15 +81,15 @@ P-08 operation map. Operation names are the suggestions decided for one change u
 
 ### 1.4 Unresolved
 
-C-6 and the new L-13 are open in section 2; the round-1 leftovers are in section 3.
+No round-2 or round-3 question is open. The round-1 leftovers are in section 3.
 
 ## 2 Round-2 questions and answers
 
-Every question below comes from a counterexample in [design-review.md](design-review.md) section 4b and keeps its options as asked. "(proposed)" marks D's recommendation at the time. [DEC3] records the answers; design review section 4c applies them.
+Every question below comes from a counterexample in [design-review.md](design-review.md) section 4b and keeps its options as asked. "(proposed)" marks D's recommendation at the time. [DEC3] and [DEC4] record the answers; design review sections 4c and 4d apply them.
 
 | Question | Answer ([DEC3]) | Effect in spec revision 6 | Delivery |
 | --- | --- | --- | --- |
-| C-6 | none | OPEN-17 stays open; 006-04 and 006-07 stay blocked | C + D + lead |
+| C-6 | A ([DEC4]) | OPEN-17 resolved; 006-04 and 006-07 wait only for C's contract (OPEN-03) | C opens the feed to D (R-10); D adds the job |
 | BA-8 | A | 006-03 finalizes automatically; OPEN-16 resolved | — |
 | L-10 | A | DM-1 decided | Lead (R-05) |
 | L-11 | A | DM-2 resolved | Lead (R-05) |
@@ -98,9 +99,9 @@ Every question below comes from a counterexample in [design-review.md](design-re
 | BA-12 | A | 001-02 reworded; OPEN-19 resolved | — |
 | BA-11 | A | 003-01 reworded; OPEN-20 resolved | — |
 | L-12 | A | DR-37 decided | Lead (R-16) |
-| L-13 (new) | — | Asked at the end of this section | Lead |
+| L-13 | A ([DEC4]) | OPEN-14 resolved; 001-09 becomes `draft` | D: `RoomCapacityLock` (R-20), occupancy (R-14), scheduler (R-15); lead review |
 
-### C-6 · OPEN (no answer in [DEC3]) · P1 · C + D + lead (platform owner for a scheduler) · blocks 006-04, 006-07 · DR-31
+### C-6 · ANSWERED A ([DEC4]) · P1 · C + D + lead (platform owner for a scheduler) · blocks 006-04, 006-07 · DR-31
 
 **Question.** How does a finance change reach D so that clearance is checked again? C's handoff offers D only a query. A synchronous callback from C would take D's per-student key after C's finance student guard, which the lock order forbids. The backend has no scheduler.
 
@@ -194,7 +195,7 @@ Every question below comes from a counterexample in [design-review.md](design-re
 | **A (proposed).** One platform policy written in `architecture.md`: a lock timeout (C uses 5 s), a statement timeout (the platform has 30 s, C 25 s), at most two retries for idempotent commands, and one error code for contention. | `application.yml`; C `validation-limits.json` | Consistent errors for the frontend. Needs a lead decision and a change to the shared configuration. | Contention beyond the timeout → the agreed error and no partial write |
 | B. Each module chooses its own | status quo | Different errors for the same contention across B, C and D. | — |
 
-### L-13 · OPEN · P1 · lead · blocks every capacity-affecting AC (DR-07), 001-09, 002-07, 003-02, 003-05 and the occupancy part of 009-04 · OPEN-14
+### L-13 · ANSWERED A ([DEC4]) · P1 · lead · blocks every capacity-affecting AC (DR-07), 001-09, 002-07, 003-02, 003-05 and the occupancy part of 009-04 · OPEN-14
 
 **Question.** [DEC3] L-1 assigns the Sprint 2 features but names no owner for three changes outside them, which round-1 L-1 listed: housing's `RoomCapacityLock` and room facts over an interval (C-06; C also needs housing ports), the switch of occupancy from `occupancy_demo` to D's feed and reads (R-14), and the platform pieces (the shared per-student key C-14 and a scheduler, R-15). Who makes them?
 
@@ -207,13 +208,12 @@ Every question below comes from a counterexample in [design-review.md](design-re
 
 | Item | Owner | Blocks |
 | --- | --- | --- |
-| L-1: answered in [DEC3] except the owners for housing, occupancy and platform changes, now L-13 in section 2 | Lead | OPEN-14: every capacity-affecting AC (DR-07), 001-09, 002-07, 003-02, 003-05, 009-04 |
 | B-1 (invert r1 §6), B-4, B-5; B's own confirmation of B-2, B-3, B-6 | B | OPEN-01: 001-01 to 001-05, 001-12, 004-05 |
 | C-1 (billing guard or revisions), C-2 (`stayId`, now as a `residency_stay` id, DM-5), C-3 to C-5 | C | OPEN-15, OPEN-03: 007-02, 002-08, 006-02 to 006-07 |
 | A-1 (eligibility), A-2 (scope with revision), A-3 (`StudentHome`), A-4 (how 2.08 reads D's outcomes; A's ownership is now confirmed), A-5 (javadoc) | A | OPEN-13, OPEN-02, OPEN-11, OPEN-23: 001-05, 001-12, 002-06, 003-04, 009-02, 008-03, 009-04, 009-06 |
-| AR-1: G2 and G6 verdict on [design-review.md](design-review.md) r5 and [data-model.md](data-model.md) | Architect | every schema change |
-| PO-1: per-AC review of spec revision 6 | PO | every AC becoming `ready` |
-| Names, roles and dates for the [DEC2] and [DEC3] answers | Whoever answered | approval references |
+| AR-1: G2 and G6 verdict on [design-review.md](design-review.md) r6 and [data-model.md](data-model.md) | Architect | every schema change |
+| PO-1: per-AC review of spec revision 7; the PO's sign-off of the decision records accepts no AC | PO | every AC becoming `ready` |
+| Names for the answers in [DEC2] to [DEC4], which carry a role and a date only | Whoever answered | approval references |
 
 ## 4 Reconciliation proposals for files D does not own
 
@@ -230,24 +230,25 @@ D has edited none of these files. Each row needs its owner's review. Rows marked
 | R-07 | `specs/013-s2-applications/data-model.md` line 5 (include order) and line 49 ("D's DR-01") | Order as in L-10; "DR-02" | B | Order decided ([DEC3] L-10); "DR-02" open | — |
 | R-08 | `specs/003-student-accounts/contracts/student-api.yaml`, `StudentHome.room.state` enum `[UNASSIGNED]` | Extend through a reviewed change with a frontend handoff (A-3) | A + frontend lead | Open | 008-03; AC-S1-F03-006-01 |
 | R-09 | `backend/src/main/java/vn/edu/hust/dmhust/modules/student/contract/CurrentRoomProvider.java` javadoc (ERD v1 §8 "covering today") | RES §1.4: an overstaying resident still has a room (A-5) | A | Open | 008-03 |
-| R-10 | C `specs/015-s2-metering-billing/contracts/external-handoff.md` (branch `feat/s2-metering-billing`) | Add D's change signal (C-6); confirm the `stayId` form (C-2, DM-5), the billing mechanism (C-1) and the E01 regex (C-5); state that the readiness result carries the BA-9 categories ([DEC3] BA-9) | C | Open | 006-02 to 006-07, 007-02 |
+| R-10 | C `specs/015-s2-metering-billing/contracts/external-handoff.md` (branch `feat/s2-metering-billing`) | Open the cursor feed of readiness-affecting events to D ([DEC4] C-6); confirm the `stayId` form (C-2, DM-5), the billing mechanism (C-1) and the E01 regex (C-5); state that the readiness result carries the BA-9 categories ([DEC3] BA-9) | C | Open | 006-02 to 006-07, 007-02 |
 | R-11 | `backend/docs/design/erd-v1.md` §1 (date periods), §8 ("Reserved today"), §11.2 (preconditions) | Superseded for 2.05 by spec revision 6 and the data model; correct in ERD v2 | Architect | Open | DR-01, DR-03, DR-05 |
 | R-12 | `docs/traceability/registry.json` | Apply `registry-delta.json` after R-03 and R-13. Sprint 1 rows AC-S1-F04-009-03, AC-S1-F05-003-01 to 003-03 and AC-S1-F05-002-04 keep `deferred`, with the note "realized by S2-F14" ([DEC2] PO-2; ID per [DEC3] L-1). | D, after the lead's deliveries | Waiting | registry |
-| R-13 | `docs/traceability/source-lock.json` | Review and lock `backend/docs/reviews/sprint2/01-approval-record-s2-f05.md` and `02-approval-record-s2-f14.md`. An agent never runs `trace.py lock`. | Authorized human | Waiting | registry |
-| R-14 | `specs/005-occupancy-read-access/` (S1-F05) | Switch the live source from `occupancy_demo` to D's feed and reads (C-11) | Occupancy owner (OPEN-14, L-13) | Open | AC-S1-F05-001-01, 002-04 |
-| R-15 | Platform (new capability) | A scheduler for polling consumers (C-6 options A and B; 2.08's feeds) | Platform owner (OPEN-14, L-13) + lead | Open | 006-04, 006-07 |
+| R-13 | `docs/traceability/source-lock.json` | Review and lock `backend/docs/reviews/sprint2/01-approval-record-s2-f05.md`, `02-approval-record-s2-f14.md` and `03-approval-record-s2-f14.md`. An agent never runs `trace.py lock`. | Authorized human | Waiting | registry |
+| R-14 | `specs/005-occupancy-read-access/` (S1-F05) | Switch the live source from `occupancy_demo` to D's feed and reads (C-11) | D, under lead review | Decided ([DEC4] L-13); D delivers | AC-S1-F05-001-01, 002-04 |
+| R-15 | Platform (new capability) | A scheduler for polling consumers (D's poll of C's feed; later 2.08's feeds) | D as first consumer, under lead review | Decided ([DEC4] L-13, C-6); D delivers | 006-04, 006-07 |
 | R-16 | `backend/src/main/resources/application.yml` (`statement_timeout=30000`) and `backend/docs/architecture.md` | One timeout and retry policy (L-12) | Lead | Decided ([DEC3] L-12); not delivered | error behavior |
 | R-17 | `backend/docs/ba/access-control-matrix.md` | No change: BA-8 and L-9 add no operation ([DEC3]). It is a locked BA source that D does not edit. | BA + lead | Information | — |
 | R-18 | `specs/013-s2-applications/contracts/allocation-queue.md` lines 3, 6 and 104; `specs/013-s2-applications/spec.md` OPEN-11 (line 545) | Consumer "D, S2-F14"; path `specs/014-s2-allocation-residency/spec.md`; "D's AC-S2-F14-004-05"; OPEN-11 is answered by [DEC3] L-1 | B | Open; the content is decided by [DEC3] L-1 | references only |
 | R-19 | `specs/017-s2-notifications-reports/` (A; not created yet) | Declare in 2.08's `contract` package the audit scope check that D implements (C-15, P-11) and the consumer side of D's outcome feed (C-11) | A + D + lead | Open (OPEN-23) | 009-04, 009-06 |
+| R-20 | `backend/src/main/java/vn/edu/hust/dmhust/modules/housing/contract/` | Add `RoomCapacityLock`: lock a room and read its facts over an interval (DR-07, C-06) | D, under lead review; architect at G6 | Decided ([DEC4] L-13); design pending | every capacity-affecting AC |
 
 ## 5 Effect on S2-F14 now
 
-- Spec revision 6 has 56 ACs: 15 `draft`, 41 `blocked`. None is `ready` and every `approval_ref` is null.
-- The feature is renumbered S2-F14 in `specs/014-s2-allocation-residency/` ([DEC3] L-1); every ID keeps its suffix. The branch keeps its name `docs/s2-f05-spec`.
-- Round 2 resolved OPEN-16 and OPEN-18 to OPEN-22 and reworded 001-02, 003-01, 006-03 and 006-05. Each of those ACs stays `blocked` by an earlier item (OPEN-01, DR-07, OPEN-03, OPEN-04).
-- New ACs 007-05 to 007-07 (reversals, BA-10) and 009-06 (scope check, L-9) are `blocked`. New open item OPEN-23 covers 2.08's contracts with D. OPEN-17 (C-6) and OPEN-14 (L-13) remain.
-- D changed only its own draft data model: DM-1, DM-2, DM-6 and DM-9 settled, DM-10 added. The architect still reviews it at G6.
+- Spec revision 7 has 56 ACs: 16 `draft`, 40 `blocked`. None is `ready` and every `approval_ref` is null. The PO's sign-off of [DEC2] and [DEC3] confirms answers and accepts no AC.
+- OPEN-14 and OPEN-17 are resolved ([DEC4]). 001-09 becomes `draft`. 006-04 and 006-07 wait only for C's contract (OPEN-03); 009-04 waits only for A (OPEN-23).
+- The capacity-affecting ACs stay `blocked` by DR-07 until D designs `RoomCapacityLock` and the architect reviews it.
+- L-13 adds work to D: `RoomCapacityLock` in housing, the occupancy switch and the scheduler, each reviewed by the lead. D owes an estimate.
+- D's draft data model adds `finance_feed_checkpoint` (DM-8). The architect still reviews it at G6.
 - The registry delta was regenerated from the spec and is not applied.
 
 ## 6 Review requested
@@ -256,14 +257,15 @@ An agent fills in none of these rows.
 
 | Reviewer | Scope | Name | Role | Date | Decision |
 | --- | --- | --- | --- | --- | --- |
-| Lead | L-13, R-01 to R-05, R-12, R-15, R-16 | | | | |
-| Architect | design review r5 (DR-30, DR-38), data model (DM-10), P-01, P-06, P-10, R-11 | | | | |
-| PO | P-10, P-11, PO-1 on revision 6 | | | | |
+| Lead | R-01 to R-05, R-12, R-14 to R-16, R-20 | | | | |
+| Architect | design review r6 (DR-30, DR-38), data model (DM-8, DM-10), P-01, P-06, P-10, R-11, R-20 | | | | |
+| PO | P-10, P-11, PO-1 on revision 7 | | | | |
 | B | R-06, R-07, R-18 | | | | |
-| C | C-6, R-10 | | | | |
+| C | R-10 (feed to D, BA-9 categories) | | | | |
 | A | P-11, R-04, R-08, R-09, R-19 (OPEN-23) | | | | |
 
 [DEC2]: ../../backend/docs/reviews/sprint2/01-approval-record-s2-f05.md
 [DEC3]: ../../backend/docs/reviews/sprint2/02-approval-record-s2-f14.md
+[DEC4]: ../../backend/docs/reviews/sprint2/03-approval-record-s2-f14.md
 [MATRIX]: ../../backend/docs/ba/access-control-matrix.md
 [S2]: ../../backend/docs/ba/Business%20Process%20Specification/Sprint_2_Business_Process_Specifications.md

@@ -1,7 +1,7 @@
 # Specification Quality Checklist: S2-F14 Room allocation and residency lifecycle (backend)
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
-**Created**: 2026-12-02 · **Revalidated**: 2026-12-05 for spec revision 6
+**Created**: 2026-12-02 · **Revalidated**: 2026-12-05 for spec revision 7
 **Feature**: [spec.md](../spec.md)
 
 ## Content Quality
@@ -31,6 +31,11 @@
 
 ## Notes
 
+- **Revision 7 (2026-12-05).** Applies [DEC4], `backend/docs/reviews/sprint2/03-approval-record-s2-f14.md`: L-13 and C-6 answered by "PO (lead)", and the PO's sign-off of the round-1 and round-2 records (role and date, no name).
+  - OPEN-14 resolved: shared-module changes are made by the feature that needs them under lead review. D writes `RoomCapacityLock`, switches occupancy and adds the scheduler.
+  - OPEN-17 resolved: C opens a cursor feed to D, which a scheduled D job reads. 006-04 and 006-07 gain the deduplication outcome and wait only for OPEN-03.
+  - 001-09 changes from `blocked` to `draft`, since OPEN-14 was its only blocker. Counts: 56 ACs, 16 `draft`, 40 `blocked`. No AC is `ready`; the sign-off of decision records accepts no AC.
+  - Design review r6 (section 4d) and the data model (`finance_feed_checkpoint`, DM-8) follow.
 - **Revision 6 (2026-12-05).** Applies the round-2 answers and L-1, relayed on 2026-12-05 and recorded verbatim in `backend/docs/reviews/sprint2/02-approval-record-s2-f14.md` (no approver name, role or date written).
   - Renumbered from S2-F05 in `specs/012-allocation-residency/` to S2-F14 in `specs/014-s2-allocation-residency/` (L-1). Every US and AC keeps its suffix; no S2-F05 ID was registered.
   - 56 ACs under 9 user stories: 15 `draft`, 41 `blocked`. Every AC has one parent US and every US has at least one AC.
@@ -64,5 +69,5 @@
 - **Citation checks.** Every US and AC cites a repository path (through the source-key table) and a literal locator. A generator check confirmed that each locator occurs verbatim in its file, including the citations outside the AC blocks.
 - **Technical wording.** Some ACs name a transaction, a lock, a concurrent PostgreSQL test, CSRF, 401 or 403. Constitution §III, §V and §VII require these obligations, and the assignment is backend only. Named contracts appear only in the integration section, as proposals owned by other teams.
 - **Open questions.** No inline [NEEDS CLARIFICATION] markers. Under constitution §I, gaps are recorded as OPEN-01 to OPEN-23 with owners and status. Design conflicts are DR-01 to DR-38 in `design-review.md`.
-- **Approval.** No AC is `ready`. BA approval of the process (BSP v0.2) and the relayed answers of 2026-12-05 are recorded separately from approval of this specification, which does not exist yet (PO-1: per-AC review of revision 6).
+- **Approval.** No AC is `ready`. BA approval of the process (BSP v0.2) and the relayed answers of 2026-12-05 are recorded separately from approval of this specification, which does not exist yet (PO-1: per-AC review of revision 7).
 - **Registry.** `registry-delta.json` is a proposal and is not applied. Applying it needs the lead's ID-pattern change in `trace.py` (OPEN-12, decided by L-3) and a human lock of the new decision records. The Sprint 2 business sources are already locked (PR #43).

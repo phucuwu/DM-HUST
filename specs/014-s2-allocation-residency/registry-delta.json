@@ -5,12 +5,13 @@
     "status": "PROPOSED, NOT APPLIED to docs/traceability/registry.json",
     "why_not_applied": [
       "OPEN-12 / DR-16: trace.py accepts only US-S1-/AC-S1-/TC-S1- IDs. The lead's change is decided (backend/docs/reviews/sprint2/01-approval-record-s2-f05.md, L-3) but not delivered.",
-      "The decision records backend/docs/reviews/sprint2/01-approval-record-s2-f05.md and backend/docs/reviews/sprint2/02-approval-record-s2-f14.md are new source paths; check-lock fails until an authorized human reviews them and runs trace.py lock.",
-      "No AC is approved; every approval_ref is null. The PO reviews each AC of revision 6 (PO-1)."
+      "The decision records backend/docs/reviews/sprint2/01-approval-record-s2-f05.md, 02-approval-record-s2-f14.md and 03-approval-record-s2-f14.md are new source paths; check-lock fails until an authorized human reviews them and runs trace.py lock.",
+      "No AC is approved; every approval_ref is null. The PO signed the decision records 01 and 02 (03-approval-record-s2-f14.md), which accept no AC; the PO reviews each AC of revision 7 (PO-1)."
     ],
     "new_source_paths_requiring_human_review_and_lock": [
       "backend/docs/reviews/sprint2/01-approval-record-s2-f05.md",
-      "backend/docs/reviews/sprint2/02-approval-record-s2-f14.md"
+      "backend/docs/reviews/sprint2/02-approval-record-s2-f14.md",
+      "backend/docs/reviews/sprint2/03-approval-record-s2-f14.md"
     ],
     "business_rules": "No new BR entries. Reused BRs are already registered; BR-RM-05, BR-RM-53 and BR-RM-56 have status draft (DR-18). BR-S2-NOT-01 applies to AC-S2-F14-009-04 but is cited by locator only: it is not registered and trace.py rejects BR-S2- IDs until OPEN-12 is delivered; its owner registers it. Every AC whose basis is not BR carries 'notes' explaining the basis (TRACEABILITY_CONTRACT: explain the basis in the AC).",
     "sprint1_links_proposed": [
@@ -71,8 +72,8 @@
         "decision": "OPEN-11"
       }
     ],
-    "revision": "spec revision 6, 2026-12-05 (renumbered S2-F14 by L-1; round-2 answers applied: 007-05 to 007-07 and 009-06 added, OPEN-23 opened; 56 ACs)",
-    "dry_run": "2026-12-05, scratch copy of the branch (main 46dca7e plus revision 6) with this delta merged and US/AC/TC patterns widened to S[12]: validate --source-prefix backend/docs/ PASS; validate --strict reports exactly one problem, 'Source path set changed', caused by the two decision records awaiting a human lock."
+    "revision": "spec revision 7, 2026-12-05 (L-13 and C-6 answered in 03-approval-record-s2-f14.md; OPEN-14 and OPEN-17 resolved; 001-09 draft; 56 ACs, 16 draft, 40 blocked)",
+    "dry_run": "2026-12-05, scratch copy of the branch (main 46dca7e plus revision 7) with this delta merged and US/AC/TC patterns widened to S[12]: validate --source-prefix backend/docs/ PASS; validate --strict reports exactly one problem, 'Source path set changed', caused by the three decision records awaiting a human lock."
   },
   "features": [
     {
@@ -721,7 +722,7 @@
       "story_id": "US-S2-F14-001",
       "kind": "concurrency",
       "given_when_then": "Given a student who holds an Allocated or CheckedIn assignment whose reservation interval (AC-S2-F14-001-11) overlaps the requested stay, when staff confirms any allocation for that student, including concurrently with a transfer, a continuation or another allocation for the same student, then at most one of the overlapping assignments commits and the existing assignment is unchanged.",
-      "status": "blocked",
+      "status": "draft",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": null,
@@ -751,10 +752,11 @@
         {
           "path": "backend/docs/reviews/sprint2/01-approval-record-s2-f05.md",
           "locator": "### AR-2."
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/03-approval-record-s2-f14.md",
+          "locator": "| L-13 |"
         }
-      ],
-      "blocked_by": [
-        "OPEN-14"
       ],
       "notes": "Charter §6.3.2 rule against overlapping assignments per student, confirmed for Sprint 2 by BA decision BQ-11 and restated in RES `## 3 Business rules` with that decision as its basis. No BR ID was assigned."
     },
@@ -1082,8 +1084,7 @@
         }
       ],
       "blocked_by": [
-        "DR-07",
-        "OPEN-14"
+        "DR-07"
       ],
       "notes": "Relayed BA answer [DEC2] BA-2 (1), which applies the RES transfer rule and BQ-11 to a continuing resident. No BR ID exists."
     },
@@ -1215,8 +1216,7 @@
         }
       ],
       "blocked_by": [
-        "DR-07",
-        "OPEN-14"
+        "DR-07"
       ]
     },
     {
@@ -1314,8 +1314,7 @@
         }
       ],
       "blocked_by": [
-        "DR-07",
-        "OPEN-14"
+        "DR-07"
       ]
     },
     {
@@ -1665,7 +1664,7 @@
       "id": "AC-S2-F14-006-04",
       "story_id": "US-S2-F14-006",
       "kind": "integration",
-      "given_when_then": "Given a pending clearance, when Finance records a change to the student's posted balances or final charges, then clearance is evaluated again with the new result. A finalized clearance and the departure keep their timestamps.",
+      "given_when_then": "Given a pending clearance, when Finance records a change to the student's posted balances or final charges, then D reads the change from C's cursor feed and evaluates clearance again with the new result; reading the same finance event again changes nothing. A finalized clearance and the departure keep their timestamps.",
       "status": "blocked",
       "basis": "DECISION",
       "br_ids": [],
@@ -1681,13 +1680,16 @@
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
           "locator": "| RES-Q03 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/03-approval-record-s2-f14.md",
+          "locator": "| C-6 |"
         }
       ],
       "blocked_by": [
-        "OPEN-03",
-        "OPEN-17"
+        "OPEN-03"
       ],
-      "notes": "BA decision RES-Q03: clearance follows the current finance result. RES assigns its section 5 decisions no BR ID."
+      "notes": "BA decision RES-Q03: clearance follows the current finance result. Relayed decision [DEC4] C-6 delivers the change through C's cursor feed, read by a scheduled D job. RES assigns its section 5 decisions no BR ID."
     },
     {
       "id": "AC-S2-F14-006-05",
@@ -1757,7 +1759,7 @@
       "id": "AC-S2-F14-006-07",
       "story_id": "US-S2-F14-006",
       "kind": "integration",
-      "given_when_then": "Given a final clearance, when Finance reports a change that leaves a positive posted balance or incomplete final charges for the student, then the clearance keeps its final state and timestamps, a review item for the stay appears in the scoped Accommodation Staff work list, and nothing reopens automatically.",
+      "given_when_then": "Given a final clearance, when Finance reports a change that leaves a positive posted balance or incomplete final charges for the student, then the clearance keeps its final state and timestamps, a review item for the stay appears in the scoped Accommodation Staff work list, and nothing reopens automatically. One finance event raises at most one review item, also when it is read twice.",
       "status": "blocked",
       "basis": "DECISION",
       "br_ids": [],
@@ -1778,13 +1780,16 @@
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
           "locator": "| RES-Q03 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/03-approval-record-s2-f14.md",
+          "locator": "| C-6 |"
         }
       ],
       "blocked_by": [
-        "OPEN-03",
-        "OPEN-17"
+        "OPEN-03"
       ],
-      "notes": "Relayed BA answer [DEC2] BA-4. No BR ID exists."
+      "notes": "Relayed BA answer [DEC2] BA-4; the change arrives through C's cursor feed ([DEC4] C-6). No BR ID exists."
     },
     {
       "id": "AC-S2-F14-007-01",
@@ -2296,7 +2301,6 @@
         }
       ],
       "blocked_by": [
-        "OPEN-14",
         "OPEN-23"
       ],
       "notes": "Handoffs in RES, BIL and the Sprint 2 overview, delivered through the cursor feed of relayed decision [DEC2] L-8. BR-S2-NOT-01 applies to the last sentence and is cited by locator; it joins the BR list once OPEN-12 is delivered and its owner registers it."
