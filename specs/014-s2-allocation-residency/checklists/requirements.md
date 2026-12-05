@@ -1,7 +1,7 @@
-# Specification Quality Checklist: S2-F05 Room allocation and residency lifecycle (backend)
+# Specification Quality Checklist: S2-F14 Room allocation and residency lifecycle (backend)
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
-**Created**: 2026-12-02 · **Revalidated**: 2026-12-05 for spec revision 5
+**Created**: 2026-12-02 · **Revalidated**: 2026-12-05 for spec revision 6
 **Feature**: [spec.md](../spec.md)
 
 ## Content Quality
@@ -31,6 +31,13 @@
 
 ## Notes
 
+- **Revision 6 (2026-12-05).** Applies the round-2 answers and L-1, relayed on 2026-12-05 and recorded verbatim in `backend/docs/reviews/sprint2/02-approval-record-s2-f14.md` (no approver name, role or date written).
+  - Renumbered from S2-F05 in `specs/012-allocation-residency/` to S2-F14 in `specs/014-s2-allocation-residency/` (L-1). Every US and AC keeps its suffix; no S2-F05 ID was registered.
+  - 56 ACs under 9 user stories: 15 `draft`, 41 `blocked`. Every AC has one parent US and every US has at least one AC.
+  - New ACs: 007-05 to 007-07 (reversal of a cancellation, transfer or continuation, BA-10) and 009-06 (scope check for 2.08's audit review, L-9). All are `blocked`.
+  - Reworded: 001-02 (system-determined skip reasons, BA-12), 003-01 (revised end only shortens, BA-11), 006-03 (automatic finalization, BA-8), 006-05 (field list, BA-9), 007-04 (latest event only, DR-38). Each stays `blocked` by an earlier item.
+  - Resolved open items: OPEN-16, OPEN-18 to OPEN-22. Partly answered: OPEN-14 (2.08 owner confirmed; housing, occupancy and platform owners asked as L-13). Still open: OPEN-17 (C-6). New: OPEN-23 (2.08's contracts with D).
+  - Design review r5 records each round-2 disposition against its counterexample and adds DR-38. The data-model draft settles DM-1, DM-2, DM-6, DM-9 and adds DM-10.
 - **Revision 5 (2026-12-05).** Round-2 clarification; no AC ID or wording changes.
   - New open items OPEN-16 to OPEN-22 from design findings DR-29 to DR-37 (design review r4). Questions with options, evidence, consequences, tests and owners are in `lead-handoff.md`.
   - Affected ACs stay blocked until their owner answers: 001-02 (OPEN-19), 003-01 (OPEN-20), 006-03 (OPEN-16), 006-04 and 006-07 (OPEN-17), 006-05 (OPEN-18). 009-04 changes from `draft` to `blocked` by OPEN-14, because its consumers have no owner to agree the feed's shape. Counts: 52 ACs, 15 `draft`, 37 `blocked`.
@@ -56,6 +63,6 @@
   - The 44 IDs of revision 1 keep their subjects.
 - **Citation checks.** Every US and AC cites a repository path (through the source-key table) and a literal locator. A generator check confirmed that each locator occurs verbatim in its file, including the citations outside the AC blocks.
 - **Technical wording.** Some ACs name a transaction, a lock, a concurrent PostgreSQL test, CSRF, 401 or 403. Constitution §III, §V and §VII require these obligations, and the assignment is backend only. Named contracts appear only in the integration section, as proposals owned by other teams.
-- **Open questions.** No inline [NEEDS CLARIFICATION] markers. Under constitution §I, gaps are recorded as OPEN-01 to OPEN-15 with owners and status. Design conflicts are DR-01 to DR-28 in `design-review.md`.
-- **Approval.** No AC is `ready`. BA approval of the process (BSP v0.2) and the relayed answers of 2026-12-05 are recorded separately from approval of this specification, which does not exist yet (PO-1: per-AC review of revision 3).
-- **Registry.** `registry-delta.json` is a proposal and is not applied. Applying it needs the lead's ID-pattern change in `trace.py` (OPEN-12, decided by L-3) and a human lock of the new decision record. The Sprint 2 business sources are already locked (PR #43).
+- **Open questions.** No inline [NEEDS CLARIFICATION] markers. Under constitution §I, gaps are recorded as OPEN-01 to OPEN-23 with owners and status. Design conflicts are DR-01 to DR-38 in `design-review.md`.
+- **Approval.** No AC is `ready`. BA approval of the process (BSP v0.2) and the relayed answers of 2026-12-05 are recorded separately from approval of this specification, which does not exist yet (PO-1: per-AC review of revision 6).
+- **Registry.** `registry-delta.json` is a proposal and is not applied. Applying it needs the lead's ID-pattern change in `trace.py` (OPEN-12, decided by L-3) and a human lock of the new decision records. The Sprint 2 business sources are already locked (PR #43).
