@@ -5,7 +5,7 @@
     "why_not_applied": [
       "OPEN-12 / DR-16: trace.py accepts only US-S1-/AC-S1-/TC-S1- IDs. The lead's change is decided (backend/docs/reviews/sprint2/01-approval-record-s2-f05.md, L-3) but not delivered.",
       "The decision record backend/docs/reviews/sprint2/01-approval-record-s2-f05.md is a new source path; check-lock fails until an authorized human reviews it and runs trace.py lock.",
-      "No AC is approved; every approval_ref is null. The PO reviews each AC of revision 4 (PO-1)."
+      "No AC is approved; every approval_ref is null. The PO reviews each AC of revision 5 (PO-1)."
     ],
     "new_source_paths_requiring_human_review_and_lock": [
       "backend/docs/reviews/sprint2/01-approval-record-s2-f05.md"
@@ -69,8 +69,8 @@
         "decision": "OPEN-11"
       }
     ],
-    "revision": "spec revision 4, 2026-12-05",
-    "dry_run": "2026-12-05, scratch copy of the branch (main 46dca7e plus revision 4) with this delta merged and US/AC/TC patterns widened to S[12]: validate --source-prefix backend/docs/ PASS; validate --strict reports exactly one problem, 'Source path set changed', caused by the new decision record awaiting a human lock."
+    "revision": "spec revision 5, 2026-12-05 (round-2 clarification: OPEN-16 to OPEN-22; 009-04 blocked by OPEN-14)",
+    "dry_run": "2026-12-05, scratch copy of the branch (main 46dca7e plus revision 5) with this delta merged and US/AC/TC patterns widened to S[12]: validate --source-prefix backend/docs/ PASS; validate --strict reports exactly one problem, 'Source path set changed', caused by the new decision record awaiting a human lock."
   },
   "features": [
     {
@@ -437,7 +437,9 @@
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": null,
-      "design_findings": [],
+      "design_findings": [
+        "DR-29"
+      ],
       "source_refs": [
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
@@ -453,7 +455,8 @@
         }
       ],
       "blocked_by": [
-        "OPEN-01"
+        "OPEN-01",
+        "OPEN-19"
       ],
       "notes": "BA decision RES-Q05: the ranked queue is followed per suitable room and eligibility skips are recorded. RES assigns its section 5 decisions no BR ID, and no Room or Auth BR covers queue order."
     },
@@ -1114,7 +1117,8 @@
       "design_findings": [
         "DR-03",
         "DR-11",
-        "DR-24"
+        "DR-24",
+        "DR-36"
       ],
       "source_refs": [
         {
@@ -1135,7 +1139,8 @@
         }
       ],
       "blocked_by": [
-        "DR-07"
+        "DR-07",
+        "OPEN-20"
       ],
       "notes": "WBS 2.05: a transfer records both linked room changes or leaves the prior assignment intact, restated in RES `## 3 Business rules` with WBS 2.05 as its basis. No BR ID exists."
     },
@@ -1614,7 +1619,9 @@
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": null,
-      "design_findings": [],
+      "design_findings": [
+        "DR-32"
+      ],
       "source_refs": [
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
@@ -1630,7 +1637,8 @@
         }
       ],
       "blocked_by": [
-        "OPEN-03"
+        "OPEN-03",
+        "OPEN-16"
       ],
       "notes": "BA decision RES-Q03 on what holds clearance, with BIL-Q05 for linked finance corrections. Neither has a BR ID."
     },
@@ -1643,7 +1651,9 @@
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": null,
-      "design_findings": [],
+      "design_findings": [
+        "DR-31"
+      ],
       "source_refs": [
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
@@ -1655,7 +1665,8 @@
         }
       ],
       "blocked_by": [
-        "OPEN-03"
+        "OPEN-03",
+        "OPEN-17"
       ],
       "notes": "BA decision RES-Q03: clearance follows the current finance result. RES assigns its section 5 decisions no BR ID."
     },
@@ -1670,7 +1681,9 @@
         "BR-AUTH-04"
       ],
       "approval_ref": null,
-      "design_findings": [],
+      "design_findings": [
+        "DR-35"
+      ],
       "source_refs": [
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
@@ -1691,7 +1704,8 @@
       ],
       "blocked_by": [
         "OPEN-03",
-        "OPEN-04"
+        "OPEN-04",
+        "OPEN-18"
       ]
     },
     {
@@ -1726,7 +1740,8 @@
       "br_ids": [],
       "approval_ref": null,
       "design_findings": [
-        "DR-25"
+        "DR-25",
+        "DR-31"
       ],
       "source_refs": [
         {
@@ -1743,7 +1758,8 @@
         }
       ],
       "blocked_by": [
-        "OPEN-03"
+        "OPEN-03",
+        "OPEN-17"
       ],
       "notes": "Relayed BA answer [DEC2] BA-4. No BR ID exists."
     },
@@ -2107,13 +2123,14 @@
       "story_id": "US-S2-F05-009",
       "kind": "integration",
       "given_when_then": "Given a committed allocation, cancellation decision, staff cancellation, transfer, continuation, check-in, checkout, correction or reversal, when it commits, then exactly one outcome record with an event id, outcome, references, revision and effective time is stored in the same transaction, readable through a cursor-based feed by 2.06, 2.08 and occupancy ([DEC2] L-8). A refused or rolled-back command stores none. 2.05 delivers no notification, and a failed notice or a consumer that has not read the feed never blocks or rolls back a 2.05 command.",
-      "status": "draft",
+      "status": "blocked",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": null,
       "design_findings": [
         "DR-14",
-        "DR-21"
+        "DR-21",
+        "DR-30"
       ],
       "source_refs": [
         {
@@ -2140,6 +2157,9 @@
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
           "locator": "| BA decision: BR-S2-NOT-01 |"
         }
+      ],
+      "blocked_by": [
+        "OPEN-14"
       ],
       "notes": "Handoffs in RES, BIL and the Sprint 2 overview, delivered through the cursor feed of relayed decision [DEC2] L-8. BR-S2-NOT-01 applies to the last sentence and is cited by locator; it joins the BR list once OPEN-12 is delivered and its owner registers it."
     },

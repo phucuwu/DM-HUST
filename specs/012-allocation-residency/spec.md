@@ -1,6 +1,6 @@
 # S2-F05 — Room allocation and residency lifecycle (backend)
 
-**Feature branch** `docs/s2-f05-spec` · **Created** 2026-12-01 · **Revised** 2026-12-05 (revision 4) · **Feature directory** `specs/012-allocation-residency/`
+**Feature branch** `docs/s2-f05-spec` · **Created** 2026-12-01 · **Revised** 2026-12-05 (revision 5) · **Feature directory** `specs/012-allocation-residency/`
 
 **Input**: WBS 2.05, "Implement room approval, bed allocation and residency changes", as refined by the Allocation and Residency BSP v0.2. This assignment covers the backend only.
 
@@ -14,7 +14,7 @@ Three records are distinct. The first two exist; the third does not.
 | --- | --- | --- |
 | **BA approval of the business process** (BSP v0.2, RES-Q01 to RES-Q05) | CONFIRMED DECISION, 29/11/2026 | [RES] `### 5.3 Approved walkthrough decisions`; [S2] `## Approval record` |
 | **Answers to the S2-F05 open questions** (BA-1 to D-1) | RELAYED by the user on 2026-12-05. No answer carries an approver name, role or date. Several items addressed to A, B, C and the lead are unanswered. | [DEC2] `## Effect` |
-| **Approval of this implementation specification** (US/AC wording, scope, contracts) | **None.** All 52 ACs are `draft` (16) or `blocked` (36). No `approval_ref` exists and none is invented. The PO reviews each AC of this revision ([DEC2] `### PO-1.`). | [Approval checklist](#approval-checklist) |
+| **Approval of this implementation specification** (US/AC wording, scope, contracts) | **None.** All 52 ACs are `draft` (15) or `blocked` (37). No `approval_ref` exists and none is invented. The PO reviews each AC of this revision ([DEC2] `### PO-1.`). | [Approval checklist](#approval-checklist) |
 
 Neither BA approval of the process nor the relayed answers make an AC `ready`. Under constitution §IX an AC becomes `ready` only with an `approval_ref` to a recorded human decision on this specification.
 
@@ -77,7 +77,8 @@ Given candidates A then B in queue order and a room for which A does not qualify
 
 - **Basis:** DECISION · **BR:** none · **Kind:** functional
 - **Basis note:** BA decision RES-Q05: the ranked queue is followed per suitable room and eligibility skips are recorded. RES assigns its section 5 decisions no BR ID, and no Room or Auth BR covers queue order.
-- **Blocked by:** OPEN-01
+- **Blocked by:** OPEN-01, OPEN-19
+- **Design findings:** DR-29
 - **Sources:** [RES] `### 2.1 Match a ranked applicant to a room` · [RES] `| RES-Q05 |` · [APP] `### 2.4 Rank and maintain the allocation queue`
 
 #### AC-S2-F05-001-03 · Treat preferences as advisory and apply no gender restriction · `blocked`
@@ -274,8 +275,8 @@ Given an in-scope CheckedIn assignment in R1 and a valid target R2, when staff r
 
 - **Basis:** WBS · **BR:** none · **Kind:** functional
 - **Basis note:** WBS 2.05: a transfer records both linked room changes or leaves the prior assignment intact, restated in RES `## 3 Business rules` with WBS 2.05 as its basis. No BR ID exists.
-- **Blocked by:** DR-07
-- **Design findings:** DR-03, DR-11, DR-24
+- **Blocked by:** DR-07, OPEN-20
+- **Design findings:** DR-03, DR-11, DR-24, DR-36
 - **Sources:** [RES] `**Transfer**` · [RES] `## 3 Business rules` · [ROOM] `#### Assignment and occupancy definitions` · [WBS] `2,2.05,`
 
 #### AC-S2-F05-003-02 · Validate the target before changing anything · `blocked`
@@ -439,7 +440,8 @@ Given a pending clearance, when Finance reports a complete final-charge result a
 
 - **Basis:** DECISION · **BR:** none · **Kind:** integration
 - **Basis note:** BA decision RES-Q03 on what holds clearance, with BIL-Q05 for linked finance corrections. Neither has a BR ID.
-- **Blocked by:** OPEN-03
+- **Blocked by:** OPEN-03, OPEN-16
+- **Design findings:** DR-32
 - **Sources:** [RES] `**Checkout and financial clearance**` · [RES] `| RES-Q03 |` · [BIL] `| BIL-Q05 |`
 
 #### AC-S2-F05-006-04 · Re-evaluate clearance when Finance records a change · `blocked`
@@ -448,7 +450,8 @@ Given a pending clearance, when Finance records a change to the student's posted
 
 - **Basis:** DECISION · **BR:** none · **Kind:** integration
 - **Basis note:** BA decision RES-Q03: clearance follows the current finance result. RES assigns its section 5 decisions no BR ID.
-- **Blocked by:** OPEN-03
+- **Blocked by:** OPEN-03, OPEN-17
+- **Design findings:** DR-31
 - **Sources:** [RES] `**Checkout and financial clearance**` · [RES] `| RES-Q03 |`
 
 #### AC-S2-F05-006-05 · Show Accommodation Staff only the clearance information they need · `blocked`
@@ -456,7 +459,8 @@ Given a pending clearance, when Finance records a change to the student's posted
 Given an Accommodation Staff member closing a stay in scope, when they read its clearance, then they see the clearance state and whether debt or final charges block it, without invoice lines, payments or other students' financial data.
 
 - **Basis:** BR · **BR:** BR-AUTH-04 · **Kind:** security
-- **Blocked by:** OPEN-03, OPEN-04
+- **Blocked by:** OPEN-03, OPEN-04, OPEN-18
+- **Design findings:** DR-35
 - **Sources:** [RES] `### 1.2 Actors and access` · [RES] `**Checkout and financial clearance**` · [BIL] `### 1.2 Actors and access` · [AUTH4] `| BR-AUTH-04 |`
 
 #### AC-S2-F05-006-06 · Never treat checkout as payment · `draft`
@@ -473,8 +477,8 @@ Given a final clearance, when Finance reports a change that leaves a positive po
 
 - **Basis:** DECISION · **BR:** none · **Kind:** integration
 - **Basis note:** Relayed BA answer [DEC2] BA-4. No BR ID exists.
-- **Blocked by:** OPEN-03
-- **Design findings:** DR-25
+- **Blocked by:** OPEN-03, OPEN-17
+- **Design findings:** DR-25, DR-31
 - **Sources:** [DEC2] `### BA-4.` · [RES] `**Checkout and financial clearance**` · [RES] `| RES-Q03 |`
 
 ---
@@ -602,13 +606,14 @@ Given any successful 2.05 write (allocation, skip record, check-in, transfer, ca
 - **Design findings:** DR-10
 - **Sources:** [NOT] `### 2.4 Review the trail of sensitive changes` · [RES] `**Student cancellation before check-in**` · [ERD] `## 1 Conventions`
 
-#### AC-S2-F05-009-04 · Publish each recorded outcome exactly once for downstream consumers · `draft`
+#### AC-S2-F05-009-04 · Publish each recorded outcome exactly once for downstream consumers · `blocked`
 
 Given a committed allocation, cancellation decision, staff cancellation, transfer, continuation, check-in, checkout, correction or reversal, when it commits, then exactly one outcome record with an event id, outcome, references, revision and effective time is stored in the same transaction, readable through a cursor-based feed by 2.06, 2.08 and occupancy ([DEC2] L-8). A refused or rolled-back command stores none. 2.05 delivers no notification, and a failed notice or a consumer that has not read the feed never blocks or rolls back a 2.05 command.
 
 - **Basis:** DECISION · **BR:** none · **Kind:** integration
 - **Basis note:** Handoffs in RES, BIL and the Sprint 2 overview, delivered through the cursor feed of relayed decision [DEC2] L-8. BR-S2-NOT-01 applies to the last sentence and is cited by locator; it joins the BR list once OPEN-12 is delivered and its owner registers it.
-- **Design findings:** DR-14, DR-21
+- **Blocked by:** OPEN-14
+- **Design findings:** DR-14, DR-21, DR-30
 - **Sources:** [RES] `## 4 Cross-process handoffs` · [NOT] `| Room allocated, transferred or cancelled, or cancellation request decided |` · [BIL] `## 4 Cross-process handoffs` · [S2] `## Shared handoffs` · [DEC2] `### L-8.` · [NOT] `| BA decision: BR-S2-NOT-01 |`
 
 #### AC-S2-F05-009-05 · Keep the Sprint 1 Inactive guard correct with real assignment rows · `draft`
@@ -739,12 +744,19 @@ No Sprint 1 ID, status or wording is changed by this specification. Superseding 
 | OPEN-11 | `StudentHome.room` contract change before accommodation supplies a current room. | A + frontend lead | OPEN ([DEC2] A-3 unanswered) | 008-03 |
 | OPEN-12 | Sprint 2 ID patterns in `trace.py`; afterwards the owner of BR-S2-NOT-01 registers it so 009-04 can list it. | Lead (2.08 owner for the registration) | DECIDED ([DEC2] L-3); delivery pending | registry application; BR link of 009-04 |
 | OPEN-13 | Student eligibility contract (Active account, approved profile, enrollment). | A | OPEN ([DEC2] A-1 unanswered) | 001-05, 001-12, 002-06 |
-| OPEN-14 | Owners for housing, occupancy and platform; confirmation of the 2.08 owner. | Lead | OPEN ([DEC2] L-1 unanswered) | 001-09, 002-07, 003-02, 003-05; and every AC blocked by DR-07 |
+| OPEN-14 | Owners for housing, occupancy and platform; confirmation of the 2.08 owner. | Lead | OPEN ([DEC2] L-1 unanswered) | 001-09, 002-07, 003-02, 003-05, 009-04 (C-11 has no consumer owner to agree its shape); and every AC blocked by DR-07 |
 | OPEN-15 | Billing consistency: residency writes take C's billing guard, or C records fact revisions per invoice (DR-21). | C + D + lead | OPEN ([DEC2] C-1 unanswered) | 007-02 |
+| OPEN-16 | Who finalizes clearance: automatically on a complete, debt-free result, or Accommodation Staff after checking it (DR-32). | BA | OPEN (round 2, BA-8) | 006-03 |
+| OPEN-17 | How a finance change reaches D for the clearance recheck. C's handoff offers no C → D change signal, a synchronous callback would break the lock order, and the backend has no scheduler (DR-31). | C + D + lead (platform owner for a scheduler) | OPEN (round 2, C-6) | 006-04, 006-07 |
+| OPEN-18 | Which clearance fields Accommodation Staff may see; C's readiness result is a cross-building aggregate (DR-35). | BA + PO, with C | OPEN (round 2, BA-9) | 006-05 |
+| OPEN-19 | Whether skip reasons are only system-determined or staff may record a documented reason (DR-29). | BA | OPEN (round 2, BA-12) | 001-02 |
+| OPEN-20 | Which revised end a transfer may set (DR-36). | BA | OPEN (round 2, BA-11) | 003-01 |
+| OPEN-21 | Whether a mistaken cancellation, transfer or continuation can be reversed like a check-in or checkout (DR-33). | BA | OPEN (round 2, BA-10) | none yet; an answer "yes" adds ACs under US-S2-F05-007 |
+| OPEN-22 | Who serves the matrix row "Review accommodation audit history within source-process scope" (DR-34). | Lead + A + PO | OPEN (round 2, L-9) | none yet; an answer "accommodation" adds an AC under US-S2-F05-009 |
 
 **Lead actions already decided, not yet delivered:** constitution §V lock order ([DEC2] L-2), Sprint 2 gate file ([DEC2] L-6), checker patterns (OPEN-12), catalog change (OPEN-04), master-changelog coordination for `btree_gist` ([DEC2] AR-2).
 
-Design findings DR-01 to DR-28, the proposed design gate and the implementation delta are in [design-review.md](design-review.md).
+Design findings DR-01 to DR-37, their re-evaluation, the proposed design gate and the implementation delta are in [design-review.md](design-review.md). The round-2 questions and the reconciliation proposals for other owners' files are in [lead-handoff.md](lead-handoff.md).
 
 ## Approval checklist
 
@@ -755,9 +767,10 @@ An AI cannot approve these. Record approver, role and date for each.
 - [ ] **Q3** A: OPEN-02, OPEN-11, OPEN-13 and contracts C-03, C-04, C-07, C-08 (A-1 to A-5).
 - [ ] **Q4** C: OPEN-03, OPEN-15 and contracts C-09, C-10 (C-1 to C-5).
 - [ ] **Q5** Lead: OPEN-14 (owners); deliver OPEN-04, OPEN-12 and the decided lock order and gate file.
-- [ ] **Q6** Architect: OPEN-05 and design findings DR-01 to DR-28 ([DEC2] AR-1).
+- [ ] **Q6** Architect: OPEN-05 and design findings DR-01 to DR-37 ([DEC2] AR-1).
 - [x] **Q7** BA: OPEN-06, OPEN-07, OPEN-10 and the new questions BA-1 to BA-7, relayed 2026-12-05 ([DEC2]); approver name not written.
 - [x] **Q8** PO: OPEN-09, relayed 2026-12-05 ([DEC2] PO-2); approver name not written.
+- [ ] **Q10** Round 2 ([lead-handoff.md](lead-handoff.md)): BA-8 to BA-12 (BA, PO), C-6 (C), L-9 to L-12 (lead, A, PO).
 - [x] **Q9** Sprint 2 sources locked by PR #43 ([RECON]). The new decision record [DEC2] still needs an authorized human lock before the registry delta is applied.
 
 ## Source-scope exclusions
@@ -794,7 +807,7 @@ UI-only expectations. Their source requirements stay as written; nothing here is
 | Gate | Status |
 | --- | --- |
 | G1 Source inventory | PASS on `main` (PR #43, [RECON]); [DEC2] is a new source path awaiting a human lock |
-| G2 Design gate | PENDING: architect review ([DEC2] AR-1) of [design-review.md](design-review.md) and `data-model.md` |
+| G2 Design gate | PENDING: architect review ([DEC2] AR-1) of [design-review.md](design-review.md) r4 and `data-model.md` |
 | G3 Registry validates | NOT TESTED for this feature: the delta is not applied. Dry run on `main` with widened ID patterns passes `validate --strict`; blocked only by OPEN-12 and the [DEC2] lock |
 | G4 Spec accepted | BLOCKED: awaiting Q1 |
 | G5 Plan, checklist, tasks, analyze | NOT TESTED: [data-model.md](data-model.md) drafted for the G6 review only; no plan or tasks yet |

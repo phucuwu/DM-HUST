@@ -1,7 +1,7 @@
 # Specification Quality Checklist: S2-F05 Room allocation and residency lifecycle (backend)
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
-**Created**: 2026-12-02 · **Revalidated**: 2026-12-05 for spec revision 4
+**Created**: 2026-12-02 · **Revalidated**: 2026-12-05 for spec revision 5
 **Feature**: [spec.md](../spec.md)
 
 ## Content Quality
@@ -31,6 +31,11 @@
 
 ## Notes
 
+- **Revision 5 (2026-12-05).** Round-2 clarification; no AC ID or wording changes.
+  - New open items OPEN-16 to OPEN-22 from design findings DR-29 to DR-37 (design review r4). Questions with options, evidence, consequences, tests and owners are in `lead-handoff.md`.
+  - Affected ACs stay blocked until their owner answers: 001-02 (OPEN-19), 003-01 (OPEN-20), 006-03 (OPEN-16), 006-04 and 006-07 (OPEN-17), 006-05 (OPEN-18). 009-04 changes from `draft` to `blocked` by OPEN-14, because its consumers have no owner to agree the feed's shape. Counts: 52 ACs, 15 `draft`, 37 `blocked`.
+  - Design review r4 re-tests DR-01 to DR-28 and DM-1 to DM-9 against a counterexample each; rejected candidates keep their reason. The data-model draft applies DR-30 (one outcome per approval, with the request reference).
+  - Proposals to files owned by others (constitution, checker, catalog, master changelog, B's contract, A's contracts, C's handoff, ERD v1, registry, source lock) are listed in `lead-handoff.md` section 4; none was edited.
 - **Revision 4 (2026-12-05).** Traceability pass against the derivation rules; no AC ID, status or count changes (52 ACs: 16 `draft`, 36 `blocked`).
   - Applicable BRs that revision 3 missed are now linked: 001-06 (BR-RM-53, BR-RT-22), 001-07 (BR-RT-11), 002-04 (BR-RM-09, BR-RT-22), 003-02 (BR-RT-11, BR-RT-22), 005-03 (BR-RM-09; basis changes from `DECISION` to `BR`), 008-01 (BR-RM-15). All are registered; BR-RM-53 is `draft`, like BR-RM-05 and BR-RM-56.
   - Wording follows the linked BRs: 001-06 adds that a scheduled reassignment to an Active type does not restore eligibility early (BR-RM-53); 008-01 keeps history readable after the room becomes Inactive (BR-RM-15); 009-04 adds that a failed notice or an unread feed never blocks a 2.05 command (BR-S2-NOT-01).
