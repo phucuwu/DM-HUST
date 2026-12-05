@@ -1,6 +1,6 @@
 # S2-F14 — Room allocation and residency lifecycle (backend)
 
-**Feature branch** `docs/s2-f05-spec` · **Created** 2026-12-01 · **Revised** 2026-12-05 (revision 7) · **Feature directory** `specs/014-s2-allocation-residency/`
+**Feature branch** `docs/s2-f05-spec` · **Created** 2026-12-01 · **Revised** 2026-12-05 (revision 8) · **Feature directory** `specs/014-s2-allocation-residency/`
 
 **Input**: WBS 2.05, "Implement room approval, bed allocation and residency changes", as refined by the Allocation and Residency BSP v0.2. This assignment covers the backend only.
 
@@ -113,7 +113,7 @@ Given a candidate whose enrollment status is not STUDYING, or whose application 
 - **Basis:** DECISION · **BR:** none · **Kind:** negative
 - **Basis note:** RES §2.2 confirmation step and its review scenario for a candidate who stops STUDYING. No BR covers enrollment or application currency at allocation.
 - **Blocked by:** OPEN-01, OPEN-13
-- **Design findings:** DR-11
+- **Design findings:** DR-11, DR-39
 - **Sources:** [RES] `### 2.2 Confirm immediate allocation` · [RES] `| A candidate stops STUDYING before staff allocates. |` · [APP] `### 2.4 Rank and maintain the allocation queue`
 
 #### AC-S2-F14-001-06 · Require an Available room with an Active effective type · `blocked`
@@ -176,7 +176,7 @@ Given the latest approved, unallocated application of a STUDYING student whose a
 - **Basis:** DECISION · **BR:** none · **Kind:** negative
 - **Basis note:** Relayed BA answer [DEC2] BA-5. No BR applies: BR-AUTH-27 stops an Inactive account from starting a session and says nothing about allocation.
 - **Blocked by:** OPEN-01, OPEN-13
-- **Design findings:** DR-27
+- **Design findings:** DR-27, DR-39
 - **Sources:** [RES] `### 2.2 Confirm immediate allocation` · [DEC2] `### BA-5.` · [APP] `### 2.2 Submit, view, edit or withdraw an application`
 
 ---
@@ -739,6 +739,8 @@ Producer and consumer use the assignment's owner letters ([DEC3] L-1): A 2.03 ac
 | C-13 | Overlap of a student's assignments with an application | D implements → B | none | `AssignmentOverlapProbe` in `application.contract`, replacing [APPC] §6 ([DEC2] L-7) | B + D + lead (OPEN-01) |
 | C-14 | Shared per-student lock | platform → B, D | none | advisory transaction lock on a namespace and the student id, after `room` ([DEC2] B-3, AR-2, L-2) | the first of B and D to need it ([DEC4] L-13) + lead review |
 | C-15 | Scope check for accommodation audit entries | D implements → 2.08 (A) declares it in its own `contract` package ([DEC2] L-7) | none | answers whether a 2.05 audit entry is in a staff member's scope ([DEC3] L-9; proposal P-11) | A + D + lead (OPEN-23) |
+| C-17 | Room labels for reads, also of Inactive rooms (008-01) | housing → D | none | `housing.contract.RoomDirectoryQuery`, written by D ([DEC4] L-13; plan research R-18) | lead review |
+| C-18 | Residency counts for occupancy | D → occupancy (`accommodation.contract`) | none | `ResidencyOccupancyQuery`, a sketch that also needs a housing inventory contract (plan G-5) | lead review |
 | C-16 | Scheduler for polling consumers | platform → D, later 2.08 | none: no `@Scheduled` or `@EnableScheduling` in the backend | added by D as its first consumer ([DEC4] L-13, C-6) | lead review |
 
 ## Sprint 1 impact
@@ -805,7 +807,7 @@ No Sprint 1 ID, status or wording is changed by this specification. Superseding 
 
 **Lead actions already decided, not yet delivered:** constitution §V lock order ([DEC2] L-2), Sprint 2 gate file ([DEC2] L-6), checker patterns (OPEN-12), catalog change (OPEN-04), master changelog with `application/` before `accommodation/` ([DEC3] L-10), a `platform/` changeset creating `btree_gist` ([DEC2] AR-2, [DEC3] L-11), one lock-timeout and retry policy with one contention error code ([DEC3] L-12); review of D's changes in housing, occupancy and platform ([DEC4] L-13).
 
-Design findings DR-01 to DR-38, their re-evaluation, the proposed design gate and the implementation delta are in [design-review.md](design-review.md). The round-2 answers, the questions still open and the reconciliation proposals for other owners' files are in [lead-handoff.md](lead-handoff.md).
+Design findings DR-01 to DR-39, their re-evaluation, the proposed design gate and the implementation delta are in [design-review.md](design-review.md). The round-2 answers, the questions still open and the reconciliation proposals for other owners' files are in [lead-handoff.md](lead-handoff.md).
 
 ## Approval checklist
 
@@ -816,7 +818,7 @@ An AI cannot approve these. Record approver, role and date for each.
 - [ ] **Q3** A: OPEN-02, OPEN-11, OPEN-13, OPEN-23 and contracts C-03, C-04, C-07, C-08, C-11, C-15 (A-1 to A-5).
 - [ ] **Q4** C: OPEN-03, OPEN-15 and contracts C-09, C-10 (C-1 to C-5); deliver the cursor feed to D decided by [DEC4] C-6.
 - [ ] **Q5** Lead: deliver OPEN-04, OPEN-12, the lock order, the gate file, the changelog order, the `btree_gist` changeset and the timeout policy; review D's housing, occupancy and platform changes ([DEC4] L-13).
-- [ ] **Q6** Architect: OPEN-05 and design findings DR-01 to DR-38 ([DEC2] AR-1).
+- [ ] **Q6** Architect: OPEN-05, design findings DR-01 to DR-39 and the proposed gate entry in [design-gate.md](design-gate.md) ([DEC2] AR-1).
 - [x] **Q7** BA: OPEN-06, OPEN-07, OPEN-10 and the new questions BA-1 to BA-7, relayed 2026-12-05 ([DEC2]); record approved by the PO, signed 2026-12-05 ([DEC4]); no name given.
 - [x] **Q8** PO: OPEN-09, relayed 2026-12-05 ([DEC2] PO-2); record approved by the PO, signed 2026-12-05 ([DEC4]); no name given.
 - [x] **Q10** Round 2: BA-8 to BA-12 and L-9 to L-12, and L-1, relayed 2026-12-05 ([DEC3]); record approved by the PO, signed 2026-12-05 ([DEC4]); no name given.
@@ -857,10 +859,10 @@ UI-only expectations. Their source requirements stay as written; nothing here is
 | Gate | Status |
 | --- | --- |
 | G1 Source inventory | PASS on `main` (PR #43, [RECON]); [DEC2], [DEC3] and [DEC4] are new source paths awaiting a human lock |
-| G2 Design gate | PENDING: architect review ([DEC2] AR-1) of [design-review.md](design-review.md) r6 and `data-model.md` |
+| G2 Design gate | PENDING: architect review ([DEC2] AR-1) of [design-review.md](design-review.md) r7, `data-model.md` and the proposed entry in [design-gate.md](design-gate.md) |
 | G3 Registry validates | NOT TESTED for this feature: the delta is not applied. Dry run on `main` with widened ID patterns passes `validate --strict`; blocked only by OPEN-12 and the lock of [DEC2] to [DEC4] |
 | G4 Spec accepted | BLOCKED: awaiting Q1 |
-| G5 Plan, checklist, tasks, analyze | NOT TESTED: [data-model.md](data-model.md) drafted for the G6 review only; no plan or tasks yet |
+| G5 Plan, checklist, tasks, analyze | IN PROGRESS: [plan.md](plan.md), [research.md](research.md), [data-model.md](data-model.md), [contracts/](contracts/http-api.md) and [quickstart.md](quickstart.md) drafted 2026-12-05, not reviewed; checklist exists; no `tasks.md` or analyze report |
 | G6 Schema re-check | PENDING: OPEN-05 |
 | G7 to G9 | NOT TESTED: no code |
 

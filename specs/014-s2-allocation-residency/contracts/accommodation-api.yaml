@@ -1,0 +1,429 @@
+openapi: 3.0.3
+x-status: DRAFT
+x-approval: none. Not frozen. Freeze S-1 to S-4 with the lead and the frontend lead before code (http-api.md section 6). Operations marked x-status BLOCKED are shapes for producer agreement only and are not exposed.
+info:
+  title: S2-F14 room allocation and residency (backend)
+  version: 'v1-draft'
+  description: >-
+    Draft contract for D's accommodation endpoints. Common rules, examples and error tables are in http-api.md.
+    Unsafe methods need the X-XSRF-TOKEN header matching the XSRF-TOKEN cookie; the session is the existing
+    access_token cookie. Instants are UTC ISO-8601 with microsecond precision; dates are business dates.
+paths:
+  /api/me/room-assignments:
+    get:
+      operationId: listOwnRoomAssignments
+      x-status: PLANNED
+      x-acs: [AC-S2-F14-008-01]
+      summary: List the signed-in student's own assignments
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - name: sort
+          in: query
+          description: 'Whitelist startDate, createdAt; default startDate,desc; tie-breaker id'
+          schema: {type: string, example: 'startDate,desc'}
+      responses:
+        '200':
+          description: Page of own assignments
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data: {$ref: '#/components/schemas/OwnRoomAssignmentPage'}
+        '400': {$ref: '#/components/responses/ValidationFailed'}
+        '401': {$ref: '#/components/responses/AuthRequired'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /api/me/room-assignments/{assignmentId}:
+    get:
+      operationId: readOwnRoomAssignment
+      x-status: PLANNED
+      x-acs: [AC-S2-F14-008-01, AC-S2-F14-008-02]
+      parameters:
+        - $ref: '#/components/parameters/AssignmentId'
+      responses:
+        '200':
+          description: The own assignment
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data: {$ref: '#/components/schemas/OwnRoomAssignment'}
+        '400': {$ref: '#/components/responses/ValidationFailed'}
+        '401': {$ref: '#/components/responses/AuthRequired'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/me/room-assignments/{assignmentId}/cancellation-requests:
+    post:
+      operationId: submitOwnCancellationRequest
+      x-status: PLANNED
+      x-acs: [AC-S2-F14-004-01, AC-S2-F14-004-02]
+      parameters:
+        - $ref: '#/components/parameters/AssignmentId'
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [reason]
+              properties:
+                reason: {$ref: '#/components/schemas/Reason'}
+      responses:
+        '201':
+          description: Pending request recorded; the assignment is unchanged
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data: {$ref: '#/components/schemas/OwnCancellationRequest'}
+        '400': {$ref: '#/components/responses/ValidationFailed'}
+        '401': {$ref: '#/components/responses/AuthRequired'}
+        '403': {$ref: '#/components/responses/ForbiddenOrCsrf'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409':
+          description: CANCELLATION_REQUEST_PENDING or ASSIGNMENT_STATE_CONFLICT
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ErrorEnvelope'}
+  /api/me/cancellation-requests/{requestId}/withdraw:
+    post:
+      operationId: withdrawOwnCancellationRequest
+      x-status: PLANNED
+      x-acs: [AC-S2-F14-004-02, AC-S2-F14-004-03]
+      parameters:
+        - {name: requestId, in: path, required: true, schema: {type: string, format: uuid}}
+        - $ref: '#/components/parameters/CsrfHeader'
+      responses:
+        '200':
+          description: The request is Withdrawn and preserved
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data: {$ref: '#/components/schemas/OwnCancellationRequest'}
+        '400': {$ref: '#/components/responses/ValidationFailed'}
+        '401': {$ref: '#/components/responses/AuthRequired'}
+        '403': {$ref: '#/components/responses/ForbiddenOrCsrf'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409':
+          description: CANCELLATION_REQUEST_STATE_CONFLICT
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ErrorEnvelope'}
+
+  # ---- BLOCKED shapes (not for freeze; see http-api.md section 4) ----
+  /api/allocation-candidates:
+    get:
+      operationId: listAllocationCandidates
+      x-status: BLOCKED
+      x-blocked-by: [OPEN-01, OPEN-02, OPEN-13]
+      x-operation: ROOM_ALLOCATE
+      parameters:
+        - {name: roomId, in: query, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: 'Candidates in the queue order of B, each with qualifies or a skipReason code'}
+  /api/room-assignments:
+    get:
+      operationId: listRoomAssignments
+      x-status: BLOCKED
+      x-blocked-by: [OPEN-02, OPEN-04]
+      x-operation: ASSIGNMENT_READ
+      responses:
+        '200': {description: Page of RoomAssignment in scope}
+    post:
+      operationId: allocateRoom
+      x-status: BLOCKED
+      x-blocked-by: [OPEN-01, OPEN-02, OPEN-13, DR-07, DR-39]
+      x-operation: ROOM_ALLOCATE
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [roomId, applicationId, applicationRevision]
+              properties:
+                roomId: {type: string, format: uuid}
+                applicationId: {type: string, format: uuid}
+                applicationRevision: {type: integer, format: int64}
+      responses:
+        '201': {description: RoomAssignment}
+        '409': {description: 'CANDIDATE_OUT_OF_ORDER, APPLICATION_*, ALLOCATION_CLOSED, STUDENT_NOT_STUDYING, STUDENT_ACCOUNT_INACTIVE, ALLOCATION_HELD, ROOM_NOT_ALLOCATABLE, ROOM_CAPACITY_EXCEEDED, STUDENT_ASSIGNMENT_OVERLAP'}
+  /api/room-assignments/{assignmentId}:
+    get:
+      operationId: readRoomAssignment
+      x-status: BLOCKED
+      x-blocked-by: [OPEN-02, OPEN-04]
+      x-operation: ASSIGNMENT_READ
+      parameters: [{$ref: '#/components/parameters/AssignmentId'}]
+      responses:
+        '200': {description: RoomAssignment with residency events and requests}
+  /api/room-assignments/{assignmentId}/check-in:
+    post:
+      operationId: recordCheckIn
+      x-status: BLOCKED
+      x-blocked-by: [DR-07, OPEN-02]
+      x-operation: CHECK_IN_RECORD
+      parameters: [{$ref: '#/components/parameters/AssignmentId'}]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                effectiveAt: {type: string, format: date-time}
+      responses:
+        '200': {description: '{assignment, alreadyCompleted}'}
+        '409': {description: 'CHECK_IN_PENDING_CANCELLATION, CHECK_IN_TIME_CONFLICT, ARRIVAL_OUTSIDE_RESERVATION, ROOM_UNAVAILABLE_FOR_ARRIVAL, OVERSTAY_CONFLICT, ASSIGNMENT_STATE_CONFLICT, EFFECTIVE_TIME_IN_FUTURE'}
+  /api/room-assignments/{assignmentId}/transfer:
+    post:
+      operationId: recordTransfer
+      x-status: BLOCKED
+      x-blocked-by: [DR-07, OPEN-02, OPEN-04]
+      x-operation: ROOM_TRANSFER
+      parameters: [{$ref: '#/components/parameters/AssignmentId'}]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [targetRoomId, reason]
+              properties:
+                targetRoomId: {type: string, format: uuid}
+                effectiveAt: {type: string, format: date-time}
+                reason: {$ref: '#/components/schemas/Reason'}
+                revisedExpectedEndDate: {type: string, format: date}
+      responses:
+        '201': {description: '{closed, created}'}
+  /api/room-assignments/{assignmentId}/checkout:
+    post:
+      operationId: recordCheckout
+      x-status: BLOCKED
+      x-blocked-by: [DR-07, OPEN-02, OPEN-03]
+      x-operation: CHECK_OUT_RECORD
+      parameters: [{$ref: '#/components/parameters/AssignmentId'}]
+      responses:
+        '200': {description: '{assignment, clearance}'}
+  /api/room-assignments/{assignmentId}/cancel:
+    post:
+      operationId: cancelRoomAssignment
+      x-status: BLOCKED
+      x-blocked-by: [DR-07, OPEN-02, OPEN-04]
+      x-operation: ASSIGNMENT_CANCEL
+      parameters: [{$ref: '#/components/parameters/AssignmentId'}]
+      responses:
+        '200': {description: RoomAssignment}
+  /api/cancellation-requests:
+    get:
+      operationId: listCancellationRequests
+      x-status: BLOCKED
+      x-blocked-by: [OPEN-02, OPEN-04]
+      x-operation: ASSIGNMENT_CANCELLATION_DECIDE
+      responses:
+        '200': {description: Page of StaffCancellationRequest}
+  /api/cancellation-requests/{requestId}/approve:
+    post:
+      operationId: approveCancellationRequest
+      x-status: BLOCKED
+      x-blocked-by: [DR-07, OPEN-01, OPEN-02]
+      x-operation: ASSIGNMENT_CANCELLATION_DECIDE
+      parameters: [{name: requestId, in: path, required: true, schema: {type: string, format: uuid}}]
+      responses:
+        '200': {description: StaffCancellationRequest}
+  /api/cancellation-requests/{requestId}/reject:
+    post:
+      operationId: rejectCancellationRequest
+      x-status: BLOCKED
+      x-blocked-by: [OPEN-02, OPEN-04]
+      x-operation: ASSIGNMENT_CANCELLATION_DECIDE
+      parameters: [{name: requestId, in: path, required: true, schema: {type: string, format: uuid}}]
+      responses:
+        '200': {description: StaffCancellationRequest}
+  /api/no-show-review:
+    get:
+      operationId: listNoShowReview
+      x-status: BLOCKED
+      x-blocked-by: [OPEN-02, OPEN-04]
+      x-operation: NO_SHOW_LIST_READ
+      responses:
+        '200': {description: Page of Allocated assignments whose reservation has ended, in scope}
+  /api/overstay-conflicts:
+    get:
+      operationId: listOverstayConflicts
+      x-status: BLOCKED
+      x-blocked-by: [DR-07, OPEN-02]
+      x-operation: ASSIGNMENT_READ
+      responses:
+        '200': {description: Page of overstay conflicts}
+  /api/enrollment-review:
+    get:
+      operationId: listEnrollmentReview
+      x-status: BLOCKED
+      x-blocked-by: [OPEN-13, OPEN-02]
+      x-operation: ASSIGNMENT_READ
+      responses:
+        '200': {description: Page of Allocated assignments whose student is not STUDYING}
+  /api/residency-events/{eventId}/corrections:
+    post:
+      operationId: correctResidencyEvent
+      x-status: BLOCKED
+      x-blocked-by: [DR-07, OPEN-15]
+      x-operation: RESIDENCY_CORRECT
+      parameters: [{name: eventId, in: path, required: true, schema: {type: string, format: uuid}}]
+      responses:
+        '201': {description: ResidencyEvent}
+  /api/residency-events/{eventId}/reversal:
+    post:
+      operationId: reverseResidencyEvent
+      x-status: BLOCKED
+      x-blocked-by: [DR-07, DR-38]
+      x-operation: RESIDENCY_CORRECT
+      parameters: [{name: eventId, in: path, required: true, schema: {type: string, format: uuid}}]
+      responses:
+        '201': {description: ResidencyEvent}
+  /api/clearances:
+    get:
+      operationId: listClearances
+      x-status: BLOCKED
+      x-blocked-by: [OPEN-03, OPEN-04]
+      x-operation: CLEARANCE_READ
+      responses:
+        '200': {description: 'Page of Clearance: state, blocking categories, reference time only'}
+  /api/clearances/{clearanceId}:
+    get:
+      operationId: readClearance
+      x-status: BLOCKED
+      x-blocked-by: [OPEN-03, OPEN-04]
+      x-operation: CLEARANCE_READ
+      parameters: [{name: clearanceId, in: path, required: true, schema: {type: string, format: uuid}}]
+      responses:
+        '200': {description: Clearance}
+  /api/clearance-review-items:
+    get:
+      operationId: listClearanceReviewItems
+      x-status: BLOCKED
+      x-blocked-by: [OPEN-03]
+      x-operation: CLEARANCE_READ
+      responses:
+        '200': {description: Page of review items raised after a final clearance}
+
+components:
+  parameters:
+    Page: {name: page, in: query, schema: {type: integer, minimum: 0, default: 0}}
+    Size: {name: size, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 20}}
+    AssignmentId: {name: assignmentId, in: path, required: true, schema: {type: string, format: uuid}}
+    CsrfHeader: {name: X-XSRF-TOKEN, in: header, required: true, schema: {type: string}}
+  responses:
+    ValidationFailed:
+      description: VALIDATION_FAILED (missing, blank or too long reason; unknown field; malformed identifier or query)
+      content: {application/json: {schema: {$ref: '#/components/schemas/ErrorEnvelope'}}}
+    AuthRequired:
+      description: AUTH_REQUIRED
+      content: {application/json: {schema: {$ref: '#/components/schemas/ErrorEnvelope'}}}
+    Forbidden:
+      description: FORBIDDEN (caller is not classified STUDENT)
+      content: {application/json: {schema: {$ref: '#/components/schemas/ErrorEnvelope'}}}
+    ForbiddenOrCsrf:
+      description: FORBIDDEN (not a student) or CSRF_INVALID
+      content: {application/json: {schema: {$ref: '#/components/schemas/ErrorEnvelope'}}}
+    NotFound:
+      description: NOT_FOUND, also for another student's record (existence hidden)
+      content: {application/json: {schema: {$ref: '#/components/schemas/ErrorEnvelope'}}}
+  schemas:
+    SuccessEnvelope:
+      type: object
+      required: [success, data, message]
+      properties:
+        success: {type: boolean, enum: [true]}
+        data: {}
+        message: {type: string, nullable: true}
+    ErrorEnvelope:
+      type: object
+      required: [success, data, error]
+      properties:
+        success: {type: boolean, enum: [false]}
+        data: {nullable: true}
+        error:
+          type: object
+          required: [code, message, details]
+          properties:
+            code: {type: string}
+            message: {type: string}
+            details:
+              type: array
+              items:
+                type: object
+                properties:
+                  field: {type: string}
+                  code: {type: string}
+                  message: {type: string}
+    Reason:
+      type: string
+      minLength: 1
+      maxLength: 1000
+      description: Nonblank after trimming; at most 1000 Unicode code points
+    RoomLabel:
+      type: object
+      required: [roomId, buildingId, buildingName, floor, roomNumber]
+      properties:
+        roomId: {type: string, format: uuid}
+        buildingId: {type: string, format: uuid}
+        buildingName: {type: string}
+        floor: {type: integer}
+        roomNumber: {type: string}
+    OwnCancellationRequest:
+      type: object
+      required: [id, assignmentId, status, reason, submittedAt, withdrawnAt, decidedAt, decisionReason]
+      properties:
+        id: {type: string, format: uuid}
+        assignmentId: {type: string, format: uuid}
+        status: {type: string, enum: [PENDING, WITHDRAWN, APPROVED, REJECTED]}
+        reason: {type: string}
+        submittedAt: {type: string, format: date-time}
+        withdrawnAt: {type: string, format: date-time, nullable: true}
+        decidedAt: {type: string, format: date-time, nullable: true}
+        decisionReason: {type: string, nullable: true}
+    OwnRoomAssignment:
+      type: object
+      required: [id, status, room, startDate, expectedEndDate, upcoming, checkedInAt, checkedOutAt, cancelledAt, cancellationRequests]
+      properties:
+        id: {type: string, format: uuid}
+        status: {type: string, enum: [ALLOCATED, CHECKED_IN, CHECKED_OUT, CANCELLED]}
+        room: {$ref: '#/components/schemas/RoomLabel'}
+        startDate: {type: string, format: date}
+        expectedEndDate: {type: string, format: date, nullable: true}
+        upcoming: {type: boolean, description: 'ALLOCATED and the reservation has not ended'}
+        checkedInAt: {type: string, format: date-time, nullable: true}
+        checkedOutAt: {type: string, format: date-time, nullable: true}
+        cancelledAt: {type: string, format: date-time, nullable: true}
+        cancellationRequests:
+          type: array
+          description: Newest first (submittedAt desc, then id)
+          items: {$ref: '#/components/schemas/OwnCancellationRequest'}
+    OwnRoomAssignmentPage:
+      type: object
+      required: [items, page, size, totalElements, totalPages]
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/OwnRoomAssignment'}
+        page: {type: integer}
+        size: {type: integer}
+        totalElements: {type: integer, format: int64}
+        totalPages: {type: integer}

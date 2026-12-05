@@ -1,7 +1,7 @@
 # Specification Quality Checklist: S2-F14 Room allocation and residency lifecycle (backend)
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
-**Created**: 2026-12-02 · **Revalidated**: 2026-12-05 for spec revision 7
+**Created**: 2026-12-02 · **Revalidated**: 2026-12-05 for spec revision 8
 **Feature**: [spec.md](../spec.md)
 
 ## Content Quality
@@ -31,6 +31,7 @@
 
 ## Notes
 
+- **Revision 8 (2026-12-05, plan time).** No AC wording or status changes. Contracts C-17 (room labels) and C-18 (occupancy counts) are added. DR-39 (eligibility race) joins the design findings of 001-05 and 001-12. G5 is in progress: plan, research, data model, contracts and quickstart are drafted. The proposed gate entry is in `design-gate.md`.
 - **Revision 7 (2026-12-05).** Applies [DEC4], `backend/docs/reviews/sprint2/03-approval-record-s2-f14.md`: L-13 and C-6 answered by "PO (lead)", and the PO's sign-off of the round-1 and round-2 records (role and date, no name).
   - OPEN-14 resolved: shared-module changes are made by the feature that needs them under lead review. D writes `RoomCapacityLock`, switches occupancy and adds the scheduler.
   - OPEN-17 resolved: C opens a cursor feed to D, which a scheduled D job reads. 006-04 and 006-07 gain the deduplication outcome and wait only for OPEN-03.

@@ -72,7 +72,7 @@
         "decision": "OPEN-11"
       }
     ],
-    "revision": "spec revision 7, 2026-12-05 (L-13 and C-6 answered in 03-approval-record-s2-f14.md; OPEN-14 and OPEN-17 resolved; 001-09 draft; 56 ACs, 16 draft, 40 blocked)",
+    "revision": "spec revision 8, 2026-12-05 (plan time: C-17, C-18 added; DR-39 on 001-05 and 001-12; 56 ACs, 16 draft, 40 blocked)",
     "dry_run": "2026-12-05, scratch copy of the branch (main 46dca7e plus revision 7) with this delta merged and US/AC/TC patterns widened to S[12]: validate --source-prefix backend/docs/ PASS; validate --strict reports exactly one problem, 'Source path set changed', caused by the three decision records awaiting a human lock."
   },
   "features": [
@@ -548,7 +548,8 @@
       "br_ids": [],
       "approval_ref": null,
       "design_findings": [
-        "DR-11"
+        "DR-11",
+        "DR-39"
       ],
       "source_refs": [
         {
@@ -838,7 +839,8 @@
       "br_ids": [],
       "approval_ref": null,
       "design_findings": [
-        "DR-27"
+        "DR-27",
+        "DR-39"
       ],
       "source_refs": [
         {
