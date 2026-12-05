@@ -765,7 +765,7 @@ UI-only expectations. Their source requirements stay as written; nothing here is
 | G2 Design gate | PENDING: architect review ([DEC2] AR-1) of [design-review.md](design-review.md) and `data-model.md` |
 | G3 Registry validates | NOT TESTED for this feature: the delta is not applied. Dry run on `main` with widened ID patterns passes `validate --strict`; blocked only by OPEN-12 and the [DEC2] lock |
 | G4 Spec accepted | BLOCKED: awaiting Q1 |
-| G5 Plan, checklist, tasks, analyze | NOT TESTED: `data-model.md` drafted for G6 only |
+| G5 Plan, checklist, tasks, analyze | NOT TESTED: [data-model.md](data-model.md) drafted for the G6 review only; no plan or tasks yet |
 | G6 Schema re-check | PENDING: OPEN-05 |
 | G7 to G9 | NOT TESTED: no code |
 
