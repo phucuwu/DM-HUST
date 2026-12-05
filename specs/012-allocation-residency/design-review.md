@@ -1,6 +1,6 @@
 # S2-F05 design review r3 and proposed design gate
 
-**Feature** S2-F05, WBS 2.05 (owner D) · **Spec** [spec.md](spec.md) revision 3 · **Date** 2026-12-05 · **Status** PROPOSAL by an AI reviewer, independent re-review of r2 (DR-01 to DR-18) plus new findings DR-19 to DR-28. Decisions relayed on 2026-12-05 are recorded in [`01-approval-record-s2-f05.md`](../../backend/docs/reviews/sprint2/01-approval-record-s2-f05.md) ([DEC2]). A finding is closed only when a human reviewer confirms it (constitution §II, condition C6); until the architect's review (AR-1) every finding below is at most "decided" or "addressed in text".
+**Feature** S2-F05, WBS 2.05 (owner D) · **Spec** [spec.md](spec.md) revision 3 (revision 4 only adds BR links and basis notes; no finding changes) · **Date** 2026-12-05 · **Status** PROPOSAL by an AI reviewer, independent re-review of r2 (DR-01 to DR-18) plus new findings DR-19 to DR-28. Decisions relayed on 2026-12-05 are recorded in [`01-approval-record-s2-f05.md`](../../backend/docs/reviews/sprint2/01-approval-record-s2-f05.md) ([DEC2]). A finding is closed only when a human reviewer confirms it (constitution §II, condition C6); until the architect's review (AR-1) every finding below is at most "decided" or "addressed in text".
 
 ## 1 Baseline
 
@@ -233,7 +233,7 @@ Letters: A account/profile and supporting services, B 2.04 application/queue, C 
 | B-1 (invert r1 §6), confirm B-4 and B-5, record agreement on B-2, B-3, B-6 in r1 | B (+ D, lead) |
 | C-1 (guard or revisions), C-2 (`stayId`), confirm C-3 to C-5 | C (+ D, lead) |
 | A-1 to A-5 (eligibility, scope with revision, `StudentHome`, 2.08 placement, provider javadoc) | A |
-| Per-AC acceptance of spec revision 3 (PO-1) | PO |
+| Per-AC acceptance of spec revision 4 (PO-1) | PO |
 | Names, roles and dates for the relayed answers in [DEC2], if they can be supplied | Whoever answered |
 | Human review and lock of [DEC2] before the registry delta is applied | Authorized human |
 

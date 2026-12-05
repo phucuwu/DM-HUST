@@ -1,7 +1,7 @@
 # Specification Quality Checklist: S2-F05 Room allocation and residency lifecycle (backend)
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
-**Created**: 2026-12-02 · **Revalidated**: 2026-12-05 for spec revision 3
+**Created**: 2026-12-02 · **Revalidated**: 2026-12-05 for spec revision 4
 **Feature**: [spec.md](../spec.md)
 
 ## Content Quality
@@ -31,6 +31,12 @@
 
 ## Notes
 
+- **Revision 4 (2026-12-05).** Traceability pass against the derivation rules; no AC ID, status or count changes (52 ACs: 16 `draft`, 36 `blocked`).
+  - Applicable BRs that revision 3 missed are now linked: 001-06 (BR-RM-53, BR-RT-22), 001-07 (BR-RT-11), 002-04 (BR-RM-09, BR-RT-22), 003-02 (BR-RT-11, BR-RT-22), 005-03 (BR-RM-09; basis changes from `DECISION` to `BR`), 008-01 (BR-RM-15). All are registered; BR-RM-53 is `draft`, like BR-RM-05 and BR-RM-56.
+  - Wording follows the linked BRs: 001-06 adds that a scheduled reassignment to an Active type does not restore eligibility early (BR-RM-53); 008-01 keeps history readable after the room becomes Inactive (BR-RM-15); 009-04 adds that a failed notice or an unread feed never blocks a 2.05 command (BR-S2-NOT-01).
+  - BR-S2-NOT-01 is cited by locator in 009-04 only. It is not registered and `trace.py` rejects `BR-S2-` IDs until OPEN-12 is delivered. The other Sprint 2 BR IDs were checked and state no 2.05 behavior (spec, Source status).
+  - Every AC whose basis is not `BR` (28 `DECISION`, 1 `WBS`) has a **Basis note** naming the decision and why no BR applies, as `TRACEABILITY_CONTRACT.md` requires. 005-03 also has one for its clauses that rest on decisions. The registry delta carries the 30 notes as `notes`.
+  - Checks: all citations resolve (0 problems); the regenerated delta differs from revision 3 only in the seven changed ACs and the 30 notes. Dry run with the delta merged and ID patterns widened: non-strict `validate` passes; strict reports only the decision record awaiting a human lock. The real registry still passes `validate --strict` and `check-lock`.
 - **Revision 3 (2026-12-05).** Applies the answers relayed on 2026-12-05 and recorded in `backend/docs/reviews/sprint2/01-approval-record-s2-f05.md` (no approver name, role or date written).
   - 52 ACs under 9 user stories: 16 `draft`, 36 `blocked`. Every AC has one parent US and every US has at least one AC.
   - New ACs: 001-12 (Inactive account, BA-5), 002-07 and 002-08 (continuation check-in that keeps one stay, BA-2), 006-07 (review item after a final clearance, BA-4), 007-04 (reversal of a mistaken event, BA-3).

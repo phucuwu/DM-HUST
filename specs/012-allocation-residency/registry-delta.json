@@ -5,12 +5,12 @@
     "why_not_applied": [
       "OPEN-12 / DR-16: trace.py accepts only US-S1-/AC-S1-/TC-S1- IDs. The lead's change is decided (backend/docs/reviews/sprint2/01-approval-record-s2-f05.md, L-3) but not delivered.",
       "The decision record backend/docs/reviews/sprint2/01-approval-record-s2-f05.md is a new source path; check-lock fails until an authorized human reviews it and runs trace.py lock.",
-      "No AC is approved; every approval_ref is null. The PO reviews each AC of revision 3 (PO-1)."
+      "No AC is approved; every approval_ref is null. The PO reviews each AC of revision 4 (PO-1)."
     ],
     "new_source_paths_requiring_human_review_and_lock": [
       "backend/docs/reviews/sprint2/01-approval-record-s2-f05.md"
     ],
-    "business_rules": "No new BR entries. Reused BRs are already registered; BR-RM-05 and BR-RM-56 have status draft (DR-18).",
+    "business_rules": "No new BR entries. Reused BRs are already registered; BR-RM-05, BR-RM-53 and BR-RM-56 have status draft (DR-18). BR-S2-NOT-01 applies to AC-S2-F05-009-04 but is cited by locator only: it is not registered and trace.py rejects BR-S2- IDs until OPEN-12 is delivered; its owner registers it. Every AC whose basis is not BR carries 'notes' explaining the basis (TRACEABILITY_CONTRACT: explain the basis in the AC).",
     "sprint1_links_proposed": [
       {
         "ac_id": "AC-S1-F04-009-03",
@@ -69,8 +69,8 @@
         "decision": "OPEN-11"
       }
     ],
-    "revision": "spec revision 3, 2026-12-05",
-    "dry_run": "2026-12-05, scratch copy of the rebased branch (main 46dca7e) with this delta merged and US/AC/TC patterns widened to S[12]: validate --source-prefix backend/docs/ PASS; validate --strict reports exactly one problem, 'Source path set changed', caused by the new decision record awaiting a human lock."
+    "revision": "spec revision 4, 2026-12-05",
+    "dry_run": "2026-12-05, scratch copy of the branch (main 46dca7e plus revision 4) with this delta merged and US/AC/TC patterns widened to S[12]: validate --source-prefix backend/docs/ PASS; validate --strict reports exactly one problem, 'Source path set changed', caused by the new decision record awaiting a human lock."
   },
   "features": [
     {
@@ -454,7 +454,8 @@
       ],
       "blocked_by": [
         "OPEN-01"
-      ]
+      ],
+      "notes": "BA decision RES-Q05: the ranked queue is followed per suitable room and eligibility skips are recorded. RES assigns its section 5 decisions no BR ID, and no Room or Auth BR covers queue order."
     },
     {
       "id": "AC-S2-F05-001-03",
@@ -482,7 +483,8 @@
       ],
       "blocked_by": [
         "OPEN-01"
-      ]
+      ],
+      "notes": "BA decision RES-Q05: preferences are advisory and Sprint 2 applies no gender restriction. RES assigns its section 5 decisions no BR ID."
     },
     {
       "id": "AC-S2-F05-001-04",
@@ -516,7 +518,8 @@
       ],
       "blocked_by": [
         "OPEN-01"
-      ]
+      ],
+      "notes": "BA decision RES-Q05: confirmation is rejected at or after the published closing instant. RES assigns its section 5 decisions no BR ID. Reading the clock after the locks comes from design finding DR-23 ([DEC2] B-2)."
     },
     {
       "id": "AC-S2-F05-001-05",
@@ -547,18 +550,21 @@
       "blocked_by": [
         "OPEN-01",
         "OPEN-13"
-      ]
+      ],
+      "notes": "RES §2.2 confirmation step and its review scenario for a candidate who stops STUDYING. No BR covers enrollment or application currency at allocation."
     },
     {
       "id": "AC-S2-F05-001-06",
       "story_id": "US-S2-F05-001",
       "kind": "negative",
-      "given_when_then": "Given a room that is UnderMaintenance or Inactive, or an Available room whose currently effective type is Inactive, when staff confirms a new allocation into it, then it is refused and nothing is recorded. An Available room with an Active effective type stays eligible even when other periods are fully reserved.",
+      "given_when_then": "Given a room that is UnderMaintenance or Inactive, or an Available room whose currently effective type is Inactive, when staff confirms a new allocation into it, then it is refused and nothing is recorded. A scheduled reassignment to an Active type does not make the room eligible before the reassignment takes effect. An Available room with an Active effective type stays eligible even when other periods are fully reserved.",
       "status": "blocked",
       "basis": "BR",
       "br_ids": [
         "BR-RM-05",
-        "BR-RM-52"
+        "BR-RM-52",
+        "BR-RM-53",
+        "BR-RT-22"
       ],
       "approval_ref": null,
       "design_findings": [
@@ -573,6 +579,14 @@
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
           "locator": "| BR-RM-52 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-53 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-22 |"
         },
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
@@ -597,7 +611,8 @@
       "br_ids": [
         "BR-RM-01",
         "BR-RM-40",
-        "BR-RM-56"
+        "BR-RM-56",
+        "BR-RT-11"
       ],
       "approval_ref": null,
       "design_findings": [
@@ -618,6 +633,10 @@
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
           "locator": "| BR-RM-56 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-11 |"
         },
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
@@ -720,7 +739,8 @@
       ],
       "blocked_by": [
         "OPEN-14"
-      ]
+      ],
+      "notes": "Charter §6.3.2 rule against overlapping assignments per student, confirmed for Sprint 2 by BA decision BQ-11 and restated in RES `## 3 Business rules` with that decision as its basis. No BR ID was assigned."
     },
     {
       "id": "AC-S2-F05-001-10",
@@ -741,7 +761,8 @@
           "path": "backend/docs/design/erd-v1.md",
           "locator": "## 1 Conventions"
         }
-      ]
+      ],
+      "notes": "Atomicity of the RES §2.2 confirmation and the audit convention of ERD §1. No BR covers what a refused attempt leaves behind."
     },
     {
       "id": "AC-S2-F05-001-11",
@@ -818,7 +839,8 @@
       "blocked_by": [
         "OPEN-01",
         "OPEN-13"
-      ]
+      ],
+      "notes": "Relayed BA answer [DEC2] BA-5. No BR applies: BR-AUTH-27 stops an Inactive account from starting a session and says nothing about allocation."
     },
     {
       "id": "AC-S2-F05-002-01",
@@ -872,7 +894,8 @@
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
           "locator": "**Check-in**"
         }
-      ]
+      ],
+      "notes": "Retry handling in the RES check-in rule. No BR covers repeated commands."
     },
     {
       "id": "AC-S2-F05-002-03",
@@ -897,7 +920,8 @@
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
           "locator": "| The student arrives with a Pending cancellation request. |"
         }
-      ]
+      ],
+      "notes": "BA decision of RES §5.2, listed in RES `## 3 Business rules` under the BA decisions of sections 5.1 and 5.2 without a BR ID."
     },
     {
       "id": "AC-S2-F05-002-04",
@@ -907,7 +931,9 @@
       "status": "blocked",
       "basis": "BR",
       "br_ids": [
-        "BR-RM-52"
+        "BR-RM-09",
+        "BR-RM-52",
+        "BR-RT-22"
       ],
       "approval_ref": null,
       "design_findings": [
@@ -925,7 +951,15 @@
         },
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-09 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
           "locator": "| BR-RM-52 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-22 |"
         },
         {
           "path": "backend/docs/ba/HUST_Dormitory_Management_Project_Charter_v0.4.md",
@@ -964,7 +998,8 @@
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
           "locator": "| RES-Q01 |"
         }
-      ]
+      ],
+      "notes": "RES §1.4 reservation dates and BA decision RES-Q01: valid late arrivals check in within the reservation interval. RES assigns its section 5 decisions no BR ID."
     },
     {
       "id": "AC-S2-F05-002-06",
@@ -992,7 +1027,8 @@
       ],
       "blocked_by": [
         "OPEN-13"
-      ]
+      ],
+      "notes": "BA decision RES-Q02: a post-allocation enrollment change prompts review while an otherwise valid check-in stays available; the work list follows NOT §2.1 (OPEN-06). RES assigns its section 5 decisions no BR ID."
     },
     {
       "id": "AC-S2-F05-002-07",
@@ -1032,7 +1068,8 @@
       "blocked_by": [
         "DR-07",
         "OPEN-14"
-      ]
+      ],
+      "notes": "Relayed BA answer [DEC2] BA-2 (1), which applies the RES transfer rule and BQ-11 to a continuing resident. No BR ID exists."
     },
     {
       "id": "AC-S2-F05-002-08",
@@ -1062,7 +1099,8 @@
       ],
       "blocked_by": [
         "OPEN-03"
-      ]
+      ],
+      "notes": "Relayed BA answer [DEC2] BA-2 (2): a continuation keeps one stay for clearance. No BR ID exists."
     },
     {
       "id": "AC-S2-F05-003-01",
@@ -1098,7 +1136,8 @@
       ],
       "blocked_by": [
         "DR-07"
-      ]
+      ],
+      "notes": "WBS 2.05: a transfer records both linked room changes or leaves the prior assignment intact, restated in RES `## 3 Business rules` with WBS 2.05 as its basis. No BR ID exists."
     },
     {
       "id": "AC-S2-F05-003-02",
@@ -1110,7 +1149,9 @@
       "br_ids": [
         "BR-RM-01",
         "BR-RM-52",
-        "BR-RM-56"
+        "BR-RM-56",
+        "BR-RT-11",
+        "BR-RT-22"
       ],
       "approval_ref": null,
       "design_findings": [
@@ -1140,6 +1181,14 @@
           "locator": "| BR-RM-56 |"
         },
         {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-11 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-22 |"
+        },
+        {
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
           "locator": "| BQ-11 |"
         }
@@ -1164,7 +1213,8 @@
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
           "locator": "**Transfer**"
         }
-      ]
+      ],
+      "notes": "RES transfer rule. No BR covers the state an assignment must be in before a transfer."
     },
     {
       "id": "AC-S2-F05-003-04",
@@ -1270,7 +1320,8 @@
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
           "locator": "| A student submits a second cancellation request, or one with a blank reason. |"
         }
-      ]
+      ],
+      "notes": "BA decision of RES §5.2 on student cancellation requests. RES assigns its section 5 decisions no BR ID."
     },
     {
       "id": "AC-S2-F05-004-02",
@@ -1318,7 +1369,8 @@
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
           "locator": "### 5.2 Student request to cancel before arrival"
         }
-      ]
+      ],
+      "notes": "BA decision of RES §5.2: a student may withdraw a Pending request. RES assigns its section 5 decisions no BR ID."
     },
     {
       "id": "AC-S2-F05-004-04",
@@ -1378,7 +1430,8 @@
       ],
       "blocked_by": [
         "OPEN-01"
-      ]
+      ],
+      "notes": "RES student cancellation rule together with the 2.04 queue rules of APP §2.4. No BR covers the queue after a cancellation."
     },
     {
       "id": "AC-S2-F05-005-01",
@@ -1435,7 +1488,8 @@
       ],
       "blocked_by": [
         "DR-07"
-      ]
+      ],
+      "notes": "BA decision RES-Q01: scoped staff cancel documented no-shows or unusable assignments with a reason after pending requests are resolved. RES assigns its section 5 decisions no BR ID."
     },
     {
       "id": "AC-S2-F05-005-03",
@@ -1443,14 +1497,20 @@
       "kind": "negative",
       "given_when_then": "Given a room that becomes UnderMaintenance, its assignments are not cancelled. A cancelled or no-show reservation records no fee. Given a CheckedIn assignment past its planned end, the stay is neither ended nor cancelled, and a staff cancellation of a CheckedIn assignment is refused.",
       "status": "draft",
-      "basis": "DECISION",
-      "br_ids": [],
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-09"
+      ],
       "approval_ref": null,
       "design_findings": [],
       "source_refs": [
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
           "locator": "**Staff-initiated cancellation or no-show**"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-09 |"
         },
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
@@ -1464,7 +1524,8 @@
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
           "locator": "| BIL-Q02 |"
         }
-      ]
+      ],
+      "notes": "BR-RM-09 covers the UnderMaintenance clause. The other clauses come from BA decisions without a BR ID: RES-Q01 (no no-show fee), S4-9 (an overstaying CheckedIn row stays current) and BIL-Q02 (only CheckedIn nights are billed)."
     },
     {
       "id": "AC-S2-F05-006-01",
@@ -1541,7 +1602,8 @@
       ],
       "blocked_by": [
         "OPEN-03"
-      ]
+      ],
+      "notes": "BA decision RES-Q03: departure is recorded at once and financial clearance is evaluated separately. RES assigns its section 5 decisions no BR ID."
     },
     {
       "id": "AC-S2-F05-006-03",
@@ -1569,7 +1631,8 @@
       ],
       "blocked_by": [
         "OPEN-03"
-      ]
+      ],
+      "notes": "BA decision RES-Q03 on what holds clearance, with BIL-Q05 for linked finance corrections. Neither has a BR ID."
     },
     {
       "id": "AC-S2-F05-006-04",
@@ -1593,7 +1656,8 @@
       ],
       "blocked_by": [
         "OPEN-03"
-      ]
+      ],
+      "notes": "BA decision RES-Q03: clearance follows the current finance result. RES assigns its section 5 decisions no BR ID."
     },
     {
       "id": "AC-S2-F05-006-05",
@@ -1649,7 +1713,8 @@
           "path": "backend/docs/ba/HUST_Dormitory_Management_Project_Charter_v0.4.md",
           "locator": "#### 6.3.3 Student check-in and checkout"
         }
-      ]
+      ],
+      "notes": "RES checkout and clearance rule and charter §6.3.3; RES-Q03 replaces the WBS wording that debt blocks checkout. No BR ID exists."
     },
     {
       "id": "AC-S2-F05-006-07",
@@ -1679,7 +1744,8 @@
       ],
       "blocked_by": [
         "OPEN-03"
-      ]
+      ],
+      "notes": "Relayed BA answer [DEC2] BA-4. No BR ID exists."
     },
     {
       "id": "AC-S2-F05-007-01",
@@ -1747,7 +1813,8 @@
       ],
       "blocked_by": [
         "OPEN-15"
-      ]
+      ],
+      "notes": "RES §2.3 and the handoffs in RES and BIL `## 4 Cross-process handoffs`: 2.06 decides the billing effect of a correction. No BR ID exists."
     },
     {
       "id": "AC-S2-F05-007-03",
@@ -1778,7 +1845,8 @@
       ],
       "blocked_by": [
         "DR-07"
-      ]
+      ],
+      "notes": "RES §2.3 overstay flag, BA decision S4-9 and relayed BA answer [DEC2] BA-6. No BR ID exists."
     },
     {
       "id": "AC-S2-F05-007-04",
@@ -1813,17 +1881,19 @@
       ],
       "blocked_by": [
         "DR-07"
-      ]
+      ],
+      "notes": "Relayed BA answer [DEC2] BA-3, which extends BA decision RES-Q02 on reasoned corrections. No BR ID exists."
     },
     {
       "id": "AC-S2-F05-008-01",
       "story_id": "US-S2-F05-008",
       "kind": "security",
-      "given_when_then": "Given a signed-in student with an upcoming Allocated assignment and a past one, when they request their assignments, then both are returned with status, room, stay dates and any cancellation request outcome. The upcoming one is marked upcoming and adds no physical occupancy before check-in. No other student's data appears.",
+      "given_when_then": "Given a signed-in student with an upcoming Allocated assignment and a past one, when they request their assignments, then both are returned with status, room, stay dates and any cancellation request outcome, also when the room has since become Inactive. The upcoming one is marked upcoming and adds no physical occupancy before check-in. No other student's data appears.",
       "status": "draft",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-04",
+        "BR-RM-15",
         "BR-RM-40"
       ],
       "approval_ref": null,
@@ -1840,6 +1910,10 @@
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-15 |"
         },
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
@@ -2025,13 +2099,14 @@
           "path": "backend/docs/design/erd-v1.md",
           "locator": "## 1 Conventions"
         }
-      ]
+      ],
+      "notes": "Audit trail of NOT §2.4 and the ERD §1 convention. No BR covers 2.05 audit: BR-AUTH-205 and BR-RM-38 cover account and room operations only."
     },
     {
       "id": "AC-S2-F05-009-04",
       "story_id": "US-S2-F05-009",
       "kind": "integration",
-      "given_when_then": "Given a committed allocation, cancellation decision, staff cancellation, transfer, continuation, check-in, checkout, correction or reversal, when it commits, then exactly one outcome record with an event id, outcome, references, revision and effective time is stored in the same transaction, readable through a cursor-based feed by 2.06, 2.08 and occupancy ([DEC2] L-8). A refused or rolled-back command stores none. 2.05 delivers no notification.",
+      "given_when_then": "Given a committed allocation, cancellation decision, staff cancellation, transfer, continuation, check-in, checkout, correction or reversal, when it commits, then exactly one outcome record with an event id, outcome, references, revision and effective time is stored in the same transaction, readable through a cursor-based feed by 2.06, 2.08 and occupancy ([DEC2] L-8). A refused or rolled-back command stores none. 2.05 delivers no notification, and a failed notice or a consumer that has not read the feed never blocks or rolls back a 2.05 command.",
       "status": "draft",
       "basis": "DECISION",
       "br_ids": [],
@@ -2060,8 +2135,13 @@
         {
           "path": "backend/docs/reviews/sprint2/01-approval-record-s2-f05.md",
           "locator": "### L-8."
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| BA decision: BR-S2-NOT-01 |"
         }
-      ]
+      ],
+      "notes": "Handoffs in RES, BIL and the Sprint 2 overview, delivered through the cursor feed of relayed decision [DEC2] L-8. BR-S2-NOT-01 applies to the last sentence and is cited by locator; it joins the BR list once OPEN-12 is delivered and its owner registers it."
     },
     {
       "id": "AC-S2-F05-009-05",

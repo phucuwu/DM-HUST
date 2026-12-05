@@ -1,6 +1,6 @@
 # S2-F05 — Room allocation and residency lifecycle (backend)
 
-**Feature branch** `docs/s2-f05-spec` · **Created** 2026-12-01 · **Revised** 2026-12-05 (revision 3) · **Feature directory** `specs/012-allocation-residency/`
+**Feature branch** `docs/s2-f05-spec` · **Created** 2026-12-01 · **Revised** 2026-12-05 (revision 4) · **Feature directory** `specs/012-allocation-residency/`
 
 **Input**: WBS 2.05, "Implement room approval, bed allocation and residency changes", as refined by the Allocation and Residency BSP v0.2. This assignment covers the backend only.
 
@@ -32,7 +32,7 @@ Out of scope: screens, frontend code, mocks, frontend tests and frontend ACs. [H
 | --- | --- | --- |
 | [RES] Allocation and Residency BSP v0.2 | AUTHORITATIVE for PR-S2-RES-01 to 04; RES-Q01 to Q05 are CONFIRMED DECISIONS | Primary source |
 | [S2] Sprint 2 overview, [ROLES] role decision | CONFIRMED DECISION | Role split, handoffs, deferrals |
-| [ROOM] Room v0.4: BR-RM-01, 05, 06, 40, 49, 52, 56 | AUTHORITATIVE; registered BRs (BR-RM-05 and BR-RM-56 have registry status `draft`) | Capacity, eligibility, effective dating |
+| [ROOM] Room v0.4: BR-RM-01, 05, 06, 09, 15, 40, 49, 52, 53, 56; BR-RT-11, 22 | AUTHORITATIVE; registered BRs (BR-RM-05, BR-RM-53 and BR-RM-56 have registry status `draft`) | Capacity, eligibility, effective dating |
 | [AUTH4] Auth v0.4: BR-AUTH-04, BR-AUTH-49 | AUTHORITATIVE; registered BRs | Role and restriction checks |
 | [CHARTER] §6.3.2, §6.3.3 | AUTHORITATIVE (charter) | Allocation, check-in, checkout baseline |
 | [DEC] Q-06, BQ-11, BQ-29g, Q-15, S4-9 | CONFIRMED DECISION | One unit per reservation, no student overlap, no identity check at check-in, overstay semantics |
@@ -44,7 +44,9 @@ Out of scope: screens, frontend code, mocks, frontend tests and frontend ACs. [H
 | [APP], [ACC], [BIL], [NOT] | Handoff counterparts owned by other assignments | Inputs and outputs only |
 | [F05], [F03C], [CL] | Sprint 1 artifacts | Impact analysis only; never rewritten here |
 
-The RES BSP defines no `BR-S2-RES-*` IDs. Its rules table cites existing BR-RM IDs and BA decisions. ACs therefore use those BR IDs where they apply, and basis `DECISION` or `WBS` otherwise. No BR is invented.
+The RES BSP defines no `BR-S2-RES-*` IDs. Its rules table cites existing BR-RM IDs and BA decisions. ACs therefore use those BR IDs where they apply, and basis `DECISION` or `WBS` otherwise, with a **Basis note** that names the decision and says why no BR applies. No BR is invented.
+
+Sprint 2 BR IDs were checked against 2.05. BR-S2-NOT-01 (delivery and read status are independent of assignment status) applies to AC-S2-F05-009-04. It is cited by locator only: it is not in the registry, and the checker rejects `BR-S2-` IDs until OPEN-12 is delivered. The others state no 2.05 behavior: BR-S2-NOT-02 covers notice links, reports and exports (2.08); BR-S2-PAY-01 and 02 cover bank receipts and settlement (2.07); BR-S2-APP-01 covers ranking inputs (2.04); BR-S2-ACC-01 to 07 cover temporary passwords and reasons for account changes (2.03).
 
 ## User Scenarios & Testing
 
@@ -74,6 +76,7 @@ Given an in-scope Accommodation Staff member, an intake whose allocation closing
 Given candidates A then B in queue order and a room for which A does not qualify, when staff allocates that room to B with a recorded reason for skipping A, then the allocation succeeds and A keeps their queue position. Without a recorded skip reason, or when A qualifies for that room, the allocation to B is refused and nothing changes. A candidate with no suitable room stays queued until the allocation closing instant.
 
 - **Basis:** DECISION · **BR:** none · **Kind:** functional
+- **Basis note:** BA decision RES-Q05: the ranked queue is followed per suitable room and eligibility skips are recorded. RES assigns its section 5 decisions no BR ID, and no Room or Auth BR covers queue order.
 - **Blocked by:** OPEN-01
 - **Sources:** [RES] `### 2.1 Match a ranked applicant to a room` · [RES] `| RES-Q05 |` · [APP] `### 2.4 Rank and maintain the allocation queue`
 
@@ -82,6 +85,7 @@ Given candidates A then B in queue order and a room for which A does not qualify
 Given the highest-ranked qualifying candidate, who prefers another room or has no recorded gender, when staff allocates a suitable in-scope room, then the allocation is accepted. Neither the preference nor missing gender data blocks it.
 
 - **Basis:** DECISION · **BR:** none · **Kind:** functional
+- **Basis note:** BA decision RES-Q05: preferences are advisory and Sprint 2 applies no gender restriction. RES assigns its section 5 decisions no BR ID.
 - **Blocked by:** OPEN-01
 - **Sources:** [RES] `### 2.1 Match a ranked applicant to a room` · [RES] `| RES-Q05 |` · [RES] `| The highest-ranked eligible candidate prefers a different room or has no recorded gender. |`
 
@@ -90,6 +94,7 @@ Given the highest-ranked qualifying candidate, who prefers another room or has n
 Given an intake whose allocation closing instant is T, when staff confirms an otherwise valid allocation one second before T, then it can succeed. At T or later it is refused and nothing changes. Assignments created before T keep their own check-in intervals after T. T is compared with the server clock read after the application and room locks are held, so a lock wait cannot carry a confirmation past T.
 
 - **Basis:** DECISION · **BR:** none · **Kind:** temporal
+- **Basis note:** BA decision RES-Q05: confirmation is rejected at or after the published closing instant. RES assigns its section 5 decisions no BR ID. Reading the clock after the locks comes from design finding DR-23 ([DEC2] B-2).
 - **Blocked by:** OPEN-01
 - **Design findings:** DR-23
 - **Sources:** [RES] `### 2.1 Match a ranked applicant to a room` · [RES] `| RES-Q05 |` · [RES] `| Allocation confirmation reaches the published cutoff exactly. |` · [APP] `### 1.4 Definitions and dates`
@@ -99,27 +104,28 @@ Given an intake whose allocation closing instant is T, when staff confirms an ot
 Given a candidate whose enrollment status is not STUDYING, or whose application has since been edited back to review, withdrawn or allocated, when staff confirms an allocation, then it is refused, no assignment or queue change is made and the application is preserved for the 2.04 rules. Two confirmations of the same application never produce two assignments.
 
 - **Basis:** DECISION · **BR:** none · **Kind:** negative
+- **Basis note:** RES §2.2 confirmation step and its review scenario for a candidate who stops STUDYING. No BR covers enrollment or application currency at allocation.
 - **Blocked by:** OPEN-01, OPEN-13
 - **Design findings:** DR-11
 - **Sources:** [RES] `### 2.2 Confirm immediate allocation` · [RES] `| A candidate stops STUDYING before staff allocates. |` · [APP] `### 2.4 Rank and maintain the allocation queue`
 
 #### AC-S2-F05-001-06 · Require an Available room with an Active effective type · `blocked`
 
-Given a room that is UnderMaintenance or Inactive, or an Available room whose currently effective type is Inactive, when staff confirms a new allocation into it, then it is refused and nothing is recorded. An Available room with an Active effective type stays eligible even when other periods are fully reserved.
+Given a room that is UnderMaintenance or Inactive, or an Available room whose currently effective type is Inactive, when staff confirms a new allocation into it, then it is refused and nothing is recorded. A scheduled reassignment to an Active type does not make the room eligible before the reassignment takes effect. An Available room with an Active effective type stays eligible even when other periods are fully reserved.
 
-- **Basis:** BR · **BR:** BR-RM-05, BR-RM-52 · **Kind:** negative
+- **Basis:** BR · **BR:** BR-RM-05, BR-RM-52, BR-RM-53, BR-RT-22 · **Kind:** negative
 - **Blocked by:** DR-07
 - **Design findings:** DR-07, DR-18
-- **Sources:** [ROOM] `| BR-RM-05 |` · [ROOM] `| BR-RM-52 |` · [ROOM] `#### Room statuses` · [CHARTER] `#### 6.3.2 Application review and room allocation`
+- **Sources:** [ROOM] `| BR-RM-05 |` · [ROOM] `| BR-RM-52 |` · [ROOM] `| BR-RM-53 |` · [ROOM] `| BR-RT-22 |` · [ROOM] `#### Room statuses` · [CHARTER] `#### 6.3.2 Application review and room allocation`
 
 #### AC-S2-F05-001-07 · Check capacity across every interval of the stay · `blocked`
 
 Given a requested stay during which existing reservations or the room's effective capacity version change, when staff confirms the allocation, then simultaneous Allocated and CheckedIn reservations are compared with the effective capacity separately in every interval where either changes. The allocation is refused if any interval would exceed it, and the room stays Available. Intervals are half-open: a stay ending at instant t does not overlap one starting at t.
 
-- **Basis:** BR · **BR:** BR-RM-01, BR-RM-40, BR-RM-56 · **Kind:** temporal
+- **Basis:** BR · **BR:** BR-RM-01, BR-RM-40, BR-RM-56, BR-RT-11 · **Kind:** temporal
 - **Blocked by:** DR-07
 - **Design findings:** DR-03, DR-07, DR-18, DR-19
-- **Sources:** [ROOM] `| BR-RM-01 |` · [ROOM] `| BR-RM-40 |` · [ROOM] `| BR-RM-56 |` · [ROOM] `#### Assignment and occupancy definitions` · [ROOM] `### 2.7 Effective-dated interpretation` · [RES] `### 1.4 Assignment states and dates` · [RES] `| The room is Available but an assigned period is full or a scheduled capacity change makes part of it full. |`
+- **Sources:** [ROOM] `| BR-RM-01 |` · [ROOM] `| BR-RM-40 |` · [ROOM] `| BR-RM-56 |` · [ROOM] `| BR-RT-11 |` · [ROOM] `#### Assignment and occupancy definitions` · [ROOM] `### 2.7 Effective-dated interpretation` · [RES] `### 1.4 Assignment states and dates` · [RES] `| The room is Available but an assigned period is full or a scheduled capacity change makes part of it full. |`
 
 #### AC-S2-F05-001-08 · Let only one competing allocation take the last unit · `blocked`
 
@@ -135,6 +141,7 @@ Given two staff members confirming otherwise valid allocations for the last capa
 Given a student who holds an Allocated or CheckedIn assignment whose reservation interval (AC-S2-F05-001-11) overlaps the requested stay, when staff confirms any allocation for that student, including concurrently with a transfer, a continuation or another allocation for the same student, then at most one of the overlapping assignments commits and the existing assignment is unchanged.
 
 - **Basis:** DECISION · **BR:** none · **Kind:** concurrency
+- **Basis note:** Charter §6.3.2 rule against overlapping assignments per student, confirmed for Sprint 2 by BA decision BQ-11 and restated in RES `## 3 Business rules` with that decision as its basis. No BR ID was assigned.
 - **Blocked by:** OPEN-14
 - **Design findings:** DR-02, DR-03, DR-19, DR-22
 - **Sources:** [DEC] `| BQ-11 |` · [CHARTER] `#### 6.3.2 Application review and room allocation` · [RES] `## 3 Business rules` · [ERD] `## 7 Constraints the diagrams cannot show` · [DEC2] `### AR-2.`
@@ -144,6 +151,7 @@ Given a student who holds an Allocated or CheckedIn assignment whose reservation
 Given any refused, stale or failed allocation attempt, when it ends, then there is no assignment, no capacity reservation, no queue or application change and no success outcome record. Only the REJECTED audit entry written after rollback remains.
 
 - **Basis:** DECISION · **BR:** none · **Kind:** negative
+- **Basis note:** Atomicity of the RES §2.2 confirmation and the audit convention of ERD §1. No BR covers what a refused attempt leaves behind.
 - **Sources:** [RES] `### 2.2 Confirm immediate allocation` · [ERD] `## 1 Conventions`
 
 #### AC-S2-F05-001-11 · Count a CheckedIn reservation over the decided horizon · `blocked`
@@ -160,6 +168,7 @@ Given a CheckedIn resident X in room R with expected end date E and no recorded 
 Given the latest approved, unallocated application of a STUDYING student whose account is Inactive, when staff confirms an allocation, then it is refused and nothing changes; the application keeps its queue position. After the account is reactivated, and before the allocation closing instant, the allocation can succeed.
 
 - **Basis:** DECISION · **BR:** none · **Kind:** negative
+- **Basis note:** Relayed BA answer [DEC2] BA-5. No BR applies: BR-AUTH-27 stops an Inactive account from starting a session and says nothing about allocation.
 - **Blocked by:** OPEN-01, OPEN-13
 - **Design findings:** DR-27
 - **Sources:** [RES] `### 2.2 Confirm immediate allocation` · [DEC2] `### BA-5.` · [APP] `### 2.2 Submit, view, edit or withdraw an application`
@@ -190,6 +199,7 @@ Given an in-scope Allocated assignment whose reservation interval contains actua
 Given an assignment already CheckedIn at time t, when the same check-in at t is recorded again, then the response reports it as already completed and nothing changes. A repeat with a different arrival time is refused as a conflict and referred to correction (US-S2-F05-007).
 
 - **Basis:** DECISION · **BR:** none · **Kind:** functional
+- **Basis note:** Retry handling in the RES check-in rule. No BR covers repeated commands.
 - **Sources:** [RES] `**Check-in**`
 
 #### AC-S2-F05-002-03 · Block check-in while a cancellation request is Pending · `draft`
@@ -197,22 +207,24 @@ Given an assignment already CheckedIn at time t, when the same check-in at t is 
 Given an Allocated assignment with a Pending student cancellation request, when staff records check-in, then it is refused and both records are unchanged. After the student withdraws or staff rejects the request, check-in can succeed. After approval the assignment is Cancelled and cannot be checked in.
 
 - **Basis:** DECISION · **BR:** none · **Kind:** negative
+- **Basis note:** BA decision of RES §5.2, listed in RES `## 3 Business rules` under the BA decisions of sections 5.1 and 5.2 without a BR ID.
 - **Sources:** [RES] `**Check-in**` · [RES] `### 5.2 Student request to cancel before arrival` · [RES] `| The student arrives with a Pending cancellation request. |`
 
 #### AC-S2-F05-002-04 · Block check-in to an unavailable room without cancelling the stay · `blocked`
 
 Given a valid Allocated assignment whose room is UnderMaintenance or Inactive, when staff records check-in, then it is refused and the assignment and its reservation remain. Given instead that only the room's effective type became Inactive after allocation, check-in succeeds.
 
-- **Basis:** BR · **BR:** BR-RM-52 · **Kind:** negative
+- **Basis:** BR · **BR:** BR-RM-09, BR-RM-52, BR-RT-22 · **Kind:** negative
 - **Blocked by:** DR-01, DR-07
 - **Design findings:** DR-01, DR-07
-- **Sources:** [RES] `**Check-in**` · [RES] `| The type becomes Inactive after a valid allocation, or the room becomes UnderMaintenance. |` · [ROOM] `| BR-RM-52 |` · [CHARTER] `#### 6.3.3 Student check-in and checkout` · [ERD] `### 11.2 Sprint 2 operations`
+- **Sources:** [RES] `**Check-in**` · [RES] `| The type becomes Inactive after a valid allocation, or the room becomes UnderMaintenance. |` · [ROOM] `| BR-RM-09 |` · [ROOM] `| BR-RM-52 |` · [ROOM] `| BR-RT-22 |` · [CHARTER] `#### 6.3.3 Student check-in and checkout` · [ERD] `### 11.2 Sprint 2 operations`
 
 #### AC-S2-F05-002-05 · Refuse arrival outside the reservation interval · `draft`
 
 Given an Allocated assignment, when staff records an arrival before its start, or at or after the date-only cutoff (00:00 business time on the day after the expected end), then check-in is refused and the assignment is unchanged. A late arrival before the cutoff is accepted. An open-ended reservation has no cutoff.
 
 - **Basis:** DECISION · **BR:** none · **Kind:** temporal
+- **Basis note:** RES §1.4 reservation dates and BA decision RES-Q01: valid late arrivals check in within the reservation interval. RES assigns its section 5 decisions no BR ID.
 - **Sources:** [RES] `### 1.4 Assignment states and dates` · [RES] `**Check-in**` · [RES] `| RES-Q01 |`
 
 #### AC-S2-F05-002-06 · Keep check-in available after a post-allocation enrollment change · `blocked`
@@ -220,6 +232,7 @@ Given an Allocated assignment, when staff records an arrival before its start, o
 Given an otherwise valid Allocated assignment whose student changed away from STUDYING after allocation, when staff records check-in, then it succeeds. While the student is not STUDYING, the assignment is listed in the scoped Accommodation Staff work list of assignments to review.
 
 - **Basis:** DECISION · **BR:** none · **Kind:** functional
+- **Basis note:** BA decision RES-Q02: a post-allocation enrollment change prompts review while an otherwise valid check-in stays available; the work list follows NOT §2.1 (OPEN-06). RES assigns its section 5 decisions no BR ID.
 - **Blocked by:** OPEN-13
 - **Sources:** [RES] `**Check-in**` · [RES] `| RES-Q02 |` · [NOT] `Use each staff workflow's scoped work list for pending reviews.`
 
@@ -228,6 +241,7 @@ Given an otherwise valid Allocated assignment whose student changed away from ST
 Given student X CheckedIn in assignment P and holding an Allocated assignment N whose reservation interval contains actual arrival time t, with N otherwise valid for check-in (AC-S2-F05-002-01), when staff records the check-in of N at t, then in one transaction P becomes CheckedOut at t with reason continuation, and N becomes CheckedIn at t and records P as its previous assignment. X never holds two overlapping reservation intervals and no interval exceeds capacity. When N is in another room, the staff member needs scope over both rooms, as for a transfer. If any check fails, P and N are unchanged.
 
 - **Basis:** DECISION · **BR:** none · **Kind:** functional
+- **Basis note:** Relayed BA answer [DEC2] BA-2 (1), which applies the RES transfer rule and BQ-11 to a continuing resident. No BR ID exists.
 - **Blocked by:** DR-07, OPEN-14
 - **Design findings:** DR-19, DR-24
 - **Sources:** [RES] `### 1.4 Assignment states and dates` · [RES] `**Transfer**` · [DEC2] `### BA-2.` · [APP] `Current residents may apply for a non-overlapping future stay.` · [DEC] `| BQ-11 |`
@@ -237,6 +251,7 @@ Given student X CheckedIn in assignment P and holding an Allocated assignment N 
 Given a committed continuation (AC-S2-F05-002-07), when it commits, then N belongs to the same stay as P, no clearance record is opened for P, and the stay's clearance opens only when the student finally checks out (AC-S2-F05-006-02).
 
 - **Basis:** DECISION · **BR:** none · **Kind:** integration
+- **Basis note:** Relayed BA answer [DEC2] BA-2 (2): a continuation keeps one stay for clearance. No BR ID exists.
 - **Blocked by:** OPEN-03
 - **Design findings:** DR-24
 - **Sources:** [DEC2] `### BA-2.` · [RES] `**Transfer**` · [RES] `**Checkout and financial clearance**`
@@ -258,6 +273,7 @@ Accommodation Staff records an authorized move so that the resident has exactly 
 Given an in-scope CheckedIn assignment in R1 and a valid target R2, when staff records a transfer with actual move time t and a nonblank reason, then in one transaction the R1 assignment becomes CheckedOut at t with reason transfer and a new CheckedIn assignment in R2 starting exactly at t is created and linked to it. The planned end carries over unless staff gives a valid revised end. The student never holds zero or two effective rooms, and R2 counts the resident from t, not from the start of t's day.
 
 - **Basis:** WBS · **BR:** none · **Kind:** functional
+- **Basis note:** WBS 2.05: a transfer records both linked room changes or leaves the prior assignment intact, restated in RES `## 3 Business rules` with WBS 2.05 as its basis. No BR ID exists.
 - **Blocked by:** DR-07
 - **Design findings:** DR-03, DR-11, DR-24
 - **Sources:** [RES] `**Transfer**` · [RES] `## 3 Business rules` · [ROOM] `#### Assignment and occupancy definitions` · [WBS] `2,2.05,`
@@ -266,16 +282,17 @@ Given an in-scope CheckedIn assignment in R1 and a valid target R2, when staff r
 
 Given a target room that is not Available, has an Inactive effective type, lacks capacity anywhere in the resulting stay, or would overlap another assignment of the same student, when staff records the transfer, then it is refused and the source assignment and reservation are unchanged.
 
-- **Basis:** BR · **BR:** BR-RM-01, BR-RM-52, BR-RM-56 · **Kind:** negative
+- **Basis:** BR · **BR:** BR-RM-01, BR-RM-52, BR-RM-56, BR-RT-11, BR-RT-22 · **Kind:** negative
 - **Blocked by:** DR-07, OPEN-14
 - **Design findings:** DR-02, DR-07, DR-18
-- **Sources:** [RES] `**Transfer**` · [RES] `| A move to another building fails its scope or capacity check. |` · [ROOM] `| BR-RM-01 |` · [ROOM] `| BR-RM-52 |` · [ROOM] `| BR-RM-56 |` · [DEC] `| BQ-11 |`
+- **Sources:** [RES] `**Transfer**` · [RES] `| A move to another building fails its scope or capacity check. |` · [ROOM] `| BR-RM-01 |` · [ROOM] `| BR-RM-52 |` · [ROOM] `| BR-RM-56 |` · [ROOM] `| BR-RT-11 |` · [ROOM] `| BR-RT-22 |` · [DEC] `| BQ-11 |`
 
 #### AC-S2-F05-003-03 · Transfer only from CheckedIn · `draft`
 
 Given an Allocated, Cancelled or CheckedOut assignment, when staff requests a transfer from it, then the request is refused and nothing changes.
 
 - **Basis:** DECISION · **BR:** none · **Kind:** negative
+- **Basis note:** RES transfer rule. No BR covers the state an assignment must be in before a transfer.
 - **Sources:** [RES] `**Transfer**`
 
 #### AC-S2-F05-003-04 · Require authority over both rooms · `blocked`
@@ -312,6 +329,7 @@ A student who no longer wants an allocated room asks to cancel before arrival. T
 Given a student's own Allocated assignment with no Pending request, when the student submits a cancellation request with a nonblank reason, then one Pending request is recorded and the assignment and its reservation are unchanged. A blank reason, or a second request while one is Pending, is refused and the existing records are unchanged.
 
 - **Basis:** DECISION · **BR:** none · **Kind:** functional
+- **Basis note:** BA decision of RES §5.2 on student cancellation requests. RES assigns its section 5 decisions no BR ID.
 - **Sources:** [RES] `**Student cancellation before check-in**` · [RES] `### 5.2 Student request to cancel before arrival` · [RES] `| A student submits a second cancellation request, or one with a blank reason. |`
 
 #### AC-S2-F05-004-02 · Accept requests only against the student's own pre-arrival assignment · `draft`
@@ -326,6 +344,7 @@ Given another student's assignment, when a student submits or withdraws a reques
 Given a Pending request, when the student withdraws it, then it becomes Withdrawn and is preserved, the assignment is unchanged and any later decision on it is refused.
 
 - **Basis:** DECISION · **BR:** none · **Kind:** functional
+- **Basis note:** BA decision of RES §5.2: a student may withdraw a Pending request. RES assigns its section 5 decisions no BR ID.
 - **Sources:** [RES] `**Student cancellation before check-in**` · [RES] `### 5.2 Student request to cancel before arrival`
 
 #### AC-S2-F05-004-04 · Decide a request with an optional staff reason · `blocked`
@@ -342,6 +361,7 @@ Given a Pending request on an assignment in the reviewer's scope, when staff app
 Given an approved cancellation, when it completes, then the source application and assignment are preserved and the application does not re-enter the unallocated queue.
 
 - **Basis:** DECISION · **BR:** none · **Kind:** integration
+- **Basis note:** RES student cancellation rule together with the 2.04 queue rules of APP §2.4. No BR covers the queue after a cancellation.
 - **Blocked by:** OPEN-01
 - **Sources:** [RES] `**Student cancellation before check-in**` · [APP] `### 2.4 Rank and maintain the allocation queue`
 
@@ -369,6 +389,7 @@ Given an Allocated assignment with expected end date D and no check-in, when the
 Given an Allocated assignment in scope, when staff records a cancellation with a nonblank reason and an effective time, then the assignment becomes Cancelled and stores the effective and recorded times. If a student request is Pending, the staff cancellation is refused until that request is decided.
 
 - **Basis:** DECISION · **BR:** none · **Kind:** functional
+- **Basis note:** BA decision RES-Q01: scoped staff cancel documented no-shows or unusable assignments with a reason after pending requests are resolved. RES assigns its section 5 decisions no BR ID.
 - **Blocked by:** DR-07
 - **Design findings:** DR-07
 - **Sources:** [RES] `**Staff-initiated cancellation or no-show**` · [RES] `| RES-Q01 |`
@@ -377,8 +398,9 @@ Given an Allocated assignment in scope, when staff records a cancellation with a
 
 Given a room that becomes UnderMaintenance, its assignments are not cancelled. A cancelled or no-show reservation records no fee. Given a CheckedIn assignment past its planned end, the stay is neither ended nor cancelled, and a staff cancellation of a CheckedIn assignment is refused.
 
-- **Basis:** DECISION · **BR:** none · **Kind:** negative
-- **Sources:** [RES] `**Staff-initiated cancellation or no-show**` · [RES] `| RES-Q01 |` · [DEC] `| S4-9 |` · [BIL] `| BIL-Q02 |`
+- **Basis:** BR · **BR:** BR-RM-09 · **Kind:** negative
+- **Basis note:** BR-RM-09 covers the UnderMaintenance clause. The other clauses come from BA decisions without a BR ID: RES-Q01 (no no-show fee), S4-9 (an overstaying CheckedIn row stays current) and BIL-Q02 (only CheckedIn nights are billed).
+- **Sources:** [RES] `**Staff-initiated cancellation or no-show**` · [ROOM] `| BR-RM-09 |` · [RES] `| RES-Q01 |` · [DEC] `| S4-9 |` · [BIL] `| BIL-Q02 |`
 
 ---
 
@@ -406,6 +428,7 @@ Given an in-scope CheckedIn assignment, whatever the room's current operational 
 Given a recorded checkout, when the finance result is incomplete, a positive posted balance remains on any of the student's dormitory invoices or final charges are unresolved, then a clearance record linked to the departure exists in a pending state. The departure record is unaffected.
 
 - **Basis:** DECISION · **BR:** none · **Kind:** integration
+- **Basis note:** BA decision RES-Q03: departure is recorded at once and financial clearance is evaluated separately. RES assigns its section 5 decisions no BR ID.
 - **Blocked by:** OPEN-03
 - **Design findings:** DR-24
 - **Sources:** [RES] `**Checkout and financial clearance**` · [RES] `| RES-Q03 |` · [BIL] `### 2.4 Adjust issued charges and calculate debt` · [BIL] `## 4 Cross-process handoffs`
@@ -415,6 +438,7 @@ Given a recorded checkout, when the finance result is incomplete, a positive pos
 Given a pending clearance, when Finance reports a complete final-charge result and no positive posted balance across all the student's dormitory invoices, then clearance finalizes. Pending payment claims do not reduce the balance and a credit on another invoice does not offset positive debt.
 
 - **Basis:** DECISION · **BR:** none · **Kind:** integration
+- **Basis note:** BA decision RES-Q03 on what holds clearance, with BIL-Q05 for linked finance corrections. Neither has a BR ID.
 - **Blocked by:** OPEN-03
 - **Sources:** [RES] `**Checkout and financial clearance**` · [RES] `| RES-Q03 |` · [BIL] `| BIL-Q05 |`
 
@@ -423,6 +447,7 @@ Given a pending clearance, when Finance reports a complete final-charge result a
 Given a pending clearance, when Finance records a change to the student's posted balances or final charges, then clearance is evaluated again with the new result. A finalized clearance and the departure keep their timestamps.
 
 - **Basis:** DECISION · **BR:** none · **Kind:** integration
+- **Basis note:** BA decision RES-Q03: clearance follows the current finance result. RES assigns its section 5 decisions no BR ID.
 - **Blocked by:** OPEN-03
 - **Sources:** [RES] `**Checkout and financial clearance**` · [RES] `| RES-Q03 |`
 
@@ -439,6 +464,7 @@ Given an Accommodation Staff member closing a stay in scope, when they read its 
 Given any checkout, when it is recorded, then no balance, invoice or payment record is created or changed by 2.05.
 
 - **Basis:** DECISION · **BR:** none · **Kind:** negative
+- **Basis note:** RES checkout and clearance rule and charter §6.3.3; RES-Q03 replaces the WBS wording that debt blocks checkout. No BR ID exists.
 - **Sources:** [RES] `**Checkout and financial clearance**` · [CHARTER] `#### 6.3.3 Student check-in and checkout`
 
 #### AC-S2-F05-006-07 · Open a review item when Finance changes a final clearance · `blocked`
@@ -446,6 +472,7 @@ Given any checkout, when it is recorded, then no balance, invoice or payment rec
 Given a final clearance, when Finance reports a change that leaves a positive posted balance or incomplete final charges for the student, then the clearance keeps its final state and timestamps, a review item for the stay appears in the scoped Accommodation Staff work list, and nothing reopens automatically.
 
 - **Basis:** DECISION · **BR:** none · **Kind:** integration
+- **Basis note:** Relayed BA answer [DEC2] BA-4. No BR ID exists.
 - **Blocked by:** OPEN-03
 - **Design findings:** DR-25
 - **Sources:** [DEC2] `### BA-4.` · [RES] `**Checkout and financial clearance**` · [RES] `| RES-Q03 |`
@@ -476,6 +503,7 @@ Given a recorded check-in, transfer or checkout in scope, when staff corrects it
 Given a committed correction or reversal of a residency event, when it commits, then exactly one outcome record identifies the corrected residency fact and its new revision for 2.06. 2.05 changes no charge and does not decide whether issued charges are affected; 2.06 does.
 
 - **Basis:** DECISION · **BR:** none · **Kind:** integration
+- **Basis note:** RES §2.3 and the handoffs in RES and BIL `## 4 Cross-process handoffs`: 2.06 decides the billing effect of a correction. No BR ID exists.
 - **Blocked by:** OPEN-15
 - **Design findings:** DR-14, DR-21
 - **Sources:** [RES] `### 2.3 Record check-in or a transfer` · [RES] `## 4 Cross-process handoffs` · [BIL] `## 4 Cross-process handoffs`
@@ -485,6 +513,7 @@ Given a committed correction or reversal of a residency event, when it commits, 
 Given a CheckedIn resident X in room R past the end of X's reservation (AC-S2-F05-001-11), and a later reservation of another student in R that X's continued presence would push over capacity, when the conflict exists, then R is flagged for resolution, new allocations into the conflicting interval are refused and check-in of the conflicting reservation is refused until staff resolve it by checking X out, transferring the later student or cancelling. X stays visible as present. X's own next reservation is not a conflict; AC-S2-F05-002-07 handles it.
 
 - **Basis:** DECISION · **BR:** none · **Kind:** temporal
+- **Basis note:** RES §2.3 overstay flag, BA decision S4-9 and relayed BA answer [DEC2] BA-6. No BR ID exists.
 - **Blocked by:** DR-07
 - **Design findings:** DR-04, DR-19
 - **Sources:** [RES] `### 2.3 Record check-in or a transfer` · [DEC] `| S4-9 |` · [DEC2] `### BA-6.`
@@ -494,6 +523,7 @@ Given a CheckedIn resident X in room R past the end of X's reservation (AC-S2-F0
 Given a check-in or checkout in scope that was recorded by mistake (wrong student, or the student never arrived or never left), when staff reverse it with a nonblank reason, then the assignment returns to its previous state, the history keeps the original event and the reversal with actor, reason and times, and one outcome record is written. A reversal that would exceed capacity in any interval or overlap another assignment of the student, for example because the released unit was allocated again, is refused with no change; staff then use a transfer or a cancellation. A clearance opened by a reversed checkout is closed as void and kept in history.
 
 - **Basis:** DECISION · **BR:** none · **Kind:** audit
+- **Basis note:** Relayed BA answer [DEC2] BA-3, which extends BA decision RES-Q02 on reasoned corrections. No BR ID exists.
 - **Blocked by:** DR-07
 - **Design findings:** DR-10, DR-25
 - **Sources:** [RES] `**Check-in**` · [RES] `| RES-Q02 |` · [DEC2] `### BA-3.` · [DEC] `| BQ-11 |`
@@ -512,10 +542,10 @@ A student sees their upcoming, current and past assignments and the outcome of t
 
 #### AC-S2-F05-008-01 · Return only the signed-in student's assignments and requests · `draft`
 
-Given a signed-in student with an upcoming Allocated assignment and a past one, when they request their assignments, then both are returned with status, room, stay dates and any cancellation request outcome. The upcoming one is marked upcoming and adds no physical occupancy before check-in. No other student's data appears.
+Given a signed-in student with an upcoming Allocated assignment and a past one, when they request their assignments, then both are returned with status, room, stay dates and any cancellation request outcome, also when the room has since become Inactive. The upcoming one is marked upcoming and adds no physical occupancy before check-in. No other student's data appears.
 
-- **Basis:** BR · **BR:** BR-AUTH-04, BR-RM-40 · **Kind:** security
-- **Sources:** [RES] `### 1.2 Actors and access` · [RES] `| A future allocation is viewed before its start. |` · [AUTH4] `| BR-AUTH-04 |` · [ROOM] `| BR-RM-40 |`
+- **Basis:** BR · **BR:** BR-AUTH-04, BR-RM-15, BR-RM-40 · **Kind:** security
+- **Sources:** [RES] `### 1.2 Actors and access` · [RES] `| A future allocation is viewed before its start. |` · [AUTH4] `| BR-AUTH-04 |` · [ROOM] `| BR-RM-15 |` · [ROOM] `| BR-RM-40 |`
 
 #### AC-S2-F05-008-02 · Hide other students' assignments · `draft`
 
@@ -568,16 +598,18 @@ Given Accommodation Staff assigned only to building A, when they act on or read 
 Given any successful 2.05 write (allocation, skip record, check-in, transfer, cancellation request, withdrawal or decision, staff cancellation, checkout, correction, clearance change), when it commits, then one audit entry in the same transaction records actor, action, affected records, old and new values, reason when given, and effective and recorded times. A refused write changes no business record and leaves only its REJECTED audit entry.
 
 - **Basis:** DECISION · **BR:** none · **Kind:** audit
+- **Basis note:** Audit trail of NOT §2.4 and the ERD §1 convention. No BR covers 2.05 audit: BR-AUTH-205 and BR-RM-38 cover account and room operations only.
 - **Design findings:** DR-10
 - **Sources:** [NOT] `### 2.4 Review the trail of sensitive changes` · [RES] `**Student cancellation before check-in**` · [ERD] `## 1 Conventions`
 
 #### AC-S2-F05-009-04 · Publish each recorded outcome exactly once for downstream consumers · `draft`
 
-Given a committed allocation, cancellation decision, staff cancellation, transfer, continuation, check-in, checkout, correction or reversal, when it commits, then exactly one outcome record with an event id, outcome, references, revision and effective time is stored in the same transaction, readable through a cursor-based feed by 2.06, 2.08 and occupancy ([DEC2] L-8). A refused or rolled-back command stores none. 2.05 delivers no notification.
+Given a committed allocation, cancellation decision, staff cancellation, transfer, continuation, check-in, checkout, correction or reversal, when it commits, then exactly one outcome record with an event id, outcome, references, revision and effective time is stored in the same transaction, readable through a cursor-based feed by 2.06, 2.08 and occupancy ([DEC2] L-8). A refused or rolled-back command stores none. 2.05 delivers no notification, and a failed notice or a consumer that has not read the feed never blocks or rolls back a 2.05 command.
 
 - **Basis:** DECISION · **BR:** none · **Kind:** integration
+- **Basis note:** Handoffs in RES, BIL and the Sprint 2 overview, delivered through the cursor feed of relayed decision [DEC2] L-8. BR-S2-NOT-01 applies to the last sentence and is cited by locator; it joins the BR list once OPEN-12 is delivered and its owner registers it.
 - **Design findings:** DR-14, DR-21
-- **Sources:** [RES] `## 4 Cross-process handoffs` · [NOT] `| Room allocated, transferred or cancelled, or cancellation request decided |` · [BIL] `## 4 Cross-process handoffs` · [S2] `## Shared handoffs` · [DEC2] `### L-8.`
+- **Sources:** [RES] `## 4 Cross-process handoffs` · [NOT] `| Room allocated, transferred or cancelled, or cancellation request decided |` · [BIL] `## 4 Cross-process handoffs` · [S2] `## Shared handoffs` · [DEC2] `### L-8.` · [NOT] `| BA decision: BR-S2-NOT-01 |`
 
 #### AC-S2-F05-009-05 · Keep the Sprint 1 Inactive guard correct with real assignment rows · `draft`
 
@@ -599,7 +631,7 @@ Given assignment rows written by 2.05 commands instead of Sprint 1 fixtures, whe
 - **Mistaken event.** A check-in or checkout recorded by mistake is reversed with a reason, not deleted ([DEC2] BA-3).
 - **Late recording.** A departure at 09:00 recorded at 11:00 releases capacity from 09:00. [RES] `| A student leaves at 09:00 and staff records it at 11:00 with a balance still due. |`
 - **Same-day transfer.** Capacity in the target room counts from the move instant, not from 00:00 of that day (DR-03).
-- **Type deactivated after allocation.** The reservation stays valid; check-in is allowed while the room is Available. [ROOM] `| BR-RM-52 |`
+- **Type deactivated after allocation.** The reservation stays valid; check-in is allowed while the room is Available. [ROOM] `| BR-RM-52 |` · [ROOM] `| BR-RT-22 |`
 - **Pending request at no-show review.** A staff cancellation waits for the student request's decision. [RES] `| RES-Q01 |`
 - **Retry of a committed command.** A repeated check-in with identical facts reports already completed; other repeats are refused, never duplicated. [RES] `**Check-in**`
 - **Future effective time.** Arrival, move and departure record past or present events. An effective time later than the recording time is refused (Assumption A-1).
@@ -705,7 +737,7 @@ No Sprint 1 ID, status or wording is changed by this specification. Superseding 
 | OPEN-09 | Disposition of Sprint 1 deferred ACs realized here. | — | RESOLVED ([DEC2] PO-2) | — |
 | OPEN-10 | Reservation horizon of a CheckedIn assignment. | — | RESOLVED ([DEC2] BA-1) | — |
 | OPEN-11 | `StudentHome.room` contract change before accommodation supplies a current room. | A + frontend lead | OPEN ([DEC2] A-3 unanswered) | 008-03 |
-| OPEN-12 | Sprint 2 ID patterns in `trace.py`. | Lead | DECIDED ([DEC2] L-3); delivery pending | registry application only |
+| OPEN-12 | Sprint 2 ID patterns in `trace.py`; afterwards the owner of BR-S2-NOT-01 registers it so 009-04 can list it. | Lead (2.08 owner for the registration) | DECIDED ([DEC2] L-3); delivery pending | registry application; BR link of 009-04 |
 | OPEN-13 | Student eligibility contract (Active account, approved profile, enrollment). | A | OPEN ([DEC2] A-1 unanswered) | 001-05, 001-12, 002-06 |
 | OPEN-14 | Owners for housing, occupancy and platform; confirmation of the 2.08 owner. | Lead | OPEN ([DEC2] L-1 unanswered) | 001-09, 002-07, 003-02, 003-05; and every AC blocked by DR-07 |
 | OPEN-15 | Billing consistency: residency writes take C's billing guard, or C records fact revisions per invoice (DR-21). | C + D + lead | OPEN ([DEC2] C-1 unanswered) | 007-02 |
@@ -718,7 +750,7 @@ Design findings DR-01 to DR-28, the proposed design gate and the implementation 
 
 An AI cannot approve these. Record approver, role and date for each.
 
-- [ ] **Q1** PO: accept the US/AC set of this revision ([DEC2] PO-1: per-AC review of revision 3). Assumption A-1 is confirmed.
+- [ ] **Q1** PO: accept the US/AC set of this revision ([DEC2] PO-1: per-AC review, now of revision 4). Assumption A-1 is confirmed.
 - [ ] **Q2** B + lead: OPEN-01, contracts C-01, C-02, C-13 (B-1, B-4, B-5).
 - [ ] **Q3** A: OPEN-02, OPEN-11, OPEN-13 and contracts C-03, C-04, C-07, C-08 (A-1 to A-5).
 - [ ] **Q4** C: OPEN-03, OPEN-15 and contracts C-09, C-10 (C-1 to C-5).
