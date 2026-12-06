@@ -123,7 +123,8 @@ class IdentityAuditIT extends PostgresIT {
 
     // PROFILE_SUBMITTED, PROFILE_REJECTED, PROFILE_APPROVED by USER
     Session applicant = sessions.student("audit-profile");
-    Session manager = sessions.staff("audit-manager", RoleCode.HOUSING_MANAGER);
+    // S2-F12 slice S8 (AC-S2-F12-009-01): Accommodation Staff review profiles.
+    Session manager = sessions.staff("audit-reviewer", RoleCode.ACCOMMODATION_STAFF);
     long version = submit(applicant);
     assertOne("PROFILE_SUBMITTED", applicant.accountId(), "USER", applicant.accountId(), "SUCCESS");
     review(manager, applicant, "reject", version, "Blurry photo");

@@ -104,6 +104,6 @@ class ReadStudentLabelsHandlerTest {
       UUID id, ProfileStatus status, String studentId, String fullName) {
     ProfileInput fields =
         new ProfileInput(studentId, fullName, "0912345678", "ICT", null, "STUDYING", "FEMALE");
-    return new ProfileRow(id, fields, status, Instant.EPOCH, null, null, null, 0);
+    return new ProfileRow(id, fields, status, Instant.EPOCH, null, null, null, null, 0);
   }
 }

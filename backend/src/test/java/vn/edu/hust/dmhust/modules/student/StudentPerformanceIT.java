@@ -59,7 +59,8 @@ class StudentPerformanceIT extends StudentApiIT {
     jdbc.update(
         "INSERT INTO student (account_id, student_id, full_name, full_name_search, phone, faculty,"
             + " academic_program, enrollment_status, gender, profile_status, submitted_at,"
-            + " reviewed_at, reviewed_by, reviewed_by_role, created_at, created_by, updated_at, updated_by, version)"
+            + " reviewed_at, reviewed_by, reviewed_by_role, created_at, created_by, updated_at,"
+            + " updated_by, version)"
             + " SELECT id, 'P' || ? || lpad(split_part(split_part(login_email, '-', 3), '@', 1), 6, '0'),"
             + " 'Nguyễn Văn Perf ' || split_part(split_part(login_email, '-', 3), '@', 1),"
             + " 'nguyen van perf ' || split_part(split_part(login_email, '-', 3), '@', 1),"
