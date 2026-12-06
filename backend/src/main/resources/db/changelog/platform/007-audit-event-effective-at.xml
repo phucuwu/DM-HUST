@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TRACE: US-S2-F17-008
+  S2-F17 group P1 (G6 PASS and the lead's agreement, 13-approval-record-s2-f17.md AR-4): the effective time, where the source process has one.
+  Nullable; earlier rows keep null and no row is rewritten.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="platform-007-audit-event-effective-at" author="dms-platform">
+    <addColumn tableName="audit_event">
+      <column name="effective_at" type="timestamptz"/>
+    </addColumn>
+  </changeSet>
+
+</databaseChangeLog>

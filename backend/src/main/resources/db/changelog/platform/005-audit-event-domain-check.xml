@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TRACE: US-S2-F17-008
+  S2-F17 group P1 (G6 PASS and the lead's agreement, 13-approval-record-s2-f17.md AR-4): the domain values.
+  Nullable; earlier rows keep null and no row is rewritten.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="platform-005-audit-event-domain-check" author="dms-platform">
+    <sql>ALTER TABLE audit_event ADD CONSTRAINT ck_audit_event_domain
+      CHECK (domain IS NULL OR domain IN ('APPLICATION', 'RESIDENCY', 'FINANCE'))</sql>
+    <rollback>
+      <sql>ALTER TABLE audit_event DROP CONSTRAINT ck_audit_event_domain</sql>
+    </rollback>
+  </changeSet>
+
+</databaseChangeLog>
