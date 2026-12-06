@@ -37,7 +37,7 @@ Code facts come from the tree at `5c13a3c`. Paths are relative to `backend/src/m
 
 - **Decision.** `readLocked` is `MANDATORY` and locks two rows, which it holds until the caller's transaction ends:
   1. `user_account FOR SHARE`, through `AccountStatusQuery.lockForShare`;
-  2. `student FOR SHARE`, through the existing `StudentProfileWriteRepository.lockShared`.
+  2. `student FOR SHARE`, through `StudentProfileReadRepository.findForShare`, the same statement as the existing `StudentProfileWriteRepository.lockShared`. *Corrected during implementation:* a `Read*Handler` may not depend on a write repository (`ResourceNamingRulesTest`), so the share-lock reads live on the read ports.
 - **Rationale.** DR-39: without locks, an allocation commits for an account deactivated meanwhile. Every existing writer of these rows already takes `user_account` before `student`:
   - deactivation (`ManageAccountHandler.deactivateOnce`): `role`, then `user_account FOR UPDATE`;
   - administrator correction (`ManageStudentHandler`): `correctEmail`, then `profiles.lock`;

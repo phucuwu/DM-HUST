@@ -47,3 +47,7 @@ No task is unmapped. There are 22 tasks, and T001 is done.
 ## 4 Found while fixing, outside S1
 
 - **The `btree_gist` changeset has no G6 verdict.** `platform/003-btree-gist-extension.xml` on `chore/s2-lead-deliveries` is a changeset, and constitution G6 requires a schema re-check before the first changeset of an area. The register now lists it as NOT RECORDED. That branch needs the architect's verdict, or the changeset moved to a later branch, before it merges.
+
+## 5 Found during implementation
+
+- **A1 (HIGH, inconsistency with an enforced rule).** T006 to T008 and T015 to T016 had `ReadAccountStatusHandler` and `ReadStudentEligibilityHandler` call share-lock methods on the write repositories. `ResourceNamingRulesTest` fails a `Read*Handler` that depends on a write repository (`backend/docs/architecture.md`: "Read handlers cannot depend on write repositories"), and this analysis did not check that rule. **Fixed** before any code: the share-lock reads moved to the read ports (`AccountReadRepository.statusForShare` and `statusesForShare`, with a new `AccountStatusRow`; `StudentProfileReadRepository.findForShare` and `findAllForShare`). A share lock changes no state. The contract interface and the handler names are unchanged; contract section 6, research, plan and tasks follow.

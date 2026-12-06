@@ -108,18 +108,16 @@ Slice S1 adds or changes only these files under `backend/src/main/java/vn/edu/hu
 ```text
 modules/student/contract/StudentEligibility.java                 # C-01 interface, Facts, Subject, Enrollment
 modules/student/application/eligibility/ReadStudentEligibilityHandler.java
-modules/student/application/port/read/StudentProfileReadRepository.java   # + findAll(Collection<UUID>)
+modules/student/application/port/read/StudentProfileReadRepository.java   # + findAll, findForShare, findAllForShare
 modules/student/infrastructure/persistence/adapter/StudentProfileReadRepositoryAdapter.java
-modules/student/domain/repository/write/StudentProfileWriteRepository.java  # + lockAllShared(Collection<UUID>)
-modules/student/infrastructure/persistence/adapter/StudentProfileWriteRepositoryAdapter.java
 modules/identity/contract/AccountStatusQuery.java               # account status, lockForShare and lockAllForShare
 modules/identity/application/account/ReadAccountStatusHandler.java   # find/findAll reuse AccountReadRepository.findById/findAllById
-modules/identity/domain/AccountState.java                       # record (id, classification, active); domain never imports contract
-modules/identity/domain/repository/write/AccountWriteRepository.java      # + lockStatusShared, lockStatusesShared
-modules/identity/infrastructure/persistence/adapter/AccountWriteRepositoryAdapter.java
+modules/identity/application/port/read/AccountStatusRow.java    # record (id, classification, active)
+modules/identity/application/port/read/AccountReadRepository.java   # + statusForShare, statusesForShare
+modules/identity/infrastructure/persistence/adapter/AccountReadRepositoryAdapter.java
 ```
 
-`AccountReadRepository` and its adapter do not change: the snapshot reads reuse `findById` and `findAllById`.
+The snapshot reads reuse `AccountReadRepository.findById` and `findAllById`. The share-lock reads are on the read ports, not the write repositories: `ResourceNamingRulesTest` forbids a `Read*Handler` to depend on a write repository, and a share lock changes no state. No write repository changes in S1.
 
 S1 tests under `backend/src/test/java/vn/edu/hust/dmhust/`:
 
@@ -147,8 +145,8 @@ Later slices touch `modules/identity/**`, `modules/student/**`, `modules/housing
 **Transactions in S1:**
 
 - **`read` and `readAll`** are `@Transactional(readOnly = true)` with the default propagation. They join the caller's transaction, or open a read-only one.
-- **`readLocked`** is `@Transactional(propagation = MANDATORY)`. It calls `AccountStatusQuery.lockForShare`, which is `MANDATORY` too (`SELECT … FROM user_account WHERE id = ? FOR SHARE`). It then calls `StudentProfileWriteRepository.lockShared`, which already exists (`SELECT … FROM student WHERE account_id = ? FOR SHARE`). Both locks last until the caller's transaction ends.
-- **`readAllLocked`** (contract r1.1) is `MANDATORY` too. It locks by tier: `AccountStatusQuery.lockAllForShare` (`… FROM user_account WHERE id IN (…) ORDER BY id FOR SHARE`), then the new `StudentProfileWriteRepository.lockAllShared` (`… FROM student WHERE account_id IN (…) ORDER BY account_id FOR SHARE`). Constitution §V takes one tier at a time in ascending key order, so a consumer never loops over `readLocked`.
+- **`readLocked`** is `@Transactional(propagation = MANDATORY)`. It calls `AccountStatusQuery.lockForShare`, which is `MANDATORY` too (`SELECT … FROM user_account WHERE id = ? FOR SHARE`). It then calls the new `StudentProfileReadRepository.findForShare` (`SELECT … FROM student WHERE account_id = ? FOR SHARE`, the statement of the existing write-side `lockShared`). Both locks last until the caller's transaction ends.
+- **`readAllLocked`** (contract r1.1) is `MANDATORY` too. It locks by tier: `AccountStatusQuery.lockAllForShare` (`… FROM user_account WHERE id IN (…) ORDER BY id FOR SHARE`), then the new `StudentProfileReadRepository.findAllForShare` (`… FROM student WHERE account_id IN (…) ORDER BY account_id FOR SHARE`). Constitution §V takes one tier at a time in ascending key order, so a consumer never loops over `readLocked`.
 - **No audit.** These are reads; the consumer's command audits its own decision.
 
 **Lock order and failures** are in [contracts/student-eligibility.md](contracts/student-eligibility.md) sections 3.2 and 3.4, and the per-command table of later slices is in [data-model.md](data-model.md) section 3.
@@ -159,7 +157,7 @@ Later slices touch `modules/identity/**`, `modules/student/**`, `modules/housing
 | --- | --- | --- |
 | `ManageAccountHandler.deactivateOnce` (`role` → `user_account FOR UPDATE`) | Unchanged; conflicts with the share lock by design | `StudentEligibilityLockIT` |
 | `ManageStudentHandler` correction (`correctEmail` → `profiles.lock`) and `ManageCorrectionRequestHandler` approval | Unchanged; same order as the locked read | `StudentEligibilityEnrollmentRaceIT` |
-| `StudentProfileWriteRepository.lockShared` | Reused by `readLocked` | Same tests |
+| `StudentProfileWriteRepository.lockShared` | Unchanged. `readLocked` runs the same statement through the read port's `findForShare` | Same tests |
 | `StudentAccessGateImpl` (identity's pre-approval gate) | Unchanged; it keeps its own read | Existing tests stay green |
 | `StudentModuleBoundaryTest`, `IdentityStudentBoundaryTest`, `ResourceNamingRulesTest` | Must stay green with the new classes | ArchUnit tests |
 

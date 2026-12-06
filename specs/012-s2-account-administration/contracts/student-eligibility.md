@@ -195,7 +195,7 @@ public interface AccountStatusQuery {
 }
 ```
 
-- **Implementation:** `ReadAccountStatusHandler` in `identity.application.account`, using new methods on the existing write repository. `AccountWriteRepository` already holds `lockActive` (`FOR UPDATE`), and the share locks sit beside it.
+- **Implementation:** `ReadAccountStatusHandler` in `identity.application.account`, using new share-lock reads on the read port `AccountReadRepository`. A share lock changes no state, and `ResourceNamingRulesTest` forbids a `Read*Handler` to depend on a write repository (corrected during implementation; r1 said "the existing write repository").
 - **Added in r1.1:** `lockAllForShare`, for `readAllLocked` (section 3.2). Additive under section 7.
 - **Second consumer:** housing will use `lockForShare` for building-assignment changes (lock tier `staff_building_assignment`, constitution draft 2.3.0).
 
@@ -214,7 +214,7 @@ None. The contract reads existing columns: `user_account.classification`, `user_
 | Revision | Date | Change | Producer (A) | B | D | Lead (section 6) |
 | --- | --- | --- | --- | --- | --- | --- |
 | r1 | 2026-12-06 | First proposal, with the clarifications of section 3.5 | proposed by A | agreed, with clarifications (07 X-1, Developer B) | agreed (07 X-1, Developer D) | approved (07 L-1) |
-| r1.1 | 2026-12-06 | Adds `readAllLocked` and `AccountStatusQuery.lockAllForShare`, and corrects the third clarification of section 3.5 to D's verbatim answer (found by `/speckit-analyze`, [analysis-report.md](../analysis-report.md) C1). Additive under section 7: no existing method, field or lock semantics changes | proposed by A | notice in the S1 PR (T022) | notice in the S1 PR (T022) | notice in the S1 PR (T022) |
+| r1.1 | 2026-12-06 | Adds `readAllLocked` and `AccountStatusQuery.lockAllForShare`, and corrects the third clarification of section 3.5 to D's verbatim answer (found by `/speckit-analyze`, [analysis-report.md](../analysis-report.md) C1). Additive under section 7: no existing method, field or lock semantics changes. Section 6 also corrects an implementation note: the share-lock reads use the read port | proposed by A | notice in the S1 PR (T022) | notice in the S1 PR (T022) | notice in the S1 PR (T022) |
 
 Only a recorded human decision fills a column. The agreements are recorded verbatim in `backend/docs/reviews/sprint2/07-approval-record-s2-f12.md`.
 

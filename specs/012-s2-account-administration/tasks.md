@@ -53,17 +53,17 @@ Paths are repository-relative. Production code lives under `backend/src/main/jav
   - `Map<UUID, AccountStatus> lockAllForShare(Collection<UUID> accountIds)` (contract r1.1).
 
   Javadoc: never exposes credentials or roles; `lockForShare` takes `user_account FOR SHARE` in the caller's transaction (MANDATORY); `lockAllForShare` takes it for every existing id "in one statement in ascending id order", unknown ids absent, "at most 1000 ids".
-- [ ] T005 [P] Create `main/…/modules/identity/domain/AccountState.java`, a record `(UUID id, Classification classification, boolean active)` using `identity.domain.Classification`. The domain must not depend on `..modules.*.contract..` (`ArchitectureRulesTest`: "module domain never depends on module contract packages").
-- [ ] T006 Add two methods to `main/…/modules/identity/domain/repository/write/AccountWriteRepository.java`, next to `lockActive`:
-  - `Optional<AccountState> lockStatusShared(UUID accountId)`. Javadoc: "Reads the account's classification and status and holds a share lock on the row until the end of the transaction."
-  - `List<AccountState> lockStatusesShared(Collection<UUID> accountIds)`. Javadoc: "The same for several accounts, locked in one statement in ascending id order; unknown ids are absent."
-- [ ] T007 Implement both in `main/…/modules/identity/infrastructure/persistence/adapter/AccountWriteRepositoryAdapter.java`, in the style of `lockForSignIn`. Map `classification` to `identity.domain.Classification`.
-  - `lockStatusShared`: `SELECT id, classification, is_active FROM user_account WHERE id = :id FOR SHARE`; empty for no row.
-  - `lockStatusesShared`: `SELECT id, classification, is_active FROM user_account WHERE id IN (:ids) ORDER BY id FOR SHARE`. PostgreSQL sorts before it locks, so the rows are locked in `uuid` order. Never sort the ids in Java and lock them one by one: `UUID.compareTo` orders differently. An empty input returns an empty list without a query.
+- [ ] T005 [P] Create `main/…/modules/identity/application/port/read/AccountStatusRow.java`, a record `(UUID id, Classification classification, boolean active)` using `identity.domain.Classification`. Row records of a read port live beside it (`backend/docs/architecture.md`: "Put read-only contracts in `application/port/read` … alongside the `*Row` records they return").
+- [ ] T006 Add two methods to the read port `main/…/modules/identity/application/port/read/AccountReadRepository.java`. **Not the write repository:** `ResourceNamingRulesTest` forbids a `Read*Handler` to depend on a write repository (`backend/docs/architecture.md`: "Read handlers cannot depend on write repositories"), and a share lock changes no state.
+  - `Optional<AccountStatusRow> statusForShare(UUID accountId)`. Javadoc: "Reads the account's classification and status and holds a share lock on the row until the end of the caller's transaction."
+  - `List<AccountStatusRow> statusesForShare(Collection<UUID> accountIds)`. Javadoc: "The same for several accounts, locked in one statement in ascending id order; unknown ids are absent."
+- [ ] T007 Implement both in `main/…/modules/identity/infrastructure/persistence/adapter/AccountReadRepositoryAdapter.java` with a `NamedParameterJdbcTemplate`, in the style of `AccountWriteRepositoryAdapter.lockForSignIn`. Map `classification` to `identity.domain.Classification`.
+  - `statusForShare`: `SELECT id, classification, is_active FROM user_account WHERE id = :id FOR SHARE`; empty for no row.
+  - `statusesForShare`: `SELECT id, classification, is_active FROM user_account WHERE id IN (:ids) ORDER BY id FOR SHARE`. PostgreSQL sorts before it locks, so the rows are locked in `uuid` order. Never sort the ids in Java and lock them one by one: `UUID.compareTo` orders differently. An empty input returns an empty list without a query.
 - [ ] T008 Create `main/…/modules/identity/application/account/ReadAccountStatusHandler.java`, annotated `@Service` and implementing `AccountStatusQuery`:
   - `find` and `findAll` are `@Transactional(readOnly = true)` and use the existing `AccountReadRepository.findById` and `findAllById`;
-  - `lockForShare` is `@Transactional(propagation = Propagation.MANDATORY)` and calls `accounts.lockStatusShared`;
-  - `lockAllForShare` is `@Transactional(propagation = Propagation.MANDATORY)`. It rejects a `null` collection or element (`NullPointerException`), throws `IllegalArgumentException` above 1000 distinct ids before any query, and calls `accounts.lockStatusesShared` with the distinct ids;
+  - `lockForShare` is `@Transactional(propagation = Propagation.MANDATORY)` and calls `accounts.statusForShare`;
+  - `lockAllForShare` is `@Transactional(propagation = Propagation.MANDATORY)`. It rejects a `null` collection or element (`NullPointerException`), throws `IllegalArgumentException` above 1000 distinct ids before any query, and calls `accounts.statusesForShare` with the distinct ids;
   - map `identity.domain.Classification` to `identity.contract.Classification` by name;
   - `findAll` and `lockAllForShare` return only existing ids.
 
@@ -137,10 +137,11 @@ A waiter that times out fails with SQL state `55P03`, or with `409 CONCURRENT_RE
   - `enum Enrollment { STUDYING, ON_LEAVE, GRADUATED, WITHDRAWN }`.
 
   Copy the javadoc of contract sections 3.1 to 3.4, including "Call it before taking any lock of a later tier", "Call it once, with every id the transaction needs", the MANDATORY propagation, and "`readAll` accepts at most 1000 ids".
-- [ ] T015 [US9] Add the two multi-row reads of the student module. An empty input returns an empty list without a query.
-  - `List<ProfileRow> findAll(Collection<UUID> accountIds)` in `main/…/modules/student/application/port/read/StudentProfileReadRepository.java`, implemented in `main/…/modules/student/infrastructure/persistence/adapter/StudentProfileReadRepositoryAdapter.java` as `SELECT ` + `StudentRowMappers.PROFILE_COLUMNS` + ` FROM student WHERE account_id IN (:ids)` with `StudentRowMappers.PROFILE_ROW`.
-  - `List<ProfileRow> lockAllShared(Collection<UUID> accountIds)` in `main/…/modules/student/domain/repository/write/StudentProfileWriteRepository.java`, next to `lockShared`, implemented in `main/…/modules/student/infrastructure/persistence/adapter/StudentProfileWriteRepositoryAdapter.java` as `SELECT ` + `StudentRowMappers.PROFILE_COLUMNS` + ` FROM student WHERE account_id IN (:ids) ORDER BY account_id FOR SHARE`. Javadoc: "Reads the profiles and holds share locks on them, taken in ascending account id order, until the end of the transaction."
-- [ ] T016 [US9] Create `main/…/modules/student/application/eligibility/ReadStudentEligibilityHandler.java`, annotated `@Service` and implementing `StudentEligibility`. It depends on `AccountStatusQuery`, `StudentProfileReadRepository` and `StudentProfileWriteRepository`.
+- [ ] T015 [US9] Add three reads to the read port `main/…/modules/student/application/port/read/StudentProfileReadRepository.java`, implemented in `main/…/modules/student/infrastructure/persistence/adapter/StudentProfileReadRepositoryAdapter.java` with `StudentRowMappers.PROFILE_ROW`. The share-lock reads are on the read port, not the write repository, for the reason given in T006. An empty input returns an empty list without a query.
+  - `List<ProfileRow> findAll(Collection<UUID> accountIds)`: `SELECT ` + `StudentRowMappers.PROFILE_COLUMNS` + ` FROM student WHERE account_id IN (:ids)`.
+  - `Optional<ProfileRow> findForShare(UUID accountId)`: `SELECT ` + `StudentRowMappers.PROFILE_COLUMNS` + ` FROM student WHERE account_id = :id FOR SHARE`, the same statement as the existing `StudentProfileWriteRepository.lockShared`. Javadoc: "Reads the profile and holds a share lock on it until the end of the caller's transaction."
+  - `List<ProfileRow> findAllForShare(Collection<UUID> accountIds)`: `SELECT ` + `StudentRowMappers.PROFILE_COLUMNS` + ` FROM student WHERE account_id IN (:ids) ORDER BY account_id FOR SHARE`. Javadoc: "Reads the profiles and holds share locks on them, taken in ascending account id order, until the end of the caller's transaction."
+- [ ] T016 [US9] Create `main/…/modules/student/application/eligibility/ReadStudentEligibilityHandler.java`, annotated `@Service` and implementing `StudentEligibility`. It depends on `AccountStatusQuery` and `StudentProfileReadRepository` only: a `Read*Handler` never depends on a write repository (`ResourceNamingRulesTest`).
   - **`read`** is `@Transactional(readOnly = true)`: `AccountStatusQuery.find`, then `StudentProfileReadRepository.find`.
   - **`readAll`** is `@Transactional(readOnly = true)`:
     - throw `IllegalArgumentException` above 1000 distinct ids;
@@ -148,13 +149,13 @@ A waiter that times out fails with SQL state `55P03`, or with `409 CONCURRENT_RE
     - return one entry per distinct id, unknown ones included.
   - **`readLocked`** is `@Transactional(propagation = Propagation.MANDATORY)`:
     1. call `AccountStatusQuery.lockForShare(id)`;
-    2. if the account is a Student, call the existing `StudentProfileWriteRepository.lockShared(id)`.
+    2. if the account is a Student, call `StudentProfileReadRepository.findForShare(id)`.
 
     Never take the student lock before the account lock.
   - **`readAllLocked`** is `@Transactional(propagation = Propagation.MANDATORY)`:
     1. reject `null` (`Objects.requireNonNull` on the collection and each element); take the distinct ids; throw `IllegalArgumentException` above 1000, before any lock; return an empty map for none;
     2. call `AccountStatusQuery.lockAllForShare(ids)`: every account row, in one statement;
-    3. call `StudentProfileWriteRepository.lockAllShared` with the ids whose classification is `STUDENT`: every student row, in one statement;
+    3. call `StudentProfileReadRepository.findAllForShare` with the ids whose classification is `STUDENT`: every student row, in one statement;
     4. return one entry per distinct id, unknown ones included.
 
     Never lock per id in a loop, and never interleave the tiers (constitution §V 2.3.0; contract section 3.2).
