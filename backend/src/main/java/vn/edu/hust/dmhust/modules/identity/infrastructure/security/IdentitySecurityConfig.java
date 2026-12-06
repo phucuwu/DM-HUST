@@ -54,7 +54,12 @@ public class IdentitySecurityConfig {
           new PlatformSecurityContribution.PublicEndpoint(
               HttpMethod.POST, "/api/auth/password-reset-requests"),
           new PlatformSecurityContribution.PublicEndpoint(
-              HttpMethod.POST, "/api/auth/password-resets"));
+              HttpMethod.POST, "/api/auth/password-resets"),
+          // S2-F12 slice S10: Google sign-in and Google's redirect back (N-8, N-9)
+          new PlatformSecurityContribution.PublicEndpoint(
+              HttpMethod.POST, "/api/auth/google/sign-in-requests"),
+          new PlatformSecurityContribution.PublicEndpoint(
+              HttpMethod.GET, "/api/auth/google/callback"));
 
   @Bean
   // TRACE: US-S1-F02-003 AC-S1-F02-003-07 AC-S1-F02-003-08

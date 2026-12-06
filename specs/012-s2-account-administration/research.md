@@ -196,6 +196,18 @@ Code facts come from the tree at `5c13a3c`. Paths are relative to `backend/src/m
     - `oauth_authorization_request`: state digest, nonce, purpose (`LINK` or `SIGN_IN`), account for a link, expiry and consumption.
   - ID token checks: issuer, audience, expiry, signature from JWKS, and nonce.
   - Steps for the Google client are in `huong-dan-google-oauth-s2-f12.md` at the repository root ([DEC12] L-5).
+- **Built in S10 (implementation details).**
+  - Starts are POST endpoints with CSRF that return the authorization URL, instead of the outline's `GET …/start` redirect, so a cross-site page cannot start a flow:
+    - `POST /api/auth/google/sign-in-requests` (public, counted per source address like recovery);
+    - `POST /api/me/google-identity/link-requests` (signed in; 409 when already linked).
+  - Each start stores the SHA-256 of a random state and of a random browser binding, plus a random nonce, for 10 minutes. The binding goes to an HttpOnly cookie, `SameSite=Lax`, with path `/api/auth/google`. The DMS session cookie cannot be required on the callback, because Google's redirect is cross-site. The binding cookie is what ties the callback to the browser that started it, for sign-in (login CSRF) as well as for linking. The stored account ties a link to the session that started it.
+  - The callback consumes the request once (`UPDATE … RETURNING`), compares the binding, then exchanges the code. The ID token is checked for RS256 signature from the JWKS, issuer (either Google spelling), audience, expiry (30 s skew) and nonce.
+  - The callback redirects to `${DMS_FRONTEND_BASE_URL}/google/result?outcome=linked|signed-in|failed&reason=…`. On sign-in it sets the session cookies. The redirect carries neither the code nor the state.
+  - Google sign-in uses password sign-in's eligibility: refused for a locked account or an expired temporary password, and for an Inactive or role-less account. The forced password change and the profile gate then apply to the session.
+  - Without `DMS_GOOGLE_CLIENT_ID` the starts answer 409 `GOOGLE_NOT_CONFIGURED`.
+  - PKCE is not used: the client is confidential and the code is exchanged with the secret on the server. The guide's open point stays for the shared-dev manual test.
+  - `oauth_authorization_request` gains `binding_digest`, beyond the data-model draft.
+  - The tests run the production adapter against a local identity provider: a JDK `HttpServer` with a token endpoint and a JWKS signed by a test key. Google is never called.
 - **Rationale.** Constitution §III requires resolution by `iss` + `sub`, never by email, and no account creation.
 
 ## R-16 Audit reason (all slices)
