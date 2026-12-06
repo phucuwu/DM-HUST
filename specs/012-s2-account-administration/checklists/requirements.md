@@ -31,6 +31,7 @@
 
 ## Notes
 
+- **Revision 4 (2026-12-06).** Applies `backend/docs/reviews/sprint2/08-approval-record-s2-f12.md`: the architect opens G2 for S1, S3 and the direction of S4 to S10; G6 is not applicable to S1 and open for `rate_limit_event`; no P0/P1 finding. The Sprint 2 gate register `backend/docs/reviews/sprint2/04-design-gate.md` is created (L-2 delegation).
 - **Revision 3 (2026-12-06).** Applies `backend/docs/reviews/sprint2/07-approval-record-s2-f12.md`: B, C and D agreed C-01 to C-04; the lead approved `AccountStatusQuery` and delegated the checker, catalog and gate-file work to A; the owner approved constitution 2.3.0; the BR owner confirmed the 21 draft BRs, of which 12 are now `confirmed` in the registry; the PO accepted 008-07; the architect left G2 pending. Counts: 52 ACs, 50 `ready`, 2 `blocked` (catalog change).
 - **Revision 2 (2026-12-06).** Applies `backend/docs/reviews/sprint2/06-approval-record-s2-f12.md` ([DEC12]):
   - The PO accepted every AC of revision 1 (PO-1). 38 are `ready` with an `approval_ref`; 13 stay `blocked` with the PO's acceptance recorded. Eleven wait for `draft` BRs only (OPEN-14); 009-01 and 012-01 also wait for the catalog change (OPEN-01).

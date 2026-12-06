@@ -1,6 +1,6 @@
 # S2-F12 — Account, profile and user administration, with shared rate limiting (backend)
 
-**Feature branch** `docs/s2-f12-spec` · **Created** 2026-12-06 · **Revised** 2026-12-06 (revision 3) · **Feature directory** `specs/012-s2-account-administration/`
+**Feature branch** `docs/s2-f12-spec` · **Created** 2026-12-06 · **Revised** 2026-12-06 (revision 4) · **Feature directory** `specs/012-s2-account-administration/`
 
 **Input**: WBS 2.03, "Implement student accounts, profiles and admin user management", as refined by the Account, Profile and User Administration BSP v0.2; and S2-PLAT-RL, the shared platform rate-limiting task the BA added to Sprint 2. This assignment covers the backend only.
 
@@ -21,7 +21,7 @@ It also moves profile review to Accommodation Staff, and publishes the student f
 
 ## Approval status
 
-Six records are distinct, and all six exist.
+Seven records are distinct, and all seven exist.
 
 | Approval | Status | Evidence |
 | --- | --- | --- |
@@ -30,6 +30,7 @@ Six records are distinct, and all six exist.
 | **Adopted role split** (Accommodation Staff owns profile approval and building assignments) | CONFIRMED DECISION | [ROLES] `## Decision` |
 | **Answers to the S2-F12 question sheet** (PO-1 to PO-3, BA-1, L-1 to L-7, K-1, K-2, AR-1, F-1, F-2; A's answers to D) | RELAYED by the user on 2026-12-06 with the message "đã chốt". PO-1 is signed "PO - 2026 - 12 - 06"; L-5 and L-6 "tôi - A"; F-2 by the frontend lead; the others carry no answerer. X-1 to X-4 (B, C, D) are unanswered | [DEC12] `## Effect` |
 | **Round-2 answers** (X-1 to X-4, L-1 to L-5, O-1, AR-1, BR-1, PO-1, K-1) | RELAYED by the user on 2026-12-06 and confirmed by the user as confirmed by each role ("Từng người đã thực sự xác nhận nội dung này"); answerers named by the lead's role letters | [DEC13] `## Effect` |
+| **Architect's design gate** (AR-2 to AR-8) | RELAYED by the user on 2026-12-06 ("kiến trúc sư đã chốt"); no name. G2 OPEN for S1, S3 and the design direction of S4 to S10; G6 not applicable to S1, OPEN for `rate_limit_event`; no P0/P1 finding | [DEC14] `## Effect`; `backend/docs/reviews/sprint2/04-design-gate.md` |
 | **Approval of this implementation specification** (US/AC wording, scope, contracts) | **Accepted by the PO** ([DEC12] PO-1 for revision 1; [DEC13] PO-1 for 008-07). The BR owner confirmed the cited draft BRs ([DEC13] BR-1). Revision 3 has 52 ACs: 50 `ready` and 2 `blocked` (009-01, 012-01: the catalog change, OPEN-01, is not delivered) | [DEC12] `### PO-1 accepted acceptance criteria`; [DEC13] `### PO-1 accepted AC 008-07` |
 
 BA approval of the process does not make an AC `ready`. Under constitution §IX an AC becomes `ready` only with an `approval_ref` to a recorded human decision on this specification; here that decision is [DEC12] PO-1.
@@ -72,6 +73,7 @@ Existing agreed HTTP contracts stay compatible unless a reviewed revision change
 | [APPS] B's 2.04 implementation specification | PROPOSAL (B) | B's requests C-01 and C-02 to A |
 | [DEC12] S2-F12 decision record, 2026-12-06 | RELAYED DECISIONS; PO-1 by the PO; L-5, L-6 by A; F-2 by the frontend lead; others unnamed | PO-1 to PO-3, BA-1, L-1 to L-7, K-1, K-2, AR-1, F-1, F-2 |
 | [DEC13] S2-F12 round-2 decision record, 2026-12-06 | RELAYED DECISIONS, confirmed by role (lead's role letters) | Consumer reviews X-1 to X-4; L-1 to L-5; O-1; AR-1 (G2 not passed); BR-1; PO-1; K-1 |
+| [DEC14] S2-F12 architect's gate record, 2026-12-06 | RELAYED DECISIONS (architect), no name | AR-2 to AR-8 |
 
 The account BSP defines local rules BR-S2-ACC-01 to 07. They are not registered, and the checker rejects `BR-S2-` IDs until the lead's pattern change is delivered (OPEN-10). ACs therefore cite them by literal locator, with basis `DECISION` and a basis note. The Auth v0.4 rules BR-AUTH-177 to 180, 187, 192, 193, 202 and 204 were missing from the registry; A registered them ([DEC12] L-6), and the ACs that apply them list them. The BR owner confirmed all 21 draft BRs these ACs cite ([DEC13] BR-1). Twelve are `confirmed` in the registry; the nine mapped only to S2-F12 ACs change to `confirmed` when the delta is applied, because the checker refuses a confirmed BR that no AC uses. No BR is invented.
 
@@ -858,7 +860,7 @@ No Sprint 1 wording is changed. The PO decided the dispositions below ([DEC12] P
 | OPEN-09 | Sprint 1 dispositions (P-07), including superseding the Housing-Manager review ACs | PO | RESOLVED: P-07 ([DEC12] PO-2) | — |
 | OPEN-10 | Checker patterns for S2 IDs and `BR-S2-ACC-` IDs (decided as L-3, promised for 2026-12-06); registration of BR-S2-ACC-01 to 07 and of the unregistered Auth rules this feature applies | Lead; BR owner | Patterns DECIDED; delivery delegated by the lead to A ([DEC13] L-2). BR-S2-ACC-01 to 07 registered after that | Registry application |
 | OPEN-11 | Google OAuth client registration, redirect URIs and secrets per environment | Lead, operations | A sets up the clients ([DEC12] L-5), following a separate guide | Delivery of US-006 |
-| OPEN-12 | Design gate G2/G6 for the new and changed tables: credential expiry, account-action links, rate-limit events, Google identity links, building assignments, evidence file versions, the audit reason, and a session-revocation reason for role changes | Architect | G2 PENDING REVIEW/BLOCKED ([DEC13] AR-1 (1)); G6 not applicable to S1 if its diff adds no schema (AR-1 (2)); G6 for `rate_limit_event` pending (AR-1 (3)) | Every schema change |
+| OPEN-12 | Design gate G2/G6 for the new and changed tables: credential expiry, account-action links, rate-limit events, Google identity links, building assignments, evidence file versions, the audit reason, and a session-revocation reason for role changes | Architect | RESOLVED for S1 (G2 OPEN, G6 not applicable) and S3 (G2, G6 OPEN); design direction of S4 to S10 accepted, G6 per group before its first changeset ([DEC14]) | — |
 | OPEN-13 | Lock order: the `student` tier that C-01's locked read needs (decided in D's round 4), and the tier for building assignments | Lead (constitution §V) | RESOLVED: constitution amendment 2.3.0 approved by the repository owner ([DEC13] O-1) | — |
 | OPEN-14 | Confirmation of the `draft` BRs these ACs apply: BR-AUTH-31, 32, 33, 35, 41, 45, 48, 65, 66, 72, 76, 177, 178, 179, 180, 187, 192, 193, 195, 202 and 204. The checker refuses a `ready` AC that cites a `draft` BR | BA or lead (BR owner) | RESOLVED: confirmed by the BR owner ([DEC13] BR-1); nine registry status changes ride with the delta | — |
 | OPEN-15 | Consumer review of C-01 to C-04 (X-1 to X-4) | B, C, D | RESOLVED: B, C and D agreed ([DEC13] X-1 to X-4) | — |
@@ -873,7 +875,7 @@ An AI cannot approve these. Record approver, role and date for each.
 - [x] **Q4** BA: BA-1 answered, option A ([DEC12]).
 - [x] **Q5** Frontend lead: F-1 and F-2 answered ([DEC12]).
 - [x] **Q6** B, C and D: agreed C-01 to C-04 ([DEC13] X-1 to X-4).
-- [ ] **Q7** Architect: G2 pending (OPEN-12). BR owner: confirmed the draft BRs ([DEC13] BR-1).
+- [x] **Q7** Architect: G2 OPEN and G6 decided as in the gate register ([DEC14]); BR owner confirmed the draft BRs ([DEC13] BR-1).
 
 ## Source-scope exclusions
 
@@ -907,11 +909,11 @@ UI-only expectations. Their source requirements stay as written; nothing here is
 | Gate | Status |
 | --- | --- |
 | G1 Source inventory | PASS on `main`: every source cited here is registered and locked (PR #43) |
-| G2 Design gate | PENDING REVIEW/BLOCKED ([DEC13] AR-1 (1)): the architect has not yet passed the plan, research, data model and contracts |
+| G2 Design gate | OPEN ([DEC14] AR-2, AR-7, AR-8; `backend/docs/reviews/sprint2/04-design-gate.md`) |
 | G3 Registry validates | NOT TESTED: no registry delta applied; S2 IDs wait for OPEN-10 |
 | G4 Spec accepted | PASS for 50 ACs `ready`; 009-01 and 012-01 accepted but `blocked` by the undelivered catalog change (OPEN-01) |
 | G5 Plan, checklist, tasks, analyze | IN PROGRESS: [plan.md](plan.md), research, data model, contracts, quickstart and [tasks.md](tasks.md) for slice S1 drafted 2026-12-06, not reviewed; no analyze report |
-| G6 Schema re-check | NOT APPLICABLE to S1 if its diff adds no schema ([DEC13] AR-1 (2)); pending for S3 onwards |
+| G6 Schema re-check | NOT APPLICABLE to S1 (verified in the code PR); OPEN for `rate_limit_event` (S3); pending per group for S4 to S10 ([DEC14] AR-3, AR-6) |
 | G7 to G9 | NOT TESTED: no code |
 
 ## Source keys
@@ -932,6 +934,7 @@ UI-only expectations. Their source requirements stay as written; nothing here is
 | [APPS] | `specs/013-s2-applications/spec.md` |
 | [DEC12] | `backend/docs/reviews/sprint2/06-approval-record-s2-f12.md` |
 | [DEC13] | `backend/docs/reviews/sprint2/07-approval-record-s2-f12.md` |
+| [DEC14] | `backend/docs/reviews/sprint2/08-approval-record-s2-f12.md` |
 | [CONST] | `.specify/memory/constitution.md` |
 
 [ACC]: ../../backend/docs/ba/Business%20Process%20Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md
@@ -948,4 +951,5 @@ UI-only expectations. Their source requirements stay as written; nothing here is
 [APPS]: ../013-s2-applications/spec.md
 [DEC12]: ../../backend/docs/reviews/sprint2/06-approval-record-s2-f12.md
 [DEC13]: ../../backend/docs/reviews/sprint2/07-approval-record-s2-f12.md
+[DEC14]: ../../backend/docs/reviews/sprint2/08-approval-record-s2-f12.md
 [CONST]: ../../.specify/memory/constitution.md

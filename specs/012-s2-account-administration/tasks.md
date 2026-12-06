@@ -28,7 +28,7 @@ Paths are repository-relative. Production code lives under `backend/src/main/jav
 
   If any is missing, stop here and report it; do not start T004. Record the outcome in the revision table of `specs/012-s2-account-administration/contracts/student-eligibility.md` section 9.
 
-  **Done 2026-12-06:** all three are recorded in `backend/docs/reviews/sprint2/07-approval-record-s2-f12.md` (X-1, L-1, O-1) and in the contract's revision table. The architect left G2 PENDING REVIEW/BLOCKED (07 AR-1 (1)), and G6 does not apply to S1 if its diff adds no schema (07 AR-1 (2)). Code starts only once the architect's G2 verdict allows it.
+  **Done 2026-12-06:** all three are recorded in `backend/docs/reviews/sprint2/07-approval-record-s2-f12.md` (X-1, L-1, O-1) and in the contract's revision table. The architect left G2 PENDING REVIEW/BLOCKED (07 AR-1 (1)), and G6 does not apply to S1 if its diff adds no schema (07 AR-1 (2)). Code starts only once the architect's G2 verdict allows it. **Update:** G2 OPEN and G6 not applicable for S1 (`backend/docs/reviews/sprint2/08-approval-record-s2-f12.md`, AR-2 and AR-3). The PR must show no `db/changelog/**` file, and `ddl-auto: validate` must pass.
 - [ ] T002 Create branch `feat/s2-f12-eligibility`, from `main` once `docs/s2-f12-spec` is merged, otherwise from `docs/s2-f12-spec`. Check with `git branch --show-current` before every commit.
 - [ ] T003 [P] Make the latched two-thread helper available to the student tests. Prefer moving `test/…/modules/housing/support/Race.java` to `test/…/support/Race.java` (shared support; the lead agreed, 07 L-4), and update its housing imports. Keep its API `Race.run(Runnable a, Runnable b)`.
 

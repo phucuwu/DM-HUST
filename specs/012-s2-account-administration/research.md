@@ -101,9 +101,9 @@ Code facts come from the tree at `5c13a3c`. Paths are relative to `backend/src/m
   - Deleting old events while deciding keeps the table small with no scheduler.
 - **Lead's conditions (07 L-5).**
   - `decide` and `record` form one atomic step under the same transaction lock; no caller may skip `record` after an accepted decision.
-  - Keys are hashed or HMAC'd from normalized values; no raw email, IP or token is stored.
+  - Keys are HMAC-SHA-256 of the normalized value (lower-case email, canonical IP) with a secret from the environment; no raw email, IP or token is stored (accepted, 08 AR-6).
   - Acceptance is the commit of the transaction that records the event; no email is sent before it.
-  - The advisory lock is placed in the lock inventory and never inverts the account or finance tiers.
+  - The advisory lock is the last tier of the identity part: after `user_account` and identity's rows, before any tier of another module (accepted, 08 AR-5 (2)).
   - Per-address thresholds, the stage-to-counter mapping and the public response contract are approved in the S3 and S5 contract reviews.
   - Tests cover the 30-second and 24-hour boundaries, retry time, cleanup, index, multiple instances, restart and concurrency.
 - **Alternatives.**

@@ -26,7 +26,7 @@ The locks are row locks on these rows (`FOR SHARE`); no column is added. Slice S
 
 | Slice | Table or change | Owner module | Key columns and constraints |
 | --- | --- | --- | --- |
-| S3 | `rate_limit_event` (new) | platform | `id`, `policy` varchar(40), `key_digest` char(64), `occurred_at`, `consumes_allowance` boolean. Index `(policy, key_digest, occurred_at)`. Rows older than the policy window are deleted while deciding |
+| S3 | `rate_limit_event` (new) | platform | `id` uuid PK, `policy` varchar(40), `key_digest` char(64) (HMAC-SHA-256), `occurred_at` timestamptz, `consumes_allowance` boolean. Index `(policy, key_digest, occurred_at)`. Rows of the same key older than the policy window are deleted while deciding, inside the same lock. **G6 OPEN** (`08-approval-record-s2-f12.md` AR-6) |
 | S4 | `user_account.temporary_password_expires_at` (new column) | identity | Nullable `timestamptz`; `CHECK (temporary_password_expires_at IS NULL OR must_change_password)` |
 | S5 | `account_action_link` (new) | identity | `id`, `account_id` FK, `purpose` (`PASSWORD_RESET`, `REPLACEMENT_CONFIRMATION`), `secret_digest` char(64) UNIQUE, `issued_at`, `expires_at`, `consumed_at`, `invalidated_at`, `invalidation_reason` (`SUPERSEDED`, `DEACTIVATED`, `FLOW_ENDED`). CHECK: at most one of `consumed_at` and `invalidated_at` is set |
 | S6 | `user_account.full_name_search` (new column) | identity | Accent-folded full name, set for Staff accounts; index for the directory filter |
@@ -64,8 +64,8 @@ The locks are row locks on these rows (`FOR SHARE`); no column is added. Slice S
 
 | Group | Changesets | Needs |
 | --- | --- | --- |
-| S1, S2 | none | — |
-| S3 | create `rate_limit_event`; its index | G6 |
+| S1, S2 | none | G6 not applicable (08 AR-3); verified in the code PR |
+| S3 | create `rate_limit_event`; its index (both in `db/changelog/platform/`) | G6 OPEN (08 AR-6) |
 | S4 | add `temporary_password_expires_at`; its CHECK | G6 |
 | S5 | create `account_action_link`; its partial unique index | G6 |
 | S6 | add `full_name_search`, backfill Staff rows, index; replace the revocation-reason CHECK | G6 |

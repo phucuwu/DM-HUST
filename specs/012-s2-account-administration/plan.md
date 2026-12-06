@@ -64,7 +64,7 @@ Pre-design and post-design results are the same unless marked.
 | IX Traceability | BLOCKED for registry application until the checker accepts S2 IDs (OPEN-10). `// TRACE:` markers and `@Tag("AC-S2-F12-…")` are planned per test method |
 | X Frontend | Not in scope; HTTP handoff only |
 | G1 Sources | PASS on `main`; record [DEC12] awaits a human lock |
-| G2 Design gate | PLANNED (review 2026-12-06). S1 changes no schema, so it carries no G6 item |
+| G2 Design gate | PASS: OPEN for S1, S3 and the design direction of S4 to S10 (`08-approval-record-s2-f12.md`; `backend/docs/reviews/sprint2/04-design-gate.md`) |
 | G3 Registry | NOT TESTED: delta not applied. The dry run passes non-strict validation; strict reports only the unlocked [DEC12] |
 | G4 Spec accepted | PASS for S1: 009-02 and 009-03 are `ready` ([DEC12] PO-1) |
 | G5 Plan, checklist, tasks, analyze | IN PROGRESS: this plan; no `tasks.md` or analyze report |
@@ -198,7 +198,7 @@ Every test method carries `@Tag("AC-S2-F12-…")` and its BR tags; use-case meth
 
 ## 10 Freeze and review before code
 
-No code starts for a slice until its rows below are approved by a human and recorded. Approvals are in `backend/docs/reviews/sprint2/07-approval-record-s2-f12.md` ("07"). For S1, every row is now met except G2, which the architect left PENDING REVIEW/BLOCKED (07 AR-1 (1)), and G5 (analyze report).
+No code starts for a slice until its rows below are approved by a human and recorded. Approvals are in `backend/docs/reviews/sprint2/07-approval-record-s2-f12.md` ("07"). For S1, every row is now met (G2 OPEN in `08-approval-record-s2-f12.md`) except G5, which still needs the analyze report.
 
 | Item | Reviewers | Needed for | Status |
 | --- | --- | --- | --- |
@@ -207,7 +207,7 @@ No code starts for a slice until its rows below are approved by a human and reco
 | Lock order, constitution 2.3.0 | Repository owner | S1, all | Approved (07 O-1) |
 | Moving `Race` to shared test support | Lead | S1 | Approved (07 L-4) |
 | `tasks.md` and analyze report (G5) | — | S1 | Not started |
-| G2 on this plan; G6 per schema group | Architect | All slices (G2); S3 onwards (G6) | G2 PENDING REVIEW/BLOCKED; G6 not applicable to S1 if no schema (07 AR-1) |
+| G2 on this plan; G6 per schema group | Architect | All slices (G2); S3 onwards (G6) | G2 OPEN; G6 not applicable to S1 and OPEN for `rate_limit_event` (08 AR-2 to AR-8; `04-design-gate.md`) |
 | C-04, C-03, C-02 shapes | C and D; D, C, B; B | S2, S7, S9 | Agreed (07 X-2 to X-4) |
 | SMTP for DMS | Lead, operations | S4, S5 | Reuse Supabase's SMTP provider (07 L-3); provider, sender and secret holder open |
 | Catalog change | A (delegated, 07 L-2) | S6 to S8 | Decided; not delivered |

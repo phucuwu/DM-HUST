@@ -11,7 +11,9 @@
     "sprint1_links_proposed": "Decided by the PO (06-approval-record-s2-f12.md, PO-2): deferred ACs keep deferred with 'realized by S2-F12'; AC-S1-F02-013-05, 06, 07, 09, 11 become superseded by AC-S2-F12-009-01. Applied with this delta.",
     "new_source_paths_requiring_human_review_and_lock": [
       "backend/docs/reviews/sprint2/06-approval-record-s2-f12.md",
-      "backend/docs/reviews/sprint2/07-approval-record-s2-f12.md"
+      "backend/docs/reviews/sprint2/07-approval-record-s2-f12.md",
+      "backend/docs/reviews/sprint2/08-approval-record-s2-f12.md",
+      "backend/docs/reviews/sprint2/04-design-gate.md"
     ],
     "business_rule_status_changes_on_apply": {
       "set_confirmed": [
