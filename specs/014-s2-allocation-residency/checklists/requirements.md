@@ -31,6 +31,12 @@
 
 ## Notes
 
+- **Revision 9 (2026-12-06).** Applies [DEC5], `backend/docs/reviews/sprint2/05-approval-record-s2-f14.md`: the consolidated sheet, relayed on 2026-12-06 with no name.
+  - The PO accepts six ACs one by one, so 004-01, 004-02, 004-03, 008-01, 008-02 and 009-03 are `ready` with an `approval_ref` to that record (PO-1 (1)). The other ten revision-8 drafts are reviewed with their slices (PO-1 (2)).
+  - The architect passes G2 on the design and G6 on `cancellation_request` (AR-1). This closes DR-07 and DR-01, so 19 ACs lose their only blocker and become `draft`. 002-08 also becomes `draft` because the stay identity is decided (C-2).
+  - New ACs: 006-08, staff resolve a clearance review item (G-1; `blocked` by OPEN-03 and the new OPEN-24), and 008-04, the student sees a reversed transfer as reversed (G-4; `draft`).
+  - Counts: 58 ACs, 6 `ready`, 31 `draft`, 21 `blocked`. OPEN-05 resolved; OPEN-15 decided; OPEN-01, 03, 11, 13 and 23 updated; OPEN-24 added.
+  - Design review r8 adds DM-11 (constraints must allow `REVERSED`; the data model is fixed) and DR-40 (HTTP v1.1 at S6).
 - **Revision 8 (2026-12-05, plan time).** No AC wording or status changes. Contracts C-17 (room labels) and C-18 (occupancy counts) are added. DR-39 (eligibility race) joins the design findings of 001-05 and 001-12. G5 is in progress: plan, research, data model, contracts and quickstart are drafted. The proposed gate entry is in `design-gate.md`.
 - **Revision 7 (2026-12-05).** Applies [DEC4], `backend/docs/reviews/sprint2/03-approval-record-s2-f14.md`: L-13 and C-6 answered by "PO (lead)", and the PO's sign-off of the round-1 and round-2 records (role and date, no name).
   - OPEN-14 resolved: shared-module changes are made by the feature that needs them under lead review. D writes `RoomCapacityLock`, switches occupancy and adds the scheduler.
@@ -69,6 +75,6 @@
   - The 44 IDs of revision 1 keep their subjects.
 - **Citation checks.** Every US and AC cites a repository path (through the source-key table) and a literal locator. A generator check confirmed that each locator occurs verbatim in its file, including the citations outside the AC blocks.
 - **Technical wording.** Some ACs name a transaction, a lock, a concurrent PostgreSQL test, CSRF, 401 or 403. Constitution §III, §V and §VII require these obligations, and the assignment is backend only. Named contracts appear only in the integration section, as proposals owned by other teams.
-- **Open questions.** No inline [NEEDS CLARIFICATION] markers. Under constitution §I, gaps are recorded as OPEN-01 to OPEN-23 with owners and status. Design conflicts are DR-01 to DR-38 in `design-review.md`.
-- **Approval.** No AC is `ready`. BA approval of the process (BSP v0.2) and the relayed answers of 2026-12-05 are recorded separately from approval of this specification, which does not exist yet (PO-1: per-AC review of revision 7).
+- **Open questions.** No inline [NEEDS CLARIFICATION] markers. Under constitution §I, gaps are recorded as OPEN-01 to OPEN-24 with owners and status. Design conflicts are DR-01 to DR-40 and DM-1 to DM-11 in `design-review.md` and `data-model.md`.
+- **Approval.** Six ACs are `ready` by the PO's per-AC acceptance in [DEC5] PO-1 (1), relayed on 2026-12-06 with no name. BA approval of the process (BSP v0.2) and the relayed answers to questions are recorded separately and make no AC `ready`.
 - **Registry.** `registry-delta.json` is a proposal and is not applied. Applying it needs the lead's ID-pattern change in `trace.py` (OPEN-12, decided by L-3) and a human lock of the new decision records. The Sprint 2 business sources are already locked (PR #43).

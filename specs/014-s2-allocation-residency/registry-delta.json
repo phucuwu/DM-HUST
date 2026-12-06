@@ -4,14 +4,15 @@
     "feature_renumbered": "S2-F05 in specs/012-allocation-residency/ became S2-F14 in specs/014-s2-allocation-residency/ (L-1, backend/docs/reviews/sprint2/02-approval-record-s2-f14.md). Every US and AC keeps its suffix; no S2-F05 ID was ever registered.",
     "status": "PROPOSED, NOT APPLIED to docs/traceability/registry.json",
     "why_not_applied": [
-      "OPEN-12 / DR-16: trace.py accepts only US-S1-/AC-S1-/TC-S1- IDs. The lead's change is decided (backend/docs/reviews/sprint2/01-approval-record-s2-f05.md, L-3) but not delivered.",
-      "The decision records backend/docs/reviews/sprint2/01-approval-record-s2-f05.md, 02-approval-record-s2-f14.md and 03-approval-record-s2-f14.md are new source paths; check-lock fails until an authorized human reviews them and runs trace.py lock.",
-      "No AC is approved; every approval_ref is null. The PO signed the decision records 01 and 02 (03-approval-record-s2-f14.md), which accept no AC; the PO reviews each AC of revision 7 (PO-1)."
+      "OPEN-12 / DR-16: trace.py accepts only US-S1-/AC-S1-/TC-S1- IDs. The lead's change is decided (backend/docs/reviews/sprint2/01-approval-record-s2-f05.md, L-3) and promised for 2026-12-06 (backend/docs/reviews/sprint2/05-approval-record-s2-f14.md, L-18), but not delivered.",
+      "The decision records 01-approval-record-s2-f05.md, 02-, 03- and 05-approval-record-s2-f14.md under backend/docs/reviews/sprint2/ are new source paths. The PO reviewed records 01 to 03 (05-approval-record-s2-f14.md, K-1), but source-lock.json has no entry for them; check-lock fails until an authorized human locks all four. An agent never runs trace.py lock.",
+      "Six ACs are ready with approval_ref to backend/docs/reviews/sprint2/05-approval-record-s2-f14.md#po-1-accepted-acceptance-criteria (the PO's per-AC acceptance, relayed 2026-12-06, no name given). Every other approval_ref is null."
     ],
     "new_source_paths_requiring_human_review_and_lock": [
       "backend/docs/reviews/sprint2/01-approval-record-s2-f05.md",
       "backend/docs/reviews/sprint2/02-approval-record-s2-f14.md",
-      "backend/docs/reviews/sprint2/03-approval-record-s2-f14.md"
+      "backend/docs/reviews/sprint2/03-approval-record-s2-f14.md",
+      "backend/docs/reviews/sprint2/05-approval-record-s2-f14.md"
     ],
     "business_rules": "No new BR entries. Reused BRs are already registered; BR-RM-05, BR-RM-53 and BR-RM-56 have status draft (DR-18). BR-S2-NOT-01 applies to AC-S2-F14-009-04 but is cited by locator only: it is not registered and trace.py rejects BR-S2- IDs until OPEN-12 is delivered; its owner registers it. Every AC whose basis is not BR carries 'notes' explaining the basis (TRACEABILITY_CONTRACT: explain the basis in the AC).",
     "sprint1_links_proposed": [
@@ -435,8 +436,7 @@
         }
       ],
       "blocked_by": [
-        "OPEN-01",
-        "DR-07"
+        "OPEN-01"
       ]
     },
     {
@@ -576,7 +576,7 @@
       "story_id": "US-S2-F14-001",
       "kind": "negative",
       "given_when_then": "Given a room that is UnderMaintenance or Inactive, or an Available room whose currently effective type is Inactive, when staff confirms a new allocation into it, then it is refused and nothing is recorded. A scheduled reassignment to an Active type does not make the room eligible before the reassignment takes effect. An Available room with an Active effective type stays eligible even when other periods are fully reserved.",
-      "status": "blocked",
+      "status": "draft",
       "basis": "BR",
       "br_ids": [
         "BR-RM-05",
@@ -614,9 +614,6 @@
           "path": "backend/docs/ba/HUST_Dormitory_Management_Project_Charter_v0.4.md",
           "locator": "#### 6.3.2 Application review and room allocation"
         }
-      ],
-      "blocked_by": [
-        "DR-07"
       ]
     },
     {
@@ -624,7 +621,7 @@
       "story_id": "US-S2-F14-001",
       "kind": "temporal",
       "given_when_then": "Given a requested stay during which existing reservations or the room's effective capacity version change, when staff confirms the allocation, then simultaneous Allocated and CheckedIn reservations are compared with the effective capacity separately in every interval where either changes. The allocation is refused if any interval would exceed it, and the room stays Available. Intervals are half-open: a stay ending at instant t does not overlap one starting at t.",
-      "status": "blocked",
+      "status": "draft",
       "basis": "BR",
       "br_ids": [
         "BR-RM-01",
@@ -672,9 +669,6 @@
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
           "locator": "| The room is Available but an assigned period is full or a scheduled capacity change makes part of it full. |"
         }
-      ],
-      "blocked_by": [
-        "DR-07"
       ]
     },
     {
@@ -682,7 +676,7 @@
       "story_id": "US-S2-F14-001",
       "kind": "concurrency",
       "given_when_then": "Given two staff members confirming otherwise valid allocations for the last capacity unit over overlapping periods at the same time, when both commit, then exactly one succeeds and the other is refused after rechecking under the room lock. No interval then exceeds capacity and only one success outcome record exists. A real concurrent PostgreSQL test proves it.",
-      "status": "blocked",
+      "status": "draft",
       "basis": "BR",
       "br_ids": [
         "BR-RM-01"
@@ -713,9 +707,6 @@
           "path": "backend/docs/architecture.md",
           "locator": "## Persistence and concurrency"
         }
-      ],
-      "blocked_by": [
-        "DR-07"
       ]
     },
     {
@@ -788,7 +779,7 @@
       "story_id": "US-S2-F14-001",
       "kind": "temporal",
       "given_when_then": "Given a CheckedIn resident X in room R with expected end date E and no recorded checkout, when staff confirms a new allocation into R for a stay starting on E + 1 or later, or allocates X's own next stay starting on E + 1 or later, then X's assignment is counted only until 00:00 business time on E + 1, and the allocation can succeed if capacity allows. If X is still CheckedIn after that instant, X keeps counting as present for occupancy, billing, the current room and the Inactive guard, and the overstay is handled by AC-S2-F14-007-03.",
-      "status": "blocked",
+      "status": "draft",
       "basis": "BR",
       "br_ids": [
         "BR-RM-01",
@@ -824,9 +815,6 @@
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
           "locator": "Current residents may apply for a non-overlapping future stay."
         }
-      ],
-      "blocked_by": [
-        "DR-07"
       ]
     },
     {
@@ -867,7 +855,7 @@
       "story_id": "US-S2-F14-002",
       "kind": "functional",
       "given_when_then": "Given an in-scope Allocated assignment whose reservation interval contains actual arrival time t, with t not later than the recording time, no Pending cancellation request and an Available room, when staff records check-in, then the same assignment becomes CheckedIn, keeps its capacity reservation and stores t and the recording time separately. No identity check beyond the approved student profile is required.",
-      "status": "blocked",
+      "status": "draft",
       "basis": "BR",
       "br_ids": [
         "BR-RM-40"
@@ -894,9 +882,6 @@
           "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
           "locator": "| BR-RM-40 |"
         }
-      ],
-      "blocked_by": [
-        "DR-07"
       ]
     },
     {
@@ -948,7 +933,7 @@
       "story_id": "US-S2-F14-002",
       "kind": "negative",
       "given_when_then": "Given a valid Allocated assignment whose room is UnderMaintenance or Inactive, when staff records check-in, then it is refused and the assignment and its reservation remain. Given instead that only the room's effective type became Inactive after allocation, check-in succeeds.",
-      "status": "blocked",
+      "status": "draft",
       "basis": "BR",
       "br_ids": [
         "BR-RM-09",
@@ -989,10 +974,6 @@
           "path": "backend/docs/design/erd-v1.md",
           "locator": "### 11.2 Sprint 2 operations"
         }
-      ],
-      "blocked_by": [
-        "DR-01",
-        "DR-07"
       ]
     },
     {
@@ -1055,7 +1036,7 @@
       "story_id": "US-S2-F14-002",
       "kind": "functional",
       "given_when_then": "Given student X CheckedIn in assignment P and holding an Allocated assignment N whose reservation interval contains actual arrival time t, with N otherwise valid for check-in (AC-S2-F14-002-01), when staff records the check-in of N at t, then in one transaction P becomes CheckedOut at t with reason continuation, and N becomes CheckedIn at t and records P as its previous assignment. X never holds two overlapping reservation intervals and no interval exceeds capacity. When N is in another room, the staff member needs scope over both rooms, as for a transfer. If any check fails, P and N are unchanged.",
-      "status": "blocked",
+      "status": "draft",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": null,
@@ -1085,9 +1066,6 @@
           "locator": "| BQ-11 |"
         }
       ],
-      "blocked_by": [
-        "DR-07"
-      ],
       "notes": "Relayed BA answer [DEC2] BA-2 (1), which applies the RES transfer rule and BQ-11 to a continuing resident. No BR ID exists."
     },
     {
@@ -1095,7 +1073,7 @@
       "story_id": "US-S2-F14-002",
       "kind": "integration",
       "given_when_then": "Given a committed continuation (AC-S2-F14-002-07), when it commits, then N belongs to the same stay as P, no clearance record is opened for P, and the stay's clearance opens only when the student finally checks out (AC-S2-F14-006-02).",
-      "status": "blocked",
+      "status": "draft",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": null,
@@ -1116,9 +1094,6 @@
           "locator": "**Checkout and financial clearance**"
         }
       ],
-      "blocked_by": [
-        "OPEN-03"
-      ],
       "notes": "Relayed BA answer [DEC2] BA-2 (2): a continuation keeps one stay for clearance. No BR ID exists."
     },
     {
@@ -1126,7 +1101,7 @@
       "story_id": "US-S2-F14-003",
       "kind": "functional",
       "given_when_then": "Given an in-scope CheckedIn assignment in R1 and a valid target R2, when staff records a transfer with actual move time t and a nonblank reason, then in one transaction the R1 assignment becomes CheckedOut at t with reason transfer and a new CheckedIn assignment in R2 starting exactly at t is created and linked to it. The expected end date carries over unless staff gives a revised end date that is not later than the current one and not earlier than the business date of t; any other revised end is refused and nothing changes. The student never holds zero or two effective rooms, and R2 counts the resident from t, not from the start of t's day.",
-      "status": "blocked",
+      "status": "draft",
       "basis": "WBS",
       "br_ids": [],
       "approval_ref": null,
@@ -1158,9 +1133,6 @@
           "locator": "## BA-11."
         }
       ],
-      "blocked_by": [
-        "DR-07"
-      ],
       "notes": "WBS 2.05: a transfer records both linked room changes or leaves the prior assignment intact, restated in RES `## 3 Business rules` with WBS 2.05 as its basis. No BR ID exists. The limit on a revised end is relayed answer [DEC3] BA-11 (shortening only)."
     },
     {
@@ -1168,7 +1140,7 @@
       "story_id": "US-S2-F14-003",
       "kind": "negative",
       "given_when_then": "Given a target room that is not Available, has an Inactive effective type, lacks capacity anywhere in the resulting stay, or would overlap another assignment of the same student, when staff records the transfer, then it is refused and the source assignment and reservation are unchanged.",
-      "status": "blocked",
+      "status": "draft",
       "basis": "BR",
       "br_ids": [
         "BR-RM-01",
@@ -1216,9 +1188,6 @@
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
           "locator": "| BQ-11 |"
         }
-      ],
-      "blocked_by": [
-        "DR-07"
       ]
     },
     {
@@ -1282,7 +1251,7 @@
       "story_id": "US-S2-F14-003",
       "kind": "concurrency",
       "given_when_then": "Given two moves in opposite directions between the same rooms, or a move and an allocation competing for the last unit, when they run concurrently, then the locks are taken in the global order of [DEC2] L-2 (rooms in ascending id order), each operation rechecks after locking, committed state never exceeds capacity and a failed operation leaves no partial change. A real concurrent PostgreSQL test proves it.",
-      "status": "blocked",
+      "status": "draft",
       "basis": "BR",
       "br_ids": [
         "BR-RM-01"
@@ -1314,9 +1283,6 @@
           "path": "backend/docs/reviews/sprint2/01-approval-record-s2-f05.md",
           "locator": "### L-2."
         }
-      ],
-      "blocked_by": [
-        "DR-07"
       ]
     },
     {
@@ -1324,10 +1290,10 @@
       "story_id": "US-S2-F14-004",
       "kind": "functional",
       "given_when_then": "Given a student's own Allocated assignment with no Pending request, when the student submits a cancellation request with a nonblank reason, then one Pending request is recorded and the assignment and its reservation are unchanged. A blank reason, or a second request while one is Pending, is refused and the existing records are unchanged.",
-      "status": "draft",
+      "status": "ready",
       "basis": "DECISION",
       "br_ids": [],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint2/05-approval-record-s2-f14.md#po-1-accepted-acceptance-criteria",
       "design_findings": [],
       "source_refs": [
         {
@@ -1350,12 +1316,12 @@
       "story_id": "US-S2-F14-004",
       "kind": "security",
       "given_when_then": "Given another student's assignment, when a student submits or withdraws a request against it, then the response does not reveal that the assignment exists. Given the student's own CheckedIn, Cancelled or CheckedOut assignment, the request is refused; a resident who wants to leave uses checkout.",
-      "status": "draft",
+      "status": "ready",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-04"
       ],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint2/05-approval-record-s2-f14.md#po-1-accepted-acceptance-criteria",
       "design_findings": [],
       "source_refs": [
         {
@@ -1377,10 +1343,10 @@
       "story_id": "US-S2-F14-004",
       "kind": "functional",
       "given_when_then": "Given a Pending request, when the student withdraws it, then it becomes Withdrawn and is preserved, the assignment is unchanged and any later decision on it is refused.",
-      "status": "draft",
+      "status": "ready",
       "basis": "DECISION",
       "br_ids": [],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint2/05-approval-record-s2-f14.md#po-1-accepted-acceptance-criteria",
       "design_findings": [],
       "source_refs": [
         {
@@ -1399,7 +1365,7 @@
       "story_id": "US-S2-F14-004",
       "kind": "functional",
       "given_when_then": "Given a Pending request on an assignment in the reviewer's scope, when staff approves it with or without a reason, then the request records reviewer, decision and time, and the assignment becomes Cancelled and stops reserving capacity from the effective cancellation. When staff rejects it with or without a reason, the assignment stays Allocated, the check-in block is lifted and the student may submit a new reasoned request before check-in.",
-      "status": "blocked",
+      "status": "draft",
       "basis": "BR",
       "br_ids": [
         "BR-RM-40"
@@ -1425,9 +1391,6 @@
           "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
           "locator": "| BR-RM-40 |"
         }
-      ],
-      "blocked_by": [
-        "DR-07"
       ]
     },
     {
@@ -1491,7 +1454,7 @@
       "story_id": "US-S2-F14-005",
       "kind": "functional",
       "given_when_then": "Given an Allocated assignment in scope, when staff records a cancellation with a nonblank reason and an effective time, then the assignment becomes Cancelled and stores the effective and recorded times. If a student request is Pending, the staff cancellation is refused until that request is decided.",
-      "status": "blocked",
+      "status": "draft",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": null,
@@ -1507,9 +1470,6 @@
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
           "locator": "| RES-Q01 |"
         }
-      ],
-      "blocked_by": [
-        "DR-07"
       ],
       "notes": "BA decision RES-Q01: scoped staff cancel documented no-shows or unusable assignments with a reason after pending requests are resolved. RES assigns its section 5 decisions no BR ID."
     },
@@ -1554,7 +1514,7 @@
       "story_id": "US-S2-F14-006",
       "kind": "temporal",
       "given_when_then": "Given an in-scope CheckedIn assignment, whatever the room's current operational status, when staff records a verified checkout (early with a reason, or at the planned end) with actual departure time t not later than the recording time, then the assignment becomes CheckedOut at t, stores the recording time separately and stops reserving capacity from t, even when t is earlier than the recording time and the student owes money.",
-      "status": "blocked",
+      "status": "draft",
       "basis": "BR",
       "br_ids": [
         "BR-RM-40"
@@ -1586,10 +1546,6 @@
           "path": "backend/docs/design/erd-v1.md",
           "locator": "### 11.2 Sprint 2 operations"
         }
-      ],
-      "blocked_by": [
-        "DR-01",
-        "DR-07"
       ]
     },
     {
@@ -1794,11 +1750,43 @@
       "notes": "Relayed BA answer [DEC2] BA-4; the change arrives through C's cursor feed ([DEC4] C-6). No BR ID exists."
     },
     {
+      "id": "AC-S2-F14-006-08",
+      "story_id": "US-S2-F14-006",
+      "kind": "functional",
+      "given_when_then": "Given an open clearance review item for a stay in the staff member's scope, when staff mark it reviewed with an optional note of at most 1000 characters, then the item is resolved with the actor, the time and the note, leaves the open work list and is preserved. The clearance keeps its final state. Resolving an item that is already resolved is refused and changes nothing.",
+      "status": "blocked",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [
+        "DR-25"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint2/05-approval-record-s2-f14.md",
+          "locator": "### G-1. Nhân viên đóng \"mục cần xem lại\" sau clearance thế nào?"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/01-approval-record-s2-f05.md",
+          "locator": "### BA-4."
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Checkout and financial clearance**"
+        }
+      ],
+      "blocked_by": [
+        "OPEN-03",
+        "OPEN-24"
+      ],
+      "notes": "Relayed BA answer [DEC5] G-1 (option A), which says how the review item of [DEC2] BA-4 is closed. No BR ID exists."
+    },
+    {
       "id": "AC-S2-F14-007-01",
       "story_id": "US-S2-F14-007",
       "kind": "audit",
       "given_when_then": "Given a recorded check-in, transfer or checkout in scope, when staff corrects its effective time with a nonblank reason, then the original and corrected values, reason, actor and time are preserved and the effective history uses the corrected value. A correction that would exceed capacity in any interval, or overlap another assignment of the student, is refused with no change.",
-      "status": "blocked",
+      "status": "draft",
       "basis": "BR",
       "br_ids": [
         "BR-RM-01"
@@ -1825,9 +1813,6 @@
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
           "locator": "| BQ-11 |"
         }
-      ],
-      "blocked_by": [
-        "DR-07"
       ]
     },
     {
@@ -1867,7 +1852,7 @@
       "story_id": "US-S2-F14-007",
       "kind": "temporal",
       "given_when_then": "Given a CheckedIn resident X in room R past the end of X's reservation (AC-S2-F14-001-11), and a later reservation of another student in R that X's continued presence would push over capacity, when the conflict exists, then R is flagged for resolution, new allocations into the conflicting interval are refused and check-in of the conflicting reservation is refused until staff resolve it by checking X out, transferring the later student or cancelling. X stays visible as present. X's own next reservation is not a conflict; AC-S2-F14-002-07 handles it.",
-      "status": "blocked",
+      "status": "draft",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": null,
@@ -1889,9 +1874,6 @@
           "locator": "### BA-6."
         }
       ],
-      "blocked_by": [
-        "DR-07"
-      ],
       "notes": "RES §2.3 overstay flag, BA decision S4-9 and relayed BA answer [DEC2] BA-6. No BR ID exists."
     },
     {
@@ -1899,7 +1881,7 @@
       "story_id": "US-S2-F14-007",
       "kind": "audit",
       "given_when_then": "Given a check-in or checkout in scope that was recorded by mistake (wrong student, or the student never arrived or never left), when staff reverse it with a nonblank reason, then the assignment returns to its previous state, the history keeps the original event and the reversal with actor, reason and times, and one outcome record is written. A reversal that would exceed capacity in any interval or overlap another assignment of the student, for example because the released unit was allocated again, is refused with no change; staff then use a transfer or a cancellation. A reversal of an event that a later residency event of the same stay depends on is refused; the later event is reversed first (DR-38). A clearance opened by a reversed checkout is closed as void and kept in history.",
-      "status": "blocked",
+      "status": "draft",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": null,
@@ -1926,9 +1908,6 @@
           "locator": "| BQ-11 |"
         }
       ],
-      "blocked_by": [
-        "DR-07"
-      ],
       "notes": "Relayed BA answer [DEC2] BA-3, which extends BA decision RES-Q02 on reasoned corrections. No BR ID exists."
     },
     {
@@ -1936,7 +1915,7 @@
       "story_id": "US-S2-F14-007",
       "kind": "audit",
       "given_when_then": "Given an assignment in scope that was Cancelled by mistake, through an approved student request or a staff cancellation, when staff reverse the cancellation with a nonblank reason, then the assignment returns to Allocated with its original reservation interval and the application stays allocated. The history keeps the cancellation, the request with its recorded decision, and the reversal with actor, reason and times, and one outcome record is written. A reversal that would exceed capacity in any interval of the restored reservation, or overlap another assignment of the student, is refused with no change.",
-      "status": "blocked",
+      "status": "draft",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": null,
@@ -1963,9 +1942,6 @@
           "locator": "| BQ-11 |"
         }
       ],
-      "blocked_by": [
-        "DR-07"
-      ],
       "notes": "Relayed BA answer [DEC3] BA-10, which extends [DEC2] BA-3 and BA decision RES-Q02 on reasoned corrections to cancellations. That the request keeps its recorded decision is proposal P-10. No BR ID exists."
     },
     {
@@ -1973,7 +1949,7 @@
       "story_id": "US-S2-F14-007",
       "kind": "audit",
       "given_when_then": "Given a transfer in scope from R1 to R2 at t that was recorded by mistake, when staff with scope over both rooms reverse it with a nonblank reason, then in one transaction the R1 assignment returns to CheckedIn with its previous expected end, the R2 assignment created by the transfer stops being effective and is kept in history as reversed, and one outcome record is written. The reversal is refused with no change when the R1 assignment would exceed capacity in any interval from t, or when a later residency event of the stay depends on the transfer (DR-38).",
-      "status": "blocked",
+      "status": "draft",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": null,
@@ -1981,7 +1957,8 @@
         "DR-10",
         "DR-24",
         "DR-33",
-        "DR-38"
+        "DR-38",
+        "DM-11"
       ],
       "source_refs": [
         {
@@ -2001,9 +1978,6 @@
           "locator": "| BR-RM-01 |"
         }
       ],
-      "blocked_by": [
-        "DR-07"
-      ],
       "notes": "Relayed BA answer [DEC3] BA-10, which extends [DEC2] BA-3 and BA decision RES-Q02 to transfers; RES-Q02 also requires scope over both rooms for a transfer. No BR ID exists."
     },
     {
@@ -2011,7 +1985,7 @@
       "story_id": "US-S2-F14-007",
       "kind": "audit",
       "given_when_then": "Given a continuation check-in in scope at t that ended assignment P and checked in the next assignment N (AC-S2-F14-002-07) by mistake, when staff reverse it with a nonblank reason, then in one transaction P returns to CheckedIn with its previous expected end, N returns to Allocated, the two assignments no longer share a stay (AC-S2-F14-002-08), the history keeps both records, and one outcome record is written. The reversal is refused with no change when restoring P would exceed capacity in any interval or overlap another assignment of the student, or when a later residency event depends on the continuation (DR-38).",
-      "status": "blocked",
+      "status": "draft",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": null,
@@ -2039,9 +2013,6 @@
           "locator": "| BQ-11 |"
         }
       ],
-      "blocked_by": [
-        "DR-07"
-      ],
       "notes": "Relayed BA answer [DEC3] BA-10 applied to the continuation check-in of [DEC2] BA-2. No BR ID exists."
     },
     {
@@ -2049,14 +2020,14 @@
       "story_id": "US-S2-F14-008",
       "kind": "security",
       "given_when_then": "Given a signed-in student with an upcoming Allocated assignment and a past one, when they request their assignments, then both are returned with status, room, stay dates and any cancellation request outcome, also when the room has since become Inactive. The upcoming one is marked upcoming and adds no physical occupancy before check-in. No other student's data appears.",
-      "status": "draft",
+      "status": "ready",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-04",
         "BR-RM-15",
         "BR-RM-40"
       ],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint2/05-approval-record-s2-f14.md#po-1-accepted-acceptance-criteria",
       "design_findings": [],
       "source_refs": [
         {
@@ -2086,12 +2057,12 @@
       "story_id": "US-S2-F14-008",
       "kind": "security",
       "given_when_then": "Given student S2's assignment identifier, when student S1 requests it, then the response reveals nothing about it, as if it did not exist.",
-      "status": "draft",
+      "status": "ready",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-04"
       ],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint2/05-approval-record-s2-f14.md#po-1-accepted-acceptance-criteria",
       "design_findings": [],
       "source_refs": [
         {
@@ -2140,6 +2111,35 @@
       "blocked_by": [
         "OPEN-11"
       ]
+    },
+    {
+      "id": "AC-S2-F14-008-04",
+      "story_id": "US-S2-F14-008",
+      "kind": "functional",
+      "given_when_then": "Given a student whose transfer from R1 to R2 was reversed (AC-S2-F14-007-06), when the student lists their assignments, then the R2 assignment is still returned with a reversed status and is never marked upcoming or treated as current, and the R1 assignment is returned as CheckedIn again. No other student's data appears.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [
+        "DR-38",
+        "DR-40"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint2/05-approval-record-s2-f14.md",
+          "locator": "### G-4. Sinh viên có thấy chỗ ở đã bị hủy bỏ do ghi nhầm không?"
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/05-approval-record-s2-f14.md",
+          "locator": "### DM-10. Cách ghi một chỗ ở bị hủy bỏ do ghi nhầm"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.2 Actors and access"
+        }
+      ],
+      "notes": "Relayed PO answer [DEC5] G-4 (option A), using the reversed state decided by [DEC5] DM-10. No BR ID exists."
     },
     {
       "id": "AC-S2-F14-009-01",
@@ -2239,10 +2239,10 @@
       "story_id": "US-S2-F14-009",
       "kind": "audit",
       "given_when_then": "Given any successful 2.05 write (allocation, skip record, check-in, transfer, cancellation request, withdrawal or decision, staff cancellation, checkout, correction, clearance change), when it commits, then one audit entry in the same transaction records actor, action, affected records, old and new values, reason when given, and effective and recorded times. A refused write changes no business record and leaves only its REJECTED audit entry.",
-      "status": "draft",
+      "status": "ready",
       "basis": "DECISION",
       "br_ids": [],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint2/05-approval-record-s2-f14.md#po-1-accepted-acceptance-criteria",
       "design_findings": [
         "DR-10"
       ],

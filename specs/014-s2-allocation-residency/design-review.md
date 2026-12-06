@@ -1,12 +1,13 @@
-# S2-F14 design review r7 and proposed design gate
+# S2-F14 design review r8 and design gate
 
-**Feature** S2-F14, WBS 2.05 (owner D) · **Spec** [spec.md](spec.md) revision 8 · **Plan** [plan.md](plan.md) · **Gate entry** [design-gate.md](design-gate.md) · **Data model** [data-model.md](data-model.md) (draft) · **Handoff** [lead-handoff.md](lead-handoff.md) · **Date** 2026-12-05 · **Status** PROPOSAL by an AI reviewer.
+**Feature** S2-F14, WBS 2.05 (owner D) · **Spec** [spec.md](spec.md) revision 9 · **Plan** [plan.md](plan.md) · **Gate entry** [design-gate.md](design-gate.md) · **Data model** [data-model.md](data-model.md) · **Handoff** [lead-handoff.md](lead-handoff.md) · **Date** 2026-12-06 · **Status** written by an AI reviewer; G2 passed on r7 by the architect's relayed verdict ([DEC5] AR-1).
 
-r7 adds the findings made while planning (section 4e) and corrects an r6 rejection reason. r6 applied the round-3 answers in [DEC4] (L-13 and C-6) in section 4d. r5 applied the round-2 answers relayed in [DEC3] to every finding they touch (section 4c) and adds DR-38, which the BA-10 answer exposes. It also follows the renumbering of the feature from S2-F05 to S2-F14 ([DEC3] L-1); r1 to r4 are in `specs/012-allocation-residency/design-review.md` at the commits they name (r4 at `8f80f02`). r4 re-tested every finding DR-01 to DR-28 and the data-model open points DM-1 to DM-9 against a concrete counterexample (section 3) and added DR-29 to DR-37 (section 4b). A finding is closed only when a human reviewer confirms it (constitution §II, condition C6). **No human has approved any finding.** The only human input on record is:
+r8 applies the round-4 answers in [DEC5], including the architect's verdict, and adds DM-11 (section 4f). r7 adds the findings made while planning (section 4e) and corrects an r6 rejection reason. r6 applied the round-3 answers in [DEC4] (L-13 and C-6) in section 4d. r5 applied the round-2 answers relayed in [DEC3] to every finding they touch (section 4c) and adds DR-38, which the BA-10 answer exposes. It also follows the renumbering of the feature from S2-F05 to S2-F14 ([DEC3] L-1); r1 to r4 are in `specs/012-allocation-residency/design-review.md` at the commits they name (r4 at `8f80f02`). r4 re-tested every finding DR-01 to DR-28 and the data-model open points DM-1 to DM-9 against a concrete counterexample (section 3) and added DR-29 to DR-37 (section 4b). A finding is closed only when a human reviewer confirms it (constitution §II, condition C6). Until r7 no human had reviewed any finding. The human input on record is:
 
 - the answers relayed on 2026-12-05 in [`01-approval-record-s2-f05.md`](../../backend/docs/reviews/sprint2/01-approval-record-s2-f05.md) ([DEC2]), which carry no approver name, role or date and are cited per item only where one applies;
 - the answers relayed on 2026-12-05 in [`02-approval-record-s2-f14.md`](../../backend/docs/reviews/sprint2/02-approval-record-s2-f14.md) ([DEC3]), with the same limits;
 - the answers in [`03-approval-record-s2-f14.md`](../../backend/docs/reviews/sprint2/03-approval-record-s2-f14.md) ([DEC4]): L-13 and C-6 by "PO (lead)" on 2026-12-05, and the PO's sign-off of [DEC2] and [DEC3] on the same date, with no name given. The sign-off confirms the answers; it closes no design finding;
+- the answers relayed on 2026-12-06 in [`05-approval-record-s2-f14.md`](../../backend/docs/reviews/sprint2/05-approval-record-s2-f14.md) ([DEC5]), with no name. They include the architect's G2 verdict on r7, the data model and the plan's contracts, and the G6 verdict on `cancellation_request` (AR-1). This is the first human review of these findings; section 4f lists what it closes;
 - the Sprint 2 source lock of PR #43.
 
 Status words: **CONFIRMED** (the counterexample holds), **REJECTED** (the counterexample fails; the reason is recorded), **SUPERSEDED**, **RESOLVED** (a source or a relayed decision answers it; still awaiting human closure under C6), **UNRESOLVED** (cannot be decided from the repository).
@@ -319,23 +320,76 @@ Made while writing [plan.md](plan.md) and the [dependency contracts](contracts/d
 
 The r6 rejection of "C prunes feed events before D reads them" cited `FinanceRetentionHolds v1` as if D answered it. In C's handoff that contract runs from C to A, D and the archive owner: owners of other sources call it before deleting their own records. The rejection still holds, for a different reason: NOT §2.5 defers all cleanup in Sprint 2. What C must do before enabling cleanup is added to R-10.
 
-## 5 Proposed gate (S2-F14), r7
+## 4f Round-4 answers applied in r8
 
-The verdict is recorded in `backend/docs/reviews/sprint2/04-design-gate.md` once the lead creates it ([DEC2] L-6) and the architect decides (AR-1). Until then this table is a proposal.
+The consolidated question sheet was answered and relayed on 2026-12-06 ([DEC5]). No answer carries a name. AR-1 is the architect's verdict:
 
-| Area | Proposed verdict | Blocking items |
+- G2 on this review (r7), [data-model.md](data-model.md) and the contracts in [plan.md](plan.md);
+- G6 on `cancellation_request`.
+
+Under constitution §II (condition C6), that review closes the findings whose design it accepts. Each affected finding is run again against its counterexample below. This section supersedes the rows of sections 3 to 4e for the IDs it lists.
+
+| ID | Answer ([DEC5]) | Counterexample run again | Verdict | Remaining owner | Affected |
+| --- | --- | --- | --- | --- | --- |
+| DR-07 | AR-1 (2); L-17 C-06 "Đồng ý" | An allocation races a Housing Manager closing the room. `RoomCapacityLock` takes the building and the room type `FOR SHARE`, then the room `FOR UPDATE`, the room lock that PR-RM-03 takes, so the two serialize. The race test `AllocationVsRoomStatusRaceIT` is specified in plan section 9 | CLOSED (design accepted) | D writes the lock; the lead reviews the code | 001-06, 001-07, 001-08, 001-11, 002-01, 002-07, 003-01, 003-02, 003-05, 004-04, 005-02, 007-01, 007-03 to 007-07 become `draft`; 001-01 keeps OPEN-01 |
+| DR-01 | AR-1 (2), which names R-11 | Type T is deactivated after X's allocation and X arrives. The spec follows RES, and the architect accepts that ERD v1 §11.2 is superseded for 2.05 | CLOSED | The ERD owner corrects ERD v1 in ERD v2 | 002-04, 006-01 become `draft` |
+| DR-30 | AR-1 (2), which names P-09 | An approval writes one `CANCELLATION_DECIDED` outcome that carries the request reference | CLOSED | — | 004-04, 009-04 |
+| DR-38 | AR-1 (2); P-10 "không phản đối, đồng ý" | X moves R1 → R2, then checks out of R2. Reversing the transfer first is refused. Reversing the checkout first, then the transfer, succeeds | CLOSED | — | 007-04 to 007-07 |
+| DR-39 | "A"; AR-1 (2) | Deactivation races allocation. A's locked read takes `user_account FOR SHARE`, and the deactivation takes `FOR UPDATE`, so one of them waits. Either the allocation then reads Inactive and refuses, or the deactivation commits after the allocation, which is an ordinary later deactivation | DECIDED; delivery pending | A offers the locked read with C-03 (A-1 is unanswered). The lead writes the `student` tier into §V (R-01) | 001-05 and 001-12 stay `blocked` by OPEN-13; B's claim |
+| DM-10 | "A"; AR-1 (2) | A transfer R1 → R2 is reversed. The R2 row becomes `REVERSED`, which capacity, occupancy and the Inactive guard exclude, and the R1 row returns to CHECKED_IN. See DM-11 for the exclusion constraint | DECIDED | — | 007-06, 008-04 |
+| DM-5, DR-24 | C-2 "A" | R1 → R2 → R3, then checkout. One `residency_stay` row carries the revision and the clearance, and C keys facts by its id | DECIDED; C's handoff pending | C | 002-08 becomes `draft`; 006-02 to 006-05 keep OPEN-03 |
+| DR-21 | C-1 "A" | The November invoice races a checkout correction. D's correction takes C's billing guard after the per-student key and D's rows. C's issuance holds the guard while it reads D's facts, so the two serialize. **Deadlock check:** D takes its rows before the guard, so C must read D's facts without row locks once it holds the guard. C-09 must state this term | DECIDED; C's guard port pending | C publishes the port with that term (R-10) | 007-02 stays `blocked` by OPEN-15 until then |
+| DR-31 | C-4 and C-6 "Đồng ý" | A readiness change after FINAL arrives through the feed and raises one review item | RESOLVED; C's delivery pending, date not given | C | 006-04, 006-07 |
+| DR-20 | B-1 "A", C-3 "Đồng ý", A-4 "A" | Cycle (a): B's probe sits in `application.contract` and D implements it. Cycle (b): accommodation calls only `finance.contract`. Cycle (c): 2.08 declares C-11 and C-15 in its own `contract` package and never imports accommodation | RESOLVED (rule applied) | The ArchUnit cycle rule proves it in code | C-09, C-11, C-13, C-15 |
+| DR-06 | A-3 "A" | D registers no provider until A's reviewed change adds the new states | DECIDED; A's delivery pending | A + frontend lead | 008-03 |
+| DR-22 | L-17, lock order "Đồng ý" | Under the accepted order, the clearance-versus-issuance deadlock of section 4 cannot occur: the per-student key, then D's rows, then C's tiers | DECIDED, including the `student` tier and `assignment_outcome_sequence` last | The lead writes it into §V, promised for 2026-12-06 (R-01) | every command |
+| DR-28 | L-18 for L-6: "trong hôm nay" | `origin/main` held no `04-design-gate.md` on 2026-12-06 | Delivery pending | Lead | gate record |
+| G-3 (plan) | "A" | A skip reason may be stale right after commit, but capacity is never exceeded | ACCEPTED: a skip record is a snapshot | — | 001-02 |
+| G-1 (plan) | "A" | Without a close action, a review item stays open forever | RESOLVED by the new 006-08; the operation is open (OPEN-24) | Lead | 006-08 |
+| G-4 (plan) | "A" | — | RESOLVED by the new 008-04 | The frontend lead reviews the HTTP change (DR-40) | 008-04 |
+
+Unchanged by round 4:
+
+- DR-05 (A-5 unanswered) and DR-13 (A-2 unanswered);
+- DR-18 (draft BRs; the BR owner);
+- DR-23 (B's r2).
+
+### DM-11 · P2 · CONFIRMED in D's own data model · Two constraints do not allow REVERSED
+
+- **Locator:**
+  - [data-model.md](data-model.md) section 2: the exclusion constraint has `WHERE (status <> 'CANCELLED')`;
+  - section 2: `CHECK ((status IN ('CHECKED_IN','CHECKED_OUT')) = (checked_in_at IS NOT NULL))`;
+  - section 7: S6 changes only the status CHECK;
+  - DM-10, as decided, excludes `REVERSED` from the constraint.
+- **Counterexample:** X transfers from R1 to R2 at t. The R1 row is cut at t and the R2 row starts at t, so the two do not overlap. Staff then reverse the transfer. The R1 row gets back its previous end, after t, and the R2 row becomes `REVERSED` but stays in the constraint. The two intervals now overlap for one student. The constraint therefore rejects a reversal that DM-10 allows. The `checked_in_at` CHECK rejects it as well, because the `REVERSED` row keeps its arrival instant.
+- **Fix (applied to the data model and research R-05):** S3 creates both predicates with `REVERSED` already listed: the constraint with `WHERE (status NOT IN ('CANCELLED','REVERSED'))`, and the CHECK as `status IN ('CHECKED_IN','CHECKED_OUT','REVERSED')`. This is harmless before `REVERSED` exists. S6 then replaces only the CHECK on the status values. Capacity, occupancy and Inactive-guard queries exclude `REVERSED` in S6 code, with tests.
+- **Tests:** in `TransferReversalIT`, a reversal of R1 → R2 succeeds, and the store holds no overlapping effective rows for X.
+- **Affects:** 007-06, 008-04; two S3 changesets.
+
+### DR-40 · P3 · CONFIRMED · The frozen student contract has no reversed status
+
+- **Locator:**
+  - [contracts/http-api.md](contracts/http-api.md) `OwnRoomAssignment.status` lists `ALLOCATED`, `CHECKED_IN`, `CHECKED_OUT` and `CANCELLED`, frozen as v1 by [DEC5] L-14;
+  - [DEC5] G-4 requires the student to see a reversed assignment (008-04).
+- **Counterexample:** a client built on v1 with a closed set of status values receives `REVERSED` after S6 ships, and fails to show the row.
+- **Fix:** add `REVERSED` to the enum in a reviewed contract revision (v1.1) that ships with S6, with the frontend lead's review. Its version note states that a new enum value needs that review. Nothing changes in v1, so S1 is unaffected.
+- **Affects:** 008-04; S-1 and S-2.
+
+## 5 Design gate (S2-F14), r8
+
+The architect's verdict on r7 is G2 GO and G6 GO for `cancellation_request` ([DEC5] AR-1, relayed, no name). The lead copies it into `backend/docs/reviews/sprint2/04-design-gate.md` once that file exists ([DEC2] L-6). Below, each area is shown with what still blocks it.
+
+| Area | Verdict | Blocking items |
 | --- | --- | --- |
-| Spec revision 7, data-model draft, this review, the lead handoff | **GO** (documents only; constitution §VII forbids code before G4 and G5) | — |
-| Draft ACs: 001-09, 001-10, 002-02, 002-03, 002-05, 003-03, 004-01 to 004-03, 005-01, 005-03, 006-06, 008-01, 008-02, 009-03, 009-05 | **GO for planning**; schema needs G6; PO-1 per AC | No open P0/P1 finding |
-| Outcome feed (009-04) | **BLOCKED** | OPEN-23 (2.08 shape), DR-30 review |
-| Capacity-affecting commands (allocation, check-in, continuation, transfer, cancellation approval, staff cancellation, checkout, corrections, reversals) | **BLOCKED** | DR-07 (D designs `RoomCapacityLock`; architect and lead review); G6; DR-38 review; DM-1 and DM-2 decided, delivery pending |
-| Ranked allocation | **BLOCKED** | OPEN-01, OPEN-13, DR-39 |
-| Residency facts for billing | **BLOCKED** | OPEN-15, C-09 agreement |
-| Clearance | **BLOCKED** | OPEN-03 (C's readiness contract and its feed to D) |
-| Scope and permissions | **BLOCKED** | OPEN-02, OPEN-04 delivery |
-| Audit scope check (009-06) | **BLOCKED** | OPEN-02, OPEN-23 |
-| Current-room provider | **BLOCKED** | OPEN-11 |
-| Registry application | **BLOCKED** | OPEN-12 delivery; human lock of [DEC2] and [DEC3] |
+| Spec revision 9, the data model, this review, the plan and its contracts | **GO** (G2, [DEC5] AR-1 (2)) | — |
+| Slice S1: student requests and own reads (004-01 to 004-03, 008-01, 008-02, 009-03; all `ready`) | **GO**, after G5 | G5: `tasks.md` and the analyze report. DM-11 and DR-40 do not touch S1 |
+| Allocation, arrival, moves, departure, cancellations, corrections and reversals (the `draft` ACs of S3, S4 and S6) | **GO for design.** Code needs the PO's per-AC acceptance (G4) and the G6 re-check of each schema group | OPEN-01 (B's r2); OPEN-02 (scope); OPEN-04 delivery; OPEN-13 and DR-39 delivery (A); L-10 and L-11 delivery; DM-11 fixed in S3 |
+| Clearance (006-02 to 006-05, 006-07, 006-08) | **BLOCKED** | OPEN-03 (C's handoff); OPEN-24 |
+| Residency facts for billing (007-02) | **BLOCKED** | OPEN-15 delivery: C's guard port with the no-row-lock term |
+| Scope and permissions (003-04, 009-01, 009-02) | **BLOCKED** | OPEN-02; OPEN-04 delivery |
+| Outcome feed and audit scope check (009-04, 009-06) | **BLOCKED** | OPEN-23 (D drafts, A reviews) |
+| Current-room provider (008-03) | **BLOCKED** | OPEN-11 (A's delivery) |
+| Registry application | **BLOCKED** | OPEN-12 delivery; human lock of [DEC2] to [DEC5] |
 
 ## 6 Cross-team contract dependency matrix
 
@@ -374,23 +428,22 @@ Letters ([DEC3] L-1): A 2.03 with S2-PLAT-RL (S2-F12) and 2.08 (S2-F17), B 2.04 
 
 ## 8 Remaining decisions (none can be made by an agent)
 
-The questions with options, evidence, consequences, tests and owners, and the reconciliation proposals for files owned by others, are in [lead-handoff.md](lead-handoff.md).
+[lead-handoff.md](lead-handoff.md) holds the open questions and the reconciliation proposals for files owned by others.
 
 | Decision | Who |
 | --- | --- |
-| Deliver the decided checker patch, catalog change, constitution lock order (with the DM-3 tier), Sprint 2 gate file, changelog order (L-10), `btree_gist` changeset (L-11) and timeout policy (L-12) | Lead (and A for the catalog) |
-| Open the cursor feed to D (C-6) and confirm the readiness categories (BA-9) in C's handoff | C |
-| Estimate and design of the work L-13 adds to D: `RoomCapacityLock`, occupancy switch, scheduler | D, then lead and architect |
-| 2.08's contracts with D: feed shape and audit scope check (OPEN-23, A-4) | A + D + lead |
-| G2 and G6 verdict on this review, `data-model.md` and the plan's contracts, including DR-30, DR-38, DR-39 and DM-10 (AR-1) | Architect |
-| DR-39: locked eligibility read and the `student` lock tier, or acceptance of the race | A + lead, or BA |
-| Round 1 still open: B-1, B-4, B-5 (B); C-1 to C-5 (C); A-1 to A-5 (A) | B, C, A |
-| Objections, if any, to the new proposals P-10 and P-11 | PO, A |
-| Per-AC acceptance of spec revision 7 (PO-1); the PO's sign-off of the decision records accepts no AC | PO |
-| References to S2-F05 and folder 012 in B's documents (R-18) | B |
-| Names for the answers in [DEC2] to [DEC4], which carry a role and a date only | Whoever answered |
-| Human review and lock of [DEC2], [DEC3] and [DEC4] before the registry delta is applied | Authorized human |
+| Deliver the decided checker patch, catalog change, constitution lock order (with the `student` tier and the outcome sequence last), Sprint 2 gate file, changelog order, `btree_gist` changeset and timeout policy; promised for 2026-12-06 ([DEC5] L-18) | Lead (and A for the catalog) |
+| OPEN-24: which operation lets staff resolve a clearance review item | Lead, with A and the PO |
+| A-1 (eligibility with the locked read of DR-39), A-2 (scope), A-5 (javadoc), G-2 (student fields in staff views) | A |
+| B's contract r2 with B-1 to B-6, and R-18 | B |
+| C's handoff with the feed to D and its date, the BA-9 categories, the `stayId` form, the guard port with the no-row-lock term (DR-21), and C-5 | C |
+| D's drafts of the C-11 and C-15 interfaces for A's review ([DEC5] A-4) | D, then A |
+| Per-AC acceptance of the ACs unblocked or added in revision 9, slice by slice | PO |
+| G6 re-check of the S3 to S6 schema groups, including DM-11; review of DR-40 at S6 | Architect; frontend lead for DR-40 |
+| Human lock of [DEC2] to [DEC5] before the registry delta is applied. [DEC5] K-1 reports a review of [DEC2] to [DEC4], but no lock is in the repository | Authorized human |
+| Names for the answers in [DEC2] to [DEC5], which carry roles and dates only | Whoever answered |
 
 [DEC2]: ../../backend/docs/reviews/sprint2/01-approval-record-s2-f05.md
 [DEC3]: ../../backend/docs/reviews/sprint2/02-approval-record-s2-f14.md
 [DEC4]: ../../backend/docs/reviews/sprint2/03-approval-record-s2-f14.md
+[DEC5]: ../../backend/docs/reviews/sprint2/05-approval-record-s2-f14.md

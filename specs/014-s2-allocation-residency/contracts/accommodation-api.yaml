@@ -1,18 +1,18 @@
 openapi: 3.0.3
-x-status: DRAFT
-x-approval: none. Not frozen. Freeze S-1 to S-4 with the lead and the frontend lead before code (http-api.md section 6). Operations marked x-status BLOCKED are shapes for producer agreement only and are not exposed.
+x-status: MIXED
+x-approval: S-1 to S-4 frozen as v1 by backend/docs/reviews/sprint2/05-approval-record-s2-f14.md L-14 (relayed 2026-12-06, no name; http-api.md section 6). Operations marked x-status BLOCKED are shapes for producer agreement only and are not exposed.
 info:
   title: S2-F14 room allocation and residency (backend)
-  version: 'v1-draft'
+  version: 'v1'
   description: >-
-    Draft contract for D's accommodation endpoints. Common rules, examples and error tables are in http-api.md.
+    Contract for D's accommodation endpoints: S-1 to S-4 frozen as v1, staff operations BLOCKED drafts. Common rules, examples and error tables are in http-api.md.
     Unsafe methods need the X-XSRF-TOKEN header matching the XSRF-TOKEN cookie; the session is the existing
     access_token cookie. Instants are UTC ISO-8601 with microsecond precision; dates are business dates.
 paths:
   /api/me/room-assignments:
     get:
       operationId: listOwnRoomAssignments
-      x-status: PLANNED
+      x-status: FROZEN
       x-acs: [AC-S2-F14-008-01]
       summary: List the signed-in student's own assignments
       parameters:
@@ -39,7 +39,7 @@ paths:
   /api/me/room-assignments/{assignmentId}:
     get:
       operationId: readOwnRoomAssignment
-      x-status: PLANNED
+      x-status: FROZEN
       x-acs: [AC-S2-F14-008-01, AC-S2-F14-008-02]
       parameters:
         - $ref: '#/components/parameters/AssignmentId'
@@ -61,7 +61,7 @@ paths:
   /api/me/room-assignments/{assignmentId}/cancellation-requests:
     post:
       operationId: submitOwnCancellationRequest
-      x-status: PLANNED
+      x-status: FROZEN
       x-acs: [AC-S2-F14-004-01, AC-S2-F14-004-02]
       parameters:
         - $ref: '#/components/parameters/AssignmentId'
@@ -99,7 +99,7 @@ paths:
   /api/me/cancellation-requests/{requestId}/withdraw:
     post:
       operationId: withdrawOwnCancellationRequest
-      x-status: PLANNED
+      x-status: FROZEN
       x-acs: [AC-S2-F14-004-02, AC-S2-F14-004-03]
       parameters:
         - {name: requestId, in: path, required: true, schema: {type: string, format: uuid}}
@@ -147,7 +147,7 @@ paths:
     post:
       operationId: allocateRoom
       x-status: BLOCKED
-      x-blocked-by: [OPEN-01, OPEN-02, OPEN-13, DR-07, DR-39]
+      x-blocked-by: [OPEN-01, OPEN-02, OPEN-13]
       x-operation: ROOM_ALLOCATE
       requestBody:
         content:
@@ -176,7 +176,7 @@ paths:
     post:
       operationId: recordCheckIn
       x-status: BLOCKED
-      x-blocked-by: [DR-07, OPEN-02]
+      x-blocked-by: [OPEN-02]
       x-operation: CHECK_IN_RECORD
       parameters: [{$ref: '#/components/parameters/AssignmentId'}]
       requestBody:
@@ -194,7 +194,7 @@ paths:
     post:
       operationId: recordTransfer
       x-status: BLOCKED
-      x-blocked-by: [DR-07, OPEN-02, OPEN-04]
+      x-blocked-by: [OPEN-02, OPEN-04]
       x-operation: ROOM_TRANSFER
       parameters: [{$ref: '#/components/parameters/AssignmentId'}]
       requestBody:
@@ -215,7 +215,7 @@ paths:
     post:
       operationId: recordCheckout
       x-status: BLOCKED
-      x-blocked-by: [DR-07, OPEN-02, OPEN-03]
+      x-blocked-by: [OPEN-02, OPEN-03]
       x-operation: CHECK_OUT_RECORD
       parameters: [{$ref: '#/components/parameters/AssignmentId'}]
       responses:
@@ -224,7 +224,7 @@ paths:
     post:
       operationId: cancelRoomAssignment
       x-status: BLOCKED
-      x-blocked-by: [DR-07, OPEN-02, OPEN-04]
+      x-blocked-by: [OPEN-02, OPEN-04]
       x-operation: ASSIGNMENT_CANCEL
       parameters: [{$ref: '#/components/parameters/AssignmentId'}]
       responses:
@@ -241,7 +241,7 @@ paths:
     post:
       operationId: approveCancellationRequest
       x-status: BLOCKED
-      x-blocked-by: [DR-07, OPEN-01, OPEN-02]
+      x-blocked-by: [OPEN-01, OPEN-02]
       x-operation: ASSIGNMENT_CANCELLATION_DECIDE
       parameters: [{name: requestId, in: path, required: true, schema: {type: string, format: uuid}}]
       responses:
@@ -267,7 +267,7 @@ paths:
     get:
       operationId: listOverstayConflicts
       x-status: BLOCKED
-      x-blocked-by: [DR-07, OPEN-02]
+      x-blocked-by: [OPEN-02]
       x-operation: ASSIGNMENT_READ
       responses:
         '200': {description: Page of overstay conflicts}
@@ -275,7 +275,7 @@ paths:
     get:
       operationId: listEnrollmentReview
       x-status: BLOCKED
-      x-blocked-by: [OPEN-13, OPEN-02]
+      x-blocked-by: [OPEN-02, OPEN-13]
       x-operation: ASSIGNMENT_READ
       responses:
         '200': {description: Page of Allocated assignments whose student is not STUDYING}
@@ -283,7 +283,7 @@ paths:
     post:
       operationId: correctResidencyEvent
       x-status: BLOCKED
-      x-blocked-by: [DR-07, OPEN-15]
+      x-blocked-by: [OPEN-02, OPEN-15]
       x-operation: RESIDENCY_CORRECT
       parameters: [{name: eventId, in: path, required: true, schema: {type: string, format: uuid}}]
       responses:
@@ -292,7 +292,7 @@ paths:
     post:
       operationId: reverseResidencyEvent
       x-status: BLOCKED
-      x-blocked-by: [DR-07, DR-38]
+      x-blocked-by: [OPEN-02]
       x-operation: RESIDENCY_CORRECT
       parameters: [{name: eventId, in: path, required: true, schema: {type: string, format: uuid}}]
       responses:
@@ -301,7 +301,7 @@ paths:
     get:
       operationId: listClearances
       x-status: BLOCKED
-      x-blocked-by: [OPEN-03, OPEN-04]
+      x-blocked-by: [OPEN-02, OPEN-03, OPEN-04]
       x-operation: CLEARANCE_READ
       responses:
         '200': {description: 'Page of Clearance: state, blocking categories, reference time only'}
@@ -309,7 +309,7 @@ paths:
     get:
       operationId: readClearance
       x-status: BLOCKED
-      x-blocked-by: [OPEN-03, OPEN-04]
+      x-blocked-by: [OPEN-02, OPEN-03, OPEN-04]
       x-operation: CLEARANCE_READ
       parameters: [{name: clearanceId, in: path, required: true, schema: {type: string, format: uuid}}]
       responses:
@@ -318,10 +318,30 @@ paths:
     get:
       operationId: listClearanceReviewItems
       x-status: BLOCKED
-      x-blocked-by: [OPEN-03]
+      x-blocked-by: [OPEN-02, OPEN-03]
       x-operation: CLEARANCE_READ
       responses:
         '200': {description: Page of review items raised after a final clearance}
+  /api/clearance-review-items/{reviewItemId}/resolve:
+    post:
+      operationId: resolveClearanceReviewItem
+      x-status: BLOCKED
+      x-blocked-by: [OPEN-02, OPEN-03, OPEN-24]
+      x-acs: [AC-S2-F14-006-08]
+      x-operation: open (OPEN-24)
+      parameters: [{name: reviewItemId, in: path, required: true, schema: {type: string, format: uuid}}]
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                note: {type: string, maxLength: 1000}
+      responses:
+        '200': {description: The review item, resolved with actor, time and note}
+        '409': {description: CLEARANCE_REVIEW_ITEM_RESOLVED}
 
 components:
   parameters:
@@ -404,7 +424,10 @@ components:
       required: [id, status, room, startDate, expectedEndDate, upcoming, checkedInAt, checkedOutAt, cancelledAt, cancellationRequests]
       properties:
         id: {type: string, format: uuid}
-        status: {type: string, enum: [ALLOCATED, CHECKED_IN, CHECKED_OUT, CANCELLED]}
+        status:
+          type: string
+          enum: [ALLOCATED, CHECKED_IN, CHECKED_OUT, CANCELLED]
+          description: v1.1 with slice S6 adds REVERSED (DR-40), after the frontend lead's review.
         room: {$ref: '#/components/schemas/RoomLabel'}
         startDate: {type: string, format: date}
         expectedEndDate: {type: string, format: date, nullable: true}

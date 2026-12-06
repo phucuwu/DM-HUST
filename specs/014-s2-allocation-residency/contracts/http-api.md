@@ -1,8 +1,8 @@
-# S2-F14 backend HTTP API handoff (draft v1)
+# S2-F14 backend HTTP API handoff (v1)
 
-**Producer** D (accommodation module) · **Consumers** frontend (screens are out of this assignment), and nothing else in the backend · **Date** 2026-12-05
-**Status:** DRAFT, not frozen. Nothing here is implemented or agreed. Before code, each endpoint's DTOs are frozen with the lead and the frontend lead (`backend/docs/architecture.md`: "freeze each endpoint's DTOs with the frontend before shipping it"). Operation names wait for the catalog change ([DEC2] L-4).
-**Machine-readable draft:** [accommodation-api.yaml](accommodation-api.yaml) (OpenAPI 3.0.3, `x-status: DRAFT`). No conformance test reads it until an endpoint ships; then `AccommodationContractConformanceIT` compares the implemented paths with it, as `OccupancyContractConformanceIT` does for occupancy.
+**Producer** D (accommodation module) · **Consumers** frontend (screens are out of this assignment), and nothing else in the backend · **Date** 2026-12-05, updated 2026-12-06
+**Status:** the student endpoints S-1 to S-4 are **FROZEN as v1** by [DEC5] L-14 ("A", relayed 2026-12-06, no name). The relay does not show whether the lead, the frontend lead or both gave that answer. The staff endpoints are BLOCKED shapes, not frozen: before code, each one's DTOs are frozen with the lead and the frontend lead (`backend/docs/architecture.md`: "freeze each endpoint's DTOs with the frontend before shipping it"). Operation names wait for the catalog change ([DEC2] L-4). Nothing here is implemented.
+**Machine-readable draft:** [accommodation-api.yaml](accommodation-api.yaml) (OpenAPI 3.0.3; `x-status: FROZEN` on S-1 to S-4, `BLOCKED` elsewhere). No conformance test reads it until an endpoint ships; then `AccommodationContractConformanceIT` compares the implemented paths with it, as `OccupancyContractConformanceIT` does for occupancy.
 
 This handoff is for the backend contract only. It contains no client code.
 
@@ -10,7 +10,7 @@ This handoff is for the backend contract only. It contains no client code.
 
 | Status | Meaning |
 | --- | --- |
-| **PLANNED** | Serves `draft` ACs that need no blocked command; proposed for freeze now |
+| **FROZEN** | Serves `ready` ACs that need no blocked command; frozen as v1 ([DEC5] L-14). Changes follow section 5 |
 | **BLOCKED** | Serves a `blocked` AC, or needs a blocked producer such as building scope (OPEN-02). The shape is shown so that producers can agree their contracts; it is not proposed for freeze yet and is not exposed before its slice ships |
 
 ## 2 Common rules (all endpoints)
@@ -42,17 +42,17 @@ Caller: an account classified STUDENT. A staff caller gets `403 FORBIDDEN`. No `
 
 | # | Method and path | Request → response | Success | ACs | Status |
 | --- | --- | --- | --- | --- | --- |
-| S-1 | GET `/api/me/room-assignments` | `page`, `size`, `sort` (whitelist `startDate`, `createdAt`; default `startDate,desc`) → page of `OwnRoomAssignment` | 200 | 008-01 | PLANNED |
-| S-2 | GET `/api/me/room-assignments/{assignmentId}` | → `OwnRoomAssignment` | 200 | 008-01, 008-02 | PLANNED |
-| S-3 | POST `/api/me/room-assignments/{assignmentId}/cancellation-requests` | `{"reason"}` → `OwnCancellationRequest` | 201 | 004-01, 004-02 | PLANNED |
-| S-4 | POST `/api/me/cancellation-requests/{requestId}/withdraw` | no body → `OwnCancellationRequest` | 200 | 004-02, 004-03 | PLANNED |
+| S-1 | GET `/api/me/room-assignments` | `page`, `size`, `sort` (whitelist `startDate`, `createdAt`; default `startDate,desc`) → page of `OwnRoomAssignment` | 200 | 008-01 | FROZEN |
+| S-2 | GET `/api/me/room-assignments/{assignmentId}` | → `OwnRoomAssignment` | 200 | 008-01, 008-02 | FROZEN |
+| S-3 | POST `/api/me/room-assignments/{assignmentId}/cancellation-requests` | `{"reason"}` → `OwnCancellationRequest` | 201 | 004-01, 004-02 | FROZEN |
+| S-4 | POST `/api/me/cancellation-requests/{requestId}/withdraw` | no body → `OwnCancellationRequest` | 200 | 004-02, 004-03 | FROZEN |
 
 ### `OwnRoomAssignment`
 
 | Field | Type | Notes |
 | --- | --- | --- |
 | `id` | uuid | |
-| `status` | `ALLOCATED`, `CHECKED_IN`, `CHECKED_OUT`, `CANCELLED` | DM-10 may add a reversed state; until it is decided, no such row exists |
+| `status` | `ALLOCATED`, `CHECKED_IN`, `CHECKED_OUT`, `CANCELLED` | v1 has no reversed value. [DEC5] DM-10 and G-4 add `REVERSED` (AC 008-04), which arrives in v1.1 with slice S6 after the frontend lead's review (DR-40). No such row exists before S6 ships |
 | `room` | `{roomId, buildingId, buildingName, floor, roomNumber}` | Labels from `housing.contract.RoomDirectoryQuery` (research R-18), also for an Inactive room (008-01). No capacity, rent or other residents |
 | `startDate`, `expectedEndDate` | date, date or null | |
 | `upcoming` | boolean | `status = ALLOCATED` and the reservation has not ended (`now < reserved_until`). Adds no physical occupancy (008-01) |
@@ -157,30 +157,31 @@ Every staff endpoint needs the operation below and the record's building in the 
 | # | Method and path | Operation (proposed, L-4) | Request → response | Success | ACs | Blocked by |
 | --- | --- | --- | --- | --- | --- | --- |
 | T-1 | GET `/api/allocation-candidates?roomId=` | `ROOM_ALLOCATE` | → candidates in B's order, each with D's room-specific result (qualifies, or a skip reason code) | 200 | 001-01, 001-02 | OPEN-01, OPEN-02, OPEN-13 |
-| T-2 | POST `/api/room-assignments` | `ROOM_ALLOCATE` | `{roomId, applicationId, applicationRevision}` → `RoomAssignment` | 201 | 001-01 to 001-12 | OPEN-01, OPEN-02, OPEN-13, DR-07, DR-39 |
+| T-2 | POST `/api/room-assignments` | `ROOM_ALLOCATE` | `{roomId, applicationId, applicationRevision}` → `RoomAssignment` | 201 | 001-01 to 001-12 | OPEN-01, OPEN-02, OPEN-13 |
 | T-3 | GET `/api/room-assignments` | `ASSIGNMENT_READ` | `roomId`, `buildingId`, `status`, `studentAccountId`; sort `startDate`, `createdAt` → page of `RoomAssignment` | 200 | 009-02 | OPEN-02, OPEN-04 |
 | T-4 | GET `/api/room-assignments/{id}` | `ASSIGNMENT_READ` | → `RoomAssignment` with residency events and requests | 200 | 009-02, 007-01 | OPEN-02, OPEN-04 |
-| T-5 | POST `/api/room-assignments/{id}/check-in` | `CHECK_IN_RECORD` | `{effectiveAt?}` → `{assignment, alreadyCompleted}`; continuation when the student holds a CheckedIn stay | 200 | 002-01 to 002-08 | DR-07, OPEN-02 |
-| T-6 | POST `/api/room-assignments/{id}/transfer` | `ROOM_TRANSFER` | `{targetRoomId, effectiveAt?, reason, revisedExpectedEndDate?}` → `{closed, created}` | 201 | 003-01 to 003-05 | DR-07, OPEN-02, OPEN-04 |
-| T-7 | POST `/api/room-assignments/{id}/checkout` | `CHECK_OUT_RECORD` | `{effectiveAt?, reason?}` → `{assignment, clearance}` | 200 | 006-01, 006-02, 006-06 | DR-07, OPEN-02, OPEN-03 |
-| T-8 | POST `/api/room-assignments/{id}/cancel` | `ASSIGNMENT_CANCEL` | `{reason, effectiveAt?}` → `RoomAssignment` | 200 | 005-02, 005-03 | DR-07, OPEN-02, OPEN-04 |
+| T-5 | POST `/api/room-assignments/{id}/check-in` | `CHECK_IN_RECORD` | `{effectiveAt?}` → `{assignment, alreadyCompleted}`; continuation when the student holds a CheckedIn stay | 200 | 002-01 to 002-08 | OPEN-02 |
+| T-6 | POST `/api/room-assignments/{id}/transfer` | `ROOM_TRANSFER` | `{targetRoomId, effectiveAt?, reason, revisedExpectedEndDate?}` → `{closed, created}` | 201 | 003-01 to 003-05 | OPEN-02, OPEN-04 |
+| T-7 | POST `/api/room-assignments/{id}/checkout` | `CHECK_OUT_RECORD` | `{effectiveAt?, reason?}` → `{assignment, clearance}` | 200 | 006-01, 006-02, 006-06 | OPEN-02, OPEN-03 |
+| T-8 | POST `/api/room-assignments/{id}/cancel` | `ASSIGNMENT_CANCEL` | `{reason, effectiveAt?}` → `RoomAssignment` | 200 | 005-02, 005-03 | OPEN-02, OPEN-04 |
 | T-9 | GET `/api/cancellation-requests?status=` | `ASSIGNMENT_CANCELLATION_DECIDE` | sort `submittedAt` (default asc) → page of `StaffCancellationRequest` | 200 | 004-04 | OPEN-02, OPEN-04 |
-| T-10 | POST `/api/cancellation-requests/{id}/approve` | `ASSIGNMENT_CANCELLATION_DECIDE` | `{reason?}` → `StaffCancellationRequest` | 200 | 004-04, 004-05 | DR-07, OPEN-01, OPEN-02 |
+| T-10 | POST `/api/cancellation-requests/{id}/approve` | `ASSIGNMENT_CANCELLATION_DECIDE` | `{reason?}` → `StaffCancellationRequest` | 200 | 004-04, 004-05 | OPEN-01, OPEN-02 |
 | T-11 | POST `/api/cancellation-requests/{id}/reject` | `ASSIGNMENT_CANCELLATION_DECIDE` | `{reason?}` → `StaffCancellationRequest` | 200 | 004-04 | OPEN-02, OPEN-04 |
 | T-12 | GET `/api/no-show-review` | `NO_SHOW_LIST_READ` | sort `reservedUntil` (default asc) → page of `RoomAssignment` | 200 | 005-01 | OPEN-02, OPEN-04 |
-| T-13 | GET `/api/overstay-conflicts` | `ASSIGNMENT_READ` | → page of conflicts | 200 | 007-03 | DR-07, OPEN-02 |
-| T-14 | GET `/api/enrollment-review` | `ASSIGNMENT_READ` | → Allocated assignments whose student is no longer STUDYING | 200 | 002-06 | OPEN-13, OPEN-02 |
-| T-15 | POST `/api/residency-events/{eventId}/corrections` | `RESIDENCY_CORRECT` | `{correctedEffectiveAt, reason}` → `ResidencyEvent` | 201 | 007-01, 007-02 | DR-07, OPEN-15 |
-| T-16 | POST `/api/residency-events/{eventId}/reversal` | `RESIDENCY_CORRECT` | `{reason}` → `ResidencyEvent` | 201 | 007-04 to 007-07 | DR-07, DR-38 review |
-| T-17 | GET `/api/clearances?status=` and `/api/clearances/{id}` | `CLEARANCE_READ` | → `Clearance` (state, blocking categories, reference time only, BA-9) | 200 | 006-05 | OPEN-03, OPEN-04 |
-| T-18 | GET `/api/clearance-review-items` | `CLEARANCE_READ` | → page of review items | 200 | 006-07 | OPEN-03 |
+| T-13 | GET `/api/overstay-conflicts` | `ASSIGNMENT_READ` | → page of conflicts | 200 | 007-03 | OPEN-02 |
+| T-14 | GET `/api/enrollment-review` | `ASSIGNMENT_READ` | → Allocated assignments whose student is no longer STUDYING | 200 | 002-06 | OPEN-02, OPEN-13 |
+| T-15 | POST `/api/residency-events/{eventId}/corrections` | `RESIDENCY_CORRECT` | `{correctedEffectiveAt, reason}` → `ResidencyEvent` | 201 | 007-01, 007-02 | OPEN-02, OPEN-15 |
+| T-16 | POST `/api/residency-events/{eventId}/reversal` | `RESIDENCY_CORRECT` | `{reason}` → `ResidencyEvent` | 201 | 007-04 to 007-07 | OPEN-02 |
+| T-17 | GET `/api/clearances?status=` and `/api/clearances/{id}` | `CLEARANCE_READ` | → `Clearance` (state, blocking categories, reference time only, BA-9) | 200 | 006-05 | OPEN-02, OPEN-03, OPEN-04 |
+| T-18 | GET `/api/clearance-review-items` | `CLEARANCE_READ` | → page of review items | 200 | 006-07 | OPEN-02, OPEN-03 |
+| T-19 | POST `/api/clearance-review-items/{reviewItemId}/resolve` | open (OPEN-24) | `{note?}`, at most 1000 code points → the review item, resolved with actor, time and note | 200 | 006-08 | OPEN-02, OPEN-03, OPEN-24 |
 
 Notes:
 
 - **T-2.** D asks B's claim inside its own transaction and refuses with D codes (research R-14). The response never includes a candidate's profile data.
 - **T-5.** A repeat with identical facts returns `200` with `alreadyCompleted: true` and writes nothing (002-02).
-- **T-18.** The spec says a review item "appears in the scoped work list" but not how staff close it. No close command is proposed until the BA or PO says so (gap G-1 in [plan.md](../plan.md)).
-- **Display fields.** The staff DTO's student fields (Student ID, name) need A's student read contract, which is not yet agreed (with C-03).
+- **T-18, T-19.** Staff resolve a review item with T-19, which [DEC5] G-1 decided (AC 006-08). The lead still chooses its operation (OPEN-24). Resolving an item twice gives `409 CLEARANCE_REVIEW_ITEM_RESOLVED`.
+- **Display fields.** The staff DTO's student fields (Student ID, name) need A's student read contract, which is not yet agreed (with C-03; G-2 is unanswered in [DEC5]).
 - **Audit history.** 2.05 serves no audit-history endpoint. 2.08 (A) serves it and calls D's scope check (C-15, [DEC3] L-9).
 
 ### Staff error codes (proposed; shapes for review, not freeze)
@@ -203,10 +204,12 @@ Notes:
 | `TRANSFER_TARGET_INVALID`, `REVISED_END_INVALID` | 409 | 003-02, 003-01 |
 | `REVERSAL_BLOCKED_BY_LATER_EVENT` | 409 | DR-38 |
 | `EFFECTIVE_TIME_IN_FUTURE` | 409 | A-1 |
+| `CLEARANCE_REVIEW_ITEM_RESOLVED` | 409 | The review item is already resolved (006-08) |
 
 ## 5 Version and compatibility
 
-- **v1** is this draft. Once frozen, adding an optional response field or a new error code to an existing endpoint is backward compatible. Renaming or removing a field, changing a status code, or changing an error code's meaning needs a new revision, the frontend lead's review and a note here.
+- **v1** is frozen for S-1 to S-4 ([DEC5] L-14). Adding an optional response field or a new error code to an existing endpoint is backward compatible. Renaming or removing a field, changing a status code, or changing an error code's meaning needs a new revision, the frontend lead's review and a note here.
+- **v1.1, planned with S6:** adds `REVERSED` to `OwnRoomAssignment.status` (DR-40). A client may treat the status as a closed set, so a new value is not counted as backward compatible here; it needs the frontend lead's review before S6 ships.
 - **Shipping:** an endpoint ships only with its slice ([plan.md](../plan.md) section 8). A BLOCKED endpoint is not exposed at all; there are no `501` placeholders.
 - **OpenAPI:** springdoc describes only implemented endpoints (constitution §VI). `OpenApiContentIT.IMPLEMENTED_OPERATIONS` gains each route as it ships.
 - **Existing endpoints:** no existing endpoint, status code, cookie or CSRF rule changes. `GET /api/me/home` stays `UNASSIGNED` until A's reviewed `StudentHome` change (OPEN-11, C-08).
@@ -215,4 +218,7 @@ Notes:
 
 | Revision | Scope | Lead | Frontend lead | Date |
 | --- | --- | --- | --- | --- |
-| v1 | S-1 to S-4 | — | — | — |
+| v1 | S-1 to S-4 | [DEC5] L-14 "A", relayed 2026-12-06, no name | Not shown separately in the relay | 2026-12-06 |
+| v1.1 | `REVERSED` in `OwnRoomAssignment.status` (DR-40) | — | — | — |
+
+[DEC5]: ../../../backend/docs/reviews/sprint2/05-approval-record-s2-f14.md

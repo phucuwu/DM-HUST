@@ -1,13 +1,13 @@
 # Research: S2-F14 room allocation and residency (Phase 0)
 
-**Date** 2026-12-05 · **Spec** [spec.md](spec.md) revision 7 · **Plan** [plan.md](plan.md)
-**Status:** PROPOSAL. Each decision below is D's engineering choice or restates a recorded decision. No human has reviewed it. A "Decided" label cites the record that settled the business or ownership question; the technical form still needs the reviewer named in [plan.md](plan.md#freeze-and-review-before-code).
+**Date** 2026-12-05, updated 2026-12-06 · **Spec** [spec.md](spec.md) revision 9 · **Plan** [plan.md](plan.md)
+**Status:** REVIEWED at G2 by the architect's relayed verdict ([DEC5] AR-1, no name), together with the plan's contracts. Each decision below is D's engineering choice or restates a recorded decision. A "Decided" label cites the record that settled the business or ownership question; the technical form still needs the reviewer named in [plan.md](plan.md#freeze-and-review-before-code).
 
 Code facts are from the tree at `5b7b187` (`backend/`); paths are relative to `backend/src/main/java/vn/edu/hust/dmhust/` unless stated.
 
 ## R-01 What this plan covers
 
-- **Decision.** The plan works out in detail the 16 `draft` ACs. They are listed as accepted for planning, not accepted for build: no AC is `ready`, and G4 needs the PO's per-AC acceptance (PO-1). Every `blocked` AC is listed with its blocker and the point where it attaches, and gets only the contract shape needed to freeze its dependencies. Of the 16 draft ACs, six can be built without any blocked command: 004-01 to 004-03, 008-01, 008-02 and 009-03 for those writes. The other ten are constraints on commands that are still blocked, and they are built with those commands.
+- **Decision.** The plan works out in detail the 16 ACs that were `draft` in revision 8. Six of them are now `ready` ([DEC5] PO-1 (1)): 004-01 to 004-03, 008-01, 008-02 and 009-03. The PO reviews the other ten with their slices ([DEC5] PO-1 (2)). Revision 9 makes 20 more ACs `draft` once DR-07 and DR-01 closed and the stay identity was decided ([DEC5] AR-1, C-2); they keep the designs below and need the PO's acceptance before build. Every `blocked` AC is listed with its blocker and the point where it attaches, and gets only the contract shape needed to freeze its dependencies. Of the 16 draft ACs, six can be built without any blocked command: 004-01 to 004-03, 008-01, 008-02 and 009-03 for those writes. The other ten are constraints on commands that are still blocked, and they are built with those commands.
 - **Rationale.** The user's instruction says to "only plan accepted behavior; isolate blocked items". Constitution §VII forbids implementation before an accepted spec. §IX forbids treating a draft as approved.
 - **Alternatives.**
   - Plan every AC to task level: rejected, because it would design around unanswered owners' questions.
@@ -44,7 +44,7 @@ Code facts are from the tree at `5b7b187` (`backend/`); paths are relative to `b
 
 ## R-05 Exclusion constraint
 
-- **Decision.** `EXCLUDE USING gist (student_account_id WITH =, tstzrange(effective_start_at, reserved_until, '[)') WITH &&) WHERE (status NOT IN ('CANCELLED', ...))`. `btree_gist` is created by a `platform/` changeset that the lead delivers.
+- **Decision.** `EXCLUDE USING gist (student_account_id WITH =, tstzrange(effective_start_at, reserved_until, '[)') WITH &&) WHERE (status NOT IN ('CANCELLED','REVERSED'))`. `REVERSED` is listed from S3 on, so the reversals of S6 need no change to the constraint (DM-11). `btree_gist` is created by a `platform/` changeset that the lead delivers.
 - **Rationale.** [DEC2] AR-2 (2) and [DEC3] L-11. It is the second guard behind the per-student key; a missed lock still cannot store an overlap. The constraint violation maps to `409 STUDENT_ASSIGNMENT_OVERLAP`.
 - **Alternatives.** The lock alone (L-11 option B) was not chosen.
 
@@ -163,10 +163,11 @@ Code facts are from the tree at `5b7b187` (`backend/`); paths are relative to `b
 
 ## R-19 Reversal representation (DM-10)
 
-- **Decision (proposal for the architect).** A new status `REVERSED` is used only for an assignment whose creating event was reversed. Capacity, the exclusion constraint, occupancy and the Inactive guard exclude it, as they exclude CANCELLED. A dependency check refuses a reversal while a later, non-reversed event of the stay exists (DR-38, P-10).
-- **Attaches to:** 007-04 to 007-07, all blocked by DR-07.
+- **Decision (decided by [DEC5] DM-10 "A" and accepted at G2, AR-1).** A new status `REVERSED` is used only for an assignment whose creating event was reversed. Capacity, the exclusion constraint, occupancy and the Inactive guard exclude it, as they exclude CANCELLED. A dependency check refuses a reversal while a later, non-reversed event of the stay exists (DR-38, P-10).
+- **Student view.** The student still sees a `REVERSED` assignment, with that status ([DEC5] G-4, AC 008-04). HTTP v1 has no such value, so it is added in a reviewed contract revision with S6 (DR-40).
+- **Attaches to:** 007-04 to 007-07 and 008-04, `draft` since DR-07 closed.
 
-## R-20 Eligibility race (new finding DR-39)
+## R-20 Eligibility race (finding DR-39, decided)
 
 - **Finding.** A's eligibility is read without a lock (C-03 as offered). The account is deactivated, or the enrollment changes, after D's check but before D commits. The allocation then commits for an Inactive or non-STUDYING student, against 001-05 and 001-12. B's claim has the same gap.
 - **Proposal.**
@@ -174,8 +175,14 @@ Code facts are from the tree at `5b7b187` (`backend/`); paths are relative to `b
   - It also takes `student FOR SHARE` as a new tier right after `user_account`.
   - A's deactivation and enrollment writes lock the same rows `FOR UPDATE`.
   - The alternative is that the BA accepts the race and relies on the enrollment review list (OPEN-06).
-- **Owner:** A and the lead for the order, or the BA if the race is accepted. It is recorded in [design-review.md](design-review.md) section 4e and [design-gate.md](design-gate.md).
+- **Decided:** option A ([DEC5] DR-39), accepted at G2 (AR-1). The lead accepted the order with the `student` tier ([DEC5] L-17).
+- **Owner:** A delivers the locked read with C-03 (A-1, unanswered), and the lead writes the tier into constitution §V (R-01). It is recorded in [design-review.md](design-review.md) section 4e and [design-gate.md](design-gate.md).
 
 ## R-21 Files and email
 
 Not relevant. 2.05 stores no files and sends no email: 2.08 delivers notices, and no attachment is in scope.
+
+[DEC2]: ../../backend/docs/reviews/sprint2/01-approval-record-s2-f05.md
+[DEC3]: ../../backend/docs/reviews/sprint2/02-approval-record-s2-f14.md
+[DEC4]: ../../backend/docs/reviews/sprint2/03-approval-record-s2-f14.md
+[DEC5]: ../../backend/docs/reviews/sprint2/05-approval-record-s2-f14.md

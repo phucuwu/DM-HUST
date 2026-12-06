@@ -1,6 +1,6 @@
 # Quickstart: validating S2-F14
 
-**Status:** a validation guide for when code exists. Nothing here can run yet: no S2-F14 code is written, and every test class named below is a proposal from [plan.md](plan.md) section 9. Each scenario says which slice must have shipped.
+**Status:** a validation guide for when code exists. Nothing here can run yet: no S2-F14 code is written, and every test class named below is a proposal from [plan.md](plan.md) section 9. Each scenario says which slice must have shipped. Slice S1 has every review it needs ([DEC5]): its ACs are `ready` and its API is frozen as v1. It waits only for `tasks.md` and the analyze report.
 
 ## Prerequisites
 
@@ -53,6 +53,8 @@ A skipped or missing test is NOT TESTED, never PASS (constitution §VIII).
 | Inactive guard with real rows | The results of AC-S1-F04-008-02, 008-10 and 008-11 | `InactiveGuardWithAssignmentsIT` | S4 |
 | Finance feed | Payment → FINAL after one poll; duplicate event → one review item; C down → PENDING | `FinanceFeedDuplicateIT` | S5 |
 | Feed order | Outcomes are read in commit order under concurrent writers | `OutcomeFeedOrderRaceIT` | S3 write side, S7 read side |
+| Transfer reversal | Reversing R1 → R2 succeeds; R2 is `REVERSED`, R1 is CHECKED_IN again, and no overlapping effective rows remain for the student (DM-11); the student still sees R2 as reversed (008-04) | `TransferReversalIT` | S6 |
+| Review item resolved | Staff resolve a review item with a note; a second resolve gives `409 CLEARANCE_REVIEW_ITEM_RESOLVED` (006-08) | `ClearanceReviewItemIT` | S5 (OPEN-24) |
 
 ## What "done" looks like for a slice
 
@@ -60,3 +62,5 @@ A skipped or missing test is NOT TESTED, never PASS (constitution §VIII).
 2. `./mvnw verify` passes from a clean checkout.
 3. `trace.py validate --strict` and `evidence --strict` pass.
 4. Cross-owner checks that depend on an unmerged producer are reported NOT RUN, never PASS.
+
+[DEC5]: ../../backend/docs/reviews/sprint2/05-approval-record-s2-f14.md
