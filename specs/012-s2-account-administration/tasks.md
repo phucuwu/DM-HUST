@@ -186,7 +186,7 @@ A waiter that times out fails with SQL state `55P03`, or with `409 CONCURRENT_RE
   - no domain-to-contract dependency;
   - every `*Handler` is named `Manage*` or `Read*`;
   - no cycle.
-- [ ] T019 Run `./mvnw spotless:apply` and then `./mvnw verify` from `backend/` (needs Docker). Fix every failure, including any new SpotBugs findings, without exclusions. Then check the architect's condition for G6 NOT APPLICABLE (`backend/docs/reviews/sprint2/08-approval-record-s2-f12.md` AR-3; `04-design-gate.md`). From the repository root, both commands must print nothing:
+- [x] T019 Run `./mvnw spotless:apply` and then `./mvnw verify` from `backend/` (needs Docker). Fix every failure, including any new SpotBugs findings, without exclusions. Then check the architect's condition for G6 NOT APPLICABLE (`backend/docs/reviews/sprint2/08-approval-record-s2-f12.md` AR-3; `04-design-gate.md`). From the repository root, both commands must print nothing:
 
   ```
   git diff --name-only origin/main...HEAD -- backend/src/main/resources/db/changelog
@@ -200,7 +200,9 @@ A waiter that times out fails with SQL state `55P03`, or with `409 CONCURRENT_RE
   3. run `python3 tools/traceability/traceability/trace.py validate --source-prefix backend/docs/ --strict` and `matrix --source-prefix backend/docs/ --out docs/traceability --check` from the repository root.
 
   If either condition is not met, do not edit `trace.py`. Leave the registry unchanged, and state in the PR that traceability for these ACs is NOT TESTED until it is. An agent never runs `trace.py lock`.
-- [ ] T021 Update `specs/012-s2-account-administration/contracts/student-eligibility.md` section 9: add a row "r1 implemented" with the commit. Mark AC-S2-F12-009-02 and 009-03 `implemented` in `specs/012-s2-account-administration/spec.md` only after a real CI run records T009 to T013 as passed (constitution §IX); until then they stay `ready`.
+
+  **Status 2026-12-06:** not done. Neither condition is met yet: `chore/trace-s2-ids` is not merged, and the source lock (07 K-1) is not recorded. The registry is unchanged; `trace.py validate --strict` passes on this branch, and the S2 tags are ignored by `evidence` until the registry lists them.
+- [x] T021 Update `specs/012-s2-account-administration/contracts/student-eligibility.md` section 9: add a row "r1 implemented" with the commit. Mark AC-S2-F12-009-02 and 009-03 `implemented` in `specs/012-s2-account-administration/spec.md` only after a real CI run records T009 to T013 as passed (constitution §IX); until then they stay `ready`.
 - [ ] T022 In the PR description, tell B and D that C-01 r1 is merged:
   - the bean is `ReadStudentEligibilityHandler`;
   - the lock order is `user_account`, then `student`, before any later tier;
@@ -208,6 +210,8 @@ A waiter that times out fails with SQL state `55P03`, or with `409 CONCURRENT_RE
   - a transaction that needs several students calls `readAllLocked` once with all the ids, never `readLocked` in a loop (contract r1.1, section 3.5). This notice is the B, D and lead column of the r1.1 row in contract section 9.
 
   Point them to `specs/012-s2-account-administration/contracts/student-eligibility.md` section 4.
+
+  **Status 2026-12-06:** the PR text is drafted; this task is done when the user opens the PR.
 
 ---
 

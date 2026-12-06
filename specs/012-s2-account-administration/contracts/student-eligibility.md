@@ -215,6 +215,7 @@ None. The contract reads existing columns: `user_account.classification`, `user_
 | --- | --- | --- | --- | --- | --- | --- |
 | r1 | 2026-12-06 | First proposal, with the clarifications of section 3.5 | proposed by A | agreed, with clarifications (07 X-1, Developer B) | agreed (07 X-1, Developer D) | approved (07 L-1) |
 | r1.1 | 2026-12-06 | Adds `readAllLocked` and `AccountStatusQuery.lockAllForShare`, and corrects the third clarification of section 3.5 to D's verbatim answer (found by `/speckit-analyze`, [analysis-report.md](../analysis-report.md) C1). Additive under section 7: no existing method, field or lock semantics changes. Section 6 also corrects an implementation note: the share-lock reads use the read port | proposed by A | notice in the S1 PR (T022) | notice in the S1 PR (T022) | notice in the S1 PR (T022) |
+| r1.1 implemented | 2026-12-06 | Implemented on branch `feat/s2-f12-eligibility`, commits `e3ac2ac` (identity: `AccountStatusQuery`, `ReadAccountStatusHandler`) and `06e1ec8` (student: `StudentEligibility`, `ReadStudentEligibilityHandler`). AC-S2-F12-009-02 and 009-03 stay `ready` until a real CI run records their tests as passed (constitution §IX) | implemented by A | — | — | — |
 
 Only a recorded human decision fills a column. The agreements are recorded verbatim in `backend/docs/reviews/sprint2/07-approval-record-s2-f12.md`.
 

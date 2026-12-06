@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.RowMapper;
-import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcOperations;
 import org.springframework.stereotype.Repository;
 import vn.edu.hust.dmhust.modules.identity.application.port.read.AccountReadRepository;
 import vn.edu.hust.dmhust.modules.identity.application.port.read.AccountStatusRow;
@@ -31,12 +31,12 @@ public class AccountReadRepositoryAdapter implements AccountReadRepository {
 
   private final UserAccountJpaRepository accounts;
   private final AccountRoleJpaRepository roles;
-  private final NamedParameterJdbcTemplate jdbc;
+  private final NamedParameterJdbcOperations jdbc;
 
   public AccountReadRepositoryAdapter(
       UserAccountJpaRepository accounts,
       AccountRoleJpaRepository roles,
-      NamedParameterJdbcTemplate jdbc) {
+      NamedParameterJdbcOperations jdbc) {
     this.accounts = accounts;
     this.roles = roles;
     this.jdbc = jdbc;
