@@ -29,13 +29,13 @@ Paths are repository-relative. Production code lives under `backend/src/main/jav
   If any is missing, stop here and report it; do not start T004. Record the outcome in the revision table of `specs/012-s2-account-administration/contracts/student-eligibility.md` section 9.
 
   **Done 2026-12-06:** all three are recorded in `backend/docs/reviews/sprint2/07-approval-record-s2-f12.md` (X-1, L-1, O-1) and in the contract's revision table. The architect left G2 PENDING REVIEW/BLOCKED (07 AR-1 (1)), and G6 does not apply to S1 if its diff adds no schema (07 AR-1 (2)). Code starts only once the architect's G2 verdict allows it. **Update:** G2 OPEN and G6 not applicable for S1 (`backend/docs/reviews/sprint2/08-approval-record-s2-f12.md`, AR-2 and AR-3). The PR must show no `db/changelog/**` file, and `ddl-auto: validate` must pass.
-- [ ] T002 Create branch `feat/s2-f12-eligibility`, from `main` once `docs/s2-f12-spec` is merged, otherwise from `docs/s2-f12-spec`. Check with `git branch --show-current` before every commit. Merge order before the S1 PR opens:
+- [x] T002 Create branch `feat/s2-f12-eligibility`, from `main` once `docs/s2-f12-spec` is merged, otherwise from `docs/s2-f12-spec`. Check with `git branch --show-current` before every commit. Merge order before the S1 PR opens:
   1. `chore/trace-s2-ids`: the checker accepts Sprint 2 IDs (OPEN-10). Without it, T020 cannot update the registry in the same PR as the code (AGENTS.md rule 6);
   2. `docs/s2-f12-spec`: spec, plan, tasks and the gate register;
   3. `chore/s2-lead-deliveries`: the `lock_timeout` policy that T009, T012 and T013 must respect.
 
   If `chore/s2-lead-deliveries` is not merged yet, the tests still follow the 5-second rule of Phase 3, so they pass either way.
-- [ ] T003 [P] Make the latched two-thread helper available to the student tests. Prefer moving `test/…/modules/housing/support/Race.java` to `test/…/support/Race.java` (shared support; the lead agreed, 07 L-4), and update its housing imports. Keep its API `Race.run(Runnable a, Runnable b)`.
+- [x] T003 [P] Make the latched two-thread helper available to the student tests. Prefer moving `test/…/modules/housing/support/Race.java` to `test/…/support/Race.java` (shared support; the lead agreed, 07 L-4), and update its housing imports. Keep its API `Race.run(Runnable a, Runnable b)`.
 
 ---
 
@@ -45,7 +45,7 @@ Paths are repository-relative. Production code lives under `backend/src/main/jav
 
 **⚠️ No US9 implementation task may start before this phase is complete.**
 
-- [ ] T004 [P] Create `main/…/modules/identity/contract/AccountStatusQuery.java`, the interface of contract section 6:
+- [x] T004 [P] Create `main/…/modules/identity/contract/AccountStatusQuery.java`, the interface of contract section 6:
   - nested `record AccountStatus(UUID accountId, Classification classification, boolean active)`, using `identity.contract.Classification`;
   - `Optional<AccountStatus> find(UUID accountId)`;
   - `Map<UUID, AccountStatus> findAll(Collection<UUID> accountIds)`;
@@ -53,14 +53,14 @@ Paths are repository-relative. Production code lives under `backend/src/main/jav
   - `Map<UUID, AccountStatus> lockAllForShare(Collection<UUID> accountIds)` (contract r1.1).
 
   Javadoc: never exposes credentials or roles; `lockForShare` takes `user_account FOR SHARE` in the caller's transaction (MANDATORY); `lockAllForShare` takes it for every existing id "in one statement in ascending id order", unknown ids absent, "at most 1000 ids".
-- [ ] T005 [P] Create `main/…/modules/identity/application/port/read/AccountStatusRow.java`, a record `(UUID id, Classification classification, boolean active)` using `identity.domain.Classification`. Row records of a read port live beside it (`backend/docs/architecture.md`: "Put read-only contracts in `application/port/read` … alongside the `*Row` records they return").
-- [ ] T006 Add two methods to the read port `main/…/modules/identity/application/port/read/AccountReadRepository.java`. **Not the write repository:** `ResourceNamingRulesTest` forbids a `Read*Handler` to depend on a write repository (`backend/docs/architecture.md`: "Read handlers cannot depend on write repositories"), and a share lock changes no state.
+- [x] T005 [P] Create `main/…/modules/identity/application/port/read/AccountStatusRow.java`, a record `(UUID id, Classification classification, boolean active)` using `identity.domain.Classification`. Row records of a read port live beside it (`backend/docs/architecture.md`: "Put read-only contracts in `application/port/read` … alongside the `*Row` records they return").
+- [x] T006 Add two methods to the read port `main/…/modules/identity/application/port/read/AccountReadRepository.java`. **Not the write repository:** `ResourceNamingRulesTest` forbids a `Read*Handler` to depend on a write repository (`backend/docs/architecture.md`: "Read handlers cannot depend on write repositories"), and a share lock changes no state.
   - `Optional<AccountStatusRow> statusForShare(UUID accountId)`. Javadoc: "Reads the account's classification and status and holds a share lock on the row until the end of the caller's transaction."
   - `List<AccountStatusRow> statusesForShare(Collection<UUID> accountIds)`. Javadoc: "The same for several accounts, locked in one statement in ascending id order; unknown ids are absent."
-- [ ] T007 Implement both in `main/…/modules/identity/infrastructure/persistence/adapter/AccountReadRepositoryAdapter.java` with a `NamedParameterJdbcTemplate`, in the style of `AccountWriteRepositoryAdapter.lockForSignIn`. Map `classification` to `identity.domain.Classification`.
+- [x] T007 Implement both in `main/…/modules/identity/infrastructure/persistence/adapter/AccountReadRepositoryAdapter.java` with a `NamedParameterJdbcTemplate`, in the style of `AccountWriteRepositoryAdapter.lockForSignIn`. Map `classification` to `identity.domain.Classification`.
   - `statusForShare`: `SELECT id, classification, is_active FROM user_account WHERE id = :id FOR SHARE`; empty for no row.
   - `statusesForShare`: `SELECT id, classification, is_active FROM user_account WHERE id IN (:ids) ORDER BY id FOR SHARE`. PostgreSQL sorts before it locks, so the rows are locked in `uuid` order. Never sort the ids in Java and lock them one by one: `UUID.compareTo` orders differently. An empty input returns an empty list without a query.
-- [ ] T008 Create `main/…/modules/identity/application/account/ReadAccountStatusHandler.java`, annotated `@Service` and implementing `AccountStatusQuery`:
+- [x] T008 Create `main/…/modules/identity/application/account/ReadAccountStatusHandler.java`, annotated `@Service` and implementing `AccountStatusQuery`:
   - `find` and `findAll` are `@Transactional(readOnly = true)` and use the existing `AccountReadRepository.findById` and `findAllById`;
   - `lockForShare` is `@Transactional(propagation = Propagation.MANDATORY)` and calls `accounts.statusForShare`;
   - `lockAllForShare` is `@Transactional(propagation = Propagation.MANDATORY)`. It rejects a `null` collection or element (`NullPointerException`), throws `IllegalArgumentException` above 1000 distinct ids before any query, and calls `accounts.statusesForShare` with the distinct ids;
@@ -68,7 +68,7 @@ Paths are repository-relative. Production code lives under `backend/src/main/jav
   - `findAll` and `lockAllForShare` return only existing ids.
 
   Add `// TRACE: US-S2-F12-009 AC-S2-F12-009-03` on `lockForShare` and `lockAllForShare`.
-- [ ] T009 Write `test/…/modules/identity/application/AccountStatusQueryIT.java`, extending `support/PostgresIT` and using `support/IdentityFixtures`. Each method is tagged `@Tag("AC-S2-F12-009-03")`. It must prove:
+- [x] T009 Write `test/…/modules/identity/application/AccountStatusQueryIT.java`, extending `support/PostgresIT` and using `support/IdentityFixtures`. Each method is tagged `@Tag("AC-S2-F12-009-03")`. It must prove:
   - (a) `find` of an unknown id is empty; `find` of a student and of a staff account give the right classification and status;
   - (b) `lockForShare` outside a transaction throws `IllegalTransactionStateException`;
   - (c) inside a `TransactionTemplate`, `lockForShare(X)` held open makes a concurrent `AccountLifecycle.deactivate(admin, X)` wait until the first transaction commits. Use `Race.run` and a latch, and assert the deactivation's finish time is after the commit;
@@ -97,7 +97,7 @@ Paths are repository-relative. Production code lives under `backend/src/main/jav
 
 A waiter that times out fails with SQL state `55P03`, or with `409 CONCURRENT_RETRY` over HTTP. The test treats that as a failure, never as a serial order. Do not raise `lock_timeout` to make a test pass.
 
-- [ ] T010 [P] [US9] Write the unit test `test/…/modules/student/application/eligibility/ReadStudentEligibilityHandlerTest.java` for the facts mapping, using test doubles of `AccountStatusQuery` and the student repositories. Each method is tagged `@Tag("AC-S2-F12-009-02")`. Cases:
+- [x] T010 [P] [US9] Write the unit test `test/…/modules/student/application/eligibility/ReadStudentEligibilityHandlerTest.java` for the facts mapping, using test doubles of `AccountStatusQuery` and the student repositories. Each method is tagged `@Tag("AC-S2-F12-009-02")`. Cases:
   - unknown account → `Facts(NOT_A_STUDENT, false, false, empty)`;
   - Staff account → the same;
   - Student, no profile → `STUDENT`, active as given, `profileApproved` false, enrollment empty;
@@ -105,12 +105,12 @@ A waiter that times out fails with SQL state `55P03`, or with `409 CONCURRENT_RE
   - APPROVED with `enrollmentStatus` `"STUDYING"` → `eligibleForAccommodation()` true;
   - `"ON_LEAVE"`, `"GRADUATED"`, `"WITHDRAWN"` and `null` → false, with `enrollment` mapped or empty;
   - Inactive account with an approved STUDYING profile → `accountActive` false and `eligibleForAccommodation()` false.
-- [ ] T011 [P] [US9] Write `test/…/modules/student/application/eligibility/StudentEligibilityFactsIT.java`, extending `PostgresIT`, using `support/IdentityFixtures`, and `modules/student/StudentFixtures` (`unsubmitted`, `pending`, `approved(prefix, profile)` with `enrollmentStatus` set in the profile map, `rejected`). Each method is tagged `@Tag("AC-S2-F12-009-02")`. It covers quickstart S1 scenarios 1 to 6:
+- [x] T011 [P] [US9] Write `test/…/modules/student/application/eligibility/StudentEligibilityFactsIT.java`, extending `PostgresIT`, using `support/IdentityFixtures`, and `modules/student/StudentFixtures` (`unsubmitted`, `pending`, `approved(prefix, profile)` with `enrollmentStatus` set in the profile map, `rejected`). Each method is tagged `@Tag("AC-S2-F12-009-02")`. It covers quickstart S1 scenarios 1 to 6:
   - every state combination through the real bean;
   - `readAll` with five ids, one unknown and one duplicate, gives exactly four entries;
   - `readAll` with 1001 distinct ids throws `IllegalArgumentException`;
   - the returned `Facts` has exactly the five record components of the contract, checked by reflection on `StudentEligibility.Facts`.
-- [ ] T012 [P] [US9] Write `test/…/modules/student/application/eligibility/StudentEligibilityLockIT.java`, extending `PostgresIT`. Each method is tagged `@Tag("AC-S2-F12-009-03")`. It covers quickstart S1 scenarios 7 to 10, 13 and 14:
+- [x] T012 [P] [US9] Write `test/…/modules/student/application/eligibility/StudentEligibilityLockIT.java`, extending `PostgresIT`. Each method is tagged `@Tag("AC-S2-F12-009-03")`. It covers quickstart S1 scenarios 7 to 10, 13 and 14:
   - (7) `readLocked` without a transaction throws `IllegalTransactionStateException`;
   - (8) T1 runs `readLocked(X)` inside a `TransactionTemplate` and holds it until a latch opens, while `AccountLifecycle.deactivate(admin, X)` runs concurrently. The deactivation completes only after T1 commits, and X's sessions are then revoked;
   - (9) the deactivation holds first. `AccountLifecycle.deactivate` runs in its own transaction and cannot be held, so T2 runs the same row-lock steps as `ManageAccountHandler.deactivateOnce` in a `TransactionTemplate`: `AccountWriteRepository.lockAdministratorRole()`, `lockActive(X)`, then `deactivate(admin, X, now)`. T2 holds until a latch opens. `readLocked(X)` waits, and after T2 commits it returns `accountActive == false`. No production test hook;
@@ -122,7 +122,7 @@ A waiter that times out fails with SQL state `55P03`, or with `409 CONCURRENT_RE
     4. For each of P and Q, a separate transaction runs `SELECT 1 FROM user_account WHERE id = :id FOR UPDATE NOWAIT`, and each must fail with SQL state `55P03`. This proves T1 holds both account rows while it waits on the student tier. A per-id loop, in any order, holds only one account row at that point, so one of the two would succeed.
     5. Release T2. T1 then returns two entries, both eligible;
   - (14) `readAllLocked` outside a transaction throws `IllegalTransactionStateException`. Inside one, five ids with one unknown and one duplicate give exactly four entries, and 1001 distinct ids throw `IllegalArgumentException`.
-- [ ] T013 [P] [US9] Write `test/…/modules/student/application/eligibility/StudentEligibilityEnrollmentRaceIT.java`, extending `PostgresIT` and tagged `@Tag("AC-S2-F12-009-03")`. It covers quickstart S1 scenario 11. An administrator correction changes enrollment from STUDYING to ON_LEAVE through `PATCH /api/students/{accountId}` (`StudentFixtures.call`, administrator session), racing `readLocked(X)` held in T1:
+- [x] T013 [P] [US9] Write `test/…/modules/student/application/eligibility/StudentEligibilityEnrollmentRaceIT.java`, extending `PostgresIT` and tagged `@Tag("AC-S2-F12-009-03")`. It covers quickstart S1 scenario 11. An administrator correction changes enrollment from STUDYING to ON_LEAVE through `PATCH /api/students/{accountId}` (`StudentFixtures.call`, administrator session), racing `readLocked(X)` held in T1:
   - when T1 locks first, the correction waits, and T1 read STUDYING;
   - when the correction locks first, T1 waits and reads ON_LEAVE.
 
@@ -130,18 +130,18 @@ A waiter that times out fails with SQL state `55P03`, or with `409 CONCURRENT_RE
 
 ### Implementation for User Story 9
 
-- [ ] T014 [P] [US9] Create `main/…/modules/student/contract/StudentEligibility.java` exactly as contract section 3:
+- [x] T014 [P] [US9] Create `main/…/modules/student/contract/StudentEligibility.java` exactly as contract section 3:
   - methods `Facts read(UUID)`, `Map<UUID, Facts> readAll(Collection<UUID>)`, `Facts readLocked(UUID)` and `Map<UUID, Facts> readAllLocked(Collection<UUID>)` (contract r1.1);
   - `record Facts(UUID accountId, Subject subject, boolean accountActive, boolean profileApproved, Optional<Enrollment> enrollment)`, with method `eligibleForAccommodation()` returning `subject == Subject.STUDENT && accountActive && profileApproved && enrollment.filter(e -> e == Enrollment.STUDYING).isPresent()`;
   - `enum Subject { STUDENT, NOT_A_STUDENT }`;
   - `enum Enrollment { STUDYING, ON_LEAVE, GRADUATED, WITHDRAWN }`.
 
   Copy the javadoc of contract sections 3.1 to 3.4, including "Call it before taking any lock of a later tier", "Call it once, with every id the transaction needs", the MANDATORY propagation, and "`readAll` accepts at most 1000 ids".
-- [ ] T015 [US9] Add three reads to the read port `main/…/modules/student/application/port/read/StudentProfileReadRepository.java`, implemented in `main/…/modules/student/infrastructure/persistence/adapter/StudentProfileReadRepositoryAdapter.java` with `StudentRowMappers.PROFILE_ROW`. The share-lock reads are on the read port, not the write repository, for the reason given in T006. An empty input returns an empty list without a query.
+- [x] T015 [US9] Add three reads to the read port `main/…/modules/student/application/port/read/StudentProfileReadRepository.java`, implemented in `main/…/modules/student/infrastructure/persistence/adapter/StudentProfileReadRepositoryAdapter.java` with `StudentRowMappers.PROFILE_ROW`. The share-lock reads are on the read port, not the write repository, for the reason given in T006. An empty input returns an empty list without a query.
   - `List<ProfileRow> findAll(Collection<UUID> accountIds)`: `SELECT ` + `StudentRowMappers.PROFILE_COLUMNS` + ` FROM student WHERE account_id IN (:ids)`.
   - `Optional<ProfileRow> findForShare(UUID accountId)`: `SELECT ` + `StudentRowMappers.PROFILE_COLUMNS` + ` FROM student WHERE account_id = :id FOR SHARE`, the same statement as the existing `StudentProfileWriteRepository.lockShared`. Javadoc: "Reads the profile and holds a share lock on it until the end of the caller's transaction."
   - `List<ProfileRow> findAllForShare(Collection<UUID> accountIds)`: `SELECT ` + `StudentRowMappers.PROFILE_COLUMNS` + ` FROM student WHERE account_id IN (:ids) ORDER BY account_id FOR SHARE`. Javadoc: "Reads the profiles and holds share locks on them, taken in ascending account id order, until the end of the caller's transaction."
-- [ ] T016 [US9] Create `main/…/modules/student/application/eligibility/ReadStudentEligibilityHandler.java`, annotated `@Service` and implementing `StudentEligibility`. It depends on `AccountStatusQuery` and `StudentProfileReadRepository` only: a `Read*Handler` never depends on a write repository (`ResourceNamingRulesTest`).
+- [x] T016 [US9] Create `main/…/modules/student/application/eligibility/ReadStudentEligibilityHandler.java`, annotated `@Service` and implementing `StudentEligibility`. It depends on `AccountStatusQuery` and `StudentProfileReadRepository` only: a `Read*Handler` never depends on a write repository (`ResourceNamingRulesTest`).
   - **`read`** is `@Transactional(readOnly = true)`: `AccountStatusQuery.find`, then `StudentProfileReadRepository.find`.
   - **`readAll`** is `@Transactional(readOnly = true)`:
     - throw `IllegalArgumentException` above 1000 distinct ids;
@@ -166,7 +166,7 @@ A waiter that times out fails with SQL state `55P03`, or with `409 CONCURRENT_RE
     - `enrollment = Optional.ofNullable(profile.fields().enrollmentStatus()).map(Enrollment::valueOf)`, empty when there is no profile.
   - **Null id:** `Objects.requireNonNull`.
   - **Markers:** `// TRACE: US-S2-F12-009 AC-S2-F12-009-02` on `read` and `readAll`; `// TRACE: US-S2-F12-009 AC-S2-F12-009-03` on `readLocked` and `readAllLocked`.
-- [ ] T017 [US9] Run T010 to T013, and the Phase 2 tests, until they pass:
+- [x] T017 [US9] Run T010 to T013, and the Phase 2 tests, until they pass:
 
   ```
   ./mvnw test -Dtest=ReadStudentEligibilityHandlerTest
@@ -181,12 +181,12 @@ A waiter that times out fails with SQL state `55P03`, or with `409 CONCURRENT_RE
 
 ## Phase 4: Polish and cross-cutting
 
-- [ ] T018 [P] Run the architecture rules: `./mvnw test -Dtest=ArchitectureRulesTest,StudentModuleBoundaryTest,IdentityStudentBoundaryTest,ResourceNamingRulesTest,ModuleLayersTest`. They prove:
+- [x] T018 [P] Run the architecture rules: `./mvnw test -Dtest=ArchitectureRulesTest,StudentModuleBoundaryTest,IdentityStudentBoundaryTest,ResourceNamingRulesTest,ModuleLayersTest`. They prove:
   - student depends only on student, `identity.contract` and platform;
   - no domain-to-contract dependency;
   - every `*Handler` is named `Manage*` or `Read*`;
   - no cycle.
-- [ ] T019 Run `./mvnw spotless:apply` and then `./mvnw verify` from `backend/` (needs Docker). Fix every failure, including any new SpotBugs findings, without exclusions. Then check the architect's condition for G6 NOT APPLICABLE (`backend/docs/reviews/sprint2/08-approval-record-s2-f12.md` AR-3; `04-design-gate.md`). From the repository root, both commands must print nothing:
+- [x] T019 Run `./mvnw spotless:apply` and then `./mvnw verify` from `backend/` (needs Docker). Fix every failure, including any new SpotBugs findings, without exclusions. Then check the architect's condition for G6 NOT APPLICABLE (`backend/docs/reviews/sprint2/08-approval-record-s2-f12.md` AR-3; `04-design-gate.md`). From the repository root, both commands must print nothing:
 
   ```
   git diff --name-only origin/main...HEAD -- backend/src/main/resources/db/changelog
@@ -200,7 +200,9 @@ A waiter that times out fails with SQL state `55P03`, or with `409 CONCURRENT_RE
   3. run `python3 tools/traceability/traceability/trace.py validate --source-prefix backend/docs/ --strict` and `matrix --source-prefix backend/docs/ --out docs/traceability --check` from the repository root.
 
   If either condition is not met, do not edit `trace.py`. Leave the registry unchanged, and state in the PR that traceability for these ACs is NOT TESTED until it is. An agent never runs `trace.py lock`.
-- [ ] T021 Update `specs/012-s2-account-administration/contracts/student-eligibility.md` section 9: add a row "r1 implemented" with the commit. Mark AC-S2-F12-009-02 and 009-03 `implemented` in `specs/012-s2-account-administration/spec.md` only after a real CI run records T009 to T013 as passed (constitution §IX); until then they stay `ready`.
+
+  **Status 2026-12-06:** not done. Neither condition is met yet: `chore/trace-s2-ids` is not merged, and the source lock (07 K-1) is not recorded. The registry is unchanged; `trace.py validate --strict` passes on this branch, and the S2 tags are ignored by `evidence` until the registry lists them.
+- [x] T021 Update `specs/012-s2-account-administration/contracts/student-eligibility.md` section 9: add a row "r1 implemented" with the commit. Mark AC-S2-F12-009-02 and 009-03 `implemented` in `specs/012-s2-account-administration/spec.md` only after a real CI run records T009 to T013 as passed (constitution §IX); until then they stay `ready`.
 - [ ] T022 In the PR description, tell B and D that C-01 r1 is merged:
   - the bean is `ReadStudentEligibilityHandler`;
   - the lock order is `user_account`, then `student`, before any later tier;
@@ -208,6 +210,8 @@ A waiter that times out fails with SQL state `55P03`, or with `409 CONCURRENT_RE
   - a transaction that needs several students calls `readAllLocked` once with all the ids, never `readLocked` in a loop (contract r1.1, section 3.5). This notice is the B, D and lead column of the r1.1 row in contract section 9.
 
   Point them to `specs/012-s2-account-administration/contracts/student-eligibility.md` section 4.
+
+  **Status 2026-12-06:** the PR text is drafted; this task is done when the user opens the PR.
 
 ---
 
