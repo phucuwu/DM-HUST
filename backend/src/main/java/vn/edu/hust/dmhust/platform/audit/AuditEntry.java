@@ -19,7 +19,8 @@ public record AuditEntry(
     String targetType,
     String targetId,
     Map<String, Object> oldValues,
-    Map<String, Object> newValues) {
+    Map<String, Object> newValues,
+    AuditContext context) {
 
   public AuditEntry {
     Objects.requireNonNull(actorType, "actorType");
@@ -32,6 +33,34 @@ public record AuditEntry(
     targetId = required(targetId, "targetId", 100);
     oldValues = copy(oldValues);
     newValues = copy(newValues);
+    context = context == null ? AuditContext.NONE : context;
+  }
+
+  /** An entry without business context, as written before S2-F17. */
+  public AuditEntry(
+      ActorType actorType,
+      UUID actorAccountId,
+      String eventType,
+      String targetType,
+      String targetId,
+      Map<String, Object> oldValues,
+      Map<String, Object> newValues) {
+    this(
+        actorType,
+        actorAccountId,
+        eventType,
+        targetType,
+        targetId,
+        oldValues,
+        newValues,
+        AuditContext.NONE);
+  }
+
+  /** The same entry with its business context (S2-F17, record 11 X-5). */
+  // TRACE: US-S2-F17-008 AC-S2-F17-008-02
+  public AuditEntry withContext(AuditContext context) {
+    return new AuditEntry(
+        actorType, actorAccountId, eventType, targetType, targetId, oldValues, newValues, context);
   }
 
   /** An action by a signed-in user. */

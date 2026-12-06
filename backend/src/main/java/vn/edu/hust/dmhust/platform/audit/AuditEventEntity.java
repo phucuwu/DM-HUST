@@ -59,6 +59,18 @@ public class AuditEventEntity {
   @Column(name = "new_values", columnDefinition = "jsonb")
   private Map<String, Object> newValues;
 
+  @Column(name = "domain", length = 20)
+  private String domain;
+
+  @Column(name = "actor_role", length = 40)
+  private String actorRole;
+
+  @Column(name = "effective_at")
+  private Instant effectiveAt;
+
+  @Column(name = "corrects_event_id")
+  private UUID correctsEventId;
+
   protected AuditEventEntity() {}
 
   private AuditEventEntity(
@@ -74,6 +86,10 @@ public class AuditEventEntity {
     this.reason = reason;
     this.oldValues = entry.oldValues();
     this.newValues = entry.newValues();
+    this.domain = entry.context().domain();
+    this.actorRole = entry.context().actorRole();
+    this.effectiveAt = entry.context().effectiveAt();
+    this.correctsEventId = entry.context().correctsEventId();
   }
 
   // TRACE: US-S1-F01-005 AC-S1-F01-005-01
@@ -132,5 +148,21 @@ public class AuditEventEntity {
 
   public Map<String, Object> getNewValues() {
     return newValues;
+  }
+
+  public String getDomain() {
+    return domain;
+  }
+
+  public String getActorRole() {
+    return actorRole;
+  }
+
+  public Instant getEffectiveAt() {
+    return effectiveAt;
+  }
+
+  public UUID getCorrectsEventId() {
+    return correctsEventId;
   }
 }
