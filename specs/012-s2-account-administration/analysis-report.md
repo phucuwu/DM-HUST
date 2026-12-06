@@ -51,3 +51,16 @@ No task is unmapped. There are 22 tasks, and T001 is done.
 ## 5 Found during implementation
 
 - **A1 (HIGH, inconsistency with an enforced rule).** T006 to T008 and T015 to T016 had `ReadAccountStatusHandler` and `ReadStudentEligibilityHandler` call share-lock methods on the write repositories. `ResourceNamingRulesTest` fails a `Read*Handler` that depends on a write repository (`backend/docs/architecture.md`: "Read handlers cannot depend on write repositories"), and this analysis did not check that rule. **Fixed** before any code: the share-lock reads moved to the read ports (`AccountReadRepository.statusForShare` and `statusesForShare`, with a new `AccountStatusRow`; `StudentProfileReadRepository.findForShare` and `findAllForShare`). A share lock changes no state. The contract interface and the handler names are unchanged; contract section 6, research, plan and tasks follow.
+
+## 6 Slice S2 (run 2026-12-06, before the S2 code)
+
+**Inputs:** spec revision 5 (AC-S2-F12-009-04), plan section 8, `tasks.md` phase 5 (T023 to T029), `contracts/dependency-contracts.md` (C-04, C-10), records 06 A-5 and 07 X-4.
+
+| ID | Category | Severity | Finding | Resolution |
+| --- | --- | --- | --- | --- |
+| S2-1 | Underspecification | MEDIUM | The agreed C-04 text says "each known student account" but not which profile states count. A REJECTED profile may hold a Student ID that another student owns, because the S1 uniqueness constraint covers only PENDING and APPROVED | `tasks.md` phase 5 fixes the rule: known only for a Student with a PENDING or APPROVED profile. It is a producer-side reading of X-4, so T029 tells C and D in the PR |
+| S2-2 | Coverage | LOW | C-10 is a javadoc change without an AC | T027; no test needed, the signature does not change |
+
+**Coverage:** AC-S2-F12-009-04 → T023 to T026, T028. C-10 → T027. Contract record → T029.
+
+**Constitution:** no schema change (G6 not applicable, checked by T028); `student.contract` stays independent of application and infrastructure; the handler is a `Read*Handler` with read ports only. No CRITICAL or HIGH finding.

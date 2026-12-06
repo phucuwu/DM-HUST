@@ -215,6 +215,31 @@ A waiter that times out fails with SQL state `55P03`, or with `409 CONCURRENT_RE
 
 ---
 
+## Phase 5: Slice S2, student labels (C-04) and the current-room javadoc (C-10)
+
+**Goal:** publish `student.contract.StudentLabels` (AC-S2-F12-009-04) for D's staff views and C's billing subjects, and correct the `CurrentRoomProvider` javadoc to RES §1.4 ([DEC12] A-5).
+
+**Entry criteria:** C and D agreed C-04 for labels only (`07-approval-record-s2-f12.md` X-4). No schema change: the labels read `student.student_id` and `student.full_name` ([data-model.md](data-model.md) section 0), so G6 does not apply, as for S1. G5: this phase and the S2 section of [analysis-report.md](analysis-report.md).
+
+**Branch:** `feat/s2-f12-labels`, from `feat/s2-f12-eligibility` (it reuses `AccountStatusQuery.findAll` and `StudentProfileReadRepository.findAll`).
+
+**Known label.** A label is known only for a Student account whose profile is PENDING or APPROVED. Only those two states keep the Student ID unique (S1 constraint on `student.student_id`); a REJECTED profile may carry an ID that belongs to someone else. Every other id, including a Student without a profile, a REJECTED profile, a Staff account and an unknown id, is labelled unknown. Account status does not matter: C bills former residents.
+
+- [x] T023 [P] [US9] Create `main/…/modules/student/contract/StudentLabels.java`:
+  - `Map<UUID, Label> of(Collection<UUID> accountIds)`: one entry per distinct id, at most 1000 ids (`IllegalArgumentException` above, before any query), `NullPointerException` for a `null` collection or element;
+  - `sealed interface Label permits Label.Known, Label.Unknown`, with `UUID accountId()`;
+  - `record Known(UUID accountId, String studentId, String fullName)` and `record Unknown(UUID accountId)`.
+
+  Javadoc: labels only, never email, study, financial or evidence data (D's answer, X-4); the "known label" rule above.
+- [x] T024 [P] [US9] Write the unit test `test/…/modules/student/application/labels/ReadStudentLabelsHandlerTest.java`, tagged `@Tag("AC-S2-F12-009-04")`, with Mockito doubles of `AccountStatusQuery` and `StudentProfileReadRepository`: PENDING and APPROVED give `Known`; REJECTED, no profile, Staff and unknown give `Unknown`; duplicates give one entry; 1001 ids throw; profiles are read only for Student accounts.
+- [x] T025 [P] [US9] Write `test/…/modules/student/application/labels/StudentLabelsIT.java`, extending `StudentApiIT`, tagged `@Tag("AC-S2-F12-009-04")`: the same cases through the real bean and schema, an Inactive student still labelled, and `Known` and `Unknown` having exactly the record components above (reflection).
+- [x] T026 [US9] Create `main/…/modules/student/application/labels/ReadStudentLabelsHandler.java`, `@Service`, implementing `StudentLabels`. `@Transactional(readOnly = true)`: it joins the caller's transaction or opens a read-only one. It calls `AccountStatusQuery.findAll` for the distinct ids, then `StudentProfileReadRepository.findAll` for the Student accounts only. `// TRACE: US-S2-F12-009 AC-S2-F12-009-04` on `of`.
+- [x] T027 [P] Correct the javadoc of `main/…/modules/student/contract/CurrentRoomProvider.java` to RES §1.4 ([DEC12] A-5): an ALLOCATED assignment covering `today`, or a CHECKED_IN assignment not yet checked out or transferred, even after its expected end ("Expected end alone cannot establish departure"). No signature change.
+- [x] T028 Run `ReadStudentLabelsHandlerTest`, `StudentLabelsIT` and the architecture rules until they pass, then `./mvnw spotless:apply` and `./mvnw verify`. The G6 checks of T019 must print nothing.
+- [x] T029 Update [contracts/dependency-contracts.md](contracts/dependency-contracts.md): C-04 shape as built, AGREED (07 X-4), and C-10 javadoc done. In the PR, tell C and D the bean (`ReadStudentLabelsHandler`) and the known-label rule.
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies
@@ -274,7 +299,7 @@ A single developer can finish S1. If two work on it, one takes Phase 2 and T014 
 
 ## Notes
 
-- 22 tasks. Each task names its file. Constraints are quoted from the contract: the 1000-id cap, MANDATORY propagation, the lock order and the field mapping.
+- 29 tasks (T001 to T022 for slice S1, T023 to T029 for slice S2). Each task names its file. Constraints are quoted from the contract: the 1000-id cap, MANDATORY propagation, the lock order and the field mapping.
 - No schema change, no HTTP change and no new dependency in S1.
 - Test data is synthetic: the fixtures above. Never use real student data.
 - Commit after each phase on `feat/s2-f12-eligibility`. Stage named paths only.
