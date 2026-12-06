@@ -1,5 +1,10 @@
 <!--
 Sync Impact Report
+- 2.3.0 (MINOR, draft), 2026-12-06: §V replaces the short lock order with the Sprint 2 global order,
+  adding the `student` and `staff_building_assignment` tiers. Basis: lock-order decisions L-2
+  (`backend/docs/reviews/sprint2/01-approval-record-s2-f05.md`), L-17 and DR-39
+  (`05-approval-record-s2-f14.md`), and L-7 (`06-approval-record-s2-f12.md`). Drafted by an AI agent
+  at the S2-F12 owner's request; pending the repository owner's approval.
 - 2.1.1 (PATCH), 2026-11-26: owner ratified Principle IV wording at 756fbcb to reflect the existing owner decisions on backend architecture.
 - Version: 2.0.1 -> 2.1.0 (MINOR: new Principle X, frontend scope added)
 - Added: Principle X "Frontend Client"; frontend rows in the gate table
@@ -250,9 +255,17 @@ record the decisions behind the current rules.
 - Allocated and CheckedIn assignments both reserve capacity for overlapping periods; only
   CheckedIn counts as physical occupancy. `[BA]` BR-RM-01, 40; Room v0.4 §"Assignment and
   occupancy definitions"
-- Every capacity-affecting write MUST take the agreed database row locks in the global order
-  `building` -> `room_type` -> `room` (and `role` -> `user_account` for accounts) under READ
-  COMMITTED, then re-check before writing. `[ENG]` (ERD v1 §11)
+- Every write MUST take the agreed database row locks in one global order under READ COMMITTED,
+  then re-check before writing: `role` -> `user_account` -> `student` ->
+  `staff_building_assignment` -> `finance_request` -> `intake` -> `application` -> `building` ->
+  `room_type` -> `room` -> the shared per-student advisory key -> accommodation rows (assignment,
+  cancellation request, stay, clearance) -> finance tiers -> publication fence ->
+  `assignment_outcome_sequence`. A transaction skips the tiers it does not need, takes the locks of
+  one tier in ascending key order, and never takes an earlier tier after a later one. A change to
+  staff building assignments locks the target's `user_account` row before its assignment rows.
+  `[ENG]` (ERD v1 §11 for `building` -> `room_type` -> `room`; Sprint 2 lock-order decisions L-2,
+  L-17, DR-39 and L-7 in `backend/docs/reviews/sprint2/01-approval-record-s2-f05.md`,
+  `05-approval-record-s2-f14.md` and `06-approval-record-s2-f12.md`)
 - Concurrency safety MUST be demonstrated by a real concurrent PostgreSQL test; it MUST NOT be
   claimed from a read-only view, a single-threaded test or a code review.
 - Timestamps are stored in UTC through an injected `Clock`; business dates use the configured
@@ -507,4 +520,4 @@ are filled by `01-diagram-audit.md` §5 and §11, and by `01-ba-decisions.md`.
   `docs/traceability/TRACEABILITY_CONTRACT.md` and, for the frontend, `frontend/README.md`.
   Where they conflict with this file, raise an amendment rather than choosing silently.
 
-**Version**: 2.2.0 draft, source reconciliation dated 2026-12-02, pending owner ratification. **Prior ratified version**: 2.1.1 (Principle IV ratified by the owner 2026-11-26); 2.1.0 (approved by the PO 2026-11-24: `backend/docs/reviews/sprint1/14-approval-record.md` FE-07; 2.0.1 approved 2026-11-21: `05-approval-record.md` items 1 and 2) | **Ratified**: 2026-11-21 | **Last ratified amendment**: 2026-11-26
+**Version**: 2.3.0 draft (Sprint 2 lock order, 2026-12-06) on top of 2.2.0 draft (source reconciliation dated 2026-12-02), both pending owner ratification. **Prior ratified version**: 2.1.1 (Principle IV ratified by the owner 2026-11-26); 2.1.0 (approved by the PO 2026-11-24: `backend/docs/reviews/sprint1/14-approval-record.md` FE-07; 2.0.1 approved 2026-11-21: `05-approval-record.md` items 1 and 2) | **Ratified**: 2026-11-21 | **Last ratified amendment**: 2026-11-26
