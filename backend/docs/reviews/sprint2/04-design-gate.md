@@ -17,6 +17,7 @@
 | **OPEN WITH CONDITIONS** | As OPEN, but the listed conditions must be met before the named schema or code step |
 | **BLOCKED** | No schema, migration or code for the named area |
 | **NOT APPLICABLE** | The gate has nothing to check for the named area |
+| **NOT RECORDED** | No human verdict yet. Schema or code that needs the gate may not start |
 
 ## 2 Gate per feature
 
@@ -25,10 +26,16 @@
 | **S2-F12** (2.03 + S2-PLAT-RL, owner A) | Slice S1: contract C-01 `StudentEligibility` and `AccountStatusQuery` | **OPEN** | **NOT APPLICABLE** | `08-approval-record-s2-f12.md` AR-2, AR-3, AR-4, AR-8 | The code PR shows no `db/changelog/**` file, and `ddl-auto: validate` passes |
 | S2-F12 | Slice S3: `rate_limit_event` | **OPEN** | **OPEN** | `08-approval-record-s2-f12.md` AR-5 (2), AR-6; lead's conditions in `07-approval-record-s2-f12.md` L-5 | `decide` and `record` atomic; HMAC keys; per-address thresholds and the public response contract confirmed in the S3 and S5 contract reviews |
 | S2-F12 | Slices S4 to S10 (credential expiry, account-action links, staff accounts and roles, building assignments in housing, evidence files, Google) | **OPEN** (design direction) | Pending, per table group | `08-approval-record-s2-f12.md` AR-5 (1), AR-7 (1), AR-7 (2) | G6 for each group before its first changeset |
+| S2-F13 (2.04, owner B) | — | **NOT RECORDED** | **NOT RECORDED** | — | Design review `specs/013-s2-applications/design-review.md` on `main`. B adds its row when the architect gives a verdict |
 | S2-F14 (2.05, owner D) | — | Recorded in `05-approval-record-s2-f14.md` AR-1 (branch `docs/s2-f05-spec`) | — | — | D copies its row here |
+| S2-F15 (owner C) | — | **NOT RECORDED** | **NOT RECORDED** | — | Analysis on branch `feat/s2-metering-billing` |
+| S2-F16 (owner C) | — | **NOT RECORDED** | **NOT RECORDED** | — | No spec yet |
+| S2-F17 (2.08, owner A) | — | **NOT RECORDED** | **NOT RECORDED** | — | No spec yet |
+| Platform (lead deliveries, `07-approval-record-s2-f12.md` L-2) | Changeset `platform/003-btree-gist-extension.xml`, branch `chore/s2-lead-deliveries` | — | **NOT RECORDED** | — | Requested by D (2.05). It needs the architect's G6 verdict before it merges or any changeset uses it |
 
 ## 3 Change log
 
 | Date | Change | Basis |
 | --- | --- | --- |
 | 2026-12-06 | File created; S2-F12 rows added | `07-approval-record-s2-f12.md` L-2; `08-approval-record-s2-f12.md` |
+| 2026-12-06 | Merged with the second copy that branch `chore/s2-lead-deliveries` had created: its rows for S2-F13, S2-F15 to S2-F17 and the platform `btree_gist` changeset added, all NOT RECORDED. That branch drops its copy, so this file is the only register | `specs/012-s2-account-administration/analysis-report.md` H1 |
