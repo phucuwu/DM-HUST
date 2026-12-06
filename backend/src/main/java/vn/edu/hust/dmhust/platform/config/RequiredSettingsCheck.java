@@ -45,6 +45,7 @@ public class RequiredSettingsCheck
     List<String> required = new ArrayList<>(REQUIRED);
     if (isWebOrJwtActive(beanFactory)) {
       required.add(JWT_SIGNING_KEY);
+      required.add(RATE_LIMIT_KEY);
     }
     List<String> missing =
         required.stream().filter(name -> !hasText(environment.getProperty(name))).toList();
@@ -69,4 +70,7 @@ public class RequiredSettingsCheck
   private static boolean hasText(String value) {
     return value != null && !value.isBlank();
   }
+
+  /** The rate-limit HMAC secret, required with the web application since S2-F12 slice S5. */
+  static final String RATE_LIMIT_KEY = "DMS_RATE_LIMIT_KEY";
 }

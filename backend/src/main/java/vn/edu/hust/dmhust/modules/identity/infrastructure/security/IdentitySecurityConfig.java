@@ -45,7 +45,16 @@ public class IdentitySecurityConfig {
           new PlatformSecurityContribution.PublicEndpoint(HttpMethod.GET, "/api/auth/csrf"),
           new PlatformSecurityContribution.PublicEndpoint(HttpMethod.POST, "/api/auth/register"),
           new PlatformSecurityContribution.PublicEndpoint(HttpMethod.POST, "/api/auth/login"),
-          new PlatformSecurityContribution.PublicEndpoint(HttpMethod.POST, "/api/auth/refresh"));
+          new PlatformSecurityContribution.PublicEndpoint(HttpMethod.POST, "/api/auth/refresh"),
+          // S2-F12 slice S5: public account recovery (N-4 to N-7)
+          new PlatformSecurityContribution.PublicEndpoint(
+              HttpMethod.POST, "/api/auth/temporary-password/replacement-requests"),
+          new PlatformSecurityContribution.PublicEndpoint(
+              HttpMethod.POST, "/api/auth/temporary-password/confirmations"),
+          new PlatformSecurityContribution.PublicEndpoint(
+              HttpMethod.POST, "/api/auth/password-reset-requests"),
+          new PlatformSecurityContribution.PublicEndpoint(
+              HttpMethod.POST, "/api/auth/password-resets"));
 
   @Bean
   // TRACE: US-S1-F02-003 AC-S1-F02-003-07 AC-S1-F02-003-08

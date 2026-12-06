@@ -40,6 +40,7 @@ import vn.edu.hust.dmhust.support.TestKeys;
     controllers = AuthController.class,
     properties = {
       "DMS_JWT_SIGNING_KEY=" + TestKeys.JWT_SIGNING_KEY,
+      "DMS_RATE_LIMIT_KEY=" + TestKeys.JWT_SIGNING_KEY,
       "dms.registration.rate-limit=2"
     })
 @Import({

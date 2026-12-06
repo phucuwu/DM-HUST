@@ -111,7 +111,7 @@ One policy for every module (Sprint 2 decision L-12, `docs/reviews/sprint2/02-ap
 `platform.ratelimit.RateLimiter` limits attempts per policy and key across every instance (S2-PLAT-RL; `specs/012-s2-account-administration/`, slice S3). Counted events live in `rate_limit_event`; a PostgreSQL advisory lock serializes each (policy, key) for the caller's transaction, and expired events of a key are deleted while deciding.
 
 - `DMS_RATE_LIMIT_KEY`: Base64 of a random 256-bit key. Keys are HMAC-SHA-256 digests with it; no raw email, address or token is stored or logged. Rotating it restarts every counter.
-- Without the setting every rate-limited attempt is denied and one warning is logged (fail closed). A value that is set but invalid stops startup. It becomes required at startup when the first consumer (account recovery, slice S5) ships.
+- Required at startup with the web application since slice S5 (account recovery, 09 L-3); a value that is set but invalid also stops startup. The deployment notes in `docs/deployment.technical.md` are a locked source: an authorized person adds the variable there and re-locks it.
 - A store failure, including a lock wait beyond `lock_timeout`, denies the attempt and leaves the caller's transaction usable; the log names the policy and SQL state only.
 
 ### Credential email
@@ -120,6 +120,10 @@ Temporary passwords (administrator reset; later staff creation and replacement) 
 
 - `DMS_MAIL_HOST`, `DMS_MAIL_PORT` (default `587`), `DMS_MAIL_USERNAME`, `DMS_MAIL_PASSWORD`, `DMS_MAIL_FROM`. The team reuses the SMTP provider of its Supabase project (09 L-1).
 - A failed or unconfigured delivery never undoes the change: it is logged with the account id and error type only, and audited as `CREDENTIAL_MAIL_FAILED` without the password or the address. The owner recovers through account recovery.
+
+### Account recovery links
+
+Forgot password and temporary-password replacement email single-use links valid for one hour (slice S5): `${DMS_FRONTEND_BASE_URL}/reset-password?token=…` and `${DMS_FRONTEND_BASE_URL}/temporary-password/confirm?token=…`. Set `DMS_FRONTEND_BASE_URL` to the public frontend origin, for example `https://dms.example.edu`. Only the SHA-256 of a link secret is stored (`account_action_link`).
 
 ### Container runtime
 

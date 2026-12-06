@@ -10,28 +10,25 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.support.TransactionSynchronization;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.transaction.support.TransactionTemplate;
-import vn.edu.hust.dmhust.modules.identity.application.account.port.CredentialMail;
 import vn.edu.hust.dmhust.modules.identity.application.audit.IdentityAuditEvents;
 import vn.edu.hust.dmhust.modules.identity.application.auth.TemporaryPasswordGenerator;
 import vn.edu.hust.dmhust.modules.identity.application.auth.port.PasswordHashing;
 import vn.edu.hust.dmhust.modules.identity.application.error.IdentityErrorCode;
 import vn.edu.hust.dmhust.modules.identity.application.port.read.AccountReadRepository;
+import vn.edu.hust.dmhust.modules.identity.application.recovery.RecoveryPolicies;
 import vn.edu.hust.dmhust.modules.identity.contract.AccountAdministration;
 import vn.edu.hust.dmhust.modules.identity.contract.AccountLifecycle;
 import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
 import vn.edu.hust.dmhust.modules.identity.contract.IdentityQueries;
 import vn.edu.hust.dmhust.modules.identity.contract.Operation;
 import vn.edu.hust.dmhust.modules.identity.contract.Permissions;
+import vn.edu.hust.dmhust.modules.identity.domain.AccountActionLink.EndReason;
+import vn.edu.hust.dmhust.modules.identity.domain.AccountActionLink.Purpose;
 import vn.edu.hust.dmhust.modules.identity.domain.AccountRole;
 import vn.edu.hust.dmhust.modules.identity.domain.AccountRules;
 import vn.edu.hust.dmhust.modules.identity.domain.Classification;
@@ -39,6 +36,7 @@ import vn.edu.hust.dmhust.modules.identity.domain.LoginEmail;
 import vn.edu.hust.dmhust.modules.identity.domain.PasswordPolicy;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 import vn.edu.hust.dmhust.modules.identity.domain.UserAccount;
+import vn.edu.hust.dmhust.modules.identity.domain.repository.write.AccountActionLinkWriteRepository;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.AccountNotFoundException;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.AccountWriteRepository;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.DuplicateAccountEmailException;
@@ -48,6 +46,8 @@ import vn.edu.hust.dmhust.platform.audit.AuditEntry;
 import vn.edu.hust.dmhust.platform.audit.AuditedOperations;
 import vn.edu.hust.dmhust.platform.error.DomainException;
 import vn.edu.hust.dmhust.platform.error.ValidationError;
+import vn.edu.hust.dmhust.platform.ratelimit.RateLimitSubject;
+import vn.edu.hust.dmhust.platform.ratelimit.RateLimiter;
 
 /**
  * Account commands: student self-registration, own password change, administrator password reset,
@@ -64,12 +64,9 @@ public class ManageAccountHandler implements AccountLifecycle, AccountAdministra
   public static final String DEACTIVATE_EVENT = "ACCOUNT_DEACTIVATED";
   public static final String DEACTIVATE_REASON = "DEACTIVATED";
   public static final String EMAIL_INDEX = "ux_user_account_login_email";
-  public static final String CREDENTIAL_MAIL_FAILED_EVENT = "CREDENTIAL_MAIL_FAILED";
 
   /** A temporary password stops working one hour after issuance (BR-S2-ACC-03, BR-AUTH-193). */
   public static final Duration TEMPORARY_PASSWORD_LIFETIME = Duration.ofHours(1);
-
-  private static final Logger LOG = LoggerFactory.getLogger(ManageAccountHandler.class);
 
   private final IdentityQueries identity;
   private final Permissions permissions;
@@ -81,9 +78,10 @@ public class ManageAccountHandler implements AccountLifecycle, AccountAdministra
   private final IdentityAuditEvents audit;
   private final AuditedOperations audited;
   private final TransactionTemplate transaction;
-  private final TransactionTemplate separateTransaction;
   private final AccountReadRepository readAccounts;
-  private final CredentialMail mail;
+  private final AccountActionLinkWriteRepository links;
+  private final RateLimiter limiter;
+  private final CredentialDelivery delivery;
   private final Clock clock;
 
   // TRACE: US-S1-F02-008 AC-S1-F02-008-01 AC-S1-F02-008-02 BR-AUTH-63 BR-AUTH-64 BR-AUTH-67
@@ -101,7 +99,9 @@ public class ManageAccountHandler implements AccountLifecycle, AccountAdministra
       AuditedOperations audited,
       PlatformTransactionManager transactions,
       AccountReadRepository readAccounts,
-      CredentialMail mail,
+      AccountActionLinkWriteRepository links,
+      RateLimiter limiter,
+      CredentialDelivery delivery,
       Clock clock) {
     this.identity = identity;
     this.permissions = permissions;
@@ -113,10 +113,10 @@ public class ManageAccountHandler implements AccountLifecycle, AccountAdministra
     this.audit = audit;
     this.audited = audited;
     this.transaction = new TransactionTemplate(transactions);
-    this.separateTransaction = new TransactionTemplate(transactions);
-    this.separateTransaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
     this.readAccounts = readAccounts;
-    this.mail = mail;
+    this.links = links;
+    this.limiter = limiter;
+    this.delivery = delivery;
     this.clock = clock;
   }
 
@@ -192,6 +192,9 @@ public class ManageAccountHandler implements AccountLifecycle, AccountAdministra
                     "The temporary password has expired. Request a new one.")));
       }
       accounts.setPassword(account.accountId(), newHash, false, account.accountId(), now, null);
+      // The owner chose a password: the replacement flow has ended (AC-S2-F12-004-05).
+      links.endOpen(
+          account.accountId(), Purpose.REPLACEMENT_CONFIRMATION, EndReason.FLOW_ENDED, now);
       int revoked =
           sessions.revokeSessionsExcept(
               account.accountId(), account.sessionId(), PASSWORD_CHANGED_REASON, now);
@@ -236,6 +239,10 @@ public class ManageAccountHandler implements AccountLifecycle, AccountAdministra
       Instant now = clock.instant().truncatedTo(ChronoUnit.MICROS);
       Instant expiresAt = now.plus(TEMPORARY_PASSWORD_LIFETIME);
       accounts.setPassword(targetId, hash, true, admin.accountId(), now, expiresAt);
+      // A new temporary password ends older confirmation links (P-03) and starts the replacement
+      // cooldown without consuming allowance (AC-S2-F12-004-03); the advisory lock comes last.
+      links.endOpen(targetId, Purpose.REPLACEMENT_CONFIRMATION, EndReason.SUPERSEDED, now);
+      limiter.recordCooldown(RecoveryPolicies.REPLACEMENT, RateLimitSubject.account(targetId));
       int revoked = sessions.revokeSessions(targetId, PASSWORD_RESET_REASON, now);
       Map<String, Object> values = new LinkedHashMap<>();
       values.put("forcedChange", true);
@@ -251,48 +258,9 @@ public class ManageAccountHandler implements AccountLifecycle, AccountAdministra
                   values)
               .withReason(operatorReason));
       String email = readAccounts.findById(targetId).map(UserAccount::loginEmail).orElseThrow();
-      afterCommit(() -> deliverTemporaryPassword(targetId, email, temporary, expiresAt));
+      delivery.temporaryPassword(targetId, email, temporary, expiresAt);
       return new TemporaryPasswordResult(temporary, expiresAt);
     });
-  }
-
-  /**
-   * Sends a temporary password after commit. A failure is logged and audited in its own
-   * transaction, without the password or the address; the issuing change stays.
-   */
-  // TRACE: US-S2-F12-003 AC-S2-F12-003-02 AC-S2-F12-012-02
-  void deliverTemporaryPassword(UUID target, String email, String temporary, Instant expiresAt) {
-    try {
-      mail.sendTemporaryPassword(email, temporary, expiresAt);
-    } catch (RuntimeException failure) {
-      LOG.warn(
-          "Temporary password email for account {} failed ({})",
-          target,
-          failure.getClass().getSimpleName());
-      separateTransaction.executeWithoutResult(status ->
-          audit.record(
-              AuditEntry.withoutAccount(
-                  ActorType.SYSTEM,
-                  CREDENTIAL_MAIL_FAILED_EVENT,
-                  "USER_ACCOUNT",
-                  target.toString(),
-                  null,
-                  Map.of(
-                      "purpose",
-                      "TEMPORARY_PASSWORD",
-                      "error",
-                      failure.getClass().getSimpleName()))));
-    }
-  }
-
-  private static void afterCommit(Runnable action) {
-    TransactionSynchronizationManager.registerSynchronization(
-        new TransactionSynchronization() {
-          @Override
-          public void afterCommit() {
-            action.run();
-          }
-        });
   }
 
   /**
@@ -381,6 +349,9 @@ public class ManageAccountHandler implements AccountLifecycle, AccountAdministra
     }
     Instant now = clock.instant();
     accounts.deactivate(actor, target, now);
+    // Every outstanding link stops in the same transaction; reactivation never revives one.
+    // TRACE: US-S2-F12-003 AC-S2-F12-003-03 BR-AUTH-26
+    links.endOpen(target, null, EndReason.DEACTIVATED, now);
     int revoked = sessions.revokeSessions(target, DEACTIVATE_REASON, now);
     audit.record(
         AuditEntry.byUser(

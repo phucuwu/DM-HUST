@@ -51,13 +51,13 @@ class RateLimiterIT extends PostgresIT {
 
   private TransactionTemplate tx;
   private MutableClock clock;
-  private RateLimiter timed;
+  private PostgresRateLimiter timed;
 
   @BeforeEach
   void setUp() {
     tx = new TransactionTemplate(transactions);
     clock = new MutableClock(T0);
-    timed = new RateLimiter(named, keys, clock);
+    timed = new PostgresRateLimiter(named, keys, clock);
   }
 
   @Test
@@ -218,14 +218,14 @@ class RateLimiterIT extends PostgresIT {
   @Test
   @Tag("AC-S2-F12-011-05")
   void withoutASecretEveryAttemptIsDenied() {
-    RateLimiter unkeyed = new RateLimiter(named, new RateLimitKeys(""), clock);
+    PostgresRateLimiter unkeyed = new PostgresRateLimiter(named, new RateLimitKeys(""), clock);
     RateLimitPolicy policy = policy("nokey", Duration.ZERO, 5, Duration.ofHours(1));
 
     RateLimitDecision decision =
         tx.execute(status -> unkeyed.acquire(policy, RateLimitSubject.email("nokey@example.test")));
 
     assertThat(decision)
-        .isEqualTo(new Denied(T0.plus(RateLimiter.UNAVAILABLE_RETRY), Reason.UNAVAILABLE));
+        .isEqualTo(new Denied(T0.plus(PostgresRateLimiter.UNAVAILABLE_RETRY), Reason.UNAVAILABLE));
     assertThat(
             jdbc.queryForObject(
                 "SELECT count(*) FROM rate_limit_event WHERE policy = ?",
@@ -283,7 +283,7 @@ class RateLimiterIT extends PostgresIT {
     RateLimitSubject subject = RateLimitSubject.email("restart@example.test");
     assertThat(acquireAt(T0, policy, subject).allowed()).isTrue();
 
-    RateLimiter restarted = new RateLimiter(named, keys, clock);
+    PostgresRateLimiter restarted = new PostgresRateLimiter(named, keys, clock);
     clock.set(T0.plusSeconds(60));
 
     RateLimitDecision decision = tx.execute(status -> restarted.acquire(policy, subject));
