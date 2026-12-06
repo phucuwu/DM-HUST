@@ -64,3 +64,19 @@ No task is unmapped. There are 22 tasks, and T001 is done.
 **Coverage:** AC-S2-F12-009-04 → T023 to T026, T028. C-10 → T027. Contract record → T029.
 
 **Constitution:** no schema change (G6 not applicable, checked by T028); `student.contract` stays independent of application and infrastructure; the handler is a `Read*Handler` with read ports only. No CRITICAL or HIGH finding.
+
+## 7 Slice S3 (run 2026-12-06, before the S3 code)
+
+**Inputs:** spec revision 5 (US-S2-F12-011, AC 011-01 to 011-06), research R-07, data model section 1, `tasks.md` phase 6 (T030 to T040), records 07 L-5 and 08 AR-5, AR-6.
+
+| ID | Category | Severity | Finding | Resolution |
+| --- | --- | --- | --- | --- |
+| S3-1 | Constitution (fail closed) | HIGH | In PostgreSQL a failed statement aborts the whole transaction, so a limiter that catches the error and returns `Denied` would leave the caller's transaction unusable, and AC 011-05 asks for "no business side effect" with a clean denial | The limiter's statements run in a savepoint (NESTED); a failure rolls back to it and returns `Denied(UNAVAILABLE)`. T036 proves the caller's transaction still works |
+| S3-2 | Inconsistency | MEDIUM | Research R-07 says "SHA-256 digests"; the lead (L-5) and the architect (08 AR-6) require HMAC-SHA-256 with a secret | HMAC-SHA-256 with `DMS_RATE_LIMIT_KEY` (T034) |
+| S3-3 | Dependency | MEDIUM | Making the new secret required at startup would fail CI's image smoke test and needs the locked deployment notes changed, both lead-owned, while S3 has no consumer yet | Not required in S3: without it the limiter fails closed (`UNAVAILABLE`). S5 makes it required through the lead (tasks phase 6) |
+| S3-4 | Underspecification | MEDIUM | L-5 leaves the per-address thresholds, the stage-to-counter mapping and the public response to the S3 and S5 contract reviews | S3 ships the mechanism only; policies belong to S5 consumers (T040 asks the lead) |
+| S3-5 | Inconsistency | LOW | Branch `chore/s2-lead-deliveries` already uses changeset number `003` in `db/changelog/platform/` | The S3 changesets are `004` and `005`; Liquibase runs both orders safely because they are independent |
+
+**Coverage:** 011-01 → T035, T036; 011-02 → T033, T036; 011-03 → T036; 011-04 → T035, T036; 011-05 → T035, T036; 011-06 → T034, T036, T037. The lead's test list (L-5) → T036. Documentation → T038 to T040.
+
+**Constitution:** the two changesets follow G6 OPEN (08 AR-6), one change each, with rollback; the platform depends on no module (ArchUnit); no new dependency. No CRITICAL finding is left open.

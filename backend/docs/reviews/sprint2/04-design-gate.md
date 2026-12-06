@@ -38,4 +38,5 @@
 | Date | Change | Basis |
 | --- | --- | --- |
 | 2026-12-06 | File created; S2-F12 rows added | `07-approval-record-s2-f12.md` L-2; `08-approval-record-s2-f12.md` |
+| 2026-12-06 | S2-F12 slice S3: changesets `platform-004-rate-limit-event` and `platform-005-rate-limit-event-key-index` written on branch `feat/s2-f12-rate-limit` as reviewed (table, HMAC keys, index, cleanup under the same lock). No verdict changes | `08-approval-record-s2-f12.md` AR-6 |
 | 2026-12-06 | Merged with the second copy that branch `chore/s2-lead-deliveries` had created: its rows for S2-F13, S2-F15 to S2-F17 and the platform `btree_gist` changeset added, all NOT RECORDED. That branch drops its copy, so this file is the only register | `specs/012-s2-account-administration/analysis-report.md` H1 |
