@@ -240,6 +240,47 @@ A waiter that times out fails with SQL state `55P03`, or with `409 CONCURRENT_RE
 
 ---
 
+## Phase 6: Slice S3, the platform rate limiter (S2-PLAT-RL, US-S2-F12-011)
+
+**Goal:** `platform.ratelimit` decides attempts per policy and key, shared by every instance (AC-S2-F12-011-01 to 011-06). No consumer is wired in S3; the first consumers come with S5.
+
+**Entry criteria:** G2 OPEN and G6 OPEN for `rate_limit_event` (`08-approval-record-s2-f12.md` AR-5, AR-6; `04-design-gate.md`); the lead's conditions on C-06 (`07-approval-record-s2-f12.md` L-5). G5: this phase and the S3 section of [analysis-report.md](analysis-report.md).
+
+**Branch:** `feat/s2-f12-rate-limit`, from `feat/s2-f12-labels` (stacked only to keep `tasks.md` linear; no code dependency).
+
+**Design, from research R-07 and L-5:**
+
+- One public call decides and records: `RateLimiter.acquire(policy, subject)` takes `pg_advisory_xact_lock` on a 64-bit hash of policy and key, deletes that key's events older than the policy horizon, decides, and inserts a consuming event when allowed. A caller cannot skip the record after an allowed decision (L-5). `recordCooldown(policy, subject)` adds an event that starts the cooldown without consuming allowance (AC 011-04). Both need the caller's transaction (MANDATORY); acceptance is that transaction's commit.
+- The statements run in a savepoint. Any data-access failure, including a lock wait beyond `lock_timeout`, rolls back to the savepoint and returns `Denied` with reason `UNAVAILABLE`, logged with the policy name and SQL state only (P-04, AC 011-05). The caller's transaction stays usable and gets no side effect.
+- Keys are HMAC-SHA-256 of the normalized subject (`email:` lower-cased and trimmed, `address:` canonical IP text, `account:` UUID) with the secret `DMS_RATE_LIMIT_KEY` (Base64, at least 256 bits; 08 AR-6). `RateLimitSubject.toString()` never shows the raw value. **The secret is not required at startup in S3:** without it every attempt is denied (`UNAVAILABLE`) and a warning without data is logged. S5, the first consumer, adds it to `RequiredSettingsCheck`, the deployment notes and CI through the lead.
+- Policy: `name` (1 to 40 of `[a-z0-9.-]`), `cooldown` (zero or more), `cap` (one or more), `window` (more than zero). Allowed when `now >= last event + cooldown` and the consuming events with `occurred_at > now - window` are fewer than `cap`. `Denied.retryAt` is the later of the cooldown end and, when the cap is reached, the oldest counted event plus the window. Time comes from the injected `Clock`.
+- Lock tier: the advisory lock is the last tier of the identity part (08 AR-5 (2)); a consumer takes it after its own identity rows.
+
+- [x] T030 [P] Create `backend/src/main/resources/db/changelog/platform/004-rate-limit-event.xml`, changeset `platform-004-rate-limit-event`: table `rate_limit_event` exactly as [data-model.md](data-model.md) section 1: `id uuid` PK `pk_rate_limit_event`, `policy varchar(40)`, `key_digest char(64)`, `occurred_at timestamptz`, `consumes_allowance boolean`, all NOT NULL. With a rollback.
+- [x] T031 [P] Create `.../platform/005-rate-limit-event-key-index.xml`, changeset `platform-005-rate-limit-event-key-index`: index `ix_rate_limit_event_key` on `(policy, key_digest, occurred_at)`.
+- [x] T032 [P] Create `main/…/platform/ratelimit/RateLimitPolicy.java` (record with the validation above), `RateLimitSubject.java` (final class; factories `email`, `address(InetAddress)`, `account(UUID)`; `toString` shows the kind only) and `RateLimitDecision.java` (sealed: `Allowed`, `Denied(Instant retryAt, Reason reason)` with `Reason` `LIMITED` or `UNAVAILABLE`).
+- [x] T033 [P] Create the package-private `RateLimitWindow.java`: the pure decision of the rule above over a list of `(occurredAt, consumesAllowance)` events. Unit test `test/…/platform/ratelimit/RateLimitWindowTest.java`, tagged `AC-S2-F12-011-02`: 29.999 s denied and 30.000 s allowed, an event exactly one window old not counted, `retryAt` for cooldown and cap, crossing midnight unchanged.
+- [x] T034 Create `main/…/platform/ratelimit/RateLimitKeys.java` (`@Component`): HMAC-SHA-256 with `DMS_RATE_LIMIT_KEY`, lower-case hex, empty when the secret is missing or shorter than 32 bytes. Unit test `RateLimitKeysTest` (`AC-S2-F12-011-06`): 64 hex characters, normalization, a different secret gives a different digest, no raw value in the digest or `toString`.
+- [x] T035 Create `main/…/platform/ratelimit/RateLimiter.java` (`@Component`): `acquire` and `recordCooldown` as designed, with `NamedParameterJdbcOperations`, `PlatformTransactionManager` (a NESTED `TransactionTemplate` for the savepoint) and `Clock`. `// TRACE: US-S2-F12-011` with the AC ids.
+- [x] T036 Write `test/…/platform/ratelimit/RateLimiterIT.java`, extending `PostgresIT`, one method per AC tag:
+  - 011-01: 20 attempts in parallel, each in its own transaction, against a cap of five: exactly five allowed and five rows;
+  - 011-02: the boundaries through the real store with `MutableClock`;
+  - 011-03: another policy and another key are not affected;
+  - 011-04: a rolled-back acquire counts nothing; a denied attempt writes nothing; `recordCooldown` starts the cooldown and leaves the allowance;
+  - 011-05: another transaction holds `rate_limit_event` in ACCESS EXCLUSIVE mode, the caller sets `SET LOCAL lock_timeout = '200ms'`: `Denied(UNAVAILABLE)`, no row, the caller's transaction still works, and the captured log has neither the email nor the digest. A missing secret also gives `Denied(UNAVAILABLE)`;
+  - 011-06: stored digests are HMACs, never the email;
+  - the lead's list (L-5): cleanup of old events on decide, the index exists, a new `RateLimiter` instance sees earlier events (restart), and `acquire` outside a transaction throws `IllegalTransactionStateException`.
+
+  Every held lock is released within the `lock_timeout` rule of phase 3.
+- [x] T037 Run the architecture rules (`platformNeverUsesModules` proves the platform half of 011-06), the S3 tests, `./mvnw spotless:apply` and `./mvnw verify`. `ddl-auto: validate` must pass with the new table (no JPA entity is needed). **Status 2026-12-06:** the S3 unit tests, `RateLimiterIT`, `MigrationIT`, `SchemaValidationIT`, `ApplicationContextIT`, `StartupFailureIT`, the architecture rules and SpotBugs (0) pass locally. A temporary mutation without the advisory lock made the 20-attempt test fail (6 allowed instead of 5). The whole integration suite runs in CI, because this machine runs out of memory for it.
+- [x] T038 Document `DMS_RATE_LIMIT_KEY` in `backend/README.md` (the policy section) and `backend/.env.example`, without a value.
+- [x] T039 Update [contracts/dependency-contracts.md](contracts/dependency-contracts.md) C-06 to the built shape, and `04-design-gate.md` change log: the S3 changesets are written under G6 OPEN (08 AR-6).
+- [ ] T040 In the PR, give the lead the items L-5 left for the S3 and S5 contract reviews: the per-address thresholds (K-2: 20 per address per 15 minutes), the stage-to-counter mapping and the public response contract are S5 policies, not set in S3.
+
+  **Status 2026-12-06:** the PR text is drafted; done when the PR is opened.
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies
@@ -299,7 +340,7 @@ A single developer can finish S1. If two work on it, one takes Phase 2 and T014 
 
 ## Notes
 
-- 29 tasks (T001 to T022 for slice S1, T023 to T029 for slice S2). Each task names its file. Constraints are quoted from the contract: the 1000-id cap, MANDATORY propagation, the lock order and the field mapping.
+- 40 tasks (T001 to T022 for slice S1, T023 to T029 for slice S2, T030 to T040 for slice S3). Each task names its file. Constraints are quoted from the contract: the 1000-id cap, MANDATORY propagation, the lock order and the field mapping.
 - No schema change, no HTTP change and no new dependency in S1.
 - Test data is synthetic: the fixtures above. Never use real student data.
 - Commit after each phase on `feat/s2-f12-eligibility`. Stage named paths only.
