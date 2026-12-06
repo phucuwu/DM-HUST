@@ -1,8 +1,8 @@
 # C-01 `StudentEligibility`: published contract for B (2.04) and D (2.05)
 
-**Producer** A (student module, S2-F12) · **Consumers** B (`application` module, 2.04) and D (`accommodation` module, 2.05) · **Revision** r1 PROPOSED, 2026-12-06 · **ACs** AC-S2-F12-009-02, AC-S2-F12-009-03 (both `ready`, [DEC12] PO-1)
+**Producer** A (student module, S2-F12) · **Consumers** B (`application` module, 2.04) and D (`accommodation` module, 2.05) · **Revision** r1 AGREED with clarifications, 2026-12-06 · **ACs** AC-S2-F12-009-02, AC-S2-F12-009-03 (both `ready`, [DEC12] PO-1)
 
-**Status:** PROPOSED. The ACs are accepted, but the Java shape below is not agreed. It is agreed only when B and D record their review in [section 9](#9-revision-and-agreement), and the lead reviews the identity contract addition in section 6. Until then no consumer may depend on it in production code. Consumers use a test-scope double and report cross-owner checks as NOT RUN.
+**Status:** AGREED. B and D agreed r1 with the clarifications of section 3.5, and the lead approved `AccountStatusQuery` (`backend/docs/reviews/sprint2/07-approval-record-s2-f12.md`, X-1 and L-1). Consumers use a test-scope double until A's implementation merges, and report cross-owner checks as NOT RUN until then.
 
 ## 1 Why this contract exists
 
@@ -121,6 +121,14 @@ Nothing else of the profile is returned: no name, Student ID, faculty or evidenc
 
 There is no caching: every call reads committed data.
 
+### 3.5 Clarifications agreed with B and D (07-approval-record-s2-f12.md, X-1)
+
+- `readLocked` is required for every write decision that depends on eligibility: submission, edit, review and allocation. It runs in the same transaction as that write, before any intake, application or room lock. Facts are never cached or reused across transactions.
+- `readAll` serves reads only. It never replaces the locked read, and no write right is inferred from it.
+- A transaction that needs the facts of several students calls `readLocked` in ascending account id order, so the lock order is never inverted.
+- `NOT_A_STUDENT` discloses no other fact. A missing profile or a blank enrollment is never eligible.
+- C-01 is not used to cancel an allocation or block a check-in because enrollment changed after allocation. 2.05 follows RES-Q02 for that case.
+
 ## 4 What each consumer does with it
 
 | Consumer | Call | When | Uses |
@@ -181,8 +189,8 @@ None. The contract reads existing columns: `user_account.classification`, `user_
 
 | Revision | Date | Change | Producer (A) | B | D | Lead (section 6) |
 | --- | --- | --- | --- | --- | --- | --- |
-| r1 | 2026-12-06 | First proposal | proposed | — | — | — |
+| r1 | 2026-12-06 | First proposal, with the clarifications of section 3.5 | proposed by A | agreed, with clarifications (07 X-1, Developer B) | agreed (07 X-1, Developer D) | approved (07 L-1) |
 
-Only a recorded human decision fills a column. B's and D's reviews are asked in X-1 of the S2-F12 question sheet, which was still unanswered when this revision was written.
+Only a recorded human decision fills a column. The agreements are recorded verbatim in `backend/docs/reviews/sprint2/07-approval-record-s2-f12.md`.
 
 [APP]: ../../../backend/docs/ba/Business%20Process%20Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md

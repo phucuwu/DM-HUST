@@ -99,6 +99,13 @@ Code facts come from the tree at `5c13a3c`. Paths are relative to `backend/src/m
   - The advisory lock serializes one key across instances without a counter row.
   - Recording in the consumer's transaction means a rollback counts nothing (AC 011-04).
   - Deleting old events while deciding keeps the table small with no scheduler.
+- **Lead's conditions (07 L-5).**
+  - `decide` and `record` form one atomic step under the same transaction lock; no caller may skip `record` after an accepted decision.
+  - Keys are hashed or HMAC'd from normalized values; no raw email, IP or token is stored.
+  - Acceptance is the commit of the transaction that records the event; no email is sent before it.
+  - The advisory lock is placed in the lock inventory and never inverts the account or finance tiers.
+  - Per-address thresholds, the stage-to-counter mapping and the public response contract are approved in the S3 and S5 contract reviews.
+  - Tests cover the 30-second and 24-hour boundaries, retry time, cleanup, index, multiple instances, restart and concurrency.
 - **Alternatives.**
   - In-memory buckets, like `RegistrationRateLimiter`. Rejected: not shared across instances.
   - Bucket4j. Rejected: a new dependency (CVE review), and it still needs a shared store.
@@ -155,7 +162,7 @@ Code facts come from the tree at `5c13a3c`. Paths are relative to `backend/src/m
 - **Decision.**
   - Building assignments go in housing ([DEC12] L-4): a table `staff_building_assignment`, and a per-account `staff_scope` row holding `revision`.
   - A change locks the target's `user_account FOR SHARE` (through `AccountStatusQuery.lockForShare`), then `staff_scope` `FOR UPDATE`. It updates the assignments and increments `revision` (008-04, 008-06).
-  - The scope contract is `housing.contract.AccommodationScope.of(accountId)`, returning `(Set<UUID> buildings, long revision)`. Callers read it once per request.
+  - The scope contract is `housing.contract.AccommodationScope.of(accountId)`, returning `(Set<UUID> buildings, long revision)`. Callers read it once per request. D and C agreed (07 X-3), on one condition: writes that depend on scope recheck it in their transaction, under a lock synchronized with assignment and role updates. S7 therefore also offers a locked read (`staff_scope` row `FOR SHARE`).
   - For BA-1 (008-07), an assignment counts only if it was made after the account's current Accommodation Staff role grant (`account_role.assigned_at`, exposed through an identity contract). So removing and re-granting the role starts with no building, and history stays intact.
 - **Rationale.** Housing already owns buildings, and D, C and occupancy already depend on `housing.contract`. The grant-time filter needs no write from identity into housing, which would be a cycle.
 - **Alternatives.**

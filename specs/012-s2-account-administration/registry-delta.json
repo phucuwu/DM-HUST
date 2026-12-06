@@ -3,15 +3,30 @@
     "feature": "S2-F12",
     "status": "PROPOSED, NOT APPLIED to docs/traceability/registry.json",
     "why_not_applied": [
-      "trace.py accepts only US-S1-/AC-S1-/TC-S1- IDs. The lead's pattern change (L-3, recorded on branch docs/s2-f05-spec) is promised but not delivered (spec OPEN-10).",
-      "38 ACs are ready with approval_ref to backend/docs/reviews/sprint2/06-approval-record-s2-f12.md#po-1-accepted-acceptance-criteria; 13 are blocked by draft BRs (OPEN-14) or the catalog change (OPEN-01); 008-07 is draft.",
-      "backend/docs/reviews/sprint2/06-approval-record-s2-f12.md is a new source path; an authorized human reviews and locks it before the delta is applied. An agent never runs trace.py lock."
+      "trace.py accepts only US-S1-/AC-S1-/TC-S1- IDs. The pattern change is delegated by the lead to A (07-approval-record-s2-f12.md, L-2) and not yet delivered.",
+      "50 ACs are ready with approval_ref to 06-approval-record-s2-f12.md#po-1-accepted-acceptance-criteria or 07-approval-record-s2-f12.md#po-1-accepted-ac-008-07; 009-01 and 012-01 are blocked by the undelivered catalog change (OPEN-01).",
+      "06- and 07-approval-record-s2-f12.md are new source paths; an authorized human reviews and locks them before the delta is applied (07 K-1). An agent never runs trace.py lock."
     ],
-    "business_rules": "BR-AUTH-177 to 180, 187, 192, 193, 202 and 204 are registered in docs/traceability/registry.json as draft (06-approval-record-s2-f12.md, L-6). BR-S2-ACC-01 to 07 wait for the checker patterns (OPEN-10).",
+    "business_rules": "BR-AUTH-177 to 180, 187, 192, 193, 202 and 204 are registered as draft and become confirmed with this delta; the 12 other BRs confirmed in 07 BR-1 are already confirmed in the registry. BR-S2-ACC-01 to 07 wait for the checker patterns.",
     "sprint1_links_proposed": "Decided by the PO (06-approval-record-s2-f12.md, PO-2): deferred ACs keep deferred with 'realized by S2-F12'; AC-S1-F02-013-05, 06, 07, 09, 11 become superseded by AC-S2-F12-009-01. Applied with this delta.",
     "new_source_paths_requiring_human_review_and_lock": [
-      "backend/docs/reviews/sprint2/06-approval-record-s2-f12.md"
-    ]
+      "backend/docs/reviews/sprint2/06-approval-record-s2-f12.md",
+      "backend/docs/reviews/sprint2/07-approval-record-s2-f12.md"
+    ],
+    "business_rule_status_changes_on_apply": {
+      "set_confirmed": [
+        "BR-AUTH-177",
+        "BR-AUTH-178",
+        "BR-AUTH-179",
+        "BR-AUTH-180",
+        "BR-AUTH-187",
+        "BR-AUTH-192",
+        "BR-AUTH-193",
+        "BR-AUTH-202",
+        "BR-AUTH-204"
+      ],
+      "basis": "Confirmed by the BR owner (07-approval-record-s2-f12.md, BR-1). They map only to S2-F12 ACs, so they change together with this delta; the checker refuses an orphaned confirmed BR."
+    }
   },
   "features": [
     {
@@ -315,7 +330,7 @@
       "story_id": "US-S2-F12-001",
       "kind": "positive",
       "given_when_then": "Given a System Administrator, a full name, an email that no account uses (compared ignoring letter case, Inactive accounts included) and one or more staff roles without the Student role, when the administrator creates the account, then an Active Staff account exists with exactly those roles and a system-generated temporary password. The password is returned once in the response and never again, and the creation is audited without the password.",
-      "status": "blocked",
+      "status": "ready",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-41",
@@ -346,9 +361,6 @@
           "path": "backend/docs/ba/access-control-matrix.md",
           "locator": "| Create/administer staff accounts and assign staff roles |"
         }
-      ],
-      "blocked_by": [
-        "OPEN-14"
       ]
     },
     {
@@ -413,7 +425,7 @@
       "story_id": "US-S2-F12-001",
       "kind": "boundary",
       "given_when_then": "Given a temporary password issued at instant T by staff creation, administrator reset or replacement, when the owner signs in with it before T + 1 hour, then a session is created that may only change the password or sign out. At exactly T + 1 hour or later the sign-in is refused, no session is created and the account is unchanged. The time of email delivery never moves T.",
-      "status": "blocked",
+      "status": "ready",
       "basis": "DECISION",
       "br_ids": [
         "BR-AUTH-193"
@@ -434,9 +446,6 @@
           "locator": "| BR-AUTH-193 |"
         }
       ],
-      "blocked_by": [
-        "OPEN-14"
-      ],
       "notes": "BA decision BR-S2-ACC-03 (account BSP §5.4), not registered (OPEN-10), with Auth BR-AUTH-193."
     },
     {
@@ -444,7 +453,7 @@
       "story_id": "US-S2-F12-002",
       "kind": "positive",
       "given_when_then": "Given a Staff account, an intended set of one or more staff roles that differs from its current set, and a nonblank reason, when a System Administrator applies it, then the account holds exactly the intended roles. Every session of the account is invalidated in the same transaction, and each of those sessions is refused as unauthenticated on its next request. The audit records the previous roles, the new roles, the actor, the time and the reason.",
-      "status": "blocked",
+      "status": "ready",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-30",
@@ -470,9 +479,6 @@
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-35 |"
         }
-      ],
-      "blocked_by": [
-        "OPEN-14"
       ]
     },
     {
@@ -531,7 +537,7 @@
       "story_id": "US-S2-F12-002",
       "kind": "concurrency",
       "given_when_then": "Given the only Active System Administrator, when its System Administrator role is removed, also by itself, then the change is refused. Given two Active System Administrators, when both lose the role at the same moment, or one loses it while the other is deactivated, then at most one change commits and one Active System Administrator remains. Proven by a concurrent test. An administrator may change their own roles when these constraints hold.",
-      "status": "blocked",
+      "status": "ready",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-63",
@@ -554,9 +560,6 @@
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
           "locator": "- Removing the only Active System Administrator's administrator role is refused."
         }
-      ],
-      "blocked_by": [
-        "OPEN-14"
       ]
     },
     {
@@ -564,7 +567,7 @@
       "story_id": "US-S2-F12-002",
       "kind": "boundary",
       "given_when_then": "Given an intended role set equal to the current set, when a System Administrator applies it, then nothing changes, no session is invalidated and no role change is recorded.",
-      "status": "blocked",
+      "status": "ready",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-31"
@@ -576,9 +579,6 @@
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
           "locator": "Unchanged request: do not invalidate sessions."
         }
-      ],
-      "blocked_by": [
-        "OPEN-14"
       ]
     },
     {
@@ -612,7 +612,7 @@
       "story_id": "US-S2-F12-003",
       "kind": "positive",
       "given_when_then": "Given an administrator reset of another account, when it commits, then:",
-      "status": "blocked",
+      "status": "ready",
       "basis": "DECISION",
       "br_ids": [
         "BR-AUTH-192"
@@ -632,9 +632,6 @@
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-192 |"
         }
-      ],
-      "blocked_by": [
-        "OPEN-14"
       ],
       "notes": "BA decisions BR-S2-ACC-02 and BR-S2-ACC-03 (account BSP §5.3 and §5.4) on top of Auth BR-AUTH-192."
     },
@@ -871,7 +868,7 @@
       "story_id": "US-S2-F12-005",
       "kind": "concurrency",
       "given_when_then": "Given a current, unexpired and unused link and a new password that meets the password policy, when it is submitted, then in one transaction:",
-      "status": "blocked",
+      "status": "ready",
       "basis": "DECISION",
       "br_ids": [
         "BR-AUTH-187"
@@ -891,9 +888,6 @@
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-187 |"
         }
-      ],
-      "blocked_by": [
-        "OPEN-14"
       ],
       "notes": "BA decisions of account BSP §5.18, §5.19 and §5.22. The password policy is Auth BR-AUTH-187."
     },
@@ -942,7 +936,7 @@
       "story_id": "US-S2-F12-006",
       "kind": "positive",
       "given_when_then": "Given a signed-in account with no linked identity, when the owner completes a Google authentication bound to that linking request, and DMS validates its issuer, audience, signature, expiry and request integrity, then the identity, by issuer and subject, is linked to the account. The Google email plays no part. The link is audited, and no account is created.",
-      "status": "blocked",
+      "status": "ready",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-154",
@@ -964,9 +958,6 @@
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "### 12.1 Main flow"
         }
-      ],
-      "blocked_by": [
-        "OPEN-14"
       ]
     },
     {
@@ -974,7 +965,7 @@
       "story_id": "US-S2-F12-006",
       "kind": "negative",
       "given_when_then": "Given an account that already has a linked identity, or a Google identity already linked to any account including an Inactive one, when linking is attempted, then it is refused, and both stay unchanged. No operation removes or replaces a link.",
-      "status": "blocked",
+      "status": "ready",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-72",
@@ -998,9 +989,6 @@
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
           "locator": "- A Google identity linked to an Inactive account cannot be linked to another account."
         }
-      ],
-      "blocked_by": [
-        "OPEN-14"
       ]
     },
     {
@@ -1008,7 +996,7 @@
       "story_id": "US-S2-F12-006",
       "kind": "negative",
       "given_when_then": "Given a Google error, a cancelled authentication, or a result that fails validation or is not bound to the request, when linking or Google sign-in completes, then the account is unchanged and no session is created. Password sign-in and existing sessions are unaffected.",
-      "status": "blocked",
+      "status": "ready",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-76",
@@ -1025,9 +1013,6 @@
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-180 |"
         }
-      ],
-      "blocked_by": [
-        "OPEN-14"
       ]
     },
     {
@@ -1235,10 +1220,10 @@
       "story_id": "US-S2-F12-008",
       "kind": "security",
       "given_when_then": "Given an account with building assignments, when a System Administrator removes its Accommodation Staff role, then from that commit its assignments give no scope and stay in history as ended. When the role is granted again later, the account starts with no building until an Accommodation Staff member assigns one with a reason.",
-      "status": "draft",
+      "status": "ready",
       "basis": "DECISION",
       "br_ids": [],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint2/07-approval-record-s2-f12.md#po-1-accepted-ac-008-07",
       "design_findings": [],
       "source_refs": [
         {
@@ -1250,7 +1235,7 @@
           "locator": "### 2.7 Assign or remove Accommodation Staff building access"
         }
       ],
-      "notes": "BA answer [DEC12] BA-1, option A. Not yet accepted by the PO."
+      "notes": "BA answer [DEC12] BA-1, option A; accepted by the PO ([DEC13] PO-1): the effective assignments are revoked in the role-change transaction."
     },
     {
       "id": "AC-S2-F12-009-01",
@@ -1279,8 +1264,7 @@
         }
       ],
       "blocked_by": [
-        "OPEN-01",
-        "OPEN-14"
+        "OPEN-01"
       ]
     },
     {
@@ -1570,8 +1554,7 @@
         }
       ],
       "blocked_by": [
-        "OPEN-01",
-        "OPEN-14"
+        "OPEN-01"
       ]
     },
     {
@@ -1579,7 +1562,7 @@
       "story_id": "US-S2-F12-012",
       "kind": "security",
       "given_when_then": "Given any successful write of this feature, when it commits, then one audit entry in the same transaction records the actor, the time, the target, the previous and new values and, where required, the reason. A refused write leaves only its REJECTED entry. No audit entry, log line or response contains a password, a temporary password or a link secret, except the one-time display of a temporary password to the administrator.",
-      "status": "blocked",
+      "status": "ready",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-35",
@@ -1596,9 +1579,6 @@
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
           "locator": "7. Record recovery metadata without passwords or link secrets and confirm the result to the owner."
         }
-      ],
-      "blocked_by": [
-        "OPEN-14"
       ]
     }
   ]

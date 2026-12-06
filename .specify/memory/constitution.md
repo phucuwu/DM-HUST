@@ -4,7 +4,8 @@ Sync Impact Report
   adding the `student` and `staff_building_assignment` tiers. Basis: lock-order decisions L-2
   (`backend/docs/reviews/sprint2/01-approval-record-s2-f05.md`), L-17 and DR-39
   (`05-approval-record-s2-f14.md`), and L-7 (`06-approval-record-s2-f12.md`). Drafted by an AI agent
-  at the S2-F12 owner's request; pending the repository owner's approval.
+  at the S2-F12 owner's request; approved by the repository owner on 2026-12-06
+  (`backend/docs/reviews/sprint2/07-approval-record-s2-f12.md`, O-1).
 - 2.1.1 (PATCH), 2026-11-26: owner ratified Principle IV wording at 756fbcb to reflect the existing owner decisions on backend architecture.
 - Version: 2.0.1 -> 2.1.0 (MINOR: new Principle X, frontend scope added)
 - Added: Principle X "Frontend Client"; frontend rows in the gate table
@@ -520,4 +521,4 @@ are filled by `01-diagram-audit.md` §5 and §11, and by `01-ba-decisions.md`.
   `docs/traceability/TRACEABILITY_CONTRACT.md` and, for the frontend, `frontend/README.md`.
   Where they conflict with this file, raise an amendment rather than choosing silently.
 
-**Version**: 2.3.0 draft (Sprint 2 lock order, 2026-12-06) on top of 2.2.0 draft (source reconciliation dated 2026-12-02), both pending owner ratification. **Prior ratified version**: 2.1.1 (Principle IV ratified by the owner 2026-11-26); 2.1.0 (approved by the PO 2026-11-24: `backend/docs/reviews/sprint1/14-approval-record.md` FE-07; 2.0.1 approved 2026-11-21: `05-approval-record.md` items 1 and 2) | **Ratified**: 2026-11-21 | **Last ratified amendment**: 2026-11-26
+**Version**: 2.3.0 (Sprint 2 lock order, approved by the repository owner on 2026-12-06: `backend/docs/reviews/sprint2/07-approval-record-s2-f12.md` O-1) on top of 2.2.0 draft (source reconciliation dated 2026-12-02, still pending owner ratification). **Prior ratified version**: 2.1.1 (Principle IV ratified by the owner 2026-11-26); 2.1.0 (approved by the PO 2026-11-24: `backend/docs/reviews/sprint1/14-approval-record.md` FE-07; 2.0.1 approved 2026-11-21: `05-approval-record.md` items 1 and 2) | **Ratified**: 2026-11-21 | **Last ratified amendment**: 2026-11-26

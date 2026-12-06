@@ -31,6 +31,7 @@
 
 ## Notes
 
+- **Revision 3 (2026-12-06).** Applies `backend/docs/reviews/sprint2/07-approval-record-s2-f12.md`: B, C and D agreed C-01 to C-04; the lead approved `AccountStatusQuery` and delegated the checker, catalog and gate-file work to A; the owner approved constitution 2.3.0; the BR owner confirmed the 21 draft BRs, of which 12 are now `confirmed` in the registry; the PO accepted 008-07; the architect left G2 pending. Counts: 52 ACs, 50 `ready`, 2 `blocked` (catalog change).
 - **Revision 2 (2026-12-06).** Applies `backend/docs/reviews/sprint2/06-approval-record-s2-f12.md` ([DEC12]):
   - The PO accepted every AC of revision 1 (PO-1). 38 are `ready` with an `approval_ref`; 13 stay `blocked` with the PO's acceptance recorded. Eleven wait for `draft` BRs only (OPEN-14); 009-01 and 012-01 also wait for the catalog change (OPEN-01).
   - A registered BR-AUTH-177 to 180, 187, 192, 193, 202 and 204 as `draft` (L-6). The ACs that apply them now list them.

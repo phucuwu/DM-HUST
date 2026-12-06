@@ -1,6 +1,6 @@
 # S2-F12 — Account, profile and user administration, with shared rate limiting (backend)
 
-**Feature branch** `docs/s2-f12-spec` · **Created** 2026-12-06 · **Revised** 2026-12-06 (revision 2) · **Feature directory** `specs/012-s2-account-administration/`
+**Feature branch** `docs/s2-f12-spec` · **Created** 2026-12-06 · **Revised** 2026-12-06 (revision 3) · **Feature directory** `specs/012-s2-account-administration/`
 
 **Input**: WBS 2.03, "Implement student accounts, profiles and admin user management", as refined by the Account, Profile and User Administration BSP v0.2; and S2-PLAT-RL, the shared platform rate-limiting task the BA added to Sprint 2. This assignment covers the backend only.
 
@@ -21,7 +21,7 @@ It also moves profile review to Accommodation Staff, and publishes the student f
 
 ## Approval status
 
-Five records are distinct, and all five exist.
+Six records are distinct, and all six exist.
 
 | Approval | Status | Evidence |
 | --- | --- | --- |
@@ -29,7 +29,8 @@ Five records are distinct, and all five exist.
 | **Sprint 2 scope of S2-PLAT-RL** | CONFIRMED by the BA; technical design, estimate and assignment open | [RL] `## Decision record` |
 | **Adopted role split** (Accommodation Staff owns profile approval and building assignments) | CONFIRMED DECISION | [ROLES] `## Decision` |
 | **Answers to the S2-F12 question sheet** (PO-1 to PO-3, BA-1, L-1 to L-7, K-1, K-2, AR-1, F-1, F-2; A's answers to D) | RELAYED by the user on 2026-12-06 with the message "đã chốt". PO-1 is signed "PO - 2026 - 12 - 06"; L-5 and L-6 "tôi - A"; F-2 by the frontend lead; the others carry no answerer. X-1 to X-4 (B, C, D) are unanswered | [DEC12] `## Effect` |
-| **Approval of this implementation specification** (US/AC wording, scope, contracts) | **Accepted by the PO for revision 1** ([DEC12] PO-1). Revision 2 has 52 ACs: 38 `ready`, 13 `blocked` with the PO's acceptance (12 wait for draft BRs, OPEN-14, and two also for the catalog change, OPEN-01), and 1 `draft` (008-07, added from BA-1 and not yet accepted) | [DEC12] `### PO-1 accepted acceptance criteria` |
+| **Round-2 answers** (X-1 to X-4, L-1 to L-5, O-1, AR-1, BR-1, PO-1, K-1) | RELAYED by the user on 2026-12-06 and confirmed by the user as confirmed by each role ("Từng người đã thực sự xác nhận nội dung này"); answerers named by the lead's role letters | [DEC13] `## Effect` |
+| **Approval of this implementation specification** (US/AC wording, scope, contracts) | **Accepted by the PO** ([DEC12] PO-1 for revision 1; [DEC13] PO-1 for 008-07). The BR owner confirmed the cited draft BRs ([DEC13] BR-1). Revision 3 has 52 ACs: 50 `ready` and 2 `blocked` (009-01, 012-01: the catalog change, OPEN-01, is not delivered) | [DEC12] `### PO-1 accepted acceptance criteria`; [DEC13] `### PO-1 accepted AC 008-07` |
 
 BA approval of the process does not make an AC `ready`. Under constitution §IX an AC becomes `ready` only with an `approval_ref` to a recorded human decision on this specification; here that decision is [DEC12] PO-1.
 
@@ -70,8 +71,9 @@ Existing agreed HTTP contracts stay compatible unless a reviewed revision change
 | [F02], [F03] Sprint 1 identity and student specifications | Sprint 1 artifacts | Baseline and impact analysis only; never rewritten here |
 | [APPS] B's 2.04 implementation specification | PROPOSAL (B) | B's requests C-01 and C-02 to A |
 | [DEC12] S2-F12 decision record, 2026-12-06 | RELAYED DECISIONS; PO-1 by the PO; L-5, L-6 by A; F-2 by the frontend lead; others unnamed | PO-1 to PO-3, BA-1, L-1 to L-7, K-1, K-2, AR-1, F-1, F-2 |
+| [DEC13] S2-F12 round-2 decision record, 2026-12-06 | RELAYED DECISIONS, confirmed by role (lead's role letters) | Consumer reviews X-1 to X-4; L-1 to L-5; O-1; AR-1 (G2 not passed); BR-1; PO-1; K-1 |
 
-The account BSP defines local rules BR-S2-ACC-01 to 07. They are not registered, and the checker rejects `BR-S2-` IDs until the lead's pattern change is delivered (OPEN-10). ACs therefore cite them by literal locator, with basis `DECISION` and a basis note. The Auth v0.4 rules BR-AUTH-177 to 180, 187, 192, 193, 202 and 204 were missing from the registry; A registered them with status `draft` ([DEC12] L-6), and the ACs that apply them list them. A `ready` AC cannot cite a `draft` BR, so those ACs stay `blocked` until the BRs are confirmed (OPEN-14). No BR is invented.
+The account BSP defines local rules BR-S2-ACC-01 to 07. They are not registered, and the checker rejects `BR-S2-` IDs until the lead's pattern change is delivered (OPEN-10). ACs therefore cite them by literal locator, with basis `DECISION` and a basis note. The Auth v0.4 rules BR-AUTH-177 to 180, 187, 192, 193, 202 and 204 were missing from the registry; A registered them ([DEC12] L-6), and the ACs that apply them list them. The BR owner confirmed all 21 draft BRs these ACs cite ([DEC13] BR-1). Twelve are `confirmed` in the registry; the nine mapped only to S2-F12 ACs change to `confirmed` when the delta is applied, because the checker refuses a confirmed BR that no AC uses. No BR is invented.
 
 ## User Scenarios & Testing
 
@@ -87,13 +89,12 @@ A System Administrator gives a new staff member access. The staff member receive
 - **Independent test:** Create an account with Finance Staff; the response shows the password once and an email reaches the address. Sign in with it after 59 minutes (only password change allowed), then try again after 60 minutes (refused).
 - **Sources:** [ACC] `### 2.1 Create staff account` · [AUTH4] `## 4 PR-AUTH-03: Staff account provisioning (planned for Sprint 2)` · [MATRIX] `| Create/administer staff accounts and assign staff roles |` · [WBS] `2,2.03,`
 
-#### AC-S2-F12-001-01 · Create an Active staff account · `blocked`
+#### AC-S2-F12-001-01 · Create an Active staff account · `ready`
 
 Given a System Administrator, a full name, an email that no account uses (compared ignoring letter case, Inactive accounts included) and one or more staff roles without the Student role, when the administrator creates the account, then an Active Staff account exists with exactly those roles and a system-generated temporary password. The password is returned once in the response and never again, and the creation is audited without the password.
 
 - **Basis:** BR · **BR:** BR-AUTH-41, BR-AUTH-43, BR-AUTH-45, BR-AUTH-47, BR-AUTH-143, BR-AUTH-146, BR-AUTH-202, BR-AUTH-204 · **Kind:** positive
 - **Approval:** [DEC12] `### PO-1 accepted acceptance criteria`
-- **Blocked by:** OPEN-14
 - **Sources:** [ACC] `### 2.1 Create staff account` · [AUTH4] `| BR-AUTH-202 |` · [AUTH4] `| BR-AUTH-204 |` · [MATRIX] `| Create/administer staff accounts and assign staff roles |`
 
 #### AC-S2-F12-001-02 · Refuse an invalid or duplicate staff account · `ready`
@@ -113,13 +114,12 @@ Given a staff account whose creation has committed, then DMS sends its temporary
 - **Basis note:** BA decision BR-S2-ACC-01 (account BSP §5.2). The BR-S2- ID is not registered (OPEN-10).
 - **Sources:** [ACC] `BR-S2-ACC-01; §5.2` · [ACC] `### 5.2 Confirmed initial-password delivery` · [ACC] `If the temporary-password email fails or the password expires, the account owner requests a replacement email directly from DMS under §2.5.`
 
-#### AC-S2-F12-001-04 · Expire a temporary password one hour after issuance · `blocked`
+#### AC-S2-F12-001-04 · Expire a temporary password one hour after issuance · `ready`
 
 Given a temporary password issued at instant T by staff creation, administrator reset or replacement, when the owner signs in with it before T + 1 hour, then a session is created that may only change the password or sign out. At exactly T + 1 hour or later the sign-in is refused, no session is created and the account is unchanged. The time of email delivery never moves T.
 
 - **Basis:** DECISION · **BR:** BR-AUTH-193 · **Kind:** boundary
 - **Approval:** [DEC12] `### PO-1 accepted acceptance criteria`
-- **Blocked by:** OPEN-14
 - **Basis note:** BA decision BR-S2-ACC-03 (account BSP §5.4), not registered (OPEN-10), with Auth BR-AUTH-193.
 - **Sources:** [ACC] `BR-S2-ACC-03; §5.4` · [ACC] `### 5.4 Confirmed temporary-password expiry` · [AUTH4] `| BR-AUTH-193 |`
 
@@ -135,13 +135,12 @@ A System Administrator changes a staff member's roles when duties change. Old se
 - **Independent test:** Remove Finance Staff from an account with two open sessions; both are refused on their next request, and a new sign-in works with the new roles.
 - **Sources:** [ACC] `### 2.2 Assign or revoke staff roles` · [AUTH4] `## 7 PR-AUTH-06: Role assignment and revocation (planned for Sprint 2)` · [MATRIX] `| Create/administer staff accounts and assign staff roles |`
 
-#### AC-S2-F12-002-01 · Apply an actual role change and end the target's sessions · `blocked`
+#### AC-S2-F12-002-01 · Apply an actual role change and end the target's sessions · `ready`
 
 Given a Staff account, an intended set of one or more staff roles that differs from its current set, and a nonblank reason, when a System Administrator applies it, then the account holds exactly the intended roles. Every session of the account is invalidated in the same transaction, and each of those sessions is refused as unauthenticated on its next request. The audit records the previous roles, the new roles, the actor, the time and the reason.
 
 - **Basis:** BR · **BR:** BR-AUTH-30, BR-AUTH-31, BR-AUTH-32, BR-AUTH-33, BR-AUTH-35, BR-AUTH-48, BR-AUTH-54 · **Kind:** positive
 - **Approval:** [DEC12] `### PO-1 accepted acceptance criteria`
-- **Blocked by:** OPEN-14
 - **Sources:** [ACC] `### 2.2 Assign or revoke staff roles` · [AUTH4] `| BR-AUTH-31 |` · [AUTH4] `| BR-AUTH-35 |`
 
 #### AC-S2-F12-002-02 · Refuse a role change without a reason · `ready`
@@ -161,22 +160,20 @@ Given a Student account as target, an empty role set, a set that contains the St
 - **Approval:** [DEC12] `### PO-1 accepted acceptance criteria`
 - **Sources:** [AUTH4] `| BR-AUTH-61 |` · [ACC] `Student/staff mixture or removing the last Active System Administrator: reject.`
 
-#### AC-S2-F12-002-04 · Keep at least one Active System Administrator · `blocked`
+#### AC-S2-F12-002-04 · Keep at least one Active System Administrator · `ready`
 
 Given the only Active System Administrator, when its System Administrator role is removed, also by itself, then the change is refused. Given two Active System Administrators, when both lose the role at the same moment, or one loses it while the other is deactivated, then at most one change commits and one Active System Administrator remains. Proven by a concurrent test. An administrator may change their own roles when these constraints hold.
 
 - **Basis:** BR · **BR:** BR-AUTH-63, BR-AUTH-65, BR-AUTH-66, BR-AUTH-67 · **Kind:** concurrency
 - **Approval:** [DEC12] `### PO-1 accepted acceptance criteria`
-- **Blocked by:** OPEN-14
 - **Sources:** [AUTH4] `| BR-AUTH-65 |` · [AUTH4] `| BR-AUTH-67 |` · [ACC] `- Removing the only Active System Administrator's administrator role is refused.`
 
-#### AC-S2-F12-002-05 · Change nothing for an unchanged role set · `blocked`
+#### AC-S2-F12-002-05 · Change nothing for an unchanged role set · `ready`
 
 Given an intended role set equal to the current set, when a System Administrator applies it, then nothing changes, no session is invalidated and no role change is recorded.
 
 - **Basis:** BR · **BR:** BR-AUTH-31 · **Kind:** boundary
 - **Approval:** [DEC12] `### PO-1 accepted acceptance criteria`
-- **Blocked by:** OPEN-14
 - **Sources:** [ACC] `Unchanged request: do not invalidate sessions.`
 
 ---
@@ -200,7 +197,7 @@ Given any Student or Staff account, when a System Administrator deactivates it, 
 - **Basis note:** BA decision BR-S2-ACC-05 (account BSP §5.6) and ACC-Q01 ("required reasons on student account actions"). It adds a reason to operations whose other rules are registered under Sprint 1.
 - **Sources:** [ACC] `BR-S2-ACC-05; §5.6` · [ACC] `### 2.3 Deactivate, reactivate or reset credentials` · [ACC] `| ACC-Q01 |`
 
-#### AC-S2-F12-003-02 · Email an administrator-reset temporary password · `blocked`
+#### AC-S2-F12-003-02 · Email an administrator-reset temporary password · `ready`
 
 Given an administrator reset of another account, when it commits, then:
 
@@ -214,7 +211,6 @@ A failed delivery leaves the reset in place and is recorded without the password
 
 - **Basis:** DECISION · **BR:** BR-AUTH-192 · **Kind:** positive
 - **Approval:** [DEC12] `### PO-1 accepted acceptance criteria`
-- **Blocked by:** OPEN-14
 - **Basis note:** BA decisions BR-S2-ACC-02 and BR-S2-ACC-03 (account BSP §5.3 and §5.4) on top of Auth BR-AUTH-192.
 - **Sources:** [ACC] `BR-S2-ACC-02; §5.3` · [ACC] `### 5.3 Confirmed reset-password delivery` · [AUTH4] `| BR-AUTH-192 |`
 
@@ -350,7 +346,7 @@ Given an accepted Forgot password request at T, when another arrives before T + 
 - **Basis note:** BA decision of account BSP §5.17. No BR ID exists.
 - **Sources:** [ACC] `### 5.17 Confirmed separate recovery rate limits` · [ACC] `- Exhausting the five-request allowance or starting a cooldown for Forgot password does not consume or delay the temporary-password replacement policy, and vice versa.`
 
-#### AC-S2-F12-005-03 · Complete a reset atomically · `blocked`
+#### AC-S2-F12-005-03 · Complete a reset atomically · `ready`
 
 Given a current, unexpired and unused link and a new password that meets the password policy, when it is submitted, then in one transaction:
 
@@ -362,7 +358,6 @@ The owner is not signed in. Two simultaneous submissions of one link change the 
 
 - **Basis:** DECISION · **BR:** BR-AUTH-187 · **Kind:** concurrency
 - **Approval:** [DEC12] `### PO-1 accepted acceptance criteria`
-- **Blocked by:** OPEN-14
 - **Basis note:** BA decisions of account BSP §5.18, §5.19 and §5.22. The password policy is Auth BR-AUTH-187.
 - **Sources:** [ACC] `5. DMS validates that the link is current, unexpired and unused before applying the new password.` · [ACC] `### 5.19 Confirmed sessions after successful self-service reset` · [AUTH4] `| BR-AUTH-187 |`
 
@@ -396,31 +391,28 @@ A signed-in owner links their own Google identity and can then sign in with Goog
 - **Independent test:** Link from a session; sign out; sign in with Google; deactivate the account; Google sign-in is refused and the identity cannot be linked elsewhere.
 - **Sources:** [ACC] `### 2.4 Link personal Google identity` · [AUTH4] `## 12 PR-AUTH-12: Linking a personal Google account (planned for Sprint 2)`
 
-#### AC-S2-F12-006-01 · Link a Google identity from the owner's session · `blocked`
+#### AC-S2-F12-006-01 · Link a Google identity from the owner's session · `ready`
 
 Given a signed-in account with no linked identity, when the owner completes a Google authentication bound to that linking request, and DMS validates its issuer, audience, signature, expiry and request integrity, then the identity, by issuer and subject, is linked to the account. The Google email plays no part. The link is audited, and no account is created.
 
 - **Basis:** BR · **BR:** BR-AUTH-154, BR-AUTH-155, BR-AUTH-177 · **Kind:** positive
 - **Approval:** [DEC12] `### PO-1 accepted acceptance criteria`
-- **Blocked by:** OPEN-14
 - **Sources:** [ACC] `### 2.4 Link personal Google identity` · [AUTH4] `| BR-AUTH-177 |` · [AUTH4] `### 12.1 Main flow`
 
-#### AC-S2-F12-006-02 · Refuse a conflicting link and offer no removal · `blocked`
+#### AC-S2-F12-006-02 · Refuse a conflicting link and offer no removal · `ready`
 
 Given an account that already has a linked identity, or a Google identity already linked to any account including an Inactive one, when linking is attempted, then it is refused, and both stay unchanged. No operation removes or replaces a link.
 
 - **Basis:** BR · **BR:** BR-AUTH-72, BR-AUTH-154, BR-AUTH-155, BR-AUTH-178, BR-AUTH-179 · **Kind:** negative
 - **Approval:** [DEC12] `### PO-1 accepted acceptance criteria`
-- **Blocked by:** OPEN-14
 - **Sources:** [AUTH4] `| BR-AUTH-178 |` · [AUTH4] `| BR-AUTH-179 |` · [ACC] `- A Google identity linked to an Inactive account cannot be linked to another account.`
 
-#### AC-S2-F12-006-03 · Leave the account unchanged when Google fails · `blocked`
+#### AC-S2-F12-006-03 · Leave the account unchanged when Google fails · `ready`
 
 Given a Google error, a cancelled authentication, or a result that fails validation or is not bound to the request, when linking or Google sign-in completes, then the account is unchanged and no session is created. Password sign-in and existing sessions are unaffected.
 
 - **Basis:** BR · **BR:** BR-AUTH-76, BR-AUTH-180 · **Kind:** negative
 - **Approval:** [DEC12] `### PO-1 accepted acceptance criteria`
-- **Blocked by:** OPEN-14
 - **Sources:** [ACC] `Google failure: leave the account unchanged.` · [AUTH4] `| BR-AUTH-180 |`
 
 #### AC-S2-F12-006-04 · Sign in with a linked identity under the same eligibility · `ready`
@@ -533,12 +525,13 @@ Given two changes to the same target's buildings at the same time, when both are
 - **Basis note:** Lost-update protection under constitution §V for the audited previous and new assignments that account BSP §2.7 step 5 requires.
 - **Sources:** [ACC] `### 2.7 Assign or remove Accommodation Staff building access`
 
-#### AC-S2-F12-008-07 · End building assignments when the Accommodation Staff role is removed · `draft`
+#### AC-S2-F12-008-07 · End building assignments when the Accommodation Staff role is removed · `ready`
 
 Given an account with building assignments, when a System Administrator removes its Accommodation Staff role, then from that commit its assignments give no scope and stay in history as ended. When the role is granted again later, the account starts with no building until an Accommodation Staff member assigns one with a reason.
 
 - **Basis:** DECISION · **BR:** none · **Kind:** security
-- **Basis note:** BA answer [DEC12] BA-1, option A. Not yet accepted by the PO.
+- **Approval:** [DEC13] `### PO-1 accepted AC 008-07`
+- **Basis note:** BA answer [DEC12] BA-1, option A; accepted by the PO ([DEC13] PO-1): the effective assignments are revoked in the role-change transaction.
 - **Sources:** [DEC12] `### BA-1. Phân công tòa nhà khi người đó bị gỡ vai Accommodation Staff` · [ACC] `### 2.7 Assign or remove Accommodation Staff building access`
 
 ---
@@ -559,7 +552,7 @@ Given a PENDING profile, when an Accommodation Staff member approves it, or reje
 
 - **Basis:** BR · **BR:** BR-AUTH-195 · **Kind:** security
 - **Approval:** [DEC12] `### PO-1 accepted acceptance criteria`
-- **Blocked by:** OPEN-01, OPEN-14
+- **Blocked by:** OPEN-01
 - **Sources:** [ROLES] `- Student profile approval moves from Housing Manager to Accommodation Staff.` · [MATRIX] `| Approve or reject a student profile |` · [ACC] `| ACC-Q01 |`
 
 #### AC-S2-F12-009-02 · Publish student eligibility to other modules · `ready`
@@ -729,16 +722,15 @@ Any other caller is refused: unauthenticated with 401, lacking the operation wit
 
 - **Basis:** BR · **BR:** BR-AUTH-25, BR-AUTH-30, BR-AUTH-36, BR-AUTH-41, BR-AUTH-49 · **Kind:** security
 - **Approval:** [DEC12] `### PO-1 accepted acceptance criteria`
-- **Blocked by:** OPEN-01, OPEN-14
+- **Blocked by:** OPEN-01
 - **Sources:** [MATRIX] `| Create/administer staff accounts and assign staff roles |` · [ROLES] `This role alone grants no dormitory operational authority.`
 
-#### AC-S2-F12-012-02 · Audit every write without secrets · `blocked`
+#### AC-S2-F12-012-02 · Audit every write without secrets · `ready`
 
 Given any successful write of this feature, when it commits, then one audit entry in the same transaction records the actor, the time, the target, the previous and new values and, where required, the reason. A refused write leaves only its REJECTED entry. No audit entry, log line or response contains a password, a temporary password or a link secret, except the one-time display of a temporary password to the administrator.
 
 - **Basis:** BR · **BR:** BR-AUTH-35, BR-AUTH-47 · **Kind:** security
 - **Approval:** [DEC12] `### PO-1 accepted acceptance criteria`
-- **Blocked by:** OPEN-14
 - **Sources:** [ACC] `5. Audit the operation and its reason without the password.` · [ACC] `7. Record recovery metadata without passwords or link secrets and confirm the result to the owner.`
 
 ### Edge Cases
@@ -791,17 +783,17 @@ Producer and consumer use the assignment's owner letters: A owns 2.03 with S2-PL
 
 | ID | Contract | Producer → consumer | Existing | Proposed | Approval needed |
 | --- | --- | --- | --- | --- | --- |
-| C-01 | Student eligibility: account status, profile approved, enrollment status; a locked variant inside the caller's transaction | A → B, D | none | `student.contract` read port (AC-S2-F12-009-02, 009-03); B's C-01, D's C-03; A agreed to deliver it first ([DEC12] A-1) | B + D review (X-1 unanswered) |
-| C-02 | Profile evidence files as of an instant, with scoped reads | A → B | none | `student.contract` read port (US-010); storage decided ([DEC12] L-3); B's C-02 | A + B (X-2 unanswered) |
-| C-03 | Accommodation Staff building scope with a scope revision, read per request | A → D, C, B, occupancy | synthetic `occupancy_demo.staff_building` only | a scope read port in `housing.contract` (AC-S2-F12-008-04; placement [DEC12] L-4); D's C-04, C's `ClearanceContext` | A + consumers (X-3 unanswered) |
-| C-04 | Minimal student labels and identity facts | A → D, C | none | Student ID and full name per account id (AC-S2-F12-009-04); D's G-2; C's `BillingSubjectFactsPort` v1 | A + C + D |
+| C-01 | Student eligibility: account status, profile approved, enrollment status; a locked variant inside the caller's transaction | A → B, D | none | `student.contract` read port (AC-S2-F12-009-02, 009-03); B's C-01, D's C-03; A agreed to deliver it first ([DEC12] A-1) | Agreed by B and D with clarifications ([DEC13] X-1); `AccountStatusQuery` approved ([DEC13] L-1) |
+| C-02 | Profile evidence files as of an instant, with scoped reads | A → B | none | `student.contract` read port (US-010); storage decided ([DEC12] L-3); B's C-02 | Agreed by B ([DEC13] X-2) |
+| C-03 | Accommodation Staff building scope with a scope revision, read per request | A → D, C, B, occupancy | synthetic `occupancy_demo.staff_building` only | a scope read port in `housing.contract` (AC-S2-F12-008-04; placement [DEC12] L-4); D's C-04, C's `ClearanceContext` | Agreed by D and C ([DEC13] X-3); writes recheck scope under a lock |
+| C-04 | Minimal student labels and identity facts | A → D, C | none | Student ID and full name per account id (AC-S2-F12-009-04); D's G-2; C's `BillingSubjectFactsPort` v1 | Agreed by D and C for labels ([DEC13] X-4) |
 | C-05 | Operation grants | lead and A → all | `identity.contract.Operation`; no operation for staff creation, role change, directory or building access; profile review granted to Housing Manager | `STAFF_ACCOUNT_CREATE`, `STAFF_ROLE_CHANGE`, `STAFF_DIRECTORY_READ`, `STAFF_BUILDING_ASSIGN`, and `STUDENT_PROFILE_REVIEW` moved to Accommodation Staff, in the lead's single catalog change ([DEC12] L-1) | Decided; delivery pending (OPEN-01) |
-| C-06 | Shared rate limiter | platform → identity (later others) | registration uses an in-memory per-IP limiter inside identity | a platform rate-limit port (US-011) | lead review |
+| C-06 | Shared rate limiter | platform → identity (later others) | registration uses an in-memory per-IP limiter inside identity | a platform rate-limit port (US-011) | Accepted with conditions ([DEC13] L-5): decide and record atomic, keys hashed, thresholds and response contract approved per S3/S5 review |
 | C-07 | Credential email delivery | A (identity) → mail transport | none: no mail dependency or setting | an identity port using SMTP configured from the environment ([DEC12] L-2) | Provider confirmation pending (OPEN-02) |
 | C-08 | HTTP: reasons on deactivate, reactivate and administrator reset; profile review actor; new identity endpoints | A → frontend | AGREED Sprint 1 operations without request bodies (`specs/002-…/identity-api.yaml`, `specs/003-…/student-api.yaml`) | a required `{"reason"}` body on the same endpoints in a new contract revision; the frontend updates in step ([DEC12] F-1) | Decided |
 | C-09 | HTTP `StudentHome.room` states beyond `UNASSIGNED` | A → frontend | AGREED enum `[UNASSIGNED]` | new values through a reviewed change (decided as A-3 in D's round-4 record) | Frontend lead accepted the handoff ([DEC12] F-2) |
 | C-10 | `CurrentRoomProvider` meaning: an overstaying resident still has a room | A declares, D implements | javadoc cites ERD v1 §8 "covering today" | javadoc per RES §1.4 (A agreed, [DEC12] A-5) | A delivers |
-| C-11 | Audit reason on successful operations | platform → all | `audit_event.reason` written only for REJECTED | record the reason for successful writes too | lead review |
+| C-11 | Audit reason on successful operations | platform → all | `audit_event.reason` written only for REJECTED | record the reason for successful writes too | Accepted ([DEC13] L-5), with regression tests |
 
 ## Sprint 1 impact
 
@@ -855,8 +847,8 @@ No Sprint 1 wording is changed. The PO decided the dispositions below ([DEC12] P
 
 | ID | Question | Owner | Status | Blocks (AC suffixes) |
 | --- | --- | --- | --- | --- |
-| OPEN-01 | Permission catalog: operations for staff creation, role change, staff directory and building access, and the profile-review grant moved to Accommodation Staff, in the lead's single catalog change | Lead + A + PO | DECIDED: names and grants ([DEC12] L-1); delivery pending | 009-01, 012-01 |
-| OPEN-02 | Email transport: provider, sender address, secrets, and the test mail server dependency (CVE review) | Lead, operations | DECIDED: SMTP from the environment ([DEC12] L-2). The answer names Supabase; confirm a relay DMS can use, and the sender address | Delivery of 001-03, 003-02, US-004, US-005 |
+| OPEN-01 | Permission catalog: operations for staff creation, role change, staff directory and building access, and the profile-review grant moved to Accommodation Staff, in the lead's single catalog change | Lead + A + PO | DECIDED ([DEC12] L-1); delivery delegated by the lead to A ([DEC13] L-2) | 009-01, 012-01 |
+| OPEN-02 | Email transport: provider, sender address, secrets, and the test mail server dependency (CVE review) | Lead, operations | DECIDED: reuse the SMTP credentials of the provider configured for the team's Supabase ([DEC13] L-3); provider name, sender address and secret holder still to be stated | Delivery of 001-03, 003-02, US-004, US-005 |
 | OPEN-03 | Profile evidence storage: where files live, allowed types and sizes, versioning, and access enforcement. B's appeal-file storage (B's OPEN-07) asks the same | Lead | RESOLVED: PostgreSQL, immutable versions, PDF/JPEG/PNG, at most 5 MB ([DEC12] L-3); B to confirm for appeal files | — |
 | OPEN-04 | Module placement of building assignments and the scope contract. Identity cannot depend on housing, which already depends on identity | Lead, architect | RESOLVED: housing module ([DEC12] L-4) | — |
 | OPEN-05 | Revision of the AGREED Sprint 1 HTTP contracts: reason bodies on deactivate, reactivate and administrator reset, the profile-review actor, and the new identity endpoints, with a frontend handoff | A + frontend lead | RESOLVED: required body on the same endpoints, new revision ([DEC12] F-1) | — |
@@ -864,24 +856,24 @@ No Sprint 1 wording is changed. The PO decided the dispositions below ([DEC12] P
 | OPEN-07 | Technical parameters: confirmation-link expiry (P-03), per-address thresholds, behavior when limit state is unavailable (P-04), multi-instance topology | Lead, architect | RESOLVED: P-03, 20 per address per 15 minutes, P-04, shared PostgreSQL counters ([DEC12] K-2) | — |
 | OPEN-08 | Building assignments of an account that loses the Accommodation Staff role: kept and restored with the role, or removed (with audit) when the role is removed | BA | RESOLVED: option A ([DEC12] BA-1); AC 008-07 | — |
 | OPEN-09 | Sprint 1 dispositions (P-07), including superseding the Housing-Manager review ACs | PO | RESOLVED: P-07 ([DEC12] PO-2) | — |
-| OPEN-10 | Checker patterns for S2 IDs and `BR-S2-ACC-` IDs (decided as L-3, promised for 2026-12-06); registration of BR-S2-ACC-01 to 07 and of the unregistered Auth rules this feature applies | Lead; BR owner | Patterns DECIDED, delivery pending. Auth rules registered as `draft` by A ([DEC12] L-6); BR-S2-ACC-01 to 07 wait for the patterns | Registry application |
+| OPEN-10 | Checker patterns for S2 IDs and `BR-S2-ACC-` IDs (decided as L-3, promised for 2026-12-06); registration of BR-S2-ACC-01 to 07 and of the unregistered Auth rules this feature applies | Lead; BR owner | Patterns DECIDED; delivery delegated by the lead to A ([DEC13] L-2). BR-S2-ACC-01 to 07 registered after that | Registry application |
 | OPEN-11 | Google OAuth client registration, redirect URIs and secrets per environment | Lead, operations | A sets up the clients ([DEC12] L-5), following a separate guide | Delivery of US-006 |
-| OPEN-12 | Design gate G2/G6 for the new and changed tables: credential expiry, account-action links, rate-limit events, Google identity links, building assignments, evidence file versions, the audit reason, and a session-revocation reason for role changes | Architect | Review planned for 2026-12-06 ([DEC12] AR-1); no verdict yet | Every schema change |
-| OPEN-13 | Lock order: the `student` tier that C-01's locked read needs (decided in D's round 4), and the tier for building assignments | Lead (constitution §V) | Drafted as constitution amendment 2.3.0 ([DEC12] L-7); the repository owner approves it in the PR | 009-03, 008-06 |
-| OPEN-14 | Confirmation of the `draft` BRs these ACs apply: BR-AUTH-31, 32, 33, 35, 41, 45, 48, 65, 66, 72, 76, 177, 178, 179, 180, 187, 192, 193, 195, 202 and 204. The checker refuses a `ready` AC that cites a `draft` BR | BA or lead (BR owner) | OPEN | 001-01, 001-04, 002-01, 002-04, 002-05, 003-02, 005-03, 006-01, 006-02, 006-03, 009-01, 012-01, 012-02 |
-| OPEN-15 | Consumer review of C-01 to C-04 (X-1 to X-4) | B, C, D | OPEN: unanswered in [DEC12] | — |
+| OPEN-12 | Design gate G2/G6 for the new and changed tables: credential expiry, account-action links, rate-limit events, Google identity links, building assignments, evidence file versions, the audit reason, and a session-revocation reason for role changes | Architect | G2 PENDING REVIEW/BLOCKED ([DEC13] AR-1 (1)); G6 not applicable to S1 if its diff adds no schema (AR-1 (2)); G6 for `rate_limit_event` pending (AR-1 (3)) | Every schema change |
+| OPEN-13 | Lock order: the `student` tier that C-01's locked read needs (decided in D's round 4), and the tier for building assignments | Lead (constitution §V) | RESOLVED: constitution amendment 2.3.0 approved by the repository owner ([DEC13] O-1) | — |
+| OPEN-14 | Confirmation of the `draft` BRs these ACs apply: BR-AUTH-31, 32, 33, 35, 41, 45, 48, 65, 66, 72, 76, 177, 178, 179, 180, 187, 192, 193, 195, 202 and 204. The checker refuses a `ready` AC that cites a `draft` BR | BA or lead (BR owner) | RESOLVED: confirmed by the BR owner ([DEC13] BR-1); nine registry status changes ride with the delta | — |
+| OPEN-15 | Consumer review of C-01 to C-04 (X-1 to X-4) | B, C, D | RESOLVED: B, C and D agreed ([DEC13] X-1 to X-4) | — |
 
 ## Approval checklist
 
 An AI cannot approve these. Record approver, role and date for each.
 
-- [x] **Q1** PO: accepted every AC of revision 1, P-01 and the Sprint 1 dispositions, 2026-12-06 ([DEC12] PO-1 to PO-3). Still to accept: 008-07.
-- [ ] **Q2** Lead: catalog delivery (OPEN-01), email provider confirmation (OPEN-02), checker patterns (OPEN-10), constitution amendment approval (OPEN-13). Decided in [DEC12]: L-1 to L-4; A owns L-5 and L-6.
+- [x] **Q1** PO: accepted every AC ([DEC12] PO-1 to PO-3; [DEC13] PO-1 for 008-07).
+- [ ] **Q2** Lead: delegated the catalog change, checker patterns and gate file to A ([DEC13] L-2); approved `AccountStatusQuery` (L-1), the `Race` move (L-4) and C-06, C-11 with conditions (L-5). Still to state: SMTP provider, sender and secret holder (OPEN-02).
 - [x] **Q3** Lead and architect: K-1 and K-2 answered ([DEC12]).
 - [x] **Q4** BA: BA-1 answered, option A ([DEC12]).
 - [x] **Q5** Frontend lead: F-1 and F-2 answered ([DEC12]).
-- [ ] **Q6** B, C and D: review C-01 to C-04 as consumers (OPEN-15).
-- [ ] **Q7** Architect: design gate G2/G6 (OPEN-12), planned for 2026-12-06. BR owner: confirm the draft BRs (OPEN-14).
+- [x] **Q6** B, C and D: agreed C-01 to C-04 ([DEC13] X-1 to X-4).
+- [ ] **Q7** Architect: G2 pending (OPEN-12). BR owner: confirmed the draft BRs ([DEC13] BR-1).
 
 ## Source-scope exclusions
 
@@ -915,11 +907,11 @@ UI-only expectations. Their source requirements stay as written; nothing here is
 | Gate | Status |
 | --- | --- |
 | G1 Source inventory | PASS on `main`: every source cited here is registered and locked (PR #43) |
-| G2 Design gate | PLANNED: the architect reviews on 2026-12-06 ([DEC12] AR-1), after the plan's data model |
+| G2 Design gate | PENDING REVIEW/BLOCKED ([DEC13] AR-1 (1)): the architect has not yet passed the plan, research, data model and contracts |
 | G3 Registry validates | NOT TESTED: no registry delta applied; S2 IDs wait for OPEN-10 |
-| G4 Spec accepted | PARTIAL: 38 ACs `ready` ([DEC12] PO-1); 13 accepted but `blocked` (OPEN-14, OPEN-01); 008-07 not yet accepted |
+| G4 Spec accepted | PASS for 50 ACs `ready`; 009-01 and 012-01 accepted but `blocked` by the undelivered catalog change (OPEN-01) |
 | G5 Plan, checklist, tasks, analyze | IN PROGRESS: [plan.md](plan.md), research, data model, contracts, quickstart and [tasks.md](tasks.md) for slice S1 drafted 2026-12-06, not reviewed; no analyze report |
-| G6 Schema re-check | NOT STARTED |
+| G6 Schema re-check | NOT APPLICABLE to S1 if its diff adds no schema ([DEC13] AR-1 (2)); pending for S3 onwards |
 | G7 to G9 | NOT TESTED: no code |
 
 ## Source keys
@@ -939,6 +931,7 @@ UI-only expectations. Their source requirements stay as written; nothing here is
 | [F03] | `specs/003-student-accounts/spec.md` |
 | [APPS] | `specs/013-s2-applications/spec.md` |
 | [DEC12] | `backend/docs/reviews/sprint2/06-approval-record-s2-f12.md` |
+| [DEC13] | `backend/docs/reviews/sprint2/07-approval-record-s2-f12.md` |
 | [CONST] | `.specify/memory/constitution.md` |
 
 [ACC]: ../../backend/docs/ba/Business%20Process%20Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md
@@ -954,4 +947,5 @@ UI-only expectations. Their source requirements stay as written; nothing here is
 [F03]: ../003-student-accounts/spec.md
 [APPS]: ../013-s2-applications/spec.md
 [DEC12]: ../../backend/docs/reviews/sprint2/06-approval-record-s2-f12.md
+[DEC13]: ../../backend/docs/reviews/sprint2/07-approval-record-s2-f12.md
 [CONST]: ../../.specify/memory/constitution.md

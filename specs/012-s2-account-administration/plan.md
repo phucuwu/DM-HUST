@@ -198,20 +198,20 @@ Every test method carries `@Tag("AC-S2-F12-…")` and its BR tags; use-case meth
 
 ## 10 Freeze and review before code
 
-No code starts for a slice until its rows below are approved by a human and recorded. Nobody has approved any row yet.
+No code starts for a slice until its rows below are approved by a human and recorded. Approvals are in `backend/docs/reviews/sprint2/07-approval-record-s2-f12.md` ("07"). For S1, every row is now met except G2, which the architect left PENDING REVIEW/BLOCKED (07 AR-1 (1)), and G5 (analyze report).
 
 | Item | Reviewers | Needed for | Status |
 | --- | --- | --- | --- |
-| C-01 r1 shape ([contract](contracts/student-eligibility.md)) | B and D (consumers) | S1 | Open: X-1 unanswered in [DEC12] |
-| `AccountStatusQuery` in `identity.contract` | Lead | S1, S7 | Open |
-| Lock order, constitution draft 2.3.0 | Repository owner | S1, all | Drafted ([DEC12] L-7); not ratified |
-| Moving `Race` to shared test support | Lead | S1 | Open (copying it instead needs no review) |
+| C-01 r1 shape ([contract](contracts/student-eligibility.md)) | B and D (consumers) | S1 | Agreed with clarifications (07 X-1) |
+| `AccountStatusQuery` in `identity.contract` | Lead | S1, S7 | Approved (07 L-1) |
+| Lock order, constitution 2.3.0 | Repository owner | S1, all | Approved (07 O-1) |
+| Moving `Race` to shared test support | Lead | S1 | Approved (07 L-4) |
 | `tasks.md` and analyze report (G5) | — | S1 | Not started |
-| G2 on this plan; G6 per schema group | Architect | S3 onwards | Planned for 2026-12-06 |
-| C-04, C-03, C-02 shapes | C and D; D, C, B; B | S2, S7, S9 | Open (X-2 to X-4) |
-| SMTP for DMS | Lead, operations | S4, S5 | Open (OPEN-02) |
-| Catalog change | Lead + A | S6 to S8 | Decided ([DEC12] L-1); not delivered |
-| Draft BR confirmation | BA or lead | Blocked ACs | Open (OPEN-14) |
+| G2 on this plan; G6 per schema group | Architect | All slices (G2); S3 onwards (G6) | G2 PENDING REVIEW/BLOCKED; G6 not applicable to S1 if no schema (07 AR-1) |
+| C-04, C-03, C-02 shapes | C and D; D, C, B; B | S2, S7, S9 | Agreed (07 X-2 to X-4) |
+| SMTP for DMS | Lead, operations | S4, S5 | Reuse Supabase's SMTP provider (07 L-3); provider, sender and secret holder open |
+| Catalog change | A (delegated, 07 L-2) | S6 to S8 | Decided; not delivered |
+| Draft BR confirmation | BR owner | Blocked ACs | Confirmed (07 BR-1) |
 
 ## 11 Gaps found while planning
 

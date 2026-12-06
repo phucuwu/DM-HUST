@@ -21,14 +21,16 @@ Paths are repository-relative. Production code lives under `backend/src/main/jav
 
 **Purpose:** confirm that code may start, and prepare the branch and the shared test helper.
 
-- [ ] T001 Confirm that the S1 entry criteria of `specs/012-s2-account-administration/plan.md` section 10 are recorded. Each needs a human decision written in a numbered record under `backend/docs/reviews/sprint2/`:
+- [x] T001 Confirm that the S1 entry criteria of `specs/012-s2-account-administration/plan.md` section 10 are recorded. Each needs a human decision written in a numbered record under `backend/docs/reviews/sprint2/`:
   - B's and D's review of C-01 r1 (X-1);
   - the lead's review of `AccountStatusQuery`;
   - the repository owner's decision on constitution draft 2.3.0 (§V lock order).
 
   If any is missing, stop here and report it; do not start T004. Record the outcome in the revision table of `specs/012-s2-account-administration/contracts/student-eligibility.md` section 9.
+
+  **Done 2026-12-06:** all three are recorded in `backend/docs/reviews/sprint2/07-approval-record-s2-f12.md` (X-1, L-1, O-1) and in the contract's revision table. The architect left G2 PENDING REVIEW/BLOCKED (07 AR-1 (1)), and G6 does not apply to S1 if its diff adds no schema (07 AR-1 (2)). Code starts only once the architect's G2 verdict allows it.
 - [ ] T002 Create branch `feat/s2-f12-eligibility`, from `main` once `docs/s2-f12-spec` is merged, otherwise from `docs/s2-f12-spec`. Check with `git branch --show-current` before every commit.
-- [ ] T003 [P] Make the latched two-thread helper available to the student tests. Prefer moving `test/…/modules/housing/support/Race.java` to `test/…/support/Race.java` (shared support; needs lead review), and update its housing imports. If the lead has not agreed, copy it to `test/…/modules/student/support/Race.java` instead. Keep its API `Race.run(Runnable a, Runnable b)`.
+- [ ] T003 [P] Make the latched two-thread helper available to the student tests. Prefer moving `test/…/modules/housing/support/Race.java` to `test/…/support/Race.java` (shared support; the lead agreed, 07 L-4), and update its housing imports. Keep its API `Race.run(Runnable a, Runnable b)`.
 
 ---
 
@@ -149,7 +151,7 @@ Paths are repository-relative. Production code lives under `backend/src/main/jav
   - every `*Handler` is named `Manage*` or `Read*`;
   - no cycle.
 - [ ] T019 Run `./mvnw spotless:apply` and then `./mvnw verify` from `backend/` (needs Docker). Fix every failure, including any new SpotBugs findings, without exclusions.
-- [ ] T020 Traceability. If the lead's checker change (OPEN-10) has been delivered, then in the same PR:
+- [ ] T020 Traceability. If the checker change (OPEN-10, delegated to A by 07 L-2) has been delivered, then in the same PR:
   1. apply the S2-F12 entries of `specs/012-s2-account-administration/registry-delta.json` for US-S2-F12-009, AC-S2-F12-009-02 and AC-S2-F12-009-03 to `docs/traceability/registry.json`;
   2. add `code_links` (`StudentEligibility`, `ReadStudentEligibilityHandler`, `AccountStatusQuery`, `ReadAccountStatusHandler`) and `test_links` (T009 to T013);
   3. run `python3 tools/traceability/traceability/trace.py validate --source-prefix backend/docs/ --strict` and `matrix --source-prefix backend/docs/ --out docs/traceability --check` from the repository root.
