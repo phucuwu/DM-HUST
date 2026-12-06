@@ -72,7 +72,8 @@ public class ReadStaffAccountHandler {
       throw IdentityErrorCode.validation(details);
     }
     StaffDirectoryQuery query =
-        new StaffDirectoryQuery(fold(fullName), fold(email), roleFilter, activeFilter, page, size);
+        new StaffDirectoryQuery(
+            fold(fullName), fold(email), roleFilter, activeFilter, null, page, size);
     return new StaffDirectoryPage(directory.find(query), page, size, directory.count(query));
   }
 

@@ -25,6 +25,7 @@ import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
 import vn.edu.hust.dmhust.modules.identity.contract.IdentityQueries;
 import vn.edu.hust.dmhust.modules.identity.contract.Operation;
 import vn.edu.hust.dmhust.modules.identity.contract.Permissions;
+import vn.edu.hust.dmhust.modules.identity.contract.RoleRemovalParticipant;
 import vn.edu.hust.dmhust.modules.identity.domain.Classification;
 import vn.edu.hust.dmhust.modules.identity.domain.LoginEmail;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
@@ -63,6 +64,7 @@ public class ManageStaffAccountHandler {
   private final AuditedOperations audited;
   private final CredentialDelivery delivery;
   private final RateLimiter limiter;
+  private final List<RoleRemovalParticipant> participants;
   private final TransactionTemplate transaction;
   private final Clock clock;
 
@@ -78,6 +80,7 @@ public class ManageStaffAccountHandler {
       AuditedOperations audited,
       CredentialDelivery delivery,
       RateLimiter limiter,
+      List<RoleRemovalParticipant> participants,
       PlatformTransactionManager transactions,
       Clock clock) {
     this.identity = identity;
@@ -90,6 +93,7 @@ public class ManageStaffAccountHandler {
     this.audited = audited;
     this.delivery = delivery;
     this.limiter = limiter;
+    this.participants = List.copyOf(participants);
     this.transaction = new TransactionTemplate(transactions);
     this.clock = clock;
   }
@@ -174,7 +178,8 @@ public class ManageStaffAccountHandler {
    *     (409, audited as REJECTED) when it would leave no Active System Administrator
    */
   // TRACE: US-S2-F12-002 AC-S2-F12-002-01 AC-S2-F12-002-02 AC-S2-F12-002-03 AC-S2-F12-002-04
-  // TRACE: AC-S2-F12-002-05 BR-AUTH-30 BR-AUTH-31 BR-AUTH-32 BR-AUTH-33 BR-AUTH-35 BR-AUTH-48
+  // TRACE: AC-S2-F12-002-05 US-S2-F12-008 AC-S2-F12-008-07 BR-AUTH-30 BR-AUTH-31 BR-AUTH-32
+  // TRACE: BR-AUTH-33 BR-AUTH-35 BR-AUTH-48
   // TRACE: BR-AUTH-54 BR-AUTH-63 BR-AUTH-65 BR-AUTH-66 BR-AUTH-67
   public StaffAccountResult changeRoles(UUID target, List<String> roles, String reason) {
     permissions.require(Operation.STAFF_ROLE_CHANGE);
@@ -225,6 +230,16 @@ public class ManageStaffAccountHandler {
     }
     Instant now = now();
     staff.applyRoles(target, wanted, actor, now);
+    // S7 (AC-S2-F12-008-07): other modules end what a removed role gave, in this transaction and
+    // after the account lock, before the sessions (lock order role, user_account, then theirs).
+    for (RoleCode removed : current.roles()) {
+      if (!wanted.contains(removed)) {
+        var role = vn.edu.hust.dmhust.modules.identity.contract.RoleCode.valueOf(removed.name());
+        for (RoleRemovalParticipant participant : participants) {
+          participant.roleRemoved(target, role, actor, reason, now);
+        }
+      }
+    }
     int revoked = sessions.revokeSessions(target, ROLE_CHANGED_REASON, now);
     audit.record(
         AuditEntry.byUser(
