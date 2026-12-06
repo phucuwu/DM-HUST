@@ -108,7 +108,7 @@ The labels keep the spec's numbers so that tasks map one-to-one to AC IDs.
     - `recipient_account_id` uuid NOT NULL, **no foreign key** (identity's table);
     - `source` varchar(20) NOT NULL, CHECK in (`APPLICATION`, `RESIDENCY`, `FINANCE`, `REMINDER`);
     - `source_event_id` varchar(100) NOT NULL;
-    - `kind` varchar(50) NOT NULL;
+    - `kind` varchar(50) NOT NULL, CHECK in (`APPLICATION_APPROVED`, `APPLICATION_REJECTED`, `APPEAL_DECIDED`, `ROOM_ALLOCATED`, `ROOM_TRANSFERRED`, `ASSIGNMENT_CANCELLED`, `CANCELLATION_REQUEST_DECIDED`), as data model §1.2 and the G6 N1 verdict require;
     - `record_type` varchar(40) NOT NULL;
     - `record_ref` varchar(100) NOT NULL;
     - `corrects_event_id` varchar(100) NULL;
@@ -120,7 +120,7 @@ The labels keep the spec's numbers so that tasks map one-to-one to AC IDs.
   - `005-notice-unread-index.xml`: partial `(recipient_account_id) WHERE read_at IS NULL`;
   - `006-notice-created-index.xml`: `(created_at)`.
 
-  `kind` gets no CHECK here: its list grows with C's kinds and wave 2's reminders, and the domain enum `NoticeKind` (T015) is the guard. Record this choice in the PR for G6. If the architect wants the CHECK, it is a drop-and-add pair of changesets.
+  The `kind` CHECK lists B's and D's kinds only. C's kinds (T024) and wave 2's reminder kinds are added later by a drop-and-add pair of changesets each time (analysis H1: follow the schema the G6 verdict approved).
 - [ ] T015 [P] [US1] Create the domain types in `notification/domain/`, pure Java with no Spring or JPA:
   - `NoticeSource` enum (`APPLICATION`, `RESIDENCY`, `FINANCE`, `REMINDER`);
   - `OwningTeam` enum (`ACCOMMODATION`, `FINANCE`), with `static OwningTeam of(NoticeSource)`: APPLICATION and RESIDENCY give ACCOMMODATION, FINANCE and REMINDER give FINANCE;
@@ -158,7 +158,7 @@ The labels keep the spec's numbers so that tasks map one-to-one to AC IDs.
   - `@Tag("AC-S2-F17-002-01")`: `GET /api/me/notices` lists only the caller's notices, newest first, with `unreadCount`;
   - `@Tag("AC-S2-F17-002-02")`: `POST …/{id}/read` gives 204 and sets Read; repeating it changes nothing;
   - `@Tag("AC-S2-F17-002-03")`: another student's id, and a staff caller, give 404 on read and open, with nothing changed;
-  - `@Tag("AC-S2-F17-002-04")`: `POST …/{id}/open` gives `{recordType, recordRef}` and marks Read; an Inactive caller gets no target.
+  - `@Tag("AC-S2-F17-002-04")`: `POST …/{id}/open` gives `{recordType, recordRef}` and marks Read. After the account is deactivated, its session is revoked and `open` answers 401 (analysis M1); the handler's Active check stays as defense in depth.
 - [ ] T021 [US2] Create `notification/application/port/read/NoticeReadRepository.java` with its `NoticeRow` record (own file), implemented in `notification/infrastructure/persistence/adapter/NoticeReadRepositoryAdapter.java`:
   - `List<NoticeRow> inbox(UUID recipient, int page, int size)`: ordered by `created_at DESC, id`;
   - `long unreadCount(UUID recipient)`;
@@ -256,7 +256,7 @@ The labels keep the spec's numbers so that tasks map one-to-one to AC IDs.
   - `009-audit-event-domain-index.xml`: index `(domain, occurred_at DESC)`.
 
   Before writing, check the next free numbers in `changelog/platform/` on `main` and on the lead's branch (`003-btree-gist-extension.xml` exists there), and renumber if needed. No existing row is rewritten.
-- [ ] T036 Extend `main/…/platform/audit/AuditEntry.java` and `AuditEventEntity.java` with the four optional fields. Add a builder method `AuditEntry.inDomain(String domain, String actorRole, Instant effectiveAt, UUID correctsEventId)`, or an equivalent that keeps every existing call compiling unchanged. The domain values stay strings: platform imports no module.
+- [ ] T036 Extend `main/…/platform/audit/AuditEntry.java` and `AuditEventEntity.java` with the four optional fields. Branch `feat/s2-f12-credentials` also changes these two files (analysis M2): build on whichever merges first, and rebase. Add a builder method `AuditEntry.inDomain(String domain, String actorRole, Instant effectiveAt, UUID correctsEventId)`, or an equivalent that keeps every existing call compiling unchanged. The domain values stay strings: platform imports no module.
 - [ ] T037 Add `Page<AuditSearchView> search(AuditSearch criteria)` to `main/…/platform/audit/AuditQuery.java`:
   - filters `domains` (set), `targetType`, `targetId`, `eventType`, `actorAccountId`, `from`, `to`, plus `page` and `size`;
   - newest first; SUCCESS rows only;
