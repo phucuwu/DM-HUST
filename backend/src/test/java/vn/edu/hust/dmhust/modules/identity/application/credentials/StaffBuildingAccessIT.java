@@ -98,6 +98,8 @@ class StaffBuildingAccessIT extends CredentialsIT {
     Session manager = sessions.staff("access-manager", RoleCode.HOUSING_MANAGER);
     assertThat(selector(administrator, Map.of()).getStatus()).isEqualTo(403);
     assertThat(selector(manager, Map.of()).getStatus()).isEqualTo(403);
+    assertThat(mvc.perform(get("/api/staff-building-access")).andReturn().getResponse().getStatus())
+        .isEqualTo(401);
   }
 
   @Test
@@ -190,6 +192,16 @@ class StaffBuildingAccessIT extends CredentialsIT {
     Session administrator = sessions.staff("refused-admin", RoleCode.SYSTEM_ADMINISTRATOR);
     assertThat(change(administrator, target, List.of(buildingB), List.of(), REASON).getStatus())
         .isEqualTo(403);
+    assertThat(
+            mvc.perform(
+                    put("/api/staff-building-access/" + target)
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"add\":[],\"remove\":[],\"reason\":\"x\"}"))
+                .andReturn()
+                .getResponse()
+                .getStatus())
+        .isEqualTo(401);
 
     assertThat(count("SELECT count(*) FROM staff_building_assignment")).isEqualTo(assignments);
     assertThat(count("SELECT count(*) FROM staff_scope")).isEqualTo(scopes);
