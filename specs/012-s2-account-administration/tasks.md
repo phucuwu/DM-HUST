@@ -1,0 +1,230 @@
+# Tasks: S2-F12, slice S1 (student eligibility contract C-01)
+
+**Input:** [plan.md](plan.md), [spec.md](spec.md) revision 2, [research.md](research.md) R-01 to R-06, [data-model.md](data-model.md) section 0, [contracts/student-eligibility.md](contracts/student-eligibility.md), [quickstart.md](quickstart.md) "Slice S1".
+
+**Scope:** slice S1 only. It covers AC-S2-F12-009-02 and AC-S2-F12-009-03 under US-S2-F12-009 (label `[US9]`). Both are `ready` (`06-approval-record-s2-f12.md` PO-1). The other slices (S2 to S10) get their own `tasks.md` revision when their entry criteria are met ([plan.md](plan.md) section 8).
+
+**Tests are required.** Constitution §VII and §VIII require executable tests per AC, and §V requires a real concurrent PostgreSQL test. Test tasks come before implementation, and each must fail first.
+
+## Format: `[ID] [P?] [Story] Description`
+
+- **[P]**: can run in parallel (different files, no dependency on an unfinished task).
+- **[US9]**: user story US-S2-F12-009.
+
+## Path Conventions
+
+Paths are repository-relative. Production code lives under `backend/src/main/java/vn/edu/hust/dmhust/`, and tests under `backend/src/test/java/vn/edu/hust/dmhust/`. The task lines shorten these to `main/…/` and `test/…/`.
+
+---
+
+## Phase 1: Setup and entry gate
+
+**Purpose:** confirm that code may start, and prepare the branch and the shared test helper.
+
+- [ ] T001 Confirm that the S1 entry criteria of `specs/012-s2-account-administration/plan.md` section 10 are recorded. Each needs a human decision written in a numbered record under `backend/docs/reviews/sprint2/`:
+  - B's and D's review of C-01 r1 (X-1);
+  - the lead's review of `AccountStatusQuery`;
+  - the repository owner's decision on constitution draft 2.3.0 (§V lock order).
+
+  If any is missing, stop here and report it; do not start T004. Record the outcome in the revision table of `specs/012-s2-account-administration/contracts/student-eligibility.md` section 9.
+- [ ] T002 Create branch `feat/s2-f12-eligibility`, from `main` once `docs/s2-f12-spec` is merged, otherwise from `docs/s2-f12-spec`. Check with `git branch --show-current` before every commit.
+- [ ] T003 [P] Make the latched two-thread helper available to the student tests. Prefer moving `test/…/modules/housing/support/Race.java` to `test/…/support/Race.java` (shared support; needs lead review), and update its housing imports. If the lead has not agreed, copy it to `test/…/modules/student/support/Race.java` instead. Keep its API `Race.run(Runnable a, Runnable b)`.
+
+---
+
+## Phase 2: Foundational (identity contract, blocks US9)
+
+**Purpose:** give other modules the account status and its share lock without reading `user_account` directly (research R-02, contract section 6).
+
+**⚠️ No US9 implementation task may start before this phase is complete.**
+
+- [ ] T004 [P] Create `main/…/modules/identity/contract/AccountStatusQuery.java`, the interface of contract section 6:
+  - nested `record AccountStatus(UUID accountId, Classification classification, boolean active)`, using `identity.contract.Classification`;
+  - `Optional<AccountStatus> find(UUID accountId)`;
+  - `Map<UUID, AccountStatus> findAll(Collection<UUID> accountIds)`;
+  - `Optional<AccountStatus> lockForShare(UUID accountId)`.
+
+  Javadoc: never exposes credentials or roles; `lockForShare` takes `user_account FOR SHARE` in the caller's transaction (MANDATORY).
+- [ ] T005 [P] Create `main/…/modules/identity/domain/AccountState.java`, a record `(UUID id, Classification classification, boolean active)` using `identity.domain.Classification`. The domain must not depend on `..modules.*.contract..` (`ArchitectureRulesTest`: "module domain never depends on module contract packages").
+- [ ] T006 Add `Optional<AccountState> lockStatusShared(UUID accountId)` to `main/…/modules/identity/domain/repository/write/AccountWriteRepository.java`, next to `lockActive`. Javadoc: "Reads the account's classification and status and holds a share lock on the row until the end of the transaction."
+- [ ] T007 Implement `lockStatusShared` in `main/…/modules/identity/infrastructure/persistence/adapter/AccountWriteRepositoryAdapter.java` with `SELECT id, classification, is_active FROM user_account WHERE id = :id FOR SHARE`, in the style of `lockForSignIn`. Map `classification` to `identity.domain.Classification`; return empty for no row.
+- [ ] T008 Create `main/…/modules/identity/application/account/ReadAccountStatusHandler.java`, annotated `@Service` and implementing `AccountStatusQuery`:
+  - `find` and `findAll` are `@Transactional(readOnly = true)` and use the existing `AccountReadRepository.findById` and `findAllById`;
+  - `lockForShare` is `@Transactional(propagation = Propagation.MANDATORY)` and calls `accounts.lockStatusShared`;
+  - map `identity.domain.Classification` to `identity.contract.Classification` by name;
+  - `findAll` returns only existing ids.
+
+  Add `// TRACE: US-S2-F12-009 AC-S2-F12-009-03` on `lockForShare`.
+- [ ] T009 Write `test/…/modules/identity/application/AccountStatusQueryIT.java`, extending `support/PostgresIT` and using `support/IdentityFixtures`. Each method is tagged `@Tag("AC-S2-F12-009-03")`. It must prove:
+  - (a) `find` of an unknown id is empty; `find` of a student and of a staff account give the right classification and status;
+  - (b) `lockForShare` outside a transaction throws `IllegalTransactionStateException`;
+  - (c) inside a `TransactionTemplate`, `lockForShare(X)` held open makes a concurrent `AccountLifecycle.deactivate(admin, X)` wait until the first transaction commits. Use `Race.run` and a latch, and assert the deactivation's finish time is after the commit.
+
+**Checkpoint:** `./mvnw test-compile failsafe:integration-test failsafe:verify -Dit.test=AccountStatusQueryIT` passes, and `./mvnw test -Dtest=ArchitectureRulesTest,ResourceNamingRulesTest,ModuleLayersTest` stays green.
+
+---
+
+## Phase 3: User Story 9, student eligibility for 2.04 and 2.05 (Priority: P1) 🎯 MVP
+
+**Goal:** publish `student.contract.StudentEligibility` (AC-S2-F12-009-02), with a locked variant that serializes with deactivation and enrollment changes (AC-S2-F12-009-03).
+
+**Independent test:** run [quickstart.md](quickstart.md) "Slice S1", scenarios 1 to 12:
+
+```
+./mvnw test-compile failsafe:integration-test failsafe:verify -Dit.test=StudentEligibilityFactsIT,StudentEligibilityLockIT,StudentEligibilityEnrollmentRaceIT
+```
+
+### Tests for User Story 9 (write first; they must fail before T015 to T017)
+
+- [ ] T010 [P] [US9] Write the unit test `test/…/modules/student/application/eligibility/ReadStudentEligibilityHandlerTest.java` for the facts mapping, using test doubles of `AccountStatusQuery` and the student repositories. Each method is tagged `@Tag("AC-S2-F12-009-02")`. Cases:
+  - unknown account → `Facts(NOT_A_STUDENT, false, false, empty)`;
+  - Staff account → the same;
+  - Student, no profile → `STUDENT`, active as given, `profileApproved` false, enrollment empty;
+  - profile PENDING or REJECTED → `profileApproved` false;
+  - APPROVED with `enrollmentStatus` `"STUDYING"` → `eligibleForAccommodation()` true;
+  - `"ON_LEAVE"`, `"GRADUATED"`, `"WITHDRAWN"` and `null` → false, with `enrollment` mapped or empty;
+  - Inactive account with an approved STUDYING profile → `accountActive` false and `eligibleForAccommodation()` false.
+- [ ] T011 [P] [US9] Write `test/…/modules/student/application/eligibility/StudentEligibilityFactsIT.java`, extending `PostgresIT`, using `support/IdentityFixtures`, and `modules/student/StudentFixtures` (`unsubmitted`, `pending`, `approved(prefix, profile)` with `enrollmentStatus` set in the profile map, `rejected`). Each method is tagged `@Tag("AC-S2-F12-009-02")`. It covers quickstart S1 scenarios 1 to 6:
+  - every state combination through the real bean;
+  - `readAll` with five ids, one unknown and one duplicate, gives exactly four entries;
+  - `readAll` with 1001 distinct ids throws `IllegalArgumentException`;
+  - the returned `Facts` has exactly the five record components of the contract, checked by reflection on `StudentEligibility.Facts`.
+- [ ] T012 [P] [US9] Write `test/…/modules/student/application/eligibility/StudentEligibilityLockIT.java`, extending `PostgresIT`. Each method is tagged `@Tag("AC-S2-F12-009-03")`. It covers quickstart S1 scenarios 7 to 10:
+  - (7) `readLocked` without a transaction throws `IllegalTransactionStateException`;
+  - (8) T1 runs `readLocked(X)` inside a `TransactionTemplate` and holds it until a latch opens, while `AccountLifecycle.deactivate(admin, X)` runs concurrently. The deactivation completes only after T1 commits, and X's sessions are then revoked;
+  - (9) the deactivation holds first (use `AccountWriteRepository.lockActive` inside a held transaction, or a held `deactivate` through a test hook), then `readLocked(X)` waits and returns `accountActive == false`;
+  - (10) both start at once through `Race.run`, 20 repetitions. Each run ends with one serial order; assert that no `org.springframework.dao.CannotAcquireLockException` or SQL state `40P01` occurs.
+- [ ] T013 [P] [US9] Write `test/…/modules/student/application/eligibility/StudentEligibilityEnrollmentRaceIT.java`, extending `PostgresIT` and tagged `@Tag("AC-S2-F12-009-03")`. It covers quickstart S1 scenario 11. An administrator correction changes enrollment from STUDYING to ON_LEAVE through `PATCH /api/students/{accountId}` (`StudentFixtures.call`, administrator session), racing `readLocked(X)` held in T1:
+  - when T1 locks first, the correction waits, and T1 read STUDYING;
+  - when the correction locks first, T1 waits and reads ON_LEAVE.
+
+  20 repetitions; no deadlock.
+
+### Implementation for User Story 9
+
+- [ ] T014 [P] [US9] Create `main/…/modules/student/contract/StudentEligibility.java` exactly as contract section 3:
+  - methods `Facts read(UUID)`, `Map<UUID, Facts> readAll(Collection<UUID>)` and `Facts readLocked(UUID)`;
+  - `record Facts(UUID accountId, Subject subject, boolean accountActive, boolean profileApproved, Optional<Enrollment> enrollment)`, with method `eligibleForAccommodation()` returning `subject == Subject.STUDENT && accountActive && profileApproved && enrollment.filter(e -> e == Enrollment.STUDYING).isPresent()`;
+  - `enum Subject { STUDENT, NOT_A_STUDENT }`;
+  - `enum Enrollment { STUDYING, ON_LEAVE, GRADUATED, WITHDRAWN }`.
+
+  Copy the javadoc of contract sections 3.1 to 3.4, including "Call it before taking any lock of a later tier", the MANDATORY propagation, and "`readAll` accepts at most 1000 ids".
+- [ ] T015 [US9] Add `List<ProfileRow> findAll(Collection<UUID> accountIds)` to `main/…/modules/student/application/port/read/StudentProfileReadRepository.java`. Implement it in `main/…/modules/student/infrastructure/persistence/adapter/StudentProfileReadRepositoryAdapter.java` as `SELECT ` + `StudentRowMappers.PROFILE_COLUMNS` + ` FROM student WHERE account_id IN (:ids)` with `StudentRowMappers.PROFILE_ROW`. An empty input returns an empty list without a query.
+- [ ] T016 [US9] Create `main/…/modules/student/application/eligibility/ReadStudentEligibilityHandler.java`, annotated `@Service` and implementing `StudentEligibility`. It depends on `AccountStatusQuery`, `StudentProfileReadRepository` and `StudentProfileWriteRepository`.
+  - **`read`** is `@Transactional(readOnly = true)`: `AccountStatusQuery.find`, then `StudentProfileReadRepository.find`.
+  - **`readAll`** is `@Transactional(readOnly = true)`:
+    - throw `IllegalArgumentException` above 1000 distinct ids;
+    - use `AccountStatusQuery.findAll` and `StudentProfileReadRepository.findAll`;
+    - return one entry per distinct id, unknown ones included.
+  - **`readLocked`** is `@Transactional(propagation = Propagation.MANDATORY)`:
+    1. call `AccountStatusQuery.lockForShare(id)`;
+    2. if the account is a Student, call the existing `StudentProfileWriteRepository.lockShared(id)`.
+
+    Never take the student lock before the account lock.
+  - **Mapping**, in one private method used by all three:
+    - `subject = STUDENT` only if the account exists and its classification is `STUDENT`;
+    - `accountActive = subject == STUDENT && status.active()`;
+    - `profileApproved = profile present && profile.status() == ProfileStatus.APPROVED`;
+    - `enrollment = Optional.ofNullable(profile.fields().enrollmentStatus()).map(Enrollment::valueOf)`, empty when there is no profile.
+  - **Null id:** `Objects.requireNonNull`.
+  - **Markers:** `// TRACE: US-S2-F12-009 AC-S2-F12-009-02` on `read` and `readAll`; `// TRACE: US-S2-F12-009 AC-S2-F12-009-03` on `readLocked`.
+- [ ] T017 [US9] Run T010 to T013, and the Phase 2 tests, until they pass:
+
+  ```
+  ./mvnw test -Dtest=ReadStudentEligibilityHandlerTest
+  ./mvnw test-compile failsafe:integration-test failsafe:verify -Dit.test=AccountStatusQueryIT,StudentEligibilityFactsIT,StudentEligibilityLockIT,StudentEligibilityEnrollmentRaceIT
+  ```
+
+  Fix the implementation, not the tests. A test that cannot run (no Docker) is NOT TESTED, never PASS.
+
+**Checkpoint:** US9 works on its own. B and D can switch their contract tests from their test-scope doubles to the real bean.
+
+---
+
+## Phase 4: Polish and cross-cutting
+
+- [ ] T018 [P] Run the architecture rules: `./mvnw test -Dtest=ArchitectureRulesTest,StudentModuleBoundaryTest,IdentityStudentBoundaryTest,ResourceNamingRulesTest,ModuleLayersTest`. They prove:
+  - student depends only on student, `identity.contract` and platform;
+  - no domain-to-contract dependency;
+  - every `*Handler` is named `Manage*` or `Read*`;
+  - no cycle.
+- [ ] T019 Run `./mvnw spotless:apply` and then `./mvnw verify` from `backend/` (needs Docker). Fix every failure, including any new SpotBugs findings, without exclusions.
+- [ ] T020 Traceability. If the lead's checker change (OPEN-10) has been delivered, then in the same PR:
+  1. apply the S2-F12 entries of `specs/012-s2-account-administration/registry-delta.json` for US-S2-F12-009, AC-S2-F12-009-02 and AC-S2-F12-009-03 to `docs/traceability/registry.json`;
+  2. add `code_links` (`StudentEligibility`, `ReadStudentEligibilityHandler`, `AccountStatusQuery`, `ReadAccountStatusHandler`) and `test_links` (T009 to T013);
+  3. run `python3 tools/traceability/traceability/trace.py validate --source-prefix backend/docs/ --strict` and `matrix --source-prefix backend/docs/ --out docs/traceability --check` from the repository root.
+
+  If OPEN-10 is not delivered, do not edit `trace.py`. Leave the registry unchanged, and state in the PR that traceability for these ACs is NOT TESTED until it is. An agent never runs `trace.py lock`.
+- [ ] T021 Update `specs/012-s2-account-administration/contracts/student-eligibility.md` section 9: add a row "r1 implemented" with the commit. Mark AC-S2-F12-009-02 and 009-03 `implemented` in `specs/012-s2-account-administration/spec.md` only after a real CI run records T009 to T013 as passed (constitution §IX); until then they stay `ready`.
+- [ ] T022 In the PR description, tell B and D that C-01 r1 is merged:
+  - the bean is `ReadStudentEligibilityHandler`;
+  - the lock order is `user_account`, then `student`, before any later tier;
+  - `readLocked` must be called first in their transactions.
+
+  Point them to `specs/012-s2-account-administration/contracts/student-eligibility.md` section 4.
+
+---
+
+## Dependencies & Execution Order
+
+### Phase Dependencies
+
+- **Phase 1:** T001 gates everything. T002 comes after T001. T003 can run alongside T002.
+- **Phase 2:** depends on T002. T004 and T005 run in parallel. T006 → T007 → T008 → T009, and T009 also needs T003.
+- **Phase 3:** depends on Phase 2.
+  - The tests T010 to T013 can be written in parallel once T014 exists to compile against. Write T014 first, or together with the tests.
+  - T015 can run beside the tests.
+  - T016 depends on T014 and T015.
+  - T017 depends on everything before it.
+- **Phase 4:** depends on Phase 3. T018 runs alongside T019's preparation. T020 to T022 come last.
+
+### User Story Dependencies
+
+US9 (this slice) depends only on Phase 2. No other S2-F12 story is needed for S1.
+
+### Within User Story 9
+
+The contract interface (T014) comes first, then the tests (T010 to T013, which must fail), then the read port (T015), then the handler (T016), then T017 until green.
+
+### Parallel Opportunities
+
+- T004 and T005 (different files).
+- T010, T011, T012 and T013 (four test files), once T014 compiles.
+- T014 and T015 (different modules' files).
+- T018 alongside the drafting of T020 and T022.
+
+## Parallel Example: User Story 9
+
+```text
+After T014:
+  T010 ReadStudentEligibilityHandlerTest.java
+  T011 StudentEligibilityFactsIT.java
+  T012 StudentEligibilityLockIT.java
+  T013 StudentEligibilityEnrollmentRaceIT.java
+  T015 StudentProfileReadRepository.findAll (+ adapter)
+```
+
+## Implementation Strategy
+
+### MVP First (US9 only)
+
+1. Phase 1, with the gate T001.
+2. Phase 2: the identity contract.
+3. Phase 3: C-01.
+4. **Stop and validate:** run quickstart "Slice S1", then hand off to B and D (T022).
+
+### Incremental Delivery
+
+- S1 is the whole of this file.
+- S2 (C-04 labels and the C-10 javadoc) reuses `AccountStatusQuery.findAll` and the new `StudentProfileReadRepository.findAll`. Its tasks are added in a later revision of this file.
+
+### Parallel Team Strategy
+
+A single developer can finish S1. If two work on it, one takes Phase 2 and T014 to T015, and the other writes the tests T010 to T013 against the interface.
+
+## Notes
+
+- 22 tasks. Each task names its file. Constraints are quoted from the contract: the 1000-id cap, MANDATORY propagation, the lock order and the field mapping.
+- No schema change, no HTTP change and no new dependency in S1.
+- Test data is synthetic: the fixtures above. Never use real student data.
+- Commit after each phase on `feat/s2-f12-eligibility`. Stage named paths only.

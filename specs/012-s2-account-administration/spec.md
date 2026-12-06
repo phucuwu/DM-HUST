@@ -918,7 +918,7 @@ UI-only expectations. Their source requirements stay as written; nothing here is
 | G2 Design gate | PLANNED: the architect reviews on 2026-12-06 ([DEC12] AR-1), after the plan's data model |
 | G3 Registry validates | NOT TESTED: no registry delta applied; S2 IDs wait for OPEN-10 |
 | G4 Spec accepted | PARTIAL: 38 ACs `ready` ([DEC12] PO-1); 13 accepted but `blocked` (OPEN-14, OPEN-01); 008-07 not yet accepted |
-| G5 Plan, checklist, tasks, analyze | IN PROGRESS: [plan.md](plan.md), research, data model, contracts and quickstart drafted 2026-12-06, not reviewed; no `tasks.md` or analyze report |
+| G5 Plan, checklist, tasks, analyze | IN PROGRESS: [plan.md](plan.md), research, data model, contracts, quickstart and [tasks.md](tasks.md) for slice S1 drafted 2026-12-06, not reviewed; no analyze report |
 | G6 Schema re-check | NOT STARTED |
 | G7 to G9 | NOT TESTED: no code |
 
