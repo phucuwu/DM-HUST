@@ -33,12 +33,20 @@ public class ProfileAudit {
   public static final String CORRECTION_REQUEST_APPROVED = "CORRECTION_REQUEST_APPROVED";
   public static final String CORRECTION_REQUEST_REJECTED = "CORRECTION_REQUEST_REJECTED";
 
-  /** Roles as the history shows them. */
+  /**
+   * Roles as the history shows them. Housing Manager reviewed profiles in Sprint 1; Accommodation
+   * Staff review them since S2-F12 slice S8 (AC-S2-F12-009-01), and older entries keep their role.
+   */
   public enum ActorRole {
     STUDENT,
     HOUSING_MANAGER,
+    ACCOMMODATION_STAFF,
     SYSTEM_ADMINISTRATOR
   }
+
+  /** The role that reviews profiles now (DEC BQ-29b, moved by S2-F12 slice S8). */
+  // TRACE: US-S2-F12-009 AC-S2-F12-009-01
+  public static final ActorRole REVIEWER = ActorRole.ACCOMMODATION_STAFF;
 
   private final AuditRecorder recorder;
 
@@ -79,7 +87,7 @@ public class ProfileAudit {
         student,
         Map.of("profileStatus", ProfileStatus.PENDING.name()),
         now,
-        ActorRole.HOUSING_MANAGER);
+        REVIEWER);
   }
 
   /**

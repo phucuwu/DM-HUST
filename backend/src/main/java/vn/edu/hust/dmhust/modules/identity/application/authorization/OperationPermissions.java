@@ -21,6 +21,7 @@ import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 // TRACE: US-S1-F02-005 AC-S1-F02-005-01 AC-S1-F02-005-03 AC-S1-F02-005-04
 // TRACE: US-S1-F02-005 AC-S1-F02-005-05 BR-AUTH-04 BR-AUTH-49
 // TRACE: US-S1-F03-004 AC-S1-F03-004-04 AC-S1-F03-005-04 AC-S1-F03-003-03 BR-AUTH-25 BR-AUTH-36
+// TRACE: US-S2-F12-009 AC-S2-F12-009-01 US-S2-F12-012 AC-S2-F12-012-01 BR-AUTH-195
 public final class OperationPermissions {
 
   private static final Map<RoleCode, Set<Operation>> GRANTS = new EnumMap<>(RoleCode.class);
@@ -49,8 +50,7 @@ public final class OperationPermissions {
             OCCUPANCY_DASHBOARD_READ,
             ROOM_AUDIT_READ,
             STUDENT_SEARCH,
-            STUDENT_PROFILE_READ,
-            STUDENT_PROFILE_REVIEW));
+            STUDENT_PROFILE_READ));
     GRANTS.put(
         RoleCode.ACCOMMODATION_STAFF,
         EnumSet.of(
@@ -75,7 +75,10 @@ public final class OperationPermissions {
             ROOM_CAPACITY_HISTORY_READ,
             OCCUPANCY_DASHBOARD_READ,
             STUDENT_SEARCH,
-            STUDENT_PROFILE_READ));
+            STUDENT_PROFILE_READ,
+            // S2-F12 slice S8 (AC-S2-F12-009-01; [DEC12] L-1): profile review moved here from
+            // Housing Manager.
+            STUDENT_PROFILE_REVIEW));
     GRANTS.put(
         RoleCode.FINANCE_STAFF,
         EnumSet.of(

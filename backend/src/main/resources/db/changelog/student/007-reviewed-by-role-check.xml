@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TRACE: US-S2-F12-009 AC-S2-F12-009-01
+  A reviewed profile names the reviewer's role, an unreviewed one does not, and the role is one of
+  the two that have ever reviewed profiles (G6-S8 pending; see 005).
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="student-007-reviewed-by-role-check" author="dms-student">
+    <sql>
+      ALTER TABLE student ADD CONSTRAINT ck_student_reviewed_by_role
+        CHECK ((reviewed_by IS NULL) = (reviewed_by_role IS NULL)
+          AND (reviewed_by_role IS NULL
+            OR reviewed_by_role IN ('HOUSING_MANAGER', 'ACCOMMODATION_STAFF')));
+    </sql>
+    <rollback>
+      <sql>ALTER TABLE student DROP CONSTRAINT ck_student_reviewed_by_role;</sql>
+    </rollback>
+  </changeSet>
+
+</databaseChangeLog>

@@ -67,7 +67,7 @@ public class ManageStudentProfileHandler {
           "status");
 
   private static final Set<String> ROLES =
-      Set.of("STUDENT", "HOUSING_MANAGER", "SYSTEM_ADMINISTRATOR");
+      Set.of("STUDENT", "HOUSING_MANAGER", "ACCOMMODATION_STAFF", "SYSTEM_ADMINISTRATOR");
 
   private final IdentityQueries identity;
   private final Permissions permissions;
@@ -218,7 +218,8 @@ public class ManageStudentProfileHandler {
             throw ProfileErrors.versionConflict();
           }
           Instant now = clock.instant();
-          profiles.review(accountId, decision, reviewer.accountId(), reason, now);
+          profiles.review(
+              accountId, decision, reviewer.accountId(), ProfileAudit.REVIEWER.name(), reason, now);
           audit.reviewed(reviewer.accountId(), accountId, decision, reason);
           return readProfiles.find(accountId).orElseThrow();
         });

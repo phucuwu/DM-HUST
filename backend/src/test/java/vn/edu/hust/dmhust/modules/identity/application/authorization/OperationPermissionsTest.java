@@ -107,7 +107,8 @@ class OperationPermissionsTest {
             RoleCode.MAINTENANCE_STAFF);
     assertThat(holders(Operation.ACCOUNT_AUDIT_READ))
         .containsExactly(RoleCode.SYSTEM_ADMINISTRATOR);
-    assertThat(holders(Operation.STUDENT_PROFILE_REVIEW)).containsExactly(RoleCode.HOUSING_MANAGER);
+    assertThat(holders(Operation.STUDENT_PROFILE_REVIEW))
+        .containsExactly(RoleCode.ACCOMMODATION_STAFF);
     assertThat(holders(Operation.PASSWORD_RESET)).containsExactly(RoleCode.SYSTEM_ADMINISTRATOR);
   }
 
@@ -197,9 +198,17 @@ class OperationPermissionsTest {
   }
 
   @Test
-  @Tag("AC-S1-F02-013-07")
-  void profileReviewStaysWithTheHousingManagerUntilTheSprint2ActorChangeShips() {
-    assertThat(holders(Operation.STUDENT_PROFILE_REVIEW)).containsExactly(RoleCode.HOUSING_MANAGER);
+  @Tag("AC-S2-F12-009-01")
+  @Tag("AC-S2-F12-012-01")
+  void profileReviewBelongsToAccommodationStaffAloneSinceTheSprint2ActorChange() {
+    // S2-F12 slice S8 ([DEC12] L-1): the grant moved from Housing Manager to Accommodation Staff;
+    // a System Administrator still inherits no accommodation operation.
+    assertThat(holders(Operation.STUDENT_PROFILE_REVIEW))
+        .containsExactly(RoleCode.ACCOMMODATION_STAFF);
+    assertThat(OperationPermissions.of(RoleCode.HOUSING_MANAGER))
+        .doesNotContain(Operation.STUDENT_PROFILE_REVIEW);
+    assertThat(OperationPermissions.of(RoleCode.SYSTEM_ADMINISTRATOR))
+        .doesNotContain(Operation.STUDENT_PROFILE_REVIEW, Operation.STAFF_BUILDING_ASSIGN);
   }
 
   private static List<RoleCode> holders(Operation operation) {
