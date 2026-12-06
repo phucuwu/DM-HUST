@@ -1,0 +1,49 @@
+# S2-F12 backend HTTP API outline (draft)
+
+**Producer** A (identity, student and housing modules) · **Consumers** frontend · **Date** 2026-12-06 · **Status:** OUTLINE, not frozen. Slice S1 (C-01) adds **no** HTTP endpoint. Each endpoint below is designed in detail, and frozen with the frontend lead, in the slice that ships it ([plan.md](../plan.md) section 8). Nothing here is implemented.
+
+**Common rules:**
+
+- the existing `/api` conventions: cookie session, CSRF on unsafe methods, the `ApiResponse` and `ApiErrorResponse` envelopes;
+- unknown fields are refused;
+- pagination: page from 0, size 20 by default and 100 at most, whitelisted sort with `id` as tie-breaker;
+- 401, then 403, then 400, then 404, then 409, and 429 for per-address limits;
+- reasons are nonblank, at most 1000 code points.
+
+## 1 Changes to agreed Sprint 1 endpoints ([DEC12] F-1)
+
+| Endpoint | Today | Revision | Slice | ACs |
+| --- | --- | --- | --- | --- |
+| `POST /api/accounts/{accountId}/deactivate` | No body; AGREED (`specs/003-student-accounts/contracts/student-api.yaml`) | Required body `{"reason"}`; 400 without it | S4 | 003-01 |
+| `POST /api/accounts/{accountId}/reactivate` | Same | Same | S4 | 003-01 |
+| `POST /api/accounts/{accountId}/password-reset` | No body; returns `{temporaryPassword}`; AGREED (`specs/002-identity-session/contracts/identity-api.yaml`) | Required body `{"reason"}`. The response adds `expiresAt`, and the password is also emailed | S4 | 003-01, 003-02 |
+| `GET/POST /api/student-profiles…` (review) | Operation `STUDENT_PROFILE_REVIEW` granted to Housing Manager | Same paths and bodies; granted to Accommodation Staff | S8 | 009-01 |
+| `POST /api/auth/login` | — | Refuses an expired temporary password with the existing invalid-credentials response | S4 | 001-04 |
+| `POST /api/me/password` | — | Refuses an expired temporary password as the current password (P-01) | S4 | 001-04 |
+
+## 2 New endpoints
+
+| # | Method and path | Caller | Request → response | Slice | ACs |
+| --- | --- | --- | --- | --- | --- |
+| N-1 | `POST /api/staff-accounts` | `STAFF_ACCOUNT_CREATE` | `{fullName, email, roles[]}` → account with a one-time `temporaryPassword` and `expiresAt` (201) | S6 | 001-01 to 001-03 |
+| N-2 | `PUT /api/staff-accounts/{accountId}/roles` | `STAFF_ROLE_CHANGE` | `{roles[], reason}` → account (200) | S6 | 002-01 to 002-05 |
+| N-3 | `GET /api/staff-accounts` | `STAFF_DIRECTORY_READ` | `fullName`, `email`, `role` (repeatable), `status` (repeatable), paging → page | S6 | 007-01, 007-02 |
+| N-4 | `POST /api/auth/temporary-password/replacement-requests` | public | `{email}` → 202 with the common body | S5 | 004-01, 004-03, 004-04, 004-06 |
+| N-5 | `POST /api/auth/temporary-password/confirmations` | public | `{token}` → 202 with the common body; a new temporary password is emailed | S5 | 004-02, 004-05 |
+| N-6 | `POST /api/auth/password-reset-requests` | public | `{email}` → 202 with the common body | S5 | 005-01, 005-02 |
+| N-7 | `POST /api/auth/password-resets` | public | `{token, newPassword}` → 204; every session revoked | S5 | 005-03 to 005-05 |
+| N-8 | `GET /api/auth/google/start?purpose=SIGN_IN\|LINK` | public (`SIGN_IN`) or signed in (`LINK`) | → 302 to Google | S10 | 006-01, 006-04 |
+| N-9 | `GET /api/auth/google/callback` | browser redirect from Google | `code`, `state` → 302 to the frontend, without the parameters | S10 | 006-01 to 006-04 |
+| N-10 | `GET /api/staff-building-access` | `STAFF_BUILDING_ASSIGN` | filters on name, email, status, building → page of Accommodation Staff with their buildings | S7 | 008-01 |
+| N-11 | `PUT /api/staff-building-access/{accountId}` | `STAFF_BUILDING_ASSIGN` | `{add[], remove[], reason}` → assignments and revision (200) | S7 | 008-02 to 008-06 |
+| N-12 | `POST/GET /api/me/profile/evidence-files…` | Student, own profile | multipart upload and version list | S9 | 010-01, 010-03 |
+
+Paths, field names and error codes are proposals.
+
+## 3 Version and compatibility
+
+- **Section 1:** each item is a breaking change of an AGREED contract. It ships as a new revision of the owning YAML, together with the frontend change ([DEC12] F-1: "frontend cập nhật cùng lúc").
+- **Section 2:** each new endpoint is frozen with the frontend lead before its slice merges.
+- **OpenAPI:** an endpoint is documented only when implemented (`OpenApiContentIT`).
+
+[DEC12]: ../../../backend/docs/reviews/sprint2/06-approval-record-s2-f12.md

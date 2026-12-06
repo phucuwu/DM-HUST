@@ -1,0 +1,74 @@
+# S2-F12 dependency contracts (cross-module handoffs)
+
+**Feature** S2-F12 (A) · **Date** 2026-12-06 · **Status:** PROPOSAL. A contract is agreed only when its producer, its consumers and, where required, the lead record approval in its revision table. Until then consumers test against test-scope doubles and report cross-owner checks NOT RUN. No production fake ships.
+
+## 1 Module dependency graph (after S2-F12)
+
+An arrow means "depends on the published `contract` package of". `application` (B) and `finance` (C) are planned modules that do not exist on `main` yet.
+
+```mermaid
+flowchart LR
+  student --> identity
+  housing --> identity
+  application --> student
+  application --> identity
+  accommodation --> student
+  accommodation --> housing
+  accommodation --> identity
+  finance --> housing
+  finance --> student
+  occupancy --> housing
+  identity --> platform
+  student --> platform
+  housing --> platform
+```
+
+New edges come from this feature:
+
+- `application → student.contract` and `accommodation → student.contract` (C-01, C-04);
+- `finance → student.contract` (C-04);
+- `housing → identity.contract` for `AccountStatusQuery` (C-03). It already exists for permissions.
+
+Forbidden, and checked by ArchUnit:
+
+- identity → student;
+- identity → housing;
+- student → housing;
+- platform → any module.
+
+## 2 Handoffs produced by A
+
+| ID | Contract | Package | Consumers | Inputs → outputs | Transaction and locks | Freshness | Failure | Permission scope | Cross-owner tests | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| C-01 | `StudentEligibility` ([full contract](student-eligibility.md)) | `student.contract` | B, D | account id(s) → `Facts` | `read`/`readAll` join the caller's transaction, no lock; `readLocked` is MANDATORY: `user_account` share, then `student` share | Committed data; locked facts hold at the caller's commit | Unknown or staff → `NOT_A_STUDENT`; database errors propagate | No profile field beyond the four facts | B: submission refused for each ineligible state. D: deactivation racing allocation | r1 PROPOSED; review X-1 open |
+| C-02 | `ProfileEvidence.asOf(accountId, instant)` | `student.contract` | B | account, instant → file versions (reference, slot, type, size, uploaded at) and content on request | Joins the caller's read transaction | Immutable versions | Unknown → empty | Called only for an application under review in the caller's scope; B checks scope | B: as-of read reproduces a decision | Shape PROPOSED (S9); review X-2 open |
+| C-03 | `AccommodationScope.of(accountId)` | `housing.contract` | D, C, B, occupancy | staff account → (building ids, revision) | Read per request; no lock | Next request after the change commits | Not Accommodation Staff → empty set | The account's own scope | D: removed building refused on the next request | Shape PROPOSED (S7); review X-3 open |
+| C-04 | `StudentLabels.of(accountIds)` | `student.contract` | D, C | account ids → Student ID and full name, or unknown | Joins the caller's read transaction | Committed data | Unknown → marked unknown | Labels only | D and C: unknown id and staff id give unknown | Shape PROPOSED (S2); review X-4 open; C may need a coverage field |
+| C-05 | Operation catalog additions | `identity.contract.Operation` | all | — | — | — | — | Grants per [DEC12] L-1 | `OperationPermissionsTest` | Decided; lead delivers in the single catalog change |
+| C-06 | `RateLimiter` | `platform.ratelimit` | identity (later others) | policy, key → allowed or denied with retry time; `record` | Advisory lock per (policy, key) in the caller's transaction | Exact | Store error → denied (P-04) | Keys are digests | Platform tests only | Shape PROPOSED (S3); lead review |
+| C-07 | `CredentialMail` | `identity` internal port | identity | message → sent or failed | After commit | — | Failure recorded, never rolled back (P-06) | No secrets in logs | Mail container | Provider open (OPEN-02) |
+| C-10 | `CurrentRoomProvider` javadoc | `student.contract` | D implements | — | — | — | — | — | — | A agreed ([DEC12] A-5); javadoc change in S2 |
+| C-11 | `AuditEntry` reason | `platform.audit` | all | — | Same transaction | — | — | No secrets | Platform tests | PROPOSED; lead review |
+| — | `AccountStatusQuery` | `identity.contract` | student (C-01), housing (C-03) | account id(s) → classification and active; `lockForShare` | `lockForShare` is MANDATORY, `user_account FOR SHARE` | Committed data | Unknown → empty | No credentials or roles | Through C-01 and C-03 tests | r1 PROPOSED; lead review |
+
+## 3 Global lock order
+
+S2-F12 uses the order in constitution draft 2.3.0 (§V), requested in [DEC12] L-7:
+
+`role` → `user_account` → `student` → `staff_building_assignment` → `finance_request` → `intake` → `application` → `building` → `room_type` → `room` → per-student key → accommodation rows → finance tiers → publication fence → `assignment_outcome_sequence`
+
+The per-command locks are in [data-model.md](../data-model.md) section 3.
+
+## 4 Agreement table
+
+| Contract | Revision | Producer | Consumers | Lead | Date |
+| --- | --- | --- | --- | --- | --- |
+| C-01 with `AccountStatusQuery` | r1 with clarifications | A | B and D agreed (07 X-1) | approved (07 L-1) | 2026-12-06 |
+| C-02 | sketch | A | B agreed (07 X-2) | — | 2026-12-06 |
+| C-03 | sketch; writes recheck scope under a lock | A | D and C agreed (07 X-3) | — | 2026-12-06 |
+| C-04 | sketch | A | D and C agreed for labels (07 X-4) | — | 2026-12-06 |
+| C-06, C-11 | sketch | A | — | accepted with conditions (07 L-5) | 2026-12-06 |
+
+Rows are filled only from a recorded human decision.
+
+[DEC12]: ../../../backend/docs/reviews/sprint2/06-approval-record-s2-f12.md
