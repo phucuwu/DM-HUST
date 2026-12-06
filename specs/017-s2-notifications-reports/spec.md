@@ -1,6 +1,6 @@
 # S2-F17 — Application and invoice notifications with debt reports (backend)
 
-**Feature branch** `docs/s2-f17-spec` · **Created** 2026-12-06 · **Revised** 2026-12-06 (revision 3) · **Feature directory** `specs/017-s2-notifications-reports/` · **Status** ACCEPTED by the PO: 39 ACs `ready`, 2 `blocked`
+**Feature branch** `docs/s2-f17-spec` · **Created** 2026-12-06 · **Revised** 2026-12-06 (revision 4) · **Feature directory** `specs/017-s2-notifications-reports/` · **Status** ACCEPTED by the PO: 39 ACs `ready`, 2 `blocked`
 
 **Input**: WBS 2.08, "Implement application and invoice notifications with debt reports", as refined by the Notifications and Debt Reports BSP v0.2. This assignment covers the backend only.
 
@@ -29,6 +29,7 @@ Students learn about recorded outcomes of their applications, room assignments, 
 | **Accommodation audit review served by 2.08**, with scope checks supplied by B and D | RELAYED DECISION | [DEC3] `| L-9 |`; [DEC5] `| A-4 |` |
 | **Answers to the S2-F17 question sheet** (X-1 to X-5, L-1 to L-6) | RELAYED by the user on 2026-12-06 with "đã chốt". L-1 by the lead and the PO; L-3 by the lead and the architect; X-3 by C; X-5 by B, C and D; the answers "A" choose the proposal and name no answerer. AR-1, PO-1 and PO-2 are unanswered | [DEC17] `## Effect` |
 | **Architect's answer on the gate process** (AR-1) | RELAYED by the user ("đã xin xong"): plan first for G2, then G6 per table group; no further requirement. Not yet a verdict | [DEC18] `## Effect` |
+| **Architect's design gate** (AR-2 to AR-8), with the lead (L-7, L-8), the repository owner (O-1) and C (C-1) | RELAYED by the user ("đã chốt"), no names. G2 PASS for wave 1 and the direction of wave 2; G6 PASS for groups N1 and P1; no P0/P1 finding | [DEC19] `## Effect`; `backend/docs/reviews/sprint2/04-design-gate.md` |
 | **Approval of this implementation specification** (US/AC wording, scope, contracts) | **Accepted by the PO**: all 41 ACs of revision 2 ([DEC18] PO-1, "tất cả"), and proposals P-01 to P-08 ([DEC18] PO-2). 39 ACs are `ready`; 005-03 and 008-04 stay `blocked` on 2.04's scope rule (OPEN-11) | [DEC18] `### PO-1 accepted acceptance criteria` |
 
 BA approval of the process does not make an AC `ready`. Under constitution §IX an AC becomes `ready` only with an `approval_ref` to a recorded human decision on this specification; here that decision is [DEC18] PO-1.
@@ -71,6 +72,7 @@ Out of scope:
 | [DEC2], [DEC3], [DEC5] D's decision records, branch `docs/s2-f05-spec` | RELAYED DECISIONS | L-1, L-7, L-8, L-9, A-4 |
 | [DEC17] S2-F17 decision record, 2026-12-06 | RELAYED DECISIONS; roles as stated per answer | X-1 to X-5, L-1 to L-6 |
 | [DEC18] S2-F17 decision record, 2026-12-06 | RELAYED DECISIONS (architect, PO), no name | AR-1, PO-1, PO-2 |
+| [DEC19] S2-F17 design-gate record, 2026-12-06 | RELAYED DECISIONS (architect, lead, repository owner, C), no name | AR-2 to AR-8, L-7, L-8, O-1, C-1 |
 
 The BSP defines BR-S2-NOT-01 and BR-S2-NOT-02. They are not registered, so ACs cite them by literal locator, with basis `DECISION` and a basis note (OPEN-07).
 
@@ -661,7 +663,7 @@ No Sprint 1 ID, status or wording changes. US-S1-F03-010 (notice of administrato
 | OPEN-03 | Producer contracts N-01 to N-05 and N-08: shapes, owners, delivery dates. 2.08 can be completed only after B, C and D publish them | A + B + C + D + lead | AGREED in shape ([DEC17] X-1 to X-5); not delivered. C and the X-5 lists are announced for 2026-12-07; B's date, D's draft date and 2.04's scope rule open | US-001, 002-04, 004-01 to 004-03, 005-03, 006-01 to 006-03, 006-05, 006-06, 008-04 |
 | OPEN-04 | Scheduler for reminders, retries and cleanup: placement, single-run guarantee across instances | Lead, architect | DECIDED: platform scheduler under an advisory lock, built by A ([DEC17] L-3); not delivered | 004-01, 004-02, 004-04, 005-01, 009-01 |
 | OPEN-05 | Estimate and timing: 2 points in week 13 for this scope, after B, C and D publish their outcomes | Lead | PARTLY DECIDED: two waves ([DEC17] L-4); the new estimate is open | — |
-| OPEN-06 | Design gate G2 and G6 for notices, deliveries, preferences, failure entries and feed positions | Architect | PROCESS AGREED ([DEC18] AR-1): G2 on the plan, then G6 per table group; no verdict yet | all schema |
+| OPEN-06 | Design gate G2 and G6 for notices, deliveries, preferences, failure entries and feed positions | Architect | RESOLVED for wave 1: G2 PASS, G6 PASS for N1 and P1 ([DEC19] AR-2 to AR-4). Wave 2: direction PASS (AR-7); G6 for N2 before its first changeset | all schema |
 | OPEN-07 | Register BR-S2-NOT-01 and 02; the checker accepts S2 IDs once PR #45 merges | BR owner, lead | DECIDED: A registers them as `draft` after PR #45, the BR owner confirms ([DEC17] L-6) | — |
 | OPEN-08 | Frontend handoff for the inbox, preference, report, CSV, audit review and failure queues | Frontend lead | DECIDED: one frontend developer, after the whole Sprint 2 backend ([DEC17] L-5) | — |
 | OPEN-09 | Acceptance of this specification and its ACs, and of proposals P-01 to P-08 | PO | RESOLVED: all accepted ([DEC18] PO-1, PO-2) | — |
@@ -685,11 +687,11 @@ No Sprint 1 ID, status or wording changes. US-S1-F03-010 (notice of administrato
 | Gate | Status |
 | --- | --- |
 | G1 Sources | PASS: BSP v0.2 approved by the BA; matrix and reconciliation confirmed |
-| G2 Design gate | NOT RECORDED: process agreed, the plan is not written yet (OPEN-06) |
+| G2 Design gate | PASS for wave 1 and the direction of wave 2; no P0/P1 ([DEC19] AR-2, AR-7, AR-8) |
 | G3 Registry validates | NOT TESTED: no registry delta; S2 IDs wait for PR #45 |
 | G4 Spec accepted | PASS for 39 ACs `ready`; 005-03 and 008-04 accepted but `blocked` (OPEN-11) |
 | G5 Plan, checklist, tasks, analyze | IN PROGRESS: [plan.md](plan.md), research, data model, contracts and quickstart drafted 2026-12-06; no `tasks.md` or analyze report |
-| G6 Schema re-check | NOT RECORDED (OPEN-06) |
+| G6 Schema re-check | PASS for N1 and P1 ([DEC19] AR-3, AR-4); N2 (wave 2) pending |
 
 ## Source keys
 
@@ -707,5 +709,6 @@ No Sprint 1 ID, status or wording changes. US-S1-F03-010 (notice of administrato
 | [DEC2] | `backend/docs/reviews/sprint2/01-approval-record-s2-f05.md` (branch `docs/s2-f05-spec`) |
 | [DEC3] | `backend/docs/reviews/sprint2/02-approval-record-s2-f14.md` (branch `docs/s2-f05-spec`) |
 | [DEC5] | `backend/docs/reviews/sprint2/05-approval-record-s2-f14.md` (branch `docs/s2-f05-spec`) |
-| [DEC17] | `backend/docs/reviews/sprint2/09-approval-record-s2-f17.md` |
-| [DEC18] | `backend/docs/reviews/sprint2/10-approval-record-s2-f17.md` |
+| [DEC17] | `backend/docs/reviews/sprint2/11-approval-record-s2-f17.md` |
+| [DEC18] | `backend/docs/reviews/sprint2/12-approval-record-s2-f17.md` |
+| [DEC19] | `backend/docs/reviews/sprint2/13-approval-record-s2-f17.md` |

@@ -1,12 +1,12 @@
 # Approval record: S2-F17 architect's and PO's answers, 2026-12-06
 
-**Type:** a verbatim copy of `ask-s2-f17.md` as answered further, the same sheet recorded in `09-approval-record-s2-f17.md`. The user relayed the new answers on 2026-12-06 with the message "đã xin xong", after record 09 reported AR-1, PO-1 and PO-2 unanswered. The copy is in the section "Answered sheet". Only those three items changed since record 09.
+**Type:** a verbatim copy of `ask-s2-f17.md` as answered further, the same sheet recorded in `11-approval-record-s2-f17.md`. The user relayed the new answers on 2026-12-06 with the message "đã xin xong", after record 11 reported AR-1, PO-1 and PO-2 unanswered. The copy is in the section "Answered sheet". Only those three items changed since record 11.
 
 **Reading the answers.** The new answers carry no name or date. Each stands in the part of the sheet addressed to one role: AR-1 in "Phần 3. Kiến trúc sư", PO-1 and PO-2 in "Phần 4. PO". They are recorded as that role's answers, relayed by the user. Nothing here is an AI agent's approval.
 
 **Documents asked about:** branch `docs/s2-f17-spec`, folder `specs/017-s2-notifications-reports/`, spec revision 2 at commit `e630243` (41 ACs, proposals P-01 to P-08).
 
-**Numbering:** `10-` follows `09-approval-record-s2-f17.md`.
+**Numbering:** `12-` follows `11-approval-record-s2-f17.md`. First written as `10-` and renumbered with it; the content is unchanged.
 
 ## Effect
 
@@ -20,7 +20,7 @@
 
 The PO accepted every AC of spec revision 2: AC-S2-F17-001-01 to 001-06, 002-01 to 002-04, 003-01 to 003-03, 004-01 to 004-04, 005-01 to 005-05, 006-01 to 006-06, 007-01 to 007-04, 008-01 to 008-06, 009-01, 009-02 and 010-01.
 
-An accepted AC becomes `ready` unless an unresolved design or security issue holds it back (constitution §IX). Two stay `blocked`: AC-S2-F17-005-03 and 008-04. Both apply 2.04's scope rule, which record 09 X-4 left open.
+An accepted AC becomes `ready` unless an unresolved design or security issue holds it back (constitution §IX). Two stay `blocked`: AC-S2-F17-005-03 and 008-04. Both apply 2.04's scope rule, which record 11 X-4 left open.
 
 ## Answered sheet
 

@@ -2,7 +2,7 @@
 
 **Branch** `docs/s2-f17-spec` | **Date** 2026-12-06 | **Spec** [spec.md](spec.md) revision 3 (39 ACs `ready`, 2 `blocked`) | **Owner** A
 
-**Input**: the accepted specification ([DEC18] PO-1), the decisions of records 09 and 10, and D's records L-7, L-8, L-9 and A-4. Source keys are those of [spec.md](spec.md#source-keys).
+**Input**: the accepted specification ([DEC18] PO-1), the decisions of records 11 and 12, and D's records L-7, L-8, L-9 and A-4. Source keys are those of [spec.md](spec.md#source-keys).
 
 ## Summary
 
@@ -35,22 +35,22 @@ Pre-design and post-design results are the same unless marked.
 
 | Principle or gate | Result |
 | --- | --- |
-| I Source provenance | PASS: every AC cites literal locators (152 checked); decisions cite records 09 and 10 and D's records |
-| II Diagram skepticism | Pending G2 on this plan ([DEC18] AR-1: plan first, then G6 per group). No diagram change |
+| I Source provenance | PASS: every AC cites literal locators (152 checked); decisions cite records 11 and 12 and D's records |
+| II Diagram skepticism | PASS: G2 for wave 1 and the direction of wave 2, no diagram audit needed, no P0/P1 ([DEC19] AR-2, AR-7, AR-8) |
 | III Security | PASS by design. Notices store codes, not text (R-05). Every staff endpoint needs its operation ([DEC17] L-1), and accommodation reads add the source's scope check. Out-of-scope ids answer 404. The CSV is re-authorized and protected against formula injection (R-06). No email address in responses or failure entries |
 | IV Modular monolith | PASS: one new module for an approved Sprint 2 WBS item (§IV). The edges are `application`/`accommodation` → `notification.contract` (implementations), and `notification` → `finance.contract`, `identity.contract` and `platform`. No cycle (producer contracts §1). `platform` gains scheduling, mail and an audit search, and imports no module |
-| V Data integrity | PASS with a gap. Unique keys make notices and reminders exactly once; the gapless feed positions make them complete; the injected clock is used. Gap G-2: §V's global lock order does not list the 2.08 rows |
+| V Data integrity | PASS. Unique keys make notices and reminders exactly once; the gapless feed positions make them complete; the injected clock is used. Constitution 2.4.0 places the `notification` rows last ([DEC19] O-1; gap G-2 closed) |
 | VI HTTP | New endpoints only; no AGREED contract changes. Two new error codes (`REPORT_CHANGED`, `REPORT_INCOMPLETE`). OpenAPI exported and linted |
 | VII Quality | Tests per AC in [quickstart.md](quickstart.md), with real PostgreSQL concurrency for 001-02, 001-06, 004-04 and 005-04 |
 | VIII Scope | PASS: backend only; frontend after the Sprint 2 backend ([DEC17] L-5) |
 | IX Traceability | Registry delta after PR #45 merges; BR-S2-NOT-01 and 02 registered as `draft` by A, then confirmed by the BR owner ([DEC17] L-6). `// TRACE:` markers and `@Tag("AC-S2-F17-…")` per test method |
 | X Frontend | Not in scope; HTTP handoff only |
-| G1 Sources | PASS: BSP v0.2 and the matrix on `main`; records 09 and 10 on this branch await a human lock |
-| G2 Design gate | NOT RECORDED: this plan is the input |
+| G1 Sources | PASS: BSP v0.2 and the matrix on `main`; records 11 and 12 on this branch await a human lock |
+| G2 Design gate | PASS for wave 1 and the direction of wave 2 ([DEC19] AR-2, AR-7) |
 | G3 Registry | NOT TESTED: no delta yet |
 | G4 Spec accepted | PASS for 39 ACs; 005-03 and 008-04 `blocked` (OPEN-11) |
 | G5 Plan, checklist, tasks, analyze | IN PROGRESS: this plan; no `tasks.md` or analyze report |
-| G6 Schema re-check | Needed per group: N1 and P1 in wave 1, N2 in wave 2 ([data-model.md](data-model.md) §6) |
+| G6 Schema re-check | PASS for N1 and P1 ([DEC19] AR-3, AR-4); N2 (wave 2) before its first changeset |
 | G7 to G9 | NOT TESTED: no code |
 
 No violation needs justification.
@@ -167,9 +167,9 @@ Every test method carries `@Tag("AC-S2-F17-…")`, and use-case methods carry `/
 
 | Item | Who | Needed for | Status |
 | --- | --- | --- | --- |
-| G2 on this plan | Architect | Every slice | Process agreed ([DEC18] AR-1); verdict pending |
-| G6 N1, P1 (wave 1); N2 (wave 2) | Architect | First changeset of each group | Pending |
-| Lead review of the platform additions (scheduling, mail, audit) | Lead | W1-A, W1-C, W2-A | Pending |
+| G2 on this plan | Architect | Every slice | PASS for wave 1 and the direction of wave 2 ([DEC19] AR-2, AR-7) |
+| G6 N1, P1 (wave 1); N2 (wave 2) | Architect | First changeset of each group | N1 and P1 PASS ([DEC19] AR-3, AR-4); N2 pending |
+| Lead review of the platform additions (scheduling, mail, audit) | Lead | W1-A, W1-C, W2-A | Agreed: one PR each, reviewed before `notification` uses it ([DEC19] L-8); the change to `audit_event` agreed (AR-4) |
 | Catalog operations | Lead + A | W1-B, W1-C, W2-B | Decided ([DEC17] L-1); not delivered |
 | Producer deliveries: B (N-01, N-05), C (N-03, N-04), D (N-02, N-05) | B, C, D | Cross-owner proof of each slice | Agreed; C announced for 2026-12-07; B's and D's dates open |
 | 2.04's scope rule (OPEN-11) | B | 005-03, 008-04 | Open |
@@ -180,10 +180,10 @@ Every test method carries `@Tag("AC-S2-F17-…")`, and use-case methods carry `/
 
 | ID | Gap | Owner |
 | --- | --- | --- |
-| G-1 | The S2-F12 slice S4 work in progress puts the mail transport in `identity.infrastructure.mail`, which 2.08 may not use. Proposal: move it behind a `platform.mail` port before 2.08 wave 2 | A (both features), lead |
-| G-2 | Constitution §V lists every lock tier, but not the 2.08 rows. Proposal: an amendment placing them last, with the rule that no 2.08 transaction takes another module's lock | Lead, repository owner |
-| G-3 | `audit_event` lacks the domain, actor role, effective time and correction link that the audit review shows and filters on. Proposal: four nullable columns (data model §2), set by producers ([DEC17] X-5) | Lead, architect (G6 P1) |
-| G-4 | The "about 15,000 rows in 5 s" target depends on how fast C's `PostedBalanceQuery` is at a reference; C's design does not state a bound yet | C |
+| G-1 | The S2-F12 slice S4 work in progress puts the mail transport in `identity.infrastructure.mail`, which 2.08 may not use. **Closed:** it moves to `platform.mail` in slice S4, before 2.08 wave 2 ([DEC19] L-7) | A (both features), lead |
+| G-2 | Constitution §V lists every lock tier, but not the 2.08 rows. **Closed:** constitution 2.4.0 places them last ([DEC19] O-1) | Lead, repository owner |
+| G-3 | `audit_event` lacks the domain, actor role, effective time and correction link that the audit review shows and filters on. **Closed:** four nullable columns, G6 P1 PASS, the lead agrees ([DEC19] AR-4) | Lead, architect (G6 P1) |
+| G-4 | The "about 15,000 rows in 5 s" target depends on how fast C's `PostedBalanceQuery` is at a reference. **Closed:** C states it meets about 3 s ([DEC19] C-1) | C |
 
 ## Complexity Tracking
 

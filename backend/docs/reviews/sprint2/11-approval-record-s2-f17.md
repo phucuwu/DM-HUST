@@ -6,7 +6,7 @@
 
 **Documents asked about:** branch `docs/s2-f17-spec` at commit `93a9d2d`, folder `specs/017-s2-notifications-reports/`.
 
-**Numbering:** `09-` follows `08-approval-record-s2-f12.md` (01 to 03 and 05 are 2.05, 04 is the gate register, 06 to 08 are 2.03).
+**Numbering:** `11-`. First written as `09-`, it was renumbered because branch `feat/s2-f12-credentials` had created `09-approval-record-s2-f12.md` two minutes earlier (01 to 03 and 05 are 2.05, 04 is the gate register, 06 to 09 are 2.03, 11 to 13 are 2.08). The content is unchanged.
 
 ## Effect
 
