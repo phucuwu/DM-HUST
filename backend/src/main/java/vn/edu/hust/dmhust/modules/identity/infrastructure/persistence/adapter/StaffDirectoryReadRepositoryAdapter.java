@@ -12,7 +12,7 @@ import vn.edu.hust.dmhust.modules.identity.application.port.read.StaffDirectoryR
 import vn.edu.hust.dmhust.modules.identity.application.port.read.StaffDirectoryRow;
 
 /** JDBC adapter for the staff directory (S2-F12 slice S6). */
-// TRACE: US-S2-F12-007 AC-S2-F12-007-01 AC-S2-F12-007-02
+// TRACE: US-S2-F12-007 AC-S2-F12-007-01 AC-S2-F12-007-02 US-S2-F12-008 AC-S2-F12-008-01
 @Repository
 public class StaffDirectoryReadRepositoryAdapter implements StaffDirectoryReadRepository {
 
@@ -57,6 +57,16 @@ public class StaffDirectoryReadRepositoryAdapter implements StaffDirectoryReadRe
     return n == null ? 0 : n;
   }
 
+  @Override
+  public boolean holdsRole(UUID accountId, String role) {
+    Boolean held =
+        jdbc.queryForObject(
+            "SELECT EXISTS (SELECT 1 FROM account_role WHERE account_id = :id AND role_code = :role)",
+            new MapSqlParameterSource().addValue("id", accountId).addValue("role", role),
+            Boolean.class);
+    return Boolean.TRUE.equals(held);
+  }
+
   /** Staff only; each given filter narrows (AND); values inside one filter widen (OR). */
   private static String where(StaffDirectoryQuery query, MapSqlParameterSource params) {
     List<String> clauses = new ArrayList<>();
@@ -78,6 +88,14 @@ public class StaffDirectoryReadRepositoryAdapter implements StaffDirectoryReadRe
     if (!query.active().isEmpty()) {
       clauses.add("a.is_active IN (:active)");
       params.addValue("active", query.active());
+    }
+    if (query.within() != null) {
+      if (query.within().isEmpty()) {
+        clauses.add("FALSE");
+      } else {
+        clauses.add("a.id IN (:within)");
+        params.addValue("within", query.within());
+      }
     }
     return String.join(" AND ", clauses);
   }
