@@ -55,5 +55,6 @@ Paths, field names and error codes are proposals.
 | S4 | `POST /api/me/password` can answer 400 with detail `currentPassword` `EXPIRED`: offer to request a new temporary password | `identity-api.yaml` |
 | S4 | Sign-in with an expired temporary password gives the usual invalid-credentials answer | — |
 | S5 | New public pages: Forgot password (email form → `POST /api/auth/password-reset-requests`, always 202), `/reset-password?token=` (→ `POST /api/auth/password-resets`, 204, or 409 `LINK_UNUSABLE`, or 400), a "new temporary password" request form (→ `POST /api/auth/temporary-password/replacement-requests`, always 202) and `/temporary-password/confirm?token=` (→ `POST /api/auth/temporary-password/confirmations`, 202 or 409). All four can answer 429 with `Retry-After` | `identity-api.yaml` (S5 revision) |
+| S6 | System Administrator screens: staff directory (`GET /api/staff-accounts`, filters `fullName`, `email`, repeatable `role` and `status`, paging), create staff (`POST /api/staff-accounts`, show `temporaryPassword` and `expiresAt` once) and change roles (`PUT /api/staff-accounts/{accountId}/roles` with `{roles, reason}`; `changed` false means nothing changed; 409 `LAST_ADMINISTRATOR`) | `identity-api.yaml` (S6 revision) |
 
 [DEC12]: ../../../backend/docs/reviews/sprint2/06-approval-record-s2-f12.md

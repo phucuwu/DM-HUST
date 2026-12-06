@@ -295,17 +295,17 @@ A waiter that times out fails with SQL state `55P03`, or with `409 CONCURRENT_RE
 - Audit reason (contract C-11, R-16): `AuditEntry` gets an optional `reason`, written to `audit_event.reason` for SUCCESS rows too.
 - Mail (09 L-1): `spring-boot-starter-mail` behind the port `identity.application.port.CredentialMail`; the adapter builds its sender from `DMS_MAIL_HOST`, `DMS_MAIL_PORT`, `DMS_MAIL_USERNAME`, `DMS_MAIL_PASSWORD` and `DMS_MAIL_FROM`, and reports a failure when they are not set. The handler sends after commit (`TransactionSynchronization.afterCommit`); a failure is logged and audited as `CREDENTIAL_MAIL_FAILED` in its own transaction, without the password or the address. Tests replace the port with a recording double.
 
-- [ ] T041 [P] Changesets `identity/005-temporary-password-expiry.xml` (add column) and `identity/006-temporary-password-expiry-check.xml` (the CHECK), with rollbacks.
-- [ ] T042 [P] `AuditEntry` reason (C-11): an eighth component `reason` (at most 500 characters, blank → null), the old seven-argument constructor kept, `withReason(String)`; `AuditEventEntity.success` writes it. Unit test in `AuditEntryTest`.
-- [ ] T043 Expiry: `AccountWriteRepository.setPassword` gains `Instant temporaryExpiresAt`; `SignInAccount` and `lockForSignIn` carry the expiry; a new `temporaryPasswordExpiresAt(UUID)` read under the password lock. `ManageSessionHandler.open` and `ManageAccountHandler.changePassword` enforce it.
-- [ ] T044 Reasons: request record `AccountActionRequest(String reason)` in `identity.api.request`; the three endpoints read it; `ManageAccountHandler.resetPassword(target, reason)`, `AccountLifecycle.deactivate/reactivate(actor, target, reason)`; the audit entries carry the reason. Update every caller and test of the old signatures, and the S1 ITs that post to these endpoints.
-- [ ] T045 Mail: dependency `spring-boot-starter-mail`; port `CredentialMail.sendTemporaryPassword(UUID accountId, String email, String temporaryPassword, Instant expiresAt)`; adapter `SmtpCredentialMail` in `identity.infrastructure.mail`; after-commit sending and the failure audit in `ManageAccountHandler.resetPassword`. Settings in `backend/README.md` and `backend/.env.example`, without values.
-- [ ] T046 Contracts: revise `specs/002-identity-session/contracts/identity-api.yaml` (password-reset body, `expiresAt`, 400) and `specs/003-student-accounts/contracts/student-api.yaml` (deactivate and reactivate bodies, 400), marked as the S2-F12 S4 revision ([DEC12] F-1); `contracts/http-api.md` rows marked built.
-- [ ] T047 Tests:
+- [x] T041 [P] Changesets `identity/005-temporary-password-expiry.xml` (add column) and `identity/006-temporary-password-expiry-check.xml` (the CHECK), with rollbacks.
+- [x] T042 [P] `AuditEntry` reason (C-11): an eighth component `reason` (at most 500 characters, blank → null), the old seven-argument constructor kept, `withReason(String)`; `AuditEventEntity.success` writes it. Unit test in `AuditEntryTest`.
+- [x] T043 Expiry: `AccountWriteRepository.setPassword` gains `Instant temporaryExpiresAt`; `SignInAccount` and `lockForSignIn` carry the expiry; a new `temporaryPasswordExpiresAt(UUID)` read under the password lock. `ManageSessionHandler.open` and `ManageAccountHandler.changePassword` enforce it.
+- [x] T044 Reasons: request record `AccountActionRequest(String reason)` in `identity.api.request`; the three endpoints read it; `ManageAccountHandler.resetPassword(target, reason)`, `AccountLifecycle.deactivate/reactivate(actor, target, reason)`; the audit entries carry the reason. Update every caller and test of the old signatures, and the S1 ITs that post to these endpoints.
+- [x] T045 Mail: dependency `spring-boot-starter-mail`; port `CredentialMail.sendTemporaryPassword(UUID accountId, String email, String temporaryPassword, Instant expiresAt)`; adapter `SmtpCredentialMail` in `identity.infrastructure.mail`; after-commit sending and the failure audit in `ManageAccountHandler.resetPassword`. Settings in `backend/README.md` and `backend/.env.example`, without values.
+- [x] T046 Contracts: revise `specs/002-identity-session/contracts/identity-api.yaml` (password-reset body, `expiresAt`, 400) and `specs/003-student-accounts/contracts/student-api.yaml` (deactivate and reactivate bodies, 400), marked as the S2-F12 S4 revision ([DEC12] F-1); `contracts/http-api.md` rows marked built.
+- [x] T047 Tests:
   - `TemporaryPasswordExpiryIT` (001-04): sign-in at T + 59:59.999 opens a session and at exactly T + 1 h is refused with no failure counted; a change with an expired temporary password is refused; the owner's own change clears the expiry.
   - `AccountActionReasonIT` (003-01, 012-02): each endpoint without a body, with a blank reason and with 501 characters → 400 and no change; with a reason → the Sprint 1 outcome and the reason on the audit row.
   - `AdminResetEmailIT` (003-02, 012-02): the reset returns the password once with `expiresAt`, revokes sessions, and the recording mail double receives it after commit only; a failing double leaves the reset in place and writes `CREDENTIAL_MAIL_FAILED` without the password or the address; no audit row or captured log contains the password.
-- [ ] T048 Run the identity and student ITs touched by the signature changes, `ContractConformanceIT`, `StudentContractConformanceIT`, `OpenApiContentIT`, the architecture rules, SpotBugs and the G6 group check (only the two identity changesets of S4 are new). Frontend handoff: list the three request bodies, `expiresAt` and the `EXPIRED` code in `contracts/http-api.md` section 3.
+- [x] T048 Run the identity and student ITs touched by the signature changes, `ContractConformanceIT`, `StudentContractConformanceIT`, `OpenApiContentIT`, the architecture rules, SpotBugs and the G6 group check (only the two identity changesets of S4 are new). Frontend handoff: list the three request bodies, `expiresAt` and the `EXPIRED` code in `contracts/http-api.md` section 3.
 
 ---
 
@@ -329,6 +329,19 @@ A waiter that times out fails with SQL state `55P03`, or with `409 CONCURRENT_RE
 - [x] T052 `RecoveryController` (N-4 to N-7), public endpoints in `IdentitySecurityConfig`, the address resolver shared with registration, the 202 acknowledgement, and the `identity-api.yaml` revision.
 - [x] T053 Tests: `ReplacementFlowIT` (004-01 to 004-06), `PasswordResetFlowIT` (005-01 to 005-05), `RecoveryRaceIT` (004-02, 004-03, 005-03, 003-04 with real concurrency), `ActionLinkDeactivationIT` (003-03).
 - [x] T054 Required secret, `OpenApiContentIT` and conformance lists, frontend handoff, and CI.
+
+---
+
+## Phase 9: Slice S6, staff accounts, roles and directory (US-S2-F12-001, 002, 007)
+
+**ACs:** 001-01, 001-02, 001-03 (initial email, on the S4 mail port), 002-01 to 002-05, 007-01, 007-02. **Entry criteria:** the operation catalog (`chore/s2-lead-deliveries`, merged under 09 L-5), S4, G6-S6 OPEN (09 AR-1). **Branch:** `feat/s2-f12-staff`, from `feat/s2-f12-recovery`.
+
+**Design:** `user_account.full_name_search` is a stored generated column, `translate(lower(full_name), …)` with the Vietnamese letters folded to ASCII, so every writer keeps it in step and existing rows are filled by the changeset (G6-S6 "backfill"); `identity.domain.NameFolding` folds search text the same way. The revocation-reason CHECK is replaced to add `ROLE_CHANGED` (drop, then add). A role change takes the System Administrator `role` row, then `user_account`, then the role rows, so it serializes with deactivation; losing the last Active System Administrator is refused (409, audited REJECTED). Staff creation sets a one-hour temporary password, emails it after commit and starts the replacement cooldown. The narrow `StaffAccountWriteRepository` keeps the handlers free of mutable dependencies (SpotBugs).
+
+- [x] T055 [P] Changesets `identity/010-full-name-search.xml`, `011-full-name-search-index.xml`, `012-session-revocation-reason-drop.xml`, `013-session-revocation-reason-add.xml`.
+- [x] T056 `ManageStaffAccountHandler` (create, change roles), `ReadStaffAccountHandler` (directory), `StaffAccountWriteRepository`, `StaffDirectoryReadRepository` and their adapters, `NameFolding`.
+- [x] T057 `StaffAccountController` (N-1 to N-3), the `identity-api.yaml` revision, `OpenApiContentIT`, and `NoAdministratorBackdoorTest` updated to allow exactly the two approved staff-administration routes (BR-AUTH-85 still forbids any provisioning route).
+- [x] T058 `StaffAccountsIT`: creation and its email (001-01, 001-03), refusals (001-02), an actual role change ending every session with the reason audited (002-01), refusals and the unchanged set (002-02, 002-03, 002-05), two administrators stepping down together (002-04, 5 runs), the directory with accent-insensitive filters and the 403 for Accommodation Staff (007-01, 007-02).
 
 ---
 
