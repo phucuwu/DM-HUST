@@ -44,23 +44,30 @@ Paths are repository-relative. Production code lives under `backend/src/main/jav
   - nested `record AccountStatus(UUID accountId, Classification classification, boolean active)`, using `identity.contract.Classification`;
   - `Optional<AccountStatus> find(UUID accountId)`;
   - `Map<UUID, AccountStatus> findAll(Collection<UUID> accountIds)`;
-  - `Optional<AccountStatus> lockForShare(UUID accountId)`.
+  - `Optional<AccountStatus> lockForShare(UUID accountId)`;
+  - `Map<UUID, AccountStatus> lockAllForShare(Collection<UUID> accountIds)` (contract r1.1).
 
-  Javadoc: never exposes credentials or roles; `lockForShare` takes `user_account FOR SHARE` in the caller's transaction (MANDATORY).
+  Javadoc: never exposes credentials or roles; `lockForShare` takes `user_account FOR SHARE` in the caller's transaction (MANDATORY); `lockAllForShare` takes it for every existing id "in one statement in ascending id order", unknown ids absent, "at most 1000 ids".
 - [ ] T005 [P] Create `main/…/modules/identity/domain/AccountState.java`, a record `(UUID id, Classification classification, boolean active)` using `identity.domain.Classification`. The domain must not depend on `..modules.*.contract..` (`ArchitectureRulesTest`: "module domain never depends on module contract packages").
-- [ ] T006 Add `Optional<AccountState> lockStatusShared(UUID accountId)` to `main/…/modules/identity/domain/repository/write/AccountWriteRepository.java`, next to `lockActive`. Javadoc: "Reads the account's classification and status and holds a share lock on the row until the end of the transaction."
-- [ ] T007 Implement `lockStatusShared` in `main/…/modules/identity/infrastructure/persistence/adapter/AccountWriteRepositoryAdapter.java` with `SELECT id, classification, is_active FROM user_account WHERE id = :id FOR SHARE`, in the style of `lockForSignIn`. Map `classification` to `identity.domain.Classification`; return empty for no row.
+- [ ] T006 Add two methods to `main/…/modules/identity/domain/repository/write/AccountWriteRepository.java`, next to `lockActive`:
+  - `Optional<AccountState> lockStatusShared(UUID accountId)`. Javadoc: "Reads the account's classification and status and holds a share lock on the row until the end of the transaction."
+  - `List<AccountState> lockStatusesShared(Collection<UUID> accountIds)`. Javadoc: "The same for several accounts, locked in one statement in ascending id order; unknown ids are absent."
+- [ ] T007 Implement both in `main/…/modules/identity/infrastructure/persistence/adapter/AccountWriteRepositoryAdapter.java`, in the style of `lockForSignIn`. Map `classification` to `identity.domain.Classification`.
+  - `lockStatusShared`: `SELECT id, classification, is_active FROM user_account WHERE id = :id FOR SHARE`; empty for no row.
+  - `lockStatusesShared`: `SELECT id, classification, is_active FROM user_account WHERE id IN (:ids) ORDER BY id FOR SHARE`. PostgreSQL sorts before it locks, so the rows are locked in `uuid` order. Never sort the ids in Java and lock them one by one: `UUID.compareTo` orders differently. An empty input returns an empty list without a query.
 - [ ] T008 Create `main/…/modules/identity/application/account/ReadAccountStatusHandler.java`, annotated `@Service` and implementing `AccountStatusQuery`:
   - `find` and `findAll` are `@Transactional(readOnly = true)` and use the existing `AccountReadRepository.findById` and `findAllById`;
   - `lockForShare` is `@Transactional(propagation = Propagation.MANDATORY)` and calls `accounts.lockStatusShared`;
+  - `lockAllForShare` is `@Transactional(propagation = Propagation.MANDATORY)`. It rejects a `null` collection or element (`NullPointerException`), throws `IllegalArgumentException` above 1000 distinct ids before any query, and calls `accounts.lockStatusesShared` with the distinct ids;
   - map `identity.domain.Classification` to `identity.contract.Classification` by name;
-  - `findAll` returns only existing ids.
+  - `findAll` and `lockAllForShare` return only existing ids.
 
-  Add `// TRACE: US-S2-F12-009 AC-S2-F12-009-03` on `lockForShare`.
+  Add `// TRACE: US-S2-F12-009 AC-S2-F12-009-03` on `lockForShare` and `lockAllForShare`.
 - [ ] T009 Write `test/…/modules/identity/application/AccountStatusQueryIT.java`, extending `support/PostgresIT` and using `support/IdentityFixtures`. Each method is tagged `@Tag("AC-S2-F12-009-03")`. It must prove:
   - (a) `find` of an unknown id is empty; `find` of a student and of a staff account give the right classification and status;
   - (b) `lockForShare` outside a transaction throws `IllegalTransactionStateException`;
-  - (c) inside a `TransactionTemplate`, `lockForShare(X)` held open makes a concurrent `AccountLifecycle.deactivate(admin, X)` wait until the first transaction commits. Use `Race.run` and a latch, and assert the deactivation's finish time is after the commit.
+  - (c) inside a `TransactionTemplate`, `lockForShare(X)` held open makes a concurrent `AccountLifecycle.deactivate(admin, X)` wait until the first transaction commits. Use `Race.run` and a latch, and assert the deactivation's finish time is after the commit;
+  - (d) `lockAllForShare` outside a transaction throws `IllegalTransactionStateException`; inside one, with a student, a staff account and an unknown id, it returns exactly the two existing ids; with 1001 distinct ids it throws `IllegalArgumentException`.
 
 **Checkpoint:** `./mvnw test-compile failsafe:integration-test failsafe:verify -Dit.test=AccountStatusQueryIT` passes, and `./mvnw test -Dtest=ArchitectureRulesTest,ResourceNamingRulesTest,ModuleLayersTest` stays green.
 
@@ -70,7 +77,7 @@ Paths are repository-relative. Production code lives under `backend/src/main/jav
 
 **Goal:** publish `student.contract.StudentEligibility` (AC-S2-F12-009-02), with a locked variant that serializes with deactivation and enrollment changes (AC-S2-F12-009-03).
 
-**Independent test:** run [quickstart.md](quickstart.md) "Slice S1", scenarios 1 to 12:
+**Independent test:** run [quickstart.md](quickstart.md) "Slice S1", scenarios 1 to 14:
 
 ```
 ./mvnw test-compile failsafe:integration-test failsafe:verify -Dit.test=StudentEligibilityFactsIT,StudentEligibilityLockIT,StudentEligibilityEnrollmentRaceIT
@@ -91,11 +98,18 @@ Paths are repository-relative. Production code lives under `backend/src/main/jav
   - `readAll` with five ids, one unknown and one duplicate, gives exactly four entries;
   - `readAll` with 1001 distinct ids throws `IllegalArgumentException`;
   - the returned `Facts` has exactly the five record components of the contract, checked by reflection on `StudentEligibility.Facts`.
-- [ ] T012 [P] [US9] Write `test/…/modules/student/application/eligibility/StudentEligibilityLockIT.java`, extending `PostgresIT`. Each method is tagged `@Tag("AC-S2-F12-009-03")`. It covers quickstart S1 scenarios 7 to 10:
+- [ ] T012 [P] [US9] Write `test/…/modules/student/application/eligibility/StudentEligibilityLockIT.java`, extending `PostgresIT`. Each method is tagged `@Tag("AC-S2-F12-009-03")`. It covers quickstart S1 scenarios 7 to 10, 13 and 14:
   - (7) `readLocked` without a transaction throws `IllegalTransactionStateException`;
   - (8) T1 runs `readLocked(X)` inside a `TransactionTemplate` and holds it until a latch opens, while `AccountLifecycle.deactivate(admin, X)` runs concurrently. The deactivation completes only after T1 commits, and X's sessions are then revoked;
   - (9) the deactivation holds first (use `AccountWriteRepository.lockActive` inside a held transaction, or a held `deactivate` through a test hook), then `readLocked(X)` waits and returns `accountActive == false`;
-  - (10) both start at once through `Race.run`, 20 repetitions. Each run ends with one serial order; assert that no `org.springframework.dao.CannotAcquireLockException` or SQL state `40P01` occurs.
+  - (10) both start at once through `Race.run`, 20 repetitions. Each run ends with one serial order; assert that no `org.springframework.dao.CannotAcquireLockException` or SQL state `40P01` occurs;
+  - (13) `readAllLocked` locks by tier (contract section 3.2). Create two Student accounts with approved profiles. Name them P and Q, with P first in PostgreSQL order (`SELECT id FROM user_account WHERE id IN (:p, :q) ORDER BY id`).
+    1. T2 takes P's `student` row with `StudentProfileWriteRepository.lock(P)` (`FOR UPDATE`) and holds its transaction.
+    2. T1 calls `readAllLocked({Q, P})` in a `TransactionTemplate` on another thread. It blocks on P's `student` row.
+    3. Poll `pg_stat_activity` until a backend has `wait_event_type = 'Lock'`, for at most 2 s.
+    4. From a third transaction, `SELECT 1 FROM user_account WHERE id = :q FOR UPDATE NOWAIT` must fail with SQL state `55P03`. This proves T1 already holds Q's account row, so every account row came before any student row. A per-id loop would hold only P's account row here, and the assertion would fail.
+    5. Release T2. T1 then returns two entries, both eligible;
+  - (14) `readAllLocked` outside a transaction throws `IllegalTransactionStateException`. Inside one, five ids with one unknown and one duplicate give exactly four entries, and 1001 distinct ids throw `IllegalArgumentException`.
 - [ ] T013 [P] [US9] Write `test/…/modules/student/application/eligibility/StudentEligibilityEnrollmentRaceIT.java`, extending `PostgresIT` and tagged `@Tag("AC-S2-F12-009-03")`. It covers quickstart S1 scenario 11. An administrator correction changes enrollment from STUDYING to ON_LEAVE through `PATCH /api/students/{accountId}` (`StudentFixtures.call`, administrator session), racing `readLocked(X)` held in T1:
   - when T1 locks first, the correction waits, and T1 read STUDYING;
   - when the correction locks first, T1 waits and reads ON_LEAVE.
@@ -105,13 +119,15 @@ Paths are repository-relative. Production code lives under `backend/src/main/jav
 ### Implementation for User Story 9
 
 - [ ] T014 [P] [US9] Create `main/…/modules/student/contract/StudentEligibility.java` exactly as contract section 3:
-  - methods `Facts read(UUID)`, `Map<UUID, Facts> readAll(Collection<UUID>)` and `Facts readLocked(UUID)`;
+  - methods `Facts read(UUID)`, `Map<UUID, Facts> readAll(Collection<UUID>)`, `Facts readLocked(UUID)` and `Map<UUID, Facts> readAllLocked(Collection<UUID>)` (contract r1.1);
   - `record Facts(UUID accountId, Subject subject, boolean accountActive, boolean profileApproved, Optional<Enrollment> enrollment)`, with method `eligibleForAccommodation()` returning `subject == Subject.STUDENT && accountActive && profileApproved && enrollment.filter(e -> e == Enrollment.STUDYING).isPresent()`;
   - `enum Subject { STUDENT, NOT_A_STUDENT }`;
   - `enum Enrollment { STUDYING, ON_LEAVE, GRADUATED, WITHDRAWN }`.
 
-  Copy the javadoc of contract sections 3.1 to 3.4, including "Call it before taking any lock of a later tier", the MANDATORY propagation, and "`readAll` accepts at most 1000 ids".
-- [ ] T015 [US9] Add `List<ProfileRow> findAll(Collection<UUID> accountIds)` to `main/…/modules/student/application/port/read/StudentProfileReadRepository.java`. Implement it in `main/…/modules/student/infrastructure/persistence/adapter/StudentProfileReadRepositoryAdapter.java` as `SELECT ` + `StudentRowMappers.PROFILE_COLUMNS` + ` FROM student WHERE account_id IN (:ids)` with `StudentRowMappers.PROFILE_ROW`. An empty input returns an empty list without a query.
+  Copy the javadoc of contract sections 3.1 to 3.4, including "Call it before taking any lock of a later tier", "Call it once, with every id the transaction needs", the MANDATORY propagation, and "`readAll` accepts at most 1000 ids".
+- [ ] T015 [US9] Add the two multi-row reads of the student module. An empty input returns an empty list without a query.
+  - `List<ProfileRow> findAll(Collection<UUID> accountIds)` in `main/…/modules/student/application/port/read/StudentProfileReadRepository.java`, implemented in `main/…/modules/student/infrastructure/persistence/adapter/StudentProfileReadRepositoryAdapter.java` as `SELECT ` + `StudentRowMappers.PROFILE_COLUMNS` + ` FROM student WHERE account_id IN (:ids)` with `StudentRowMappers.PROFILE_ROW`.
+  - `List<ProfileRow> lockAllShared(Collection<UUID> accountIds)` in `main/…/modules/student/domain/repository/write/StudentProfileWriteRepository.java`, next to `lockShared`, implemented in `main/…/modules/student/infrastructure/persistence/adapter/StudentProfileWriteRepositoryAdapter.java` as `SELECT ` + `StudentRowMappers.PROFILE_COLUMNS` + ` FROM student WHERE account_id IN (:ids) ORDER BY account_id FOR SHARE`. Javadoc: "Reads the profiles and holds share locks on them, taken in ascending account id order, until the end of the transaction."
 - [ ] T016 [US9] Create `main/…/modules/student/application/eligibility/ReadStudentEligibilityHandler.java`, annotated `@Service` and implementing `StudentEligibility`. It depends on `AccountStatusQuery`, `StudentProfileReadRepository` and `StudentProfileWriteRepository`.
   - **`read`** is `@Transactional(readOnly = true)`: `AccountStatusQuery.find`, then `StudentProfileReadRepository.find`.
   - **`readAll`** is `@Transactional(readOnly = true)`:
@@ -123,13 +139,20 @@ Paths are repository-relative. Production code lives under `backend/src/main/jav
     2. if the account is a Student, call the existing `StudentProfileWriteRepository.lockShared(id)`.
 
     Never take the student lock before the account lock.
-  - **Mapping**, in one private method used by all three:
+  - **`readAllLocked`** is `@Transactional(propagation = Propagation.MANDATORY)`:
+    1. reject `null` (`Objects.requireNonNull` on the collection and each element); take the distinct ids; throw `IllegalArgumentException` above 1000, before any lock; return an empty map for none;
+    2. call `AccountStatusQuery.lockAllForShare(ids)`: every account row, in one statement;
+    3. call `StudentProfileWriteRepository.lockAllShared` with the ids whose classification is `STUDENT`: every student row, in one statement;
+    4. return one entry per distinct id, unknown ones included.
+
+    Never lock per id in a loop, and never interleave the tiers (constitution §V 2.3.0; contract section 3.2).
+  - **Mapping**, in one private method used by all four:
     - `subject = STUDENT` only if the account exists and its classification is `STUDENT`;
     - `accountActive = subject == STUDENT && status.active()`;
     - `profileApproved = profile present && profile.status() == ProfileStatus.APPROVED`;
     - `enrollment = Optional.ofNullable(profile.fields().enrollmentStatus()).map(Enrollment::valueOf)`, empty when there is no profile.
   - **Null id:** `Objects.requireNonNull`.
-  - **Markers:** `// TRACE: US-S2-F12-009 AC-S2-F12-009-02` on `read` and `readAll`; `// TRACE: US-S2-F12-009 AC-S2-F12-009-03` on `readLocked`.
+  - **Markers:** `// TRACE: US-S2-F12-009 AC-S2-F12-009-02` on `read` and `readAll`; `// TRACE: US-S2-F12-009 AC-S2-F12-009-03` on `readLocked` and `readAllLocked`.
 - [ ] T017 [US9] Run T010 to T013, and the Phase 2 tests, until they pass:
 
   ```
@@ -161,7 +184,8 @@ Paths are repository-relative. Production code lives under `backend/src/main/jav
 - [ ] T022 In the PR description, tell B and D that C-01 r1 is merged:
   - the bean is `ReadStudentEligibilityHandler`;
   - the lock order is `user_account`, then `student`, before any later tier;
-  - `readLocked` must be called first in their transactions.
+  - `readLocked` must be called first in their transactions;
+  - a transaction that needs several students calls `readAllLocked` once with all the ids, never `readLocked` in a loop (contract r1.1, section 3.5). This notice is the B, D and lead column of the r1.1 row in contract section 9.
 
   Point them to `specs/012-s2-account-administration/contracts/student-eligibility.md` section 4.
 

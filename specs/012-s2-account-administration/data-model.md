@@ -53,6 +53,7 @@ The locks are row locks on these rows (`FOR SHARE`); no column is added. Slice S
 | Command | Locks, in order |
 | --- | --- |
 | C-01 `readLocked` | `user_account` (share) → `student` (share) |
+| C-01 `readAllLocked` | every `user_account` row (share, one statement, ascending `id`) → every `student` row (share, one statement, ascending `account_id`); never per id in a loop |
 | Staff creation | none before the insert; email uniqueness through the existing unique index on `lower(login_email)` |
 | Role change | `role` (administrator guard) → `user_account` (update) → `account_role` rows → session revocation |
 | Deactivation (extended) | `role` → `user_account` (update) → open `account_action_link` rows (invalidate) → sessions |

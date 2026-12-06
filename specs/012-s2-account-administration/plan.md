@@ -43,7 +43,7 @@ S1 changes no table and no endpoint. It adds one narrow identity contract, `Acco
 | **Testing** | JUnit 5, Testcontainers PostgreSQL (`PostgresIT`), latched concurrency tests (the housing `Race` helper), ArchUnit |
 | **Target Platform** | Linux container on Railway (`deploy/railway`) |
 | **Project Type** | Modular monolith web service (`backend/`); the frontend is out of scope |
-| **Performance Goals** | `readLocked` holds two share row locks for the length of the caller's transaction, which stays short. `readAll` answers 1000 ids with two statements |
+| **Performance Goals** | `readLocked` holds two share row locks for the length of the caller's transaction, which stays short. `readAll` answers 1000 ids with two statements, and `readAllLocked` locks them with two statements, one per tier |
 | **Constraints** | Modules talk only through `contract` packages; platform never depends on modules; append-only changesets; injected `Clock`; no secrets in logs or audit; no production fakes |
 | **Scale/Scope** | One university dormitory; 52 ACs in 12 user stories; 10 slices |
 
@@ -110,9 +110,11 @@ modules/student/contract/StudentEligibility.java                 # C-01 interfac
 modules/student/application/eligibility/ReadStudentEligibilityHandler.java
 modules/student/application/port/read/StudentProfileReadRepository.java   # + findAll(Collection<UUID>)
 modules/student/infrastructure/persistence/adapter/StudentProfileReadRepositoryAdapter.java
-modules/identity/contract/AccountStatusQuery.java               # account status and lockForShare
+modules/student/domain/repository/write/StudentProfileWriteRepository.java  # + lockAllShared(Collection<UUID>)
+modules/student/infrastructure/persistence/adapter/StudentProfileWriteRepositoryAdapter.java
+modules/identity/contract/AccountStatusQuery.java               # account status, lockForShare and lockAllForShare
 modules/identity/application/account/ReadAccountStatusHandler.java
-modules/identity/domain/repository/write/AccountWriteRepository.java      # + lockStatusShared
+modules/identity/domain/repository/write/AccountWriteRepository.java      # + lockStatusShared, lockStatusesShared
 modules/identity/application/port/read/AccountReadRepository.java          # + findStatuses(Collection<UUID>) and its Row
 modules/identity/infrastructure/persistence/adapter/AccountWriteRepositoryAdapter.java
 modules/identity/infrastructure/persistence/adapter/AccountReadRepositoryAdapter.java
@@ -145,6 +147,7 @@ Later slices touch `modules/identity/**`, `modules/student/**`, `modules/housing
 
 - **`read` and `readAll`** are `@Transactional(readOnly = true)` with the default propagation. They join the caller's transaction, or open a read-only one.
 - **`readLocked`** is `@Transactional(propagation = MANDATORY)`. It calls `AccountStatusQuery.lockForShare`, which is `MANDATORY` too (`SELECT … FROM user_account WHERE id = ? FOR SHARE`). It then calls `StudentProfileWriteRepository.lockShared`, which already exists (`SELECT … FROM student WHERE account_id = ? FOR SHARE`). Both locks last until the caller's transaction ends.
+- **`readAllLocked`** (contract r1.1) is `MANDATORY` too. It locks by tier: `AccountStatusQuery.lockAllForShare` (`… FROM user_account WHERE id IN (…) ORDER BY id FOR SHARE`), then the new `StudentProfileWriteRepository.lockAllShared` (`… FROM student WHERE account_id IN (…) ORDER BY account_id FOR SHARE`). Constitution §V takes one tier at a time in ascending key order, so a consumer never loops over `readLocked`.
 - **No audit.** These are reads; the consumer's command audits its own decision.
 
 **Lock order and failures** are in [contracts/student-eligibility.md](contracts/student-eligibility.md) sections 3.2 and 3.4, and the per-command table of later slices is in [data-model.md](data-model.md) section 3.
@@ -190,8 +193,8 @@ Every test method carries `@Tag("AC-S2-F12-…")` and its BR tags; use-case meth
 | --- | --- | --- |
 | Unit | Facts mapping: subject, approval and enrollment; `eligibleForAccommodation()` | **`ReadStudentEligibilityHandlerTest`** |
 | Integration | Each state combination; `readAll` cardinality; no extra profile field | **`StudentEligibilityFactsIT`** |
-| **Concurrency** | `readLocked` versus deactivation in both orders, and simultaneous starts (20 repetitions, no 40P01); `readLocked` versus an enrollment correction | **`StudentEligibilityLockIT`**, **`StudentEligibilityEnrollmentRaceIT`** |
-| Negative | `readLocked` outside a transaction; `readAll` over 1000 ids | **`StudentEligibilityFactsIT`** |
+| **Concurrency** | `readLocked` versus deactivation in both orders, and simultaneous starts (20 repetitions, no 40P01); `readLocked` versus an enrollment correction; `readAllLocked` holds every account row before it waits on a student row | **`StudentEligibilityLockIT`**, **`StudentEligibilityEnrollmentRaceIT`** |
+| Negative | `readLocked` and `readAllLocked` outside a transaction; `readAll` and `readAllLocked` over 1000 ids | **`StudentEligibilityFactsIT`**, **`StudentEligibilityLockIT`** |
 | Architecture | No cycle; boundary and naming rules | existing ArchUnit tests |
 | Contract (consumers) | B's and D's tests against the real bean once S1 merges; until then against their test-scope doubles, reported NOT RUN for real evidence | B's and D's suites |
 | Later slices | Limits, races, rollbacks, privacy, migrations | [quickstart.md](quickstart.md) "Later slices" |

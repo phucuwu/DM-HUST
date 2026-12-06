@@ -36,6 +36,8 @@ A skipped or missing test is NOT TESTED, never PASS (constitution §VIII).
 | 10 | Scenarios 8 and 9 started at the same instant, 20 repetitions | Every run ends in one serial order; no deadlock (SQL state 40P01 never appears) | 009-03 | same |
 | 11 | An administrator correction changing enrollment to ON_LEAVE races `readLocked` | Same serialization as 8 to 10 | 009-03 | `StudentEligibilityEnrollmentRaceIT` |
 | 12 | Architecture rules | No cycle. Student depends only on student, `identity.contract` and platform; handler names pass | — | ArchUnit tests |
+| 13 | Another transaction holds P's `student` row; T1 calls `readAllLocked({Q, P})`, with P before Q in PostgreSQL's `uuid` order | While T1 waits on P's `student` row, it already holds Q's `user_account` row: a `FOR UPDATE NOWAIT` on it fails with `55P03`. Every account row is locked before any student row | 009-03 | `StudentEligibilityLockIT` |
+| 14 | `readAllLocked` without a transaction; with five ids, one unknown and one duplicated; with 1001 ids | `IllegalTransactionStateException`; four entries; `IllegalArgumentException` | 009-03 | same |
 
 ## Later slices (listed so that their proofs are agreed in advance)
 

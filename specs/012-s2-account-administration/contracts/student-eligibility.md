@@ -1,6 +1,6 @@
 # C-01 `StudentEligibility`: published contract for B (2.04) and D (2.05)
 
-**Producer** A (student module, S2-F12) · **Consumers** B (`application` module, 2.04) and D (`accommodation` module, 2.05) · **Revision** r1 AGREED with clarifications, 2026-12-06 · **ACs** AC-S2-F12-009-02, AC-S2-F12-009-03 (both `ready`, [DEC12] PO-1)
+**Producer** A (student module, S2-F12) · **Consumers** B (`application` module, 2.04) and D (`accommodation` module, 2.05) · **Revision** r1 AGREED with clarifications, 2026-12-06; r1.1 adds `readAllLocked` (additive, section 7), 2026-12-06 · **ACs** AC-S2-F12-009-02, AC-S2-F12-009-03 (both `ready`, [DEC12] PO-1)
 
 **Status:** AGREED. B and D agreed r1 with the clarifications of section 3.5, and the lead approved `AccountStatusQuery` (`backend/docs/reviews/sprint2/07-approval-record-s2-f12.md`, X-1 and L-1). Consumers use a test-scope double until A's implementation merges, and report cross-owner checks as NOT RUN until then.
 
@@ -51,6 +51,15 @@ public interface StudentEligibility {
    */
   Facts readLocked(UUID accountId);
 
+  /**
+   * Locked read of several accounts inside the caller's transaction (MANDATORY propagation).
+   * Takes every user_account row FOR SHARE in ascending id order, then every student row
+   * FOR SHARE in ascending id order, and holds them until the caller's transaction ends.
+   * One entry per distinct requested id, unknown ids included; at most 1000 ids. Call it
+   * once, with every id the transaction needs, before taking any lock of a later tier.
+   */
+  Map<UUID, Facts> readAllLocked(Collection<UUID> accountIds);
+
   record Facts(
       UUID accountId,
       Subject subject,
@@ -83,14 +92,20 @@ public interface StudentEligibility {
 
 Nothing else of the profile is returned: no name, Student ID, faculty or evidence. Labels are contract C-04, and evidence is C-02.
 
-### 3.2 Locked read (`readLocked`)
+### 3.2 Locked reads (`readLocked`, `readAllLocked`)
 
-- **Propagation** is `MANDATORY`. Calling it outside a transaction throws `IllegalTransactionStateException`, and the consumer's tests prove that it is called inside one.
-- **Lock order:**
+- **Propagation** is `MANDATORY` for both. Calling one outside a transaction throws `IllegalTransactionStateException`, and the consumer's tests prove that it is called inside one.
+- **Lock order of `readLocked`:**
   1. `user_account` row `FOR SHARE`, through `identity.contract.AccountStatusQuery.lockForShare` (section 6);
   2. `student` row `FOR SHARE`, when one exists.
+- **Lock order of `readAllLocked`:** by tier, never interleaved.
+  1. Every requested `user_account` row `FOR SHARE`, in one statement ordered by `id`, through `AccountStatusQuery.lockAllForShare` (section 6).
+  2. Then the `student` rows of the Student accounts among them `FOR SHARE`, in one statement ordered by `account_id`.
 
-  Both tiers come before every other tier of the global order (constitution §V, draft 2.3.0): `role` → `user_account` → `student` → … → `application` → … → `room` → per-student key → ….
+  "Ascending id order" is PostgreSQL's `uuid` order. PostgreSQL sorts before it applies the locking clause, so a `SELECT … ORDER BY id FOR SHARE` locks the rows in that order. Java's `UUID.compareTo` compares signed halves and orders some ids differently, so no implementation sorts ids in Java and locks them one by one.
+
+  Both tiers come before every other tier of the global order (constitution §V 2.3.0): `role` → `user_account` → `student` → … → `application` → … → `room` → per-student key → ….
+- **One locked call per transaction.** A transaction makes one C-01 locked call that names every account it needs, before any later tier. A second locked call may only name accounts the transaction already holds: a new account would take `user_account` after `student`, which constitution §V forbids ("never takes an earlier tier after a later one").
 - **Writers that conflict:**
 
   | Writer | What it takes | Effect |
@@ -108,7 +123,7 @@ Nothing else of the profile is returned: no name, Student ID, faculty or evidenc
 
 - `@Transactional(readOnly = true)` with the default propagation: they join the caller's transaction, or open a read-only one.
 - They take no lock. Use them for lists and displays, such as B's review queue and D's enrollment review list (T-14 in D's draft). They are not for a decision that must hold at commit.
-- `readAll` accepts at most 1000 ids per call; above that it throws `IllegalArgumentException`. The result has exactly one entry per distinct requested id.
+- `readAll` accepts at most 1000 ids per call; above that it throws `IllegalArgumentException`. The result has exactly one entry per distinct requested id. `readAllLocked` has the same cap and the same result shape.
 
 ### 3.4 Failures
 
@@ -117,7 +132,9 @@ Nothing else of the profile is returned: no name, Student ID, faculty or evidenc
 | Unknown account id | `Facts(subject = NOT_A_STUDENT, accountActive = false, profileApproved = false, enrollment = empty)`; no exception |
 | Staff account | Same as unknown |
 | Database error or lock timeout | The exception propagates, and the caller's transaction rolls back. The consumer maps it: B and D answer with their own codes, for example D's `ALLOCATION_HELD` (D's research R-14) |
-| `null` id | `NullPointerException` |
+| `null` id, `null` collection or a `null` element | `NullPointerException` |
+| More than 1000 distinct ids (`readAll`, `readAllLocked`) | `IllegalArgumentException`, before any query or lock |
+| Empty collection (`readAll`, `readAllLocked`) | Empty map, without a query |
 
 There is no caching: every call reads committed data.
 
@@ -125,7 +142,7 @@ There is no caching: every call reads committed data.
 
 - `readLocked` is required for every write decision that depends on eligibility: submission, edit, review and allocation. It runs in the same transaction as that write, before any intake, application or room lock. Facts are never cached or reused across transactions.
 - `readAll` serves reads only. It never replaces the locked read, and no write right is inferred from it.
-- A transaction that needs the facts of several students calls `readLocked` in ascending account id order, so the lock order is never inverted.
+- A transaction that needs several students locks them by tier, in a stable id order, and never repeats `readLocked` in a way that inverts the lock order (D's answer, 07 X-1). It calls `readAllLocked` once with all the ids: every `user_account` row first, then every `student` row (section 3.2). *Corrected in r1.1:* r1 said "calls `readLocked` in ascending account id order", which interleaves the tiers (account, student, account, …) against constitution §V 2.3.0 and against D's verbatim answer.
 - `NOT_A_STUDENT` discloses no other fact. A missing profile or a blank enrollment is never eligible.
 - C-01 is not used to cancel an allocation or block a check-in because enrollment changed after allocation. 2.05 follows RES-Q02 for that case.
 
@@ -144,7 +161,7 @@ There is no caching: every call reads committed data.
 | Test | Proves | AC |
 | --- | --- | --- |
 | `StudentEligibilityFactsIT` | The facts of each combination: Active or Inactive; no profile, PENDING, APPROVED or REJECTED; each enrollment and blank; a Staff account; an unknown id. `readAll` returns an entry for every id. No profile field beyond the four facts leaves the contract | 009-02 |
-| `StudentEligibilityLockIT` | `readLocked` outside a transaction throws. Inside one, a concurrent deactivation waits until the caller commits; the reverse order also serializes. 20 repetitions; no deadlock | 009-03 |
+| `StudentEligibilityLockIT` | `readLocked` outside a transaction throws. Inside one, a concurrent deactivation waits until the caller commits; the reverse order also serializes. 20 repetitions; no deadlock. `readAllLocked` outside a transaction throws; inside one it holds every requested `user_account` row before it waits on any `student` row | 009-03 |
 | `StudentEligibilityEnrollmentRaceIT` | An administrator correction of enrollment races `readLocked` and serializes the same way | 009-03 |
 | `ArchitectureRulesTest`, `StudentModuleBoundaryTest` (existing) | No cycle; student still depends only on student, `identity.contract` and platform | — |
 
@@ -169,10 +186,17 @@ public interface AccountStatusQuery {
 
   /** user_account FOR SHARE in the caller's transaction (MANDATORY); empty for an unknown id. */
   Optional<AccountStatus> lockForShare(UUID accountId);
+
+  /**
+   * user_account FOR SHARE for every existing id, in one statement in ascending id order, in
+   * the caller's transaction (MANDATORY). Unknown ids are absent; at most 1000 ids.
+   */
+  Map<UUID, AccountStatus> lockAllForShare(Collection<UUID> accountIds);
 }
 ```
 
-- **Implementation:** `ReadAccountStatusHandler` in `identity.application.account`, using new methods on the existing write repository. `AccountWriteRepository` already holds `lockActive` (`FOR UPDATE`), and the share lock sits beside it.
+- **Implementation:** `ReadAccountStatusHandler` in `identity.application.account`, using new methods on the existing write repository. `AccountWriteRepository` already holds `lockActive` (`FOR UPDATE`), and the share locks sit beside it.
+- **Added in r1.1:** `lockAllForShare`, for `readAllLocked` (section 3.2). Additive under section 7.
 - **Second consumer:** housing will use `lockForShare` for building-assignment changes (lock tier `staff_building_assignment`, constitution draft 2.3.0).
 
 ## 7 Versioning and compatibility
@@ -190,6 +214,7 @@ None. The contract reads existing columns: `user_account.classification`, `user_
 | Revision | Date | Change | Producer (A) | B | D | Lead (section 6) |
 | --- | --- | --- | --- | --- | --- | --- |
 | r1 | 2026-12-06 | First proposal, with the clarifications of section 3.5 | proposed by A | agreed, with clarifications (07 X-1, Developer B) | agreed (07 X-1, Developer D) | approved (07 L-1) |
+| r1.1 | 2026-12-06 | Adds `readAllLocked` and `AccountStatusQuery.lockAllForShare`, and corrects the third clarification of section 3.5 to D's verbatim answer (found by `/speckit-analyze`, [analysis-report.md](../analysis-report.md) C1). Additive under section 7: no existing method, field or lock semantics changes | proposed by A | notice in the S1 PR (T022) | notice in the S1 PR (T022) | notice in the S1 PR (T022) |
 
 Only a recorded human decision fills a column. The agreements are recorded verbatim in `backend/docs/reviews/sprint2/07-approval-record-s2-f12.md`.
 
