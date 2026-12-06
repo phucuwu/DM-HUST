@@ -106,6 +106,14 @@ One policy for every module (Sprint 2 decision L-12, `docs/reviews/sprint2/02-ap
 - When the retries are exhausted, or the command does not retry, the web layer answers `409` with the single code `CONCURRENT_RETRY` (`GlobalExceptionHandler`). Nothing was written. The response never claims success.
 - Concurrency tests that hold a lock on purpose release it well within the lock timeout: they detect the waiting transaction (for example through `pg_stat_activity`) instead of sleeping, and they never raise `lock_timeout` to pass.
 
+### Shared rate limiting
+
+`platform.ratelimit.RateLimiter` limits attempts per policy and key across every instance (S2-PLAT-RL; `specs/012-s2-account-administration/`, slice S3). Counted events live in `rate_limit_event`; a PostgreSQL advisory lock serializes each (policy, key) for the caller's transaction, and expired events of a key are deleted while deciding.
+
+- `DMS_RATE_LIMIT_KEY`: Base64 of a random 256-bit key. Keys are HMAC-SHA-256 digests with it; no raw email, address or token is stored or logged. Rotating it restarts every counter.
+- Without the setting every rate-limited attempt is denied and one warning is logged (fail closed). A value that is set but invalid stops startup. It becomes required at startup when the first consumer (account recovery, slice S5) ships.
+- A store failure, including a lock wait beyond `lock_timeout`, denies the attempt and leaves the caller's transaction usable; the log names the policy and SQL state only.
+
 ### Container runtime
 
 The deployed image comes from the root `Dockerfile`: the backend plus the built frontend behind Caddy, running as non-root user `10001`. The backend runs with `-XX:MaxRAMPercentage=70.0`, `-Duser.timezone=UTC`, and `-XX:+ExitOnOutOfMemoryError`. Hosting and deploys: [`docs/deployment.technical.md`](docs/deployment.technical.md).
