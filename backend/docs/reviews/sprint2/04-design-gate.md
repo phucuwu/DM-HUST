@@ -25,18 +25,19 @@
 | --- | --- | --- | --- | --- | --- |
 | **S2-F12** (2.03 + S2-PLAT-RL, owner A) | Slice S1: contract C-01 `StudentEligibility` and `AccountStatusQuery` | **OPEN** | **NOT APPLICABLE** | `08-approval-record-s2-f12.md` AR-2, AR-3, AR-4, AR-8 | The code PR shows no `db/changelog/**` file, and `ddl-auto: validate` passes |
 | S2-F12 | Slice S3: `rate_limit_event` | **OPEN** | **OPEN** | `08-approval-record-s2-f12.md` AR-5 (2), AR-6; lead's conditions in `07-approval-record-s2-f12.md` L-5 | `decide` and `record` atomic; HMAC keys; per-address thresholds and the public response contract confirmed in the S3 and S5 contract reviews |
-| S2-F12 | Slices S4 to S10 (credential expiry, account-action links, staff accounts and roles, building assignments in housing, evidence files, Google) | **OPEN** (design direction) | Pending, per table group | `08-approval-record-s2-f12.md` AR-5 (1), AR-7 (1), AR-7 (2) | G6 for each group before its first changeset |
+| S2-F12 | Slices S4 to S10 (credential expiry, account-action links, staff accounts and roles, building assignments in housing, evidence files, Google) | **OPEN** (design direction) | **OPEN** for groups G6-S4, G6-S5, G6-S6, G6-S7, G6-S9 and G6-S10 as listed in the sheet | `08-approval-record-s2-f12.md` AR-5 (1), AR-7 (1), AR-7 (2); `09-approval-record-s2-f12.md` AR-1 | Changesets follow `data-model.md` section 1; one change per changeset |
 | S2-F13 (2.04, owner B) | — | **NOT RECORDED** | **NOT RECORDED** | — | Design review `specs/013-s2-applications/design-review.md` on `main`. B adds its row when the architect gives a verdict |
 | S2-F14 (2.05, owner D) | — | Recorded in `05-approval-record-s2-f14.md` AR-1 (branch `docs/s2-f05-spec`) | — | — | D copies its row here |
 | S2-F15 (owner C) | — | **NOT RECORDED** | **NOT RECORDED** | — | Analysis on branch `feat/s2-metering-billing` |
 | S2-F16 (owner C) | — | **NOT RECORDED** | **NOT RECORDED** | — | No spec yet |
 | S2-F17 (2.08, owner A) | — | **NOT RECORDED** | **NOT RECORDED** | — | No spec yet |
-| Platform (lead deliveries, `07-approval-record-s2-f12.md` L-2) | Changeset `platform/003-btree-gist-extension.xml`, branch `chore/s2-lead-deliveries` | — | **NOT RECORDED** | — | Requested by D (2.05). It needs the architect's G6 verdict before it merges or any changeset uses it |
+| Platform (lead deliveries, `07-approval-record-s2-f12.md` L-2) | Changeset `platform/003-btree-gist-extension.xml`, branch `chore/s2-lead-deliveries` | — | **OPEN** | `09-approval-record-s2-f12.md` AR-2; the lead's option A (L-5) | Requested by D (2.05); merges with `chore/s2-lead-deliveries` |
 
 ## 3 Change log
 
 | Date | Change | Basis |
 | --- | --- | --- |
 | 2026-12-06 | File created; S2-F12 rows added | `07-approval-record-s2-f12.md` L-2; `08-approval-record-s2-f12.md` |
+| 2026-12-06 | S2-F12 G6 OPEN for the S4 to S10 table groups and for `btree_gist`, copied from the answers | `09-approval-record-s2-f12.md` AR-1, AR-2 |
 | 2026-12-06 | S2-F12 slice S3: changesets `platform-004-rate-limit-event` and `platform-005-rate-limit-event-key-index` written on branch `feat/s2-f12-rate-limit` as reviewed (table, HMAC keys, index, cleanup under the same lock). No verdict changes | `08-approval-record-s2-f12.md` AR-6 |
 | 2026-12-06 | Merged with the second copy that branch `chore/s2-lead-deliveries` had created: its rows for S2-F13, S2-F15 to S2-F17 and the platform `btree_gist` changeset added, all NOT RECORDED. That branch drops its copy, so this file is the only register | `specs/012-s2-account-administration/analysis-report.md` H1 |
