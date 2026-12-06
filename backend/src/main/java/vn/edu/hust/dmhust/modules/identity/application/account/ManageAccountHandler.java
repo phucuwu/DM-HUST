@@ -1,22 +1,31 @@
 package vn.edu.hust.dmhust.modules.identity.application.account;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.transaction.support.TransactionTemplate;
+import vn.edu.hust.dmhust.modules.identity.application.account.port.CredentialMail;
 import vn.edu.hust.dmhust.modules.identity.application.audit.IdentityAuditEvents;
 import vn.edu.hust.dmhust.modules.identity.application.auth.TemporaryPasswordGenerator;
 import vn.edu.hust.dmhust.modules.identity.application.auth.port.PasswordHashing;
 import vn.edu.hust.dmhust.modules.identity.application.error.IdentityErrorCode;
+import vn.edu.hust.dmhust.modules.identity.application.port.read.AccountReadRepository;
 import vn.edu.hust.dmhust.modules.identity.contract.AccountAdministration;
 import vn.edu.hust.dmhust.modules.identity.contract.AccountLifecycle;
 import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
@@ -55,6 +64,12 @@ public class ManageAccountHandler implements AccountLifecycle, AccountAdministra
   public static final String DEACTIVATE_EVENT = "ACCOUNT_DEACTIVATED";
   public static final String DEACTIVATE_REASON = "DEACTIVATED";
   public static final String EMAIL_INDEX = "ux_user_account_login_email";
+  public static final String CREDENTIAL_MAIL_FAILED_EVENT = "CREDENTIAL_MAIL_FAILED";
+
+  /** A temporary password stops working one hour after issuance (BR-S2-ACC-03, BR-AUTH-193). */
+  public static final Duration TEMPORARY_PASSWORD_LIFETIME = Duration.ofHours(1);
+
+  private static final Logger LOG = LoggerFactory.getLogger(ManageAccountHandler.class);
 
   private final IdentityQueries identity;
   private final Permissions permissions;
@@ -66,6 +81,9 @@ public class ManageAccountHandler implements AccountLifecycle, AccountAdministra
   private final IdentityAuditEvents audit;
   private final AuditedOperations audited;
   private final TransactionTemplate transaction;
+  private final TransactionTemplate separateTransaction;
+  private final AccountReadRepository readAccounts;
+  private final CredentialMail mail;
   private final Clock clock;
 
   // TRACE: US-S1-F02-008 AC-S1-F02-008-01 AC-S1-F02-008-02 BR-AUTH-63 BR-AUTH-64 BR-AUTH-67
@@ -82,6 +100,8 @@ public class ManageAccountHandler implements AccountLifecycle, AccountAdministra
       IdentityAuditEvents audit,
       AuditedOperations audited,
       PlatformTransactionManager transactions,
+      AccountReadRepository readAccounts,
+      CredentialMail mail,
       Clock clock) {
     this.identity = identity;
     this.permissions = permissions;
@@ -93,6 +113,10 @@ public class ManageAccountHandler implements AccountLifecycle, AccountAdministra
     this.audit = audit;
     this.audited = audited;
     this.transaction = new TransactionTemplate(transactions);
+    this.separateTransaction = new TransactionTemplate(transactions);
+    this.separateTransaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+    this.readAccounts = readAccounts;
+    this.mail = mail;
     this.clock = clock;
   }
 
@@ -154,7 +178,20 @@ public class ManageAccountHandler implements AccountLifecycle, AccountAdministra
                     "currentPassword", "INCORRECT", "The current password is incorrect.")));
       }
       Instant now = clock.instant();
-      accounts.setPassword(account.accountId(), newHash, false, account.accountId(), now);
+      // An expired temporary password is refused as the current password too (P-01).
+      // TRACE: US-S2-F12-001 AC-S2-F12-001-04
+      if (accounts
+          .temporaryPasswordExpiresAt(account.accountId())
+          .filter(expiry -> !now.isBefore(expiry))
+          .isPresent()) {
+        throw IdentityErrorCode.validation(
+            List.of(
+                new ValidationError(
+                    "currentPassword",
+                    "EXPIRED",
+                    "The temporary password has expired. Request a new one.")));
+      }
+      accounts.setPassword(account.accountId(), newHash, false, account.accountId(), now, null);
       int revoked =
           sessions.revokeSessionsExcept(
               account.accountId(), account.sessionId(), PASSWORD_CHANGED_REASON, now);
@@ -173,48 +210,117 @@ public class ManageAccountHandler implements AccountLifecycle, AccountAdministra
   }
 
   /**
-   * A System Administrator resets another account's password (DEC BQ-27c).
+   * A System Administrator resets another account's password (DEC BQ-27c), with a reason (S2-F12
+   * AC-S2-F12-003-01). The temporary password expires one hour after issuance and is emailed to the
+   * account's address after commit; a failed delivery leaves the reset in place (AC-S2-F12-003-02).
    *
-   * @return the temporary password, to be shown once
+   * @return the temporary password, to be shown once, and its expiry
    */
   // TRACE: US-S1-F02-012 AC-S1-F02-012-04 AC-S1-F02-012-05
-  public String resetPassword(UUID targetId) {
+  // TRACE: US-S2-F12-003 AC-S2-F12-003-01 AC-S2-F12-003-02 AC-S2-F12-001-04 AC-S2-F12-012-02
+  // TRACE: BR-AUTH-192 BR-AUTH-193
+  public TemporaryPasswordResult resetPassword(UUID targetId, String reason) {
     permissions.require(Operation.PASSWORD_RESET);
     CurrentAccount admin =
         identity.current().orElseThrow(IdentityErrorCode.AUTH_REQUIRED::toException);
+    String operatorReason = requireReason(reason);
     if (admin.accountId().equals(targetId)) {
       throw IdentityErrorCode.FORBIDDEN.toException();
     }
     String temporary = generator.generate();
     String hash = hasher.hash(temporary);
-    transaction.executeWithoutResult(status -> {
+    return transaction.execute(status -> {
       if (accounts.lockPasswordHash(targetId).isEmpty()) {
         throw DomainException.notFound();
       }
-      Instant now = clock.instant();
-      accounts.setPassword(targetId, hash, true, admin.accountId(), now);
+      Instant now = clock.instant().truncatedTo(ChronoUnit.MICROS);
+      Instant expiresAt = now.plus(TEMPORARY_PASSWORD_LIFETIME);
+      accounts.setPassword(targetId, hash, true, admin.accountId(), now, expiresAt);
       int revoked = sessions.revokeSessions(targetId, PASSWORD_RESET_REASON, now);
       Map<String, Object> values = new LinkedHashMap<>();
       values.put("forcedChange", true);
       values.put("sessionsRevoked", revoked);
+      values.put("expiresAt", expiresAt.toString());
       audit.record(
           AuditEntry.byUser(
-              admin.accountId(),
-              PASSWORD_RESET_EVENT,
-              "USER_ACCOUNT",
-              targetId.toString(),
-              null,
-              values));
+                  admin.accountId(),
+                  PASSWORD_RESET_EVENT,
+                  "USER_ACCOUNT",
+                  targetId.toString(),
+                  null,
+                  values)
+              .withReason(operatorReason));
+      String email = readAccounts.findById(targetId).map(UserAccount::loginEmail).orElseThrow();
+      afterCommit(() -> deliverTemporaryPassword(targetId, email, temporary, expiresAt));
+      return new TemporaryPasswordResult(temporary, expiresAt);
     });
-    return temporary;
+  }
+
+  /**
+   * Sends a temporary password after commit. A failure is logged and audited in its own
+   * transaction, without the password or the address; the issuing change stays.
+   */
+  // TRACE: US-S2-F12-003 AC-S2-F12-003-02 AC-S2-F12-012-02
+  void deliverTemporaryPassword(UUID target, String email, String temporary, Instant expiresAt) {
+    try {
+      mail.sendTemporaryPassword(email, temporary, expiresAt);
+    } catch (RuntimeException failure) {
+      LOG.warn(
+          "Temporary password email for account {} failed ({})",
+          target,
+          failure.getClass().getSimpleName());
+      separateTransaction.executeWithoutResult(status ->
+          audit.record(
+              AuditEntry.withoutAccount(
+                  ActorType.SYSTEM,
+                  CREDENTIAL_MAIL_FAILED_EVENT,
+                  "USER_ACCOUNT",
+                  target.toString(),
+                  null,
+                  Map.of(
+                      "purpose",
+                      "TEMPORARY_PASSWORD",
+                      "error",
+                      failure.getClass().getSimpleName()))));
+    }
+  }
+
+  private static void afterCommit(Runnable action) {
+    TransactionSynchronizationManager.registerSynchronization(
+        new TransactionSynchronization() {
+          @Override
+          public void afterCommit() {
+            action.run();
+          }
+        });
+  }
+
+  /**
+   * The administrator's reason, trimmed: required and at most 500 characters (S2-F12
+   * AC-S2-F12-003-01), checked before anything changes.
+   */
+  // TRACE: US-S2-F12-003 AC-S2-F12-003-01
+  static String requireReason(String reason) {
+    if (reason == null || reason.isBlank()) {
+      throw IdentityErrorCode.validation(
+          List.of(new ValidationError("reason", "REQUIRED", "Is required.")));
+    }
+    String trimmed = reason.strip();
+    if (trimmed.length() > AuditEntry.MAX_REASON) {
+      throw IdentityErrorCode.validation(
+          List.of(new ValidationError("reason", "TOO_LONG", "Is too long.")));
+    }
+    return trimmed;
   }
 
   /** Deactivation with the last-administrator guard (US-S1-F02-008; ERD1 §11; FND-31). */
   // TRACE: US-S1-F02-008 AC-S1-F02-008-01 AC-S1-F02-008-02 BR-AUTH-63 BR-AUTH-64 BR-AUTH-67
+  // TRACE: US-S2-F12-003 AC-S2-F12-003-01
   @Override
-  public boolean deactivate(UUID actor, UUID target) {
+  public boolean deactivate(UUID actor, UUID target, String reason) {
+    String operatorReason = requireReason(reason);
     return audited.run(
-        () -> deactivateOnce(actor, target),
+        () -> deactivateOnce(actor, target, operatorReason),
         failure ->
             failure instanceof DomainException e
                     && IdentityErrorCode.LAST_ADMINISTRATOR.name().equals(e.code())
@@ -228,9 +334,12 @@ public class ManageAccountHandler implements AccountLifecycle, AccountAdministra
 
   /** Reactivation (PR-AUTH-05; BR-AUTH-36 to 40; S1-F02 T099). */
   // TRACE: US-S1-F03-004 AC-S1-F03-004-03 BR-AUTH-36 BR-AUTH-37 BR-AUTH-38 BR-AUTH-39 BR-AUTH-40
+  // TRACE: US-S2-F12-003 AC-S2-F12-003-01
   @Override
-  public boolean reactivate(UUID actor, UUID target) {
-    return audited.run(() -> reactivateOnce(actor, target), failure -> Optional.empty());
+  public boolean reactivate(UUID actor, UUID target, String reason) {
+    String operatorReason = requireReason(reason);
+    return audited.run(
+        () -> reactivateOnce(actor, target, operatorReason), failure -> Optional.empty());
   }
 
   /**
@@ -256,7 +365,7 @@ public class ManageAccountHandler implements AccountLifecycle, AccountAdministra
     }
   }
 
-  private boolean deactivateOnce(UUID actor, UUID target) {
+  private boolean deactivateOnce(UUID actor, UUID target, String reason) {
     accounts.lockAdministratorRole();
     boolean active;
     try {
@@ -275,16 +384,17 @@ public class ManageAccountHandler implements AccountLifecycle, AccountAdministra
     int revoked = sessions.revokeSessions(target, DEACTIVATE_REASON, now);
     audit.record(
         AuditEntry.byUser(
-            actor,
-            DEACTIVATE_EVENT,
-            "USER_ACCOUNT",
-            target.toString(),
-            Map.of("active", true),
-            Map.of("active", false, "sessionsRevoked", revoked)));
+                actor,
+                DEACTIVATE_EVENT,
+                "USER_ACCOUNT",
+                target.toString(),
+                Map.of("active", true),
+                Map.of("active", false, "sessionsRevoked", revoked))
+            .withReason(reason));
     return true;
   }
 
-  private boolean reactivateOnce(UUID actor, UUID target) {
+  private boolean reactivateOnce(UUID actor, UUID target, String reason) {
     boolean active;
     try {
       active = accounts.lockActive(target);
@@ -298,12 +408,13 @@ public class ManageAccountHandler implements AccountLifecycle, AccountAdministra
     accounts.reactivate(actor, target, now);
     audit.record(
         AuditEntry.byUser(
-            actor,
-            IdentityAuditEvents.ACCOUNT_REACTIVATED,
-            "USER_ACCOUNT",
-            target.toString(),
-            Map.of("active", false),
-            Map.of("active", true)));
+                actor,
+                IdentityAuditEvents.ACCOUNT_REACTIVATED,
+                "USER_ACCOUNT",
+                target.toString(),
+                Map.of("active", false),
+                Map.of("active", true))
+            .withReason(reason));
     return true;
   }
 

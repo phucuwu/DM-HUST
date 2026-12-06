@@ -20,8 +20,11 @@ public interface AccountLifecycle {
    *     changes and the rejection is audited
    * @throws vn.edu.hust.dmhust.platform.error.DomainException {@code NOT_FOUND} (404) for an
    *     unknown account
+   * @throws vn.edu.hust.dmhust.platform.error.DomainException {@code VALIDATION_FAILED} (400) when
+   *     {@code reason} is missing, blank or longer than 500 characters, before anything changes
+   *     (S2-F12 AC-S2-F12-003-01); the reason is recorded on the audit entry
    */
-  boolean deactivate(UUID actor, UUID target);
+  boolean deactivate(UUID actor, UUID target, String reason);
 
   /**
    * Reactivates {@code target} (PR-AUTH-05; BR-AUTH-36 to 40): Inactive to Active, with its roles,
@@ -31,6 +34,8 @@ public interface AccountLifecycle {
    * @return {@code false} when the account was already Active: nothing changed, nothing audited
    * @throws vn.edu.hust.dmhust.platform.error.DomainException {@code NOT_FOUND} (404) for an
    *     unknown account
+   * @throws vn.edu.hust.dmhust.platform.error.DomainException {@code VALIDATION_FAILED} (400) for a
+   *     missing, blank or too long {@code reason}, as for deactivation
    */
-  boolean reactivate(UUID actor, UUID target);
+  boolean reactivate(UUID actor, UUID target, String reason);
 }

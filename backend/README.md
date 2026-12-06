@@ -114,6 +114,13 @@ One policy for every module (Sprint 2 decision L-12, `docs/reviews/sprint2/02-ap
 - Without the setting every rate-limited attempt is denied and one warning is logged (fail closed). A value that is set but invalid stops startup. It becomes required at startup when the first consumer (account recovery, slice S5) ships.
 - A store failure, including a lock wait beyond `lock_timeout`, denies the attempt and leaves the caller's transaction usable; the log names the policy and SQL state only.
 
+### Credential email
+
+Temporary passwords (administrator reset; later staff creation and replacement) are emailed over SMTP with STARTTLS after the issuing transaction commits (`specs/012-s2-account-administration/`, slice S4).
+
+- `DMS_MAIL_HOST`, `DMS_MAIL_PORT` (default `587`), `DMS_MAIL_USERNAME`, `DMS_MAIL_PASSWORD`, `DMS_MAIL_FROM`. The team reuses the SMTP provider of its Supabase project (09 L-1).
+- A failed or unconfigured delivery never undoes the change: it is logged with the account id and error type only, and audited as `CREDENTIAL_MAIL_FAILED` without the password or the address. The owner recovers through account recovery.
+
 ### Container runtime
 
 The deployed image comes from the root `Dockerfile`: the backend plus the built frontend behind Caddy, running as non-root user `10001`. The backend runs with `-XX:MaxRAMPercentage=70.0`, `-Duser.timezone=UTC`, and `-XX:+ExitOnOutOfMemoryError`. Hosting and deploys: [`docs/deployment.technical.md`](docs/deployment.technical.md).

@@ -190,6 +190,12 @@ public class ManageSessionHandler {
     if (isLocked(current.lockedUntil(), now) || !verifiedHash.equals(current.passwordHash())) {
       throw invalidCredentials();
     }
+    // A temporary password stops at issuance + 1 hour: refused like a wrong password, but the
+    // password was right, so no failure is counted and the account is unchanged (S2-F12).
+    // TRACE: US-S2-F12-001 AC-S2-F12-001-04 BR-AUTH-193
+    if (current.temporaryPasswordExpired(now)) {
+      throw invalidCredentials();
+    }
     if (!current.active() || current.roleCount() == 0) {
       throw IdentityErrorCode.ACCOUNT_NOT_ELIGIBLE.toException();
     }

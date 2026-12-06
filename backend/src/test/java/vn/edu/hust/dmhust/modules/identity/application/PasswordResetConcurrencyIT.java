@@ -106,7 +106,11 @@ class PasswordResetConcurrencyIT extends PostgresIT {
 
   private int reset(Session admin, UUID target) throws Exception {
     return mvc.perform(
-            post("/api/accounts/" + target + "/password-reset").with(csrf()).cookie(admin.cookie()))
+            post("/api/accounts/" + target + "/password-reset")
+                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                .content("{\"reason\":\"Synthetic test reason\"}")
+                .with(csrf())
+                .cookie(admin.cookie()))
         .andReturn()
         .getResponse()
         .getStatus();

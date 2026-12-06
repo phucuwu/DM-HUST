@@ -281,6 +281,34 @@ A waiter that times out fails with SQL state `55P03`, or with `409 CONCURRENT_RE
 
 ---
 
+## Phase 7: Slice S4, temporary-password expiry, reasons and credential email (US-S2-F12-001, 003, 012)
+
+**ACs:** 001-04 (one-hour expiry), 003-01 (reason required), 003-02 (reset email), 012-02 (audit without secrets). 001-03 (initial email) needs staff creation and completes in S6 on the mail port built here.
+
+**Entry criteria:** G6-S4 OPEN and the mail choice delegated to A (`09-approval-record-s2-f12.md` AR-1, L-1); HTTP revisions of the Sprint 1 endpoints decided ([DEC12] F-1); the frontend follows after the Sprint 2 backend (09 F-1). **Branch:** `feat/s2-f12-credentials`, from `feat/s2-f12-rate-limit` with `chore/s2-lead-deliveries` merged (09 L-5).
+
+**Design:**
+
+- `user_account.temporary_password_expires_at` (nullable `timestamptz`), with `CHECK (temporary_password_expires_at IS NULL OR must_change_password)`, as two changesets. An administrator reset sets it to issue time + 1 hour; a password change by the owner clears it.
+- Sign-in: after the password matches, `open` refuses at or after the expiry with the existing invalid-credentials response, without counting a failure (the account is unchanged). A password change refuses an expired temporary password as the current password (P-01) with the validation code `EXPIRED` on `currentPassword`.
+- The administrator endpoints `deactivate`, `reactivate` and `password-reset` require a body `{"reason"}`: missing or blank → 400 `VALIDATION_FAILED` (`reason`, `REQUIRED`) before anything changes; more than 500 characters → `TOO_LONG`. `AccountLifecycle.deactivate` and `reactivate` take the reason. The reset response adds `expiresAt`.
+- Audit reason (contract C-11, R-16): `AuditEntry` gets an optional `reason`, written to `audit_event.reason` for SUCCESS rows too.
+- Mail (09 L-1): `spring-boot-starter-mail` behind the port `identity.application.port.CredentialMail`; the adapter builds its sender from `DMS_MAIL_HOST`, `DMS_MAIL_PORT`, `DMS_MAIL_USERNAME`, `DMS_MAIL_PASSWORD` and `DMS_MAIL_FROM`, and reports a failure when they are not set. The handler sends after commit (`TransactionSynchronization.afterCommit`); a failure is logged and audited as `CREDENTIAL_MAIL_FAILED` in its own transaction, without the password or the address. Tests replace the port with a recording double.
+
+- [ ] T041 [P] Changesets `identity/005-temporary-password-expiry.xml` (add column) and `identity/006-temporary-password-expiry-check.xml` (the CHECK), with rollbacks.
+- [ ] T042 [P] `AuditEntry` reason (C-11): an eighth component `reason` (at most 500 characters, blank → null), the old seven-argument constructor kept, `withReason(String)`; `AuditEventEntity.success` writes it. Unit test in `AuditEntryTest`.
+- [ ] T043 Expiry: `AccountWriteRepository.setPassword` gains `Instant temporaryExpiresAt`; `SignInAccount` and `lockForSignIn` carry the expiry; a new `temporaryPasswordExpiresAt(UUID)` read under the password lock. `ManageSessionHandler.open` and `ManageAccountHandler.changePassword` enforce it.
+- [ ] T044 Reasons: request record `AccountActionRequest(String reason)` in `identity.api.request`; the three endpoints read it; `ManageAccountHandler.resetPassword(target, reason)`, `AccountLifecycle.deactivate/reactivate(actor, target, reason)`; the audit entries carry the reason. Update every caller and test of the old signatures, and the S1 ITs that post to these endpoints.
+- [ ] T045 Mail: dependency `spring-boot-starter-mail`; port `CredentialMail.sendTemporaryPassword(UUID accountId, String email, String temporaryPassword, Instant expiresAt)`; adapter `SmtpCredentialMail` in `identity.infrastructure.mail`; after-commit sending and the failure audit in `ManageAccountHandler.resetPassword`. Settings in `backend/README.md` and `backend/.env.example`, without values.
+- [ ] T046 Contracts: revise `specs/002-identity-session/contracts/identity-api.yaml` (password-reset body, `expiresAt`, 400) and `specs/003-student-accounts/contracts/student-api.yaml` (deactivate and reactivate bodies, 400), marked as the S2-F12 S4 revision ([DEC12] F-1); `contracts/http-api.md` rows marked built.
+- [ ] T047 Tests:
+  - `TemporaryPasswordExpiryIT` (001-04): sign-in at T + 59:59.999 opens a session and at exactly T + 1 h is refused with no failure counted; a change with an expired temporary password is refused; the owner's own change clears the expiry.
+  - `AccountActionReasonIT` (003-01, 012-02): each endpoint without a body, with a blank reason and with 501 characters → 400 and no change; with a reason → the Sprint 1 outcome and the reason on the audit row.
+  - `AdminResetEmailIT` (003-02, 012-02): the reset returns the password once with `expiresAt`, revokes sessions, and the recording mail double receives it after commit only; a failing double leaves the reset in place and writes `CREDENTIAL_MAIL_FAILED` without the password or the address; no audit row or captured log contains the password.
+- [ ] T048 Run the identity and student ITs touched by the signature changes, `ContractConformanceIT`, `StudentContractConformanceIT`, `OpenApiContentIT`, the architecture rules, SpotBugs and the G6 group check (only the two identity changesets of S4 are new). Frontend handoff: list the three request bodies, `expiresAt` and the `EXPIRED` code in `contracts/http-api.md` section 3.
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies
@@ -340,7 +368,7 @@ A single developer can finish S1. If two work on it, one takes Phase 2 and T014 
 
 ## Notes
 
-- 40 tasks (T001 to T022 for slice S1, T023 to T029 for slice S2, T030 to T040 for slice S3). Each task names its file. Constraints are quoted from the contract: the 1000-id cap, MANDATORY propagation, the lock order and the field mapping.
+- 48 tasks (T001 to T022 for slice S1, T023 to T029 for S2, T030 to T040 for S3, T041 to T048 for S4). Each task names its file. Constraints are quoted from the contract: the 1000-id cap, MANDATORY propagation, the lock order and the field mapping.
 - No schema change, no HTTP change and no new dependency in S1.
 - Test data is synthetic: the fixtures above. Never use real student data.
 - Commit after each phase on `feat/s2-f12-eligibility`. Stage named paths only.

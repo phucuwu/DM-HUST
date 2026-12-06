@@ -109,6 +109,8 @@ class IdentityAuditIT extends PostgresIT {
     Session target = sessions.staff("audit-target", RoleCode.MAINTENANCE_STAFF);
     mvc.perform(
             post("/api/accounts/" + target.accountId() + "/password-reset")
+                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                .content("{\"reason\":\"Synthetic test reason\"}")
                 .with(csrf())
                 .cookie(admin.cookie()))
         .andReturn();
