@@ -48,5 +48,14 @@ public enum Operation {
   ACCOUNT_DEACTIVATE,
   ACCOUNT_REACTIVATE,
   CORRECTION_REQUEST_LIST,
-  CORRECTION_REQUEST_DECIDE
+  CORRECTION_REQUEST_DECIDE,
+  // access-control-matrix.md, 2.08 rows (NOT-Q02 to NOT-Q04); names agreed by the lead and the
+  // grant confirmed by the PO in 11-approval-record-s2-f17.md L-1: Finance Staff
+  FINANCE_AUDIT_READ,
+  FINANCE_DEBT_REPORT_READ,
+  FINANCE_DEBT_REPORT_EXPORT,
+  FINANCE_NOTICE_FAILURE_MANAGE,
+  // the same rows and record: Accommodation Staff, within the source process's scope
+  ACCOMMODATION_AUDIT_READ,
+  ACCOMMODATION_NOTICE_FAILURE_MANAGE
 }

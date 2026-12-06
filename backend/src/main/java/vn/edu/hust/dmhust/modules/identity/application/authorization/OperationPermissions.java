@@ -65,7 +65,9 @@ public final class OperationPermissions {
             ROOM_CAPACITY_HISTORY_READ,
             OCCUPANCY_DASHBOARD_READ,
             STUDENT_SEARCH,
-            STUDENT_PROFILE_READ));
+            STUDENT_PROFILE_READ,
+            ACCOMMODATION_AUDIT_READ,
+            ACCOMMODATION_NOTICE_FAILURE_MANAGE));
     GRANTS.put(
         RoleCode.FINANCE_STAFF,
         EnumSet.of(
@@ -74,7 +76,11 @@ public final class OperationPermissions {
             CURRENT_RENT_READ,
             RENT_HISTORY_READ,
             STUDENT_SEARCH,
-            STUDENT_PROFILE_READ));
+            STUDENT_PROFILE_READ,
+            FINANCE_AUDIT_READ,
+            FINANCE_DEBT_REPORT_READ,
+            FINANCE_DEBT_REPORT_EXPORT,
+            FINANCE_NOTICE_FAILURE_MANAGE));
     GRANTS.put(
         RoleCode.MAINTENANCE_STAFF,
         EnumSet.of(BUILDING_ROOM_DIRECTORY_READ, STUDENT_SEARCH, STUDENT_PROFILE_READ));

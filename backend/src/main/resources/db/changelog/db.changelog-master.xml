@@ -14,5 +14,7 @@
   <!-- S1-F04: housing references user_account; accommodation references room and student. -->
   <includeAll path="housing/" relativeToChangelogFile="true" errorIfMissingOrEmpty="true"/>
   <includeAll path="accommodation/" relativeToChangelogFile="true" errorIfMissingOrEmpty="true"/>
+  <!-- 2.08 reads every producer above; keep it last (S2-F17 data model §6). -->
+  <includeAll path="notification/" relativeToChangelogFile="true" errorIfMissingOrEmpty="true"/>
 
 </databaseChangeLog>

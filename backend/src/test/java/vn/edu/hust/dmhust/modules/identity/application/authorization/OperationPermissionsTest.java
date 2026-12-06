@@ -141,6 +141,26 @@ class OperationPermissionsTest {
     }
   }
 
+  @Test
+  @Tag("AC-S2-F17-010-01")
+  void theNotificationOperationsGoToFinanceStaffOrAccommodationStaffOnly() {
+    for (Operation operation :
+        List.of(
+            Operation.FINANCE_AUDIT_READ,
+            Operation.FINANCE_DEBT_REPORT_READ,
+            Operation.FINANCE_DEBT_REPORT_EXPORT,
+            Operation.FINANCE_NOTICE_FAILURE_MANAGE)) {
+      assertThat(holders(operation)).as(operation.name()).containsExactly(RoleCode.FINANCE_STAFF);
+    }
+    for (Operation operation :
+        List.of(
+            Operation.ACCOMMODATION_AUDIT_READ, Operation.ACCOMMODATION_NOTICE_FAILURE_MANAGE)) {
+      assertThat(holders(operation))
+          .as(operation.name())
+          .containsExactly(RoleCode.ACCOMMODATION_STAFF);
+    }
+  }
+
   private static List<RoleCode> holders(Operation operation) {
     return EnumSet.allOf(RoleCode.class).stream()
         .filter(role -> OperationPermissions.of(role).contains(operation))

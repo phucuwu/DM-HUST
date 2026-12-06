@@ -16,3 +16,7 @@ DMS_JWT_SIGNING_KEY: Rcd+d7PVi29THUQ/Ra6YnJB2ygBpHQB0XjUongUkMWo=
 dms:
   registration:
     rate-limit: 100000
+  # Tests poll the notification feeds directly (S2-F17 T018).
+  notification:
+    polling:
+      enabled: false
