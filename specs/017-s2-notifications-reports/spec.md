@@ -688,7 +688,7 @@ No Sprint 1 ID, status or wording changes. US-S1-F03-010 (notice of administrato
 | G2 Design gate | NOT RECORDED: process agreed, the plan is not written yet (OPEN-06) |
 | G3 Registry validates | NOT TESTED: no registry delta; S2 IDs wait for PR #45 |
 | G4 Spec accepted | PASS for 39 ACs `ready`; 005-03 and 008-04 accepted but `blocked` (OPEN-11) |
-| G5 Plan, checklist, tasks, analyze | NOT STARTED |
+| G5 Plan, checklist, tasks, analyze | IN PROGRESS: [plan.md](plan.md), research, data model, contracts and quickstart drafted 2026-12-06; no `tasks.md` or analyze report |
 | G6 Schema re-check | NOT RECORDED (OPEN-06) |
 
 ## Source keys
