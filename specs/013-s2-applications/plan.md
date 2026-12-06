@@ -12,7 +12,7 @@ A new backend module `application` holds intakes, applications, reviews, appeals
 - **Language/Version**: Java 21, Spring Boot 4 (existing)
 - **Storage**: PostgreSQL, Liquibase changesets in `db/changelog/application/` ([data-model.md](data-model.md))
 - **Testing**: JUnit 5; unit tests for domain rules; PostgreSQL Testcontainers integration tests; concurrent tests with two threads behind a latch (ERD v1 §11 proof obligations); HTTP security tests (CSRF, 401, 403, foreign records); ArchUnit; `OpenApiContentIT`
-- **Constraints**: READ COMMITTED; every guarding check is a fresh query after locks; global lock order L-2 (contract r2 §5); injected `Clock`, zone `Asia/Ho_Chi_Minh`
+- **Constraints**: READ COMMITTED; every guarding check is a fresh query after locks; global lock order L-2 with the `student` tier (DR-39, L-17; contract r2 §5); injected `Clock`, zone `Asia/Ho_Chi_Minh`
 - **Scale**: one dormitory, intakes of a few thousand applications; the queue is one indexed ordered query
 
 ## Constitution Check
@@ -63,13 +63,13 @@ Shared files touched only through the lead: `identity.contract.Operation` and `R
 | Command | Locks, in order | Checks after locking |
 | --- | --- | --- |
 | Publish intake | `intake` FOR UPDATE | Unpublished; required fields; `version` |
-| Submit | per-student key | Intake published and open; eligibility (C-01); dates inside intake; no active application in intake; no overlapping active application; no overlapping assignment (`AssignmentOverlapProbe`, implemented by D); no pending appeal for the intake |
-| Edit | `intake` FOR SHARE → `application` FOR UPDATE → per-student key | Own; window open; not allocated; `revision`; same checks as submit excluding itself |
+| Submit | `readLocked` (C-01) → per-student key | Intake published and open; eligibility (C-01, under the share locks); dates inside intake; no active application in intake; no overlapping active application; no overlapping assignment (`AssignmentOverlapProbe`, implemented by D); no pending appeal for the intake |
+| Edit | `readLocked` (C-01) → `intake` FOR SHARE → `application` FOR UPDATE → per-student key | Own; window open; not allocated; `revision`; same checks as submit excluding itself |
 | Withdraw | `application` FOR UPDATE | Own; active; not allocated; `revision` |
-| Approve / reject | `application` FOR UPDATE | Status SUBMITTED or UNDER_REVIEW; `revision`; STUDYING for approval (C-01) |
+| Approve / reject | approve: `readLocked` (C-01) → `application` FOR UPDATE; reject: `application` FOR UPDATE | Status SUBMITTED or UNDER_REVIEW; `revision`; STUDYING for approval (C-01) |
 | File appeal | `application` FOR UPDATE | Own; REJECTED; latest review is the rejection; before `appeal_open_until`; no appeal for it |
 | Decide appeal | `application` FOR UPDATE → appeal FOR UPDATE | Appeal PENDING; on uphold, new review row; queue entry only while allocation is open |
-| Claim (D's transaction) | `application` FOR UPDATE | Contract r2 §3 (clock read after the lock; Active account and STUDYING) |
+| Claim (D's transaction) | `application` FOR UPDATE, after D's `readLocked` | Contract r2 §3 (clock read after the lock; Active account and STUDYING through `read`) |
 
 The per-student key is a platform advisory transaction lock on a namespace and the student UUID, shared with D and placed after `room` in the global order L-2 (B-3). The claim reads the `Clock` after its lock (B-2) and also refuses an Inactive account (B-6, BA-5).
 
@@ -85,7 +85,7 @@ The per-student key is a platform advisory transaction lock on a namespace and t
 | S5 | Queue read, claim and probe interfaces (US-006, US-007) | S3, S4; D and the lead agree contract r2 | Interfaces can merge with S0; the implementation follows S4 |
 | S6 | Outcomes for 2.08 (009-04) | Pull cursor feed (L-8); shapes agreed with A (2.08) | No |
 
-**Critical path:** A's eligibility contract (C-01). If A cannot deliver it soon, F13-A-01 option B (B adds the interface in `student.contract` and A reviews) keeps S3 moving.
+**Critical path:** A's eligibility contract (C-01). A proposed `StudentEligibility` r1 on 2026-12-06 (branch `docs/s2-f12-spec`); it waits for B's and D's review (X-1) and for A's implementation. Until then B tests against a test-scope double only.
 
 ## Test plan
 

@@ -500,7 +500,7 @@ Given a committed review or appeal decision, when 2.08 reads outcomes, then each
 
 | ID | Contract | Producer → consumer | Existing | Proposed | Approval needed |
 | --- | --- | --- | --- | --- | --- |
-| C-01 | Student eligibility: account Active, profile approved, enrollment status | A → B (also D) | none | read contract in `student.contract` (same need as D's C-03) | A |
+| C-01 | Student eligibility: account Active, profile approved, enrollment status | A → B (also D) | `StudentEligibility` r1 proposed by A on 2026-12-06, not agreed | agreed contract with the locked read (DR-39) and A's implementation | A |
 | C-02 | Profile evidence files with immutable versions and upload time; "files as of instant" | A → B | none | read contract (F13-A-02) | A + lead |
 | C-03 | Student assignment overlap over inclusive dates | B declares, D implements (L-7) | none | `AssignmentOverlapProbe`, [contracts/allocation-queue.md](contracts/allocation-queue.md) r2 §6 | D implements; B owns the interface |
 | C-04 | Ranked candidates and claim inside the allocating transaction | B → D | none | `AllocationQueue` and `AllocationClaim`, [contracts/allocation-queue.md](contracts/allocation-queue.md) r2 (F13-D-02; D's C-01 and C-02) | D + lead |
@@ -532,7 +532,7 @@ No Sprint 1 ID, status or wording changes. New operations must keep System Admin
 
 | ID | Question | Owner | Blocks (AC suffixes) |
 | --- | --- | --- | --- |
-| OPEN-01 | Student eligibility contract (C-01), F13-A-01 | A | 002-01, 002-02, 005-02, 007-01, 007-02 |
+| OPEN-01 | Student eligibility contract (C-01). A proposed r1 on 2026-12-06 (branch `docs/s2-f12-spec`); waits for B's and D's review (X-1) and A's implementation | A | 002-01, 002-02, 005-02, 007-01, 007-02 |
 | OPEN-02 | Profile evidence files and versions (C-02), F13-A-02; corrected priority inputs depend on it | A + lead | 002-08, 005-01, 005-03, 005-04, 005-05, 008-05 |
 | OPEN-03 | Assignment overlap probe (C-03). Shape and semantics agreed in contract r2 §6 (B-1, B-4); waits for D's implementation | D | 002-06 |
 | OPEN-04 | Claim contract (C-04). Lock order decided (L-2); D owns the transaction; per-student key decided (B-3). Waits for D's and the lead's agreement to the r2 text and a platform owner for the lock helper (L-1) | D + lead | 004-03, 004-05, 004-07, 006-07, 007-01 to 007-04 |
