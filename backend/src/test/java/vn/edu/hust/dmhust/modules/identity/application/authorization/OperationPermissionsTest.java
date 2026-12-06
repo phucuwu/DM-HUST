@@ -175,7 +175,7 @@ class OperationPermissionsTest {
         EnumSet.allOf(Operation.class).stream()
             .filter(operation -> operation.name().startsWith("FINANCE_"))
             .toList();
-    assertThat(finance).hasSize(15);
+    assertThat(finance).hasSize(18);
     for (Operation operation : finance) {
       assertThat(holders(operation)).as(operation.name()).containsExactly(RoleCode.FINANCE_STAFF);
     }
@@ -221,6 +221,26 @@ class OperationPermissionsTest {
   void everyOperationIsGrantedToAtLeastOneRole() {
     for (Operation operation : Operation.values()) {
       assertThat(holders(operation)).as(operation + " is granted to no role").isNotEmpty();
+    }
+  }
+
+  @Test
+  @Tag("AC-S2-F17-010-01")
+  void theNotificationOperationsGoToFinanceStaffOrAccommodationStaffOnly() {
+    for (Operation operation :
+        List.of(
+            Operation.FINANCE_AUDIT_READ,
+            Operation.FINANCE_DEBT_REPORT_READ,
+            Operation.FINANCE_DEBT_REPORT_EXPORT,
+            Operation.FINANCE_NOTICE_FAILURE_MANAGE)) {
+      assertThat(holders(operation)).as(operation.name()).containsExactly(RoleCode.FINANCE_STAFF);
+    }
+    for (Operation operation :
+        List.of(
+            Operation.ACCOMMODATION_AUDIT_READ, Operation.ACCOMMODATION_NOTICE_FAILURE_MANAGE)) {
+      assertThat(holders(operation))
+          .as(operation.name())
+          .containsExactly(RoleCode.ACCOMMODATION_STAFF);
     }
   }
 
