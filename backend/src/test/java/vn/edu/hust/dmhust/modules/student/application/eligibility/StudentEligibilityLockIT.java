@@ -78,7 +78,8 @@ class StudentEligibilityLockIT extends StudentApiIT {
           pool.submit(held(locked, release, () -> eligibility.readLocked(target)));
       assertThat(locked.await(5, TimeUnit.SECONDS)).isTrue();
 
-      Future<Boolean> deactivation = pool.submit(() -> lifecycle.deactivate(admin, target));
+      Future<Boolean> deactivation =
+          pool.submit(() -> lifecycle.deactivate(admin, target, "Synthetic test reason"));
       LockWaits.awaitWaiters(jdbc, 1);
       assertThat(deactivation).as("deactivation while the read holds its locks").isNotDone();
 
@@ -143,7 +144,7 @@ class StudentEligibilityLockIT extends StudentApiIT {
       // fails the test.
       Race.run(
           () -> read.set(tx.execute(s -> eligibility.readLocked(target))),
-          () -> deactivated.set(lifecycle.deactivate(admin, target)));
+          () -> deactivated.set(lifecycle.deactivate(admin, target, "Synthetic test reason")));
 
       assertThat(deactivated.get()).as("run %d", run).isTrue();
       assertThat(isActive(target)).as("run %d", run).isFalse();

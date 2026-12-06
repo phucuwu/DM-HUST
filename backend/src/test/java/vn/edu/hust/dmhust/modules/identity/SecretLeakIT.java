@@ -128,6 +128,8 @@ class SecretLeakIT extends PostgresIT {
     MockHttpServletResponse reset =
         mvc.perform(
                 post("/api/accounts/" + account + "/password-reset")
+                    .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                    .content("{\"reason\":\"Synthetic test reason\"}")
                     .with(csrf())
                     .cookie(admin.cookie()))
             .andReturn()
