@@ -690,7 +690,7 @@ No Sprint 1 ID, status or wording changes. US-S1-F03-010 (notice of administrato
 | G2 Design gate | PASS for wave 1 and the direction of wave 2; no P0/P1 ([DEC19] AR-2, AR-7, AR-8) |
 | G3 Registry validates | NOT TESTED: no registry delta; S2 IDs wait for PR #45 |
 | G4 Spec accepted | PASS for 39 ACs `ready`; 005-03 and 008-04 accepted but `blocked` (OPEN-11) |
-| G5 Plan, checklist, tasks, analyze | IN PROGRESS: [plan.md](plan.md), research, data model, contracts and quickstart drafted 2026-12-06; no `tasks.md` or analyze report |
+| G5 Plan, checklist, tasks, analyze | IN PROGRESS: plan, research, data model, contracts, quickstart and [tasks.md](tasks.md) for wave 1 written 2026-12-06; no analyze report |
 | G6 Schema re-check | PASS for N1 and P1 ([DEC19] AR-3, AR-4); N2 (wave 2) pending |
 
 ## Source keys

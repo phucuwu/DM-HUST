@@ -49,7 +49,7 @@ Pre-design and post-design results are the same unless marked.
 | G2 Design gate | PASS for wave 1 and the direction of wave 2 ([DEC19] AR-2, AR-7) |
 | G3 Registry | NOT TESTED: no delta yet |
 | G4 Spec accepted | PASS for 39 ACs; 005-03 and 008-04 `blocked` (OPEN-11) |
-| G5 Plan, checklist, tasks, analyze | IN PROGRESS: this plan; no `tasks.md` or analyze report |
+| G5 Plan, checklist, tasks, analyze | IN PROGRESS: this plan and `tasks.md` for wave 1; no analyze report |
 | G6 Schema re-check | PASS for N1 and P1 ([DEC19] AR-3, AR-4); N2 (wave 2) before its first changeset |
 | G7 to G9 | NOT TESTED: no code |
 
@@ -174,7 +174,7 @@ Every test method carries `@Tag("AC-S2-F17-…")`, and use-case methods carry `/
 | Producer deliveries: B (N-01, N-05), C (N-03, N-04), D (N-02, N-05) | B, C, D | Cross-owner proof of each slice | Agreed; C announced for 2026-12-07; B's and D's dates open |
 | 2.04's scope rule (OPEN-11) | B | 005-03, 008-04 | Open |
 | SMTP details (OPEN-02) | Lead, operations | Wave 2 | Open |
-| `tasks.md` and analyze report (G5) | A | Code | Not started |
+| `tasks.md` and analyze report (G5) | A | Code | `tasks.md` for wave 1 written (49 tasks); analyze report not yet |
 
 ## 10 Gaps found while planning
 
