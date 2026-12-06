@@ -1,6 +1,6 @@
 # S2-F17 — Application and invoice notifications with debt reports (backend)
 
-**Feature branch** `docs/s2-f17-spec` · **Created** 2026-12-06 · **Revised** 2026-12-06 (revision 1) · **Feature directory** `specs/017-s2-notifications-reports/` · **Status** DRAFT: every AC is `draft`
+**Feature branch** `docs/s2-f17-spec` · **Created** 2026-12-06 · **Revised** 2026-12-06 (revision 2) · **Feature directory** `specs/017-s2-notifications-reports/` · **Status** DRAFT: every AC is `draft`
 
 **Input**: WBS 2.08, "Implement application and invoice notifications with debt reports", as refined by the Notifications and Debt Reports BSP v0.2. This assignment covers the backend only.
 
@@ -27,7 +27,8 @@ Students learn about recorded outcomes of their applications, room assignments, 
 | **Module placement and contract direction** (2.08 in its own module; the consumer declares the interface) | RELAYED DECISION | [DEC2] `| L-7 |` |
 | **Outcome hand-off mechanism** (pull, cursor-based feed with event ids, consumer-side deduplication) | RELAYED DECISION | [DEC2] `| L-8 |` |
 | **Accommodation audit review served by 2.08**, with scope checks supplied by B and D | RELAYED DECISION | [DEC3] `| L-9 |`; [DEC5] `| A-4 |` |
-| **Approval of this implementation specification** (US/AC wording, scope, contracts) | **NOT RECORDED.** No AC is `ready` | — |
+| **Answers to the S2-F17 question sheet** (X-1 to X-5, L-1 to L-6) | RELAYED by the user on 2026-12-06 with "đã chốt". L-1 by the lead and the PO; L-3 by the lead and the architect; X-3 by C; X-5 by B, C and D; the answers "A" choose the proposal and name no answerer. AR-1, PO-1 and PO-2 are unanswered | [DEC17] `## Effect` |
+| **Approval of this implementation specification** (US/AC wording, scope, contracts) | **NOT RECORDED** ([DEC17] PO-1 unanswered). No AC is `ready` | — |
 
 BA approval of the process does not make an AC `ready`. Under constitution §IX an AC becomes `ready` only with an `approval_ref` to a recorded human decision on this specification (OPEN-09).
 
@@ -67,6 +68,7 @@ Out of scope:
 | [ALLOC] D's 2.05 specification (S2-F14), branch `docs/s2-f05-spec` | PROPOSAL (D) | C-11, C-15, AC-S2-F14-009-04, 009-06 |
 | [BILLC] C's 2.06 engineering resolutions, branch `feat/s2-metering-billing` | PROPOSAL (C) | Q23: `FinancialOutcomeFeed` v1, `PostedBalanceQuery` v1 |
 | [DEC2], [DEC3], [DEC5] D's decision records, branch `docs/s2-f05-spec` | RELAYED DECISIONS | L-1, L-7, L-8, L-9, A-4 |
+| [DEC17] S2-F17 decision record, 2026-12-06 | RELAYED DECISIONS; roles as stated per answer | X-1 to X-5, L-1 to L-6 |
 
 The BSP defines BR-S2-NOT-01 and BR-S2-NOT-02. They are not registered, so ACs cite them by literal locator, with basis `DECISION` and a basis note (OPEN-07).
 
@@ -560,14 +562,14 @@ Under [DEC2] L-7, 2.08 lives in its own module and declares each interface it co
 
 | ID | Contract | Direction | Proposed by | Status |
 | --- | --- | --- | --- | --- |
-| N-01 | Review and appeal outcomes (B's C-06) | B → 2.08 | B: pull read contract (F13-D-03) | OPEN-03 |
-| N-02 | Accommodation outcome feed (D's C-11) | D → 2.08 | D drafts, A reviews ([DEC5] A-4) | OPEN-03 |
-| N-03 | Financial outcome feed: invoices, adjustments, payment outcomes, corrections | C → 2.08 | C: `FinancialOutcomeFeed` v1 ([BILLC] Q23) | OPEN-03 |
-| N-04 | Posted balances at a reference, with completeness | C → 2.08 | C: `PostedBalanceQuery` v1 ([BILLC] Q23, Q24) | OPEN-03 |
-| N-05 | Scope checks for accommodation audit entries and failure-queue entries | B and D → 2.08 | D's C-15 and B's equivalent ([DEC3] L-9) | OPEN-03 |
+| N-01 | Review and appeal outcomes (B's C-06) | B → 2.08 | B: pull read contract (F13-D-03) | AGREED: cursor feed, kinds `APPLICATION_APPROVED`, `APPLICATION_REJECTED`, `APPEAL_DECIDED` ([DEC17] X-1); B's delivery date open |
+| N-02 | Accommodation outcome feed (D's C-11) | D → 2.08 | D drafts, A reviews ([DEC5] A-4) | AGREED in substance: one event for an approved cancellation request ([DEC17] X-2); D's draft date open |
+| N-03 | Financial outcome feed: invoices, adjustments, payment outcomes, corrections | C → 2.08 | C: `FinancialOutcomeFeed` v1 ([BILLC] Q23) | AGREED by C, delivery announced for 2026-12-07 ([DEC17] X-3) |
+| N-04 | Posted balances at a reference, with completeness | C → 2.08 | C: `PostedBalanceQuery` v1 ([BILLC] Q23, Q24) | AGREED by C, with the balance at a reference and the invoices due on a date ([DEC17] X-3) |
+| N-05 | Scope checks for accommodation audit entries and failure-queue entries | B and D → 2.08 | D's C-15 and B's equivalent ([DEC3] L-9) | AGREED shape: entry id and staff account in, yes or no out; D's rule "at least one affected room in scope" ([DEC17] X-2, X-4). 2.04's scope rule open |
 | N-06 | Account status and email address of a recipient | identity → 2.08 | `identity.contract.AccountStatusQuery` (S2-F12 C-01 §6) plus an email lookup | Reuse; email lookup to agree |
-| N-07 | Email transport | platform or identity → 2.08 | Shared with S2-F12 OPEN-02 | OPEN-02 |
-| N-08 | Audit entries of the owning processes | producers → 2.08 | Existing `platform.audit`, per-domain filters | OPEN-03 |
+| N-07 | Email transport | platform or identity → 2.08 | Shared with S2-F12 OPEN-02 | AGREED: the 2.03 channel and sender ([DEC17] L-2); provider details open |
+| N-08 | Audit entries of the owning processes | producers → 2.08 | Existing `platform.audit`, per-domain filters | AGREED by B, C and D; event-type lists announced for 2026-12-07 ([DEC17] X-5) |
 
 Every feed is pull-based, cursor-ordered, with event ids, written in the producer's command transaction, and deduplicated by 2.08 ([DEC2] L-8).
 
@@ -590,8 +592,9 @@ No Sprint 1 ID, status or wording changes. US-S1-F03-010 (notice of administrato
 ## Assumptions
 
 - Each producer publishes its outcomes and audit entries itself; 2.08 only reads them.
-- The email transport chosen for S2-F12 serves business emails too.
-- One scheduler serves reminders, delivery retries and cleanup; it comes with its first consumer (OPEN-04).
+- Business emails use the 2.03 email channel and sender ([DEC17] L-2).
+- One scheduler in `platform` serves reminders, delivery retries and cleanup, each job run by one instance under a PostgreSQL advisory lock; A builds it and the lead reviews it ([DEC17] L-3).
+- Delivery comes in two waves ([DEC17] L-4): wave 1 is US-001, 002, 006, 007, 008, 010 (in-app notices, debt report and CSV, audit review); wave 2 is US-003, 004, 005, 009 (email, reminders, retries and failure queues, cleanup).
 - Money values come from 2.06 and 2.07 in VND without rounding by 2.08.
 - The current time is the injected clock; calendar dates use Asia/Ho_Chi_Minh.
 
@@ -610,22 +613,22 @@ No Sprint 1 ID, status or wording changes. US-S1-F03-010 (notice of administrato
 
 | ID | Item | Owner | Status | Blocks |
 | --- | --- | --- | --- | --- |
-| OPEN-01 | Permission catalog: operations for own notices and preference, debt report view and export, accommodation audit review, and both failure queues. Of these, the lead's catalog change holds only `FINANCE_AUDIT_READ` | Lead + A + PO | OPEN | 002-01, 003-03, 005-02, 005-03, 006-01, 007-01, 007-02, 008-01, 008-03, 008-04, 010-01 |
-| OPEN-02 | Email transport: provider, sender, secret holder (shared with S2-F12 OPEN-02) | Lead, operations | OPEN | 003-01, 005-01, 005-02, 005-04 |
-| OPEN-03 | Producer contracts N-01 to N-05 and N-08: shapes, owners, delivery dates. 2.08 can be completed only after B, C and D publish them | A + B + C + D + lead | OPEN; D drafts N-02 and N-05 ([DEC5] A-4) | US-001, 002-04, 004-01 to 004-03, 005-03, 006-01 to 006-03, 006-05, 006-06, 008-04 |
-| OPEN-04 | Scheduler for reminders, retries and cleanup: placement, single-run guarantee across instances | Lead, architect | OPEN | 004-01, 004-02, 004-04, 005-01, 009-01 |
-| OPEN-05 | Estimate and timing: 2 points in week 13 for this scope, after B, C and D publish their outcomes | Lead | OPEN | — |
-| OPEN-06 | Design gate G2 and G6 for notices, deliveries, preferences, failure entries and feed positions | Architect | OPEN | all schema |
-| OPEN-07 | Register BR-S2-NOT-01 and 02; the checker accepts S2 IDs once PR #45 merges | BR owner, lead | OPEN | — |
-| OPEN-08 | Frontend handoff for the inbox, preference, report, CSV, audit review and failure queues | Frontend lead | OPEN | — |
-| OPEN-09 | Acceptance of this specification and its ACs | PO | OPEN | every AC |
+| OPEN-01 | Permission catalog: operations for own notices and preference, debt report view and export, accommodation audit review, and both failure queues. Of these, the lead's catalog change holds only `FINANCE_AUDIT_READ` | Lead + A + PO | DECIDED: five operations agreed by the lead, grant confirmed by the PO; student access by role plus ownership ([DEC17] L-1). Not delivered; which catalog change carries them is open | 002-01, 003-03, 005-02, 005-03, 006-01, 007-01, 007-02, 008-01, 008-03, 008-04, 010-01 |
+| OPEN-02 | Email transport: provider, sender, secret holder (shared with S2-F12 OPEN-02) | Lead, operations | PARTLY DECIDED: the 2.03 channel and sender ([DEC17] L-2); provider, sender address, secret holder and daily limit open | 003-01, 005-01, 005-02, 005-04 |
+| OPEN-03 | Producer contracts N-01 to N-05 and N-08: shapes, owners, delivery dates. 2.08 can be completed only after B, C and D publish them | A + B + C + D + lead | AGREED in shape ([DEC17] X-1 to X-5); not delivered. C and the X-5 lists are announced for 2026-12-07; B's date, D's draft date and 2.04's scope rule open | US-001, 002-04, 004-01 to 004-03, 005-03, 006-01 to 006-03, 006-05, 006-06, 008-04 |
+| OPEN-04 | Scheduler for reminders, retries and cleanup: placement, single-run guarantee across instances | Lead, architect | DECIDED: platform scheduler under an advisory lock, built by A ([DEC17] L-3); not delivered | 004-01, 004-02, 004-04, 005-01, 009-01 |
+| OPEN-05 | Estimate and timing: 2 points in week 13 for this scope, after B, C and D publish their outcomes | Lead | PARTLY DECIDED: two waves ([DEC17] L-4); the new estimate is open | — |
+| OPEN-06 | Design gate G2 and G6 for notices, deliveries, preferences, failure entries and feed positions | Architect | OPEN ([DEC17] AR-1 unanswered) | all schema |
+| OPEN-07 | Register BR-S2-NOT-01 and 02; the checker accepts S2 IDs once PR #45 merges | BR owner, lead | DECIDED: A registers them as `draft` after PR #45, the BR owner confirms ([DEC17] L-6) | — |
+| OPEN-08 | Frontend handoff for the inbox, preference, report, CSV, audit review and failure queues | Frontend lead | DECIDED: one frontend developer, after the whole Sprint 2 backend ([DEC17] L-5) | — |
+| OPEN-09 | Acceptance of this specification and its ACs, and of proposals P-01 to P-08 | PO | OPEN ([DEC17] PO-1, PO-2 unanswered) | every AC |
 | OPEN-10 | Archival and disposal of financial records and audit history after their retention | Lead, BA | Out of Sprint 2 ([NOT] §2.5 defers it to technical refinement) | — |
 
 ## Handoff and gap list (outside this assignment)
 
 | Need | Owner |
 | --- | --- |
-| Student inbox with Unread count, open and mark read | Frontend |
+| Student inbox with Unread count, open and mark read | One frontend developer, after the whole Sprint 2 backend is complete ([DEC17] L-5); the same for every screen below |
 | Business-email preference toggle | Frontend |
 | Debt report screen with reference, filters, flags and CSV download | Frontend |
 | Audit-history search screens for Finance and Accommodation Staff | Frontend |
@@ -660,3 +663,4 @@ No Sprint 1 ID, status or wording changes. US-S1-F03-010 (notice of administrato
 | [DEC2] | `backend/docs/reviews/sprint2/01-approval-record-s2-f05.md` (branch `docs/s2-f05-spec`) |
 | [DEC3] | `backend/docs/reviews/sprint2/02-approval-record-s2-f14.md` (branch `docs/s2-f05-spec`) |
 | [DEC5] | `backend/docs/reviews/sprint2/05-approval-record-s2-f14.md` (branch `docs/s2-f05-spec`) |
+| [DEC17] | `backend/docs/reviews/sprint2/09-approval-record-s2-f17.md` |
