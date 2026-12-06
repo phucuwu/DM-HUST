@@ -1,24 +1,39 @@
-# Contract: ranked queue and allocation claim (B → D)
+# Contract: ranked queue, allocation claim and overlap probe (B ↔ D)
 
-**Revision:** r1 (proposal), 2026-12-03 · **Producer:** B, S2-F13 (WBS 2.04) · **Consumer:** D, S2-F05 (WBS 2.05)
-**Status:** PROPOSED. Not agreed. Agreement needs D and the lead (F13-OW-03, F13-D-02). Nothing here is implemented.
+**Revision:** r2 (proposal), 2026-12-06 · **Owner of the queue and claim:** B, S2-F13 (WBS 2.04) · **Owner of the overlap probe implementation:** D, S2-F14 (WBS 2.05)
+**Status:** PROPOSED. The positions below are recorded, but the r2 text itself still needs D's and the lead's agreement. Nothing here is implemented.
 
-This answers OPEN-01 of `specs/012-allocation-residency/spec.md` (D's C-01 and C-02) and OPEN-04 of `specs/013-s2-applications/spec.md`. It is an in-process Java contract between modules of the monolith, not an HTTP API. D maps its failures to HTTP responses.
+This answers OPEN-01 of `specs/014-s2-allocation-residency/spec.md` (D's C-01, C-02 and C-13) and OPEN-03 and OPEN-04 of `specs/013-s2-applications/spec.md`. It is an in-process Java contract between modules of the monolith, not an HTTP API. D maps its failures to HTTP responses.
+
+## Changes from r1
+
+| Item | r1 | r2 | Basis |
+| --- | --- | --- | --- |
+| Overlap check against assignments (§6) | Method in D's `accommodation.contract`, called by B | `AssignmentOverlapProbe` declared in `application.contract`, implemented by D | B-1 answered A by B on 2026-12-06; lead rule L-7 |
+| Claim time | `claim(applicationId, expectedRevision, now)` | `claim(applicationId, expectedRevision)`; the claim reads the injected `Clock` after locking the application | B-2 "A"; DR-23 of S2-F14 |
+| Per-student key | Open (CQ-2) | Platform advisory transaction lock on a namespace and the student UUID, after `room` in the global order | B-3 "A"; L-2 |
+| Inactive account | Not checked by the claim | Claim refuses `ACCOUNT_INACTIVE` | B-6 "Đồng ý"; BA-5 "A" |
+| Overlap states (CQ-5) | Open | Allocated and CheckedIn reservation intervals only | B-4 confirmed by B on 2026-12-06 |
+| `preferences` (CQ-4) | `List<String>` | One advisory free-text `String` | B-5 confirmed by B on 2026-12-06 |
+| Lock order (§5) | B's draft order | Global order L-2 | L-2 "A" |
+
+Decision IDs B-1 to B-6, BA-5, L-2 and L-7 are recorded in `backend/docs/reviews/sprint2/01-approval-record-s2-f05.md` on branch `docs/s2-f05-spec` (not yet on `main`). B's own answers of 2026-12-06 are in [../approval-record.md](../approval-record.md).
 
 ## 1 What each side owns
 
 | Concern | Owner |
 | --- | --- |
-| Applications, intakes, review, ranking, appeals, the queue and the "allocated" marker on an application | B |
-| Room matching, eligibility of a candidate for a specific room, skip records, assignments, capacity, cancellation | D |
+| Applications, intakes, review, ranking, appeals, the queue, the "allocated" marker, and the `AllocationQueue`, `AllocationClaim` and `AssignmentOverlapProbe` interfaces | B |
+| Room matching, eligibility of a candidate for a specific room, skip records, assignments, capacity, cancellation, and the `AssignmentOverlapProbe` implementation | D |
 | The transaction that allocates (claim + assignment) | D |
 | Student eligibility data (account, profile, enrollment) | A, read by both through A's contract |
+| The per-student advisory lock helper | Platform owner (L-1, unassigned) |
 
-B never reads `room_assignment`. D never reads or writes B's tables. Each side calls only the other's `contract` package.
+`accommodation` depends on `application.contract`; `application` never depends on `accommodation` (L-7). B never reads `room_assignment`; D never reads or writes B's tables.
 
 ## 2 Queue read: `AllocationQueue`
 
-Proposed package `vn.edu.hust.dmhust.modules.application.contract` (module name pending F13-OW-01).
+Package `vn.edu.hust.dmhust.modules.application.contract` (module `application`, L-10).
 
 ```java
 public interface AllocationQueue {
@@ -34,14 +49,14 @@ public interface AllocationQueue {
       UUID intakeId,
       LocalDate stayStart,          // inclusive
       LocalDate stayEnd,            // inclusive
-      List<String> preferences,     // advisory only (RES-Q05); shape follows 2.04 intake fields
+      String preferences,           // advisory free text, may be null (B-5, RES-Q05)
       int score,                    // 0..2
       Instant applicationTime,
       int position,                 // 1-based within the returned list
       Instant allocationClosesAt,   // the candidate's own intake
       Optional<BlockReason> blocked) {}
 
-  enum BlockReason { NOT_STUDYING }
+  enum BlockReason { NOT_STUDYING, ACCOUNT_INACTIVE }
 }
 ```
 
@@ -49,7 +64,7 @@ Rules:
 
 - **Members.** Approved, not allocated, not withdrawn applications of every intake whose `allocationClosesAt` is after `at` (F13-BA-03: one shared queue). Whether an intake still under initial review contributes candidates, and expiry per intake, wait for OPEN-08.
 - **Order.** `score` descending, then `applicationTime` ascending, then `reference` ascending. `position` follows that order. No other ordering exists and no caller can change it (APP-Q03).
-- **Blocked candidates stay listed.** A candidate whose student is no longer STUDYING keeps their position with `blocked = NOT_STUDYING`, so D can record why a higher-ranked candidate was skipped. A claim for them is refused (section 3). Their approval is not cancelled.
+- **Blocked candidates stay listed.** A candidate who is no longer STUDYING, or whose account is Inactive, keeps their position with `blocked` set, so D can record why a higher-ranked candidate was skipped. A claim for them is refused (§3). Their approval is not cancelled; after reactivation or a return to STUDYING they can be allocated before the cutoff (BA-5).
 - **No room logic.** The list says nothing about which rooms suit a candidate; D decides that and records skips.
 - **Read-only and unlocked.** The read takes no lock. D must not rely on it for correctness; the claim rechecks everything under lock.
 - **Privacy.** The record carries no profile data or evidence. D reads what it needs about the student through A's contract.
@@ -63,7 +78,7 @@ public interface AllocationClaim {
    * Marks the application allocated and locks it against student edits, inside the caller's
    * transaction. Throws DomainException and changes nothing when a check fails.
    */
-  ClaimedApplication claim(UUID applicationId, long expectedRevision, Instant now);
+  ClaimedApplication claim(UUID applicationId, long expectedRevision);
 
   record ClaimedApplication(
       UUID applicationId,
@@ -71,15 +86,17 @@ public interface AllocationClaim {
       UUID studentAccountId,
       UUID intakeId,
       LocalDate stayStart,
-      LocalDate stayEnd) {}
+      LocalDate stayEnd,
+      Instant claimedAt) {}
 }
 ```
 
-Behavior, in order, after the lock is held:
+Behavior, in order:
 
 1. **Requires an active transaction.** Called without one, it fails at once and changes nothing. It never opens or commits its own transaction.
-2. Locks the application row FOR UPDATE.
-3. Checks, each a fresh read after the lock (ERD v1 §11 general rules):
+2. Locks the application row FOR UPDATE. This is the first lock of D's allocation transaction that belongs to B (L-2 tier `application`).
+3. **Reads the time from the injected `Clock` after the lock is held** (B-2). A claim that waited for a competing claim therefore sees the real time.
+4. Checks, each a fresh read after the lock (ERD v1 §11 general rules):
 
 | Check | Failure code (`DomainException` kind CONFLICT unless noted) |
 | --- | --- |
@@ -87,84 +104,97 @@ Behavior, in order, after the lock is held:
 | `revision == expectedRevision` | `APPLICATION_REVISION_CHANGED` |
 | Status is Approved | `APPLICATION_NOT_APPROVED` |
 | Not already allocated | `APPLICATION_ALREADY_ALLOCATED` |
-| `now` is before the intake's `allocationClosesAt` | `ALLOCATION_CLOSED` |
+| Clock time from step 3 is before the intake's `allocationClosesAt` | `ALLOCATION_CLOSED` |
+| Student account is Active (A's contract) | `ACCOUNT_INACTIVE` |
 | Student is STUDYING (A's contract) | `STUDENT_NOT_STUDYING` |
 
-4. On success: records the allocated marker and `now` on the application, increments its revision and returns the claimed facts. From then on B refuses student edits and withdrawal (AC-S2-F13-004-03, 004-05) and the application leaves the queue.
-5. **Rollback is complete.** If D's transaction later fails (no capacity, room unavailable, any error), the rollback restores the application exactly: unallocated, same revision, editable, back in the queue (AC-S2-F13-007-04). B writes nothing outside D's transaction.
+5. On success: records the allocated marker and `claimedAt` on the application, increments its revision and returns the claimed facts. From then on B refuses student edits and withdrawal (AC-S2-F13-004-03, 004-05) and the application leaves the queue.
+6. **Rollback is complete.** If D's transaction later fails (no capacity, room unavailable, any error), the rollback restores the application exactly: unallocated, same revision, editable, back in the queue (AC-S2-F13-007-04). B writes nothing outside D's transaction.
+
+D's side (recorded for completeness, owned by D): after its last room lock D rechecks `allocationClosesAt` against the clock again before writing (B-2, DR-23).
 
 Guarantees:
 
 - One application is allocated at most once, also under concurrent claims (AC-S2-F13-007-03).
 - No queue consumption without the reservation in the same commit, and no reservation for a stale candidate.
-- The revision changes on every student edit, withdrawal, review decision, appeal decision and evidence-triggered re-review, so a candidate read before any of these is refused.
+- The revision changes on every student edit, withdrawal, review decision, appeal decision, evidence-triggered re-review and claim, so a candidate read before any of these is refused.
 
 ## 4 After allocation
 
-- **Cancellation (2.05).** B is not called. The application stays allocated and never re-enters the queue (AC-S2-F13-006-07, D's AC-S2-F05-004-05). A new stay needs a new application in an open window.
+- **Cancellation (2.05).** B is not called. The application stays allocated and never re-enters the queue (AC-S2-F13-006-07, D's 004-05). A new stay needs a new application in an open window.
 - **Edits and withdrawal.** B refuses them using its own marker; it does not ask D.
 - There is deliberately no "release" or "requeue" method.
 
 ## 5 Locks and transactions
 
-Global order, extending ERD v1 §11 and matching D's DR-09:
+Global order L-2: `role` → `user_account` → `finance_request` → `intake` → `application` → `building` → `room_type` → `room` (ascending id) → shared per-student residency key → finance student → remaining finance tiers → publication fence. Ascending key within a tier; never an earlier tier after a later one.
 
-`intake` → `application` → `building` → `room_type` → `room` (ascending id) → per-student key
-
-- D's allocation: claim (application) → housing locks → per-student key, all in D's transaction.
+- **Per-student key (B-3).** A platform advisory transaction lock (`pg_advisory_xact_lock`) on a fixed namespace and the student's account UUID. B and D call the same platform helper, so "no overlapping active application" (B), "no overlapping assignment" (D) and the probe in §6 serialize. The helper's owner is the platform owner (L-1, unassigned).
+- D's allocation: claim (`application`) → housing locks → per-student key, all in D's transaction.
 - B's commands (edit, withdraw, review, appeal decision): `intake` (FOR SHARE when only reading the window) → `application` → per-student key. B never takes a housing lock, so no cycle exists.
 - B's submission inserts a new application and takes only the per-student key.
-- **Per-student key.** B and D must lock the **same** key, so that "no overlapping active application" (B) and "no overlapping assignment" (D, and B's AC-S2-F13-002-06) serialize. Which row or advisory key it is stays open with D's DR-09 and the lead.
 
-Change from the earlier proposal in F13-OW-03 (housing locks before `intake` → `application`): this revision puts `application` first, as D proposed. B's commands take no housing lock, so this order has no cycle and lets D claim before locking rooms.
-
-## 6 Request from B to D (reverse direction)
-
-B also needs, for AC-S2-F13-002-06:
+## 6 Overlap probe: `AssignmentOverlapProbe` (B declares, D implements)
 
 ```java
-// in D's accommodation.contract
-boolean hasOverlappingAssignment(UUID studentAccountId, LocalDate start, LocalDate endInclusive);
+// in application.contract, implemented by D in accommodation.infrastructure (L-7)
+public interface AssignmentOverlapProbe {
+
+  /** Whether the student holds a reservation overlapping [start, endInclusive]. */
+  boolean hasOverlappingAssignment(UUID studentAccountId, LocalDate start, LocalDate endInclusive);
+}
 ```
 
-- Counts Allocated and CheckedIn assignments of that student; Cancelled and CheckedOut do not count.
-- An assignment without an end date counts as open-ended.
-- Called by B inside B's transaction after B holds the per-student key.
-- D to confirm the states and the treatment of open-ended and CheckedIn horizons (D's OPEN-10).
+Semantics (B-4):
+
+- Counts the reservation intervals of ALLOCATED and CHECKED_IN assignments of that student, with the stay converted to business-zone instants. CANCELLED, CHECKED_OUT and any reversed state do not count.
+- A CheckedIn assignment counts at least through its expected end date, per D's BA-1 reservation interval.
+- Every assignment created by 2.05 has an end date. A legacy row without one overlaps everything after its start.
+- Called by B inside B's transaction after B holds the per-student key; the probe takes no lock of its own and returns a boolean only.
+- If the probe throws, B's transaction fails and nothing is written.
+
+Until D merges, B wires the probe only in tests (a test-scope double). Production needs D's implementation; no production fake is allowed, so B's submission cannot ship before D's probe (plan slice S3).
 
 ## 7 Acceptance tests
 
 | Test | B AC | D AC |
 | --- | --- | --- |
 | Claim a current Approved candidate inside a transaction; marker set, edits refused afterwards | 007-01, 004-03 | 001-01 |
-| Each failure code changes nothing (revision, not approved, allocated, closed, not STUDYING, not found) | 007-02 | 001-04, 001-05 |
-| Claim exactly at `allocationClosesAt` is refused | 007-02 | 001-04 |
+| Each failure code changes nothing (revision, not approved, allocated, closed, Inactive, not STUDYING, not found) | 007-02 | 001-04, 001-05, 001-12 |
+| Clock exactly at `allocationClosesAt` after the lock: refused | 007-02 | 001-04 |
+| Claim waits for a competing claim past `allocationClosesAt`: refused | 007-02 | 001-04 |
 | Two concurrent claims for one application: one succeeds | 007-03 | 001-08 |
 | D's transaction fails after a successful claim: application unallocated, same revision, in queue | 007-04 | 001-10 |
 | Claim without a transaction fails and changes nothing | 007-01 | — |
 | Student edit racing a claim: one serial order, never an edited allocated application | 004-07 | 001-05 |
 | Cancelled allocation is not back in the queue | 006-07 | 004-05 |
-| Queue order and blocked NOT_STUDYING entry | 006-01 | 001-02 |
+| Queue order and blocked NOT_STUDYING and ACCOUNT_INACTIVE entries | 006-01 | 001-02 |
+| Probe: 30 June end / 1 July start does not overlap; CheckedIn beyond expected end; Cancelled ignored | 002-06 | per D |
+| B's submit racing D's allocation for the same student on the shared key | 002-06, 002-07 | 001-09 |
 
-Until B's module is merged, D uses only a test-scope double of these interfaces and marks real cross-feature evidence NOT RUN. Neither side ships a production fake.
+Until B's module is merged, D uses only a test-scope double of B's interfaces and marks real cross-feature evidence NOT RUN. Neither side ships a production fake.
 
 ## 8 Change control
 
-- Revision numbers increase with each agreed change. Both D and B, and the lead, approve each revision; the approver and date are recorded here.
-- Adding a field to a record is backward compatible; removing or renaming one, or changing a failure code, is not.
+- Revision numbers increase with each agreed change. B, D and the lead approve each revision; the approver and date are recorded below.
+- Adding a field to a record or a value to an enum is backward compatible for D only if D handles unknown values; removing or renaming a field, or changing a failure code, is not.
 
 ## 9 Open points
 
-| ID | Question | Who |
+| ID | Question | Status |
 | --- | --- | --- |
-| CQ-1 | Package and module name (`application`), F13-OW-01 | Lead |
-| CQ-2 | Per-student key: which row or advisory lock, shared by B and D | D + lead |
-| CQ-3 | Shared queue membership during initial review and per-intake expiry (OPEN-08) | BA |
-| CQ-4 | Shape of `preferences` (free text or room-type/building references) | B + D, after the intake fields are fixed |
-| CQ-5 | States counted by `hasOverlappingAssignment` and open-ended or CheckedIn horizons | D |
+| CQ-1 | Package and module name | Resolved: `application` (L-10) |
+| CQ-2 | Per-student key | Resolved: platform advisory lock (B-3); helper owner open (L-1) |
+| CQ-3 | Shared queue membership during initial review and per-intake expiry (OPEN-08) | Open, BA |
+| CQ-4 | Shape of `preferences` | Resolved: advisory free text (B-5) |
+| CQ-5 | States counted by the probe | Resolved: Allocated and CheckedIn (B-4) |
 
 ## Agreement
 
-| Revision | Approved by | Role | Date |
-| --- | --- | --- | --- |
-| r1 | — | — | — |
+| Revision | Party | Position | Date | Evidence |
+| --- | --- | --- | --- | --- |
+| r1 | — | Proposed by B, not agreed | 2026-12-03 | — |
+| r2 | D | Asked for B-1 to B-6 | 2026-12-05 | `01-approval-record-s2-f05.md` §5 (branch `docs/s2-f05-spec`) |
+| r2 | Lead / PO | L-2, L-7, L-10, BA-5; B-2, B-3, B-6 positions | 2026-12-05 | same record and `02`/`03-approval-record-s2-f14.md` |
+| r2 | B | B-1 "A"; B-4 and B-5 confirmed | 2026-12-06 | [../approval-record.md](../approval-record.md) |
+| r2 text | D + lead | — | — | Awaiting review of this revision |

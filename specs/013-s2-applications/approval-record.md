@@ -43,3 +43,15 @@ B. Một hàng chờ chung cho mọi intake đang mở allocation, xếp theo c�
 C. Intake publish trước được ưu tiên hết, rồi mới tới intake sau.
 Hệ quả: quyết định contract hàng chờ giao cho 2.05.
 Trả lời:B
+
+---
+
+# Answers by B (contract owner) to S2-F14's requests B-1, B-4 and B-5, 2026-12-06
+
+**Type:** Positions of the S2-F13 owner, relayed by the user on 2026-12-06 in answer to `backend/docs/reviews/sprint2/01-approval-record-s2-f05.md` §5 (branch `docs/s2-f05-spec`). They are B's own design positions on its contract, not an approval of any AC.
+
+| Item | Answer | Effect |
+| --- | --- | --- |
+| B-1 | "A" (relayed as "Đồng ý") | B declares `AssignmentOverlapProbe` in `application.contract`; D implements it in `accommodation.infrastructure` (L-7). Contract r2 §6. |
+| B-4 | Confirmed | The probe counts Allocated and CheckedIn reservation intervals; Cancelled and CheckedOut do not count. Contract r2 §6. |
+| B-5 | Confirmed | `preferences` is advisory free text. Contract r2 §2. |

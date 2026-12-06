@@ -1,6 +1,6 @@
 # S2-F13 — Accommodation applications, ranking and appeals (backend)
 
-**Feature branch** `docs/s2-f13-spec` · **Created** 2026-12-02 (revision 1) · **Feature directory** `specs/013-s2-applications/`
+**Feature branch** `docs/s2-f13-spec`, revised on `docs/s2-f13-r2` · **Created** 2026-12-02 · **Revised** 2026-12-06 (revision 2: contract r2 and relayed lead decisions; no AC text or status changed) · **Feature directory** `specs/013-s2-applications/`
 
 **Input**: WBS 2.04, "Implement room applications and policy-based priority ranking", as refined by the Accommodation Applications BSP v0.1 (approved for implementation) and the answers F13-BA-01 to F13-BA-03. This assignment covers the backend only.
 
@@ -502,10 +502,10 @@ Given a committed review or appeal decision, when 2.08 reads outcomes, then each
 | --- | --- | --- | --- | --- | --- |
 | C-01 | Student eligibility: account Active, profile approved, enrollment status | A → B (also D) | none | read contract in `student.contract` (same need as D's C-03) | A |
 | C-02 | Profile evidence files with immutable versions and upload time; "files as of instant" | A → B | none | read contract (F13-A-02) | A + lead |
-| C-03 | Student assignment overlap over inclusive dates | D → B | none | `hasOverlappingAssignment`, [contracts/allocation-queue.md](contracts/allocation-queue.md) §6 (F13-D-01) | D |
-| C-04 | Ranked candidates and claim inside the allocating transaction | B → D | none | `AllocationQueue` and `AllocationClaim`, [contracts/allocation-queue.md](contracts/allocation-queue.md) r1 (F13-D-02; D's C-01 and C-02) | D + lead |
-| C-05 | Operation grants | A/lead → B | `ACCOMMODATION_APPLICATION_REVIEW` only | intake and appeal operations (F13-OW-02) | lead |
-| C-06 | Review and appeal outcomes | B → 2.08 | none | pull read contract (F13-D-03) | 2.08 owner + lead |
+| C-03 | Student assignment overlap over inclusive dates | B declares, D implements (L-7) | none | `AssignmentOverlapProbe`, [contracts/allocation-queue.md](contracts/allocation-queue.md) r2 §6 | D implements; B owns the interface |
+| C-04 | Ranked candidates and claim inside the allocating transaction | B → D | none | `AllocationQueue` and `AllocationClaim`, [contracts/allocation-queue.md](contracts/allocation-queue.md) r2 (F13-D-02; D's C-01 and C-02) | D + lead |
+| C-05 | Operation grants | A/lead → B | `ACCOMMODATION_APPLICATION_REVIEW` only | intake and appeal operations in one catalog change for B, C and D (L-4) | lead + A + PO |
+| C-06 | Review and appeal outcomes | B → 2.08 | none | pull cursor feed with event ids, written in the command's transaction (L-8); shapes open | A (2.08 owner) + lead |
 
 ## Sprint 1 impact
 
@@ -534,18 +534,20 @@ No Sprint 1 ID, status or wording changes. New operations must keep System Admin
 | --- | --- | --- | --- |
 | OPEN-01 | Student eligibility contract (C-01), F13-A-01 | A | 002-01, 002-02, 005-02, 007-01, 007-02 |
 | OPEN-02 | Profile evidence files and versions (C-02), F13-A-02; corrected priority inputs depend on it | A + lead | 002-08, 005-01, 005-03, 005-04, 005-05, 008-05 |
-| OPEN-03 | Assignment overlap contract (C-03), F13-D-01 | D | 002-06 |
-| OPEN-04 | Claim contract, transaction owner and lock order (C-04), F13-OW-03 and F13-D-02 | D + lead | 004-03, 004-05, 004-07, 006-07, 007-01 to 007-04 |
-| OPEN-05 | New operations in the permission catalog (C-05), F13-OW-02 | Lead | 009-01 |
-| OPEN-06 | Module placement, F13-OW-01 | Lead | — |
+| OPEN-03 | Assignment overlap probe (C-03). Shape and semantics agreed in contract r2 §6 (B-1, B-4); waits for D's implementation | D | 002-06 |
+| OPEN-04 | Claim contract (C-04). Lock order decided (L-2); D owns the transaction; per-student key decided (B-3). Waits for D's and the lead's agreement to the r2 text and a platform owner for the lock helper (L-1) | D + lead | 004-03, 004-05, 004-07, 006-07, 007-01 to 007-04 |
+| OPEN-05 | New operations in the permission catalog (C-05). Decided as one change (L-4); not delivered | Lead + A + PO | 009-01 |
+| OPEN-06 | Module placement. Resolved: module `application`, changelog before `accommodation/` (L-10) | — | — |
 | OPEN-07 | Appeal file storage and limits, F13-OW-05 | Lead | 008-02 |
 | OPEN-08 | Shared queue (F13-BA-03): does one intake's unfinished review hold back others' candidates, and does each candidate expire at its own intake's allocation closing instant? Not yet asked. | BA | 006-02, 006-06 |
-| OPEN-09 | Outcome records for 2.08 (C-06), F13-D-03 | Lead + 2.08 owner | 009-04 |
-| OPEN-10 | `trace.py` accepts only S1 US/AC/TC IDs and `BR-S2-APP-01` does not match the BR pattern (same as D's OPEN-12) | Lead | — |
-| OPEN-11 | Feature ID: the assignment file names this feature S2-F13 in folder 013, while 2.05 uses S2-F05 in folder 012 | Lead | — |
-| OPEN-12 | ERD for the new tables, F13-OW-04 | Lead | — |
+| OPEN-09 | Outcome records for 2.08 (C-06). Mechanism decided (L-8); event shapes open | A (2.08) + lead | 009-04 |
+| OPEN-10 | `trace.py` accepts only S1 US/AC/TC IDs and `BR-S2-APP-01` does not match the BR pattern. Decided (L-3); not delivered | Lead | — |
+| OPEN-11 | Feature ID. Resolved: S2-F13 in `specs/013-s2-applications`; 2.05 is S2-F14 (L-1) | — | — |
+| OPEN-12 | ERD for the new tables. Resolved as a process: feature-local [data-model.md](data-model.md), reviewed by the architect at G6 (L-5) | Architect | — |
 
 Design findings are in [design-review.md](design-review.md).
+
+Decision IDs L-1 to L-11, B-1 to B-6, AR-2 and BA-5 are recorded in `backend/docs/reviews/sprint2/01-approval-record-s2-f05.md`, `02-approval-record-s2-f14.md` and `03-approval-record-s2-f14.md` on branch `docs/s2-f05-spec`, signed off by the PO on 2026-12-05 and not yet on `main`. B's own answers to B-1, B-4 and B-5 are in [approval-record.md](approval-record.md).
 
 ## Approval checklist
 
