@@ -216,7 +216,7 @@ The labels keep the spec's numbers so that tasks map one-to-one to AC IDs.
 
 **Independent test:** [quickstart.md](quickstart.md) scenarios 10 to 12.
 
-- [ ] T030 [P] [US7] Write `test/…/modules/notification/domain/CsvWriterTest.java`:
+- [x] T030 [P] [US7] Write `test/…/modules/notification/domain/CsvWriterTest.java`:
   - a UTF-8 BOM and a header row;
   - every cell starting with `=`, `+`, `-` or `@` is prefixed with `'`;
   - quotes and commas are escaped;
@@ -227,7 +227,7 @@ The labels keep the spec's numbers so that tasks map one-to-one to AC IDs.
   - `@Tag("AC-S2-F17-007-02")`: a receipt posted with a posting time before the reference after viewing gives `409 REPORT_CHANGED` and no body; a Finance Staff account deactivated after viewing gets 401 or 403;
   - `@Tag("AC-S2-F17-007-03")`: a flagged result gives `409 REPORT_INCOMPLETE`;
   - `@Tag("AC-S2-F17-007-04")`: one audit entry with exporter, reference, filters and row counts, and no amount (P-07).
-- [ ] T032 [US7] Create `notification/domain/CsvWriter.java` (pure Java) for T030.
+- [x] T032 [US7] Create `notification/domain/CsvWriter.java` (pure Java) for T030.
 - [ ] T033 [US7] ⏳C Add `export` to a new `notification/application/debtreport/ManageDebtReportExportHandler.java`:
   - require `FINANCE_DEBT_REPORT_EXPORT`;
   - recompute through `ReadDebtReportHandler`; a different fingerprint gives `REPORT_CHANGED`, a flag `REPORT_INCOMPLETE`;
@@ -247,7 +247,7 @@ The labels keep the spec's numbers so that tasks map one-to-one to AC IDs.
 
 ### Platform part (PR `feat/platform-audit-search`, record 13 L-8)
 
-- [ ] T035 Write the group P1 changesets in `changelog/platform/` (G6 P1 PASS), one change each, with rollbacks, author `dms-platform`:
+- [x] T035 Write the group P1 changesets in `changelog/platform/` (G6 P1 PASS), one change each, with rollbacks, author `dms-platform`:
   - `004-audit-event-domain.xml`: column `domain` varchar(20) NULL;
   - `005-audit-event-domain-check.xml`: CHECK `domain IS NULL OR domain IN ('APPLICATION','RESIDENCY','FINANCE')`;
   - `006-audit-event-actor-role.xml`: `actor_role` varchar(40) NULL;
@@ -256,14 +256,14 @@ The labels keep the spec's numbers so that tasks map one-to-one to AC IDs.
   - `009-audit-event-domain-index.xml`: index `(domain, occurred_at DESC)`.
 
   Before writing, check the next free numbers in `changelog/platform/` on `main` and on the lead's branch (`003-btree-gist-extension.xml` exists there), and renumber if needed. No existing row is rewritten.
-- [ ] T036 Extend `main/…/platform/audit/AuditEntry.java` and `AuditEventEntity.java` with the four optional fields. Branch `feat/s2-f12-credentials` also changes these two files (analysis M2): build on whichever merges first, and rebase. Add a builder method `AuditEntry.inDomain(String domain, String actorRole, Instant effectiveAt, UUID correctsEventId)`, or an equivalent that keeps every existing call compiling unchanged. The domain values stay strings: platform imports no module.
-- [ ] T037 Add `Page<AuditSearchView> search(AuditSearch criteria)` to `main/…/platform/audit/AuditQuery.java`:
+- [x] T036 Extend `main/…/platform/audit/AuditEntry.java` and `AuditEventEntity.java` with the four optional fields. Branch `feat/s2-f12-credentials` also changes these two files (analysis M2): build on whichever merges first, and rebase. Add a builder method `AuditEntry.inDomain(String domain, String actorRole, Instant effectiveAt, UUID correctsEventId)`, or an equivalent that keeps every existing call compiling unchanged. The domain values stay strings: platform imports no module.
+- [x] T037 Add `Page<AuditSearchView> search(AuditSearch criteria)` to `main/…/platform/audit/AuditQuery.java`:
   - filters `domains` (set), `targetType`, `targetId`, `eventType`, `actorAccountId`, `from`, `to`, plus `page` and `size`;
   - newest first; SUCCESS rows only;
   - `AuditSearchView` adds `id`, `domain`, `actorAccountId`, `actorRole`, `effectiveAt`, `targetType`, `targetId`, `reason`, `correctsEventId`.
 
   `forTarget` stays unchanged.
-- [ ] T038 [P] Write `test/…/platform/audit/AuditSearchIT.java`:
+- [x] T038 [P] Write `test/…/platform/audit/AuditSearchIT.java`:
   - each filter, alone and combined;
   - newest first;
   - rows written without the new fields still found, with nulls;
@@ -271,19 +271,20 @@ The labels keep the spec's numbers so that tasks map one-to-one to AC IDs.
 
 ### Notification part
 
-- [ ] T039 [P] [US8] Write `test/…/modules/notification/api/AuditHistoryIT.java` (audit rows written through `AuditRecorder` with `domain = FINANCE`, plus a reversal linked by `corrects_event_id`):
+- [x] T039 [P] [US8] Write `test/…/modules/notification/api/AuditHistoryIT.java` (audit rows written through `AuditRecorder` with `domain = FINANCE`, plus a reversal linked by `corrects_event_id`):
   - `@Tag("AC-S2-F17-008-01")`: search by record, type, actor and time, newest first;
   - `@Tag("AC-S2-F17-008-02")`: an item shows operation, actor, role, recorded and effective time, record, changes and reason; the original lists its correction in `correctedBy` and the correction its `correctsId`;
   - `@Tag("AC-S2-F17-008-03")`: Finance Staff see every FINANCE entry and no APPLICATION, RESIDENCY or account entry;
   - `@Tag("AC-S2-F17-008-05")`: values under keys `password`, `passwordHash`, `temporaryPassword`, `secret`, `receiptFile`, `evidenceFile` or `fileContent` are never returned.
-- [ ] T040 [P] [US8] Write `test/…/modules/notification/api/AuditHistoryScopeIT.java`, tagged `@Tag("AC-S2-F17-008-04")`, with `FakeAccommodationAuditScope` as domain `RESIDENCY`. Accommodation Staff see only the entries the double allows; another entry's id gives 404, and no FINANCE entry is shown. Over-fetching fills a page when most candidates are out of scope, within five rounds. AC 008-04 stays `blocked` until OPEN-11 settles 2.04's rule, and its `APPLICATION` half is reported NOT RUN.
-- [ ] T041 [US8] Create `notification/application/audithistory/ReadAuditHistoryHandler.java` (`@Transactional(readOnly = true)`):
+- [x] T040 [P] [US8] Write `test/…/modules/notification/api/AuditHistoryScopeIT.java`, tagged `@Tag("AC-S2-F17-008-04")`, with `FakeAccommodationAuditScope` as domain `RESIDENCY`. Accommodation Staff see only the entries the double allows; another entry's id gives 404, and no FINANCE entry is shown. Over-fetching fills a page when most candidates are out of scope, within five rounds. AC 008-04 stays `blocked` until OPEN-11 settles 2.04's rule, and its `APPLICATION` half is reported NOT RUN.
+  **Status:** done with D's double; AC 008-04 stays `blocked` (OPEN-11) and its APPLICATION half is NOT RUN.
+- [x] T041 [US8] Create `notification/application/audithistory/ReadAuditHistoryHandler.java` (`@Transactional(readOnly = true)`):
   - `domain = FINANCE` requires `FINANCE_AUDIT_READ` and searches `FINANCE`;
   - `domain = ACCOMMODATION` requires `ACCOMMODATION_AUDIT_READ`, searches `APPLICATION` and `RESIDENCY`, and filters each page through every `AccommodationAuditScope` bean of the entry's domain (no bean means not in scope), over-fetching at most five rounds;
   - strip the forbidden value keys of T039;
   - add `correctedBy` with a second search by `corrects_event_id`;
   - add `// TRACE:` for 008-01 to 008-05.
-- [ ] T042 [US8] Create `notification/api/AuditHistoryController.java`, `GET /api/audit-history` (http-api §3). Run T039 and T040 until they pass.
+- [x] T042 [US8] Create `notification/api/AuditHistoryController.java`, `GET /api/audit-history` (http-api §3). Run T039 and T040 until they pass.
 - [ ] T043 [US8] ⏳X-5 Implement the gap marking of AC 008-06 (P-08):
   - a declaration map in `notification/application/audithistory/AuditDeclarations.java`, from each outcome kind to the audit event type its owner declared in the record 11 X-5 lists;
   - for a searched record that has a notice with such a kind but no audit entry of the declared type, return a `gaps[]` item;
@@ -293,8 +294,9 @@ The labels keep the spec's numbers so that tasks map one-to-one to AC IDs.
 
 ## Phase 9: User Story 10 and polish
 
-- [ ] T044 [US10] Write `test/…/modules/notification/api/NotificationAuthorizationIT.java`, tagged `@Tag("AC-S2-F17-010-01")`. Call every wave-1 endpoint as Student, Accommodation Staff, Finance Staff, Housing Manager, Maintenance Staff, System Administrator and anonymous. Only the granted role succeeds; the others get 401, 403 or, for record-level access, 404. Endpoints whose phase waits for C (⏳C) join the test when they exist.
-- [ ] T045 [P] Run the architecture rules: `./mvnw test -Dtest=ArchitectureRulesTest,ResourceNamingRulesTest,ModuleLayersTest`. Every handler is named `Manage*` or `Read*`; no `Read*Handler` depends on a write repository; `platform` imports no module.
+- [x] T044 [US10] Write `test/…/modules/notification/api/NotificationAuthorizationIT.java`, tagged `@Tag("AC-S2-F17-010-01")`. Call every wave-1 endpoint as Student, Accommodation Staff, Finance Staff, Housing Manager, Maintenance Staff, System Administrator and anonymous. Only the granted role succeeds; the others get 401, 403 or, for record-level access, 404. Endpoints whose phase waits for C (⏳C) join the test when they exist.
+  **Status:** done for the notice and audit-history endpoints; the debt-report endpoints (⏳C) join later.
+- [x] T045 [P] Run the architecture rules: `./mvnw test -Dtest=ArchitectureRulesTest,ResourceNamingRulesTest,ModuleLayersTest`. Every handler is named `Manage*` or `Read*`; no `Read*Handler` depends on a write repository; `platform` imports no module.
 - [ ] T046 Run `./mvnw spotless:apply` and `./mvnw verify` from `backend/` (Docker). Fix every failure, including SpotBugs findings, without exclusions. Then check that the diff adds only changesets of groups N1 and P1:
 
   ```
