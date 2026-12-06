@@ -61,7 +61,7 @@ Pre-design and post-design results are the same unless marked.
 | VI HTTP | S1: no HTTP. Later slices revise AGREED contracts only as decided ([DEC12] F-1), with the frontend lead |
 | VII Quality | Tests listed in section 9, with real PostgreSQL concurrency. Code also needs `tasks.md` and the analyze report (G5) |
 | VIII Scope | PASS: backend only |
-| IX Traceability | BLOCKED for registry application until the checker accepts S2 IDs (OPEN-10). `// TRACE:` markers and `@Tag("AC-S2-F12-…")` are planned per test method |
+| IX Traceability | Registry application waits for two things: the checker change that accepts S2 IDs (OPEN-10, delivered on branch `chore/trace-s2-ids`, not merged), and the source lock (PO, 07 K-1). `// TRACE:` markers and `@Tag("AC-S2-F12-…")` are planned per test method |
 | X Frontend | Not in scope; HTTP handoff only |
 | G1 Sources | PASS on `main`; record [DEC12] awaits a human lock |
 | G2 Design gate | PASS: OPEN for S1, S3 and the design direction of S4 to S10 (`08-approval-record-s2-f12.md`; `backend/docs/reviews/sprint2/04-design-gate.md`) |
@@ -113,12 +113,13 @@ modules/student/infrastructure/persistence/adapter/StudentProfileReadRepositoryA
 modules/student/domain/repository/write/StudentProfileWriteRepository.java  # + lockAllShared(Collection<UUID>)
 modules/student/infrastructure/persistence/adapter/StudentProfileWriteRepositoryAdapter.java
 modules/identity/contract/AccountStatusQuery.java               # account status, lockForShare and lockAllForShare
-modules/identity/application/account/ReadAccountStatusHandler.java
+modules/identity/application/account/ReadAccountStatusHandler.java   # find/findAll reuse AccountReadRepository.findById/findAllById
+modules/identity/domain/AccountState.java                       # record (id, classification, active); domain never imports contract
 modules/identity/domain/repository/write/AccountWriteRepository.java      # + lockStatusShared, lockStatusesShared
-modules/identity/application/port/read/AccountReadRepository.java          # + findStatuses(Collection<UUID>) and its Row
 modules/identity/infrastructure/persistence/adapter/AccountWriteRepositoryAdapter.java
-modules/identity/infrastructure/persistence/adapter/AccountReadRepositoryAdapter.java
 ```
+
+`AccountReadRepository` and its adapter do not change: the snapshot reads reuse `findById` and `findAllById`.
 
 S1 tests under `backend/src/test/java/vn/edu/hust/dmhust/`:
 
@@ -209,11 +210,11 @@ No code starts for a slice until its rows below are approved by a human and reco
 | `AccountStatusQuery` in `identity.contract` | Lead | S1, S7 | Approved (07 L-1) |
 | Lock order, constitution 2.3.0 | Repository owner | S1, all | Approved (07 O-1) |
 | Moving `Race` to shared test support | Lead | S1 | Approved (07 L-4) |
-| `tasks.md` and analyze report (G5) | — | S1 | Not started |
+| `tasks.md` and analyze report (G5) | — | S1 | Done for S1: [tasks.md](tasks.md), [analysis-report.md](analysis-report.md) (2026-12-06; its CRITICAL, HIGH and MEDIUM findings fixed) |
 | G2 on this plan; G6 per schema group | Architect | All slices (G2); S3 onwards (G6) | G2 OPEN; G6 not applicable to S1 and OPEN for `rate_limit_event` (08 AR-2 to AR-8; `04-design-gate.md`) |
 | C-04, C-03, C-02 shapes | C and D; D, C, B; B | S2, S7, S9 | Agreed (07 X-2 to X-4) |
 | SMTP for DMS | Lead, operations | S4, S5 | Reuse Supabase's SMTP provider (07 L-3); provider, sender and secret holder open |
-| Catalog change | A (delegated, 07 L-2) | S6 to S8 | Decided; not delivered |
+| Catalog change | A (delegated, 07 L-2) | S6 to S8 | Delivered on branch `chore/s2-lead-deliveries`, not merged. Moving `STUDENT_PROFILE_REVIEW` waits for slice S8 |
 | Draft BR confirmation | BR owner | Blocked ACs | Confirmed (07 BR-1) |
 
 ## 11 Gaps found while planning

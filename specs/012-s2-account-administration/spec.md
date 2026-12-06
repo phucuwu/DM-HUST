@@ -1,6 +1,6 @@
 # S2-F12 — Account, profile and user administration, with shared rate limiting (backend)
 
-**Feature branch** `docs/s2-f12-spec` · **Created** 2026-12-06 · **Revised** 2026-12-06 (revision 4) · **Feature directory** `specs/012-s2-account-administration/`
+**Feature branch** `docs/s2-f12-spec` · **Created** 2026-12-06 · **Revised** 2026-12-06 (revision 5) · **Feature directory** `specs/012-s2-account-administration/`
 
 **Input**: WBS 2.03, "Implement student accounts, profiles and admin user management", as refined by the Account, Profile and User Administration BSP v0.2; and S2-PLAT-RL, the shared platform rate-limiting task the BA added to Sprint 2. This assignment covers the backend only.
 
@@ -578,7 +578,7 @@ Given an eligibility read that takes locks inside the caller's transaction, when
 
 - **Basis:** TECHNICAL · **BR:** none · **Kind:** concurrency
 - **Approval:** [DEC12] `### PO-1 accepted acceptance criteria`
-- **Basis note:** Requested by 2.05 (finding DR-39, decided in D's round-4 record on branch `docs/s2-f05-spec`). The constitution's §V lock order must gain the `student` tier first (OPEN-13).
+- **Basis note:** Requested by 2.05 (finding DR-39, decided in D's round-4 record on branch `docs/s2-f05-spec`). The `student` tier it needs is in the constitution's §V lock order since amendment 2.3.0 (OPEN-13, resolved by [DEC13] O-1).
 - **Sources:** [ACC] `| ACC-Q01 |` · [S2] `| 2.03 accounts/profiles |`
 
 #### AC-S2-F12-009-04 · Share minimal student labels with authorized consumers · `ready`
@@ -912,7 +912,7 @@ UI-only expectations. Their source requirements stay as written; nothing here is
 | G2 Design gate | OPEN ([DEC14] AR-2, AR-7, AR-8; `backend/docs/reviews/sprint2/04-design-gate.md`) |
 | G3 Registry validates | NOT TESTED: no registry delta applied; S2 IDs wait for OPEN-10 |
 | G4 Spec accepted | PASS for 50 ACs `ready`; 009-01 and 012-01 accepted but `blocked` by the undelivered catalog change (OPEN-01) |
-| G5 Plan, checklist, tasks, analyze | IN PROGRESS: [plan.md](plan.md), research, data model, contracts, quickstart and [tasks.md](tasks.md) for slice S1 drafted 2026-12-06, not reviewed; no analyze report |
+| G5 Plan, checklist, tasks, analyze | MET for slice S1: [plan.md](plan.md), research, data model, contracts, quickstart, [checklists/requirements.md](checklists/requirements.md), [tasks.md](tasks.md) and [analysis-report.md](analysis-report.md) (2026-12-06). The analysis's CRITICAL, HIGH and MEDIUM findings are fixed in revision 5 and contract r1.1. Other slices: their tasks and analysis come with their own `tasks.md` revision |
 | G6 Schema re-check | NOT APPLICABLE to S1 (verified in the code PR); OPEN for `rate_limit_event` (S3); pending per group for S4 to S10 ([DEC14] AR-3, AR-6) |
 | G7 to G9 | NOT TESTED: no code |
 

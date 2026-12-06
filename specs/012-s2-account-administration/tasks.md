@@ -1,6 +1,6 @@
 # Tasks: S2-F12, slice S1 (student eligibility contract C-01)
 
-**Input:** [plan.md](plan.md), [spec.md](spec.md) revision 2, [research.md](research.md) R-01 to R-06, [data-model.md](data-model.md) section 0, [contracts/student-eligibility.md](contracts/student-eligibility.md), [quickstart.md](quickstart.md) "Slice S1".
+**Input:** [plan.md](plan.md), [spec.md](spec.md) revision 5, [research.md](research.md) R-01 to R-06, [data-model.md](data-model.md) section 0, [contracts/student-eligibility.md](contracts/student-eligibility.md) r1.1, [quickstart.md](quickstart.md) "Slice S1".
 
 **Scope:** slice S1 only. It covers AC-S2-F12-009-02 and AC-S2-F12-009-03 under US-S2-F12-009 (label `[US9]`). Both are `ready` (`06-approval-record-s2-f12.md` PO-1). The other slices (S2 to S10) get their own `tasks.md` revision when their entry criteria are met ([plan.md](plan.md) section 8).
 
@@ -29,7 +29,12 @@ Paths are repository-relative. Production code lives under `backend/src/main/jav
   If any is missing, stop here and report it; do not start T004. Record the outcome in the revision table of `specs/012-s2-account-administration/contracts/student-eligibility.md` section 9.
 
   **Done 2026-12-06:** all three are recorded in `backend/docs/reviews/sprint2/07-approval-record-s2-f12.md` (X-1, L-1, O-1) and in the contract's revision table. The architect left G2 PENDING REVIEW/BLOCKED (07 AR-1 (1)), and G6 does not apply to S1 if its diff adds no schema (07 AR-1 (2)). Code starts only once the architect's G2 verdict allows it. **Update:** G2 OPEN and G6 not applicable for S1 (`backend/docs/reviews/sprint2/08-approval-record-s2-f12.md`, AR-2 and AR-3). The PR must show no `db/changelog/**` file, and `ddl-auto: validate` must pass.
-- [ ] T002 Create branch `feat/s2-f12-eligibility`, from `main` once `docs/s2-f12-spec` is merged, otherwise from `docs/s2-f12-spec`. Check with `git branch --show-current` before every commit.
+- [ ] T002 Create branch `feat/s2-f12-eligibility`, from `main` once `docs/s2-f12-spec` is merged, otherwise from `docs/s2-f12-spec`. Check with `git branch --show-current` before every commit. Merge order before the S1 PR opens:
+  1. `chore/trace-s2-ids`: the checker accepts Sprint 2 IDs (OPEN-10). Without it, T020 cannot update the registry in the same PR as the code (AGENTS.md rule 6);
+  2. `docs/s2-f12-spec`: spec, plan, tasks and the gate register;
+  3. `chore/s2-lead-deliveries`: the `lock_timeout` policy that T009, T012 and T013 must respect.
+
+  If `chore/s2-lead-deliveries` is not merged yet, the tests still follow the 5-second rule of Phase 3, so they pass either way.
 - [ ] T003 [P] Make the latched two-thread helper available to the student tests. Prefer moving `test/…/modules/housing/support/Race.java` to `test/…/support/Race.java` (shared support; the lead agreed, 07 L-4), and update its housing imports. Keep its API `Race.run(Runnable a, Runnable b)`.
 
 ---
@@ -85,6 +90,13 @@ Paths are repository-relative. Production code lives under `backend/src/main/jav
 
 ### Tests for User Story 9 (write first; they must fail before T015 to T017)
 
+**Lock waits and `lock_timeout` (T009, T012, T013).** Once branch `chore/s2-lead-deliveries` is merged, every connection has `lock_timeout=5000` (`DMS_DB_PG_OPTIONS` in `application.yml`), and the integration tests use it too. A test that holds a lock while another transaction waits must release it well within 5 s:
+
+- detect the waiter by polling `pg_stat_activity` for `wait_event_type = 'Lock'`, for at most 2 s, instead of a fixed sleep;
+- then release the holder at once.
+
+A waiter that times out fails with SQL state `55P03`, or with `409 CONCURRENT_RETRY` over HTTP. The test treats that as a failure, never as a serial order. Do not raise `lock_timeout` to make a test pass.
+
 - [ ] T010 [P] [US9] Write the unit test `test/…/modules/student/application/eligibility/ReadStudentEligibilityHandlerTest.java` for the facts mapping, using test doubles of `AccountStatusQuery` and the student repositories. Each method is tagged `@Tag("AC-S2-F12-009-02")`. Cases:
   - unknown account → `Facts(NOT_A_STUDENT, false, false, empty)`;
   - Staff account → the same;
@@ -101,13 +113,13 @@ Paths are repository-relative. Production code lives under `backend/src/main/jav
 - [ ] T012 [P] [US9] Write `test/…/modules/student/application/eligibility/StudentEligibilityLockIT.java`, extending `PostgresIT`. Each method is tagged `@Tag("AC-S2-F12-009-03")`. It covers quickstart S1 scenarios 7 to 10, 13 and 14:
   - (7) `readLocked` without a transaction throws `IllegalTransactionStateException`;
   - (8) T1 runs `readLocked(X)` inside a `TransactionTemplate` and holds it until a latch opens, while `AccountLifecycle.deactivate(admin, X)` runs concurrently. The deactivation completes only after T1 commits, and X's sessions are then revoked;
-  - (9) the deactivation holds first (use `AccountWriteRepository.lockActive` inside a held transaction, or a held `deactivate` through a test hook), then `readLocked(X)` waits and returns `accountActive == false`;
+  - (9) the deactivation holds first. `AccountLifecycle.deactivate` runs in its own transaction and cannot be held, so T2 runs the same row-lock steps as `ManageAccountHandler.deactivateOnce` in a `TransactionTemplate`: `AccountWriteRepository.lockAdministratorRole()`, `lockActive(X)`, then `deactivate(admin, X, now)`. T2 holds until a latch opens. `readLocked(X)` waits, and after T2 commits it returns `accountActive == false`. No production test hook;
   - (10) both start at once through `Race.run`, 20 repetitions. Each run ends with one serial order; assert that no `org.springframework.dao.CannotAcquireLockException` or SQL state `40P01` occurs;
-  - (13) `readAllLocked` locks by tier (contract section 3.2). Create two Student accounts with approved profiles. Name them P and Q, with P first in PostgreSQL order (`SELECT id FROM user_account WHERE id IN (:p, :q) ORDER BY id`).
-    1. T2 takes P's `student` row with `StudentProfileWriteRepository.lock(P)` (`FOR UPDATE`) and holds its transaction.
-    2. T1 calls `readAllLocked({Q, P})` in a `TransactionTemplate` on another thread. It blocks on P's `student` row.
+  - (13) `readAllLocked` locks by tier (contract section 3.2). Create two Student accounts P and Q with approved profiles.
+    1. T2 takes both `student` rows with `StudentProfileWriteRepository.lock(P)` and `lock(Q)` (`FOR UPDATE`) and holds its transaction.
+    2. T1 calls `readAllLocked({Q, P})` in a `TransactionTemplate` on another thread. It blocks on a `student` row.
     3. Poll `pg_stat_activity` until a backend has `wait_event_type = 'Lock'`, for at most 2 s.
-    4. From a third transaction, `SELECT 1 FROM user_account WHERE id = :q FOR UPDATE NOWAIT` must fail with SQL state `55P03`. This proves T1 already holds Q's account row, so every account row came before any student row. A per-id loop would hold only P's account row here, and the assertion would fail.
+    4. For each of P and Q, a separate transaction runs `SELECT 1 FROM user_account WHERE id = :id FOR UPDATE NOWAIT`, and each must fail with SQL state `55P03`. This proves T1 holds both account rows while it waits on the student tier. A per-id loop, in any order, holds only one account row at that point, so one of the two would succeed.
     5. Release T2. T1 then returns two entries, both eligible;
   - (14) `readAllLocked` outside a transaction throws `IllegalTransactionStateException`. Inside one, five ids with one unknown and one duplicate give exactly four entries, and 1001 distinct ids throw `IllegalArgumentException`.
 - [ ] T013 [P] [US9] Write `test/…/modules/student/application/eligibility/StudentEligibilityEnrollmentRaceIT.java`, extending `PostgresIT` and tagged `@Tag("AC-S2-F12-009-03")`. It covers quickstart S1 scenario 11. An administrator correction changes enrollment from STUDYING to ON_LEAVE through `PATCH /api/students/{accountId}` (`StudentFixtures.call`, administrator session), racing `readLocked(X)` held in T1:
@@ -173,13 +185,20 @@ Paths are repository-relative. Production code lives under `backend/src/main/jav
   - no domain-to-contract dependency;
   - every `*Handler` is named `Manage*` or `Read*`;
   - no cycle.
-- [ ] T019 Run `./mvnw spotless:apply` and then `./mvnw verify` from `backend/` (needs Docker). Fix every failure, including any new SpotBugs findings, without exclusions.
-- [ ] T020 Traceability. If the checker change (OPEN-10, delegated to A by 07 L-2) has been delivered, then in the same PR:
+- [ ] T019 Run `./mvnw spotless:apply` and then `./mvnw verify` from `backend/` (needs Docker). Fix every failure, including any new SpotBugs findings, without exclusions. Then check the architect's condition for G6 NOT APPLICABLE (`backend/docs/reviews/sprint2/08-approval-record-s2-f12.md` AR-3; `04-design-gate.md`). From the repository root, both commands must print nothing:
+
+  ```
+  git diff --name-only origin/main...HEAD -- backend/src/main/resources/db/changelog
+  git diff --name-only origin/main...HEAD -- 'backend/src/main/java/**/infrastructure/persistence/entity/**'
+  ```
+
+  `verify` runs with `ddl-auto: validate`, so its success is the second half of the condition. Paste both empty outputs and the `verify` result into the PR description. If either command prints a file, stop: S1 then needs a G6 verdict.
+- [ ] T020 Traceability. The checker change (OPEN-10, delegated to A by 07 L-2) is delivered on branch `chore/trace-s2-ids`. If it is merged (T002 step 1), and the authorized person has reviewed and locked the source records in `docs/traceability/source-lock.json` (PO, `07-approval-record-s2-f12.md` K-1), then in the same PR:
   1. apply the S2-F12 entries of `specs/012-s2-account-administration/registry-delta.json` for US-S2-F12-009, AC-S2-F12-009-02 and AC-S2-F12-009-03 to `docs/traceability/registry.json`;
   2. add `code_links` (`StudentEligibility`, `ReadStudentEligibilityHandler`, `AccountStatusQuery`, `ReadAccountStatusHandler`) and `test_links` (T009 to T013);
   3. run `python3 tools/traceability/traceability/trace.py validate --source-prefix backend/docs/ --strict` and `matrix --source-prefix backend/docs/ --out docs/traceability --check` from the repository root.
 
-  If OPEN-10 is not delivered, do not edit `trace.py`. Leave the registry unchanged, and state in the PR that traceability for these ACs is NOT TESTED until it is. An agent never runs `trace.py lock`.
+  If either condition is not met, do not edit `trace.py`. Leave the registry unchanged, and state in the PR that traceability for these ACs is NOT TESTED until it is. An agent never runs `trace.py lock`.
 - [ ] T021 Update `specs/012-s2-account-administration/contracts/student-eligibility.md` section 9: add a row "r1 implemented" with the commit. Mark AC-S2-F12-009-02 and 009-03 `implemented` in `specs/012-s2-account-administration/spec.md` only after a real CI run records T009 to T013 as passed (constitution §IX); until then they stay `ready`.
 - [ ] T022 In the PR description, tell B and D that C-01 r1 is merged:
   - the bean is `ReadStudentEligibilityHandler`;
