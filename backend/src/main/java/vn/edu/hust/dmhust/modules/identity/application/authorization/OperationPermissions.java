@@ -58,6 +58,16 @@ public final class OperationPermissions {
             ROOM_ALLOCATE,
             CHECK_IN_RECORD,
             CHECK_OUT_RECORD,
+            ACCOMMODATION_INTAKE_MANAGE,
+            ACCOMMODATION_APPEAL_REVIEW,
+            ROOM_TRANSFER,
+            ASSIGNMENT_CANCELLATION_DECIDE,
+            ASSIGNMENT_CANCEL,
+            RESIDENCY_CORRECT,
+            NO_SHOW_LIST_READ,
+            CLEARANCE_READ,
+            ASSIGNMENT_READ,
+            STAFF_BUILDING_ASSIGN,
             BUILDING_ROOM_DIRECTORY_READ,
             ROOM_TYPE_DETAILS_READ,
             CURRENT_RENT_READ,
@@ -74,7 +84,22 @@ public final class OperationPermissions {
             CURRENT_RENT_READ,
             RENT_HISTORY_READ,
             STUDENT_SEARCH,
-            STUDENT_PROFILE_READ));
+            STUDENT_PROFILE_READ,
+            FINANCE_METER_READ,
+            FINANCE_METER_MANAGE,
+            FINANCE_READING_READ,
+            FINANCE_READING_MANAGE,
+            FINANCE_READING_ACCEPT,
+            FINANCE_TARIFF_READ,
+            FINANCE_TARIFF_MANAGE,
+            FINANCE_BILLING_READ,
+            FINANCE_BILLING_PREPARE,
+            FINANCE_BILLING_ISSUE,
+            FINANCE_CHARGE_ADJUST,
+            FINANCE_INVOICE_READ,
+            FINANCE_EVIDENCE_READ,
+            FINANCE_EVIDENCE_MANAGE,
+            FINANCE_AUDIT_READ));
     GRANTS.put(
         RoleCode.MAINTENANCE_STAFF,
         EnumSet.of(BUILDING_ROOM_DIRECTORY_READ, STUDENT_SEARCH, STUDENT_PROFILE_READ));
@@ -89,7 +114,10 @@ public final class OperationPermissions {
             ACCOUNT_DEACTIVATE,
             ACCOUNT_REACTIVATE,
             CORRECTION_REQUEST_LIST,
-            CORRECTION_REQUEST_DECIDE));
+            CORRECTION_REQUEST_DECIDE,
+            STAFF_ACCOUNT_CREATE,
+            STAFF_ROLE_CHANGE,
+            STAFF_DIRECTORY_READ));
     GRANTS.put(RoleCode.STUDENT, EnumSet.noneOf(Operation.class));
   }
 
