@@ -24,7 +24,7 @@ The same as Sprint 1:
 
 | Feature | Owner | Verdict | Proposed entry (not a verdict) | Reviewer, role, date |
 | --- | --- | --- | --- | --- |
-| **S2-F12** Account, profile and user administration, with S2-PLAT-RL (`specs/012-s2-account-administration/`) | A | NOT RECORDED | Plan on branch `docs/s2-f12-spec`. Slice S1 (C-01) changes no schema, so G6 does not apply to it; the architect's draft answer in `ask-s2-f12-r2.md` (AR-1) agrees, but it is not a verdict | — |
+| **S2-F12** Account, profile and user administration, with S2-PLAT-RL (`specs/012-s2-account-administration/`) | A | **BLOCKED**: G2 "PENDING REVIEW/BLOCKED" until the architect has read the current plan, research, data model and contracts and every P0/P1 is closed | Plan on branch `docs/s2-f12-spec` | Architect (role letter), 2026-12-06, relayed and confirmed by the user: `07-approval-record-s2-f12.md` AR-1 (1), on branch `docs/s2-f12-spec` |
 | **S2-F13** Accommodation applications (`specs/013-s2-applications/`) | B | NOT RECORDED | `specs/013-s2-applications/design-review.md` on `main` | — |
 | **S2-F14** Room allocation and residency (`specs/014-s2-allocation-residency/`) | D | NOT RECORDED | `specs/014-s2-allocation-residency/design-gate.md` on branch `docs/s2-f05-spec`. Its round-4 record relays an architect answer (AR-1), and the lead copies the row here with that reviewer's verdict | — |
 | **S2-F15** Metering and billing (`specs/015-s2-metering-billing/`) | C | NOT RECORDED | Analysis on branch `feat/s2-metering-billing` | — |
@@ -39,10 +39,13 @@ There are no entries yet. Each feature's open P0 and P1 findings are copied here
 
 | Feature | Schema group | Verdict | Reviewer, role, date |
 | --- | --- | --- | --- |
-| — | — | — | — |
+| S2-F12 | Slice S1 (C-01): no schema | **NOT APPLICABLE**, provided the diff adds only Java contracts, adapters and tests, with no changeset, extension, schema, index, constraint or mapping change. G2 and the concurrency and ArchUnit tests still apply | Architect (role letter), 2026-12-06: `07-approval-record-s2-f12.md` AR-1 (2) |
+| S2-F12 | Slice S3: `rate_limit_event` | **BLOCKED** ("PENDING REVIEW/BLOCKED") until the table, keys, indexes, retention, lock order and migration are reviewed | Architect (role letter), 2026-12-06: `07-approval-record-s2-f12.md` AR-1 (3) |
+| Platform | `platform/003-btree-gist-extension.xml` (branch `chore/s2-lead-deliveries`) | NOT RECORDED | — |
 
 ## 5 Change log
 
 | Date | Change | By |
 | --- | --- | --- |
 | 2026-12-06 | File created with empty verdicts (L-6, delegated to A by the lead) | A (drafted by an AI agent) |
+| 2026-12-06 | S2-F12 row and its G6 rows copied from the architect's answers recorded in `07-approval-record-s2-f12.md` AR-1 | A (drafted by an AI agent) |
