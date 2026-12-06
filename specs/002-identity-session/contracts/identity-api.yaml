@@ -34,6 +34,101 @@ paths:
       responses:
         '204':
           description: XSRF-TOKEN cookie set
+  /api/staff-accounts:
+    get:
+      tags: [admin]
+      operationId: staffAccounts
+      summary: "Staff directory for System Administrators (S2-F12 N-3)"
+      x-status: S2-F12 slice S6 revision
+      x-ac: [AC-S2-F12-007-01, AC-S2-F12-007-02]
+      parameters:
+        - {name: fullName, in: query, schema: {type: string}, description: Partial; ignores case and Vietnamese accents}
+        - {name: email, in: query, schema: {type: string}, description: Partial; ignores case}
+        - {name: role, in: query, schema: {type: array, items: {type: string}}, explode: true}
+        - {name: status, in: query, schema: {type: array, items: {type: string, enum: [ACTIVE, INACTIVE]}}, explode: true}
+        - {name: page, in: query, schema: {type: integer, minimum: 0}}
+        - {name: size, in: query, schema: {type: integer, minimum: 1, maximum: 100}}
+      responses:
+        '200':
+          description: One page of Staff accounts, ordered by folded full name then id
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SuccessEnvelope'}
+        '400': {$ref: '#/components/responses/ValidationFailed'}
+        '403': {description: FORBIDDEN}
+    post:
+      tags: [admin]
+      operationId: createStaffAccount
+      summary: "Create an Active Staff account with a temporary password shown once (S2-F12 N-1)"
+      x-status: S2-F12 slice S6 revision
+      x-ac: [AC-S2-F12-001-01, AC-S2-F12-001-02, AC-S2-F12-001-03, AC-S2-F12-001-04]
+      parameters:
+        - $ref: '#/components/parameters/Xsrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [fullName, email, roles]
+              properties:
+                fullName: {type: string, maxLength: 200}
+                email: {type: string, maxLength: 254}
+                roles: {type: array, minItems: 1, items: {type: string}}
+      responses:
+        '201':
+          description: Created; temporaryPassword and expiresAt are shown once (no-store); the password is also emailed
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - properties:
+                      data:
+                        type: object
+                        properties:
+                          accountId: {type: string, format: uuid}
+                          fullName: {type: string}
+                          email: {type: string}
+                          roles: {type: array, items: {type: string}}
+                          status: {type: string, enum: [ACTIVE, INACTIVE]}
+                          temporaryPassword: {type: string}
+                          expiresAt: {type: string, format: date-time}
+        '400': {$ref: '#/components/responses/ValidationFailed'}
+        '403': {description: FORBIDDEN}
+        '409': {description: EMAIL_ALREADY_USED}
+  /api/staff-accounts/{accountId}/roles:
+    put:
+      tags: [admin]
+      operationId: changeStaffRoles
+      summary: "Apply an intended staff role set with a reason (S2-F12 N-2)"
+      x-status: S2-F12 slice S6 revision
+      x-ac: [AC-S2-F12-002-01, AC-S2-F12-002-02, AC-S2-F12-002-03, AC-S2-F12-002-04, AC-S2-F12-002-05]
+      parameters:
+        - $ref: '#/components/parameters/AccountId'
+        - $ref: '#/components/parameters/Xsrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [roles, reason]
+              properties:
+                roles: {type: array, minItems: 1, items: {type: string}}
+                reason: {type: string, maxLength: 500}
+      responses:
+        '200':
+          description: The account's roles; changed=false for an unchanged set; an actual change ends every session of the account
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SuccessEnvelope'}
+        '400': {$ref: '#/components/responses/ValidationFailed'}
+        '403': {description: FORBIDDEN}
+        '404': {description: NOT_FOUND}
+        '409': {description: LAST_ADMINISTRATOR}
   /api/auth/temporary-password/replacement-requests:
     post:
       tags: [auth]
