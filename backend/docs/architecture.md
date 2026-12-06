@@ -63,6 +63,15 @@ Use cases own transactions. Capacity-critical operations must acquire the agreed
 
 Room number uniqueness is per building under BR-RM-03. Room-level capacity and rent overrides are forbidden under BR-RM-39. Room-type capacity versions and effective-dated prices are distinct. Preserve generated payment obligations when scheduling changes. See the source specification for the complete rules.
 
+### Lock contention, timeouts and retries
+
+One policy for every module (Sprint 2 decision L-12, `backend/docs/reviews/sprint2/02-approval-record-s2-f14.md` on branch `docs/s2-f05-spec`; values from Q28 of 2.06, `specs/015-s2-metering-billing/engineering-resolutions.md` on branch `feat/s2-metering-billing`):
+
+- Every connection runs with `lock_timeout=5000` and `statement_timeout=30000` (`DMS_DB_PG_OPTIONS`). A module that needs a shorter limit for one command sets it with `SET LOCAL` inside that transaction; it never raises the limits.
+- Lock timeout (SQLSTATE `55P03`), deadlock (`40P01`) and serialization failure (`40001`) surface as Spring's `PessimisticLockingFailureException` family. An idempotent command that starts its own transaction may run through `platform.persistence.ContentionRetry`: at most two retries after a complete rollback, 100 ms and then 300 ms later. Each retry re-reads and re-authorizes. Never retry inside a caller-owned transaction, a non-idempotent command, or any other error.
+- When the retries are exhausted, or the command does not retry, the web layer answers `409` with the single code `CONCURRENT_RETRY` (`GlobalExceptionHandler`). Nothing was written. The response never claims success.
+- Concurrency tests that hold a lock on purpose keep the hold shorter than the lock timeout, or set a longer `SET LOCAL lock_timeout` in the waiting transaction.
+
 ## HTTP and security
 
 Use `/api` without a version prefix. Published Java contracts live in `contract`; `api` contains HTTP controllers. The BA API specification owns response and pagination policy. The envelope fields, `error.details` and the pagination names were agreed with the frontend (SD-06; `reviews/sprint1/05-approval-record.md` item 8); freeze each endpoint's DTOs with the frontend before shipping it.

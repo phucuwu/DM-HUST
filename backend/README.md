@@ -95,7 +95,7 @@ HikariCP and PostgreSQL JDBC timeouts use explicit bounds in `application.yml`:
 - `DMS_DB_CONNECTION_TIMEOUT_MS` (default `5000`) and `DMS_DB_VALIDATION_TIMEOUT_MS` (default `3000`)
 - `DMS_DB_IDLE_TIMEOUT_MS` (default `600000`) and `DMS_DB_MAX_LIFETIME_MS` (default `1800000`)
 - `DMS_DB_LEAK_DETECTION_THRESHOLD_MS` (default `60000`)
-- `DMS_DB_CONNECT_TIMEOUT_S` (default `5`), `DMS_DB_SOCKET_TIMEOUT_S` (default `30`), and `DMS_DB_PG_OPTIONS` (default `-c statement_timeout=30000`)
+- `DMS_DB_CONNECT_TIMEOUT_S` (default `5`), `DMS_DB_SOCKET_TIMEOUT_S` (default `30`), and `DMS_DB_PG_OPTIONS` (default `-c statement_timeout=30000 -c lock_timeout=5000`; keep both settings when overriding it, see `docs/architecture.md` "Lock contention, timeouts and retries")
 
 ### Container runtime
 
