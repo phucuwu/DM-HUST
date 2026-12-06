@@ -34,6 +34,171 @@ paths:
       responses:
         '204':
           description: XSRF-TOKEN cookie set
+  /api/auth/temporary-password/replacement-requests:
+    post:
+      tags: [auth]
+      operationId: requestTemporaryPasswordReplacement
+      summary: "Ask for a new temporary password; DMS first emails an inbox-confirmation link"
+      x-status: S2-F12 slice S4/S5 revision ([DEC12] F-1; contracts/http-api.md)
+      x-ac: [AC-S2-F12-004-01, AC-S2-F12-004-03, AC-S2-F12-004-04, AC-S2-F12-004-06]
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/Xsrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [email]
+              properties:
+                email: {type: string, maxLength: 254}
+      responses:
+        '202':
+          description: The same acknowledgement for every account (P-02)
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - properties:
+                      data:
+                        type: object
+                        properties:
+                          message: {type: string}
+        '403': {$ref: '#/components/responses/CsrfInvalid'}
+        '429':
+          description: RATE_LIMITED for the source address (20 per 15 minutes), with Retry-After
+          headers:
+            Retry-After: {schema: {type: integer}}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ErrorEnvelope'}
+  /api/auth/temporary-password/confirmations:
+    post:
+      tags: [auth]
+      operationId: confirmTemporaryPasswordReplacement
+      summary: "Confirm the inbox; a new temporary password is emailed"
+      x-status: S2-F12 slice S4/S5 revision ([DEC12] F-1; contracts/http-api.md)
+      x-ac: [AC-S2-F12-004-02, AC-S2-F12-004-05, AC-S2-F12-004-06]
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/Xsrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [token]
+              properties:
+                token: {type: string, maxLength: 100}
+      responses:
+        '202':
+          description: Confirmed; a new temporary password valid one hour is emailed
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - properties:
+                      data:
+                        type: object
+                        properties:
+                          message: {type: string}
+        '409':
+          description: LINK_UNUSABLE (unknown, expired, used or ended link, Inactive account, ended flow); nothing changes
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ErrorEnvelope'}
+        '403': {$ref: '#/components/responses/CsrfInvalid'}
+        '429':
+          description: RATE_LIMITED for the source address (20 per 15 minutes), with Retry-After
+          headers:
+            Retry-After: {schema: {type: integer}}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ErrorEnvelope'}
+  /api/auth/password-reset-requests:
+    post:
+      tags: [auth]
+      operationId: requestPasswordReset
+      summary: "Forgot password: DMS emails a single-use reset link valid one hour"
+      x-status: S2-F12 slice S4/S5 revision ([DEC12] F-1; contracts/http-api.md)
+      x-ac: [AC-S2-F12-005-01, AC-S2-F12-005-02]
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/Xsrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [email]
+              properties:
+                email: {type: string, maxLength: 254}
+      responses:
+        '202':
+          description: The same acknowledgement for every account (P-02)
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - properties:
+                      data:
+                        type: object
+                        properties:
+                          message: {type: string}
+        '403': {$ref: '#/components/responses/CsrfInvalid'}
+        '429':
+          description: RATE_LIMITED for the source address (20 per 15 minutes), with Retry-After
+          headers:
+            Retry-After: {schema: {type: integer}}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ErrorEnvelope'}
+  /api/auth/password-resets:
+    post:
+      tags: [auth]
+      operationId: completePasswordReset
+      summary: "Choose a new password with the reset link; every session ends"
+      x-status: S2-F12 slice S4/S5 revision ([DEC12] F-1; contracts/http-api.md)
+      x-ac: [AC-S2-F12-005-03, AC-S2-F12-005-04, AC-S2-F12-005-05]
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/Xsrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [token, newPassword]
+              properties:
+                token: {type: string, maxLength: 100}
+                newPassword: {type: string, minLength: 8, maxLength: 64, writeOnly: true}
+      responses:
+        '204': {description: Password replaced; every session ended; not signed in}
+        '400': {$ref: '#/components/responses/ValidationFailed'}
+        '409':
+          description: LINK_UNUSABLE (unknown, expired, used or ended link, Inactive account, ended flow); nothing changes
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ErrorEnvelope'}
+        '403': {$ref: '#/components/responses/CsrfInvalid'}
+        '429':
+          description: RATE_LIMITED for the source address (20 per 15 minutes), with Retry-After
+          headers:
+            Retry-After: {schema: {type: integer}}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ErrorEnvelope'}
   /api/auth/register:
     post:
       tags: [auth]
@@ -401,7 +566,7 @@ components:
               enum: [AUTH_INVALID_CREDENTIALS, ACCOUNT_NOT_ELIGIBLE, AUTH_REQUIRED, PASSWORD_CHANGE_REQUIRED,
                      PROFILE_NOT_APPROVED, FORBIDDEN, CSRF_INVALID, VALIDATION_FAILED, EMAIL_ALREADY_USED,
                      STUDENT_ID_TAKEN, PROFILE_VERSION_CONFLICT, PROFILE_STATE_CONFLICT, LAST_ADMINISTRATOR,
-                     RATE_LIMITED]
+                     LINK_UNUSABLE, RATE_LIMITED]
             message: {type: string}
             details:
               type: array

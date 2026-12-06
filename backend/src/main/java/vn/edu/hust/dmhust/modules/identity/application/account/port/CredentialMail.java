@@ -17,6 +17,12 @@ public interface CredentialMail {
    */
   void sendTemporaryPassword(String email, String temporaryPassword, Instant expiresAt);
 
+  /** Emails a single-use password-reset link (AC-S2-F12-005-01). */
+  void sendPasswordResetLink(String email, String link, Instant expiresAt);
+
+  /** Emails the inbox-confirmation link of a temporary-password replacement (AC-S2-F12-004-01). */
+  void sendReplacementConfirmation(String email, String link, Instant expiresAt);
+
   /** A delivery failure; its message never contains the password or the address. */
   class CredentialMailException extends RuntimeException {
 
