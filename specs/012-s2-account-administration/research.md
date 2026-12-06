@@ -176,6 +176,15 @@ Code facts come from the tree at `5c13a3c`. Paths are relative to `backend/src/m
   - A table `profile_evidence_file` holds versions in PostgreSQL ([DEC12] L-3).
   - Columns: id, student account, slot, version, `content bytea`, content type (PDF, JPEG or PNG, checked by magic bytes), size ≤ 5 MB, SHA-256, `uploaded_at`, `superseded_at` and `removed_at`.
   - A read port `ProfileEvidence.asOf(accountId, Instant)` serves B (C-02).
+- **Built in S9 (implementation details).**
+  - A slot is a client name of 1 to 40 letters, digits, hyphens or underscores. 2.04 decides which slots it asks for.
+  - Adding to a slot that has a current version supersedes it at the new upload instant. Removing marks the current version `removed_at`. Nothing is deleted.
+  - `asOf(t)` returns, per slot, the version with `uploaded_at <= t` and neither ending at or before `t`. At the replacement instant itself, the new version is current.
+  - Changes of one student serialize on the `student` row (`FOR UPDATE`). Two unique indexes back this: one current version per slot, and one row per slot and version.
+  - The type comes from the leading bytes (`%PDF-`, `FF D8 FF`, PNG signature), never from the name or the declared type.
+  - The handler refuses more than 5 MB with 400 `TOO_LARGE`. The multipart limit is 6 MB per file and 7 MB per request, so a larger upload gets 413 before it is buffered.
+  - The routes are not on the pre-approval allowlist: a student whose profile is not APPROVED gets 403 `PROFILE_NOT_APPROVED`, as for applications.
+  - Audit: `PROFILE_EVIDENCE_ADDED` and `PROFILE_EVIDENCE_REMOVED`, with slot, version, type, size and SHA-256, never the bytes. They are not in the student's own history list.
 - **Rationale.** The answer chose PostgreSQL. Its transaction and backups cover evidence together with decisions.
 
 ## R-15 Google linking and sign-in (S10)
