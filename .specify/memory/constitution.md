@@ -12,6 +12,10 @@ Sync Impact Report
 - Changed: title and scope paragraph now include `frontend/`; Workflow: contributors open pull
   requests, the owner reviews, approves and merges
 - Status: approved by the PO 2026-11-24 (`backend/docs/reviews/sprint1/14-approval-record.md` FE-07)
+- Pending amendment, 2026-12-06: §II step 5 names the Sprint 2 gate file
+  `backend/docs/reviews/sprint2/04-design-gate.md` (lead decision L-6,
+  `backend/docs/reviews/sprint2/01-approval-record-s2-f05.md`). Drafted by an AI agent; needs the
+  repository owner's approval in its PR.
 -->
 
 # HUST Dormitory Management System (DMS) Constitution
@@ -72,7 +76,9 @@ Before planning a feature that a diagram affects, an agent MUST:
    and rent are derived, BR-RM-39);
 4. record each finding with counterexample, supporting source evidence, a false-positive check
    and a proposed correction;
-5. update `backend/docs/reviews/sprint1/04-design-gate.md` with the feature's gate verdict.
+5. update the sprint's gate register with the feature's gate verdict:
+   `backend/docs/reviews/sprint1/04-design-gate.md` for Sprint 1 features and
+   `backend/docs/reviews/sprint2/04-design-gate.md` for Sprint 2 features.
 
 `[ENG]` for steps 1–5.
 
