@@ -29,13 +29,13 @@ Paths are repository-relative. Production code lives under `backend/src/main/jav
   If any is missing, stop here and report it; do not start T004. Record the outcome in the revision table of `specs/012-s2-account-administration/contracts/student-eligibility.md` section 9.
 
   **Done 2026-12-06:** all three are recorded in `backend/docs/reviews/sprint2/07-approval-record-s2-f12.md` (X-1, L-1, O-1) and in the contract's revision table. The architect left G2 PENDING REVIEW/BLOCKED (07 AR-1 (1)), and G6 does not apply to S1 if its diff adds no schema (07 AR-1 (2)). Code starts only once the architect's G2 verdict allows it. **Update:** G2 OPEN and G6 not applicable for S1 (`backend/docs/reviews/sprint2/08-approval-record-s2-f12.md`, AR-2 and AR-3). The PR must show no `db/changelog/**` file, and `ddl-auto: validate` must pass.
-- [ ] T002 Create branch `feat/s2-f12-eligibility`, from `main` once `docs/s2-f12-spec` is merged, otherwise from `docs/s2-f12-spec`. Check with `git branch --show-current` before every commit. Merge order before the S1 PR opens:
+- [x] T002 Create branch `feat/s2-f12-eligibility`, from `main` once `docs/s2-f12-spec` is merged, otherwise from `docs/s2-f12-spec`. Check with `git branch --show-current` before every commit. Merge order before the S1 PR opens:
   1. `chore/trace-s2-ids`: the checker accepts Sprint 2 IDs (OPEN-10). Without it, T020 cannot update the registry in the same PR as the code (AGENTS.md rule 6);
   2. `docs/s2-f12-spec`: spec, plan, tasks and the gate register;
   3. `chore/s2-lead-deliveries`: the `lock_timeout` policy that T009, T012 and T013 must respect.
 
   If `chore/s2-lead-deliveries` is not merged yet, the tests still follow the 5-second rule of Phase 3, so they pass either way.
-- [ ] T003 [P] Make the latched two-thread helper available to the student tests. Prefer moving `test/…/modules/housing/support/Race.java` to `test/…/support/Race.java` (shared support; the lead agreed, 07 L-4), and update its housing imports. Keep its API `Race.run(Runnable a, Runnable b)`.
+- [x] T003 [P] Make the latched two-thread helper available to the student tests. Prefer moving `test/…/modules/housing/support/Race.java` to `test/…/support/Race.java` (shared support; the lead agreed, 07 L-4), and update its housing imports. Keep its API `Race.run(Runnable a, Runnable b)`.
 
 ---
 
@@ -45,7 +45,7 @@ Paths are repository-relative. Production code lives under `backend/src/main/jav
 
 **⚠️ No US9 implementation task may start before this phase is complete.**
 
-- [ ] T004 [P] Create `main/…/modules/identity/contract/AccountStatusQuery.java`, the interface of contract section 6:
+- [x] T004 [P] Create `main/…/modules/identity/contract/AccountStatusQuery.java`, the interface of contract section 6:
   - nested `record AccountStatus(UUID accountId, Classification classification, boolean active)`, using `identity.contract.Classification`;
   - `Optional<AccountStatus> find(UUID accountId)`;
   - `Map<UUID, AccountStatus> findAll(Collection<UUID> accountIds)`;
@@ -53,14 +53,14 @@ Paths are repository-relative. Production code lives under `backend/src/main/jav
   - `Map<UUID, AccountStatus> lockAllForShare(Collection<UUID> accountIds)` (contract r1.1).
 
   Javadoc: never exposes credentials or roles; `lockForShare` takes `user_account FOR SHARE` in the caller's transaction (MANDATORY); `lockAllForShare` takes it for every existing id "in one statement in ascending id order", unknown ids absent, "at most 1000 ids".
-- [ ] T005 [P] Create `main/…/modules/identity/application/port/read/AccountStatusRow.java`, a record `(UUID id, Classification classification, boolean active)` using `identity.domain.Classification`. Row records of a read port live beside it (`backend/docs/architecture.md`: "Put read-only contracts in `application/port/read` … alongside the `*Row` records they return").
-- [ ] T006 Add two methods to the read port `main/…/modules/identity/application/port/read/AccountReadRepository.java`. **Not the write repository:** `ResourceNamingRulesTest` forbids a `Read*Handler` to depend on a write repository (`backend/docs/architecture.md`: "Read handlers cannot depend on write repositories"), and a share lock changes no state.
+- [x] T005 [P] Create `main/…/modules/identity/application/port/read/AccountStatusRow.java`, a record `(UUID id, Classification classification, boolean active)` using `identity.domain.Classification`. Row records of a read port live beside it (`backend/docs/architecture.md`: "Put read-only contracts in `application/port/read` … alongside the `*Row` records they return").
+- [x] T006 Add two methods to the read port `main/…/modules/identity/application/port/read/AccountReadRepository.java`. **Not the write repository:** `ResourceNamingRulesTest` forbids a `Read*Handler` to depend on a write repository (`backend/docs/architecture.md`: "Read handlers cannot depend on write repositories"), and a share lock changes no state.
   - `Optional<AccountStatusRow> statusForShare(UUID accountId)`. Javadoc: "Reads the account's classification and status and holds a share lock on the row until the end of the caller's transaction."
   - `List<AccountStatusRow> statusesForShare(Collection<UUID> accountIds)`. Javadoc: "The same for several accounts, locked in one statement in ascending id order; unknown ids are absent."
-- [ ] T007 Implement both in `main/…/modules/identity/infrastructure/persistence/adapter/AccountReadRepositoryAdapter.java` with a `NamedParameterJdbcTemplate`, in the style of `AccountWriteRepositoryAdapter.lockForSignIn`. Map `classification` to `identity.domain.Classification`.
+- [x] T007 Implement both in `main/…/modules/identity/infrastructure/persistence/adapter/AccountReadRepositoryAdapter.java` with a `NamedParameterJdbcTemplate`, in the style of `AccountWriteRepositoryAdapter.lockForSignIn`. Map `classification` to `identity.domain.Classification`.
   - `statusForShare`: `SELECT id, classification, is_active FROM user_account WHERE id = :id FOR SHARE`; empty for no row.
   - `statusesForShare`: `SELECT id, classification, is_active FROM user_account WHERE id IN (:ids) ORDER BY id FOR SHARE`. PostgreSQL sorts before it locks, so the rows are locked in `uuid` order. Never sort the ids in Java and lock them one by one: `UUID.compareTo` orders differently. An empty input returns an empty list without a query.
-- [ ] T008 Create `main/…/modules/identity/application/account/ReadAccountStatusHandler.java`, annotated `@Service` and implementing `AccountStatusQuery`:
+- [x] T008 Create `main/…/modules/identity/application/account/ReadAccountStatusHandler.java`, annotated `@Service` and implementing `AccountStatusQuery`:
   - `find` and `findAll` are `@Transactional(readOnly = true)` and use the existing `AccountReadRepository.findById` and `findAllById`;
   - `lockForShare` is `@Transactional(propagation = Propagation.MANDATORY)` and calls `accounts.statusForShare`;
   - `lockAllForShare` is `@Transactional(propagation = Propagation.MANDATORY)`. It rejects a `null` collection or element (`NullPointerException`), throws `IllegalArgumentException` above 1000 distinct ids before any query, and calls `accounts.statusesForShare` with the distinct ids;
@@ -68,7 +68,7 @@ Paths are repository-relative. Production code lives under `backend/src/main/jav
   - `findAll` and `lockAllForShare` return only existing ids.
 
   Add `// TRACE: US-S2-F12-009 AC-S2-F12-009-03` on `lockForShare` and `lockAllForShare`.
-- [ ] T009 Write `test/…/modules/identity/application/AccountStatusQueryIT.java`, extending `support/PostgresIT` and using `support/IdentityFixtures`. Each method is tagged `@Tag("AC-S2-F12-009-03")`. It must prove:
+- [x] T009 Write `test/…/modules/identity/application/AccountStatusQueryIT.java`, extending `support/PostgresIT` and using `support/IdentityFixtures`. Each method is tagged `@Tag("AC-S2-F12-009-03")`. It must prove:
   - (a) `find` of an unknown id is empty; `find` of a student and of a staff account give the right classification and status;
   - (b) `lockForShare` outside a transaction throws `IllegalTransactionStateException`;
   - (c) inside a `TransactionTemplate`, `lockForShare(X)` held open makes a concurrent `AccountLifecycle.deactivate(admin, X)` wait until the first transaction commits. Use `Race.run` and a latch, and assert the deactivation's finish time is after the commit;
