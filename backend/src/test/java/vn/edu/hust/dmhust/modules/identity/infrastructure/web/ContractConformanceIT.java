@@ -40,6 +40,8 @@ class ContractConformanceIT extends PostgresIT {
   private static final Path OCCUPANCY_CONTRACT =
       OpenApiContractSupport.repoPath(
           "specs", "005-occupancy-read-access", "contracts", "occupancy-api.yaml");
+  // Housing routes, S2-F12 building access (N-10, N-11) included, are specified in their own
+  // markdown contracts (specs/004-housing, specs/012-s2-account-administration/contracts).
   private static final List<String> OTHER_FEATURE_PREFIXES =
       List.of(
           "/api/buildings",
@@ -49,7 +51,9 @@ class ContractConformanceIT extends PostgresIT {
           "/api/me/intakes",
           // S2-F14: specs/014-s2-allocation-residency/contracts/accommodation-api.yaml
           "/api/me/room-assignments",
-          "/api/me/cancellation-requests");
+          "/api/me/cancellation-requests",
+          // S2-F12 slice S7: specs/012-s2-account-administration/contracts/housing-api.yaml
+          "/api/staff-building-access");
 
   @Autowired MockMvc mvc;
   @Autowired ObjectMapper json;
