@@ -42,7 +42,7 @@ class StudentContractConformanceIT extends StudentApiIT {
       OpenApiContractSupport.repoPath(
           "specs", "005-occupancy-read-access", "contracts", "occupancy-api.yaml");
   private static final List<String> HOUSING_PREFIXES =
-      List.of("/api/buildings", "/api/room-types", "/api/rooms");
+      List.of("/api/buildings", "/api/room-types", "/api/rooms", "/api/staff-building-access");
   private static final Pattern RAISED =
       Pattern.compile("DomainException\\.(?:conflict|forbidden)\\(\\s*\"([A-Z_]+)\"");
 
