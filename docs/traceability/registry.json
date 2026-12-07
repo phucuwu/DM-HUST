@@ -540,7 +540,7 @@
     },
     {
       "id": "BR-AUTH-31",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 7.5 Business rules",
       "source_refs": [
         {
@@ -548,11 +548,11 @@
           "locator": "| BR-AUTH-31 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Source document status is Draft; BR wording is owned by the BA file. Confirmed by the BR owner on 2026-12-06 (backend/docs/reviews/sprint2/07-approval-record-s2-f12.md, BR-1)."
     },
     {
       "id": "BR-AUTH-32",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 7.5 Business rules",
       "source_refs": [
         {
@@ -560,11 +560,11 @@
           "locator": "| BR-AUTH-32 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Source document status is Draft; BR wording is owned by the BA file. Confirmed by the BR owner on 2026-12-06 (backend/docs/reviews/sprint2/07-approval-record-s2-f12.md, BR-1)."
     },
     {
       "id": "BR-AUTH-33",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 7.5 Business rules",
       "source_refs": [
         {
@@ -572,7 +572,7 @@
           "locator": "| BR-AUTH-33 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Source document status is Draft; BR wording is owned by the BA file. Confirmed by the BR owner on 2026-12-06 (backend/docs/reviews/sprint2/07-approval-record-s2-f12.md, BR-1)."
     },
     {
       "id": "BR-AUTH-34",
@@ -588,7 +588,7 @@
     },
     {
       "id": "BR-AUTH-35",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 7.5 Business rules",
       "source_refs": [
         {
@@ -596,7 +596,7 @@
           "locator": "| BR-AUTH-35 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Source document status is Draft; BR wording is owned by the BA file. Confirmed by the BR owner on 2026-12-06 (backend/docs/reviews/sprint2/07-approval-record-s2-f12.md, BR-1)."
     },
     {
       "id": "BR-AUTH-36",
@@ -680,7 +680,7 @@
     },
     {
       "id": "BR-AUTH-41",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 4.6 Business rules",
       "source_refs": [
         {
@@ -688,7 +688,7 @@
           "locator": "| BR-AUTH-41 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Source document status is Draft; BR wording is owned by the BA file. Confirmed by the BR owner on 2026-12-06 (backend/docs/reviews/sprint2/07-approval-record-s2-f12.md, BR-1)."
     },
     {
       "id": "BR-AUTH-42",
@@ -732,7 +732,7 @@
     },
     {
       "id": "BR-AUTH-45",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 4.6 Business rules",
       "source_refs": [
         {
@@ -740,7 +740,7 @@
           "locator": "| BR-AUTH-45 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Source document status is Draft; BR wording is owned by the BA file. Confirmed by the BR owner on 2026-12-06 (backend/docs/reviews/sprint2/07-approval-record-s2-f12.md, BR-1)."
     },
     {
       "id": "BR-AUTH-46",
@@ -772,7 +772,7 @@
     },
     {
       "id": "BR-AUTH-48",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 7.5 Business rules",
       "source_refs": [
         {
@@ -780,7 +780,7 @@
           "locator": "| BR-AUTH-48 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Source document status is Draft; BR wording is owned by the BA file. Confirmed by the BR owner on 2026-12-06 (backend/docs/reviews/sprint2/07-approval-record-s2-f12.md, BR-1)."
     },
     {
       "id": "BR-AUTH-49",
@@ -1024,7 +1024,7 @@
     },
     {
       "id": "BR-AUTH-65",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 7.5 Business rules",
       "source_refs": [
         {
@@ -1032,11 +1032,11 @@
           "locator": "| BR-AUTH-65 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Source document status is Draft; BR wording is owned by the BA file. Confirmed by the BR owner on 2026-12-06 (backend/docs/reviews/sprint2/07-approval-record-s2-f12.md, BR-1)."
     },
     {
       "id": "BR-AUTH-66",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 7.5 Business rules",
       "source_refs": [
         {
@@ -1044,7 +1044,7 @@
           "locator": "| BR-AUTH-66 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Source document status is Draft; BR wording is owned by the BA file. Confirmed by the BR owner on 2026-12-06 (backend/docs/reviews/sprint2/07-approval-record-s2-f12.md, BR-1)."
     },
     {
       "id": "BR-AUTH-67",
@@ -1128,7 +1128,7 @@
     },
     {
       "id": "BR-AUTH-72",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 10.1 Account retention",
       "source_refs": [
         {
@@ -1136,7 +1136,7 @@
           "locator": "| BR-AUTH-72 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Source document status is Draft; BR wording is owned by the BA file. Confirmed by the BR owner on 2026-12-06 (backend/docs/reviews/sprint2/07-approval-record-s2-f12.md, BR-1)."
     },
     {
       "id": "BR-AUTH-73",
@@ -1180,7 +1180,7 @@
     },
     {
       "id": "BR-AUTH-76",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 10.2 University SSO availability and account changes",
       "source_refs": [
         {
@@ -1188,7 +1188,7 @@
           "locator": "| BR-AUTH-76 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Source document status is Draft; BR wording is owned by the BA file. Confirmed by the BR owner on 2026-12-06 (backend/docs/reviews/sprint2/07-approval-record-s2-f12.md, BR-1)."
     },
     {
       "id": "BR-AUTH-77",
@@ -3180,7 +3180,7 @@
     },
     {
       "id": "BR-AUTH-195",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 10.4 Business rules",
       "source_refs": [
         {
@@ -3188,7 +3188,115 @@
           "locator": "| BR-AUTH-195 |"
         }
       ],
-      "notes": "Auth v0.4 owns this rule. No new human approval is asserted here."
+      "notes": "Auth v0.4 owns this rule. No new human approval is asserted here. Confirmed by the BR owner on 2026-12-06 (backend/docs/reviews/sprint2/07-approval-record-s2-f12.md, BR-1)."
+    },
+    {
+      "id": "BR-AUTH-177",
+      "status": "draft",
+      "source_section": "### 12.2 Business rules",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-177 |"
+        }
+      ],
+      "notes": "Auth v0.4 owns this rule. Registered for S2-F12 on 2026-12-06 (backend/docs/reviews/sprint2/06-approval-record-s2-f12.md, L-6). No individual human confirmation is asserted here."
+    },
+    {
+      "id": "BR-AUTH-178",
+      "status": "draft",
+      "source_section": "### 12.2 Business rules",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-178 |"
+        }
+      ],
+      "notes": "Auth v0.4 owns this rule. Registered for S2-F12 on 2026-12-06 (backend/docs/reviews/sprint2/06-approval-record-s2-f12.md, L-6). No individual human confirmation is asserted here."
+    },
+    {
+      "id": "BR-AUTH-179",
+      "status": "draft",
+      "source_section": "### 12.2 Business rules",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-179 |"
+        }
+      ],
+      "notes": "Auth v0.4 owns this rule. Registered for S2-F12 on 2026-12-06 (backend/docs/reviews/sprint2/06-approval-record-s2-f12.md, L-6). No individual human confirmation is asserted here."
+    },
+    {
+      "id": "BR-AUTH-180",
+      "status": "draft",
+      "source_section": "### 12.2 Business rules",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-180 |"
+        }
+      ],
+      "notes": "Auth v0.4 owns this rule. Registered for S2-F12 on 2026-12-06 (backend/docs/reviews/sprint2/06-approval-record-s2-f12.md, L-6). No individual human confirmation is asserted here."
+    },
+    {
+      "id": "BR-AUTH-187",
+      "status": "draft",
+      "source_section": "### 11.2 Business rules",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-187 |"
+        }
+      ],
+      "notes": "Auth v0.4 owns this rule. Registered for S2-F12 on 2026-12-06 (backend/docs/reviews/sprint2/06-approval-record-s2-f12.md, L-6). No individual human confirmation is asserted here."
+    },
+    {
+      "id": "BR-AUTH-192",
+      "status": "draft",
+      "source_section": "### 11.2 Business rules",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-192 |"
+        }
+      ],
+      "notes": "Auth v0.4 owns this rule. Registered for S2-F12 on 2026-12-06 (backend/docs/reviews/sprint2/06-approval-record-s2-f12.md, L-6). No individual human confirmation is asserted here."
+    },
+    {
+      "id": "BR-AUTH-193",
+      "status": "draft",
+      "source_section": "### 11.2 Business rules",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-193 |"
+        }
+      ],
+      "notes": "Auth v0.4 owns this rule. Registered for S2-F12 on 2026-12-06 (backend/docs/reviews/sprint2/06-approval-record-s2-f12.md, L-6). No individual human confirmation is asserted here."
+    },
+    {
+      "id": "BR-AUTH-202",
+      "status": "draft",
+      "source_section": "### 4.5 Business rules",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-202 |"
+        }
+      ],
+      "notes": "Auth v0.4 owns this rule. Registered for S2-F12 on 2026-12-06 (backend/docs/reviews/sprint2/06-approval-record-s2-f12.md, L-6). No individual human confirmation is asserted here."
+    },
+    {
+      "id": "BR-AUTH-204",
+      "status": "draft",
+      "source_section": "### 4.5 Business rules",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-204 |"
+        }
+      ],
+      "notes": "Auth v0.4 owns this rule. Registered for S2-F12 on 2026-12-06 (backend/docs/reviews/sprint2/06-approval-record-s2-f12.md, L-6). No individual human confirmation is asserted here."
     }
   ],
   "stories": [
