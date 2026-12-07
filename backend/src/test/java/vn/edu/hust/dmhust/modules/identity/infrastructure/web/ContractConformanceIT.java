@@ -41,7 +41,13 @@ class ContractConformanceIT extends PostgresIT {
       OpenApiContractSupport.repoPath(
           "specs", "005-occupancy-read-access", "contracts", "occupancy-api.yaml");
   private static final List<String> OTHER_FEATURE_PREFIXES =
-      List.of("/api/buildings", "/api/room-types", "/api/rooms");
+      List.of(
+          "/api/buildings",
+          "/api/room-types",
+          "/api/rooms",
+          // S2-F17 (specs/017-s2-notifications-reports/contracts/http-api.md)
+          "/api/me/notices",
+          "/api/audit-history");
 
   @Autowired MockMvc mvc;
   @Autowired ObjectMapper json;
