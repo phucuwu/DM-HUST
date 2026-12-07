@@ -168,7 +168,7 @@ Code facts come from the tree at `5c13a3c`. Paths are relative to `backend/src/m
 - **Rationale.** Housing already owns buildings, and D, C and occupancy already depend on `housing.contract`. With the participant interface, identity depends only on its own contract, so there is no cycle. The revocation happens in the role-change transaction, as the PO-accepted basis of 008-07 states ([DEC13] PO-1). The scope read stays one statement on housing tables, and the revision changes on role removal too, which the grant-time filter could not do without a write from identity.
 - **Alternatives.**
   - Identity writes housing tables directly. Rejected: identity cannot depend on housing.
-  - The draft grant-time filter (an assignment counts only if made after the current `account_role.assigned_at`). Replaced in S7: the scope revision would not change when the role is removed, every scope read would need an identity call, and the locked read would also need the role row. The lead and the architect review this revision in the S7 PR.
+  - The draft grant-time filter (an assignment counts only if made after the current `account_role.assigned_at`). Replaced in S7: the scope revision would not change when the role is removed, every scope read would need an identity call, and the locked read would also need the role row. The architect and the lead accepted this revision (10 AR-2, L-4).
 
 ## R-14 Profile evidence files (S9)
 
@@ -183,7 +183,7 @@ Code facts come from the tree at `5c13a3c`. Paths are relative to `backend/src/m
   - Changes of one student serialize on the `student` row (`FOR UPDATE`). Two unique indexes back this: one current version per slot, and one row per slot and version.
   - The type comes from the leading bytes (`%PDF-`, `FF D8 FF`, PNG signature), never from the name or the declared type.
   - The handler refuses more than 5 MB with 400 `TOO_LARGE`. The multipart limit is 6 MB per file and 7 MB per request, so a larger upload gets 413 before it is buffered.
-  - The routes are not on the pre-approval allowlist: a student whose profile is not APPROVED gets 403 `PROFILE_NOT_APPROVED`, as for applications.
+  - The routes are not on the pre-approval allowlist: a student whose profile is not APPROVED gets 403 `PROFILE_NOT_APPROVED`, as for applications. The PO kept this (10 PO-2), and the lead accepted removal as `POST …/{slot}/remove` (10 L-3).
   - Audit: `PROFILE_EVIDENCE_ADDED` and `PROFILE_EVIDENCE_REMOVED`, with slot, version, type, size and SHA-256, never the bytes. They are not in the student's own history list.
 - **Rationale.** The answer chose PostgreSQL. Its transaction and backups cover evidence together with decisions.
 
