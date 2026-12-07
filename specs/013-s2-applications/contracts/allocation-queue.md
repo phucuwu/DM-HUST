@@ -1,6 +1,6 @@
 # Contract: ranked queue, allocation claim and overlap probe (B ↔ D)
 
-**Revision:** r2 (proposal), 2026-12-06, updated the same day for DR-39 and A's C-01 r1 · **Owner of the queue and claim:** B, S2-F13 (WBS 2.04) · **Owner of the overlap probe implementation:** D, S2-F14 (WBS 2.05)
+**Revision:** r2 (proposal), 2026-12-06, updated the same day for DR-39 and A's C-01, and on 2026-12-07 for C-01 and C-14 status · **Owner of the queue and claim:** B, S2-F13 (WBS 2.04) · **Owner of the overlap probe implementation:** D, S2-F14 (WBS 2.05)
 **Status:** PROPOSED. The positions below are recorded, but the r2 text itself still needs D's and the lead's agreement. Nothing here is implemented.
 
 This answers OPEN-01 of `specs/014-s2-allocation-residency/spec.md` (D's C-01, C-02 and C-13) and OPEN-03 and OPEN-04 of `specs/013-s2-applications/spec.md`. It is an in-process Java contract between modules of the monolith, not an HTTP API. D maps its failures to HTTP responses.
@@ -13,12 +13,12 @@ This answers OPEN-01 of `specs/014-s2-allocation-residency/spec.md` (D's C-01, C
 | Claim time | `claim(applicationId, expectedRevision, now)` | `claim(applicationId, expectedRevision)`; the claim reads the injected `Clock` after locking the application | B-2 "A"; DR-23 of S2-F14 |
 | Per-student key | Open (CQ-2) | Platform advisory transaction lock on a namespace and the student UUID, after `room` in the global order | B-3 "A"; L-2 |
 | Inactive account | Not checked by the claim | Claim refuses `ACCOUNT_INACTIVE` | B-6 "Đồng ý"; BA-5 "A" |
-| Eligibility read | A's contract, shape open | `StudentEligibility`: `readLocked` first in B's commands and in D's allocation; `read` inside the claim; `readAll` for the queue | DR-39 "A"; A's C-01 r1 (proposed) |
+| Eligibility read | A's contract, shape open | `StudentEligibility`: `readLocked` first in B's commands and in D's allocation; `read` inside the claim; `readAll` for the queue | DR-39 "A"; C-01 agreed (07 X-1) |
 | Overlap states (CQ-5) | Open | Allocated and CheckedIn reservation intervals only | B-4 confirmed by B on 2026-12-06 |
 | `preferences` (CQ-4) | `List<String>` | One advisory free-text `String` | B-5 confirmed by B on 2026-12-06 |
-| Lock order (§5) | B's draft order | Global order L-2 with a `student` tier after `user_account` | L-2 "A"; DR-39 "A"; L-17 "Đồng ý"; constitution 2.3.0 draft |
+| Lock order (§5) | B's draft order | Global order L-2 with a `student` tier after `user_account` | L-2 "A"; DR-39 "A"; L-17 "Đồng ý"; constitution 2.3.0 (07 O-1) |
 
-Decision IDs B-1 to B-6, BA-5, L-2 and L-7 are recorded in `backend/docs/reviews/sprint2/01-approval-record-s2-f05.md`, and DR-39 and L-17 in `05-approval-record-s2-f14.md`, on branch `docs/s2-f05-spec` (not yet on `main`). The eligibility interface is A's `StudentEligibility` (C-01 r1, `specs/012-s2-account-administration/contracts/student-eligibility.md` on branch `docs/s2-f12-spec`), proposed and not agreed. B's own answers of 2026-12-06 are in [../approval-record.md](../approval-record.md).
+Decision IDs B-1 to B-6, BA-5, L-2 and L-7 are recorded in `backend/docs/reviews/sprint2/01-approval-record-s2-f05.md`, and DR-39 and L-17 in `05-approval-record-s2-f14.md`, on branch `docs/s2-f05-spec` (not yet on `main`). The eligibility interface is A's `StudentEligibility` (C-01 r1, `specs/012-s2-account-administration/contracts/student-eligibility.md` on `main`), agreed in `backend/docs/reviews/sprint2/07-approval-record-s2-f12.md` X-1 and implemented on `main` (#47). B's own answers of 2026-12-06 are in [../approval-record.md](../approval-record.md).
 
 ## 1 What each side owns
 
@@ -28,7 +28,7 @@ Decision IDs B-1 to B-6, BA-5, L-2 and L-7 are recorded in `backend/docs/reviews
 | Room matching, eligibility of a candidate for a specific room, skip records, assignments, capacity, cancellation, and the `AssignmentOverlapProbe` implementation | D |
 | The transaction that allocates (claim + assignment) | D |
 | Student eligibility data (account, profile, enrollment) | A, read by both through `StudentEligibility` (C-01) |
-| The per-student advisory lock helper | Platform owner (L-1, unassigned) |
+| The per-student advisory lock helper | D: `platform.persistence.lock.TransactionKeyLock` (C-14, L-15) |
 
 `accommodation` depends on `application.contract`; `application` never depends on `accommodation` (L-7). B never reads `room_assignment`; D never reads or writes B's tables.
 
@@ -130,9 +130,9 @@ Guarantees:
 
 ## 5 Locks and transactions
 
-Global order L-2 with DR-39 and L-17 (constitution §V, 2.3.0 draft): `role` → `user_account` → `student` → `staff_building_assignment` → `finance_request` → `intake` → `application` → `building` → `room_type` → `room` (ascending id) → shared per-student residency key → accommodation rows → finance tiers → publication fence → `assignment_outcome_sequence`. A transaction skips the tiers it does not need; ascending key within a tier; never an earlier tier after a later one.
+Global order L-2 with DR-39 and L-17 (constitution §V, 2.3.0): `role` → `user_account` → `student` → `staff_building_assignment` → `finance_request` → `intake` → `application` → `building` → `room_type` → `room` (ascending id) → shared per-student residency key → accommodation rows → finance tiers → publication fence → `assignment_outcome_sequence`. A transaction skips the tiers it does not need; ascending key within a tier; never an earlier tier after a later one.
 
-- **Per-student key (B-3).** A platform advisory transaction lock (`pg_advisory_xact_lock`) on a fixed namespace and the student's account UUID. B and D call the same platform helper, so "no overlapping active application" (B), "no overlapping assignment" (D) and the probe in §6 serialize. The helper's owner is the platform owner (L-1, unassigned).
+- **Per-student key (B-3).** A platform advisory transaction lock (`pg_advisory_xact_lock`) on a fixed namespace and the student's account UUID. B and D call the same platform helper, so "no overlapping active application" (B), "no overlapping assignment" (D) and the probe in §6 serialize. The helper is D's `platform.persistence.lock.TransactionKeyLock` (C-14, design accepted at L-15 in `05-approval-record-s2-f14.md`).
 - D's allocation: `readLocked` (`user_account`, `student`) → claim (`application`) → housing locks → per-student key, all in D's transaction.
 - B's submission: `readLocked` (`user_account`, `student`) → per-student key; it inserts a new application.
 - B's edit: `readLocked` → `intake` FOR SHARE → `application` → per-student key.
@@ -192,11 +192,11 @@ Until B's module is merged, D uses only a test-scope double of B's interfaces an
 | ID | Question | Status |
 | --- | --- | --- |
 | CQ-1 | Package and module name | Resolved: `application` (L-10) |
-| CQ-2 | Per-student key | Resolved: platform advisory lock (B-3); helper owner open (L-1) |
+| CQ-2 | Per-student key | Resolved: platform advisory lock (B-3) through D's `TransactionKeyLock` (C-14, L-15) |
 | CQ-3 | Shared queue membership during initial review and per-intake expiry (OPEN-08) | Open, BA |
 | CQ-4 | Shape of `preferences` | Resolved: advisory free text (B-5) |
 | CQ-5 | States counted by the probe | Resolved: Allocated and CheckedIn (B-4) |
-| CQ-6 | Shape of A's `StudentEligibility` (C-01 r1) | Open: B's review answer to X-1 of the S2-F12 sheet |
+| CQ-6 | Shape of A's `StudentEligibility` (C-01) | Resolved: B answered X-1 (07 X-1, copied in [../approval-record.md](../approval-record.md)); B's callers are §3 and §5 of this contract |
 
 ## Agreement
 
@@ -207,5 +207,5 @@ Until B's module is merged, D uses only a test-scope double of B's interfaces an
 | r2 | Lead / PO | L-2, L-7, L-10, BA-5; B-2, B-3, B-6 positions | 2026-12-05 | same record and `02`/`03-approval-record-s2-f14.md` |
 | r2 | B | B-1 "A"; B-4 and B-5 confirmed | 2026-12-06 | [../approval-record.md](../approval-record.md) |
 | r2 | D + lead | DR-39 "A", L-17 "Đồng ý" (student tier, claim uses the locked read) | 2026-12-06 | `05-approval-record-s2-f14.md` (branch `docs/s2-f05-spec`) |
-| r2 | A | C-01 r1 proposed | 2026-12-06 | `06-approval-record-s2-f12.md` and C-01 (branch `docs/s2-f12-spec`) |
+| r2 | A, B, D | C-01 r1 agreed with clarifications (X-1); r1.1 adds `readAllLocked` | 2026-12-06 | `backend/docs/reviews/sprint2/07-approval-record-s2-f12.md` X-1 |
 | r2 text | D + lead | — | — | Awaiting review of this revision |

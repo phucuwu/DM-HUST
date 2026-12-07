@@ -55,3 +55,25 @@ Trả lời:B
 | B-1 | "A" (relayed as "Đồng ý") | B declares `AssignmentOverlapProbe` in `application.contract`; D implements it in `accommodation.infrastructure` (L-7). Contract r2 §6. |
 | B-4 | Confirmed | The probe counts Allocated and CheckedIn reservation intervals; Cancelled and CheckedOut do not count. Contract r2 §6. |
 | B-5 | Confirmed | `preferences` is advisory free text. Contract r2 §2. |
+
+---
+
+# Answers by B to S2-F12's X-1 and X-2, 2026-12-06
+
+**Type:** a verbatim copy of B's answers as recorded in `backend/docs/reviews/sprint2/07-approval-record-s2-f12.md` (on `main`, #46), questions X-1 and X-2. That record states that the user relayed the answered sheet and confirmed that each person had confirmed their answers. The text is copied exactly; the team did not fill in any answer.
+
+| Item | Answer | Effect for S2-F13 |
+| --- | --- | --- |
+| X-1 | "Chọn r1 có chỉnh sửa" | B's submission, edit and approval call `readLocked` first, in the same transaction, before `intake` and `application`; no cached facts; `readAll` for reads only. Contract r2 §3 and §5 |
+| X-2 (C-02) | "Đồng ý" | Reviews keep immutable evidence version references; after closure only pre-cutoff evidence counts in ordinary review |
+| X-2 (appeal files) | "Đồng ý" | Appeal files reuse PostgreSQL storage and PDF/JPEG/PNG, at most 5 MB each; the appeal owns its file associations (OPEN-07) |
+
+B's X-1 answer also says that B confirms the callers, the error contract and the round-1 changes in its own documents: contract r2 §3 and §5 and [contracts/http-api.md](contracts/http-api.md).
+
+## Verbatim answers
+
+==> B: (Developer B, WBS 2.04), 2026-12-06): Chọn r1 có chỉnh sửa. `readLocked` là bắt buộc khi nộp, sửa, duyệt đơn hoặc bất kỳ quyết định ghi nào dựa trên điều kiện hợp lệ; gọi trong cùng transaction với lệnh ghi, khóa account rồi student trước intake/application và không đọc lại từ cache. `eligibleForAccommodation()` chỉ true khi là Student, Active, profile đã Approved, enrollment STUDYING. Unknown/staff trả NOT_A_STUDENT và không tiết lộ các facts khác; thiếu hồ sơ hoặc enrollment null thì không eligible. `readAll` phục vụ đọc, không thay thế locked read. B cần xác nhận các caller, error contract và trường hợp sửa đã nêu ở vòng 1; không được coi đây là chữ ký của B.
+
+==> B (dạng C-02): (Developer B), 2026-12-06: Đồng ý. Hợp đồng trả immutable version reference, thời điểm upload/effective và metadata tối thiểu để tái lập quyết định. Quy định thời điểm cutoff của intake, timezone và cách xử lý file thay thế/xóa theo lịch sử; không trả nội dung file hàng loạt. Trước closure, thay đổi evidence trước allocation kích hoạt re-review theo 2.04; sau closure chỉ dùng evidence trước cutoff trong review thông thường, evidence mới đi qua appeal. Kiểm tra quyền và scope ở use case/đường tải file; không tin accountId hoặc timestamp từ client làm bằng chứng quyền truy cập. Giữ được file/version đã được dùng làm căn cứ review.
+
+==> B (dùng chung cách lưu file cho kháng nghị): (Developer B), 2026-12-06 : Đồng ý tái sử dụng cơ chế lưu PostgreSQL và validation PDF/JPEG/PNG, tối đa 5 MB/file theo vòng 1; kiểm tra MIME thực, kích thước và quyền truy cập, không overwrite phiên bản. Appeal sở hữu association và lifecycle của evidence kháng nghị; không trộn quyền truy cập, không cho phép sửa/xóa lịch sử profile hoặc appeal. Không truy cập trực tiếp bảng của module khác.

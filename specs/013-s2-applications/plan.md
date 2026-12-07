@@ -20,14 +20,14 @@ A new backend module `application` holds intakes, applications, reviews, appeals
 | Principle / gate | Status |
 | --- | --- |
 | I Source provenance | PASS for the plan: every AC cites literal locators (157 checked). Gaps are OPEN items, none filled |
-| II Design-diagram skepticism | BLOCKED until the lead reviews [design-review.md](design-review.md) and [data-model.md](data-model.md) (G2) |
+| II Design-diagram skepticism | BLOCKED until the architect records G2 for [design-review.md](design-review.md) and [data-model.md](data-model.md) in `backend/docs/reviews/sprint2/04-design-gate.md` |
 | III Security and least privilege | PASS by design: operation check first, own-record filter, 404 for foreign records, CSRF unchanged, no profile data in the queue contract |
 | IV Modular monolith | PASS by design: module `application` (L-10), contracts only across modules, consumer-declared probe (L-7), layout per `architecture.md` |
 | V Data integrity and temporality | PASS by design: append-only changesets, one change each, Hibernate validate; instants UTC, dates in business zone |
 | VI HTTP and contracts | OPEN: DTOs and codes are drafts until the lead and frontend lead freeze them |
 | VII Quality | Required tests listed below; concurrency proofs for 002-07, 004-07, 007-03 |
 | VIII Scope control | PASS: no frontend, no room logic, no notification delivery |
-| IX Traceability | BLOCKED: registry delta not applicable until the lead delivers the S2 ID patterns (L-3, OPEN-10) |
+| IX Traceability | PASS for the checker: Sprint 2 IDs accepted on `main` (#45). The delta is applied with the code (tasks T003) |
 | X Frontend | Not in scope; HTTP handoff only |
 | G1 Sources | PASS: Sprint 2 sources registered and locked on `main` (#43) |
 | G4 Spec accepted | BLOCKED (Q1) |
@@ -56,7 +56,7 @@ backend/src/main/resources/db/changelog/application/   001-intake.xml, 002-appli
 backend/src/test/java/vn/edu/hust/dmhust/modules/application/  unit, IT, race and HTTP tests
 ```
 
-Shared files touched only through the lead: `identity.contract.Operation` and `RolePermissions` (one change for B, C and D, L-4), `db.changelog-master.xml` (`application/` before `accommodation/`, L-10), `docs/traceability/registry.json`, and the platform per-student advisory lock helper (owner open, L-1).
+Shared files touched only through the lead: `identity.contract.Operation` and `RolePermissions` (one change for B, C and D, L-4), `db.changelog-master.xml` (`application/` before `accommodation/`, L-10), `docs/traceability/registry.json`, and the per-student advisory lock helper, D's `platform.persistence.lock.TransactionKeyLock` (C-14, design accepted at L-15 in `05-approval-record-s2-f14.md`).
 
 ## Transactions and locks
 
@@ -71,7 +71,7 @@ Shared files touched only through the lead: `identity.contract.Operation` and `R
 | Decide appeal | `application` FOR UPDATE → appeal FOR UPDATE | Appeal PENDING; on uphold, new review row; queue entry only while allocation is open |
 | Claim (D's transaction) | `application` FOR UPDATE, after D's `readLocked` | Contract r2 §3 (clock read after the lock; Active account and STUDYING through `read`) |
 
-The per-student key is a platform advisory transaction lock on a namespace and the student UUID, shared with D and placed after `room` in the global order L-2 (B-3). The claim reads the `Clock` after its lock (B-2) and also refuses an Inactive account (B-6, BA-5).
+The per-student key is a platform advisory transaction lock on a namespace and the student UUID, shared with D and placed after `room` in the global order L-2 (B-3). It is D's `platform.persistence.lock.TransactionKeyLock` (C-14, design accepted at L-15 in `05-approval-record-s2-f14.md`). The claim reads the `Clock` after its lock (B-2) and also refuses an Inactive account (B-6, BA-5).
 
 ## Delivery slices
 
@@ -85,7 +85,7 @@ The per-student key is a platform advisory transaction lock on a namespace and t
 | S5 | Queue read, claim and probe interfaces (US-006, US-007) | S3, S4; D and the lead agree contract r2 | Interfaces can merge with S0; the implementation follows S4 |
 | S6 | Outcomes for 2.08 (009-04) | Pull cursor feed (L-8); shapes agreed with A (2.08) | No |
 
-**Critical path:** A's eligibility contract (C-01). A proposed `StudentEligibility` r1 on 2026-12-06 (branch `docs/s2-f12-spec`); it waits for B's and D's review (X-1) and for A's implementation. Until then B tests against a test-scope double only.
+**Critical path:** the PO's acceptance (Q1) and the architect's G2 and G6. A's eligibility contract (C-01) is agreed and on `main` (#47), so S3 also needs D's `TransactionKeyLock` (C-14) and `AssignmentOverlapProbe` implementation.
 
 ## Test plan
 

@@ -500,8 +500,8 @@ Given a committed review or appeal decision, when 2.08 reads outcomes, then each
 
 | ID | Contract | Producer → consumer | Existing | Proposed | Approval needed |
 | --- | --- | --- | --- | --- | --- |
-| C-01 | Student eligibility: account Active, profile approved, enrollment status | A → B (also D) | `StudentEligibility` r1 proposed by A on 2026-12-06, not agreed | agreed contract with the locked read (DR-39) and A's implementation | A |
-| C-02 | Profile evidence files with immutable versions and upload time; "files as of instant" | A → B | none | read contract (F13-A-02) | A + lead |
+| C-01 | Student eligibility: account Active, profile approved, enrollment status | A → B (also D) | `StudentEligibility` r1.1, agreed (`backend/docs/reviews/sprint2/07-approval-record-s2-f12.md` X-1) and on `main` (#47) | — | A |
+| C-02 | Profile evidence files with immutable versions and upload time; "files as of instant" | A → B | `ProfileEvidence` agreed (`backend/docs/reviews/sprint2/07-approval-record-s2-f12.md` X-2); code on `feat/s2-f12-evidence`, not on `main` | A's code on `main` | A |
 | C-03 | Student assignment overlap over inclusive dates | B declares, D implements (L-7) | none | `AssignmentOverlapProbe`, [contracts/allocation-queue.md](contracts/allocation-queue.md) r2 §6 | D implements; B owns the interface |
 | C-04 | Ranked candidates and claim inside the allocating transaction | B → D | none | `AllocationQueue` and `AllocationClaim`, [contracts/allocation-queue.md](contracts/allocation-queue.md) r2 (F13-D-02; D's C-01 and C-02) | D + lead |
 | C-05 | Operation grants | A/lead → B | `ACCOMMODATION_APPLICATION_REVIEW` only | intake and appeal operations in one catalog change for B, C and D (L-4) | lead + A + PO |
@@ -532,16 +532,16 @@ No Sprint 1 ID, status or wording changes. New operations must keep System Admin
 
 | ID | Question | Owner | Blocks (AC suffixes) |
 | --- | --- | --- | --- |
-| OPEN-01 | Student eligibility contract (C-01). A proposed r1 on 2026-12-06 (branch `docs/s2-f12-spec`); waits for B's and D's review (X-1) and A's implementation | A | 002-01, 002-02, 005-02, 007-01, 007-02 |
-| OPEN-02 | Profile evidence files and versions (C-02), F13-A-02; corrected priority inputs depend on it | A + lead | 002-08, 005-01, 005-03, 005-04, 005-05, 008-05 |
+| OPEN-01 | Student eligibility contract (C-01). Resolved: agreed (`backend/docs/reviews/sprint2/07-approval-record-s2-f12.md` X-1) and implemented on `main` (#47). The ACs listed stay `blocked` while they wait for Q1 or another item | — | 002-01, 002-02, 005-02, 007-01, 007-02 |
+| OPEN-02 | Profile evidence files and versions (C-02). Shape agreed (07 X-2); waits for A's code on `main` | A | 002-08, 005-01, 005-03, 005-04, 005-05, 008-05 |
 | OPEN-03 | Assignment overlap probe (C-03). Shape and semantics agreed in contract r2 §6 (B-1, B-4); waits for D's implementation | D | 002-06 |
-| OPEN-04 | Claim contract (C-04). Lock order decided (L-2); D owns the transaction; per-student key decided (B-3). Waits for D's and the lead's agreement to the r2 text and a platform owner for the lock helper (L-1) | D + lead | 004-03, 004-05, 004-07, 006-07, 007-01 to 007-04 |
+| OPEN-04 | Claim contract (C-04). Lock order decided (L-2); D owns the transaction; per-student key decided (B-3). The lock helper is D's `platform.persistence.lock.TransactionKeyLock` (C-14, design accepted at L-15 in `05-approval-record-s2-f14.md`). Waits for D's and the lead's agreement to the r2 text and for the helper on `main` | D + lead | 004-03, 004-05, 004-07, 006-07, 007-01 to 007-04 |
 | OPEN-05 | New operations in the permission catalog (C-05). Decided as one change (L-4); not delivered | Lead + A + PO | 009-01 |
 | OPEN-06 | Module placement. Resolved: module `application`, changelog before `accommodation/` (L-10) | — | — |
-| OPEN-07 | Appeal file storage and limits, F13-OW-05 | Lead | 008-02 |
+| OPEN-07 | Appeal file storage and limits. Decided: PostgreSQL, immutable versions, PDF/JPEG/PNG, at most 5 MB each (07 X-2). The appeal-file table still needs the architect's G6 | Architect | 008-02 |
 | OPEN-08 | Shared queue (F13-BA-03): does one intake's unfinished review hold back others' candidates, and does each candidate expire at its own intake's allocation closing instant? Not yet asked. | BA | 006-02, 006-06 |
 | OPEN-09 | Outcome records for 2.08 (C-06). Mechanism decided (L-8); event shapes open | A (2.08) + lead | 009-04 |
-| OPEN-10 | `trace.py` accepts only S1 US/AC/TC IDs and `BR-S2-APP-01` does not match the BR pattern. Decided (L-3); not delivered | Lead | — |
+| OPEN-10 | `trace.py` Sprint 2 IDs. Resolved: the checker accepts them on `main` (#45) | — | — |
 | OPEN-11 | Feature ID. Resolved: S2-F13 in `specs/013-s2-applications`; 2.05 is S2-F14 (L-1) | — | — |
 | OPEN-12 | ERD for the new tables. Resolved as a process: feature-local [data-model.md](data-model.md), reviewed by the architect at G6 (L-5) | Architect | — |
 
@@ -558,7 +558,7 @@ An AI cannot approve these. Record approver, role and date for each.
 - [ ] **Q3** D + lead: OPEN-03, OPEN-04.
 - [ ] **Q4** Lead: OPEN-05, OPEN-06, OPEN-07, OPEN-09 to OPEN-12.
 - [ ] **Q5** BA: OPEN-08.
-- [ ] **Q6** Authorized human: review the new Sprint 2 source files and run `trace.py lock`. Only then can [registry-delta.json](registry-delta.json) be applied.
+- [x] **Q6** Sprint 2 sources registered and locked (#43); the checker accepts Sprint 2 IDs (#45). [registry-delta.json](registry-delta.json) is applied with the code (tasks T003).
 
 ## Source-scope exclusions
 
@@ -584,11 +584,11 @@ An AI cannot approve these. Record approver, role and date for each.
 
 | Gate | Status |
 | --- | --- |
-| G1 Source inventory | BLOCKED: Sprint 2 sources are not registered or locked (Q6) |
-| G2 Design gate | BLOCKED: proposal in [design-review.md](design-review.md) |
-| G3 Registry validates | NOT TESTED for this feature: the delta is not applied (OPEN-10); main registry passes unchanged |
+| G1 Source inventory | PASS: Sprint 2 sources registered and locked on `main` (#43) |
+| G2 Design gate | NOT RECORDED in `backend/docs/reviews/sprint2/04-design-gate.md`; proposal in [design-review.md](design-review.md), asked of the architect |
+| G3 Registry validates | NOT TESTED for this feature: the delta is applied with the code; main registry passes unchanged |
 | G4 Spec accepted | BLOCKED: awaiting Q1 |
-| G5 Plan, checklist, tasks, analyze | NOT TESTED |
+| G5 Plan, checklist, tasks, analyze | Slices S0 to S2: [tasks.md](tasks.md) and [analysis-report.md](analysis-report.md); not reviewed |
 | G6 to G9 | NOT TESTED: no schema or code |
 
 ## Source keys
