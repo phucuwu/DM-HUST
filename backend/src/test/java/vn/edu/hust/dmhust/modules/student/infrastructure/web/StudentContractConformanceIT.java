@@ -48,7 +48,9 @@ class StudentContractConformanceIT extends StudentApiIT {
           "/api/rooms",
           // S2-F17 (specs/017-s2-notifications-reports/contracts/http-api.md)
           "/api/me/notices",
-          "/api/audit-history");
+          "/api/audit-history",
+          "/api/me/notification-preference",
+          "/api/notice-failures");
   private static final Pattern RAISED =
       Pattern.compile("DomainException\\.(?:conflict|forbidden)\\(\\s*\"([A-Z_]+)\"");
 

@@ -107,6 +107,15 @@ public class NoticeWriteRepositoryAdapter implements NoticeWriteRepository {
     return mine != null && mine > 0;
   }
 
+  // TRACE: US-S2-F17-009 AC-S2-F17-009-01 AC-S2-F17-009-02
+  @Override
+  public int purgeCreatedBefore(Instant cutoff, int batch) {
+    return jdbc.update(
+        "DELETE FROM notice WHERE id IN (SELECT id FROM notice WHERE created_at < :cutoff"
+            + " ORDER BY created_at LIMIT :batch)",
+        new MapSqlParameterSource().addValue("cutoff", ts(cutoff)).addValue("batch", batch));
+  }
+
   private static OffsetDateTime ts(Instant instant) {
     return instant.atOffset(ZoneOffset.UTC);
   }

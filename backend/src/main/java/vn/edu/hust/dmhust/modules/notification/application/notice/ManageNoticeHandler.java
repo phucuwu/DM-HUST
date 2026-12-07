@@ -2,6 +2,7 @@ package vn.edu.hust.dmhust.modules.notification.application.notice;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -22,6 +23,7 @@ import vn.edu.hust.dmhust.modules.notification.domain.Notice;
 import vn.edu.hust.dmhust.modules.notification.domain.NoticeKind;
 import vn.edu.hust.dmhust.modules.notification.domain.NoticeSource;
 import vn.edu.hust.dmhust.modules.notification.domain.OwningTeam;
+import vn.edu.hust.dmhust.modules.notification.domain.ReminderOccurrence;
 import vn.edu.hust.dmhust.modules.notification.domain.repository.write.NoticeWriteRepository;
 import vn.edu.hust.dmhust.platform.error.DomainException;
 
@@ -121,6 +123,28 @@ public class ManageNoticeHandler {
       notices.markRead(noticeId, me, clock.instant());
       return new NoticeTarget(notice.recordType(), notice.recordRef());
     });
+  }
+
+  /**
+   * Deletes the notices created before the start of the Vietnam day 12 calendar months before
+   * {@code vietnamToday}, in batches of 1000, each in its own transaction (AC-S2-F17-009-01).
+   * Source records, financial records and audit history are never touched (009-02).
+   *
+   * @return the number deleted
+   */
+  // TRACE: US-S2-F17-009 AC-S2-F17-009-01 AC-S2-F17-009-02
+  public int cleanup(LocalDate vietnamToday) {
+    Instant cutoff =
+        vietnamToday.minusMonths(12).atStartOfDay(ReminderOccurrence.VIETNAM).toInstant();
+    int total = 0;
+    while (true) {
+      Integer deleted = transaction.execute(status -> notices.purgeCreatedBefore(cutoff, 1000));
+      int n = deleted == null ? 0 : deleted;
+      total += n;
+      if (n < 1000) {
+        return total;
+      }
+    }
   }
 
   private Optional<OutcomePage> read(NoticeSource source, long position, int limit) {

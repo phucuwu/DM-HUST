@@ -49,10 +49,11 @@
 
 ## Phase 1: Setup and entry gate
 
-- [ ] T101 Create branch `feat/s2-f17-wave2` from `main` once PR #60 is merged; otherwise from `feat/s2-f17-wave1`. Check with `git branch --show-current` before every commit. Stage named paths only.
-- [ ] T102 [P] Before any new endpoint exists, extend the HTTP conformance checks (lesson of PR #60):
+- [x] T101 Create branch `feat/s2-f17-wave2` from `main` once PR #60 is merged; otherwise from `feat/s2-f17-wave1`. Check with `git branch --show-current` before every commit. Stage named paths only.
+- [x] T102 [P] Before any new endpoint exists, extend the HTTP conformance checks (lesson of PR #60):
   - add `"/api/me/notification-preference"` and `"/api/notice-failures"` to the exclusion lists of `test/…/modules/identity/infrastructure/web/ContractConformanceIT.java` (`OTHER_FEATURE_PREFIXES`) and `test/…/modules/student/infrastructure/web/StudentContractConformanceIT.java` (`HOUSING_PREFIXES`);
   - add the four operations of http-api §1 and §4 to `IMPLEMENTED_OPERATIONS` of `test/…/platform/web/OpenApiContentIT.java` in the task that adds each endpoint (T117, T128).
+  **Status:** the exclusions are in; the `OpenApiContentIT` entries come with T117 and T128.
 - [ ] T103 Ask the architect for the G6 verdict of group N2: the tables of data model §1.3 and §1.4, the indexes of data model §6, and the drop-and-add of `ck_notice_kind` adding `REMINDER_BEFORE_DUE` and `REMINDER_FIRST_OVERDUE`. Send a question sheet in the style of `ask-s2-f17-architect.md`. Record the answer verbatim in the next free numbered record under `backend/docs/reviews/sprint2/` (check every remote branch first), then add the verdict row to `backend/docs/reviews/sprint2/04-design-gate.md`. **Stop the schema tasks until it is PASS.**
 
 ---
@@ -78,12 +79,12 @@
   - it records every `OutgoingMail`;
   - `failNext(int n)` makes the next `n` sends throw `MailDeliveryException("CONNECT")`;
   - `reset()` clears it.
-- [ ] T107 [P] Add to `notification/domain/`, pure Java:
+- [x] T107 [P] Add to `notification/domain/`, pure Java:
   - `DeliveryStatus` enum (`PENDING`, `SENT`, `SUPPRESSED`, `FAILED`);
   - `DeliveryChannel` enum (`EMAIL`);
   - `RetrySchedule`, with `static Optional<Duration> after(int failedAttempts)`: the next attempt comes 5 minutes after the first failure and 30 minutes after the second; after the third there is none (proposal P-04).
-- [ ] T108 [P] Write `test/…/modules/notification/domain/RetryScheduleTest.java`, tagged `@Tag("AC-S2-F17-005-01")`: `after(1)` is 5 minutes, `after(2)` is 30 minutes, `after(3)` is empty.
-- [ ] T109 [P] Add `REMINDER_BEFORE_DUE` and `REMINDER_FIRST_OVERDUE` to `notification/domain/NoticeKind.java`, each with source `NoticeSource.REMINDER`.
+- [x] T108 [P] Write `test/…/modules/notification/domain/RetryScheduleTest.java`, tagged `@Tag("AC-S2-F17-005-01")`: `after(1)` is 5 minutes, `after(2)` is 30 minutes, `after(3)` is empty.
+- [x] T109 [P] Add `REMINDER_BEFORE_DUE` and `REMINDER_FIRST_OVERDUE` to `notification/domain/NoticeKind.java`, each with source `NoticeSource.REMINDER`.
 - [ ] T110 After T103 is PASS, write the group N2 changesets in `changelog/notification/`. Each changeset holds one change, has a rollback, and has author `dms-notification`. Continue the numbering after wave 1's `006`, and after `T024`'s pair if it came first.
   - `007-notice-delivery.xml`: table `notice_delivery` with:
     - `id` uuid PK;
@@ -130,11 +131,11 @@
     2. after opting back in, only later notices are emailed (P-05);
   - `@Tag("AC-S2-F17-003-03")`: a student reads and changes only their own preference; a staff caller gets 403;
   - `@Tag("AC-S2-F17-005-05")`: a suppressed delivery is never attempted and never appears in a failure queue.
-- [ ] T114 [P] [US3] Write `test/…/modules/notification/infrastructure/mail/NoticeEmailTemplatesTest.java`, tagged `@Tag("AC-S2-F17-001-05")`. Every kind has a Vietnamese subject and body naming the action, the reference and the next step ("Mở DMS để xem chi tiết"). No template contains an amount, a reason or a placeholder for one.
+- [x] T114 [P] [US3] Write `test/…/modules/notification/infrastructure/mail/NoticeEmailTemplatesTest.java`, tagged `@Tag("AC-S2-F17-001-05")`. Every kind has a Vietnamese subject and body naming the action, the reference and the next step ("Mở DMS để xem chi tiết"). No template contains an amount, a reason or a placeholder for one.
 
 ### Implementation
 
-- [ ] T115 [P] [US3] Create `notification/infrastructure/mail/NoticeEmailTemplates.java`, a map from `NoticeKind` to subject and body, with the record reference as the only variable.
+- [x] T115 [P] [US3] Create `notification/infrastructure/mail/NoticeEmailTemplates.java`, a map from `NoticeKind` to subject and body, with the record reference as the only variable.
 - [ ] T116 [US3] Create `notification/application/preference/ManagePreferenceHandler.java` and `ReadPreferenceHandler.java`, with `PreferenceWriteRepository` in `notification/domain/repository/write/`, `PreferenceReadRepository` in `notification/application/port/read/`, and their adapters. The caller is `StudentCaller.require()`. A missing row means enabled. The upsert updates `version` and `updated_at`.
 - [ ] T117 [US3] Create `notification/api/NotificationPreferenceController.java` with `GET` and `PUT /api/me/notification-preference`. The body is `{"businessEmails": boolean}`; a missing or non-boolean value gives `400 VALIDATION_FAILED`. Add both operations to `OpenApiContentIT`, each with an `@Operation` summary.
 - [ ] T118 [US3] Create `notification/application/delivery/ManageDeliveryHandler.java`, method `int deliverDue(int limit)`:
@@ -195,7 +196,7 @@
 
 **Independent test:** [quickstart.md](quickstart.md) scenario 19.
 
-- [ ] T129 [P] [US4] Write `test/…/modules/notification/domain/ReminderOccurrenceTest.java`, tagged `@Tag("AC-S2-F17-004-01")` and `@Tag("AC-S2-F17-004-02")`, with `notification/domain/ReminderOccurrence.java` as pure Java:
+- [x] T129 [P] [US4] Write `test/…/modules/notification/domain/ReminderOccurrenceTest.java`, tagged `@Tag("AC-S2-F17-004-01")` and `@Tag("AC-S2-F17-004-02")`, with `notification/domain/ReminderOccurrence.java` as pure Java:
   - for the Vietnam date D, the due dates that call for a reminder are D + 3 days and D − 1 day;
   - the test covers month and year ends;
   - 23:30 and 00:30 Vietnam time fall on the right dates, from UTC instants.
@@ -218,12 +219,13 @@
 
 **Independent test:** [quickstart.md](quickstart.md) scenario 23.
 
-- [ ] T134 [P] [US9] Write `test/…/modules/notification/application/notice/NoticeCleanupIT.java`, using `MutableClock`:
+- [x] T134 [P] [US9] Write `test/…/modules/notification/application/notice/NoticeCleanupIT.java`, using `MutableClock`:
   - `@Tag("AC-S2-F17-009-01")`: notices created 12 months minus one day and plus one day before the Vietnam date of the run; only the older is deleted, with its delivery rows;
   - `@Tag("AC-S2-F17-009-02")`: the audit rows, the feed positions and the producer doubles' data are unchanged, compared by count before and after.
-- [ ] T135 [US9] Add `int removeOlderThan(Instant cutoff, int batch)` to `NoticeWriteRepository` and its adapter: `DELETE … WHERE id IN (SELECT id FROM notice WHERE created_at < :cutoff ORDER BY created_at LIMIT :batch)`. Add `cleanup()` to `ManageNoticeHandler`: the cutoff is the start of the Vietnam day 12 calendar months before today, deleted in batches of 1000 until none is left. Add `// TRACE: US-S2-F17-009 AC-S2-F17-009-01`.
-- [ ] T136 [US9] Create `notification/application/notice/NoticeCleanupJobs.java`: `@Scheduled(cron = "0 0 3 * * *", zone = "Asia/Ho_Chi_Minh")` through `SingleRunJobs`; disabled by the test property. Run T134 until it passes.
+- [x] T135 [US9] Add `int removeOlderThan(Instant cutoff, int batch)` to `NoticeWriteRepository` and its adapter: `DELETE … WHERE id IN (SELECT id FROM notice WHERE created_at < :cutoff ORDER BY created_at LIMIT :batch)`. Add `cleanup()` to `ManageNoticeHandler`: the cutoff is the start of the Vietnam day 12 calendar months before today, deleted in batches of 1000 until none is left. Add `// TRACE: US-S2-F17-009 AC-S2-F17-009-01`.
+- [x] T136 [US9] Create `notification/application/notice/NoticeCleanupJobs.java`: `@Scheduled(cron = "0 0 3 * * *", zone = "Asia/Ho_Chi_Minh")` through `SingleRunJobs`; disabled by the test property. Run T134 until it passes.
 
+  **Status (T134 to T136):** done on wave 1's schema. The method is `purgeCreatedBefore` (a `remove*` name reads as a mutator to SpotBugs), and the handler takes the Vietnam date. The delivery rows join the cascade once group N2 exists; T134 then also asserts them.
 ---
 
 ## Phase 7: Authorization and polish
