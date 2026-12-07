@@ -72,7 +72,7 @@ The locks are row locks on these rows (`FOR SHARE`); no column is added. Slice S
 | S5 | create `account_action_link`; its partial unique index | G6 |
 | S6 | add `full_name_search`, backfill Staff rows, index; replace the revocation-reason CHECK | G6 |
 | S7 | `housing-004` create `staff_scope`; `housing-005` create `staff_building_assignment`; `housing-006` its end CHECKs (`end_reason` in `REMOVED`, `ROLE_REMOVED`; end columns set together; `ended_at >= assigned_at`); `housing-007` the partial unique open index; `housing-008` the open-by-building index for the selector filter | G6; master changelog unchanged (housing is already included) |
-| S8 | `student-005` add `reviewed_by_role`; `student-006` backfill; `student-007` its CHECK (research R-19) | **G6-S8 not open**: 09 AR-1 did not cover S8, which was planned without a schema change. The architect must open it before merge |
+| S8 | `student-005` add `reviewed_by_role`; `student-006` backfill; `student-007` its CHECK (research R-19) | G6 (OPEN, 10 AR-1) |
 | S9 | create `profile_evidence_file` | G6 |
 | S10 | create `google_identity`; create `oauth_authorization_request` | G6 |
 
