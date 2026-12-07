@@ -168,7 +168,7 @@ Code facts come from the tree at `5c13a3c`. Paths are relative to `backend/src/m
 - **Rationale.** Housing already owns buildings, and D, C and occupancy already depend on `housing.contract`. With the participant interface, identity depends only on its own contract, so there is no cycle. The revocation happens in the role-change transaction, as the PO-accepted basis of 008-07 states ([DEC13] PO-1). The scope read stays one statement on housing tables, and the revision changes on role removal too, which the grant-time filter could not do without a write from identity.
 - **Alternatives.**
   - Identity writes housing tables directly. Rejected: identity cannot depend on housing.
-  - The draft grant-time filter (an assignment counts only if made after the current `account_role.assigned_at`). Replaced in S7: the scope revision would not change when the role is removed, every scope read would need an identity call, and the locked read would also need the role row. The lead and the architect review this revision in the S7 PR.
+  - The draft grant-time filter (an assignment counts only if made after the current `account_role.assigned_at`). Replaced in S7: the scope revision would not change when the role is removed, every scope read would need an identity call, and the locked read would also need the role row. The architect and the lead accepted this revision (10 AR-2, L-4).
 
 ## R-14 Profile evidence files (S9)
 
