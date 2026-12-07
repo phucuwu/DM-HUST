@@ -312,7 +312,7 @@ The labels keep the spec's numbers so that tasks map one-to-one to AC IDs.
 
   If the lock is not recorded, leave the registry unchanged and state in the PR that traceability is NOT TESTED. An agent never runs `trace.py lock`.
 - [ ] T048 Mark an AC `implemented` in `specs/017-s2-notifications-reports/spec.md` only after a real CI run records its tests as passed (constitution §IX). The ⏳C and ⏳X-5 ACs stay `ready`, and 008-04 stays `blocked`, until their dependencies arrive.
-- [ ] T049 In the PR description:
+- [x] T049 In the PR description:
   - list the platform PRs (T007, T035 to T038) for the lead's review;
   - state which producers are real and which are test doubles (NOT RUN);
   - tell B and D the interfaces they implement (`notification/contract/`), with a link to [contracts/producer-contracts.md](contracts/producer-contracts.md).
