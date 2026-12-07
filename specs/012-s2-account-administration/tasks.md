@@ -356,7 +356,7 @@ A waiter that times out fails with SQL state `55P03`, or with `409 CONCURRENT_RE
 
 ## Phase 11: Slice S8, profile review moves to Accommodation Staff (US-S2-F12-009, 012)
 
-**ACs:** 009-01, 012-01 (both `blocked` by OPEN-01 until this merges; the lead delegated the delivery to A, [DEC13] L-2). **Entry criteria:** S7. **G6-S8 is not open:** 09 AR-1 covers S4, S5, S6, S7, S9 and S10 only, and S8 now adds a column (research R-19). The architect must open G6-S8 before merge. **Branch:** `feat/s2-f12-profile-review`, from `feat/s2-f12-buildings`.
+**ACs:** 009-01, 012-01 (both `blocked` by OPEN-01 until this merges; the lead delegated the delivery to A, [DEC13] L-2). **Entry criteria:** S7; G6-S8 OPEN (`10-approval-record-s2-f12.md` AR-1; the column of research R-19); the frontend accepts the S8 contract revision (10 F-1). **Branch:** `feat/s2-f12-profile-review`, from `feat/s2-f12-buildings`.
 
 **Design:** `STUDENT_PROFILE_REVIEW` moves from Housing Manager to Accommodation Staff in `OperationPermissions`. The review keeps every Sprint 1 rule. The reviewer's role is now stored, not a constant (research R-19, A's decision of 2026-12-06): `student.reviewed_by_role`, backfilled `HOUSING_MANAGER` for Sprint 1 reviews, and `ACCOMMODATION_STAFF` in the history's `actorRole`. Sprint 1 tests of AC-S1-F02-013-05 to 013-11 keep their method names, which the registry links, and also carry `AC-S2-F12-009-01`. The registry marks those ACs `superseded` in T020.
 
