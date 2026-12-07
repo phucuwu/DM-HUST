@@ -27,7 +27,7 @@ S2 tests are partial evidence only. Those ACs change status when their handler t
 
 - [ ] T001 Confirm that each entry criterion below is recorded as a human decision, in [approval-record.md](approval-record.md) or a numbered record under `backend/docs/reviews/sprint2/`. If any is missing, stop and report it.
   - The PO accepts the ACs in scope (Q1, PO-F13-01 to PO-F13-05). Each AC in scope gets its `approval_ref`.
-  - The architect records G2 and G6 for S2-F13 in `backend/docs/reviews/sprint2/04-design-gate.md` (sheet AR-1 to AR-8).
+  - ~~The architect records G2 and G6~~ **Done 2026-12-07:** G2 and G6 OPEN (`backend/docs/reviews/sprint2/14-approval-record-s2-f13.md`; `04-design-gate.md`).
   - `chore/s2-lead-deliveries` is on `main`: L-4 operation catalog, L-10 changelog order, L-11 `btree_gist`, L-12 `ContentionRetry`.
   - D's `TransactionKeyLock` (C-14) is on `main`, or S0 to S2 do not use it. S0 to S2 do not take the per-student key; S3 does.
 - [ ] T002 Create branch `feat/s2-applications` from `main` once `docs/s2-f13-r2` is merged. Check `git branch --show-current` before every commit. Stage only `application` module files, `changelog/application/**`, `specs/013-s2-applications/**` and B's rows in `docs/traceability/registry.json`.
@@ -48,7 +48,7 @@ S2 tests are partial evidence only. Those ACs change status when their handler t
   - (c) the partial unique index refuses a second active application in one intake, and allows one after withdrawal (backstop for AC-S2-F13-002-05, used in S3);
   - (d) `application_reference_seq` issues ascending numbers;
   - (e) `application_appeal.rejection_review_id` is unique;
-  - (f) the exclusion constraint, if G6 accepts it (sheet AR-4), refuses two active applications of one student with overlapping inclusive date ranges.
+  - (f) the exclusion constraint (14 AR-4) refuses two active applications of one student with overlapping inclusive date ranges.
 - [ ] T006 Write the changesets in `changelog/application/`, one change per changeset and append-only. Use the table and column names of [data-model.md](data-model.md) as approved at G6:
   - `001-intake.xml`;
   - `002-application.xml`: sequence, table and indexes;
@@ -57,7 +57,7 @@ S2 tests are partial evidence only. Those ACs change status when their handler t
   - `005-application-appeal.xml`;
   - `006-queue-calculation.xml`.
 
-  The master file already includes `application/` before `accommodation/` (L-10); do not edit it. The student foreign key follows the architect's answer to AR-3.
+  The master file already includes `application/` before `accommodation/` (L-10); do not edit it. Keep the student foreign key (14 AR-3). The EXCLUDE constraint goes in its own changeset, written once the platform `btree_gist` changeset is on `main` with its G6.
 - [ ] T007 [P] Create the JPA entities and Spring Data repositories in `main/…/modules/application/infrastructure/persistence/{entity,jpa}` for `intake` (T006 001), in the style of `modules/housing`. The other tables get entities in the slice that writes them.
 - [ ] T008 [P] Create the domain enums in `main/…/modules/application/domain/`: `ApplicationStatus` (SUBMITTED, UNDER_REVIEW, APPROVED, REJECTED, WITHDRAWN), `ReviewResult`, `AppealStatus`, `QueueTrigger`, `PriorityCategory` (DISABILITY, FINANCIAL_HARDSHIP), and `ApplicationError` with the codes of [contracts/http-api.md](contracts/http-api.md) "Error codes".
 

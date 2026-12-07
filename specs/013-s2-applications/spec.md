@@ -585,11 +585,12 @@ An AI cannot approve these. Record approver, role and date for each.
 | Gate | Status |
 | --- | --- |
 | G1 Source inventory | PASS: Sprint 2 sources registered and locked on `main` (#43) |
-| G2 Design gate | NOT RECORDED in `backend/docs/reviews/sprint2/04-design-gate.md`; proposal in [design-review.md](design-review.md), asked of the architect |
+| G2 Design gate | OPEN for slices S0 to S2; OPEN as design direction for S3 to S6 (`backend/docs/reviews/sprint2/14-approval-record-s2-f13.md` AR-1) |
 | G3 Registry validates | NOT TESTED for this feature: the delta is applied with the code; main registry passes unchanged |
 | G4 Spec accepted | BLOCKED: awaiting Q1 |
 | G5 Plan, checklist, tasks, analyze | Slices S0 to S2: [tasks.md](tasks.md) and [analysis-report.md](analysis-report.md); not reviewed |
-| G6 to G9 | NOT TESTED: no schema or code |
+| G6 Schema re-check | OPEN for the six tables of [data-model.md](data-model.md) (14 AR-2); appeal files pending |
+| G7 to G9 | NOT TESTED: no code |
 
 ## Source keys
 

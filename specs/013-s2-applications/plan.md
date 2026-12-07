@@ -20,7 +20,7 @@ A new backend module `application` holds intakes, applications, reviews, appeals
 | Principle / gate | Status |
 | --- | --- |
 | I Source provenance | PASS for the plan: every AC cites literal locators (157 checked). Gaps are OPEN items, none filled |
-| II Design-diagram skepticism | BLOCKED until the architect records G2 for [design-review.md](design-review.md) and [data-model.md](data-model.md) in `backend/docs/reviews/sprint2/04-design-gate.md` |
+| II Design-diagram skepticism | PASS: G2 OPEN for S0 to S2, design direction for S3 to S6; no further diagram audit (`backend/docs/reviews/sprint2/14-approval-record-s2-f13.md` AR-1, AR-8) |
 | III Security and least privilege | PASS by design: operation check first, own-record filter, 404 for foreign records, CSRF unchanged, no profile data in the queue contract |
 | IV Modular monolith | PASS by design: module `application` (L-10), contracts only across modules, consumer-declared probe (L-7), layout per `architecture.md` |
 | V Data integrity and temporality | PASS by design: append-only changesets, one change each, Hibernate validate; instants UTC, dates in business zone |
@@ -31,7 +31,7 @@ A new backend module `application` holds intakes, applications, reviews, appeals
 | X Frontend | Not in scope; HTTP handoff only |
 | G1 Sources | PASS: Sprint 2 sources registered and locked on `main` (#43) |
 | G4 Spec accepted | BLOCKED (Q1) |
-| G6 Schema re-check | BLOCKED: feature-local data model decided (L-5); awaiting the architect's review |
+| G6 Schema re-check | OPEN for the six tables (14 AR-2); the EXCLUDE constraint waits for the `btree_gist` changeset (14 AR-4) |
 
 ## Project Structure
 
