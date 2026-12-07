@@ -1,5 +1,9 @@
 <!--
 Sync Impact Report
+- 2.4.0 (MINOR), 2026-12-06: §V adds the `notification` tier (2.08) as the last tier; a 2.08
+  transaction takes no lock of another module. Basis: S2-F17 plan gap G-2. Drafted by an AI agent at
+  the S2-F17 owner's request; agreed by the repository owner on 2026-12-06
+  (`backend/docs/reviews/sprint2/13-approval-record-s2-f17.md`, O-1).
 - 2.3.0 (MINOR, draft), 2026-12-06: §V replaces the short lock order with the Sprint 2 global order,
   adding the `student` and `staff_building_assignment` tiers. Basis: lock-order decisions L-2
   (`backend/docs/reviews/sprint2/01-approval-record-s2-f05.md`), L-17 and DR-39
@@ -264,9 +268,12 @@ record the decisions behind the current rules.
   `assignment_outcome_sequence`. A transaction skips the tiers it does not need, takes the locks of
   one tier in ascending key order, and never takes an earlier tier after a later one. A change to
   staff building assignments locks the target's `user_account` row before its assignment rows.
+  The rows of module `notification` (2.08), with its job advisory locks, form the last tier, and a
+  2.08 transaction never takes a lock of another module.
   `[ENG]` (ERD v1 §11 for `building` -> `room_type` -> `room`; Sprint 2 lock-order decisions L-2,
   L-17, DR-39 and L-7 in `backend/docs/reviews/sprint2/01-approval-record-s2-f05.md`,
-  `05-approval-record-s2-f14.md` and `06-approval-record-s2-f12.md`)
+  `05-approval-record-s2-f14.md` and `06-approval-record-s2-f12.md`; the `notification` tier: O-1 in
+  `13-approval-record-s2-f17.md`)
 - Concurrency safety MUST be demonstrated by a real concurrent PostgreSQL test; it MUST NOT be
   claimed from a read-only view, a single-threaded test or a code review.
 - Timestamps are stored in UTC through an injected `Clock`; business dates use the configured
@@ -521,4 +528,4 @@ are filled by `01-diagram-audit.md` §5 and §11, and by `01-ba-decisions.md`.
   `docs/traceability/TRACEABILITY_CONTRACT.md` and, for the frontend, `frontend/README.md`.
   Where they conflict with this file, raise an amendment rather than choosing silently.
 
-**Version**: 2.3.0 (Sprint 2 lock order, approved by the repository owner on 2026-12-06: `backend/docs/reviews/sprint2/07-approval-record-s2-f12.md` O-1) on top of 2.2.0 draft (source reconciliation dated 2026-12-02, still pending owner ratification). **Prior ratified version**: 2.1.1 (Principle IV ratified by the owner 2026-11-26); 2.1.0 (approved by the PO 2026-11-24: `backend/docs/reviews/sprint1/14-approval-record.md` FE-07; 2.0.1 approved 2026-11-21: `05-approval-record.md` items 1 and 2) | **Ratified**: 2026-11-21 | **Last ratified amendment**: 2026-11-26
+**Version**: 2.4.0 (the `notification` lock tier, agreed by the repository owner on 2026-12-06: `backend/docs/reviews/sprint2/13-approval-record-s2-f17.md` O-1) on top of 2.3.0 (Sprint 2 lock order, approved by the repository owner on 2026-12-06: `backend/docs/reviews/sprint2/07-approval-record-s2-f12.md` O-1) on top of 2.2.0 draft (source reconciliation dated 2026-12-02, still pending owner ratification). **Prior ratified version**: 2.1.1 (Principle IV ratified by the owner 2026-11-26); 2.1.0 (approved by the PO 2026-11-24: `backend/docs/reviews/sprint1/14-approval-record.md` FE-07; 2.0.1 approved 2026-11-21: `05-approval-record.md` items 1 and 2) | **Ratified**: 2026-11-21 | **Last ratified amendment**: 2026-11-26
