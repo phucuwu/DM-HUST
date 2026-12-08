@@ -21414,6 +21414,42 @@
         "AC-S2-F15-009-02"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-018",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/Meter.java",
+      "symbol": "Meter#create",
+      "ac_ids": [
+        "AC-S2-F15-002-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-019",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/MeterAssignmentPolicy.java",
+      "symbol": "MeterAssignmentPolicy#validate",
+      "ac_ids": [
+        "AC-S2-F15-002-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-020",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/UtilityTariff.java",
+      "symbol": "UtilityTariff#validateSchedule",
+      "ac_ids": [
+        "AC-S2-F15-003-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-021",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/UtilityTariff.java",
+      "symbol": "UtilityTariff#resolve",
+      "ac_ids": [
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -26863,6 +26899,86 @@
       "method": "concurrentWriterWaitsForCommitRatherThanReadingPastTheGuard",
       "ac_ids": [
         "AC-S2-F15-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-980",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/FinanceMeterPolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.FinanceMeterPolicyTest",
+      "method": "normalizesIdentityWithoutDefaultLocaleOrUtf16LengthRules",
+      "ac_ids": [
+        "AC-S2-F15-002-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-981",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/FinanceMeterPolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.FinanceMeterPolicyTest",
+      "method": "halfOpenReplacementDoesNotOverlapButEitherMeterCardinalityConflictDoes",
+      "ac_ids": [
+        "AC-S2-F15-002-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-003-982",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/UtilityTariffTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.UtilityTariffTest",
+      "method": "ordinaryChangesAreFirstDayOfFutureMonthAndUsedBasisIsProtected",
+      "ac_ids": [
+        "AC-S2-F15-003-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-003-983",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/UtilityTariffTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.UtilityTariffTest",
+      "method": "initialCreationMonthExceptionDoesNotInventAPastRateOrOverwriteUsedBasis",
+      "ac_ids": [
+        "AC-S2-F15-003-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-003-984",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/UtilityTariffTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.UtilityTariffTest",
+      "method": "selectsOneEffectiveAssignmentTariffIncludingExplicitZeroWithoutCrossAssignmentFallback",
+      "ac_ids": [
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-985",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/MeteringHistorySchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.MeteringHistorySchemaIT",
+      "method": "currentReadingRevisionMustExistAndBelongToItsParentAtCommit",
+      "ac_ids": [
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-986",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/MeteringHistorySchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.MeteringHistorySchemaIT",
+      "method": "historicalReadingCannotBeUpdatedOrDeleted",
+      "ac_ids": [
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-003-987",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/MeteringHistorySchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.MeteringHistorySchemaIT",
+      "method": "initialTariffNeedsNoFakeCorrectionAndCannotRepeatAssignmentMonth",
+      "ac_ids": [
+        "AC-S2-F15-003-02"
       ],
       "br_ids": []
     }

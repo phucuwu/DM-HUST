@@ -28,3 +28,11 @@ Actual implementation authorization: implementation-authorization.md, `## Actual
 Draft PR62, head `3e972ce639f823af4c5ded96af3364ad09f90974`, backend run48099355038, artifact16185833132 (`junit-4e9c4dcd2ce3d05d60eed992eecba9313dc7a91a`). The artifact identifies the PR merge SHA separately from source head.688 JUnit test cases,2failures/0errors/0skipped; only MeterSchemaIT fails, because finance tables do not exist. This is meaningful PostgreSQL RED, not Docker/missing-file/compile failure. Baseline run48098638083 was superseded/cancelled, not a PASS claim.
 
 After adding000/001, the same schema tests must pass on CI; new guard tests must prove mandatory read-write transaction, rollback and competing writer wait/commit. Local unit PASS cannot substitute for that proof. No original workflow AC is marked implemented by prefix schema tests.
+
+## History prefix refinements before002..005 (selected, not yet applied)
+
+The current-revision FK must include its owner: `(current_revision,id)`→revision`(id,parent_id)`. A FK to revision.id alone permits reading/assignment/tariff A to point at B's revision. MeteringHistorySchemaIT records this counterexample and deferred parent-first insertion. Append-only history is enforced by Finance-owned UPDATE/DELETE rejection triggers; current projections remain writable through owning commands.
+
+An initial tariff revision is not a source correction. Its source_correction_id/reason are nullable for CREATED; corrections and amendments still require their actual reason/evidence/source identity. No fake correction is seeded to satisfy initial creation.
+
+Java Locale.ROOT lowercase can expand128 valid source codepoints (for example128 dotted-I characters become256 codepoints). The normalized identity column needs derived capacity512 while the public identifier bound stays128. Resize in a NEW002 changeset; never edit applied001. This is internal derived storage, not a new user-facing limit or contract change. PG-specific NFC/locale equivalence is not assumed.

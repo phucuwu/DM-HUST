@@ -8,7 +8,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
-import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcOperations;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import vn.edu.hust.dmhust.modules.finance.contract.FinanceBillingGuard;
@@ -23,9 +23,9 @@ public final class FinanceBillingGuardAdapter implements FinanceBillingGuard {
             ? first
             : Long.compareUnsigned(a.getLeastSignificantBits(), b.getLeastSignificantBits());
       };
-  private final NamedParameterJdbcTemplate jdbc;
+  private final NamedParameterJdbcOperations jdbc;
 
-  public FinanceBillingGuardAdapter(NamedParameterJdbcTemplate jdbc) {
+  public FinanceBillingGuardAdapter(NamedParameterJdbcOperations jdbc) {
     this.jdbc = Objects.requireNonNull(jdbc);
   }
 

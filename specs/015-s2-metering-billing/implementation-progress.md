@@ -1,5 +1,11 @@
 # F15 implementation evidence
 
+## Latest runner result and next history RED
+
+At headf9ffd05 (merge d4f523d5), runner48102088833 artifact16184889230 contains699JUnit cases,0failures/0errors/0skips. Schema and guard tests passed against PostgreSQL; T152 is complete. The overall job failed later on one new EI_EXPOSE_REP2 warning for the guard's concrete JDBC dependency. Fixed by depending on NamedParameterJdbcOperations, matching existing identity code;333 local unit cases and SpotBugs now PASS with no exclusion/config change. Complete CI is still not claimed green until that revision runs.
+
+Added Meter identity/temporal cardinality and UtilityTariff domain logic:5test cases actually RED then GREEN. New MeteringHistorySchemaIT is deliberately pushed before002..005 so the runner first proves missing-table RED for history ownership/deferred pointers, immutable history and initial tariff without a fake correction. T154 remains incomplete; no absent schema is counted as a working producer.
+
 ## Current independent work and runner PostgreSQL
 
 The user selects PostgreSQL on the existing runner and directs all independent C work to continue. Draft PR62 (https://github.com/phucuwu/DM-HUST/pull/62) now triggers the unchanged backend workflow; no CI configuration or production master was edited. Local Docker availability is no longer the prerequisite for executing Finance PostgreSQL proof.
