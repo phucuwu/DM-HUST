@@ -1,5 +1,9 @@
 # S2-F15 P07 reconciliation analysis — 2026-12-08
 
+## Current executable evidence
+
+See implementation-progress.md and ledger-green-evidence.json for actual domain code and final unit/static checks. User authorization is real and linked; earlier no-code/no-approval statements are history. Full verify failed for Docker/Testcontainers, not skipped; no original workflow AC is implemented or CI-verified. All consumer/source/shared-code boundaries remain.
+
 ## P08 current selected proposals — 2026-12-08
 
 The user delegates a concrete proposal for every P07 question. [implementation-resolutions.md](implementation-resolutions.md) selects all11; [contracts/integration-v1.md](contracts/integration-v1.md) fixes the offered signatures, fields, failure/lock protocol and delivery order. Current offer **p08-selected-1**. P07 questions are retained as history with dispositions; none lacks a C proposal. Missing human admission or real producer code remains an actual dependency, not a missing design choice or invented acceptance. Five user policy selections, AC IDs/statuses/wording and prior reviewed sources remain unchanged. No other owner is deemed bound by an unreviewed interface.

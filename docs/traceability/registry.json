@@ -16866,7 +16866,8 @@
       ],
       "blocked_by": [
         "F15-P00-07"
-      ]
+      ],
+      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
     },
     {
       "id": "AC-S2-F15-001-02",
@@ -16888,7 +16889,8 @@
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
           "locator": "| BIL-Q04 |"
         }
-      ]
+      ],
+      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
     },
     {
       "id": "AC-S2-F15-001-03",
@@ -16926,7 +16928,8 @@
       ],
       "blocked_by": [
         "F15-P00-07"
-      ]
+      ],
+      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
     },
     {
       "id": "AC-S2-F15-001-04",
@@ -16960,7 +16963,8 @@
         "F15-P00-05",
         "F15-P00-07"
       ],
-      "notes": "P07 explicit refinement of unaccepted blocked draft for D BA-9 / C-2..C-4 at pinned upstream source, recorded in upstream-reconciliation.md. Core positive-debt calculation unchanged; D transport is boolean/categories/reference, not amounts. No ready/approval_ref or historical approved AC supersession claimed."
+      "notes": "P07 explicit refinement of unaccepted blocked draft for D BA-9 / C-2..C-4 at pinned upstream source, recorded in upstream-reconciliation.md. Core positive-debt calculation unchanged; D transport is boolean/categories/reference, not amounts. No ready/approval_ref or historical approved AC supersession claimed.",
+      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
     },
     {
       "id": "AC-S2-F15-001-05",
@@ -16983,7 +16987,8 @@
       ],
       "blocked_by": [
         "F15-P00-07"
-      ]
+      ],
+      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
     },
     {
       "id": "AC-S2-F15-002-01",
@@ -17010,7 +17015,8 @@
       ],
       "blocked_by": [
         "F15-P00-08"
-      ]
+      ],
+      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
     },
     {
       "id": "AC-S2-F15-002-02",
@@ -17032,7 +17038,8 @@
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
           "locator": "| BIL-Q01 |"
         }
-      ]
+      ],
+      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
     },
     {
       "id": "AC-S2-F15-002-03",
@@ -17054,7 +17061,8 @@
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
           "locator": "| BIL-Q01 |"
         }
-      ]
+      ],
+      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
     },
     {
       "id": "AC-S2-F15-002-04",
@@ -17076,7 +17084,8 @@
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
           "locator": "| BIL-Q01 |"
         }
-      ]
+      ],
+      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
     },
     {
       "id": "AC-S2-F15-002-05",
@@ -17099,7 +17108,8 @@
       ],
       "blocked_by": [
         "F15-P00-08"
-      ]
+      ],
+      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
     },
     {
       "id": "AC-S2-F15-002-06",
@@ -17126,7 +17136,8 @@
       ],
       "blocked_by": [
         "F15-P00-08"
-      ]
+      ],
+      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
     },
     {
       "id": "AC-S2-F15-002-07",
@@ -17153,7 +17164,8 @@
       ],
       "blocked_by": [
         "F15-P00-08"
-      ]
+      ],
+      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
     },
     {
       "id": "AC-S2-F15-002-08",
@@ -17186,7 +17198,8 @@
       "blocked_by": [
         "F15-P00-04",
         "F15-P00-05"
-      ]
+      ],
+      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
     },
     {
       "id": "AC-S2-F15-003-01",
@@ -17213,7 +17226,8 @@
       ],
       "blocked_by": [
         "F15-P00-08"
-      ]
+      ],
+      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
     },
     {
       "id": "AC-S2-F15-003-02",
@@ -17242,7 +17256,8 @@
       "blocked_by": [
         "F15-P00-03",
         "F15-P00-08"
-      ]
+      ],
+      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
     },
     {
       "id": "AC-S2-F15-003-03",
@@ -17280,7 +17295,8 @@
           "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
           "locator": "| BR-RT-09 |"
         }
-      ]
+      ],
+      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
     },
     {
       "id": "AC-S2-F15-004-01",
@@ -17311,7 +17327,8 @@
       ],
       "blocked_by": [
         "F15-P00-01"
-      ]
+      ],
+      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
     },
     {
       "id": "AC-S2-F15-004-02",
@@ -17346,7 +17363,8 @@
       ],
       "blocked_by": [
         "F15-P00-01"
-      ]
+      ],
+      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
     },
     {
       "id": "AC-S2-F15-004-03",
@@ -17377,7 +17395,8 @@
       ],
       "blocked_by": [
         "F15-P00-01"
-      ]
+      ],
+      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
     },
     {
       "id": "AC-S2-F15-004-04",
@@ -17424,7 +17443,8 @@
         "F15-P00-01",
         "F15-P00-02",
         "F15-P00-03"
-      ]
+      ],
+      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
     },
     {
       "id": "AC-S2-F15-004-05",
@@ -17523,7 +17543,8 @@
       "blocked_by": [
         "F15-P00-02",
         "F15-P00-06"
-      ]
+      ],
+      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
     },
     {
       "id": "AC-S2-F15-004-06",
@@ -17560,7 +17581,8 @@
       "blocked_by": [
         "F15-P00-01",
         "F15-P00-05"
-      ]
+      ],
+      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
     },
     {
       "id": "AC-S2-F15-005-01",
@@ -17589,7 +17611,8 @@
       "blocked_by": [
         "F15-P00-01",
         "F15-P00-03"
-      ]
+      ],
+      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
     },
     {
       "id": "AC-S2-F15-005-02",
@@ -17620,7 +17643,8 @@
       ],
       "blocked_by": [
         "F15-P00-03"
-      ]
+      ],
+      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
     },
     {
       "id": "AC-S2-F15-005-03",
@@ -17656,7 +17680,8 @@
         "F15-P00-03",
         "F15-P00-08"
       ],
-      "notes": "P05: preview calculation/sourceReferences explain periods, units, rates, nights, rational exact basis, rounding. Same original GWT; see spec.md P05 observable refinements. R01/R09 and relevant producer dependencies remain."
+      "notes": "P05: preview calculation/sourceReferences explain periods, units, rates, nights, rational exact basis, rounding. Same original GWT; see spec.md P05 observable refinements. R01/R09 and relevant producer dependencies remain.",
+      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
     },
     {
       "id": "AC-S2-F15-005-04",
@@ -17693,7 +17718,8 @@
       "blocked_by": [
         "F15-P00-01",
         "F15-P00-03"
-      ]
+      ],
+      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
     },
     {
       "id": "AC-S2-F15-006-01",
@@ -17720,7 +17746,8 @@
       ],
       "blocked_by": [
         "F15-P00-04"
-      ]
+      ],
+      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
     },
     {
       "id": "AC-S2-F15-006-02",
@@ -17753,7 +17780,8 @@
       "blocked_by": [
         "F15-P00-01",
         "F15-P00-04"
-      ]
+      ],
+      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
     },
     {
       "id": "AC-S2-F15-006-03",
@@ -17791,7 +17819,8 @@
       ],
       "blocked_by": [
         "F15-P00-04"
-      ]
+      ],
+      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
     },
     {
       "id": "AC-S2-F15-006-04",
@@ -17818,7 +17847,8 @@
       ],
       "blocked_by": [
         "F15-P00-04"
-      ]
+      ],
+      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
     },
     {
       "id": "AC-S2-F15-006-05",
@@ -17849,7 +17879,8 @@
       ],
       "blocked_by": [
         "F15-P00-04"
-      ]
+      ],
+      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
     },
     {
       "id": "AC-S2-F15-006-06",
@@ -17884,7 +17915,8 @@
       "blocked_by": [
         "F15-P00-04",
         "F15-P00-06"
-      ]
+      ],
+      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
     },
     {
       "id": "AC-S2-F15-007-01",
@@ -17917,7 +17949,8 @@
       ],
       "blocked_by": [
         "F15-P00-05"
-      ]
+      ],
+      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
     },
     {
       "id": "AC-S2-F15-007-02",
@@ -17940,7 +17973,8 @@
       ],
       "blocked_by": [
         "F15-P00-05"
-      ]
+      ],
+      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
     },
     {
       "id": "AC-S2-F15-007-03",
@@ -17971,7 +18005,8 @@
       ],
       "blocked_by": [
         "F15-P00-05"
-      ]
+      ],
+      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
     },
     {
       "id": "AC-S2-F15-007-04",
@@ -17998,7 +18033,8 @@
       ],
       "blocked_by": [
         "F15-P00-05"
-      ]
+      ],
+      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
     },
     {
       "id": "AC-S2-F15-007-05",
@@ -18027,7 +18063,8 @@
       "blocked_by": [
         "F15-P00-04",
         "F15-P00-05"
-      ]
+      ],
+      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
     },
     {
       "id": "AC-S2-F15-008-01",
@@ -18064,7 +18101,8 @@
       ],
       "blocked_by": [
         "F15-P00-05"
-      ]
+      ],
+      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
     },
     {
       "id": "AC-S2-F15-008-02",
@@ -18095,7 +18133,8 @@
       ],
       "blocked_by": [
         "F15-P00-05"
-      ]
+      ],
+      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
     },
     {
       "id": "AC-S2-F15-008-03",
@@ -18126,7 +18165,8 @@
       ],
       "blocked_by": [
         "F15-P00-05"
-      ]
+      ],
+      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
     },
     {
       "id": "AC-S2-F15-008-04",
@@ -18154,7 +18194,8 @@
       "blocked_by": [
         "F15-P00-05"
       ],
-      "notes": "P05: incomplete authoritative totals null; knownAmounts partial and completenessReasons separate, never final reconciled zero. Same original GWT; affected-consumer freeze remains R09."
+      "notes": "P05: incomplete authoritative totals null; knownAmounts partial and completenessReasons separate, never final reconciled zero. Same original GWT; affected-consumer freeze remains R09.",
+      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
     },
     {
       "id": "AC-S2-F15-008-05",
@@ -18187,7 +18228,8 @@
       "blocked_by": [
         "F15-P00-05",
         "F15-P00-06"
-      ]
+      ],
+      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
     },
     {
       "id": "AC-S2-F15-009-01",
@@ -18221,7 +18263,8 @@
         "F15-P00-05",
         "F15-P00-06"
       ],
-      "notes": "P07 explicit refinement of unaccepted blocked draft for D BA-9 / C-2..C-4 at pinned upstream source, recorded in upstream-reconciliation.md. Core positive-debt calculation unchanged; D transport is boolean/categories/reference, not amounts. No ready/approval_ref or historical approved AC supersession claimed."
+      "notes": "P07 explicit refinement of unaccepted blocked draft for D BA-9 / C-2..C-4 at pinned upstream source, recorded in upstream-reconciliation.md. Core positive-debt calculation unchanged; D transport is boolean/categories/reference, not amounts. No ready/approval_ref or historical approved AC supersession claimed.",
+      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
     },
     {
       "id": "AC-S2-F15-009-02",
@@ -18256,7 +18299,8 @@
         "F15-P00-01",
         "F15-P00-04",
         "F15-P00-05"
-      ]
+      ],
+      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
     },
     {
       "id": "AC-S2-F15-009-03",
@@ -18289,7 +18333,8 @@
       "blocked_by": [
         "F15-P00-05",
         "F15-P00-06"
-      ]
+      ],
+      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
     },
     {
       "id": "AC-S2-F15-009-04",
@@ -18322,7 +18367,8 @@
       "blocked_by": [
         "F15-P00-01",
         "F15-P00-06"
-      ]
+      ],
+      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
     },
     {
       "id": "AC-S2-F15-010-01",
@@ -18361,7 +18407,8 @@
       ],
       "blocked_by": [
         "F15-P00-06"
-      ]
+      ],
+      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
     },
     {
       "id": "AC-S2-F15-010-02",
@@ -18402,7 +18449,8 @@
       ],
       "blocked_by": [
         "F15-P00-06"
-      ]
+      ],
+      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
     },
     {
       "id": "AC-S2-F15-010-03",
@@ -18429,7 +18477,8 @@
       ],
       "blocked_by": [
         "F15-P00-10"
-      ]
+      ],
+      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
     },
     {
       "id": "AC-S2-F15-010-04",
@@ -18464,7 +18513,8 @@
       "blocked_by": [
         "F15-P00-07",
         "F15-P00-10"
-      ]
+      ],
+      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
     }
   ],
   "code_links": [
@@ -21247,6 +21297,101 @@
       "symbol": "ExactMoney#apportion",
       "ac_ids": [
         "AC-S2-F15-005-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-006",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/MeterReadingPolicy.java",
+      "symbol": "MeterReadingPolicy#validate",
+      "ac_ids": [
+        "AC-S2-F15-002-03",
+        "AC-S2-F15-002-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-007",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/MeterReadingPolicy.java",
+      "symbol": "MeterReadingPolicy#consumption",
+      "ac_ids": [
+        "AC-S2-F15-002-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-008",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/BillingCalendarPolicy.java",
+      "symbol": "BillingCalendarPolicy#validateIssue",
+      "ac_ids": [
+        "AC-S2-F15-006-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-009",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/BillingCalendarPolicy.java",
+      "symbol": "BillingCalendarPolicy#isOverdue",
+      "ac_ids": [
+        "AC-S2-F15-006-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-010",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/PostedBalancePolicy.java",
+      "symbol": "PostedBalancePolicy#calculate",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-011",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/FinancialReadinessPolicy.java",
+      "symbol": "FinancialReadinessPolicy#evaluate",
+      "ac_ids": [
+        "AC-S2-F15-009-01",
+        "AC-S2-F15-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-012",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/PostedBalancePolicy.java",
+      "symbol": "PostedBalancePolicy#calculate",
+      "ac_ids": [
+        "AC-S2-F15-008-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-013",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/PostedBalancePolicy.java",
+      "symbol": "PostedBalancePolicy#calculate",
+      "ac_ids": [
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-014",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/PostedBalancePolicy.java",
+      "symbol": "PostedBalancePolicy#calculate",
+      "ac_ids": [
+        "AC-S2-F15-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-015",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/PostedBalancePolicy.java",
+      "symbol": "PostedBalancePolicy#calculate",
+      "ac_ids": [
+        "AC-S2-F15-009-01",
+        "AC-S2-F15-009-02"
       ],
       "br_ids": []
     }
@@ -26420,6 +26565,153 @@
       "method": "provesAc00504",
       "ac_ids": [
         "AC-S2-F15-005-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-921",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/MeterReadingPolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.MeterReadingPolicyTest",
+      "method": "unitConflictIsNotAnIdenticalDuplicate",
+      "ac_ids": [
+        "AC-S2-F15-002-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-922",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/MeterReadingPolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.MeterReadingPolicyTest",
+      "method": "conflictingWholeFileHasNoAcceptedSubset",
+      "ac_ids": [
+        "AC-S2-F15-002-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-923",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/MeterReadingPolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.MeterReadingPolicyTest",
+      "method": "identicalDuplicateHasOneEffect",
+      "ac_ids": [
+        "AC-S2-F15-002-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-924",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/MeterReadingPolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.MeterReadingPolicyTest",
+      "method": "requiresEvidenceAndLimitForRollover",
+      "ac_ids": [
+        "AC-S2-F15-002-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-925",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/BillingCalendarPolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.BillingCalendarPolicyTest",
+      "method": "issueOnlyAfterMonthEndAndDueNotBeforeIssuance",
+      "ac_ids": [
+        "AC-S2-F15-006-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-926",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/BillingCalendarPolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.BillingCalendarPolicyTest",
+      "method": "paymentIsOnTimeUntilVietnamDayEnds",
+      "ac_ids": [
+        "AC-S2-F15-006-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-927",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/PostedBalancePolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.PostedBalancePolicyTest",
+      "method": "incompleteSourceIsNotZeroDebt",
+      "ac_ids": [
+        "AC-S2-F15-008-01",
+        "AC-S2-F15-009-02"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-008-928",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/PostedBalancePolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.PostedBalancePolicyTest",
+      "method": "countsOnlySuppliedVerifiedLedgerAndReversals",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-008-929",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/PostedBalancePolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.PostedBalancePolicyTest",
+      "method": "appliesBothPostingTimeAndImmutableRevisionCut",
+      "ac_ids": [
+        "AC-S2-F15-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-930",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/PostedBalancePolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.PostedBalancePolicyTest",
+      "method": "correctedPostingDoesNotRewriteOriginalHistory",
+      "ac_ids": [
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-931",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/PostedBalancePolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.PostedBalancePolicyTest",
+      "method": "keepsOtherInvoiceCreditSeparateFromPositiveDebt",
+      "ac_ids": [
+        "AC-S2-F15-008-02",
+        "AC-S2-F15-009-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-932",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/PostedBalancePolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.PostedBalancePolicyTest",
+      "method": "rejectsInvalidHistoryRatherThanClampingIt",
+      "ac_ids": [
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-009-933",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/FinancialReadinessPolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.FinancialReadinessPolicyTest",
+      "method": "refusesInconsistentCompleteProjection",
+      "ac_ids": [
+        "AC-S2-F15-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-009-934",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/FinancialReadinessPolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.FinancialReadinessPolicyTest",
+      "method": "unknownSourceOrUnresolvedFinalChargesNeverClear",
+      "ac_ids": [
+        "AC-S2-F15-009-01",
+        "AC-S2-F15-009-02"
       ],
       "br_ids": []
     }

@@ -11,3 +11,21 @@ T144/T145/T146: actual RED run12tests (1failure,11errors from transient unimplem
 Implemented BillableNightPolicy (Vietnam day-ending left-limit, transfers, same-day/Allocated/no-show zero, held-place nights, overlap rejection), ExactMoney (exact rational apportionment), UtilitySharePolicy (all-resident denominator, half-up room total, unsigned account UUID tie, zero-night deferred amount). Immutable results and no binary floating point. Rent accepts supplied effective segments; it does not supply historical housing facts or check generated obligations.
 
 Registered5 actual Java symbols and12 real method-level tagged tests. Existing registry entries/statuses preserved. Strict trace validation PASS and diff whitespace PASS. No new endpoint, migration, Spring bean, frontend artifact, external adapter or fake producer. Whole-feature PostgreSQL/HTTP/race/CI evidence still absent. Additional policies and broader checks follow in the next code step.
+
+
+## Second completed code step: readings, calendar, balance and readiness
+
+T147/T148:14 actual RED tests (4failures/10errors before implementation), then14 GREEN; four concrete policies now handle reading identity dedup/conflict/rollover evidence, injected issuance/due calendar, immutable event reconciliation and debt/credit/completeness. PostedBalancePolicy is a calculator over verified postings supplied by its caller, not an authoritative persisted query or receipt producer. FinancialReadinessPolicy only evaluates financial completeness; it cannot finalize D clearance or supply a current stay revision. MeterReadingPolicy validates supplied rows, not CSV parsing/storage or complete import acceptance. These limitations are why original integration ACs/tasks remain unimplemented.
+
+Clean `mvnw.cmd -B clean verify`:319 unit tests PASS (including26 Finance methods and architecture/Sprint1 regressions);357 integration tests executed,0failures/352errors/0skipped. ApplicationContextIT XML root cause: `Could not find a valid Docker environment`. Five integration test cases did not error; this is not a PostgreSQL/HTTP PASS. Failsafe stopped verify before its later SpotBugs gate. Separate `mvnw.cmd -B spotbugs:check` PASS with0bugs/0errors/0warnings; this diagnostic does not turn full verify green. After correcting method BR tags/TRACE link granularity, all unit tests were re-run; actual final XML totals are in ledger-green-evidence.json. No exclusions, skipped gates, shared CI changes or fakes were used.
+
+Current registry links point to real source symbols and method-level tags. The actual user approval_ref is recorded; no external approval is invented. Local build evidence does not promote an AC to implemented. source-lock and existing frontend content remain unchanged. No HTTP endpoint/OpenAPI consumer contract or database schema has been changed by these domain-only commits.
+
+## Remaining executable dependencies (not another approval request)
+
+- A real Docker/Testcontainers environment is needed for the existing PostgreSQL suites and any Finance migration/transaction/race proof. No passing DB test can be reported on this host today.
+- The adopted main lacks the Finance Operation catalog/shared retry and the fresh ActorAuthorizationGuard required by P08. C must not directly alter A's shared permission/identity implementation or introduce a default grant/duplicate helper. No protected Finance HTTP slice can be called operational until those real capabilities are integrated.
+- D residency/stay and historical housing adapters, with the agreed write guard protocol, are required for actual billed-period facts; current housing/residency design text is not delivery. C cannot replace them with invented values or query their private tables.
+- Actual F16 posting lifecycle and A/D consumers remain needed for end-to-end payments/report/clearance; the policies above are not producer/consumer integration. Shared migration-master/schema integration still needs the coordinated owner change. None of those paths is marked complete.
+
+Keep the branch reviewable and continue from these dependencies when real capabilities are present. Full S2-F15 is PARTIAL, not completed by26 passing policy tests. The canonical CI/JUnit evidence for an actual implementation SHA is still required.

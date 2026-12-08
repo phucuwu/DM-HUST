@@ -1,5 +1,10 @@
 # F15 P07 design gate — upstream reconciled, F15 admission still explicit
 
+## Current implementation execution — 2026-12-08
+
+Actual current-user authorization is recorded verbatim in [implementation-authorization.md](implementation-authorization.md), `## Actual user decision`, and linked as approval_ref for F15. Do not ask for the same permission again or attribute a lead/A/D role to the user. Pure-domain implementation has started: see [implementation-progress.md](implementation-progress.md), real code/test registry links and execution tasks T143–T149. Earlier P08 wait-for-authorization/zero-code statements are historical where superseded. Original whole-workflow ACs remain unimplemented; missing producers, shared catalog/actor guard, schema integration and real HTTP/PG/CI evidence remain actual dependencies. No source-lock or other-owner code is changed.
+
+
 ## P08 current selected proposals — 2026-12-08
 
 The user delegates a concrete proposal for every P07 question. [implementation-resolutions.md](implementation-resolutions.md) selects all11; [contracts/integration-v1.md](contracts/integration-v1.md) fixes the offered signatures, fields, failure/lock protocol and delivery order. Current offer **p08-selected-1**. P07 questions are retained as history with dispositions; none lacks a C proposal. Missing human admission or real producer code remains an actual dependency, not a missing design choice or invented acceptance. Five user policy selections, AC IDs/statuses/wording and prior reviewed sources remain unchanged. No other owner is deemed bound by an unreviewed interface.
