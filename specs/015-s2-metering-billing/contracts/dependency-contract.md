@@ -1,4 +1,6 @@
-# F15 dependency contract — p07-upstream-1
+# F15 dependency contract — p08-selected-1
+
+Current internal integration signatures/selected decisions: [integration-v1.md](integration-v1.md), [implementation-resolutions.md](../implementation-resolutions.md). No new HTTP endpoint or shared permission grant is created by these documentation offers.
 
 Normative current offer: [external-handoff.md](external-handoff.md). Provenance/state: [upstream-reconciliation.md](../upstream-reconciliation.md), exact heads [upstream-review.json](../upstream-review.json). This replaces P03/P05/P06 generic offers where upstream decisions are now concrete; offered code remains unimplemented until the appropriate actual review/admission.
 

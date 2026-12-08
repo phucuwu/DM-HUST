@@ -1,5 +1,10 @@
 # Feature Specification: S2-F15 Metering, Monthly Billing and Debt
 
+## P08 current selected proposals — 2026-12-08
+
+The user delegates a concrete proposal for every P07 question. [implementation-resolutions.md](implementation-resolutions.md) selects all11; [contracts/integration-v1.md](contracts/integration-v1.md) fixes the offered signatures, fields, failure/lock protocol and delivery order. Current offer **p08-selected-1**. P07 questions are retained as history with dispositions; none lacks a C proposal. Missing human admission or real producer code remains an actual dependency, not a missing design choice or invented acceptance. Five user policy selections, AC IDs/statuses/wording and prior reviewed sources remain unchanged. No other owner is deemed bound by an unreviewed interface.
+
+
 ## P07 current baseline — 2026-12-08
 
 Current contract offer: **p07-upstream-1**. [upstream-reconciliation.md](upstream-reconciliation.md) records the reviewed main/pending-PR provenance, counterexamples and explicit refinement of two unaccepted blocked draft ACs. [questions-before-implementation.md](questions-before-implementation.md) is the current external-action list. The P06/P05 baseline paragraphs below are historical; their unsupported-S2/source-set/S3 blockers are superseded. All original IDs/statuses remain; the five user selections remain verbatim. No pending PR delivery, human approval or runtime implementation is inferred.

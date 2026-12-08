@@ -1,5 +1,10 @@
 # Specification Quality Checklist: S2-F15 Metering, Monthly Billing and Debt
 
+## P08 current selected proposals — 2026-12-08
+
+The user delegates a concrete proposal for every P07 question. [implementation-resolutions.md](../implementation-resolutions.md) selects all11; [contracts/integration-v1.md](../contracts/integration-v1.md) fixes the offered signatures, fields, failure/lock protocol and delivery order. Current offer **p08-selected-1**. P07 questions are retained as history with dispositions; none lacks a C proposal. Missing human admission or real producer code remains an actual dependency, not a missing design choice or invented acceptance. Five user policy selections, AC IDs/statuses/wording and prior reviewed sources remain unchanged. No other owner is deemed bound by an unreviewed interface.
+
+
 ## P07 review context
 
 Upstream-reconciliation.md supplies real merged/pending provenance and current no-amount D/snapshot/query/storage/guard/catalog fixes. Source-format/base-lock issues resolved by actual verification,not another unchecked proposal. Evaluate exact remaining owner questions and F15 G2/G4/G6 separately; old checkbox markers unchanged.

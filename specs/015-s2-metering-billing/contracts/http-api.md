@@ -1,4 +1,6 @@
-# S2-F15 concrete backend HTTP handoff — p07-upstream-1
+# S2-F15 concrete backend HTTP handoff — p08-selected-1
+
+Current internal integration signatures/selected decisions: [integration-v1.md](integration-v1.md), [implementation-resolutions.md](../implementation-resolutions.md). No new HTTP endpoint or shared permission grant is created by these documentation offers.
 
 The user delegates engineering choices in [engineering-resolutions.md](../engineering-resolutions.md). All below are **concrete C-offered contracts**, not shipped endpoints or invented affected-consumer approval. [openapi.proposed.json](openapi.proposed.json) is the exact schema, [validation-limits.json](validation-limits.json) the bounds. Existing P03/P05 artifacts are historical in Git; current Q01–Q11 actions are listed in [external-handoff.md](external-handoff.md).
 
@@ -77,7 +79,7 @@ Incomplete financial projection fragment (not full invoice envelope):
 
 ## Version/compatibility handoff
 
-p07-upstream-1 is a design revision, not /api/v1 or shipped approval. No agreed Sprint1 route/status/session field changed. Earlier unshipped F15 draft consumers must adopt requestId, meterAssignmentId tariff, calculation/sourceRefs, FinancialReference and nullable incomplete totals. Exact proposed DTOs/files owned by C, shared Operation changes A-coordinated; affected consumers/lead freeze E03 before code, no frontend implementation/test modification. Runtime OpenAPI contains implemented/agreed routes only; this draft is not copied into springdoc as fake shipped endpoints.
+p08-selected-1 is a design revision, not /api/v1 or shipped approval. No agreed Sprint1 route/status/session field changed. Earlier unshipped F15 draft consumers must adopt requestId, meterAssignmentId tariff, calculation/sourceRefs, FinancialReference and nullable incomplete totals. Exact proposed DTOs/files owned by C, shared Operation changes A-coordinated; affected consumers/lead freeze E03 before code, no frontend implementation/test modification. Runtime OpenAPI contains implemented/agreed routes only; this draft is not copied into springdoc as fake shipped endpoints.
 
 ## Whole-file and source consistency details
 

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "S2-F15 upstream-aligned offered API - unimplemented",
-    "version": "p07-upstream-1",
+    "version": "p08-selected-1",
     "description": "Baseline main merged, pending PRs not merged. Permission FINANCE_CHARGE_ADJUST; Finance evidence PostgreSQL BYTEA; common audit viewer belongs to A, D readiness contains no money. Current handoffs and remaining questions in upstream-reconciliation.md. No accepted F15 implementation or runtime endpoint claimed."
   },
   "paths": {

@@ -1,6 +1,6 @@
 {
   "status": "Synthetic contract design fixtures only, not JUnit/runtime delivery",
-  "revision": "p07-upstream-1",
+  "revision": "p08-selected-1",
   "decimalValid": [
     "0",
     "1.5",

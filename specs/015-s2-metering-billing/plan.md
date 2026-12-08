@@ -1,5 +1,10 @@
 # F15 implementation plan — P07 upstream-aligned
 
+## P08 current selected proposals — 2026-12-08
+
+The user delegates a concrete proposal for every P07 question. [implementation-resolutions.md](implementation-resolutions.md) selects all11; [contracts/integration-v1.md](contracts/integration-v1.md) fixes the offered signatures, fields, failure/lock protocol and delivery order. Current offer **p08-selected-1**. P07 questions are retained as history with dispositions; none lacks a C proposal. Missing human admission or real producer code remains an actual dependency, not a missing design choice or invented acceptance. Five user policy selections, AC IDs/statuses/wording and prior reviewed sources remain unchanged. No other owner is deemed bound by an unreviewed interface.
+
+
 Branch feat/s2-metering-billing; review2026-12-08; main065527c integrated by b5e1bcb. Current source/spec/contracts are [upstream-reconciliation.md](upstream-reconciliation.md), [spec.md](spec.md), [contracts/external-handoff.md](contracts/external-handoff.md),p07-upstream-1. Main is real baseline; PR61/58/59/60/53 and D/B designs are pinned candidate dependencies,not silently merged code. G2/G4/G6/G9 admission remains pending.
 
 ## Scope and architecture
@@ -34,3 +39,7 @@ Exact relations and citations in data-model.md; C evidence content BYTEA CHECK l
 I source authority: commit-pinned merged/pending/remote evidence separate;2draft AC refinements logged,no fabricated approvals. II diagram skepticism: prior limitations retained,G2/G6 review required,no original overwrite. III security: Finance-wide grants/minimal scope,D no money,actor retry gap explicit. IV modules: exact acyclic ports and pure domain. V temporal/integrity: global tiers,snapshot reads,immutable financial basis,real PostgreSQL races. VI HTTP: FINANCE_CHARGE_ADJUST,shared status/cookie/CSRF,consumer freeze pending. VII quality: no runtime proof claimed. VIII scope: backend-only and owner handoffs. IX draft registry actual/source lock unchanged,IDs stable,ready requires real approval. X frontend artifacts untouched by C; existing merged main history preserved as upstream,not a Finance deliverable.
 
 Remaining questions and owners: questions-before-implementation.md. Source-format/S3/stay-id/FINAL-reopen selections are not open questions anymore. No decision table or planned test is actual producer delivery.
+
+## P08 executable dependency cuts
+
+S0 C contract/guard foundation precedes D adapters; S1 meter/import/tariff depends on admitted ACs/schema and real shared catalog/retry/actor guard, not A reports or D historical residency. S2 adds real D/housing snapshots under C guards; S3 adds issued immutable ledger and F16 posting integration; S4 adds A/D real consumers. Actual eligibility to code is recorded per AC, not by this ordering proposal. Unavailable producer blocks its dependent integration; do not implement a fallback production adapter. P08 Q02 fixes capability-based adoption, Q06 fresh authorization, Q08 performance protocol; chosen drafts never assert missing capability is delivered.

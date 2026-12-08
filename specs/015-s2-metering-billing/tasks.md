@@ -1,5 +1,10 @@
 # Tasks: S2-F15 backend metering, billing and debt
 
+## P08 current selected proposals — 2026-12-08
+
+The user delegates a concrete proposal for every P07 question. [implementation-resolutions.md](implementation-resolutions.md) selects all11; [contracts/integration-v1.md](contracts/integration-v1.md) fixes the offered signatures, fields, failure/lock protocol and delivery order. Current offer **p08-selected-1**. P07 questions are retained as history with dispositions; none lacks a C proposal. Missing human admission or real producer code remains an actual dependency, not a missing design choice or invented acceptance. Five user policy selections, AC IDs/statuses/wording and prior reviewed sources remain unchanged. No other owner is deemed bound by an unreviewed interface.
+
+
 **Date**: 2026-12-08 | **Branch**: feat/s2-metering-billing | **Baseline**: main065527c integrated by b5e1bcb | **Offer**: p07-upstream-1.
 
 **Conditional review backlog, not an implementation authorization.** The user confirmed the proposed design directions and Q1–Q5; all 50 ACs retain 5 draft/45 blocked pending the applicable actual admission/consumer gates in questions-before-implementation.md. User requests tasks from accepted behavior: source-confirmed requirements are mapped below, while all code/test/schema work is explicitly BLOCKED until accepted ACs/contracts and gates exist. The real P05 user confirmation is recorded in refinement-decisions.md; task generation itself still grants no external/global acceptance. Only review-preparation tasks marked REVIEW_READY may proceed now. No Java, SQL migration or new test source is generated in P04.
@@ -1334,3 +1339,19 @@ P06 immutable/history proof: T019–T026 RED/schema tests verify finance-owned f
 Merged baseline/source/checker and registered draft graph verified by T003. Read upstream-reconciliation.md instead of acting on historical P03/P06 unsupported-ID/lock/S3 assumptions. Tasks now142,original T001–T140 and TC allocations preserved; only completed read-only T003 is checked. T141/T142 add source-grounded real performance proof before T140. Original five P02 policy choices unchanged; two blocked draft ACs explicitly narrowed for D privacy,with matching GWT in spec/registry/RED tasks. No AC ready,code/test/schema implemented status or other owner's signature manufactured.
 
 Remaining actual blockers/questions: questions-before-implementation.md. No source-lock write/shared checker patch,unreviewed PR merge,foreign internals edit,frontend deliverable or production fake. C can publish accepted guard/DTO/query contracts to enable D without circular “wait for D before publishing C” task ordering,then require real integration separately.
+
+## P08 selected contract/task assertions (no completion claim)
+
+Current revision p08-selected-1. Original142 T IDs/TC allocations/dependency graph and1 completed T003 unchanged. Extend the existing tests before implementation; no parallel shared permission/master/registry edits. Proposed owner filenames below are future coordinated changes, not C authorization to edit A/D internals.
+
+| Task | Additional exact assertion and expected evidence | Source / affected requirements |
+| --- | --- | --- |
+| T001/T002/T004/T005 | Present P08 packet and integration-v1; accepted slice/real review evidence, no fabricated approval | P08 Q01/Q02/Q11; all applicable ACs |
+| T006, T028–T037 | RED FinanceAuthenticationIT rechecks actor/session every attempt; role loss while waiting, deactivate before retry, logout before/after authorization point; complete sorted early account lock set; no fake active-only authorization | P08 Q06; AC001-01/03/05; actual A ActorAuthorizationGuard.java is a proposed dependency owned by A |
+| T063–T074/T085–T108 | Source adapter revisions/facts under C guard; changed candidate set restarts full command, late source correction vs issue rolls back consistently; no fake source | P08 Q03/Q09; original tagged source/nights/issuance ACs |
+| T109–T119 | Exact internal readAt/readReportAt/dueOn/firstOverdueOn and immutable logical reference; forged future cut invalid; BigInteger greater than2^53, labels never remove debt | P08 Q05/Q07; AC008-01..05; A report adapter remains A owned |
+| T120–T128 | expectedStayRevision vs coverage, fresh finalize reference under guard, D snapshot projection no money; per-event dedup/checkpoint/crash/ordering tests reviewed and implemented by D, C tests producer failure and guard | P08 Q03/Q04; AC009-01..04; no C D-state transition |
+| T138/T139 | Real integrated notice/report/receipt capabilities and cookie/CSRF/OpenAPI; no declared integrated producer from docs-only port; missing integration remains BLOCKED | P08 Q02/Q05/Q10; original cross-feature AC/BR tags |
+| T141/T142 | Reference protocol:5warmups/20samples/p95 sample19<=3s on chosen4vCPU8GiB runner; exact15k-row results, record cold separately, same-SHA plans/hardware evidence | P08 Q08; AC008-05, TC-S2-F15-008-202 remains future evidence |
+
+No additional implementation task is marked ready by selecting a proposal. Owner/schema/contract review precedes any protected production change. Proposed A/D paths belong in their handoff PRs; C-owned tests assert interfaces only after real admitted producer integration exists.

@@ -1,4 +1,26 @@
-# Câu hỏi còn chặn implementation F15 — sau đối chiếu GitHub 08/12/2026
+# 11 mục P07 — đã có phương án C đề xuất ở P08
+
+## Disposition P08
+
+Đây là phương án được C chọn theo yêu cầu người dùng; không phải biên bản lead/A/D đã ký. Chi tiết lý do, input/output, test và delivery ledger: [implementation-resolutions.md](implementation-resolutions.md).
+
+| Mục | Phương án đã chọn |
+| --- | --- |
+| Q01 | Contract → S0 foundation → S1 US001–003 → S2 facts/calculation → S3 issue/balance → S4 clearance/consumers; review theo slice, không tự promote AC. |
+| Q02 | Capability-based merged baseline; reuse shared code, không merge/cherry-pick mọi PR hoặc tạo helper trùng; audit stack phải reconcile. |
+| Q03 | C xuất bản finance.contract v1 và guard trước; D làm snapshot adapter, stable stay và expected revision; không callback/lock D từ C. |
+| Q04 | D lockedOf ở early staff tier; dispatcher không giữ last-tier job tx khi write; per-event transaction+durable dedup/checkpoint, không nhảy cursor. |
+| Q05 | A nhận typed event map và same-cut report query; giữ debt row khi thiếu label, exact BigInteger, no producer ack; consumer wiring PR riêng. |
+| Q06 | A ActorAuthorizationGuard v1 mỗi attempt; sorted early role/account lock plan, fresh DB permission/session check, explicit authorization linearization point. |
+| Q07 | Immutable committed logical cut (asOf,ledgerRevision,v1), pure capture; không hứa physical commit history; fresh guard/reference cho finalize. |
+| Q08 | Dedicated4vCPU/8GiB/PG17 reference runner;5warmups+20samples, nearest-rank p95<=3s cho15k C DTO rows; cold riêng, no CI bypass. |
+| Q09 | Đề xuất D historical housing adapter, C interface+obligation guard; check mọi protected basis/gap/future original, replan changed affected set. |
+| Q10 | Một finance module; MANDATORY ReceiptPosting v1, immutable receipt/action identity; reversal/move atomic append-only với ledger/audit/outcomes. |
+| Q11 | Một review packet theo revision/slice; real human acceptance và source inventory nếu cần, không tự viết source-lock/approval_ref. |
+
+**Thiếu thực tế:** actual admission G2/G4/G6/G9, merged shared capabilities, identity guard, D/housing adapters, A wiring, F16 lifecycle và measured benchmark. Các phần này không thể được thay bằng tài liệu đề xuất; không cần hỏi lại người dùng để chọn phương án.
+
+## Câu hỏi gốc P07 — lịch sử, không phải danh sách chưa có lời giải
 
 Đã giải quyết,không hỏi lại: ID S2/checker và năm nguồn BSP đã có trên main; F15 được đăng ký draft;5 lựa chọn P02 và các bounds đã chọn; stayId là residency_stay; sau FINAL chỉ1 review item,không auto reopen; không cần cấp S3 cho thiết kế BYTEA hiện tại. Phải phân biệt thiết kế đã chốt với code/handoff chưa bàn giao. Snapshot/nguồn cụ thể: upstream-reconciliation.md và upstream-review.json.
 

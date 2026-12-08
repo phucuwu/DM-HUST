@@ -1,5 +1,10 @@
 # F15 P07 design gate — upstream reconciled, F15 admission still explicit
 
+## P08 current selected proposals — 2026-12-08
+
+The user delegates a concrete proposal for every P07 question. [implementation-resolutions.md](implementation-resolutions.md) selects all11; [contracts/integration-v1.md](contracts/integration-v1.md) fixes the offered signatures, fields, failure/lock protocol and delivery order. Current offer **p08-selected-1**. P07 questions are retained as history with dispositions; none lacks a C proposal. Missing human admission or real producer code remains an actual dependency, not a missing design choice or invented acceptance. Five user policy selections, AC IDs/statuses/wording and prior reviewed sources remain unchanged. No other owner is deemed bound by an unreviewed interface.
+
+
 Current evidence: [upstream-reconciliation.md](upstream-reconciliation.md), [upstream-review.json](upstream-review.json), [questions-before-implementation.md](questions-before-implementation.md). Main065527c integrated by b5e1bcb; pending PRs not merged. Current offer p07-upstream-1.
 
 | Gate/issue | Current verified disposition |
@@ -16,3 +21,7 @@ Current evidence: [upstream-reconciliation.md](upstream-reconciliation.md), [ups
 G1 main source baseline exists,remote review provenance pinned. G2/G4/G6/G9 require actual F15 accepted slice/semantic/schema review; another feature's gate is not F15 approval. G3 actual draft registry structural validation is distinguishable from G7/G8 runtime proof. G5 revised plan/contracts/tasks/checklist/analysis supplied. Implementation of affected blocked/draft ACs remains BLOCKED; no Java/migration/frontend changes in this step. T003 complete for real read-only compatibility verification only; no false completion of behavioral tasks.
 
 Unchanged decisions: actual CheckedIn nights/Vietnam boundaries,whole-file acceptance,one original student-month,atomic new results,outcomes post-commit,exact half-up/largest remainder and account UUID comparator,separate source-invoice credit,no default-zero. Source diagrams/historical gate are not overwritten. New findings/proposed fixes/counterexamples and owner questions are in upstream-reconciliation.md; only actual source/format availability is marked resolved,not human semantics by AI.
+
+## P08 disposition
+
+All11 questions now have selected concrete proposals in implementation-resolutions.md; integration-v1.md supplies exact offered records/signatures. GO for review packet. Human G2/G4/G6/G9 and real shared/producer/consumer delivery remain MISSING, affected implementation BLOCKED. No gate becomes green by choosing a proposed answer. P08 closes C proposal gaps, not factual approval/delivery gaps. Registry remains5draft/45blocked/0ready and no approval_ref is created.

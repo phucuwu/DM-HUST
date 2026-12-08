@@ -1,5 +1,16 @@
 # S2-F15 P07 reconciliation analysis — 2026-12-08
 
+## P08 current selected proposals — 2026-12-08
+
+The user delegates a concrete proposal for every P07 question. [implementation-resolutions.md](implementation-resolutions.md) selects all11; [contracts/integration-v1.md](contracts/integration-v1.md) fixes the offered signatures, fields, failure/lock protocol and delivery order. Current offer **p08-selected-1**. P07 questions are retained as history with dispositions; none lacks a C proposal. Missing human admission or real producer code remains an actual dependency, not a missing design choice or invented acceptance. Five user policy selections, AC IDs/statuses/wording and prior reviewed sources remain unchanged. No other owner is deemed bound by an unreviewed interface.
+
+## P08 validation scope
+
+P08 selects concrete answers to all11 P07 issues; sources/IDs/AC GWT/statuses and canonical registry remain unchanged. Exact consumer DTOs and transaction failure/lock protocol are documentation-only. Existing142 tasks retain IDs and checkbox states; current assertions point to the selected v1 offers. No source/owner approval, producer delivery or Java/HTTP/PG benchmark evidence is fabricated. P07 reports below remain provenance.
+
+Executed P08 checks: strict canonical trace validation PASS; check_lock empty errors, canonical registry/source-lock/feature delta unchanged; all50 AC GWT match spec/tasks,5draft/45blocked/0ready;142 task IDs/checkbox states unchanged. All11 resolution sections and11 question dispositions present. All JSON parses;263 OpenAPI local refs resolve and regex patterns compile; HTTP paths/components unchanged (version-only API change).97 local Markdown links resolve. Git diff whitespace check PASS. Existing frontend dirty file hash unchanged. These are structural checks, not semantic owner acceptance, a standards OpenAPI lint, JUnit, PostgreSQL race test or measured benchmark; none of those runtime checks was run for this documentation step.
+
+
 ## Result and evidence boundary
 
 Main `065527cdd6cd53da16859b4d9567711ccc41b619` was integrated and pushed as `b5e1bcb6add551385821a44856497f6a36f64842`. All11 pending PR inventories/diffs and relevant published contracts were compared at pinned heads; none was merged into F15. See [upstream-review.json](upstream-review.json) and [upstream-reconciliation.md](upstream-reconciliation.md) for exact sources and counterexamples. This is specification/contract/task reconciliation, not a full security audit of every PR, new diagram rendering or upstream CI execution. Historical visual-review limitations in review-findings.md remain.

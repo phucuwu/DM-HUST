@@ -1,5 +1,10 @@
 # S2-F15 concrete data model — P07, G6 review pending
 
+## P08 current selected proposals — 2026-12-08
+
+The user delegates a concrete proposal for every P07 question. [implementation-resolutions.md](implementation-resolutions.md) selects all11; [contracts/integration-v1.md](contracts/integration-v1.md) fixes the offered signatures, fields, failure/lock protocol and delivery order. Current offer **p08-selected-1**. P07 questions are retained as history with dispositions; none lacks a C proposal. Missing human admission or real producer code remains an actual dependency, not a missing design choice or invented acceptance. Five user policy selections, AC IDs/statuses/wording and prior reviewed sources remain unchanged. No other owner is deemed bound by an unreviewed interface.
+
+
 Physical choices below are selected by C under current user delegation in [engineering-resolutions.md](engineering-resolutions.md). They are concrete design, **not** executed DDL, approved G6 or permission to modify other modules. New financial tables are C-owned; existing room_assignment/student/room/rent/audit structures remain owned and reused. Private storage provisioning and canonical/source/consumer reviews E01–E04 are not faked.
 
 ## ERD delta and cardinality
