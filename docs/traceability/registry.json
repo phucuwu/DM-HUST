@@ -18925,6 +18925,15 @@
       "br_ids": []
     },
     {
+      "id": "CODE-S1-F03-049",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/audit/TimeOrderedIds.java",
+      "symbol": "TimeOrderedIds#next",
+      "ac_ids": [
+        "AC-S1-F03-009-01"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "CODE-S1-F05-001",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/occupancy/domain/Occupancy.java",
       "symbol": "Occupancy#count",
@@ -23899,6 +23908,36 @@
       "method": "aReaderNeverReceivesTheActorsAccountId",
       "ac_ids": [
         "AC-S1-F03-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-009-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditQueryIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.audit.AuditQueryIT",
+      "method": "rowsWithTheSameInstantListInTheOrderTheyWereWritten",
+      "ac_ids": [
+        "AC-S1-F03-009-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-009-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/audit/TimeOrderedIdsTest.java",
+      "class_name": "vn.edu.hust.dmhust.platform.audit.TimeOrderedIdsTest",
+      "method": "idsIncreaseWithinOneMillisecondAndWhenTheClockStepsBack",
+      "ac_ids": [
+        "AC-S1-F03-009-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-009-11",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/audit/TimeOrderedIdsTest.java",
+      "class_name": "vn.edu.hust.dmhust.platform.audit.TimeOrderedIdsTest",
+      "method": "idsFromManyThreadsAreUnique",
+      "ac_ids": [
+        "AC-S1-F03-009-01"
       ],
       "br_ids": []
     },
