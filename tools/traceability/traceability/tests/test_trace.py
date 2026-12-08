@@ -346,5 +346,45 @@ class RoomServiceTest {
         self.assertEqual(result.returncode, 2)
 
 
+    def test_sprint2_story_ac_and_test_ids_validate(self):
+        for rel in ("specs/004-room/spec.md", "src/main/java/RoomService.java",
+                    "src/test/java/RoomServiceTest.java"):
+            path = self.root / rel
+            path.write_text(path.read_text(encoding="utf-8").replace("S1-F04", "S2-F12"), encoding="utf-8")
+        registry = json.loads(json.dumps(self.registry).replace("S1-F04", "S2-F12"))
+        self.assertEqual(trace.validate(self.root, registry, strict=True), [])
+
+    def test_feature_id_patterns_accept_sprints_1_and_2_only(self):
+        for good in ("US-S1-F04-001", "US-S2-F12-009"):
+            self.assertIsNotNone(trace.US_RE.fullmatch(good), good)
+        for good in ("AC-S1-F04-001-01", "AC-S2-F12-009-02"):
+            self.assertIsNotNone(trace.AC_RE.fullmatch(good), good)
+        for good in ("TC-S1-F04-001-01", "TC-S2-F12-009-01", "TC-S2-F12-009-001"):
+            self.assertIsNotNone(trace.TEST_RE.fullmatch(good), good)
+        for bad in ("US-S3-F01-001", "US-S2-F1-001", "US-S02-F12-001"):
+            self.assertIsNone(trace.US_RE.fullmatch(bad), bad)
+        for bad in ("AC-S3-F01-001-01", "AC-S2-F12-009-2", "AC-S2-F12-9-01"):
+            self.assertIsNone(trace.AC_RE.fullmatch(bad), bad)
+        self.assertIsNone(trace.TEST_RE.fullmatch("TC-S3-F01-001-01"))
+
+    def test_business_rule_ids_accept_sprint2_source_ids_only(self):
+        for good in ("BR-RM-03", "BR-AUTH-195", "BR-S2-ACC-01", "BR-S2-APP-01", "BR-S2-PAY-02",
+                     "BR-S2-NOT-01", "BR-S2-ACC-123"):
+            self.assertIsNotNone(trace.BR_RE.fullmatch(good), good)
+        for bad in ("BR-S2-XYZ-01", "BR-S2-ACC-1", "BR-S2-ACC-1234", "BR-S3-ACC-01", "BR-S2-acc-01",
+                    "BR-S2-ACC", "BR-S2-RES-01"):
+            self.assertIsNone(trace.BR_RE.fullmatch(bad), bad)
+
+    def test_sprint2_business_rule_validates_and_bad_one_is_reported(self):
+        self.write("docs/RoomBA.md", (self.root / "docs/RoomBA.md").read_text(encoding="utf-8")
+                   + "BR-S2-ACC-01 Email the initial temporary password\n")
+        self.registry["business_rules"].append({"id": "BR-S2-ACC-01", "status": "draft", "source_refs": [
+            {"path": "docs/RoomBA.md", "locator": "BR-S2-ACC-01"}]})
+        self.assertEqual(trace.validate(self.root, self.registry, strict=False), [])
+        self.registry["business_rules"].append({"id": "BR-S2-XYZ-01", "status": "draft", "source_refs": [
+            {"path": "docs/RoomBA.md", "locator": "BR-S2-ACC-01"}]})
+        self.assertIn("Invalid BR ID format: BR-S2-XYZ-01",
+                      trace.validate(self.root, self.registry, strict=False))
+
 if __name__ == "__main__":
     unittest.main()

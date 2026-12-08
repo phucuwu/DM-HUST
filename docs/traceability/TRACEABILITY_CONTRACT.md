@@ -22,13 +22,13 @@ to make an approved source lockable. See `backend/docs/reviews/sprint2/00-source
 
 | Node | ID convention | Definition lives in | Provenance rule |
 | --- | --- | --- | --- |
-| Sprint/feature | `S1-F01` ... `S1-F05`, WBS `1.01`...`1.09` | Original sprint CSV | Do not rename older WBS items |
-| User Story | `US-S1-F04-001` | Active Spec Kit `specs/<feature>/spec.md` | Reference real persona + WBS/source, not guessed BA approval |
-| Acceptance Criterion | `AC-S1-F04-001-01` | That US's `spec.md`, Gherkin example | Reference a parent US, actual BR(s) or other explicit source basis |
-| Business Rule | Existing `BR-AUTH-...`, `BR-RM-...`, `BR-RT-...` | Original BA file(s) under `docs/` | Keep **original ID**; do NOT invent/renumber BR IDs |
+| Sprint/feature | `S1-F01` ... `S1-F05`, WBS `1.01`...`1.09`; Sprint 2 `S2-F12` ... (folder number), WBS `2.01`...`2.08` | Original sprint CSV; Sprint 2 feature IDs per the lead's assignment | Do not rename older WBS items |
+| User Story | `US-S1-F04-001`, `US-S2-F12-009` (sprint `S1` or `S2`) | Active Spec Kit `specs/<feature>/spec.md` | Reference real persona + WBS/source, not guessed BA approval |
+| Acceptance Criterion | `AC-S1-F04-001-01`, `AC-S2-F12-009-02` | That US's `spec.md`, Gherkin example | Reference a parent US, actual BR(s) or other explicit source basis |
+| Business Rule | Existing `BR-AUTH-...`, `BR-RM-...`, `BR-RT-...`; Sprint 2 BSP rules `BR-S2-ACC-...`, `BR-S2-APP-...`, `BR-S2-PAY-...`, `BR-S2-NOT-...` | Original BA file(s) under `docs/` | Keep **original ID**; do NOT invent/renumber BR IDs |
 | BA process | Existing `PR-AUTH-...`, `PR-RM-...`, `PR-RT-...` | Original BA | Link in prose/source locator, never treat PR as BR |
 | Decision/design finding | Existing design review IDs and owner decisions | `docs/reviews/sprint1/` | Agent proposal is never an approval |
-| Test Case | `TC-S1-F04-001-01` (or `-001` for multiple) | Registry + actual Java test method | One method may prove multiple ACs; name exact method |
+| Test Case | `TC-S1-F04-001-01` or `TC-S2-F12-009-01` (or `-001` for multiple) | Registry + actual Java test method | One method may prove multiple ACs; name exact method |
 | Code/DB/design asset | Stable local IDs `CODE-*`, `DB-*`, `DESIGN-*` | Registry | Point to actual path and symbol/changeset/diagram |
 
 **IDs are stable.** Text edits do not renumber IDs. If requirement meaning changes incompatibly, mark old criterion `superseded`, add new ID, record impact/deprecation and obtain PO/BA confirmation. No deletion of historical links just to make coverage look green.
