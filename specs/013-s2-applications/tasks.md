@@ -26,7 +26,8 @@ S2 tests are partial evidence only. Those ACs change status when their handler t
 ## Phase 1: Entry gate and setup
 
 - [ ] T001 Confirm that each entry criterion below is recorded as a human decision, in [approval-record.md](approval-record.md) or a numbered record under `backend/docs/reviews/sprint2/`. If any is missing, stop and report it.
-  - The PO accepts the ACs in scope (Q1, PO-F13-01 to PO-F13-05). Each AC in scope gets its `approval_ref`.
+  - ~~The PO accepts the ACs in scope (Q1, PO-F13-01 to PO-F13-05)~~ **Done 2026-12-08:** [approval-record.md](approval-record.md) PO-F13-01 to 05; each AC carries its `approval_ref` in the spec.
+  - **Hold from the BA (F13-BA-04, 2026-12-08):** the intake is not coded until the BA's refined documents arrive (spec OPEN-13). Until then: no `001-intake.xml`, no intake entity (T006 001, T007), and no Phase 4 (T014 to T023). S0 waits with them, because every other table refers to `intake`. The pure domain rules of S2 (T009, T010, T012, T013 without `StayRange.within`) can start.
   - ~~The architect records G2 and G6~~ **Done 2026-12-07:** G2 and G6 OPEN (`backend/docs/reviews/sprint2/14-approval-record-s2-f13.md`; `04-design-gate.md`).
   - `chore/s2-lead-deliveries` is on `main`: L-4 operation catalog, L-10 changelog order, L-11 `btree_gist`, L-12 `ContentionRetry`.
   - D's `TransactionKeyLock` (C-14) is on `main`, or S0 to S2 do not use it. S0 to S2 do not take the per-student key; S3 does.
@@ -81,7 +82,7 @@ S2 tests are partial evidence only. Those ACs change status when their handler t
   - a rejection at 23:59 is still counted from that date;
   - month end (rejected 28 February) and year end (rejected 27 December);
   - the result is the same `Instant` whatever the JVM default zone.
-- [ ] T011 [P] Write `test/…/modules/application/domain/StayRangeTest.java`, tagged `AC-S2-F13-002-04`. Cases:
+- [ ] T011 [P] Write `test/…/modules/application/domain/StayRangeTest.java`, tagged `AC-S2-F13-002-04`. **Held:** 002-04 waits for OPEN-13; the `overlaps` cases may be written now without the tag. Cases:
   - inside, equal to and shorter than the intake range are accepted (F13-BA-02 "A");
   - one day before or after is refused;
   - start after end is refused;
@@ -106,6 +107,8 @@ S2 tests are partial evidence only. Those ACs change status when their handler t
 ---
 
 ## Phase 4: Slice S1, intake (US-S2-F13-001)
+
+**⚠️ Held (F13-BA-04):** do not start until the BA's refined intake documents are recorded and the intake ACs are revised (spec OPEN-13). The tasks below will change.
 
 **Purpose:** staff create, edit and publish an intake; students list published intakes.
 

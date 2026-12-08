@@ -68,7 +68,7 @@ Shared files touched only through the lead: `identity.contract.Operation` and `R
 | Withdraw | `application` FOR UPDATE | Own; active; not allocated; `revision` |
 | Approve / reject | approve: `readLocked` (C-01) → `application` FOR UPDATE; reject: `application` FOR UPDATE | Status SUBMITTED or UNDER_REVIEW; `revision`; STUDYING for approval (C-01) |
 | File appeal | `application` FOR UPDATE | Own; REJECTED; latest review is the rejection; before `appeal_open_until`; no appeal for it |
-| Decide appeal | `application` FOR UPDATE → appeal FOR UPDATE | Appeal PENDING; on uphold, new review row; queue entry only while allocation is open |
+| Decide appeal | `application` FOR UPDATE → appeal FOR UPDATE. On uphold, `StudentEligibility.readLocked` first (F13-BA-06); this changes the table of 14 AR-6 and goes to the architect with S4 | Appeal PENDING; on uphold, student STUDYING (008-07), new review row; queue entry only while allocation is open |
 | Claim (D's transaction) | `application` FOR UPDATE, after D's `readLocked` | Contract r2 §3 (clock read after the lock; Active account and STUDYING through `read`) |
 
 The per-student key is a platform advisory transaction lock on a namespace and the student UUID, shared with D and placed after `room` in the global order L-2 (B-3). It is D's `platform.persistence.lock.TransactionKeyLock` (C-14, design accepted at L-15 in `05-approval-record-s2-f14.md`). The claim reads the `Clock` after its lock (B-2) and also refuses an Inactive account (B-6, BA-5).

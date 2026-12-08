@@ -77,3 +77,98 @@ B's X-1 answer also says that B confirms the callers, the error contract and the
 ==> B (dạng C-02): (Developer B), 2026-12-06: Đồng ý. Hợp đồng trả immutable version reference, thời điểm upload/effective và metadata tối thiểu để tái lập quyết định. Quy định thời điểm cutoff của intake, timezone và cách xử lý file thay thế/xóa theo lịch sử; không trả nội dung file hàng loạt. Trước closure, thay đổi evidence trước allocation kích hoạt re-review theo 2.04; sau closure chỉ dùng evidence trước cutoff trong review thông thường, evidence mới đi qua appeal. Kiểm tra quyền và scope ở use case/đường tải file; không tin accountId hoặc timestamp từ client làm bằng chứng quyền truy cập. Giữ được file/version đã được dùng làm căn cứ review.
 
 ==> B (dùng chung cách lưu file cho kháng nghị): (Developer B), 2026-12-06 : Đồng ý tái sử dụng cơ chế lưu PostgreSQL và validation PDF/JPEG/PNG, tối đa 5 MB/file theo vòng 1; kiểm tra MIME thực, kích thước và quyền truy cập, không overwrite phiên bản. Appeal sở hữu association và lifecycle của evidence kháng nghị; không trộn quyền truy cập, không cho phép sửa/xóa lịch sử profile hoặc appeal. Không truy cập trực tiếp bảng của module khác.
+
+---
+
+# Approval record: Q1 (PO-F13-01 to PO-F13-05) and F13-BA-04 to F13-BA-06, 2026-12-08
+
+**Type:** Verbatim copy of the question sheet as answered and relayed by the user (B) on
+2026-12-08. Answers are kept exactly as written; the team did not fill in any answer.
+
+**Approver as stated:** PO for PO-F13-01 to PO-F13-05; BA for F13-BA-04 to F13-BA-06 (no names
+written in the sheet).
+
+## Effect
+
+| Item | Answer | Effect |
+| --- | --- | --- |
+| PO-F13-01 | "A" | The PO accepts all 50 ACs of revision 1 as written. This is the `approval_ref` for each AC. ACs that wait for another member stay `blocked` until that part is done. |
+| PO-F13-02 | "A" | A-1 confirmed: opening before closing, stay start not after stay end. |
+| PO-F13-03 | "A" | A-2 confirmed: only student edits change the application time. |
+| PO-F13-04 | "A" | A-3 confirmed: the application records its allocation through the claim, in 2.05's transaction. |
+| PO-F13-05 | "A" | Opening an application does not change its status. UnderReview is entered only when an Approved application is edited or its evidence changes. |
+| F13-BA-04 | Free text | Only one intake runs at a time. After the intake closes, staff review until a review deadline (default one week after closing, set by staff, must be after closing). Applications not reviewed by the deadline are rejected automatically. The BA will refine the documents this week and asks that the intake is **not coded yet**. |
+| F13-BA-05 | "còn" (under the F13-BA-04 model) | No longer a separate question while only one intake runs at a time. Waits for the BA's refined documents. |
+| F13-BA-06 | "A, bác kháng nghị" | An upheld appeal also requires STUDYING. If the student is no longer STUDYING, staff rejects the appeal. |
+
+---
+
+## Verbatim answers
+
+F13-BA-04 · Hàng chờ chung: khi nào ứng viên của một intake được vào hàng chờ
+Ở F13-BA-03, BA đã chọn một hàng chờ chung cho mọi intake đang mở xếp phòng. BSP §2.4 lại ghi phải đợi duyệt hết đơn nộp đúng hạn rồi mới xếp hạng lần đầu, và quy tắc này áp dụng theo từng intake.
+Ví dụ: intake X đã duyệt xong hết đơn, intake Y còn 5 đơn chưa duyệt. Ứng viên của X có được vào hàng chờ chung và được xếp phòng chưa?
+A. Có. Mỗi intake vào hàng chờ ngay khi chính intake đó duyệt xong. Intake Y không làm chậm intake X.
+B. Không. Phải đợi mọi intake đang mở duyệt xong thì mới xếp hạng lần đầu cho tất cả.
+==> Trả lời:t đang hiểu ý agent ở đây intake là 1 đợt mở xét duyệt thuê ktx phải ko ? Nói lại là tại 1 thời điểm chỉ có 1 intake thôi, ko có 2 intake đồng thời diễn ra. Khi thời gian intake kết thúc thì ko nhận thêm hồ sơ nữa. Staff sẽ duyệt hồ sơ cho tới hạn xét duyệt (mặc định là 1 tuần sau khi intake kết thúc, khi tạo intake staff có thể tự chọn ngày làm hạn xét duyệt, nhưng bắt buộc phải sau intake kết thúc). Những hồ sơ staff chưa duyệt + quá hạn rồi thì tự động từ chối. Khi code cố gắng hướng cho agent đừng code cái intake này vội, trong tuần này t sẽ define thêm/refine lại doc cụ thể hơn, hướng đi sẽ hòm hòm như trên 
+
+F13-BA-05 · Hết hạn trong hàng chờ chung
+Mỗi intake có thời điểm đóng xếp phòng riêng (RES-Q05).
+Ví dụ: intake X đóng xếp phòng ngày 10/12, intake Y đóng ngày 20/12. Đến ngày 11/12, ứng viên của X còn nằm trong hàng chờ chung không?
+A. Không. Mỗi ứng viên rời hàng chờ đúng thời điểm đóng xếp phòng của intake mình. Từ 10/12, ứng viên X không xếp phòng được nữa.
+B. Khác (ghi rõ):
+==> Trả lời: theo logic bên trên thì là còn 
+
+F13-BA-06 · Kháng nghị được chấp nhận có cần kiểm tra STUDYING không
+Khi duyệt đơn, sinh viên phải đang có tình trạng học tập STUDYING (BSP §2.3, AC 005-02). Khi một kháng nghị được chấp nhận, đơn cũng chuyển sang Approved, nhưng BSP §2.5 không nói có kiểm tra STUDYING lại hay không.
+Ví dụ: đơn của sinh viên X bị từ chối ngày 01/12. Ngày 03/12 X chuyển sang bảo lưu (ON_LEAVE). Ngày 05/12 staff chấp nhận kháng nghị của X.
+A. Có kiểm tra. Nếu X không còn STUDYING thì không được chấp nhận kháng nghị theo hướng duyệt đơn. Staff chỉ có thể bác kháng nghị, hoặc chấp nhận nhưng chỉ sửa hồ sơ.
+B. Không kiểm tra lúc xử lý kháng nghị. Đơn vẫn Approved, và chỉ bị chặn ở bước xếp phòng (2.05 đã kiểm tra STUDYING).
+==> Trả lời: A, bác kháng nghị
+
+Bối cảnh
+Spec có 9 user story và 50 acceptance criteria (AC). Mọi AC đều trích nguồn từ BSP 2.04 và các quyết định đã chốt (APP-Q01 đến APP-Q04, F13-BA-01 đến 03, RES-Q05). Theo quy trình, chưa được PO duyệt thì B chưa được viết code cho AC nào.
+Việc PO duyệt nội dung AC khác với việc AC có làm được ngay không: một số AC còn chờ phần của A (file minh chứng), của D (xếp phòng) hoặc lead (catalog quyền). Các AC đó vẫn được duyệt nội dung bây giờ, và sẽ code khi phần kia xong.
+
+9 user story
+- US-001 Cấu hình và publish đợt nhận đơn (4 AC)
+- US-002 Nộp đơn (9 AC)
+- US-003 Sinh viên xem đơn của mình (2 AC)
+- US-004 Sửa, rút và nộp lại đơn (7 AC)
+- US-005 Duyệt đơn (7 AC)
+- US-006 Hàng chờ xếp hạng chung, tái lập được (7 AC)
+- US-007 Giao ứng viên cho bước xếp phòng (4 AC)
+- US-008 Kháng nghị (6 AC)
+- US-009 Phân quyền và audit (4 AC)
+
+PO-F13-01 · Duyệt bộ AC
+A. Duyệt cả 50 AC như trong spec.
+B. Chỉ duyệt các AC không phụ thuộc thành viên khác trước. Các AC còn lại duyệt sau khi phần phụ thuộc xong.
+C. Cần sửa: ghi rõ mã AC và nội dung cần sửa.
+==> Trả lời:A
+
+PO-F13-02 · Ngày hợp lệ của intake (giả định A-1)
+BSP chỉ ghi ngày phải "valid". B hiểu là: thời điểm mở đơn phải trước thời điểm đóng đơn, và ngày bắt đầu ở không được sau ngày kết thúc ở. Intake sai điều này thì không publish được.
+A. Đồng ý.
+B. Khác (ghi rõ):
+==> Trả lời:A
+
+PO-F13-03 · Thời điểm đơn dùng để xếp hạng (giả định A-2)
+Chỉ khi sinh viên sửa đơn thì thời điểm đơn mới đổi. Quyết định của nhân viên (duyệt, từ chối, xử lý kháng nghị) không làm đổi. Thời điểm nộp lần đầu luôn được giữ lại.
+Ví dụ: nộp ngày 01/12, staff duyệt ngày 03/12 → thời điểm đơn vẫn là 01/12. Sinh viên sửa ngày 04/12 → thời điểm đơn thành 04/12 và đơn phải duyệt lại.
+A. Đồng ý.
+B. Khác (ghi rõ):
+==> Trả lời:A
+
+PO-F13-04 · Đánh dấu "đã xếp phòng" (giả định A-3)
+Đơn tự ghi nhận đã được xếp phòng tại đúng thời điểm bước xếp phòng (2.05) nhận đơn đó, trong cùng giao dịch. Module đơn không đọc bảng phòng của 2.05. Nếu việc xếp phòng thất bại thì đơn trở lại nguyên trạng.
+A. Đồng ý.
+B. Khác (ghi rõ):
+==> Trả lời: A
+
+PO-F13-05 · Ý nghĩa trạng thái UnderReview
+BSP có trạng thái UnderReview. B hiểu: nhân viên mở đơn ra xem thì trạng thái không đổi, đơn Submitted vẫn duyệt được trực tiếp. Đơn chỉ chuyển sang UnderReview khi một đơn đã Approved bị sinh viên sửa, hoặc minh chứng của đơn đó thay đổi. Khi đó đơn rời hàng chờ cho đến khi được duyệt lại.
+A. Đồng ý.
+B. Đơn chuyển sang UnderReview ngay khi nhân viên bắt đầu xem.
+C. Khác (ghi rõ):
+==> Trả lời:A
