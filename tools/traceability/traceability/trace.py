@@ -15,10 +15,13 @@ import xml.etree.ElementTree as ET
 from collections import Counter, defaultdict
 from pathlib import Path
 
-US_RE = re.compile(r"^US-S1-F\d{2}-\d{3}$")
-AC_RE = re.compile(r"^AC-S1-F\d{2}-\d{3}-\d{2}$")
-BR_RE = re.compile(r"^BR-[A-Z]{2,10}-\d{2,3}$")
-TEST_RE = re.compile(r"^TC-S1-F\d{2}-\d{3}-\d{2,3}$")
+# Sprint 1 and Sprint 2 feature IDs. Sprint 2 business rules keep their source IDs
+# (BR-S2-ACC/APP/PAY/NOT-nn) beside the original BR-<AREA>-nn form. Decision L-3,
+# backend/docs/reviews/sprint2/01-approval-record-s2-f05.md.
+US_RE = re.compile(r"^US-S[12]-F\d{2}-\d{3}$")
+AC_RE = re.compile(r"^AC-S[12]-F\d{2}-\d{3}-\d{2}$")
+BR_RE = re.compile(r"^(?:BR-[A-Z]{2,10}-\d{2,3}|BR-S2-(?:ACC|APP|PAY|NOT)-\d{2,3})$")
+TEST_RE = re.compile(r"^TC-S[12]-F\d{2}-\d{3}-\d{2,3}$")
 ALLOWED_AC_STATUS = {"draft", "ready", "in_progress", "implemented", "blocked", "deferred", "superseded"}
 ALLOWED_BASIS = {"BR", "WBS", "TECHNICAL", "DECISION"}
 # Original sources must live under these repo-relative prefixes. Default keeps the
