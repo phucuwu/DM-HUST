@@ -21195,6 +21195,60 @@
         "AC-S1-F02-001-03"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-001",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/BillableNightPolicy.java",
+      "symbol": "BillableNightPolicy#nights",
+      "ac_ids": [
+        "AC-S2-F15-004-01",
+        "AC-S2-F15-004-02",
+        "AC-S2-F15-004-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-002",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/BillableNightPolicy.java",
+      "symbol": "BillableNightPolicy#rent",
+      "ac_ids": [
+        "AC-S2-F15-004-04",
+        "AC-S2-F15-005-02"
+      ],
+      "br_ids": [
+        "BR-RT-04",
+        "BR-RT-09",
+        "BR-RT-14"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-003",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/UtilitySharePolicy.java",
+      "symbol": "UtilitySharePolicy#allocate",
+      "ac_ids": [
+        "AC-S2-F15-005-01",
+        "AC-S2-F15-005-02",
+        "AC-S2-F15-005-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-004",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/UtilitySharePolicy.java",
+      "symbol": "UtilitySharePolicy#roomCharge",
+      "ac_ids": [
+        "AC-S2-F15-005-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-005",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/ExactMoney.java",
+      "symbol": "ExactMoney#apportion",
+      "ac_ids": [
+        "AC-S2-F15-005-02"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -26244,6 +26298,130 @@
         "BR-AUTH-04",
         "BR-AUTH-49"
       ]
+    },
+    {
+      "id": "TC-S2-F15-004-901",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/FinanceF1500401Test.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.FinanceF1500401Test",
+      "method": "refusesConflictingFactsInsteadOfDoubleBilling",
+      "ac_ids": [
+        "AC-S2-F15-004-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-004-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/FinanceF1500401Test.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.FinanceF1500401Test",
+      "method": "provesAc00401",
+      "ac_ids": [
+        "AC-S2-F15-004-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-004-902",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/FinanceF1500401Test.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.FinanceF1500401Test",
+      "method": "includesJustBeforeMidnightButNotArrivalAtMidnight",
+      "ac_ids": [
+        "AC-S2-F15-004-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-004-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/FinanceF1500402Test.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.FinanceF1500402Test",
+      "method": "provesAc00402",
+      "ac_ids": [
+        "AC-S2-F15-004-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-004-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/FinanceF1500403Test.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.FinanceF1500403Test",
+      "method": "provesAc00403",
+      "ac_ids": [
+        "AC-S2-F15-004-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-004-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/FinanceF1500404Test.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.FinanceF1500404Test",
+      "method": "provesAc00404",
+      "ac_ids": [
+        "AC-S2-F15-004-04"
+      ],
+      "br_ids": [
+        "BR-RT-04",
+        "BR-RT-09",
+        "BR-RT-14"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-005-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/FinanceF1500501Test.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.FinanceF1500501Test",
+      "method": "provesAc00501",
+      "ac_ids": [
+        "AC-S2-F15-005-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-903",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/FinanceF1500502Test.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.FinanceF1500502Test",
+      "method": "roundsRoomTotalHalfUpBeforeSharing",
+      "ac_ids": [
+        "AC-S2-F15-005-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-904",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/FinanceF1500502Test.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.FinanceF1500502Test",
+      "method": "rentRemainderPrefersEarlierSegmentAndReconcilesTotal",
+      "ac_ids": [
+        "AC-S2-F15-005-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-905",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/FinanceF1500502Test.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.FinanceF1500502Test",
+      "method": "exactMoneyHandlesLargeValuesAndAllRemainders",
+      "ac_ids": [
+        "AC-S2-F15-005-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/FinanceF1500502Test.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.FinanceF1500502Test",
+      "method": "provesAc00502",
+      "ac_ids": [
+        "AC-S2-F15-005-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/FinanceF1500504Test.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.FinanceF1500504Test",
+      "method": "provesAc00504",
+      "ac_ids": [
+        "AC-S2-F15-005-04"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
