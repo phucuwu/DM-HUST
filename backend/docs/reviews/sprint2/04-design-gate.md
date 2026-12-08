@@ -30,7 +30,8 @@
 | S2-F14 (2.05, owner D) | — | Recorded in `05-approval-record-s2-f14.md` AR-1 (branch `docs/s2-f05-spec`) | — | — | D copies its row here |
 | S2-F15 (owner C) | — | **NOT RECORDED** | **NOT RECORDED** | — | Analysis on branch `feat/s2-metering-billing` |
 | S2-F16 (owner C) | — | **NOT RECORDED** | **NOT RECORDED** | — | No spec yet |
-| S2-F17 (2.08, owner A) | — | **NOT RECORDED** | **NOT RECORDED** | — | No spec yet |
+| **S2-F17** (2.08, owner A) | Wave 1: W1-A notices, W1-B debt report and CSV, W1-C audit history | **OPEN** | **OPEN** for groups N1 (`notification_feed_position`, `notice`) and P1 (four columns on `audit_event`) | `13-approval-record-s2-f17.md` AR-2, AR-3, AR-4, AR-5, AR-6, AR-8 | Each platform addition comes as its own PR reviewed by the lead (L-8) |
+| S2-F17 | Wave 2: email and preference, retries and failure queues, reminders, cleanup | **OPEN** (design direction) | Pending for group N2 (`notice_delivery`, `business_email_preference`) | `13-approval-record-s2-f17.md` AR-7 | G6 for N2 before its first changeset; mail through `platform.mail` (L-7) |
 | Platform (lead deliveries, `07-approval-record-s2-f12.md` L-2) | Changeset `platform/003-btree-gist-extension.xml`, branch `chore/s2-lead-deliveries` | — | **OPEN** | `09-approval-record-s2-f12.md` AR-2; the lead's option A (L-5) | Requested by D (2.05); merges with `chore/s2-lead-deliveries` |
 
 ## 3 Change log
@@ -42,3 +43,4 @@
 | 2026-12-07 | S2-F12 G6-S8 OPEN, and the S10 `binding_digest` column accepted, copied from the answers | `10-approval-record-s2-f12.md` AR-1, AR-3 |
 | 2026-12-06 | S2-F12 slice S3: changesets `platform-004-rate-limit-event` and `platform-005-rate-limit-event-key-index` written on branch `feat/s2-f12-rate-limit` as reviewed (table, HMAC keys, index, cleanup under the same lock). No verdict changes | `08-approval-record-s2-f12.md` AR-6 |
 | 2026-12-06 | Merged with the second copy that branch `chore/s2-lead-deliveries` had created: its rows for S2-F13, S2-F15 to S2-F17 and the platform `btree_gist` changeset added, all NOT RECORDED. That branch drops its copy, so this file is the only register | `specs/012-s2-account-administration/analysis-report.md` H1 |
+| 2026-12-06 | S2-F17 rows: G2 and G6 verdicts copied from the architect's answers | `13-approval-record-s2-f17.md` |
