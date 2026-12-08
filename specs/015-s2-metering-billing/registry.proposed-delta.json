@@ -4,7 +4,7 @@
   "target_registry": "docs/traceability/registry.json",
   "status": "draft",
   "feature_id": "S2-F15",
-  "review_note": "P06 current user delegates engineering choices; engineering-resolutions.md answers all63 questions, concrete limits/full API/physical model/typed handoffs supplied. E01-E04 require actual external delivery/review; no approval_ref, source-lock or canonical registry changes; all original IDs/GWT/source/BR/status preserved.",
+  "review_note": "P07 main065527c merged; S2 format/source compatibility verified, F15 additions now registered as draft/blocked in canonical registry. Two unaccepted draft ACs explicitly refined for D privacy; IDs/status/source/BR retained. No approval_ref or implemented links invented; no source-lock edit by C. Pending PR/producer evidence in upstream-review.json, residual questions in questions-before-implementation.md.",
   "proposed_additions": {
     "features": [
       {
@@ -505,7 +505,7 @@
         "story_id": "US-S2-F15-001",
         "title": "Purpose-limited disclosure",
         "kind": "security",
-        "given_when_then": "Given Finance needs billing facts or Accommodation Staff needs clearance, When information is requested, Then provide only authorized information for that purpose; Finance receives no unrestricted profile/evidence access and clearance exposes no raw receipt evidence.",
+        "given_when_then": "Given Finance needs billing facts or Accommodation Staff needs clearance, When information is requested, Then provide only authorized information for that purpose; Finance receives no unrestricted profile/evidence access, and the D clearance projection exposes only state/blocking categories/reference time to staff, with no amounts, invoice identifiers or raw receipt evidence.",
         "status": "blocked",
         "basis": "DECISION",
         "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
@@ -531,7 +531,8 @@
         "blocked_by": [
           "F15-P00-05",
           "F15-P00-07"
-        ]
+        ],
+        "notes": "P07 explicit refinement of unaccepted blocked draft for D BA-9 / C-2..C-4 at pinned upstream source, recorded in upstream-reconciliation.md. Core positive-debt calculation unchanged; D transport is boolean/categories/reference, not amounts. No ready/approval_ref or historical approved AC supersession claimed."
       },
       {
         "id": "AC-S2-F15-001-05",
@@ -1765,7 +1766,7 @@
         "story_id": "US-S2-F15-009",
         "title": "All positive posted debt including not-yet-due",
         "kind": "positive",
-        "given_when_then": "Given positive dormitory invoice balances after departure, including amounts still within due date, When D requests clearance information, Then return authorized total positive posted outstanding across all student invoices; Pending claims and other-invoice credits do not clear it.",
+        "given_when_then": "Given positive dormitory invoice balances after departure, including amounts still within due date, When D requests clearance information, Then evaluate total positive posted outstanding across all student invoices using the authoritative finance basis and return a debt-present/completeness/reference projection to D without monetary amounts; Pending claims and other-invoice credits do not clear it.",
         "status": "blocked",
         "basis": "DECISION",
         "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
@@ -1791,7 +1792,8 @@
         "blocked_by": [
           "F15-P00-05",
           "F15-P00-06"
-        ]
+        ],
+        "notes": "P07 explicit refinement of unaccepted blocked draft for D BA-9 / C-2..C-4 at pinned upstream source, recorded in upstream-reconciliation.md. Core positive-debt calculation unchanged; D transport is boolean/categories/reference, not amounts. No ready/approval_ref or historical approved AC supersession claimed."
       },
       {
         "id": "AC-S2-F15-009-02",
@@ -2182,5 +2184,6 @@
       ],
       "approval_claimed": false
     }
-  ]
+  ],
+  "registration_state": "DRAFT_GRAPH_REGISTERED_NOT_IMPLEMENTATION_APPROVAL"
 }

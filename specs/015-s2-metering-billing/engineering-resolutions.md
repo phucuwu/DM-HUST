@@ -1,5 +1,10 @@
 # S2-F15 concrete engineering resolutions — P06
 
+## P07 current upstream reconciliation (2026-12-08)
+
+Main at `065527cdd6cd53da16859b4d9567711ccc41b619` is now merged into F15 by `b5e1bcb6add551385821a44856497f6a36f64842`. Current design is **p07-upstream-1**; [upstream-reconciliation.md](upstream-reconciliation.md) and [upstream-review.json](upstream-review.json) distinguish merged source, pending PR code and remote D/B design. P06/P05 directions below are history where superseded. Original money/import policies stay selected. Current contracts remove obsolete format/source-lock blockers, use the merged global lock order, snapshot-only consumer reads, D stable stay/field policy and PostgreSQL finance-owned bounded evidence. Actual F15 review/G6 and missing producer/consumer delivery remain blocked; no pending PR is silently merged or accepted for another owner.
+
+
 ## Actual authorization and scope
 
 User instruction (verbatim, recorded client date 2026-12-03, Asia/Saigon):
@@ -10,7 +15,20 @@ This authorizes C to choose and apply concrete technical designs for the remaini
 
 Current design revision: **p06-concrete-1**, recorded 2026-12-03 (Asia/Saigon). Earlier R01–R10 tables remain historical issue definitions; use this document and the four external actions below for current disposition. New values are TECHNICAL choices under the user's delegation, never attributed to nonexistent BR text or invented approvals. Existing US/AC IDs, original GWT/source links/statuses remain intact.
 
-## 63 concrete answers
+## P07 amendments to historical answers and external actions
+
+| Historical item | Current disposition / authoritative replacement |
+| --- | --- |
+| Q08, E04 S3 | Retired. C-owned bounded PostgreSQL BYTEA with metadata/SHA/size check; no S3 credentials or student ProfileEvidence dependency. Own G6/backup review remains, not a storage-provider selection question. |
+| Q28, Q31 25s override | Reuse PR61 shared ContentionRetry and default 30s statement/5s lock timeout when merged. No C timeout/retry duplicate. Batch bound remains250. |
+| Q54 FINANCE_ADJUST | Use exact pending catalog FINANCE_CHARGE_ADJUST. PR61 availability and fresh actor role/session capability remain actual integration questions. |
+| Q61/Q62, E01 | Main already supports S2 formats and locks the five BSP sources. F15 draft registration and strict validation are now real; actual F15 admission/source decision review remains. |
+| E02/E03 | Pinned D stay/guard/FINAL/feed decisions and A consumer requirements replace unknown-choice questions; actual accepted signatures/adapters/wiring remain required. |
+| Publication/reference/ack, D money | Current snapshot-only read ports, separate stream counters, no producer ack, and minimal no-amount D projection are in contracts/external-handoff.md. Two blocked draft refinements are explicitly logged. |
+
+The numbered P06 answers below preserve historical decisions and user provenance; they are not a second competing implementation contract. Current outstanding questions Q01–Q11 are in questions-before-implementation.md. No fresh human approval is recorded by this amendment.
+
+## Historical P06 answers (superseded where the P07 table below applies)
 
 ### R01
 
@@ -190,7 +208,7 @@ Owner boundary: External actor actions cannot be carried out by a C-only design 
 
 Full BIL/RES/PAY/NOT/ROOM/ROLE paths and literal source locators remain in spec.md per AC and refinement-decisions.md. Those sources are unchanged; this is feature-owned engineering design, not replacement BA text. Detailed wire shapes: contracts/openapi.proposed.json; values: contracts/validation-limits.json; dependencies: contracts/external-handoff.md; physical structure: data-model.md.
 
-## Four external actions remain real, not technical questions left to the user
+## Historical P06 external actions — see P07 dispositions above
 
 | ID | Requested owner, NOT claimed actual assignee | Exact action / unblock evidence | Affected area |
 | --- | --- | --- | --- |

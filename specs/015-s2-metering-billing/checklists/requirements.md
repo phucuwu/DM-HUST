@@ -1,5 +1,9 @@
 # Specification Quality Checklist: S2-F15 Metering, Monthly Billing and Debt
 
+## P07 review context
+
+Upstream-reconciliation.md supplies real merged/pending provenance and current no-amount D/snapshot/query/storage/guard/catalog fixes. Source-format/base-lock issues resolved by actual verification,not another unchecked proposal. Evaluate exact remaining owner questions and F15 G2/G4/G6 separately; old checkbox markers unchanged.
+
 ## P06 reviewer context
 
 Concrete choices now supplied in [engineering-resolutions.md](../engineering-resolutions.md), not another request for63 answers. Re-evaluate existing unchecked quality items against p06 contracts/model/tasks; preserve every old checkbox. E01–E04 are real external actions, no forged readiness.

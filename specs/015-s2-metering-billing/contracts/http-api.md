@@ -1,6 +1,6 @@
-# S2-F15 concrete backend HTTP handoff — p06-concrete-1
+# S2-F15 concrete backend HTTP handoff — p07-upstream-1
 
-The user delegates engineering choices in [engineering-resolutions.md](../engineering-resolutions.md). All below are **concrete C-offered contracts**, not shipped endpoints or invented affected-consumer approval. [openapi.proposed.json](openapi.proposed.json) is the exact schema, [validation-limits.json](validation-limits.json) the bounds. Existing P03/P05 artifacts are historical in Git; current E01–E04 actions are listed in [external-handoff.md](external-handoff.md).
+The user delegates engineering choices in [engineering-resolutions.md](../engineering-resolutions.md). All below are **concrete C-offered contracts**, not shipped endpoints or invented affected-consumer approval. [openapi.proposed.json](openapi.proposed.json) is the exact schema, [validation-limits.json](validation-limits.json) the bounds. Existing P03/P05 artifacts are historical in Git; current Q01–Q11 actions are listed in [external-handoff.md](external-handoff.md).
 
 ## Authentication, permission, row and field scope
 
@@ -39,10 +39,8 @@ Reuse access_token HttpOnly /api cookie, rotating refresh/session rules, XSRF-TO
 | POST `/api/finance/evidence` | `FINANCE_EVIDENCE_MANAGE` | raw UTF-8 stream + kind/requestId query → Evidence | 201 | US002; US001 cross-cutting |
 | GET `/api/finance/evidence/{evidenceId}` | `FINANCE_EVIDENCE_READ` | path/query only → Evidence | 200 | US002; US001 cross-cutting |
 | GET `/api/finance/evidence/{evidenceId}/content` | `FINANCE_EVIDENCE_READ` | path/query only → authorized attachment bytes | 200 | US002; US001 cross-cutting |
-| GET `/api/finance/audit-events` | `FINANCE_AUDIT_READ` | path/query only → AuditPage | 200 | US010; US001 cross-cutting |
 | GET `/api/finance/billing-results/{resultId}` | `FINANCE_BILLING_READ` | path/query only → MonthResult | 200 | US006/007/009; US001 cross-cutting |
 | POST `/api/finance/balance-references` | `FINANCE_INVOICE_READ` | FinancialReferenceCreate → FinancialReference | 201 | US008; US001 cross-cutting |
-
 | GET `/api/finance/meter-imports/{importId}/rows` | `FINANCE_READING_READ` | importId/page/size → ImportRowPage | 200 | US002; all rows reported, not partial acceptance |
 
 | GET `/api/finance/billing-results/{resultId}/history` | `FINANCE_BILLING_READ` | resultId/page/size → MonthResultHistoryPage | 200 | US006/007/009 |
@@ -63,7 +61,7 @@ Invoice.complete=false sets authoritative net adjustments/receipts/outstanding/c
 
 ## Storage/security and binary exception
 
-Evidence POST accepts raw text/csv, text/plain or application/json bounded UTF-8 streams (no multipart/global parser change); kind/requestId query avoids new CORS custom headers. It returns opaque evidence UUID, SHA256 and metadata, never storage key/credentials. GET content returns attachment stream with nosniff/generated filename and fresh permission check, binary is envelope-exempt. S3-compatible store private/durable with operator-provisioned endpoint/bucket/credentials; missing store is error, never in-memory production fallback. Structured replacement/rollover facts required even with attachment. F16 owns receipt images/PDF; not added to F15 by inference.
+Evidence POST accepts raw text/csv, text/plain or application/json bounded UTF-8 streams (no multipart/global parser change); kind/requestId query avoids new CORS custom headers. It returns opaque evidence UUID, SHA256 and metadata, never private database content or credentials. GET content returns attachment stream with nosniff/generated filename and fresh permission check, binary is envelope-exempt. Finance-owned private PostgreSQL BYTEA is stored transactionally with metadata; no S3 or student ProfileEvidence dependency. Structured replacement/rollover facts required even with attachment. F16 owns receipt images/PDF; not added to F15 by inference.
 
 ## Concrete examples (not executed HTTP evidence)
 
@@ -79,7 +77,7 @@ Incomplete financial projection fragment (not full invoice envelope):
 
 ## Version/compatibility handoff
 
-p06-concrete-1 is a design revision, not /api/v1 or shipped approval. No agreed Sprint1 route/status/session field changed. Earlier unshipped F15 draft consumers must adopt requestId, meterAssignmentId tariff, calculation/sourceRefs, FinancialReference and nullable incomplete totals. Exact proposed DTOs/files owned by C, shared Operation changes A-coordinated; affected consumers/lead freeze E03 before code, no frontend implementation/test modification. Runtime OpenAPI contains implemented/agreed routes only; this draft is not copied into springdoc as fake shipped endpoints.
+p07-upstream-1 is a design revision, not /api/v1 or shipped approval. No agreed Sprint1 route/status/session field changed. Earlier unshipped F15 draft consumers must adopt requestId, meterAssignmentId tariff, calculation/sourceRefs, FinancialReference and nullable incomplete totals. Exact proposed DTOs/files owned by C, shared Operation changes A-coordinated; affected consumers/lead freeze E03 before code, no frontend implementation/test modification. Runtime OpenAPI contains implemented/agreed routes only; this draft is not copied into springdoc as fake shipped endpoints.
 
 ## Whole-file and source consistency details
 
@@ -108,3 +106,10 @@ sourceCorrectionReference in the original adjustment/reopen wire DTO is a UUID s
 Reading/tariff/result histories are SQL-paginated default20/max100 with chronological revision ordering and UUID tie; no unbounded history arrays. MonthResult returns historyCount/current revision, history endpoint returns immutable child revisions. Import row index is zero-based logical data record (header excluded), first100 in summary then page all rows ascending. READing_SOURCE CSV must parse full staged file; manual JSON must match full staged JSON, never a selected CSV subset.
 
 AdjustmentPage also returns its captured FinancialReference. Internal result/reopen changes publish a zero-amount result-state ledger event under the same fence so clearance completeness at a reference uses history, not today's projection; no collectible invoice or student notice is inferred from the internal event.
+## P07 upstream alignment and ownership boundaries
+
+Operation name is FINANCE_CHARGE_ADJUST exactly as pending PR61; it is not yet a local Operation constant. Use shared ContentionRetry/default DB timeout once PR61 merged; no C helper or SET LOCAL override. C's global audit viewer route/schema are removed from this unshipped draft: A owns GET /api/audit-history?domain=FINANCE with FINANCE_AUDIT_READ, plus report/CSV/failure queues. C emits platform.audit FINANCE context through PR59 and keeps resource-specific source/history endpoints, so the same audit read is not implemented twice.
+
+Internal consumer balance/feed/reference reads are pure snapshots with no locks,writes,ack callbacks or reference insertion. C's POST /balance-references remains its own standalone HTTP command only; notification does not call it inside a last-tier transaction. Preserve existing current cookie/JWT/CSRF/CORS and all Sprint1 agreed routes; draft field refinements still need actual consumer freeze. D has no HTTP endpoint in C and receives no amount/invoice detail in readiness; stable stayId refers to D residency_stay.
+
+File limit remains5MiB and input formats unchanged, but storage is C-owned BYTEA with CHECK(size=octet_length(content)), not student files or S3. Token expiry is not physical deletion. D/A feeds expose only committed,gapless stream positions and safe typed metadata; retention/cursor expiry are in external-handoff.md. A financial NoticeKind/wiring is absent from PR60 and must be delivered by A after C's real port, not declared integrated by this JSON file.

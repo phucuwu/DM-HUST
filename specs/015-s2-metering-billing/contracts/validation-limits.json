@@ -1,5 +1,5 @@
 {
-  "revision": "p06-concrete-1",
+  "revision": "p07-upstream-1",
   "provenance": "Current user explicitly delegates engineering choices; not invented BA rules or other-owner approval.",
   "decimal": {
     "precision": 18,
@@ -46,13 +46,18 @@
   "transaction": {
     "isolation": "READ_COMMITTED",
     "lockTimeoutMs": 5000,
-    "statementTimeoutMs": 25000,
+    "statementTimeoutMs": 30000,
+    "configurationOwner": "platform default from pending PR61, no feature SET LOCAL override",
     "maxAdditionalRetries": 2,
     "retryBackoffMs": [
       100,
       300
     ],
-    "fenceLast": true
+    "retryOwner": "platform.persistence.ContentionRetry from PR61 only for a standalone outer transaction",
+    "nestedRetryAllowed": false,
+    "producerSnapshotReadsTakeLocks": false,
+    "publicationFenceIsLastFinanceTier": true,
+    "notificationTierIsLastGlobalTier": true
   },
   "time": {
     "businessTimezone": "Asia/Ho_Chi_Minh",
@@ -60,7 +65,7 @@
     "interval": "[from,to)"
   },
   "storage": {
-    "driver": "S3-compatible private HTTPS",
+    "driver": "finance-owned PostgreSQL BYTEA",
     "maxBytes": 5242880,
     "mimeTypes": [
       "text/csv",
@@ -68,7 +73,9 @@
       "application/json"
     ],
     "stagingExpiryHours": 24,
-    "linkedExpiry": "retention hold; no F15 deletion"
+    "stagingExpiryMeaning": "Token invalidation only; no physical deletion job in Sprint2",
+    "linkedExpiry": "10-year financial policy + unresolved/dependency holds; no F15 deletion",
+    "sourceRelation": "PR55 is profile-only precedent, not a shared storage API or Finance grant"
   },
   "tariff": {
     "scope": "METER_ASSIGNMENT",
@@ -76,5 +83,21 @@
     "ordinaryEffectiveDay": 1,
     "ordinaryEffectivePeriod": "future month"
   },
-  "scope": "Backend only. No secrets, production fake facts, shared checker/source-lock/CI edits or frontend changes."
+  "scope": "Backend only. No secrets, production fake facts, shared checker/source-lock/CI edits or frontend changes.",
+  "feeds": {
+    "noticeMaxPageSize": 200,
+    "readinessMaxPageSize": 100,
+    "position": "separate transactional gapless BIGINT per public stream; no PostgreSQL sequence",
+    "snapshotReadOnly": true,
+    "consumerCheckpointOwner": "consumer only; no producer ack callback"
+  },
+  "performance": {
+    "invoiceRows": 15000,
+    "students": 3000,
+    "months": 5,
+    "queryTargetMs": 3000,
+    "targetSource": "https://github.com/phucuwu/DM-HUST/blob/065527cdd6cd53da16859b4d9567711ccc41b619/backend/docs/reviews/sprint2/13-approval-record-s2-f17.md#c-1-tốc-độ-của-postedbalancequery-gap-g-4",
+    "measured": false,
+    "referenceEnvironment": "Needs lead/consumer agreement; not a measured SLA"
+  }
 }

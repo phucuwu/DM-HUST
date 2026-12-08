@@ -1,11 +1,15 @@
 # Feature Specification: S2-F15 Metering, Monthly Billing and Debt
 
-## P06 current concrete resolution baseline
+## P07 current baseline — 2026-12-08
+
+Current contract offer: **p07-upstream-1**. [upstream-reconciliation.md](upstream-reconciliation.md) records the reviewed main/pending-PR provenance, counterexamples and explicit refinement of two unaccepted blocked draft ACs. [questions-before-implementation.md](questions-before-implementation.md) is the current external-action list. The P06/P05 baseline paragraphs below are historical; their unsupported-S2/source-set/S3 blockers are superseded. All original IDs/statuses remain; the five user selections remain verbatim. No pending PR delivery, human approval or runtime implementation is inferred.
+
+## Historical P06 concrete resolution baseline
 
 The user explicitly delegates choosing/applying engineering solutions; [engineering-resolutions.md](engineering-resolutions.md) answers all63 remaining questions with concrete limits and protocols. Current contract revision **p06-concrete-1** supersedes P03/P05 draft details. Earlier R01–R10 issue tables and unresolved-value prose are historical input, not the current C-owned choices. Four real external actions E01–E04 remain: authorized source/checker/gate work, actual producers/global adoption, actual consumer/shared review, real storage provisioning. No fake approvals, owner delivery, ready status or implementation is inferred; existing AC IDs/statuses/GWT/source/BR links stay intact.
 
 
-## P05 current refinement baseline
+## Historical P05 refinement baseline
 
 The user has now explicitly confirmed the DOCX proposed directions and all five P02 choices; see [refinement-decisions.md](refinement-decisions.md) for the verbatim instruction, exact directions and residual R01–R10. This supersedes earlier “user selection only, awaiting selection” wording as to the user's own choice, while retaining historical records. Use the selected directions for refinement, do not ask Q1–Q5 again. Missing concrete inputs and other-owner/global/canonical approvals remain named blockers, not silently supplied. No ready/implemented status, code delivery or A/D/lead acceptance is asserted by this note.
 
@@ -151,7 +155,7 @@ Given an account holding only Student, Housing Manager, Accommodation Staff, Mai
 
 **BR links**: None; use the recorded decision/process or engineering source below.
 
-Given Finance needs billing facts or Accommodation Staff needs clearance, When information is requested, Then provide only authorized information for that purpose; Finance receives no unrestricted profile/evidence access and clearance exposes no raw receipt evidence.
+Given Finance needs billing facts or Accommodation Staff needs clearance, When information is requested, Then provide only authorized information for that purpose; Finance receives no unrestricted profile/evidence access, and the D clearance projection exposes only state/blocking categories/reference time to staff, with no amounts, invoice identifiers or raw receipt evidence.
 
 **Source references**:
 - `backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md` — literal locator `### 1.2 Actors and access`.
@@ -910,7 +914,7 @@ Given the same authorized records and reference, When payment, report/export and
 
 **BR links**: None; use the recorded decision/process or engineering source below.
 
-Given positive dormitory invoice balances after departure, including amounts still within due date, When D requests clearance information, Then return authorized total positive posted outstanding across all student invoices; Pending claims and other-invoice credits do not clear it.
+Given positive dormitory invoice balances after departure, including amounts still within due date, When D requests clearance information, Then evaluate total positive posted outstanding across all student invoices using the authoritative finance basis and return a debt-present/completeness/reference projection to D without monetary amounts; Pending claims and other-invoice credits do not clear it.
 
 **Source references**:
 - `backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md` — literal locator `### 2.4 Adjust issued charges and calculate debt`.
@@ -1210,3 +1214,11 @@ Correction cardinality: one origin sourceCorrectionId may affect several invoice
 FinancialReference pins both asOf and committed ledgerRevision; only committed visible events satisfying both cut/time participate. postedAt is accepted posting instant under transaction fence, not a falsely claimed physical DB commit timestamp. Repeating referenceId is immutable; two free time-only requests may capture different cuts. This is an explicit E03 temporal consumer review item. If consumers require exact physical-commit-at-wall-clock, block affected historical work instead of secretly promising it. No service-date backdating, no cross-invoice credit offset, no clearance from partial/unknown source.
 
 Outside F15: D administrative transition after completed-clearance correction remains D/BA; C emits changed finance result and never reopens assignment/clearance state. Vacant-month utilities remain deferred unless separately activated; no new A report/CSV/notification or F16 QR/self-service implementation is assigned to C-F15.
+
+## P07 source-driven reconciliation (not an invented approval)
+
+Two unaccepted blocked draft ACs (001-04 and009-01) are explicitly refined in upstream-reconciliation.md for D's recorded BA-9 field restriction: C still computes authoritative aggregate positive debt across all student invoices, but D's transport is debt-present/categories/reference, not amounts. Finance/A monetary query remains authoritative. All original IDs,parents,statuses,BRs and source paths remain; no ready/implemented claim or approved historical AC is silently superseded. Historical user P02 Q5 remains verbatim; this later requested alignment narrows the offered D transport for the current reviewed source.
+
+Merged constitution2.4.0 global order controls; C offers the later billing guard to D, not D row-lock callbacks to C. Residency stay UUID and FINAL→one review item/no auto reopen are decided in the pinned D record; no repeated question is required for those decisions. Actual D adapter/feed consumer and exact C/A/D signatures are still delivery/review dependencies.
+
+Source format and base-source lock blockers are resolved by merged main and actual checker execution, not agent-edited tools/hashes. Canonical registry now registers F15 as draft/blocked only; review/G2/G6 remain separate. File storage uses finance-owned bounded BYTEA (independent adoption of PR55 pattern); no S3 credential requirement. Common audit viewer/report/CSV remain A-owned. PostedBalanceQuery's upstream15000-invoice/3s target is recorded but NOT measured, with a planned real PostgreSQL acceptance proof, not a new invented business rule.

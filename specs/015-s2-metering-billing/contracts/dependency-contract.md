@@ -1,41 +1,18 @@
-# S2-F15 candidate dependency contract p03-draft-1
+# F15 dependency contract — p07-upstream-1
 
-## P06 current handoff
+Normative current offer: [external-handoff.md](external-handoff.md). Provenance/state: [upstream-reconciliation.md](../upstream-reconciliation.md), exact heads [upstream-review.json](../upstream-review.json). This replaces P03/P05/P06 generic offers where upstream decisions are now concrete; offered code remains unimplemented until the appropriate actual review/admission.
 
-The concrete selected dependency/guard/permission/failure protocol is [external-handoff.md](external-handoff.md), revision p06-concrete-1. The following P03/P05 text is historical context, not a second normative contract. C has supplied exact v1 offers and technical values in [engineering-resolutions.md](../engineering-resolutions.md); only E01–E04 actual external actions remain. Offered version is not claimed delivered/accepted.
-
-## P05 selected architecture, residual real handoffs
-
-The human user now confirms the proposed directions (see [refinement-decisions.md](../refinement-decisions.md)); use one finance module for F15/F16, consumer-owned input ports and the DAG below as the selected C-owned baseline. Local revision is **p05-refined-1**; `p03-draft-1` rows below are the historical input, not actual producer versions. No A/D/housing adapter version, delivery date, global lock participation or consumer sign-off has been supplied by this choice. R04–R08/R09/R10 remain external or underspecified; do not instantiate a production fake to satisfy them.
-
-The minimum C-D projection and no-false-zero direction are confirmed. The refined Invoice unknown/known wire fields do not enlarge D's purpose-scoped projection. D remains sole owner of departure, capacity release and administrative clearance. Post-completed-clearance workflow remains a D/BA decision because the DOCX did not specify a concrete transition. B-D application/queue/capacity delivery is a context dependency owned by B/D, not permission for C to edit their internals.
-
-All names/versions are PROPOSALS, no producer/consumer acceptance. Compile-time arrows below mean imports, not business information direction.
-
-```mermaid
-flowchart TD
-    accommodation --> housing
-    accommodation --> finance
-    housing --> finance
-    reports_notifications --> finance
-    finance --> identity
-    finance --> platform
-    housing --> identity
-    accommodation --> identity
-```
-
-Finance imports neither housing nor accommodation. Its contract defines narrowly scoped ResidencyFactsPort/EffectiveHousingFactsPort; D/housing infrastructure implements them. D calls finance.contract readiness and housing queries billed-attribution through finance.contract without reverse imports. Existing housing.contract.RoomReservationProbe demonstrates this inversion pattern. A reports/notifications must live outside identity/platform: identity -> finance would cycle; platform never imports business modules. Exact A module ownership needs lead confirmation.
-
-| Producer -> consumer / candidate revision | Query/command/event inputs -> outputs | Transaction/lock, freshness and failure | Authorization, owner and cross-owner test |
+| Producer→consumer / owner | Existing upstream vs F15 delivery | Current contract and transaction | Failure/scoping/test |
 | --- | --- | --- | --- |
-| D -> C / p03-draft-1 | Period, student/room set -> stable assignment/student/room UUIDs, effective check-in/out, linked transfer/correction, recorded time, revision and coverage | Join caller transaction; fresh facts after shared guards. A revision check without exclusion cannot protect issue commit. Missing/conflicting source is incomplete, never successful empty stay. | Billing minimum facts, no profile/evidence dump. D+C+lead. Midnight/late correction and mutation during issue. |
-| Housing -> C; C -> housing / p03-draft-1 | Period/rooms -> immutable association/rent identities/intervals; room/type -> latest protected billed month including gaps | Existing housing locks plus reviewed finance order. Fresh guard after locks; cannot rewrite prior obligation. C never queries foreign SQL. | Housing Manager owns schedules; lead assigns engineering owner. Historical rent and issue versus schedule/reassignment race. |
-| C -> D / p03-draft-1 | Authorized student/stay context -> reference/revision, total positive debt, complete-source/final-charge flags and reasons | Candidate finance account guard participates in D finalization transaction; D rechecks before commit. Event delivery is not a lock. Completed-clearance correction/reopen remains D/BA decision. Outage is incomplete. | D checks own stay/building scope; sum includes all student dormitory invoices, no details outside purpose. C+D+lead. Debit/receipt vs clearance, not-yet-due debt, cross-building debt, outage. |
-| C F15 <-> C F16 / p03-draft-1 | Invoice/owner/due/adjusted charges; verified receipt/claim/reversal -> net posting/balance/outcome | Same module/transaction manager; claim and posting atomic, active receipt-effect unique. Sorted both-invoice locks for correction, original receipt identity retained. | Finance writes, F16 student-own access/profile gates. C+lead. Duplicate across invoices, partial/excess, Pending withdrawal race and correction rollback. |
-| C -> A event / p03-draft-1 | Stable event/source id+revision, invoice owner/type/posted time -> durable producer outcome | Source and outcome atomic, actual delivery post-commit; at-least-once transport with logical event+recipient dedup. Retry never alters posting time or balance. | Minimum recipient context, no raw evidence. C+A+lead. Rollback/no notice, duplicate delivery, email suppression independent of posting. |
-| C -> A as-of / p03-draft-1 | Authorized reference/student/month/status filters -> invoice details, totals, coverage/completeness, snapshot identity | One snapshot/reference; A reauthorizes export and uses same result. Changed permitted set invalidates export; no reconciled CSV on incomplete inputs. Commit-visible posting reference semantics OPEN. | Finance-wide, no new building subtotals/aging bands. C+A+lead. Concurrent reversal/export, role loss, old service/new posting. |
-| B -> D context only / actual version absent | Approved application/revision/queue/cutoff -> genuine D reservation | B/D own atomic queue/allocation, capacity locks and duplicate prevention; C consumes D facts only | B+D+lead. Real producer last-bed race; absent upstream is BLOCKED, fixture-only tests are not integration proof. |
+| A identity→C | AccountStatusQuery merged/main; role/session refresh capability not proven | reuse find/findAll/lock variants in their declared early tier, no new BillingSubjectFactsPort | classification/active only; no STUDYING gate on debt; fresh actor issue Q06 |
+| A housing scope→D | PR53 AccommodationScope of/lockedOf code,not merged | D owns scope verification, lockedOf early staff scope tier if a write needs it | no C late scope lock/no campus-wide fallback; D/A C-04 revision alignment pending |
+| D→C | D design C-09 accepted in substance; no adapter implementation in reviewed heads | ResidencyFactsPort pure snapshot; C publishes FinanceBillingGuard,D takes after its rows | stable residency_stay UUID; late correction vs issuance race; no D row lock by C |
+| C→D | D decisions C-2/C-3/C-4/C-6 explicit, C offer revised here | minimal no-amount readiness + dedicated cursor feed; per-event D transaction, FINAL→one review item only | 3 BA-9 categories, no amounts/staff invoice data; outage pending, dedup/cursor expiry tests |
+| Housing→C/C→housing | D assigned C-06/C-17; historical rent adapter still missing | offered snapshot historical facts + later-tier obligation guard; no lock-taking callback from C finance tier | preserve initial rent and billed gaps/future originals; need actual owner/revision |
+| C-F16↔C-F15 | offered only,not actual payment delivery | one finance module; source/claim/posting/outcome same transaction | duplicates,wrong-invoice move/rollback,credit separation; no fake receipt |
+| C→A | F17 contract on main references FinancialOutcomeFeed/PostedBalanceQuery; PR60 defers Finance integration | lock-free committed streams and report/balance/reminder queries; A owns own cursor rows and labels | no amount/reason in event; gapless page positions; no producer ack/fence in A transaction |
+| Platform→C | checker/source baseline merged; PR61 ContentionRetry/catalog unmerged; PR59 audit unmerged | use platform shared retry/config once available, not C duplicate; emit audit context through platform | actor revalidation and global order tested, no shared CI/gate weakening |
+| Platform scheduling→D/A | PR58 SingleRunJobs code unmerged; D C-16 older config differs | A jobs own last-tier locks, source reads snapshot; D must not wrap earlier D writes in that last-tier transaction | package/config/orchestration agreement Q04; no C scheduler copy |
+| B→D | B allocation r2 remote design,not implementation | application before accommodation; shared student key supplied by D under lead assignment | real claim/last-bed tests owned by B/D; no direct C queue dependency |
 
-Candidate C-D response field names: studentAccountId UUID, stayId UUID, reference instant, revision opaque string, sourceComplete boolean, finalChargesComplete boolean, positiveOutstandingVnd decimal string nullable when incomplete, knownPositiveOutstandingVnd optional separate partial amount, blockingReasons string array (enum not yet approved). Never interpret null/unknown as zero/true. No invoice list, banking data or evidence in D projection. Student/stay mismatch or unauthorized context returns safe denial before financial disclosure; exact error contract requires owner review. D-side building scope must not shrink the required cross-building debt aggregate.
-
-Every row still requires real accepted revision, exact error encoding, global locks, common transaction participation, freshness guarantees and consumer sign-off. Retention dependencies follow NOT-Q04 across A/D cleanup. Never merge incomplete dependent behavior or provide a production fake/default-zero adapter.
+Compile-time DAG: finance→identity/platform; accommodation→finance/housing/student/application/notification.contract; housing→finance.contract where needed; notification→finance.contract/identity/platform and its own label enrichment. No finance→accommodation/housing or producer internal imports; no platform→business. Pure snapshot ports do not become implicit commands by allocating IDs/checkpoints or acquiring locks.

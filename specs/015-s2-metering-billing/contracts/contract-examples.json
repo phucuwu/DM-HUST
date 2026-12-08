@@ -1,6 +1,6 @@
 {
   "status": "Synthetic contract design fixtures only, not JUnit/runtime delivery",
-  "revision": "p06-concrete-1",
+  "revision": "p07-upstream-1",
   "decimalValid": [
     "0",
     "1.5",
@@ -92,5 +92,47 @@
     "repeatOldReferenceIncludesWriter": false,
     "freshTimeOnlyReferenceMayIncludeWriter": true,
     "physicalCommitTimestampClaimed": false
+  },
+  "snapshotRead": {
+    "consumerHoldsNotificationPosition": true,
+    "producerRowLockStatementsExpected": 0,
+    "producerWritesExpected": 0,
+    "mayObservePreviousCommittedCutWhileWriterInFlight": true
+  },
+  "feedPages": {
+    "noticePositions": [
+      1,
+      2,
+      3
+    ],
+    "readinessPositions": [
+      1,
+      2
+    ],
+    "noticeReadAfter0Limit2Highest": 2,
+    "noticeNextPageAfter2": [
+      3
+    ],
+    "rolledBackAllocationConsumesPosition": false,
+    "producerAcknowledgementCalled": false
+  },
+  "clearanceProjection": {
+    "sourceComplete": true,
+    "finalChargesComplete": true,
+    "hasPositivePostedDebt": true,
+    "blockingCategories": [
+      "POSITIVE_POSTED_BALANCE"
+    ],
+    "containsAmountsOrInvoiceIds": false,
+    "stayIdentity": "residency_stay",
+    "afterFinalChangedEvent": "ONE_REVIEW_ITEM_NO_AUTO_REOPEN"
+  },
+  "performanceTarget": {
+    "invoiceRows": 15000,
+    "students": 3000,
+    "months": 5,
+    "queryBudgetMs": 3000,
+    "measured": false,
+    "source": "https://github.com/phucuwu/DM-HUST/blob/065527cdd6cd53da16859b4d9567711ccc41b619/backend/docs/reviews/sprint2/13-approval-record-s2-f17.md"
   }
 }

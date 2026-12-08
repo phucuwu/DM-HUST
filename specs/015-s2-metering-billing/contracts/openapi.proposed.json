@@ -1,16 +1,16 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "S2-F15 concrete backend handoff - external freeze pending",
-    "version": "p06-concrete-1",
-    "description": "Current user delegates engineering choices, specified in engineering-resolutions.md. Concrete limits/full API/typed handoffs; E01-E04 are real external dependencies. Not runtime OpenAPI or invented consumer approval."
+    "title": "S2-F15 upstream-aligned offered API - unimplemented",
+    "version": "p07-upstream-1",
+    "description": "Baseline main merged, pending PRs not merged. Permission FINANCE_CHARGE_ADJUST; Finance evidence PostgreSQL BYTEA; common audit viewer belongs to A, D readiness contains no money. Current handoffs and remaining questions in upstream-reconciliation.md. No accepted F15 implementation or runtime endpoint claimed."
   },
   "paths": {
     "/api/finance/meters": {
       "post": {
         "operationId": "postMeter0",
         "summary": "PROPOSED: FINANCE_METER_MANAGE",
-        "x-status": "EXTERNAL_FREEZE_PENDING_E01_E04",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
         "x-permission-candidate": "FINANCE_METER_MANAGE",
         "security": [
           {
@@ -129,13 +129,13 @@
             }
           }
         },
-        "x-contract-revision": "p06-concrete-1",
+        "x-contract-revision": "p07-upstream-1",
         "description": " Existing cookie/session/CSRF rules. requestId replay exact payload; different payload conflict. No partial financial effects; expectedRevision fresh after guard."
       },
       "get": {
         "operationId": "listFinanceMeters",
         "summary": "FINANCE_METER_READ",
-        "x-status": "EXTERNAL_FREEZE_PENDING_E01_E04",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
         "x-permission-candidate": "FINANCE_METER_READ",
         "security": [
           {
@@ -282,15 +282,15 @@
             }
           }
         },
-        "x-contract-revision": "p06-concrete-1",
-        "description": " Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break."
+        "x-contract-revision": "p07-upstream-1",
+        "description": " Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break. Read-only snapshot: no SELECT FOR UPDATE/SHARE, advisory lock, sequence allocation, reference insertion or callback while an A consumer transaction holds notification locks."
       }
     },
     "/api/finance/meters/{meterId}/assignments": {
       "post": {
         "operationId": "postAssignment1",
         "summary": "PROPOSED: FINANCE_METER_MANAGE",
-        "x-status": "EXTERNAL_FREEZE_PENDING_E01_E04",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
         "x-permission-candidate": "FINANCE_METER_MANAGE",
         "security": [
           {
@@ -418,13 +418,13 @@
             }
           }
         },
-        "x-contract-revision": "p06-concrete-1",
+        "x-contract-revision": "p07-upstream-1",
         "description": " Existing cookie/session/CSRF rules. requestId replay exact payload; different payload conflict. No partial financial effects; expectedRevision fresh after guard."
       },
       "get": {
         "operationId": "listFinanceMeterAssignments",
         "summary": "FINANCE_METER_READ",
-        "x-status": "EXTERNAL_FREEZE_PENDING_E01_E04",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
         "x-permission-candidate": "FINANCE_METER_READ",
         "security": [
           {
@@ -569,15 +569,15 @@
             }
           }
         },
-        "x-contract-revision": "p06-concrete-1",
-        "description": " Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break."
+        "x-contract-revision": "p07-upstream-1",
+        "description": " Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break. Read-only snapshot: no SELECT FOR UPDATE/SHARE, advisory lock, sequence allocation, reference insertion or callback while an A consumer transaction holds notification locks."
       }
     },
     "/api/finance/meter-imports": {
       "post": {
         "operationId": "postImport2",
         "summary": "PROPOSED: FINANCE_READING_MANAGE",
-        "x-status": "EXTERNAL_FREEZE_PENDING_E01_E04",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
         "x-permission-candidate": "FINANCE_READING_MANAGE",
         "security": [
           {
@@ -696,7 +696,7 @@
             }
           }
         },
-        "x-contract-revision": "p06-concrete-1",
+        "x-contract-revision": "p07-upstream-1",
         "description": " Existing cookie/session/CSRF rules. requestId replay exact payload; different payload conflict. No partial financial effects; expectedRevision fresh after guard."
       }
     },
@@ -704,7 +704,7 @@
       "get": {
         "operationId": "getImport3",
         "summary": "PROPOSED: FINANCE_READING_READ",
-        "x-status": "EXTERNAL_FREEZE_PENDING_E01_E04",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
         "x-permission-candidate": "FINANCE_READING_READ",
         "security": [
           {
@@ -814,15 +814,15 @@
             }
           }
         },
-        "x-contract-revision": "p06-concrete-1",
-        "description": " Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break."
+        "x-contract-revision": "p07-upstream-1",
+        "description": " Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break. Read-only snapshot: no SELECT FOR UPDATE/SHARE, advisory lock, sequence allocation, reference insertion or callback while an A consumer transaction holds notification locks."
       }
     },
     "/api/finance/meter-imports/{importId}/accept": {
       "post": {
         "operationId": "postImport4",
         "summary": "PROPOSED: FINANCE_READING_ACCEPT",
-        "x-status": "EXTERNAL_FREEZE_PENDING_E01_E04",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
         "x-permission-candidate": "FINANCE_READING_ACCEPT",
         "security": [
           {
@@ -950,7 +950,7 @@
             }
           }
         },
-        "x-contract-revision": "p06-concrete-1",
+        "x-contract-revision": "p07-upstream-1",
         "description": " Existing cookie/session/CSRF rules. requestId replay exact payload; different payload conflict. No partial financial effects; expectedRevision fresh after guard."
       }
     },
@@ -958,7 +958,7 @@
       "post": {
         "operationId": "postTariff5",
         "summary": "PROPOSED: FINANCE_TARIFF_MANAGE",
-        "x-status": "EXTERNAL_FREEZE_PENDING_E01_E04",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
         "x-permission-candidate": "FINANCE_TARIFF_MANAGE",
         "security": [
           {
@@ -1077,13 +1077,13 @@
             }
           }
         },
-        "x-contract-revision": "p06-concrete-1",
+        "x-contract-revision": "p07-upstream-1",
         "description": " Existing cookie/session/CSRF rules. requestId replay exact payload; different payload conflict. No partial financial effects; expectedRevision fresh after guard."
       },
       "get": {
         "operationId": "listFinanceTariffs",
         "summary": "FINANCE_TARIFF_READ",
-        "x-status": "EXTERNAL_FREEZE_PENDING_E01_E04",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
         "x-permission-candidate": "FINANCE_TARIFF_READ",
         "security": [
           {
@@ -1240,15 +1240,15 @@
             }
           }
         },
-        "x-contract-revision": "p06-concrete-1",
-        "description": " Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break."
+        "x-contract-revision": "p07-upstream-1",
+        "description": " Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break. Read-only snapshot: no SELECT FOR UPDATE/SHARE, advisory lock, sequence allocation, reference insertion or callback while an A consumer transaction holds notification locks."
       }
     },
     "/api/finance/billing-batches": {
       "post": {
         "operationId": "postBatch6",
         "summary": "PROPOSED: FINANCE_BILLING_PREPARE",
-        "x-status": "EXTERNAL_FREEZE_PENDING_E01_E04",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
         "x-permission-candidate": "FINANCE_BILLING_PREPARE",
         "security": [
           {
@@ -1367,7 +1367,7 @@
             }
           }
         },
-        "x-contract-revision": "p06-concrete-1",
+        "x-contract-revision": "p07-upstream-1",
         "description": " Existing cookie/session/CSRF rules. requestId replay exact payload; different payload conflict. No partial financial effects; expectedRevision fresh after guard."
       }
     },
@@ -1375,7 +1375,7 @@
       "get": {
         "operationId": "getBatch7",
         "summary": "PROPOSED: FINANCE_BILLING_READ",
-        "x-status": "EXTERNAL_FREEZE_PENDING_E01_E04",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
         "x-permission-candidate": "FINANCE_BILLING_READ",
         "security": [
           {
@@ -1485,15 +1485,15 @@
             }
           }
         },
-        "x-contract-revision": "p06-concrete-1",
-        "description": " Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break."
+        "x-contract-revision": "p07-upstream-1",
+        "description": " Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break. Read-only snapshot: no SELECT FOR UPDATE/SHARE, advisory lock, sequence allocation, reference insertion or callback while an A consumer transaction holds notification locks."
       }
     },
     "/api/finance/billing-batches/{batchId}/issue": {
       "post": {
         "operationId": "postIssueResult8",
         "summary": "PROPOSED: FINANCE_BILLING_ISSUE",
-        "x-status": "EXTERNAL_FREEZE_PENDING_E01_E04",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
         "x-permission-candidate": "FINANCE_BILLING_ISSUE",
         "security": [
           {
@@ -1621,7 +1621,7 @@
             }
           }
         },
-        "x-contract-revision": "p06-concrete-1",
+        "x-contract-revision": "p07-upstream-1",
         "description": " Existing cookie/session/CSRF rules. requestId replay exact payload; different payload conflict. No partial financial effects; expectedRevision fresh after guard."
       }
     },
@@ -1629,7 +1629,7 @@
       "post": {
         "operationId": "postAdjustment9",
         "summary": "PROPOSED: FINANCE_CHARGE_ADJUST",
-        "x-status": "EXTERNAL_FREEZE_PENDING_E01_E04",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
         "x-permission-candidate": "FINANCE_CHARGE_ADJUST",
         "security": [
           {
@@ -1757,13 +1757,13 @@
             }
           }
         },
-        "x-contract-revision": "p06-concrete-1",
+        "x-contract-revision": "p07-upstream-1",
         "description": " Existing cookie/session/CSRF rules. requestId replay exact payload; different payload conflict. No partial financial effects; expectedRevision fresh after guard."
       },
       "get": {
         "operationId": "listFinanceInvoiceAdjustments",
         "summary": "FINANCE_INVOICE_READ",
-        "x-status": "EXTERNAL_FREEZE_PENDING_E01_E04",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
         "x-permission-candidate": "FINANCE_INVOICE_READ",
         "security": [
           {
@@ -1917,15 +1917,15 @@
             }
           }
         },
-        "description": "Use referenceId to repeat exact FinancialReference {asOf,ledgerRevision}; referenceId and free asOf are mutually exclusive. Time-only asOf captures a new explicit committed cut; response reference is authoritative for repeats. Reauthorize scope; source unavailable is explicit incomplete, not zero. Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break.",
-        "x-contract-revision": "p06-concrete-1"
+        "description": "Use referenceId to repeat exact FinancialReference {asOf,ledgerRevision}; referenceId and free asOf are mutually exclusive. Time-only asOf captures a new explicit committed cut; response reference is authoritative for repeats. Reauthorize scope; source unavailable is explicit incomplete, not zero. Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break. Read-only snapshot: no SELECT FOR UPDATE/SHARE, advisory lock, sequence allocation, reference insertion or callback while an A consumer transaction holds notification locks.",
+        "x-contract-revision": "p07-upstream-1"
       }
     },
     "/api/finance/billing-results/{resultId}/reopen": {
       "post": {
         "operationId": "postBatch10",
         "summary": "PROPOSED: FINANCE_CHARGE_ADJUST",
-        "x-status": "EXTERNAL_FREEZE_PENDING_E01_E04",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
         "x-permission-candidate": "FINANCE_CHARGE_ADJUST",
         "security": [
           {
@@ -2053,7 +2053,7 @@
             }
           }
         },
-        "x-contract-revision": "p06-concrete-1",
+        "x-contract-revision": "p07-upstream-1",
         "description": " Existing cookie/session/CSRF rules. requestId replay exact payload; different payload conflict. No partial financial effects; expectedRevision fresh after guard."
       }
     },
@@ -2061,7 +2061,7 @@
       "get": {
         "operationId": "getInvoice11",
         "summary": "PROPOSED: FINANCE_INVOICE_READ",
-        "x-status": "EXTERNAL_FREEZE_PENDING_E01_E04",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
         "x-permission-candidate": "FINANCE_INVOICE_READ",
         "security": [
           {
@@ -2188,15 +2188,15 @@
             }
           }
         },
-        "description": "Use referenceId to repeat exact FinancialReference {asOf,ledgerRevision}; referenceId and free asOf are mutually exclusive. Time-only asOf captures a new explicit committed cut; response reference is authoritative for repeats. Reauthorize scope; source unavailable is explicit incomplete, not zero. Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break.",
-        "x-contract-revision": "p06-concrete-1"
+        "description": "Use referenceId to repeat exact FinancialReference {asOf,ledgerRevision}; referenceId and free asOf are mutually exclusive. Time-only asOf captures a new explicit committed cut; response reference is authoritative for repeats. Reauthorize scope; source unavailable is explicit incomplete, not zero. Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break. Read-only snapshot: no SELECT FOR UPDATE/SHARE, advisory lock, sequence allocation, reference insertion or callback while an A consumer transaction holds notification locks.",
+        "x-contract-revision": "p07-upstream-1"
       }
     },
     "/api/finance/invoices": {
       "get": {
         "operationId": "getInvoicePage12",
         "summary": "PROPOSED: FINANCE_INVOICE_READ",
-        "x-status": "EXTERNAL_FREEZE_PENDING_E01_E04",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
         "x-permission-candidate": "FINANCE_INVOICE_READ",
         "security": [
           {
@@ -2363,15 +2363,15 @@
             }
           }
         },
-        "description": "Use referenceId to repeat exact FinancialReference {asOf,ledgerRevision}; referenceId and free asOf are mutually exclusive. Time-only asOf captures a new explicit committed cut; response reference is authoritative for repeats. Reauthorize scope; source unavailable is explicit incomplete, not zero. Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break.",
-        "x-contract-revision": "p06-concrete-1"
+        "description": "Use referenceId to repeat exact FinancialReference {asOf,ledgerRevision}; referenceId and free asOf are mutually exclusive. Time-only asOf captures a new explicit committed cut; response reference is authoritative for repeats. Reauthorize scope; source unavailable is explicit incomplete, not zero. Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break. Read-only snapshot: no SELECT FOR UPDATE/SHARE, advisory lock, sequence allocation, reference insertion or callback while an A consumer transaction holds notification locks.",
+        "x-contract-revision": "p07-upstream-1"
       }
     },
     "/api/finance/meters/{meterId}": {
       "get": {
         "operationId": "readFinanceMeter",
         "summary": "FINANCE_METER_READ",
-        "x-status": "EXTERNAL_FREEZE_PENDING_E01_E04",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
         "x-permission-candidate": "FINANCE_METER_READ",
         "security": [
           {
@@ -2481,15 +2481,15 @@
             }
           }
         },
-        "x-contract-revision": "p06-concrete-1",
-        "description": " Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break."
+        "x-contract-revision": "p07-upstream-1",
+        "description": " Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break. Read-only snapshot: no SELECT FOR UPDATE/SHARE, advisory lock, sequence allocation, reference insertion or callback while an A consumer transaction holds notification locks."
       }
     },
     "/api/finance/meter-replacements": {
       "post": {
         "operationId": "replaceFinanceMeter",
         "summary": "FINANCE_METER_MANAGE",
-        "x-status": "EXTERNAL_FREEZE_PENDING_E01_E04",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
         "x-permission-candidate": "FINANCE_METER_MANAGE",
         "security": [
           {
@@ -2608,7 +2608,7 @@
             }
           }
         },
-        "x-contract-revision": "p06-concrete-1",
+        "x-contract-revision": "p07-upstream-1",
         "description": " Existing cookie/session/CSRF rules. requestId replay exact payload; different payload conflict. No partial financial effects; expectedRevision fresh after guard."
       }
     },
@@ -2616,7 +2616,7 @@
       "get": {
         "operationId": "listFinanceReadings",
         "summary": "FINANCE_READING_READ",
-        "x-status": "EXTERNAL_FREEZE_PENDING_E01_E04",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
         "x-permission-candidate": "FINANCE_READING_READ",
         "security": [
           {
@@ -2781,15 +2781,15 @@
             }
           }
         },
-        "x-contract-revision": "p06-concrete-1",
-        "description": " Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break."
+        "x-contract-revision": "p07-upstream-1",
+        "description": " Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break. Read-only snapshot: no SELECT FOR UPDATE/SHARE, advisory lock, sequence allocation, reference insertion or callback while an A consumer transaction holds notification locks."
       }
     },
     "/api/finance/readings/{readingId}/history": {
       "get": {
         "operationId": "readFinanceReadingHistory",
         "summary": "FINANCE_READING_READ",
-        "x-status": "EXTERNAL_FREEZE_PENDING_E01_E04",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
         "x-permission-candidate": "FINANCE_READING_READ",
         "security": [
           {
@@ -2918,15 +2918,15 @@
             }
           }
         },
-        "x-contract-revision": "p06-concrete-1",
-        "description": " Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break."
+        "x-contract-revision": "p07-upstream-1",
+        "description": " Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break. Read-only snapshot: no SELECT FOR UPDATE/SHARE, advisory lock, sequence allocation, reference insertion or callback while an A consumer transaction holds notification locks."
       }
     },
     "/api/finance/readings/{readingId}/corrections": {
       "post": {
         "operationId": "correctFinanceReading",
         "summary": "FINANCE_READING_MANAGE",
-        "x-status": "EXTERNAL_FREEZE_PENDING_E01_E04",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
         "x-permission-candidate": "FINANCE_READING_MANAGE",
         "security": [
           {
@@ -3054,7 +3054,7 @@
             }
           }
         },
-        "x-contract-revision": "p06-concrete-1",
+        "x-contract-revision": "p07-upstream-1",
         "description": " Existing cookie/session/CSRF rules. requestId replay exact payload; different payload conflict. No partial financial effects; expectedRevision fresh after guard."
       }
     },
@@ -3062,7 +3062,7 @@
       "post": {
         "operationId": "resubmitFinanceMeterImport",
         "summary": "FINANCE_READING_MANAGE",
-        "x-status": "EXTERNAL_FREEZE_PENDING_E01_E04",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
         "x-permission-candidate": "FINANCE_READING_MANAGE",
         "security": [
           {
@@ -3190,7 +3190,7 @@
             }
           }
         },
-        "x-contract-revision": "p06-concrete-1",
+        "x-contract-revision": "p07-upstream-1",
         "description": " Existing cookie/session/CSRF rules. requestId replay exact payload; different payload conflict. No partial financial effects; expectedRevision fresh after guard."
       }
     },
@@ -3198,7 +3198,7 @@
       "get": {
         "operationId": "readFinanceTariff",
         "summary": "FINANCE_TARIFF_READ",
-        "x-status": "EXTERNAL_FREEZE_PENDING_E01_E04",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
         "x-permission-candidate": "FINANCE_TARIFF_READ",
         "security": [
           {
@@ -3308,15 +3308,15 @@
             }
           }
         },
-        "x-contract-revision": "p06-concrete-1",
-        "description": " Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break."
+        "x-contract-revision": "p07-upstream-1",
+        "description": " Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break. Read-only snapshot: no SELECT FOR UPDATE/SHARE, advisory lock, sequence allocation, reference insertion or callback while an A consumer transaction holds notification locks."
       }
     },
     "/api/finance/utility-tariffs/{tariffId}/history": {
       "get": {
         "operationId": "readFinanceTariffHistory",
         "summary": "FINANCE_TARIFF_READ",
-        "x-status": "EXTERNAL_FREEZE_PENDING_E01_E04",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
         "x-permission-candidate": "FINANCE_TARIFF_READ",
         "security": [
           {
@@ -3445,15 +3445,15 @@
             }
           }
         },
-        "x-contract-revision": "p06-concrete-1",
-        "description": " Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break."
+        "x-contract-revision": "p07-upstream-1",
+        "description": " Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break. Read-only snapshot: no SELECT FOR UPDATE/SHARE, advisory lock, sequence allocation, reference insertion or callback while an A consumer transaction holds notification locks."
       }
     },
     "/api/finance/utility-tariffs/{tariffId}/amendments": {
       "post": {
         "operationId": "amendFinanceTariff",
         "summary": "FINANCE_TARIFF_MANAGE",
-        "x-status": "EXTERNAL_FREEZE_PENDING_E01_E04",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
         "x-permission-candidate": "FINANCE_TARIFF_MANAGE",
         "security": [
           {
@@ -3581,7 +3581,7 @@
             }
           }
         },
-        "x-contract-revision": "p06-concrete-1",
+        "x-contract-revision": "p07-upstream-1",
         "description": " Existing cookie/session/CSRF rules. requestId replay exact payload; different payload conflict. No partial financial effects; expectedRevision fresh after guard."
       }
     },
@@ -3589,7 +3589,7 @@
       "post": {
         "operationId": "uploadFinanceEvidence",
         "summary": "FINANCE_EVIDENCE_MANAGE",
-        "x-status": "EXTERNAL_FREEZE_PENDING_E01_E04",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
         "x-permission-candidate": "FINANCE_EVIDENCE_MANAGE",
         "security": [
           {
@@ -3747,7 +3747,7 @@
             }
           }
         },
-        "x-contract-revision": "p06-concrete-1",
+        "x-contract-revision": "p07-upstream-1",
         "description": " Existing cookie/session/CSRF rules. requestId replay exact payload; different payload conflict. No partial financial effects; expectedRevision fresh after guard."
       }
     },
@@ -3755,7 +3755,7 @@
       "get": {
         "operationId": "readFinanceEvidenceMetadata",
         "summary": "FINANCE_EVIDENCE_READ",
-        "x-status": "EXTERNAL_FREEZE_PENDING_E01_E04",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
         "x-permission-candidate": "FINANCE_EVIDENCE_READ",
         "security": [
           {
@@ -3865,15 +3865,15 @@
             }
           }
         },
-        "x-contract-revision": "p06-concrete-1",
-        "description": " Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break."
+        "x-contract-revision": "p07-upstream-1",
+        "description": " Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break. Read-only snapshot: no SELECT FOR UPDATE/SHARE, advisory lock, sequence allocation, reference insertion or callback while an A consumer transaction holds notification locks."
       }
     },
     "/api/finance/evidence/{evidenceId}/content": {
       "get": {
         "operationId": "downloadFinanceEvidence",
         "summary": "FINANCE_EVIDENCE_READ",
-        "x-status": "EXTERNAL_FREEZE_PENDING_E01_E04",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
         "x-permission-candidate": "FINANCE_EVIDENCE_READ",
         "security": [
           {
@@ -3978,168 +3978,15 @@
             }
           }
         },
-        "x-contract-revision": "p06-concrete-1",
-        "description": " Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break."
-      }
-    },
-    "/api/finance/audit-events": {
-      "get": {
-        "operationId": "listFinanceAudit",
-        "summary": "FINANCE_AUDIT_READ",
-        "x-status": "EXTERNAL_FREEZE_PENDING_E01_E04",
-        "x-permission-candidate": "FINANCE_AUDIT_READ",
-        "security": [
-          {
-            "dmsAccessCookie": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "page",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "minimum": 0,
-              "default": 0
-            }
-          },
-          {
-            "name": "size",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100,
-              "default": 20
-            }
-          },
-          {
-            "name": "sort",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "recordedAt,desc",
-                "recordedAt,asc",
-                "id,asc"
-              ],
-              "default": "recordedAt,desc"
-            }
-          },
-          {
-            "name": "sourceId",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Concrete proposed outcome, no execution claim",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": false,
-                  "properties": {
-                    "success": {
-                      "const": true
-                    },
-                    "data": {
-                      "$ref": "#/components/schemas/AuditPage"
-                    },
-                    "message": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "success",
-                    "data",
-                    "message"
-                  ]
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "VALIDATION_FAILED",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "AUTH_REQUIRED",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "FORBIDDEN or CSRF_INVALID",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "NOT_FOUND",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Declared finance conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "INTERNAL_ERROR (safe generic)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        },
-        "x-contract-revision": "p06-concrete-1",
-        "description": " Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break."
+        "x-contract-revision": "p07-upstream-1",
+        "description": " Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break. Read-only snapshot: no SELECT FOR UPDATE/SHARE, advisory lock, sequence allocation, reference insertion or callback while an A consumer transaction holds notification locks."
       }
     },
     "/api/finance/billing-results/{resultId}": {
       "get": {
         "operationId": "readFinanceMonthResult",
         "summary": "FINANCE_BILLING_READ",
-        "x-status": "EXTERNAL_FREEZE_PENDING_E01_E04",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
         "x-permission-candidate": "FINANCE_BILLING_READ",
         "security": [
           {
@@ -4249,15 +4096,15 @@
             }
           }
         },
-        "x-contract-revision": "p06-concrete-1",
-        "description": " Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break."
+        "x-contract-revision": "p07-upstream-1",
+        "description": " Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break. Read-only snapshot: no SELECT FOR UPDATE/SHARE, advisory lock, sequence allocation, reference insertion or callback while an A consumer transaction holds notification locks."
       }
     },
     "/api/finance/balance-references": {
       "post": {
         "operationId": "captureFinanceReference",
         "summary": "FINANCE_INVOICE_READ",
-        "x-status": "EXTERNAL_FREEZE_PENDING_E01_E04",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
         "x-permission-candidate": "FINANCE_INVOICE_READ",
         "security": [
           {
@@ -4376,7 +4223,7 @@
             }
           }
         },
-        "x-contract-revision": "p06-concrete-1",
+        "x-contract-revision": "p07-upstream-1",
         "description": " Existing cookie/session/CSRF rules. requestId replay exact payload; different payload conflict. No partial financial effects; expectedRevision fresh after guard."
       }
     },
@@ -4384,7 +4231,7 @@
       "get": {
         "operationId": "listFinanceImportRows",
         "summary": "FINANCE_READING_READ",
-        "x-status": "EXTERNAL_FREEZE_PENDING_E01_E04",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
         "x-permission-candidate": "FINANCE_READING_READ",
         "security": [
           {
@@ -4513,15 +4360,15 @@
             }
           }
         },
-        "x-contract-revision": "p06-concrete-1",
-        "description": " Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break."
+        "x-contract-revision": "p07-upstream-1",
+        "description": " Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break. Read-only snapshot: no SELECT FOR UPDATE/SHARE, advisory lock, sequence allocation, reference insertion or callback while an A consumer transaction holds notification locks."
       }
     },
     "/api/finance/billing-results/{resultId}/history": {
       "get": {
         "operationId": "readFinanceMonthResultHistory",
         "summary": "FINANCE_BILLING_READ",
-        "x-status": "EXTERNAL_FREEZE_PENDING_E01_E04",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
         "x-permission-candidate": "FINANCE_BILLING_READ",
         "security": [
           {
@@ -4650,8 +4497,8 @@
             }
           }
         },
-        "x-contract-revision": "p06-concrete-1",
-        "description": " Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break."
+        "x-contract-revision": "p07-upstream-1",
+        "description": " Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break. Read-only snapshot: no SELECT FOR UPDATE/SHARE, advisory lock, sequence allocation, reference insertion or callback while an A consumer transaction holds notification locks."
       }
     }
   },
@@ -5958,7 +5805,8 @@
           "createdAt",
           "createdBy",
           "retentionHeld"
-        ]
+        ],
+        "description": "Finance-owned private PostgreSQL BYTEA up to5242880 bytes; SHA/size validated, content not public or exposed in metadata. Independent of student ProfileEvidence C-02 and its profile ownership/approval rules."
       },
       "ReplacementCreate": {
         "type": "object",
@@ -6210,54 +6058,6 @@
           "evidenceReference"
         ]
       },
-      "AuditEntry": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "actorAccountId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "action": {
-            "type": "string",
-            "maxLength": 128
-          },
-          "sourceId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "sourceRevision": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 128
-          },
-          "recordedAt": {
-            "type": "string",
-            "format": "date-time",
-            "description": "Explicit offset, <=6 nonzero fractional digits, UTC output; observed timestamps not future."
-          },
-          "reason": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "maxLength": 1000
-          }
-        },
-        "required": [
-          "id",
-          "actorAccountId",
-          "action",
-          "sourceId",
-          "sourceRevision",
-          "recordedAt",
-          "reason"
-        ]
-      },
       "MonthResult": {
         "type": "object",
         "additionalProperties": false,
@@ -6473,42 +6273,6 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Tariff"
-            }
-          },
-          "page": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "size": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 100
-          },
-          "totalElements": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "totalPages": {
-            "type": "integer",
-            "minimum": 0
-          }
-        },
-        "required": [
-          "items",
-          "page",
-          "size",
-          "totalElements",
-          "totalPages"
-        ]
-      },
-      "AuditPage": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AuditEntry"
             }
           },
           "page": {

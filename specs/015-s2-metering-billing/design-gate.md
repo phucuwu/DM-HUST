@@ -1,30 +1,18 @@
-# S2-F15 P06 gate: concrete design supplied, external delivery/review unclaimed
+# F15 P07 design gate — upstream reconciled, F15 admission still explicit
 
-The user has authorized C to choose and apply concrete engineering solutions. [engineering-resolutions.md](engineering-resolutions.md) answers all63 questions; [contracts/validation-limits.json](contracts/validation-limits.json), full OpenAPI/HTTP handoff, [data-model.md](data-model.md) and [contracts/external-handoff.md](contracts/external-handoff.md) contain exact inputs/outputs/limits/ownership/locks/schema. Do not repeat missing-choice questions already answered there.
+Current evidence: [upstream-reconciliation.md](upstream-reconciliation.md), [upstream-review.json](upstream-review.json), [questions-before-implementation.md](questions-before-implementation.md). Main065527c integrated by b5e1bcb; pending PRs not merged. Current offer p07-upstream-1.
 
-## Current disposition
+| Gate/issue | Current verified disposition |
+| --- | --- |
+| S2 ID format/P00-11 | Resolved by merged reviewed checker;32 self-tests PASS after canonical workspace TEMP on Windows; no tool patch by C |
+| Base five-source set/P00-09 subset | Already in merged source_documents/lock; F15 graph now registered draft/blocked and actual strict source validation performed; not F15 spec approval |
+| Lock/PR61 catalog | F15 aligns constitution2.4.0 and exact FINANCE_CHARGE_ADJUST; shared retry30s/5s from PR61; PR code availability still pending |
+| A query/feed integration | No C locks/writes/ack in last-tier consumer read,transactional stream positions,report/reminder methods and source-grounded3s test target; A Finance wiring not implemented in PR60 |
+| D C-09/C-10/C-6 | stable residency_stay,billing guard after D rows,snapshot facts,minimal no-amount/categories/reference,post-FINAL one review item,no auto reopen; exact delivery still pending |
+| Evidence/audit | C-owned bounded private BYTEA,independent of student ProfileEvidence,no S3 provisioning blocker; A owns global audit viewer,C emits context and resource history; own schema G6 pending |
+| Source/AC review | Two unaccepted blocked drafts explicitly narrowed for D privacy; all IDs/parents/status/source/BR retained,old/new log present;0ready,no invented approval_ref |
+| Performance | upstream accepted approximate15k-invoice3s target now has T141/T142; actual environment/timings not supplied,NOT TESTED |
 
-| Area | Design resolution | External condition |
-| --- | --- | --- |
-| R01 | exact18,6 readings/rates,28,0 money, rational intermediates, overlap hold, UUID-byte ties | E03 technical/consumer review, G6 where DB |
-| R02 | CSV UTF8,5MiB/50000 vs500, private raw streamed evidence, S3 port and holds | E04 actual durable private storage, E03 wire review |
-| R03 | assignment-specific tariffs/history/amendment, half-open guarded meter intervals, correction resubmission | E02 real room verification, E03 ownership/adoption |
-| R04 | offered v1 real-source contracts, unavailable/complete-empty explicit | E02 actual adapters/versions, no fakes |
-| R05 | complete global order, sorted upsert guards,5s/25s/2retries, requestId, max250 and stale conflict | E02/E03 all competing writers adopt, race proof NOT TESTED |
-| R06 | committed revision+asOf FinancialReference, shared last-tier fence, exact same reference for consumers | E03 temporal semantics review; not physical commit-time claim |
-| R07 | trusted minimal D context, all-month coverage/fresh shared guard, changed-result event after correction | E02/E03 D actual contract/state ownership; no C D-state transition |
-| R08 | exact typed revision/support/ledger/outcome/reference tables, correction→many invoices once each, retained source dependencies | E01 G6/master coordination, E03 retention owner review, E04 storage |
-| R09 | full route/schema/permission/error catalog; no global503 rewrite/new CORS header | E03 actual lead/A/consumer freeze and shared catalog implementation |
-| R10 | exact external action/patch recipes and admission sequence | E01 actual checker/source/registry/canonical gate/human lock, not agent blessing |
+G1 main source baseline exists,remote review provenance pinned. G2/G4/G6/G9 require actual F15 accepted slice/semantic/schema review; another feature's gate is not F15 approval. G3 actual draft registry structural validation is distinguishable from G7/G8 runtime proof. G5 revised plan/contracts/tasks/checklist/analysis supplied. Implementation of affected blocked/draft ACs remains BLOCKED; no Java/migration/frontend changes in this step. T003 complete for real read-only compatibility verification only; no false completion of behavioral tasks.
 
-AN04/05 task ordering and AN06/07 DTO holes remain addressed in design; AN11 regex corrected. New AN12 discovered: globally unique sourceCorrection identity on adjustments would prevent one room correction reaching multiple invoices; replaced with unique(invoice_id,source_correction_identity), source origin identity unique only in source-correction table. Required three-invoice retry test in T023/T024. No actual test execution or human closure fabricated.
-
-## Gate verdict
-
-GO for the completed C-owned design/refinement and reviewable handoff, not permission to bypass constitution. Implementation admission of affected ACs remains BLOCKED on real E01–E04 and required ready/accepted slice. Zero ready ACs asserted; 5draft/45blocked retained. G5 artifact completeness is supplied, semantic acceptance separate. G7/G8 runtime/CI NOT TESTED. Source-lock/checker/catalog/master/CI/frontend and original sources/specs001–011 unchanged. User instructions settle C engineering choices; they cannot create absent producer code/storage or sign other people's reviews.
-
-Selected order after applicable admission: US001–003 → real-producer rent/share calculation → atomic issue → adjustments/F16 balance → clearance/A consumers. Missing upstream means block dependent path, never production fake/default-zero. No Java/migration code before admission; no direct edits to another owner internals. Canonical diagram/gate reviews and previous visual limitations remain recorded, not auto-closed by this feature-local gate.
-
-### Independent meter/import/tariff slice boundary
-
-US001–003 do not need fake D residency or historical housing adapters. For a meter assignment, Finance is dormitory-wide; the approved new finance-owned FK to existing room validates room identity, mapped to safe NOT_FOUND on missing target, without a direct foreign table/repository query. Actor permission is checked first. Housing metadata/catalog can remain its existing approved read API; C does not duplicate it. Historical room/type/rent/residency input ports are needed for US004 onward, not invented as a universal prerequisite for reading acceptance. Cross-module FK/G6 review is still E01/E03; no applied schema or foreign internals changed. E02 actual all-writer/source contracts continue to block dependent calculation/issue/clearance paths, not unrelated local arithmetic or accepted meter-only work.
+Unchanged decisions: actual CheckedIn nights/Vietnam boundaries,whole-file acceptance,one original student-month,atomic new results,outcomes post-commit,exact half-up/largest remainder and account UUID comparator,separate source-invoice credit,no default-zero. Source diagrams/historical gate are not overwritten. New findings/proposed fixes/counterexamples and owner questions are in upstream-reconciliation.md; only actual source/format availability is marked resolved,not human semantics by AI.

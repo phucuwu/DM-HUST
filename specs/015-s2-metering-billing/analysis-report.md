@@ -1,3 +1,34 @@
+# S2-F15 P07 reconciliation analysis — 2026-12-08
+
+## Result and evidence boundary
+
+Main `065527cdd6cd53da16859b4d9567711ccc41b619` was integrated and pushed as `b5e1bcb6add551385821a44856497f6a36f64842`. All11 pending PR inventories/diffs and relevant published contracts were compared at pinned heads; none was merged into F15. See [upstream-review.json](upstream-review.json) and [upstream-reconciliation.md](upstream-reconciliation.md) for exact sources and counterexamples. This is specification/contract/task reconciliation, not a full security audit of every PR, new diagram rendering or upstream CI execution. Historical visual-review limitations in review-findings.md remain.
+
+Applied corrections cover actual Finance permission names, merged lock order, shared retry/defaults, pure snapshot consumer queries, stable D stay/guard boundaries, no-amount D field scope, post-FINAL review, gapless public feed pagination/retention, A-owned audit/report/notice integration, C-owned BYTEA evidence and the recorded15k-invoice/3s query target. Five original user policy selections are preserved. Old format/base-source-set/S3 blockers are no longer active. Q01–Q11 in [questions-before-implementation.md](questions-before-implementation.md) name the remaining owners and artifacts.
+
+## Executed checks
+
+- Canonical `python tools/traceability/traceability/trace.py validate --source-prefix backend/docs/ --strict`: PASS after actual F15 draft registration. `check_lock` on canonical registry: empty error list. Existing registry records are unchanged; only F15 draft graph appended. Source-lock matches merged main, no lock command or source/tool/constitution/CI edit authored by C.
+- Merged checker self-tests:32 PASS with canonical workspace temporary root and escalated filesystem access. Initial sandbox temp attempts failed permissions; default Windows8.3 TEMP caused root-path comparison failures. The unchanged tests pass using the resolved workspace temp root; no test/path check was weakened. The invocation below records the environment correction.
+- 10US/50AC retained,5draft/45blocked/0ready. Parents/source refs/BRs/status/blockers preserved. Only blocked draft AC001-04 and009-01 GWT refined explicitly for D BA-9; old/new wording logged and matching spec/tasks/feature-delta/canonical wording verified. Other48GWT unchanged. No approval_ref or code/test/db/runtime evidence link invented.
+- 142unique feature-qualified tasks: original T001–T140 preserved plus T141/T142 performance proof. Dependencies acyclic; only completed read-only T003 checked.186 distinct task field citations resolve to data-model.md. All50 RED task assertions match their AC wording.
+- All candidate JSON parses. Proposed OpenAPI has29paths/33unique operations,263local refs resolve,33patterns compile; path parameters and unsafe-method required CSRF headers statically checked. Removed draft generic audit endpoint is A-owned. These checks are not standards OpenAPI lint, real HTTP behavior or fresh-authorization proof.
+- Existing dirty frontend mock SHA256 remains `26171599d94d5445297303f3a1f1cedec26835ea3d0057dcfa92ec520cb35cca`. No frontend/old-spec status/link or A/D implementation changes authored in this reconciliation. Main history was integrated as reviewed upstream content. DOCX not staged/recreated.
+
+Checker invocation that passed (from repo root, filesystem escalation required on this host):
+
+```powershell
+python -c "import tempfile,unittest,sys; from pathlib import Path; root=Path.cwd().resolve(); p=(root/'.tmp-f15-checker').resolve(); assert p.is_relative_to(root); p.mkdir(exist_ok=True); tempfile.tempdir=str(p); suite=unittest.defaultTestLoader.discover('tools/traceability/traceability/tests',pattern='test_*.py'); result=unittest.TextTestRunner(verbosity=1).run(suite); sys.exit(not result.wasSuccessful())"
+```
+
+## Gate and limitations
+
+GO for owned refinement/review and draft trace registration. BLOCKED for affected Java/migration implementation until actual F15 accepted slice/G2/G6 and required producer/consumer revisions are available. US001–003 are a proposed independent starting slice, not already admitted. Do not wait cyclically for D adapters before publishing an admitted C contract/guard slice. D administrative state and A report/notice/audit UI remain their owners' deliverables.
+
+No Maven verify, real PostgreSQL F15 migrations/HTTP/race/performance test, standards OpenAPI lint or F15 CI execution was run in this docs-only step.32 checker tests do not prove backend behavior or the3s target. Review questions are integration/approval facts; do not ask the user again to select rounding, atomic issuance, cutoff or cardinality already selected.
+
+## Historical P06/P05 reports — retained provenance, superseded current blocker state
+
 # S2-F15 P06 concrete-resolution analysis — 2026-12-03
 
 ## Current result
