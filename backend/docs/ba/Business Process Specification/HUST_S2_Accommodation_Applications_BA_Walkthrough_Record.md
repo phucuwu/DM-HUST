@@ -1,5 +1,7 @@
 # Business Process Specification: Accommodation Applications and Priority Ranking
 
+> Historical walkthrough. The [approved application specification](HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md) and later [Sprint 2 approval record](Sprint_2_Business_Process_Specifications.md#approval-record) control current policy. This file is locked as historical evidence; its draft proposals grant no implementation authority.
+
 **Project:** Dormitory Management for HUST  
 **Group:** 6  
 **Version:** 0.1  

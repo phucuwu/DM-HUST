@@ -1,5 +1,7 @@
 # Feature Specification: S1-F06 Frontend sign-in, account gates and app shell
 
+> Sprint 2 source update, 2026-12-02: Approved 2.03 now documents self-service Forgot password and inbox-confirmed replacement. The contact-management fallback below describes the delivered Sprint 1 UI until new recovery contracts are implemented. Move pending-profile home/navigation ownership to Accommodation Staff with the backend role reconciliation. See the [source reconciliation](../../backend/docs/reviews/sprint2/00-source-reconciliation.md).
+
 **Feature Branch**: `feat/fe-s1-auth-shell` (spec), `docs/fe-s1-f06-approval` (approval)
 
 **Created**: 2026-11-23

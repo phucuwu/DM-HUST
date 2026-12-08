@@ -1,5 +1,7 @@
 # Feature Specification: S1-F02 Registration, password sign-in, profile approval, DMS sessions and minimum administrator provisioning
 
+> Sprint 2 source update, 2026-12-02: Accommodation Staff replaces Housing Manager for profile approval. WBS 2.03 adds reasoned account administration, one-hour emailed temporary passwords, inbox-confirmed replacements, Google linking and self-service Forgot password with independent shared limits. Preserve original Sprint 1 AC wording and evidence until replacement implementation contracts and ACs are reviewed. See the [source reconciliation](../../backend/docs/reviews/sprint2/00-source-reconciliation.md).
+
 **Feature Branch**: `docs/sprint1-preflight` (spec directory `specs/002-identity-session`; the registry's `spec_path` already points here)
 
 **Created**: 2026-11-21. **Revised**: 2026-11-21 (revision 2 after BA rounds 5 and 6; revision 2.1 after round 7).

@@ -1,3 +1,7 @@
+# Sprint 2 source update, 2026-12-02: this is the delivered Sprint 1 agreement.
+# Profile-review actor/scope, account-action reasons, recovery and profile evidence need
+# derived contracts under backend/docs/reviews/sprint2/00-source-reconciliation.md.
+# The approved business sources do not make new endpoints or payload fields AGREED.
 openapi: 3.1.0
 info:
   title: DMS student API (S1-F03)

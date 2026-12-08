@@ -4,6 +4,17 @@ This directory contains the consolidated BA documents. The former `current` and 
 
 ## Confirmed decisions
 
+### Update 2026-12-02: Sprint 2 source reconciliation
+
+The [Sprint 2 index and existing BA approval record](Business%20Process%20Specification/Sprint_2_Business_Process_Specifications.md) govern WBS 2.03 to 2.08 and the added S2-PLAT-RL task. Five BSPs contain version 0.2 dated 29 November despite their stable `v0.1` filenames; applications remains approved version 0.1. The application walkthrough is historical. These latest recorded decisions supersede conflicting older statements within their scope.
+
+- Accommodation Staff owns profile approval, application windows/policies, scoped application/residency work and other Accommodation Staff members' building assignments. Housing Manager retains facilities, room/type and rent-schedule responsibility. Building assignment may target any building, requires a reason and takes immediate effect without ending sessions; staff cannot change their own scope. It grants neither wider record access nor the administrator staff directory.
+- All Active Finance Staff may handle metering, tariffs, billing, payment confirmation/corrections, debt reports/CSV and financial audit across the dormitory. System Administrator alone gains no operational authority.
+- Sprint 2 includes self-service Forgot password and inbox-confirmed temporary-password replacement under the approved independent recovery limits. No administrator-created students or bulk student import returns.
+- Applications use a fixed published policy and ranked queue with no manual overrides. Allocation is immediate, reserves one room-capacity unit and has no offer-acceptance step. Verified departure releases capacity; financial clearance waits for all positive posted balances and final charges.
+
+Use the [updated permission matrix](access-control-matrix.md) and [reconciliation report](../reviews/sprint2/00-source-reconciliation.md) for exact sources, affected Sprint 1 contracts/screens and remaining refinement. Documentation registration and source locking do not establish delivery. Historical decisions below retain their dates and describe their original scope.
+
 ### Update 2026-11-21 (identity and sign-in)
 
 These decisions supersede the 2026-11-11 items marked *(superseded)* below. The records are in [`../reviews/sprint1/01-ba-decisions.md`](../reviews/sprint1/01-ba-decisions.md) §2.3–§2.8 and [`05-approval-record.md`](../reviews/sprint1/05-approval-record.md).
@@ -11,7 +22,7 @@ These decisions supersede the 2026-11-11 items marked *(superseded)* below. The 
 **Sign-in and accounts**
 
 - **Sign-in** is by email and password. A personal Google account may be linked later from a signed-in session and then used to sign in (planned for Sprint 2). The backend issues DMS JWTs for protected APIs. Owner decision BQ-25.
-- **Student accounts** are created only by **self-registration**. A Housing Manager approves each student profile before the student can use student services. Administrator creation of students and CSV/XLSX import are removed (BQ-26, BQ-29, BQ-34).
+- **Student accounts** are created only by **self-registration**. BQ-29 originally assigned profile approval to Housing Manager; the later Sprint 2 role decision assigns it to Accommodation Staff. Profile approval still gates student services. Administrator creation of students and CSV/XLSX import are removed (BQ-26, BQ-29, BQ-34).
 - **Staff accounts** are created by a System Administrator (planned for Sprint 2), by the initial provisioning procedure, or by a seed in non-production environments only (BQ-23).
 
 **Security decisions** (owner-approved; the frontend lead also approved SD-06):
@@ -47,6 +58,7 @@ These replace the "deferred" note below for token delivery, revocation, CORS and
 5. [Auth specification v0.4](Business%20Process%20Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md): sign-in, registration, profile approval, sessions, passwords, account administration and audit. It supersedes [v0.3](Business%20Process%20Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md), which remains for history.
 6. [Current working permission matrix](access-control-matrix.md), approved room/type configuration and accommodation responsibilities with separate roles.
 7. [Supplied access-control workbook](HUST_DMS_Access_Control_Matrix.xlsx), historical proposals. For the reconciled operations, use the current matrix instead.
+8. [Sprint 2 business process specifications](Business%20Process%20Specification/Sprint_2_Business_Process_Specifications.md), latest approved applications, account administration, residency, financial and notification scope. Read its role decision and approval record before applying conflicting older actor or workflow wording.
 
 `Diagram/` and `ERD/` contain supplied diagrams. `Resources.xlsx` contains supporting resource material. Use the [updated Word exemplar](Business%20Process%20Specification/BSP-examplar-template.md.docx) for the corrected provisioning example. Its original Markdown-in-Word format is preserved. The complete corrected Auth Markdown remains the requirements source.
 
@@ -76,4 +88,4 @@ This reconciliation is approved. The original workbook is preserved as received;
 - The workbook suggests `/api/v1`; the API specification explicitly selects `/api`. Follow `/api`.
 - The room specification references a decision register and distinguishes confirmed from assistant-resolved choices. That register is absent. The architecture/API also cite TD-001 through TD-025 without the original register. Retrieval is deferred by the project owner and is not a prerequisite for this setup.
 
-The source specifications remain drafts. Confirmed choices above resolve the listed discrepancies without implying approval of every source detail.
+Source approval is document-specific. The original charter and Room draft labels do not negate later confirmed decisions. Auth v0.4 was authorized for official use, and the six Sprint 2 BSPs carry their recorded business approval. Neither approval implies delivery or settles their explicitly deferred technical details.

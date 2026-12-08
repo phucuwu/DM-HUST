@@ -2,19 +2,25 @@
 
 Business view of feature S1-F03. The rules are in [spec.md](../../../specs/003-student-accounts/spec.md); the approvals are in `backend/docs/reviews/sprint1/07`–`11-approval-record.md`.
 
+## Sprint 2 changes
+
+The [latest role decision](../ba/Business%20Process%20Specification/Sprint_2_Role_Responsibilities_Decision.md) assigns profile approval to Accommodation Staff. The delivered Sprint 1 reviewer and directory visibility still need backend, contract and UI reconciliation. Preserve profile states, the pre-approval service gate, review reasons and audit. Existing System Administrator corrections remain in place; that role gains no accommodation authority.
+
+Approved 2.03 requires audited nonblank reasons for account deactivation, reactivation and administrator password reset. Approved 2.04 adds scoped profile supporting files and retained review evidence. STUDYING gates application submission, review and allocation; it remains optional for profiles generally. These additions need derived contracts and delivery evidence. The [reconciliation report](../reviews/sprint2/00-source-reconciliation.md) records the affected ACs and remaining refinement.
+
 ## Actors
 
 | Actor | What they do here |
 | --- | --- |
 | Student | Reads their own profile, home and change history; asks for a correction after approval; updates their own phone. |
 | System Administrator | Reads every student; corrects approved profiles; archives and reactivates accounts; decides correction requests. |
-| Housing Manager | Reads every student in every state; reviews profiles (S1-F02). |
-| Accommodation Staff | Reads approved students, with every profile field and the account status. |
+| Housing Manager | Retains the delivered Sprint 1 directory reads; profile approval moves to Accommodation Staff under the latest BA decision. |
+| Accommodation Staff | Owns profile approval under the Sprint 2 role split. Delivered directory reads currently expose approved students; pending-profile review and evidence access require scope/contract reconciliation. |
 | Finance Staff, Maintenance Staff | Read approved students: Student ID, full name and email only. |
 
 ## Rules
 
-**Who sees what.** Each staff role sees the fields of the approved matrix (D-1a); a hidden field is absent, never masked. Accommodation, Finance and Maintenance staff see approved profiles only; a profile they may not see looks exactly like one that does not exist (D-1e).
+**Delivered visibility.** Each staff role sees the fields of the Sprint 1 matrix (D-1a); a hidden field is absent, never masked. Accommodation, Finance and Maintenance staff currently see approved profiles only; a profile they may not see looks exactly like one that does not exist (D-1e). This describes the delivered baseline. It does not satisfy the new Accommodation Staff review/evidence scope by itself.
 
 **No student reaches another student.** No student operation takes another student's identifier. The staff operations refuse a student before looking anything up.
 

@@ -1,5 +1,7 @@
 # Sprint 1 pre-flight: source inventory
 
+> Historical Sprint 1 audit. For the approved November 2026 Sprint 2 sources, current precedence and downstream documentation changes, use [Sprint 2 source reconciliation](../sprint2/00-source-reconciliation.md). Repository-state and missing-source statements below retain their original audit date.
+
 **Type:** Read-only audit output. This is not a requirements source and grants no approvals.
 **Prepared:** 2026-11-19, against `main` at `d9eb69e` plus the uncommitted working tree.
 **Companion reports:** [traceability](00-requirements-traceability.md), [conflicts and authority](00-source-conflicts.md), [proposed scope](00-proposed-scope.md).

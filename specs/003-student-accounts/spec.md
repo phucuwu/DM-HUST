@@ -1,5 +1,7 @@
 # Feature Specification: S1-F03 Student profile viewing, corrections, search and archive
 
+> Sprint 2 source update, 2026-12-02: The latest role decision moves profile approval to Accommodation Staff. WBS 2.03 requires reasons on account actions; approved 2.04 requires scoped profile evidence and STUDYING eligibility for applications, review and allocation. Existing visibility/history behavior below is the Sprint 1 baseline and requires explicit reconciliation, including the reviewer role shown in student history. See the [source reconciliation](../../backend/docs/reviews/sprint2/00-source-reconciliation.md).
+
 **Feature Branch**: `docs/s1-f03-spec` (spec directory `specs/003-student-accounts`; the registry's `spec_path` already points here)
 
 **Created**: 2026-11-21

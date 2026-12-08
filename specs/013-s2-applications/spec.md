@@ -1,0 +1,620 @@
+# S2-F13 — Accommodation applications, ranking and appeals (backend)
+
+**Feature branch** `docs/s2-f13-spec` · **Created** 2026-12-02 (revision 1) · **Feature directory** `specs/013-s2-applications/`
+
+**Input**: WBS 2.04, "Implement room applications and policy-based priority ranking", as refined by the Accommodation Applications BSP v0.1 (approved for implementation) and the answers F13-BA-01 to F13-BA-03. This assignment covers the backend only.
+
+Accommodation Staff publishes an intake with fixed rules. Eligible students apply, edit or withdraw their own application. Staff reviews each application against profile evidence and awards up to two priority points. DMS keeps one reproducible ranked queue of approved, unallocated candidates for 2.05. Rejected students may file one formal appeal.
+
+## Approval status
+
+| Approval | Status | Evidence |
+| --- | --- | --- |
+| **BA approval of the business process** (BSP v0.1, APP-Q01 to APP-Q04) | CONFIRMED DECISION, 24/11/2026 | [APP] `**Status:** Decisions consolidated; approved for implementation` |
+| **BA answers to this feature's questions** (F13-BA-01 to F13-BA-03) | CONFIRMED DECISION, relayed 2026-12-02 | [F13R] `| F13-BA-01 |` · [F13R] `| F13-BA-02 |` · [F13R] `| F13-BA-03 |` |
+| **Approval of this implementation specification** (US/AC wording, scope, contracts) | **None.** Every AC is `draft` or `blocked`. No `approval_ref` exists and none is invented. | Requires the approvals in [Approval checklist](#approval-checklist) |
+
+BA approval of the process does not make an AC `ready`. Under constitution §IX an AC becomes `ready` only with an `approval_ref` to a recorded human decision on this specification.
+
+## Assignment scope (backend only)
+
+In scope: commands, queries, authorization, persistence invariants, concurrency, time boundaries, audit and the published contract for 2.05, verified through backend tests and OpenAPI.
+
+Out of scope: screens, frontend code, mocks, frontend tests and frontend ACs. [Handoff and gap list](#handoff-and-gap-list-outside-this-assignment) records UI-dependent needs. Room matching, reservation, capacity and residency belong to 2.05 (D). Profile evidence storage belongs to the profile owner (A).
+
+**Personas.** Accommodation Staff (intake, review, appeal decisions), Student (own applications and appeals), and, as denied callers, System Administrator, Housing Manager, Finance Staff and Maintenance Staff without the Accommodation Staff role. [APP] `### 1.2 Actors and authority` · [ROLES] `## Decision`
+
+## Source status
+
+| Source | Category | Use |
+| --- | --- | --- |
+| [APP] Accommodation Applications BSP v0.1 | AUTHORITATIVE for PR-S2-APP-01 to 05; APP-Q01 to APP-Q04 are CONFIRMED DECISIONS | Primary source |
+| [F13R] Approval record F13-BA-01 to 03 | CONFIRMED DECISION | Record scope before allocation, stay dates, shared queue |
+| [RES] Allocation and Residency BSP v0.2, RES-Q05 | CONFIRMED DECISION | Exact allocation closing date and time |
+| [S2] Sprint 2 overview, [ROLES] role decision | CONFIRMED DECISION | Role split, handoffs |
+| [CHARTER] §6.3.1, §6.3.2 | AUTHORITATIVE (charter) | One active application per period, reference number, no guarantee |
+| [AUTH4] BR-AUTH-03, 04, 49 | AUTHORITATIVE; registered BRs | Active account, role and restriction checks |
+| [MATRIX] access-control matrix | CONFIRMED DECISION (owner) | Review grant for Accommodation Staff |
+| [WBS] row 2.04 | Planning source | Manual overrides superseded by APP-Q03 |
+| [ERD] ERD v1 §11 | PROPOSAL (delegated design) | Lock order to extend; see [design-review.md](design-review.md) |
+| [ACC], [RES] | Handoff counterparts owned by A and D | Inputs and outputs only |
+
+[APP] defines one local rule, BR-S2-APP-01. It is not registered and its ID does not match the registry BR pattern (OPEN-10). ACs cite it by its literal locator and use basis `DECISION` otherwise. No BR is invented.
+
+## User Scenarios & Testing
+
+Each AC lists its basis, BR IDs, blockers and sources. A source is cited as `[KEY] literal locator`; the key resolves to a path in [Source keys](#source-keys) and the locator occurs verbatim in that file.
+
+### US-S2-F13-001 — Configure and publish an intake (P1)
+
+Accommodation Staff prepares an intake and publishes its fixed rules so students can read them before applying.
+
+- **Persona:** Accommodation Staff
+- **Postconditions:** A published intake whose window, stay dates, allocation closing instant, qualifying-document rules and ranking policy no longer change.
+- **Independent test:** Create an intake, try to publish it without document rules (refused), complete it, publish, then try to change its policy (refused).
+- **Sources:** [APP] `### 2.1 Configure and publish an intake` · [APP] `| APP-Q03 |` · [RES] `| RES-Q05 |`
+
+#### AC-S2-F13-001-01 · Publish only a complete intake · `draft`
+
+Given an unpublished intake, when staff publishes it, then publication succeeds only if it has opening and closing instants, stay start and end dates, an exact allocation closing date and time, qualifying-document rules for each priority category and a ranking policy. Otherwise publication is refused and the intake stays unpublished.
+
+- **Basis:** DECISION · **BR:** — · **Blocked by:** —
+- **Sources:** [APP] `### 2.1 Configure and publish an intake` · [RES] `| RES-Q05 |` · [APP] `## 5 Review scenarios`
+
+#### AC-S2-F13-001-02 · Keep a published policy fixed · `draft`
+
+Given a published intake with zero or more applications, when staff changes its eligibility rules, document rules, ranking policy, window, stay dates or allocation closing instant, then the change is refused and the intake is unchanged.
+
+- **Basis:** DECISION · **BR:** — · **Blocked by:** —
+- **Sources:** [APP] `### 2.1 Configure and publish an intake` · [APP] `| APP-Q03 |`
+
+#### AC-S2-F13-001-03 · Close the window at its closing instant and never reopen it · `draft`
+
+Given a published intake, when the clock reaches its closing instant, then submissions and student edits are refused from that instant. Any request to reopen or extend a closed window is refused.
+
+- **Basis:** DECISION · **BR:** — · **Blocked by:** —
+- **Sources:** [APP] `### 2.1 Configure and publish an intake` · [APP] `### 1.4 Definitions and dates` · [APP] `| APP-Q03 |`
+
+#### AC-S2-F13-001-04 · Let students read published intakes only · `draft`
+
+Given published and unpublished intakes, when a student lists intakes, then only published intakes are returned, with their window, stay dates, allocation closing instant, document rules, ranking policy and the notice that applying does not guarantee accommodation.
+
+- **Basis:** DECISION · **BR:** — · **Blocked by:** —
+- **Sources:** [APP] `### 2.1 Configure and publish an intake` · [APP] `### 2.2 Submit, view, edit or withdraw an application` · [CHARTER] `#### 6.3.1 Accommodation application`
+
+### US-S2-F13-002 — Submit an application (P1)
+
+An eligible student applies to an open intake for a stay inside the intake's dates.
+
+- **Persona:** Student
+- **Postconditions:** Success: one Submitted application with a unique reference and submission time; no reservation. Failure: nothing recorded.
+- **Independent test:** An eligible student submits once (accepted), submits again for the same intake (refused), and a second student with ON_LEAVE status is refused.
+- **Sources:** [APP] `### 2.2 Submit, view, edit or withdraw an application` · [CHARTER] `#### 6.3.1 Accommodation application` · [APP] `| APP-Q01 |` · [F13R] `| F13-BA-02 |`
+
+#### AC-S2-F13-002-01 · Record a valid submission without reserving capacity · `blocked`
+
+Given an Active Student account with an approved profile and enrollment STUDYING, a published intake whose window is open and valid input, when the student submits, then one Submitted application is recorded with a unique reference, its submission time and the declared priority claims and preferences. No reservation or room assignment is created.
+
+- **Basis:** DECISION · **BR:** BR-AUTH-03 · **Blocked by:** OPEN-01
+- **Sources:** [APP] `### 2.2 Submit, view, edit or withdraw an application` · [CHARTER] `#### 6.3.1 Accommodation application` · [AUTH4] `| BR-AUTH-03 |`
+
+#### AC-S2-F13-002-02 · Refuse ineligible students · `blocked`
+
+Given a student whose account is Inactive, whose profile is not approved, or whose enrollment status is ON_LEAVE, GRADUATED, WITHDRAWN or blank, when the student submits, then the submission is refused and nothing is recorded.
+
+- **Basis:** DECISION · **BR:** BR-AUTH-03 · **Blocked by:** OPEN-01
+- **Sources:** [APP] `### 2.2 Submit, view, edit or withdraw an application` · [APP] `## 5 Review scenarios` · [AUTH4] `| BR-AUTH-03 |`
+
+#### AC-S2-F13-002-03 · Accept submissions only inside the window · `draft`
+
+Given an intake that is unpublished, not yet open, or whose closing instant has been reached, when a student submits, then the submission is refused. A submission one instant before the closing instant is accepted; one at the closing instant is refused.
+
+- **Basis:** DECISION · **BR:** — · **Blocked by:** —
+- **Sources:** [APP] `### 2.2 Submit, view, edit or withdraw an application` · [APP] `### 1.4 Definitions and dates`
+
+#### AC-S2-F13-002-04 · Require stay dates inside the intake's dates · `draft`
+
+Given an intake with stay dates S to E, when a student submits or edits with requested dates s to e, then the request is accepted only if S ≤ s ≤ e ≤ E. A shorter stay inside the range is accepted.
+
+- **Basis:** DECISION · **BR:** — · **Blocked by:** —
+- **Sources:** [F13R] `| F13-BA-02 |` · [APP] `### 2.2 Submit, view, edit or withdraw an application`
+
+#### AC-S2-F13-002-05 · Refuse a second active application or an overlapping one · `draft`
+
+Given a student with a Submitted, UnderReview or unallocated Approved application, when the student submits another application for the same intake, or for another intake with requested dates that overlap counting both start and end dates, then it is refused. A stay ending 30 June does not overlap one starting 1 July; one starting 30 June does. Rejected and Withdrawn applications do not count.
+
+- **Basis:** DECISION · **BR:** — · **Blocked by:** —
+- **Sources:** [APP] `### 1.4 Definitions and dates` · [APP] `### 2.2 Submit, view, edit or withdraw an application` · [CHARTER] `#### 6.3.1 Accommodation application` · [APP] `## 5 Review scenarios`
+
+#### AC-S2-F13-002-06 · Refuse a stay that overlaps the student's room assignment · `blocked`
+
+Given a student with an Allocated or CheckedIn assignment, when the student submits or edits with requested dates that overlap it counting both ends, then the request is refused. A non-overlapping future stay is accepted.
+
+- **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-03
+- **Sources:** [APP] `### 2.2 Submit, view, edit or withdraw an application` · [CHARTER] `#### 6.3.2 Application review and room allocation`
+
+#### AC-S2-F13-002-07 · Let only one of two simultaneous submissions succeed · `draft`
+
+Given one student sending two valid submissions for the same intake at the same time, or two overlapping submissions for different intakes, when both are processed, then exactly one is recorded and the other is refused. Proven by a concurrent PostgreSQL test.
+
+- **Basis:** TECHNICAL (constitution §VII concurrency tests) · **BR:** — · **Blocked by:** —
+- **Sources:** [APP] `### 2.2 Submit, view, edit or withdraw an application` · [CONST] `### VII. Quality and Independent Challenge`
+
+#### AC-S2-F13-002-08 · Require profile evidence for each claimed priority category · `blocked`
+
+Given a student claiming disability/accessibility or financial hardship priority, when the student submits or edits, then each claimed category must reference at least one supporting file on the student's profile; otherwise the request is refused.
+
+- **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-02
+- **Sources:** [APP] `### 2.2 Submit, view, edit or withdraw an application` · [APP] `| APP-Q02 |`
+
+#### AC-S2-F13-002-09 · Block a new application while an appeal for the intake is pending · `draft`
+
+Given a student with a pending appeal against a rejection in an intake, when the student submits a new application for that intake, then it is refused. Once the appeal is decided, the normal checks apply.
+
+- **Basis:** DECISION · **BR:** — · **Blocked by:** —
+- **Sources:** [APP] `### 2.2 Submit, view, edit or withdraw an application` · [APP] `## 5 Review scenarios`
+
+### US-S2-F13-003 — Read one's own application (P2)
+
+A student sees the status and outcome of their own applications and nothing about other applicants.
+
+- **Persona:** Student
+- **Sources:** [APP] `### 2.2 Submit, view, edit or withdraw an application` · [APP] `### 2.4 Rank and maintain the allocation queue`
+
+#### AC-S2-F13-003-01 · Return the student's own applications with result and position · `draft`
+
+Given a signed-in student, when they read their applications, then each shows its reference, intake, status, requested dates, score and review reasons when decided, appeal outcome when any, and current queue position when it is in the queue, with an indication that the position may change.
+
+- **Basis:** DECISION · **BR:** — · **Blocked by:** —
+- **Sources:** [APP] `### 2.2 Submit, view, edit or withdraw an application` · [APP] `### 2.4 Rank and maintain the allocation queue` · [CHARTER] `#### 6.3.1 Accommodation application`
+
+#### AC-S2-F13-003-02 · Hide other applicants · `draft`
+
+Given an application owned by another student, when a student requests it by its identifier, then the response is the same as for a non-existent application. No response to a student contains another applicant's identity, evidence or score.
+
+- **Basis:** BR · **BR:** BR-AUTH-04 · **Blocked by:** —
+- **Sources:** [APP] `### 2.2 Submit, view, edit or withdraw an application` · [AUTH4] `| BR-AUTH-04 |` · [CONST] `### III. Security, Data Ownership and Least Privilege`
+
+### US-S2-F13-004 — Edit, withdraw and reapply (P1)
+
+A student corrects or withdraws an application before allocation and may apply again while the window is open.
+
+- **Persona:** Student
+- **Sources:** [APP] `### 2.2 Submit, view, edit or withdraw an application` · [APP] `| APP-Q04 |`
+
+#### AC-S2-F13-004-01 · Accept edits before closure and allocation · `draft`
+
+Given an own Submitted, UnderReview or Approved application in an open window and not allocated, when the student edits requested dates, preferences, declarations or claims, then the edit passes the same checks as a submission (excluding the application itself from duplicate checks), the latest edit time becomes the application time, and the original submission time and edit history are kept.
+
+- **Basis:** DECISION · **BR:** — · **Blocked by:** —
+- **Sources:** [APP] `### 2.2 Submit, view, edit or withdraw an application` · [APP] `### 1.4 Definitions and dates`
+
+#### AC-S2-F13-004-02 · Send an edited Approved application back to review · `draft`
+
+Given an own Approved application, when the student edits it, then it becomes UnderReview, leaves the ranked queue and cannot be allocated until approved again.
+
+- **Basis:** DECISION · **BR:** — · **Blocked by:** —
+- **Sources:** [APP] `### 2.2 Submit, view, edit or withdraw an application` · [APP] `## 5 Review scenarios`
+
+#### AC-S2-F13-004-03 · Refuse edits after closure or allocation · `blocked`
+
+Given an application whose window has closed or that has been allocated, when the student edits it, then the edit is refused and the application is unchanged.
+
+- **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-04 (allocated marker)
+- **Sources:** [APP] `### 2.2 Submit, view, edit or withdraw an application` · [APP] `## 5 Review scenarios`
+
+#### AC-S2-F13-004-04 · Withdraw before allocation with an optional reason · `draft`
+
+Given an own Submitted, UnderReview or unallocated Approved application, including after approval and after the window closed, when the student withdraws it with or without a reason, then it becomes Withdrawn, its history is kept and it leaves review, ranking and the queue.
+
+- **Basis:** DECISION · **BR:** — · **Blocked by:** —
+- **Sources:** [APP] `### 2.2 Submit, view, edit or withdraw an application` · [APP] `## 5 Review scenarios`
+
+#### AC-S2-F13-004-05 · Refuse withdrawal after allocation · `blocked`
+
+Given an allocated application, when the student withdraws it, then the withdrawal is refused and the application is unchanged; the 2.05 cancellation request applies instead.
+
+- **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-04
+- **Sources:** [APP] `### 2.2 Submit, view, edit or withdraw an application`
+
+#### AC-S2-F13-004-06 · Reapply as a new application · `draft`
+
+Given a Withdrawn or Rejected application with no pending appeal, when the student submits a new application to the same intake while its window is open and current checks pass, then a new application is recorded with its own reference and time, inheriting no approval or time from the earlier one, which is preserved.
+
+- **Basis:** DECISION · **BR:** — · **Blocked by:** —
+- **Sources:** [APP] `### 2.2 Submit, view, edit or withdraw an application` · [APP] `## 5 Review scenarios`
+
+#### AC-S2-F13-004-07 · Serialize edits and withdrawals with reviews and allocation · `blocked`
+
+Given an application being edited or withdrawn by the student while staff reviews it or 2.05 allocates it, when both commit attempts run concurrently, then the outcome equals one of the serial orders: no review decision applies to content the reviewer did not see, and no allocated application is edited or withdrawn. Proven by concurrent PostgreSQL tests.
+
+- **Basis:** TECHNICAL · **BR:** — · **Blocked by:** OPEN-04
+- **Sources:** [APP] `## 4 Handoffs and remaining delivery refinement` · [CONST] `### VII. Quality and Independent Challenge`
+
+### US-S2-F13-005 — Review an application (P1)
+
+Accommodation Staff checks eligibility and profile evidence, awards priority points and approves or rejects.
+
+- **Persona:** Accommodation Staff
+- **Sources:** [APP] `### 2.3 Review eligibility and profile evidence` · [MATRIX] `| Review and process accommodation applications |` · [CHARTER] `#### 6.3.2 Application review and room allocation`
+
+#### AC-S2-F13-005-01 · Approve or reject with a recorded decision · `blocked`
+
+Given a Submitted or UnderReview application, when staff approves it or rejects it with a nonblank reason, then the result, reviewer, time, priority inputs and the evidence references used are recorded and the student can read the result. Rejection without a reason, or a decision on any other status, is refused.
+
+- **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-02 (evidence references)
+- **Sources:** [APP] `### 2.3 Review eligibility and profile evidence` · [CHARTER] `#### 6.3.2 Application review and room allocation`
+
+#### AC-S2-F13-005-02 · Require STUDYING at review · `blocked`
+
+Given an application whose student is not STUDYING at review time (other or blank status), when staff approves it, then approval is refused; staff may reject it with a reason.
+
+- **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-01
+- **Sources:** [APP] `### 2.3 Review eligibility and profile evidence` · [APP] `## 5 Review scenarios`
+
+#### AC-S2-F13-005-03 · Award zero to two priority points · `blocked`
+
+Given claimed categories, when staff decides whether profile files support each claim against the intake's qualifying-document rules, then each supported category scores one point (disability/accessibility, financial hardship) for a total of 0 to 2. An unsupported claim scores zero and does not by itself reject an otherwise eligible application.
+
+- **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-02
+- **Sources:** [APP] `### 2.3 Review eligibility and profile evidence` · [APP] `| APP-Q02 |` · [APP] `## 5 Review scenarios`
+
+#### AC-S2-F13-005-04 · Re-review after an evidence change before closure · `blocked`
+
+Given an Approved, unallocated application, when the student changes supporting profile files before the window closes, then the application returns to UnderReview, its previous evidence and decision are kept, and the latest-edit-time rule applies.
+
+- **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-02
+- **Sources:** [APP] `### 2.3 Review eligibility and profile evidence` · [APP] `## 5 Review scenarios`
+
+#### AC-S2-F13-005-05 · Use only pre-closure evidence after closure · `blocked`
+
+Given an intake whose window has closed, when staff reviews one of its applications, then only profile files saved before the closing instant are used. Files changed later affect the intake only through an appeal.
+
+- **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-02
+- **Sources:** [APP] `### 2.3 Review eligibility and profile evidence` · [APP] `## 5 Review scenarios`
+
+#### AC-S2-F13-005-06 · Continue reviewing timely applications after closure · `draft`
+
+Given applications submitted before the closing instant, when staff reviews them after closure, then the review is accepted under the same rules.
+
+- **Basis:** DECISION · **BR:** — · **Blocked by:** —
+- **Sources:** [APP] `### 2.3 Review eligibility and profile evidence`
+
+#### AC-S2-F13-005-07 · Refuse a review of content the reviewer did not see · `draft`
+
+Given staff who loaded an application revision, when the student edits or withdraws it before the decision commits, then the decision is refused as stale and nothing is recorded.
+
+- **Basis:** TECHNICAL · **BR:** — · **Blocked by:** —
+- **Sources:** [APP] `### 2.2 Submit, view, edit or withdraw an application` · [ERD] `### 11.1 Sprint 1 operations`
+
+### US-S2-F13-006 — Maintain one reproducible ranked queue (P1)
+
+DMS orders approved, unallocated candidates from every intake open for allocation by one rule and keeps the inputs to reproduce it.
+
+- **Persona:** Accommodation Staff (reader); DMS calculates
+- **Sources:** [APP] `### 2.4 Rank and maintain the allocation queue` · [F13R] `| F13-BA-03 |` · [APP] `| BR-S2-APP-01 |`
+
+#### AC-S2-F13-006-01 · Order the shared queue by score, time and reference · `draft`
+
+Given approved, unallocated candidates from every intake whose allocation is open, when the queue is read, then it is one list ordered by total score descending, then application time ascending, then reference ascending.
+
+- **Basis:** DECISION · **BR:** — · **Blocked by:** —
+- **Sources:** [APP] `### 2.4 Rank and maintain the allocation queue` · [F13R] `| F13-BA-03 |` · [APP] `| APP-Q02 |`
+
+#### AC-S2-F13-006-02 · Wait for all timely reviews before the first ranking · `blocked`
+
+Given an intake whose window has closed, when any timely application of it is not yet decided, then no initial ranking of its candidates is produced.
+
+- **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-08
+- **Sources:** [APP] `### 2.4 Rank and maintain the allocation queue` · [APP] `## 5 Review scenarios`
+
+#### AC-S2-F13-006-03 · Keep the queue limited to approved, unallocated candidates · `draft`
+
+Given queue members, when one is withdrawn, edited back to UnderReview or allocated, then it leaves the queue at once; others keep their relative order.
+
+- **Basis:** DECISION · **BR:** — · **Blocked by:** —
+- **Sources:** [APP] `### 2.4 Rank and maintain the allocation queue`
+
+#### AC-S2-F13-006-04 · Allow no manual reordering · `draft`
+
+Given the queue, when any caller tries to move a candidate or set a position, then no such operation exists or the request is refused; positions change only through review, appeal and the ordering rule.
+
+- **Basis:** DECISION · **BR:** — · **Blocked by:** —
+- **Sources:** [APP] `### 2.4 Rank and maintain the allocation queue` · [APP] `| APP-Q03 |` · [APP] `| WBS 2.04 scope change |`
+
+#### AC-S2-F13-006-05 · Reproduce any ranking from its retained inputs · `draft`
+
+Given a ranking that was produced, when it is recalculated from its retained policy, scores, application times, references and evidence references, then it yields the same order.
+
+- **Basis:** DECISION · **BR:** BR-S2-APP-01 (local, unregistered) · **Blocked by:** —
+- **Sources:** [APP] `| BR-S2-APP-01 |` · [APP] `### 2.4 Rank and maintain the allocation queue`
+
+#### AC-S2-F13-006-06 · Expire candidates at their intake's allocation closing instant · `blocked`
+
+Given a candidate in the shared queue, when the allocation closing instant of their intake is reached, then they leave the queue and cannot be allocated.
+
+- **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-08
+- **Sources:** [APP] `### 2.4 Rank and maintain the allocation queue` · [RES] `| RES-Q05 |` · [F13R] `| F13-BA-03 |`
+
+#### AC-S2-F13-006-07 · Do not requeue a cancelled allocation · `blocked`
+
+Given an allocated application whose allocation 2.05 cancels, when the cancellation completes, then the application does not re-enter the queue and its history is kept.
+
+- **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-04
+- **Sources:** [APP] `### 2.4 Rank and maintain the allocation queue` · [APP] `## 5 Review scenarios`
+
+### US-S2-F13-007 — Hand candidates to allocation atomically (P1)
+
+2.05 reads the queue and consumes a candidate in the same transaction that creates the reservation.
+
+- **Persona:** 2.05 allocation (system consumer), acting for Accommodation Staff
+- **Sources:** [APP] `### 2.4 Rank and maintain the allocation queue` · [APP] `## 4 Handoffs and remaining delivery refinement` · [RES] `| RES-Q05 |`
+
+#### AC-S2-F13-007-01 · Claim a current candidate inside the allocating transaction · `blocked`
+
+Given an Approved, unallocated application whose revision matches the one 2.05 read, whose intake's allocation closing instant has not passed and whose student is STUDYING, when 2.05 claims it inside its transaction, then the application is marked allocated and locked against student edits in that transaction.
+
+- **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-04, OPEN-01
+- **Sources:** [APP] `### 2.4 Rank and maintain the allocation queue` · [RES] `| RES-Q05 |`
+
+#### AC-S2-F13-007-02 · Refuse a stale or ineligible claim without change · `blocked`
+
+Given an application that is not Approved, already allocated, at a different revision, past its intake's allocation closing instant, or whose student is not STUDYING, when 2.05 claims it, then the claim is refused with a distinct reason and nothing changes. A non-STUDYING student keeps the approval.
+
+- **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-04, OPEN-01
+- **Sources:** [APP] `### 2.4 Rank and maintain the allocation queue` · [APP] `## 5 Review scenarios`
+
+#### AC-S2-F13-007-03 · Never allocate one application twice · `blocked`
+
+Given two concurrent claims for the same application, when both run, then at most one succeeds. Proven by a concurrent PostgreSQL test.
+
+- **Basis:** TECHNICAL · **BR:** — · **Blocked by:** OPEN-04
+- **Sources:** [APP] `## 4 Handoffs and remaining delivery refinement` · [CONST] `### VII. Quality and Independent Challenge`
+
+#### AC-S2-F13-007-04 · Leave no trace when the allocating transaction rolls back · `blocked`
+
+Given a successful claim inside a 2.05 transaction that later fails, when the transaction rolls back, then the application is unallocated, editable and in the queue as before.
+
+- **Basis:** TECHNICAL · **BR:** — · **Blocked by:** OPEN-04
+- **Sources:** [APP] `## 4 Handoffs and remaining delivery refinement`
+
+### US-S2-F13-008 — File and decide a formal appeal (P2)
+
+A rejected student appeals once within the deadline; any Accommodation Staff member decides it finally.
+
+- **Persona:** Student, Accommodation Staff
+- **Sources:** [APP] `### 2.5 Submit and review a formal appeal` · [F13R] `| F13-BA-01 |`
+
+#### AC-S2-F13-008-01 · Accept one appeal per rejection until the end of the seventh day · `draft`
+
+Given a rejection made visible on date d in Vietnam time, when the student appeals with a nonblank reason before 00:00 of d + 8, then one pending appeal is recorded, even after the window closed. At or after 00:00 of d + 8, a blank reason or a second appeal against the same rejection is refused. Example: rejected 24 November 07:00, accepted at 23:59 on 1 December, refused at 00:00 on 2 December.
+
+- **Basis:** DECISION · **BR:** — · **Blocked by:** —
+- **Sources:** [APP] `### 2.5 Submit and review a formal appeal` · [APP] `## 5 Review scenarios`
+
+#### AC-S2-F13-008-02 · Accept optional supporting files with an appeal · `blocked`
+
+Given an appeal, when the student attaches supporting files, then they are stored with the appeal within the agreed limits; an appeal without files is also accepted.
+
+- **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-07
+- **Sources:** [APP] `### 2.5 Submit and review a formal appeal`
+
+#### AC-S2-F13-008-03 · Keep the rejection in force while an appeal is pending · `draft`
+
+Given a pending appeal, when it is filed, then the application stays Rejected and out of the queue, and the rejected application and appeal are preserved.
+
+- **Basis:** DECISION · **BR:** — · **Blocked by:** —
+- **Sources:** [APP] `### 2.5 Submit and review a formal appeal`
+
+#### AC-S2-F13-008-04 · Let any Accommodation Staff member decide, once and finally · `draft`
+
+Given a pending appeal, when any Accommodation Staff member, including the original reviewer, upholds or dismisses it, then the decision is recorded with reviewer and time and is final. A second decision on the same appeal is refused.
+
+- **Basis:** DECISION · **BR:** — · **Blocked by:** —
+- **Sources:** [APP] `### 2.5 Submit and review a formal appeal` · [F13R] `| F13-BA-01 |`
+
+#### AC-S2-F13-008-05 · Apply a successful appeal without displacing allocations · `blocked`
+
+Given an upheld appeal while allocation is open, when staff approves the application or corrects its priority inputs, then the original decision and appeal outcome are kept and the candidate's queue position is recalculated. No existing allocation changes.
+
+- **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-02 (corrected priority inputs)
+- **Sources:** [APP] `### 2.5 Submit and review a formal appeal` · [APP] `## 5 Review scenarios`
+
+#### AC-S2-F13-008-06 · Correct records only after allocation closes · `draft`
+
+Given a timely appeal decided after the intake's allocation closing instant, when it is upheld, then the record is corrected but the application does not enter the queue and no allocation reopens.
+
+- **Basis:** DECISION · **BR:** — · **Blocked by:** —
+- **Sources:** [APP] `### 2.5 Submit and review a formal appeal` · [APP] `### 2.4 Rank and maintain the allocation queue`
+
+### US-S2-F13-009 — Authorize and audit every operation (P1)
+
+Only the right role acts; every write is audited; outcomes are available to notifications.
+
+- **Persona:** every caller
+- **Sources:** [MATRIX] `| Review and process accommodation applications |` · [ROLES] `## Decision` · [F13R] `| F13-BA-01 |` · [AUTH4] `| BR-AUTH-49 |`
+
+#### AC-S2-F13-009-01 · Grant intake, review and appeal operations to Accommodation Staff only · `blocked`
+
+Given callers with each role, when they call intake, review, queue or appeal-decision operations, then only Active Accommodation Staff succeed, regardless of building assignment before allocation. System Administrator, Housing Manager, Finance Staff and Maintenance Staff without that role are refused. Permissions combine across a person's roles.
+
+- **Basis:** BR · **BR:** BR-AUTH-04, BR-AUTH-49 · **Blocked by:** OPEN-05
+- **Sources:** [MATRIX] `| Review and process accommodation applications |` · [F13R] `| F13-BA-01 |` · [AUTH4] `| BR-AUTH-04 |` · [AUTH4] `| BR-AUTH-49 |`
+
+#### AC-S2-F13-009-02 · Restrict student operations to the student's own records · `draft`
+
+Given a signed-in Student, when they submit, edit, withdraw, read or appeal, then they act only on their own applications; staff accounts are refused these student operations.
+
+- **Basis:** BR · **BR:** BR-AUTH-04 · **Blocked by:** —
+- **Sources:** [APP] `### 1.2 Actors and authority` · [AUTH4] `| BR-AUTH-04 |`
+
+#### AC-S2-F13-009-03 · Audit every write · `draft`
+
+Given any successful intake, application, review, ranking or appeal write, when it commits, then one audit entry records actor, time, target and previous and new values. A refused command changes no business data.
+
+- **Basis:** TECHNICAL · **BR:** — · **Blocked by:** —
+- **Sources:** [APP] `| BR-S2-APP-01 |` · [CONST] `### III. Security, Data Ownership and Least Privilege`
+
+#### AC-S2-F13-009-04 · Publish each review and appeal outcome once for notifications · `blocked`
+
+Given a committed review or appeal decision, when 2.08 reads outcomes, then each appears exactly once with its recorded decision time; a delivery failure never changes that time.
+
+- **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-09
+- **Sources:** [APP] `## 4 Handoffs and remaining delivery refinement`
+
+### Edge Cases
+
+- **Inclusive dates.** Stay overlap counts both start and end dates (30 June end, 1 July start is allowed). [APP] `### 1.4 Definitions and dates`
+- **Closing instant exactly.** At the closing instant submissions and edits are refused; reviews continue. [APP] `### 1.4 Definitions and dates`
+- **Appeal deadline.** A calendar-day rule in `Asia/Ho_Chi_Minh`, not 168 hours. [APP] `### 2.5 Submit and review a formal appeal`
+- **Equal scores and times.** Reference ascending breaks the tie. [APP] `### 2.4 Rank and maintain the allocation queue`
+- **Enrollment change after approval.** Blocks allocation (007-02) but does not cancel approval. [APP] `### 2.4 Rank and maintain the allocation queue`
+- **Withdrawal after closure.** Allowed before allocation; reapplying is not (window closed). [APP] `### 2.2 Submit, view, edit or withdraw an application`
+
+## Requirements
+
+### Functional Requirements
+
+| Requirement | Interpretation | AC suffixes |
+| --- | --- | --- |
+| FR-001 · Intake | Complete intake to publish; fixed policy; window closes at its instant and never reopens | 001-01 to 001-04 |
+| FR-002 · Submission | Eligibility, window, stay dates within intake, no duplicate or overlap, evidence per claim, appeal block, concurrency | 002-01 to 002-09 |
+| FR-003 · Own reads | Own applications only, with score, reasons, appeal and position | 003-01, 003-02 |
+| FR-004 · Edit and withdraw | Before closure and allocation; Approved edit returns to review; withdrawal before allocation; reapply | 004-01 to 004-07 |
+| FR-005 · Review | Decision with reason, STUDYING gate, 0–2 points, evidence change rules, stale decision refused | 005-01 to 005-07 |
+| FR-006 · Queue | One shared queue, ordering rule, membership, no manual override, reproducibility, expiry, no requeue | 006-01 to 006-07 |
+| FR-007 · Allocation handoff | Claim in the allocating transaction; refusal reasons; no double allocation; rollback | 007-01 to 007-04 |
+| FR-008 · Appeal | One appeal, calendar deadline, optional files, final decision, no displacement | 008-01 to 008-06 |
+| FR-009 · Access and audit | Role grants without building scope before allocation, own data, audit, outcomes | 009-01 to 009-04 |
+
+### Key Entities
+
+- **Intake.** Window opening and closing instants, stay start and end dates, allocation closing instant, qualifying-document rules per category, ranking policy, published flag.
+- **Application.** Student, intake, unique reference, status (Submitted, UnderReview, Approved, Rejected, Withdrawn), allocated marker, requested dates, preferences, declarations and claims, original submission time, application time, revision and edit history.
+- **Review decision.** Result, reason, reviewer, time, per-category points and evidence references used.
+- **Ranking record.** Inputs and resulting order kept for reproduction (BR-S2-APP-01).
+- **Appeal.** Rejected application, reason, optional files, filing time, decision, reviewer and time.
+- **Owned elsewhere.** Account status, profile status, enrollment and profile files (A). Room assignments and reservations (D).
+
+## Integration contracts
+
+| ID | Contract | Producer → consumer | Existing | Proposed | Approval needed |
+| --- | --- | --- | --- | --- | --- |
+| C-01 | Student eligibility: account Active, profile approved, enrollment status | A → B (also D) | none | read contract in `student.contract` (same need as D's C-03) | A |
+| C-02 | Profile evidence files with immutable versions and upload time; "files as of instant" | A → B | none | read contract (F13-A-02) | A + lead |
+| C-03 | Student assignment overlap over inclusive dates | D → B | none | `hasOverlappingAssignment`, [contracts/allocation-queue.md](contracts/allocation-queue.md) §6 (F13-D-01) | D |
+| C-04 | Ranked candidates and claim inside the allocating transaction | B → D | none | `AllocationQueue` and `AllocationClaim`, [contracts/allocation-queue.md](contracts/allocation-queue.md) r1 (F13-D-02; D's C-01 and C-02) | D + lead |
+| C-05 | Operation grants | A/lead → B | `ACCOMMODATION_APPLICATION_REVIEW` only | intake and appeal operations (F13-OW-02) | lead |
+| C-06 | Review and appeal outcomes | B → 2.08 | none | pull read contract (F13-D-03) | 2.08 owner + lead |
+
+## Sprint 1 impact
+
+No Sprint 1 ID, status or wording changes. New operations must keep System Administrator without accommodation grants (AC-S1-F02-005-03, 005-05, 005-06 stay as they are; the permission test is extended by whoever edits the catalog).
+
+## Success Criteria
+
+### Measurable Outcomes
+
+1. **SC-001** Every backend-observable scenario in [APP] `## 5 Review scenarios` reproduces its expected result.
+2. **SC-002** In repeated concurrent runs, one student never holds two active applications for one intake or two overlapping active applications, and one application is never allocated twice.
+3. **SC-003** Recalculating any retained ranking yields the same order.
+4. **SC-004** No student response discloses another applicant's identity, evidence or score.
+5. **SC-005** Each committed write produces exactly one audit entry; refused commands change nothing.
+
+## Assumptions
+
+- **A-1 Valid intake dates.** Publication also requires opening before closing and stay start not after stay end. Engineering reading of "valid"; confirm with Q1.
+- **A-2 Application time.** Only student edits change the application time; staff decisions do not. [APP] `### 1.4 Definitions and dates`
+- **A-3 Allocated marker.** The application records that it was allocated through the claim in C-04; 2.04 does not read room assignments for this.
+- **A-4 Notifications.** 2.04 stores outcomes; 2.08 delivers notices.
+
+## Open items and blockers
+
+| ID | Question | Owner | Blocks (AC suffixes) |
+| --- | --- | --- | --- |
+| OPEN-01 | Student eligibility contract (C-01), F13-A-01 | A | 002-01, 002-02, 005-02, 007-01, 007-02 |
+| OPEN-02 | Profile evidence files and versions (C-02), F13-A-02; corrected priority inputs depend on it | A + lead | 002-08, 005-01, 005-03, 005-04, 005-05, 008-05 |
+| OPEN-03 | Assignment overlap contract (C-03), F13-D-01 | D | 002-06 |
+| OPEN-04 | Claim contract, transaction owner and lock order (C-04), F13-OW-03 and F13-D-02 | D + lead | 004-03, 004-05, 004-07, 006-07, 007-01 to 007-04 |
+| OPEN-05 | New operations in the permission catalog (C-05), F13-OW-02 | Lead | 009-01 |
+| OPEN-06 | Module placement, F13-OW-01 | Lead | — |
+| OPEN-07 | Appeal file storage and limits, F13-OW-05 | Lead | 008-02 |
+| OPEN-08 | Shared queue (F13-BA-03): does one intake's unfinished review hold back others' candidates, and does each candidate expire at its own intake's allocation closing instant? Not yet asked. | BA | 006-02, 006-06 |
+| OPEN-09 | Outcome records for 2.08 (C-06), F13-D-03 | Lead + 2.08 owner | 009-04 |
+| OPEN-10 | `trace.py` accepts only S1 US/AC/TC IDs and `BR-S2-APP-01` does not match the BR pattern (same as D's OPEN-12) | Lead | — |
+| OPEN-11 | Feature ID: the assignment file names this feature S2-F13 in folder 013, while 2.05 uses S2-F05 in folder 012 | Lead | — |
+| OPEN-12 | ERD for the new tables, F13-OW-04 | Lead | — |
+
+Design findings are in [design-review.md](design-review.md).
+
+## Approval checklist
+
+An AI cannot approve these. Record approver, role and date for each.
+
+- [ ] **Q1** PO/BA: accept the US/AC set of this specification (revision 1), including assumptions A-1 to A-3.
+- [ ] **Q2** A: OPEN-01, OPEN-02.
+- [ ] **Q3** D + lead: OPEN-03, OPEN-04.
+- [ ] **Q4** Lead: OPEN-05, OPEN-06, OPEN-07, OPEN-09 to OPEN-12.
+- [ ] **Q5** BA: OPEN-08.
+- [ ] **Q6** Authorized human: review the new Sprint 2 source files and run `trace.py lock`. Only then can [registry-delta.json](registry-delta.json) be applied.
+
+## Source-scope exclusions
+
+| Excluded | Reason |
+| --- | --- |
+| Room matching, reservation, capacity, check-in, cancellation, checkout | 2.05, [APP] `### 1.1 Purpose and scope` |
+| Offer acceptance or expiry | [APP] `### 1.1 Purpose and scope` |
+| Manual ranking overrides (WBS wording) | [APP] `| WBS 2.04 scope change |` |
+| A separate evidence-verification workflow | [APP] `### 2.3 Review eligibility and profile evidence` |
+| Profile evidence upload and storage | A (2.03), [APP] `### 1.2 Actors and authority` |
+| Notification delivery | 2.08 |
+| Building scope before allocation | [F13R] `| F13-BA-01 |` |
+
+## Handoff and gap list (outside this assignment)
+
+| Need | Source | Owner |
+| --- | --- | --- |
+| Intake, application, review, queue and appeal screens | [APP] `### 2.2 Submit, view, edit or withdraw an application` | Frontend |
+| Text that submission does not guarantee accommodation and that position may change | [APP] `### 2.2 Submit, view, edit or withdraw an application` | Frontend |
+| Student notices for review and appeal outcomes | [APP] `## 4 Handoffs and remaining delivery refinement` | 2.08 |
+
+## Gate status
+
+| Gate | Status |
+| --- | --- |
+| G1 Source inventory | BLOCKED: Sprint 2 sources are not registered or locked (Q6) |
+| G2 Design gate | BLOCKED: proposal in [design-review.md](design-review.md) |
+| G3 Registry validates | NOT TESTED for this feature: the delta is not applied (OPEN-10); main registry passes unchanged |
+| G4 Spec accepted | BLOCKED: awaiting Q1 |
+| G5 Plan, checklist, tasks, analyze | NOT TESTED |
+| G6 to G9 | NOT TESTED: no schema or code |
+
+## Source keys
+
+| Key | Repository path |
+| --- | --- |
+| [APP] | `backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md` |
+| [F13R] | `specs/013-s2-applications/approval-record.md` |
+| [RES] | `backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md` |
+| [S2] | `backend/docs/ba/Business Process Specification/Sprint_2_Business_Process_Specifications.md` |
+| [ROLES] | `backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md` |
+| [ACC] | `backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md` |
+| [AUTH4] | `backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md` |
+| [CHARTER] | `backend/docs/ba/HUST_Dormitory_Management_Project_Charter_v0.4.md` |
+| [WBS] | `backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv` |
+| [MATRIX] | `backend/docs/ba/access-control-matrix.md` |
+| [ERD] | `backend/docs/design/erd-v1.md` |
+| [CONST] | `.specify/memory/constitution.md` |
+
+[APP]: ../../backend/docs/ba/Business%20Process%20Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md
+[F13R]: approval-record.md
+[RES]: ../../backend/docs/ba/Business%20Process%20Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md
+[S2]: ../../backend/docs/ba/Business%20Process%20Specification/Sprint_2_Business_Process_Specifications.md
+[ROLES]: ../../backend/docs/ba/Business%20Process%20Specification/Sprint_2_Role_Responsibilities_Decision.md
+[ACC]: ../../backend/docs/ba/Business%20Process%20Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md
+[AUTH4]: ../../backend/docs/ba/Business%20Process%20Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md
+[CHARTER]: ../../backend/docs/ba/HUST_Dormitory_Management_Project_Charter_v0.4.md
+[WBS]: ../../backend/docs/DMS_3_Sprint_Agile_Plan%28Agile%20Sprint%20Plan%29.csv
+[MATRIX]: ../../backend/docs/ba/access-control-matrix.md
+[ERD]: ../../backend/docs/design/erd-v1.md
+[CONST]: ../../.specify/memory/constitution.md

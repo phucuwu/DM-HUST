@@ -8,15 +8,27 @@ This contract supplements (does not replace) the v2 adversarial diagram/design g
 
 ## 2. Canonical ownership and IDs
 
+**Sprint 2 source baseline, 2026-12-02.** `registry.json` also holds an optional
+`source_documents` array for reviewed business sources whose implementation stories/ACs have
+not yet been derived. Each entry has a unique `id`, nonempty `source_refs` with real path and
+literal locator, and status `approved`, `scope_confirmed` or `historical`. The first two require
+an `approval_ref` in the form `path.md#heading-anchor` to an existing recorded human decision.
+The path is relative to the repository root, and the anchor is the slug of a plain Markdown
+`#` heading (lowercase, punctuation removed except hyphens and underscores, spaces replaced
+with hyphens). The checker verifies that the file and heading exist. The source lock tracks
+the paths in `source_refs`. These entries establish source inventory and drift
+detection, not requirement/test coverage. No BR, US, AC or implementation approval is invented
+to make an approved source lockable. See `backend/docs/reviews/sprint2/00-source-reconciliation.md`.
+
 | Node | ID convention | Definition lives in | Provenance rule |
 | --- | --- | --- | --- |
-| Sprint/feature | `S1-F01` ... `S1-F05`, WBS `1.01`...`1.09` | Original sprint CSV | Do not rename older WBS items |
-| User Story | `US-S1-F04-001` | Active Spec Kit `specs/<feature>/spec.md` | Reference real persona + WBS/source, not guessed BA approval |
-| Acceptance Criterion | `AC-S1-F04-001-01` | That US's `spec.md`, Gherkin example | Reference a parent US, actual BR(s) or other explicit source basis |
-| Business Rule | Existing `BR-AUTH-...`, `BR-RM-...`, `BR-RT-...` | Original BA file(s) under `docs/` | Keep **original ID**; do NOT invent/renumber BR IDs |
+| Sprint/feature | `S1-F01` ... `S1-F05`, WBS `1.01`...`1.09`; Sprint 2 `S2-F12` ... (folder number), WBS `2.01`...`2.08` | Original sprint CSV; Sprint 2 feature IDs per the lead's assignment | Do not rename older WBS items |
+| User Story | `US-S1-F04-001`, `US-S2-F12-009` (sprint `S1` or `S2`) | Active Spec Kit `specs/<feature>/spec.md` | Reference real persona + WBS/source, not guessed BA approval |
+| Acceptance Criterion | `AC-S1-F04-001-01`, `AC-S2-F12-009-02` | That US's `spec.md`, Gherkin example | Reference a parent US, actual BR(s) or other explicit source basis |
+| Business Rule | Existing `BR-AUTH-...`, `BR-RM-...`, `BR-RT-...`; Sprint 2 BSP rules `BR-S2-ACC-...`, `BR-S2-APP-...`, `BR-S2-PAY-...`, `BR-S2-NOT-...` | Original BA file(s) under `docs/` | Keep **original ID**; do NOT invent/renumber BR IDs |
 | BA process | Existing `PR-AUTH-...`, `PR-RM-...`, `PR-RT-...` | Original BA | Link in prose/source locator, never treat PR as BR |
 | Decision/design finding | Existing design review IDs and owner decisions | `docs/reviews/sprint1/` | Agent proposal is never an approval |
-| Test Case | `TC-S1-F04-001-01` (or `-001` for multiple) | Registry + actual Java test method | One method may prove multiple ACs; name exact method |
+| Test Case | `TC-S1-F04-001-01` or `TC-S2-F12-009-01` (or `-001` for multiple) | Registry + actual Java test method | One method may prove multiple ACs; name exact method |
 | Code/DB/design asset | Stable local IDs `CODE-*`, `DB-*`, `DESIGN-*` | Registry | Point to actual path and symbol/changeset/diagram |
 
 **IDs are stable.** Text edits do not renumber IDs. If requirement meaning changes incompatibly, mark old criterion `superseded`, add new ID, record impact/deprecation and obtain PO/BA confirmation. No deletion of historical links just to make coverage look green.
@@ -121,5 +133,5 @@ Generated reports: `target/traceability/trace-evidence.json` and `target/traceab
 - A JUnit PASS does **not** guarantee meaningful assertions, realistic fixtures, correct concurrency, real Google OIDC, real deployment or adequate coverage; those need code review and environment-specific checks. There is no fake '100% business rule coverage' metric.
 - Java source method/tag scanning deliberately supports simple JUnit 5 method annotations; parameterized tests or renamed display cases require exact `junit_case_name` and careful review, and may need a project-specific scanner extension. Never weaken the gate by skipping unreadable cases.
 - For image/diagram evidence, the CLI only checks file presence and prints `UNVERIFIED_VISUAL`; actual human/agent visual interpretation and v2 design gate remain mandatory.
-- Tool only checks registered source files. It cannot discover a BA rule never entered into registry. `00-preflight-audit.md`, `00A`, `00B`, `00C` and independent sprint audit must identify omitted requirements.
+- Tool only checks registered source files, including `source_documents` when present. It cannot discover an unregistered document or a BA rule never mapped to an implementation AC. Source-only Sprint 2 entries are not included in the AC reverse matrix or JUnit coverage. `00-preflight-audit.md`, `00A`, `00B`, `00C` and sprint source reconciliation must identify omitted requirements.
 - Preserve full source hashes and test results as immutable CI artifacts per commit; do not assert historical CI results using local tests from a different commit.

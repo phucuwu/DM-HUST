@@ -15,10 +15,13 @@ import xml.etree.ElementTree as ET
 from collections import Counter, defaultdict
 from pathlib import Path
 
-US_RE = re.compile(r"^US-S1-F\d{2}-\d{3}$")
-AC_RE = re.compile(r"^AC-S1-F\d{2}-\d{3}-\d{2}$")
-BR_RE = re.compile(r"^BR-[A-Z]{2,10}-\d{2,3}$")
-TEST_RE = re.compile(r"^TC-S1-F\d{2}-\d{3}-\d{2,3}$")
+# Sprint 1 and Sprint 2 feature IDs. Sprint 2 business rules keep their source IDs
+# (BR-S2-ACC/APP/PAY/NOT-nn) beside the original BR-<AREA>-nn form. Decision L-3,
+# backend/docs/reviews/sprint2/01-approval-record-s2-f05.md.
+US_RE = re.compile(r"^US-S[12]-F\d{2}-\d{3}$")
+AC_RE = re.compile(r"^AC-S[12]-F\d{2}-\d{3}-\d{2}$")
+BR_RE = re.compile(r"^(?:BR-[A-Z]{2,10}-\d{2,3}|BR-S2-(?:ACC|APP|PAY|NOT)-\d{2,3})$")
+TEST_RE = re.compile(r"^TC-S[12]-F\d{2}-\d{3}-\d{2,3}$")
 ALLOWED_AC_STATUS = {"draft", "ready", "in_progress", "implemented", "blocked", "deferred", "superseded"}
 ALLOWED_BASIS = {"BR", "WBS", "TECHNICAL", "DECISION"}
 # Original sources must live under these repo-relative prefixes. Default keeps the
@@ -95,6 +98,37 @@ def check_source_refs(root: Path, owner: str, refs: object, problems: list[str])
                 print(f"UNVERIFIED_VISUAL {owner}: {path} locator={locator!r}")
 
 
+def check_source_approval(root: Path, owner: str, reference: object, problems: list[str]) -> None:
+    label = f"{owner}: approval_ref"
+    path, separator, anchor = reference.partition("#") if isinstance(reference, str) else ("", "", "")
+    if (not separator or not path.strip() or Path(path).is_absolute()
+            or Path(path).suffix.lower() != ".md" or not re.fullmatch(r"[\w-]+", anchor)):
+        problems.append(f"{label}: expected a recorded human decision reference as path.md#heading-anchor")
+        return
+    file = path_check(root, path, problems, label)
+    if file is None or not file.is_file():
+        return
+    fence = ""
+    for line in file.read_text(encoding="utf-8", errors="replace").splitlines():
+        marker = re.match(r"^ {0,3}(`{3,}|~{3,})(.*)$", line)
+        if marker:
+            run, rest = marker.groups()
+            if not fence:
+                fence = run
+            elif run.startswith(fence) and not rest.strip():
+                fence = ""
+            continue
+        if fence:
+            continue
+        heading = re.match(r"^ {0,3}#{1,6}[ \t]+(.+)$", line)
+        if heading:
+            title = re.sub(r"[ \t]+#+[ \t]*$", "", heading[1]).strip().lower()
+            slug = re.sub(r"[^\w -]", "", title).replace(" ", "-")
+            if slug == anchor:
+                return
+    problems.append(f"{label}: heading anchor {anchor!r} not found in {path}")
+
+
 def method_annotation_tags(text: str, method: str) -> tuple[set[str], bool] | None:
     method = re.escape(method)
     # Deliberately support simple, named JUnit 5 test methods; complex annotations
@@ -119,6 +153,18 @@ def validate(root: Path, reg: dict, strict: bool) -> list[str]:
             errors.append(f"Missing array: {key}")
     if errors:
         return errors
+    # Sources can be reviewed before implementation stories/ACs are derived.
+    # Keep them in the drift gate without inventing acceptance or delivery evidence.
+    documents = reg.get("source_documents", [])
+    if not isinstance(documents, list):
+        errors.append("source_documents must be an array")
+    else:
+        for sid, item in unique_index(documents, "SOURCE", errors).items():
+            check_source_refs(root, sid, item.get("source_refs"), errors)
+            if item.get("status") not in {"approved", "scope_confirmed", "historical"}:
+                errors.append(f"{sid}: source status must be approved/scope_confirmed/historical")
+            if item.get("status") in {"approved", "scope_confirmed"}:
+                check_source_approval(root, sid, item.get("approval_ref"), errors)
     br = unique_index(reg["business_rules"], "BR", errors)
     us = unique_index(reg["stories"], "US", errors)
     ac = unique_index(reg["acceptance_criteria"], "AC", errors)
@@ -507,6 +553,14 @@ def render_matrix(reg: dict) -> str:
         refs = ", ".join(f"`{r['path']}` ({r['locator']})" for r in rule.get('source_refs', []))
         links = ", ".join(f"{a['id']} ({a.get('story_id', '')})" for a in matching) or "UNMAPPED"
         lines.append(f"- **{rid}** [{rule.get('status', '')}]: {refs} -> {links}")
+    if reg.get("source_documents"):
+        lines.extend(["", "## Source document inventory", "",
+                      "Source status and drift detection only. This inventory claims no implementation coverage.", "",
+                      "| Source ID | Status | Source and locator |",
+                      "| --- | --- | --- |"])
+        for document in sorted(reg["source_documents"], key=lambda x: x["id"]):
+            refs = "; ".join(f"`{r['path']}` ({r['locator']})" for r in document["source_refs"])
+            lines.append(f"| {document['id']} | {document['status']} | {refs.replace('|', '/')} |")
     lines.extend(["", "## Interpretation", "",
                   "- This table proves navigable references only, not the correctness of a BA rule, an assertion, or an actual CI execution.",
                   "- Use `trace.py evidence --strict` and actual JUnit XML for PASS/FAILED/SKIPPED/NOT_RUN evidence.",
@@ -516,8 +570,13 @@ def render_matrix(reg: dict) -> str:
 
 def source_paths(reg: dict) -> list[str]:
     paths = set()
-    for group in ("business_rules", "stories", "acceptance_criteria"):
-        for obj in reg.get(group, []):
+    for group in ("source_documents", "business_rules", "stories", "acceptance_criteria"):
+        entries = reg.get(group, [])
+        if not isinstance(entries, list):
+            continue  # validate() reports malformed collections before they can be accepted.
+        for obj in entries:
+            if not isinstance(obj, dict):
+                continue
             paths.update(r["path"] for r in obj.get("source_refs", []) if isinstance(r.get("path"), str))
     return sorted(paths)
 
