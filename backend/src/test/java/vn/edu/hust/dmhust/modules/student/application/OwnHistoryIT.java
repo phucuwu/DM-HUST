@@ -6,12 +6,20 @@ import static vn.edu.hust.dmhust.modules.student.application.CorrectionRequestIT
 import static vn.edu.hust.dmhust.modules.student.application.CorrectionRequestIT.changes;
 import static vn.edu.hust.dmhust.modules.student.application.CorrectionRequestIT.request;
 
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Primary;
 import org.springframework.mock.web.MockHttpServletResponse;
 import tools.jackson.databind.JsonNode;
 import vn.edu.hust.dmhust.modules.student.StudentApiIT;
@@ -26,6 +34,44 @@ import vn.edu.hust.dmhust.support.TestSessions.Session;
 class OwnHistoryIT extends StudentApiIT {
 
   static final String HISTORY = "/api/me/student-profile/history";
+
+  /**
+   * The history is ordered by event time. The system clock can return the same instant for two
+   * quick steps (about 1 ms or coarser on Windows), and the audit id that breaks the tie is random,
+   * so this test gives each audited step its own instant.
+   */
+  @TestConfiguration(proxyBeanMethods = false)
+  static class IncreasingClockConfig {
+
+    @Bean
+    @Primary
+    Clock increasingClock() {
+      return new IncreasingClock();
+    }
+  }
+
+  /** The system clock, but never the same or an earlier instant twice. */
+  static final class IncreasingClock extends Clock {
+
+    private Instant last = Instant.EPOCH;
+
+    @Override
+    public synchronized Instant instant() {
+      Instant now = Instant.now().truncatedTo(ChronoUnit.MICROS);
+      last = now.isAfter(last) ? now : last.plus(1, ChronoUnit.MILLIS);
+      return last;
+    }
+
+    @Override
+    public ZoneId getZone() {
+      return ZoneOffset.UTC;
+    }
+
+    @Override
+    public Clock withZone(ZoneId zone) {
+      throw new UnsupportedOperationException("Always UTC");
+    }
+  }
 
   private static List<String> events(JsonNode page) {
     List<String> events = new ArrayList<>();
