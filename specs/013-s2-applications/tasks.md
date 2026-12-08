@@ -32,7 +32,7 @@ S2 tests are partial evidence only. Those ACs change status when their handler t
   - `chore/s2-lead-deliveries` is on `main`: L-4 operation catalog, L-10 changelog order, L-11 `btree_gist`, L-12 `ContentionRetry`.
   - D's `TransactionKeyLock` (C-14) is on `main`, or S0 to S2 do not use it. S0 to S2 do not take the per-student key; S3 does.
 - [ ] T002 Create branch `feat/s2-applications` from `main` once `docs/s2-f13-r2` is merged. Check `git branch --show-current` before every commit. Stage only `application` module files, `changelog/application/**`, `specs/013-s2-applications/**` and B's rows in `docs/traceability/registry.json`.
-- [ ] T003 Apply the S0 to S2 part of [registry-delta.json](registry-delta.json) to `docs/traceability/registry.json`: US-S2-F13-001 and 009, and their ACs with the PO's `approval_ref`. Run `python tools/traceability/traceability/trace.py validate --source-prefix backend/docs/ --strict`. Never run `trace.py lock`.
+- [ ] T003 Apply the S0 to S2 part of [registry-delta.json](registry-delta.json) to `docs/traceability/registry.json`: US-S2-F13-001 and 009, and their ACs with the PO's `approval_ref`. Run `python tools/traceability/traceability/trace.py validate --source-prefix backend/docs/ --strict`. Never run `trace.py lock`. **Partly done 2026-12-08:** feature S2-F13, US-S2-F13-004, 006 and 008, and the five ACs that S2 links (004-02, 004-04, 006-01, 006-05, 008-01).
 
 ---
 
@@ -42,7 +42,7 @@ S2 tests are partial evidence only. Those ACs change status when their handler t
 
 **⚠️ No changeset is written before the architect's G6 verdict (T001).**
 
-- [ ] T004 [P] Create the module skeleton with `package-info.java` in `main/…/modules/application/{contract,api,application,domain,infrastructure}`, following `modules/housing`. Then check that `ArchitectureRulesTest`, `ModuleLayersTest` and `ResourceNamingRulesTest` see the module. If a rule lists modules by name, the change goes to the lead.
+- [x] T004 [P] Create the module skeleton with `package-info.java` in `main/…/modules/application/{contract,api,application,domain,infrastructure}`, following `modules/housing`. Then check that `ArchitectureRulesTest`, `ModuleLayersTest` and `ResourceNamingRulesTest` see the module. If a rule lists modules by name, the change goes to the lead. **Done 2026-12-08** (`feat/s2-applications`).
 - [ ] T005 Write `test/…/modules/application/infrastructure/persistence/ApplicationSchemaIT.java`, extending `support/PostgresIT`. It must fail first and then prove:
   - (a) Liquibase runs from empty and from the Sprint 1 schema;
   - (b) `ddl-auto: validate` passes;
@@ -60,7 +60,7 @@ S2 tests are partial evidence only. Those ACs change status when their handler t
 
   The master file already includes `application/` before `accommodation/` (L-10); do not edit it. Keep the student foreign key (14 AR-3). The EXCLUDE constraint goes in its own changeset, written once the platform `btree_gist` changeset is on `main` with its G6.
 - [ ] T007 [P] Create the JPA entities and Spring Data repositories in `main/…/modules/application/infrastructure/persistence/{entity,jpa}` for `intake` (T006 001), in the style of `modules/housing`. The other tables get entities in the slice that writes them.
-- [ ] T008 [P] Create the domain enums in `main/…/modules/application/domain/`: `ApplicationStatus` (SUBMITTED, UNDER_REVIEW, APPROVED, REJECTED, WITHDRAWN), `ReviewResult`, `AppealStatus`, `QueueTrigger`, `PriorityCategory` (DISABILITY, FINANCIAL_HARDSHIP), and `ApplicationError` with the codes of [contracts/http-api.md](contracts/http-api.md) "Error codes".
+- [ ] T008 [P] Create the domain enums in `main/…/modules/application/domain/`: `ApplicationStatus` (SUBMITTED, UNDER_REVIEW, APPROVED, REJECTED, WITHDRAWN), `ReviewResult`, `AppealStatus`, `QueueTrigger`, `PriorityCategory` (DISABILITY, FINANCIAL_HARDSHIP), and `ApplicationError` with the codes of [contracts/http-api.md](contracts/http-api.md) "Error codes". **Partly done 2026-12-08:** `ApplicationStatus` and `ReviewResult`; the others come with their first use.
 
 **Checkpoint:** `ApplicationSchemaIT` passes; `./mvnw test -Dtest=ArchitectureRulesTest,ModuleLayersTest,ResourceNamingRulesTest` stays green.
 
@@ -70,31 +70,31 @@ S2 tests are partial evidence only. Those ACs change status when their handler t
 
 **Purpose:** pure rules with unit tests. No Spring context, no database.
 
-- [ ] T009 [P] Write `test/…/modules/application/domain/QueueOrderTest.java`, tagged `AC-S2-F13-006-01` and `AC-S2-F13-006-05`. Cases:
+- [x] T009 [P] Write `test/…/modules/application/domain/QueueOrderTest.java`, tagged `AC-S2-F13-006-01` and `AC-S2-F13-006-05`. Cases: **Done 2026-12-08.**
   - score descending;
   - equal scores give application time ascending;
   - equal times give reference ascending;
   - a shuffled input sorts the same every time;
   - sorting the retained entries of a calculation reproduces its order.
-- [ ] T010 [P] Write `test/…/modules/application/domain/AppealDeadlineTest.java`, tagged `AC-S2-F13-008-01`. Cases:
+- [x] T010 [P] Write `test/…/modules/application/domain/AppealDeadlineTest.java`, tagged `AC-S2-F13-008-01`. Cases: **Done 2026-12-08.**
   - rejected 24 November 07:00 Vietnam time: open until 2 December 00:00 Vietnam time;
   - 23:59:59 on 1 December is inside; 00:00 on 2 December is outside;
   - a rejection at 23:59 is still counted from that date;
   - month end (rejected 28 February) and year end (rejected 27 December);
   - the result is the same `Instant` whatever the JVM default zone.
-- [ ] T011 [P] Write `test/…/modules/application/domain/StayRangeTest.java`, tagged `AC-S2-F13-002-04`. **Held:** 002-04 waits for OPEN-13; the `overlaps` cases may be written now without the tag. Cases:
+- [x] T011 [P] Write `test/…/modules/application/domain/StayRangeTest.java`, tagged `AC-S2-F13-002-04`. **Held:** 002-04 waits for OPEN-13; the `overlaps` cases may be written now without the tag. Cases: **Partly done 2026-12-08:** `overlaps` and the start/end check; `within` waits for OPEN-13.
   - inside, equal to and shorter than the intake range are accepted (F13-BA-02 "A");
   - one day before or after is refused;
   - start after end is refused;
   - inclusive overlap: 30 June end and 1 July start do not overlap, while 30 June and 30 June do.
-- [ ] T012 [P] Write `test/…/modules/application/domain/ApplicationStateTest.java` for the transitions of [data-model.md](data-model.md) "States":
+- [x] T012 [P] Write `test/…/modules/application/domain/ApplicationStateTest.java` for the transitions of [data-model.md](data-model.md) "States": **Done 2026-12-08:** 004-02 and 004-04 tagged on the domain part; the handler tests in S3 close them.
   - reviewable states are SUBMITTED and UNDER_REVIEW;
   - an edit of APPROVED goes to UNDER_REVIEW;
   - REJECTED and WITHDRAWN are final;
   - withdrawal is refused once allocated.
 
   Tag it with no AC yet. The ACs (004-02, 004-04, 005-01) close with their handler tests in S3 and S4.
-- [ ] T013 Implement, in `main/…/modules/application/domain/`:
+- [x] T013 Implement, in `main/…/modules/application/domain/`: **Done 2026-12-08**, without `StayRange.within`. `ApplicationError` holds the three codes used so far.
   - `QueueOrder`: a comparator over `(score, applicationTime, reference)`, with no other ordering and no position setter (006-04);
   - `AppealDeadline.openUntil(Instant rejectedAt, BusinessCalendar calendar)`, using `platform.time.BusinessCalendar`;
   - `StayRange`: a record with `within` and `overlaps`, both inclusive;

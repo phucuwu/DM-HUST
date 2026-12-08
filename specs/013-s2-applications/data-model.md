@@ -123,7 +123,7 @@ UNDER_REVIEW ◀───────────┘──┘
 any active, not allocated ──withdraw──▶ WITHDRAWN
 ```
 
-- Opening an application for review does not change its status. Both `SUBMITTED` and `UNDER_REVIEW` are reviewable; `UNDER_REVIEW` is reached only when an Approved application is edited or its evidence changes (AC-S2-F13-004-02, 005-04). Confirm with Q1.
+- Opening an application for review does not change its status. Both `SUBMITTED` and `UNDER_REVIEW` are reviewable; `UNDER_REVIEW` is reached only when an Approved application is edited or its evidence changes (AC-S2-F13-004-02, 005-04). Confirmed: PO-F13-05 in [approval-record.md](approval-record.md).
 - `REJECTED` and `WITHDRAWN` are final for that application; the student submits a new one.
 
 ## Not in this model
