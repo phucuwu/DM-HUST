@@ -1,0 +1,16 @@
+{
+  "run": 48104551191,
+  "head": "93296d76614392bc57eff13684a19fd1ed0c3447",
+  "merge_sha": "3feb11491e77403cd227cdb38802d940eba56606",
+  "artifact": 16188667264,
+  "xml_sha256": "738c788d3453be78849ce92c0ef1e52f6f4c94b51c72583f4b9d90b6dd4ae0cb",
+  "suite": {
+    "name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.MeteringHistorySchemaIT",
+    "tests": "3",
+    "failures": "3",
+    "errors": "0",
+    "skipped": "0"
+  },
+  "cause": "Three assertions failed because history tables did not yet exist; PostgreSQL runner was healthy.",
+  "status": "RED before 002..005; GREEN pending"
+}
