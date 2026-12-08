@@ -21450,6 +21450,42 @@
         "AC-S2-F15-003-02"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-022",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/FinanceEvidence.java",
+      "symbol": "FinanceEvidence#create",
+      "ac_ids": [
+        "AC-S2-F15-002-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-023",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/EvidenceReadRepositoryAdapter.java",
+      "symbol": "EvidenceReadRepositoryAdapter#find",
+      "ac_ids": [
+        "AC-S2-F15-002-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-024",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/EvidenceReadRepositoryAdapter.java",
+      "symbol": "EvidenceReadRepositoryAdapter#content",
+      "ac_ids": [
+        "AC-S2-F15-002-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-025",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/EvidenceWriteRepositoryAdapter.java",
+      "symbol": "EvidenceWriteRepositoryAdapter#store",
+      "ac_ids": [
+        "AC-S2-F15-002-02"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -26979,6 +27015,46 @@
       "method": "initialTariffNeedsNoFakeCorrectionAndCannotRepeatAssignmentMonth",
       "ac_ids": [
         "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-990",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/FinanceEvidenceTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.FinanceEvidenceTest",
+      "method": "digestAndStoredBytesDescribeTheSameDefensivelyCopiedSource",
+      "ac_ids": [
+        "AC-S2-F15-002-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-991",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/FinanceEvidenceTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.FinanceEvidenceTest",
+      "method": "rejectsEmptyOversizedUnsupportedAndMalformedUtf8Evidence",
+      "ac_ids": [
+        "AC-S2-F15-002-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-992",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/FinanceEvidenceRepositoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.FinanceEvidenceRepositoryIT",
+      "method": "storesPrivateSourceAndExactDigestAndDoesNotOverwriteExistingEvidence",
+      "ac_ids": [
+        "AC-S2-F15-002-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-993",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/FinanceEvidenceRepositoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.FinanceEvidenceRepositoryIT",
+      "method": "failureRollsBackTheWholeSourceAndMissingTransactionDoesNotWrite",
+      "ac_ids": [
+        "AC-S2-F15-002-02"
       ],
       "br_ids": []
     }

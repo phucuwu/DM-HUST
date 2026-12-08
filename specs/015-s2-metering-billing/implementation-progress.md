@@ -1,5 +1,11 @@
 # F15 implementation evidence
 
+## History schema and private evidence — continuation
+
+CI run48104551191 at head93296d7 executed707 cases with three expected RED failures in MeteringHistorySchemaIT because the history tables did not exist;0 errors/skips. Actual XML is summarized in history-red-ci-evidence.json. Finance changesets002–005 now add assignment, import, reading and tariff tables, owner-scoped deferred current-revision foreign keys, immutable history triggers and an append-only normalized-identity widening. The committed prefix is being checked in runner run48107604061; no PostgreSQL GREEN is claimed until its JUnit is inspected. Production master is still coordinated separately.
+
+Additional FinanceEvidence domain value and focused read/write repositories store bounded UTF-8 content with a server-computed SHA-256 and defensive copies. The write adapter requires caller's existing read-write transaction; repository tests use synthetic PostgreSQL actors and do not imply HTTP authorization or an implemented upload endpoint.335 local unit tests and SpotBugs pass. Actual CI for these additional repository tests is pending.
+
 ## Latest runner result and next history RED
 
 At headf9ffd05 (merge d4f523d5), runner48102088833 artifact16184889230 contains699JUnit cases,0failures/0errors/0skips. Schema and guard tests passed against PostgreSQL; T152 is complete. The overall job failed later on one new EI_EXPOSE_REP2 warning for the guard's concrete JDBC dependency. Fixed by depending on NamedParameterJdbcOperations, matching existing identity code;333 local unit cases and SpotBugs now PASS with no exclusion/config change. Complete CI is still not claimed green until that revision runs.
