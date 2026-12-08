@@ -47,7 +47,7 @@ public final class MeterReadingPolicy {
               .allMatch(
                   r -> r.value().compareTo(first.value()) == 0 && r.unit().equals(first.unit()));
       if (same) accepted.add(first);
-      else indices.forEach(i -> conflicts.add(i + 1));
+      else indices.forEach(conflicts::add);
     }
     return conflicts.isEmpty()
         ? new Validation(true, accepted, List.of())

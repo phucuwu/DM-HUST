@@ -32,7 +32,7 @@ class MeterReadingPolicyTest {
     var result = policy.validate(input);
     assertThat(result.ready()).isFalse();
     assertThat(result.readings()).isEmpty();
-    assertThat(result.conflictingRows()).containsExactly(1, 2);
+    assertThat(result.conflictingRows()).containsExactly(0, 1);
   }
 
   @Test

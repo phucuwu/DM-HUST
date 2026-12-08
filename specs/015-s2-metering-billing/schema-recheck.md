@@ -1,0 +1,30 @@
+# Finance prefix schema recheck — 2026-12-08
+
+Actual implementation authorization: implementation-authorization.md, `## Actual user decision`; the current user also directs using the existing CI PostgreSQL runner and completing all C-independent work. This is C's engineering recheck, not a fabricated architect/lead G6 signature. Production migration-master inclusion remains a separately coordinated change.
+
+## Sources compared before DDL
+
+- `backend/docs/design/erd-v1.md`, deferred Sprint2 PAYMENT_OBLIGATION and effective price/association paragraphs: historical ERD does not define the new finance meter/ledger schema; do not copy historical obligation labels as tables or clone room_assignment.
+- `backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md`, `### 2.1 Capture, import and validate meter readings` and `### 2.2 Prepare and reconcile monthly charges`: room/utility meter, evidence, chronology, whole-file acceptance, historical rates. Literal headings checked against the source inventory; BA text remains unchanged.
+- `specs/015-s2-metering-billing/data-model.md`, `## Exact owned relations, constraints and task ownership` and `## Transactional invariants and migration order`: physical selected support/meter prefix and later history relations.
+- Actual `identity/001-identity-core.xml`, `student/001-student-profile.xml`, housing/accommodation migrations: reuse user_account(id), student(account_id), room(id). Existing application tables and all applied changesets stay unchanged.
+- Constitution§V global order and P08 integration-v1: caller takes earlier source/parent locks; C never calls foreign-table repositories from its guard.
+
+## Concrete decisions and counterexamples
+
+| Area | Recheck / counterexample / disposition |
+| --- | --- |
+| Cardinality and FK direction | Finance guard is optional per existing student; FK points finance→student, not student→finance. Evidence actor references user_account. Room/utility and month guard composite keys protect absent-row races. No business data is seeded. |
+| Meter keys | UUID PK, utility+normalized identity unique, id+utility candidate key for later composite FKs. Utility/unit CHECK preserves electricity/kWh and water/m3. NFC/Locale.ROOT canonicalization is a server responsibility; do not claim database collation matches Java Unicode lowercase. |
+| Precision | NUMERIC18,6 overflow tested in PostgreSQL; PostgreSQL typmod can round extra decimals, so parser/server reject scale>6 before persistence. No claim that a NUMERIC column alone rejects excess source scale. |
+| File durability | BYTEA bounded1..5242880, size=octet_length, digest syntax/media checks and nonnull actor/time. Actual digest computed by owning server command, not a claim of DB SHA validation without an extension. No profile table, S3 key or deletion workflow. |
+| Guard order | Two-phase INSERT all absent rows then SELECT existing rows can lock a higher new UUID before a lower existing UUID. Corrected implementation uses one INSERT SELECT ORDER BY UUID ON CONFLICT DO UPDATE of the same technical key, RETURNING coverage. All existing/new guard rows are acquired in one order and held by caller transaction; this is technical guard churn only, not a financial obligation update. |
+| Foreign FK locks | New guard insert may check student FK. The port explicitly requires caller's earlier parent/source locks; no late student SQL is introduced by C. Integration tests take those locks on synthetic fixture parents and observe real lock waits. |
+| Correction identity | Origin correction uniqueness is sourceKind/sourceId/previous/corrected revision; later adjustment uniqueness remains invoiceId+sourceCorrectionId. One origin must still affect multiple invoices. |
+| Production rollout | Only Finance-owned new XML is added. Prefix tests apply actual baseline master then available Finance files with same changeset identities. No JPA entities are auto-registered while production master lacks Finance, no default Finance HTTP endpoints are exposed, no duplicate Liquibase startup service bypasses master coordination. |
+
+## Actual RED evidence and next proof
+
+Draft PR62, head `3e972ce639f823af4c5ded96af3364ad09f90974`, backend run48099355038, artifact16185833132 (`junit-4e9c4dcd2ce3d05d60eed992eecba9313dc7a91a`). The artifact identifies the PR merge SHA separately from source head.688 JUnit test cases,2failures/0errors/0skipped; only MeterSchemaIT fails, because finance tables do not exist. This is meaningful PostgreSQL RED, not Docker/missing-file/compile failure. Baseline run48098638083 was superseded/cancelled, not a PASS claim.
+
+After adding000/001, the same schema tests must pass on CI; new guard tests must prove mandatory read-write transaction, rollback and competing writer wait/commit. Local unit PASS cannot substitute for that proof. No original workflow AC is marked implemented by prefix schema tests.

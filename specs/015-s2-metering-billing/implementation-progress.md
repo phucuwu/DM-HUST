@@ -1,5 +1,15 @@
 # F15 implementation evidence
 
+## Current independent work and runner PostgreSQL
+
+The user selects PostgreSQL on the existing runner and directs all independent C work to continue. Draft PR62 (https://github.com/phucuwu/DM-HUST/pull/62) now triggers the unchanged backend workflow; no CI configuration or production master was edited. Local Docker availability is no longer the prerequisite for executing Finance PostgreSQL proof.
+
+Schema RED is real: head3e972ce, PR merge4e9c4dcd, backend run48099355038/artifact16185833132.688 JUnit cases, only2 expected MeterSchemaIT assertions fail because Finance tables are absent;0errors/0skipped. Artifact XML was downloaded and inspected. See schema-red-ci-evidence.json and schema-recheck.md. The earlier baseline run was cancelled by the next push, not recorded as green.
+
+Implemented next: new Finance-owned support/meter prefix migrations (43one-change changesets), FinanceBillingGuard v1 plus a real ordered PostgreSQL upsert adapter, and bounded UTF8/RFC4180 source parsing. The guard refuses missing/read-only caller transactions; it never creates its own transaction or calls D/source rows. Parser rejects the entire source on any invalid record, preserves observation/evidence and zero-based logical indices; it does not authorize evidence or accept readings into the DB. Corrected the pre-existing conflict-row policy from1-based to the contract's0-based index.
+
+Local328 unit tests PASS with0failures/errors/skips, including7 parser tests and2 mandatory-transaction guard tests. Real schema GREEN and guard wait/rollback tests are sent to CI next; they are not yet claimed passed. T152/T153 remain unchecked until their runner evidence exists. Production-master wiring and protected HTTP still depend on the shared integration; no missing producer or authorization capability is replaced by a fake.
+
 ## Authorization and execution cut
 
 Real user authorization: [implementation-authorization.md](implementation-authorization.md), `## Actual user decision`. This authorizes C work despite the earlier gate/checklist report; no lead/A/D signature is inferred. Domain policies run independently of missing adapters, while original integration-sized T001–T142 remain incomplete. AC statuses are not promoted to implemented from local tests.
