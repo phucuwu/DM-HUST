@@ -26714,6 +26714,26 @@
         "AC-S2-F15-009-02"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-950",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/MeterSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.MeterSchemaIT",
+      "method": "createsOnlyOwnedTablesAndTechnicalSeedAndRerunsWithoutChanges",
+      "ac_ids": [
+        "AC-S2-F15-002-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-951",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/MeterSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.MeterSchemaIT",
+      "method": "enforcesUtilityUnitPrecisionAndNormalizedUniqueness",
+      "ac_ids": [
+        "AC-S2-F15-002-01"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
