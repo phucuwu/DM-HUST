@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TRACE: US-S2-F12-008 AC-S2-F12-008-06
+  At most one open assignment per account and building (data-model.md section 1; G6-S7 OPEN).
+  It also serves the per-account scope read.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="housing-007-staff-building-assignment-open-index" author="dms-housing">
+    <sql>
+      CREATE UNIQUE INDEX ux_staff_building_assignment_open
+        ON staff_building_assignment (account_id, building_id) WHERE ended_at IS NULL;
+    </sql>
+    <rollback>
+      <sql>DROP INDEX ux_staff_building_assignment_open;</sql>
+    </rollback>
+  </changeSet>
+
+</databaseChangeLog>

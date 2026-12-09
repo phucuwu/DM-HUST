@@ -111,7 +111,7 @@ class ProfileSubmissionIT extends PostgresIT {
         .isZero();
 
     jdbc.update(
-        "UPDATE student SET profile_status = 'APPROVED', reviewed_at = now(), reviewed_by = ?"
+        "UPDATE student SET profile_status = 'APPROVED', reviewed_at = now(), reviewed_by = ?, reviewed_by_role = 'ACCOMMODATION_STAFF'"
             + " WHERE account_id = ?",
         holder.accountId(),
         holder.accountId());
@@ -121,7 +121,7 @@ class ProfileSubmissionIT extends PostgresIT {
     Session rejected = sessions.student("rejected");
     submit(rejected, profile(rejectedId, "Rejected"));
     jdbc.update(
-        "UPDATE student SET profile_status = 'REJECTED', reviewed_at = now(), reviewed_by = ?,"
+        "UPDATE student SET profile_status = 'REJECTED', reviewed_at = now(), reviewed_by = ?, reviewed_by_role = 'ACCOMMODATION_STAFF',"
             + " rejection_reason = 'wrong' WHERE account_id = ?",
         holder.accountId(),
         rejected.accountId());
@@ -173,7 +173,7 @@ class ProfileSubmissionIT extends PostgresIT {
     body.put("phone", "0900000000");
     submit(student, body);
     jdbc.update(
-        "UPDATE student SET profile_status = 'APPROVED', reviewed_at = now(), reviewed_by = ?"
+        "UPDATE student SET profile_status = 'APPROVED', reviewed_at = now(), reviewed_by = ?, reviewed_by_role = 'ACCOMMODATION_STAFF'"
             + " WHERE account_id = ?",
         manager.accountId(),
         student.accountId());
