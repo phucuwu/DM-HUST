@@ -49,9 +49,46 @@ public enum Operation {
   ACCOUNT_REACTIVATE,
   CORRECTION_REQUEST_LIST,
   CORRECTION_REQUEST_DECIDE,
-  // access-control-matrix.md, 2.08 rows (NOT-Q02 to NOT-Q04); names agreed by the lead and the
-  // grant confirmed by the PO in 11-approval-record-s2-f17.md L-1: Finance Staff
+  // Sprint 2 catalog change: one change for every Sprint 2 feature (decision L-4,
+  // backend/docs/reviews/sprint2/01-approval-record-s2-f05.md). Names are those each feature
+  // proposed; grants follow access-control-matrix.md (Sprint 2 update). No endpoint uses them yet.
+  // 2.04 (specs/013-s2-applications/contracts/http-api.md): Accommodation Staff
+  ACCOMMODATION_INTAKE_MANAGE,
+  ACCOMMODATION_APPEAL_REVIEW,
+  // 2.05 (specs/014-s2-allocation-residency/lead-handoff.md, P-08): Accommodation Staff
+  ROOM_TRANSFER,
+  ASSIGNMENT_CANCELLATION_DECIDE,
+  ASSIGNMENT_CANCEL,
+  RESIDENCY_CORRECT,
+  NO_SHOW_LIST_READ,
+  CLEARANCE_READ,
+  ASSIGNMENT_READ,
+  // 2.06 and 2.07 (specs/015-s2-metering-billing/contracts/http-api.md, permission catalog
+  // handoff): Finance Staff, dormitory-wide
+  FINANCE_METER_READ,
+  FINANCE_METER_MANAGE,
+  FINANCE_READING_READ,
+  FINANCE_READING_MANAGE,
+  FINANCE_READING_ACCEPT,
+  FINANCE_TARIFF_READ,
+  FINANCE_TARIFF_MANAGE,
+  FINANCE_BILLING_READ,
+  FINANCE_BILLING_PREPARE,
+  FINANCE_BILLING_ISSUE,
+  FINANCE_CHARGE_ADJUST,
+  FINANCE_INVOICE_READ,
+  FINANCE_EVIDENCE_READ,
+  FINANCE_EVIDENCE_MANAGE,
   FINANCE_AUDIT_READ,
+  // 2.03 (specs/012-s2-account-administration; 06-approval-record-s2-f12.md L-1)
+  STAFF_ACCOUNT_CREATE,
+  STAFF_ROLE_CHANGE,
+  STAFF_DIRECTORY_READ,
+  STAFF_BUILDING_ASSIGN,
+  // 2.08 (access-control-matrix.md rows NOT-Q02 to NOT-Q04; names agreed by the lead and the
+  // grant confirmed by the PO in 11-approval-record-s2-f17.md L-1): Finance Staff.
+  // FINANCE_AUDIT_READ
+  // is above, in the catalog change.
   FINANCE_DEBT_REPORT_READ,
   FINANCE_DEBT_REPORT_EXPORT,
   FINANCE_NOTICE_FAILURE_MANAGE,

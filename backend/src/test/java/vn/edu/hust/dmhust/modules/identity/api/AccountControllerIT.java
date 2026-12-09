@@ -22,7 +22,11 @@ import vn.edu.hust.dmhust.support.TestSessions.Session;
 class AccountControllerIT extends StudentApiIT {
 
   private MockHttpServletResponse change(String action, UUID account, Session as) throws Exception {
-    return post("/api/accounts/" + account + "/" + action, as, null);
+    // S2-F12 slice S4: these actions need a reason (AC-S2-F12-003-01).
+    return post(
+        "/api/accounts/" + account + "/" + action,
+        as,
+        java.util.Map.of("reason", "Synthetic test reason"));
   }
 
   private List<String> roles(UUID account) {
@@ -209,7 +213,7 @@ class AccountControllerIT extends StudentApiIT {
   private boolean queued(UUID account) throws Exception {
     for (int page = 0; ; page++) {
       JsonNode data =
-          data(get("/api/student-profiles?status=PENDING&size=100&page=" + page, fx.manager()));
+          data(get("/api/student-profiles?status=PENDING&size=100&page=" + page, fx.reviewer()));
       for (JsonNode item : data.get("items")) {
         if (item.get("accountId").asText().equals(account.toString())) {
           return true;

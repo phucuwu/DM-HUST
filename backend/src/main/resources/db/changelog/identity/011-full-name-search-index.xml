@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TRACE: US-S2-F12-007 AC-S2-F12-007-01
+  The staff directory's order and name filter (G6-S6 OPEN).
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="identity-013-full-name-search-index" author="dms-identity">
+    <sql>
+      CREATE INDEX ix_user_account_staff_full_name_search ON user_account (full_name_search, id)
+        WHERE classification = 'STAFF';
+    </sql>
+    <rollback>
+      <sql>DROP INDEX ix_user_account_staff_full_name_search;</sql>
+    </rollback>
+  </changeSet>
+
+</databaseChangeLog>

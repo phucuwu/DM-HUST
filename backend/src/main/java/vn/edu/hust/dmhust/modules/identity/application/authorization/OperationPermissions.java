@@ -21,6 +21,7 @@ import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 // TRACE: US-S1-F02-005 AC-S1-F02-005-01 AC-S1-F02-005-03 AC-S1-F02-005-04
 // TRACE: US-S1-F02-005 AC-S1-F02-005-05 BR-AUTH-04 BR-AUTH-49
 // TRACE: US-S1-F03-004 AC-S1-F03-004-04 AC-S1-F03-005-04 AC-S1-F03-003-03 BR-AUTH-25 BR-AUTH-36
+// TRACE: US-S2-F12-009 AC-S2-F12-009-01 US-S2-F12-012 AC-S2-F12-012-01 BR-AUTH-195
 public final class OperationPermissions {
 
   private static final Map<RoleCode, Set<Operation>> GRANTS = new EnumMap<>(RoleCode.class);
@@ -49,8 +50,7 @@ public final class OperationPermissions {
             OCCUPANCY_DASHBOARD_READ,
             ROOM_AUDIT_READ,
             STUDENT_SEARCH,
-            STUDENT_PROFILE_READ,
-            STUDENT_PROFILE_REVIEW));
+            STUDENT_PROFILE_READ));
     GRANTS.put(
         RoleCode.ACCOMMODATION_STAFF,
         EnumSet.of(
@@ -58,6 +58,16 @@ public final class OperationPermissions {
             ROOM_ALLOCATE,
             CHECK_IN_RECORD,
             CHECK_OUT_RECORD,
+            ACCOMMODATION_INTAKE_MANAGE,
+            ACCOMMODATION_APPEAL_REVIEW,
+            ROOM_TRANSFER,
+            ASSIGNMENT_CANCELLATION_DECIDE,
+            ASSIGNMENT_CANCEL,
+            RESIDENCY_CORRECT,
+            NO_SHOW_LIST_READ,
+            CLEARANCE_READ,
+            ASSIGNMENT_READ,
+            STAFF_BUILDING_ASSIGN,
             BUILDING_ROOM_DIRECTORY_READ,
             ROOM_TYPE_DETAILS_READ,
             CURRENT_RENT_READ,
@@ -67,7 +77,10 @@ public final class OperationPermissions {
             STUDENT_SEARCH,
             STUDENT_PROFILE_READ,
             ACCOMMODATION_AUDIT_READ,
-            ACCOMMODATION_NOTICE_FAILURE_MANAGE));
+            ACCOMMODATION_NOTICE_FAILURE_MANAGE,
+            // S2-F12 slice S8 (AC-S2-F12-009-01; [DEC12] L-1): profile review moved here from
+            // Housing Manager.
+            STUDENT_PROFILE_REVIEW));
     GRANTS.put(
         RoleCode.FINANCE_STAFF,
         EnumSet.of(
@@ -77,6 +90,20 @@ public final class OperationPermissions {
             RENT_HISTORY_READ,
             STUDENT_SEARCH,
             STUDENT_PROFILE_READ,
+            FINANCE_METER_READ,
+            FINANCE_METER_MANAGE,
+            FINANCE_READING_READ,
+            FINANCE_READING_MANAGE,
+            FINANCE_READING_ACCEPT,
+            FINANCE_TARIFF_READ,
+            FINANCE_TARIFF_MANAGE,
+            FINANCE_BILLING_READ,
+            FINANCE_BILLING_PREPARE,
+            FINANCE_BILLING_ISSUE,
+            FINANCE_CHARGE_ADJUST,
+            FINANCE_INVOICE_READ,
+            FINANCE_EVIDENCE_READ,
+            FINANCE_EVIDENCE_MANAGE,
             FINANCE_AUDIT_READ,
             FINANCE_DEBT_REPORT_READ,
             FINANCE_DEBT_REPORT_EXPORT,
@@ -95,7 +122,10 @@ public final class OperationPermissions {
             ACCOUNT_DEACTIVATE,
             ACCOUNT_REACTIVATE,
             CORRECTION_REQUEST_LIST,
-            CORRECTION_REQUEST_DECIDE));
+            CORRECTION_REQUEST_DECIDE,
+            STAFF_ACCOUNT_CREATE,
+            STAFF_ROLE_CHANGE,
+            STAFF_DIRECTORY_READ));
     GRANTS.put(RoleCode.STUDENT, EnumSet.noneOf(Operation.class));
   }
 

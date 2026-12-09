@@ -95,7 +95,7 @@ class NoticeApiIT extends NotificationIT {
     assertThat(target.size()).isEqualTo(2);
     assertThat(data(get("/api/me/notices", a)).get("unreadCount").asLong()).isZero();
 
-    lifecycle.deactivate(fx.administrator().accountId(), a.accountId());
+    lifecycle.deactivate(fx.administrator().accountId(), a.accountId(), "Synthetic test reason");
 
     assertThat(post("/api/me/notices/" + id + "/open", a, null).getStatus()).isEqualTo(401);
   }

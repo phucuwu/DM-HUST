@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TRACE: US-S2-F12-011 AC-S2-F12-011-01
+  Supports the limiter's per-key statements: delete older than the horizon, then read the rest in
+  time order, both filtered by (policy, key_digest). G6 OPEN, 08-approval-record-s2-f12.md AR-6.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="platform-005-rate-limit-event-key-index" author="dms-platform">
+    <createIndex tableName="rate_limit_event" indexName="ix_rate_limit_event_key">
+      <column name="policy"/>
+      <column name="key_digest"/>
+      <column name="occurred_at"/>
+    </createIndex>
+  </changeSet>
+
+</databaseChangeLog>

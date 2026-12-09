@@ -30,14 +30,17 @@ import org.springframework.transaction.TransactionStatus;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import vn.edu.hust.dmhust.modules.identity.api.AuthController;
+import vn.edu.hust.dmhust.modules.identity.application.account.CredentialDelivery;
 import vn.edu.hust.dmhust.modules.identity.application.account.ManageAccountHandler;
 import vn.edu.hust.dmhust.modules.identity.application.account.ReadAccountHandler;
 import vn.edu.hust.dmhust.modules.identity.application.audit.IdentityAuditEvents;
 import vn.edu.hust.dmhust.modules.identity.application.auth.TemporaryPasswordGenerator;
+import vn.edu.hust.dmhust.modules.identity.application.port.read.AccountReadRepository;
 import vn.edu.hust.dmhust.modules.identity.application.session.ManageSessionHandler;
 import vn.edu.hust.dmhust.modules.identity.application.session.ReadSessionHandler;
 import vn.edu.hust.dmhust.modules.identity.contract.Permissions;
 import vn.edu.hust.dmhust.modules.identity.domain.UserAccount;
+import vn.edu.hust.dmhust.modules.identity.domain.repository.write.AccountActionLinkWriteRepository;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.AccountWriteRepository;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.DuplicateAccountEmailException;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.SessionWriteRepository;
@@ -48,6 +51,7 @@ import vn.edu.hust.dmhust.modules.identity.infrastructure.security.RegistrationC
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.SecurityContextIdentityQueries;
 import vn.edu.hust.dmhust.platform.audit.AuditRecorder;
 import vn.edu.hust.dmhust.platform.audit.AuditedOperations;
+import vn.edu.hust.dmhust.platform.ratelimit.RateLimiter;
 import vn.edu.hust.dmhust.platform.security.PlatformSecurityConfig;
 import vn.edu.hust.dmhust.platform.time.TimeConfig;
 import vn.edu.hust.dmhust.support.TestKeys;
@@ -61,6 +65,7 @@ import vn.edu.hust.dmhust.support.TestKeys;
     controllers = AuthController.class,
     properties = {
       "DMS_JWT_SIGNING_KEY=" + TestKeys.JWT_SIGNING_KEY,
+      "DMS_RATE_LIMIT_KEY=" + TestKeys.JWT_SIGNING_KEY,
       "dms.registration.rate-limit=1000"
     })
 @Import({
@@ -89,6 +94,10 @@ class RegistrationWebTest {
   @MockitoBean ManageSessionHandler manageSessions;
   @MockitoBean ReadSessionHandler readSessions;
   @MockitoBean ReadAccountHandler readAccounts;
+  @MockitoBean AccountReadRepository accountReads;
+  @MockitoBean AccountActionLinkWriteRepository links;
+  @MockitoBean RateLimiter limiter;
+  @MockitoBean CredentialDelivery delivery;
 
   @BeforeEach
   void saveReturnsItsArgument() {

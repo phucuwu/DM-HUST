@@ -1,6 +1,6 @@
 # Deploy the shared development API
 
-Every push to `main` deploys one image to two hosts: Railway (GitHub environment `production`) and Heroku (GitHub environment `heroku`). Both run the `shared-dev` profile.
+Every push to `main` deploys one image to Heroku (GitHub environment `heroku`) under the `shared-dev` profile.
 
 ## The image
 
@@ -19,15 +19,15 @@ Because the browser sees one origin, no CORS setting is needed.
 
 ## How a deploy runs
 
-1. A commit lands on `main`. `railway-deploy.yml` and `heroku-deploy.yml` each first check that the commit is still the tip of `main` and skip it otherwise.
-2. Railway: the workflow uploads the files the image needs (`railway up`) and waits for that deployment to report `SUCCESS`. Heroku: the workflow builds the image with `docker buildx`, pushes it to `registry.heroku.com/dm-hust/web`, and releases it only if the commit is still the tip.
-3. Each workflow then waits for `/actuator/health/readiness` to return `UP` and fails the run if it does not.
+1. A commit lands on `main`. `heroku-deploy.yml` first checks that the commit is still the tip of `main` and skips it otherwise.
+2. The workflow builds the image with `docker buildx`, pushes it to `registry.heroku.com/dm-hust/web`, and releases it only if the commit is still the tip.
+3. The workflow then waits for `/actuator/health/readiness` to return `UP` and fails the run if it does not.
 
-GitHub holds the deploy credentials as repository secrets: `RAILWAY_PRODUCTION_TOKEN` and `HEROKU_API_KEY`.
+GitHub holds the deploy credential as the repository secret `HEROKU_API_KEY`.
 
 ## Host settings
 
-Set these in each host's dashboard, never in Git:
+Set these in the Heroku dashboard, never in Git:
 
 | Variable | Value |
 | --- | --- |
@@ -40,7 +40,7 @@ Set these in each host's dashboard, never in Git:
 
 ## Check a deployment
 
-Confirm `/actuator/health/readiness` returns HTTP 200 with `UP`. Open `/swagger-ui/index.html`. `/api/rooms` should still return 401. The deploy workflows run the readiness check themselves; the GitHub environment page links to each host.
+Confirm `/actuator/health/readiness` returns HTTP 200 with `UP`. Open `/swagger-ui/index.html`. `/api/rooms` should still return 401. The deploy workflow runs the readiness check itself; the GitHub environment page links to the app.
 
 If startup fails, read the host's logs. A missing setting stops startup with `Missing required setting(s) <NAME>`. Do not share unredacted logs or credentials.
 

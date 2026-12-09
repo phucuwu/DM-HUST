@@ -46,6 +46,7 @@ class StudentContractConformanceIT extends StudentApiIT {
           "/api/buildings",
           "/api/room-types",
           "/api/rooms",
+          "/api/staff-building-access",
           // S2-F17 (specs/017-s2-notifications-reports/contracts/http-api.md)
           "/api/me/notices",
           "/api/audit-history");

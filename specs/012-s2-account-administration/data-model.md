@@ -33,6 +33,7 @@ The locks are row locks on these rows (`FOR SHARE`); no column is added. Slice S
 | S6 | `dms_session` revocation reason CHECK | identity | Replaced to add `ROLE_CHANGED`: drop and add, two changesets |
 | S7 | `staff_scope` (new) | housing | `account_id` PK, `revision` bigint, `version`. One row per Accommodation Staff account, created on first assignment |
 | S7 | `staff_building_assignment` (new) | housing | `id`, `account_id`, `building_id` FK `building`, `assigned_at`, `assigned_by`, `ended_at`, `ended_by`, `end_reason`. Partial UNIQUE `(account_id, building_id)` where `ended_at IS NULL` |
+| S8 | `student.reviewed_by_role` (new column) | student | `varchar(30)`, the role the reviewer decided in. `student-005` adds it; `student-006` backfills `HOUSING_MANAGER` for every reviewed profile; `student-007` CHECK: set exactly when `reviewed_by` is set, value `HOUSING_MANAGER` or `ACCOMMODATION_STAFF` (research R-19) |
 | S9 | `profile_evidence_file` (new) | student | `id`, `account_id` FK `student`, `slot` varchar(40), `version` int, `content` bytea, `content_type` (`application/pdf`, `image/jpeg`, `image/png`), `size_bytes` ≤ 5 242 880, `sha256`, `uploaded_at`, `superseded_at`, `removed_at`. UNIQUE `(account_id, slot, version)` |
 | S10 | `google_identity` (new) | identity | `account_id` PK FK, `issuer`, `subject` varchar(255), `linked_at`. UNIQUE `(issuer, subject)`. Never updated or deleted |
 | S10 | `oauth_authorization_request` (new) | identity | `id`, `state_digest` UNIQUE, `nonce`, `purpose` (`LINK`, `SIGN_IN`), `account_id` (for `LINK`), `issued_at`, `expires_at`, `consumed_at` |
@@ -55,11 +56,11 @@ The locks are row locks on these rows (`FOR SHARE`); no column is added. Slice S
 | C-01 `readLocked` | `user_account` (share) → `student` (share) |
 | C-01 `readAllLocked` | every `user_account` row (share, one statement, ascending `id`) → every `student` row (share, one statement, ascending `account_id`); never per id in a loop |
 | Staff creation | none before the insert; email uniqueness through the existing unique index on `lower(login_email)` |
-| Role change | `role` (administrator guard) → `user_account` (update) → `account_role` rows → session revocation |
+| Role change | `role` (administrator guard) → `user_account` (update) → `account_role` rows → when Accommodation Staff is removed, `staff_scope` (update) → its assignment rows (S7, `RoleRemovalParticipant`) → session revocation |
 | Deactivation (extended) | `role` → `user_account` (update) → open `account_action_link` rows (invalidate) → sessions |
 | Link completion | `user_account` (update) → the link (update) |
 | Building-assignment change | target `user_account` (share) → `staff_scope` (update) → assignment rows |
-| Rate-limit decision | advisory lock on (policy, key), taken after the consumer's own row locks and released at commit |
+| Rate-limit decision | advisory lock `pg_advisory_xact_lock("RLMT", hash of policy and key)` in the two-integer key space, which never meets a single `bigint` key; taken after the consumer's own identity row locks and released at commit |
 
 ## 4 Migration plan
 
@@ -70,9 +71,10 @@ The locks are row locks on these rows (`FOR SHARE`); no column is added. Slice S
 | S4 | add `temporary_password_expires_at`; its CHECK | G6 |
 | S5 | create `account_action_link`; its partial unique index | G6 |
 | S6 | add `full_name_search`, backfill Staff rows, index; replace the revocation-reason CHECK | G6 |
-| S7 | create `staff_scope`; create `staff_building_assignment`; its partial unique index | G6; master changelog unchanged (housing is already included) |
+| S7 | `housing-004` create `staff_scope`; `housing-005` create `staff_building_assignment`; `housing-006` its end CHECKs (`end_reason` in `REMOVED`, `ROLE_REMOVED`; end columns set together; `ended_at >= assigned_at`); `housing-007` the partial unique open index; `housing-008` the open-by-building index for the selector filter | G6; master changelog unchanged (housing is already included) |
+| S8 | `student-005` add `reviewed_by_role`; `student-006` backfill; `student-007` its CHECK (research R-19) | G6 (OPEN, 10 AR-1) |
 | S9 | create `profile_evidence_file` | G6 |
-| S10 | create `google_identity`; create `oauth_authorization_request` | G6 |
+| S10 | `identity-016` create `google_identity`; `identity-017` `UNIQUE (issuer, subject)`; `identity-018` create `oauth_authorization_request`, with `binding_digest` char(64) added (research R-15; 10 AR-3); `identity-019` its CHECKs (purpose, account set exactly for `LINK`, expiry after issue) | G6 (OPEN, 09 AR-1) |
 
 Each group is tested from an empty database and from the Sprint 1 head, and then `ddl-auto: validate` must pass. Test data is synthetic.
 
