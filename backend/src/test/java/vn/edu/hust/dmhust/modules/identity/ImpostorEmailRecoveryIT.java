@@ -52,10 +52,7 @@ class ImpostorEmailRecoveryIT extends StudentApiIT {
             Map.of("version", fx.version(impostorId), "email", replacement));
     assertThat(corrected.getStatus()).as(corrected.getContentAsString()).isEqualTo(200);
     assertThat(emailOf(impostorId)).isEqualTo(replacement);
-    assertThat(
-            lifecycle.deactivate(
-                fx.administrator().accountId(), impostorId, "Synthetic test reason"))
-        .isTrue();
+    assertThat(lifecycle.deactivate(fx.administrator().accountId(), impostorId)).isTrue();
 
     var ownerRegistration = register(claimed);
     assertThat(ownerRegistration.getStatus())

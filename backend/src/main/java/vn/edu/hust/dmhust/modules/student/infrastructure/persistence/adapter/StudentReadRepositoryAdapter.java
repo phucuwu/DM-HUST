@@ -33,8 +33,7 @@ public class StudentReadRepositoryAdapter implements StudentReadRepository {
   private static final String SELECT =
       "SELECT d.account_id, d.login_email, d.is_active, s.student_id, s.full_name, s.phone,"
           + " s.faculty, s.academic_program, s.enrollment_status, s.gender, s.profile_status,"
-          + " s.submitted_at, s.reviewed_at, s.reviewed_by, s.reviewed_by_role, s.rejection_reason,"
-          + " s.version";
+          + " s.submitted_at, s.reviewed_at, s.reviewed_by, s.rejection_reason, s.version";
 
   private static final RowMapper<StudentRow> ROW =
       (rs, i) -> {
@@ -57,7 +56,6 @@ public class StudentReadRepositoryAdapter implements StudentReadRepository {
                     StudentRowMappers.instant(rs, "submitted_at"),
                     StudentRowMappers.instant(rs, "reviewed_at"),
                     rs.getObject("reviewed_by", UUID.class),
-                    rs.getString("reviewed_by_role"),
                     rs.getString("rejection_reason"),
                     rs.getLong("version"));
         return new StudentRow(id, rs.getString("login_email"), rs.getBoolean("is_active"), profile);

@@ -1,9 +1,7 @@
 package vn.edu.hust.dmhust.modules.identity.application.account;
 
 import java.time.Clock;
-import java.time.Duration;
 import java.time.Instant;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -19,16 +17,12 @@ import vn.edu.hust.dmhust.modules.identity.application.audit.IdentityAuditEvents
 import vn.edu.hust.dmhust.modules.identity.application.auth.TemporaryPasswordGenerator;
 import vn.edu.hust.dmhust.modules.identity.application.auth.port.PasswordHashing;
 import vn.edu.hust.dmhust.modules.identity.application.error.IdentityErrorCode;
-import vn.edu.hust.dmhust.modules.identity.application.port.read.AccountReadRepository;
-import vn.edu.hust.dmhust.modules.identity.application.recovery.RecoveryPolicies;
 import vn.edu.hust.dmhust.modules.identity.contract.AccountAdministration;
 import vn.edu.hust.dmhust.modules.identity.contract.AccountLifecycle;
 import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
 import vn.edu.hust.dmhust.modules.identity.contract.IdentityQueries;
 import vn.edu.hust.dmhust.modules.identity.contract.Operation;
 import vn.edu.hust.dmhust.modules.identity.contract.Permissions;
-import vn.edu.hust.dmhust.modules.identity.domain.AccountActionLink.EndReason;
-import vn.edu.hust.dmhust.modules.identity.domain.AccountActionLink.Purpose;
 import vn.edu.hust.dmhust.modules.identity.domain.AccountRole;
 import vn.edu.hust.dmhust.modules.identity.domain.AccountRules;
 import vn.edu.hust.dmhust.modules.identity.domain.Classification;
@@ -36,7 +30,6 @@ import vn.edu.hust.dmhust.modules.identity.domain.LoginEmail;
 import vn.edu.hust.dmhust.modules.identity.domain.PasswordPolicy;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 import vn.edu.hust.dmhust.modules.identity.domain.UserAccount;
-import vn.edu.hust.dmhust.modules.identity.domain.repository.write.AccountActionLinkWriteRepository;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.AccountNotFoundException;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.AccountWriteRepository;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.DuplicateAccountEmailException;
@@ -46,8 +39,6 @@ import vn.edu.hust.dmhust.platform.audit.AuditEntry;
 import vn.edu.hust.dmhust.platform.audit.AuditedOperations;
 import vn.edu.hust.dmhust.platform.error.DomainException;
 import vn.edu.hust.dmhust.platform.error.ValidationError;
-import vn.edu.hust.dmhust.platform.ratelimit.RateLimitSubject;
-import vn.edu.hust.dmhust.platform.ratelimit.RateLimiter;
 
 /**
  * Account commands: student self-registration, own password change, administrator password reset,
@@ -65,9 +56,6 @@ public class ManageAccountHandler implements AccountLifecycle, AccountAdministra
   public static final String DEACTIVATE_REASON = "DEACTIVATED";
   public static final String EMAIL_INDEX = "ux_user_account_login_email";
 
-  /** A temporary password stops working one hour after issuance (BR-S2-ACC-03, BR-AUTH-193). */
-  public static final Duration TEMPORARY_PASSWORD_LIFETIME = Duration.ofHours(1);
-
   private final IdentityQueries identity;
   private final Permissions permissions;
   private final AccountWriteRepository accounts;
@@ -78,10 +66,6 @@ public class ManageAccountHandler implements AccountLifecycle, AccountAdministra
   private final IdentityAuditEvents audit;
   private final AuditedOperations audited;
   private final TransactionTemplate transaction;
-  private final AccountReadRepository readAccounts;
-  private final AccountActionLinkWriteRepository links;
-  private final RateLimiter limiter;
-  private final CredentialDelivery delivery;
   private final Clock clock;
 
   // TRACE: US-S1-F02-008 AC-S1-F02-008-01 AC-S1-F02-008-02 BR-AUTH-63 BR-AUTH-64 BR-AUTH-67
@@ -98,10 +82,6 @@ public class ManageAccountHandler implements AccountLifecycle, AccountAdministra
       IdentityAuditEvents audit,
       AuditedOperations audited,
       PlatformTransactionManager transactions,
-      AccountReadRepository readAccounts,
-      AccountActionLinkWriteRepository links,
-      RateLimiter limiter,
-      CredentialDelivery delivery,
       Clock clock) {
     this.identity = identity;
     this.permissions = permissions;
@@ -113,10 +93,6 @@ public class ManageAccountHandler implements AccountLifecycle, AccountAdministra
     this.audit = audit;
     this.audited = audited;
     this.transaction = new TransactionTemplate(transactions);
-    this.readAccounts = readAccounts;
-    this.links = links;
-    this.limiter = limiter;
-    this.delivery = delivery;
     this.clock = clock;
   }
 
@@ -178,23 +154,7 @@ public class ManageAccountHandler implements AccountLifecycle, AccountAdministra
                     "currentPassword", "INCORRECT", "The current password is incorrect.")));
       }
       Instant now = clock.instant();
-      // An expired temporary password is refused as the current password too (P-01).
-      // TRACE: US-S2-F12-001 AC-S2-F12-001-04
-      if (accounts
-          .temporaryPasswordExpiresAt(account.accountId())
-          .filter(expiry -> !now.isBefore(expiry))
-          .isPresent()) {
-        throw IdentityErrorCode.validation(
-            List.of(
-                new ValidationError(
-                    "currentPassword",
-                    "EXPIRED",
-                    "The temporary password has expired. Request a new one.")));
-      }
-      accounts.setPassword(account.accountId(), newHash, false, account.accountId(), now, null);
-      // The owner chose a password: the replacement flow has ended (AC-S2-F12-004-05).
-      links.endOpen(
-          account.accountId(), Purpose.REPLACEMENT_CONFIRMATION, EndReason.FLOW_ENDED, now);
+      accounts.setPassword(account.accountId(), newHash, false, account.accountId(), now);
       int revoked =
           sessions.revokeSessionsExcept(
               account.accountId(), account.sessionId(), PASSWORD_CHANGED_REASON, now);
@@ -213,82 +173,48 @@ public class ManageAccountHandler implements AccountLifecycle, AccountAdministra
   }
 
   /**
-   * A System Administrator resets another account's password (DEC BQ-27c), with a reason (S2-F12
-   * AC-S2-F12-003-01). The temporary password expires one hour after issuance and is emailed to the
-   * account's address after commit; a failed delivery leaves the reset in place (AC-S2-F12-003-02).
+   * A System Administrator resets another account's password (DEC BQ-27c).
    *
-   * @return the temporary password, to be shown once, and its expiry
+   * @return the temporary password, to be shown once
    */
   // TRACE: US-S1-F02-012 AC-S1-F02-012-04 AC-S1-F02-012-05
-  // TRACE: US-S2-F12-003 AC-S2-F12-003-01 AC-S2-F12-003-02 AC-S2-F12-001-04 AC-S2-F12-012-02
-  // TRACE: BR-AUTH-192 BR-AUTH-193
-  public TemporaryPasswordResult resetPassword(UUID targetId, String reason) {
+  public String resetPassword(UUID targetId) {
     permissions.require(Operation.PASSWORD_RESET);
     CurrentAccount admin =
         identity.current().orElseThrow(IdentityErrorCode.AUTH_REQUIRED::toException);
-    String operatorReason = requireReason(reason);
     if (admin.accountId().equals(targetId)) {
       throw IdentityErrorCode.FORBIDDEN.toException();
     }
     String temporary = generator.generate();
     String hash = hasher.hash(temporary);
-    return transaction.execute(status -> {
+    transaction.executeWithoutResult(status -> {
       if (accounts.lockPasswordHash(targetId).isEmpty()) {
         throw DomainException.notFound();
       }
-      Instant now = clock.instant().truncatedTo(ChronoUnit.MICROS);
-      Instant expiresAt = now.plus(TEMPORARY_PASSWORD_LIFETIME);
-      accounts.setPassword(targetId, hash, true, admin.accountId(), now, expiresAt);
-      // A new temporary password ends older confirmation links (P-03) and starts the replacement
-      // cooldown without consuming allowance (AC-S2-F12-004-03); the advisory lock comes last.
-      links.endOpen(targetId, Purpose.REPLACEMENT_CONFIRMATION, EndReason.SUPERSEDED, now);
-      limiter.recordCooldown(RecoveryPolicies.REPLACEMENT, RateLimitSubject.account(targetId));
+      Instant now = clock.instant();
+      accounts.setPassword(targetId, hash, true, admin.accountId(), now);
       int revoked = sessions.revokeSessions(targetId, PASSWORD_RESET_REASON, now);
       Map<String, Object> values = new LinkedHashMap<>();
       values.put("forcedChange", true);
       values.put("sessionsRevoked", revoked);
-      values.put("expiresAt", expiresAt.toString());
       audit.record(
           AuditEntry.byUser(
-                  admin.accountId(),
-                  PASSWORD_RESET_EVENT,
-                  "USER_ACCOUNT",
-                  targetId.toString(),
-                  null,
-                  values)
-              .withReason(operatorReason));
-      String email = readAccounts.findById(targetId).map(UserAccount::loginEmail).orElseThrow();
-      delivery.temporaryPassword(targetId, email, temporary, expiresAt);
-      return new TemporaryPasswordResult(temporary, expiresAt);
+              admin.accountId(),
+              PASSWORD_RESET_EVENT,
+              "USER_ACCOUNT",
+              targetId.toString(),
+              null,
+              values));
     });
-  }
-
-  /**
-   * The administrator's reason, trimmed: required and at most 500 characters (S2-F12
-   * AC-S2-F12-003-01), checked before anything changes.
-   */
-  // TRACE: US-S2-F12-003 AC-S2-F12-003-01
-  public static String requireReason(String reason) {
-    if (reason == null || reason.isBlank()) {
-      throw IdentityErrorCode.validation(
-          List.of(new ValidationError("reason", "REQUIRED", "Is required.")));
-    }
-    String trimmed = reason.strip();
-    if (trimmed.length() > AuditEntry.MAX_REASON) {
-      throw IdentityErrorCode.validation(
-          List.of(new ValidationError("reason", "TOO_LONG", "Is too long.")));
-    }
-    return trimmed;
+    return temporary;
   }
 
   /** Deactivation with the last-administrator guard (US-S1-F02-008; ERD1 §11; FND-31). */
   // TRACE: US-S1-F02-008 AC-S1-F02-008-01 AC-S1-F02-008-02 BR-AUTH-63 BR-AUTH-64 BR-AUTH-67
-  // TRACE: US-S2-F12-003 AC-S2-F12-003-01
   @Override
-  public boolean deactivate(UUID actor, UUID target, String reason) {
-    String operatorReason = requireReason(reason);
+  public boolean deactivate(UUID actor, UUID target) {
     return audited.run(
-        () -> deactivateOnce(actor, target, operatorReason),
+        () -> deactivateOnce(actor, target),
         failure ->
             failure instanceof DomainException e
                     && IdentityErrorCode.LAST_ADMINISTRATOR.name().equals(e.code())
@@ -302,12 +228,9 @@ public class ManageAccountHandler implements AccountLifecycle, AccountAdministra
 
   /** Reactivation (PR-AUTH-05; BR-AUTH-36 to 40; S1-F02 T099). */
   // TRACE: US-S1-F03-004 AC-S1-F03-004-03 BR-AUTH-36 BR-AUTH-37 BR-AUTH-38 BR-AUTH-39 BR-AUTH-40
-  // TRACE: US-S2-F12-003 AC-S2-F12-003-01
   @Override
-  public boolean reactivate(UUID actor, UUID target, String reason) {
-    String operatorReason = requireReason(reason);
-    return audited.run(
-        () -> reactivateOnce(actor, target, operatorReason), failure -> Optional.empty());
+  public boolean reactivate(UUID actor, UUID target) {
+    return audited.run(() -> reactivateOnce(actor, target), failure -> Optional.empty());
   }
 
   /**
@@ -333,7 +256,7 @@ public class ManageAccountHandler implements AccountLifecycle, AccountAdministra
     }
   }
 
-  private boolean deactivateOnce(UUID actor, UUID target, String reason) {
+  private boolean deactivateOnce(UUID actor, UUID target) {
     accounts.lockAdministratorRole();
     boolean active;
     try {
@@ -349,23 +272,19 @@ public class ManageAccountHandler implements AccountLifecycle, AccountAdministra
     }
     Instant now = clock.instant();
     accounts.deactivate(actor, target, now);
-    // Every outstanding link stops in the same transaction; reactivation never revives one.
-    // TRACE: US-S2-F12-003 AC-S2-F12-003-03 BR-AUTH-26
-    links.endOpen(target, null, EndReason.DEACTIVATED, now);
     int revoked = sessions.revokeSessions(target, DEACTIVATE_REASON, now);
     audit.record(
         AuditEntry.byUser(
-                actor,
-                DEACTIVATE_EVENT,
-                "USER_ACCOUNT",
-                target.toString(),
-                Map.of("active", true),
-                Map.of("active", false, "sessionsRevoked", revoked))
-            .withReason(reason));
+            actor,
+            DEACTIVATE_EVENT,
+            "USER_ACCOUNT",
+            target.toString(),
+            Map.of("active", true),
+            Map.of("active", false, "sessionsRevoked", revoked)));
     return true;
   }
 
-  private boolean reactivateOnce(UUID actor, UUID target, String reason) {
+  private boolean reactivateOnce(UUID actor, UUID target) {
     boolean active;
     try {
       active = accounts.lockActive(target);
@@ -379,13 +298,12 @@ public class ManageAccountHandler implements AccountLifecycle, AccountAdministra
     accounts.reactivate(actor, target, now);
     audit.record(
         AuditEntry.byUser(
-                actor,
-                IdentityAuditEvents.ACCOUNT_REACTIVATED,
-                "USER_ACCOUNT",
-                target.toString(),
-                Map.of("active", false),
-                Map.of("active", true))
-            .withReason(reason));
+            actor,
+            IdentityAuditEvents.ACCOUNT_REACTIVATED,
+            "USER_ACCOUNT",
+            target.toString(),
+            Map.of("active", false),
+            Map.of("active", true)));
     return true;
   }
 

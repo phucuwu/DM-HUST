@@ -97,8 +97,7 @@ class AccountStatusQueryIT extends PostgresIT {
               }));
       assertThat(locked.await(5, TimeUnit.SECONDS)).isTrue();
 
-      Future<Boolean> deactivation =
-          pool.submit(() -> lifecycle.deactivate(admin, target, "Synthetic test reason"));
+      Future<Boolean> deactivation = pool.submit(() -> lifecycle.deactivate(admin, target));
       LockWaits.awaitWaiters(jdbc, 1);
       assertThat(deactivation).as("deactivation while the share lock is held").isNotDone();
 

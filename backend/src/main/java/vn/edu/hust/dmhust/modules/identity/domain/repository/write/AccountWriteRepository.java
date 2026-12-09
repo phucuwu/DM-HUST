@@ -44,18 +44,5 @@ public interface AccountWriteRepository {
 
   Optional<String> lockPasswordHash(UUID accountId);
 
-  /**
-   * Sets the password. {@code temporaryExpiresAt} is the expiry of a temporary password (S2-F12
-   * AC-S2-F12-001-04), or {@code null} for an ordinary one.
-   */
-  void setPassword(
-      UUID accountId,
-      String hash,
-      boolean mustChange,
-      UUID actor,
-      Instant now,
-      Instant temporaryExpiresAt);
-
-  /** The temporary-password expiry of an account whose row the caller has locked, if any. */
-  Optional<Instant> temporaryPasswordExpiresAt(UUID accountId);
+  void setPassword(UUID accountId, String hash, boolean mustChange, UUID actor, Instant now);
 }

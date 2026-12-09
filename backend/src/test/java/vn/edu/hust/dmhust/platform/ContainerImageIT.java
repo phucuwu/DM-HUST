@@ -50,7 +50,6 @@ class ContainerImageIT {
               .withEnv("DB_USERNAME", database.getUsername())
               .withEnv("DB_PASSWORD", database.getPassword())
               .withEnv("DMS_JWT_SIGNING_KEY", TestKeys.randomJwtKey())
-              .withEnv("DMS_RATE_LIMIT_KEY", TestKeys.randomJwtKey())
               .withExposedPorts(8080)
               .waitingFor(
                   Wait.forHttp("/actuator/health/readiness")

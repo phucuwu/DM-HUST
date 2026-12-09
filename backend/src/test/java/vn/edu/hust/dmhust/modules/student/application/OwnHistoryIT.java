@@ -61,7 +61,6 @@ class OwnHistoryIT extends StudentApiIT {
 
   @Test
   @Tag("AC-S1-F03-009-01")
-  @Tag("AC-S2-F12-009-01")
   void theHistoryListsEveryProfileEventNewestFirstWithFieldsValuesAndRoles() throws Exception {
     Session student = everything("history");
 
@@ -81,8 +80,7 @@ class OwnHistoryIT extends StudentApiIT {
             "PROFILE_SUBMITTED");
     JsonNode items = page.get("items");
     JsonNode rejected = items.get(7);
-    // S2-F12 slice S8 (AC-S2-F12-009-01): Accommodation Staff review profiles.
-    assertThat(rejected.get("actorRole").asText()).isEqualTo("ACCOMMODATION_STAFF");
+    assertThat(rejected.get("actorRole").asText()).isEqualTo("HOUSING_MANAGER");
     assertThat(rejected.get("reason").asText()).isEqualTo("Photo missing");
     JsonNode corrected = items.get(4);
     assertThat(corrected.get("actorRole").asText()).isEqualTo("SYSTEM_ADMINISTRATOR");
@@ -107,16 +105,16 @@ class OwnHistoryIT extends StudentApiIT {
     String body = get(HISTORY + "?size=50", student).getContentAsString();
 
     assertThat(body)
-        .doesNotContain(fx.reviewer().accountId().toString())
+        .doesNotContain(fx.manager().accountId().toString())
         .doesNotContain(fx.administrator().accountId().toString())
-        .doesNotContain(emailOf(fx.reviewer().accountId()))
+        .doesNotContain(emailOf(fx.manager().accountId()))
         .doesNotContain(emailOf(fx.administrator().accountId()))
         .doesNotContain("Fixture Staff")
         .doesNotContain(student.accountId().toString());
     JsonNode page = data(get(HISTORY + "?size=50", student));
     for (JsonNode item : page.get("items")) {
       assertThat(item.get("actorRole").asText())
-          .isIn("STUDENT", "HOUSING_MANAGER", "ACCOMMODATION_STAFF", "SYSTEM_ADMINISTRATOR");
+          .isIn("STUDENT", "HOUSING_MANAGER", "SYSTEM_ADMINISTRATOR");
     }
   }
 

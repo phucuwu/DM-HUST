@@ -34,7 +34,6 @@ class StaffProfileReadIT extends StudentApiIT {
 
   @Test
   @Tag("AC-S1-F03-005-01")
-  @Tag("AC-S2-F12-009-01")
   void housingManagersAndAccommodationStaffReadEveryMatrixFieldOfAnApprovedStudent()
       throws Exception {
     Session student = fx.approved("hm-read");
@@ -60,9 +59,8 @@ class StaffProfileReadIT extends StudentApiIT {
             "profileStatus", "rejectionReason", "reviewedAt", "reviewedByRole", "accountStatus")
         .doesNotContain("version");
     assertThat(manager.get("profileStatus").asText()).isEqualTo("APPROVED");
-    // S2-F12 slice S8 (AC-S2-F12-009-01): the role the reviewer decided in, never who.
-    assertThat(manager.get("reviewedByRole").asText()).isEqualTo("ACCOMMODATION_STAFF");
-    assertThat(manager.toString()).doesNotContain(fx.reviewer().accountId().toString());
+    assertThat(manager.get("reviewedByRole").asText()).isEqualTo("HOUSING_MANAGER");
+    assertThat(manager.toString()).doesNotContain(fx.manager().accountId().toString());
   }
 
   @Test
@@ -85,7 +83,7 @@ class StaffProfileReadIT extends StudentApiIT {
     Session approved = fx.approved("admin-approved");
     Session pending = fx.pending("admin-pending");
     Session rejected = fx.rejected("admin-rejected");
-    lifecycle.deactivate(admin.accountId(), approved.accountId(), "Synthetic test reason");
+    lifecycle.deactivate(admin.accountId(), approved.accountId());
 
     JsonNode inactive = read(approved.accountId(), admin);
     assertThat(inactive.get("accountStatus").asText()).isEqualTo("INACTIVE");

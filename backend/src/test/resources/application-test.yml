@@ -12,9 +12,6 @@ spring:
 # Test-only signing key (support/TestKeys.JWT_SIGNING_KEY); it signs nothing outside the tests.
 DMS_JWT_SIGNING_KEY: Rcd+d7PVi29THUQ/Ra6YnJB2ygBpHQB0XjUongUkMWo=
 
-# Test-only HMAC secret for the rate limiter (S2-F12 slice S3); it protects nothing outside the tests.
-DMS_RATE_LIMIT_KEY: 9b2sKa7ZA9GztR22b0xcmRijZORNRSsEHyP/TPyG6Tc=
-
 # Many tests register from the same MockMvc address; the limit itself is RegistrationRateLimiterTest.
 dms:
   registration:

@@ -78,7 +78,7 @@ public class AuditEventEntity {
 
   // TRACE: US-S1-F01-005 AC-S1-F01-005-01
   static AuditEventEntity success(UUID id, Instant occurredAt, AuditEntry entry) {
-    return new AuditEventEntity(id, occurredAt, entry, AuditOutcome.SUCCESS, entry.reason());
+    return new AuditEventEntity(id, occurredAt, entry, AuditOutcome.SUCCESS, null);
   }
 
   // TRACE: US-S1-F01-005 AC-S1-F01-005-02
