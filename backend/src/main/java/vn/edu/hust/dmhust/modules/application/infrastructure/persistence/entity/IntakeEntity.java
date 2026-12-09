@@ -38,6 +38,9 @@ public class IntakeEntity {
   @Column(name = "stay_end")
   private LocalDate stayEnd;
 
+  @Column(name = "review_deadline")
+  private Instant reviewDeadline;
+
   @Column(name = "allocation_closes_at")
   private Instant allocationClosesAt;
 
@@ -56,6 +59,12 @@ public class IntakeEntity {
 
   @Column(name = "published_by")
   private UUID publishedBy;
+
+  @Column(name = "cancelled_at")
+  private Instant cancelledAt;
+
+  @Column(name = "cancelled_by")
+  private UUID cancelledBy;
 
   @Column(name = "created_at", nullable = false, updatable = false)
   private Instant createdAt;
@@ -92,6 +101,18 @@ public class IntakeEntity {
 
   public LocalDate getStayEnd() {
     return stayEnd;
+  }
+
+  public Instant getReviewDeadline() {
+    return reviewDeadline;
+  }
+
+  public Instant getCancelledAt() {
+    return cancelledAt;
+  }
+
+  public UUID getCancelledBy() {
+    return cancelledBy;
   }
 
   public Instant getAllocationClosesAt() {

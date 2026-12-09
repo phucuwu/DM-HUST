@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  intake.cancelled_at, cancelled_by: spec revision 4 (F13-BA-15), G6 OPEN at
+  specs/013-s2-applications/approval-record.md AR-F13-09. Only a published intake is cancelled,
+  and only before it opens.
+  Append only: never edit this file once applied; add a new changeset.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="application-008-cancellation" author="dms-application">
+    <addColumn tableName="intake">
+      <column name="cancelled_at" type="timestamptz"/>
+      <column name="cancelled_by" type="uuid"/>
+    </addColumn>
+  </changeSet>
+
+  <changeSet id="application-008-cancelled-by-key" author="dms-application">
+    <sql>
+      ALTER TABLE intake ADD CONSTRAINT fk_intake_cancelled_by
+        FOREIGN KEY (cancelled_by) REFERENCES user_account (id);
+    </sql>
+  </changeSet>
+
+  <changeSet id="application-008-cancellation-rule" author="dms-application">
+    <sql>
+      ALTER TABLE intake ADD CONSTRAINT ck_intake_cancellation
+        CHECK ((cancelled_at IS NULL) = (cancelled_by IS NULL)
+          AND (cancelled_at IS NULL
+            OR (published_at IS NOT NULL AND opens_at IS NOT NULL AND cancelled_at &lt; opens_at)));
+    </sql>
+  </changeSet>
+
+</databaseChangeLog>

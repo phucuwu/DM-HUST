@@ -225,4 +225,37 @@ class ApplicationSchemaIT extends PostgresIT {
                 UUID.randomUUID()),
         "ck_queue_calculation_trigger");
   }
+
+  @Test
+  void theReviewDeadlineLiesBetweenClosingAndAllocationClosing() {
+    UUID intake = intake(actor(new HousingFixtures(jdbc)));
+    String set = "UPDATE intake SET review_deadline = ? WHERE id = ?";
+    refused(
+        () -> jdbc.update(set, Timestamp.from(AT.plusSeconds(14 * 86_400)), intake),
+        "ck_intake_review_deadline");
+    refused(
+        () -> jdbc.update(set, Timestamp.from(AT.plusSeconds(45 * 86_400)), intake),
+        "ck_intake_review_deadline");
+    jdbc.update(set, Timestamp.from(AT.plusSeconds(22 * 86_400)), intake);
+  }
+
+  @Test
+  void onlyAPublishedIntakeIsCancelled_andOnlyBeforeItOpens() {
+    UUID by = actor(new HousingFixtures(jdbc));
+    UUID intake = intake(by);
+    String cancel = "UPDATE intake SET cancelled_at = ?, cancelled_by = ? WHERE id = ?";
+    Timestamp before = Timestamp.from(AT.minusSeconds(86_400));
+    refused(() -> jdbc.update(cancel, before, by, intake), "ck_intake_cancellation");
+
+    jdbc.update(
+        "UPDATE intake SET published_at = ?, published_by = ? WHERE id = ?",
+        Timestamp.from(AT.minusSeconds(10 * 86_400)),
+        by,
+        intake);
+    refused(() -> jdbc.update(cancel, Timestamp.from(AT), by, intake), "ck_intake_cancellation");
+    refused(
+        () -> jdbc.update("UPDATE intake SET cancelled_at = ? WHERE id = ?", before, intake),
+        "ck_intake_cancellation");
+    jdbc.update(cancel, before, by, intake);
+  }
 }
