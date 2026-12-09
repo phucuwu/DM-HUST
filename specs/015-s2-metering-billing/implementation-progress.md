@@ -1,5 +1,15 @@
 # F15 implementation evidence
 
+## Semantic source checks and full rollover correction
+
+Import runner48342242675 at e76a63e passed all746 JUnit methods. The inspected artifact16304204956 includes all three ImportRepositoryIT bodies, both import domain methods and complete-row diagnostics. The backend-tests job passed OpenAPI, SpotBugs and dependency scan. import-ci-evidence.json records branch/merge SHAs and actual methods. T166/T167's owned persistence slices are complete at this revision; the shared image CVE remains a separate failed gate.
+
+ReadingBatchPolicy now validates the whole supplied source against explicit verified Finance facts before acceptance. It distinguishes known first baseline from incomplete history, supports the old meter's final observation exactly at a replacement boundary, checks meter/unit/precision/future/register/evidence/assignment facts, counts identical canonical/file duplicates and holds conflicts or ordinary backdated input for review. Any failing row withholds every new canonical reading and computed segment. Successful segments retain actual observations and exact quantity in stable meter/time order.
+
+Rollover proof must match its retained reference, meter, both observations and configured limit. The consumption helper previously ignored proof when closing exceeded opening. A real regression test failed expected110/actual10 for opening10/closing20/limit100 with a verified full cycle. The helper now applies the documented cycle first; the ordinary no-rollover difference stays unchanged. RoomUtilityChargeTest also exercises this through the normal room calculation. Six new semantic cases and the existing reading/room tests total15 targeted passing methods. Full source loading/structured evidence decoding/coordinator and protected HTTP remain separate unfinished work.
+
+The formatted semantic source snapshot ran361 unit/architecture cases with zero failures/errors/skips and passed SpotBugs. The initial isolated attempt stopped on a Javadoc format difference before tests; formatter was applied before the successful repeated run. Strict trace validation passes. The new policy/rollover revision still needs its own CI evidence before T168/T169 are checked.
+
 ## Full-source diagnostics and import persistence
 
 Runner48340178467 at04b44d6 reached the three new ImportRepositoryIT methods but all failed in fixture creation: STAFF user_account requires full_name under the existing identity CHECK. The test actors now include a synthetic full name. No product identity rule or schema was changed. Artifact16304345893 records the actual failure; it does not prove the import bodies executed.

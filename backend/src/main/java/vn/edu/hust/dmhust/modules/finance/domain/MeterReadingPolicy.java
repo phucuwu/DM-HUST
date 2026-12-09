@@ -56,7 +56,7 @@ public final class MeterReadingPolicy {
 
   // TRACE: US-S2-F15-002 AC-S2-F15-002-06
   public BigDecimal consumption(
-      BigDecimal open, BigDecimal close, BigDecimal limit, boolean evidence) {
+      BigDecimal open, BigDecimal close, BigDecimal limit, boolean rolloverVerified) {
     ExactMoney.quantity(open);
     ExactMoney.quantity(close);
     if (limit != null) {
@@ -64,9 +64,11 @@ public final class MeterReadingPolicy {
       if (limit.signum() == 0 || open.compareTo(limit) >= 0 || close.compareTo(limit) >= 0)
         throw new IllegalArgumentException("Register outside rollover limit");
     }
+    if (rolloverVerified) {
+      if (limit == null) throw new IllegalArgumentException("Rollover requires evidence and limit");
+      return limit.subtract(open).add(close);
+    }
     if (close.compareTo(open) >= 0) return close.subtract(open);
-    if (limit == null || !evidence)
-      throw new IllegalArgumentException("Rollover requires evidence and limit");
-    return limit.subtract(open).add(close);
+    throw new IllegalArgumentException("Rollover requires evidence and limit");
   }
 }

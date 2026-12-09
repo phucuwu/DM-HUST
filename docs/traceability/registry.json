@@ -18519,6 +18519,28 @@
   ],
   "code_links": [
     {
+      "id": "CODE-S2-F15-044",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/ReadingBatchPolicy.java",
+      "symbol": "ReadingBatchPolicy#validate",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-03",
+        "AC-S2-F15-002-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-045",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/ReadingBatchPolicy.java",
+      "symbol": "ReadingBatchPolicy#validate",
+      "ac_ids": [
+        "AC-S2-F15-002-01",
+        "AC-S2-F15-002-05",
+        "AC-S2-F15-002-06"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "CODE-S2-F15-040",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/ReadingImport.java",
       "symbol": "ReadingImport#accept",
@@ -21667,6 +21689,92 @@
     }
   ],
   "test_links": [
+    {
+      "id": "TC-S2-F15-002-877",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/ReadingBatchPolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.ReadingBatchPolicyTest",
+      "method": "baselineAndDuplicateRowsPreserveOneNewEffectAndActualObservation",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-878",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/ReadingBatchPolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.ReadingBatchPolicyTest",
+      "method": "conflictingLastObservationWithholdsEveryNewReading",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-879",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/ReadingBatchPolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.ReadingBatchPolicyTest",
+      "method": "acceptsDocumentedRolloverOnlyWhenActualMeterLimitAndBothObservationsMatch",
+      "ac_ids": [
+        "AC-S2-F15-002-05",
+        "AC-S2-F15-002-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-880",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/ReadingBatchPolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.ReadingBatchPolicyTest",
+      "method": "missingHistoryEvidenceAssignmentAndFutureDataCannotBecomeReady",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-881",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/ReadingBatchPolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.ReadingBatchPolicyTest",
+      "method": "oldFinalReadingAtReplacementBoundaryIsSupportedButNewBackdatedInputNeedsReview",
+      "ac_ids": [
+        "AC-S2-F15-002-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-882",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/ReadingBatchPolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.ReadingBatchPolicyTest",
+      "method": "overlappingRoomMetersAndMismatchedUnitsHoldTheWholeSource",
+      "ac_ids": [
+        "AC-S2-F15-002-01",
+        "AC-S2-F15-002-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-883",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/MeterReadingPolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.MeterReadingPolicyTest",
+      "method": "documentedRolloverRetainsFullCycleWhenClosingRegisterIsHigher",
+      "ac_ids": [
+        "AC-S2-F15-002-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-884",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/RoomUtilityChargeTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.RoomUtilityChargeTest",
+      "method": "pricesVerifiedFullRolloverWhenClosingRegisterExceedsOpening",
+      "ac_ids": [
+        "AC-S2-F15-002-06",
+        "AC-S2-F15-005-02"
+      ],
+      "br_ids": []
+    },
     {
       "id": "TC-S2-F15-002-871",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/metering/ReadingImportReportTest.java",

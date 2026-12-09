@@ -9,6 +9,15 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 class MeterReadingPolicyTest {
+  @Test
+  @Tag("AC-S2-F15-002-06")
+  void documentedRolloverRetainsFullCycleWhenClosingRegisterIsHigher() {
+    assertThat(
+            new MeterReadingPolicy()
+                .consumption(
+                    new BigDecimal("10"), new BigDecimal("20"), new BigDecimal("100"), true))
+        .isEqualByComparingTo("110");
+  }
 
   private final MeterReadingPolicy policy = new MeterReadingPolicy();
   private static final UUID METER = new UUID(0, 1);

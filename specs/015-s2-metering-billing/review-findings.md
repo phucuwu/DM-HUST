@@ -232,3 +232,25 @@ Validation recorded in this P01 step:
 - **F15-P00-10**: `AC-S2-F15-010-03`, `AC-S2-F15-010-04`
 
 - **F15-P00-11**: Global specification/registration review prerequisite; all proposed ACs, without inventing a ready status.
+
+## F15-IMP-ROL-01 — Verified full rollover with a higher closing register
+
+Classification is confirmed implementation defect. The locator is
+`backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/MeterReadingPolicy.java`,
+`MeterReadingPolicy#consumption`. BIL `### 2.1 Capture, import and validate meter readings`,
+step5 requires the documented register limit and observations to establish rollover delta.
+Affected criteria are AC-S2-F15-002-06 and AC-S2-F15-005-02.
+
+The reproducible counterexample is opening10, closing20, limit100 with verified evidence
+of one full cycle. The prior implementation returned10 by choosing the nondecreasing
+branch before inspecting evidence. The supported result is110. Underbilling severity is HIGH.
+Rejecting the rollover merely because the closing register is higher would also discard
+the supplied factual evidence. With no verified rollover, the same readings still yield10.
+
+The fix tests verified rollover first and retains the ordinary positive-difference path
+when no rollover is verified. TC-S2-F15-002-883 first failed with expected110/actual10,
+then passed. TC-S2-F15-005-884 covers the room-charge entry point. ReadingBatchPolicy
+checks the proof's meter, reference, both observations and configured limit before using it.
+Structured evidence loading and the complete coordinator remain separate C work.
+This is C's defect review under the recorded user implementation authorization.
+Owner reviews and full workflow completion remain pending.

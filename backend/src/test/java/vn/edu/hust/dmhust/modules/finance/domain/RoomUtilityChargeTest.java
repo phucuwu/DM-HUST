@@ -10,6 +10,23 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 class RoomUtilityChargeTest {
+  @Test
+  @Tag("AC-S2-F15-002-06")
+  @Tag("AC-S2-F15-005-02")
+  void pricesVerifiedFullRolloverWhenClosingRegisterExceedsOpening() {
+    var wholeMonth =
+        segment(
+            assignment,
+            meter,
+            open,
+            null,
+            List.of(read(open, "1", null), read(close, "2", receipt)),
+            List.of(rate(assignment, "1")));
+    var result = policy.calculate(room, Meter.Utility.WATER, month, List.of(wholeMonth));
+    assertThat(result.chargeVnd()).isEqualTo(BigInteger.valueOf(11));
+    assertThat(result.segments().getFirst().quantity()).isEqualByComparingTo("11");
+  }
+
   private final YearMonth month = YearMonth.of(2024, 2);
   private final Instant open = Instant.parse("2024-01-31T17:00:00Z");
   private final Instant swap = Instant.parse("2024-02-15T05:15:00Z");
