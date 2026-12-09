@@ -88,7 +88,7 @@ class ContainerImageIT {
   }
 
   /**
-   * Builds the root {@code Dockerfile} with the Docker CLI, as the deploy workflows do.
+   * Builds the root {@code Dockerfile} with the Docker CLI, as the deploy workflow does.
    * Testcontainers' own builder misreads the root {@code .dockerignore} (it starts with {@code **})
    * and sends an empty context. The fixed tag keeps the build cache warm between runs.
    */
