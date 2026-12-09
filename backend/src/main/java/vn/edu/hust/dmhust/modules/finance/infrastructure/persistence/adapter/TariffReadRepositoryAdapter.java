@@ -1,0 +1,47 @@
+package vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter;
+
+import java.time.*;
+import java.util.*;
+import org.springframework.jdbc.core.namedparam.*;
+import org.springframework.stereotype.Repository;
+import vn.edu.hust.dmhust.modules.finance.application.port.read.TariffReadRepository;
+import vn.edu.hust.dmhust.modules.finance.domain.*;
+
+@Repository
+public class TariffReadRepositoryAdapter implements TariffReadRepository {
+  private final NamedParameterJdbcOperations jdbc;
+
+  public TariffReadRepositoryAdapter(NamedParameterJdbcOperations jdbc) {
+    this.jdbc = jdbc;
+  }
+
+  // TRACE: US-S2-F15-003 AC-S2-F15-003-02
+  @Override
+  public Optional<UtilityTariff.Rate> effective(
+      UUID assignment, Meter.Utility utility, YearMonth month) {
+    var p =
+        new MapSqlParameterSource("assignment", Objects.requireNonNull(assignment))
+            .addValue("utility", utility.name())
+            .addValue("month", month.atDay(1));
+    return jdbc
+        .query(
+            """
+            SELECT r.effective_month,r.unit_price,r.revision FROM finance_tariff t
+            JOIN finance_tariff_revision r ON (r.tariff_id,r.id)=(t.id,t.current_revision)
+            WHERE t.assignment_scope=:assignment AND t.utility=:utility
+              AND r.effective_month <= :month AND r.action <> 'CANCEL_FUTURE'
+            ORDER BY r.effective_month DESC LIMIT 1
+            """,
+            p,
+            (rs, n) ->
+                new UtilityTariff.Rate(
+                    assignment,
+                    utility,
+                    rs.getObject("effective_month", LocalDate.class),
+                    rs.getBigDecimal("unit_price"),
+                    rs.getLong("revision"),
+                    false))
+        .stream()
+        .findFirst();
+  }
+}

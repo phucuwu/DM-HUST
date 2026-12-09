@@ -18519,6 +18519,24 @@
   ],
   "code_links": [
     {
+      "id": "CODE-S2-F15-031",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/TariffReadRepositoryAdapter.java",
+      "symbol": "TariffReadRepositoryAdapter#effective",
+      "ac_ids": [
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-032",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/TariffWriteRepositoryAdapter.java",
+      "symbol": "TariffWriteRepositoryAdapter#insert",
+      "ac_ids": [
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "CODE-S2-F15-030",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/MeterAssignmentWriteRepositoryAdapter.java",
       "symbol": "MeterAssignmentWriteRepositoryAdapter#insert",
@@ -21539,6 +21557,16 @@
     }
   ],
   "test_links": [
+    {
+      "id": "TC-S2-F15-003-989",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/MeterAssignmentRepositoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.MeterAssignmentRepositoryIT",
+      "method": "readsOnlyTheEffectiveTariffForTheExactAssignmentAfterCommit",
+      "ac_ids": [
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
+    },
     {
       "id": "TC-S2-F15-002-801",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/MeterAssignmentRepositoryIT.java",

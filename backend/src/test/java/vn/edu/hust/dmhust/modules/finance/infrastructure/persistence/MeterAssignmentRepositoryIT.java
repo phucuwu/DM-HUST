@@ -87,6 +87,48 @@ class MeterAssignmentRepositoryIT {
   }
 
   @Test
+  @Tag("AC-S2-F15-003-02")
+  void readsOnlyTheEffectiveTariffForTheExactAssignmentAfterCommit() throws Exception {
+    var f = fixture();
+    var id = f.tx.execute(s -> insert(f, f.first, f.room, boundary, null));
+    var jdbc = new NamedParameterJdbcTemplate(f.jdbc);
+    var write = new TariffWriteRepositoryAdapter(jdbc);
+    var read = new TariffReadRepositoryAdapter(jdbc);
+    var jan = YearMonth.of(2027, 1);
+    var first =
+        new UtilityTariff.Rate(
+            id, Meter.Utility.WATER, jan.atDay(1), java.math.BigDecimal.ZERO, 1, false);
+    var future =
+        new UtilityTariff.Rate(
+            id,
+            Meter.Utility.WATER,
+            jan.plusMonths(2).atDay(1),
+            new java.math.BigDecimal("3.125"),
+            1,
+            false);
+    f.tx.executeWithoutResult(s -> {
+      write.insert(UUID.randomUUID(), first, f.actor, boundary);
+      s.setRollbackOnly();
+    });
+    assertThat(read.effective(id, Meter.Utility.WATER, jan)).isEmpty();
+    f.tx.executeWithoutResult(s -> {
+      write.insert(UUID.randomUUID(), first, f.actor, boundary);
+      write.insert(UUID.randomUUID(), future, f.actor, boundary);
+    });
+    assertThat(read.effective(id, Meter.Utility.WATER, jan.minusMonths(1))).isEmpty();
+    assertThat(read.effective(id, Meter.Utility.WATER, jan.plusMonths(1)).orElseThrow().price())
+        .isEqualByComparingTo("0");
+    assertThat(read.effective(id, Meter.Utility.WATER, jan.plusMonths(2)).orElseThrow().price())
+        .isEqualByComparingTo("3.125");
+    assertThat(read.effective(id, Meter.Utility.ELECTRICITY, jan)).isEmpty();
+    assertThat(read.effective(UUID.randomUUID(), Meter.Utility.WATER, jan)).isEmpty();
+    assertThatThrownBy(() ->
+            f.tx.executeWithoutResult(
+                s -> write.insert(UUID.randomUUID(), first, f.actor, boundary)))
+        .isInstanceOf(org.springframework.dao.DuplicateKeyException.class);
+  }
+
+  @Test
   @Tag("AC-S2-F15-002-01")
   void allowsTouchingIntervalsAndRollsBackBothProjectionAndRevision() throws Exception {
     var f = fixture();
