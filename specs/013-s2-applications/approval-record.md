@@ -172,3 +172,105 @@ A. Đồng ý.
 B. Đơn chuyển sang UnderReview ngay khi nhân viên bắt đầu xem.
 C. Khác (ghi rõ):
 ==> Trả lời:A
+
+---
+
+# Approval record: F13-BA-07 to F13-BA-15 (application window), 2026-12-09
+
+**Type:** Verbatim copy of the question sheet "Câu hỏi cho BA về application window (đợt nhận đơn), S2-F13" as answered and relayed by the user (B) on 2026-12-09. Answers are kept exactly as written; the team did not fill in any answer.
+
+**Approver as stated:** BA (no name written in the sheet).
+
+**Term:** "application window" in the sheet is the `intake` of this specification and its code.
+
+## Effect
+
+| Item | Answer | Effect |
+| --- | --- | --- |
+| F13-BA-07 | "A" | Opening < closing < review deadline < allocation closing. A window out of this order cannot be published. |
+| F13-BA-08 | "B" | A new window may open only after the previous window's allocation closing instant. Two windows never allocate at the same time, so the shared queue across intakes (F13-BA-03) and the overlap check between applications of two intakes are no longer needed. |
+| F13-BA-09 | Free text | Staff sets the review deadline as a date and time; a date without a time means the end of that day. Read for the default "one week after closing" (F13-BA-04): the end of the seventh day after the closing date (00:00 on the eighth day), the same as the appeal deadline. This reading is B's and is put to the BA for confirmation. |
+| F13-BA-10 | "A" | The review deadline is fixed at publication like the other dates (APP-Q03). |
+| F13-BA-11 | "A" | At the review deadline, every Submitted and UnderReview application of the window is rejected automatically. |
+| F13-BA-12 | "A" | An automatic rejection can be appealed like any rejection. Reason "Quá hạn xét duyệt". The 7-day appeal period counts from the day of the review deadline (BSP §2.5). |
+| F13-BA-13 | "A" | The first ranking runs when every timely application has a result, or at the review deadline, whichever comes first. |
+| F13-BA-14 | "A" | Candidates leave the queue at the allocation closing instant, as BSP §2.4.9 says. "Còn" in F13-BA-05 means only while the allocation is open. |
+| F13-BA-15 | "B" | A published window can be cancelled before its opening instant, when it has no application yet; the cancellation is audited and a new window is created instead. |
+
+## Verbatim answers
+
+Câu hỏi cho BA về application window (đợt nhận đơn), S2-F13
+
+Application window là gì
+Application window là một đợt mở cho sinh viên nộp đơn thuê ký túc xá. Mỗi window có:
+- thời điểm mở nhận đơn và thời điểm đóng nhận đơn (gọi chung là "thời gian nhận đơn");
+- hạn xét duyệt;
+- thời điểm đóng xếp phòng (RES-Q05);
+- ngày ở mà sinh viên được đăng ký;
+- danh sách giấy tờ cho từng diện ưu tiên và chính sách xếp hạng.
+Ở câu F13-BA-04, BA đã chốt: mỗi lúc chỉ một window; hết thời gian nhận đơn thì không nhận thêm; staff duyệt đến hạn xét duyệt (mặc định 1 tuần sau khi đóng nhận đơn, staff tự chọn được nhưng phải sau thời điểm đóng); đơn chưa duyệt khi quá hạn thì tự động bị từ chối. Các câu dưới đây làm rõ những chỗ còn chưa nói, hoặc khác với BSP.
+
+F13-BA-07 · Thứ tự các mốc thời gian của một window
+Ví dụ: mở nhận đơn 1/7, đóng nhận đơn 15/7, hạn xét duyệt 22/7, đóng xếp phòng 15/8.
+A. Bắt buộc: mở < đóng < hạn xét duyệt < đóng xếp phòng. Window sai thứ tự thì không publish được.
+B. Chỉ bắt buộc mở < đóng < hạn xét duyệt. Đóng xếp phòng chỉ cần sau đóng nhận đơn (có thể trước hạn xét duyệt).
+C. Khác (ghi rõ):
+==> Trả lời: A
+
+F13-BA-08 · "Mỗi lúc chỉ một window" tính theo mốc nào
+Ví dụ: window HK1 đóng nhận đơn 15/7, hạn xét duyệt 22/7, đóng xếp phòng 15/8. Staff muốn publish window HK2 mở nhận đơn ngày 1/8.
+A. Chỉ cấm hai thời gian nhận đơn chồng nhau. HK2 mở 1/8 được, dù HK1 còn đang xếp phòng tới 15/8.
+B. Window mới chỉ được mở nhận đơn sau khi window trước đóng xếp phòng. HK2 mở 1/8 bị từ chối; sớm nhất là sau 15/8.
+C. Mỗi lúc chỉ có một window chưa kết thúc, kể cả bản nháp chưa publish.
+Hệ quả: với A, có lúc hai window cùng xếp phòng, nên vẫn cần hàng chờ chung (F13-BA-03) và kiểm tra trùng ngày ở giữa đơn của hai window. Với B hoặc C thì hai việc này bỏ được.
+==> Trả lời: B
+
+F13-BA-09 · Hạn xét duyệt mặc định là thời điểm nào
+"Mặc định 1 tuần sau khi đóng nhận đơn". Ví dụ: đóng nhận đơn 15/7 lúc 17:00 (giờ Việt Nam).
+A. Đúng 7 ngày sau thời điểm đóng: 22/7 lúc 17:00.
+B. Hết ngày thứ 7, giống cách tính hạn kháng nghị: tới 00:00 ngày 23/7.
+Khi staff tự chọn hạn: chọn cả ngày và giờ, hay chỉ chọn ngày (tính tới hết ngày đó)?
+==> Trả lời: cho chọn cả ngày và giờ, không chọn giờ thì mặc định là tính tới hết ngày
+
+F13-BA-10 · Có được sửa hạn xét duyệt sau khi publish không
+APP-Q03: chính sách và các mốc của window cố định từ lúc publish.
+Ví dụ: hạn xét duyệt 22/7, tới 20/7 còn 200 đơn chưa duyệt.
+A. Không. Hạn xét duyệt cố định như các mốc khác.
+B. Được lùi hạn (không được rút ngắn), và chỉ trước khi hạn cũ tới. Mỗi lần sửa được ghi lại.
+C. Khác (ghi rõ):
+==> Trả lời:A
+
+F13-BA-11 · Đơn nào bị tự động từ chối khi tới hạn xét duyệt
+Lúc tới hạn, đơn chưa có kết quả có thể ở trạng thái Submitted (chưa duyệt lần nào) hoặc UnderReview (đã được duyệt, rồi sinh viên sửa đơn hoặc đổi minh chứng trước khi đóng nhận đơn).
+Ví dụ: đơn của X được duyệt 10/7, X sửa đơn 14/7 nên đơn về UnderReview, tới 22/7 staff vẫn chưa duyệt lại.
+A. Cả Submitted và UnderReview đều bị tự động từ chối.
+B. Chỉ Submitted bị tự động từ chối. UnderReview vẫn chờ staff duyệt, không có hạn.
+C. Khác (ghi rõ):
+==> Trả lời:A
+
+F13-BA-12 · Đơn bị tự động từ chối có được kháng nghị không
+A. Có, như từ chối thường. Lý do ghi là "Quá hạn xét duyệt". Hạn kháng nghị 7 ngày tính từ ngày tới hạn xét duyệt (BSP §2.5).
+B. Không được kháng nghị. Sinh viên chỉ chờ window sau.
+==> Trả lời: A
+
+F13-BA-13 · Khi nào xếp hạng lần đầu và bắt đầu xếp phòng
+BSP §2.4.1: sau khi đóng nhận đơn, phải duyệt hết đơn nộp đúng hạn rồi mới xếp hạng lần đầu.
+Ví dụ: đóng nhận đơn 15/7, hạn xét duyệt 22/7. Staff duyệt xong mọi đơn ngày 19/7.
+A. Xếp hạng lần đầu ngay khi mọi đơn đã có kết quả: staff duyệt xong (19/7) hoặc tới hạn xét duyệt, tùy mốc nào tới trước.
+B. Luôn đợi tới hạn xét duyệt (22/7), kể cả khi staff đã duyệt xong sớm.
+==> Trả lời:A
+
+F13-BA-14 · Hàng chờ sau thời điểm đóng xếp phòng
+BSP §2.4.9 ghi: tới thời điểm đóng xếp phòng thì hàng chờ hết hạn. Ở F13-BA-05, BA trả lời là ứng viên "còn" trong hàng chờ.
+Ví dụ: window HK1 đóng xếp phòng 15/8. Sinh viên Y đã được duyệt nhưng chưa có phòng. Ngày 16/8 thì sao?
+A. Y rời hàng chờ từ 15/8, đúng như BSP. Muốn ở thì nộp đơn ở window sau. "Còn" ở F13-BA-05 chỉ có nghĩa là còn trong lúc window chưa đóng xếp phòng.
+B. Y vẫn trong hàng chờ và được xếp phòng tiếp sau 15/8. Thời điểm đóng xếp phòng không chặn nữa.
+C. Y được chuyển sang hàng chờ của window sau.
+==> Trả lời: A
+
+F13-BA-15 · Hủy window đã publish
+Ví dụ: staff publish window ngày 20/6, mở nhận đơn 1/7, rồi phát hiện nhập sai ngày ở. APP-Q03 không cho sửa sau khi publish.
+A. Không hủy được. Window vẫn chạy như đã publish.
+B. Được hủy trước thời điểm mở nhận đơn (lúc đó chưa có đơn nào), rồi tạo window mới. Việc hủy được ghi lại.
+C. Khác (ghi rõ):
+==> Trả lời:B

@@ -1,10 +1,10 @@
 # S2-F13 — Accommodation applications, ranking and appeals (backend)
 
-**Feature branch** `docs/s2-f13-spec`, revised on `docs/s2-f13-r2` · **Created** 2026-12-02 · **Revised** 2026-12-08 (revision 3: PO acceptance Q1 and BA answers F13-BA-04 to 06 recorded; AC statuses set, AC-S2-F13-008-07 added, no other AC text changed) · **Feature directory** `specs/013-s2-applications/`
+**Feature branch** `docs/s2-f13-spec`, revised on `docs/s2-f13-r2` · **Created** 2026-12-02 · **Revised** 2026-12-08 (revision 3: PO acceptance Q1 and BA answers F13-BA-04 to 06 recorded; AC statuses set, AC-S2-F13-008-07 added, no other AC text changed) and 2026-12-09 (revision 4: BA answers F13-BA-07 to 15 on the application window; 001-01, 001-02, 001-04, 002-05, 002-07, 005-06 and 006-02 rewritten, 001-05 to 001-07 and 005-08 added, all `draft` until the PO accepts them) · **Feature directory** `specs/013-s2-applications/`
 
-**Input**: WBS 2.04, "Implement room applications and policy-based priority ranking", as refined by the Accommodation Applications BSP v0.1 (approved for implementation) and the answers F13-BA-01 to F13-BA-06. This assignment covers the backend only.
+**Input**: WBS 2.04, "Implement room applications and policy-based priority ranking", as refined by the Accommodation Applications BSP v0.1 (approved for implementation) and the answers F13-BA-01 to F13-BA-15. This assignment covers the backend only.
 
-Accommodation Staff publishes an intake with fixed rules. Eligible students apply, edit or withdraw their own application. Staff reviews each application against profile evidence and awards up to two priority points. DMS keeps one reproducible ranked queue of approved, unallocated candidates for 2.05. Rejected students may file one formal appeal.
+Accommodation Staff publishes an intake (the BA's "application window") with fixed rules; only one runs at a time. Eligible students apply, edit or withdraw their own application. Staff reviews each application against profile evidence and awards up to two priority points. DMS keeps one reproducible ranked queue of approved, unallocated candidates for 2.05. Rejected students may file one formal appeal.
 
 ## Approval status
 
@@ -13,7 +13,8 @@ Accommodation Staff publishes an intake with fixed rules. Eligible students appl
 | **BA approval of the business process** (BSP v0.1, APP-Q01 to APP-Q04) | CONFIRMED DECISION, 24/11/2026 | [APP] `**Status:** Decisions consolidated; approved for implementation` |
 | **BA answers to this feature's questions** (F13-BA-01 to F13-BA-03) | CONFIRMED DECISION, relayed 2026-12-02 | [F13R] `| F13-BA-01 |` · [F13R] `| F13-BA-02 |` · [F13R] `| F13-BA-03 |` |
 | **BA answers F13-BA-04 to F13-BA-06** | CONFIRMED DECISION, relayed 2026-12-08. F13-BA-04 gives a new intake direction that the BA is still refining (OPEN-13) | [F13R] `| F13-BA-04 |` · [F13R] `| F13-BA-05 |` · [F13R] `| F13-BA-06 |` |
-| **Approval of this implementation specification** (US/AC wording, scope, contracts) | CONFIRMED DECISION, relayed 2026-12-08: the PO accepts all 50 ACs of revision 1 and assumptions A-1 to A-3 (PO-F13-01 to 04) and the UnderReview reading (PO-F13-05). Each of those ACs carries this `approval_ref`. An AC is `ready` when nothing blocks it, otherwise `blocked`. AC-S2-F13-008-07 (from F13-BA-06) is `draft` until the PO accepts it | [F13R] `| PO-F13-01 |` · [F13R] `| PO-F13-05 |` |
+| **BA answers F13-BA-07 to F13-BA-15** (application window) | CONFIRMED DECISION, relayed 2026-12-09. They settle the intake rules; B's reading of the default review deadline and the BA's go-ahead to code the intake are still open (OPEN-13) | [F13R] `| F13-BA-07 |` to [F13R] `| F13-BA-15 |` |
+| **Approval of this implementation specification** (US/AC wording, scope, contracts) | CONFIRMED DECISION, relayed 2026-12-08: the PO accepts all 50 ACs of revision 1 and assumptions A-1 to A-3 (PO-F13-01 to 04) and the UnderReview reading (PO-F13-05). Each of those ACs carries this `approval_ref`. An AC is `ready` when nothing blocks it, otherwise `blocked`. AC-S2-F13-008-07 (from F13-BA-06) and the revision 4 ACs (from F13-BA-07 to 15) are `draft` until the PO accepts them (Q8, Q9) | [F13R] `| PO-F13-01 |` · [F13R] `| PO-F13-05 |` |
 
 BA approval of the process does not make an AC `ready`. Under constitution §IX an AC becomes `ready` only with an `approval_ref` to a recorded human decision on this specification.
 
@@ -30,7 +31,7 @@ Out of scope: screens, frontend code, mocks, frontend tests and frontend ACs. [H
 | Source | Category | Use |
 | --- | --- | --- |
 | [APP] Accommodation Applications BSP v0.1 | AUTHORITATIVE for PR-S2-APP-01 to 05; APP-Q01 to APP-Q04 are CONFIRMED DECISIONS | Primary source |
-| [F13R] Approval record F13-BA-01 to 06, PO-F13-01 to 05 | CONFIRMED DECISION | Record scope before allocation, stay dates, shared queue, intake direction, appeal eligibility; PO acceptance |
+| [F13R] Approval record F13-BA-01 to 15, PO-F13-01 to 05 | CONFIRMED DECISION | Record scope before allocation, stay dates, shared queue, intake direction, appeal eligibility, application window rules; PO acceptance |
 | [RES] Allocation and Residency BSP v0.2, RES-Q05 | CONFIRMED DECISION | Exact allocation closing date and time |
 | [S2] Sprint 2 overview, [ROLES] role decision | CONFIRMED DECISION | Role split, handoffs |
 | [CHARTER] §6.3.1, §6.3.2 | AUTHORITATIVE (charter) | One active application per period, reference number, no guarantee |
@@ -55,19 +56,19 @@ Accommodation Staff prepares an intake and publishes its fixed rules so students
 - **Independent test:** Create an intake, try to publish it without document rules (refused), complete it, publish, then try to change its policy (refused).
 - **Sources:** [APP] `### 2.1 Configure and publish an intake` · [APP] `| APP-Q03 |` · [RES] `| RES-Q05 |`
 
-#### AC-S2-F13-001-01 · Publish only a complete intake · `blocked`
+#### AC-S2-F13-001-01 · Publish only a complete intake with dates in order · `draft`
 
-Given an unpublished intake, when staff publishes it, then publication succeeds only if it has opening and closing instants, stay start and end dates, an exact allocation closing date and time, qualifying-document rules for each priority category and a ranking policy. Otherwise publication is refused and the intake stays unpublished.
+Given an unpublished intake, when staff publishes it, then publication succeeds only if it has opening and closing instants, a review deadline, an exact allocation closing date and time, stay start and end dates, qualifying-document rules for each priority category and a ranking policy, with opening < closing < review deadline < allocation closing and stay start not after stay end. Otherwise publication is refused and the intake stays unpublished.
 
-- **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-13 · **Approval:** [F13R] `| PO-F13-01 |`
-- **Sources:** [APP] `### 2.1 Configure and publish an intake` · [RES] `| RES-Q05 |` · [APP] `## 5 Review scenarios`
+- **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-13 · **Approval:** none yet (PO to accept revision 4, Q9)
+- **Sources:** [APP] `### 2.1 Configure and publish an intake` · [RES] `| RES-Q05 |` · [F13R] `| F13-BA-07 |` · [F13R] `| F13-BA-04 |` · [F13R] `| PO-F13-02 |`
 
-#### AC-S2-F13-001-02 · Keep a published policy fixed · `blocked`
+#### AC-S2-F13-001-02 · Keep a published policy fixed · `draft`
 
-Given a published intake with zero or more applications, when staff changes its eligibility rules, document rules, ranking policy, window, stay dates or allocation closing instant, then the change is refused and the intake is unchanged.
+Given a published intake with zero or more applications, when staff changes its eligibility rules, document rules, ranking policy, window, review deadline, stay dates or allocation closing instant, then the change is refused and the intake is unchanged. Cancellation before opening (001-07) is the only change allowed.
 
-- **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-13 · **Approval:** [F13R] `| PO-F13-01 |`
-- **Sources:** [APP] `### 2.1 Configure and publish an intake` · [APP] `| APP-Q03 |`
+- **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-13 · **Approval:** none yet (PO to accept revision 4, Q9)
+- **Sources:** [APP] `### 2.1 Configure and publish an intake` · [APP] `| APP-Q03 |` · [F13R] `| F13-BA-10 |`
 
 #### AC-S2-F13-001-03 · Close the window at its closing instant and never reopen it · `blocked`
 
@@ -76,12 +77,33 @@ Given a published intake, when the clock reaches its closing instant, then submi
 - **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-13 · **Approval:** [F13R] `| PO-F13-01 |`
 - **Sources:** [APP] `### 2.1 Configure and publish an intake` · [APP] `### 1.4 Definitions and dates` · [APP] `| APP-Q03 |`
 
-#### AC-S2-F13-001-04 · Let students read published intakes only · `blocked`
+#### AC-S2-F13-001-04 · Let students read published intakes only · `draft`
 
-Given published and unpublished intakes, when a student lists intakes, then only published intakes are returned, with their window, stay dates, allocation closing instant, document rules, ranking policy and the notice that applying does not guarantee accommodation.
+Given published, cancelled and unpublished intakes, when a student lists intakes, then only published, not cancelled intakes are returned, with their window, review deadline, stay dates, allocation closing instant, document rules, ranking policy and the notice that applying does not guarantee accommodation.
 
-- **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-13 · **Approval:** [F13R] `| PO-F13-01 |`
-- **Sources:** [APP] `### 2.1 Configure and publish an intake` · [APP] `### 2.2 Submit, view, edit or withdraw an application` · [CHARTER] `#### 6.3.1 Accommodation application`
+- **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-13 · **Approval:** none yet (PO to accept revision 4, Q9)
+- **Sources:** [APP] `### 2.1 Configure and publish an intake` · [APP] `### 2.2 Submit, view, edit or withdraw an application` · [CHARTER] `#### 6.3.1 Accommodation application` · [F13R] `| F13-BA-15 |`
+
+#### AC-S2-F13-001-05 · Set the review deadline · `draft`
+
+Given an intake being prepared, when staff gives a review deadline with a date and time, then that instant is the deadline; a date without a time means the end of that day (00:00 of the next day, Vietnam time). When staff gives none, the deadline is the end of the seventh day after the closing date. A deadline not after the closing instant is refused.
+
+- **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-13 · **Approval:** none yet (PO to accept revision 4, Q9)
+- **Sources:** [F13R] `| F13-BA-04 |` · [F13R] `| F13-BA-09 |` · [F13R] `| F13-BA-07 |`
+
+#### AC-S2-F13-001-06 · Run one intake at a time · `draft`
+
+Given a published, not cancelled intake whose allocation closing instant is T, when staff publishes another intake whose opening instant is at or before T, then publication is refused. An intake that opens after T is accepted.
+
+- **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-13 · **Approval:** none yet (PO to accept revision 4, Q9)
+- **Sources:** [F13R] `| F13-BA-04 |` · [F13R] `| F13-BA-08 |`
+
+#### AC-S2-F13-001-07 · Cancel a published intake before it opens · `draft`
+
+Given a published intake, when staff cancels it before its opening instant, then it is cancelled with an audit entry, is no longer listed to students, takes no submission and cannot be restored; staff may publish a new intake instead. A cancellation at or after the opening instant is refused.
+
+- **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-13 · **Approval:** none yet (PO to accept revision 4, Q9)
+- **Sources:** [F13R] `| F13-BA-15 |` · [APP] `| APP-Q03 |`
 
 ### US-S2-F13-002 — Submit an application (P1)
 
@@ -120,12 +142,12 @@ Given an intake with stay dates S to E, when a student submits or edits with req
 - **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-13 · **Approval:** [F13R] `| PO-F13-01 |`
 - **Sources:** [F13R] `| F13-BA-02 |` · [APP] `### 2.2 Submit, view, edit or withdraw an application`
 
-#### AC-S2-F13-002-05 · Refuse a second active application or an overlapping one · `blocked`
+#### AC-S2-F13-002-05 · Refuse a second active application · `draft`
 
-Given a student with a Submitted, UnderReview or unallocated Approved application, when the student submits another application for the same intake, or for another intake with requested dates that overlap counting both start and end dates, then it is refused. A stay ending 30 June does not overlap one starting 1 July; one starting 30 June does. Rejected and Withdrawn applications do not count.
+Given a student with a Submitted, UnderReview or unallocated Approved application in an intake whose allocation closing instant has not passed, when the student submits another application, then it is refused. Rejected and Withdrawn applications, and applications of an intake whose allocation has closed, do not count.
 
-- **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-13 · **Approval:** [F13R] `| PO-F13-01 |`
-- **Sources:** [APP] `### 1.4 Definitions and dates` · [APP] `### 2.2 Submit, view, edit or withdraw an application` · [CHARTER] `#### 6.3.1 Accommodation application` · [APP] `## 5 Review scenarios`
+- **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-13 · **Approval:** none yet (PO to accept revision 4, Q9)
+- **Sources:** [APP] `### 2.2 Submit, view, edit or withdraw an application` · [CHARTER] `#### 6.3.1 Accommodation application` · [F13R] `| F13-BA-08 |` · [F13R] `| F13-BA-14 |`
 
 #### AC-S2-F13-002-06 · Refuse a stay that overlaps the student's room assignment · `blocked`
 
@@ -134,12 +156,12 @@ Given a student with an Allocated or CheckedIn assignment, when the student subm
 - **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-03 · **Approval:** [F13R] `| PO-F13-01 |`
 - **Sources:** [APP] `### 2.2 Submit, view, edit or withdraw an application` · [CHARTER] `#### 6.3.2 Application review and room allocation`
 
-#### AC-S2-F13-002-07 · Let only one of two simultaneous submissions succeed · `ready`
+#### AC-S2-F13-002-07 · Let only one of two simultaneous submissions succeed · `draft`
 
-Given one student sending two valid submissions for the same intake at the same time, or two overlapping submissions for different intakes, when both are processed, then exactly one is recorded and the other is refused. Proven by a concurrent PostgreSQL test.
+Given one student sending two valid submissions at the same time, when both are processed, then exactly one is recorded and the other is refused. Proven by a concurrent PostgreSQL test.
 
-- **Basis:** TECHNICAL (constitution §VII concurrency tests) · **BR:** — · **Blocked by:** — · **Approval:** [F13R] `| PO-F13-01 |`
-- **Sources:** [APP] `### 2.2 Submit, view, edit or withdraw an application` · [CONST] `### VII. Quality and Independent Challenge`
+- **Basis:** TECHNICAL (constitution §VII concurrency tests) · **BR:** — · **Blocked by:** — · **Approval:** none yet (PO to accept revision 4, Q9)
+- **Sources:** [APP] `### 2.2 Submit, view, edit or withdraw an application` · [CONST] `### VII. Quality and Independent Challenge` · [F13R] `| F13-BA-08 |`
 
 #### AC-S2-F13-002-08 · Require profile evidence for each claimed priority category · `blocked`
 
@@ -274,12 +296,12 @@ Given an intake whose window has closed, when staff reviews one of its applicati
 - **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-02 · **Approval:** [F13R] `| PO-F13-01 |`
 - **Sources:** [APP] `### 2.3 Review eligibility and profile evidence` · [APP] `## 5 Review scenarios`
 
-#### AC-S2-F13-005-06 · Continue reviewing timely applications after closure · `blocked`
+#### AC-S2-F13-005-06 · Review timely applications until the review deadline · `draft`
 
-Given applications submitted before the closing instant, when staff reviews them after closure, then the review is accepted under the same rules.
+Given applications submitted before the closing instant, when staff reviews them after closure and before the review deadline, then the review is accepted under the same rules. From the review deadline, ordinary reviews of that intake are refused.
 
-- **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-13 · **Approval:** [F13R] `| PO-F13-01 |`
-- **Sources:** [APP] `### 2.3 Review eligibility and profile evidence`
+- **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-13 · **Approval:** none yet (PO to accept revision 4, Q9)
+- **Sources:** [APP] `### 2.3 Review eligibility and profile evidence` · [F13R] `| F13-BA-04 |`
 
 #### AC-S2-F13-005-07 · Refuse a review of content the reviewer did not see · `ready`
 
@@ -287,6 +309,14 @@ Given staff who loaded an application revision, when the student edits or withdr
 
 - **Basis:** TECHNICAL · **BR:** — · **Blocked by:** — · **Approval:** [F13R] `| PO-F13-01 |`
 - **Sources:** [APP] `### 2.2 Submit, view, edit or withdraw an application` · [ERD] `### 11.1 Sprint 1 operations`
+
+
+#### AC-S2-F13-005-08 · Reject unreviewed applications at the review deadline · `draft`
+
+Given an intake whose review deadline is reached, when the deadline passes, then every Submitted and UnderReview application of it is rejected automatically, recorded at the deadline with the reason "Quá hạn xét duyệt" and the system as actor. The rejection can be appealed like any other (008-01), counting from the date of the deadline. Approved, Rejected and Withdrawn applications are unchanged.
+
+- **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-13 · **Approval:** none yet (PO to accept revision 4, Q9)
+- **Sources:** [F13R] `| F13-BA-04 |` · [F13R] `| F13-BA-11 |` · [F13R] `| F13-BA-12 |` · [APP] `### 2.5 Submit and review a formal appeal`
 
 ### US-S2-F13-006 — Maintain one reproducible ranked queue (P1)
 
@@ -302,12 +332,12 @@ Given approved, unallocated candidates from every intake whose allocation is ope
 - **Basis:** DECISION · **BR:** — · **Blocked by:** — · **Approval:** [F13R] `| PO-F13-01 |`
 - **Sources:** [APP] `### 2.4 Rank and maintain the allocation queue` · [F13R] `| F13-BA-03 |` · [APP] `| APP-Q02 |`
 
-#### AC-S2-F13-006-02 · Wait for all timely reviews before the first ranking · `blocked`
+#### AC-S2-F13-006-02 · Rank first when every timely application has a result · `draft`
 
-Given an intake whose window has closed, when any timely application of it is not yet decided, then no initial ranking of its candidates is produced.
+Given an intake whose window has closed, when any timely application of it has no result and its review deadline has not been reached, then no initial ranking is produced. The first ranking is produced as soon as every timely application has a result, or at the review deadline, whichever comes first.
 
-- **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-13 · **Approval:** [F13R] `| PO-F13-01 |`
-- **Sources:** [APP] `### 2.4 Rank and maintain the allocation queue` · [APP] `## 5 Review scenarios`
+- **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-13 · **Approval:** none yet (PO to accept revision 4, Q9)
+- **Sources:** [APP] `### 2.4 Rank and maintain the allocation queue` · [F13R] `| F13-BA-13 |`
 
 #### AC-S2-F13-006-03 · Keep the queue limited to approved, unallocated candidates · `ready`
 
@@ -335,7 +365,7 @@ Given a ranking that was produced, when it is recalculated from its retained pol
 Given a candidate in the shared queue, when the allocation closing instant of their intake is reached, then they leave the queue and cannot be allocated.
 
 - **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-13 · **Approval:** [F13R] `| PO-F13-01 |`
-- **Sources:** [APP] `### 2.4 Rank and maintain the allocation queue` · [RES] `| RES-Q05 |` · [F13R] `| F13-BA-03 |`
+- **Sources:** [APP] `### 2.4 Rank and maintain the allocation queue` · [RES] `| RES-Q05 |` · [F13R] `| F13-BA-14 |`
 
 #### AC-S2-F13-006-07 · Do not requeue a cancelled allocation · `blocked`
 
@@ -473,7 +503,9 @@ Given a committed review or appeal decision, when 2.08 reads outcomes, then each
 ### Edge Cases
 
 - **Inclusive dates.** Stay overlap counts both start and end dates (30 June end, 1 July start is allowed). [APP] `### 1.4 Definitions and dates`
-- **Closing instant exactly.** At the closing instant submissions and edits are refused; reviews continue. [APP] `### 1.4 Definitions and dates`
+- **Closing instant exactly.** At the closing instant submissions and edits are refused; reviews continue until the review deadline. [APP] `### 1.4 Definitions and dates`
+- **Review deadline exactly.** At the deadline instant ordinary reviews are refused and the automatic rejection applies (005-06, 005-08). [F13R] `| F13-BA-11 |`
+- **Next intake.** A new intake opens only after the previous one's allocation has closed, so two intakes never allocate at the same time (001-06). [F13R] `| F13-BA-08 |`
 - **Appeal deadline.** A calendar-day rule in `Asia/Ho_Chi_Minh`, not 168 hours. [APP] `### 2.5 Submit and review a formal appeal`
 - **Equal scores and times.** Reference ascending breaks the tie. [APP] `### 2.4 Rank and maintain the allocation queue`
 - **Enrollment change after approval.** Blocks allocation (007-02) but does not cancel approval. [APP] `### 2.4 Rank and maintain the allocation queue`
@@ -531,11 +563,13 @@ No Sprint 1 ID, status or wording changes. New operations must keep System Admin
 
 ## Assumptions
 
-- **A-1 Valid intake dates.** Publication also requires opening before closing and stay start not after stay end. Confirmed: [F13R] `| PO-F13-02 |`.
+- **A-1 Valid intake dates.** Publication also requires opening before closing and stay start not after stay end. Confirmed: [F13R] `| PO-F13-02 |`; extended to the review deadline and allocation closing by [F13R] `| F13-BA-07 |`.
 - **A-2 Application time.** Only student edits change the application time; staff decisions do not. [APP] `### 1.4 Definitions and dates`. Confirmed: [F13R] `| PO-F13-03 |`.
 - **A-3 Allocated marker.** The application records that it was allocated through the claim in C-04; 2.04 does not read room assignments for this. Confirmed: [F13R] `| PO-F13-04 |`.
 - **A-4 Notifications.** 2.04 stores outcomes; 2.08 delivers notices.
 - **A-5 UnderReview.** Opening an application does not change its status; a Submitted application is reviewed directly. Only an edit of an Approved application, or a change of its evidence, moves it to UnderReview and out of the queue. Confirmed: [F13R] `| PO-F13-05 |`.
+- **A-6 Default review deadline.** F13-BA-09 says a date without a time means the end of that day. B reads the default "one week after closing" the same way: the end of the seventh day after the closing date (closing 15 July 17:00 → deadline 23 July 00:00). To be confirmed by the BA (Q10).
+- **A-7 Appeal period after an automatic rejection.** The rejection is recorded at the deadline instant, and its date in Vietnam time starts the 7-day period, as for any rejection (008-01). For a deadline of 23 July 00:00 the date is 23 July and the appeal is open until 31 July 00:00. To be confirmed by the PO (Q9).
 
 ## Open items and blockers
 
@@ -548,12 +582,12 @@ No Sprint 1 ID, status or wording changes. New operations must keep System Admin
 | OPEN-05 | New operations in the permission catalog (C-05). Decided as one change (L-4); not delivered | Lead + A + PO | 009-01 |
 | OPEN-06 | Module placement. Resolved: module `application`, changelog before `accommodation/` (L-10) | — | — |
 | OPEN-07 | Appeal file storage and limits. Decided: PostgreSQL, immutable versions, PDF/JPEG/PNG, at most 5 MB each (07 X-2). The appeal-file table still needs the architect's G6 | Architect | 008-02 |
-| OPEN-08 | Shared queue (F13-BA-03) across intakes. Superseded by F13-BA-04 and F13-BA-05: only one intake runs at a time; see OPEN-13 | — | — |
+| OPEN-08 | Shared queue (F13-BA-03) across intakes. Superseded by F13-BA-04 and F13-BA-05: only one intake runs at a time; F13-BA-08 "B" confirms that two intakes never allocate at the same time | — | — |
 | OPEN-09 | Outcome records for 2.08 (C-06). Mechanism decided (L-8); B published the kinds, event types and scope rule in [contracts/notification-producer.md](contracts/notification-producer.md) r1 on 2026-12-09; waits for A's acceptance | A (2.08) + lead | 009-04 |
 | OPEN-10 | `trace.py` Sprint 2 IDs. Resolved: the checker accepts them on `main` (#45) | — | — |
 | OPEN-11 | Feature ID. Resolved: S2-F13 in `specs/013-s2-applications`; 2.05 is S2-F14 (L-1) | — | — |
 | OPEN-12 | ERD for the new tables. Resolved as a process: feature-local [data-model.md](data-model.md), reviewed by the architect at G6 (L-5) | Architect | — |
-| OPEN-13 | Intake model (F13-BA-04, F13-BA-05). Direction from the BA: one intake at a time; no submissions after closing; staff review until a review deadline (default one week after closing, set by staff, after closing); applications not reviewed by then are rejected automatically. The BA is refining the documents and asks that the intake is not coded yet. The ACs listed wait for those documents and may change; the review deadline and automatic rejection have no AC yet | BA | 001-01 to 001-04, 002-03, 002-04, 002-05, 005-06, 006-02, 006-06, 007-01, 007-02 |
+| OPEN-13 | Intake model. Rules answered by F13-BA-04 to F13-BA-15 and written as revision 4 ACs. Still open: the BA's go-ahead to code the intake (the F13-BA-04 hold), B's reading of the default review deadline (A-6), and the PO's acceptance of the revision 4 ACs and A-7 (Q9) | BA + PO | 001-01 to 001-07, 002-03, 002-04, 002-05, 005-06, 005-08, 006-02, 006-06, 007-01, 007-02 |
 
 Design findings are in [design-review.md](design-review.md).
 
@@ -568,8 +602,10 @@ An AI cannot approve these. Record approver, role and date for each.
 - [ ] **Q3** D + lead: OPEN-03, OPEN-04.
 - [ ] **Q4** Lead: OPEN-05, OPEN-06, OPEN-07, OPEN-09 to OPEN-12.
 - [x] **Q5** BA: OPEN-08. Superseded by F13-BA-04 and F13-BA-05, 2026-12-08; the new direction is OPEN-13.
-- [ ] **Q7** BA: refined intake documents (OPEN-13).
+- [ ] **Q7** BA: refined intake documents (OPEN-13). Answers F13-BA-07 to 15 recorded 2026-12-09; the go-ahead to code is in Q10.
 - [ ] **Q8** PO: accept AC-S2-F13-008-07 (F13-BA-06).
+- [ ] **Q9** PO: accept the revision 4 ACs 001-01, 001-02, 001-04 to 001-07, 002-05, 002-07, 005-06, 005-08, 006-02, and assumption A-7.
+- [ ] **Q10** BA: confirm A-6, and lift the F13-BA-04 hold on coding the intake.
 - [x] **Q6** Sprint 2 sources registered and locked (#43); the checker accepts Sprint 2 IDs (#45). [registry-delta.json](registry-delta.json) is applied with the code (tasks T003).
 
 ## Source-scope exclusions
@@ -599,7 +635,7 @@ An AI cannot approve these. Record approver, role and date for each.
 | G1 Source inventory | PASS: Sprint 2 sources registered and locked on `main` (#43) |
 | G2 Design gate | OPEN for slices S0 to S2; OPEN as design direction for S3 to S6 (`backend/docs/reviews/sprint2/14-approval-record-s2-f13.md` AR-1) |
 | G3 Registry validates | NOT TESTED for this feature: the delta is applied with the code; main registry passes unchanged |
-| G4 Spec accepted | PASS for the 22 `ready` ACs (PO-F13-01, 2026-12-08). The intake ACs wait for OPEN-13; AC-S2-F13-008-07 waits for Q8 |
+| G4 Spec accepted | PASS for the 21 `ready` ACs (PO-F13-01, 2026-12-08). The revision 4 ACs wait for Q9; AC-S2-F13-008-07 waits for Q8 |
 | G5 Plan, checklist, tasks, analyze | Slices S0 to S2: [tasks.md](tasks.md) and [analysis-report.md](analysis-report.md); not reviewed |
 | G6 Schema re-check | OPEN for the six tables of [data-model.md](data-model.md) (14 AR-2); appeal files pending |
 | G7 to G9 | NOT TESTED: no code |

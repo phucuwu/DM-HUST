@@ -14,15 +14,17 @@ Module `application` with its own changelog folder `db/changelog/application/`, 
 | `name` | varchar(200) not null | |
 | `opens_at`, `closes_at` | timestamptz | Required to publish; `opens_at < closes_at` (assumption A-1) |
 | `stay_start`, `stay_end` | date | Required to publish; `stay_start <= stay_end` |
-| `allocation_closes_at` | timestamptz | Required to publish (RES-Q05) |
+| `review_deadline` | timestamptz | Required to publish; `closes_at < review_deadline < allocation_closes_at`. A date without a time is stored as 00:00 of the next day; the default is 00:00 of the eighth day after the closing date (F13-BA-07, F13-BA-09, A-6). **Revision 4, needs the architect's G6 re-check** |
+| `allocation_closes_at` | timestamptz | Required to publish (RES-Q05); after `review_deadline` (F13-BA-07) |
 | `eligibility_text` | varchar(2000) | Published eligibility rules shown to students |
 | `document_rules` | jsonb | Qualifying documents per category: `{"DISABILITY": [..], "FINANCIAL_HARDSHIP": [..]}`; both keys required to publish |
 | `ranking_policy` | varchar(20) not null default `'S2-APP-V1'` | Names the fixed rule of APP-Q02 (one point per supported category, score desc, time asc, reference asc) |
 | `published_at`, `published_by` | timestamptz, uuid | Null while unpublished; set once |
+| `cancelled_at`, `cancelled_by` | timestamptz, uuid | Set once, only before `opens_at` (F13-BA-15). **Revision 4, needs the architect's G6 re-check** |
 | `created_by`, `created_at` | uuid, timestamptz | |
 | `version` | bigint not null | Optimistic edits of an unpublished intake |
 
-Checks: once `published_at` is set, no other column changes (enforced in the handler; a trigger is not proposed). A published intake is never deleted.
+Checks: once `published_at` is set, no other column changes except `cancelled_at` and `cancelled_by` before opening (enforced in the handler; a trigger is not proposed). A published intake is never deleted. A new intake is published only if its `opens_at` is after the `allocation_closes_at` of every published, not cancelled intake (F13-BA-08), checked under an advisory lock on the intake table.
 
 ### `accommodation_application`
 
@@ -47,6 +49,7 @@ Indexes and constraints:
 
 - Partial unique index `(intake_id, student_account_id)` where `status IN ('SUBMITTED','UNDER_REVIEW') OR (status = 'APPROVED' AND allocated_at IS NULL)`: backstop for one active application per intake (AC-S2-F13-002-05).
 - Overlap across intakes is checked in the handler under the shared per-student advisory key (contract r2 §5). `btree_gist` is available (L-11); a second-guard exclusion constraint on active applications' `daterange(stay_start, stay_end, '[]')`, as D uses for reservations (D's DR-02, AR-2), is added as a second guard (14 AR-4). Its changeset waits for the platform `btree_gist` changeset and that changeset's own G6.
+- **Revision 4 proposal (F13-BA-08 "B"):** two intakes no longer overlap in time, so applications of different intakes cannot both be active. The cross-intake overlap check and the exclusion constraint above are then not needed; the partial unique index stays. B proposes to drop both. The architect decides at the G6 re-check; until then 14 AR-4 stands.
 - Queue index `(status, allocated_at)` with `application_time, reference` for the ordered read.
 
 ### `application_revision`

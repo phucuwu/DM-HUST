@@ -63,7 +63,7 @@ public interface AllocationQueue {
 
 Rules:
 
-- **Members.** Approved, not allocated, not withdrawn applications of every intake whose `allocationClosesAt` is after `at` (F13-BA-03: one shared queue). Whether an intake still under initial review contributes candidates, and expiry per intake, wait for OPEN-08.
+- **Members.** Approved, not allocated, not withdrawn applications of every intake whose `allocationClosesAt` is after `at` and whose first ranking has run (F13-BA-13: every timely application has a result, or the review deadline has passed). Candidates leave at `allocationClosesAt` (F13-BA-14). Since a new intake opens only after the previous one's allocation closes (F13-BA-08), the list holds at most one intake's candidates; the method and its order do not change.
 - **Order.** `score` descending, then `applicationTime` ascending, then `reference` ascending. `position` follows that order. No other ordering exists and no caller can change it (APP-Q03).
 - **Blocked candidates stay listed.** A candidate who is no longer STUDYING, or whose account is Inactive, keeps their position with `blocked` set, so D can record why a higher-ranked candidate was skipped. `blocked` comes from `StudentEligibility.readAll`, a snapshot without locks. A claim for them is refused (§3). Their approval is not cancelled; after reactivation or a return to STUDYING they can be allocated before the cutoff (BA-5).
 - **No room logic.** The list says nothing about which rooms suit a candidate; D decides that and records skips.
@@ -193,7 +193,7 @@ Until B's module is merged, D uses only a test-scope double of B's interfaces an
 | --- | --- | --- |
 | CQ-1 | Package and module name | Resolved: `application` (L-10) |
 | CQ-2 | Per-student key | Resolved: platform advisory lock (B-3) through D's `TransactionKeyLock` (C-14, L-15) |
-| CQ-3 | Shared queue membership during initial review and per-intake expiry (OPEN-08) | Open, BA |
+| CQ-3 | Shared queue membership during initial review and per-intake expiry (OPEN-08) | Answered by the BA, 2026-12-09 (F13-BA-08, 13, 14); §2 Members updated. The signature is unchanged, so D's review of r2 is not reopened |
 | CQ-4 | Shape of `preferences` | Resolved: advisory free text (B-5) |
 | CQ-5 | States counted by the probe | Resolved: Allocated and CheckedIn (B-4) |
 | CQ-6 | Shape of A's `StudentEligibility` (C-01) | Resolved: B answered X-1 (07 X-1, copied in [../approval-record.md](../approval-record.md)); B's callers are §3 and §5 of this contract |

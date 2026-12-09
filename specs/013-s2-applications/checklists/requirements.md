@@ -31,6 +31,7 @@
 
 ## Notes
 
+- **Revision 4 (2026-12-09).** 55 ACs: 21 `ready`, 22 `blocked`, 12 `draft` (008-07 and the eleven ACs written from F13-BA-07 to 15).
 - **Revision 1.** 50 ACs under 9 user stories: 27 `draft`, 23 `blocked`. Every AC has one parent US and every US has at least one AC.
 - **Citations.** Every US and AC cites a repository path through the source-key table and a literal locator. A script confirmed that all 157 locators occur verbatim in their files.
 - **Technical wording.** Some ACs name a transaction or a concurrent PostgreSQL test. Constitution §V and §VII require these obligations and the assignment is backend only. Contract names appear only in the integration section, as proposals.

@@ -1,6 +1,6 @@
 # S2-F13 as a producer for 2.08 (N-01, N-05, N-08)
 
-**Revision:** r1, 2026-12-09 · **Owner:** B, S2-F13 (WBS 2.04) · **Consumer:** A, S2-F17 (WBS 2.08)
+**Revision:** r1, 2026-12-09, updated the same day for F13-BA-07 to 15 (`INTAKE_CANCELLED`, `INTAKE_RANKED`) · **Owner:** B, S2-F13 (WBS 2.04) · **Consumer:** A, S2-F17 (WBS 2.08)
 **Status:** PUBLISHED by B. It answers 2.08's X-5 list for the `APPLICATION` domain ([DEC17] X-5, due 2026-12-07) and 2.08's OPEN-11. A still has to accept it. Nothing here is implemented.
 
 The interfaces are A's, declared in `notification.contract` (`specs/017-s2-notifications-reports/contracts/producer-contracts.md` §2, branch `feat/s2-f17-wave1`, PR #60). This file only says what 2.04 puts in them.
@@ -32,19 +32,20 @@ Every row is written with `AuditRecorder` in the command's transaction, with `do
 | `APPLICATION_WITHDRAWN` | A student withdraws | `APPLICATION` | `STUDENT` | — | null | null | 004-04 |
 | `APPLICATION_RETURNED_TO_REVIEW` | A profile-file change sends an Approved application back to review | `APPLICATION` | `SYSTEM` | — | null | null | 005-04 (waits for OPEN-02) |
 | `APPLICATION_APPROVED` | Staff approves | `APPLICATION` | `ACCOMMODATION_STAFF` | `APPLICATION_APPROVED` | null | null | 005-01 |
-| `APPLICATION_REJECTED` | Staff rejects, or the review deadline passes with no review | `APPLICATION` | `ACCOMMODATION_STAFF`, or `SYSTEM` for the automatic rejection | `APPLICATION_REJECTED` | null; for the automatic rejection, the review deadline | null | 005-01; automatic rejection waits for OPEN-13 |
+| `APPLICATION_REJECTED` | Staff rejects, or the review deadline passes with no review (reason "Quá hạn xét duyệt") | `APPLICATION` | `ACCOMMODATION_STAFF`, or `SYSTEM` for the automatic rejection | `APPLICATION_REJECTED` | null; for the automatic rejection, the review deadline | null | 005-01, 005-08 |
 | `APPEAL_FILED` | A student files an appeal | `APPEAL` | `STUDENT` | — | null | null | 008-01 |
 | `APPEAL_UPHELD` | Staff upholds an appeal | `APPEAL` | `ACCOMMODATION_STAFF` | `APPEAL_DECIDED` | null | the `APPLICATION_REJECTED` entry it overturns | 008-04, 008-05, 008-06 |
 | `APPEAL_DISMISSED` | Staff dismisses an appeal | `APPEAL` | `ACCOMMODATION_STAFF` | `APPEAL_DECIDED` | null | null | 008-04 |
 | `APPLICATION_CLAIMED` | 2.05 claims the application inside its allocating transaction | `APPLICATION` | the 2.05 actor's role | — (2.05's `ROOM_ALLOCATED` documents the allocation) | null | null | 007-01 (waits for OPEN-04) |
-| `INTAKE_CREATED`, `INTAKE_UPDATED`, `INTAKE_PUBLISHED` | Staff creates, changes or publishes an application window | `INTAKE` | `ACCOMMODATION_STAFF` | — | null | null | 001-01, 001-02 (names provisional, OPEN-13) |
+| `INTAKE_CREATED`, `INTAKE_UPDATED`, `INTAKE_PUBLISHED` | Staff creates, changes or publishes an application window | `INTAKE` | `ACCOMMODATION_STAFF` | — | null | null | 001-01, 001-02, 001-05, 001-06 |
+| `INTAKE_CANCELLED` | Staff cancels a published window before it opens | `INTAKE` | `ACCOMMODATION_STAFF` | — | null | null | 001-07 |
+| `INTAKE_RANKED` | The first ranking of a window runs | `INTAKE` | `SYSTEM` or `ACCOMMODATION_STAFF` (the last review that completes it) | — | null | null | 006-02 |
 
 **Gap rule for 2.08 (P-08):** for each 2.04 outcome in the feed, the history of the same record must hold one entry of the matching type: `APPLICATION_APPROVED` → `APPLICATION_APPROVED`; `APPLICATION_REJECTED` → `APPLICATION_REJECTED`; `APPEAL_DECIDED` → `APPEAL_UPHELD` or `APPEAL_DISMISSED`. Other event types have no outcome and never make a gap.
 
 **Notes:**
 
-- The intake rows follow the BA's refined application-window documents (OPEN-13); names and count may change there.
-- A first-ranking snapshot (006-02) may add one event type once OPEN-13 settles when ranking starts.
+- The intake rows follow the BA's answers F13-BA-07 to 15 (2026-12-09). They are final once the PO accepts the revision 4 ACs (spec Q9).
 - Event types are new rows in the audit table, not a schema change. `domain`, `actor_role`, `effective_at` and `corrects_event_id` come from 2.08's audit columns (G6 P1) through `AuditEntry`.
 
 ## 3 Outcome feed (N-01)
