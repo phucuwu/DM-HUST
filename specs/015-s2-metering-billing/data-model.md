@@ -9,6 +9,14 @@ Physical choices below are selected by C under current user delegation in [engin
 
 ## ERD delta and cardinality
 
+The implemented Finance012 refinement adds nullable `finance_import.accepted_by UUID`
+referencing user_account(id). New acceptance requires this actual actor separately from
+the source creator. Null remains possible on accepted rows created before this column
+existed and represents an unknown historical acceptor. It is never populated from the
+creator by assumption. The protected transition retains the source/digest/parent/report
+and advances revision once. Exception and accepted imports are retained unchanged.
+This C-owned schema refinement follows BIL §2.1 step6 and Q17; original BA text is retained.
+
 ```mermaid
 erDiagram
     STUDENT ||--o{ FINANCE_MONTH_RESULT : owns

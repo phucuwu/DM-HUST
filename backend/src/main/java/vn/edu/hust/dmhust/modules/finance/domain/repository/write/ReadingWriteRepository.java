@@ -10,7 +10,16 @@ import vn.edu.hust.dmhust.modules.finance.domain.MeterReadingPolicy;
  */
 public interface ReadingWriteRepository {
   record AcceptedReading(
-      MeterReadingPolicy.Reading reading, UUID evidenceId, UUID actorId, Instant acceptedAt) {
+      MeterReadingPolicy.Reading reading,
+      UUID evidenceId,
+      UUID actorId,
+      Instant acceptedAt,
+      UUID importId) {
+    public AcceptedReading(
+        MeterReadingPolicy.Reading reading, UUID evidenceId, UUID actorId, Instant acceptedAt) {
+      this(reading, evidenceId, actorId, acceptedAt, null);
+    }
+
     public AcceptedReading {
       Objects.requireNonNull(reading);
       Objects.requireNonNull(evidenceId);

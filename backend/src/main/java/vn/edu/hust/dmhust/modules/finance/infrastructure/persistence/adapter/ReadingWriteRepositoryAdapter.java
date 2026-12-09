@@ -62,11 +62,12 @@ public class ReadingWriteRepositoryAdapter implements ReadingWriteRepository {
         .addValue("revisionId", UUID.randomUUID())
         .addValue("evidence", accepted.evidenceId())
         .addValue("actor", accepted.actorId())
+        .addValue("import", accepted.importId())
         .addValue("accepted", Timestamp.from(accepted.acceptedAt()));
     jdbc.update(
         """
-        INSERT INTO finance_reading(id,meter_id,observed_at,current_revision,accepted_at,unit,register_value,source_revision)
-        VALUES (:id,:meter,:observed,:revisionId,:accepted,:unit,:value,1)
+        INSERT INTO finance_reading(id,meter_id,observed_at,current_revision,accepted_at,unit,register_value,source_revision,import_id)
+        VALUES (:id,:meter,:observed,:revisionId,:accepted,:unit,:value,1,:import)
         """,
         p);
     jdbc.update(

@@ -62,3 +62,13 @@ ChargeHistorySchemaIT checks applicable source fields, leap-month boundaries, ap
 Finance011 is an append-only CHECK after the already-pushed Finance010. The internal signed ledger convention increases debt for ORIGINAL/REVERSAL, decreases debt for RECEIPT, and allows either nonzero adjustment sign. Internal result events remain zero. PublicationWriteRepository.Posting rejects inconsistent signs and NUMERIC28 overflow before persistence. These are technical representation constraints under the user's delegated design choices. The source receipt remains owned by F16.
 
 PostedBalancePolicy.Event uses positive receipt/reversal magnitudes. A ledger reader must map their signed stored amounts to magnitudes before calling that policy. ADJUSTMENT retains its signed amount. Existing consumer DTOs and money formats keep their agreed meaning. No receipt authorization or source verification is inferred from a syntactically valid Posting record.
+
+## Import actor, immutable reports and atomic canonical linkage
+
+Finance012 adds accepted_by with a user_account FK and a protected import transition. Actor in Finance003 remains the creator. A separate acceptor is needed when a different Finance member performs acceptance; the same member may do both. No role requirement is inferred from this FK. Fresh session/operation authorization remains the actual A integration dependency.
+
+Only VALIDATED→ACCEPTED is a permitted update, with revision increment, acceptance time and nonnull acceptor. Source identity/digest, creator/time, parent and complete row report are retained. EXCEPTION and ACCEPTED imports reject updates/deletes; new imports cannot be inserted as already accepted. Existing accepted rows retain null accepted_by through upgrade, avoiding an invented historical actor. The upgrade test inspects that state explicitly.
+
+Import insertion checks the retained evidence digest and a changed digest on resubmission. The read/write repositories preserve all report rows and support CAS acceptance in the caller's command transaction. Canonical ReadingWriteRepository accepts an optional importId only for a new reading. Its original four-argument constructor remains supported for manual/legacy callers. Existing duplicate readings retain their original import/source attribution.
+
+These repositories assume complete source semantic revalidation and authorized actor context from the caller. They do not by themselves prove meter assignment coverage, chronology/rollover evidence, request-id idempotency, fresh authorization or a protected HTTP workflow. Those are remaining C command work and real A integration respectively. The PostgreSQL tests verify the owned persistence/rollback/upgrade invariants with synthetic uploaded CSV evidence.

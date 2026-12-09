@@ -25,7 +25,8 @@ final class FinanceSchemaFixtureSupport {
           "008-finance-invoice-line.xml",
           "009-finance-adjustment.xml",
           "010-finance-ledger-outcome.xml",
-          "011-finance-ledger-sign.xml");
+          "011-finance-ledger-sign.xml",
+          "012-finance-import-history.xml");
 
   private FinanceSchemaFixtureSupport() {}
 

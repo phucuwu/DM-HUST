@@ -1,5 +1,17 @@
 # F15 implementation evidence
 
+## Full-source diagnostics and import persistence
+
+ReadingImportValidation now retains one metadata report for every parsed data row, including valid rows preceding an invalid last row. The parser preserves separate diagnostic rows/count while its accepted rows stay empty for invalid source. Duplicate/conflict validation still runs over diagnostic valid rows; ready=false always returns zero unique accepted readings. The source report test first failed because reports were unimplemented, then all13 targeted parser/validation/import-domain methods passed.
+
+ReadingImport is an immutable source/report snapshot with a guarded acceptance transition. C-owned ImportReadRepository/ImportWriteRepository persist complete reports and compare the source digest to retained evidence. Resubmissions need a changed digest and retain parent identity. Finance012 records the actual acceptor and protects invalid/accepted reports. ReadingWriteRepository can link new canonical readings to their original import while preserving the legacy constructor and original attribution on duplicates.
+
+ImportRepositoryIT compiles with three PostgreSQL cases for immutable rejected source/resubmission, canonical reading/history/acceptance rollback together, and upgrade of accepted legacy imports with unknown acceptor preserved. Runtime evidence for these new methods is pending. A complete semantic import coordinator and real HTTP/actor authorization remain open; this persistence slice does not mark those workflows complete.
+
+The previous feed revision00af864 has actual backend evidence in feed-ci-evidence.json:740 tests with zero failures/errors/skips. Its backend-tests job completed through OpenAPI and dependency scan. The separate base-image CVE still fails the image job.
+
+The import source snapshot passed353 unit/architecture cases with zero failures/errors/skips. Initial SpotBugs reported two EI_EXPOSE_REP2 findings for retained ObjectMapper references. The adapters now retain derived ObjectReader/ObjectWriter instances, and the repeated test/SpotBugs run passed without an exclusion or configuration change. Strict trace validation passes. The new ImportRepositoryIT methods still require CI PostgreSQL execution.
+
 ## Committed outcome feed producer
 
 Actual JUnit artifact16298647865 from runner48330766537 at head a79185d contains736 tests with zero failures, errors or skips. InvoiceSchemaIT, all six then-current ChargeHistorySchemaIT methods, the sorted guard test and all three publication unit methods passed. The inspected method list is retained in publication-ci-evidence.json with both branch and tested merge SHAs. This completes the C-owned T153/T159–T164 slices at that revision. The new feed assertions and T165 still need their own runner evidence. The overall CI retains the separate base-image CVE failure.

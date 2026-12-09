@@ -42,10 +42,16 @@ public final class MeterReadingCsvParser {
 
   public record Problem(int rowIndex, String field, String code) {}
 
-  public record Result(boolean ready, List<Row> rows, List<Problem> problems) {
+  public record Result(
+      boolean ready,
+      List<Row> rows,
+      List<Problem> problems,
+      List<Row> diagnosticRows,
+      int totalRows) {
     public Result {
       rows = List.copyOf(rows);
       problems = List.copyOf(problems);
+      diagnosticRows = List.copyOf(diagnosticRows);
     }
   }
 
@@ -97,12 +103,12 @@ public final class MeterReadingCsvParser {
       if (problems.size() == before) rows.add(new Row(at, meter, observed, amount, unit, evidence));
     }
     return problems.isEmpty()
-        ? new Result(true, rows, List.of())
-        : new Result(false, List.of(), problems);
+        ? new Result(true, rows, List.of(), rows, records.size() - 1)
+        : new Result(false, List.of(), problems, rows, records.size() - 1);
   }
 
   private static Result invalid(String code) {
-    return new Result(false, List.of(), List.of(new Problem(-1, "_file", code)));
+    return new Result(false, List.of(), List.of(new Problem(-1, "_file", code)), List.of(), 0);
   }
 
   private static UUID uuid(String value, int row, String field, List<Problem> problems) {

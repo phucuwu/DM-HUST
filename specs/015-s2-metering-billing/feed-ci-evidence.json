@@ -1,0 +1,65 @@
+{
+  "head_sha": "00af864f2bd2538ee29ba498ff6f68d6df5aae2e",
+  "tested_merge_sha": "0fc934458bd76aa1647df7e441f6b15a0238888a",
+  "run_id": 48334721404,
+  "artifact_id": 16299594369,
+  "totals": {
+    "tests": 740,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "suites": [
+    {
+      "class": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ChargeHistorySchemaIT",
+      "methods": [
+        {
+          "method": "outcomeFeedsSeparateStreamsAndRefuseMissingCommittedEntries",
+          "passed": true
+        },
+        {
+          "method": "publicationRollsBackLedgerCountersAndOutcomesTogether",
+          "passed": true
+        },
+        {
+          "method": "immutableChargeLinesRequireActualMonthLengthAndKindSpecificSources",
+          "passed": true
+        },
+        {
+          "method": "ledgerRetainsPostingCutAndImmutableSourceDeduplication",
+          "passed": true
+        },
+        {
+          "method": "outcomeStreamsHaveSeparatePositionsAndNullRecipientIsDeduplicated",
+          "passed": true
+        },
+        {
+          "method": "concurrentPublishersWaitForCommitAndAllocateGaplessStreamPositions",
+          "passed": true
+        },
+        {
+          "method": "correctionOriginMayAffectTwoInvoicesButOnlyOnceOnEach",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "class": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.OutcomeFeedReadRepositoryAdapterTest",
+      "methods": [
+        {
+          "method": "noticeAdapterRetainsOwnerAndCorrectionIdentityWithLastReturnedCursor",
+          "passed": true
+        },
+        {
+          "method": "rejectsInvalidCursorAndLimitsBeforeAccessingDatabase",
+          "passed": true
+        },
+        {
+          "method": "readinessAdapterReturnsOnlyStudentRevisionAndEventMetadata",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "limitation": "Backend build, PostgreSQL tests, SpotBugs, OpenAPI and dependency scan succeeded. Overall CI still fails at the reported base-image CVE gate. This evidence excludes new import changes."
+}
