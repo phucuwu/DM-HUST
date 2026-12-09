@@ -27,8 +27,9 @@ S2 tests are partial evidence only. Those ACs change status when their handler t
 
 - [ ] T001 Confirm that each entry criterion below is recorded as a human decision, in [approval-record.md](approval-record.md) or a numbered record under `backend/docs/reviews/sprint2/`. If any is missing, stop and report it.
   - ~~The PO accepts the ACs in scope (Q1, PO-F13-01 to PO-F13-05)~~ **Done 2026-12-08:** [approval-record.md](approval-record.md) PO-F13-01 to 05; each AC carries its `approval_ref` in the spec.
-  - **Hold from the BA (F13-BA-04, 2026-12-08):** the intake is not coded until the BA's refined documents arrive (spec OPEN-13). Until then: no `001-intake.xml`, no intake entity (T006 001, T007), and no Phase 4 (T014 to T023). S0 waits with them, because every other table refers to `intake`. The pure domain rules of S2 (T009, T010, T012, T013 without `StayRange.within`) can start.
+  - ~~**Hold from the BA (F13-BA-04, 2026-12-08):**~~ **Lifted by the BA 2026-12-09 (F13-BA-16).** Was: the intake is not coded until the BA's refined documents arrive (spec OPEN-13). Until then: no `001-intake.xml`, no intake entity (T006 001, T007), and no Phase 4 (T014 to T023). S0 waits with them, because every other table refers to `intake`. The pure domain rules of S2 (T009, T010, T012, T013 without `StayRange.within`) can start.
   - **2026-12-09:** the BA answered F13-BA-07 to 15; the intake ACs are rewritten as revision 4 (`draft`). The hold stays until the BA lifts it and the PO accepts revision 4 (spec Q9, Q10). Phase 4 tasks then change: review deadline (001-05), one intake at a time (001-06), cancellation (001-07), and new tasks for the automatic rejection job (005-08) and the first-ranking trigger (006-02). The two new `intake` columns need the architect's G6 re-check first.
+  - **2026-12-09, later:** go-ahead from B ("Bắt đầu được rồi", [approval-record.md](approval-record.md) last section; BA to confirm in Q10). S0 starts on `feat/s2-applications-s0`, stacked on `chore/s2-lead-deliveries` for the L-10 master include, with the G6-approved tables only.
   - ~~The architect records G2 and G6~~ **Done 2026-12-07:** G2 and G6 OPEN (`backend/docs/reviews/sprint2/14-approval-record-s2-f13.md`; `04-design-gate.md`).
   - `chore/s2-lead-deliveries` is on `main`: L-4 operation catalog, L-10 changelog order, L-11 `btree_gist`, L-12 `ContentionRetry`.
   - D's `TransactionKeyLock` (C-14) is on `main`, or S0 to S2 do not use it. S0 to S2 do not take the per-student key; S3 does.
@@ -44,14 +45,14 @@ S2 tests are partial evidence only. Those ACs change status when their handler t
 **⚠️ No changeset is written before the architect's G6 verdict (T001).**
 
 - [x] T004 [P] Create the module skeleton with `package-info.java` in `main/…/modules/application/{contract,api,application,domain,infrastructure}`, following `modules/housing`. Then check that `ArchitectureRulesTest`, `ModuleLayersTest` and `ResourceNamingRulesTest` see the module. If a rule lists modules by name, the change goes to the lead. **Done 2026-12-08** (`feat/s2-applications`).
-- [ ] T005 Write `test/…/modules/application/infrastructure/persistence/ApplicationSchemaIT.java`, extending `support/PostgresIT`. It must fail first and then prove:
+- [x] T005 Write `test/…/modules/application/infrastructure/persistence/ApplicationSchemaIT.java`, extending `support/PostgresIT`. It must fail first and then prove: **Done 2026-12-09** on `feat/s2-applications-s0`, (a) to (e) plus the status, stay, allocation, points and trigger checks; (f) waits for the G6 re-check of revision 4.
   - (a) Liquibase runs from empty and from the Sprint 1 schema;
   - (b) `ddl-auto: validate` passes;
   - (c) the partial unique index refuses a second active application in one intake, and allows one after withdrawal (backstop for AC-S2-F13-002-05, used in S3);
   - (d) `application_reference_seq` issues ascending numbers;
   - (e) `application_appeal.rejection_review_id` is unique;
   - (f) the exclusion constraint (14 AR-4) refuses two active applications of one student with overlapping inclusive date ranges.
-- [ ] T006 Write the changesets in `changelog/application/`, one change per changeset and append-only. Use the table and column names of [data-model.md](data-model.md) as approved at G6:
+- [x] T006 Write the changesets in `changelog/application/`, one change per changeset and append-only. **Done 2026-12-09** for the G6-approved columns; the revision 4 columns and the EXCLUDE constraint wait for the G6 re-check. Use the table and column names of [data-model.md](data-model.md) as approved at G6:
   - `001-intake.xml`;
   - `002-application.xml`: sequence, table and indexes;
   - `003-application-revision.xml`;
@@ -60,7 +61,7 @@ S2 tests are partial evidence only. Those ACs change status when their handler t
   - `006-queue-calculation.xml`.
 
   The master file already includes `application/` before `accommodation/` (L-10); do not edit it. Keep the student foreign key (14 AR-3). The EXCLUDE constraint goes in its own changeset, written once the platform `btree_gist` changeset is on `main` with its G6.
-- [ ] T007 [P] Create the JPA entities and Spring Data repositories in `main/…/modules/application/infrastructure/persistence/{entity,jpa}` for `intake` (T006 001), in the style of `modules/housing`. The other tables get entities in the slice that writes them.
+- [ ] T007 [P] Create the JPA entities and Spring Data repositories **Partly done 2026-12-09:** `IntakeEntity` (validated by `ddl-auto`); the repository comes with the S1 handlers. in `main/…/modules/application/infrastructure/persistence/{entity,jpa}` for `intake` (T006 001), in the style of `modules/housing`. The other tables get entities in the slice that writes them.
 - [ ] T008 [P] Create the domain enums in `main/…/modules/application/domain/`: `ApplicationStatus` (SUBMITTED, UNDER_REVIEW, APPROVED, REJECTED, WITHDRAWN), `ReviewResult`, `AppealStatus`, `QueueTrigger`, `PriorityCategory` (DISABILITY, FINANCIAL_HARDSHIP), and `ApplicationError` with the codes of [contracts/http-api.md](contracts/http-api.md) "Error codes". **Partly done 2026-12-08:** `ApplicationStatus` and `ReviewResult`; the others come with their first use.
 
 **Checkpoint:** `ApplicationSchemaIT` passes; `./mvnw test -Dtest=ArchitectureRulesTest,ModuleLayersTest,ResourceNamingRulesTest` stays green.
@@ -83,7 +84,7 @@ S2 tests are partial evidence only. Those ACs change status when their handler t
   - a rejection at 23:59 is still counted from that date;
   - month end (rejected 28 February) and year end (rejected 27 December);
   - the result is the same `Instant` whatever the JVM default zone.
-- [x] T011 [P] Write `test/…/modules/application/domain/StayRangeTest.java`, tagged `AC-S2-F13-002-04`. **Held:** 002-04 waits for OPEN-13; the `overlaps` cases may be written now without the tag. Cases: **Partly done 2026-12-08:** `overlaps` and the start/end check; `within` waits for OPEN-13.
+- [x] T011 [P] Write `test/…/modules/application/domain/StayRangeTest.java`, tagged `AC-S2-F13-002-04`. **Held:** 002-04 waits for OPEN-13; the `overlaps` cases may be written now without the tag. Cases: **Done 2026-12-09:** `overlaps`, the start/end check and `within`; the tag is added when 002-04 is `ready`.
   - inside, equal to and shorter than the intake range are accepted (F13-BA-02 "A");
   - one day before or after is refused;
   - start after end is refused;

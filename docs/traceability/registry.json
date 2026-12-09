@@ -24565,6 +24565,36 @@
         "AC-S2-F13-008-01"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-006-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/infrastructure/persistence/ApplicationSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.infrastructure.persistence.ApplicationSchemaIT",
+      "method": "aCalculationKeepsItsEntriesInOrder",
+      "ac_ids": [
+        "AC-S2-F13-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-008-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/infrastructure/persistence/ApplicationSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.infrastructure.persistence.ApplicationSchemaIT",
+      "method": "aRejectionTakesOneAppeal",
+      "ac_ids": [
+        "AC-S2-F13-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-008-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/infrastructure/persistence/ApplicationSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.infrastructure.persistence.ApplicationSchemaIT",
+      "method": "aRejectionCarriesItsReasonAndAppealDeadline",
+      "ac_ids": [
+        "AC-S2-F13-008-01"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
@@ -24736,6 +24766,36 @@
       "ac_ids": [
         "AC-S1-F03-003-01",
         "AC-S1-F03-003-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F13-001",
+      "path": "backend/src/main/resources/db/changelog/application/004-application-review.xml",
+      "changeset": "application-004-application-review",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F13-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F13-002",
+      "path": "backend/src/main/resources/db/changelog/application/005-application-appeal.xml",
+      "changeset": "application-005-application-appeal",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F13-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F13-003",
+      "path": "backend/src/main/resources/db/changelog/application/006-queue-calculation.xml",
+      "changeset": "application-006-queue-calculation",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F13-006-05"
       ],
       "br_ids": []
     }

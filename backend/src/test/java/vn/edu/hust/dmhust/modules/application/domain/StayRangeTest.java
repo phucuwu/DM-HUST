@@ -43,4 +43,16 @@ class StayRangeTest {
     assertThat(spring.overlaps(range("2026-09-01", "2026-12-31"))).isFalse();
     assertThat(range("2027-07-01", "2027-08-31").overlaps(spring)).isFalse();
   }
+
+  @Test
+  void aStayInsideEqualToOrShorterThanTheIntakeIsWithin() {
+    StayRange intake = new StayRange(LocalDate.of(2026, 9, 1), LocalDate.of(2027, 1, 31));
+    assertThat(intake.within(intake)).isTrue();
+    assertThat(new StayRange(LocalDate.of(2026, 10, 1), LocalDate.of(2026, 12, 31)).within(intake))
+        .isTrue();
+    assertThat(new StayRange(LocalDate.of(2026, 8, 31), LocalDate.of(2026, 12, 31)).within(intake))
+        .isFalse();
+    assertThat(new StayRange(LocalDate.of(2026, 9, 1), LocalDate.of(2027, 2, 1)).within(intake))
+        .isFalse();
+  }
 }
