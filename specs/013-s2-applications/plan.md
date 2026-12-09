@@ -5,7 +5,7 @@
 
 ## Summary
 
-A new backend module `application` holds intakes, applications, reviews, appeals and the shared ranked queue. Staff and students use HTTP endpoints ([contracts/http-api.md](contracts/http-api.md)). 2.05 uses a Java contract ([contracts/allocation-queue.md](contracts/allocation-queue.md)) to read the queue and claim a candidate inside its own transaction. Student eligibility and profile files come from A's contracts.
+A new backend module `application` holds intakes, applications, reviews, appeals and the shared ranked queue. Staff and students use HTTP endpoints ([contracts/http-api.md](contracts/http-api.md)). 2.05 uses a Java contract ([contracts/allocation-queue.md](contracts/allocation-queue.md)) to read the queue and claim a candidate inside its own transaction. 2.08 reads outcomes and audit entries as set out in [contracts/notification-producer.md](contracts/notification-producer.md). Student eligibility and profile files come from A's contracts.
 
 ## Technical Context
 

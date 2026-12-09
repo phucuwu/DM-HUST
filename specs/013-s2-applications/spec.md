@@ -513,7 +513,7 @@ Given a committed review or appeal decision, when 2.08 reads outcomes, then each
 | C-03 | Student assignment overlap over inclusive dates | B declares, D implements (L-7) | none | `AssignmentOverlapProbe`, [contracts/allocation-queue.md](contracts/allocation-queue.md) r2 §6 | D implements; B owns the interface |
 | C-04 | Ranked candidates and claim inside the allocating transaction | B → D | none | `AllocationQueue` and `AllocationClaim`, [contracts/allocation-queue.md](contracts/allocation-queue.md) r2 (F13-D-02; D's C-01 and C-02) | D + lead |
 | C-05 | Operation grants | A/lead → B | `ACCOMMODATION_APPLICATION_REVIEW` only | intake and appeal operations in one catalog change for B, C and D (L-4) | lead + A + PO |
-| C-06 | Review and appeal outcomes | B → 2.08 | none | pull cursor feed with event ids, written in the command's transaction (L-8); shapes open | A (2.08 owner) + lead |
+| C-06 | Review and appeal outcomes, audit event types and audit scope (2.08 N-01, N-05, N-08) | B → 2.08 | `ApplicationOutcomeFeed`, `AccommodationAuditScope` declared by A (PR #60) | [contracts/notification-producer.md](contracts/notification-producer.md) r1: outcome kinds, event-type list, scope rule "all" (F13-BA-01) | A (2.08 owner) + lead |
 
 ## Sprint 1 impact
 
@@ -549,7 +549,7 @@ No Sprint 1 ID, status or wording changes. New operations must keep System Admin
 | OPEN-06 | Module placement. Resolved: module `application`, changelog before `accommodation/` (L-10) | — | — |
 | OPEN-07 | Appeal file storage and limits. Decided: PostgreSQL, immutable versions, PDF/JPEG/PNG, at most 5 MB each (07 X-2). The appeal-file table still needs the architect's G6 | Architect | 008-02 |
 | OPEN-08 | Shared queue (F13-BA-03) across intakes. Superseded by F13-BA-04 and F13-BA-05: only one intake runs at a time; see OPEN-13 | — | — |
-| OPEN-09 | Outcome records for 2.08 (C-06). Mechanism decided (L-8); event shapes open | A (2.08) + lead | 009-04 |
+| OPEN-09 | Outcome records for 2.08 (C-06). Mechanism decided (L-8); B published the kinds, event types and scope rule in [contracts/notification-producer.md](contracts/notification-producer.md) r1 on 2026-12-09; waits for A's acceptance | A (2.08) + lead | 009-04 |
 | OPEN-10 | `trace.py` Sprint 2 IDs. Resolved: the checker accepts them on `main` (#45) | — | — |
 | OPEN-11 | Feature ID. Resolved: S2-F13 in `specs/013-s2-applications`; 2.05 is S2-F14 (L-1) | — | — |
 | OPEN-12 | ERD for the new tables. Resolved as a process: feature-local [data-model.md](data-model.md), reviewed by the architect at G6 (L-5) | Architect | — |
