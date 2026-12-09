@@ -18519,6 +18519,16 @@
   ],
   "code_links": [
     {
+      "id": "CODE-S2-F15-036",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/PublicationWriteRepositoryAdapter.java",
+      "symbol": "PublicationWriteRepositoryAdapter#publish",
+      "ac_ids": [
+        "AC-S2-F15-006-06",
+        "AC-S2-F15-009-03"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "CODE-S2-F15-035",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/ReadingWriteRepositoryAdapter.java",
       "symbol": "ReadingWriteRepositoryAdapter#insertAll",
@@ -21589,6 +21599,58 @@
     }
   ],
   "test_links": [
+    {
+      "id": "TC-S2-F15-008-864",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/PublicationWriteRepositoryAdapterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.PublicationWriteRepositoryAdapterTest",
+      "method": "receiptLowersDebtAndReversalRestoresItWithBoundedSignedMoney",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-865",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/PublicationWriteRepositoryAdapterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.PublicationWriteRepositoryAdapterTest",
+      "method": "missingTransactionNeverClaimsPublicationFence",
+      "ac_ids": [
+        "AC-S2-F15-006-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-866",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/PublicationWriteRepositoryAdapterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.PublicationWriteRepositoryAdapterTest",
+      "method": "readOnlyTransactionNeverClaimsPublicationFence",
+      "ac_ids": [
+        "AC-S2-F15-006-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-862",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ChargeHistorySchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ChargeHistorySchemaIT",
+      "method": "publicationRollsBackLedgerCountersAndOutcomesTogether",
+      "ac_ids": [
+        "AC-S2-F15-006-06",
+        "AC-S2-F15-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-863",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ChargeHistorySchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ChargeHistorySchemaIT",
+      "method": "concurrentPublishersWaitForCommitAndAllocateGaplessStreamPositions",
+      "ac_ids": [
+        "AC-S2-F15-006-06",
+        "AC-S2-F15-009-03"
+      ],
+      "br_ids": []
+    },
     {
       "id": "TC-S2-F15-009-854",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/FinanceBillingGuardIT.java",
@@ -27357,6 +27419,7 @@
       "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ChargeHistorySchemaIT",
       "method": "ledgerRetainsPostingCutAndImmutableSourceDeduplication",
       "ac_ids": [
+        "AC-S2-F15-008-01",
         "AC-S2-F15-008-03"
       ],
       "br_ids": []
@@ -27373,6 +27436,16 @@
     }
   ],
   "db_links": [
+    {
+      "id": "DB-S2-F15-178",
+      "path": "backend/src/main/resources/db/changelog/finance/011-finance-ledger-sign.xml",
+      "changeset": "finance-ck-ledger-effect-sign",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": []
+    },
     {
       "id": "DB-S1-F01-001",
       "path": "backend/src/main/resources/db/changelog/platform/001-audit-event.xml",

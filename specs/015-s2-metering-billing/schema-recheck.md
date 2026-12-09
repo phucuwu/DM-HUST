@@ -56,3 +56,9 @@ Ledger deduplication uses both (kind,source_id) and (ledger_revision,event_ordin
 Outcome uniqueness covers null recipients with a partial index. NOTICE and READINESS positions are unique within their own streams. INTERNAL positions must be absent. Gapless stream allocation and rollback require the publication-fence writer and are not established by these constraints alone. Financial references retain a cut/scope hash and reject future as_of values or mutation. Internal consumer reads still use the pure reference value.
 
 ChargeHistorySchemaIT checks applicable source fields, leap-month boundaries, append-only histories, correction cardinality, source/ordinal uniqueness, posting-time boundaries and independent stream positions on actual PostgreSQL. Local compilation and structural trace validation pass; runtime evidence is pending the runner. These prefix tests reuse existing housing fixtures and create synthetic test-only source identities.
+
+## Publication effect representation
+
+Finance011 is an append-only CHECK after the already-pushed Finance010. The internal signed ledger convention increases debt for ORIGINAL/REVERSAL, decreases debt for RECEIPT, and allows either nonzero adjustment sign. Internal result events remain zero. PublicationWriteRepository.Posting rejects inconsistent signs and NUMERIC28 overflow before persistence. These are technical representation constraints under the user's delegated design choices. The source receipt remains owned by F16.
+
+PostedBalancePolicy.Event uses positive receipt/reversal magnitudes. A ledger reader must map their signed stored amounts to magnitudes before calling that policy. ADJUSTMENT retains its signed amount. Existing consumer DTOs and money formats keep their agreed meaning. No receipt authorization or source verification is inferred from a syntactically valid Posting record.

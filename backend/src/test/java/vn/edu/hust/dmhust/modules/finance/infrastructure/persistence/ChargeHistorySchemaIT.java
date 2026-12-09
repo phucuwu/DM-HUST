@@ -7,12 +7,164 @@ import java.util.*;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.datasource.*;
 import org.springframework.transaction.support.TransactionTemplate;
+import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PublicationWriteRepository.*;
+import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.PublicationWriteRepositoryAdapter;
 import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
 import vn.edu.hust.dmhust.support.SharedPostgres;
 
 class ChargeHistorySchemaIT {
+  @Test
+  @Tag("AC-S2-F15-006-06")
+  @Tag("AC-S2-F15-009-03")
+  void concurrentPublishersWaitForCommitAndAllocateGaplessStreamPositions() throws Exception {
+    var f = fixture();
+    var write = publisher(f);
+    var when = java.time.Instant.parse("2026-12-01T00:00:00Z");
+    var held = new java.util.concurrent.CountDownLatch(1);
+    var release = new java.util.concurrent.CountDownLatch(1);
+    try (var pool = java.util.concurrent.Executors.newFixedThreadPool(2)) {
+      try {
+        var first =
+            pool.submit(() ->
+                f.tx.execute(s -> {
+                  f.jdbc.queryForList(
+                      "SELECT id FROM user_account WHERE id=? FOR KEY SHARE", f.actor);
+                  var publication =
+                      write.publish(List.of(), List.of(signal(f, Stream.READINESS)), when);
+                  held.countDown();
+                  try {
+                    if (!release.await(15, java.util.concurrent.TimeUnit.SECONDS))
+                      throw new IllegalStateException("Release timed out");
+                  } catch (InterruptedException error) {
+                    Thread.currentThread().interrupt();
+                    throw new IllegalStateException(error);
+                  }
+                  return publication;
+                }));
+        assertThat(held.await(10, java.util.concurrent.TimeUnit.SECONDS)).isTrue();
+        var second =
+            pool.submit(() ->
+                f.tx.execute(s -> {
+                  f.jdbc.queryForList(
+                      "SELECT id FROM user_account WHERE id=? FOR KEY SHARE", f.actor);
+                  return write.publish(
+                      List.of(), List.of(signal(f, Stream.READINESS)), when.minusSeconds(1));
+                }));
+        vn.edu.hust.dmhust.support.LockWaits.awaitWaiters(f.jdbc, 1);
+        assertThat(second).isNotDone();
+        release.countDown();
+        assertThat(first.get(10, java.util.concurrent.TimeUnit.SECONDS).readinessPosition())
+            .isOne();
+        var last = second.get(10, java.util.concurrent.TimeUnit.SECONDS);
+        assertThat(last.revision()).isEqualTo(2);
+        assertThat(last.readinessPosition()).isEqualTo(2);
+        assertThat(last.postedAt()).isEqualTo(when);
+        assertThat(
+                f.jdbc.queryForList(
+                    "SELECT position FROM finance_outcome ORDER BY position", Long.class))
+            .containsExactly(1L, 2L);
+      } finally {
+        release.countDown();
+      }
+    }
+  }
+
+  private PublicationWriteRepositoryAdapter publisher(Fixture f) {
+    return new PublicationWriteRepositoryAdapter(new NamedParameterJdbcTemplate(f.jdbc));
+  }
+
+  private Outcome signal(Fixture f, Stream stream) {
+    return new Outcome(
+        UUID.randomUUID(),
+        UUID.randomUUID(),
+        "1",
+        f.actor,
+        null,
+        "FINANCE",
+        "FINANCIAL_READINESS_CHANGED",
+        stream,
+        null,
+        "invoice",
+        f.invoice.toString());
+  }
+
+  private void lockParents(Fixture f) {
+    f.jdbc.queryForList("SELECT id FROM user_account WHERE id=? FOR KEY SHARE", f.actor);
+    f.jdbc.queryForList(
+        "SELECT id FROM finance_invoice WHERE id IN (?,?) ORDER BY id FOR UPDATE",
+        f.invoice,
+        f.otherInvoice);
+  }
+
+  @Test
+  @Tag("AC-S2-F15-006-06")
+  @Tag("AC-S2-F15-009-03")
+  void publicationRollsBackLedgerCountersAndOutcomesTogether() throws Exception {
+    var f = fixture();
+    var write = publisher(f);
+    var when = java.time.Instant.parse("2026-12-01T00:00:00Z");
+    var posting =
+        new Posting(
+            UUID.randomUUID(),
+            f.invoice,
+            Kind.ORIGINAL,
+            java.math.BigInteger.valueOf(100),
+            f.invoice,
+            f.actor);
+    var notice = signal(f, Stream.NOTICE);
+    var ready = signal(f, Stream.READINESS);
+    var internal = signal(f, Stream.INTERNAL);
+    assertThatIllegalStateException()
+        .isThrownBy(() -> write.publish(List.of(posting), List.of(notice), when));
+    f.tx.executeWithoutResult(s -> {
+      lockParents(f);
+      write.publish(List.of(posting), List.of(notice, ready, internal), when);
+      s.setRollbackOnly();
+    });
+    assertThat(
+            f.jdbc.queryForObject(
+                "SELECT ledger_revision FROM finance_publication_fence WHERE id=1", Long.class))
+        .isZero();
+    assertThat(f.jdbc.queryForObject("SELECT count(*) FROM finance_ledger_event", Integer.class))
+        .isZero();
+    assertThat(f.jdbc.queryForObject("SELECT count(*) FROM finance_outcome", Integer.class))
+        .isZero();
+    var committed =
+        f.tx.execute(s -> {
+          lockParents(f);
+          return write.publish(List.of(posting), List.of(notice, ready, internal), when);
+        });
+    assertThat(committed.revision()).isOne();
+    assertThat(committed.noticePosition()).isOne();
+    assertThat(committed.readinessPosition()).isOne();
+    assertThatThrownBy(() ->
+            f.tx.execute(s -> {
+              lockParents(f);
+              return write.publish(List.of(posting), List.of(notice), when);
+            }))
+        .rootCause()
+        .isInstanceOf(java.sql.SQLException.class)
+        .extracting("SQLState")
+        .isEqualTo("23505");
+    assertThat(
+            f.jdbc.queryForObject(
+                "SELECT ledger_revision FROM finance_publication_fence WHERE id=1", Long.class))
+        .isOne();
+    var next =
+        f.tx.execute(s -> {
+          lockParents(f);
+          return write.publish(
+              List.of(), List.of(signal(f, Stream.READINESS)), when.minusSeconds(1));
+        });
+    assertThat(next.revision()).isEqualTo(2);
+    assertThat(next.postedAt()).isEqualTo(when);
+    assertThat(next.noticePosition()).isOne();
+    assertThat(next.readinessPosition()).isEqualTo(2);
+  }
+
   private record Fixture(
       JdbcTemplate jdbc,
       UUID actor,
@@ -20,7 +172,8 @@ class ChargeHistorySchemaIT {
       UUID otherInvoice,
       UUID correction,
       UUID room,
-      UUID roomType) {}
+      UUID roomType,
+      TransactionTemplate tx) {}
 
   private Fixture fixture() throws Exception {
     var ds =
@@ -78,7 +231,7 @@ class ChargeHistorySchemaIT {
     var type = h.roomType("Synthetic-" + actor, 1, 100, "ACTIVE", date);
     UUID room = h.room(h.building(1), "101", type, date);
     return new Fixture(
-        jdbc, actor, invoices.getFirst(), invoices.getLast(), correction, room, type.id());
+        jdbc, actor, invoices.getFirst(), invoices.getLast(), correction, room, type.id(), tx);
   }
 
   private void refuses(String state, org.assertj.core.api.ThrowableAssert.ThrowingCallable action) {
@@ -133,6 +286,7 @@ class ChargeHistorySchemaIT {
 
   @Test
   @Tag("AC-S2-F15-008-03")
+  @Tag("AC-S2-F15-008-01")
   void ledgerRetainsPostingCutAndImmutableSourceDeduplication() throws Exception {
     var f = fixture();
     UUID source = UUID.randomUUID();
@@ -142,6 +296,15 @@ class ChargeHistorySchemaIT {
     refuses(
         "23505",
         () -> f.jdbc.update(insert, UUID.randomUUID(), f.invoice, UUID.randomUUID(), f.actor));
+    refuses(
+        "23514",
+        () ->
+            f.jdbc.update(
+                insert.replace("'ORIGINAL',100", "'ORIGINAL',-100"),
+                UUID.randomUUID(),
+                f.invoice,
+                UUID.randomUUID(),
+                f.actor));
     refuses(
         "23505",
         () ->

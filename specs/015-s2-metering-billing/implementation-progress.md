@@ -1,5 +1,15 @@
 # F15 implementation evidence
 
+## Finance charge/publication continuation
+
+Commit fabc95d adds the remaining prefix tables Finance008–010 and four ChargeHistorySchemaIT methods. Runner48329183259 is verifying this schema. The production master still requires coordinated wiring. Data-model refinements and the exact source/constraint counterexamples are recorded in schema-recheck.md. No whole workflow status is advanced from a schema test.
+
+The next C-owned publication writer uses the existing singleton fence after the caller's earlier guards, assigns one logical revision and microsecond posting time, writes ledger entries and durable metadata-only outcomes, then advances the two independent stream counters in the same caller transaction. A clock moving backwards preserves the last posting time. Missing/read-only transactions fail before SQL. The caller still verifies actors, source identities and amount semantics, performs request idempotency and owns the complete command transaction.
+
+Two added PostgreSQL methods assert rollback of ledger/outcomes/counters together, duplicate-source failure, distinct NOTICE/READINESS positions, and a real lock wait between concurrent publishers followed by positions1/2 without a gap. All new tests compile and strict trace validation passes. Runtime evidence remains pending until the runner artifact is inspected.
+
+An isolated source snapshot passed344 existing unit/architecture tests and SpotBugs. Three additional PublicationWriteRepositoryAdapterTest methods then passed locally: signed receipt/reversal effects and money bounds, missing caller transaction, and read-only caller transaction. Actual Surefire XML records3 tests/0 failures/errors/skips. Finance011 adds the same sign invariant at the DB boundary without changing an earlier changeset. The strengthened PostgreSQL ledger test checks invalid original sign as well. This local evidence is separate from the pending PostgreSQL schema/publication tests.
+
 ## Current continuation at 82e3b47
 
 Runner48326030887 artifact16297359272 ran726 cases, zero errors/skips and one failure. All four MeterAssignmentRepositoryIT methods and all three historical rent reader methods passed. The new NOWAIT guard test observed the expected PostgreSQL lock refusal SQLSTATE55P03, but Spring wrapped it in UncategorizedSQLException rather than the asserted CannotAcquireLockException. The test now checks the actual root SQLException/SQLSTATE55P03. This preserves the lock assertion. The same run's image scan also failed on base-image libc-bin CVE-2026-136270 (HIGH, installed2.43-2ubuntu2.7/fixed2.43-2ubuntu2.8), recorded in PR62 for lead coordination.
