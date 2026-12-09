@@ -1,5 +1,15 @@
 # F15 implementation evidence
 
+## Committed outcome feed producer
+
+Actual JUnit artifact16298647865 from runner48330766537 at head a79185d contains736 tests with zero failures, errors or skips. InvoiceSchemaIT, all six then-current ChargeHistorySchemaIT methods, the sorted guard test and all three publication unit methods passed. The inspected method list is retained in publication-ci-evidence.json with both branch and tested merge SHAs. This completes the C-owned T153/T159–T164 slices at that revision. The new feed assertions and T165 still need their own runner evidence. The overall CI retains the separate base-image CVE failure.
+
+FinancialOutcomeFeed and FinanceReadinessChangeFeed now have C-owned declarations, immutable event/page records and persistence adapters. The repository reads fence plus page in one READ COMMITTED SQL snapshot and takes no row/advisory locks or transaction callbacks. It keeps the last delivered cursor, separates NOTICE/READINESS, rejects future cursors and invalid limits, and fails on missing/inconsistent committed entries. A/D actual consumer integration remains separate.
+
+OutcomeFeedReadRepositoryAdapterTest first ran1 case with1 assertion failure from the temporarily unimplemented query. After implementation the case passed. Two mapping tests were added and all3 methods pass in actual Surefire XML. The PostgreSQL tests add pagination, source-gap/read-only caller checks and reading the previous committed empty stream while a writer holds the fence. They are compiled; runtime evidence for the new feed methods is pending. No failing scaffold is retained.
+
+The isolated feed source snapshot ran350 unit/architecture tests with zero failures, errors or skips and passed SpotBugs. Strict trace validation also passed. This covers the current C code and unit mappings. It does not substitute for the new feed PostgreSQL methods.
+
 ## Finance charge/publication continuation
 
 Commit fabc95d adds the remaining prefix tables Finance008–010 and four ChargeHistorySchemaIT methods. Runner48329183259 is verifying this schema. The production master still requires coordinated wiring. Data-model refinements and the exact source/constraint counterexamples are recorded in schema-recheck.md. No whole workflow status is advanced from a schema test.

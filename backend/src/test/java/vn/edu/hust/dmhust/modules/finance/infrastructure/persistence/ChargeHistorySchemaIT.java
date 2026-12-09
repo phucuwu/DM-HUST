@@ -19,6 +19,60 @@ class ChargeHistorySchemaIT {
   @Test
   @Tag("AC-S2-F15-006-06")
   @Tag("AC-S2-F15-009-03")
+  void outcomeFeedsSeparateStreamsAndRefuseMissingCommittedEntries() throws Exception {
+    var f = fixture();
+    var publisher = publisher(f);
+    var read =
+        new vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter
+            .OutcomeFeedReadRepositoryAdapter(new NamedParameterJdbcTemplate(f.jdbc));
+    var notice =
+        vn.edu.hust.dmhust.modules.finance.application.port.read.OutcomeFeedReadRepository.Stream
+            .NOTICE;
+    var readiness =
+        vn.edu.hust.dmhust.modules.finance.application.port.read.OutcomeFeedReadRepository.Stream
+            .READINESS;
+    f.tx.executeWithoutResult(s -> {
+      lockParents(f);
+      publisher.publish(
+          List.of(),
+          List.of(
+              signal(f, Stream.NOTICE),
+              signal(f, Stream.READINESS),
+              signal(f, Stream.INTERNAL),
+              signal(f, Stream.NOTICE),
+              signal(f, Stream.NOTICE)),
+          java.time.Instant.parse("2026-12-01T00:00:00Z"));
+    });
+    var first = read.readAfter(notice, 0, 1);
+    assertThat(first.events()).hasSize(1);
+    assertThat(first.highestPosition()).isOne();
+    var rest = read.readAfter(notice, first.highestPosition(), 200);
+    assertThat(rest.events())
+        .extracting(
+            vn.edu.hust.dmhust.modules.finance.application.port.read.OutcomeFeedReadRepository.Entry
+                ::position)
+        .containsExactly(2L, 3L);
+    assertThat(rest.highestPosition()).isEqualTo(3);
+    var empty = read.readAfter(notice, 3, 200);
+    assertThat(empty.events()).isEmpty();
+    assertThat(empty.highestPosition()).isEqualTo(3);
+    assertThat(read.readAfter(readiness, 0, 100).events()).hasSize(1);
+    assertThatIllegalArgumentException().isThrownBy(() -> read.readAfter(notice, 4, 1));
+    var readOnly = new TransactionTemplate(f.tx.getTransactionManager());
+    readOnly.setReadOnly(true);
+    var withinCaller = readOnly.execute(s -> read.readAfter(notice, 0, 200));
+    assertThat(withinCaller.events()).hasSize(3);
+    assertThat(
+            f.jdbc.queryForObject(
+                "SELECT ledger_revision FROM finance_publication_fence WHERE id=1", Long.class))
+        .isOne();
+    f.jdbc.update("UPDATE finance_publication_fence SET last_notice_position=4 WHERE id=1");
+    assertThatIllegalStateException().isThrownBy(() -> read.readAfter(notice, 3, 200));
+  }
+
+  @Test
+  @Tag("AC-S2-F15-006-06")
+  @Tag("AC-S2-F15-009-03")
   void concurrentPublishersWaitForCommitAndAllocateGaplessStreamPositions() throws Exception {
     var f = fixture();
     var write = publisher(f);
@@ -45,6 +99,17 @@ class ChargeHistorySchemaIT {
                   return publication;
                 }));
         assertThat(held.await(10, java.util.concurrent.TimeUnit.SECONDS)).isTrue();
+        var read =
+            new vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter
+                .OutcomeFeedReadRepositoryAdapter(new NamedParameterJdbcTemplate(f.jdbc));
+        var beforeCommit =
+            read.readAfter(
+                vn.edu.hust.dmhust.modules.finance.application.port.read.OutcomeFeedReadRepository
+                    .Stream.READINESS,
+                0,
+                100);
+        assertThat(beforeCommit.events()).isEmpty();
+        assertThat(beforeCommit.highestPosition()).isZero();
         var second =
             pool.submit(() ->
                 f.tx.execute(s -> {
@@ -62,6 +127,21 @@ class ChargeHistorySchemaIT {
         assertThat(last.revision()).isEqualTo(2);
         assertThat(last.readinessPosition()).isEqualTo(2);
         assertThat(last.postedAt()).isEqualTo(when);
+        var firstPage =
+            read.readAfter(
+                vn.edu.hust.dmhust.modules.finance.application.port.read.OutcomeFeedReadRepository
+                    .Stream.READINESS,
+                0,
+                1);
+        assertThat(firstPage.highestPosition()).isOne();
+        assertThat(firstPage.events()).hasSize(1);
+        var secondPage =
+            read.readAfter(
+                vn.edu.hust.dmhust.modules.finance.application.port.read.OutcomeFeedReadRepository
+                    .Stream.READINESS,
+                1,
+                1);
+        assertThat(secondPage.highestPosition()).isEqualTo(2);
         assertThat(
                 f.jdbc.queryForList(
                     "SELECT position FROM finance_outcome ORDER BY position", Long.class))
@@ -84,7 +164,7 @@ class ChargeHistorySchemaIT {
         f.actor,
         null,
         "FINANCE",
-        "FINANCIAL_READINESS_CHANGED",
+        stream == Stream.NOTICE ? "INVOICE_ISSUED" : "FINANCIAL_READINESS_CHANGED",
         stream,
         null,
         "invoice",

@@ -18519,6 +18519,34 @@
   ],
   "code_links": [
     {
+      "id": "CODE-S2-F15-037",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/OutcomeFeedReadRepositoryAdapter.java",
+      "symbol": "OutcomeFeedReadRepositoryAdapter#readAfter",
+      "ac_ids": [
+        "AC-S2-F15-006-06",
+        "AC-S2-F15-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-038",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/FinancialOutcomeFeedAdapter.java",
+      "symbol": "FinancialOutcomeFeedAdapter#readAfter",
+      "ac_ids": [
+        "AC-S2-F15-006-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-039",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/FinanceReadinessChangeFeedAdapter.java",
+      "symbol": "FinanceReadinessChangeFeedAdapter#readAfter",
+      "ac_ids": [
+        "AC-S2-F15-009-03"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "CODE-S2-F15-036",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/PublicationWriteRepositoryAdapter.java",
       "symbol": "PublicationWriteRepositoryAdapter#publish",
@@ -21599,6 +21627,48 @@
     }
   ],
   "test_links": [
+    {
+      "id": "TC-S2-F15-006-867",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/OutcomeFeedReadRepositoryAdapterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.OutcomeFeedReadRepositoryAdapterTest",
+      "method": "rejectsInvalidCursorAndLimitsBeforeAccessingDatabase",
+      "ac_ids": [
+        "AC-S2-F15-006-06",
+        "AC-S2-F15-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-868",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/OutcomeFeedReadRepositoryAdapterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.OutcomeFeedReadRepositoryAdapterTest",
+      "method": "noticeAdapterRetainsOwnerAndCorrectionIdentityWithLastReturnedCursor",
+      "ac_ids": [
+        "AC-S2-F15-006-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-009-869",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/OutcomeFeedReadRepositoryAdapterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.OutcomeFeedReadRepositoryAdapterTest",
+      "method": "readinessAdapterReturnsOnlyStudentRevisionAndEventMetadata",
+      "ac_ids": [
+        "AC-S2-F15-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-870",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ChargeHistorySchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ChargeHistorySchemaIT",
+      "method": "outcomeFeedsSeparateStreamsAndRefuseMissingCommittedEntries",
+      "ac_ids": [
+        "AC-S2-F15-006-06",
+        "AC-S2-F15-009-03"
+      ],
+      "br_ids": []
+    },
     {
       "id": "TC-S2-F15-008-864",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/PublicationWriteRepositoryAdapterTest.java",

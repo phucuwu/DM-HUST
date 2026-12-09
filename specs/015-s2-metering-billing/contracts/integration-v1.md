@@ -4,13 +4,23 @@ Revision p08-selected-1 is a proposed integration contract. C has published the 
 
 ## Types and method offers
 
-The C-owned Java declarations for `FinanceBillingGuard`, `ResidencyFactsPort` and
-`EffectiveHousingFactsPort` now exist under `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/contract/`.
+The C-owned Java declarations for `FinanceBillingGuard`, `ResidencyFactsPort`,
+`EffectiveHousingFactsPort`, `FinancialOutcomeFeed` and `FinanceReadinessChangeFeed`
+now exist under `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/contract/`.
 Both snapshot methods take trusted IDs, a half-open period and any expected revisions.
 The producer returns bounded effective segments, explicit per-ID coverage and source revisions.
 The rent reader rejects missing, stale or unexpected scope and unsupported states. The four factual
 state labels follow RES §1.4. D still owns delivery and review of the actual snapshot adapters.
 Other entries below retain their proposed status until their own delivery is recorded.
+
+The two feed adapters read their own committed stream through one SQL snapshot containing
+the fence and page. They acquire no row/advisory lock, create no transaction and write no
+acknowledgment or reference. The cursor is the last returned position and an empty terminal
+page retains its input cursor. The notice limit is 200 and readiness limit is 100.
+Future cursors fail validation. A gap or inconsistent source revision fails as an incomplete
+producer instead of advancing the cursor. A/D still own purpose authorization, consumption,
+deduplication and their workflows. The readiness event contains student/revision/event
+metadata. Notice events add their record type/reference.
 
 These signatures are documentation notation, not generated Java or new HTTP endpoints. All query inputs are trusted module values, not client-supplied authorization. Consumers still enforce purpose/actor/row scope at entry; C does not accept a user-supplied boolean isAuthorized.
 
