@@ -114,7 +114,6 @@ modules/accommodation/                     (D; exists with read-only Sprint 1 co
 ├── contract/                              new: ResidencyOccupancyQuery  (S7, C-18)
 ├── application/
 │   ├── AccommodationActor                 like HousingActor (research R-13)
-│   ├── AccommodationError                 409 codes → DomainException.conflict
 │   ├── roomassignment/                    ManageRoomAssignmentHandler (allocate, check-in,
 │   │                                      continuation, transfer, checkout, cancel),
 │   │                                      ReadRoomAssignmentHandler (exists; extended)
@@ -126,7 +125,9 @@ modules/accommodation/                     (D; exists with read-only Sprint 1 co
 │   │                                      ReadClearanceHandler
 │   ├── outcome/                           ReadAssignmentOutcomeHandler (feed source)
 │   └── port/read/                         *ReadRepository + *Row records, one per file
-├── domain/                                pure Java: AssignmentStatus (exists), RoomAssignment,
+├── domain/                                pure Java: AccommodationError (409 codes →
+│   │                                      DomainException.conflict, as housing's HousingError),
+│   │                                      AssignmentStatus (exists), RoomAssignment,
 │   │                                      ReservationInterval, ResidenceInterval,
 │   │                                      CancellationRequest, ResidencyEvent, ResidencyStay,
 │   │                                      Clearance, SkipReason, AllocationRules

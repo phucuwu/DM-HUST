@@ -1,6 +1,6 @@
 # S2-F14 backend HTTP API handoff (v1)
 
-**Producer** D (accommodation module) · **Consumers** frontend (screens are out of this assignment), and nothing else in the backend · **Date** 2026-12-05, updated 2026-12-09
+**Producer** D (accommodation module) · **Consumers** frontend (screens are out of this assignment), and nothing else in the backend · **Date** 2026-12-05, updated 2026-12-10
 **Status:** the student endpoints S-1 to S-4 are **FROZEN as v1** by [DEC5] L-14 ("A", relayed 2026-12-06, no name). The relay does not show whether the lead, the frontend lead or both gave that answer. The staff endpoints are BLOCKED shapes, not frozen: before code, each one's DTOs are frozen with the lead and the frontend lead (`backend/docs/architecture.md`: "freeze each endpoint's DTOs with the frontend before shipping it"). Operation names wait for the catalog change ([DEC2] L-4). Nothing here is implemented.
 **Machine-readable draft:** [accommodation-api.yaml](accommodation-api.yaml) (OpenAPI 3.0.3; `x-status: FROZEN` on S-1 to S-4, `BLOCKED` elsewhere). No conformance test reads it until an endpoint ships; then `AccommodationContractConformanceIT` compares the implemented paths with it, as `OccupancyContractConformanceIT` does for occupancy.
 
@@ -53,7 +53,7 @@ Caller: an account classified STUDENT. A staff caller gets `403 FORBIDDEN`. No `
 | --- | --- | --- |
 | `id` | uuid | |
 | `status` | `ALLOCATED`, `CHECKED_IN`, `CHECKED_OUT`, `CANCELLED` | v1 has no reversed value. [DEC5] DM-10 and G-4 add `REVERSED` (AC 008-04), which arrives in v1.1 with slice S6 after the frontend lead's review (DR-40). No such row exists before S6 ships |
-| `room` | `{roomId, buildingId, buildingName, floor, roomNumber}` | Labels from `housing.contract.RoomDirectoryQuery` (research R-18), also for an Inactive room (008-01). No capacity, rent or other residents |
+| `room` | `{roomId, buildingId, buildingCode, floor, roomNumber}`; `floor` and `roomNumber` are strings, as in the housing room API ([DEC7] Q-R6-1) | Labels from `housing.contract.RoomDirectoryQuery` (research R-18), also for an Inactive room (008-01). No capacity, rent or other residents |
 | `startDate`, `expectedEndDate` | date, date or null | |
 | `upcoming` | boolean | `status = ALLOCATED` and `now` is before 00:00 business time (`Asia/Ho_Chi_Minh`) of the day after `expectedEndDate`; always `true` for an ALLOCATED row without `expectedEndDate`. For an ALLOCATED row this equals `now < reserved_until`, so the value does not change when S3 adds that column. Adds no physical occupancy (008-01). Wording clarified in v1, no shape change ([DEC6] Q-FE-1) |
 | `checkedInAt`, `checkedOutAt`, `cancelledAt` | instant or null | Current effective instants |
@@ -134,7 +134,7 @@ Own assignments (S-1, abbreviated):
       {
         "id": "7b1c9a52-0c33-4d64-9a3e-2f61f0c0a001",
         "status": "ALLOCATED",
-        "room": {"roomId": "5c0e…", "buildingId": "11aa…", "buildingName": "B5", "floor": 3, "roomNumber": "305"},
+        "room": {"roomId": "5c0e…", "buildingId": "11aa…", "buildingCode": "B5", "floor": "3", "roomNumber": "305"},
         "startDate": "2027-01-10",
         "expectedEndDate": "2027-06-30",
         "upcoming": true,
@@ -222,7 +222,9 @@ Notes:
 | --- | --- | --- | --- | --- |
 | v1 | S-1 to S-4 | [DEC5] L-14 "A", relayed 2026-12-06, no name | Not shown separately in the relay | 2026-12-06 |
 | v1 (clarified) | S-1, S-2 `upcoming` wording; `PROFILE_NOT_APPROVED` and `CONCURRENT_RETRY` listed. No shape change; v1 keeps its number | D's default at [DEC6] Q-LD-5, pending the lead's confirmation | [DEC6] Q-FE-1, Q-FE-2 "A", signed "Frontend lead" | 2026-12-09 |
+| v1 (corrected before release) | `room.buildingName` → `buildingCode`; `room.floor` integer → string. Nothing had shipped and no client used S-1 or S-2 | [DEC7] Q-R6-1 "A", relayed 2026-12-10, no name | The same answer; the relay does not show who gave it | 2026-12-10 |
 | v1.1 | `REVERSED` in `OwnRoomAssignment.status` (DR-40) | — | — | — |
 
 [DEC5]: ../../../backend/docs/reviews/sprint2/05-approval-record-s2-f14.md
 [DEC6]: ../../../backend/docs/reviews/sprint2/15-approval-record-s2-f14.md
+[DEC7]: ../../../backend/docs/reviews/sprint2/16-approval-record-s2-f14.md

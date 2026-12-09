@@ -10,7 +10,7 @@ Accommodation Staff allocates a room to the next eligible applicant in the 2.04 
 
 ## Approval status
 
-Seven records are distinct, and all seven exist.
+Eight records are distinct, and all eight exist.
 
 | Approval | Status | Evidence |
 | --- | --- | --- |
@@ -20,6 +20,7 @@ Seven records are distinct, and all seven exist.
 | **Round-3 answers and the PO's sign-off** (L-13, C-6; records [DEC2] and [DEC3]) | RELAYED by the user on 2026-12-05. L-13 and C-6 answered by "PO (lead)" on 2026-12-05; records [DEC2] and [DEC3] approved by the PO, signed 2026-12-05. No name is given; the signed copy is not in the repository. | [DEC4] `## Effect` |
 | **Round-4 answers** (the consolidated sheet: PO-1, G-1, G-3, G-4, DR-39, DM-10, L-14 to L-18, AR-1, A-3, A-4, B-1, B-4, B-5, C-1 to C-4, C-6, N-1, K-1) | RELAYED by the user on 2026-12-06 with the message "đã chốt". No answer carries a name; N-1 names the earlier answerer as "PO (lead)". A-1, A-2, A-5, G-2, C-5, R-18 and B's own confirmation of its contract r2 are unanswered. | [DEC5] `## Effect` |
 | **Round-5 answers** (questions by role before S1: Q-BA-1 to Q-BA-3, Q-LD-1 to Q-LD-8, Q-A-1, Q-A-2, Q-B-1, Q-FE-1, Q-FE-2) | RELAYED by the user on 2026-12-09. Q-B-1 is signed "B (2.04)"; Q-FE-1 and Q-FE-2 "Frontend lead"; the others carry no name. Q-LD-4 to Q-LD-8, Q-A-1 and Q-A-2 were not answered: D applies the agent's recommendation as its default, pending the addressee. No AC changes status | [DEC6] `## Effect` |
+| **Round-6 answer** (Q-R6-1, the room label of HTTP v1) | RELAYED by the user on 2026-12-10; addressed to the lead and the frontend lead; no name given. No AC changes status | [DEC7] `## Effect` |
 | **Approval of this implementation specification** (US/AC wording, scope, contracts) | **Partial.** Six ACs are `ready` by the PO's per-AC acceptance ([DEC5] PO-1 (1)): 004-01, 004-02, 004-03, 008-01, 008-02 and 009-03. The other ten ACs that were `draft` in revision 8 are reviewed with their slices ([DEC5] PO-1 (2)). The ACs unblocked or added in revision 9 have no acceptance yet. Revisions 9 and 10 have 58 ACs: 6 `ready`, 31 `draft`, 21 `blocked`. | [DEC5] `### PO-1 accepted acceptance criteria` |
 
 Neither BA approval of the process nor the relayed answers to questions make an AC `ready`. Under constitution §IX an AC becomes `ready` only with an `approval_ref` to a recorded human decision on this specification; for the six ACs above that decision is [DEC5] PO-1 (1).
@@ -46,6 +47,7 @@ Out of scope: screens, frontend code, mocks, frontend tests and frontend ACs. [H
 | [DEC2] round-1 decision record (former ID S2-F05), 2026-12-05 | RELAYED DECISIONS; approved by the PO on 2026-12-05 ([DEC4]), name not given | BA-1 to BA-7, PO-1, PO-2, L-2 to L-8, AR-2; relayed positions on B-2, B-3, B-6 |
 | [DEC3] round-2 decision record, 2026-12-05 | RELAYED DECISIONS; approved by the PO on 2026-12-05 ([DEC4]), name not given | L-1 (assignment and feature IDs), BA-8 to BA-12, L-9 to L-12; no objection written to P-02 to P-05 and P-08; C-6 unanswered |
 | [DEC4] round-3 decision record, 2026-12-05 | RELAYED DECISIONS; "PO (lead)", 2026-12-05, name not given | L-13, C-6; the PO's sign-off of [DEC2] and [DEC3] |
+| [DEC7] round-6 decision record, 2026-12-10 | RELAYED DECISION; no name given | HTTP v1 `room`: `buildingCode`, string `floor`, corrected before release |
 | [DEC6] round-5 decision record, 2026-12-09 | RELAYED DECISIONS; B and the frontend lead signed by role; D's defaults marked pending | S1 delivery order (P0 platform lock first), audit context, HTTP v1 clarifications, registry lock timing |
 | [DEC5] round-4 decision record, 2026-12-06 | RELAYED DECISIONS; no name given. Contains the PO's per-AC acceptance of six ACs (PO-1) and the architect's G2/G6 verdict (AR-1) | PO-1, G-1, G-3, G-4, DR-39, DM-10, L-14 to L-18, AR-1, A-3, A-4, B-1, B-4, B-5, C-1 to C-4, C-6; the PO's review of [DEC2] to [DEC4] (K-1) |
 | [RECON] Sprint 2 source reconciliation | CONFIRMED (lead, PR #43) | Source precedence; the ten Sprint 2 sources are registered and locked |
@@ -906,6 +908,7 @@ UI-only expectations. Their source requirements stay as written; nothing here is
 | [DEC4] | `backend/docs/reviews/sprint2/03-approval-record-s2-f14.md` |
 | [DEC5] | `backend/docs/reviews/sprint2/05-approval-record-s2-f14.md` |
 | [DEC6] | `backend/docs/reviews/sprint2/15-approval-record-s2-f14.md` |
+| [DEC7] | `backend/docs/reviews/sprint2/16-approval-record-s2-f14.md` |
 | [RECON] | `backend/docs/reviews/sprint2/00-source-reconciliation.md` |
 | [APPC] | `specs/013-s2-applications/contracts/allocation-queue.md` |
 
@@ -933,5 +936,6 @@ UI-only expectations. Their source requirements stay as written; nothing here is
 [DEC4]: ../../backend/docs/reviews/sprint2/03-approval-record-s2-f14.md
 [DEC5]: ../../backend/docs/reviews/sprint2/05-approval-record-s2-f14.md
 [DEC6]: ../../backend/docs/reviews/sprint2/15-approval-record-s2-f14.md
+[DEC7]: ../../backend/docs/reviews/sprint2/16-approval-record-s2-f14.md
 [RECON]: ../../backend/docs/reviews/sprint2/00-source-reconciliation.md
 [APPC]: ../013-s2-applications/contracts/allocation-queue.md

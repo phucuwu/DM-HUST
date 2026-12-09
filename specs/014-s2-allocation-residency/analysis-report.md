@@ -2,7 +2,7 @@
 
 **Command:** `/speckit-analyze`, run 2026-12-09 by an AI agent for D, on branch `docs/s2-f14-tasks` at `be7b7b4` (`origin/main` merged at `9e68fde`). **Inputs:** [spec.md](spec.md) revision 10, [plan.md](plan.md), [tasks.md](tasks.md) (41 tasks), [data-model.md](data-model.md), [contracts/](contracts/), [design-gate.md](design-gate.md), constitution 2.4.0, records [DEC5] and [DEC6], the source on this branch, and the open PRs #53, #59, #61 and #63.
 
-**Scope:** P0 (`TransactionKeyLock`) and slice S1 (AC-S2-F14-004-01 to 004-03, 008-01, 008-02; 009-03 for the S1 writes). The analysis is read-only: no finding below has been fixed. Every fix waits for D's go-ahead, and H1 waits for the lead and the frontend lead.
+**Scope:** P0 (`TransactionKeyLock`) and slice S1 (AC-S2-F14-004-01 to 004-03, 008-01, 008-02; 009-03 for the S1 writes). The analysis was read-only. The fixes were made afterwards, on 2026-12-10: at D's request for H2, M1 to M4 and L1 to L3, and after the relayed answer [DEC7] Q-R6-1 for H1. See [section 5](#5-resolution-2026-12-10).
 
 **This report is evidence for G5, not an approval.** Only a human reviewer closes a P0 or P1 finding (constitution §II).
 
@@ -65,5 +65,23 @@ Every task maps to a requirement, a contract item or a gate step; no task is unm
 - **S1 US8 (own reads): BLOCKED by H1 (Q-R6-1)** for T030 to T032. T027 to T029 may proceed.
 - **The S1 PR stays draft** until PR #59 is merged (T018), A confirms Q-A-1 (with M3's targets), and H1 is answered.
 
+## 5 Resolution (2026-12-10)
+
+| ID | Resolution |
+| --- | --- |
+| H1 | **Fixed** after [DEC7] Q-R6-1 "A" (relayed, no name): `RoomLabel` is `{roomId, buildingId, buildingCode, floor: string, roomNumber}` in the YAML, http-api.md (row in section 6) and C-17. T032 is done; T030 and T031 are no longer gated. The S1 PR names the frontend lead as reviewer of the corrected v1 |
+| H2 | **Fixed:** the static rule `CancellationRequest.validReason` (T008, T010) runs in T024 before any lookup; T017 (i) and T020 test 400 before 404 and before 409 |
+| M1 | **Fixed:** T029 takes `Pageable`, maps the sort keys to columns; T031 passes `page.pageable()` |
+| M2 | **Fixed:** T015 places `AccommodationError` in `domain`; plan §4 moved it there |
+| M3 | **Fixed:** T023 defines the targets (REJECTED submit → `ROOM_ASSIGNMENT`); T017 (b), (c), (f) assert them; they go to A with Q-A-1 (T041) |
+| M4 | **Recorded:** the reading of "refused write" is written in T017 and goes into the PR. Escalate to the PO only if a reviewer disagrees |
+| L1 | **Fixed:** T011 now creates two changesets, `002` (table) and `003` (partial unique index) |
+| L2 | **Fixed:** `[P]` removed from T018 |
+| L3 | **Fixed:** T027 asserts that the reads change nothing; the occupancy proof stays with S7 |
+| L4 | Open, unchanged: refreshed when PRs #61 and #53 merge |
+
+Proposed G5 verdict after the fixes: **P0 and S1 ready for the lead's review.** The S1 PR stays draft until PR #59 is merged (T018) and A confirms Q-A-1.
+
 [DEC5]: ../../backend/docs/reviews/sprint2/05-approval-record-s2-f14.md
 [DEC6]: ../../backend/docs/reviews/sprint2/15-approval-record-s2-f14.md
+[DEC7]: ../../backend/docs/reviews/sprint2/16-approval-record-s2-f14.md

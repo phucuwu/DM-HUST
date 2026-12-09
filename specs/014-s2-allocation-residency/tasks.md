@@ -1,6 +1,6 @@
 # Tasks: S2-F14, P0 (platform key lock) and slice S1 (student cancellation requests and own reads)
 
-**Input:** [plan.md](plan.md) sections 4, 5, 8 and 9; [spec.md](spec.md) revision 10; [research.md](research.md) R-04, R-08, R-11 to R-13, R-15 to R-18; [data-model.md](data-model.md) section 3 `cancellation_request` and section 7; [contracts/http-api.md](contracts/http-api.md) v1 (clarified 2026-12-09) and [contracts/accommodation-api.yaml](contracts/accommodation-api.yaml); [contracts/dependency-contracts.md](contracts/dependency-contracts.md) C-14 and C-17; [quickstart.md](quickstart.md) "S1"; decision records [DEC5] (`05-approval-record-s2-f14.md`) and [DEC6] (`15-approval-record-s2-f14.md`).
+**Input:** [plan.md](plan.md) sections 4, 5, 8 and 9; [spec.md](spec.md) revision 10; [research.md](research.md) R-04, R-08, R-11 to R-13, R-15 to R-18; [data-model.md](data-model.md) section 3 `cancellation_request` and section 7; [contracts/http-api.md](contracts/http-api.md) v1 (clarified 2026-12-09) and [contracts/accommodation-api.yaml](contracts/accommodation-api.yaml); [contracts/dependency-contracts.md](contracts/dependency-contracts.md) C-14 and C-17; [quickstart.md](quickstart.md) "S1"; decision records [DEC5] (`05-approval-record-s2-f14.md`), [DEC6] (`15-approval-record-s2-f14.md`) and [DEC7] (`16-approval-record-s2-f14.md`); [analysis-report.md](analysis-report.md), whose findings H2, M1 to M4 and L1 to L3 are applied below (2026-12-10).
 
 **Scope:**
 
@@ -42,9 +42,9 @@ Production code lives under `backend/src/main/java/vn/edu/hust/dmhust/`, tests u
   - G5: this file and `analysis-report.md` reviewed by the lead.
 
   Open items that gate single tasks, not the whole slice:
-  - **Q-R6-1 (new, 2026-12-09):** the frozen `RoomLabel` declares `buildingName` and `floor: integer`. The `building` table has no name, only `code` (`changelog/housing/001-building.xml`), and `room.floor` is `varchar(20)`, exposed as a string `floor` beside `buildingCode` by the existing `housing/api/response/RoomResponse`. Gates T030 and T031. Needs the lead and the frontend lead.
+  - **Q-R6-1, answered:** the frozen `RoomLabel` declared `buildingName` and `floor: integer`, but `building` has only `code` and `room.floor` is `varchar(20)`. [DEC7] Q-R6-1 "A" corrected v1 before release to `{roomId, buildingId, buildingCode, floor: string, roomNumber}` (T032, done).
   - Q-A-1 (A's confirmation of the audit event types and `AuditContext` values) and PR #59 (`AuditContext`): gate T024 step 3 and the S1 merge, not the coding.
-  - Q-BA-2 (lock of [DEC2] to [DEC6]): gates T038 only.
+  - Q-BA-2 (lock of [DEC2] to [DEC7]): gates T038 only.
 
   If a slice-wide criterion is missing, stop and report it. Record the outcome here.
 - [ ] T002 Branches, in merge order:
@@ -109,7 +109,8 @@ Production code lives under `backend/src/main/java/vn/edu/hust/dmhust/`, tests u
 
   Tag `@Tag("AC-S2-F14-004-01")` on the PENDING-uniqueness and reason methods, and `@Tag("AC-S2-F14-004-03")` on the WITHDRAWN method.
 - [ ] T008 [P] Write the unit test `test/…/modules/accommodation/domain/CancellationRequestTest.java` for the pure domain class of T010:
-  - `submit(assignmentId, reason, now)` trims; blank → `DomainException` kind VALIDATION, field `reason`, code `REQUIRED`; more than 1000 code points after trimming → VALIDATION, code `TOO_LONG` (count with `String.codePointCount`, not `length()`);
+  - the static rule `CancellationRequest.validReason(String raw)` returns the trimmed reason; `null` or blank → `DomainException` kind VALIDATION, field `reason`, code `REQUIRED`; more than 1000 code points after trimming → VALIDATION, code `TOO_LONG` (count with `String.codePointCount`, not `length()`). The handler calls it before any lookup (T024, analysis H2);
+  - `submit(assignmentId, reason, now)` applies the same rule;
   - `withdraw(now)` from PENDING → WITHDRAWN with `withdrawnAt = now`; from WITHDRAWN, APPROVED or REJECTED → `DomainException.conflict("CANCELLATION_REQUEST_STATE_CONFLICT", …)`.
 
   Tags: `AC-S2-F14-004-01` (submit methods), `AC-S2-F14-004-03` (withdraw methods).
@@ -125,8 +126,12 @@ Production code lives under `backend/src/main/java/vn/edu/hust/dmhust/`, tests u
 
 - [ ] T010 Create the domain in `main/…/modules/accommodation/domain/`:
   - `CancellationRequestStatus` enum `PENDING, WITHDRAWN, APPROVED, REJECTED`;
-  - `CancellationRequest`, a pure class with `id`, `assignmentId`, `reason`, `status`, `submittedAt`, `withdrawnAt`, `decidedAt`, `decidedBy`, `decisionReason`, the factory `submit` and the transition `withdraw` of T008. No Spring or JPA import (`ModuleLayersTest`).
-- [ ] T011 Create the changeset `changelog/accommodation/002-cancellation-request.xml`: one changeSet `accommodation-002-cancellation-request`, author `dms-accommodation`, following the `student/003-profile-correction-request.xml` precedent (one new table with inline constraints and its partial index). Comment header: `TRACE: US-S2-F14-004 AC-S2-F14-004-01 AC-S2-F14-004-03`, G6 [DEC5] AR-1 (1), append-only. Columns exactly as data-model section 3:
+  - `CancellationRequest`, a pure class with `id`, `assignmentId`, `reason`, `status`, `submittedAt`, `withdrawnAt`, `decidedAt`, `decidedBy`, `decisionReason`, the static rule `validReason`, the factory `submit` and the transition `withdraw` of T008. No Spring or JPA import (`ModuleLayersTest`).
+- [ ] T011 Create two changesets, author `dms-accommodation`, one change each (`db/changelog/README.md`: "One change per changeset"; analysis L1):
+  - `changelog/accommodation/002-cancellation-request.xml`, changeSet `accommodation-002-cancellation-request`: the new table with its inline constraints (research R-15 allows inline constraints for a new table);
+  - `changelog/accommodation/003-cancellation-request-pending-index.xml`, changeSet `accommodation-003-cancellation-request-pending-index`: only the partial unique index.
+
+  Comment header of both: `TRACE: US-S2-F14-004 AC-S2-F14-004-01 AC-S2-F14-004-03`, G6 [DEC5] AR-1 (1), append-only. Columns exactly as data-model section 3:
   - `id uuid` PK `pk_cancellation_request`;
   - `assignment_id uuid NOT NULL` FK `fk_cancellation_request_assignment` → `room_assignment(id)`;
   - `reason varchar(1000) NOT NULL`, `CHECK (length(btrim(reason)) > 0)`;
@@ -135,7 +140,7 @@ Production code lives under `backend/src/main/java/vn/edu/hust/dmhust/`, tests u
   - `withdrawn_at timestamptz`, `CHECK ((status = 'WITHDRAWN') = (withdrawn_at IS NOT NULL))`;
   - `decided_at timestamptz`, `decided_by uuid` FK → `user_account(id)`, `CHECK ((status IN ('APPROVED','REJECTED')) = (decided_at IS NOT NULL AND decided_by IS NOT NULL))`;
   - `decision_reason varchar(1000)`;
-  - `CREATE UNIQUE INDEX ux_cancellation_request_pending ON cancellation_request (assignment_id) WHERE status = 'PENDING'`.
+  - in `003-…`: `CREATE UNIQUE INDEX ux_cancellation_request_pending ON cancellation_request (assignment_id) WHERE status = 'PENDING'`.
 
   No other index: the data model adds none, and G6 covered exactly this table. No change to `db.changelog-master.xml` (`includeAll` of `accommodation/`).
 - [ ] T012 Create persistence for the request:
@@ -152,7 +157,7 @@ Production code lives under `backend/src/main/java/vn/edu/hust/dmhust/`, tests u
   - javadoc: read-only, takes no lock, joins the caller's transaction, returns Inactive rooms too, unknown ids absent, no capacity or rent.
 
   Implement it with `main/…/modules/housing/application/room/ReadRoomDirectoryHandler.java` (`@Service`, `@Transactional(readOnly = true)`) over a new read method `labels(Collection<UUID>)` on `application/port/read/RoomReadRepository.java`, implemented in `infrastructure/persistence/adapter/RoomReadRepositoryAdapter.java` with one `SELECT … FROM room JOIN building …` and no `FOR` clause. Check the class name against `ResourceNamingRulesTest` (research R-03, "must fit `ResourceNamingRulesTest`"). `// TRACE: US-S2-F14-008 AC-S2-F14-008-01` on `labels`.
-- [ ] T015 [P] Create `main/…/modules/accommodation/application/AccommodationError.java` in the style of `housing/application/HousingError`: `CANCELLATION_REQUEST_PENDING`, `ASSIGNMENT_STATE_CONFLICT`, `CANCELLATION_REQUEST_STATE_CONFLICT`, each raising `DomainException.conflict(code, message)` (409). The messages say nothing about other students.
+- [ ] T015 [P] Create `main/…/modules/accommodation/domain/AccommodationError.java` in the style of `housing/domain/HousingError` (in `domain`, because the domain class of T010 raises `CANCELLATION_REQUEST_STATE_CONFLICT` and `ModuleLayersTest.domainStaysInside` forbids domain → application; analysis M2): `CANCELLATION_REQUEST_PENDING`, `ASSIGNMENT_STATE_CONFLICT`, `CANCELLATION_REQUEST_STATE_CONFLICT`, each raising `DomainException.conflict(code, message)` (409). The messages say nothing about other students.
 - [ ] T016 Create the student-caller check of research R-13, inside accommodation (the student module's `@RequireStudent` and its interceptor are internal and must not be imported):
   - `main/…/modules/accommodation/api/StudentSelfService.java`, an annotation for type or method;
   - `main/…/modules/accommodation/infrastructure/web/AccommodationAuthorizationInterceptor.java` and its `WebMvcConfigurer` registration. It runs before body deserialization and uses `identity.contract.IdentityQueries.current()`: empty → 401 `AUTH_REQUIRED`; not `isStudent()` → 403 `FORBIDDEN`.
@@ -177,14 +182,17 @@ Production code lives under `backend/src/main/java/vn/edu/hust/dmhust/`, tests u
 
 - [ ] T017 [P] [US4] Write `test/…/modules/accommodation/application/CancellationRequestIT.java`, extending `PostgresIT`, through the handler of T024 with a signed-in student context:
   - (a) submit with reason " family moved " on own ALLOCATED → one PENDING row with the trimmed reason and `submittedAt` = clock. The `room_assignment` row is byte-for-byte unchanged (all columns, including `version` and `updated_at`). Exactly one audit row `CANCELLATION_REQUEST_SUBMITTED`, outcome SUCCESS, actor = the student, target = the request, `new_values` with `assignmentId`, `status`, `reason`. Tags `AC-S2-F14-004-01`, `AC-S2-F14-009-03`;
-  - (b) a second submit while PENDING → 409 `CANCELLATION_REQUEST_PENDING`; still one request row; exactly one REJECTED audit row for the attempt. Tags `004-01`, `009-03`;
-  - (c) own CHECKED_IN, CANCELLED and CHECKED_OUT assignments → 409 `ASSIGNMENT_STATE_CONFLICT`; no request row; one REJECTED audit row each. Tags `004-02`, `009-03`, `BR-AUTH-04`;
+  - (b) a second submit while PENDING → 409 `CANCELLATION_REQUEST_PENDING`; still one request row; exactly one REJECTED audit row `CANCELLATION_REQUEST_SUBMITTED` for the attempt, with target type `ROOM_ASSIGNMENT` and the assignment id (analysis M3). Tags `004-01`, `009-03`;
+  - (c) own CHECKED_IN, CANCELLED and CHECKED_OUT assignments → 409 `ASSIGNMENT_STATE_CONFLICT`; no request row; one REJECTED audit row each, targeting the assignment as in (b). Tags `004-02`, `009-03`, `BR-AUTH-04`;
   - (d) another student's assignment, and a random id → the same `NOT_FOUND`; no request row and no audit row. Tags `004-02`, `BR-AUTH-04`;
   - (e) withdraw own PENDING → WITHDRAWN with `withdrawnAt` = clock, row kept; assignment unchanged; one audit row `CANCELLATION_REQUEST_WITHDRAWN`, SUCCESS, with old and new status. Tags `004-03`, `009-03`;
-  - (f) withdraw again → 409 `CANCELLATION_REQUEST_STATE_CONFLICT`; one REJECTED audit row. Tags `004-03`, `009-03`;
+  - (f) withdraw again → 409 `CANCELLATION_REQUEST_STATE_CONFLICT`; one REJECTED audit row `CANCELLATION_REQUEST_WITHDRAWN` with target type `CANCELLATION_REQUEST` and the request id. Tags `004-03`, `009-03`;
   - (g) withdraw another student's request, and a random id → `NOT_FOUND`, nothing written. Tags `004-02`, `BR-AUTH-04`;
-  - (h) after withdrawal, a new submit is accepted (one PENDING, one WITHDRAWN). Tag `004-01`.
-- [ ] T018 [P] [US4] Add a method `auditCarriesResidencyContext` to `test/…/modules/accommodation/application/CancellationRequestIT.java` once PR #59 is on the branch, tagged `AC-S2-F14-009-03`: the SUCCESS and REJECTED rows of (a), (b) and (e) have `domain = 'RESIDENCY'`, `actor_role = 'STUDENT'` and `effective_at` = the recording instant ([DEC6] Q-A-1, pending A). Until then mark this method `@Disabled("PR #59 not merged")`. The S1 PR may not leave draft while it is disabled (T040).
+  - (h) after withdrawal, a new submit is accepted (one PENDING, one WITHDRAWN). Tag `004-01`;
+  - (i) a blank reason on another student's assignment, and on an own CHECKED_IN assignment → VALIDATION (400), not NOT_FOUND or 409; nothing written, no audit row (http-api.md §2 order of checks; analysis H2). Tag `004-01`.
+
+  Reading of AC 009-03 used here (analysis M4): a "refused write" is a business-rule refusal (409) of an authenticated student's valid request on an existing own record. 400, 401, 403 and 404 write no audit row, as `ManageRoomTypeHandler` does, so no other student's record id enters the trail. State this reading in the PR.
+- [ ] T018 [US4] Add a method `auditCarriesResidencyContext` to `test/…/modules/accommodation/application/CancellationRequestIT.java` once PR #59 is on the branch, tagged `AC-S2-F14-009-03`: the SUCCESS and REJECTED rows of (a), (b) and (e) have `domain = 'RESIDENCY'`, `actor_role = 'STUDENT'` and `effective_at` = the recording instant ([DEC6] Q-A-1, pending A). Until then mark this method `@Disabled("PR #59 not merged")`. The S1 PR may not leave draft while it is disabled (T040).
 - [ ] T019 [P] [US4] Write `test/…/modules/accommodation/application/CancellationRequestDuplicateRaceIT.java`, extending `PostgresIT`, tagged `AC-S2-F14-004-01`:
   - two concurrent submits on one assignment through `Race.run`, 20 repetitions: each repetition ends with exactly one PENDING row, one success and one 409 `CANCELLATION_REQUEST_PENDING`; never a `DataIntegrityViolationException` reaching the caller; no `40P01`;
   - proof that the key serializes: T1 holds `TransactionKeyLock.lock("student-residency", student)` in an open transaction; a submit on another thread waits (`LockWaits.awaitWaiters(jdbc, 1)`); after T1 commits, the submit completes.
@@ -195,17 +203,22 @@ Production code lives under `backend/src/main/java/vn/edu/hust/dmhust/`, tests u
   - S-3 and S-4 on another student's records → 404 with the same body as for a random id. Tags `004-02`, `BR-AUTH-04`;
   - S-4 `POST /api/me/cancellation-requests/{requestId}/withdraw` (no body) → 200 WITHDRAWN; again → 409 `CANCELLATION_REQUEST_STATE_CONFLICT`. Tag `004-03`;
   - no AC tag (009-01 is `blocked`): anonymous → 401 `AUTH_REQUIRED`; a staff session (Accommodation Staff, then System Administrator) → 403 `FORBIDDEN`; no CSRF token → 403 `CSRF_INVALID`; a student with a PENDING profile → 403 `PROFILE_NOT_APPROVED`. Each refusal leaves no request row;
-  - the order of checks: an anonymous call with an invalid body gives 401, and a staff call with an invalid body gives 403, not 400.
+  - the order of checks (http-api.md §2): an anonymous call with an invalid body gives 401; a staff call with an invalid body gives 403, not 400; a blank reason on another student's assignment gives 400, not 404; a blank reason on an own CHECKED_IN assignment gives 400, not 409.
 
 ### Implementation for user story 4
 
 - [ ] T021 [US4] Add the ownership read to `main/…/modules/accommodation/application/port/read/RoomAssignmentReadRepository.java`: `Optional<OwnAssignmentRow> findOwn(UUID assignmentId, UUID studentAccountId)`, with `OwnAssignmentRow(UUID id, UUID roomId, String status, LocalDate startDate, LocalDate expectedEndDate, Instant checkedInAt, Instant checkedOutAt, Instant cancelledAt)` in its own file. Implement it in `infrastructure/persistence/adapter/RoomAssignmentReadRepositoryAdapter.java` (`WHERE id = ? AND student_account_id = ?`). `RoomAssignmentEntity` stays `@Immutable` ([DEC6] Q-LD-8).
 - [ ] T022 [US4] Add `Optional<CancellationRequestRow> findOwnRequest(UUID requestId, UUID studentAccountId)` (join to `room_assignment` on the owner) and `boolean hasPending(UUID assignmentId)` to a new read port `main/…/modules/accommodation/application/port/read/CancellationRequestReadRepository.java`, with its adapter.
-- [ ] T023 [P] [US4] Create `main/…/modules/accommodation/application/AccommodationAudit.java` with the event type constants `CANCELLATION_REQUEST_SUBMITTED` and `CANCELLATION_REQUEST_WITHDRAWN`, target type `CANCELLATION_REQUEST`, and builders for the SUCCESS and REJECTED entries. The names are D's proposal ([DEC6] Q-A-1); send A the list (T041).
+- [ ] T023 [P] [US4] Create `main/…/modules/accommodation/application/AccommodationAudit.java` with the event type constants `CANCELLATION_REQUEST_SUBMITTED` and `CANCELLATION_REQUEST_WITHDRAWN` and builders for the SUCCESS and REJECTED entries. Targets (analysis M3):
+  - SUCCESS of either command → target type `CANCELLATION_REQUEST`, the request id; `new_values` include `assignmentId`;
+  - REJECTED submit → target type `ROOM_ASSIGNMENT`, the assignment id, because no request exists;
+  - REJECTED withdraw → target type `CANCELLATION_REQUEST`, the request id.
+
+  The names and targets are D's proposal ([DEC6] Q-A-1); send A the list (T041).
 - [ ] T024 [US4] Create `main/…/modules/accommodation/application/cancellationrequest/ManageCancellationRequestHandler.java` with `submit(UUID assignmentId, String reason)` and `withdraw(UUID requestId)`:
-  1. outside any transaction: the student id from `IdentityQueries.current()` (the interceptor of T016 has already refused non-students);
+  1. outside any transaction: the student id from `IdentityQueries.current()` (the interceptor of T016 has already refused non-students). For submit, `CancellationRequest.validReason(reason)` runs here, before any lookup, so a bad reason gives 400 whatever the target (http-api.md §2; analysis H2);
   2. `AuditedOperations.run(...)`, whose operation transaction does, in the constitution §V order:
-     - **submit:** `TransactionKeyLock.lock("student-residency", student)` → `findOwn` (absent → `DomainException.notFound()`) → status must be `ALLOCATED`, else `ASSIGNMENT_STATE_CONFLICT` → `hasPending`, else `CANCELLATION_REQUEST_PENDING` → `CancellationRequest.submit` → `insert` → `AuditRecorder.record(SUBMITTED)`. A unique violation on `ux_cancellation_request_pending` that still reaches here is mapped to `CANCELLATION_REQUEST_PENDING` (second guard);
+     - **submit:** `TransactionKeyLock.lock("student-residency", student)` → `findOwn` (absent → `DomainException.notFound()`) → status must be `ALLOCATED`, else `ASSIGNMENT_STATE_CONFLICT` → `hasPending`, else `CANCELLATION_REQUEST_PENDING` → `CancellationRequest.submit` with the validated reason → `insert` → `AuditRecorder.record(SUBMITTED)`. A unique violation on `ux_cancellation_request_pending` that still reaches here is mapped to `CANCELLATION_REQUEST_PENDING` (second guard);
      - **withdraw:** key → `findOwnRequest` (absent → not found) → `lockById` (`FOR UPDATE`) → `withdraw` → `update` → `record(WITHDRAWN)`;
   3. the rejection mapper returns a REJECTED entry only for the three 409 codes of T015. Validation errors and NOT_FOUND write no audit row, as in `ManageRoomTypeHandler`;
   4. once PR #59 is on the branch, attach `AuditContext("RESIDENCY", "STUDENT", clock.instant(), null)` with `withContext`.
@@ -234,23 +247,24 @@ Production code lives under `backend/src/main/java/vn/edu/hust/dmhust/`, tests u
   - `upcoming` (the [DEC6] Q-FE-1 rule): ALLOCATED with `expectedEndDate` 2027-01-10 → true; 2027-01-09 → false; null → true; CHECKED_IN, CHECKED_OUT and CANCELLED → false. Tag `008-01`, `BR-RM-40`;
   - a boundary case with the clock at 2027-01-10T16:59:59.999999Z (23:59:59.999999 local) → true for `expectedEndDate` 2027-01-10, and at 2027-01-10T17:00:00Z → false. Tag `008-01`;
   - a student with one ALLOCATED and one CHECKED_OUT assignment, the second in a room since made INACTIVE, gets both, with labels, and each with its requests newest first (`submittedAt` desc, then `id`). Tags `008-01`, `BR-RM-15`;
-  - another student's assignment never appears in the list, and its id is not found. Tags `008-02`, `BR-AUTH-04`.
+  - another student's assignment never appears in the list, and its id is not found. Tags `008-02`, `BR-AUTH-04`;
+  - reading changes nothing: `room_assignment` and `cancellation_request` are identical before and after both reads (008-01, "adds no physical occupancy before check-in": S1 writes no assignment, and occupancy still reads its profile-gated synthetic adapter; the occupancy proof comes with S7; analysis L3). Tag `008-01`.
 - [ ] T028 [P] [US8] Write `test/…/modules/accommodation/api/MeRoomAssignmentApiIT.java`, an HTTP test like T020:
   - S-1 `GET /api/me/room-assignments` → `PageResponse` with `items`, `page`, `size`, `totalElements`, `totalPages`; default sort `startDate,desc` with `id` as tie-breaker; `sort=createdAt,asc` accepted; `sort=status` → 400 `VALIDATION_FAILED`; `size=101` → 400. Tag `008-01`;
-  - S-2 `GET /api/me/room-assignments/{id}` → the `OwnRoomAssignment` fields of http-api.md (with the `room` field names decided at Q-R6-1); another student's id → 404 with the same body as a random id. Tags `008-01`, `008-02`, `BR-AUTH-04`;
+  - S-2 `GET /api/me/room-assignments/{id}` → the `OwnRoomAssignment` fields of http-api.md, with `room.buildingCode` and a string `room.floor` ([DEC7] Q-R6-1); another student's id → 404 with the same body as a random id. Tags `008-01`, `008-02`, `BR-AUTH-04`;
   - no AC tag: 401 anonymous, 403 staff, 403 `PROFILE_NOT_APPROVED`.
 
 ### Implementation for user story 8
 
-- [ ] T029 [US8] Extend `main/…/modules/accommodation/application/roomassignment/ReadRoomAssignmentHandler.java` (it exists for C-12) with `listOwn(PageQuery)` and `readOwn(UUID)`, both `@Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)`:
-  - add `Page<OwnAssignmentRow> pageOwn(UUID student, Pageable)` to the read port of T021, and `List<CancellationRequestRow> requestsOf(Collection<UUID> assignmentIds)` to the port of T022 (one query per page, no N+1);
+- [ ] T029 [US8] Extend `main/…/modules/accommodation/application/roomassignment/ReadRoomAssignmentHandler.java` (it exists for C-12) with `listOwn(Pageable)` and `readOwn(UUID)` (`Pageable`, not `PageQuery`: `ModuleLayersTest.applicationUsesContracts` forbids application → `platform.web`, and `housing/application/room/ReadRoomHandler.rooms` takes a `Pageable`; analysis M1), both `@Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)`:
+  - add `Page<OwnAssignmentRow> pageOwn(UUID student, Pageable)` to the read port of T021; its adapter maps the sort keys `startDate` and `createdAt` to `start_date` and `created_at`, and `id` to `id`; and `List<CancellationRequestRow> requestsOf(Collection<UUID> assignmentIds)` to the port of T022 (one query per page, no N+1);
   - labels come from `housing.contract.RoomDirectoryQuery.labels` (one call per page);
   - `upcoming = status == ALLOCATED && (expectedEndDate == null || !calendar.today().isAfter(expectedEndDate))`, which equals `now < reserved_until` for ALLOCATED rows ([DEC6] Q-FE-1);
   - `readOwn` of an absent or foreign id → `DomainException.notFound()`.
 
   `// TRACE: US-S2-F14-008 AC-S2-F14-008-01 AC-S2-F14-008-02 BR-AUTH-04 BR-RM-15 BR-RM-40` on both methods. Keep `hasBlockingReservation` (C-12) unchanged.
-- [ ] T030 [US8] **Gated by Q-R6-1.** Create `main/…/modules/accommodation/api/response/OwnRoomAssignmentResponse.java` and its nested room label record with the names that the lead and the frontend lead choose. The proposal for Q-R6-1 is `{roomId, buildingId, buildingCode, floor: string, roomNumber}`, as `housing/api/response/RoomResponse` already exposes. Until Q-R6-1 is answered, do not write this file.
-- [ ] T031 [US8] **Gated by Q-R6-1.** Create `main/…/modules/accommodation/api/MeRoomAssignmentController.java`, annotated `@StudentSelfService`, with operation ids `listOwnRoomAssignments` (S-1) and `getOwnRoomAssignment` (S-2). It uses `@Sortable(value = {"startDate", "createdAt"}) PageQuery`, with default `startDate,desc` and `PageResponse.of`.
+- [ ] T030 [US8] Create `main/…/modules/accommodation/api/response/OwnRoomAssignmentResponse.java` with exactly the fields of http-api.md `OwnRoomAssignment`, and its nested room record `{roomId, buildingId, buildingCode, floor (String), roomNumber}` ([DEC7] Q-R6-1), mapped from `RoomDirectoryQuery.RoomLabel`.
+- [ ] T031 [US8] Create `main/…/modules/accommodation/api/MeRoomAssignmentController.java`, annotated `@StudentSelfService`, with operation ids `listOwnRoomAssignments` (S-1) and `getOwnRoomAssignment` (S-2). It uses `@Sortable(value = {"startDate", "createdAt"}) PageQuery`, with default `startDate,desc` and `PageResponse.of`.
 
 **Checkpoint:** T027 and T028 pass.
 
@@ -258,14 +272,14 @@ Production code lives under `backend/src/main/java/vn/edu/hust/dmhust/`, tests u
 
 ## Phase 6: Contract, regression, traceability and pre-PR
 
-- [ ] T032 [P] Fix the YAML once Q-R6-1 is answered: `specs/014-s2-allocation-residency/contracts/accommodation-api.yaml` `RoomLabel` and the example in `contracts/http-api.md`, with a row in http-api.md section 6. This is a correction before anything has shipped, and it needs the frontend lead's review, because it renames a field.
+- [x] T032 [P] Correct `RoomLabel` in `contracts/accommodation-api.yaml`, the field table and example of `contracts/http-api.md` (with a row in its section 6) and C-17 in `contracts/dependency-contracts.md`. **Done 2026-12-10** in the spec PR ([DEC7] Q-R6-1).
 - [ ] T033 Write `test/…/modules/accommodation/api/AccommodationContractConformanceIT.java`, following `modules/occupancy/api/OccupancyContractConformanceIT` and `support/OpenApiContractSupport`. It compares the paths, parameters, status codes and required response fields of S-1 to S-4 in the springdoc document with `accommodation-api.yaml`, and ignores operations marked `x-status: BLOCKED`.
 - [ ] T034 Add the four operation ids to `OpenApiContentIT.IMPLEMENTED_OPERATIONS` in `test/…/platform/web/OpenApiContentIT.java`.
 - [ ] T035 [P] Add ArchUnit rules to `test/…/architecture/ArchitectureRulesTest.java` (dependency-contracts section 1, "Forbidden edges"): no class outside `accommodation` depends on `accommodation` except through `accommodation.contract`; `accommodation` never depends on `occupancy`. The existing `housingNeverUsesAccommodation` stays.
 - [ ] T036 Regression: `RoomReservationProbeIT`, `RoomAssignmentSchemaIT` and the housing Inactive-guard tests stay green with the new FK into `room_assignment`. Run `./mvnw test-compile failsafe:integration-test failsafe:verify -Dit.test='RoomReservationProbeIT,RoomAssignmentSchemaIT,*Housing*IT'`.
 - [ ] T037 Full check in `backend/`: `./mvnw spotless:apply`, then `./mvnw -B clean verify` with Docker running. Inspect `target/surefire-reports` and `target/failsafe-reports`: every test named above ran, and none was skipped except T018 if it is still disabled.
 - [ ] T038 Registry, **gated by Q-BA-2**:
-  - if the authorized person has locked [DEC2] to [DEC6] in `docs/traceability/source-lock.json`, apply the S1 entries of `registry-delta.json` to `docs/traceability/registry.json` with the exact symbols, test methods (`Class#method`), changeset `accommodation-002-cancellation-request` and the [DEC5] PO-1 approval_ref. 004-01 to 004-03, 008-01 and 008-02 stay `ready` until CI evidence exists for the PR SHA (constitution §IX); 009-03 stays `in_progress` ([DEC6] Q-BA-3);
+  - if the authorized person has locked [DEC2] to [DEC7] in `docs/traceability/source-lock.json`, apply the S1 entries of `registry-delta.json` to `docs/traceability/registry.json` with the exact symbols, test methods (`Class#method`), changesets `accommodation-002-cancellation-request` and `accommodation-003-cancellation-request-pending-index`, and the [DEC5] PO-1 approval_ref. 004-01 to 004-03, 008-01 and 008-02 stay `ready` until CI evidence exists for the PR SHA (constitution §IX); 009-03 stays `in_progress` ([DEC6] Q-BA-3);
   - otherwise leave the registry unchanged and state "traceability NOT TESTED for S2-F14 S1" in the PR ([DEC6] Q-LD-6, as S2-F12 T020).
 
   Never run `trace.py lock`.
@@ -276,7 +290,7 @@ Production code lives under `backend/src/main/java/vn/edu/hust/dmhust/`, tests u
   - the changeset, the HTTP contract version and the tested SHA;
   - backend COMPLETE / PARTIAL / BLOCKED / NOT TESTED per AC.
 
-  The PR stays draft while T018 is disabled, Q-A-1 is unconfirmed or Q-R6-1 is open. Do not merge.
+  The PR stays draft while T018 is disabled or Q-A-1 is unconfirmed. The PR names the frontend lead as reviewer of the corrected v1 ([DEC7]). Do not merge.
 - [ ] T041 Send A the S1 audit event types and `AuditContext` values for Q-A-1, and update the corresponding row of [DEC6] only with A's recorded answer.
 
 ---
@@ -304,13 +318,12 @@ T001 → T002 → P0 (T003, T004 in parallel → T005 → T006, merged)
 S1 foundation: T007, T008, T009, T013 in parallel → T010 → T011 → T012; T014; T015; T016
                  ↓
 US4: T017, T019, T020 in parallel (fail first) → T021 → T022 → T023 → T024 → T025 → T026 → T018 (after #59)
-US8: T027, T028 in parallel (fail first) → T029 → [Q-R6-1] → T030 → T031
+US8: T027, T028 in parallel (fail first) → T029 → T030 → T031
                  ↓
-T032 → T033, T034, T035 in parallel → T036 → T037 → T038 → T039 → T040; T041 any time after T023
+T033, T034, T035 in parallel → T036 → T037 → T038 → T039 → T040; T041 any time after T023
 ```
 
 - US4 and US8 share only the foundation. After Phase 3 they can proceed in parallel, but on one branch, so commit them one after the other.
-- Q-R6-1 gates only T030, T031 and T032. US4 can be completed and reviewed without it.
 - Never edit `db.changelog-master.xml`, `registry.json` (except T038), `source-lock.json`, the permission catalog or the constitution in this slice.
 
 ## Parallel examples
@@ -325,9 +338,10 @@ US8:  T027 OwnRoomAssignmentReadIT  |  T028 MeRoomAssignmentApiIT
 ## Implementation strategy
 
 1. **P0 first.** It is small, it unblocks B, and it has no schema.
-2. **MVP = US4.** Cancellation requests with audit and the race proof. It does not depend on Q-R6-1.
-3. **US8** follows once Q-R6-1 is answered.
-4. **One S1 PR**, kept as a draft until #59 is merged, Q-A-1 is confirmed and Q-R6-1 is answered. An AC moves to `implemented` only with CI JUnit evidence for the PR SHA (constitution §IX). Local PASS alone is not `implemented`.
+2. **MVP = US4.** Cancellation requests with audit and the race proof.
+3. **US8** follows on the same branch.
+4. **One S1 PR**, kept as a draft until #59 is merged and Q-A-1 is confirmed. An AC moves to `implemented` only with CI JUnit evidence for the PR SHA (constitution §IX). Local PASS alone is not `implemented`.
 
 [DEC5]: ../../backend/docs/reviews/sprint2/05-approval-record-s2-f14.md
 [DEC6]: ../../backend/docs/reviews/sprint2/15-approval-record-s2-f14.md
+[DEC7]: ../../backend/docs/reviews/sprint2/16-approval-record-s2-f14.md

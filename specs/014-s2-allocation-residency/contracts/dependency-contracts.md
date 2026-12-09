@@ -46,7 +46,7 @@ The existing `modulesAreFreeOfCycles` rule stays as it is.
 
 ## 2 Global lock order used by every D command
 
-[DEC2] L-2, extended by DM-3 and DR-39, and accepted by [DEC5] L-17. The lead writes it into the constitution (R-01), promised for 2026-12-06.
+[DEC2] L-2, extended by DM-3 and DR-39, and accepted by [DEC5] L-17. It is in constitution §V since 2.3.0 (2.4.0 adds the `notification` tier), on `main`.
 
 `role` → `user_account` → `student` (DR-39) → `finance_request` → `intake` → `application` → `building` → `room_type` → `room` (ascending id) → shared per-student key → C's finance tiers → publication fence → `assignment_outcome_sequence`
 
@@ -112,7 +112,7 @@ The existing `modulesAreFreeOfCycles` rule stays as it is.
 | Direction | housing → accommodation | housing → accommodation | accommodation implements → housing |
 | Signature (proposed) | `RoomCapacityFacts lock(Set<UUID> roomIds, Instant from, Instant until)` | `Map<UUID, RoomLabel> labels(Set<UUID> roomIds)` | Existing: `boolean hasBlockingReservation(UUID roomId, LocalDate today)` |
 | Transaction and locks | `MANDATORY`. Takes buildings `FOR SHARE`, then room types associated over the interval `FOR SHARE`, then rooms `FOR UPDATE`, each tier in ascending id; then reads the facts. No callback | Read-only, no lock; joins the caller's transaction | Called by housing after `building FOR SHARE` and `room FOR UPDATE`; joins that transaction |
-| Output | Per room: status, building id, type segments with status, capacity segments over `[from, until)` | Building id and name, floor, room number, room status; also for Inactive rooms | Unchanged semantics: every CheckedIn row blocks; an Allocated row blocks while its expected end is null or not before today |
+| Output | Per room: status, building id, type segments with status, capacity segments over `[from, until)` | Building id and code, floor (string), room number, room status ([DEC7] Q-R6-1); also for Inactive rooms | Unchanged semantics: every CheckedIn row blocks; an Allocated row blocks while its expected end is null or not before today |
 | Failure | Unknown room → D refuses `ROOM_NOT_ALLOCATABLE` or `NOT_FOUND` | Missing label → `NOT_FOUND` for that record | — |
 | Tests | Allocation racing a status change to UnderMaintenance (DR-07); allocation racing a capacity revision; two allocations in different rooms of one building proceed concurrently | Inactive room label still returned (008-01) | 009-05: command-written rows give the Sprint 1 results |
 | Status | Design accepted ([DEC5] L-17, AR-1); D writes it in S3 and the lead reviews the code | Design accepted ([DEC5] L-15); D writes it in S1 | Implemented (S1-F04) |
@@ -151,3 +151,4 @@ Rows are filled only from a recorded human decision. For B's, C's and A's contra
 [DEC3]: ../../../backend/docs/reviews/sprint2/02-approval-record-s2-f14.md
 [DEC4]: ../../../backend/docs/reviews/sprint2/03-approval-record-s2-f14.md
 [DEC5]: ../../../backend/docs/reviews/sprint2/05-approval-record-s2-f14.md
+[DEC7]: ../../../backend/docs/reviews/sprint2/16-approval-record-s2-f14.md

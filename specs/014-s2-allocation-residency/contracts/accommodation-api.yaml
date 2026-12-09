@@ -1,6 +1,6 @@
 openapi: 3.0.3
 x-status: MIXED
-x-approval: S-1 to S-4 frozen as v1 by backend/docs/reviews/sprint2/05-approval-record-s2-f14.md L-14 (relayed 2026-12-06, no name; http-api.md section 6); wording clarified and two existing error codes listed by backend/docs/reviews/sprint2/15-approval-record-s2-f14.md Q-FE-1, Q-FE-2 (2026-12-09), no shape change. Operations marked x-status BLOCKED are shapes for producer agreement only and are not exposed.
+x-approval: S-1 to S-4 frozen as v1 by backend/docs/reviews/sprint2/05-approval-record-s2-f14.md L-14 (relayed 2026-12-06, no name; http-api.md section 6); wording clarified and two existing error codes listed by backend/docs/reviews/sprint2/15-approval-record-s2-f14.md Q-FE-1, Q-FE-2 (2026-12-09), no shape change; RoomLabel corrected before release by backend/docs/reviews/sprint2/16-approval-record-s2-f14.md Q-R6-1 (buildingCode, floor as string). Operations marked x-status BLOCKED are shapes for producer agreement only and are not exposed.
 info:
   title: S2-F14 room allocation and residency (backend)
   version: 'v1'
@@ -400,12 +400,12 @@ components:
       description: Nonblank after trimming; at most 1000 Unicode code points
     RoomLabel:
       type: object
-      required: [roomId, buildingId, buildingName, floor, roomNumber]
+      required: [roomId, buildingId, buildingCode, floor, roomNumber]
       properties:
         roomId: {type: string, format: uuid}
         buildingId: {type: string, format: uuid}
-        buildingName: {type: string}
-        floor: {type: integer}
+        buildingCode: {type: string, maxLength: 20}
+        floor: {type: string, maxLength: 20}
         roomNumber: {type: string}
     OwnCancellationRequest:
       type: object
