@@ -1,0 +1,152 @@
+package vn.edu.hust.dmhust.modules.finance.infrastructure.persistence;
+
+import static org.assertj.core.api.Assertions.*;
+
+import java.time.*;
+import java.util.*;
+import java.util.concurrent.*;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.jdbc.datasource.*;
+import org.springframework.transaction.support.TransactionTemplate;
+import vn.edu.hust.dmhust.modules.finance.domain.*;
+import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.*;
+import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
+import vn.edu.hust.dmhust.support.*;
+
+class MeterAssignmentRepositoryIT {
+  private final Instant boundary = Instant.parse("2026-12-01T17:00:00Z");
+
+  private record Setup(
+      JdbcTemplate jdbc,
+      TransactionTemplate tx,
+      UUID actor,
+      UUID evidence,
+      UUID room,
+      UUID otherRoom,
+      UUID first,
+      UUID second,
+      MeterAssignmentWriteRepositoryAdapter assignments) {}
+
+  private Setup fixture() throws Exception {
+    var ds =
+        new DriverManagerDataSource(
+            FinanceSchemaFixtureSupport.database(),
+            SharedPostgres.CONTAINER.getUsername(),
+            SharedPostgres.CONTAINER.getPassword());
+    var jdbc = new JdbcTemplate(ds);
+    var named = new NamedParameterJdbcTemplate(ds);
+    var tx = new TransactionTemplate(new DataSourceTransactionManager(ds));
+    var actor = UUID.randomUUID();
+    var evidence = UUID.randomUUID();
+    jdbc.update(
+        "INSERT INTO user_account(id,login_email,classification,full_name,password_hash,created_at,updated_at) VALUES (?,?,'STAFF','Synthetic','no-login',now(),now())",
+        actor,
+        actor + "@example.invalid");
+    jdbc.update(
+        "INSERT INTO finance_evidence(id,kind,content,sha256,size_bytes,media_type,actor_id,created_at,retention_held) VALUES (?,'READING_SOURCE',decode('01','hex'),?,1,'text/csv',?,now(),false)",
+        evidence,
+        "0".repeat(64),
+        actor);
+    var h = new HousingFixtures(jdbc);
+    var building = h.building(1);
+    var date = LocalDate.of(2026, 1, 1);
+    var type = h.roomType("Synthetic-" + actor, 1, 100, "ACTIVE", date);
+    var room = h.room(building, "101", type, date);
+    var other = h.room(building, "102", type, date);
+    var m1 = UUID.randomUUID();
+    var m2 = UUID.randomUUID();
+    var meters = new MeterWriteRepositoryAdapter(named);
+    tx.executeWithoutResult(s -> {
+      for (var id : List.of(m1, m2))
+        meters.insert(Meter.create(id, Meter.Utility.WATER, "m3", id.toString(), null));
+    });
+    return new Setup(
+        jdbc,
+        tx,
+        actor,
+        evidence,
+        room,
+        other,
+        m1,
+        m2,
+        new MeterAssignmentWriteRepositoryAdapter(named));
+  }
+
+  private UUID insert(Setup f, UUID meter, UUID room, Instant from, Instant to) {
+    var id = UUID.randomUUID();
+    f.assignments.insert(
+        id,
+        new MeterAssignmentPolicy.Assignment(meter, room, Meter.Utility.WATER, from, to),
+        f.evidence,
+        f.actor,
+        boundary);
+    return id;
+  }
+
+  @Test
+  @Tag("AC-S2-F15-002-01")
+  void allowsTouchingIntervalsAndRollsBackBothProjectionAndRevision() throws Exception {
+    var f = fixture();
+    assertThatIllegalStateException().isThrownBy(() -> insert(f, f.first, f.room, boundary, null));
+    f.tx.executeWithoutResult(s -> insert(f, f.first, f.room, boundary.minusSeconds(1), boundary));
+    f.tx.executeWithoutResult(s -> insert(f, f.second, f.room, boundary, null));
+    assertThatIllegalArgumentException()
+        .isThrownBy(() ->
+            f.tx.executeWithoutResult(
+                s -> insert(f, f.second, f.otherRoom, boundary.plusSeconds(1), null)));
+    f.tx.executeWithoutResult(s -> {
+      insert(f, f.first, f.otherRoom, boundary, null);
+      s.setRollbackOnly();
+    });
+    assertThat(
+            f.jdbc.queryForObject("SELECT count(*) FROM finance_meter_assignment", Integer.class))
+        .isEqualTo(2);
+    assertThat(
+            f.jdbc.queryForObject(
+                "SELECT count(*) FROM finance_meter_assignment_revision", Integer.class))
+        .isEqualTo(2);
+  }
+
+  @Test
+  @Tag("AC-S2-F15-002-01")
+  void simultaneousFirstAssignmentsForDifferentMetersCannotDoubleBookRoom() throws Exception {
+    var f = fixture();
+    var firstHasGuard = new CountDownLatch(1);
+    var release = new CountDownLatch(1);
+    try (var pool = Executors.newFixedThreadPool(2)) {
+      try {
+        var first =
+            pool.submit(() ->
+                f.tx.executeWithoutResult(s -> {
+                  insert(f, f.first, f.room, boundary, null);
+                  firstHasGuard.countDown();
+                  try {
+                    if (!release.await(15, TimeUnit.SECONDS))
+                      throw new IllegalStateException("Release timed out");
+                  } catch (InterruptedException ex) {
+                    Thread.currentThread().interrupt();
+                    throw new IllegalStateException(ex);
+                  }
+                }));
+        assertThat(firstHasGuard.await(10, TimeUnit.SECONDS)).isTrue();
+        var second =
+            pool.submit(
+                () -> f.tx.executeWithoutResult(s -> insert(f, f.second, f.room, boundary, null)));
+        LockWaits.awaitWaiters(f.jdbc, 1);
+        release.countDown();
+        first.get(10, TimeUnit.SECONDS);
+        assertThatThrownBy(() -> second.get(10, TimeUnit.SECONDS))
+            .hasCauseInstanceOf(IllegalArgumentException.class);
+        assertThat(
+                f.jdbc.queryForObject(
+                    "SELECT count(*) FROM finance_meter_assignment_revision", Integer.class))
+            .isOne();
+      } finally {
+        release.countDown();
+      }
+    }
+  }
+}

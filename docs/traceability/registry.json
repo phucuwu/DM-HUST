@@ -18519,6 +18519,15 @@
   ],
   "code_links": [
     {
+      "id": "CODE-S2-F15-030",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/MeterAssignmentWriteRepositoryAdapter.java",
+      "symbol": "MeterAssignmentWriteRepositoryAdapter#insert",
+      "ac_ids": [
+        "AC-S2-F15-002-01"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "CODE-S2-F15-029",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/RoomUtilityCharge.java",
       "symbol": "RoomUtilityCharge#calculate",
@@ -21530,6 +21539,26 @@
     }
   ],
   "test_links": [
+    {
+      "id": "TC-S2-F15-002-801",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/MeterAssignmentRepositoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.MeterAssignmentRepositoryIT",
+      "method": "allowsTouchingIntervalsAndRollsBackBothProjectionAndRevision",
+      "ac_ids": [
+        "AC-S2-F15-002-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-802",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/MeterAssignmentRepositoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.MeterAssignmentRepositoryIT",
+      "method": "simultaneousFirstAssignmentsForDifferentMetersCannotDoubleBookRoom",
+      "ac_ids": [
+        "AC-S2-F15-002-01"
+      ],
+      "br_ids": []
+    },
     {
       "id": "TC-S2-F15-005-906",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/RoomUtilityChargeTest.java",

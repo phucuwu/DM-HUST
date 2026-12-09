@@ -1,0 +1,10 @@
+package vn.edu.hust.dmhust.modules.finance.domain.repository.write;
+
+import java.time.Instant;
+import java.util.UUID;
+import vn.edu.hust.dmhust.modules.finance.domain.MeterAssignmentPolicy.Assignment;
+
+/** Create one interval in the caller's authorized transaction, after acquiring the parent locks. */
+public interface MeterAssignmentWriteRepository {
+  void insert(UUID id, Assignment assignment, UUID evidence, UUID actor, Instant recordedAt);
+}
