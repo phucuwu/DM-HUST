@@ -39,4 +39,4 @@ Faster loops for one test or one file are in [`backend/AGENTS.md`](backend/AGENT
 
 Work on a branch and open a pull request against `main`. CI (`.github/workflows/`) must pass. A change to requirements, backend code or backend tests also updates `docs/traceability/registry.json` in the same pull request; see [`AGENTS.md`](AGENTS.md) for the rules agents and people both follow.
 
-Merging to `main` deploys. `railway-deploy.yml` and `heroku-deploy.yml` ship the image built from the root `Dockerfile` (backend plus the built frontend), skipping a commit that is no longer the tip of `main`.
+Merging to `main` deploys. `heroku-deploy.yml` ships the image built from the root `Dockerfile` (backend plus the built frontend), skipping a commit that is no longer the tip of `main`.

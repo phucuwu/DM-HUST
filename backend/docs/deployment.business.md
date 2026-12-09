@@ -1,6 +1,6 @@
 # Shared development API
 
-Developers use a hosted copy of the application and Swagger without building locally. Every merge to `main` deploys the same image to Railway and to Heroku. Interruptions are acceptable. This is not an availability guarantee.
+Developers use a hosted copy of the application and Swagger without building locally. Every merge to `main` deploys the image to Heroku. Interruptions are acceptable. This is not an availability guarantee.
 
 Documentation is public under the `shared-dev` profile. Bootstrap security still denies business requests. No business endpoints or DMS authentication are implemented yet. Swagger will initially have no business operations to try.
 

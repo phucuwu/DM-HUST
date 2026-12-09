@@ -152,16 +152,16 @@ class CiWorkflowTest {
     List<Map<String, Object>> steps = steps("image-smoke");
     String runs = String.join("\n", steps.stream().map(s -> String.valueOf(s.get("run"))).toList());
     assertThat(runs)
-        .contains("docker build -t dms-railway:${{ github.sha }} .")
+        .contains("docker build -t dms-image:${{ github.sha }} .")
         .contains("./mvnw -B -Dit.test=ContainerImageIT")
-        .contains("-Ddms.smoke.image=dms-railway:${{ github.sha }}")
+        .contains("-Ddms.smoke.image=dms-image:${{ github.sha }}")
         .contains("failsafe:integration-test failsafe:verify");
     // The readiness, authentication, non-root and JWT checks live in ContainerImageIT, which
     // supplies its own PostgreSQL container and random signing key, so the JUnit XML is evidence.
     assertThat(steps)
         .anySatisfy(s -> {
           assertThat(String.valueOf(s.get("uses"))).startsWith("aquasecurity/trivy-action");
-          assertThat(String.valueOf(s.get("with"))).contains("dms-railway:${{ github.sha }}");
+          assertThat(String.valueOf(s.get("with"))).contains("dms-image:${{ github.sha }}");
         });
     assertThat(steps)
         .anySatisfy(s -> {

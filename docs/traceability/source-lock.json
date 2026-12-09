@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "review_ref": "Owner review of a1d08ee on 2026-11-28; Sprint 2 BA approval recorded in backend/docs/ba/Business Process Specification/Sprint_2_Business_Process_Specifications.md#approval-record, merged at add93b2; documentation/source-lock synchronization requested by the user on 2026-12-02, recorded in backend/docs/reviews/sprint2/00-source-reconciliation.md",
+  "review_ref": "Owner review of a1d08ee on 2026-11-28; Sprint 2 BA approval recorded in backend/docs/ba/Business Process Specification/Sprint_2_Business_Process_Specifications.md#approval-record, merged at add93b2; documentation/source-lock synchronization requested by the user on 2026-12-02, recorded in backend/docs/reviews/sprint2/00-source-reconciliation.md; removal of the Railway deployment from backend/docs/architecture.md, deployment.business.md and deployment.technical.md approved by the owner on 2026-12-09 in the T3 Code thread that opened https://github.com/phucuwu/DM-HUST/pull/65",
   "files": {
     "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv": "4fc22d6d15a67225889fd16693e0f435b1d179c4b8c3bd9d662f089301be1d48",
-    "backend/docs/architecture.md": "9ee47de56c12f882b5426d73422d8009f652488c0a9e5440766055028fbd9bcd",
+    "backend/docs/architecture.md": "4ba5b993db218ec5c79349e5752926d5c35afe06a79174313c01e1849cc31f9e",
     "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.3.md": "1fe9d13e9d743f7c98a7a8501a2a83a537bbb8a7b9e136aa7f121a1c0d4f46eb",
     "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md": "5991ed4aec68b4b251ab858b2e8943fbf77d63ee5dfb9467d4cf2ff7bcb52e4a",
     "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md": "e6e6b24045a239d0d62649ec5d5715dabad45b506648fb6d59ef0435f84ca216",
@@ -23,8 +23,8 @@
     "backend/docs/ba/software-architecture-overview.md": "890bbe58e1b4fcf4deba52eb604ade486d1d45d5ab4bcaec914bf0088f225953",
     "backend/docs/conventions/api-specification.md": "d145af876e7b5f63ef84824d2a18161cb6a7f01ac08e38f78c0d835238af229d",
     "backend/docs/conventions/development.md": "fb7d79c21f84394c27ff779b6cd7524f9ef276e1ce6f927994f7be7b0ccee87b",
-    "backend/docs/deployment.business.md": "2c8550c5b158021466ac8ec44160728593e1970011650823ef34c4ddb19f0fa8",
-    "backend/docs/deployment.technical.md": "6c6cb3ac76c557606f31253503cd6b121415528f750155feb56e7ff20f7b5a20",
+    "backend/docs/deployment.business.md": "35d565f5b22ee2d53619274ccb485006418200e3ad89628318e51ede47a47b0a",
+    "backend/docs/deployment.technical.md": "f019f0f8e51b48b109ee1dc5a301b117ae219c071cd457921d79ff4192cdc419",
     "backend/docs/design/erd-v1.md": "9b3c972fee9550494028d1df8f9cbc11bfde1ed14ea1b36f64185d83d8613eef",
     "backend/docs/reviews/sprint1/01-ba-decisions.md": "6a33814ad95e44b59c4e77158f6d2b5756d0d0e762006be90dabe843b3d273fb",
     "backend/docs/reviews/sprint1/05-approval-record.md": "57462eeba7a4cd8c8538cd5ec584ca0c02b951b339dd5afde81b1c2a0d9a4fab",
