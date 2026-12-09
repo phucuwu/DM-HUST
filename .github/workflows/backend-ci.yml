@@ -162,7 +162,7 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
-      - name: Smoke-test the deployed image
+      - name: Smoke-test the container image
         working-directory: backend
         run: >-
           ./mvnw -B -Dit.test=ContainerImageIT -Ddms.smoke.image=dms-image:${{ github.sha }}

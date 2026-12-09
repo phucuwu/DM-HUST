@@ -23,7 +23,7 @@ Because the browser sees one origin, no CORS setting is needed.
 2. The workflow builds the image with `docker buildx`, pushes it to `registry.heroku.com/dm-hust/web`, and releases it only if the commit is still the tip.
 3. The workflow then waits for `/actuator/health/readiness` to return `UP` and fails the run if it does not.
 
-GitHub holds the deploy credentials as repository secret: `HEROKU_API_KEY`.
+GitHub holds the deploy credential as the repository secret `HEROKU_API_KEY`.
 
 ## Host settings
 
