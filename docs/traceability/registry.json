@@ -27327,6 +27327,49 @@
         "AC-S2-F15-006-04"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-857",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ChargeHistorySchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ChargeHistorySchemaIT",
+      "method": "immutableChargeLinesRequireActualMonthLengthAndKindSpecificSources",
+      "ac_ids": [
+        "AC-S2-F15-005-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-007-858",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ChargeHistorySchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ChargeHistorySchemaIT",
+      "method": "correctionOriginMayAffectTwoInvoicesButOnlyOnceOnEach",
+      "ac_ids": [
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": [
+        "BR-RT-03"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-008-859",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ChargeHistorySchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ChargeHistorySchemaIT",
+      "method": "ledgerRetainsPostingCutAndImmutableSourceDeduplication",
+      "ac_ids": [
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-860",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ChargeHistorySchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ChargeHistorySchemaIT",
+      "method": "outcomeStreamsHaveSeparatePositionsAndNullRecipientIsDeduplicated",
+      "ac_ids": [
+        "AC-S2-F15-006-06"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
@@ -28912,6 +28955,416 @@
       "ac_ids": [
         "AC-S2-F15-006-03",
         "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-140",
+      "path": "backend/src/main/resources/db/changelog/finance/008-finance-invoice-line.xml",
+      "changeset": "finance-create-finance_invoice_line",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-005-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-141",
+      "path": "backend/src/main/resources/db/changelog/finance/008-finance-invoice-line.xml",
+      "changeset": "finance-pk-finance_invoice_line",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-005-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-142",
+      "path": "backend/src/main/resources/db/changelog/finance/008-finance-invoice-line.xml",
+      "changeset": "finance-fk-finance_invoice_line-invoice",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-005-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-143",
+      "path": "backend/src/main/resources/db/changelog/finance/008-finance-invoice-line.xml",
+      "changeset": "finance-fk-finance_invoice_line-room",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-005-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-144",
+      "path": "backend/src/main/resources/db/changelog/finance/008-finance-invoice-line.xml",
+      "changeset": "finance-fk-finance_invoice_line-room_type",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-005-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-145",
+      "path": "backend/src/main/resources/db/changelog/finance/008-finance-invoice-line.xml",
+      "changeset": "finance-ck-line-boundaries",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-005-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-146",
+      "path": "backend/src/main/resources/db/changelog/finance/008-finance-invoice-line.xml",
+      "changeset": "finance-ck-line-source-kind",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-005-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-147",
+      "path": "backend/src/main/resources/db/changelog/finance/008-finance-invoice-line.xml",
+      "changeset": "finance-immutable-finance_invoice_line",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-005-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-148",
+      "path": "backend/src/main/resources/db/changelog/finance/009-finance-adjustment.xml",
+      "changeset": "finance-create-finance_adjustment",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-149",
+      "path": "backend/src/main/resources/db/changelog/finance/009-finance-adjustment.xml",
+      "changeset": "finance-pk-finance_adjustment",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-150",
+      "path": "backend/src/main/resources/db/changelog/finance/009-finance-adjustment.xml",
+      "changeset": "finance-fk-finance_adjustment-invoice",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-151",
+      "path": "backend/src/main/resources/db/changelog/finance/009-finance-adjustment.xml",
+      "changeset": "finance-fk-finance_adjustment-actor",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-152",
+      "path": "backend/src/main/resources/db/changelog/finance/009-finance-adjustment.xml",
+      "changeset": "finance-fk-finance_adjustment-correction",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-153",
+      "path": "backend/src/main/resources/db/changelog/finance/009-finance-adjustment.xml",
+      "changeset": "finance-uq-finance_adjustment-invoice_correction",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-154",
+      "path": "backend/src/main/resources/db/changelog/finance/009-finance-adjustment.xml",
+      "changeset": "finance-ck-adjustment-values",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-155",
+      "path": "backend/src/main/resources/db/changelog/finance/009-finance-adjustment.xml",
+      "changeset": "finance-immutable-finance_adjustment",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-156",
+      "path": "backend/src/main/resources/db/changelog/finance/010-finance-ledger-outcome.xml",
+      "changeset": "finance-create-finance_ledger_event",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-06",
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-157",
+      "path": "backend/src/main/resources/db/changelog/finance/010-finance-ledger-outcome.xml",
+      "changeset": "finance-pk-finance_ledger_event",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-06",
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-158",
+      "path": "backend/src/main/resources/db/changelog/finance/010-finance-ledger-outcome.xml",
+      "changeset": "finance-fk-finance_ledger_event-invoice",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-06",
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-159",
+      "path": "backend/src/main/resources/db/changelog/finance/010-finance-ledger-outcome.xml",
+      "changeset": "finance-fk-finance_ledger_event-actor",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-06",
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-160",
+      "path": "backend/src/main/resources/db/changelog/finance/010-finance-ledger-outcome.xml",
+      "changeset": "finance-uq-finance_ledger_event-ordinal",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-06",
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-161",
+      "path": "backend/src/main/resources/db/changelog/finance/010-finance-ledger-outcome.xml",
+      "changeset": "finance-uq-finance_ledger_event-source",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-06",
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-162",
+      "path": "backend/src/main/resources/db/changelog/finance/010-finance-ledger-outcome.xml",
+      "changeset": "finance-ck-ledger-kind",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-06",
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-163",
+      "path": "backend/src/main/resources/db/changelog/finance/010-finance-ledger-outcome.xml",
+      "changeset": "finance-immutable-finance_ledger_event",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-06",
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-164",
+      "path": "backend/src/main/resources/db/changelog/finance/010-finance-ledger-outcome.xml",
+      "changeset": "finance-create-finance_outcome",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-06",
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-165",
+      "path": "backend/src/main/resources/db/changelog/finance/010-finance-ledger-outcome.xml",
+      "changeset": "finance-pk-finance_outcome",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-06",
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-166",
+      "path": "backend/src/main/resources/db/changelog/finance/010-finance-ledger-outcome.xml",
+      "changeset": "finance-fk-finance_outcome-owner",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-06",
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-167",
+      "path": "backend/src/main/resources/db/changelog/finance/010-finance-ledger-outcome.xml",
+      "changeset": "finance-fk-finance_outcome-recipient",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-06",
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-168",
+      "path": "backend/src/main/resources/db/changelog/finance/010-finance-ledger-outcome.xml",
+      "changeset": "finance-fk-finance_outcome-corrects",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-06",
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-169",
+      "path": "backend/src/main/resources/db/changelog/finance/010-finance-ledger-outcome.xml",
+      "changeset": "finance-uq-finance_outcome-position",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-06",
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-170",
+      "path": "backend/src/main/resources/db/changelog/finance/010-finance-ledger-outcome.xml",
+      "changeset": "finance-uq-finance_outcome-recipient",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-06",
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-171",
+      "path": "backend/src/main/resources/db/changelog/finance/010-finance-ledger-outcome.xml",
+      "changeset": "finance-uq-outcome-no-recipient",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-06",
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-172",
+      "path": "backend/src/main/resources/db/changelog/finance/010-finance-ledger-outcome.xml",
+      "changeset": "finance-ck-outcome-stream",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-06",
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-173",
+      "path": "backend/src/main/resources/db/changelog/finance/010-finance-ledger-outcome.xml",
+      "changeset": "finance-immutable-finance_outcome",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-06",
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-174",
+      "path": "backend/src/main/resources/db/changelog/finance/010-finance-ledger-outcome.xml",
+      "changeset": "finance-create-finance_financial_reference",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-06",
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-175",
+      "path": "backend/src/main/resources/db/changelog/finance/010-finance-ledger-outcome.xml",
+      "changeset": "finance-pk-finance_financial_reference",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-06",
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-176",
+      "path": "backend/src/main/resources/db/changelog/finance/010-finance-ledger-outcome.xml",
+      "changeset": "finance-ck-reference",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-06",
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-177",
+      "path": "backend/src/main/resources/db/changelog/finance/010-finance-ledger-outcome.xml",
+      "changeset": "finance-immutable-finance_financial_reference",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-06",
+        "AC-S2-F15-008-03"
       ],
       "br_ids": []
     }
