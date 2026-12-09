@@ -40,9 +40,10 @@ class ImportRepositoryIT {
     else {
       url = SharedPostgres.freshDatabase();
       FinanceSchemaFixtureSupport.migrate(url, "db/changelog/db.changelog-master.xml");
-      for (String file : FinanceSchemaFixtureSupport.FILES)
-        if (!file.equals("012-finance-import-history.xml"))
-          FinanceSchemaFixtureSupport.migrate(url, "db/changelog/finance/" + file);
+      for (String file : FinanceSchemaFixtureSupport.FILES) {
+        if (file.equals("012-finance-import-history.xml")) break;
+        FinanceSchemaFixtureSupport.migrate(url, "db/changelog/finance/" + file);
+      }
     }
     var ds =
         new DriverManagerDataSource(
@@ -53,7 +54,7 @@ class ImportRepositoryIT {
     UUID creator = UUID.randomUUID(), acceptor = UUID.randomUUID(), meter = UUID.randomUUID();
     for (var actor : List.of(creator, acceptor))
       jdbc.update(
-          "INSERT INTO user_account(id,login_email,classification,password_hash,created_at,updated_at) VALUES (?,?,'STAFF','synthetic',now(),now())",
+          "INSERT INTO user_account(id,login_email,classification,full_name,password_hash,created_at,updated_at) VALUES (?,?,'STAFF','Synthetic Finance','synthetic',now(),now())",
           actor,
           actor + "@example.invalid");
     tx.executeWithoutResult(s ->

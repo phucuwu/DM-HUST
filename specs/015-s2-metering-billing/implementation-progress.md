@@ -2,6 +2,8 @@
 
 ## Full-source diagnostics and import persistence
 
+Runner48340178467 at04b44d6 reached the three new ImportRepositoryIT methods but all failed in fixture creation: STAFF user_account requires full_name under the existing identity CHECK. The test actors now include a synthetic full name. No product identity rule or schema was changed. Artifact16304345893 records the actual failure; it does not prove the import bodies executed.
+
 ReadingImportValidation now retains one metadata report for every parsed data row, including valid rows preceding an invalid last row. The parser preserves separate diagnostic rows/count while its accepted rows stay empty for invalid source. Duplicate/conflict validation still runs over diagnostic valid rows; ready=false always returns zero unique accepted readings. The source report test first failed because reports were unimplemented, then all13 targeted parser/validation/import-domain methods passed.
 
 ReadingImport is an immutable source/report snapshot with a guarded acceptance transition. C-owned ImportReadRepository/ImportWriteRepository persist complete reports and compare the source digest to retained evidence. Resubmissions need a changed digest and retain parent identity. Finance012 records the actual acceptor and protects invalid/accepted reports. ReadingWriteRepository can link new canonical readings to their original import while preserving the legacy constructor and original attribution on duplicates.
