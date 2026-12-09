@@ -5,7 +5,7 @@ description: Keep DM-HUST requirements traceability correct. Use when changing s
 
 # Traceability
 
-The chain is: BA source (BR, WBS, decision) → user story (`US-S1-Fnn-NNN`) → acceptance criterion (`AC-S1-Fnn-NNN-NN`) → task → code, API or DB asset → test method → CI result. The rules are in `docs/traceability/TRACEABILITY_CONTRACT.md` and constitution Principle IX. This skill is the procedure; `tools/traceability/traceability/trace.py` does the checking. Do not reimplement its checks.
+The chain is: BA source (BR, WBS, decision) → user story (`US-S1-Fnn-NNN` or `US-S2-Fnn-NNN`) → acceptance criterion (`AC-S1-Fnn-NNN-NN` or `AC-S2-…`) → task → code, API or DB asset → test method → CI result. The rules are in `docs/traceability/TRACEABILITY_CONTRACT.md` and constitution Principle IX. This skill is the procedure; `tools/traceability/traceability/trace.py` does the checking. Do not reimplement its checks.
 
 | What | Owned by |
 | --- | --- |
