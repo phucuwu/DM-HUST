@@ -1,6 +1,6 @@
 openapi: 3.0.3
 x-status: MIXED
-x-approval: S-1 to S-4 frozen as v1 by backend/docs/reviews/sprint2/05-approval-record-s2-f14.md L-14 (relayed 2026-12-06, no name; http-api.md section 6). Operations marked x-status BLOCKED are shapes for producer agreement only and are not exposed.
+x-approval: S-1 to S-4 frozen as v1 by backend/docs/reviews/sprint2/05-approval-record-s2-f14.md L-14 (relayed 2026-12-06, no name; http-api.md section 6); wording clarified and two existing error codes listed by backend/docs/reviews/sprint2/15-approval-record-s2-f14.md Q-FE-1, Q-FE-2 (2026-12-09), no shape change. Operations marked x-status BLOCKED are shapes for producer agreement only and are not exposed.
 info:
   title: S2-F14 room allocation and residency (backend)
   version: 'v1'
@@ -92,7 +92,7 @@ paths:
         '403': {$ref: '#/components/responses/ForbiddenOrCsrf'}
         '404': {$ref: '#/components/responses/NotFound'}
         '409':
-          description: CANCELLATION_REQUEST_PENDING or ASSIGNMENT_STATE_CONFLICT
+          description: CANCELLATION_REQUEST_PENDING, ASSIGNMENT_STATE_CONFLICT or CONCURRENT_RETRY
           content:
             application/json:
               schema: {$ref: '#/components/schemas/ErrorEnvelope'}
@@ -120,7 +120,7 @@ paths:
         '403': {$ref: '#/components/responses/ForbiddenOrCsrf'}
         '404': {$ref: '#/components/responses/NotFound'}
         '409':
-          description: CANCELLATION_REQUEST_STATE_CONFLICT
+          description: CANCELLATION_REQUEST_STATE_CONFLICT or CONCURRENT_RETRY
           content:
             application/json:
               schema: {$ref: '#/components/schemas/ErrorEnvelope'}
@@ -357,10 +357,10 @@ components:
       description: AUTH_REQUIRED
       content: {application/json: {schema: {$ref: '#/components/schemas/ErrorEnvelope'}}}
     Forbidden:
-      description: FORBIDDEN (caller is not classified STUDENT)
+      description: FORBIDDEN (caller is not classified STUDENT) or PROFILE_NOT_APPROVED (student profile not approved)
       content: {application/json: {schema: {$ref: '#/components/schemas/ErrorEnvelope'}}}
     ForbiddenOrCsrf:
-      description: FORBIDDEN (not a student) or CSRF_INVALID
+      description: FORBIDDEN (not a student), PROFILE_NOT_APPROVED (student profile not approved) or CSRF_INVALID
       content: {application/json: {schema: {$ref: '#/components/schemas/ErrorEnvelope'}}}
     NotFound:
       description: NOT_FOUND, also for another student's record (existence hidden)
@@ -431,7 +431,7 @@ components:
         room: {$ref: '#/components/schemas/RoomLabel'}
         startDate: {type: string, format: date}
         expectedEndDate: {type: string, format: date, nullable: true}
-        upcoming: {type: boolean, description: 'ALLOCATED and the reservation has not ended'}
+        upcoming: {type: boolean, description: 'ALLOCATED and now is before 00:00 business time of the day after expectedEndDate; true without expectedEndDate (equals now < reserved_until for ALLOCATED rows)'}
         checkedInAt: {type: string, format: date-time, nullable: true}
         checkedOutAt: {type: string, format: date-time, nullable: true}
         cancelledAt: {type: string, format: date-time, nullable: true}

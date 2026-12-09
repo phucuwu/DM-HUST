@@ -1,6 +1,6 @@
 # Implementation Plan: S2-F14 room allocation and residency lifecycle (backend)
 
-**Branch** `docs/s2-f05-spec` (plan); code later on a `feat/` branch per slice · **Date** 2026-12-05, updated 2026-12-06 · **Spec** [spec.md](spec.md) revision 9
+**Branch** `docs/s2-f05-spec` (plan); code later on a `feat/` branch per slice · **Date** 2026-12-05, updated 2026-12-09 ([DEC6]) · **Spec** [spec.md](spec.md) revision 9
 **Status:** REVIEWED. The architect passed G2 on this plan's design ([DEC5] AR-1). Every review that slice S1 needs is recorded in [DEC5]: the PO's acceptance of its six ACs (PO-1), G6 for `cancellation_request` (AR-1), the freeze of S-1 to S-4 (L-14), and the lead's acceptance of C-14 and C-17 (L-15). These answers were relayed and carry no name. **S1 may be implemented once G5 is complete** (`tasks.md` and the analyze report). Every other slice still needs the rows of [section 10](#10-freeze-and-review-before-code) that are marked open.
 
 **Artifacts:**
@@ -78,7 +78,7 @@ Pre-design and post-design results are the same unless marked.
 | VI HTTP | PASS for S-1 to S-4, frozen as v1 ([DEC5] L-14). Staff DTOs stay drafts until frozen (section 10). |
 | VII Quality | Tests listed in section 9, with real PostgreSQL concurrency proofs. Implementation also needs `tasks.md` and the analyze report, which do not exist yet. |
 | VIII Scope | PASS: backend only; no frontend artifact, mock or test; no notification delivery or billing logic. |
-| IX Traceability | BLOCKED: the registry delta cannot be applied until `trace.py` accepts S2 IDs (OPEN-12) and an authorized human locks [DEC2] to [DEC5]. `// TRACE:` markers and `@Tag("AC-…")` are planned per test method. |
+| IX Traceability | BLOCKED: `trace.py` accepts S2 IDs on `main` (OPEN-12 delivered, PR #45), but the registry delta cannot be applied until an authorized human locks [DEC2] to [DEC6]. That lock is due before S1 merges ([DEC6] Q-BA-2); otherwise S1 follows the S2-F12 precedent: registry unchanged, NOT TESTED in the PR ([DEC6] Q-LD-6, D's default). `// TRACE:` markers and `@Tag("AC-…")` are planned per test method. |
 | X Frontend | Not in scope; HTTP handoff only. |
 | G1 Sources | PASS on `main`; the four decision records await a human lock. |
 | G2 Design gate | PASS ([DEC5] AR-1 (2); [design-gate.md](design-gate.md)). |
@@ -137,12 +137,12 @@ modules/accommodation/                     (D; exists with read-only Sprint 1 co
     ├── finance/ResidencyFactsAdapter, FinanceFeedPoller   C-09, C-6 (S5, S6)
     ├── student/CurrentRoomProviderAdapter            C-07 (S7, after OPEN-11)
     ├── notification/…                                C-11, C-15 (S7, after OPEN-23)
-    └── persistence/{adapter,entity,jpa}/             RoomAssignmentEntity made writable
+    └── persistence/{adapter,entity,jpa}/             RoomAssignmentEntity made writable (S3, [DEC6] Q-LD-8)
                                                       (created/apply/toDomain), new entities
 
 modules/housing/contract/                  RoomCapacityLock (C-06), RoomDirectoryQuery (C-17):
                                            written by D, reviewed by the lead ([DEC4] L-13)
-platform/persistence/lock/TransactionKeyLock     C-14 (first of B and D, S1)
+platform/persistence/lock/TransactionKeyLock     C-14 (its own platform PR before S1, [DEC6] Q-LD-3)
 platform/config/SchedulingConfig                 C-16 (S5)
 
 backend/src/main/resources/db/changelog/accommodation/   002-… (data model section 7)
@@ -237,7 +237,8 @@ Merge rule: a slice merges only when every AC it claims is complete, with tests,
 
 | Slice | Contents | Entry criteria (all needed) | Can merge before others? |
 | --- | --- | --- | --- |
-| **S1** Student requests and reads | `cancellation_request`; `TransactionKeyLock`; `RoomDirectoryQuery`; writable `RoomAssignmentEntity`; S-1 to S-4; audit (004-01 to 004-03, 008-01, 008-02, 009-03) | **Met** ([DEC5] PO-1, AR-1 (1), L-14, L-15), except G5: `tasks.md` and the analyze report | Yes: it merges as soon as it is complete ([DEC5] L-16) |
+| **P0** Platform lock ([DEC6] Q-LD-3) | `TransactionKeyLock` (C-14) and its PostgreSQL tests, in its own PR reviewed by the lead. B calls it too ([DEC6] Q-B-1) | Met: design accepted ([DEC5] L-15) | Yes: first, so that B can use it |
+| **S1** Student requests and reads | `cancellation_request`; `RoomDirectoryQuery`; S-1 to S-4; audit with `AuditContext` (domain `RESIDENCY`), rebased on PR #59 before merge ([DEC6] Q-LD-4, Q-A-1) (004-01 to 004-03, 008-01, 008-02; 009-03 for these writes, staying `in_progress`, [DEC6] Q-BA-3). Builds on P0. Writable `RoomAssignmentEntity` moves to S3 ([DEC6] Q-LD-8) | **Met** ([DEC5] PO-1, AR-1 (1), L-14, L-15), except G5: `tasks.md` and the analyze report | Yes: it merges as soon as it is complete ([DEC5] L-16) |
 | **S2** Catalog and scope (others) | L-4 operations; A's `AccommodationScope` | Lead, A, PO | Delivered by others; D adds nothing |
 | **S3** Allocation | 001-01 to 001-12; outcome recording; C-13 | OPEN-01 with B merged; OPEN-13 with the locked read (DR-39); S2; PO acceptance of the ACs; G6 re-check of the S3 schema, with DM-11; L-10 and L-11 delivered | After S1 and S2 |
 | **S4** Arrival, moves, departure, cancellations | 002-01 to 002-08, 003-*, 004-04, 004-05, 005-*, 006-01, 006-02, 006-06, 009-05 | S3 (data comes from allocations); OPEN-04; PO acceptance; C's billing guard port for residency writes ([DEC5] C-1) | After S3 |
@@ -287,8 +288,9 @@ No code starts for a slice until its rows below are approved by a human and reco
 | C-09 (with the billing guard), C-10, C-6 feed | C, D, lead | S4 to S6 | Decided ([DEC5] C-1 to C-4, C-6); C's handoff pending, date not given |
 | C-11, C-15 | A, D, lead | S7 | D drafts, A reviews ([DEC5] A-4) |
 | OPEN-24: operation for resolving a review item | Lead, A, PO | S5 | Open |
-| Operations (L-4), changelog order (L-10), `btree_gist` (L-11), timeout policy (L-12), constitution order (R-01) | Lead | S2, S3 | Promised for 2026-12-06 ([DEC5] L-18); not on `origin/main` when checked |
-| Lock of [DEC2] to [DEC5]; checker patch (OPEN-12) | Authorized human; lead | Registry (G3, G8) | The PO's review of [DEC2] to [DEC4] is reported ([DEC5] K-1), but no lock is in the repository; checker patch promised for 2026-12-06 |
+| Operations (L-4), changelog order (L-10), `btree_gist` (L-11), timeout policy (L-12) | Lead | S2, S3 | In open PR #61 (`chore/s2-lead-deliveries`) on 2026-12-09; `btree_gist` still needs G6 |
+| Constitution order (R-01) | Lead | S3 | Delivered: constitution 2.3.0 and 2.4.0 §V on `main` |
+| Lock of [DEC2] to [DEC6] | Authorized human | Registry (G3, G8) | Due before S1 merges ([DEC6] Q-BA-2); not in `source-lock.json` on 2026-12-09. The checker patch (OPEN-12) is on `main` |
 
 ## 11 Gaps found while planning
 

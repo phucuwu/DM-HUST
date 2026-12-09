@@ -1,6 +1,6 @@
 # S2-F14 design gate
 
-**Status:** the architect has given a verdict, relayed with no name: G2 GO on design review r7, the data model and the plan's contracts, and G6 GO on `cancellation_request` ([DEC5] AR-1). [DEC2] L-6 decided that Sprint 2 gate entries go to `backend/docs/reviews/sprint2/04-design-gate.md`. The lead creates that file, not D; it was not on `origin/main` on 2026-12-06. Once it exists, the lead copies the row below into it, with the verdict as recorded in [DEC5]. Findings not covered by that verdict stay "addressed in text" until a human reviewer confirms them (constitution §II, condition C6).
+**Status:** the architect has given a verdict, relayed with no name: G2 GO on design review r7, the data model and the plan's contracts, and G6 GO on `cancellation_request` ([DEC5] AR-1). [DEC2] L-6 decided that Sprint 2 gate entries go to `backend/docs/reviews/sprint2/04-design-gate.md`. That file is on `main` and says "D copies its row here"; D copies the row below into it ([DEC6] Q-LD-7, D's default pending the lead), with the verdict as recorded in [DEC5]. Findings not covered by that verdict stay "addressed in text" until a human reviewer confirms them (constitution §II, condition C6).
 
 **Basis:**
 
@@ -13,7 +13,7 @@
 
 | Feature | Verdict | Basis | May proceed |
 | --- | --- | --- | --- |
-| **S2-F14** Room allocation and residency ([spec](spec.md) revision 9, [plan](plan.md)) | **G2 GO** for the design. **G6 GO** for `cancellation_request`. Slice S1 is **OPEN**. Every other slice is **BLOCKED** by its producers ([design-review.md](design-review.md) section 5) | [DEC5] AR-1 "(1): Đã xem và Đồng ý", "(2): Đã xem và Đồng ý", relayed 2026-12-06 with no name. It closes DR-01, DR-07, DR-30 and DR-38, and decides DR-39 and DM-10. r8 then adds DM-11 (P2, fixed in the data model, re-checked with S3) and DR-40 (P3, at S6) | S1 once G5 is complete (`tasks.md` and the analyze report): its ACs are `ready` ([DEC5] PO-1), its API is frozen (L-14), and C-14 and C-17 are accepted (L-15). The S3 to S6 groups each need their G6 re-check and the PO's acceptance of their ACs |
+| **S2-F14** Room allocation and residency ([spec](spec.md) revision 10, [plan](plan.md)) | **G2 GO** for the design. **G6 GO** for `cancellation_request`. Slice S1 is **OPEN**. Every other slice is **BLOCKED** by its producers ([design-review.md](design-review.md) section 5) | [DEC5] AR-1 "(1): Đã xem và Đồng ý", "(2): Đã xem và Đồng ý", relayed 2026-12-06 with no name. It closes DR-01, DR-07, DR-30 and DR-38, and decides DR-39 and DM-10. r8 then adds DM-11 (P2, fixed in the data model, re-checked with S3) and DR-40 (P3, at S6) | P0 (`TransactionKeyLock`, its own platform PR, [DEC6] Q-LD-3), then S1 once G5 is complete (`tasks.md` and the analyze report): its ACs are `ready` ([DEC5] PO-1), its API is frozen (L-14, clarified by [DEC6] Q-FE-1, Q-FE-2), and C-14 and C-17 are accepted (L-15). The S3 to S6 groups each need their G6 re-check and the PO's acceptance of their ACs |
 
 ## P0 and P1 register for S2-F14
 
@@ -23,7 +23,7 @@
 | DR-21 | P1 | Billing consistency when residency facts change around an invoice | Billing facts (007-02, C-09) | Mechanism decided: billing guard ([DEC5] C-1). C's guard port pending | C publishes the port with the no-row-lock term (R-10) |
 | DR-31 | P1 | No finance change signal reaches D | Clearance recheck | Mechanism decided ([DEC4] C-6) and agreed by C ([DEC5] C-6); delivery pending, no date | C's feed delivered |
 | DM-1 | P1 | `application_id` FK fails on a fresh database because of the include order | First S3 changeset | Decided ([DEC3] L-10); promised for 2026-12-06 ([DEC5] L-18) | The master changelog includes `application/` before `accommodation/` |
-| DR-19, DR-02, DR-03, DR-22 | P1 | Renewal transition, per-student race, same-day transfer, global lock order | S3, S4 | Design accepted at G2 ([DEC5] AR-1); lock order accepted ([DEC5] L-17); constitution text promised for 2026-12-06 (R-01) | The lead amends §V |
+| DR-19, DR-02, DR-03, DR-22 | P1 | Renewal transition, per-student race, same-day transfer, global lock order | S3, S4 | Design accepted at G2 ([DEC5] AR-1); lock order accepted ([DEC5] L-17); constitution §V text delivered on `main` (2.3.0, 2.4.0) | A human reviewer confirms the S3 and S4 race tests |
 
 P2 findings that bear on S3 to S7: DM-11 (fixed in the data model; G6 re-check of S3), DR-39 (decided; A's locked read pending), DR-34 (contract with 2.08, OPEN-23). DR-24 is decided ([DEC5] C-2); DR-30 and DR-38 are closed.
 
@@ -50,3 +50,4 @@ This table is filled only from a recorded human decision.
 [DEC3]: ../../backend/docs/reviews/sprint2/02-approval-record-s2-f14.md
 [DEC4]: ../../backend/docs/reviews/sprint2/03-approval-record-s2-f14.md
 [DEC5]: ../../backend/docs/reviews/sprint2/05-approval-record-s2-f14.md
+[DEC6]: ../../backend/docs/reviews/sprint2/15-approval-record-s2-f14.md

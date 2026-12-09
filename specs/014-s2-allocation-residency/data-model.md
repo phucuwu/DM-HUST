@@ -8,7 +8,7 @@
 
 ## 0 ERD delta and cardinalities
 
-Tables of other modules are shown only where a foreign key or a contract reference crosses to them. `audit_event` (platform) is reused unchanged: every write adds a row there, with no foreign key.
+Tables of other modules are shown only where a foreign key or a contract reference crosses to them. `audit_event` (platform) is reused: every write adds a row there, with no foreign key. D adds no column; the four nullable context columns come from 2.08's platform change (PR #59), and D fills them ([DEC6] Q-LD-4).
 
 ```mermaid
 erDiagram

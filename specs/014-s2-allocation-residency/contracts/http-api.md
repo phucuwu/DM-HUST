@@ -1,6 +1,6 @@
 # S2-F14 backend HTTP API handoff (v1)
 
-**Producer** D (accommodation module) · **Consumers** frontend (screens are out of this assignment), and nothing else in the backend · **Date** 2026-12-05, updated 2026-12-06
+**Producer** D (accommodation module) · **Consumers** frontend (screens are out of this assignment), and nothing else in the backend · **Date** 2026-12-05, updated 2026-12-09
 **Status:** the student endpoints S-1 to S-4 are **FROZEN as v1** by [DEC5] L-14 ("A", relayed 2026-12-06, no name). The relay does not show whether the lead, the frontend lead or both gave that answer. The staff endpoints are BLOCKED shapes, not frozen: before code, each one's DTOs are frozen with the lead and the frontend lead (`backend/docs/architecture.md`: "freeze each endpoint's DTOs with the frontend before shipping it"). Operation names wait for the catalog change ([DEC2] L-4). Nothing here is implemented.
 **Machine-readable draft:** [accommodation-api.yaml](accommodation-api.yaml) (OpenAPI 3.0.3; `x-status: FROZEN` on S-1 to S-4, `BLOCKED` elsewhere). No conformance test reads it until an endpoint ships; then `AccommodationContractConformanceIT` compares the implemented paths with it, as `OccupancyContractConformanceIT` does for occupancy.
 
@@ -33,7 +33,7 @@ This handoff is for the backend contract only. It contains no client code.
   - Dates are `yyyy-MM-dd` business dates in `Asia/Ho_Chi_Minh` (`dms.business-timezone`).
   - An optional `effectiveAt` that is absent means the server clock at recording (P-02). A value later than the recording instant gives `409 EFFECTIVE_TIME_IN_FUTURE` (A-1).
 - **Reasons:** nonblank after trimming, at most 1000 Unicode code points (P-06).
-- **Contention:** a lock wait beyond the platform policy ([DEC3] L-12, not yet delivered) gives that policy's single error code; until then `statement_timeout` (30 s) applies. Nothing is partly written in either case.
+- **Contention:** a lock wait beyond the platform policy ([DEC3] L-12, `platform.persistence.ContentionRetry`, PR #61) gives that policy's single error code, `409 CONCURRENT_RETRY`; until the policy merges, `statement_timeout` (30 s) applies. Nothing is partly written in either case.
 - **Commands carry no `version`.** Each transition is checked against the current state after locking (research R-10). Responses include `version` where staff see it.
 
 ## 3 Student endpoints (own records only)
@@ -55,7 +55,7 @@ Caller: an account classified STUDENT. A staff caller gets `403 FORBIDDEN`. No `
 | `status` | `ALLOCATED`, `CHECKED_IN`, `CHECKED_OUT`, `CANCELLED` | v1 has no reversed value. [DEC5] DM-10 and G-4 add `REVERSED` (AC 008-04), which arrives in v1.1 with slice S6 after the frontend lead's review (DR-40). No such row exists before S6 ships |
 | `room` | `{roomId, buildingId, buildingName, floor, roomNumber}` | Labels from `housing.contract.RoomDirectoryQuery` (research R-18), also for an Inactive room (008-01). No capacity, rent or other residents |
 | `startDate`, `expectedEndDate` | date, date or null | |
-| `upcoming` | boolean | `status = ALLOCATED` and the reservation has not ended (`now < reserved_until`). Adds no physical occupancy (008-01) |
+| `upcoming` | boolean | `status = ALLOCATED` and `now` is before 00:00 business time (`Asia/Ho_Chi_Minh`) of the day after `expectedEndDate`; always `true` for an ALLOCATED row without `expectedEndDate`. For an ALLOCATED row this equals `now < reserved_until`, so the value does not change when S3 adds that column. Adds no physical occupancy (008-01). Wording clarified in v1, no shape change ([DEC6] Q-FE-1) |
 | `checkedInAt`, `checkedOutAt`, `cancelledAt` | instant or null | Current effective instants |
 | `cancellationRequests` | array of `OwnCancellationRequest` | Newest first (`submittedAt` desc, then `id`) |
 
@@ -76,11 +76,13 @@ Caller: an account classified STUDENT. A staff caller gets `403 FORBIDDEN`. No `
 | `VALIDATION_FAILED` | 400 | Missing, blank or longer than 1000 code points `reason`; unknown field; malformed UUID path variable | S-3 |
 | `AUTH_REQUIRED` | 401 | No valid session | all |
 | `FORBIDDEN` | 403 | Caller is not classified STUDENT | all |
+| `PROFILE_NOT_APPROVED` | 403 | Student whose profile is not APPROVED: the existing pre-approval allowlist refuses every path not on it ([DEC6] Q-BA-1, Q-FE-2) | all |
 | `CSRF_INVALID` | 403 | Missing or wrong CSRF token | S-3, S-4 |
 | `NOT_FOUND` | 404 | Missing, or another student's assignment or request (004-02, 008-02) | S-2 to S-4 |
 | `CANCELLATION_REQUEST_PENDING` | 409 | A Pending request already exists for the assignment (004-01) | S-3 |
 | `ASSIGNMENT_STATE_CONFLICT` | 409 | The own assignment is CheckedIn, Cancelled or CheckedOut (004-02) | S-3 |
 | `CANCELLATION_REQUEST_STATE_CONFLICT` | 409 | The request is not Pending (004-03) | S-4 |
+| `CONCURRENT_RETRY` | 409 | Lock contention that survived the platform contention policy ([DEC3] L-12, `ContentionRetry`); nothing was written ([DEC6] Q-FE-2) | S-3, S-4 |
 
 ### Examples
 
@@ -219,6 +221,8 @@ Notes:
 | Revision | Scope | Lead | Frontend lead | Date |
 | --- | --- | --- | --- | --- |
 | v1 | S-1 to S-4 | [DEC5] L-14 "A", relayed 2026-12-06, no name | Not shown separately in the relay | 2026-12-06 |
+| v1 (clarified) | S-1, S-2 `upcoming` wording; `PROFILE_NOT_APPROVED` and `CONCURRENT_RETRY` listed. No shape change; v1 keeps its number | D's default at [DEC6] Q-LD-5, pending the lead's confirmation | [DEC6] Q-FE-1, Q-FE-2 "A", signed "Frontend lead" | 2026-12-09 |
 | v1.1 | `REVERSED` in `OwnRoomAssignment.status` (DR-40) | — | — | — |
 
 [DEC5]: ../../../backend/docs/reviews/sprint2/05-approval-record-s2-f14.md
+[DEC6]: ../../../backend/docs/reviews/sprint2/15-approval-record-s2-f14.md

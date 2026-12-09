@@ -74,7 +74,7 @@ Code facts are from the tree at `5b7b187` (`backend/`); paths are relative to `b
 - **Decision.**
   - Every command runs in one transaction built from `PlatformTransactionManager` (`new TransactionTemplate(transactions)`), as `ManageRoomHandler` does.
   - The actor check (`permissions.require(op)`) happens before the transaction.
-  - Audit is written with `AuditRecorder.record(AuditEntry.byUser(...))` inside the transaction.
+  - Audit is written with `AuditRecorder.record(AuditEntry.byUser(...))` inside the transaction. Once PR #59 merges, each entry carries `AuditContext` (domain `RESIDENCY`, the actor's role, the effective instant), as 2.08's producer contract §5 asks ([DEC6] Q-LD-4, Q-A-1, the latter pending A's confirmation). A refused command leaves only its REJECTED entry, written by `AuditedOperations` in a new transaction.
   - A refusal goes through `AuditedOperations.run(...)` outside the transaction, so that only the `REJECTED` row remains (001-10, 009-03).
   - Reads use `@Transactional(readOnly = true, isolation = REPEATABLE_READ)`, like `ReadRoomHandler`.
 - **Rationale.** These are existing patterns, so no new transaction style is introduced. `AuditRecorder` is `MANDATORY` and stamps with the injected `Clock`.
@@ -153,7 +153,7 @@ Code facts are from the tree at `5b7b187` (`backend/`); paths are relative to `b
 - **Inactive guard.** `RoomReservationProbe.hasBlockingReservation(roomId, today)` keeps its semantics (C-12). `RoomAssignmentJpaRepository.blocksInactive` must ignore any new non-blocking status (DM-10). 009-05 re-runs the Sprint 1 cases with command-written rows.
 - **Student home.** `ReadHomeHandler` uses `ObjectProvider<CurrentRoomProvider>.getIfAvailable()`. D registers no provider bean until A's reviewed `StudentHome` change (OPEN-11), so the agreed enum `[UNASSIGNED]` is never violated.
 - **Occupancy.** `SyntheticOccupancyReadRepositoryAdapter` stays profile-gated. D's switch under [DEC4] L-13 adds a real adapter that reads only `accommodation.contract` and `housing.contract`. That needs the outcome feed and housing read contracts, so it is a later, isolated slice.
-- **`RoomAssignmentEntity`.** It is `@Immutable` today. Writing requires the housing entity pattern (`created`, `apply`, `toDomain`); the class is owned by D.
+- **`RoomAssignmentEntity`.** It is `@Immutable` today. Writing requires the housing entity pattern (`created`, `apply`, `toDomain`); the class is owned by D. S1 writes no `room_assignment` row, so the change waits for S3 ([DEC6] Q-LD-8).
 
 ## R-18 Room labels for student reads
 

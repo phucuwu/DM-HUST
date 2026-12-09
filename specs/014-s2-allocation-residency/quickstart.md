@@ -16,7 +16,7 @@
 | One integration test class | `./mvnw test-compile failsafe:integration-test failsafe:verify -Dit.test=CancellationRequestIT` |
 | One unit test class | `./mvnw test -Dtest=ReservationIntervalTest` |
 | Full check (format, unit, integration, SpotBugs) | `./mvnw verify` |
-| Traceability, from the repository root | `python3 tools/traceability/traceability/trace.py validate --source-prefix backend/docs/ --strict` (S2 IDs need OPEN-12 first) |
+| Traceability, from the repository root | `python3 tools/traceability/traceability/trace.py validate --source-prefix backend/docs/ --strict` (the checker accepts S2 IDs since OPEN-12; the S2-F14 entries wait for the lock of [DEC2] to [DEC6]) |
 
 A skipped or missing test is NOT TESTED, never PASS (constitution §VIII).
 
@@ -64,3 +64,4 @@ A skipped or missing test is NOT TESTED, never PASS (constitution §VIII).
 4. Cross-owner checks that depend on an unmerged producer are reported NOT RUN, never PASS.
 
 [DEC5]: ../../backend/docs/reviews/sprint2/05-approval-record-s2-f14.md
+[DEC6]: ../../backend/docs/reviews/sprint2/15-approval-record-s2-f14.md
