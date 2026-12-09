@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TRACE: US-S2-F12-011 AC-S2-F12-011-01 AC-S2-F12-011-06
+  rate_limit_event: S2-F12 data-model.md section 1 (slice S3), G6 OPEN in
+  backend/docs/reviews/sprint2/08-approval-record-s2-f12.md AR-6. One row per counted attempt or
+  cooldown-only event of a (policy, key); key_digest is an HMAC-SHA-256 in lower-case hex, never
+  a raw email, address or token. Rows older than the policy horizon are deleted by the limiter while
+  it decides, under the same advisory lock. No FK: the platform stays independent of modules.
+  Append only: never edit this changeset once applied; add a new one.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="platform-004-rate-limit-event" author="dms-platform">
+    <createTable tableName="rate_limit_event">
+      <column name="id" type="uuid">
+        <constraints primaryKey="true" primaryKeyName="pk_rate_limit_event" nullable="false"/>
+      </column>
+      <column name="policy" type="varchar(40)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="key_digest" type="char(64)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="occurred_at" type="timestamptz">
+        <constraints nullable="false"/>
+      </column>
+      <column name="consumes_allowance" type="boolean">
+        <constraints nullable="false"/>
+      </column>
+    </createTable>
+    <rollback>
+      <dropTable tableName="rate_limit_event"/>
+    </rollback>
+  </changeSet>
+
+</databaseChangeLog>

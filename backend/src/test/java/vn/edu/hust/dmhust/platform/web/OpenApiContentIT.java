@@ -65,6 +65,28 @@ class OpenApiContentIT extends PostgresIT {
           "GET /api/occupancy/capacity-history",
           "POST /api/me/password",
           "POST /api/accounts/{accountId}/password-reset",
+          // S2-F12 slice S5: public account recovery
+          "POST /api/auth/temporary-password/replacement-requests",
+          "POST /api/auth/temporary-password/confirmations",
+          "POST /api/auth/password-reset-requests",
+          "POST /api/auth/password-resets",
+          // S2-F12 slice S6: staff accounts
+          "GET /api/staff-accounts",
+          "POST /api/staff-accounts",
+          "PUT /api/staff-accounts/{accountId}/roles",
+          // S2-F12 slice S10: Google linking and sign-in
+          "POST /api/auth/google/sign-in-requests",
+          "GET /api/auth/google/callback",
+          "GET /api/me/google-identity",
+          "POST /api/me/google-identity/link-requests",
+          // S2-F12 slice S9: a student's own supporting files
+          "GET /api/me/profile/evidence-files",
+          "POST /api/me/profile/evidence-files",
+          "POST /api/me/profile/evidence-files/{slot}/remove",
+          "GET /api/me/profile/evidence-files/{fileId}/content",
+          // S2-F12 slice S7: Accommodation Staff building access
+          "GET /api/staff-building-access",
+          "PUT /api/staff-building-access/{accountId}",
           // S1-F03 (specs/003-student-accounts/contracts/student-api.yaml, SD-07)
           "GET /api/me/home",
           "GET /api/me/student-profile/history",

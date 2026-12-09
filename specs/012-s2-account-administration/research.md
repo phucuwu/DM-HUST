@@ -163,10 +163,12 @@ Code facts come from the tree at `5c13a3c`. Paths are relative to `backend/src/m
   - Building assignments go in housing ([DEC12] L-4): a table `staff_building_assignment`, and a per-account `staff_scope` row holding `revision`.
   - A change locks the target's `user_account FOR SHARE` (through `AccountStatusQuery.lockForShare`), then `staff_scope` `FOR UPDATE`. It updates the assignments and increments `revision` (008-04, 008-06).
   - The scope contract is `housing.contract.AccommodationScope.of(accountId)`, returning `(Set<UUID> buildings, long revision)`. Callers read it once per request. D and C agreed (07 X-3), on one condition: writes that depend on scope recheck it in their transaction, under a lock synchronized with assignment and role updates. S7 therefore also offers a locked read (`staff_scope` row `FOR SHARE`).
-  - For BA-1 (008-07), an assignment counts only if it was made after the account's current Accommodation Staff role grant (`account_role.assigned_at`, exposed through an identity contract). So removing and re-granting the role starts with no building, and history stays intact.
-- **Rationale.** Housing already owns buildings, and D, C and occupancy already depend on `housing.contract`. The grant-time filter needs no write from identity into housing, which would be a cycle.
+  - For BA-1 (008-07), **revised in S7 (implementation):** identity declares `identity.contract.RoleRemovalParticipant`, and housing implements it, the same inversion as `housing.contract.RoomReservationProbe`. When a role change removes Accommodation Staff, identity calls every participant inside the role-change transaction, after it has locked `user_account` and replaced the roles. Housing then locks `staff_scope` `FOR UPDATE`, ends the open assignments with `end_reason = 'ROLE_REMOVED'`, advances `revision` and audits `STAFF_BUILDINGS_ENDED` with the administrator's reason. A re-granted role starts with no building, and history stays intact.
+  - Identity also offers `identity.contract.RoleHolders` (`holds`, `find`): the target check of 008-03 and the selector of 008-01, without exposing other roles or credentials.
+- **Rationale.** Housing already owns buildings, and D, C and occupancy already depend on `housing.contract`. With the participant interface, identity depends only on its own contract, so there is no cycle. The revocation happens in the role-change transaction, as the PO-accepted basis of 008-07 states ([DEC13] PO-1). The scope read stays one statement on housing tables, and the revision changes on role removal too, which the grant-time filter could not do without a write from identity.
 - **Alternatives.**
-  - Identity ends the assignments when the role is removed. Rejected: identity cannot depend on housing.
+  - Identity writes housing tables directly. Rejected: identity cannot depend on housing.
+  - The draft grant-time filter (an assignment counts only if made after the current `account_role.assigned_at`). Replaced in S7: the scope revision would not change when the role is removed, every scope read would need an identity call, and the locked read would also need the role row. The architect and the lead accepted this revision (10 AR-2, L-4).
 
 ## R-14 Profile evidence files (S9)
 
@@ -174,6 +176,15 @@ Code facts come from the tree at `5c13a3c`. Paths are relative to `backend/src/m
   - A table `profile_evidence_file` holds versions in PostgreSQL ([DEC12] L-3).
   - Columns: id, student account, slot, version, `content bytea`, content type (PDF, JPEG or PNG, checked by magic bytes), size ≤ 5 MB, SHA-256, `uploaded_at`, `superseded_at` and `removed_at`.
   - A read port `ProfileEvidence.asOf(accountId, Instant)` serves B (C-02).
+- **Built in S9 (implementation details).**
+  - A slot is a client name of 1 to 40 letters, digits, hyphens or underscores. 2.04 decides which slots it asks for.
+  - Adding to a slot that has a current version supersedes it at the new upload instant. Removing marks the current version `removed_at`. Nothing is deleted.
+  - `asOf(t)` returns, per slot, the version with `uploaded_at <= t` and neither ending at or before `t`. At the replacement instant itself, the new version is current.
+  - Changes of one student serialize on the `student` row (`FOR UPDATE`). Two unique indexes back this: one current version per slot, and one row per slot and version.
+  - The type comes from the leading bytes (`%PDF-`, `FF D8 FF`, PNG signature), never from the name or the declared type.
+  - The handler refuses more than 5 MB with 400 `TOO_LARGE`. The multipart limit is 6 MB per file and 7 MB per request, so a larger upload gets 413 before it is buffered.
+  - The routes are not on the pre-approval allowlist: a student whose profile is not APPROVED gets 403 `PROFILE_NOT_APPROVED`, as for applications. The PO kept this (10 PO-2), and the lead accepted removal as `POST …/{slot}/remove` (10 L-3).
+  - Audit: `PROFILE_EVIDENCE_ADDED` and `PROFILE_EVIDENCE_REMOVED`, with slot, version, type, size and SHA-256, never the bytes. They are not in the student's own history list.
 - **Rationale.** The answer chose PostgreSQL. Its transaction and backups cover evidence together with decisions.
 
 ## R-15 Google linking and sign-in (S10)
@@ -185,6 +196,18 @@ Code facts come from the tree at `5c13a3c`. Paths are relative to `backend/src/m
     - `oauth_authorization_request`: state digest, nonce, purpose (`LINK` or `SIGN_IN`), account for a link, expiry and consumption.
   - ID token checks: issuer, audience, expiry, signature from JWKS, and nonce.
   - Steps for the Google client are in `huong-dan-google-oauth-s2-f12.md` at the repository root ([DEC12] L-5).
+- **Built in S10 (implementation details).**
+  - Starts are POST endpoints with CSRF that return the authorization URL, instead of the outline's `GET …/start` redirect, so a cross-site page cannot start a flow (accepted, 10 L-1):
+    - `POST /api/auth/google/sign-in-requests` (public, counted per source address like recovery);
+    - `POST /api/me/google-identity/link-requests` (signed in; 409 when already linked).
+  - Each start stores the SHA-256 of a random state and of a random browser binding, plus a random nonce, for 10 minutes. The binding goes to an HttpOnly cookie, `SameSite=Lax`, with path `/api/auth/google`. The DMS session cookie cannot be required on the callback, because Google's redirect is cross-site. The binding cookie is what ties the callback to the browser that started it, for sign-in (login CSRF) as well as for linking. The stored account ties a link to the session that started it.
+  - The callback consumes the request once (`UPDATE … RETURNING`), compares the binding, then exchanges the code. The ID token is checked for RS256 signature from the JWKS, issuer (either Google spelling), audience, expiry (30 s skew) and nonce.
+  - The callback redirects to `${DMS_FRONTEND_BASE_URL}/google/result?outcome=linked|signed-in|failed&reason=…`. On sign-in it sets the session cookies. The redirect carries neither the code nor the state.
+  - Google sign-in uses password sign-in's eligibility: refused for a locked account or an expired temporary password, and for an Inactive or role-less account. The forced password change and the profile gate then apply to the session.
+  - Without `DMS_GOOGLE_CLIENT_ID` the starts answer 409 `GOOGLE_NOT_CONFIGURED`.
+  - PKCE is not used: the client is confidential and the code is exchanged with the secret on the server (accepted, 10 L-2).
+  - `oauth_authorization_request` gains `binding_digest`, beyond the data-model draft (accepted, 10 AR-3).
+  - The tests run the production adapter against a local identity provider: a JDK `HttpServer` with a token endpoint and a JWKS signed by a test key. Google is never called.
 - **Rationale.** Constitution §III requires resolution by `iss` + `sub`, never by email, and no account creation.
 
 ## R-16 Audit reason (all slices)
@@ -203,5 +226,18 @@ Code facts come from the tree at `5c13a3c`. Paths are relative to `backend/src/m
   - Consumers of C-01 use test-scope doubles until it merges.
   - Mail and Google are reached only through real adapters in production; tests use containers or test-scope verifiers.
   - A slice that needs a missing dependency does not merge.
+
+## R-19 The reviewer's role after the review move (S8)
+
+- **Decision.** A chose this in the S8 implementation session (2026-12-06): record the role the reviewer actually decided in.
+  - New column `student.reviewed_by_role`. Profiles reviewed before S8 are backfilled with `HOUSING_MANAGER`, the only role that held `STUDENT_PROFILE_REVIEW` in Sprint 1 (DEC BQ-29b). New reviews write `ACCOMMODATION_STAFF`.
+  - A CHECK requires the role exactly when `reviewed_by` is set, and allows only those two values.
+  - `reviewedByRole` comes from the column, not from a constant.
+  - The history's `actorRole` gains `ACCOMMODATION_STAFF`. Older entries keep `HOUSING_MANAGER`.
+  - `student-api.yaml` adds the enum value, and `identity-api.yaml` revises the queue's summary and 403 text. Paths and bodies are unchanged.
+- **Rationale.** Audit and history must name the true actor role (constitution, audit). A constant would relabel every Sprint 1 review as Accommodation Staff, or every new review as Housing Manager.
+- **Alternatives.**
+  - Keep the `HOUSING_MANAGER` label. Rejected: it misstates who reviewed.
+  - Derive the role from the audit row on every read. Rejected: an extra query per profile in list views.
 
 [DEC12]: ../../backend/docs/reviews/sprint2/06-approval-record-s2-f12.md

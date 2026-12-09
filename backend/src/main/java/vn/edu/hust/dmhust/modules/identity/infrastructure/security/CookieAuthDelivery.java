@@ -25,4 +25,14 @@ public class CookieAuthDelivery implements AuthCookieDelivery {
   public CookiePair expire() {
     return new CookiePair(cookies.expiredAccess().toString(), cookies.expiredRefresh().toString());
   }
+
+  @Override
+  public String googleBinding(String value) {
+    return cookies.googleBinding(value).toString();
+  }
+
+  @Override
+  public String expiredGoogleBinding() {
+    return cookies.expiredGoogleBinding().toString();
+  }
 }
