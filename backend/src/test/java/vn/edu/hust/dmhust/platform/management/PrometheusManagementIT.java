@@ -101,6 +101,6 @@ class PrometheusManagementIT {
     assertThat(ds.getDataSourceProperties().getProperty("connectTimeout")).isEqualTo("5");
     assertThat(ds.getDataSourceProperties().getProperty("socketTimeout")).isEqualTo("30");
     assertThat(ds.getDataSourceProperties().getProperty("options"))
-        .isEqualTo("-c statement_timeout=30000");
+        .isEqualTo("-c statement_timeout=30000 -c lock_timeout=5000");
   }
 }

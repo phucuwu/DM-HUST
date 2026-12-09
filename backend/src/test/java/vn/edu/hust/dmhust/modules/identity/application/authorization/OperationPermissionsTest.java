@@ -57,7 +57,11 @@ class OperationPermissionsTest {
             Operation.ACCOUNT_DEACTIVATE,
             Operation.ACCOUNT_REACTIVATE,
             Operation.CORRECTION_REQUEST_LIST,
-            Operation.CORRECTION_REQUEST_DECIDE);
+            Operation.CORRECTION_REQUEST_DECIDE,
+            // Sprint 2 staff administration (06-approval-record-s2-f12.md L-1)
+            Operation.STAFF_ACCOUNT_CREATE,
+            Operation.STAFF_ROLE_CHANGE,
+            Operation.STAFF_DIRECTORY_READ);
   }
 
   @Test
@@ -139,6 +143,63 @@ class OperationPermissionsTest {
           .as(operation.name())
           .containsExactly(RoleCode.SYSTEM_ADMINISTRATOR);
     }
+  }
+
+  @Test
+  @Tag("AC-S2-F13-009-01")
+  @Tag("AC-S2-F14-009-01")
+  @Tag("AC-S2-F12-012-01")
+  void onlyAccommodationStaffHoldTheSprint2AccommodationOperations() {
+    for (Operation operation :
+        List.of(
+            Operation.ACCOMMODATION_INTAKE_MANAGE,
+            Operation.ACCOMMODATION_APPEAL_REVIEW,
+            Operation.ROOM_TRANSFER,
+            Operation.ASSIGNMENT_CANCELLATION_DECIDE,
+            Operation.ASSIGNMENT_CANCEL,
+            Operation.RESIDENCY_CORRECT,
+            Operation.NO_SHOW_LIST_READ,
+            Operation.CLEARANCE_READ,
+            Operation.ASSIGNMENT_READ,
+            Operation.STAFF_BUILDING_ASSIGN)) {
+      assertThat(holders(operation))
+          .as(operation.name())
+          .containsExactly(RoleCode.ACCOMMODATION_STAFF);
+    }
+  }
+
+  @Test
+  void onlyFinanceStaffHoldTheFinanceOperations() {
+    List<Operation> finance =
+        EnumSet.allOf(Operation.class).stream()
+            .filter(operation -> operation.name().startsWith("FINANCE_"))
+            .toList();
+    assertThat(finance).hasSize(15);
+    for (Operation operation : finance) {
+      assertThat(holders(operation)).as(operation.name()).containsExactly(RoleCode.FINANCE_STAFF);
+    }
+  }
+
+  @Test
+  @Tag("AC-S2-F12-012-01")
+  void onlyASystemAdministratorAdministersStaffAccounts() {
+    for (Operation operation :
+        List.of(
+            Operation.STAFF_ACCOUNT_CREATE,
+            Operation.STAFF_ROLE_CHANGE,
+            Operation.STAFF_DIRECTORY_READ)) {
+      assertThat(holders(operation))
+          .as(operation.name())
+          .containsExactly(RoleCode.SYSTEM_ADMINISTRATOR);
+    }
+    assertThat(OperationPermissions.of(RoleCode.SYSTEM_ADMINISTRATOR))
+        .doesNotContain(Operation.STAFF_BUILDING_ASSIGN, Operation.ROOM_TRANSFER);
+  }
+
+  @Test
+  @Tag("AC-S1-F02-013-07")
+  void profileReviewStaysWithTheHousingManagerUntilTheSprint2ActorChangeShips() {
+    assertThat(holders(Operation.STUDENT_PROFILE_REVIEW)).containsExactly(RoleCode.HOUSING_MANAGER);
   }
 
   private static List<RoleCode> holders(Operation operation) {
