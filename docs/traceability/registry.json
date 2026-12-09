@@ -21504,6 +21504,17 @@
         "AC-S2-F15-002-01"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-028",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/metering/ReadingImportValidation.java",
+      "symbol": "ReadingImportValidation#validate",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-03",
+        "AC-S2-F15-002-04"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -27083,6 +27094,36 @@
       "method": "storeReadRollbackAndUniqueness",
       "ac_ids": [
         "AC-S2-F15-002-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-995",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/metering/ReadingImportValidationTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.ReadingImportValidationTest",
+      "method": "identicalDuplicateIsCountedOnceWithoutLosingSourceEvidence",
+      "ac_ids": [
+        "AC-S2-F15-002-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-996",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/metering/ReadingImportValidationTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.ReadingImportValidationTest",
+      "method": "conflictingDuplicateBlocksTheWholeSource",
+      "ac_ids": [
+        "AC-S2-F15-002-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-997",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/metering/ReadingImportValidationTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.ReadingImportValidationTest",
+      "method": "invalidFinalRowDoesNotExposePartialAcceptedData",
+      "ac_ids": [
+        "AC-S2-F15-002-02"
       ],
       "br_ids": []
     }
