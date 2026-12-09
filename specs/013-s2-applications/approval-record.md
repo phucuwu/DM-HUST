@@ -274,3 +274,31 @@ A. Không hủy được. Window vẫn chạy như đã publish.
 B. Được hủy trước thời điểm mở nhận đơn (lúc đó chưa có đơn nào), rồi tạo window mới. Việc hủy được ghi lại.
 C. Khác (ghi rõ):
 ==> Trả lời:B
+
+---
+
+# Go-ahead to start the intake work, 2026-12-09
+
+**Type:** the user's (B's) message after the F13-BA-07 to 15 answers were recorded, copied exactly: "Bắt đầu được rồi, còn câu hỏi gì cần tôi hỏi lại thì soạn text ra đi". The message names no role.
+
+**Effect:** read as lifting the F13-BA-04 hold, so slice S0 (schema and module skeleton) starts on branch `feat/s2-applications-s0`. It does not accept the revision 4 ACs (Q9, PO) or the two new `intake` columns (G6 re-check, architect): S0 writes the tables as approved at G6 (14 AR-2), and the revision 4 columns come later in their own changeset. Q10 asks the BA to confirm the go-ahead in writing.
+
+---
+
+# Answer to F13-BA-17 (default review deadline), 2026-12-09
+
+**Type:** the user's (B's) message, copied exactly: "Cách 1". It answers F13-BA-17 as explained to the user the same day: "Cách 1" is the end of the seventh day after the closing date (closing 15 July 17:00 → deadline 23 July 00:00); "Cách 2" was exactly seven days after the closing instant (22 July 17:00). The message names no role; the question was addressed to the BA.
+
+| Item | Answer | Effect |
+| --- | --- | --- |
+| F13-BA-17 | "Cách 1" | Assumption A-6 is confirmed as relayed: the default review deadline is 00:00 Vietnam time of the eighth day after the closing date. AC-S2-F13-001-05 keeps its text and still waits for the PO (Q9). |
+
+---
+
+# BA lifts the hold on the intake, 2026-12-09
+
+**Type:** the user's (B's) message, copied exactly: "BA bảo bỏ cái hoãn đi". It relays the BA's answer to Q10 / F13-BA-16.
+
+| Item | Answer | Effect |
+| --- | --- | --- |
+| F13-BA-16 | "bỏ cái hoãn đi" (BA, relayed) | The F13-BA-04 hold on coding the intake is lifted. ACs whose only blocker was the hold and whose text the PO accepted (PO-F13-01) become `ready`: 001-03, 002-03, 002-04, 006-06. The revision 4 ACs stay `draft` until the PO accepts them (Q9). |

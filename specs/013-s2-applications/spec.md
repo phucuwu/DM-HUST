@@ -70,11 +70,11 @@ Given a published intake with zero or more applications, when staff changes its 
 - **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-13 · **Approval:** none yet (PO to accept revision 4, Q9)
 - **Sources:** [APP] `### 2.1 Configure and publish an intake` · [APP] `| APP-Q03 |` · [F13R] `| F13-BA-10 |`
 
-#### AC-S2-F13-001-03 · Close the window at its closing instant and never reopen it · `blocked`
+#### AC-S2-F13-001-03 · Close the window at its closing instant and never reopen it · `ready`
 
 Given a published intake, when the clock reaches its closing instant, then submissions and student edits are refused from that instant. Any request to reopen or extend a closed window is refused.
 
-- **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-13 · **Approval:** [F13R] `| PO-F13-01 |`
+- **Basis:** DECISION · **BR:** — · **Blocked by:** — · **Approval:** [F13R] `| PO-F13-01 |`
 - **Sources:** [APP] `### 2.1 Configure and publish an intake` · [APP] `### 1.4 Definitions and dates` · [APP] `| APP-Q03 |`
 
 #### AC-S2-F13-001-04 · Let students read published intakes only · `draft`
@@ -128,18 +128,18 @@ Given a student whose account is Inactive, whose profile is not approved, or who
 - **Basis:** DECISION · **BR:** BR-AUTH-03 · **Blocked by:** — · **Approval:** [F13R] `| PO-F13-01 |`
 - **Sources:** [APP] `### 2.2 Submit, view, edit or withdraw an application` · [APP] `## 5 Review scenarios` · [AUTH4] `| BR-AUTH-03 |`
 
-#### AC-S2-F13-002-03 · Accept submissions only inside the window · `blocked`
+#### AC-S2-F13-002-03 · Accept submissions only inside the window · `ready`
 
 Given an intake that is unpublished, not yet open, or whose closing instant has been reached, when a student submits, then the submission is refused. A submission one instant before the closing instant is accepted; one at the closing instant is refused.
 
-- **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-13 · **Approval:** [F13R] `| PO-F13-01 |`
+- **Basis:** DECISION · **BR:** — · **Blocked by:** — · **Approval:** [F13R] `| PO-F13-01 |`
 - **Sources:** [APP] `### 2.2 Submit, view, edit or withdraw an application` · [APP] `### 1.4 Definitions and dates`
 
-#### AC-S2-F13-002-04 · Require stay dates inside the intake's dates · `blocked`
+#### AC-S2-F13-002-04 · Require stay dates inside the intake's dates · `ready`
 
 Given an intake with stay dates S to E, when a student submits or edits with requested dates s to e, then the request is accepted only if S ≤ s ≤ e ≤ E. A shorter stay inside the range is accepted.
 
-- **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-13 · **Approval:** [F13R] `| PO-F13-01 |`
+- **Basis:** DECISION · **BR:** — · **Blocked by:** — · **Approval:** [F13R] `| PO-F13-01 |`
 - **Sources:** [F13R] `| F13-BA-02 |` · [APP] `### 2.2 Submit, view, edit or withdraw an application`
 
 #### AC-S2-F13-002-05 · Refuse a second active application · `draft`
@@ -360,11 +360,11 @@ Given a ranking that was produced, when it is recalculated from its retained pol
 - **Basis:** DECISION · **BR:** BR-S2-APP-01 (local, unregistered) · **Blocked by:** — · **Approval:** [F13R] `| PO-F13-01 |`
 - **Sources:** [APP] `| BR-S2-APP-01 |` · [APP] `### 2.4 Rank and maintain the allocation queue`
 
-#### AC-S2-F13-006-06 · Expire candidates at their intake's allocation closing instant · `blocked`
+#### AC-S2-F13-006-06 · Expire candidates at their intake's allocation closing instant · `ready`
 
 Given a candidate in the shared queue, when the allocation closing instant of their intake is reached, then they leave the queue and cannot be allocated.
 
-- **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-13 · **Approval:** [F13R] `| PO-F13-01 |`
+- **Basis:** DECISION · **BR:** — · **Blocked by:** — · **Approval:** [F13R] `| PO-F13-01 |`
 - **Sources:** [APP] `### 2.4 Rank and maintain the allocation queue` · [RES] `| RES-Q05 |` · [F13R] `| F13-BA-14 |`
 
 #### AC-S2-F13-006-07 · Do not requeue a cancelled allocation · `blocked`
@@ -568,7 +568,7 @@ No Sprint 1 ID, status or wording changes. New operations must keep System Admin
 - **A-3 Allocated marker.** The application records that it was allocated through the claim in C-04; 2.04 does not read room assignments for this. Confirmed: [F13R] `| PO-F13-04 |`.
 - **A-4 Notifications.** 2.04 stores outcomes; 2.08 delivers notices.
 - **A-5 UnderReview.** Opening an application does not change its status; a Submitted application is reviewed directly. Only an edit of an Approved application, or a change of its evidence, moves it to UnderReview and out of the queue. Confirmed: [F13R] `| PO-F13-05 |`.
-- **A-6 Default review deadline.** F13-BA-09 says a date without a time means the end of that day. B reads the default "one week after closing" the same way: the end of the seventh day after the closing date (closing 15 July 17:00 → deadline 23 July 00:00). To be confirmed by the BA (Q10).
+- **A-6 Default review deadline.** F13-BA-09 says a date without a time means the end of that day. B reads the default "one week after closing" the same way: the end of the seventh day after the closing date (closing 15 July 17:00 → deadline 23 July 00:00). Confirmed as relayed: [F13R] `| F13-BA-17 |` ("Cách 1", 2026-12-09).
 - **A-7 Appeal period after an automatic rejection.** The rejection is recorded at the deadline instant, and its date in Vietnam time starts the 7-day period, as for any rejection (008-01). For a deadline of 23 July 00:00 the date is 23 July and the appeal is open until 31 July 00:00. To be confirmed by the PO (Q9).
 
 ## Open items and blockers
@@ -587,7 +587,7 @@ No Sprint 1 ID, status or wording changes. New operations must keep System Admin
 | OPEN-10 | `trace.py` Sprint 2 IDs. Resolved: the checker accepts them on `main` (#45) | — | — |
 | OPEN-11 | Feature ID. Resolved: S2-F13 in `specs/013-s2-applications`; 2.05 is S2-F14 (L-1) | — | — |
 | OPEN-12 | ERD for the new tables. Resolved as a process: feature-local [data-model.md](data-model.md), reviewed by the architect at G6 (L-5) | Architect | — |
-| OPEN-13 | Intake model. Rules answered by F13-BA-04 to F13-BA-15 and written as revision 4 ACs. Still open: the BA's go-ahead to code the intake (the F13-BA-04 hold), B's reading of the default review deadline (A-6), and the PO's acceptance of the revision 4 ACs and A-7 (Q9) | BA + PO | 001-01 to 001-07, 002-03, 002-04, 002-05, 005-06, 005-08, 006-02, 006-06, 007-01, 007-02 |
+| OPEN-13 | Intake model. Rules answered by F13-BA-04 to F13-BA-17; the BA lifted the hold (F13-BA-16, 2026-12-09). Still open: the PO's acceptance of the revision 4 ACs and A-7 (Q9) | PO | 001-01, 001-02, 001-04 to 001-07, 002-05, 005-06, 005-08, 006-02, 007-01, 007-02 |
 
 Design findings are in [design-review.md](design-review.md).
 
@@ -602,10 +602,10 @@ An AI cannot approve these. Record approver, role and date for each.
 - [ ] **Q3** D + lead: OPEN-03, OPEN-04.
 - [ ] **Q4** Lead: OPEN-05, OPEN-06, OPEN-07, OPEN-09 to OPEN-12.
 - [x] **Q5** BA: OPEN-08. Superseded by F13-BA-04 and F13-BA-05, 2026-12-08; the new direction is OPEN-13.
-- [ ] **Q7** BA: refined intake documents (OPEN-13). Answers F13-BA-07 to 15 recorded 2026-12-09; the go-ahead to code is in Q10.
+- [x] **Q7** BA: intake rules answered by F13-BA-07 to 17 (2026-12-09) instead of refined documents.
 - [ ] **Q8** PO: accept AC-S2-F13-008-07 (F13-BA-06).
 - [ ] **Q9** PO: accept the revision 4 ACs 001-01, 001-02, 001-04 to 001-07, 002-05, 002-07, 005-06, 005-08, 006-02, and assumption A-7.
-- [ ] **Q10** BA: confirm A-6, and lift the F13-BA-04 hold on coding the intake.
+- [x] **Q10** BA: hold lifted (F13-BA-16, relayed 2026-12-09); A-6 confirmed (F13-BA-17).
 - [x] **Q6** Sprint 2 sources registered and locked (#43); the checker accepts Sprint 2 IDs (#45). [registry-delta.json](registry-delta.json) is applied with the code (tasks T003).
 
 ## Source-scope exclusions
@@ -635,7 +635,7 @@ An AI cannot approve these. Record approver, role and date for each.
 | G1 Source inventory | PASS: Sprint 2 sources registered and locked on `main` (#43) |
 | G2 Design gate | OPEN for slices S0 to S2; OPEN as design direction for S3 to S6 (`backend/docs/reviews/sprint2/14-approval-record-s2-f13.md` AR-1) |
 | G3 Registry validates | NOT TESTED for this feature: the delta is applied with the code; main registry passes unchanged |
-| G4 Spec accepted | PASS for the 21 `ready` ACs (PO-F13-01, 2026-12-08). The revision 4 ACs wait for Q9; AC-S2-F13-008-07 waits for Q8 |
+| G4 Spec accepted | PASS for the 25 `ready` ACs (PO-F13-01, 2026-12-08). The revision 4 ACs wait for Q9; AC-S2-F13-008-07 waits for Q8 |
 | G5 Plan, checklist, tasks, analyze | Slices S0 to S2: [tasks.md](tasks.md) and [analysis-report.md](analysis-report.md); not reviewed |
 | G6 Schema re-check | OPEN for the six tables of [data-model.md](data-model.md) (14 AR-2); appeal files pending |
 | G7 to G9 | NOT TESTED: no code |
