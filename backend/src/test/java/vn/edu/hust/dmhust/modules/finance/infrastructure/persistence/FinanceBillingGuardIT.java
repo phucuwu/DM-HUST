@@ -151,7 +151,10 @@ class FinanceBillingGuardIT {
                 f.jdbc.queryForList(
                     "SELECT student_account_id FROM finance_student_guard WHERE student_account_id=? FOR UPDATE NOWAIT",
                     low))
-            .isInstanceOf(org.springframework.dao.CannotAcquireLockException.class);
+            .rootCause()
+            .isInstanceOf(java.sql.SQLException.class)
+            .extracting("SQLState")
+            .isEqualTo("55P03");
         release.countDown();
         blocker.get(10, TimeUnit.SECONDS);
         contender.get(10, TimeUnit.SECONDS);

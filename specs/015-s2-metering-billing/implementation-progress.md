@@ -2,6 +2,8 @@
 
 ## Current continuation at 82e3b47
 
+Runner48326030887 artifact16297359272 ran726 cases, zero errors/skips and one failure. All four MeterAssignmentRepositoryIT methods and all three historical rent reader methods passed. The new NOWAIT guard test observed the expected PostgreSQL lock refusal SQLSTATE55P03, but Spring wrapped it in UncategorizedSQLException rather than the asserted CannotAcquireLockException. The test now checks the actual root SQLException/SQLSTATE55P03. This preserves the lock assertion. The same run's image scan also failed on base-image libc-bin CVE-2026-136270 (HIGH, installed2.43-2ubuntu2.7/fixed2.43-2ubuntu2.8), recorded in PR62 for lead coordination.
+
 Committed and pushed the Finance snapshot declarations and historical rent reader in 90bc182. The reader checks complete coverage, expected revisions, foreign student/room results, unknown residency states, missing rent and overlapping effective prices. The midnight rate-change case uses the price immediately before the end-of-day boundary. Real D snapshot adapters and authenticated entry points remain integration dependencies.
 
 Committed and pushed canonical reading persistence in 82e3b47. The caller supplies previously verified readings in one transaction. The repository locks the complete meter set in PostgreSQL UUID order, appends a canonical projection and immutable revision, reuses identical accepted observations and rejects conflicting observations. This repository does not itself validate assignment/evidence access, record an accepted import or authorize a Finance operation. The PostgreSQL test covers a valid earlier row followed by a conflicting row and verifies transaction rollback.
