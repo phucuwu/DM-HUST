@@ -1,8 +1,16 @@
 # Finance integration v1 — selected offer P08
 
-Status: **PROPOSED / DOCS ONLY**, revision p08-selected-1; not existing Java symbols or approved shared API. Choices/rationale/source/test ownership: [implementation-resolutions.md](../implementation-resolutions.md), Q01–Q11. Stable package offer `vn.edu.hust.dmhust.modules.finance.contract`; only ActorAuthorizationGuard below is proposed in identity.contract and implemented by A. DTOs immutable; null only where explicitly specified; Java money BigInteger, quantities BigDecimal, exact fraction numerator/denominator BigInteger. No float.
+Revision p08-selected-1 is a proposed integration contract. C has published the three declarations listed below. Consumer review and delivery are tracked separately. A owns the proposed ActorAuthorizationGuard in identity.contract. The Finance contracts use immutable DTOs, BigInteger for whole VND, BigDecimal for quantities and BigInteger numerator/denominator pairs for exact fractions. See [implementation-resolutions.md](../implementation-resolutions.md) for Q01–Q11 and review ownership.
 
 ## Types and method offers
+
+The C-owned Java declarations for `FinanceBillingGuard`, `ResidencyFactsPort` and
+`EffectiveHousingFactsPort` now exist under `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/contract/`.
+Both snapshot methods take trusted IDs, a half-open period and any expected revisions.
+The producer returns bounded effective segments, explicit per-ID coverage and source revisions.
+The rent reader rejects missing, stale or unexpected scope and unsupported states. The four factual
+state labels follow RES §1.4. D still owns delivery and review of the actual snapshot adapters.
+Other entries below retain their proposed status until their own delivery is recorded.
 
 These signatures are documentation notation, not generated Java or new HTTP endpoints. All query inputs are trusted module values, not client-supplied authorization. Consumers still enforce purpose/actor/row scope at entry; C does not accept a user-supplied boolean isAuthorized.
 
