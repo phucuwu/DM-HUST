@@ -18519,6 +18519,16 @@
   ],
   "code_links": [
     {
+      "id": "CODE-S2-F15-035",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/ReadingWriteRepositoryAdapter.java",
+      "symbol": "ReadingWriteRepositoryAdapter#insertAll",
+      "ac_ids": [
+        "AC-S2-F15-002-03",
+        "AC-S2-F15-002-04"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "CODE-S2-F15-033",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadMonthlyRentHandler.java",
       "symbol": "ReadMonthlyRentHandler#read",
@@ -21579,6 +21589,27 @@
     }
   ],
   "test_links": [
+    {
+      "id": "TC-S2-F15-009-854",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/FinanceBillingGuardIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.FinanceBillingGuardIT",
+      "method": "reversedRequestLocksTheLowerDatabaseUuidBeforeWaitingOnTheHigherOne",
+      "ac_ids": [
+        "AC-S2-F15-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-855",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/MeterAssignmentRepositoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.MeterAssignmentRepositoryIT",
+      "method": "readingBatchKeepsIdenticalDuplicateAndRollsBackEarlierRowsOnConflict",
+      "ac_ids": [
+        "AC-S2-F15-002-03",
+        "AC-S2-F15-002-04"
+      ],
+      "br_ids": []
+    },
     {
       "id": "TC-S2-F15-004-851",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadMonthlyRentHandlerTest.java",

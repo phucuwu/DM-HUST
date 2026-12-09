@@ -2,6 +2,8 @@ package vn.edu.hust.dmhust.modules.finance.infrastructure.persistence;
 
 import static org.assertj.core.api.Assertions.*;
 
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
@@ -30,6 +32,12 @@ class FinanceBillingGuardIT {
     var jdbc = new JdbcTemplate(ds);
     var tx = new TransactionTemplate(new DataSourceTransactionManager(ds));
     UUID id = UUID.randomUUID();
+    insertStudent(jdbc, id);
+    return new Fixture(
+        jdbc, tx, new FinanceBillingGuardAdapter(new NamedParameterJdbcTemplate(ds)), id);
+  }
+
+  private void insertStudent(JdbcTemplate jdbc, UUID id) {
     jdbc.update(
         "INSERT INTO user_account(id,login_email,classification,password_hash,created_at,updated_at) VALUES (?,?,'STUDENT','synthetic-no-login',now(),now())",
         id,
@@ -38,8 +46,6 @@ class FinanceBillingGuardIT {
         "INSERT INTO student(account_id,student_id,full_name,profile_status,submitted_at,created_at,updated_at) VALUES (?,?,'Synthetic','PENDING',now(),now(),now())",
         id,
         id.toString().substring(0, 20));
-    return new Fixture(
-        jdbc, tx, new FinanceBillingGuardAdapter(new NamedParameterJdbcTemplate(ds)), id);
   }
 
   private void lockParent(Fixture f) {
@@ -106,6 +112,60 @@ class FinanceBillingGuardIT {
         pool.shutdownNow();
       }
     }
+  }
+
+  @Test
+  @Tag("AC-S2-F15-009-02")
+  void reversedRequestLocksTheLowerDatabaseUuidBeforeWaitingOnTheHigherOne() throws Exception {
+    var f = fixture();
+    var low = UUID.fromString("7fffffff-ffff-ffff-ffff-ffffffffffff");
+    var high = UUID.fromString("80000000-0000-0000-0000-000000000000");
+    insertStudent(f.jdbc, low);
+    insertStudent(f.jdbc, high);
+    var descending = new LinkedHashSet<>(List.of(high, low));
+    f.tx.executeWithoutResult(s -> {
+      lockParents(f, low, high);
+      f.guard.lock(descending);
+    });
+    var held = new CountDownLatch(1);
+    var release = new CountDownLatch(1);
+    try (var pool = Executors.newFixedThreadPool(2)) {
+      try {
+        var blocker =
+            pool.submit(() ->
+                f.tx.executeWithoutResult(s -> {
+                  lockParents(f, low, high);
+                  f.guard.lock(Set.of(high));
+                  held.countDown();
+                  await(release);
+                }));
+        assertThat(held.await(5, TimeUnit.SECONDS)).isTrue();
+        var contender =
+            pool.submit(() ->
+                f.tx.executeWithoutResult(s -> {
+                  lockParents(f, low, high);
+                  f.guard.lock(descending);
+                }));
+        LockWaits.awaitWaiters(f.jdbc, 1);
+        assertThatThrownBy(() ->
+                f.jdbc.queryForList(
+                    "SELECT student_account_id FROM finance_student_guard WHERE student_account_id=? FOR UPDATE NOWAIT",
+                    low))
+            .isInstanceOf(org.springframework.dao.CannotAcquireLockException.class);
+        release.countDown();
+        blocker.get(10, TimeUnit.SECONDS);
+        contender.get(10, TimeUnit.SECONDS);
+      } finally {
+        release.countDown();
+      }
+    }
+  }
+
+  private void lockParents(Fixture f, UUID low, UUID high) {
+    f.jdbc.queryForList(
+        "SELECT account_id FROM student WHERE account_id IN (?,?) ORDER BY account_id FOR KEY SHARE",
+        low,
+        high);
   }
 
   private static void await(CountDownLatch latch) {

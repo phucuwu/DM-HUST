@@ -87,6 +87,51 @@ class MeterAssignmentRepositoryIT {
   }
 
   @Test
+  @Tag("AC-S2-F15-002-03")
+  @Tag("AC-S2-F15-002-04")
+  void readingBatchKeepsIdenticalDuplicateAndRollsBackEarlierRowsOnConflict() throws Exception {
+    var f = fixture();
+    var write = new ReadingWriteRepositoryAdapter(new NamedParameterJdbcTemplate(f.jdbc));
+    var existing =
+        new vn.edu.hust.dmhust.modules.finance.domain.repository.write.ReadingWriteRepository
+            .AcceptedReading(
+            new MeterReadingPolicy.Reading(f.first, boundary, java.math.BigDecimal.TEN, "m3"),
+            f.evidence,
+            f.actor,
+            boundary);
+    var original = f.tx.execute(s -> write.insertAll(List.of(existing, existing)));
+    assertThat(original).hasSize(2);
+    assertThat(original.getFirst()).isEqualTo(original.getLast());
+    assertThat(
+            f.jdbc.queryForObject("SELECT count(*) FROM finance_reading_revision", Integer.class))
+        .isOne();
+    var earlier =
+        new vn.edu.hust.dmhust.modules.finance.domain.repository.write.ReadingWriteRepository
+            .AcceptedReading(
+            new MeterReadingPolicy.Reading(
+                f.first, boundary.minusSeconds(1), java.math.BigDecimal.ONE, "m3"),
+            f.evidence,
+            f.actor,
+            boundary);
+    var conflict =
+        new vn.edu.hust.dmhust.modules.finance.domain.repository.write.ReadingWriteRepository
+            .AcceptedReading(
+            new MeterReadingPolicy.Reading(f.first, boundary, java.math.BigDecimal.ONE, "m3"),
+            f.evidence,
+            f.actor,
+            boundary);
+    assertThatIllegalArgumentException()
+        .isThrownBy(() -> f.tx.execute(s -> write.insertAll(List.of(earlier, conflict))));
+    assertThat(f.jdbc.queryForObject("SELECT count(*) FROM finance_reading", Integer.class))
+        .isOne();
+    assertThat(
+            f.jdbc.queryForObject("SELECT count(*) FROM finance_reading_revision", Integer.class))
+        .isOne();
+    var repeated = f.tx.execute(s -> write.insertAll(List.of(existing)));
+    assertThat(repeated).containsExactly(original.getFirst());
+  }
+
+  @Test
   @Tag("AC-S2-F15-003-02")
   void readsOnlyTheEffectiveTariffForTheExactAssignmentAfterCommit() throws Exception {
     var f = fixture();
