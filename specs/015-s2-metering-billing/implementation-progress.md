@@ -1,5 +1,17 @@
 # F15 implementation evidence
 
+## Current continuation at 82e3b47
+
+Committed and pushed the Finance snapshot declarations and historical rent reader in 90bc182. The reader checks complete coverage, expected revisions, foreign student/room results, unknown residency states, missing rent and overlapping effective prices. The midnight rate-change case uses the price immediately before the end-of-day boundary. Real D snapshot adapters and authenticated entry points remain integration dependencies.
+
+Committed and pushed canonical reading persistence in 82e3b47. The caller supplies previously verified readings in one transaction. The repository locks the complete meter set in PostgreSQL UUID order, appends a canonical projection and immutable revision, reuses identical accepted observations and rejects conflicting observations. This repository does not itself validate assignment/evidence access, record an accepted import or authorize a Finance operation. The PostgreSQL test covers a valid earlier row followed by a conflicting row and verifies transaction rollback.
+
+The added guard test requests high/low UUIDs in reverse order, waits on a held high UUID and uses NOWAIT on the low UUID to prove it was acquired first. Current runner 48326030887 executes these new PostgreSQL cases. Its result is pending.
+
+The isolated local clone ran 344 unit tests with zero failures/errors/skips and passed SpotBugs. Isolation avoids competing IDE compilation into the working tree's target directory. Actual XML from prior successful runner 48216298198, artifact 16244330913, contains 721 tests with zero failures/errors/skips, including all three MeterAssignmentRepositoryIT methods then present. Its source head is a87ff08 and its tested PR merge SHA is ed0821d116ad7303d123c8524c9f027c878dda9d.
+
+Independent work remains. T154 still needs complete staged import persistence/acceptance and source-correction commands. T017–T026 still need month-result, invoice/lines, adjustments, ledger/outcome/reference persistence and their schema/rollback/concurrency proof. C can build these owned internals before the real A/D/F16 integration. These omissions are implementation backlog and must not be relabeled as waiting for other owners. The existing draft PR62 remains the delivery PR while these tasks continue.
+
 ## Room utility calculation and prior CI verification
 
 The F15 PostgreSQL runner at head `5f23cbf` completed successfully ([run 48213929376](https://github.com/phucuwu/DM-HUST/actions/runs/48213929376)). JUnit artifact 16241993013 records 715 tests with zero failures, errors or skips. It includes both guard transaction tests, both guard PostgreSQL tests, meter insert/read/rollback/uniqueness, and all three file-validation cases.

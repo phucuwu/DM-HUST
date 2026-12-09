@@ -19,7 +19,9 @@ final class FinanceSchemaFixtureSupport {
           "002-finance-meter-assignment.xml",
           "003-finance-import.xml",
           "004-finance-reading.xml",
-          "005-finance-tariff.xml");
+          "005-finance-tariff.xml",
+          "006-finance-month-result.xml",
+          "007-finance-invoice.xml");
 
   private FinanceSchemaFixtureSupport() {}
 

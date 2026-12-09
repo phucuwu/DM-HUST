@@ -27316,6 +27316,17 @@
         "AC-S2-F15-002-02"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-856",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/InvoiceSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.InvoiceSchemaIT",
+      "method": "retainsOneImmutableOriginalAndRequiresOwnedCurrentRevision",
+      "ac_ids": [
+        "AC-S2-F15-006-03",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
@@ -28637,6 +28648,270 @@
       "kind": "liquibase-changeset",
       "ac_ids": [
         "AC-S2-F15-002-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-116",
+      "path": "backend/src/main/resources/db/changelog/finance/006-finance-month-result.xml",
+      "changeset": "finance-create-finance_month_result",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-03",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-117",
+      "path": "backend/src/main/resources/db/changelog/finance/006-finance-month-result.xml",
+      "changeset": "finance-pk-finance_month_result",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-03",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-118",
+      "path": "backend/src/main/resources/db/changelog/finance/006-finance-month-result.xml",
+      "changeset": "finance-uq-finance_month_result-student_month",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-03",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-119",
+      "path": "backend/src/main/resources/db/changelog/finance/006-finance-month-result.xml",
+      "changeset": "finance-fk-finance_month_result-student",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-03",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-120",
+      "path": "backend/src/main/resources/db/changelog/finance/006-finance-month-result.xml",
+      "changeset": "finance-ck-result-period",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-03",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-121",
+      "path": "backend/src/main/resources/db/changelog/finance/006-finance-month-result.xml",
+      "changeset": "finance-create-finance_month_result_revision",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-03",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-122",
+      "path": "backend/src/main/resources/db/changelog/finance/006-finance-month-result.xml",
+      "changeset": "finance-pk-finance_month_result_revision",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-03",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-123",
+      "path": "backend/src/main/resources/db/changelog/finance/006-finance-month-result.xml",
+      "changeset": "finance-uq-finance_month_result_revision-number",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-03",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-124",
+      "path": "backend/src/main/resources/db/changelog/finance/006-finance-month-result.xml",
+      "changeset": "finance-uq-finance_month_result_revision-owner",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-03",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-125",
+      "path": "backend/src/main/resources/db/changelog/finance/006-finance-month-result.xml",
+      "changeset": "finance-uq-finance_month_result_revision-projection",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-03",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-126",
+      "path": "backend/src/main/resources/db/changelog/finance/006-finance-month-result.xml",
+      "changeset": "finance-fk-finance_month_result_revision-result",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-03",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-127",
+      "path": "backend/src/main/resources/db/changelog/finance/006-finance-month-result.xml",
+      "changeset": "finance-fk-finance_month_result_revision-actor",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-03",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-128",
+      "path": "backend/src/main/resources/db/changelog/finance/006-finance-month-result.xml",
+      "changeset": "finance-fk-finance_month_result_revision-correction",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-03",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-129",
+      "path": "backend/src/main/resources/db/changelog/finance/006-finance-month-result.xml",
+      "changeset": "finance-ck-result-revision",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-03",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-130",
+      "path": "backend/src/main/resources/db/changelog/finance/006-finance-month-result.xml",
+      "changeset": "finance-fk-finance_month_result-current_owner",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-03",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-131",
+      "path": "backend/src/main/resources/db/changelog/finance/006-finance-month-result.xml",
+      "changeset": "finance-immutable-result-revision",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-03",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-132",
+      "path": "backend/src/main/resources/db/changelog/finance/007-finance-invoice.xml",
+      "changeset": "finance-create-finance_invoice",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-03",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-133",
+      "path": "backend/src/main/resources/db/changelog/finance/007-finance-invoice.xml",
+      "changeset": "finance-pk-finance_invoice",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-03",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-134",
+      "path": "backend/src/main/resources/db/changelog/finance/007-finance-invoice.xml",
+      "changeset": "finance-uq-finance_invoice-result",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-03",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-135",
+      "path": "backend/src/main/resources/db/changelog/finance/007-finance-invoice.xml",
+      "changeset": "finance-uq-finance_invoice-reference",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-03",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-136",
+      "path": "backend/src/main/resources/db/changelog/finance/007-finance-invoice.xml",
+      "changeset": "finance-fk-finance_invoice-result",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-03",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-137",
+      "path": "backend/src/main/resources/db/changelog/finance/007-finance-invoice.xml",
+      "changeset": "finance-fk-finance_invoice-basis_owner",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-03",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-138",
+      "path": "backend/src/main/resources/db/changelog/finance/007-finance-invoice.xml",
+      "changeset": "finance-ck-invoice-original",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-03",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-139",
+      "path": "backend/src/main/resources/db/changelog/finance/007-finance-invoice.xml",
+      "changeset": "finance-immutable-invoice",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-03",
+        "AC-S2-F15-006-04"
       ],
       "br_ids": []
     }

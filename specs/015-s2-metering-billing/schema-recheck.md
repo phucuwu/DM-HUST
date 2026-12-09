@@ -36,3 +36,11 @@ The current-revision FK must include its owner: `(current_revision,id)`→revisi
 An initial tariff revision is not a source correction. Its source_correction_id/reason are nullable for CREATED; corrections and amendments still require their actual reason/evidence/source identity. No fake correction is seeded to satisfy initial creation.
 
 Java Locale.ROOT lowercase can expand128 valid source codepoints (for example128 dotted-I characters become256 codepoints). The normalized identity column needs derived capacity512 while the public identifier bound stays128. Resize in a NEW002 changeset; never edit applied001. This is internal derived storage, not a new user-facing limit or contract change. PG-specific NFC/locale equivalence is not assumed.
+
+## Month-result and original-invoice prefix
+
+Finance006/007 implement the selected relations from data-model.md. A unique student/month result and unique invoice/result prevent a second original. The result projection references its own revision, revision number and state through a deferred composite FK. An invoice's billed basis references the revision and result together. These constraints reject a reference to another result's revision.
+
+Result revisions and issued originals reject UPDATE/DELETE using the existing Finance history trigger. Invoice due dates use the Vietnam issuance date, ledger revision is positive and a collectible original amount is positive. Zero-charge results use the existing NO_CHARGE result state. The schema alone does not enforce batch readiness, line reconciliation, source authorization or transactional event publication. Those command/ledger tasks remain open.
+
+InvoiceSchemaIT uses a fresh actual PostgreSQL schema, first rejects a parent with no current revision at commit, then inserts its owned revision and original, rejects another original, and rejects history mutations. Local test compilation passes. Real PostgreSQL execution is pending the next runner revision. This is the user's authorized C-owned implementation and an engineering review, with external G6/master coordination still recorded separately.
