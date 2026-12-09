@@ -55,6 +55,11 @@ public final class UtilityTariff {
   // TRACE: US-S2-F15-003 AC-S2-F15-003-02
   public Optional<Rate> resolve(
       UUID assignmentId, Meter.Utility utility, YearMonth month, List<Rate> rates) {
+    return applicable(assignmentId, utility, month, rates);
+  }
+
+  static Optional<Rate> applicable(
+      UUID assignmentId, Meter.Utility utility, YearMonth month, List<Rate> rates) {
     Objects.requireNonNull(assignmentId);
     Objects.requireNonNull(utility);
     Objects.requireNonNull(month);

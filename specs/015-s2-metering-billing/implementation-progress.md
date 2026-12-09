@@ -1,5 +1,11 @@
 # F15 implementation evidence
 
+## Room utility calculation and prior CI verification
+
+The F15 PostgreSQL runner at head `5f23cbf` completed successfully ([run 48213929376](https://github.com/phucuwu/DM-HUST/actions/runs/48213929376)). JUnit artifact 16241993013 records 715 tests with zero failures, errors or skips. It includes both guard transaction tests, both guard PostgreSQL tests, meter insert/read/rollback/uniqueness, and all three file-validation cases.
+
+RoomUtilityCharge now calculates from supplied assignment revisions, accepted observations and monthly tariffs. The February replacement test first observed 0 VND instead of 1 VND when rounding two exact segment charges separately. All three RoomUtilityChargeTest methods then passed after accumulating exact charges through the month. PostgreSQL input selection, authorization and issuance require separate evidence.
+
 ## History schema and private evidence — continuation
 
 CI run48104551191 at head93296d7 executed707 cases with three expected RED failures in MeteringHistorySchemaIT because the history tables did not exist;0 errors/skips. Actual XML is summarized in history-red-ci-evidence.json. Finance changesets002–005 now add assignment, import, reading and tariff tables, owner-scoped deferred current-revision foreign keys, immutable history triggers and an append-only normalized-identity widening. The committed prefix is being checked in runner run48107604061; no PostgreSQL GREEN is claimed until its JUnit is inspected. Production master is still coordinated separately.

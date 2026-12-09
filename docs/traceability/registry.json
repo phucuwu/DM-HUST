@@ -18519,6 +18519,18 @@
   ],
   "code_links": [
     {
+      "id": "CODE-S2-F15-029",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/RoomUtilityCharge.java",
+      "symbol": "RoomUtilityCharge#calculate",
+      "ac_ids": [
+        "AC-S2-F15-002-05",
+        "AC-S2-F15-002-06",
+        "AC-S2-F15-003-02",
+        "AC-S2-F15-005-02"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "CODE-S1-F01-001",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/DmsApplication.java",
       "symbol": "DmsApplication#main",
@@ -21518,6 +21530,40 @@
     }
   ],
   "test_links": [
+    {
+      "id": "TC-S2-F15-005-906",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/RoomUtilityChargeTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.RoomUtilityChargeTest",
+      "method": "addsReplacementSegmentsAtTheirOwnTariffsBeforeRounding",
+      "ac_ids": [
+        "AC-S2-F15-002-05",
+        "AC-S2-F15-002-06",
+        "AC-S2-F15-003-02",
+        "AC-S2-F15-005-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-998",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/RoomUtilityChargeTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.RoomUtilityChargeTest",
+      "method": "holdsMissingCutoffsGapOverlapAndUnverifiedIntermediateRollover",
+      "ac_ids": [
+        "AC-S2-F15-002-05",
+        "AC-S2-F15-002-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-003-988",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/RoomUtilityChargeTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.RoomUtilityChargeTest",
+      "method": "distinguishesFreeWaterFromAbsentOrCancelledAssignmentTariff",
+      "ac_ids": [
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
+    },
     {
       "id": "TC-S1-F01-001-01",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/ApplicationContextIT.java",
