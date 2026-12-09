@@ -1,6 +1,7 @@
 package vn.edu.hust.dmhust.modules.student.infrastructure.persistence.adapter;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -74,5 +75,49 @@ public class StudentProfileReadRepositoryAdapter implements StudentProfileReadRe
             Map.of(),
             Long.class);
     return n == null ? 0 : n;
+  }
+
+  // TRACE: US-S2-F12-009 AC-S2-F12-009-02
+  @Override
+  public List<ProfileRow> findAll(Collection<UUID> accountIds) {
+    if (accountIds.isEmpty()) {
+      return List.of();
+    }
+    return jdbc.query(
+        "SELECT " + StudentRowMappers.PROFILE_COLUMNS + " FROM student WHERE account_id IN (:ids)",
+        Map.of("ids", accountIds),
+        StudentRowMappers.PROFILE_ROW);
+  }
+
+  // TRACE: US-S2-F12-009 AC-S2-F12-009-03
+  @Override
+  public Optional<ProfileRow> findForShare(UUID accountId) {
+    return jdbc
+        .query(
+            "SELECT "
+                + StudentRowMappers.PROFILE_COLUMNS
+                + " FROM student WHERE account_id = :id FOR SHARE",
+            Map.of("id", accountId),
+            StudentRowMappers.PROFILE_ROW)
+        .stream()
+        .findFirst();
+  }
+
+  /**
+   * PostgreSQL sorts before it applies the locking clause, so the rows are locked in {@code uuid}
+   * order (constitution §V: one tier at a time, in ascending key order).
+   */
+  // TRACE: US-S2-F12-009 AC-S2-F12-009-03
+  @Override
+  public List<ProfileRow> findAllForShare(Collection<UUID> accountIds) {
+    if (accountIds.isEmpty()) {
+      return List.of();
+    }
+    return jdbc.query(
+        "SELECT "
+            + StudentRowMappers.PROFILE_COLUMNS
+            + " FROM student WHERE account_id IN (:ids) ORDER BY account_id FOR SHARE",
+        Map.of("ids", accountIds),
+        StudentRowMappers.PROFILE_ROW);
   }
 }
