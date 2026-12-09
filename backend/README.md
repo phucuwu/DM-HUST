@@ -59,9 +59,9 @@ For Heroku Postgres, the application also accepts Heroku's `DATABASE_URL` and de
 
 This runs the format check (Spotless), unit tests (`*Test`), PostgreSQL integration tests (`*IT`), and static analysis (SpotBugs, configured with `backend/spotbugs-exclude.xml`). A run that finds no tests fails, and so does a run where Docker is unavailable. Run `./mvnw spotless:apply` to fix formatting.
 
-Locally, `verify` also runs `ContainerImageIT`. It builds the deployed image from the root `Dockerfile` with the `docker` CLI (backend, built frontend and proxy; first build about a minute or more, cached after that, kept as `dms-railway-it:local`) and checks it the same way CI does. CI runs that test in a separate job against the image it already built, so the CI main job is `./mvnw verify -Dit.test='*IT,!ContainerImageIT'`. Faster commands for one test class are in [`AGENTS.md`](AGENTS.md).
+Locally, `verify` also runs `ContainerImageIT`. It builds the deployed image from the root `Dockerfile` with the `docker` CLI (backend, built frontend and proxy; first build about a minute or more, cached after that, kept as `dms-image-it:local`) and checks it the same way CI does. CI runs that test in a separate job against the image it already built, so the CI main job is `./mvnw verify -Dit.test='*IT,!ContainerImageIT'`. Faster commands for one test class are in [`AGENTS.md`](AGENTS.md).
 
-In CI (`.github/workflows/backend-ci.yml`), `verify` also validates and lints `backend/target/openapi.json` with `@redocly/cli` (`--extends=minimal`, failing if missing) and scans `backend` dependencies for fixable `HIGH`/`CRITICAL` CVEs with Trivy. The parallel `image-smoke` job builds and scans the root Railway image with Trivy, then runs `ContainerImageIT` against it. The final `backend-verify` check combines the Maven and image smoke JUnit reports for strict traceability before publishing the application JAR.
+In CI (`.github/workflows/backend-ci.yml`), `verify` also validates and lints `backend/target/openapi.json` with `@redocly/cli` (`--extends=minimal`, failing if missing) and scans `backend` dependencies for fixable `HIGH`/`CRITICAL` CVEs with Trivy. The parallel `image-smoke` job builds and scans the root image with Trivy, then runs `ContainerImageIT` against it. The final `backend-verify` check combines the Maven and image smoke JUnit reports for strict traceability before publishing the application JAR.
 
 `OpenApiContentIT` exports the live schema during integration verification. Housing and occupancy contract tests complement the existing identity and student checks. SpotBugs baseline exclusions name the existing classes and, for mutable references, individual fields; new findings require a fix or a documented review. See the [issue 15 vulnerability review](docs/security/issue-15-vulnerability-review.md) for the Spring MVC findings addressed by the Boot 4 migration. No CVE exceptions are enabled.
 
@@ -95,7 +95,43 @@ HikariCP and PostgreSQL JDBC timeouts use explicit bounds in `application.yml`:
 - `DMS_DB_CONNECTION_TIMEOUT_MS` (default `5000`) and `DMS_DB_VALIDATION_TIMEOUT_MS` (default `3000`)
 - `DMS_DB_IDLE_TIMEOUT_MS` (default `600000`) and `DMS_DB_MAX_LIFETIME_MS` (default `1800000`)
 - `DMS_DB_LEAK_DETECTION_THRESHOLD_MS` (default `60000`)
-- `DMS_DB_CONNECT_TIMEOUT_S` (default `5`), `DMS_DB_SOCKET_TIMEOUT_S` (default `30`), and `DMS_DB_PG_OPTIONS` (default `-c statement_timeout=30000`)
+- `DMS_DB_CONNECT_TIMEOUT_S` (default `5`), `DMS_DB_SOCKET_TIMEOUT_S` (default `30`), and `DMS_DB_PG_OPTIONS` (default `-c statement_timeout=30000 -c lock_timeout=5000`; keep both settings when overriding it; see the next section)
+
+### Lock contention, timeouts and retries
+
+One policy for every module (Sprint 2 decision L-12, `docs/reviews/sprint2/02-approval-record-s2-f14.md` on branch `docs/s2-f05-spec`; values from Q28 of 2.06, `specs/015-s2-metering-billing/engineering-resolutions.md` on branch `feat/s2-metering-billing`):
+
+- Every connection runs with `lock_timeout=5000` and `statement_timeout=30000` (`DMS_DB_PG_OPTIONS`). A module that needs a shorter limit for one command sets it with `SET LOCAL` inside that transaction; it never raises the limits.
+- Lock timeout (SQLSTATE `55P03`), deadlock (`40P01`) and serialization failure (`40001`) surface as Spring's `PessimisticLockingFailureException` family. An idempotent command that starts its own transaction may run through `platform.persistence.ContentionRetry`: at most two retries after a complete rollback, 100 ms and then 300 ms later. Each retry re-reads and re-authorizes. Never retry inside a caller-owned transaction, a non-idempotent command, or any other error.
+- When the retries are exhausted, or the command does not retry, the web layer answers `409` with the single code `CONCURRENT_RETRY` (`GlobalExceptionHandler`). Nothing was written. The response never claims success.
+- Concurrency tests that hold a lock on purpose release it well within the lock timeout: they detect the waiting transaction (for example through `pg_stat_activity`) instead of sleeping, and they never raise `lock_timeout` to pass.
+
+### Shared rate limiting
+
+`platform.ratelimit.RateLimiter` limits attempts per policy and key across every instance (S2-PLAT-RL; `specs/012-s2-account-administration/`, slice S3). Counted events live in `rate_limit_event`; a PostgreSQL advisory lock serializes each (policy, key) for the caller's transaction, and expired events of a key are deleted while deciding.
+
+- `DMS_RATE_LIMIT_KEY`: Base64 of a random 256-bit key. Keys are HMAC-SHA-256 digests with it; no raw email, address or token is stored or logged. Rotating it restarts every counter.
+- Required at startup with the web application since slice S5 (account recovery, 09 L-3); a value that is set but invalid also stops startup. The deployment notes in `docs/deployment.technical.md` are a locked source: an authorized person adds the variable there and re-locks it.
+- A store failure, including a lock wait beyond `lock_timeout`, denies the attempt and leaves the caller's transaction usable; the log names the policy and SQL state only.
+
+### Credential email
+
+Temporary passwords (administrator reset; later staff creation and replacement) are emailed over SMTP with STARTTLS after the issuing transaction commits (`specs/012-s2-account-administration/`, slice S4).
+
+- `DMS_MAIL_HOST`, `DMS_MAIL_PORT` (default `587`), `DMS_MAIL_USERNAME`, `DMS_MAIL_PASSWORD`, `DMS_MAIL_FROM`. The team reuses the SMTP provider of its Supabase project (09 L-1).
+- A failed or unconfigured delivery never undoes the change: it is logged with the account id and error type only, and audited as `CREDENTIAL_MAIL_FAILED` without the password or the address. The owner recovers through account recovery.
+
+### Google linking and sign-in
+
+A signed-in owner links one personal Google identity; it can then sign in with Google under the eligibility rules of password sign-in (slice S10). The identity is the ID token's issuer and subject, never the email, and Google never creates an account.
+
+- `DMS_GOOGLE_CLIENT_ID`, `DMS_GOOGLE_CLIENT_SECRET`, `DMS_GOOGLE_REDIRECT_URI` (for example `https://dms.example.edu/api/auth/google/callback`). Without a client id the feature is off and its start endpoints answer 409 `GOOGLE_NOT_CONFIGURED`. A client id without the other two stops startup. Setting up the Google client: `huong-dan-google-oauth-s2-f12.md` at the repository root.
+- The endpoints default to Google's. `DMS_GOOGLE_AUTHORIZATION_URI`, `DMS_GOOGLE_TOKEN_URI` and `DMS_GOOGLE_JWKS_URI` exist for tests, which run a local identity provider; production leaves them unset.
+- The callback redirects to `${DMS_FRONTEND_BASE_URL}/google/result?outcome=…`, without the code or the state.
+
+### Account recovery links
+
+Forgot password and temporary-password replacement email single-use links valid for one hour (slice S5): `${DMS_FRONTEND_BASE_URL}/reset-password?token=…` and `${DMS_FRONTEND_BASE_URL}/temporary-password/confirm?token=…`. Set `DMS_FRONTEND_BASE_URL` to the public frontend origin, for example `https://dms.example.edu`. Only the SHA-256 of a link secret is stored (`account_action_link`).
 
 ### Container runtime
 

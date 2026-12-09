@@ -46,6 +46,11 @@ class IdentityErrorCodeTest {
     SD06.put("PROFILE_VERSION_CONFLICT", 409);
     SD06.put("PROFILE_STATE_CONFLICT", 409);
     SD06.put("LAST_ADMINISTRATOR", 409);
+    // S2-F12 slice S5: an unusable recovery link (contracts/http-api.md N-5, N-7).
+    SD06.put("LINK_UNUSABLE", 409);
+    // S2-F12 slice S10: Google linking and sign-in (contracts/http-api.md N-8, N-9).
+    SD06.put("GOOGLE_NOT_CONFIGURED", 409);
+    SD06.put("GOOGLE_ALREADY_LINKED", 409);
     SD06.put("RATE_LIMITED", 429);
   }
 

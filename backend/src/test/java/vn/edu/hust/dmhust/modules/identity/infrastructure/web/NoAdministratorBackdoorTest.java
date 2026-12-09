@@ -40,10 +40,22 @@ class NoAdministratorBackdoorTest {
             "POST /api/accounts/{accountId}/password-reset",
             "POST /api/accounts/{accountId}/deactivate",
             "POST /api/accounts/{accountId}/reactivate");
+    // S2-F12 (AC-S2-F12-001-01, 002-01; BSP Account and Profile Administration): staff accounts and
+    // their roles are managed only by a System Administrator, through exactly these two routes,
+    // whose operations are granted to that role alone. Initial administrator provisioning stays
+    // unreachable over HTTP (BR-AUTH-85).
+    assertThat(routes.stream().filter(r -> r.split(" ", 2)[1].startsWith("/api/staff-accounts")))
+        .as("staff administration routes")
+        .containsExactlyInAnyOrder(
+            "POST /api/staff-accounts",
+            "PUT /api/staff-accounts/{accountId}/roles",
+            "GET /api/staff-accounts");
     assertThat(routes)
         .noneMatch(r -> r.contains(" /api/admin/") || r.endsWith(" /api/admin"))
         .noneMatch(r -> r.toLowerCase().contains("bootstrap"))
-        .noneMatch(r -> r.toLowerCase().contains("role"))
+        .noneMatch(r ->
+            r.toLowerCase().contains("role")
+                && !r.equals("PUT /api/staff-accounts/{accountId}/roles"))
         .noneMatch(r -> r.toLowerCase().contains("promote"));
   }
 

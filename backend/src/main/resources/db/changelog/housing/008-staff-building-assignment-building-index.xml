@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TRACE: US-S2-F12-008 AC-S2-F12-008-01
+  Open assignments by building, for the selector's building filter (data-model.md section 1;
+  G6-S7 OPEN).
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="housing-008-staff-building-assignment-building-index" author="dms-housing">
+    <sql>
+      CREATE INDEX ix_staff_building_assignment_building
+        ON staff_building_assignment (building_id) WHERE ended_at IS NULL;
+    </sql>
+    <rollback>
+      <sql>DROP INDEX ix_staff_building_assignment_building;</sql>
+    </rollback>
+  </changeSet>
+
+</databaseChangeLog>
