@@ -46,13 +46,11 @@ class ProfileReviewIT extends PostgresIT {
   @BeforeEach
   void aManager() {
     sessions = new TestSessions(jdbc, signIn, codec);
-    // S2-F12 slice S8 (AC-S2-F12-009-01): Accommodation Staff review profiles since Sprint 2.
-    manager = sessions.staff("reviewer", RoleCode.ACCOMMODATION_STAFF);
+    manager = sessions.staff("manager", RoleCode.HOUSING_MANAGER);
   }
 
   @Test
   @Tag("AC-S1-F02-013-05")
-  @Tag("AC-S2-F12-009-01")
   void anApprovalTakesEffectOnTheStudentsNextRequestWithoutSigningInAgain() throws Exception {
     Session student = sessions.student("approve-me");
     long version = submitted(student);
@@ -70,7 +68,6 @@ class ProfileReviewIT extends PostgresIT {
     Map<String, Object> row =
         jdbc.queryForMap("SELECT * FROM student WHERE account_id = ?", student.accountId());
     assertThat(row.get("reviewed_by")).isEqualTo(manager.accountId());
-    assertThat(row.get("reviewed_by_role")).isEqualTo("ACCOMMODATION_STAFF");
     assertThat(row.get("reviewed_at")).isNotNull();
     assertThat(audits("PROFILE_APPROVED", student.accountId())).isEqualTo(1);
     assertThat(body(get("/api/student-profiles?status=PENDING"), student))
@@ -81,37 +78,7 @@ class ProfileReviewIT extends PostgresIT {
   }
 
   @Test
-  @Tag("AC-S2-F12-009-01")
-  void aHousingManagerNoLongerReviewsAndASprintOneReviewKeepsItsRole() throws Exception {
-    Session student = sessions.student("sprint-one-review");
-    long version = submitted(student);
-    Session housingManager = sessions.staff("former-reviewer", RoleCode.HOUSING_MANAGER);
-
-    assertThat(status(get("/api/student-profiles?status=PENDING"), housingManager)).isEqualTo(403);
-    assertThat(reviewAs(housingManager, student.accountId(), "approve", version, null).getStatus())
-        .isEqualTo(403);
-    assertThat(
-            jdbc.queryForObject(
-                "SELECT profile_status FROM student WHERE account_id = ?",
-                String.class,
-                student.accountId()))
-        .isEqualTo("PENDING");
-
-    // A profile a Housing Manager approved in Sprint 1 (changeset student-006 backfilled the role)
-    // keeps that role; a new review records Accommodation Staff.
-    jdbc.update(
-        "UPDATE student SET profile_status = 'APPROVED', reviewed_at = now(), reviewed_by = ?,"
-            + " reviewed_by_role = 'HOUSING_MANAGER' WHERE account_id = ?",
-        housingManager.accountId(),
-        student.accountId());
-    Session admin = sessions.staff("role-reader", RoleCode.SYSTEM_ADMINISTRATOR);
-    assertThat(body(get("/api/students/" + student.accountId()), admin))
-        .contains("\"reviewedByRole\":\"HOUSING_MANAGER\"");
-  }
-
-  @Test
   @Tag("AC-S1-F02-013-06")
-  @Tag("AC-S2-F12-009-01")
   void aRejectionNeedsAReasonAndTheStudentMayResubmitAgainAndAgain() throws Exception {
     Session student = sessions.student("reject-me");
     String id = uniqueStudentId();
@@ -149,8 +116,6 @@ class ProfileReviewIT extends PostgresIT {
 
   @Test
   @Tag("AC-S1-F02-013-07")
-  @Tag("AC-S2-F12-009-01")
-  @Tag("AC-S2-F12-012-01")
   void everyOtherRoleIsForbiddenToReviewOrList() throws Exception {
     Session student = sessions.student("target");
     long version = submitted(student);
@@ -158,7 +123,7 @@ class ProfileReviewIT extends PostgresIT {
     for (RoleCode role :
         List.of(
             RoleCode.SYSTEM_ADMINISTRATOR,
-            RoleCode.HOUSING_MANAGER,
+            RoleCode.ACCOMMODATION_STAFF,
             RoleCode.FINANCE_STAFF,
             RoleCode.MAINTENANCE_STAFF)) {
       others.add(sessions.staff("other-" + role, role));
@@ -166,7 +131,7 @@ class ProfileReviewIT extends PostgresIT {
     Session approvedStudent = sessions.student("approved-student");
     submitted(approvedStudent);
     jdbc.update(
-        "UPDATE student SET profile_status = 'APPROVED', reviewed_at = now(), reviewed_by = ?, reviewed_by_role = 'ACCOMMODATION_STAFF'"
+        "UPDATE student SET profile_status = 'APPROVED', reviewed_at = now(), reviewed_by = ?"
             + " WHERE account_id = ?",
         manager.accountId(),
         approvedStudent.accountId());
@@ -189,11 +154,10 @@ class ProfileReviewIT extends PostgresIT {
 
   @Test
   @Tag("AC-S1-F02-013-11")
-  @Tag("AC-S2-F12-009-01")
   void theListHasOnlyPendingProfilesOldestFirstInPagesOfTwentyByDefault() throws Exception {
     jdbc.update(
         "UPDATE student SET profile_status = 'REJECTED', reviewed_at = now(),"
-            + " reviewed_by = ?, reviewed_by_role = 'ACCOMMODATION_STAFF', rejection_reason = 'cleanup' WHERE profile_status = 'PENDING'",
+            + " reviewed_by = ?, rejection_reason = 'cleanup' WHERE profile_status = 'PENDING'",
         manager.accountId());
     List<UUID> order = new ArrayList<>();
     for (int i = 0; i < 23; i++) {
@@ -208,7 +172,7 @@ class ProfileReviewIT extends PostgresIT {
     Session approved = sessions.student("not-pending");
     submitted(approved);
     jdbc.update(
-        "UPDATE student SET profile_status = 'APPROVED', reviewed_at = now(), reviewed_by = ?, reviewed_by_role = 'ACCOMMODATION_STAFF'"
+        "UPDATE student SET profile_status = 'APPROVED', reviewed_at = now(), reviewed_by = ?"
             + " WHERE account_id = ?",
         manager.accountId(),
         approved.accountId());

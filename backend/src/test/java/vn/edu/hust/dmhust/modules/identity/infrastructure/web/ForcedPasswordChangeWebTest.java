@@ -47,10 +47,7 @@ import vn.edu.hust.dmhust.support.TestKeys;
  */
 @WebMvcTest(
     controllers = MeController.class,
-    properties = {
-      "DMS_JWT_SIGNING_KEY=" + TestKeys.JWT_SIGNING_KEY,
-      "DMS_RATE_LIMIT_KEY=" + TestKeys.JWT_SIGNING_KEY
-    })
+    properties = "DMS_JWT_SIGNING_KEY=" + TestKeys.JWT_SIGNING_KEY)
 @Import({
   PlatformSecurityConfig.class,
   IdentitySecurityConfig.class,

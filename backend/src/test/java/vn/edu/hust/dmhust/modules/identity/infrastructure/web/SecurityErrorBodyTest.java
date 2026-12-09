@@ -60,10 +60,7 @@ import vn.edu.hust.dmhust.support.TestKeys;
  */
 @WebMvcTest(
     controllers = {MeController.class, AccountController.class},
-    properties = {
-      "DMS_JWT_SIGNING_KEY=" + TestKeys.JWT_SIGNING_KEY,
-      "DMS_RATE_LIMIT_KEY=" + TestKeys.JWT_SIGNING_KEY
-    })
+    properties = "DMS_JWT_SIGNING_KEY=" + TestKeys.JWT_SIGNING_KEY)
 @Import({
   PlatformSecurityConfig.class,
   IdentitySecurityConfig.class,
@@ -96,8 +93,7 @@ class SecurityErrorBodyTest {
                     Classification.STAFF,
                     Set.of(RoleCode.FINANCE_STAFF),
                     false)));
-    when(manageAccounts.resetPassword(any(), any()))
-        .thenThrow(IdentityErrorCode.FORBIDDEN.toException());
+    when(manageAccounts.resetPassword(any())).thenThrow(IdentityErrorCode.FORBIDDEN.toException());
     Cookie cookie = new Cookie(AuthCookies.ACCESS, codec.encode(account, session));
 
     check(mvc.perform(get("/api/me")).andReturn().getResponse(), 401, "AUTH_REQUIRED");

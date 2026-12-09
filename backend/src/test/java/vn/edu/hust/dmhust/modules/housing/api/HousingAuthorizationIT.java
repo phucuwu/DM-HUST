@@ -236,19 +236,13 @@ class HousingAuthorizationIT extends HousingWebIT {
             "GET /api/room-types/{roomTypeId}",
             "GET /api/rooms",
             "GET /api/rooms/{roomId}");
-    // S2-F12 building access (N-10, N-11) is for Accommodation Staff, not the Housing Manager;
-    // StaffBuildingAccessIT covers its 401 and 403 cases (AC-S2-F12-008-01, 008-03).
-    var buildingAccess =
-        Set.of("GET /api/staff-building-access", "PUT /api/staff-building-access/{accountId}");
     assertThat(
             live.stream()
                 .filter(route -> route.startsWith("GET "))
-                .filter(route -> !buildingAccess.contains(route))
                 .collect(java.util.stream.Collectors.toSet()))
         .isEqualTo(reads);
     COVERED.addAll(reads);
-    COVERED.addAll(buildingAccess);
-    assertThat(live).hasSize(21);
+    assertThat(live).hasSize(19);
     assertThat(COVERED).containsAll(live);
   }
 }

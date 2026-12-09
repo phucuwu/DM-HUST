@@ -47,7 +47,6 @@ import vn.edu.hust.dmhust.support.TestSessions;
 @TestPropertySource(
     properties = {
       "DMS_JWT_SIGNING_KEY=" + SecretLeakIT.SIGNING_KEY,
-      "DMS_RATE_LIMIT_KEY=" + SecretLeakIT.SIGNING_KEY,
       "logging.level.vn.edu.hust=DEBUG"
     })
 class SecretLeakIT extends PostgresIT {
@@ -129,8 +128,6 @@ class SecretLeakIT extends PostgresIT {
     MockHttpServletResponse reset =
         mvc.perform(
                 post("/api/accounts/" + account + "/password-reset")
-                    .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
-                    .content("{\"reason\":\"Synthetic test reason\"}")
                     .with(csrf())
                     .cookie(admin.cookie()))
             .andReturn()

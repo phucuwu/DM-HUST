@@ -18,6 +18,9 @@ import vn.edu.hust.dmhust.modules.student.domain.ProfileVisibility.Visibility;
 // TRACE: US-S1-F03-005 AC-S1-F03-005-01 AC-S1-F03-005-02 AC-S1-F03-005-03
 public final class StudentProfileResult {
 
+  /** The only role that reviews profiles (DEC BQ-29b); the reviewer's identity is never shown. */
+  public static final String REVIEWER_ROLE = "HOUSING_MANAGER";
+
   private final Map<String, Object> fields;
 
   private StudentProfileResult(Map<String, Object> fields) {
@@ -51,8 +54,7 @@ public final class StudentProfileResult {
       all.put(Field.PROFILE_STATUS.json(), profile.status().name());
       all.put(Field.REJECTION_REASON.json(), profile.rejectionReason());
       all.put(Field.REVIEWED_AT.json(), profile.reviewedAt());
-      // The reviewer's role at the time (S2-F12 AC-S2-F12-009-01); never the reviewer's identity.
-      all.put(Field.REVIEWED_BY_ROLE.json(), profile.reviewedByRole());
+      all.put(Field.REVIEWED_BY_ROLE.json(), profile.reviewedBy() == null ? null : REVIEWER_ROLE);
     }
     all.put(Field.ACCOUNT_STATUS.json(), row.active() ? "ACTIVE" : "INACTIVE");
     if (profile != null) {

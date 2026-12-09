@@ -94,9 +94,9 @@ public final class HousingPrincipals {
     // Exercise housing role authorization with an approved student, beyond the profile gate.
     jdbc.update(
         "INSERT INTO student (account_id, student_id, full_name, profile_status, submitted_at,"
-            + " reviewed_at, reviewed_by, reviewed_by_role, created_at, updated_at, version)"
+            + " reviewed_at, reviewed_by, created_at, updated_at, version)"
             + " VALUES (?, 'HOUSING-FIXTURE', 'Housing fixture student', 'APPROVED', now(),"
-            + " now(), ?, 'HOUSING_MANAGER', now(), now(), 0) ON CONFLICT (account_id) DO NOTHING",
+            + " now(), ?, now(), now(), 0) ON CONFLICT (account_id) DO NOTHING",
         STUDENT.accountId(),
         HOUSING_MANAGER.accountId());
   }

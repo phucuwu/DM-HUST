@@ -42,7 +42,6 @@ public final class AppRunner {
     all.put("server.port", "0");
     // A web application needs a signing key (S1-F02); a test may pass its own.
     all.putIfAbsent("DMS_JWT_SIGNING_KEY", TestKeys.randomJwtKey());
-    all.putIfAbsent("DMS_RATE_LIMIT_KEY", TestKeys.randomJwtKey());
     return run(WebApplicationType.SERVLET, all, profile);
   }
 

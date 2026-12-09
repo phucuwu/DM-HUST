@@ -74,7 +74,7 @@ public class StudentProfileWriteRepositoryAdapter implements StudentProfileWrite
               + " full_name_search = :search, phone = :phone, faculty = :faculty,"
               + " academic_program = :program, enrollment_status = :enrollment, gender = :gender,"
               + " profile_status = 'PENDING', submitted_at = :now, reviewed_at = NULL,"
-              + " reviewed_by = NULL, reviewed_by_role = NULL, rejection_reason = NULL, updated_at = :now, updated_by = :id,"
+              + " reviewed_by = NULL, rejection_reason = NULL, updated_at = :now, updated_by = :id,"
               + " version = version + 1 WHERE account_id = :id",
           fields(accountId, in, fullNameSearch, now));
     } catch (DataIntegrityViolationException e) {
@@ -152,21 +152,15 @@ public class StudentProfileWriteRepositoryAdapter implements StudentProfileWrite
   /** Records a review decision on a profile already locked by the caller. */
   @Override
   public void review(
-      UUID accountId,
-      ProfileStatus decision,
-      UUID reviewer,
-      String reviewerRole,
-      String reason,
-      Instant now) {
+      UUID accountId, ProfileStatus decision, UUID reviewer, String reason, Instant now) {
     jdbc.update(
         "UPDATE student SET profile_status = :status, reviewed_at = :now, reviewed_by = :reviewer,"
-            + " reviewed_by_role = :role, rejection_reason = :reason, updated_at = :now, updated_by = :reviewer,"
+            + " rejection_reason = :reason, updated_at = :now, updated_by = :reviewer,"
             + " version = version + 1 WHERE account_id = :id",
         new MapSqlParameterSource()
             .addValue("id", accountId)
             .addValue("status", decision.name())
             .addValue("reviewer", reviewer)
-            .addValue("role", reviewerRole)
             .addValue("reason", reason)
             .addValue("now", StudentRowMappers.atUtc(now)));
   }

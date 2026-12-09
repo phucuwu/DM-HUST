@@ -109,8 +109,6 @@ class IdentityAuditIT extends PostgresIT {
     Session target = sessions.staff("audit-target", RoleCode.MAINTENANCE_STAFF);
     mvc.perform(
             post("/api/accounts/" + target.accountId() + "/password-reset")
-                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
-                .content("{\"reason\":\"Synthetic test reason\"}")
                 .with(csrf())
                 .cookie(admin.cookie()))
         .andReturn();
@@ -123,8 +121,7 @@ class IdentityAuditIT extends PostgresIT {
 
     // PROFILE_SUBMITTED, PROFILE_REJECTED, PROFILE_APPROVED by USER
     Session applicant = sessions.student("audit-profile");
-    // S2-F12 slice S8 (AC-S2-F12-009-01): Accommodation Staff review profiles.
-    Session manager = sessions.staff("audit-reviewer", RoleCode.ACCOMMODATION_STAFF);
+    Session manager = sessions.staff("audit-manager", RoleCode.HOUSING_MANAGER);
     long version = submit(applicant);
     assertOne("PROFILE_SUBMITTED", applicant.accountId(), "USER", applicant.accountId(), "SUCCESS");
     review(manager, applicant, "reject", version, "Blurry photo");

@@ -67,7 +67,6 @@ class ManageCorrectionRequestHandlerTest {
             NOW,
             NOW,
             UUID.randomUUID(),
-            "ACCOMMODATION_STAFF",
             null,
             1L);
     StudentProfileWriteRepository students = mock(StudentProfileWriteRepository.class);

@@ -67,7 +67,7 @@ class StudentAuthorizationBeforeValidationIT extends StudentApiIT {
   @Test
   void authorizedCallerGets400UnknownFieldForUndeclaredBodyFields() throws Exception {
     Session student = fx.approved("unknown-field-student");
-    Session reviewer = fx.reviewer();
+    Session manager = fx.staff(RoleCode.HOUSING_MANAGER);
     Session admin = fx.administrator();
 
     MockHttpServletResponse putOwn =
@@ -80,7 +80,7 @@ class StudentAuthorizationBeforeValidationIT extends StudentApiIT {
     MockHttpServletResponse approve =
         post(
             "/api/student-profiles/" + student.accountId() + "/approve",
-            reviewer,
+            manager,
             Map.of("version", 0, "extra", "x"));
     assertUnknownField(approve, "extra");
 

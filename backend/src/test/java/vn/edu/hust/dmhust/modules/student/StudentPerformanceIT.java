@@ -59,14 +59,13 @@ class StudentPerformanceIT extends StudentApiIT {
     jdbc.update(
         "INSERT INTO student (account_id, student_id, full_name, full_name_search, phone, faculty,"
             + " academic_program, enrollment_status, gender, profile_status, submitted_at,"
-            + " reviewed_at, reviewed_by, reviewed_by_role, created_at, created_by, updated_at,"
-            + " updated_by, version)"
+            + " reviewed_at, reviewed_by, created_at, created_by, updated_at, updated_by, version)"
             + " SELECT id, 'P' || ? || lpad(split_part(split_part(login_email, '-', 3), '@', 1), 6, '0'),"
             + " 'Nguyễn Văn Perf ' || split_part(split_part(login_email, '-', 3), '@', 1),"
             + " 'nguyen van perf ' || split_part(split_part(login_email, '-', 3), '@', 1),"
             + " '09' || lpad(split_part(split_part(login_email, '-', 3), '@', 1), 8, '0'),"
             + " 'Faculty ' || (random() * 20)::int, 'Program', 'STUDYING', 'MALE', 'APPROVED',"
-            + " now(), now(), ?, 'HOUSING_MANAGER', now(), id, now(), id, 0"
+            + " now(), now(), ?, now(), id, now(), id, 0"
             + " FROM user_account WHERE login_email LIKE 'perf-' || ? || '-%'",
         run, manager, run);
     jdbc.execute("ANALYZE student");

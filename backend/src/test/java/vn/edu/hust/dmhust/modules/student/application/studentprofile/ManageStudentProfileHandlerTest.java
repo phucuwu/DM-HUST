@@ -91,9 +91,9 @@ class ManageStudentProfileHandlerTest {
     UUID accountId = UUID.randomUUID();
     ProfileInput input = new ProfileInput("20260001", "Nguyen Van A", null, null, null, null, null);
     ProfileRow existing =
-        new ProfileRow(accountId, input, ProfileStatus.PENDING, NOW, null, null, null, null, 0L);
+        new ProfileRow(accountId, input, ProfileStatus.PENDING, NOW, null, null, null, 0L);
     ProfileRow updated =
-        new ProfileRow(accountId, input, ProfileStatus.PENDING, NOW, null, null, null, null, 1L);
+        new ProfileRow(accountId, input, ProfileStatus.PENDING, NOW, null, null, null, 1L);
 
     StudentProfileWriteRepository writeRepo = mock(StudentProfileWriteRepository.class);
     when(writeRepo.lock(accountId)).thenReturn(Optional.empty()).thenReturn(Optional.of(existing));

@@ -50,21 +50,7 @@ class RequiredSettingsCheckTest {
     new WebApplicationContextRunner()
         .withUserConfiguration(PlatformConfiguration.class)
         .withPropertyValues(DB_PROPS)
-        .withPropertyValues("DMS_JWT_SIGNING_KEY=test-signing-key", "DMS_RATE_LIMIT_KEY=test-key")
-        .run(context -> assertThat(context).hasNotFailed());
-  }
-
-  // TRACE: US-S2-F12-011 AC-S2-F12-011-05
-  @Test
-  void webContextFailsWithoutTheRateLimitKeyAndNamesIt() {
-    new WebApplicationContextRunner()
-        .withUserConfiguration(PlatformConfiguration.class)
-        .withPropertyValues(DB_PROPS)
         .withPropertyValues("DMS_JWT_SIGNING_KEY=test-signing-key")
-        .run(context ->
-            assertThat(context)
-                .hasFailed()
-                .getFailure()
-                .hasMessageContaining(RequiredSettingsCheck.RATE_LIMIT_KEY));
+        .run(context -> assertThat(context).hasNotFailed());
   }
 }
