@@ -40,7 +40,6 @@ import vn.edu.hust.dmhust.support.TestKeys;
     controllers = {AuthController.class, MeController.class},
     properties = {
       "DMS_JWT_SIGNING_KEY=" + TestKeys.JWT_SIGNING_KEY,
-      "DMS_RATE_LIMIT_KEY=" + TestKeys.JWT_SIGNING_KEY,
       "dms.cors.allowed-origins=" + CsrfCorsWebTest.ALLOWED
     })
 @Import({

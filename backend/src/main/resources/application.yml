@@ -25,7 +25,7 @@ spring:
       data-source-properties:
         connectTimeout: ${DMS_DB_CONNECT_TIMEOUT_S:5}
         socketTimeout: ${DMS_DB_SOCKET_TIMEOUT_S:30}
-        options: ${DMS_DB_PG_OPTIONS:-c statement_timeout=30000 -c lock_timeout=5000}
+        options: ${DMS_DB_PG_OPTIONS:-c statement_timeout=30000}
   jpa:
     open-in-view: false
     hibernate:
@@ -35,13 +35,6 @@ spring:
   mvc:
     problemdetails:
       enabled: false
-  # S2-F12 slice S9: supporting files are at most 5 MB ([DEC12] L-3). The multipart limit sits a
-  # little above, so a file just over 5 MB gets the handler's 400 TOO_LARGE; a larger request is
-  # refused with 413 before it is read into memory.
-  servlet:
-    multipart:
-      max-file-size: 6MB
-      max-request-size: 7MB
   # A JSON field the request type does not declare is refused, never silently ignored
   # (S1-F04 research R3 step 2, decision D-3; GlobalExceptionHandler answers UNKNOWN_FIELD).
   jackson:

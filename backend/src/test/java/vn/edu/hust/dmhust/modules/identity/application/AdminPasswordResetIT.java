@@ -128,11 +128,7 @@ class AdminPasswordResetIT extends PostgresIT {
 
   private MockHttpServletResponse reset(Session as, UUID target) throws Exception {
     return mvc.perform(
-            post("/api/accounts/" + target + "/password-reset")
-                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
-                .content("{\"reason\":\"Synthetic test reason\"}")
-                .with(csrf())
-                .cookie(as.cookie()))
+            post("/api/accounts/" + target + "/password-reset").with(csrf()).cookie(as.cookie()))
         .andReturn()
         .getResponse();
   }

@@ -39,7 +39,7 @@ class StudentSearchSnapshotIT extends StudentApiIT {
     seedStudent(prefix + "01", "Snapshot One", true);
     seedStudent(prefix + "02", "Snapshot Two", true);
     Session pending = seedStudent(prefix + "03", "Snapshot Three", false);
-    UUID reviewerId = fx.reviewer().accountId();
+    UUID reviewerId = fx.manager().accountId();
     Session reader = fx.staff(RoleCode.ACCOMMODATION_STAFF);
 
     AtomicBoolean committedBetweenQueries = new AtomicBoolean(false);
@@ -51,7 +51,7 @@ class StudentSearchSnapshotIT extends StudentApiIT {
                     .submit(() ->
                         jdbc.update(
                             "UPDATE student SET profile_status = 'APPROVED', reviewed_at ="
-                                + " now(), reviewed_by = ?, reviewed_by_role = 'ACCOMMODATION_STAFF' WHERE account_id = ?",
+                                + " now(), reviewed_by = ?, reviewed_by_role = 'HOUSING_MANAGER' WHERE account_id = ?",
                             reviewerId,
                             pending.accountId()))
                     .get(10, TimeUnit.SECONDS);

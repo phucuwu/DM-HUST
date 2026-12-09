@@ -34,352 +34,6 @@ paths:
       responses:
         '204':
           description: XSRF-TOKEN cookie set
-  /api/staff-accounts:
-    get:
-      tags: [admin]
-      operationId: staffAccounts
-      summary: "Staff directory for System Administrators (S2-F12 N-3)"
-      x-status: S2-F12 slice S6 revision
-      x-ac: [AC-S2-F12-007-01, AC-S2-F12-007-02]
-      parameters:
-        - {name: fullName, in: query, schema: {type: string}, description: Partial; ignores case and Vietnamese accents}
-        - {name: email, in: query, schema: {type: string}, description: Partial; ignores case}
-        - {name: role, in: query, schema: {type: array, items: {type: string}}, explode: true}
-        - {name: status, in: query, schema: {type: array, items: {type: string, enum: [ACTIVE, INACTIVE]}}, explode: true}
-        - {name: page, in: query, schema: {type: integer, minimum: 0}}
-        - {name: size, in: query, schema: {type: integer, minimum: 1, maximum: 100}}
-      responses:
-        '200':
-          description: One page of Staff accounts, ordered by folded full name then id
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/SuccessEnvelope'}
-        '400': {$ref: '#/components/responses/ValidationFailed'}
-        '403': {description: FORBIDDEN}
-    post:
-      tags: [admin]
-      operationId: createStaffAccount
-      summary: "Create an Active Staff account with a temporary password shown once (S2-F12 N-1)"
-      x-status: S2-F12 slice S6 revision
-      x-ac: [AC-S2-F12-001-01, AC-S2-F12-001-02, AC-S2-F12-001-03, AC-S2-F12-001-04]
-      parameters:
-        - $ref: '#/components/parameters/Xsrf'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: false
-              required: [fullName, email, roles]
-              properties:
-                fullName: {type: string, maxLength: 200}
-                email: {type: string, maxLength: 254}
-                roles: {type: array, minItems: 1, items: {type: string}}
-      responses:
-        '201':
-          description: Created; temporaryPassword and expiresAt are shown once (no-store); the password is also emailed
-          content:
-            application/json:
-              schema:
-                allOf:
-                  - $ref: '#/components/schemas/SuccessEnvelope'
-                  - properties:
-                      data:
-                        type: object
-                        properties:
-                          accountId: {type: string, format: uuid}
-                          fullName: {type: string}
-                          email: {type: string}
-                          roles: {type: array, items: {type: string}}
-                          status: {type: string, enum: [ACTIVE, INACTIVE]}
-                          temporaryPassword: {type: string}
-                          expiresAt: {type: string, format: date-time}
-        '400': {$ref: '#/components/responses/ValidationFailed'}
-        '403': {description: FORBIDDEN}
-        '409': {description: EMAIL_ALREADY_USED}
-  /api/staff-accounts/{accountId}/roles:
-    put:
-      tags: [admin]
-      operationId: changeStaffRoles
-      summary: "Apply an intended staff role set with a reason (S2-F12 N-2)"
-      x-status: S2-F12 slice S6 revision
-      x-ac: [AC-S2-F12-002-01, AC-S2-F12-002-02, AC-S2-F12-002-03, AC-S2-F12-002-04, AC-S2-F12-002-05]
-      parameters:
-        - $ref: '#/components/parameters/AccountId'
-        - $ref: '#/components/parameters/Xsrf'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: false
-              required: [roles, reason]
-              properties:
-                roles: {type: array, minItems: 1, items: {type: string}}
-                reason: {type: string, maxLength: 500}
-      responses:
-        '200':
-          description: The account's roles; changed=false for an unchanged set; an actual change ends every session of the account
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/SuccessEnvelope'}
-        '400': {$ref: '#/components/responses/ValidationFailed'}
-        '403': {description: FORBIDDEN}
-        '404': {description: NOT_FOUND}
-        '409': {description: LAST_ADMINISTRATOR}
-  /api/auth/temporary-password/replacement-requests:
-    post:
-      tags: [auth]
-      operationId: requestTemporaryPasswordReplacement
-      summary: "Ask for a new temporary password; DMS first emails an inbox-confirmation link"
-      x-status: S2-F12 slice S4/S5 revision ([DEC12] F-1; contracts/http-api.md)
-      x-ac: [AC-S2-F12-004-01, AC-S2-F12-004-03, AC-S2-F12-004-04, AC-S2-F12-004-06]
-      security: []
-      parameters:
-        - $ref: '#/components/parameters/Xsrf'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: false
-              required: [email]
-              properties:
-                email: {type: string, maxLength: 254}
-      responses:
-        '202':
-          description: The same acknowledgement for every account (P-02)
-          content:
-            application/json:
-              schema:
-                allOf:
-                  - $ref: '#/components/schemas/SuccessEnvelope'
-                  - properties:
-                      data:
-                        type: object
-                        properties:
-                          message: {type: string}
-        '403': {$ref: '#/components/responses/CsrfInvalid'}
-        '429':
-          description: RATE_LIMITED for the source address (20 per 15 minutes), with Retry-After
-          headers:
-            Retry-After: {schema: {type: integer}}
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/ErrorEnvelope'}
-  /api/auth/temporary-password/confirmations:
-    post:
-      tags: [auth]
-      operationId: confirmTemporaryPasswordReplacement
-      summary: "Confirm the inbox; a new temporary password is emailed"
-      x-status: S2-F12 slice S4/S5 revision ([DEC12] F-1; contracts/http-api.md)
-      x-ac: [AC-S2-F12-004-02, AC-S2-F12-004-05, AC-S2-F12-004-06]
-      security: []
-      parameters:
-        - $ref: '#/components/parameters/Xsrf'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: false
-              required: [token]
-              properties:
-                token: {type: string, maxLength: 100}
-      responses:
-        '202':
-          description: Confirmed; a new temporary password valid one hour is emailed
-          content:
-            application/json:
-              schema:
-                allOf:
-                  - $ref: '#/components/schemas/SuccessEnvelope'
-                  - properties:
-                      data:
-                        type: object
-                        properties:
-                          message: {type: string}
-        '409':
-          description: LINK_UNUSABLE (unknown, expired, used or ended link, Inactive account, ended flow); nothing changes
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/ErrorEnvelope'}
-        '403': {$ref: '#/components/responses/CsrfInvalid'}
-        '429':
-          description: RATE_LIMITED for the source address (20 per 15 minutes), with Retry-After
-          headers:
-            Retry-After: {schema: {type: integer}}
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/ErrorEnvelope'}
-  /api/auth/password-reset-requests:
-    post:
-      tags: [auth]
-      operationId: requestPasswordReset
-      summary: "Forgot password: DMS emails a single-use reset link valid one hour"
-      x-status: S2-F12 slice S4/S5 revision ([DEC12] F-1; contracts/http-api.md)
-      x-ac: [AC-S2-F12-005-01, AC-S2-F12-005-02]
-      security: []
-      parameters:
-        - $ref: '#/components/parameters/Xsrf'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: false
-              required: [email]
-              properties:
-                email: {type: string, maxLength: 254}
-      responses:
-        '202':
-          description: The same acknowledgement for every account (P-02)
-          content:
-            application/json:
-              schema:
-                allOf:
-                  - $ref: '#/components/schemas/SuccessEnvelope'
-                  - properties:
-                      data:
-                        type: object
-                        properties:
-                          message: {type: string}
-        '403': {$ref: '#/components/responses/CsrfInvalid'}
-        '429':
-          description: RATE_LIMITED for the source address (20 per 15 minutes), with Retry-After
-          headers:
-            Retry-After: {schema: {type: integer}}
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/ErrorEnvelope'}
-  /api/auth/password-resets:
-    post:
-      tags: [auth]
-      operationId: completePasswordReset
-      summary: "Choose a new password with the reset link; every session ends"
-      x-status: S2-F12 slice S4/S5 revision ([DEC12] F-1; contracts/http-api.md)
-      x-ac: [AC-S2-F12-005-03, AC-S2-F12-005-04, AC-S2-F12-005-05]
-      security: []
-      parameters:
-        - $ref: '#/components/parameters/Xsrf'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: false
-              required: [token, newPassword]
-              properties:
-                token: {type: string, maxLength: 100}
-                newPassword: {type: string, minLength: 8, maxLength: 64, writeOnly: true}
-      responses:
-        '204': {description: Password replaced; every session ended; not signed in}
-        '400': {$ref: '#/components/responses/ValidationFailed'}
-        '409':
-          description: LINK_UNUSABLE (unknown, expired, used or ended link, Inactive account, ended flow); nothing changes
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/ErrorEnvelope'}
-        '403': {$ref: '#/components/responses/CsrfInvalid'}
-        '429':
-          description: RATE_LIMITED for the source address (20 per 15 minutes), with Retry-After
-          headers:
-            Retry-After: {schema: {type: integer}}
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/ErrorEnvelope'}
-  /api/auth/google/sign-in-requests:
-    post:
-      tags: [auth]
-      operationId: startGoogleSignIn
-      summary: Start Google sign-in; returns Google's authorization URL and sets the browser binding cookie
-      x-status: S2-F12 slice S10 (N-8; PROPOSED)
-      x-ac: [AC-S2-F12-006-04]
-      security: []
-      parameters:
-        - $ref: '#/components/parameters/Xsrf'
-      responses:
-        '200':
-          description: "Google's authorization URL (scope openid, state, nonce); Set-Cookie google_binding (HttpOnly, SameSite=Lax, path /api/auth/google, 10 minutes)"
-          content:
-            application/json:
-              schema:
-                allOf:
-                  - $ref: '#/components/schemas/SuccessEnvelope'
-                  - properties: {data: {$ref: '#/components/schemas/GoogleAuthorization'}}
-        '403': {$ref: '#/components/responses/CsrfInvalid'}
-        '409': {description: GOOGLE_NOT_CONFIGURED}
-        '429':
-          description: RATE_LIMITED for the source address (20 per 15 minutes), with Retry-After
-          headers:
-            Retry-After: {schema: {type: integer}}
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/ErrorEnvelope'}
-  /api/auth/google/callback:
-    get:
-      tags: [auth]
-      operationId: completeGoogle
-      summary: Google's redirect target for linking and sign-in
-      description: |
-        Consumes the authorization request once, checks the google_binding cookie, exchanges the code
-        and verifies the ID token (signature, issuer, audience, expiry, nonce). Then it redirects to
-        {DMS_FRONTEND_BASE_URL}/google/result?outcome=linked|signed-in|failed, with reason on failure:
-        REQUEST_INVALID, CANCELLED, GOOGLE_FAILED, ALREADY_LINKED, IDENTITY_IN_USE, NOT_LINKED or
-        NOT_ELIGIBLE. The redirect carries neither code nor state. On sign-in the session cookies are set.
-        On failure the account is unchanged and no session is created (AC-S2-F12-006-03).
-      x-status: S2-F12 slice S10 (N-9; PROPOSED)
-      x-ac: [AC-S2-F12-006-01, AC-S2-F12-006-02, AC-S2-F12-006-03, AC-S2-F12-006-04]
-      security: []
-      parameters:
-        - {name: state, in: query, schema: {type: string}}
-        - {name: code, in: query, schema: {type: string}}
-        - {name: error, in: query, schema: {type: string}}
-      responses:
-        '302': {description: "To {DMS_FRONTEND_BASE_URL}/google/result?outcome=linked|signed-in|failed[&reason=...]; on sign-in the session cookies are set"}
-  /api/me/google-identity:
-    get:
-      tags: [me]
-      operationId: getOwnGoogleIdentity
-      summary: Whether a Google identity is linked to the signed-in account
-      x-status: S2-F12 slice S10 (N-8; PROPOSED)
-      x-ac: [AC-S2-F12-006-01]
-      responses:
-        '200':
-          description: Whether a Google identity is linked, and whether Google is available
-          content:
-            application/json:
-              schema:
-                allOf:
-                  - $ref: '#/components/schemas/SuccessEnvelope'
-                  - properties: {data: {$ref: '#/components/schemas/GoogleIdentity'}}
-        '401': {$ref: '#/components/responses/AuthRequired'}
-  /api/me/google-identity/link-requests:
-    post:
-      tags: [me]
-      operationId: startGoogleLink
-      summary: Start linking a Google identity to the signed-in account; no operation removes a link
-      x-status: S2-F12 slice S10 (N-8; PROPOSED)
-      x-ac: [AC-S2-F12-006-01, AC-S2-F12-006-02]
-      parameters:
-        - $ref: '#/components/parameters/Xsrf'
-      responses:
-        '200':
-          description: Google's authorization URL; Set-Cookie google_binding as for sign-in
-          content:
-            application/json:
-              schema:
-                allOf:
-                  - $ref: '#/components/schemas/SuccessEnvelope'
-                  - properties: {data: {$ref: '#/components/schemas/GoogleAuthorization'}}
-        '401': {$ref: '#/components/responses/AuthRequired'}
-        '409': {description: GOOGLE_ALREADY_LINKED or GOOGLE_NOT_CONFIGURED}
   /api/auth/register:
     post:
       tags: [auth]
@@ -590,8 +244,7 @@ paths:
     get:
       tags: [profile-review]
       operationId: listProfilesForReview
-      summary: Accommodation Staff review queue, oldest submission first
-      x-revision: S2-F12 slice S8 moves profile review from Housing Manager to Accommodation Staff ([DEC12] L-1; AC-S2-F12-009-01); paths and bodies unchanged
+      summary: Housing Manager review queue, oldest submission first
       x-status: AGREED
       x-ac: [AC-S1-F02-013-11, AC-S1-F02-013-07]
       parameters:
@@ -600,7 +253,7 @@ paths:
         - {name: size, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 20}}
       responses:
         '200': {description: Paginated envelope (APISPEC section 4.4) of StudentProfile}
-        '403': {description: FORBIDDEN for every role except Accommodation Staff (Housing Manager until S2-F12 slice S8)}
+        '403': {description: FORBIDDEN for every role except Housing Manager}
   /api/student-profiles/{accountId}/approve:
     post:
       tags: [profile-review]
@@ -655,20 +308,13 @@ paths:
       operationId: resetPassword
       summary: System Administrator sets a temporary password, shown once
       x-status: AGREED
-      x-ac: [AC-S1-F02-012-04, AC-S1-F02-012-05, AC-S2-F12-003-01, AC-S2-F12-003-02, AC-S2-F12-001-04]
-      x-revision: S2-F12 slice S4 adds the required reason body, expiresAt and the email of the password ([DEC12] F-1)
+      x-ac: [AC-S1-F02-012-04, AC-S1-F02-012-05]
       parameters:
         - $ref: '#/components/parameters/AccountId'
         - $ref: '#/components/parameters/Xsrf'
-      requestBody:
-        required: true
-        description: S2-F12 slice S4 revision ([DEC12] F-1; AC-S2-F12-003-01). Missing or blank reason is 400.
-        content:
-          application/json:
-            schema: {$ref: '#/components/schemas/AccountActionRequest'}
       responses:
         '200':
-          description: Temporary password returned once with its expiry; all target sessions revoked; also emailed after commit
+          description: Temporary password returned once; all target sessions revoked
           headers:
             Cache-Control: {schema: {type: string, const: no-store}}
           content:
@@ -681,8 +327,6 @@ paths:
                         type: object
                         properties:
                           temporaryPassword: {type: string, minLength: 16, maxLength: 16}
-                          expiresAt: {type: string, format: date-time, description: One hour after issuance}
-        '400': {$ref: '#/components/responses/ValidationFailed'}
         '403': {description: FORBIDDEN (caller is not a System Administrator, or targets its own account)}
         '404': {description: Account not found}
 components:
@@ -720,24 +364,6 @@ components:
         application/json:
           schema: {$ref: '#/components/schemas/ErrorEnvelope'}
   schemas:
-    AccountActionRequest:
-      type: object
-      additionalProperties: false
-      required: [reason]
-      properties:
-        reason: {type: string, maxLength: 500, description: The administrator's reason, recorded on the audit entry}
-    GoogleAuthorization:
-      type: object
-      description: Where the browser goes next (S2-F12 slice S10)
-      properties:
-        authorizationUrl: {type: string, format: uri}
-    GoogleIdentity:
-      type: object
-      description: The signed-in account's Google link; never the subject or the Google email (S2-F12 slice S10)
-      properties:
-        linked: {type: boolean}
-        linkedAt: {type: [string, 'null'], format: date-time}
-        available: {type: boolean, description: whether Google sign-in is configured}
     SuccessEnvelope:
       type: object
       description: Agreed envelope (APISPEC 4.1, SD-06)
@@ -760,7 +386,7 @@ components:
               enum: [AUTH_INVALID_CREDENTIALS, ACCOUNT_NOT_ELIGIBLE, AUTH_REQUIRED, PASSWORD_CHANGE_REQUIRED,
                      PROFILE_NOT_APPROVED, FORBIDDEN, CSRF_INVALID, VALIDATION_FAILED, EMAIL_ALREADY_USED,
                      STUDENT_ID_TAKEN, PROFILE_VERSION_CONFLICT, PROFILE_STATE_CONFLICT, LAST_ADMINISTRATOR,
-                     LINK_UNUSABLE, GOOGLE_NOT_CONFIGURED, GOOGLE_ALREADY_LINKED, RATE_LIMITED]
+                     RATE_LIMITED]
             message: {type: string}
             details:
               type: array

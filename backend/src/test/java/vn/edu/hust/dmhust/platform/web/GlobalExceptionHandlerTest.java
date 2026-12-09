@@ -71,16 +71,6 @@ class GlobalExceptionHandlerTest {
           "RATE_LIMITED", "Too many requests. Try again later.", Duration.ofSeconds(42));
     }
 
-    @GetMapping("/api/probe/lock-timeout")
-    void lockTimeout() {
-      throw new org.springframework.dao.CannotAcquireLockException("lock_timeout (55P03)");
-    }
-
-    @GetMapping("/api/probe/deadlock")
-    void deadlock() {
-      throw new org.springframework.dao.PessimisticLockingFailureException("deadlock (40P01)");
-    }
-
     @PostMapping("/api/probe/body")
     void body(@RequestBody SampleBody body) {}
   }
@@ -115,17 +105,6 @@ class GlobalExceptionHandlerTest {
         .andExpect(status().isTooManyRequests())
         .andExpect(header().string("Retry-After", "42"))
         .andExpect(jsonPath("$.error.code").value("RATE_LIMITED"));
-  }
-
-  @Test
-  @WithMockUser
-  void lockContentionMapsToTheSingleRetryCode() throws Exception {
-    for (String path : List.of("/api/probe/lock-timeout", "/api/probe/deadlock")) {
-      mvc.perform(get(path))
-          .andExpect(status().isConflict())
-          .andExpect(jsonPath("$.success").value(false))
-          .andExpect(jsonPath("$.error.code").value("CONCURRENT_RETRY"));
-    }
   }
 
   @Test
