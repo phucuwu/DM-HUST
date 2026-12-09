@@ -55,6 +55,30 @@ class InvoiceSchemaIT {
               + "')");
       c.commit();
       c.setAutoCommit(true);
+      String invalidDue =
+          "INSERT INTO finance_invoice(id,month_result_id,reference,issued_at,due_date,original_total,basis_revision,issued_ledger_revision) VALUES ('"
+              + UUID.randomUUID()
+              + "','"
+              + result
+              + "','INVALID-DUE','2026-12-01T17:00Z','2026-12-01',100,'"
+              + revision
+              + "',1)";
+      assertThatThrownBy(() -> s.executeUpdate(invalidDue))
+          .isInstanceOf(SQLException.class)
+          .extracting("SQLState")
+          .isEqualTo("23514");
+      String zeroAmount =
+          "INSERT INTO finance_invoice(id,month_result_id,reference,issued_at,due_date,original_total,basis_revision,issued_ledger_revision) VALUES ('"
+              + UUID.randomUUID()
+              + "','"
+              + result
+              + "','INVALID-ZERO','2026-12-01T17:00Z','2026-12-02',0,'"
+              + revision
+              + "',1)";
+      assertThatThrownBy(() -> s.executeUpdate(zeroAmount))
+          .isInstanceOf(SQLException.class)
+          .extracting("SQLState")
+          .isEqualTo("23514");
       String values =
           "'"
               + result
