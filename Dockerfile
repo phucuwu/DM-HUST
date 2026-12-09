@@ -1,5 +1,5 @@
 # TRACE: US-S1-F01-010 AC-S1-F01-010-01 (research R15)
-# The one deployed image (Railway and Heroku): backend, built frontend and Caddy proxy.
+# The one deployed image (Heroku): backend, built frontend and Caddy proxy.
 # Build from the repository root: docker build -t dms .
 FROM node:22-bookworm-slim AS frontend
 WORKDIR /build

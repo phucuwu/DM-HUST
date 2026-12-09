@@ -33,7 +33,7 @@ class ContainerImageIT {
   @Test
   @Tag("AC-S1-F01-010-01")
   void theImageRunsAsNonRootAndServesReadinessAndTheSecurityBaseline() throws Exception {
-    String railwayImage = System.getProperty("dms.smoke.image");
+    String smokeImage = System.getProperty("dms.smoke.image");
 
     try (Network network = Network.newNetwork();
         PostgreSQLContainer<?> database =
@@ -44,7 +44,7 @@ class ContainerImageIT {
                 .withNetworkAliases("db")) {
       database.start();
       try (GenericContainer<?> app =
-          applicationContainer(railwayImage)
+          applicationContainer(smokeImage)
               .withNetwork(network)
               .withEnv("DB_URL", "jdbc:postgresql://db:5432/dms")
               .withEnv("DB_USERNAME", database.getUsername())
@@ -82,8 +82,8 @@ class ContainerImageIT {
     }
   }
 
-  private static GenericContainer<?> applicationContainer(String railwayImage) throws Exception {
-    String image = railwayImage != null ? railwayImage : buildRootImage();
+  private static GenericContainer<?> applicationContainer(String smokeImage) throws Exception {
+    String image = smokeImage != null ? smokeImage : buildRootImage();
     return new GenericContainer<>(DockerImageName.parse(image));
   }
 
@@ -93,7 +93,7 @@ class ContainerImageIT {
    * and sends an empty context. The fixed tag keeps the build cache warm between runs.
    */
   private static String buildRootImage() throws IOException, InterruptedException {
-    String tag = "dms-railway-it:local";
+    String tag = "dms-image-it:local";
     // The tests run from backend/; the root Dockerfile's context is the repository root.
     Process build =
         new ProcessBuilder("docker", "build", "--quiet", "--tag", tag, ".")

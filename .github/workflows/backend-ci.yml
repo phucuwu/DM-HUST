@@ -145,12 +145,12 @@ jobs:
       - name: Check out
         uses: actions/checkout@v4
       - name: Build the image
-        run: docker build -t dms-railway:${{ github.sha }} .
+        run: docker build -t dms-image:${{ github.sha }} .
       - name: Scan container image for CVEs
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: "image"
-          image-ref: "dms-railway:${{ github.sha }}"
+          image-ref: "dms-image:${{ github.sha }}"
           scanners: "vuln"
           vuln-type: "os,library"
           format: "table"
@@ -162,10 +162,10 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
-      - name: Smoke-test the Railway image
+      - name: Smoke-test the deployed image
         working-directory: backend
         run: >-
-          ./mvnw -B -Dit.test=ContainerImageIT -Ddms.smoke.image=dms-railway:${{ github.sha }}
+          ./mvnw -B -Dit.test=ContainerImageIT -Ddms.smoke.image=dms-image:${{ github.sha }}
           test-compile failsafe:integration-test failsafe:verify
       - name: Keep image smoke test evidence
         if: always()
