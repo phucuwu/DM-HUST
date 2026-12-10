@@ -1,5 +1,11 @@
 # F15 implementation evidence
 
+## Verified balance and correction-origin slices — 2026-12-10
+
+Run48461454025 at7043e14 (tested merge3ea7427c25c7d8e8f708cd21bd43f97229bac4a1) passed799 actual JUnit cases, zero failures/errors/skips, and every backend workflow gate. Downloaded artifact16360814396 was inspected: all six PostedBalanceQueryIT scenarios, both query unit suites, three SourceCorrectionRepositoryIT scenarios and mandatory-transaction unit method pass. balance-correction-ci-evidence.json preserves exact methods/SHA. T175/T176 are complete for these internal C-owned slices. The earlier two evidence-MIME fixture errors are fixed through the existing validated evidence factory/repository; no gate/constraint/test was weakened.
+
+Remaining independent C work includes source-specific correction/replacement and exception revalidation, tariff amendments/correction protection, actual monthly preview/atomic issuance and reasoned adjustment commands, final-charge coverage and generated-obligation protection, plus their request orchestration and behavioral evidence. These are not relabeled A/D/F16 dependencies. Actual producer/security/catalog/master/consumer integration remains separately coordinated. No whole-feature completion or original AC status promotion is claimed.
+
 ## Correction-origin persistence candidate — 2026-12-10
 
 SourceCorrection now has immutable bounded origin metadata and focused Finance read/write repositories. Writes require the caller's write transaction and an existing CORRECTION-purpose evidence row recorded no later than the origin. Reads return metadata without bytes, callbacks, locks or writes; source revision/content/authorization remains the source-specific command's responsibility. Metadata alone never changes a reading, tariff, invoice, posted balance or D state. One actual behavioral RED preceded targeted GREEN; formatted383-unit/architecture and zero-finding SpotBugs now PASS (source-correction-local-evidence.json). Three compiled PostgreSQL scenarios still need actual runner evidence before T176 can be checked.
