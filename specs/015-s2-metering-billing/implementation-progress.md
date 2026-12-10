@@ -1,5 +1,13 @@
 # F15 implementation evidence
 
+## Correction-origin persistence candidate — 2026-12-10
+
+SourceCorrection now has immutable bounded origin metadata and focused Finance read/write repositories. Writes require the caller's write transaction and an existing CORRECTION-purpose evidence row recorded no later than the origin. Reads return metadata without bytes, callbacks, locks or writes; source revision/content/authorization remains the source-specific command's responsibility. Metadata alone never changes a reading, tariff, invoice, posted balance or D state. One actual behavioral RED preceded targeted GREEN; formatted383-unit/architecture and zero-finding SpotBugs now PASS (source-correction-local-evidence.json). Three compiled PostgreSQL scenarios still need actual runner evidence before T176 can be checked.
+
+F15-IMP-COR-01 was actively rejected: the apparent missing immutable source-correction protection in Finance000 is supplied by Finance002's existing trigger. Tests exercise UPDATE/DELETE rejection rather than adding redundant schema. The contract documents purpose/time validation, true natural-origin conflict, rollback and race, plus unfinished source-specific correction and adjustment work. No migration/master/catalog/CI/frontend/source-lock change is made by this slice.
+
+The first query run48459406364 at5f19dc1 executed795 tests with two fixture setup errors and no assertion failures/skips. Four query PostgreSQL scenarios passed. Both remaining cases were blocked by unsupported application/octet-stream evidence; commit9a70716 now uses the existing validated UTF8 text/plain factory/repository. posted-balance-ci-red-evidence.json preserves the actual failed results. T175 remains open pending a full clean rerun; this new origin slice also needs its own runner proof.
+
 ## Persisted posted-balance query candidate — 2026-12-10
 
 Latest completed source2929609 passed all785 tests and all workflow gates in run48454836181; downloaded artifact16359291497 was inspected, including actual request replay/rollback/concurrency methods. import-commands-ci-evidence.json records exact SHA/methods. T174 is complete for the internal request-aware import slice. Earlier sections below are historical at their stated SHA, not the latest delivery state.

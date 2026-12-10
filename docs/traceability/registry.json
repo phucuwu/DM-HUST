@@ -22029,6 +22029,42 @@
         "AC-S2-F15-008-05"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-080",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/SourceCorrection.java",
+      "symbol": "SourceCorrection#SourceCorrection",
+      "ac_ids": [
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-081",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/SourceCorrectionWriteRepositoryAdapter.java",
+      "symbol": "SourceCorrectionWriteRepositoryAdapter#insert",
+      "ac_ids": [
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-082",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/SourceCorrectionReadRepositoryAdapter.java",
+      "symbol": "SourceCorrectionReadRepositoryAdapter#find",
+      "ac_ids": [
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-083",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/SourceCorrectionReadRepositoryAdapter.java",
+      "symbol": "SourceCorrectionReadRepositoryAdapter#origin",
+      "ac_ids": [
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -28501,6 +28537,46 @@
       "ac_ids": [
         "AC-S2-F15-006-03",
         "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-926",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/SourceCorrectionWriteRepositoryAdapterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.SourceCorrectionWriteRepositoryAdapterTest",
+      "method": "originCannotEscapeMissingOrReadOnlyCallerTransaction",
+      "ac_ids": [
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-927",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/SourceCorrectionRepositoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.SourceCorrectionRepositoryIT",
+      "method": "immutableOriginRoundTripsAndRollsBackWithoutProducingAnInputChange",
+      "ac_ids": [
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-928",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/SourceCorrectionRepositoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.SourceCorrectionRepositoryIT",
+      "method": "missingWrongPurposeOrLaterEvidenceCannotBecomeCorrectionHistory",
+      "ac_ids": [
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-929",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/SourceCorrectionRepositoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.SourceCorrectionRepositoryIT",
+      "method": "concurrentDuplicateOriginWaitsThenRejectsDifferentIdentityWithoutRewritingFirst",
+      "ac_ids": [
+        "AC-S2-F15-002-08"
       ],
       "br_ids": []
     }
