@@ -1,5 +1,15 @@
 # F15 implementation evidence
 
+## Whole manual JSON source candidate — 2026-12-10
+
+The CSV processor at5c8b4fd now has actual772-test/all-gate CI proof in csv-processor-ci-evidence.json (run48448596178, mergeed4d641a342d4721120b09f05dc8f4f5163661c0, artifact16356247042). All four actual PostgreSQL processor methods pass, including late rollback/rerun and concurrent imports. T172 is complete for the internal CSV orchestration slice; full public import ACs remain incomplete.
+
+ManualReadingSourceValidation and stageManual now verify the whole retained JSON array against complete ordered typed input, reuse the CSV row/report rules and enforce1..500 rows. Duplicate fields, unknown/missing keys, non-string numeric coercion, inexact quantities/times, changed values/evidence, reordered observations and missing rows cannot produce an accepted subset. Source mode is explicit: CSV cannot be relabeled manual, and a JSON source cannot enter the CSV path without supplied rows. Acceptance reparses the entire retained JSON and uses the existing guarded transaction/canonical revision map.
+
+Three actual RED errors preceded implementation. Final formatted source passed372 local unit/architecture cases and SpotBugs with zero findings. The strengthened three-method manual suite passed again with order/evidence counterexamples; manual-local-evidence.json records tested hashes and methods. The added real PostgreSQL case checks500 retained/submitted/accepted rows, one canonical reading, complete mapping and actual acceptor, plus rejected source-mode/subset attempts. It is compiled but runtime NOT TESTED until the next runner SHA; T173 stays unchecked. No frontend, shared config, source-lock, producer fake or new HTTP route is added. Exact unshipped evidence encoding and remaining consumer review are documented in contracts/manual-source-v1.md.
+
+Root request/canonical payload orchestration, source correction/replacement, tariff amendments, issuance/adjustment commands and authoritative persisted balance/as-of/final-charge queries remain C work. Real A/D/F16 integration stays separate, rather than being substituted for that remaining owned implementation.
+
 ## CSV staging/acceptance orchestration — 2026-12-10
 
 The request replay slice atc1aecdd now has actual766-test/all-gate CI proof in request-ci-evidence.json (run48443265428, tested merge341606bcb7a8962aa24a7bb8fa410251568669a7, artifact16354130375). All three RequestRepositoryIT rollback/concurrent replay/upgrade methods pass. T171 is complete for its persistence slice; entry-specific canonical hashing and protected HTTP remain separate.

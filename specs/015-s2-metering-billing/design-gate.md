@@ -1,5 +1,9 @@
 # F15 P07 design gate — upstream reconciled, F15 admission still explicit
 
+## Manual source execution cut — 2026-12-10
+
+CSV processor5c8b4fd has actual772-test/all-gate CI proof. The subsequent manual source candidate fixes the unshipped retained JSON-array encoding and complete ordered typed-source check under the user's existing technical delegation. It reuses the same CSV lexical/report rules and guarded acceptance; no new schema, published producer or HTTP route is introduced. Local372-unit/architecture and SpotBugs pass; the new500-row PostgreSQL case is compiled and awaits its own SHA evidence. Existing review requirements, original AC statuses and missing real A/D/F16 integration remain unchanged. This is not a lead/consumer approval or a green whole-feature gate.
+
 ## Current CSV execution cut — 2026-12-10
 
 Actual user implementation authorization remains implementation-authorization.md. C's internal CSV staging/acceptance unit of work proceeds under that existing delegation; this is not lead/A/D admission of the full feature. F15-IMP-IMP-01 is addressed through an immutable accepted-row/revision map while preserving original import reports. Finance014 is an owned prefix addition, with original migrations/master unchanged. Request replay atc1aecdd has actual766-test/all-gate CI proof. New processor/schema PostgreSQL execution is pending its own SHA. Manual JSON, corrections, actual entry/request orchestration and A-protected HTTP remain incomplete. Original AC lifecycle and human review gates remain unchanged; no self-approved green feature gate.

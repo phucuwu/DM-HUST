@@ -74,26 +74,8 @@ public final class MeterReadingCsvParser {
     List<Row> rows = new ArrayList<>();
     List<Problem> problems = new ArrayList<>();
     for (int index = 1; index < records.size(); index++) {
-      List<String> record = records.get(index);
-      int at = index - 1;
-      if (record.size() != HEADER.size()) {
-        problems.add(new Problem(at, "_row", "COLUMN_COUNT"));
-        continue;
-      }
-      int before = problems.size();
-      UUID meter = uuid(record.get(0), at, "meterId", problems);
-      Instant observed = observed(record.get(1), at, problems);
-      BigDecimal amount = null;
-      try {
-        amount = MeterReadingInput.quantity(record.get(2));
-      } catch (IllegalArgumentException invalid) {
-        problems.add(new Problem(at, "registerValue", "DECIMAL_INVALID"));
-      }
-      String unit = record.get(3);
-      if (!unit.equals("kWh") && !unit.equals("m3"))
-        problems.add(new Problem(at, "unit", "UNIT_INVALID"));
-      UUID evidence = uuid(record.get(4), at, "evidenceReference", problems);
-      if (problems.size() == before) rows.add(new Row(at, meter, observed, amount, unit, evidence));
+      var row = parseRow(records.get(index), index - 1, problems);
+      if (row != null) rows.add(row);
     }
     return problems.isEmpty()
         ? new Result(true, rows, List.of(), rows, records.size() - 1)
@@ -102,6 +84,28 @@ public final class MeterReadingCsvParser {
 
   private static Result invalid(String code) {
     return new Result(false, List.of(), List.of(new Problem(-1, "_file", code)), List.of(), 0);
+  }
+
+  // TRACE: US-S2-F15-002 AC-S2-F15-002-02
+  static Row parseRow(List<String> fields, int at, List<Problem> problems) {
+    if (fields.size() != HEADER.size()) {
+      problems.add(new Problem(at, "_row", "COLUMN_COUNT"));
+      return null;
+    }
+    int before = problems.size();
+    UUID meter = uuid(fields.get(0), at, "meterId", problems);
+    Instant observed = observed(fields.get(1), at, problems);
+    BigDecimal amount = null;
+    try {
+      amount = MeterReadingInput.quantity(fields.get(2));
+    } catch (IllegalArgumentException invalid) {
+      problems.add(new Problem(at, "registerValue", "DECIMAL_INVALID"));
+    }
+    String unit = fields.get(3);
+    if (!unit.equals("kWh") && !unit.equals("m3"))
+      problems.add(new Problem(at, "unit", "UNIT_INVALID"));
+    UUID evidence = uuid(fields.get(4), at, "evidenceReference", problems);
+    return problems.size() == before ? new Row(at, meter, observed, amount, unit, evidence) : null;
   }
 
   private static UUID uuid(String value, int row, String field, List<Problem> problems) {

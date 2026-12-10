@@ -13,13 +13,14 @@ import vn.edu.hust.dmhust.modules.finance.application.port.read.*;
 import vn.edu.hust.dmhust.modules.finance.domain.*;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.*;
 
-/** C-internal CSV unit of work after the caller's fresh authorization and early request claim. */
+/** C-internal reading source unit of work after fresh authorization and early request claim. */
 public final class ReadingImportProcessor {
   private final TransactionTemplate transaction;
   private final Clock clock;
   private final EvidenceReadRepository evidence;
   private final ImportReadRepository imports;
   private final ReadingSnapshotReadRepository snapshots;
+  private final ManualReadingSourceValidation manual;
   private final Function<Set<UUID>, Set<UUID>> lockMeters;
   private final Consumer<ReadingImport> insertImport;
   private final ToLongFunction<ReadingImport> acceptImport;
@@ -35,13 +36,15 @@ public final class ReadingImportProcessor {
       MeterWriteRepository meters,
       ImportWriteRepository writes,
       ReadingWriteRepository readings,
-      ImportAcceptanceWriteRepository acceptances) {
+      ImportAcceptanceWriteRepository acceptances,
+      ManualReadingSourceValidation manual) {
     transaction = new TransactionTemplate(manager);
     transaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_MANDATORY);
     this.clock = Objects.requireNonNull(clock);
     this.evidence = evidence;
     this.imports = imports;
     this.snapshots = snapshots;
+    this.manual = Objects.requireNonNull(manual);
     // Retain only the specific command capabilities this internal processor uses.
     lockMeters = meters::lock;
     insertImport = writes::insert;
@@ -58,12 +61,28 @@ public final class ReadingImportProcessor {
 
   // TRACE: US-S2-F15-002 AC-S2-F15-002-02 AC-S2-F15-002-07
   public ReadingImport stage(UUID id, UUID source, UUID parent, UUID actor) {
+    return stageSource(id, source, parent, actor, null);
+  }
+
+  // TRACE: US-S2-F15-002 AC-S2-F15-002-02 AC-S2-F15-002-07
+  public ReadingImport stageManual(
+      UUID id, UUID source, UUID parent, UUID actor, List<ReadingBatchPolicy.SourceRow> submitted) {
+    return stageSource(id, source, parent, actor, List.copyOf(submitted));
+  }
+
+  private ReadingImport stageSource(
+      UUID id, UUID source, UUID parent, UUID actor, List<ReadingBatchPolicy.SourceRow> submitted) {
     Objects.requireNonNull(id);
     Objects.requireNonNull(actor);
     return transaction.execute(status -> {
       requireCommandTransaction();
       var file = source(source);
-      var parsed = parse(file);
+      if ((submitted != null) != file.mediaType().equals("application/json"))
+        throw new IllegalArgumentException(
+            "Manual rows require their complete retained JSON source");
+      var parsed = submitted == null ? parse(file) : manual.validateMatching(file, submitted);
+      if (parsed.report().isEmpty())
+        throw new IllegalArgumentException("No reportable source rows");
       var report = parsed.report();
       boolean ready = parsed.ready();
       if (ready) {
@@ -159,8 +178,8 @@ public final class ReadingImportProcessor {
             .orElseThrow(() -> new NoSuchElementException("Source not found"));
     if (!row.id().equals(id)
         || row.kind() != FinanceEvidence.Kind.READING_SOURCE
-        || !Set.of("text/csv", "text/plain").contains(row.mediaType()))
-      throw new IllegalArgumentException("A complete retained CSV reading source is required");
+        || !Set.of("text/csv", "text/plain", "application/json").contains(row.mediaType()))
+      throw new IllegalArgumentException("A complete retained reading source is required");
     var bytes =
         evidence
             .content(id)
@@ -174,6 +193,12 @@ public final class ReadingImportProcessor {
   }
 
   private ReadingImportValidation.Result parse(FinanceEvidence file) {
+    if (file.mediaType().equals("application/json")) {
+      var parsed = manual.validate(file);
+      if (parsed.report().isEmpty())
+        throw new IllegalArgumentException("No reportable source rows");
+      return parsed;
+    }
     try {
       var parsed = new ReadingImportValidation().validate(new ByteArrayInputStream(file.content()));
       if (parsed.report().isEmpty())

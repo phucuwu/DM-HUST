@@ -21817,6 +21817,56 @@
         "AC-S2-F15-002-07"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-059",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/metering/ManualReadingSourceValidation.java",
+      "symbol": "ManualReadingSourceValidation#validate",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-03",
+        "AC-S2-F15-002-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-060",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/metering/ManualReadingSourceValidation.java",
+      "symbol": "ManualReadingSourceValidation#validateMatching",
+      "ac_ids": [
+        "AC-S2-F15-002-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-061",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/metering/ReadingImportProcessor.java",
+      "symbol": "ReadingImportProcessor#stageManual",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-062",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/metering/MeterReadingCsvParser.java",
+      "symbol": "MeterReadingCsvParser#parseRow",
+      "ac_ids": [
+        "AC-S2-F15-002-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-063",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/metering/ReadingImportValidation.java",
+      "symbol": "ReadingImportValidation#validateParsed",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-03",
+        "AC-S2-F15-002-04"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -28037,6 +28087,50 @@
       "method": "refusesMissingOrReadOnlyCallerTransactionBeforeProcessingSource",
       "ac_ids": [
         "AC-S2-F15-002-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-903",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/metering/ManualReadingSourceValidationTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.ManualReadingSourceValidationTest",
+      "method": "preservesAllFiveHundredRowsAndAcceptsOnlyTheCompleteEquivalentTypedSource",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-904",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/metering/ManualReadingSourceValidationTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.ManualReadingSourceValidationTest",
+      "method": "invalidLastRowOrConflictingValueWithholdsTheWholeSourceAndKeepsEveryDiagnostic",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-905",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/metering/ManualReadingSourceValidationTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.ManualReadingSourceValidationTest",
+      "method": "rejectsAmbiguousUnknownInexactAndOversizedSourcesWithoutCoercion",
+      "ac_ids": [
+        "AC-S2-F15-002-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-906",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ReadingImportProcessorIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ReadingImportProcessorIT",
+      "method": "manualJsonRequiresTheCompleteSourceAndAcceptsFiveHundredRowsAtomically",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-03",
+        "AC-S2-F15-002-07"
       ],
       "br_ids": []
     }

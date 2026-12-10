@@ -26,7 +26,11 @@ public final class ReadingImportValidation {
 
   // TRACE: US-S2-F15-002 AC-S2-F15-002-02 AC-S2-F15-002-03 AC-S2-F15-002-04
   public Result validate(InputStream source) throws IOException {
-    var parsed = new MeterReadingCsvParser().parse(source);
+    return validateParsed(new MeterReadingCsvParser().parse(source));
+  }
+
+  // TRACE: US-S2-F15-002 AC-S2-F15-002-02 AC-S2-F15-002-03 AC-S2-F15-002-04
+  Result validateParsed(MeterReadingCsvParser.Result parsed) {
     var problems = new ArrayList<>(parsed.problems());
     var diagnostics = parsed.diagnosticRows();
     var readings =

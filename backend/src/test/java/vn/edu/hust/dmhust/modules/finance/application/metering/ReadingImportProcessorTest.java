@@ -10,6 +10,7 @@ import java.util.*;
 import org.junit.jupiter.api.*;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.*;
+import tools.jackson.databind.json.JsonMapper;
 import vn.edu.hust.dmhust.modules.finance.application.port.read.*;
 import vn.edu.hust.dmhust.modules.finance.domain.*;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.*;
@@ -40,7 +41,8 @@ class ReadingImportProcessorTest {
         meters,
         writes,
         readings,
-        acceptances);
+        acceptances,
+        new ManualReadingSourceValidation(JsonMapper.builder().build()));
   }
 
   private FinanceEvidence source(String value) {

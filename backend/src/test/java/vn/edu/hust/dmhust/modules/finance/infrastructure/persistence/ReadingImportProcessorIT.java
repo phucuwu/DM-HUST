@@ -14,6 +14,7 @@ import org.springframework.jdbc.datasource.*;
 import org.springframework.transaction.IllegalTransactionStateException;
 import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.json.JsonMapper;
+import vn.edu.hust.dmhust.modules.finance.application.metering.ManualReadingSourceValidation;
 import vn.edu.hust.dmhust.modules.finance.application.metering.ReadingImportProcessor;
 import vn.edu.hust.dmhust.modules.finance.domain.*;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.ImportAcceptanceWriteRepository;
@@ -112,7 +113,8 @@ class ReadingImportProcessorIT {
         new MeterWriteRepositoryAdapter(named),
         new ImportWriteRepositoryAdapter(named, json),
         new ReadingWriteRepositoryAdapter(named),
-        acceptances);
+        acceptances,
+        new ManualReadingSourceValidation(json));
   }
 
   private void parents(Fixture f) {
@@ -325,5 +327,84 @@ class ReadingImportProcessorIT {
     assertThat(f.imports.find(staged.id())).contains(staged);
     assertThat(f.jdbc.queryForObject("SELECT count(*) FROM finance_reading", Integer.class))
         .isZero();
+  }
+
+  @Test
+  @Tag("AC-S2-F15-002-02")
+  @Tag("AC-S2-F15-002-03")
+  @Tag("AC-S2-F15-002-07")
+  void manualJsonRequiresTheCompleteSourceAndAcceptsFiveHundredRowsAtomically() throws Exception {
+    var f = fixture();
+    UUID source = UUID.randomUUID();
+    String row =
+        """
+        {"meterId":"%s","observedAt":"%s","registerValue":"1.000","unit":"m3","evidenceReference":"%s"}
+        """
+            .formatted(f.meter, AT, source);
+    var file =
+        FinanceEvidence.create(
+            source,
+            FinanceEvidence.Kind.READING_SOURCE,
+            "application/json",
+            ("[" + String.join(",", Collections.nCopies(500, row)) + "]")
+                .getBytes(StandardCharsets.UTF_8),
+            f.creator,
+            AT);
+    var typed =
+        new ReadingBatchPolicy.SourceRow(
+            new MeterReadingPolicy.Reading(f.meter, AT, java.math.BigDecimal.ONE, "m3"), source);
+    f.tx.executeWithoutResult(s -> {
+      parents(f);
+      f.evidence.store(file);
+    });
+    assertThatIllegalArgumentException()
+        .isThrownBy(() ->
+            f.tx.execute(s -> {
+              parents(f);
+              return f.processor.stageManual(
+                  UUID.randomUUID(), source, null, f.creator, Collections.nCopies(499, typed));
+            }));
+    assertThatIllegalArgumentException()
+        .isThrownBy(() ->
+            f.tx.execute(s -> {
+              parents(f);
+              return f.processor.stage(UUID.randomUUID(), source, null, f.creator);
+            }));
+    assertThat(f.jdbc.queryForObject("SELECT count(*) FROM finance_import", Integer.class))
+        .isZero();
+    var csv = stage(f, "1");
+    assertThatIllegalArgumentException()
+        .isThrownBy(() ->
+            f.tx.execute(s -> {
+              parents(f);
+              return f.processor.stageManual(
+                  UUID.randomUUID(), csv.sourceReference(), null, f.creator, List.of(typed));
+            }));
+    var staged =
+        f.tx.execute(s -> {
+          parents(f);
+          return f.processor.stageManual(
+              UUID.randomUUID(), source, null, f.creator, Collections.nCopies(500, typed));
+        });
+    assertThat(staged.report()).hasSize(500);
+    assertThat(staged.outcome()).isEqualTo(ReadingImport.Outcome.VALIDATED);
+    var accepted =
+        f.tx.execute(s -> {
+          parents(f);
+          return f.processor.accept(staged.id(), 0, f.acceptor);
+        });
+    assertThat(accepted.rows()).hasSize(500);
+    assertThat(accepted.rows())
+        .extracting(ReadingImportAcceptance.Row::canonicalReadingId)
+        .containsOnly(accepted.rows().getFirst().canonicalReadingId());
+    assertThat(f.jdbc.queryForObject("SELECT count(*) FROM finance_reading", Integer.class))
+        .isOne();
+    assertThat(
+            f.jdbc.queryForObject(
+                "SELECT count(*) FROM finance_import_accepted_row WHERE import_id=?",
+                Integer.class,
+                staged.id()))
+        .isEqualTo(500);
+    assertThat(f.imports.find(staged.id()).orElseThrow().acceptedBy()).isEqualTo(f.acceptor);
   }
 }
