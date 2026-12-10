@@ -1,5 +1,15 @@
 # F15 implementation evidence
 
+## Persisted posted-balance query candidate — 2026-12-10
+
+Latest completed source2929609 passed all785 tests and all workflow gates in run48454836181; downloaded artifact16359291497 was inspected, including actual request replay/rollback/concurrency methods. import-commands-ci-evidence.json records exact SHA/methods. T174 is complete for the internal request-aware import slice. Earlier sections below are historical at their stated SHA, not the latest delivery state.
+
+The new C-owned PostedBalanceQuery v1 reads authoritative immutable Finance invoice/line/adjustment/ledger facts. A page, full-filter totals, committed head and cursor validation share one SQL snapshot; reads take no locks or writes. Credits stay on their source invoice. Missing/inconsistent rows remain visible and suppress authoritative totals instead of becoming zero. Inclusive posting/revision cuts preserve late-correction history independently of the service month. Ordinary/report/reminder calls share the same basis and original due dates. Authorization remains the trusted consumer's entry responsibility; no permission grant, unavailable producer or HTTP adapter is fabricated.
+
+Four actual unit RED cases preceded implementation. The first local full build passed units but SpotBugs correctly rejected an inlined large shared SQL string; the SQL now stays behind a method to avoid duplicated class constants, without suppression. The final local build passed382 unit/architecture cases and SpotBugs with zero findings; posted-balance-local-evidence.json records actual methods and hashes. Six real PostgreSQL scenarios still need CI evidence before T175 is checked. contracts/posted-balance-v1.md records exact semantics, limits, cursor preconditions and F15-IMP-BAL-01: mutable joined student-month identity could change historical invoice ownership; append-only Finance015 protects that identity and adds focused query indexes. Production master integration remains coordinated and unchanged.
+
+This is a producer offer, not completed A/F16 consumer delivery, D final-charge clearance, HTTP/OpenAPI implementation or a claim that all independent C work is done. Still-owned work includes source correction/replacement, tariff amendments, issuance/adjustment commands, final-charge coverage and the corresponding command evidence. Whole original AC statuses and approval references stay unchanged.
+
 ## Replay-aware import commands — 2026-12-10
 
 Manual sourceade307b now has actual776-test/all-gate CI proof in manual-ci-evidence.json (run48451640157, mergec430c1b40f1cddc46c9e2aa1e44761f19b7a9343, artifact16356757626). The500-row PostgreSQL scenario passed, together with the existing CSV, source-integrity, rollback, race and mandatory-transaction scenarios. T173 is complete for its internal slice; protected HTTP and full original import ACs remain incomplete.

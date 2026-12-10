@@ -21925,6 +21925,110 @@
         "AC-S2-F15-002-07"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-070",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/PostedBalanceQueryAdapter.java",
+      "symbol": "PostedBalanceQueryAdapter#captureReadReference",
+      "ac_ids": [
+        "AC-S2-F15-008-03",
+        "AC-S2-F15-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-071",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/PostedBalanceQueryAdapter.java",
+      "symbol": "PostedBalanceQueryAdapter#readAt",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-072",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/PostedBalanceQueryAdapter.java",
+      "symbol": "PostedBalanceQueryAdapter#readReportAt",
+      "ac_ids": [
+        "AC-S2-F15-008-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-073",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/PostedBalanceQueryAdapter.java",
+      "symbol": "PostedBalanceQueryAdapter#dueOn",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-074",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/PostedBalanceQueryAdapter.java",
+      "symbol": "PostedBalanceQueryAdapter#firstOverdueOn",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-075",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/PostedBalanceReadRepositoryAdapter.java",
+      "symbol": "PostedBalanceReadRepositoryAdapter#capture",
+      "ac_ids": [
+        "AC-S2-F15-008-03",
+        "AC-S2-F15-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-076",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/PostedBalanceReadRepositoryAdapter.java",
+      "symbol": "PostedBalanceReadRepositoryAdapter#read",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-077",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/PostedBalanceQueryAdapter.java",
+      "symbol": "PostedBalanceQueryAdapter#readAt",
+      "ac_ids": [
+        "AC-S2-F15-008-02",
+        "AC-S2-F15-008-03",
+        "AC-S2-F15-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-078",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/PostedBalanceReadRepositoryAdapter.java",
+      "symbol": "PostedBalanceReadRepositoryAdapter#read",
+      "ac_ids": [
+        "AC-S2-F15-008-02",
+        "AC-S2-F15-008-03",
+        "AC-S2-F15-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-079",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/PostedBalanceReadRepositoryAdapter.java",
+      "symbol": "PostedBalanceReadRepositoryAdapter#read",
+      "ac_ids": [
+        "AC-S2-F15-008-05"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -28288,6 +28392,117 @@
         "AC-S2-F15-002-03"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-916",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/PostedBalanceQueryAdapterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.PostedBalanceQueryAdapterTest",
+      "method": "ordinaryAndReportLimitsAreDistinctAndInvalidRequestsNeverReachTheProducer",
+      "ac_ids": [
+        "AC-S2-F15-008-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-917",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/PostedBalanceQueryAdapterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.PostedBalanceQueryAdapterTest",
+      "method": "reminderReadersUseTheSamePostedBasisAndOriginalDueDateBoundary",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-008-918",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/PostedBalanceReadRepositoryAdapterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.PostedBalanceReadRepositoryAdapterTest",
+      "method": "futureReferencesCannotReadOrCaptureBeforeDatabaseAccess",
+      "ac_ids": [
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-919",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/PostedBalanceReadRepositoryAdapterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.PostedBalanceReadRepositoryAdapterTest",
+      "method": "missingPublicationProducerCannotBecomeAnEmptySuccessfulZeroReference",
+      "ac_ids": [
+        "AC-S2-F15-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-920",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/PostedBalanceQueryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.PostedBalanceQueryIT",
+      "method": "postedDebtAndCreditsStayOnTheirInvoiceAndHistoricalCutsIgnoreLateServiceCorrections",
+      "ac_ids": [
+        "AC-S2-F15-008-01",
+        "AC-S2-F15-008-02",
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-008-921",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/PostedBalanceQueryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.PostedBalanceQueryIT",
+      "method": "pageTotalsCoverWholeFilteredSetAndEmptyScopeCannotExpandToAllStudents",
+      "ac_ids": [
+        "AC-S2-F15-008-04",
+        "AC-S2-F15-008-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-922",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/PostedBalanceQueryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.PostedBalanceQueryIT",
+      "method": "missingOrUnreconciledSourceRemainsIncompleteEvenWhenStatusFilterWouldHideIt",
+      "ac_ids": [
+        "AC-S2-F15-008-03",
+        "AC-S2-F15-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-923",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/PostedBalanceQueryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.PostedBalanceQueryIT",
+      "method": "orphanAdjustmentAndOverReversalCannotBeReportedAsReconciledDebt",
+      "ac_ids": [
+        "AC-S2-F15-008-03",
+        "AC-S2-F15-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-924",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/PostedBalanceQueryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.PostedBalanceQueryIT",
+      "method": "readersDoNotWaitForPublisherAndPinnedCutSurvivesReceiptCommit",
+      "ac_ids": [
+        "AC-S2-F15-008-03",
+        "AC-S2-F15-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-925",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/PostedBalanceQueryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.PostedBalanceQueryIT",
+      "method": "invoiceIdentityCannotMoveToAnotherStudentOrMonthAndTimestampCaptureFloorsToMicros",
+      "ac_ids": [
+        "AC-S2-F15-006-03",
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
@@ -30469,6 +30684,61 @@
         "AC-S2-F15-002-02",
         "AC-S2-F15-002-03",
         "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-195",
+      "path": "backend/src/main/resources/db/changelog/finance/015-finance-balance-query-support.xml",
+      "changeset": "finance-index-ledger-invoice-cut",
+      "kind": "index",
+      "ac_ids": [
+        "AC-S2-F15-008-03",
+        "AC-S2-F15-008-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-196",
+      "path": "backend/src/main/resources/db/changelog/finance/015-finance-balance-query-support.xml",
+      "changeset": "finance-index-invoice-line-owner",
+      "kind": "index",
+      "ac_ids": [
+        "AC-S2-F15-008-03",
+        "AC-S2-F15-008-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-197",
+      "path": "backend/src/main/resources/db/changelog/finance/015-finance-balance-query-support.xml",
+      "changeset": "finance-index-invoice-due-cut",
+      "kind": "index",
+      "ac_ids": [
+        "AC-S2-F15-008-03",
+        "AC-S2-F15-008-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-198",
+      "path": "backend/src/main/resources/db/changelog/finance/015-finance-balance-query-support.xml",
+      "changeset": "finance-function-result-identity",
+      "kind": "constraint",
+      "ac_ids": [
+        "AC-S2-F15-006-03",
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-199",
+      "path": "backend/src/main/resources/db/changelog/finance/015-finance-balance-query-support.xml",
+      "changeset": "finance-trigger-result-identity",
+      "kind": "constraint",
+      "ac_ids": [
+        "AC-S2-F15-006-03",
+        "AC-S2-F15-008-03"
       ],
       "br_ids": []
     }

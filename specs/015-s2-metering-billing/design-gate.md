@@ -42,3 +42,8 @@ Unchanged decisions: actual CheckedIn nights/Vietnam boundaries,whole-file accep
 ## P08 disposition
 
 All11 questions now have selected concrete proposals in implementation-resolutions.md; integration-v1.md supplies exact offered records/signatures. GO for review packet. Human G2/G4/G6/G9 and real shared/producer/consumer delivery remain MISSING, affected implementation BLOCKED. No gate becomes green by choosing a proposed answer. P08 closes C proposal gaps, not factual approval/delivery gaps. Registry remains5draft/45blocked/0ready and no approval_ref is created.
+# Implementation addendum: posted-balance producer candidate — 2026-12-10
+
+F15-IMP-BAL-01 is a confirmed HIGH historical-ownership conflict between Finance006's mutable result identity and AC-S2-F15-006-03/008-03. Exact paths, literal locators, reproducible counterexample, rejected counterargument, append-only fix and actual PostgreSQL test method are in `contracts/posted-balance-v1.md`. The candidate Finance015 closes the identity mutation path without changing an applied migration or original BA source. Query-only reads also reconcile original lines and both directions of adjustment/ledger ownership; missing producers remain failures, never zero balances.
+
+GO for executing C-owned query/schema verification under the user's existing implementation authorization. T175 delivery remains pending actual CI. Consumer integration and current clearance remain BLOCKED by actual A/D/F16 contract delivery/review; this addendum supplies no human approval_ref and does not turn the original gate green. No foreign tables, administrative clearance transitions, frontend artifacts or shared master/catalog/config are edited.

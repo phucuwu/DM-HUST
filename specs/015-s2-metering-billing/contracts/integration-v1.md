@@ -1,6 +1,6 @@
 # Finance integration v1 — selected offer P08
 
-Revision p08-selected-1 is a proposed integration contract. C has published the three declarations listed below. Consumer review and delivery are tracked separately. A owns the proposed ActorAuthorizationGuard in identity.contract. The Finance contracts use immutable DTOs, BigInteger for whole VND, BigDecimal for quantities and BigInteger numerator/denominator pairs for exact fractions. See [implementation-resolutions.md](../implementation-resolutions.md) for Q01–Q11 and review ownership.
+Revision p08-selected-1 is a proposed integration contract. C has published the declarations listed below with explicit delivery state. Consumer review and delivery are tracked separately. A owns the proposed ActorAuthorizationGuard in identity.contract. The Finance contracts use immutable DTOs, BigInteger for whole VND, BigDecimal for quantities and BigInteger numerator/denominator pairs for exact fractions. See [implementation-resolutions.md](../implementation-resolutions.md) for Q01–Q11 and review ownership.
 
 ## Types and method offers
 
@@ -12,6 +12,13 @@ The producer returns bounded effective segments, explicit per-ID coverage and so
 The rent reader rejects missing, stale or unexpected scope and unsupported states. The four factual
 state labels follow RES §1.4. D still owns delivery and review of the actual snapshot adapters.
 Other entries below retain their proposed status until their own delivery is recorded.
+
+`PostedBalanceQuery` now also has a C-owned Java producer candidate. It reads immutable Finance
+invoice/line/adjustment/ledger data and the committed fence in one lock-free SQL snapshot per page.
+Whole-filter totals, strict empty student scope, incomplete diagnostics and historical posting cuts
+are specified in [posted-balance-v1.md](posted-balance-v1.md). The internal consumer must retain its
+filter/reference with the three-field key; membership validation does not cryptographically bind
+the cursor. A/F16 consumer review, real receipt integration and protected HTTP remain separate.
 
 The two feed adapters read their own committed stream through one SQL snapshot containing
 the fence and page. They acquire no row/advisory lock, create no transaction and write no
