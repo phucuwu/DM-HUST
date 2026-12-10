@@ -61,7 +61,7 @@ S2 tests are partial evidence only. Those ACs change status when their handler t
   - `006-queue-calculation.xml`.
 
   The master file already includes `application/` before `accommodation/` (L-10); do not edit it. Keep the student foreign key (14 AR-3). The EXCLUDE constraint goes in its own changeset, written once the platform `btree_gist` changeset is on `main` with its G6.
-- [ ] T007 [P] Create the JPA entities and Spring Data repositories **Partly done 2026-12-09:** `IntakeEntity` (validated by `ddl-auto`); the repository comes with the S1 handlers. in `main/…/modules/application/infrastructure/persistence/{entity,jpa}` for `intake` (T006 001), in the style of `modules/housing`. The other tables get entities in the slice that writes them.
+- [x] T007 [P] Create the JPA entities and Spring Data repositories **Partly done 2026-12-09:** `IntakeEntity` (validated by `ddl-auto`); the repository comes with the S1 handlers. in `main/…/modules/application/infrastructure/persistence/{entity,jpa}` for `intake` (T006 001), in the style of `modules/housing`. The other tables get entities in the slice that writes them.
 - [ ] T008 [P] Create the domain enums in `main/…/modules/application/domain/`: `ApplicationStatus` (SUBMITTED, UNDER_REVIEW, APPROVED, REJECTED, WITHDRAWN), `ReviewResult`, `AppealStatus`, `QueueTrigger`, `PriorityCategory` (DISABILITY, FINANCIAL_HARDSHIP), and `ApplicationError` with the codes of [contracts/http-api.md](contracts/http-api.md) "Error codes". **Partly done 2026-12-08:** `ApplicationStatus` and `ReviewResult`; the others come with their first use.
 
 **Checkpoint:** `ApplicationSchemaIT` passes; `./mvnw test -Dtest=ArchitectureRulesTest,ModuleLayersTest,ResourceNamingRulesTest` stays green.
@@ -110,57 +110,57 @@ S2 tests are partial evidence only. Those ACs change status when their handler t
 
 ## Phase 4: Slice S1, intake (US-S2-F13-001)
 
-**⚠️ Held (F13-BA-04):** do not start until the BA's refined intake documents are recorded and the intake ACs are revised (spec OPEN-13). The tasks below will change.
+~~**Held (F13-BA-04)**~~ Lifted 2026-12-09 (F13-BA-16). **Done 2026-12-09** on `feat/s2-applications-s1`, with the revision 4 rules: review deadline (001-05), one intake at a time (001-06) and cancellation (001-07). The domain cases of T014 live in `domain/IntakeTest`; the handler is covered by `IntakeApiIT` and `IntakeAuditIT`.
 
 **Purpose:** staff create, edit and publish an intake; students list published intakes.
 
 ### Tests first
 
-- [ ] T014 [P] [US1] Write `test/…/modules/application/application/intake/ManageIntakeHandlerTest.java` (unit, with a fixed `Clock`). Cases:
+- [x] T014 [P] [US1] Write `test/…/modules/application/application/intake/ManageIntakeHandlerTest.java` (unit, with a fixed `Clock`). Cases:
   - publishing without each required field is refused with `INTAKE_INCOMPLETE`, and the intake stays unpublished (001-01);
   - every field present publishes;
   - a change to a published intake is refused with `INTAKE_PUBLISHED`, including window, stay dates, allocation close, document rules and policy (001-02);
   - a stale `version` is refused;
   - assumption A-1 is enforced: `opensAt < closesAt` and `stayStart <= stayEnd`.
-- [ ] T015 [P] [US1] Write `test/…/modules/application/application/intake/IntakeWindowTest.java`, tagged `AC-S2-F13-001-03`:
+- [x] T015 [P] [US1] Write `test/…/modules/application/application/intake/IntakeWindowTest.java`, tagged `AC-S2-F13-001-03`:
   - the window is open at `opensAt`;
   - the window is closed at exactly `closesAt` and after;
   - no command reopens or extends a published window.
 
   The submission side of 001-03 is tested again in S3.
-- [ ] T016 [US1] Write `test/…/modules/application/api/IntakeApiIT.java` (HTTP, PostgreSQL), tagged `AC-S2-F13-001-01`, `-001-02` and `-001-04`. Use the endpoints of [contracts/http-api.md](contracts/http-api.md) and cover:
+- [x] T016 [US1] Write `test/…/modules/application/api/IntakeApiIT.java` (HTTP, PostgreSQL), tagged `AC-S2-F13-001-01`, `-001-02` and `-001-04`. Use the endpoints of [contracts/http-api.md](contracts/http-api.md) and cover:
   - create, patch and publish as Accommodation Staff;
   - student `GET /api/me/intakes` returns published intakes only, with window, stay dates, allocation close, document rules, policy and the "no guarantee" notice field (001-04);
   - paginated envelope: `page` from 0, `size` 20, maximum 100, stable tie-breaker.
-- [ ] T017 [US9] Write `test/…/modules/application/api/IntakeAuthorizationIT.java`, tagged `AC-S2-F13-009-02`:
+- [x] T017 [US9] Write `test/…/modules/application/api/IntakeAuthorizationIT.java`, tagged `AC-S2-F13-009-02`:
   - every staff intake endpoint is refused (403) for System Administrator, Housing Manager, Finance Staff and a Student;
   - unsafe methods without `X-XSRF-TOKEN` are refused (403);
   - no session gives 401;
   - `GET /api/me/intakes` is refused for staff.
 
   The role-grant AC 009-01 stays `blocked` until the catalog is on `main`. When it is, add its tag here.
-- [ ] T018 [US9] Write `test/…/modules/application/application/intake/IntakeAuditIT.java`, tagged `AC-S2-F13-009-03`:
+- [x] T018 [US9] Write `test/…/modules/application/application/intake/IntakeAuditIT.java`, tagged `AC-S2-F13-009-03`:
   - one audit entry per successful create, edit and publish, with actor, time, target and previous and new values;
   - a refused publish changes no business row.
 
 ### Implementation
 
-- [ ] T019 [US1] Create `main/…/modules/application/application/ApplicationActor.java`, in the style of `housing/application/HousingActor`: `require(Operation)` first, then resolve the account id.
-- [ ] T020 [US1] Create `main/…/modules/application/domain/Intake.java` with:
+- [x] T019 [US1] Create `main/…/modules/application/application/ApplicationActor.java`, in the style of `housing/application/HousingActor`: `require(Operation)` first, then resolve the account id.
+- [x] T020 [US1] Create `main/…/modules/application/domain/Intake.java` with:
   - publish completeness (001-01);
   - immutability after publish (001-02);
   - window checks against an `Instant` (001-03).
-- [ ] T021 [US1] Create the intake ports and adapters:
+- [x] T021 [US1] Create the intake ports and adapters:
   - `application/port/read/IntakeReadRepository` with `IntakeRow`;
   - `domain/repository/write/IntakeWriteRepository`;
   - their adapters in `infrastructure/persistence/adapter`.
 
   Read handlers never depend on a write repository (`ResourceNamingRulesTest`).
-- [ ] T022 [US1] Create `application/intake/ManageIntakeHandler` (create, edit, publish) and `ReadIntakeHandler` (staff list and detail, student published list).
+- [x] T022 [US1] Create `application/intake/ManageIntakeHandler` (create, edit, publish) and `ReadIntakeHandler` (staff list and detail, student published list).
   - Commands run in a `TransactionTemplate` and lock `intake` FOR UPDATE on publish and edit ([plan.md](plan.md) "Transactions and locks").
   - Every write is audited through `platform.audit.AuditRecorder`, or `AuditedOperations` where a rejection must leave a row.
   - Operation `ACCOMMODATION_INTAKE_MANAGE` for staff. The student list requires classification STUDENT.
-- [ ] T023 [US1] Create `api/IntakeController` and `api/MeIntakeController`, with request and response DTOs under `api/request` and `api/response`, matching [contracts/http-api.md](contracts/http-api.md) and the existing envelope. Add the routes to the OpenAPI contract test (`support/OpenApiContractSupport`).
+- [x] T023 [US1] Create `api/IntakeController` and `api/MeIntakeController`, with request and response DTOs under `api/request` and `api/response`, matching [contracts/http-api.md](contracts/http-api.md) and the existing envelope. Add the routes to the OpenAPI contract test (`support/OpenApiContractSupport`).
 
 **Checkpoint:** T014 to T018 pass, and `./mvnw verify` passes with Docker running.
 
