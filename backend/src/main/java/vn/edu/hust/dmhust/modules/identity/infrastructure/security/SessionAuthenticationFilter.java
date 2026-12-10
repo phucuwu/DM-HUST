@@ -49,6 +49,7 @@ public final class SessionAuthenticationFilter extends OncePerRequestFilter {
   /** The fixed 409 envelope, serialized once: the mapper itself is not kept. */
   private final byte[] contentionBody;
 
+  // TRACE: US-S1-F02-003 AC-S1-F02-003-01 AC-S1-F02-003-02 AC-S1-F02-003-09
   public SessionAuthenticationFilter(
       DmsJwtCodec codec,
       ManageSessionHandler manageSessions,
