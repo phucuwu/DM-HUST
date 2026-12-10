@@ -10,6 +10,7 @@ import java.util.Optional;
 import java.util.Set;
 import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -17,7 +18,7 @@ import tools.jackson.databind.ObjectMapper;
 import vn.edu.hust.dmhust.modules.identity.application.session.ManageSessionHandler;
 import vn.edu.hust.dmhust.modules.identity.application.session.ReadSessionHandler;
 import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
-import vn.edu.hust.dmhust.platform.security.EnvelopeWriter;
+import vn.edu.hust.dmhust.platform.web.ApiErrorResponse;
 import vn.edu.hust.dmhust.platform.web.GlobalExceptionHandler;
 
 /**
@@ -45,7 +46,9 @@ public final class SessionAuthenticationFilter extends OncePerRequestFilter {
   private final DmsJwtCodec codec;
   private final ManageSessionHandler manageSessions;
   private final ReadSessionHandler readSessions;
-  private final ObjectMapper mapper;
+
+  /** The fixed 409 envelope, serialized once: the mapper itself is not kept. */
+  private final byte[] contentionBody;
 
   public SessionAuthenticationFilter(
       DmsJwtCodec codec,
@@ -55,7 +58,10 @@ public final class SessionAuthenticationFilter extends OncePerRequestFilter {
     this.codec = codec;
     this.manageSessions = manageSessions;
     this.readSessions = readSessions;
-    this.mapper = mapper;
+    this.contentionBody =
+        mapper.writeValueAsBytes(
+            ApiErrorResponse.of(
+                GlobalExceptionHandler.CONTENTION_CODE, GlobalExceptionHandler.CONTENTION_MESSAGE));
   }
 
   @Override
@@ -85,12 +91,10 @@ public final class SessionAuthenticationFilter extends OncePerRequestFilter {
       } catch (PessimisticLockingFailureException
           | jakarta.persistence.PessimisticLockException
           | jakarta.persistence.LockTimeoutException contention) {
-        EnvelopeWriter.write(
-            mapper,
-            response,
-            HttpStatus.CONFLICT.value(),
-            GlobalExceptionHandler.CONTENTION_CODE,
-            GlobalExceptionHandler.CONTENTION_MESSAGE);
+        response.setStatus(HttpStatus.CONFLICT.value());
+        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+        response.setCharacterEncoding("UTF-8");
+        response.getOutputStream().write(contentionBody);
         return;
       }
     }
