@@ -22065,6 +22065,16 @@
         "AC-S2-F15-002-08"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-084",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/UtilityTariff.java",
+      "symbol": "UtilityTariff#amendFuture",
+      "ac_ids": [
+        "AC-S2-F15-003-01",
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -28577,6 +28587,37 @@
       "method": "concurrentDuplicateOriginWaitsThenRejectsDifferentIdentityWithoutRewritingFirst",
       "ac_ids": [
         "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-003-930",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/UtilityTariffTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.UtilityTariffTest",
+      "method": "futureAmendmentClosesAtVietnamMonthBoundaryAndCannotOverflowRevision",
+      "ac_ids": [
+        "AC-S2-F15-003-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-003-931",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/UtilityTariffTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.UtilityTariffTest",
+      "method": "futureAmendmentRetainsIdentityAndCancellationRestoresPriorApplicableRate",
+      "ac_ids": [
+        "AC-S2-F15-003-01",
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-003-932",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/UtilityTariffTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.UtilityTariffTest",
+      "method": "futureAmendmentRejectsStaleUsedEffectiveCancelledAndAmbiguousActions",
+      "ac_ids": [
+        "AC-S2-F15-003-01"
       ],
       "br_ids": []
     }

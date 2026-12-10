@@ -1,5 +1,11 @@
 # F15 implementation evidence
 
+## Future tariff policy candidate — 2026-12-10
+
+UtilityTariff.amendFuture now produces an immutable next revision for an unused active future-month schedule, preserving assignment/utility/month. Supersede requires an explicit exact nonnegative price, including zero; cancellation requires no replacement price. Stale/current-effective/used/already-cancelled transitions and revision overflow fail. The cancellation retains last-price metadata in the domain value, while the eventual repository must write SQL NULL on a CANCEL_FUTURE history row as required by the existing schema. Existing effective resolution skips cancelled schedules and selects only the preceding same-assignment tariff.
+
+Two actual behavioral RED scenarios preceded implementation (one assertion failure and one unsupported-method error; five methods total, three existing pass). Three new scenarios cover immutable output/fallback, rejected inputs and the exact Vietnam month-start boundary. No temporary stub is delivered. Full local and CI evidence are tracked separately by T177; this policy alone does not implement the actual tariff command, authorization, source history, protected-basis loading, locks/CAS or idempotent request effect. Those remain C work with actual A entry integration separate. The chosen Q13/source requirements are documented in contracts/tariff-amendment.md, without changing original AC status or adding approvals.
+
 ## Verified balance and correction-origin slices — 2026-12-10
 
 Run48461454025 at7043e14 (tested merge3ea7427c25c7d8e8f708cd21bd43f97229bac4a1) passed799 actual JUnit cases, zero failures/errors/skips, and every backend workflow gate. Downloaded artifact16360814396 was inspected: all six PostedBalanceQueryIT scenarios, both query unit suites, three SourceCorrectionRepositoryIT scenarios and mandatory-transaction unit method pass. balance-correction-ci-evidence.json preserves exact methods/SHA. T175/T176 are complete for these internal C-owned slices. The earlier two evidence-MIME fixture errors are fixed through the existing validated evidence factory/repository; no gate/constraint/test was weakened.
@@ -185,3 +191,5 @@ Current registry links point to real source symbols and method-level tags. The a
 - Actual F16 posting lifecycle and A/D consumers remain needed for end-to-end payments/report/clearance; the policies above are not producer/consumer integration. Shared migration-master/schema integration still needs the coordinated owner change. None of those paths is marked complete.
 
 Keep the branch reviewable and continue from these dependencies when real capabilities are present. Full S2-F15 is PARTIAL, not completed by26 passing policy tests. The canonical CI/JUnit evidence for an actual implementation SHA is still required.
+
+Tariff policy local verification:386 unit/architecture cases pass and SpotBugs has zero findings. tariff-policy-local-evidence.json records exact formatted source hashes, real RED counts and six actual UtilityTariffTest methods. T177 remains unchecked until CI runs this source; no whole tariff-command completion is claimed.

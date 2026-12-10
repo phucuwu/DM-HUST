@@ -58,6 +58,34 @@ public final class UtilityTariff {
     return applicable(assignmentId, utility, month, rates);
   }
 
+  /** A future amendment retains the original effective month and identity. */
+  // TRACE: US-S2-F15-003 AC-S2-F15-003-01 AC-S2-F15-003-02
+  public Rate amendFuture(
+      Rate current,
+      long expectedRevision,
+      BigDecimal replacementPrice,
+      boolean cancel,
+      boolean basisUsed) {
+    Objects.requireNonNull(current);
+    var currentMonth = YearMonth.from(clock.instant().atZone(zone));
+    if (expectedRevision != current.revision()
+        || current.revision() == Long.MAX_VALUE
+        || current.cancelled()
+        || basisUsed
+        || !YearMonth.from(current.effectiveMonth()).isAfter(currentMonth)
+        || cancel != (replacementPrice == null))
+      throw new IllegalArgumentException(
+          "Tariff is stale, protected or amendment action is invalid");
+    if (!cancel) ExactMoney.quantity(replacementPrice);
+    return new Rate(
+        current.assignmentId(),
+        current.utility(),
+        current.effectiveMonth(),
+        cancel ? current.price() : replacementPrice,
+        current.revision() + 1,
+        cancel);
+  }
+
   static Optional<Rate> applicable(
       UUID assignmentId, Meter.Utility utility, YearMonth month, List<Rate> rates) {
     Objects.requireNonNull(assignmentId);
