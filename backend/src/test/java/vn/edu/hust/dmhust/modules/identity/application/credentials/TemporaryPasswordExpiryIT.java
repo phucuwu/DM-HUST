@@ -9,10 +9,19 @@ import jakarta.servlet.http.Cookie;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import vn.edu.hust.dmhust.modules.identity.application.session.SignedInResult;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 import vn.edu.hust.dmhust.platform.error.DomainException;
@@ -20,6 +29,8 @@ import vn.edu.hust.dmhust.support.TestSessions.Session;
 
 /** S2-F12 T047: a temporary password works until exactly one hour after issuance (001-04). */
 class TemporaryPasswordExpiryIT extends CredentialsIT {
+
+  @Autowired PlatformTransactionManager transactions;
 
   private static final Instant T = Instant.parse("2026-12-07T02:00:00Z");
   private static final String NEW_PASSWORD = "a brand new passphrase 2026";
@@ -95,6 +106,75 @@ class TemporaryPasswordExpiryIT extends CredentialsIT {
                 Boolean.class,
                 target.accountId()))
         .isTrue();
+  }
+
+  @Test
+  @Tag("AC-S2-F12-001-04")
+  @Tag("BR-AUTH-193")
+  void aSignInThatWaitsForTheAccountLockPastTheExpiryIsRefused() throws Exception {
+    clock.set(T);
+    Session admin = sessions.staff("expiry-wait-admin", RoleCode.SYSTEM_ADMINISTRATOR);
+    Session target = sessions.student("expiry-wait");
+    String temporary = reset(admin, target.accountId());
+    String email = emailOf(target.accountId());
+    long sessionsBefore = openSessions(target.accountId());
+    clock.set(T.plus(Duration.ofHours(1)).minusMillis(1));
+    TransactionTemplate tx = new TransactionTemplate(transactions);
+    CountDownLatch holding = new CountDownLatch(1);
+    CountDownLatch release = new CountDownLatch(1);
+    ExecutorService pool = Executors.newFixedThreadPool(2);
+    try {
+      Future<?> holder =
+          pool.submit(() ->
+              tx.executeWithoutResult(status -> {
+                jdbc.queryForList(
+                    "SELECT id FROM user_account WHERE id = ? FOR UPDATE", target.accountId());
+                holding.countDown();
+                await(release);
+              }));
+      assertThat(holding.await(5, TimeUnit.SECONDS)).isTrue();
+      Future<SignedInResult> waiting = pool.submit(() -> signIn.signIn(email, temporary));
+      awaitRowLockWaiter();
+      clock.set(T.plus(Duration.ofHours(1)));
+      release.countDown();
+      holder.get(5, TimeUnit.SECONDS);
+
+      ExecutionException refused =
+          catchThrowableOfType(ExecutionException.class, () -> waiting.get(5, TimeUnit.SECONDS));
+      assertThat(refused.getCause())
+          .isInstanceOfSatisfying(
+              DomainException.class,
+              e -> assertThat(e.code()).isEqualTo("AUTH_INVALID_CREDENTIALS"));
+      assertThat(openSessions(target.accountId())).isEqualTo(sessionsBefore);
+    } finally {
+      release.countDown();
+      pool.shutdownNow();
+    }
+  }
+
+  /** Waits until another session waits for a row lock, at most five seconds. */
+  private void awaitRowLockWaiter() throws InterruptedException {
+    long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+    while (System.nanoTime() < deadline) {
+      Long waiters =
+          jdbc.queryForObject(
+              "SELECT count(*) FROM pg_stat_activity"
+                  + " WHERE wait_event_type = 'Lock' AND pid <> pg_backend_pid()",
+              Long.class);
+      if (waiters != null && waiters > 0) {
+        return;
+      }
+      Thread.sleep(20);
+    }
+    throw new AssertionError("no session waited for the account row lock");
+  }
+
+  private static void await(CountDownLatch latch) {
+    try {
+      latch.await(5, TimeUnit.SECONDS);
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+    }
   }
 
   private String reset(Session admin, UUID target) throws Exception {

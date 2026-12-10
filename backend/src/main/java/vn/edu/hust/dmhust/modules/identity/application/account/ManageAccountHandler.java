@@ -229,31 +229,43 @@ public class ManageAccountHandler implements AccountLifecycle, AccountAdministra
     }
     String temporary = generator.generate();
     String hash = hasher.hash(temporary);
-    return transaction.execute(status -> {
-      if (accounts.lockPasswordHash(targetId).isEmpty()) {
-        throw DomainException.notFound();
-      }
-      Instant now = clock.instant().truncatedTo(ChronoUnit.MICROS);
-      Instant expiresAt = now.plus(TEMPORARY_PASSWORD_LIFETIME);
-      accounts.setPassword(targetId, hash, true, admin.accountId(), now, expiresAt);
-      int revoked = sessions.revokeSessions(targetId, PASSWORD_RESET_REASON, now);
-      Map<String, Object> values = new LinkedHashMap<>();
-      values.put("forcedChange", true);
-      values.put("sessionsRevoked", revoked);
-      values.put("expiresAt", expiresAt.toString());
-      audit.record(
-          AuditEntry.byUser(
-                  admin.accountId(),
-                  PASSWORD_RESET_EVENT,
-                  "USER_ACCOUNT",
-                  targetId.toString(),
-                  null,
-                  values)
-              .withReason(operatorReason));
-      String email = readAccounts.findById(targetId).map(UserAccount::loginEmail).orElseThrow();
-      afterCommit(() -> deliverTemporaryPassword(targetId, email, temporary, expiresAt));
-      return new TemporaryPasswordResult(temporary, expiresAt);
-    });
+    String[] email = new String[1];
+    TemporaryPasswordResult issued =
+        transaction.execute(status -> {
+          if (accounts.lockPasswordHash(targetId).isEmpty()) {
+            throw DomainException.notFound();
+          }
+          Instant now = clock.instant().truncatedTo(ChronoUnit.MICROS);
+          Instant expiresAt = now.plus(TEMPORARY_PASSWORD_LIFETIME);
+          accounts.setPassword(targetId, hash, true, admin.accountId(), now, expiresAt);
+          int revoked = sessions.revokeSessions(targetId, PASSWORD_RESET_REASON, now);
+          Map<String, Object> values = new LinkedHashMap<>();
+          values.put("forcedChange", true);
+          values.put("sessionsRevoked", revoked);
+          values.put("expiresAt", expiresAt.toString());
+          audit.record(
+              AuditEntry.byUser(
+                      admin.accountId(),
+                      PASSWORD_RESET_EVENT,
+                      "USER_ACCOUNT",
+                      targetId.toString(),
+                      null,
+                      values)
+                  .withReason(operatorReason));
+          email[0] = readAccounts.findById(targetId).map(UserAccount::loginEmail).orElseThrow();
+          return new TemporaryPasswordResult(temporary, expiresAt);
+        });
+    Runnable delivery =
+        () -> deliverTemporaryPassword(targetId, email[0], temporary, issued.expiresAt());
+    if (TransactionSynchronizationManager.isActualTransactionActive()) {
+      // Called inside a caller's transaction: send only once that one commits.
+      afterCommit(delivery);
+    } else {
+      // The issuing transaction has committed and released its connection, so delivery and its
+      // failure audit never hold that connection while waiting for another one.
+      delivery.run();
+    }
+    return issued;
   }
 
   /**

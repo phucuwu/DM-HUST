@@ -24851,6 +24851,18 @@
       ]
     },
     {
+      "id": "TC-S2-F12-001-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/TemporaryPasswordExpiryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.TemporaryPasswordExpiryIT",
+      "method": "aSignInThatWaitsForTheAccountLockPastTheExpiryIsRefused",
+      "ac_ids": [
+        "AC-S2-F12-001-04"
+      ],
+      "br_ids": [
+        "BR-AUTH-193"
+      ]
+    },
+    {
       "id": "TC-S2-F12-003-01",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/AccountActionReasonIT.java",
       "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.AccountActionReasonIT",
@@ -24895,6 +24907,38 @@
       "br_ids": [
         "BR-AUTH-192"
       ]
+    },
+    {
+      "id": "TC-S2-F12-003-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/AdminResetSingleConnectionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.AdminResetSingleConnectionIT",
+      "method": "aFailedDeliveryIsAuditedWithASingleConnectionPool",
+      "ac_ids": [
+        "AC-S2-F12-003-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-192"
+      ]
+    },
+    {
+      "id": "TC-S2-F12-003-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/mail/SmtpCredentialMailTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.mail.SmtpCredentialMailTest",
+      "method": "aServerWithoutStarttlsReceivesNoCredentialsAndNoMessage",
+      "ac_ids": [
+        "AC-S2-F12-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-003-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/mail/SmtpCredentialMailTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.mail.SmtpCredentialMailTest",
+      "method": "tlsIsRequiredAndTheServerIdentityIsChecked",
+      "ac_ids": [
+        "AC-S2-F12-003-02"
+      ],
+      "br_ids": []
     },
     {
       "id": "TC-S2-F12-009-01",

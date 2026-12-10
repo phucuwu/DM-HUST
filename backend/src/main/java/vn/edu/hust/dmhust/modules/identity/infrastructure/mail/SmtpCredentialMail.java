@@ -46,6 +46,10 @@ public final class SmtpCredentialMail implements CredentialMail {
     configured.setPort(port);
     Properties properties = configured.getJavaMailProperties();
     properties.put("mail.smtp.starttls.enable", "true");
+    // Fail closed: never send a temporary password before TLS. Without "required" JavaMail
+    // continues in plaintext when the server, or an on-path attacker, omits STARTTLS.
+    properties.put("mail.smtp.starttls.required", "true");
+    properties.put("mail.smtp.ssl.checkserveridentity", "true");
     properties.put("mail.smtp.connectiontimeout", TIMEOUT_MS);
     properties.put("mail.smtp.timeout", TIMEOUT_MS);
     properties.put("mail.smtp.writetimeout", TIMEOUT_MS);
