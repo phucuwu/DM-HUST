@@ -17,6 +17,201 @@ import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
 import vn.edu.hust.dmhust.support.*;
 
 class MeterAssignmentRepositoryIT {
+  private static final ZoneId VN = ZoneId.of("Asia/Ho_Chi_Minh");
+
+  private SourceCorrection tariffOrigin(Setup f, UUID tariff, long previous, long next) {
+    UUID evidence = UUID.randomUUID();
+    new EvidenceWriteRepositoryAdapter(new NamedParameterJdbcTemplate(f.jdbc))
+        .store(
+            FinanceEvidence.create(
+                evidence,
+                FinanceEvidence.Kind.CORRECTION,
+                "text/plain",
+                "Synthetic tariff amendment evidence"
+                    .getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                f.actor,
+                boundary));
+    var origin =
+        new SourceCorrection(
+            UUID.randomUUID(),
+            "TARIFF",
+            tariff,
+            Long.toString(previous),
+            Long.toString(next),
+            evidence,
+            "Synthetic supported tariff amendment",
+            f.actor,
+            boundary);
+    new SourceCorrectionWriteRepositoryAdapter(new NamedParameterJdbcTemplate(f.jdbc))
+        .insert(origin);
+    return origin;
+  }
+
+  @Test
+  @Tag("AC-S2-F15-003-02")
+  void tariffAmendmentRejectsUnretainedOriginAndConcurrentSameRevisionCannotAppendTwice()
+      throws Exception {
+    var f = fixture();
+    UUID assignment = f.tx.execute(s -> insert(f, f.first, f.room, boundary, null));
+    var named = new NamedParameterJdbcTemplate(f.jdbc);
+    var write = new TariffWriteRepositoryAdapter(named);
+    UUID id = UUID.randomUUID();
+    var previous =
+        new UtilityTariff.Rate(
+            assignment,
+            Meter.Utility.WATER,
+            LocalDate.of(2027, 1, 1),
+            java.math.BigDecimal.ONE,
+            1,
+            false);
+    f.tx.executeWithoutResult(s -> write.insert(id, previous, f.actor, boundary));
+    var next =
+        new UtilityTariff(Clock.fixed(boundary, ZoneOffset.UTC), VN)
+            .amendFuture(previous, 1, java.math.BigDecimal.TEN, false, false);
+    var retained = f.tx.execute(s -> tariffOrigin(f, id, 1, 2));
+    var unretained =
+        new SourceCorrection(
+            UUID.randomUUID(),
+            retained.sourceKind(),
+            retained.sourceId(),
+            "1",
+            "2",
+            retained.evidenceReference(),
+            retained.reason(),
+            f.actor,
+            boundary);
+    assertThatIllegalArgumentException()
+        .isThrownBy(
+            () -> f.tx.executeWithoutResult(s -> write.amend(id, previous, next, unretained)));
+    assertThat(new TariffReadRepositoryAdapter(named).find(id)).contains(previous);
+    var held = new CountDownLatch(1);
+    var release = new CountDownLatch(1);
+    try (var pool = Executors.newFixedThreadPool(2)) {
+      try {
+        var first =
+            pool.submit(() ->
+                f.tx.executeWithoutResult(s -> {
+                  write.amend(id, previous, next, retained);
+                  held.countDown();
+                  try {
+                    if (!release.await(15, TimeUnit.SECONDS))
+                      throw new IllegalStateException("Release timed out");
+                  } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    throw new IllegalStateException(e);
+                  }
+                }));
+        assertThat(held.await(10, TimeUnit.SECONDS)).isTrue();
+        var second =
+            pool.submit(
+                () -> f.tx.executeWithoutResult(s -> write.amend(id, previous, next, retained)));
+        LockWaits.awaitWaiters(f.jdbc, 1);
+        assertThat(second).isNotDone();
+        assertThat(new TariffReadRepositoryAdapter(named).find(id)).contains(previous);
+        release.countDown();
+        first.get(10, TimeUnit.SECONDS);
+        assertThatThrownBy(() -> second.get(10, TimeUnit.SECONDS))
+            .hasCauseInstanceOf(IllegalArgumentException.class);
+        assertThat(new TariffReadRepositoryAdapter(named).find(id)).contains(next);
+        assertThat(
+                f.jdbc.queryForObject(
+                    "SELECT count(*) FROM finance_tariff_revision WHERE tariff_id=?",
+                    Integer.class,
+                    id))
+            .isEqualTo(2);
+      } finally {
+        release.countDown();
+      }
+    }
+  }
+
+  @Test
+  @Tag("AC-S2-F15-003-01")
+  @Tag("AC-S2-F15-003-02")
+  void tariffAmendmentPreservesHistoryZeroPriceAndCancellationFallbackAtomically()
+      throws Exception {
+    var f = fixture();
+    UUID assignment = f.tx.execute(s -> insert(f, f.first, f.room, boundary, null));
+    var named = new NamedParameterJdbcTemplate(f.jdbc);
+    var write = new TariffWriteRepositoryAdapter(named);
+    var read = new TariffReadRepositoryAdapter(named);
+    UUID oldId = UUID.randomUUID(), futureId = UUID.randomUUID();
+    var previous =
+        new UtilityTariff.Rate(
+            assignment,
+            Meter.Utility.WATER,
+            LocalDate.of(2027, 2, 1),
+            java.math.BigDecimal.TEN,
+            1,
+            false);
+    f.tx.executeWithoutResult(s -> {
+      write.insert(
+          oldId,
+          new UtilityTariff.Rate(
+              assignment,
+              Meter.Utility.WATER,
+              LocalDate.of(2027, 1, 1),
+              java.math.BigDecimal.ONE,
+              1,
+              false),
+          f.actor,
+          boundary);
+      write.insert(futureId, previous, f.actor, boundary);
+    });
+    var policy = new UtilityTariff(Clock.fixed(boundary, ZoneOffset.UTC), VN);
+    var zero = policy.amendFuture(previous, 1, java.math.BigDecimal.ZERO, false, false);
+    f.tx.executeWithoutResult(
+        s -> write.amend(futureId, previous, zero, tariffOrigin(f, futureId, 1, 2)));
+    assertThat(read.find(futureId)).contains(zero);
+    assertThat(
+            read.effective(assignment, Meter.Utility.WATER, YearMonth.of(2027, 2))
+                .orElseThrow()
+                .price())
+        .isZero();
+    assertThat(
+            f.jdbc.queryForObject(
+                "SELECT unit_price FROM finance_tariff_revision WHERE tariff_id=? AND revision=1",
+                java.math.BigDecimal.class,
+                futureId))
+        .isEqualByComparingTo("10");
+    var cancelled = policy.amendFuture(zero, 2, null, true, false);
+    f.tx.executeWithoutResult(s -> {
+      write.amend(futureId, zero, cancelled, tariffOrigin(f, futureId, 2, 3));
+      s.setRollbackOnly();
+    });
+    assertThat(read.find(futureId)).contains(zero);
+    assertThat(
+            f.jdbc.queryForObject(
+                "SELECT count(*) FROM finance_tariff_revision WHERE tariff_id=?",
+                Integer.class,
+                futureId))
+        .isEqualTo(2);
+    f.tx.executeWithoutResult(
+        s -> write.amend(futureId, zero, cancelled, tariffOrigin(f, futureId, 2, 3)));
+    assertThat(read.find(futureId)).contains(cancelled);
+    assertThat(
+            f.jdbc.queryForObject(
+                "SELECT unit_price FROM finance_tariff_revision WHERE tariff_id=? AND revision=3",
+                java.math.BigDecimal.class,
+                futureId))
+        .isNull();
+    assertThat(
+            read.effective(assignment, Meter.Utility.WATER, YearMonth.of(2027, 2))
+                .orElseThrow()
+                .price())
+        .isEqualByComparingTo("1");
+    assertThatIllegalArgumentException()
+        .isThrownBy(() ->
+            f.tx.executeWithoutResult(s ->
+                write.amend(
+                    futureId,
+                    previous,
+                    zero,
+                    new SourceCorrectionReadRepositoryAdapter(named)
+                        .origin("TARIFF", futureId, "1", "2")
+                        .orElseThrow())));
+  }
+
   private final Instant boundary = Instant.parse("2026-12-01T17:00:00Z");
 
   private record Setup(

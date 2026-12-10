@@ -1,5 +1,11 @@
 # F15 implementation evidence
 
+## Tariff amendment persistence candidate — 2026-12-10
+
+TariffReadRepository.find now reads the actual current revision including cancelled metadata with projection checks. TariffWriteRepository.amend uses mandatory caller transaction and CAS against current revision/assignment/utility/month/price, verifies the exact retained TARIFF source-correction origin, and appends immutable revision history. Cancellation explicitly writes SQL NULL history price while retaining last-price projection metadata. Stale or unmatched origins fail without a successful effect. The existing deferred current-owner FK and immutable history protection are reused; no migration/master change is introduced.
+
+One actual mandatory-transaction unit RED preceded implementation, then targeted GREEN. Two real PostgreSQL scenarios compile for zero price/cancel fallback, origin/history/projection rollback, retained-source verification and concurrent same-revision update. Full local and runner evidence are pending T178. This persistence layer does not derive protected basis or replace the actual policy/authorized guarded command, request replay, preview invalidation or affected-invoice correction workflow. Those remain C-owned work; actual A authorization integration is separate. Exact limitations and transaction preconditions are in contracts/tariff-amendment.md.
+
 ## Future tariff policy candidate — 2026-12-10
 
 UtilityTariff.amendFuture now produces an immutable next revision for an unused active future-month schedule, preserving assignment/utility/month. Supersede requires an explicit exact nonnegative price, including zero; cancellation requires no replacement price. Stale/current-effective/used/already-cancelled transitions and revision overflow fail. The cancellation retains last-price metadata in the domain value, while the eventual repository must write SQL NULL on a CANCEL_FUTURE history row as required by the existing schema. Existing effective resolution skips cancelled schedules and selects only the preceding same-assignment tariff.
@@ -193,3 +199,5 @@ Current registry links point to real source symbols and method-level tags. The a
 Keep the branch reviewable and continue from these dependencies when real capabilities are present. Full S2-F15 is PARTIAL, not completed by26 passing policy tests. The canonical CI/JUnit evidence for an actual implementation SHA is still required.
 
 Tariff policy local verification:386 unit/architecture cases pass and SpotBugs has zero findings. tariff-policy-local-evidence.json records exact formatted source hashes, real RED counts and six actual UtilityTariffTest methods. T177 remains unchecked until CI runs this source; no whole tariff-command completion is claimed.
+
+Tariff persistence local proof:387 unit/architecture cases PASS and SpotBugs zero findings; tariff-write-local-evidence.json captures source hashes and actual RED/unit method. Two new PostgreSQL cases compile, awaiting runner. T178 remains unchecked; original ACs are not promoted.

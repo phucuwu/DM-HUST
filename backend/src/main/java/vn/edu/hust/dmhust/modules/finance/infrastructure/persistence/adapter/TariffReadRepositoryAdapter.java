@@ -17,6 +17,37 @@ public class TariffReadRepositoryAdapter implements TariffReadRepository {
 
   // TRACE: US-S2-F15-003 AC-S2-F15-003-02
   @Override
+  public Optional<UtilityTariff.Rate> find(UUID tariffId) {
+    return jdbc
+        .query(
+            """
+            SELECT t.assignment_scope,t.utility,t.effective_month,t.unit_price AS retained_price,
+              r.effective_month AS revision_month,r.unit_price,r.revision,r.action
+            FROM finance_tariff t JOIN finance_tariff_revision r ON (r.tariff_id,r.id)=(t.id,t.current_revision)
+            WHERE t.id=:id
+            """,
+            new MapSqlParameterSource("id", Objects.requireNonNull(tariffId)),
+            (rs, n) -> {
+              boolean cancelled = "CANCEL_FUTURE".equals(rs.getString("action"));
+              var month = rs.getObject("effective_month", LocalDate.class);
+              var price = rs.getBigDecimal("retained_price");
+              if (!month.equals(rs.getObject("revision_month", LocalDate.class))
+                  || (!cancelled && price.compareTo(rs.getBigDecimal("unit_price")) != 0))
+                throw new IllegalStateException("Tariff projection does not match current history");
+              return new UtilityTariff.Rate(
+                  rs.getObject("assignment_scope", UUID.class),
+                  Meter.Utility.valueOf(rs.getString("utility")),
+                  month,
+                  price,
+                  rs.getLong("revision"),
+                  cancelled);
+            })
+        .stream()
+        .findFirst();
+  }
+
+  // TRACE: US-S2-F15-003 AC-S2-F15-003-02
+  @Override
   public Optional<UtilityTariff.Rate> effective(
       UUID assignment, Meter.Utility utility, YearMonth month) {
     var p =
