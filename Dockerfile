@@ -1,5 +1,5 @@
 # TRACE: US-S1-F01-010 AC-S1-F01-010-01 (research R15)
-# The one deployed image (Railway and Heroku): backend, built frontend and Caddy proxy.
+# The one deployed image (Heroku): backend, built frontend and Caddy proxy.
 # Build from the repository root: docker build -t dms .
 FROM node:22-bookworm-slim AS frontend
 WORKDIR /build
@@ -28,6 +28,11 @@ RUN git clone --depth 1 --branch v2.11.9 https://github.com/caddyserver/caddy.gi
 
 FROM eclipse-temurin:21-jre
 LABEL org.opencontainers.image.source="https://github.com/phucuwu/DM-HUST"
+# Take Ubuntu security fixes the base image has not picked up yet (CI's Trivy gate fails on
+# fixable HIGH and CRITICAL CVEs, such as CVE-2026-136270 in glibc 2.43-2ubuntu2.7).
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=backend /build/app.jar /app/app.jar
 COPY --from=frontend /build/dist/ /app/site/

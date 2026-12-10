@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TRACE: US-S2-F12-010 AC-S2-F12-010-01
+  PDF, JPEG or PNG of 1 byte to 5 MB whose size matches the content; a slot of letters, digits,
+  hyphens and underscores; versions from 1; at most one ending per version, never before its
+  upload (data-model.md section 1; G6-S9 OPEN).
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="student-009-profile-evidence-file-checks" author="dms-student">
+    <sql>
+      ALTER TABLE profile_evidence_file ADD CONSTRAINT ck_profile_evidence_file_type
+        CHECK (content_type IN ('application/pdf', 'image/jpeg', 'image/png'));
+      ALTER TABLE profile_evidence_file ADD CONSTRAINT ck_profile_evidence_file_size
+        CHECK (size_bytes BETWEEN 1 AND 5242880 AND size_bytes = octet_length(content));
+      ALTER TABLE profile_evidence_file ADD CONSTRAINT ck_profile_evidence_file_slot
+        CHECK (slot ~ '^[A-Za-z0-9_-]{1,40}$');
+      ALTER TABLE profile_evidence_file ADD CONSTRAINT ck_profile_evidence_file_version
+        CHECK (version &gt;= 1);
+      ALTER TABLE profile_evidence_file ADD CONSTRAINT ck_profile_evidence_file_ending
+        CHECK ((superseded_at IS NULL OR removed_at IS NULL)
+          AND (superseded_at IS NULL OR superseded_at &gt;= uploaded_at)
+          AND (removed_at IS NULL OR removed_at &gt;= uploaded_at));
+    </sql>
+    <rollback>
+      <sql>
+        ALTER TABLE profile_evidence_file DROP CONSTRAINT ck_profile_evidence_file_ending;
+        ALTER TABLE profile_evidence_file DROP CONSTRAINT ck_profile_evidence_file_version;
+        ALTER TABLE profile_evidence_file DROP CONSTRAINT ck_profile_evidence_file_slot;
+        ALTER TABLE profile_evidence_file DROP CONSTRAINT ck_profile_evidence_file_size;
+        ALTER TABLE profile_evidence_file DROP CONSTRAINT ck_profile_evidence_file_type;
+      </sql>
+    </rollback>
+  </changeSet>
+
+</databaseChangeLog>

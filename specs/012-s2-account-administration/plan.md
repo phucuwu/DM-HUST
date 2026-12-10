@@ -41,7 +41,7 @@ S1 changes no table and no endpoint. It adds one narrow identity contract, `Acco
 | **Primary Dependencies** | Spring Boot 4 (web, security, data-jdbc and JPA as used per module), Liquibase, springdoc 3.2.1, Nimbus JOSE (already present through the OAuth2 resource-server starter). S4 would add `spring-boot-starter-mail` plus a test mail server, each needing a CVE review |
 | **Storage** | PostgreSQL 17. S1 uses existing tables only |
 | **Testing** | JUnit 5, Testcontainers PostgreSQL (`PostgresIT`), latched concurrency tests (the housing `Race` helper), ArchUnit |
-| **Target Platform** | Linux container on Railway (`deploy/railway`) |
+| **Target Platform** | Linux container on Heroku (root `Dockerfile`) |
 | **Project Type** | Modular monolith web service (`backend/`); the frontend is out of scope |
 | **Performance Goals** | `readLocked` holds two share row locks for the length of the caller's transaction, which stays short. `readAll` answers 1000 ids with two statements, and `readAllLocked` locks them with two statements, one per tier |
 | **Constraints** | Modules talk only through `contract` packages; platform never depends on modules; append-only changesets; injected `Clock`; no secrets in logs or audit; no production fakes |

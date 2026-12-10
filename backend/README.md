@@ -59,9 +59,9 @@ For Heroku Postgres, the application also accepts Heroku's `DATABASE_URL` and de
 
 This runs the format check (Spotless), unit tests (`*Test`), PostgreSQL integration tests (`*IT`), and static analysis (SpotBugs, configured with `backend/spotbugs-exclude.xml`). A run that finds no tests fails, and so does a run where Docker is unavailable. Run `./mvnw spotless:apply` to fix formatting.
 
-Locally, `verify` also runs `ContainerImageIT`. It builds the deployed image from the root `Dockerfile` with the `docker` CLI (backend, built frontend and proxy; first build about a minute or more, cached after that, kept as `dms-railway-it:local`) and checks it the same way CI does. CI runs that test in a separate job against the image it already built, so the CI main job is `./mvnw verify -Dit.test='*IT,!ContainerImageIT'`. Faster commands for one test class are in [`AGENTS.md`](AGENTS.md).
+Locally, `verify` also runs `ContainerImageIT`. It builds the deployed image from the root `Dockerfile` with the `docker` CLI (backend, built frontend and proxy; first build about a minute or more, cached after that, kept as `dms-image-it:local`) and checks it the same way CI does. CI runs that test in a separate job against the image it already built, so the CI main job is `./mvnw verify -Dit.test='*IT,!ContainerImageIT'`. Faster commands for one test class are in [`AGENTS.md`](AGENTS.md).
 
-In CI (`.github/workflows/backend-ci.yml`), `verify` also validates and lints `backend/target/openapi.json` with `@redocly/cli` (`--extends=minimal`, failing if missing) and scans `backend` dependencies for fixable `HIGH`/`CRITICAL` CVEs with Trivy. The parallel `image-smoke` job builds and scans the root Railway image with Trivy, then runs `ContainerImageIT` against it. The final `backend-verify` check combines the Maven and image smoke JUnit reports for strict traceability before publishing the application JAR.
+In CI (`.github/workflows/backend-ci.yml`), `verify` also validates and lints `backend/target/openapi.json` with `@redocly/cli` (`--extends=minimal`, failing if missing) and scans `backend` dependencies for fixable `HIGH`/`CRITICAL` CVEs with Trivy. The parallel `image-smoke` job builds and scans the root image with Trivy, then runs `ContainerImageIT` against it. The final `backend-verify` check combines the Maven and image smoke JUnit reports for strict traceability before publishing the application JAR.
 
 `OpenApiContentIT` exports the live schema during integration verification. Housing and occupancy contract tests complement the existing identity and student checks. SpotBugs baseline exclusions name the existing classes and, for mutable references, individual fields; new findings require a fix or a documented review. See the [issue 15 vulnerability review](docs/security/issue-15-vulnerability-review.md) for the Spring MVC findings addressed by the Boot 4 migration. No CVE exceptions are enabled.
 
@@ -95,7 +95,16 @@ HikariCP and PostgreSQL JDBC timeouts use explicit bounds in `application.yml`:
 - `DMS_DB_CONNECTION_TIMEOUT_MS` (default `5000`) and `DMS_DB_VALIDATION_TIMEOUT_MS` (default `3000`)
 - `DMS_DB_IDLE_TIMEOUT_MS` (default `600000`) and `DMS_DB_MAX_LIFETIME_MS` (default `1800000`)
 - `DMS_DB_LEAK_DETECTION_THRESHOLD_MS` (default `60000`)
-- `DMS_DB_CONNECT_TIMEOUT_S` (default `5`), `DMS_DB_SOCKET_TIMEOUT_S` (default `30`), and `DMS_DB_PG_OPTIONS` (default `-c statement_timeout=30000`)
+- `DMS_DB_CONNECT_TIMEOUT_S` (default `5`), `DMS_DB_SOCKET_TIMEOUT_S` (default `30`), and `DMS_DB_PG_OPTIONS` (default `-c statement_timeout=30000 -c lock_timeout=5000`; keep both settings when overriding it; see the next section)
+
+### Lock contention, timeouts and retries
+
+One policy for every module (Sprint 2 decision L-12, `docs/reviews/sprint2/02-approval-record-s2-f14.md` on branch `docs/s2-f05-spec`; values from Q28 of 2.06, `specs/015-s2-metering-billing/engineering-resolutions.md` on branch `feat/s2-metering-billing`):
+
+- Every connection runs with `lock_timeout=5000` and `statement_timeout=30000` (`DMS_DB_PG_OPTIONS`). A module that needs a shorter limit for one command sets it with `SET LOCAL` inside that transaction; it never raises the limits.
+- Lock timeout (SQLSTATE `55P03`), deadlock (`40P01`) and serialization failure (`40001`) surface as Spring's `PessimisticLockingFailureException` family. For `JdbcTemplate`, this depends on `src/main/resources/sql-error-codes.xml`: since Spring 6 the SQL-state translation applies only when that file is at the classpath root. Without it, a lock timeout arrives as `UncategorizedSQLException`. `SqlErrorTranslationTest` checks this. An idempotent command that starts its own transaction may run through `platform.persistence.ContentionRetry`: at most two retries after a complete rollback, 100 ms and then 300 ms later. Each retry re-reads and re-authorizes. Never retry inside a caller-owned transaction, a non-idempotent command, or any other error.
+- When the retries are exhausted, or the command does not retry, the web layer answers `409` with the single code `CONCURRENT_RETRY` (`GlobalExceptionHandler`). Nothing was written. The response never claims success.
+- Concurrency tests that hold a lock on purpose release it well within the lock timeout: they detect the waiting transaction (for example through `pg_stat_activity`) instead of sleeping, and they never raise `lock_timeout` to pass.
 
 ### Container runtime
 

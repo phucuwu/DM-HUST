@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TRACE: US-S2-F12-005 AC-S2-F12-005-01 AC-S2-F12-004-02
+  At most one open link per account and purpose (data-model.md section 2; G6-S5 OPEN).
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="identity-011-account-action-link-open-index" author="dms-identity">
+    <sql>
+      CREATE UNIQUE INDEX ux_account_action_link_open ON account_action_link (account_id, purpose)
+        WHERE consumed_at IS NULL AND invalidated_at IS NULL;
+    </sql>
+    <rollback>
+      <sql>DROP INDEX ux_account_action_link_open;</sql>
+    </rollback>
+  </changeSet>
+
+</databaseChangeLog>

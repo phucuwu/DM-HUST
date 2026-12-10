@@ -1,5 +1,11 @@
 # F15 implementation evidence
 
+## Main integration to restore PR checks — 2026-12-10
+
+GitHub reported PR62 dirty/mergeable=false at5d2ef50 with no check-runs for that HEAD, so its missing CI was not treated as a test pass or failure. Refreshed origin/main5e1d42271d854cfc451c30b84407bf56119e8152 includes lead PR69 deliveries. The merge has one content conflict: docs/traceability/registry.json. Resolution preserves every main registry record/metadata and appends only feature-branch additions (1 feature,3 existing-source BR links,10 stories,50 ACs,86 code links,146 test links,201 DB links,1 design and1 delivery link). No existing ID/status/link is replaced. Structural strict validation passes after resolution.
+
+The merged source-lock is exactly main's existing blob f2785f7d2bb6d66098f5c0a557be7af90a71864e, inherited from lead's merge; no agent lock command, hash regeneration or source approval is fabricated. Shared CI/catalog/config/migrations/security changes are inherited main deliveries, not C-authored edits. Main introduces no frontend delta; the user's existing dirty mockServiceWorker.js stays untouched. Actual ActorAuthorizationGuard, D snapshot and F16 receipt producer integrations are still not claimed delivered. Updated baseline needs full local and actual runner evidence; pre-merge387-unit proof does not certify the merged tree.
+
 ## Retained evidence integrity candidate — 2026-12-10
 
 Confirmed HIGH F15-IMP-EVD-01: original evidence constraints allow bytes/hash/metadata replacement and deletion despite retained source references. Finance016 now protects all evidence facts and forbids deletion, preserving retention_held as mutable metadata without granting a workflow. EvidenceHistorySchemaIT proves the old rewrite counterexample in rollback, applies016 and checks immutable facts/retention behavior. ReadingSnapshotRepositoryIT still tests corrupted stored bytes/digest refusal using an independent bad source fixture instead of mutating protected valid evidence. No assertion is dropped and no legacy damage is certified or silently fixed. Local compilation and actual runner proof remain separate; T179 is open. contracts/evidence-retention-integrity.md records exact source/locator/counterexample/fix/tests and review boundary.
