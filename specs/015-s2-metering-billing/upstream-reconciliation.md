@@ -1,5 +1,9 @@
 # F15 upstream reconciliation — P07 / 2026-12-08
 
+## Read-only refresh — 2026-12-10
+
+Fetched origin/main at bbc8c84b1fb6b2c5c091ecd2b48c511e14789024 (PR68, revert of Dec10 feature merges). Compared the actual tree with previously integrated065527c and inspected contract symbol paths. Deployment/image and schema changes remain in the upstream tree, but the required ActorAuthorizationGuard, ResidencyFacts/EffectiveHousing producer implementations and ReceiptPosting are absent. Historical merge commits are not evidence that their reverted capabilities currently exist. No pending PR or new main change was merged into F15 during this refresh. The earlier P07 baseline inventory below retains its historical meaning.
+
 ## Instruction and baseline
 
 The user requests a careful comparison with all newly seen GitHub changes, fixes on F15, commit/push, and every remaining implementation blocker as a question. This authorizes feature-owned draft reconciliation and registration; it does not sign another owner's review, merge pending PRs or edit original BA/source-lock to make a check pass.

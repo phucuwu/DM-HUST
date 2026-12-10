@@ -8,6 +8,15 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 class MeterReadingCsvParserTest {
+  @Test
+  @Tag("AC-S2-F15-002-02")
+  void impossibleCalendarDateRemainsARowProblem() throws Exception {
+    var result = parse(HEADER + ROW.replace("2026-12-01", "2026-02-30"));
+    assertThat(result.ready()).isFalse();
+    assertThat(result.problems())
+        .anyMatch(p -> p.field().equals("observedAt") && p.code().equals("TIMESTAMP_INVALID"));
+  }
+
   private static final String HEADER =
       "meterId,observedAt,registerValue,unit,evidenceReference\r\n";
   private static final String ROW =

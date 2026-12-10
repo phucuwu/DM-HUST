@@ -26,11 +26,7 @@ public class ReadingWriteRepositoryAdapter implements ReadingWriteRepository {
     if (input.isEmpty() || input.size() > 50000)
       throw new IllegalArgumentException("Invalid batch size");
     var meters = input.stream().map(r -> r.reading().meterId()).collect(Collectors.toSet());
-    var locked =
-        jdbc.queryForList(
-            "SELECT id FROM finance_meter WHERE id IN (:ids) ORDER BY id FOR UPDATE",
-            new MapSqlParameterSource("ids", meters),
-            UUID.class);
+    var locked = MeterWriteRepositoryAdapter.lockRows(jdbc, meters);
     if (!meters.equals(Set.copyOf(locked))) throw new IllegalArgumentException("Missing meter");
     var result = new ArrayList<UUID>();
     for (var accepted : input) result.add(insert(accepted));

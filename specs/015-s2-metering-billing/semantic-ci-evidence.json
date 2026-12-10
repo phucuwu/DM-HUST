@@ -1,0 +1,90 @@
+{
+  "head_sha": "8f09762baffdcd3eea8cb207cc1333f4959a0187",
+  "tested_merge_sha": "3416c6c8d9bbde7f62af4f47d30d92639338ee70",
+  "run_id": 48348513257,
+  "artifact_id": 16306083522,
+  "totals": {
+    "tests": 754,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "suites": [
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.MeterReadingPolicyTest",
+      "methods": [
+        {
+          "method": "unitConflictIsNotAnIdenticalDuplicate",
+          "passed": true
+        },
+        {
+          "method": "conflictingWholeFileHasNoAcceptedSubset",
+          "passed": true
+        },
+        {
+          "method": "documentedRolloverRetainsFullCycleWhenClosingRegisterIsHigher",
+          "passed": true
+        },
+        {
+          "method": "identicalDuplicateHasOneEffect",
+          "passed": true
+        },
+        {
+          "method": "requiresEvidenceAndLimitForRollover",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.ReadingBatchPolicyTest",
+      "methods": [
+        {
+          "method": "conflictingLastObservationWithholdsEveryNewReading",
+          "passed": true
+        },
+        {
+          "method": "oldFinalReadingAtReplacementBoundaryIsSupportedButNewBackdatedInputNeedsReview",
+          "passed": true
+        },
+        {
+          "method": "acceptsDocumentedRolloverOnlyWhenActualMeterLimitAndBothObservationsMatch",
+          "passed": true
+        },
+        {
+          "method": "baselineAndDuplicateRowsPreserveOneNewEffectAndActualObservation",
+          "passed": true
+        },
+        {
+          "method": "missingHistoryEvidenceAssignmentAndFutureDataCannotBecomeReady",
+          "passed": true
+        },
+        {
+          "method": "overlappingRoomMetersAndMismatchedUnitsHoldTheWholeSource",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.RoomUtilityChargeTest",
+      "methods": [
+        {
+          "method": "pricesVerifiedFullRolloverWhenClosingRegisterExceedsOpening",
+          "passed": true
+        },
+        {
+          "method": "addsReplacementSegmentsAtTheirOwnTariffsBeforeRounding",
+          "passed": true
+        },
+        {
+          "method": "holdsMissingCutoffsGapOverlapAndUnverifiedIntermediateRollover",
+          "passed": true
+        },
+        {
+          "method": "distinguishesFreeWaterFromAbsentOrCancelledAssignmentTariff",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "gates": "backend-tests, image-smoke, docker-unavailable, backend-verify all completed success; jobs verified via GitHub API. Snapshot loader changes are outside this tested SHA."
+}

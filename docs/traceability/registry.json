@@ -21686,6 +21686,66 @@
         "AC-S2-F15-002-04"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-046",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/MeterReadingInput.java",
+      "symbol": "MeterReadingInput#uuid",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-047",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/MeterReadingInput.java",
+      "symbol": "MeterReadingInput#quantity",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-048",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/MeterReadingInput.java",
+      "symbol": "MeterReadingInput#observed",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-049",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/metering/RolloverEvidenceDecoder.java",
+      "symbol": "RolloverEvidenceDecoder#decode",
+      "ac_ids": [
+        "AC-S2-F15-002-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-050",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/MeterWriteRepositoryAdapter.java",
+      "symbol": "MeterWriteRepositoryAdapter#lock",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-051",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/ReadingSnapshotReadRepositoryAdapter.java",
+      "symbol": "ReadingSnapshotReadRepositoryAdapter#readFor",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-05",
+        "AC-S2-F15-002-06"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -27713,6 +27773,82 @@
       "method": "outcomeStreamsHaveSeparatePositionsAndNullRecipientIsDeduplicated",
       "ac_ids": [
         "AC-S2-F15-006-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-885",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/metering/RolloverEvidenceDecoderTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.RolloverEvidenceDecoderTest",
+      "method": "decodesExactJsonAndCsvWithoutGuessingARegisterLimitOrCycle",
+      "ac_ids": [
+        "AC-S2-F15-002-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-886",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/metering/RolloverEvidenceDecoderTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.RolloverEvidenceDecoderTest",
+      "method": "rejectsAmbiguousMissingWrongPurposeAndInexactProof",
+      "ac_ids": [
+        "AC-S2-F15-002-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-887",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/metering/MeterReadingCsvParserTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.MeterReadingCsvParserTest",
+      "method": "impossibleCalendarDateRemainsARowProblem",
+      "ac_ids": [
+        "AC-S2-F15-002-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-888",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ReadingSnapshotRepositoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ReadingSnapshotRepositoryIT",
+      "method": "loadsActualAnchorsAndVerifiedProofBeforeComputingOneCycle",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-05",
+        "AC-S2-F15-002-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-889",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ReadingSnapshotRepositoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ReadingSnapshotRepositoryIT",
+      "method": "distinguishesKnownEmptyHistoryFromProducerFailureAndKeepsLatestAnchor",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-890",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ReadingSnapshotReadRepositoryAdapterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ReadingSnapshotReadRepositoryAdapterTest",
+      "method": "requiresCallerWriteTransactionBeforeLocksOrSnapshotQueries",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-891",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ReadingSnapshotRepositoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ReadingSnapshotRepositoryIT",
+      "method": "waitingValidatorSeesTheCommittedPredecessorAfterTheMeterGuard",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-03",
+        "AC-S2-F15-002-05"
       ],
       "br_ids": []
     }

@@ -1,5 +1,15 @@
 # F15 implementation evidence
 
+## Current snapshot/proof work and verified CI — 2026-12-10
+
+Run48348513257 at branch8f09762 (tested merge3416c6c8d9bbde7f62af4f47d30d92639338ee70) completed all gates successfully: backend-tests, image-smoke, docker-unavailable and backend-verify. Downloaded JUnit artifact16306083522 contains754 tests, zero failures/errors/skips. The actual ReadingBatchPolicyTest, MeterReadingPolicyTest and RoomUtilityChargeTest methods are recorded in semantic-ci-evidence.json. T168/T169 are complete for their owned policy slices. The earlier image-CVE failure below is historical at its stated SHA, not the current result.
+
+Current C work adds an actual Finance-only snapshot reader and strict private v1 rollover proof decoding. The reader loads exact assignments with competing intervals, accepted neighbors/latest readings and retained evidence with verified size/digest; successful empty history differs from a failed producer. The caller must hold all relevant meter guards in its own command transaction. Evidence queries use a fetch-size-one transactional cursor managed by Spring JDBC. The reader reuses Finance002's existing indexes; a proposed duplicate index migration was removed before publication. No applied changeset or production master is edited.
+
+Decoder tests first produced two real RED errors before implementation. The decoder rejects ambiguous JSON/CSV, duplicate keys, wrong purpose, missing or inexact actual observations, unknown modulus and unsupported cycle counts. Shared lexical parsing preserves existing reading error codes. New PostgreSQL tests cover real rollover inputs, digest mismatch, known empty history, query failure propagation and a validator waiting on another transaction's meter guard. Formatted source passed365 local unit/architecture cases and SpotBugs with zero findings; snapshot-local-evidence.json records source hashes and actual methods. Their PostgreSQL CI execution is still pending; T170 remains open until actual evidence exists. Full source acceptance/idempotency and protected HTTP are separate incomplete tasks.
+
+Latest read-only upstream check: origin/main bbc8c84b1fb6b2c5c091ecd2b48c511e14789024, after PR68 reverted the Dec10 feature merges. The tree does not contain ActorAuthorizationGuard, ResidencyFacts/EffectiveHousing implementations or ReceiptPosting. New upstream deployment/schema edits are not silently merged into this C-owned change. No other-owner approval or producer delivery is inferred from historical merge commits.
+
 ## Semantic source checks and full rollover correction
 
 Import runner48342242675 at e76a63e passed all746 JUnit methods. The inspected artifact16304204956 includes all three ImportRepositoryIT bodies, both import domain methods and complete-row diagnostics. The backend-tests job passed OpenAPI, SpotBugs and dependency scan. import-ci-evidence.json records branch/merge SHAs and actual methods. T166/T167's owned persistence slices are complete at this revision; the shared image CVE remains a separate failed gate.

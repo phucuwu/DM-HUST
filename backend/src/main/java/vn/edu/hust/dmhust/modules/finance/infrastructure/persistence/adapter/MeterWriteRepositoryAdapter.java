@@ -1,5 +1,6 @@
 package vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter;
 
+import java.util.*;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcOperations;
 import org.springframework.stereotype.Repository;
@@ -13,6 +14,25 @@ public class MeterWriteRepositoryAdapter implements MeterWriteRepository {
 
   public MeterWriteRepositoryAdapter(NamedParameterJdbcOperations jdbc) {
     this.jdbc = jdbc;
+  }
+
+  // TRACE: US-S2-F15-002 AC-S2-F15-002-02 AC-S2-F15-002-05
+  @Override
+  public Set<UUID> lock(Set<UUID> ids) {
+    return lockRows(jdbc, ids);
+  }
+
+  static Set<UUID> lockRows(NamedParameterJdbcOperations jdbc, Set<UUID> requested) {
+    if (!TransactionSynchronizationManager.isActualTransactionActive()
+        || TransactionSynchronizationManager.isCurrentTransactionReadOnly())
+      throw new IllegalStateException("Meter locks require a read-write caller transaction");
+    var ids = Set.copyOf(requested);
+    if (ids.isEmpty()) return Set.of();
+    return Set.copyOf(
+        jdbc.queryForList(
+            "SELECT id FROM finance_meter WHERE id IN (:ids) ORDER BY id FOR UPDATE",
+            new MapSqlParameterSource("ids", ids),
+            UUID.class));
   }
 
   // TRACE: US-S2-F15-002 AC-S2-F15-002-01

@@ -39,6 +39,8 @@ public final class ReadingBatchPolicy {
       ExactMoney.quantity(registerLimit);
       if (!to.isAfter(from)
           || registerLimit.signum() == 0
+          || opening.compareTo(registerLimit) >= 0
+          || closing.compareTo(registerLimit) >= 0
           || reason.isBlank()
           || reason.codePointCount(0, reason.length()) > 1000)
         throw new IllegalArgumentException("Invalid rollover evidence");
