@@ -5027,6 +5027,27 @@
       ]
     },
     {
+      "id": "US-S2-F12-011",
+      "feature": "S2-F12",
+      "title": "Enforce shared rate limits through a platform module",
+      "persona": "Business modules (internal); account owners through the recovery flows",
+      "wbs": [
+        "2.03"
+      ],
+      "spec_path": "specs/012-s2-account-administration/spec.md",
+      "status": "ready",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Platform_Rate_Limiting_Task.md",
+          "locator": "## Proposed completion criteria for technical refinement"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Business_Process_Specifications.md",
+          "locator": "## Added platform task"
+        }
+      ]
+    },
+    {
       "id": "US-S2-F12-012",
       "feature": "S2-F12",
       "title": "Authorize and audit every administration operation",
@@ -16518,6 +16539,134 @@
       ]
     },
     {
+      "id": "AC-S2-F12-011-01",
+      "story_id": "US-S2-F12-011",
+      "kind": "concurrency",
+      "given_when_then": "Given a policy and a key, when several attempts for the same key arrive at once, then no more are allowed than the policy permits. Each caller gets \"allowed\", or \"denied\" with the time after which a retry can succeed. This holds for every application instance of the intended deployment.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/06-approval-record-s2-f12.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "notes": "S2-PLAT-RL completion criteria 3 and 4, which the BA confirmed as sprint scope.",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Platform_Rate_Limiting_Task.md",
+          "locator": "3. Enforce the cooldown atomically so parallel requests and multiple browser tabs cannot bypass it."
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Platform_Rate_Limiting_Task.md",
+          "locator": "4. Give callers an allowed/denied result and retry timing."
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F12-011-02",
+      "story_id": "US-S2-F12-011",
+      "kind": "boundary",
+      "given_when_then": "Given a fixed clock: an attempt at exactly 30 seconds after the last counted event is allowed; an event exactly 24 hours old no longer counts; crossing midnight changes nothing.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/06-approval-record-s2-f12.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "notes": "S2-PLAT-RL criterion 2 and its confirmed policy.",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Platform_Rate_Limiting_Task.md",
+          "locator": "2. Support policy-specific keys and configurable time limits, with an injectable time source for deterministic verification."
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Platform_Rate_Limiting_Task.md",
+          "locator": "Events exactly 24 hours old no longer consume allowance; midnight does not reset the counter."
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F12-011-03",
+      "story_id": "US-S2-F12-011",
+      "kind": "positive",
+      "given_when_then": "Given attempts under one policy or key, when they are allowed or denied, then they never consume allowance or start a cooldown for another policy or key.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/06-approval-record-s2-f12.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "notes": "S2-PLAT-RL criterion 7 and account BSP section 5.17.",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Platform_Rate_Limiting_Task.md",
+          "locator": "7. Verify policy isolation"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.17 Confirmed separate recovery rate limits"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F12-011-04",
+      "story_id": "US-S2-F12-011",
+      "kind": "positive",
+      "given_when_then": "Given a consumer that records an accepted attempt in the same transaction as its own decision, when that transaction rolls back or the attempt is denied, then nothing is counted. A consumer can record an event that starts the cooldown without consuming allowance, as an initial staff email does.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/06-approval-record-s2-f12.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "notes": "S2-PLAT-RL criterion 5 and its confirmed policy.",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Platform_Rate_Limiting_Task.md",
+          "locator": "5. Integrate initial-request timing and accepted replacements for the email flow."
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Platform_Rate_Limiting_Task.md",
+          "locator": "Only replacements count: initial staff-account emails and initial administrator-reset emails are excluded from this allowance, but still start the 30-second cooldown."
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F12-011-05",
+      "story_id": "US-S2-F12-011",
+      "kind": "negative",
+      "given_when_then": "Given limit state that cannot be read or written, when an attempt is decided, then it is denied with no business side effect, and the failure is logged without personal data.",
+      "status": "implemented",
+      "basis": "TECHNICAL",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/06-approval-record-s2-f12.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "notes": "S2-PLAT-RL lists store failure behavior as a technical decision; fail closed was accepted (DEC12 K-2, P-04).",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Platform_Rate_Limiting_Task.md",
+          "locator": "- Failure behavior when the limiting store is unavailable."
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F12-011-06",
+      "story_id": "US-S2-F12-011",
+      "kind": "security",
+      "given_when_then": "Given the platform module, then it depends on no business module. Its stored keys and logs contain no password, link secret or plain email address; keys derived from an email are one-way digests.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/06-approval-record-s2-f12.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "notes": "S2-PLAT-RL criteria 1 and 8; constitution section IV (platform never depends on modules).",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Platform_Rate_Limiting_Task.md",
+          "locator": "1. Publish a reusable platform interface that business modules can consume without introducing platform-to-business dependencies."
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Platform_Rate_Limiting_Task.md",
+          "locator": "8. Document configuration, store failure behavior and operational visibility without recording passwords or unnecessary personal information."
+        }
+      ]
+    },
+    {
       "id": "AC-S2-F12-012-01",
       "story_id": "US-S2-F12-012",
       "kind": "security",
@@ -19296,6 +19445,45 @@
       "symbol": "ReadStudentLabelsHandler#of",
       "ac_ids": [
         "AC-S2-F12-009-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-003",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/ratelimit/RateLimiter.java",
+      "symbol": "RateLimiter#acquire",
+      "ac_ids": [
+        "AC-S2-F12-011-01",
+        "AC-S2-F12-011-02",
+        "AC-S2-F12-011-03",
+        "AC-S2-F12-011-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-004",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/ratelimit/RateLimiter.java",
+      "symbol": "RateLimiter#acquire",
+      "ac_ids": [
+        "AC-S2-F12-011-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-005",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/ratelimit/RateLimiter.java",
+      "symbol": "RateLimiter#recordCooldown",
+      "ac_ids": [
+        "AC-S2-F12-011-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-006",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/ratelimit/RateLimitKeys.java",
+      "symbol": "RateLimitKeys#RateLimitKeys",
+      "ac_ids": [
+        "AC-S2-F12-011-06"
       ],
       "br_ids": []
     }
@@ -24419,6 +24607,206 @@
       "br_ids": []
     },
     {
+      "id": "TC-S2-F12-011-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/ratelimit/RateLimitKeysTest.java",
+      "class_name": "vn.edu.hust.dmhust.platform.ratelimit.RateLimitKeysTest",
+      "method": "anEmailKeyIsAnHmacOfTheNormalizedAddress",
+      "ac_ids": [
+        "AC-S2-F12-011-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-011-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/ratelimit/RateLimitKeysTest.java",
+      "class_name": "vn.edu.hust.dmhust.platform.ratelimit.RateLimitKeysTest",
+      "method": "subjectsOfDifferentKindsNeverShareAKeyOrShowTheirValue",
+      "ac_ids": [
+        "AC-S2-F12-011-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-011-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/ratelimit/RateLimitKeysTest.java",
+      "class_name": "vn.edu.hust.dmhust.platform.ratelimit.RateLimitKeysTest",
+      "method": "withoutASecretThereIsNoKeyAndAnInvalidSecretStopsStartup",
+      "ac_ids": [
+        "AC-S2-F12-011-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-011-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/ratelimit/RateLimitWindowTest.java",
+      "class_name": "vn.edu.hust.dmhust.platform.ratelimit.RateLimitWindowTest",
+      "method": "theCooldownEndsExactlyThirtySecondsAfterTheLastEvent",
+      "ac_ids": [
+        "AC-S2-F12-011-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-011-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/ratelimit/RateLimitWindowTest.java",
+      "class_name": "vn.edu.hust.dmhust.platform.ratelimit.RateLimitWindowTest",
+      "method": "anEventExactlyOneWindowOldNoLongerCounts",
+      "ac_ids": [
+        "AC-S2-F12-011-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-011-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/ratelimit/RateLimitWindowTest.java",
+      "class_name": "vn.edu.hust.dmhust.platform.ratelimit.RateLimitWindowTest",
+      "method": "crossingMidnightChangesNothing",
+      "ac_ids": [
+        "AC-S2-F12-011-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-011-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/ratelimit/RateLimitWindowTest.java",
+      "class_name": "vn.edu.hust.dmhust.platform.ratelimit.RateLimitWindowTest",
+      "method": "aCooldownOnlyEventStartsTheCooldownWithoutConsumingAllowance",
+      "ac_ids": [
+        "AC-S2-F12-011-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-011-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/ratelimit/RateLimitWindowTest.java",
+      "class_name": "vn.edu.hust.dmhust.platform.ratelimit.RateLimitWindowTest",
+      "method": "aDenialGivesTheLaterOfTheCooldownAndTheCapEnd",
+      "ac_ids": [
+        "AC-S2-F12-011-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-011-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/ratelimit/RateLimiterIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.ratelimit.RateLimiterIT",
+      "method": "twentyParallelAttemptsAgainstACapOfFiveAllowExactlyFive",
+      "ac_ids": [
+        "AC-S2-F12-011-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-011-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/ratelimit/RateLimiterIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.ratelimit.RateLimiterIT",
+      "method": "theCooldownEndsAtExactlyThirtySecondsAcrossMidnight",
+      "ac_ids": [
+        "AC-S2-F12-011-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-011-11",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/ratelimit/RateLimiterIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.ratelimit.RateLimiterIT",
+      "method": "anEventExactlyTwentyFourHoursOldNoLongerCounts",
+      "ac_ids": [
+        "AC-S2-F12-011-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-011-12",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/ratelimit/RateLimiterIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.ratelimit.RateLimiterIT",
+      "method": "policiesAndKeysAreIsolated",
+      "ac_ids": [
+        "AC-S2-F12-011-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-011-13",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/ratelimit/RateLimiterIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.ratelimit.RateLimiterIT",
+      "method": "aRolledBackOrDeniedAttemptCountsNothing",
+      "ac_ids": [
+        "AC-S2-F12-011-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-011-14",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/ratelimit/RateLimiterIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.ratelimit.RateLimiterIT",
+      "method": "aCooldownOnlyEventStartsTheCooldownAndLeavesTheAllowance",
+      "ac_ids": [
+        "AC-S2-F12-011-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-011-15",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/ratelimit/RateLimiterIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.ratelimit.RateLimiterIT",
+      "method": "unavailableLimitStateDeniesWithoutSideEffectsAndLogsNoKey",
+      "ac_ids": [
+        "AC-S2-F12-011-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-011-16",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/ratelimit/RateLimiterIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.ratelimit.RateLimiterIT",
+      "method": "withoutASecretEveryAttemptIsDenied",
+      "ac_ids": [
+        "AC-S2-F12-011-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-011-17",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/ratelimit/RateLimiterIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.ratelimit.RateLimiterIT",
+      "method": "storedKeysAreHmacDigestsAndNeverTheEmail",
+      "ac_ids": [
+        "AC-S2-F12-011-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-011-18",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/ratelimit/RateLimiterIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.ratelimit.RateLimiterIT",
+      "method": "decidingDeletesTheKeysExpiredEventsAndTheKeyIndexExists",
+      "ac_ids": [
+        "AC-S2-F12-011-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-011-19",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/ratelimit/RateLimiterIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.ratelimit.RateLimiterIT",
+      "method": "aRestartedLimiterSeesEarlierEvents",
+      "ac_ids": [
+        "AC-S2-F12-011-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-011-20",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/ratelimit/RateLimiterIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.ratelimit.RateLimiterIT",
+      "method": "theLimiterOnlyRunsInTheCallersTransaction",
+      "ac_ids": [
+        "AC-S2-F12-011-04"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "TC-S2-F12-012-01",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/authorization/OperationPermissionsTest.java",
       "class_name": "vn.edu.hust.dmhust.modules.identity.application.authorization.OperationPermissionsTest",
@@ -24618,6 +25006,27 @@
       "ac_ids": [
         "AC-S1-F03-003-01",
         "AC-S1-F03-003-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F12-001",
+      "path": "backend/src/main/resources/db/changelog/platform/004-rate-limit-event.xml",
+      "changeset": "platform-004-rate-limit-event",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F12-011-01",
+        "AC-S2-F12-011-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F12-002",
+      "path": "backend/src/main/resources/db/changelog/platform/005-rate-limit-event-key-index.xml",
+      "changeset": "platform-005-rate-limit-event-key-index",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F12-011-01"
       ],
       "br_ids": []
     }
