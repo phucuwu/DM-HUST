@@ -8,12 +8,17 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.Optional;
 import java.util.Set;
+import org.springframework.dao.PessimisticLockingFailureException;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
+import tools.jackson.databind.ObjectMapper;
 import vn.edu.hust.dmhust.modules.identity.application.session.ManageSessionHandler;
 import vn.edu.hust.dmhust.modules.identity.application.session.ReadSessionHandler;
 import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
+import vn.edu.hust.dmhust.platform.security.EnvelopeWriter;
+import vn.edu.hust.dmhust.platform.web.GlobalExceptionHandler;
 
 /**
  * Authenticates a request from its {@code access_token} cookie (research SD-03, SD-04): the token
@@ -25,6 +30,10 @@ import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
  * <p>A missing or invalid credential leaves the request anonymous, so that sign-in and registration
  * still work with a stale cookie; the authorization rules then answer 401 {@code AUTH_REQUIRED} on
  * protected routes. No HTTP session is created.
+ *
+ * <p>Touching the session takes the {@code dms_session} row lock. If another transaction holds it
+ * past the lock timeout (decision L-12), the request answers 409 {@code CONCURRENT_RETRY}, as the
+ * web layer does for every other lock contention, instead of failing with a server error.
  */
 // TRACE: US-S1-F02-003 AC-S1-F02-003-01 AC-S1-F02-003-02 AC-S1-F02-003-09
 public final class SessionAuthenticationFilter extends OncePerRequestFilter {
@@ -36,12 +45,17 @@ public final class SessionAuthenticationFilter extends OncePerRequestFilter {
   private final DmsJwtCodec codec;
   private final ManageSessionHandler manageSessions;
   private final ReadSessionHandler readSessions;
+  private final ObjectMapper mapper;
 
   public SessionAuthenticationFilter(
-      DmsJwtCodec codec, ManageSessionHandler manageSessions, ReadSessionHandler readSessions) {
+      DmsJwtCodec codec,
+      ManageSessionHandler manageSessions,
+      ReadSessionHandler readSessions,
+      ObjectMapper mapper) {
     this.codec = codec;
     this.manageSessions = manageSessions;
     this.readSessions = readSessions;
+    this.mapper = mapper;
   }
 
   @Override
@@ -68,6 +82,16 @@ public final class SessionAuthenticationFilter extends OncePerRequestFilter {
         });
       } catch (DmsJwtCodec.InvalidTokenException ignored) {
         // Anonymous: protected routes answer 401.
+      } catch (PessimisticLockingFailureException
+          | jakarta.persistence.PessimisticLockException
+          | jakarta.persistence.LockTimeoutException contention) {
+        EnvelopeWriter.write(
+            mapper,
+            response,
+            HttpStatus.CONFLICT.value(),
+            GlobalExceptionHandler.CONTENTION_CODE,
+            GlobalExceptionHandler.CONTENTION_MESSAGE);
+        return;
       }
     }
     chain.doFilter(request, response);

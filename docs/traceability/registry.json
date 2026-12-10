@@ -131,6 +131,14 @@
         "1.06"
       ],
       "spec_path": "specs/011-frontend-language/spec.md"
+    },
+    {
+      "id": "S2-F12",
+      "title": "Account and profile administration",
+      "wbs": [
+        "2.03"
+      ],
+      "spec_path": "specs/012-s2-account-administration/spec.md"
     }
   ],
   "business_rules": [
@@ -4990,6 +4998,27 @@
         {
           "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
           "locator": "2,1.06,"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F12-012",
+      "feature": "S2-F12",
+      "title": "Authorize and audit every administration operation",
+      "persona": "All callers",
+      "wbs": [
+        "2.03"
+      ],
+      "spec_path": "specs/012-s2-account-administration/spec.md",
+      "status": "blocked",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "## Reconciled operation grants"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md",
+          "locator": "## Decision"
         }
       ]
     }
@@ -16440,6 +16469,36 @@
           "locator": "2,1.06,"
         }
       ]
+    },
+    {
+      "id": "AC-S2-F12-012-01",
+      "story_id": "US-S2-F12-012",
+      "kind": "security",
+      "given_when_then": "Given each operation of this feature, when it is called, then only these callers may perform it: System Administrator for staff creation, role change, deactivation, reactivation, administrator reset and the directory; Accommodation Staff for building access and profile review; the account owner for Google linking; anyone for the public recovery requests. Any other caller is refused: unauthenticated with 401, lacking the operation with 403. Holding System Administrator grants no accommodation operation.",
+      "status": "blocked",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-25",
+        "BR-AUTH-30",
+        "BR-AUTH-36",
+        "BR-AUTH-41",
+        "BR-AUTH-49"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint2/06-approval-record-s2-f12.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "blocked_by": [
+        "OPEN-01"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| Create/administer staff accounts and assign staff roles |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md",
+          "locator": "This role alone grants no dormitory operational authority."
+        }
+      ]
     }
   ],
   "code_links": [
@@ -19170,6 +19229,19 @@
         "AC-S1-F02-001-03"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-001",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/authorization/OperationPermissions.java",
+      "symbol": "OperationPermissions#OperationPermissions",
+      "ac_ids": [
+        "AC-S2-F12-012-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-30",
+        "BR-AUTH-41",
+        "BR-AUTH-49"
+      ]
     }
   ],
   "test_links": [
@@ -24219,6 +24291,36 @@
         "BR-AUTH-04",
         "BR-AUTH-49"
       ]
+    },
+    {
+      "id": "TC-S2-F12-012-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/authorization/OperationPermissionsTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.authorization.OperationPermissionsTest",
+      "method": "onlyAccommodationStaffHoldTheSprint2AccommodationOperations",
+      "ac_ids": [
+        "AC-S2-F12-012-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-012-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/authorization/OperationPermissionsTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.authorization.OperationPermissionsTest",
+      "method": "onlyASystemAdministratorAdministersStaffAccounts",
+      "ac_ids": [
+        "AC-S2-F12-012-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-012-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/authorization/OperationPermissionsTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.authorization.OperationPermissionsTest",
+      "method": "everyOperationIsGrantedToAtLeastOneRole",
+      "ac_ids": [
+        "AC-S2-F12-012-01"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [

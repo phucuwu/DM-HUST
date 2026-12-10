@@ -123,6 +123,7 @@ public final class OperationPermissions {
 
   // TRACE: US-S1-F02-005 AC-S1-F02-005-01 AC-S1-F02-005-03 AC-S1-F02-005-04
   // TRACE: US-S1-F02-005 AC-S1-F02-005-05 BR-AUTH-04 BR-AUTH-49
+  // TRACE: US-S2-F12-012 AC-S2-F12-012-01 BR-AUTH-30 BR-AUTH-41 BR-AUTH-49
   private OperationPermissions() {}
 
   /** The operations of one role alone. */
