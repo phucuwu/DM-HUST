@@ -1,5 +1,15 @@
 # F15 implementation evidence
 
+## Replay-aware import commands — 2026-12-10
+
+Manual sourceade307b now has actual776-test/all-gate CI proof in manual-ci-evidence.json (run48451640157, mergec430c1b40f1cddc46c9e2aa1e44761f19b7a9343, artifact16356757626). The500-row PostgreSQL scenario passed, together with the existing CSV, source-integrity, rollback, race and mandatory-transaction scenarios. T173 is complete for its internal slice; protected HTTP and full original import ACs remain incomplete.
+
+ReadingImportCommands now composes real request persistence and source processing inside the caller's mandatory write transaction, with the request claim before meter guards. CSV/manual share a staging namespace while mode/source/parent/ordered row facts are bound in the canonical payload; acceptance binds the resource and expected revision. Exact decimal scale is normalized without floating point, and every length-prefixed UTF-8 field is SHA256-bound. Retries restore the original typed stage/acceptance snapshot and never run a second effect. Unknown/malformed snapshots fail rather than become success. Caller authorization is still required on every attempt; no A guard or HTTP status mapping is fabricated.
+
+Four actual RED errors preceded implementation, then six unit methods passed. Final formatted source passed378 local unit/architecture cases and SpotBugs with zero findings. import-commands-local-evidence.json records source hashes and methods. Three added real PostgreSQL methods are compiled for lost-response/current-state replay plus payload/mode conflicts, failure after completed cache with rollback of all effects, and concurrent request retry. Runtime evidence awaits the next CI SHA; T174 stays unchecked. No schema/shared permission/config/frontend change is added. Exact private namespaces, codec and remaining entry review are in contracts/import-command-replay-v1.md.
+
+Remaining owned work includes source correction/replacement, tariff amendments, issuance/adjustment commands, authoritative persisted balance/as-of/final-charge queries and their full command/HTTP handoff. Other Finance mutation request builders and A-protected entry integration remain separate; this import command slice is not whole-feature completion.
+
 ## Whole manual JSON source candidate — 2026-12-10
 
 The CSV processor at5c8b4fd now has actual772-test/all-gate CI proof in csv-processor-ci-evidence.json (run48448596178, mergeed4d641a342d4721120b09f05dc8f4f5163661c0, artifact16356247042). All four actual PostgreSQL processor methods pass, including late rollback/rerun and concurrent imports. T172 is complete for the internal CSV orchestration slice; full public import ACs remain incomplete.

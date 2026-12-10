@@ -21867,6 +21867,64 @@
         "AC-S2-F15-002-04"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-064",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/ReadingImportRequestIdentity.java",
+      "symbol": "ReadingImportRequestIdentity#csvStage",
+      "ac_ids": [
+        "AC-S2-F15-002-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-065",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/ReadingImportRequestIdentity.java",
+      "symbol": "ReadingImportRequestIdentity#manualStage",
+      "ac_ids": [
+        "AC-S2-F15-002-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-066",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/ReadingImportRequestIdentity.java",
+      "symbol": "ReadingImportRequestIdentity#accept",
+      "ac_ids": [
+        "AC-S2-F15-002-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-067",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/metering/ReadingImportCommands.java",
+      "symbol": "ReadingImportCommands#stage",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-068",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/metering/ReadingImportCommands.java",
+      "symbol": "ReadingImportCommands#stageManual",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-069",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/metering/ReadingImportCommands.java",
+      "symbol": "ReadingImportCommands#accept",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-03",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -28131,6 +28189,103 @@
         "AC-S2-F15-002-02",
         "AC-S2-F15-002-03",
         "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-907",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/ReadingImportRequestIdentityTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.ReadingImportRequestIdentityTest",
+      "method": "requestTimeAndActorDoNotChangePayloadButSourceParentModeAndRevisionDo",
+      "ac_ids": [
+        "AC-S2-F15-002-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-908",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/ReadingImportRequestIdentityTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.ReadingImportRequestIdentityTest",
+      "method": "manualRegisterScaleIsEquivalentWhileEveryOrderedFactualFieldRemainsBound",
+      "ac_ids": [
+        "AC-S2-F15-002-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-909",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/metering/ReadingImportCommandsTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.ReadingImportCommandsTest",
+      "method": "stageReplayRetainsOriginalSnapshotAndDoesNotRunTheNowStaleProcessorAgain",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-910",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/metering/ReadingImportCommandsTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.ReadingImportCommandsTest",
+      "method": "acceptanceReplayReturnsTheOriginalCanonicalRowsWithoutAnotherEffect",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-911",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/metering/ReadingImportCommandsTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.ReadingImportCommandsTest",
+      "method": "missingOrReadOnlyCallerTransactionCannotReadAReplayOrRunAnEffect",
+      "ac_ids": [
+        "AC-S2-F15-002-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-912",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/metering/ReadingImportCommandsTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.ReadingImportCommandsTest",
+      "method": "malformedCachedSnapshotFailsWithoutInventingAResponseOrRunningAnotherEffect",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-913",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ReadingImportProcessorIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ReadingImportProcessorIT",
+      "method": "requestReplayPreservesOriginalStageAndAcceptanceAfterLostResponsesAndRejectsChangedPayload",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-03",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-914",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ReadingImportProcessorIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ReadingImportProcessorIT",
+      "method": "failureAfterRequestCompletionRollsBackRequestCanonicalHistoryParentAndMapping",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-915",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ReadingImportProcessorIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ReadingImportProcessorIT",
+      "method": "concurrentRequestRetryReturnsOneAcceptedResultAndOneCanonicalEffect",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-03"
       ],
       "br_ids": []
     }

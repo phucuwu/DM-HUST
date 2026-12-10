@@ -15,9 +15,11 @@ import org.springframework.transaction.IllegalTransactionStateException;
 import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.json.JsonMapper;
 import vn.edu.hust.dmhust.modules.finance.application.metering.ManualReadingSourceValidation;
+import vn.edu.hust.dmhust.modules.finance.application.metering.ReadingImportCommands;
 import vn.edu.hust.dmhust.modules.finance.application.metering.ReadingImportProcessor;
 import vn.edu.hust.dmhust.modules.finance.domain.*;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.ImportAcceptanceWriteRepository;
+import vn.edu.hust.dmhust.modules.finance.domain.repository.write.RequestWriteRepository;
 import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.*;
 import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
 import vn.edu.hust.dmhust.support.SharedPostgres;
@@ -149,6 +151,38 @@ class ReadingImportProcessorIT {
       f.evidence.store(file);
       return f.processor.stage(UUID.randomUUID(), source, null, f.creator);
     });
+  }
+
+  private UUID uploadCsv(Fixture f, String value) {
+    UUID id = UUID.randomUUID();
+    var bytes =
+        ("meterId,observedAt,registerValue,unit,evidenceReference\n"
+                + f.meter
+                + ","
+                + AT
+                + ","
+                + value
+                + ",m3,"
+                + id
+                + "\n")
+            .getBytes(StandardCharsets.UTF_8);
+    var file =
+        FinanceEvidence.create(
+            id, FinanceEvidence.Kind.READING_SOURCE, "text/csv", bytes, f.creator, AT);
+    f.tx.executeWithoutResult(s -> {
+      parents(f);
+      f.evidence.store(file);
+    });
+    return id;
+  }
+
+  private ReadingImportCommands commands(Fixture f, RequestWriteRepository requests) {
+    return new ReadingImportCommands(
+        f.manager,
+        Clock.fixed(AT, ZoneOffset.UTC),
+        requests,
+        f.processor,
+        JsonMapper.builder().build());
   }
 
   @Test
@@ -406,5 +440,205 @@ class ReadingImportProcessorIT {
                 staged.id()))
         .isEqualTo(500);
     assertThat(f.imports.find(staged.id()).orElseThrow().acceptedBy()).isEqualTo(f.acceptor);
+  }
+
+  @Test
+  @Tag("AC-S2-F15-002-02")
+  @Tag("AC-S2-F15-002-03")
+  @Tag("AC-S2-F15-002-07")
+  void requestReplayPreservesOriginalStageAndAcceptanceAfterLostResponsesAndRejectsChangedPayload()
+      throws Exception {
+    var f = fixture();
+    var requests = new RequestWriteRepositoryAdapter(f.named, JsonMapper.builder().build());
+    var commands = commands(f, requests);
+    var source = uploadCsv(f, "1");
+    UUID stageRequest = UUID.randomUUID(), acceptRequest = UUID.randomUUID();
+    var staged =
+        f.tx.execute(s -> {
+          parents(f);
+          return commands.stage(f.creator, stageRequest, source, null);
+        });
+    var accepted =
+        f.tx.execute(s -> {
+          parents(f);
+          return commands.accept(f.acceptor, acceptRequest, staged.id(), 0);
+        });
+    var stageReplay =
+        f.tx.execute(s -> {
+          parents(f);
+          return commands.stage(f.creator, stageRequest, source, null);
+        });
+    var acceptanceReplay =
+        f.tx.execute(s -> {
+          parents(f);
+          return commands.accept(f.acceptor, acceptRequest, staged.id(), 0);
+        });
+    assertThat(stageReplay).isEqualTo(staged);
+    assertThat(stageReplay.outcome()).isEqualTo(ReadingImport.Outcome.VALIDATED);
+    assertThat(f.imports.find(staged.id()).orElseThrow().outcome())
+        .isEqualTo(ReadingImport.Outcome.ACCEPTED);
+    assertThat(acceptanceReplay).isEqualTo(accepted);
+    assertThat(f.jdbc.queryForObject("SELECT count(*) FROM finance_import", Integer.class)).isOne();
+    assertThat(
+            f.jdbc.queryForObject("SELECT count(*) FROM finance_reading_revision", Integer.class))
+        .isOne();
+    var changedSource = uploadCsv(f, "2");
+    assertThatIllegalArgumentException()
+        .isThrownBy(() ->
+            f.tx.execute(s -> {
+              parents(f);
+              return commands.stage(f.creator, stageRequest, changedSource, null);
+            }))
+        .withMessage("IDEMPOTENCY_CONFLICT");
+    assertThatIllegalArgumentException()
+        .isThrownBy(() ->
+            f.tx.execute(s -> {
+              parents(f);
+              return commands.accept(f.acceptor, acceptRequest, staged.id(), 1);
+            }))
+        .withMessage("IDEMPOTENCY_CONFLICT");
+    UUID jsonSource = UUID.randomUUID(), manualRequest = UUID.randomUUID();
+    String json =
+        """
+        [{"meterId":"%s","observedAt":"%s","registerValue":"1.000","unit":"m3","evidenceReference":"%s"}]
+        """
+            .formatted(f.meter, AT, jsonSource);
+    f.tx.executeWithoutResult(s -> {
+      parents(f);
+      f.evidence.store(
+          FinanceEvidence.create(
+              jsonSource,
+              FinanceEvidence.Kind.READING_SOURCE,
+              "application/json",
+              json.getBytes(StandardCharsets.UTF_8),
+              f.creator,
+              AT));
+    });
+    var one =
+        new ReadingBatchPolicy.SourceRow(
+            new MeterReadingPolicy.Reading(f.meter, AT, java.math.BigDecimal.ONE, "m3"),
+            jsonSource);
+    var scaled =
+        new ReadingBatchPolicy.SourceRow(
+            new MeterReadingPolicy.Reading(f.meter, AT, new java.math.BigDecimal("1.000"), "m3"),
+            jsonSource);
+    var manual =
+        f.tx.execute(s -> {
+          parents(f);
+          return commands.stageManual(f.creator, manualRequest, jsonSource, null, List.of(one));
+        });
+    var manualReplay =
+        f.tx.execute(s -> {
+          parents(f);
+          return commands.stageManual(f.creator, manualRequest, jsonSource, null, List.of(scaled));
+        });
+    assertThat(manualReplay).isEqualTo(manual);
+    assertThatIllegalArgumentException()
+        .isThrownBy(() ->
+            f.tx.execute(s -> {
+              parents(f);
+              return commands.stageManual(f.creator, stageRequest, jsonSource, null, List.of(one));
+            }))
+        .withMessage("IDEMPOTENCY_CONFLICT");
+    assertThat(f.jdbc.queryForObject("SELECT count(*) FROM finance_request", Integer.class))
+        .isEqualTo(3);
+    assertThat(f.jdbc.queryForObject("SELECT count(*) FROM finance_import", Integer.class))
+        .isEqualTo(2);
+    assertThat(f.jdbc.queryForObject("SELECT count(*) FROM finance_reading", Integer.class))
+        .isOne();
+  }
+
+  @Test
+  @Tag("AC-S2-F15-002-02")
+  @Tag("AC-S2-F15-002-07")
+  void failureAfterRequestCompletionRollsBackRequestCanonicalHistoryParentAndMapping()
+      throws Exception {
+    var f = fixture();
+    var staged = stage(f, "1");
+    var real = new RequestWriteRepositoryAdapter(f.named, JsonMapper.builder().build());
+    var failing =
+        new RequestWriteRepository() {
+          @Override
+          public Optional<String> claim(FinanceRequest request) {
+            return real.claim(request);
+          }
+
+          @Override
+          public void complete(FinanceRequest request, String response) {
+            real.complete(request, response);
+            throw new IllegalStateException("Injected response failure");
+          }
+        };
+    var broken = commands(f, failing);
+    UUID request = UUID.randomUUID();
+    assertThatIllegalStateException()
+        .isThrownBy(() ->
+            f.tx.execute(s -> {
+              parents(f);
+              return broken.accept(f.acceptor, request, staged.id(), 0);
+            }));
+    assertThat(f.imports.find(staged.id())).contains(staged);
+    for (String table :
+        List.of(
+            "finance_request",
+            "finance_reading",
+            "finance_reading_revision",
+            "finance_import_accepted_row"))
+      assertThat(f.jdbc.queryForObject("SELECT count(*) FROM " + table, Integer.class)).isZero();
+    var good = commands(f, real);
+    var accepted =
+        f.tx.execute(s -> {
+          parents(f);
+          return good.accept(f.acceptor, request, staged.id(), 0);
+        });
+    assertThat(accepted.rows()).hasSize(1);
+    assertThat(f.jdbc.queryForObject("SELECT count(*) FROM finance_request", Integer.class))
+        .isOne();
+  }
+
+  @Test
+  @Tag("AC-S2-F15-002-02")
+  @Tag("AC-S2-F15-002-03")
+  void concurrentRequestRetryReturnsOneAcceptedResultAndOneCanonicalEffect() throws Exception {
+    var f = fixture();
+    var staged = stage(f, "1");
+    var commands =
+        commands(f, new RequestWriteRepositoryAdapter(f.named, JsonMapper.builder().build()));
+    UUID request = UUID.randomUUID();
+    var ready = new CountDownLatch(2);
+    var go = new CountDownLatch(1);
+    try (var pool = Executors.newFixedThreadPool(2)) {
+      var futures = new ArrayList<Future<ReadingImportAcceptance>>();
+      for (int i = 0; i < 2; i++)
+        futures.add(
+            pool.submit(() ->
+                f.tx.execute(s -> {
+                  parents(f);
+                  ready.countDown();
+                  try {
+                    if (!go.await(10, TimeUnit.SECONDS))
+                      throw new IllegalStateException("Test start timed out");
+                  } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                    throw new IllegalStateException(interrupted);
+                  }
+                  return commands.accept(f.acceptor, request, staged.id(), 0);
+                })));
+      try {
+        assertThat(ready.await(10, TimeUnit.SECONDS)).isTrue();
+        go.countDown();
+        assertThat(futures.getFirst().get(15, TimeUnit.SECONDS))
+            .isEqualTo(futures.getLast().get(15, TimeUnit.SECONDS));
+      } finally {
+        go.countDown();
+      }
+    }
+    for (String table :
+        List.of(
+            "finance_request",
+            "finance_reading",
+            "finance_reading_revision",
+            "finance_import_accepted_row"))
+      assertThat(f.jdbc.queryForObject("SELECT count(*) FROM " + table, Integer.class)).isOne();
   }
 }

@@ -1,5 +1,9 @@
 # Finance request replay persistence
 
+## Concrete source command integration — 2026-12-10
+
+ReadingImportCommands now composes this persistence with CSV/manual staging and acceptance; exact namespaces, canonical payload encoding and original-snapshot replay are in import-command-replay-v1.md. Its own evidence is tracked by T174. Actual fresh A authorization remains a caller precondition on every attempt, not a replacement adapter supplied by this internal layer. Other mutations still need their own request integration and protected HTTP/error-envelope proof.
+
 Technical implementation of the selected `http-api.md`, literal `## Validation, idempotency, sorting and error/status`, and `data-model.md`, literal `Transactional invariants and migration order`. Business basis: `backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md`, literal `### 2.3 Issue monthly invoices and recover a run`, steps 4–6; AC-S2-F15-006-05. This internal mechanism does not complete invoice issuance or authorize a request.
 
 `RequestWriteRepository` reuses the Finance000 `finance_request` table. The exact key is actor UUID + operation + resource key + request UUID. `FinanceRequest` validates nonblank operation/resource strings up to128 Unicode code points, lowercase SHA256 and a microsecond-exact server timestamp. The owning command supplies the digest of its canonical validated payload. This repository does not guess a canonicalization algorithm from arbitrary HTTP JSON or treat a hash as authorization.

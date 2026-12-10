@@ -1,5 +1,9 @@
 # F15 P07 design gate — upstream reconciled, F15 admission still explicit
 
+## Source request integration execution cut — 2026-12-10
+
+Manual sourceade307b has actual776-test/all-gate CI proof. The subsequent replay-aware source command candidate binds complete canonical payloads, claims at the existing early request tier and joins the same transaction as source processing. Local378-unit/architecture and SpotBugs pass; three added real PostgreSQL integration scenarios are compiled and await their own CI SHA. It adds no schema or public HTTP/security contract. Actual caller authorization and other owner/entry reviews remain required; no A guard, lead signature, original AC lifecycle promotion or green full-feature gate is invented.
+
 ## Manual source execution cut — 2026-12-10
 
 CSV processor5c8b4fd has actual772-test/all-gate CI proof. The subsequent manual source candidate fixes the unshipped retained JSON-array encoding and complete ordered typed-source check under the user's existing technical delegation. It reuses the same CSV lexical/report rules and guarded acceptance; no new schema, published producer or HTTP route is introduced. Local372-unit/architecture and SpotBugs pass; the new500-row PostgreSQL case is compiled and awaits its own SHA evidence. Existing review requirements, original AC statuses and missing real A/D/F16 integration remain unchanged. This is not a lead/consumer approval or a green whole-feature gate.
