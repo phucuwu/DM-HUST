@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TRACE: US-S2-F12-006 AC-S2-F12-006-02 BR-AUTH-178
+  A Google identity is linked to at most one account, an Inactive one included (data-model.md
+  section 2; G6-S10 OPEN).
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="identity-017-google-identity-subject-unique" author="dms-identity">
+    <sql>
+      ALTER TABLE google_identity ADD CONSTRAINT ux_google_identity_subject
+        UNIQUE (issuer, subject);
+    </sql>
+    <rollback>
+      <sql>ALTER TABLE google_identity DROP CONSTRAINT ux_google_identity_subject;</sql>
+    </rollback>
+  </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TRACE: US-S2-F12-009 AC-S2-F12-009-01
+  Every review before S2-F12 slice S8 was made by a Housing Manager, the only role that held
+  STUDENT_PROFILE_REVIEW in Sprint 1 (DEC BQ-29b), so existing reviewed profiles get that role.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="student-006-reviewed-by-role-backfill" author="dms-student">
+    <sql>
+      UPDATE student SET reviewed_by_role = 'HOUSING_MANAGER'
+        WHERE reviewed_by IS NOT NULL AND reviewed_by_role IS NULL;
+    </sql>
+    <rollback>
+      <sql>UPDATE student SET reviewed_by_role = NULL;</sql>
+    </rollback>
+  </changeSet>
+
+</databaseChangeLog>

@@ -267,6 +267,7 @@ public class AccountWriteRepositoryAdapter implements AccountWriteRepository {
       UUID accountId, String passwordHash, boolean mustChange, UUID actor, Instant now) {
     jdbc.update(
         "UPDATE user_account SET password_hash = :hash, must_change_password = :mustChange,"
+            + " temporary_password_expires_at = NULL,"
             + " password_changed_at = :now, updated_at = :now, updated_by = :actor,"
             + " version = version + 1 WHERE id = :id",
         new MapSqlParameterSource()
