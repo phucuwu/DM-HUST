@@ -77,7 +77,8 @@ public class IdentitySecurityConfig {
       @Override
       public void addFilters(HttpSecurity http) {
         http.addFilterAfter(
-            new SessionAuthenticationFilter(codec, manageSessions, readSessions), CsrfFilter.class);
+            new SessionAuthenticationFilter(codec, manageSessions, readSessions, mapper),
+            CsrfFilter.class);
         Set<String> publicOperations =
             PUBLIC.stream()
                 .map(e -> e.method().name() + " " + e.path())
