@@ -22,8 +22,8 @@ Production code lives under `backend/src/main/java/vn/edu/hust/dmhust/`, tests u
 ## Rules that apply to every task
 
 - **Tags and markers.** Each test method carries `@Tag("AC-S2-F14-…")` for every AC its assertions prove, and `@Tag("BR-…")` where the AC lists a BR (004-02 and 008-02: `BR-AUTH-04`; 008-01: `BR-AUTH-04`, `BR-RM-15`, `BR-RM-40`). Each use-case method carries `// TRACE: US-… AC-… BR-…`. A test name alone is not evidence.
-- **Lock waits.** Every connection runs with `lock_timeout=5000` once PR #61 merges (`backend/README.md`, "Lock contention, timeouts and retries"). A test that holds a lock detects the waiter with `support/LockWaits.awaitWaiters(jdbc, 1)` (at most 2 s), then releases the holder at once. A waiter that fails with SQL state `55P03`, or with `409 CONCURRENT_RETRY` over HTTP, is a test failure, never a serial order. Never raise `lock_timeout`.
-- **No retry wrapper.** `AuditedOperations.run` owns the command transaction, and `ContentionRetry` refuses to run inside one, so S1 commands do not use `ContentionRetry`. Contention surfaces as `409 CONCURRENT_RETRY` through `GlobalExceptionHandler` (PR #61). Nothing is partly written.
+- **Lock waits.** Every connection runs with `lock_timeout=5000` on `main` since PR #69 (2026-12-10, re-applying #61) (`backend/README.md`, "Lock contention, timeouts and retries"). A test that holds a lock detects the waiter with `support/LockWaits.awaitWaiters(jdbc, 1)` (at most 2 s), then releases the holder at once. A waiter that fails with SQL state `55P03`, or with `409 CONCURRENT_RETRY` over HTTP, is a test failure, never a serial order. Never raise `lock_timeout`.
+- **No retry wrapper.** `AuditedOperations.run` owns the command transaction, and `ContentionRetry` refuses to run inside one, so S1 commands do not use `ContentionRetry`. Contention surfaces as `409 CONCURRENT_RETRY` through `GlobalExceptionHandler` (on `main` since PR #69 (2026-12-10, re-applying #61)). Nothing is partly written.
 - **Time.** Use the injected `Clock` and `platform/time/BusinessCalendar`. Tests that move time use a `Clock.fixed` bean per test class, as `modules/housing/support/HousingWebIT` does (research R-11).
 - **Data.** Synthetic only: `support/IdentityFixtures`, `support/TestSessions`, `modules/student/StudentFixtures`, `modules/housing/support/HousingFixtures` and the new `AccommodationFixtures` (T013).
 - **Scope check before each commit:** `git diff --cached --name-only -- frontend/ .github/workflows/frontend-ci.yml` is empty, and no file outside this task's list is staged. Never `git add .`.
@@ -299,8 +299,8 @@ Production code lives under `backend/src/main/java/vn/edu/hust/dmhust/`, tests u
 
 | Slice | ACs | Blocked by (producer) | Unblocks when |
 | --- | --- | --- | --- |
-| S2 catalog and scope | 009-01, 009-02, 003-04 | Lead (PR #61, operations); A (PR #53, `AccommodationScope`, OPEN-02) | Both merged; D adds no code |
-| S3 allocation | 001-01 to 001-12 | B (contract r2 in PR #63, OPEN-01; needs D's and the lead's agreement); A (locked eligibility read, OPEN-13); lead (L-10 order and `btree_gist` in PR #61, G6 pending); PO acceptance of the S3 ACs; G6 re-check of the S3 schema with DM-11 | All merged or recorded |
+| S2 catalog and scope | 009-01, 009-02, 003-04 | Lead (operations: on `main` since PR #69 (2026-12-10, re-applying #61)); A (`AccommodationScope`, OPEN-02: merged in PR #53, then reverted by PR #68 on 2026-12-10 for a fresh review) | A's re-merge of the scope contract; D adds no code |
+| S3 allocation | 001-01 to 001-12 | B (contract r2 in PR #63, OPEN-01; needs D's and the lead's agreement); A (locked eligibility read, OPEN-13); lead (L-10 order and `btree_gist`: on `main` since PR #69 (2026-12-10, re-applying #61), G6 pending); PO acceptance of the S3 ACs; G6 re-check of the S3 schema with DM-11 | All merged or recorded |
 | S4 arrival, moves, departure, cancellations | 002-*, 003-*, 004-04, 004-05, 005-*, 006-01, 006-02, 006-06, 009-05 | S3; C (billing guard port, OPEN-15, PR #62 draft); PO acceptance | S3 merged and C's port published |
 | S5 clearance | 006-03 to 006-05, 006-07, 006-08 | C (handoff and finance feed, OPEN-03); lead (OPEN-24 operation); G6 | C's feed delivered |
 | S6 corrections and reversals | 007-*, 008-04 | C (OPEN-15); G6; frontend lead review of HTTP v1.1 | All recorded |

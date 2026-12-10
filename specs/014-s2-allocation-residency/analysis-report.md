@@ -78,7 +78,7 @@ Every task maps to a requirement, a contract item or a gate step; no task is unm
 | L1 | **Fixed:** T011 now creates two changesets, `002` (table) and `003` (partial unique index) |
 | L2 | **Fixed:** `[P]` removed from T018 |
 | L3 | **Fixed:** T027 asserts that the reads change nothing; the occupancy proof stays with S7 |
-| L4 | Open, unchanged: refreshed when PRs #61 and #53 merge |
+| L4 | **Fixed** after merging `main` on 2026-12-10. PR #69 re-applied #61: the operations, changelog order, `btree_gist` and timeout policy are on `main`, and plan, spec, tasks, http-api.md and the design gate say so. PR #68 reverted #53, so A's `AccommodationScope` (OPEN-02) is not on `main`; S2 and the staff slices still wait for it, and S1 does not use it |
 
 Proposed G5 verdict after the fixes: **P0 and S1 ready for the lead's review.** The S1 PR stays draft until PR #59 is merged (T018) and A confirms Q-A-1.
 

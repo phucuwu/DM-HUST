@@ -33,7 +33,7 @@ This handoff is for the backend contract only. It contains no client code.
   - Dates are `yyyy-MM-dd` business dates in `Asia/Ho_Chi_Minh` (`dms.business-timezone`).
   - An optional `effectiveAt` that is absent means the server clock at recording (P-02). A value later than the recording instant gives `409 EFFECTIVE_TIME_IN_FUTURE` (A-1).
 - **Reasons:** nonblank after trimming, at most 1000 Unicode code points (P-06).
-- **Contention:** a lock wait beyond the platform policy ([DEC3] L-12, `platform.persistence.ContentionRetry`, PR #61) gives that policy's single error code, `409 CONCURRENT_RETRY`; until the policy merges, `statement_timeout` (30 s) applies. Nothing is partly written in either case.
+- **Contention:** a lock wait beyond the platform policy ([DEC3] L-12, `platform.persistence.ContentionRetry`, on `main` since PR #69 (2026-12-10, re-applying #61)) gives that policy's single error code, `409 CONCURRENT_RETRY`. Nothing is partly written in either case.
 - **Commands carry no `version`.** Each transition is checked against the current state after locking (research R-10). Responses include `version` where staff see it.
 
 ## 3 Student endpoints (own records only)

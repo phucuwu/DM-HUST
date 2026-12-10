@@ -57,7 +57,7 @@ Isolated blocked items and what unblocks them:
 | OPEN-01 B's contract r2 (B-1, B-4, B-5 decided in [DEC5]; B's own confirmation pending) | B, D, lead | 001-01 to 001-05, 001-12, 004-05 | S3 |
 | OPEN-02 building scope (C-04; A-2 unanswered) | A | 003-04, 009-02 and every staff endpoint | S2 → S3 to S7 |
 | OPEN-03 C's handoff: readiness and feed (decided in [DEC5]) | C | 006-02 to 006-05, 006-07, 006-08 | S5 |
-| OPEN-04 operations in the catalog (promised for 2026-12-06) | lead, A, PO | 006-05, 009-01 | S2 |
+| OPEN-04 operations in the catalog (on `main` since PR #69 (2026-12-10, re-applying #61)) | lead, A, PO | 006-05, 009-01 | S2 |
 | OPEN-24 operation for resolving a review item | lead, A, PO | 006-08 | S5 |
 | OPEN-11 `StudentHome` change (decided, [DEC5] A-3) | A, frontend lead | 008-03 | S7 |
 | OPEN-13 eligibility with the locked read (DR-39 decided; A-1 unanswered) | A | 001-05, 001-12, 002-06 | S3 |
@@ -289,7 +289,7 @@ No code starts for a slice until its rows below are approved by a human and reco
 | C-09 (with the billing guard), C-10, C-6 feed | C, D, lead | S4 to S6 | Decided ([DEC5] C-1 to C-4, C-6); C's handoff pending, date not given |
 | C-11, C-15 | A, D, lead | S7 | D drafts, A reviews ([DEC5] A-4) |
 | OPEN-24: operation for resolving a review item | Lead, A, PO | S5 | Open |
-| Operations (L-4), changelog order (L-10), `btree_gist` (L-11), timeout policy (L-12) | Lead | S2, S3 | In open PR #61 (`chore/s2-lead-deliveries`) on 2026-12-09; `btree_gist` still needs G6 |
+| Operations (L-4), changelog order (L-10), `btree_gist` (L-11), timeout policy (L-12) | Lead | S2, S3 | On `main` since PR #69 (2026-12-10, re-applying #61); `btree_gist` still needs G6 |
 | Constitution order (R-01) | Lead | S3 | Delivered: constitution 2.3.0 and 2.4.0 §V on `main` |
 | Lock of [DEC2] to [DEC6] | Authorized human | Registry (G3, G8) | Due before S1 merges ([DEC6] Q-BA-2); not in `source-lock.json` on 2026-12-09. The checker patch (OPEN-12) is on `main` |
 
@@ -302,7 +302,7 @@ No code starts for a slice until its rows below are approved by a human and reco
 | G-3 | Skip reasons for higher-ranked candidates are read fresh after the room lock but without those candidates' keys. A concurrent change can make a skip record stale but cannot over-allocate. Is that acceptable? | Architect | Accepted: a skip record is a snapshot ([DEC5] G-3) |
 | G-4 | Whether a student sees an assignment that was reversed (DM-10) | PO | Yes, as reversed ([DEC5] G-4): the new 008-04, and DR-40 for the HTTP change |
 | G-5 | The occupancy switch needs a housing inventory contract, not yet designed (C-18) | D, lead | D writes it ([DEC5] L-17) |
-| G-6 | Until L-12 is delivered, D sets no `lock_timeout` of its own | Lead | Unchanged; L-12 is promised for 2026-12-06 |
+| G-6 | Until L-12 is delivered, D sets no `lock_timeout` of its own | Lead | Closed: L-12 (`lock_timeout=5000`) is on `main` since PR #69 (2026-12-10, re-applying #61) |
 
 ## Complexity tracking
 

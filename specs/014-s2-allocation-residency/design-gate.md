@@ -22,7 +22,7 @@
 | DR-07 | P1 | Allocation and other capacity writes read room state without the room lock | — | **CLOSED** by the architect's acceptance of C-06 ([DEC5] AR-1, L-17); race tests specified (plan section 9) | — |
 | DR-21 | P1 | Billing consistency when residency facts change around an invoice | Billing facts (007-02, C-09) | Mechanism decided: billing guard ([DEC5] C-1). C's guard port pending | C publishes the port with the no-row-lock term (R-10) |
 | DR-31 | P1 | No finance change signal reaches D | Clearance recheck | Mechanism decided ([DEC4] C-6) and agreed by C ([DEC5] C-6); delivery pending, no date | C's feed delivered |
-| DM-1 | P1 | `application_id` FK fails on a fresh database because of the include order | First S3 changeset | Decided ([DEC3] L-10); promised for 2026-12-06 ([DEC5] L-18) | The master changelog includes `application/` before `accommodation/` |
+| DM-1 | P1 | `application_id` FK fails on a fresh database because of the include order | First S3 changeset | Decided ([DEC3] L-10); on `main` since PR #69 (2026-12-10, re-applying #61) | The master changelog includes `application/` before `accommodation/` |
 | DR-19, DR-02, DR-03, DR-22 | P1 | Renewal transition, per-student race, same-day transfer, global lock order | S3, S4 | Design accepted at G2 ([DEC5] AR-1); lock order accepted ([DEC5] L-17); constitution §V text delivered on `main` (2.3.0, 2.4.0) | A human reviewer confirms the S3 and S4 race tests |
 
 P2 findings that bear on S3 to S7: DM-11 (fixed in the data model; G6 re-check of S3), DR-39 (decided; A's locked read pending), DR-34 (contract with 2.08, OPEN-23). DR-24 is decided ([DEC5] C-2); DR-30 and DR-38 are closed.
