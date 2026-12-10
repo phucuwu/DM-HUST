@@ -1,0 +1,91 @@
+{
+  "head_sha": "285a4597d02dbf350d5ea0cf8978a008fd1cb015",
+  "tested_merge_sha": "37806872a61aec39cf4f61f0f8eb381c50d23683",
+  "run_id": 48441513845,
+  "artifact_id": 16352981055,
+  "totals": {
+    "tests": 761,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "suites": [
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ReadingSnapshotRepositoryIT",
+      "methods": [
+        {
+          "method": "distinguishesKnownEmptyHistoryFromProducerFailureAndKeepsLatestAnchor",
+          "passed": true
+        },
+        {
+          "method": "loadsActualAnchorsAndVerifiedProofBeforeComputingOneCycle",
+          "passed": true
+        },
+        {
+          "method": "waitingValidatorSeesTheCommittedPredecessorAfterTheMeterGuard",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.MeterReadingCsvParserTest",
+      "methods": [
+        {
+          "method": "malformedUtf8OrUnknownHeaderCannotBeAccepted",
+          "passed": true
+        },
+        {
+          "method": "preservesAllSourceRowsForDuplicateAndConflictReconciliation",
+          "passed": true
+        },
+        {
+          "method": "impossibleCalendarDateRemainsARowProblem",
+          "passed": true
+        },
+        {
+          "method": "invalidLastRowRejectsWholeFileWithZeroBasedLogicalIndex",
+          "passed": true
+        },
+        {
+          "method": "acceptsBomQuotedFieldsAndPreservesActualObservationAndEvidence",
+          "passed": true
+        },
+        {
+          "method": "rejectsBrokenQuotesExtraColumnsAndOverPrecision",
+          "passed": true
+        },
+        {
+          "method": "quotedLineBreakCountsAsOneLogicalRowAndEscapedQuoteIsParsed",
+          "passed": true
+        },
+        {
+          "method": "boundsInputBeforeAllocatingAnUnboundedSource",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.RolloverEvidenceDecoderTest",
+      "methods": [
+        {
+          "method": "rejectsAmbiguousMissingWrongPurposeAndInexactProof",
+          "passed": true
+        },
+        {
+          "method": "decodesExactJsonAndCsvWithoutGuessingARegisterLimitOrCycle",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ReadingSnapshotReadRepositoryAdapterTest",
+      "methods": [
+        {
+          "method": "requiresCallerWriteTransactionBeforeLocksOrSnapshotQueries",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "gates": "All backend-tests/image-smoke/docker-unavailable/backend-verify jobs completed success; actual API status and JUnit checked. Request replay source is outside this tested SHA."
+}

@@ -1,5 +1,9 @@
 # S2-F15 concrete data model — P07, G6 review pending
 
+## Request replay implementation refinement — 2026-12-10
+
+Finance013 realizes the existing finance_request key without adding a table or column. response_json is an object on every completed committed request; JSON null is an in-flight marker protected by a deferred constraint trigger. Pending→object is the sole mutation; identity, payload digest, server creation time and completed response are immutable and retained. Both claim and effect must share the caller transaction at the agreed finance_request lock tier. See contracts/request-replay.md and schema-recheck.md. The owning command still supplies a canonical payload hash and actual response after real authorization; persistence is not an authorization or fake-success adapter. Production-master inclusion remains coordinated.
+
 ## P08 current selected proposals — 2026-12-08
 
 The user delegates a concrete proposal for every P07 question. [implementation-resolutions.md](implementation-resolutions.md) selects all11; [contracts/integration-v1.md](contracts/integration-v1.md) fixes the offered signatures, fields, failure/lock protocol and delivery order. Current offer **p08-selected-1**. P07 questions are retained as history with dispositions; none lacks a C proposal. Missing human admission or real producer code remains an actual dependency, not a missing design choice or invented acceptance. Five user policy selections, AC IDs/statuses/wording and prior reviewed sources remain unchanged. No other owner is deemed bound by an unreviewed interface.

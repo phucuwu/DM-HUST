@@ -1,5 +1,11 @@
 # F15 implementation evidence
 
+## Completed snapshot CI and request replay slice — 2026-12-10
+
+Run48441513845 at285a459 (merge37806872a61aec39cf4f61f0f8eb381c50d23683) passed all761 tests and every backend workflow gate. Downloaded artifact16352981055 includes all three real ReadingSnapshotRepositoryIT methods: verified rollover/digest mismatch, known absence vs failed producer/latest anchors, and waiting validator after concurrent commit. snapshot-ci-evidence.json records exact methods; T170 is complete for this internal slice. Full import workflow and protected authorization remain incomplete.
+
+RequestWriteRepository now claims replay identity at the existing finance_request tier, returns the original object on identical payload and fails changed payload. Completion shares the effect transaction; append-only Finance013 prevents an unfinished claim from committing, protects completed output/metadata and retains replay rows. Two actual behavioral RED failures preceded implementation, followed by367 unit/architecture tests and zero-finding SpotBugs. request-local-evidence.json identifies tested source. RequestRepositoryIT adds real rollback/race/upgrade scenarios, pending the runner for this new SHA. No transient stub, fake issuer, receipt, authorization adapter or endpoint is committed. Command-specific canonical payload building and actual workflows remain C work, while A-protected HTTP integration remains separate.
+
 ## Current snapshot/proof work and verified CI — 2026-12-10
 
 Run48348513257 at branch8f09762 (tested merge3416c6c8d9bbde7f62af4f47d30d92639338ee70) completed all gates successfully: backend-tests, image-smoke, docker-unavailable and backend-verify. Downloaded JUnit artifact16306083522 contains754 tests, zero failures/errors/skips. The actual ReadingBatchPolicyTest, MeterReadingPolicyTest and RoomUtilityChargeTest methods are recorded in semantic-ci-evidence.json. T168/T169 are complete for their owned policy slices. The earlier image-CVE failure below is historical at its stated SHA, not the current result.

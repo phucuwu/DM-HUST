@@ -1,5 +1,11 @@
 # Finance prefix schema recheck — 2026-12-08
 
+## Finance013 request completion — 2026-12-10
+
+The existing Finance000 replay table is reused. A claim must be acquired at the already selected early finance_request tier; it cannot first be inserted after business resource locks. Finance013 adds six append-only changesets: response-shape CHECK, deferred completion function/constraint trigger, immutable-response function/trigger and retained-row delete protection. No table clone, new global lock tier, data backfill or production-master edit is introduced.
+
+JSON null represents an uncommitted in-flight claim only. The deferred trigger reads the final row, so INSERT→complete→commit succeeds while missing completion aborts the whole effect transaction. Updating key/digest/creation time, changing a completed response or deleting the replay identity fails. Existing completed object responses are preserved through upgrade; unknown/incomplete legacy responses are not replaced with invented results. RequestRepositoryIT covers these invariants and real concurrent replay using synthetic test-only meter effects. PostgreSQL execution remains pending its own runner SHA.
+
 Actual implementation authorization: implementation-authorization.md, `## Actual user decision`; the current user also directs using the existing CI PostgreSQL runner and completing all C-independent work. This is C's engineering recheck, not a fabricated architect/lead G6 signature. Production migration-master inclusion remains a separately coordinated change.
 
 ## Sources compared before DDL

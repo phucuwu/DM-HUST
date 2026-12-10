@@ -21746,6 +21746,33 @@
         "AC-S2-F15-002-06"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-052",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/FinanceRequest.java",
+      "symbol": "FinanceRequest#FinanceRequest",
+      "ac_ids": [
+        "AC-S2-F15-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-053",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/RequestWriteRepositoryAdapter.java",
+      "symbol": "RequestWriteRepositoryAdapter#claim",
+      "ac_ids": [
+        "AC-S2-F15-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-054",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/RequestWriteRepositoryAdapter.java",
+      "symbol": "RequestWriteRepositoryAdapter#complete",
+      "ac_ids": [
+        "AC-S2-F15-006-05"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -27851,6 +27878,56 @@
         "AC-S2-F15-002-05"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-892",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/RequestWriteRepositoryAdapterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.RequestWriteRepositoryAdapterTest",
+      "method": "requiresCallerWriteTransactionBeforeAnyClaimOrCompletion",
+      "ac_ids": [
+        "AC-S2-F15-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-893",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/RequestWriteRepositoryAdapterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.RequestWriteRepositoryAdapterTest",
+      "method": "rejectsNonObjectAmbiguousOrTrailingResponseBeforeDatabaseAccess",
+      "ac_ids": [
+        "AC-S2-F15-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-894",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/RequestRepositoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.RequestRepositoryIT",
+      "method": "claimEffectAndResponseCommitTogetherAndReplayCannotRewriteTheResult",
+      "ac_ids": [
+        "AC-S2-F15-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-895",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/RequestRepositoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.RequestRepositoryIT",
+      "method": "concurrentDuplicateWaitsAndReturnsTheCommittedResponseWithOneEffect",
+      "ac_ids": [
+        "AC-S2-F15-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-896",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/RequestRepositoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.RequestRepositoryIT",
+      "method": "upgradePreservesCompletedResponsesAndAppliesDeferredChecksToNewClaims",
+      "ac_ids": [
+        "AC-S2-F15-006-05"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
@@ -29900,6 +29977,66 @@
       "ac_ids": [
         "AC-S2-F15-006-06",
         "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-183",
+      "path": "backend/src/main/resources/db/changelog/finance/013-finance-request-completion.xml",
+      "changeset": "finance-check-request-response-shape",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-184",
+      "path": "backend/src/main/resources/db/changelog/finance/013-finance-request-completion.xml",
+      "changeset": "finance-function-request-completion",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-185",
+      "path": "backend/src/main/resources/db/changelog/finance/013-finance-request-completion.xml",
+      "changeset": "finance-trigger-request-completion",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-186",
+      "path": "backend/src/main/resources/db/changelog/finance/013-finance-request-completion.xml",
+      "changeset": "finance-function-request-immutable",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-187",
+      "path": "backend/src/main/resources/db/changelog/finance/013-finance-request-completion.xml",
+      "changeset": "finance-trigger-request-immutable",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-188",
+      "path": "backend/src/main/resources/db/changelog/finance/013-finance-request-completion.xml",
+      "changeset": "finance-trigger-request-retention",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-006-05"
       ],
       "br_ids": []
     }
