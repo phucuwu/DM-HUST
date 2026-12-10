@@ -21773,6 +21773,50 @@
         "AC-S2-F15-006-05"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-055",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/metering/ReadingImportProcessor.java",
+      "symbol": "ReadingImportProcessor#stage",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-056",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/metering/ReadingImportProcessor.java",
+      "symbol": "ReadingImportProcessor#accept",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-03",
+        "AC-S2-F15-002-04",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-057",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/ImportAcceptanceWriteRepositoryAdapter.java",
+      "symbol": "ImportAcceptanceWriteRepositoryAdapter#store",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-03",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-058",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/ReadingImportAcceptance.java",
+      "symbol": "ReadingImportAcceptance#ReadingImportAcceptance",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-03",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -27928,6 +27972,73 @@
         "AC-S2-F15-006-05"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-897",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/metering/ReadingImportProcessorTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.ReadingImportProcessorTest",
+      "method": "invalidWholeFileStagesItsCompleteExceptionReportWithoutCanonicalWrites",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-898",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/metering/ReadingImportProcessorTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.ReadingImportProcessorTest",
+      "method": "failedFreshSemanticValidationNeverAcceptsOrWritesACanonicalSubset",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-899",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ReadingImportProcessorIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ReadingImportProcessorIT",
+      "method": "freshDuplicatesKeepTheOriginalReportAndRecordActualCanonicalAttribution",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-03",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-900",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ReadingImportProcessorIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ReadingImportProcessorIT",
+      "method": "invalidSourceAndLateMappingFailureLeaveNoAcceptedSubsetAndRerunSucceeds",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-04",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-901",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ReadingImportProcessorIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ReadingImportProcessorIT",
+      "method": "concurrentDifferentImportsShareOneCanonicalObservationAndRetainBothAcceptances",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-902",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ReadingImportProcessorIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ReadingImportProcessorIT",
+      "method": "refusesMissingOrReadOnlyCallerTransactionBeforeProcessingSource",
+      "ac_ids": [
+        "AC-S2-F15-002-02"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
@@ -30037,6 +30148,78 @@
       "kind": "liquibase-changeset",
       "ac_ids": [
         "AC-S2-F15-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-189",
+      "path": "backend/src/main/resources/db/changelog/finance/014-finance-import-acceptance.xml",
+      "changeset": "finance-create-import-accepted-row",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-03",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-190",
+      "path": "backend/src/main/resources/db/changelog/finance/014-finance-import-acceptance.xml",
+      "changeset": "finance-pk-import-accepted-row",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-03",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-191",
+      "path": "backend/src/main/resources/db/changelog/finance/014-finance-import-acceptance.xml",
+      "changeset": "finance-fk-import-accepted-row-parent",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-03",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-192",
+      "path": "backend/src/main/resources/db/changelog/finance/014-finance-import-acceptance.xml",
+      "changeset": "finance-fk-import-accepted-row-reading",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-03",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-193",
+      "path": "backend/src/main/resources/db/changelog/finance/014-finance-import-acceptance.xml",
+      "changeset": "finance-check-import-accepted-row",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-03",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-194",
+      "path": "backend/src/main/resources/db/changelog/finance/014-finance-import-acceptance.xml",
+      "changeset": "finance-immutable-import-accepted-row",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-03",
+        "AC-S2-F15-002-07"
       ],
       "br_ids": []
     }

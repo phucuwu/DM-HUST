@@ -1,5 +1,9 @@
 # F15 P07 design gate — upstream reconciled, F15 admission still explicit
 
+## Current CSV execution cut — 2026-12-10
+
+Actual user implementation authorization remains implementation-authorization.md. C's internal CSV staging/acceptance unit of work proceeds under that existing delegation; this is not lead/A/D admission of the full feature. F15-IMP-IMP-01 is addressed through an immutable accepted-row/revision map while preserving original import reports. Finance014 is an owned prefix addition, with original migrations/master unchanged. Request replay atc1aecdd has actual766-test/all-gate CI proof. New processor/schema PostgreSQL execution is pending its own SHA. Manual JSON, corrections, actual entry/request orchestration and A-protected HTTP remain incomplete. Original AC lifecycle and human review gates remain unchanged; no self-approved green feature gate.
+
 ## Current implementation execution — 2026-12-08
 
 Actual current-user authorization is recorded verbatim in [implementation-authorization.md](implementation-authorization.md), `## Actual user decision`, and linked as approval_ref for F15. Do not ask for the same permission again or attribute a lead/A/D role to the user. Pure-domain implementation has started: see [implementation-progress.md](implementation-progress.md), real code/test registry links and execution tasks T143–T149. Earlier P08 wait-for-authorization/zero-code statements are historical where superseded. Original whole-workflow ACs remain unimplemented; missing producers, shared catalog/actor guard, schema integration and real HTTP/PG/CI evidence remain actual dependencies. No source-lock or other-owner code is changed.

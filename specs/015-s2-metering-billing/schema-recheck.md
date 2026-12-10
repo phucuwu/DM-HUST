@@ -1,5 +1,9 @@
 # Finance prefix schema recheck — 2026-12-08
 
+## Finance014 accepted CSV source attribution — 2026-12-10
+
+Six append-only owned changesets add the immutable acceptance-row table, composite key, parent import FK, exact reading-revision owner FK, index/status bounds and history trigger. The original Finance012 import/report protection remains unchanged. The accepted revision is captured in the same guarded transaction as canonical resolution and parent acceptance; each inserted mapping must affect exactly one row. Old accepted sources are not backfilled with guessed canonical references. No existing changeset or master include is modified. PostgreSQL tests assert exact mapping, shared first-source provenance, late rollback and concurrent different imports; their runtime result remains pending this slice's CI.
+
 ## Finance013 request completion — 2026-12-10
 
 The existing Finance000 replay table is reused. A claim must be acquired at the already selected early finance_request tier; it cannot first be inserted after business resource locks. Finance013 adds six append-only changesets: response-shape CHECK, deferred completion function/constraint trigger, immutable-response function/trigger and retained-row delete protection. No table clone, new global lock tier, data backfill or production-master edit is introduced.

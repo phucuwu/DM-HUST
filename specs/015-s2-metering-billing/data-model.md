@@ -1,5 +1,9 @@
 # S2-F15 concrete data model — P07, G6 review pending
 
+## Accepted source attribution — 2026-12-10
+
+Finance014 introduces the Finance-owned finance_import_accepted_row child, keyed by import_id/row_index, with status VALID/DUPLICATE and a composite FK (reading_revision_id,reading_id) to the immutable canonical reading revision/owner. A source has0..50000 acceptance rows (legacy accepted sources may have none); the current processor requires exactly one row per source record when accepting. Multiple source rows can share the same canonical revision. Original staged row_report remains unchanged even when acceptance later detects a duplicate. Later corrections cannot redirect the historical revision link. Acceptance rows reject mutation/deletion. Existing assignments, source evidence and revision tables are reused; no producer ownership or HTTP contract changes. See contracts/csv-import-processing.md.
+
 ## Request replay implementation refinement — 2026-12-10
 
 Finance013 realizes the existing finance_request key without adding a table or column. response_json is an object on every completed committed request; JSON null is an in-flight marker protected by a deferred constraint trigger. Pending→object is the sole mutation; identity, payload digest, server creation time and completed response are immutable and retained. Both claim and effect must share the caller transaction at the agreed finance_request lock tier. See contracts/request-replay.md and schema-recheck.md. The owning command still supplies a canonical payload hash and actual response after real authorization; persistence is not an authorization or fake-success adapter. Production-master inclusion remains coordinated.

@@ -1,5 +1,13 @@
 # S2-F15 — Review findings and proposed design gate
 
+## F15-IMP-IMP-01 — Staged report versus later duplicate acceptance
+
+Classification: TECHNICAL design gap addressed in the C-owned CSV processor; independent human confirmation remains pending. Sources: BIL section2.1 steps4/6 and BIL-Q01, plus existing immutable import history in finance/012-finance-import-history.xml, function finance_protect_import. Affected criteria: AC-S2-F15-002-02/03/07. Owner: C for implementation, lead for gate confirmation. Severity: MEDIUM attribution risk; canonical duplicate uniqueness is already independently guarded.
+
+Counterexample: two identical observations are staged in separate files before acceptance. Both originally have VALID diagnostics; after one accepts, the other's actual acceptance is DUPLICATE. Changing its original row_report would violate retained history, while retaining only that original report loses the acceptance classification. A further counterexample is a later correction redirecting canonical current_revision: a reading-ID-only acceptance link would not pin the accepted basis.
+
+The fix retains the staged report and records an immutable accepted-row child pointing to the exact reading-revision/owner under the same meter guards. Rejected alternative: editing Finance012 or relabeling old reviews in place. This is not a claim that the canonical duplicate guard was defective. ReadingImportProcessorIT verifies fresh duplicate classification, original canonical attribution, exact revision links, late rollback and concurrent different imports. No original BA source or review approval is fabricated; full HTTP/auth/manual/correction workflows remain separate work.
+
 ## P08 current selected proposals — 2026-12-08
 
 The user delegates a concrete proposal for every P07 question. [implementation-resolutions.md](implementation-resolutions.md) selects all11; [contracts/integration-v1.md](contracts/integration-v1.md) fixes the offered signatures, fields, failure/lock protocol and delivery order. Current offer **p08-selected-1**. P07 questions are retained as history with dispositions; none lacks a C proposal. Missing human admission or real producer code remains an actual dependency, not a missing design choice or invented acceptance. Five user policy selections, AC IDs/statuses/wording and prior reviewed sources remain unchanged. No other owner is deemed bound by an unreviewed interface.

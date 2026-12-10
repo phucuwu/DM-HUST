@@ -1,5 +1,15 @@
 # F15 implementation evidence
 
+## CSV staging/acceptance orchestration — 2026-12-10
+
+The request replay slice atc1aecdd now has actual766-test/all-gate CI proof in request-ci-evidence.json (run48443265428, tested merge341606bcb7a8962aa24a7bb8fa410251568669a7, artifact16354130375). All three RequestRepositoryIT rollback/concurrent replay/upgrade methods pass. T171 is complete for its persistence slice; entry-specific canonical hashing and protected HTTP remain separate.
+
+ReadingImportProcessor now joins the caller's mandatory write transaction after real authorization and early request claim. It loads the complete actual CSV source, verifies metadata/bytes/digest, stages all diagnostics, acquires meter guards, validates fresh Finance facts and rereads the import after guard waits. Acceptance resolves every source row through canonical deduplication, records actual acceptor/time and stores an immutable complete acceptance map atomically. Finance014 pins exact canonical reading revisions so a later correction cannot redirect history, while Finance012's original staged reports stay unchanged. Legacy accepted sources are not backfilled with invented links.
+
+Two actual behavioral RED cases preceded implementation, then the final formatted source passed369 unit/architecture cases and SpotBugs with zero findings. Initial static findings about retaining broad mutable write ports were addressed by retaining only the bound command capabilities used by this processor; no suppression or gate was changed. csv-processor-local-evidence.json records actual methods and tested hashes. Four real PostgreSQL scenarios are compiled for duplicate attribution, late rollback/rerun/conflict, concurrent different imports and missing/read-only caller transaction; their execution is pending the next CI SHA. T172 remains unchecked pending that proof. No HTTP/auth producer or production fake is added.
+
+Remaining C work still includes manual JSON-source verification, command-specific request orchestration, source correction/replacement and tariff amendments, issuance/adjustment commands and persisted balance/as-of/final-charge queries. These are not relabeled as waiting for A/D/F16. Only the real producer/entry integration portions remain external dependencies.
+
 ## Completed snapshot CI and request replay slice — 2026-12-10
 
 Run48441513845 at285a459 (merge37806872a61aec39cf4f61f0f8eb381c50d23683) passed all761 tests and every backend workflow gate. Downloaded artifact16352981055 includes all three real ReadingSnapshotRepositoryIT methods: verified rollover/digest mismatch, known absence vs failed producer/latest anchors, and waiting validator after concurrent commit. snapshot-ci-evidence.json records exact methods; T170 is complete for this internal slice. Full import workflow and protected authorization remain incomplete.
