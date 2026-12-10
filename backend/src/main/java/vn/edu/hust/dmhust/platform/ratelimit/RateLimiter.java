@@ -86,33 +86,32 @@ public class RateLimiter {
   // TRACE: US-S2-F12-011 AC-S2-F12-011-05
   @Transactional(propagation = Propagation.MANDATORY)
   public RateLimitDecision acquire(RateLimitPolicy policy, RateLimitSubject subject) {
-    Instant now = now();
     Optional<String> digest = digest(subject);
     if (digest.isEmpty()) {
-      return unavailable(now);
+      return unavailable(now());
     }
     // The connection of the caller's transaction; the limiter's own statements use it too.
     return jdbc.getJdbcOperations()
         .execute(
             (ConnectionCallback<RateLimitDecision>)
-                connection -> inSavepoint(connection, policy, digest.get(), now));
+                connection -> inSavepoint(connection, policy, digest.get()));
   }
 
   private RateLimitDecision inSavepoint(
-      Connection connection, RateLimitPolicy policy, String digest, Instant now) {
+      Connection connection, RateLimitPolicy policy, String digest) {
     Savepoint savepoint;
     try {
       savepoint = connection.setSavepoint();
     } catch (SQLException failure) {
-      return unavailable(policy, now, failure);
+      return unavailable(policy, now(), failure);
     }
     try {
-      RateLimitDecision decision = decide(policy, digest, now);
+      RateLimitDecision decision = decide(policy, digest);
       connection.releaseSavepoint(savepoint);
       return decision;
     } catch (DataAccessException | SQLException failure) {
       rollbackTo(connection, savepoint);
-      return unavailable(policy, now, failure);
+      return unavailable(policy, now(), failure);
     }
   }
 
@@ -124,16 +123,15 @@ public class RateLimiter {
   // TRACE: US-S2-F12-011 AC-S2-F12-011-04
   @Transactional(propagation = Propagation.MANDATORY)
   public void recordCooldown(RateLimitPolicy policy, RateLimitSubject subject) {
-    Instant now = now();
     String digest =
         digest(subject)
             .orElseThrow(() -> new IllegalStateException(RateLimitKeys.SETTING + " is not set"));
-    lockAndClean(policy, digest, now);
+    Instant now = lockAndClean(policy, digest);
     insert(policy, digest, now, false);
   }
 
-  private RateLimitDecision decide(RateLimitPolicy policy, String digest, Instant now) {
-    lockAndClean(policy, digest, now);
+  private RateLimitDecision decide(RateLimitPolicy policy, String digest) {
+    Instant now = lockAndClean(policy, digest);
     List<Event> events =
         jdbc.query(
             "SELECT occurred_at, consumes_allowance FROM rate_limit_event"
@@ -148,18 +146,24 @@ public class RateLimiter {
     return new RateLimitDecision.Allowed();
   }
 
-  /** The advisory lock of the key, then the deletion of its events beyond the policy horizon. */
-  private void lockAndClean(RateLimitPolicy policy, String digest, Instant now) {
+  /**
+   * The advisory lock of the key, then the deletion of its events beyond the policy horizon. The
+   * clock is read only once the lock is held, so a wait for the lock never backdates the decision
+   * or the recorded event. Returns that instant.
+   */
+  private Instant lockAndClean(RateLimitPolicy policy, String digest) {
     jdbc.query(
         "SELECT pg_advisory_xact_lock(:namespace, :lock)",
         new MapSqlParameterSource()
             .addValue("namespace", LOCK_NAMESPACE)
             .addValue("lock", lockKey(policy, digest)),
         rs -> {});
+    Instant now = now();
     jdbc.update(
         "DELETE FROM rate_limit_event"
             + " WHERE policy = :policy AND key_digest = :key AND occurred_at <= :horizon",
         key(policy, digest).addValue("horizon", utc(now.minus(policy.horizon()))));
+    return now;
   }
 
   private void insert(RateLimitPolicy policy, String digest, Instant now, boolean consumes) {

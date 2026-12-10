@@ -24807,6 +24807,16 @@
       "br_ids": []
     },
     {
+      "id": "TC-S2-F12-011-21",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/ratelimit/RateLimiterIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.ratelimit.RateLimiterIT",
+      "method": "anAttemptThatWaitsForTheLockIsDecidedAtTheTimeItGetsTheLock",
+      "ac_ids": [
+        "AC-S2-F12-011-02"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "TC-S2-F12-012-01",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/authorization/OperationPermissionsTest.java",
       "class_name": "vn.edu.hust.dmhust.modules.identity.application.authorization.OperationPermissionsTest",

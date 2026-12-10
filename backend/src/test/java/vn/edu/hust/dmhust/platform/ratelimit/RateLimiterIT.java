@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
@@ -292,6 +293,49 @@ class RateLimiterIT extends PostgresIT {
   }
 
   @Test
+  @Tag("AC-S2-F12-011-02")
+  void anAttemptThatWaitsForTheLockIsDecidedAtTheTimeItGetsTheLock() throws Exception {
+    RateLimitPolicy policy = policy("wait", Duration.ofSeconds(30), 5, Duration.ofHours(24));
+    RateLimitSubject subject = RateLimitSubject.email("wait@example.test");
+    assertThat(acquireAt(T0, policy, subject).allowed()).isTrue();
+    clock.set(T0.plusSeconds(29));
+    CountDownLatch holding = new CountDownLatch(1);
+    CountDownLatch release = new CountDownLatch(1);
+    ExecutorService pool = Executors.newFixedThreadPool(2);
+    try {
+      Future<?> holder =
+          pool.submit(() ->
+              tx.executeWithoutResult(status -> {
+                jdbc.query(
+                    "SELECT pg_advisory_xact_lock(?, ?)",
+                    rs -> {},
+                    RateLimiter.LOCK_NAMESPACE,
+                    RateLimiter.lockKey(policy, keys.digest(subject).orElseThrow()));
+                holding.countDown();
+                awaitQuietly(release);
+              }));
+      assertThat(holding.await(5, TimeUnit.SECONDS)).isTrue();
+      Future<RateLimitDecision> waiting =
+          pool.submit(() -> tx.execute(status -> timed.acquire(policy, subject)));
+      awaitAdvisoryLockWaiter();
+      clock.set(T0.plusSeconds(31));
+      release.countDown();
+      holder.get(5, TimeUnit.SECONDS);
+
+      assertThat(waiting.get(5, TimeUnit.SECONDS).allowed()).isTrue();
+      assertThat(
+              jdbc.queryForObject(
+                  "SELECT max(occurred_at) FROM rate_limit_event WHERE policy = ?",
+                  OffsetDateTime.class,
+                  policy.name()))
+          .isEqualTo(T0.plusSeconds(31).atOffset(ZoneOffset.UTC));
+    } finally {
+      release.countDown();
+      pool.shutdownNow();
+    }
+  }
+
+  @Test
   @Tag("AC-S2-F12-011-04")
   void theLimiterOnlyRunsInTheCallersTransaction() {
     RateLimitPolicy policy = policy("mandatory", Duration.ZERO, 5, Duration.ofHours(1));
@@ -321,6 +365,22 @@ class RateLimiterIT extends PostgresIT {
   private static RateLimitPolicy policy(String label, Duration cooldown, int cap, Duration window) {
     String suffix = UUID.randomUUID().toString().substring(0, 8);
     return new RateLimitPolicy("it." + label + "." + suffix, cooldown, cap, window);
+  }
+
+  /** Waits until a session waits for an advisory lock, at most five seconds. */
+  private void awaitAdvisoryLockWaiter() throws InterruptedException {
+    long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+    while (System.nanoTime() < deadline) {
+      Long waiters =
+          jdbc.queryForObject(
+              "SELECT count(*) FROM pg_locks WHERE locktype = 'advisory' AND NOT granted",
+              Long.class);
+      if (waiters != null && waiters > 0) {
+        return;
+      }
+      Thread.sleep(20);
+    }
+    throw new AssertionError("no session waited for the advisory lock");
   }
 
   private static void awaitQuietly(CountDownLatch latch) {
