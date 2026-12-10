@@ -29,7 +29,8 @@ final class FinanceSchemaFixtureSupport {
           "012-finance-import-history.xml",
           "013-finance-request-completion.xml",
           "014-finance-import-acceptance.xml",
-          "015-finance-balance-query-support.xml");
+          "015-finance-balance-query-support.xml",
+          "016-finance-evidence-history.xml");
 
   private FinanceSchemaFixtureSupport() {}
 

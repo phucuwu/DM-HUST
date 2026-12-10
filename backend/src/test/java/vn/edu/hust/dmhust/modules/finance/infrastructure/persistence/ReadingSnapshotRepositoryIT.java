@@ -155,18 +155,32 @@ class ReadingSnapshotRepositoryIT {
           assertThat(c.quantity()).isEqualByComparingTo("3");
           assertThat(c.rolloverEvidence()).isEqualTo(proofId);
         });
-    // Retained bytes with a stale digest must never be treated as a verified proof.
+    // Simulate an already-corrupt stored source, independently of UPDATE protection.
+    UUID damagedId = UUID.randomUUID();
+    var validProof =
+        FinanceEvidence.create(
+            proofId,
+            FinanceEvidence.Kind.ROLLOVER,
+            "application/json",
+            proof.getBytes(StandardCharsets.UTF_8),
+            f.actor,
+            AT.plusSeconds(60));
     f.jdbc.update(
-        "UPDATE finance_evidence SET content=? WHERE id=?",
+        "INSERT INTO finance_evidence(id,kind,content,sha256,size_bytes,media_type,actor_id,created_at,retention_held) VALUES (?,'ROLLOVER',?,?,?,'application/json',?,?,false)",
+        damagedId,
         proof.replace("\"99\"", "\"98\"").getBytes(StandardCharsets.UTF_8),
-        proofId);
+        validProof.sha256(),
+        validProof.sizeBytes(),
+        f.actor,
+        java.sql.Timestamp.from(AT.plusSeconds(60)));
+    var damagedRows = List.of(row(f, AT.plusSeconds(60), "2", damagedId));
     var rejected =
         f.tx.execute(s -> {
           guard(f);
-          var snapshot = f.snapshots.readFor(rows);
-          assertThat(snapshot.availableEvidence()).doesNotContain(proofId);
+          var snapshot = f.snapshots.readFor(damagedRows);
+          assertThat(snapshot.availableEvidence()).doesNotContain(damagedId);
           return new ReadingBatchPolicy(Clock.fixed(AT.plusSeconds(60), ZoneOffset.UTC))
-              .validate(rows, snapshot);
+              .validate(damagedRows, snapshot);
         });
     assertThat(rejected.ready()).isFalse();
     assertThat(rejected.newReadings()).isEmpty();

@@ -1,5 +1,9 @@
 # F15 implementation evidence
 
+## Retained evidence integrity candidate — 2026-12-10
+
+Confirmed HIGH F15-IMP-EVD-01: original evidence constraints allow bytes/hash/metadata replacement and deletion despite retained source references. Finance016 now protects all evidence facts and forbids deletion, preserving retention_held as mutable metadata without granting a workflow. EvidenceHistorySchemaIT proves the old rewrite counterexample in rollback, applies016 and checks immutable facts/retention behavior. ReadingSnapshotRepositoryIT still tests corrupted stored bytes/digest refusal using an independent bad source fixture instead of mutating protected valid evidence. No assertion is dropped and no legacy damage is certified or silently fixed. Local compilation and actual runner proof remain separate; T179 is open. contracts/evidence-retention-integrity.md records exact source/locator/counterexample/fix/tests and review boundary.
+
 ## Tariff amendment persistence candidate — 2026-12-10
 
 TariffReadRepository.find now reads the actual current revision including cancelled metadata with projection checks. TariffWriteRepository.amend uses mandatory caller transaction and CAS against current revision/assignment/utility/month/price, verifies the exact retained TARIFF source-correction origin, and appends immutable revision history. Cancellation explicitly writes SQL NULL history price while retaining last-price projection metadata. Stale or unmatched origins fail without a successful effect. The existing deferred current-owner FK and immutable history protection are reused; no migration/master change is introduced.
@@ -201,3 +205,5 @@ Keep the branch reviewable and continue from these dependencies when real capabi
 Tariff policy local verification:386 unit/architecture cases pass and SpotBugs has zero findings. tariff-policy-local-evidence.json records exact formatted source hashes, real RED counts and six actual UtilityTariffTest methods. T177 remains unchecked until CI runs this source; no whole tariff-command completion is claimed.
 
 Tariff persistence local proof:387 unit/architecture cases PASS and SpotBugs zero findings; tariff-write-local-evidence.json captures source hashes and actual RED/unit method. Two new PostgreSQL cases compile, awaiting runner. T178 remains unchecked; original ACs are not promoted.
+
+Evidence history local proof:387 unit/architecture cases and zero-finding SpotBugs PASS on pre-main-merge5d2ef50 baseline. evidence-history-local-evidence.json records source hashes and explicitly NOT TESTED PostgreSQL/runtime semantics. Updated main integration needs its own build and CI.

@@ -28669,6 +28669,18 @@
         "AC-S2-F15-003-02"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-936",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/EvidenceHistorySchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.EvidenceHistorySchemaIT",
+      "method": "upgradeClosesRewriteAndDeleteGapWithoutChangingRetainedFactsOrRetentionFlag",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07",
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
@@ -30905,6 +30917,30 @@
       "ac_ids": [
         "AC-S2-F15-006-03",
         "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-200",
+      "path": "backend/src/main/resources/db/changelog/finance/016-finance-evidence-history.xml",
+      "changeset": "finance-function-evidence-history",
+      "kind": "constraint",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07",
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-201",
+      "path": "backend/src/main/resources/db/changelog/finance/016-finance-evidence-history.xml",
+      "changeset": "finance-trigger-evidence-history",
+      "kind": "constraint",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07",
+        "AC-S2-F15-002-08"
       ],
       "br_ids": []
     }
