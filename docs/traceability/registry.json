@@ -3260,7 +3260,7 @@
     },
     {
       "id": "BR-AUTH-192",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 11.2 Business rules",
       "source_refs": [
         {
@@ -3268,11 +3268,11 @@
           "locator": "| BR-AUTH-192 |"
         }
       ],
-      "notes": "Auth v0.4 owns this rule. Registered for S2-F12 on 2026-12-06 (backend/docs/reviews/sprint2/06-approval-record-s2-f12.md, L-6). No individual human confirmation is asserted here."
+      "notes": "Auth v0.4 owns this rule. Registered for S2-F12 on 2026-12-06 (backend/docs/reviews/sprint2/06-approval-record-s2-f12.md, L-6). Confirmed by the BR owner on 2026-12-06 (backend/docs/reviews/sprint2/07-approval-record-s2-f12.md, BR-1); recorded as confirmed when its S2-F12 AC was registered, as note 2 of that record provides."
     },
     {
       "id": "BR-AUTH-193",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 11.2 Business rules",
       "source_refs": [
         {
@@ -3280,7 +3280,7 @@
           "locator": "| BR-AUTH-193 |"
         }
       ],
-      "notes": "Auth v0.4 owns this rule. Registered for S2-F12 on 2026-12-06 (backend/docs/reviews/sprint2/06-approval-record-s2-f12.md, L-6). No individual human confirmation is asserted here."
+      "notes": "Auth v0.4 owns this rule. Registered for S2-F12 on 2026-12-06 (backend/docs/reviews/sprint2/06-approval-record-s2-f12.md, L-6). Confirmed by the BR owner on 2026-12-06 (backend/docs/reviews/sprint2/07-approval-record-s2-f12.md, BR-1); recorded as confirmed when its S2-F12 AC was registered, as note 2 of that record provides."
     },
     {
       "id": "BR-AUTH-202",
@@ -4998,6 +4998,60 @@
         {
           "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
           "locator": "2,1.06,"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F12-001",
+      "feature": "S2-F12",
+      "title": "Create a staff account with an emailed temporary password",
+      "persona": "System Administrator",
+      "wbs": [
+        "2.03"
+      ],
+      "spec_path": "specs/012-s2-account-administration/spec.md",
+      "status": "ready",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 Create staff account"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "## 4 PR-AUTH-03: Staff account provisioning (planned for Sprint 2)"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| Create/administer staff accounts and assign staff roles |"
+        },
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.03,"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F12-003",
+      "feature": "S2-F12",
+      "title": "Deactivate, reactivate or reset another account's password, with a reason",
+      "persona": "System Administrator",
+      "wbs": [
+        "2.03"
+      ],
+      "spec_path": "specs/012-s2-account-administration/spec.md",
+      "status": "ready",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Deactivate, reactivate or reset credentials"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| Deactivate/reactivate accounts or reset another account's password |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "| ACC-Q01 |"
         }
       ]
     },
@@ -16517,6 +16571,88 @@
       ]
     },
     {
+      "id": "AC-S2-F12-001-04",
+      "story_id": "US-S2-F12-001",
+      "kind": "boundary",
+      "given_when_then": "Given a temporary password issued at instant T by staff creation, administrator reset or replacement, when the owner signs in with it before T + 1 hour, then a session is created that may only change the password or sign out. At exactly T + 1 hour or later the sign-in is refused, no session is created and the account is unchanged. The time of email delivery never moves T.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [
+        "BR-AUTH-193"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint2/06-approval-record-s2-f12.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "notes": "BA decision BR-S2-ACC-03 (account BSP section 5.4), not registered (OPEN-10), with Auth BR-AUTH-193. Staff creation and replacement issue paths arrive with slices S5 and S6; this slice covers administrator reset and sign-in.",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "BR-S2-ACC-03; §5.4"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.4 Confirmed temporary-password expiry"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-193 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F12-003-01",
+      "story_id": "US-S2-F12-003",
+      "kind": "negative",
+      "given_when_then": "Given any Student or Staff account, when a System Administrator deactivates it, reactivates it or resets its password with a missing or blank reason, then the operation is refused before anything changes. With a nonblank reason, it proceeds under its Sprint 1 rules, and its audit entry records the reason.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/06-approval-record-s2-f12.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "notes": "BA decision BR-S2-ACC-05 (account BSP section 5.6) and ACC-Q01 (required reasons on student account actions).",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "BR-S2-ACC-05; §5.6"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Deactivate, reactivate or reset credentials"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "| ACC-Q01 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F12-003-02",
+      "story_id": "US-S2-F12-003",
+      "kind": "positive",
+      "given_when_then": "Given an administrator reset of another account, when it commits, then: the temporary password is returned once; every session of the account is invalidated; the password must be changed at the next sign-in; it expires one hour after issuance (AC-S2-F12-001-04); DMS emails it to the account's registered address. A failed delivery leaves the reset in place and is recorded without the password.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [
+        "BR-AUTH-192"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint2/06-approval-record-s2-f12.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "notes": "BA decisions BR-S2-ACC-02 and BR-S2-ACC-03 (account BSP sections 5.3 and 5.4) on top of Auth BR-AUTH-192.",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "BR-S2-ACC-02; §5.3"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.3 Confirmed reset-password delivery"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-192 |"
+        }
+      ]
+    },
+    {
       "id": "AC-S2-F12-009-04",
       "story_id": "US-S2-F12-009",
       "kind": "positive",
@@ -16693,6 +16829,31 @@
         {
           "path": "backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md",
           "locator": "This role alone grants no dormitory operational authority."
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F12-012-02",
+      "story_id": "US-S2-F12-012",
+      "kind": "security",
+      "given_when_then": "Given any successful write of this feature, when it commits, then one audit entry in the same transaction records the actor, the time, the target, the previous and new values and, where required, the reason. A refused write leaves only its REJECTED entry. No audit entry, log line or response contains a password, a temporary password or a link secret, except the one-time display of a temporary password to the administrator.",
+      "status": "in_progress",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-35",
+        "BR-AUTH-47"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint2/06-approval-record-s2-f12.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "notes": "Covered so far for the slice S4 writes (administrator reset, deactivation, reactivation); later slices add their writes.",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "5. Audit the operation and its reason without the password."
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "7. Record recovery metadata without passwords or link secrets and confirm the result to the owner."
         }
       ]
     }
@@ -19484,6 +19645,123 @@
       "symbol": "RateLimitKeys#RateLimitKeys",
       "ac_ids": [
         "AC-S2-F12-011-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-007",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/session/ManageSessionHandler.java",
+      "symbol": "ManageSessionHandler#open",
+      "ac_ids": [
+        "AC-S2-F12-001-04"
+      ],
+      "br_ids": [
+        "BR-AUTH-193"
+      ]
+    },
+    {
+      "id": "CODE-S2-F12-008",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/adapter/AccountWriteRepositoryAdapter.java",
+      "symbol": "AccountWriteRepositoryAdapter#setPassword",
+      "ac_ids": [
+        "AC-S2-F12-001-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-009",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/account/ManageAccountHandler.java",
+      "symbol": "ManageAccountHandler#resetPassword",
+      "ac_ids": [
+        "AC-S2-F12-003-01",
+        "AC-S2-F12-003-02",
+        "AC-S2-F12-001-04",
+        "AC-S2-F12-012-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-010",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/account/ManageAccountHandler.java",
+      "symbol": "ManageAccountHandler#deliverTemporaryPassword",
+      "ac_ids": [
+        "AC-S2-F12-003-02",
+        "AC-S2-F12-012-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-011",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/account/ManageAccountHandler.java",
+      "symbol": "ManageAccountHandler#requireReason",
+      "ac_ids": [
+        "AC-S2-F12-003-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-012",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/account/ManageAccountHandler.java",
+      "symbol": "ManageAccountHandler#deactivate",
+      "ac_ids": [
+        "AC-S2-F12-003-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-013",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/account/ManageAccountHandler.java",
+      "symbol": "ManageAccountHandler#reactivate",
+      "ac_ids": [
+        "AC-S2-F12-003-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-014",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/api/AccountController.java",
+      "symbol": "AccountController#resetPassword",
+      "ac_ids": [
+        "AC-S2-F12-003-01",
+        "AC-S2-F12-003-02",
+        "AC-S2-F12-001-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-015",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/api/AccountController.java",
+      "symbol": "AccountController#deactivate",
+      "ac_ids": [
+        "AC-S2-F12-003-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-016",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/api/AccountController.java",
+      "symbol": "AccountController#reactivate",
+      "ac_ids": [
+        "AC-S2-F12-003-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-017",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/mail/SmtpCredentialMail.java",
+      "symbol": "SmtpCredentialMail#SmtpCredentialMail",
+      "ac_ids": [
+        "AC-S2-F12-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-018",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/audit/AuditEntry.java",
+      "symbol": "AuditEntry#withReason",
+      "ac_ids": [
+        "AC-S2-F12-003-01",
+        "AC-S2-F12-012-02"
       ],
       "br_ids": []
     }
@@ -24537,6 +24815,88 @@
       ]
     },
     {
+      "id": "TC-S2-F12-001-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/TemporaryPasswordExpiryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.TemporaryPasswordExpiryIT",
+      "method": "aTemporaryPasswordSignsInUntilJustBeforeOneHourAndIsRefusedFromThenOn",
+      "ac_ids": [
+        "AC-S2-F12-001-04"
+      ],
+      "br_ids": [
+        "BR-AUTH-193"
+      ]
+    },
+    {
+      "id": "TC-S2-F12-001-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/TemporaryPasswordExpiryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.TemporaryPasswordExpiryIT",
+      "method": "anExpiredTemporaryPasswordIsRefusedAsTheCurrentPassword",
+      "ac_ids": [
+        "AC-S2-F12-001-04"
+      ],
+      "br_ids": [
+        "BR-AUTH-193"
+      ]
+    },
+    {
+      "id": "TC-S2-F12-001-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/TemporaryPasswordExpiryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.TemporaryPasswordExpiryIT",
+      "method": "theOwnersChangeBeforeExpiryClearsTheExpiry",
+      "ac_ids": [
+        "AC-S2-F12-001-04"
+      ],
+      "br_ids": [
+        "BR-AUTH-193"
+      ]
+    },
+    {
+      "id": "TC-S2-F12-003-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/AccountActionReasonIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.AccountActionReasonIT",
+      "method": "eachActionWithoutAValidReasonIsRefusedBeforeAnythingChanges",
+      "ac_ids": [
+        "AC-S2-F12-003-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-003-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/AccountActionReasonIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.AccountActionReasonIT",
+      "method": "withAReasonEachActionProceedsAndTheAuditEntryCarriesIt",
+      "ac_ids": [
+        "AC-S2-F12-003-01",
+        "AC-S2-F12-012-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-003-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/AdminResetEmailIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.AdminResetEmailIT",
+      "method": "theTemporaryPasswordIsEmailedToTheRegisteredAddressAfterCommit",
+      "ac_ids": [
+        "AC-S2-F12-003-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-192"
+      ]
+    },
+    {
+      "id": "TC-S2-F12-003-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/AdminResetEmailIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.AdminResetEmailIT",
+      "method": "aFailedDeliveryKeepsTheResetAndIsRecordedWithoutSecrets",
+      "ac_ids": [
+        "AC-S2-F12-003-02",
+        "AC-S2-F12-012-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-192"
+      ]
+    },
+    {
       "id": "TC-S2-F12-009-01",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/labels/ReadStudentLabelsHandlerTest.java",
       "class_name": "vn.edu.hust.dmhust.modules.student.application.labels.ReadStudentLabelsHandlerTest",
@@ -25037,6 +25397,26 @@
       "kind": "liquibase-changeset",
       "ac_ids": [
         "AC-S2-F12-011-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F12-003",
+      "path": "backend/src/main/resources/db/changelog/identity/005-temporary-password-expiry.xml",
+      "changeset": "identity-007-temporary-password-expiry",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F12-001-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F12-004",
+      "path": "backend/src/main/resources/db/changelog/identity/006-temporary-password-expiry-check.xml",
+      "changeset": "identity-008-temporary-password-expiry-check",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F12-001-04"
       ],
       "br_ids": []
     }

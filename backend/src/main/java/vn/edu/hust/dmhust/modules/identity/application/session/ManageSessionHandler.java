@@ -180,6 +180,7 @@ public class ManageSessionHandler {
   }
 
   // TRACE: US-S1-F02-011 AC-S1-F02-011-03 AC-S1-F02-011-09
+  // TRACE: US-S2-F12-001 AC-S2-F12-001-04 BR-AUTH-193
   private SignedInResult open(UUID accountId, String verifiedHash, Instant now) {
     SignInAccount current =
         writeAccounts

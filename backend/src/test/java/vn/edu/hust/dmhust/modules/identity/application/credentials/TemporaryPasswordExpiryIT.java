@@ -26,6 +26,7 @@ class TemporaryPasswordExpiryIT extends CredentialsIT {
 
   @Test
   @Tag("AC-S2-F12-001-04")
+  @Tag("BR-AUTH-193")
   void aTemporaryPasswordSignsInUntilJustBeforeOneHourAndIsRefusedFromThenOn() throws Exception {
     clock.set(T);
     Session admin = sessions.staff("expiry-admin", RoleCode.SYSTEM_ADMINISTRATOR);
@@ -55,6 +56,7 @@ class TemporaryPasswordExpiryIT extends CredentialsIT {
 
   @Test
   @Tag("AC-S2-F12-001-04")
+  @Tag("BR-AUTH-193")
   void anExpiredTemporaryPasswordIsRefusedAsTheCurrentPassword() throws Exception {
     clock.set(T);
     Session admin = sessions.staff("expiry-change-admin", RoleCode.SYSTEM_ADMINISTRATOR);
@@ -74,6 +76,7 @@ class TemporaryPasswordExpiryIT extends CredentialsIT {
 
   @Test
   @Tag("AC-S2-F12-001-04")
+  @Tag("BR-AUTH-193")
   void theOwnersChangeBeforeExpiryClearsTheExpiry() throws Exception {
     clock.set(T);
     Session admin = sessions.staff("expiry-clear-admin", RoleCode.SYSTEM_ADMINISTRATOR);

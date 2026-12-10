@@ -22,6 +22,7 @@ class AdminResetEmailIT extends CredentialsIT {
 
   @Test
   @Tag("AC-S2-F12-003-02")
+  @Tag("BR-AUTH-192")
   void theTemporaryPasswordIsEmailedToTheRegisteredAddressAfterCommit() throws Exception {
     clock.set(Instant.now());
     Session admin = sessions.staff("mail-admin", RoleCode.SYSTEM_ADMINISTRATOR);
@@ -41,6 +42,7 @@ class AdminResetEmailIT extends CredentialsIT {
   @Test
   @Tag("AC-S2-F12-003-02")
   @Tag("AC-S2-F12-012-02")
+  @Tag("BR-AUTH-192")
   void aFailedDeliveryKeepsTheResetAndIsRecordedWithoutSecrets(CapturedOutput output)
       throws Exception {
     clock.set(Instant.now());
