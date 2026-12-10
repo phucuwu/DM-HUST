@@ -5002,6 +5002,31 @@
       ]
     },
     {
+      "id": "US-S2-F12-009",
+      "feature": "S2-F12",
+      "title": "Carry profile review forward and hand student facts to 2.04, 2.05 and 2.06",
+      "persona": "Accommodation Staff (profile review); other modules (student facts)",
+      "wbs": [
+        "2.03"
+      ],
+      "spec_path": "specs/012-s2-account-administration/spec.md",
+      "status": "ready",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "| ACC-Q01 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md",
+          "locator": "## Superseded responsibility assignments"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Business_Process_Specifications.md",
+          "locator": "| 2.03 accounts/profiles |"
+        }
+      ]
+    },
+    {
       "id": "US-S2-F12-012",
       "feature": "S2-F12",
       "title": "Authorize and audit every administration operation",
@@ -16471,6 +16496,28 @@
       ]
     },
     {
+      "id": "AC-S2-F12-009-04",
+      "story_id": "US-S2-F12-009",
+      "kind": "positive",
+      "given_when_then": "Given a set of account ids, when an authorized module asks for student labels, then it receives the Student ID and full name of each known student account, an explicit \"unknown\" for every other id, and no other profile field.",
+      "status": "implemented",
+      "basis": "TECHNICAL",
+      "br_ids": [],
+      "notes": "Contract C-04, requested by D (staff views, gap G-2) and by C (BillingSubjectFactsPort v1). Minimum disclosure follows the matrix note that operational grants do not open unrestricted profiles.",
+      "approval_ref": "backend/docs/reviews/sprint2/06-approval-record-s2-f12.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Business_Process_Specifications.md",
+          "locator": "| 2.03 accounts/profiles |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "Financial access does not grant unrestricted student profiles/evidence."
+        }
+      ]
+    },
+    {
       "id": "AC-S2-F12-012-01",
       "story_id": "US-S2-F12-012",
       "kind": "security",
@@ -19242,6 +19289,15 @@
         "BR-AUTH-41",
         "BR-AUTH-49"
       ]
+    },
+    {
+      "id": "CODE-S2-F12-002",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/labels/ReadStudentLabelsHandler.java",
+      "symbol": "ReadStudentLabelsHandler#of",
+      "ac_ids": [
+        "AC-S2-F12-009-04"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -24291,6 +24347,76 @@
         "BR-AUTH-04",
         "BR-AUTH-49"
       ]
+    },
+    {
+      "id": "TC-S2-F12-009-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/labels/ReadStudentLabelsHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.labels.ReadStudentLabelsHandlerTest",
+      "method": "pendingAndApprovedProfilesAreLabelledAndEveryOtherIdIsUnknown",
+      "ac_ids": [
+        "AC-S2-F12-009-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-009-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/labels/ReadStudentLabelsHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.labels.ReadStudentLabelsHandlerTest",
+      "method": "noProfileIsReadWithoutAStudentAccount",
+      "ac_ids": [
+        "AC-S2-F12-009-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-009-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/labels/ReadStudentLabelsHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.labels.ReadStudentLabelsHandlerTest",
+      "method": "theInputIsCheckedBeforeAnyQuery",
+      "ac_ids": [
+        "AC-S2-F12-009-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-009-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/labels/StudentLabelsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.labels.StudentLabelsIT",
+      "method": "studentsWithAPendingOrApprovedProfileGetTheirIdAndNameAndEveryOtherIdIsUnknown",
+      "ac_ids": [
+        "AC-S2-F12-009-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-009-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/labels/StudentLabelsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.labels.StudentLabelsIT",
+      "method": "anInactiveStudentKeepsItsLabel",
+      "ac_ids": [
+        "AC-S2-F12-009-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-009-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/labels/StudentLabelsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.labels.StudentLabelsIT",
+      "method": "aLabelCarriesNoOtherProfileField",
+      "ac_ids": [
+        "AC-S2-F12-009-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-009-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/labels/StudentLabelsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.labels.StudentLabelsIT",
+      "method": "moreThanAThousandIdsAreRefused",
+      "ac_ids": [
+        "AC-S2-F12-009-04"
+      ],
+      "br_ids": []
     },
     {
       "id": "TC-S2-F12-012-01",
