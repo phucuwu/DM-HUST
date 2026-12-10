@@ -3,6 +3,7 @@ package vn.edu.hust.dmhust.modules.finance.infrastructure.persistence;
 import static org.assertj.core.api.Assertions.*;
 
 import java.math.BigInteger;
+import java.nio.charset.StandardCharsets;
 import java.sql.Timestamp;
 import java.time.*;
 import java.util.*;
@@ -14,6 +15,7 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.datasource.*;
 import org.springframework.transaction.support.TransactionTemplate;
 import vn.edu.hust.dmhust.modules.finance.contract.*;
+import vn.edu.hust.dmhust.modules.finance.domain.FinanceEvidence;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PublicationWriteRepository.*;
 import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.*;
 import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
@@ -427,12 +429,15 @@ class PostedBalanceQueryIT {
       UUID evidence = UUID.randomUUID(),
           correction = UUID.randomUUID(),
           adjustment = UUID.randomUUID();
-      f.jdbc.update(
-          "INSERT INTO finance_evidence(id,kind,content,sha256,size_bytes,media_type,actor_id,created_at,retention_held) VALUES (?,'CORRECTION',decode('01','hex'),?,1,'application/octet-stream',?,?,false)",
-          evidence,
-          "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
-          f.student,
-          Timestamp.from(when));
+      new EvidenceWriteRepositoryAdapter(new NamedParameterJdbcTemplate(f.jdbc))
+          .store(
+              FinanceEvidence.create(
+                  evidence,
+                  FinanceEvidence.Kind.CORRECTION,
+                  "text/plain",
+                  "Synthetic posted correction evidence".getBytes(StandardCharsets.UTF_8),
+                  f.student,
+                  when));
       f.jdbc.update(
           "INSERT INTO finance_source_correction(id,source_kind,source_id,previous_revision,corrected_revision,evidence_reference,reason,actor_id,recorded_at) VALUES (?,'READING',?,'1','2',?,'Synthetic posted correction',?,?)",
           correction,
