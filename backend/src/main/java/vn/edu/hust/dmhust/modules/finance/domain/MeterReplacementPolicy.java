@@ -32,7 +32,7 @@ public final class MeterReplacementPolicy {
         || oldMeter.utility() != current.utility()
         || newMeter.utility() != current.utility()
         || !oldMeter.unit().equals(newMeter.unit())
-        || current.to() != null
+        || (current.to() != null && !boundary.isBefore(current.to()))
         || !boundary.isAfter(current.from())
         || boundary.isAfter(clock.instant())
         || boundary.getNano() % 1000 != 0)
@@ -42,7 +42,8 @@ public final class MeterReplacementPolicy {
     var closed =
         new Assignment(
             current.meterId(), current.roomId(), current.utility(), current.from(), boundary);
-    var opened = new Assignment(newMeter.id(), current.roomId(), current.utility(), boundary, null);
+    var opened =
+        new Assignment(newMeter.id(), current.roomId(), current.utility(), boundary, current.to());
     var others = List.copyOf(remaining);
     var assignments = new MeterAssignmentPolicy();
     assignments.validate(closed, others);

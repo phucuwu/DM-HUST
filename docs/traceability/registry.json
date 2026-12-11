@@ -32116,6 +32116,17 @@
         "AC-S2-F15-002-06"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-967",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/MeterReplacementPolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.MeterReplacementPolicyTest",
+      "method": "finiteAssignmentReplacementRetainsItsEndAndAllowsTheActualNextAssignment",
+      "ac_ids": [
+        "AC-S2-F15-002-01",
+        "AC-S2-F15-002-06"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [

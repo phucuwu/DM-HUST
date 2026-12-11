@@ -8,7 +8,7 @@ import vn.edu.hust.dmhust.modules.finance.domain.MeterAssignmentPolicy.Assignmen
 public interface MeterAssignmentWriteRepository {
   void insert(UUID id, Assignment assignment, UUID evidence, UUID actor, Instant recordedAt);
 
-  /** Close an open interval after complete source/protected-basis validation and earlier guards. */
+  /** Shorten an interval after complete source/protected-basis validation and earlier guards. */
   void close(
       UUID id,
       long expectedRevision,

@@ -125,6 +125,52 @@ class MeterAssignmentRepositoryIT {
     assertThat(history.total()).isEqualTo(2);
     assertThat(history.revisions().getFirst()).isEqualTo(original.revision());
     assertThat(history.revisions().getLast().evidenceReference()).isEqualTo(proof);
+    var g = fixture();
+    var originalEnd = boundary.plusSeconds(120);
+    var finiteId = g.tx.execute(s -> insert(g, g.first, g.room, boundary, originalEnd));
+    var gRead = new MeterAssignmentReadRepositoryAdapter(new NamedParameterJdbcTemplate(g.jdbc));
+    var finiteOriginal = gRead.find(finiteId).orElseThrow();
+    var finiteProof = UUID.randomUUID();
+    g.tx.executeWithoutResult(s -> {
+      new EvidenceWriteRepositoryAdapter(new NamedParameterJdbcTemplate(g.jdbc))
+          .store(
+              FinanceEvidence.create(
+                  finiteProof,
+                  FinanceEvidence.Kind.REPLACEMENT,
+                  "text/plain",
+                  "Synthetic finite assignment replacement"
+                      .getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                  g.actor,
+                  boundary));
+      insert(g, g.first, g.otherRoom, originalEnd, null);
+      new ReadingWriteRepositoryAdapter(new NamedParameterJdbcTemplate(g.jdbc))
+          .insertAll(
+              List.of(
+                  new vn.edu.hust.dmhust.modules.finance.domain.repository.write
+                      .ReadingWriteRepository.AcceptedReading(
+                      new MeterReadingPolicy.Reading(
+                          g.first, originalEnd.plusSeconds(1), java.math.BigDecimal.ONE, "m3"),
+                      g.evidence,
+                      g.actor,
+                      originalEnd.plusSeconds(1))));
+    });
+    g.tx.executeWithoutResult(s -> {
+      new MeterWriteRepositoryAdapter(new NamedParameterJdbcTemplate(g.jdbc))
+          .lock(Set.of(g.first, g.second));
+      g.assignments.close(
+          finiteId,
+          1,
+          finiteOriginal.revision().assignment(),
+          end,
+          finiteProof,
+          "Replace within finite interval",
+          g.actor,
+          end);
+      insert(g, g.second, g.room, end, originalEnd);
+    });
+    assertThat(gRead.find(finiteId).orElseThrow().revision().assignment().to()).isEqualTo(end);
+    assertThat(gRead.history(finiteId, 0, 20).orElseThrow().revisions().getFirst())
+        .isEqualTo(finiteOriginal.revision());
   }
 
   @Test

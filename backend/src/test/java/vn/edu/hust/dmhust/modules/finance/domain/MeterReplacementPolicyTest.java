@@ -9,6 +9,41 @@ import org.junit.jupiter.api.*;
 import vn.edu.hust.dmhust.modules.finance.domain.MeterAssignmentPolicy.Assignment;
 
 class MeterReplacementPolicyTest {
+  @Test
+  @Tag("AC-S2-F15-002-01")
+  @Tag("AC-S2-F15-002-06")
+  void finiteAssignmentReplacementRetainsItsEndAndAllowsTheActualNextAssignment() {
+    var end = at.plusSeconds(60);
+    var finite = new Assignment(oldMeter.id(), room, Meter.Utility.WATER, current.from(), end);
+    var next = new Assignment(UUID.randomUUID(), room, Meter.Utility.WATER, end, null);
+    var result =
+        policy.validate(
+            finite,
+            oldMeter,
+            newMeter,
+            at,
+            reading(oldMeter, at, "99"),
+            reading(newMeter, at, "2"),
+            List.of(next),
+            true);
+    assertThat(result.closed().to()).isEqualTo(at);
+    assertThat(result.opened())
+        .isEqualTo(new Assignment(newMeter.id(), room, Meter.Utility.WATER, at, end));
+    assertThat(finite.to()).isEqualTo(end);
+    var atEndPolicy = new MeterReplacementPolicy(Clock.fixed(end, ZoneOffset.UTC));
+    assertThatIllegalArgumentException()
+        .isThrownBy(() ->
+            atEndPolicy.validate(
+                finite,
+                oldMeter,
+                newMeter,
+                end,
+                reading(oldMeter, end, "99"),
+                reading(newMeter, end, "2"),
+                List.of(next),
+                true));
+  }
+
   private final Instant at = Instant.parse("2026-12-01T00:00:00Z");
   private final UUID room = UUID.randomUUID();
   private final Meter oldMeter =
