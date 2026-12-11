@@ -130,32 +130,34 @@ public class ManageStaffAccountHandler {
     String temporary = generator.generate();
     String hash = hasher.hash(temporary);
     UUID id = UUID.randomUUID();
-    return transaction.execute(status -> {
-      Instant now = now();
-      Instant expiresAt = now.plus(ManageAccountHandler.TEMPORARY_PASSWORD_LIFETIME);
-      try {
-        staff.createStaff(id, login, name, hash, expiresAt, wanted, admin.accountId(), now);
-      } catch (DuplicateAccountEmailException e) {
-        throw IdentityErrorCode.EMAIL_ALREADY_USED.toException();
-      }
-      Map<String, Object> values = new LinkedHashMap<>();
-      values.put("fullName", name);
-      values.put("email", login);
-      values.put("roles", sorted(wanted));
-      values.put("expiresAt", expiresAt.toString());
-      audit.record(
-          AuditEntry.byUser(
-              admin.accountId(),
-              STAFF_ACCOUNT_CREATED_EVENT,
-              "USER_ACCOUNT",
-              id.toString(),
-              null,
-              values));
-      limiter.recordCooldown(RecoveryPolicies.REPLACEMENT, RateLimitSubject.account(id));
-      delivery.temporaryPassword(id, login, temporary, expiresAt);
-      return new StaffAccountResult(
-          id, name, login, sorted(wanted), true, true, temporary, expiresAt);
-    });
+    return delivery.inTransaction(
+        transaction,
+        status -> {
+          Instant now = now();
+          Instant expiresAt = now.plus(ManageAccountHandler.TEMPORARY_PASSWORD_LIFETIME);
+          try {
+            staff.createStaff(id, login, name, hash, expiresAt, wanted, admin.accountId(), now);
+          } catch (DuplicateAccountEmailException e) {
+            throw IdentityErrorCode.EMAIL_ALREADY_USED.toException();
+          }
+          Map<String, Object> values = new LinkedHashMap<>();
+          values.put("fullName", name);
+          values.put("email", login);
+          values.put("roles", sorted(wanted));
+          values.put("expiresAt", expiresAt.toString());
+          audit.record(
+              AuditEntry.byUser(
+                  admin.accountId(),
+                  STAFF_ACCOUNT_CREATED_EVENT,
+                  "USER_ACCOUNT",
+                  id.toString(),
+                  null,
+                  values));
+          limiter.recordCooldown(RecoveryPolicies.REPLACEMENT, RateLimitSubject.account(id));
+          delivery.temporaryPassword(id, login, temporary, expiresAt);
+          return new StaffAccountResult(
+              id, name, login, sorted(wanted), true, true, temporary, expiresAt);
+        });
   }
 
   /**

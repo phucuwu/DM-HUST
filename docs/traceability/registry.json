@@ -3292,7 +3292,7 @@
     },
     {
       "id": "BR-AUTH-202",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 4.5 Business rules",
       "source_refs": [
         {
@@ -3300,11 +3300,11 @@
           "locator": "| BR-AUTH-202 |"
         }
       ],
-      "notes": "Auth v0.4 owns this rule. Registered for S2-F12 on 2026-12-06 (backend/docs/reviews/sprint2/06-approval-record-s2-f12.md, L-6). No individual human confirmation is asserted here."
+      "notes": "Auth v0.4 owns this rule. Registered for S2-F12 on 2026-12-06 (backend/docs/reviews/sprint2/06-approval-record-s2-f12.md, L-6). Confirmed by the BR owner on 2026-12-06 (backend/docs/reviews/sprint2/07-approval-record-s2-f12.md, BR-1); recorded as confirmed when its S2-F12 AC was registered, as note 2 of that record provides."
     },
     {
       "id": "BR-AUTH-204",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 4.5 Business rules",
       "source_refs": [
         {
@@ -3312,7 +3312,7 @@
           "locator": "| BR-AUTH-204 |"
         }
       ],
-      "notes": "Auth v0.4 owns this rule. Registered for S2-F12 on 2026-12-06 (backend/docs/reviews/sprint2/06-approval-record-s2-f12.md, L-6). No individual human confirmation is asserted here."
+      "notes": "Auth v0.4 owns this rule. Registered for S2-F12 on 2026-12-06 (backend/docs/reviews/sprint2/06-approval-record-s2-f12.md, L-6). Confirmed by the BR owner on 2026-12-06 (backend/docs/reviews/sprint2/07-approval-record-s2-f12.md, BR-1); recorded as confirmed when its S2-F12 AC was registered, as note 2 of that record provides."
     }
   ],
   "stories": [
@@ -5291,6 +5291,52 @@
         {
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-194 |"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F12-002",
+      "feature": "S2-F12",
+      "title": "Change a staff account's roles with a reason",
+      "persona": "System Administrator",
+      "wbs": [
+        "2.03"
+      ],
+      "spec_path": "specs/012-s2-account-administration/spec.md",
+      "status": "ready",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Assign or revoke staff roles"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "## 7 PR-AUTH-06: Role assignment and revocation (planned for Sprint 2)"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| Create/administer staff accounts and assign staff roles |"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F12-007",
+      "feature": "S2-F12",
+      "title": "Browse and filter the staff administration directory",
+      "persona": "System Administrator",
+      "wbs": [
+        "2.03"
+      ],
+      "spec_path": "specs/012-s2-account-administration/spec.md",
+      "status": "ready",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.6 Browse and filter the staff administration directory"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| Browse the staff administration directory |"
         }
       ]
     }
@@ -17636,6 +17682,284 @@
         }
       ],
       "notes": "BA decision of account BSP §5.22."
+    },
+    {
+      "id": "AC-S2-F12-001-01",
+      "story_id": "US-S2-F12-001",
+      "kind": "positive",
+      "given_when_then": "Given a System Administrator, a full name, an email that no account uses (compared ignoring letter case, Inactive accounts included) and one or more staff roles without the Student role, when the administrator creates the account, then an Active Staff account exists with exactly those roles and a system-generated temporary password. The password is returned once in the response and never again, and the creation is audited without the password.",
+      "status": "in_progress",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-41",
+        "BR-AUTH-43",
+        "BR-AUTH-45",
+        "BR-AUTH-47",
+        "BR-AUTH-143",
+        "BR-AUTH-146",
+        "BR-AUTH-202",
+        "BR-AUTH-204"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint2/06-approval-record-s2-f12.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 Create staff account"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-202 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-204 |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| Create/administer staff accounts and assign staff roles |"
+        }
+      ],
+      "notes": "Code and tests are in place; the per-BR test evidence for the cited Auth rules is not yet established, so it stays in_progress."
+    },
+    {
+      "id": "AC-S2-F12-001-02",
+      "story_id": "US-S2-F12-001",
+      "kind": "negative",
+      "given_when_then": "Given an email already used by any account, including an Inactive one or one that differs only in letter case, or a missing full name or email, or no staff role, or the Student role among the roles, when the administrator creates the account, then it is refused, no account is created and no email is sent.",
+      "status": "in_progress",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-43",
+        "BR-AUTH-53",
+        "BR-AUTH-143",
+        "BR-AUTH-144",
+        "BR-AUTH-146"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint2/06-approval-record-s2-f12.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "Duplicate email, missing role or Student role: reject without creating an account."
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-144 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "- Creating a Student through the staff-account flow is refused."
+        }
+      ],
+      "notes": "Code and tests are in place; the per-BR test evidence for the cited Auth rules is not yet established, so it stays in_progress."
+    },
+    {
+      "id": "AC-S2-F12-001-03",
+      "story_id": "US-S2-F12-001",
+      "kind": "positive",
+      "given_when_then": "Given a staff account whose creation has committed, then DMS sends its temporary password to the account's registered email address. A failed delivery does not undo the creation. It is recorded without the password, and the owner recovers through US-S2-F12-004.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/06-approval-record-s2-f12.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "BR-S2-ACC-01; §5.2"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.2 Confirmed initial-password delivery"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "If the temporary-password email fails or the password expires, the account owner requests a replacement email directly from DMS under §2.5."
+        }
+      ],
+      "notes": "BA decision BR-S2-ACC-01 (account BSP §5.2). The BR-S2- ID is not registered (OPEN-10)."
+    },
+    {
+      "id": "AC-S2-F12-002-01",
+      "story_id": "US-S2-F12-002",
+      "kind": "positive",
+      "given_when_then": "Given a Staff account, an intended set of one or more staff roles that differs from its current set, and a nonblank reason, when a System Administrator applies it, then the account holds exactly the intended roles. Every session of the account is invalidated in the same transaction, and each of those sessions is refused as unauthenticated on its next request. The audit records the previous roles, the new roles, the actor, the time and the reason.",
+      "status": "in_progress",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-30",
+        "BR-AUTH-31",
+        "BR-AUTH-32",
+        "BR-AUTH-33",
+        "BR-AUTH-35",
+        "BR-AUTH-48",
+        "BR-AUTH-54"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint2/06-approval-record-s2-f12.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Assign or revoke staff roles"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-31 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-35 |"
+        }
+      ],
+      "notes": "Code and tests are in place; the per-BR test evidence for the cited Auth rules is not yet established, so it stays in_progress."
+    },
+    {
+      "id": "AC-S2-F12-002-02",
+      "story_id": "US-S2-F12-002",
+      "kind": "negative",
+      "given_when_then": "Given a missing or blank reason, when a System Administrator applies a role change, then it is refused before anything changes; roles and sessions stay as they were.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/06-approval-record-s2-f12.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "BR-S2-ACC-05; §5.6"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.6 Confirmed mandatory administrator reasons"
+        }
+      ],
+      "notes": "BA decision BR-S2-ACC-05 (account BSP §5.6), not registered (OPEN-10)."
+    },
+    {
+      "id": "AC-S2-F12-002-03",
+      "story_id": "US-S2-F12-002",
+      "kind": "negative",
+      "given_when_then": "Given a Student account as target, an empty role set, a set that contains the Student role, a duplicated role or a role that does not exist, when a System Administrator applies it, then it is refused and the account is unchanged.",
+      "status": "in_progress",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-51",
+        "BR-AUTH-53",
+        "BR-AUTH-55",
+        "BR-AUTH-56",
+        "BR-AUTH-59",
+        "BR-AUTH-60",
+        "BR-AUTH-61"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint2/06-approval-record-s2-f12.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-61 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "Student/staff mixture or removing the last Active System Administrator: reject."
+        }
+      ],
+      "notes": "Code and tests are in place; the per-BR test evidence for the cited Auth rules is not yet established, so it stays in_progress."
+    },
+    {
+      "id": "AC-S2-F12-002-04",
+      "story_id": "US-S2-F12-002",
+      "kind": "concurrency",
+      "given_when_then": "Given the only Active System Administrator, when its System Administrator role is removed, also by itself, then the change is refused. Given two Active System Administrators, when both lose the role at the same moment, or one loses it while the other is deactivated, then at most one change commits and one Active System Administrator remains. Proven by a concurrent test. An administrator may change their own roles when these constraints hold.",
+      "status": "in_progress",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-63",
+        "BR-AUTH-65",
+        "BR-AUTH-66",
+        "BR-AUTH-67"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint2/06-approval-record-s2-f12.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-65 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-67 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "- Removing the only Active System Administrator's administrator role is refused."
+        }
+      ],
+      "notes": "Code and tests are in place; the per-BR test evidence for the cited Auth rules is not yet established, so it stays in_progress."
+    },
+    {
+      "id": "AC-S2-F12-002-05",
+      "story_id": "US-S2-F12-002",
+      "kind": "boundary",
+      "given_when_then": "Given an intended role set equal to the current set, when a System Administrator applies it, then nothing changes, no session is invalidated and no role change is recorded.",
+      "status": "in_progress",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-31"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint2/06-approval-record-s2-f12.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "Unchanged request: do not invalidate sessions."
+        }
+      ],
+      "notes": "Code and tests are in place; the per-BR test evidence for the cited Auth rules is not yet established, so it stays in_progress."
+    },
+    {
+      "id": "AC-S2-F12-007-01",
+      "story_id": "US-S2-F12-007",
+      "kind": "security",
+      "given_when_then": "Given a System Administrator, when they open the staff directory, then it lists Staff accounts with full name, email, roles and account status, paginated in a stable order. Student accounts never appear. Any caller without the System Administrator role, including Accommodation Staff, is refused.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/06-approval-record-s2-f12.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.6 Browse and filter the staff administration directory"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| Browse the staff administration directory |"
+        }
+      ],
+      "notes": "BA decisions of account BSP §2.6 and §5.10; the matrix grants the directory to System Administrator only. No BR ID exists."
+    },
+    {
+      "id": "AC-S2-F12-007-02",
+      "story_id": "US-S2-F12-007",
+      "kind": "positive",
+      "given_when_then": "Given filters on full name, email, roles and status: full name and email match partial text, ignoring letter case and Vietnamese accents; roles and status match selected values; values within one column combine with OR, and columns combine with AND. When applied, only matching accounts are returned, and no match gives an empty page.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/06-approval-record-s2-f12.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.11 Confirmed directory filter behavior"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "- Filtering Active status together with Housing Manager or Finance Staff returns Active accounts holding either selected role."
+        }
+      ],
+      "notes": "BA decisions of account BSP §5.10 and §5.11."
     }
   ],
   "code_links": [
@@ -20948,6 +21272,122 @@
       "symbol": "ClientAddressResolver#ClientAddressResolver",
       "ac_ids": [
         "AC-S2-F12-004-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-035",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/api/StaffAccountController.java",
+      "symbol": "StaffAccountController#create",
+      "ac_ids": [
+        "AC-S2-F12-001-01",
+        "AC-S2-F12-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-036",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/api/StaffAccountController.java",
+      "symbol": "StaffAccountController#changeRoles",
+      "ac_ids": [
+        "AC-S2-F12-002-01",
+        "AC-S2-F12-002-02",
+        "AC-S2-F12-002-03",
+        "AC-S2-F12-002-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-037",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/api/StaffAccountController.java",
+      "symbol": "StaffAccountController#directory",
+      "ac_ids": [
+        "AC-S2-F12-007-01",
+        "AC-S2-F12-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-038",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/api/request/ChangeRolesRequest.java",
+      "symbol": "ChangeRolesRequest#ChangeRolesRequest",
+      "ac_ids": [
+        "AC-S2-F12-002-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-039",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/api/request/CreateStaffAccountRequest.java",
+      "symbol": "CreateStaffAccountRequest#CreateStaffAccountRequest",
+      "ac_ids": [
+        "AC-S2-F12-001-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-040",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/staff/ManageStaffAccountHandler.java",
+      "symbol": "ManageStaffAccountHandler#create",
+      "ac_ids": [
+        "AC-S2-F12-001-01",
+        "AC-S2-F12-001-02",
+        "AC-S2-F12-001-03",
+        "AC-S2-F12-001-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-041",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/staff/ManageStaffAccountHandler.java",
+      "symbol": "ManageStaffAccountHandler#changeRoles",
+      "ac_ids": [
+        "AC-S2-F12-002-01",
+        "AC-S2-F12-002-02",
+        "AC-S2-F12-002-03",
+        "AC-S2-F12-002-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-042",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/staff/ManageStaffAccountHandler.java",
+      "symbol": "ManageStaffAccountHandler#changeRoles",
+      "ac_ids": [
+        "AC-S2-F12-002-05"
+      ],
+      "br_ids": [
+        "BR-AUTH-31"
+      ]
+    },
+    {
+      "id": "CODE-S2-F12-043",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/staff/ReadStaffAccountHandler.java",
+      "symbol": "ReadStaffAccountHandler#directory",
+      "ac_ids": [
+        "AC-S2-F12-007-01",
+        "AC-S2-F12-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-044",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/adapter/StaffAccountWriteRepositoryAdapter.java",
+      "symbol": "StaffAccountWriteRepositoryAdapter#StaffAccountWriteRepositoryAdapter",
+      "ac_ids": [
+        "AC-S2-F12-001-01",
+        "AC-S2-F12-002-01",
+        "AC-S2-F12-002-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-045",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/adapter/StaffDirectoryReadRepositoryAdapter.java",
+      "symbol": "StaffDirectoryReadRepositoryAdapter#StaffDirectoryReadRepositoryAdapter",
+      "ac_ids": [
+        "AC-S2-F12-007-01",
+        "AC-S2-F12-007-02"
       ],
       "br_ids": []
     }
@@ -27117,6 +27557,70 @@
         "AC-S2-F12-004-06"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-001-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/StaffAccountsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.StaffAccountsIT",
+      "method": "anAdministratorCreatesAnActiveStaffAccountWithAOneTimeTemporaryPassword",
+      "ac_ids": [
+        "AC-S2-F12-001-01",
+        "AC-S2-F12-001-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-001-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/StaffAccountsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.StaffAccountsIT",
+      "method": "anInvalidOrDuplicateStaffAccountIsRefusedAndNothingIsCreatedOrSent",
+      "ac_ids": [
+        "AC-S2-F12-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-002-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/StaffAccountsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.StaffAccountsIT",
+      "method": "anActualRoleChangeAppliesTheSetEndsEverySessionAndRecordsTheReason",
+      "ac_ids": [
+        "AC-S2-F12-002-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-002-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/StaffAccountsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.StaffAccountsIT",
+      "method": "invalidOrUnchangedRoleChangesChangeNothing",
+      "ac_ids": [
+        "AC-S2-F12-002-02",
+        "AC-S2-F12-002-03",
+        "AC-S2-F12-002-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-002-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/StaffAccountsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.StaffAccountsIT",
+      "method": "twoAdministratorsLosingTheRoleTogetherLeaveOneActiveAdministrator",
+      "ac_ids": [
+        "AC-S2-F12-002-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-007-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/StaffAccountsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.StaffAccountsIT",
+      "method": "theDirectoryListsStaffOnlyAndFiltersEveryColumnIgnoringCaseAndAccents",
+      "ac_ids": [
+        "AC-S2-F12-007-01",
+        "AC-S2-F12-007-02"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
@@ -27392,6 +27896,46 @@
       "ac_ids": [
         "AC-S2-F12-005-01",
         "AC-S2-F12-004-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F12-008",
+      "path": "backend/src/main/resources/db/changelog/identity/010-full-name-search.xml",
+      "changeset": "identity-012-full-name-search",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F12-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F12-009",
+      "path": "backend/src/main/resources/db/changelog/identity/011-full-name-search-index.xml",
+      "changeset": "identity-013-full-name-search-index",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F12-007-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F12-010",
+      "path": "backend/src/main/resources/db/changelog/identity/012-session-revocation-reason-drop.xml",
+      "changeset": "identity-014-session-revocation-reason-drop",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F12-002-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F12-011",
+      "path": "backend/src/main/resources/db/changelog/identity/013-session-revocation-reason-add.xml",
+      "changeset": "identity-015-session-revocation-reason-add",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F12-002-01"
       ],
       "br_ids": []
     }
