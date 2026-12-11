@@ -9,9 +9,12 @@ import java.util.Locale;
  */
 public final class NameFolding {
 
-  private static final String FROM =
+  /** The letters with diacritics, as {@code translate} takes them in the database expression. */
+  public static final String FROM =
       "àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ";
-  private static final String TO =
+
+  /** Their base letters, position by position. */
+  public static final String TO =
       "aaaaaaaaaaaaaaaaaeeeeeeeeeeeiiiiiooooooooooooooooouuuuuuuuuuuyyyyyd";
 
   private NameFolding() {}

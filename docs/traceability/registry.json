@@ -27621,6 +27621,26 @@
         "AC-S2-F12-007-02"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-007-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/StaffAccountsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.StaffAccountsIT",
+      "method": "anAccentedEmailIsFoundByItselfAndByItsUnaccentedForm",
+      "ac_ids": [
+        "AC-S2-F12-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-001-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/StaffAccountsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.StaffAccountsIT",
+      "method": "creatingAnAdministratorTakesTheAdministratorGuardBeforeTouchingTheActor",
+      "ac_ids": [
+        "AC-S2-F12-001-01"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [

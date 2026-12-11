@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 
 import java.net.URLDecoder;
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -14,13 +15,21 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.JsonNode;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 import vn.edu.hust.dmhust.support.Race;
@@ -28,6 +37,8 @@ import vn.edu.hust.dmhust.support.TestSessions.Session;
 
 /** S2-F12 slice S6: staff accounts, role changes and the staff directory, through HTTP. */
 class StaffAccountsIT extends CredentialsIT {
+
+  @Autowired PlatformTransactionManager transactions;
 
   private Session admin;
 
@@ -233,6 +244,82 @@ class StaffAccountsIT extends CredentialsIT {
 
     Session accommodation = sessions.staff("not-admin", RoleCode.ACCOMMODATION_STAFF);
     assertThat(directory(accommodation, "").getStatus()).isEqualTo(403);
+  }
+
+  @Test
+  @Tag("AC-S2-F12-007-02")
+  void anAccentedEmailIsFoundByItselfAndByItsUnaccentedForm() throws Exception {
+    String tag = UUID.randomUUID().toString().substring(0, 8);
+    String email = "đức-" + tag + "@example.test";
+    MockHttpServletResponse created =
+        create(admin, "Phạm Đức " + tag, email, List.of("FINANCE_STAFF"));
+    assertThat(created.getStatus()).as(created.getContentAsString()).isEqualTo(201);
+
+    assertThat(names(directory(admin, "email=" + URLEncoder.encode(email, StandardCharsets.UTF_8))))
+        .containsExactly("Phạm Đức " + tag);
+    assertThat(names(directory(admin, "email=DUC-" + tag))).containsExactly("Phạm Đức " + tag);
+  }
+
+  @Test
+  @Tag("AC-S2-F12-001-01")
+  void creatingAnAdministratorTakesTheAdministratorGuardBeforeTouchingTheActor() throws Exception {
+    String email = "guard-" + UUID.randomUUID() + "@example.test";
+    TransactionTemplate tx = new TransactionTemplate(transactions);
+    CountDownLatch guardHeld = new CountDownLatch(1);
+    CountDownLatch creationWaiting = new CountDownLatch(1);
+    ExecutorService pool = Executors.newFixedThreadPool(2);
+    try {
+      // A concurrent role change's order: the administrator guard, then the actor's row.
+      Future<?> roleChange =
+          pool.submit(() ->
+              tx.executeWithoutResult(status -> {
+                jdbc.queryForList(
+                    "SELECT code FROM role WHERE code = 'SYSTEM_ADMINISTRATOR' FOR UPDATE");
+                guardHeld.countDown();
+                awaitQuietly(creationWaiting);
+                jdbc.queryForList(
+                    "SELECT id FROM user_account WHERE id = ? FOR UPDATE", admin.accountId());
+              }));
+      assertThat(guardHeld.await(5, TimeUnit.SECONDS)).isTrue();
+      Future<MockHttpServletResponse> creation =
+          pool.submit(() ->
+              create(
+                  admin, "Guard Order", email, List.of("FINANCE_STAFF", "SYSTEM_ADMINISTRATOR")));
+      awaitLockWaiter();
+      creationWaiting.countDown();
+
+      roleChange.get(10, TimeUnit.SECONDS);
+      MockHttpServletResponse created = creation.get(10, TimeUnit.SECONDS);
+      assertThat(created.getStatus()).as(created.getContentAsString()).isEqualTo(201);
+    } finally {
+      creationWaiting.countDown();
+      pool.shutdownNow();
+    }
+  }
+
+  /** Waits until another session waits for a lock, at most five seconds. */
+  private void awaitLockWaiter() throws InterruptedException {
+    long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+    while (System.nanoTime() < deadline) {
+      Long waiters =
+          jdbc.queryForObject(
+              "SELECT count(*) FROM pg_stat_activity"
+                  + " WHERE wait_event_type = 'Lock' AND pid <> pg_backend_pid()",
+              Long.class);
+      if (waiters != null && waiters > 0) {
+        return;
+      }
+      Thread.sleep(20);
+    }
+    throw new AssertionError("no session waited for a lock");
+  }
+
+  private static void awaitQuietly(CountDownLatch latch) {
+    try {
+      latch.await(5, TimeUnit.SECONDS);
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+    }
   }
 
   private MockHttpServletResponse create(

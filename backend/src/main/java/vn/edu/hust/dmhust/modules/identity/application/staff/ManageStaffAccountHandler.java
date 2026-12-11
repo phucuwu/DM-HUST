@@ -133,6 +133,11 @@ public class ManageStaffAccountHandler {
     return delivery.inTransaction(
         transaction,
         status -> {
+          if (wanted.contains(RoleCode.SYSTEM_ADMINISTRATOR)) {
+            // The role changes' lock order: the administrator guard before any row that
+            // references the acting administrator, so the two never wait on each other.
+            staff.lockAdministratorRole();
+          }
           Instant now = now();
           Instant expiresAt = now.plus(ManageAccountHandler.TEMPORARY_PASSWORD_LIFETIME);
           try {

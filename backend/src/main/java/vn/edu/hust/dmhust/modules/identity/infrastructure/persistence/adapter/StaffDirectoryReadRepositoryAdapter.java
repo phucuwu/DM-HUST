@@ -10,6 +10,7 @@ import org.springframework.stereotype.Repository;
 import vn.edu.hust.dmhust.modules.identity.application.port.read.StaffDirectoryQuery;
 import vn.edu.hust.dmhust.modules.identity.application.port.read.StaffDirectoryReadRepository;
 import vn.edu.hust.dmhust.modules.identity.application.port.read.StaffDirectoryRow;
+import vn.edu.hust.dmhust.modules.identity.domain.NameFolding;
 
 /** JDBC adapter for the staff directory (S2-F12 slice S6). */
 // TRACE: US-S2-F12-007 AC-S2-F12-007-01 AC-S2-F12-007-02
@@ -66,7 +67,11 @@ public class StaffDirectoryReadRepositoryAdapter implements StaffDirectoryReadRe
       params.addValue("name", "%" + escape(query.fullNameFolded()) + "%");
     }
     if (query.emailFolded() != null && !query.emailFolded().isBlank()) {
-      clauses.add("lower(a.login_email) LIKE :email ESCAPE '!'");
+      // Folded like the filter (NameFolding): case and Vietnamese accents are ignored on both
+      // sides.
+      clauses.add("translate(lower(a.login_email), :foldFrom, :foldTo) LIKE :email ESCAPE '!'");
+      params.addValue("foldFrom", NameFolding.FROM);
+      params.addValue("foldTo", NameFolding.TO);
       params.addValue("email", "%" + escape(query.emailFolded()) + "%");
     }
     if (!query.roles().isEmpty()) {
