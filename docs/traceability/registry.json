@@ -24110,6 +24110,16 @@
         "AC-S2-F15-007-02"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-111",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/meter/ManageMeterHandler.java",
+      "symbol": "ManageMeterHandler#create",
+      "ac_ids": [
+        "AC-S2-F15-002-01",
+        "AC-S2-F15-006-05"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -32333,6 +32343,27 @@
       "method": "invoiceGuardsCannotBeAcquiredWithoutTheCallerWriteTransaction",
       "ac_ids": [
         "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-968",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ManageMeterHandlerIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ManageMeterHandlerIT",
+      "method": "createMeterCommitsOneCanonicalIdentityAndReplaysOriginalResponse",
+      "ac_ids": [
+        "AC-S2-F15-002-01",
+        "AC-S2-F15-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-969",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ManageMeterHandlerIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ManageMeterHandlerIT",
+      "method": "failedMeterCreateRollsBackBothRequestAndEffect",
+      "ac_ids": [
+        "AC-S2-F15-002-01"
       ],
       "br_ids": []
     }
