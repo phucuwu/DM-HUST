@@ -1,0 +1,80 @@
+{
+  "head_sha": "772ab19cab9e1bb06558843b2e2df0b0506dff32",
+  "tested_merge_sha": "2bdbdfcce63ae5d5cd7252723c11e7c0c4e73dfb",
+  "run_id": 48469145132,
+  "artifact_id": 16365477585,
+  "totals": {
+    "tests": 821,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 0
+  },
+  "suites": [
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.EvidenceHistorySchemaIT",
+      "methods": [
+        {
+          "method": "upgradeClosesRewriteAndDeleteGapWithoutChangingRetainedFactsOrRetentionFlag",
+          "passed": true,
+          "failure": null
+        }
+      ]
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.MeterAssignmentRepositoryIT",
+      "methods": [
+        {
+          "method": "allowsTouchingIntervalsAndRollsBackBothProjectionAndRevision",
+          "passed": true,
+          "failure": null
+        },
+        {
+          "method": "readsOnlyTheEffectiveTariffForTheExactAssignmentAfterCommit",
+          "passed": true,
+          "failure": null
+        },
+        {
+          "method": "simultaneousFirstAssignmentsForDifferentMetersCannotDoubleBookRoom",
+          "passed": true,
+          "failure": null
+        },
+        {
+          "method": "tariffAmendmentRejectsUnretainedOriginAndConcurrentSameRevisionCannotAppendTwice",
+          "passed": false,
+          "failure": "\nExpecting actual:\n  Optional[Rate[assignmentId=7708f637-c42c-4c3e-af03-5530234bc12f, utility=WATER, effectiveMonth=2027-01-01, price=1.000000, revision=1, cancelled=false]]\nto contain:\n  Rate[assignmentId=7708f637-c42c-4c3e-af03-5530234bc12f, utility=WATER, effectiveMonth=2027-01-01, price=1, revision=1, cancelled=false]\nbut did not."
+        },
+        {
+          "method": "tariffAmendmentPreservesHistoryZeroPriceAndCancellationFallbackAtomically",
+          "passed": false,
+          "failure": "\nExpecting actual:\n  Optional[Rate[assignmentId=2c9a90eb-4fd5-496b-832e-3cc3f7f2d4f2, utility=WATER, effectiveMonth=2027-02-01, price=0.000000, revision=2, cancelled=false]]\nto contain:\n  Rate[assignmentId=2c9a90eb-4fd5-496b-832e-3cc3f7f2d4f2, utility=WATER, effectiveMonth=2027-02-01, price=0, revision=2, cancelled=false]\nbut did not."
+        },
+        {
+          "method": "readingBatchKeepsIdenticalDuplicateAndRollsBackEarlierRowsOnConflict",
+          "passed": true,
+          "failure": null
+        }
+      ]
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ReadingSnapshotRepositoryIT",
+      "methods": [
+        {
+          "method": "distinguishesKnownEmptyHistoryFromProducerFailureAndKeepsLatestAnchor",
+          "passed": true,
+          "failure": null
+        },
+        {
+          "method": "loadsActualAnchorsAndVerifiedProofBeforeComputingOneCycle",
+          "passed": true,
+          "failure": null
+        },
+        {
+          "method": "waitingValidatorSeesTheCommittedPredecessorAfterTheMeterGuard",
+          "passed": true,
+          "failure": null
+        }
+      ]
+    }
+  ],
+  "disposition": "NOT PASS. Two tariff tests stopped at BigDecimal.equals scale-only mismatch. Fix test comparison to numeric compareTo for BigDecimal while recursively preserving all other fields. Upgrade evidence immutability and snapshot corruption methods passed, but full CI gate remains failed; T178/T179 not completed until clean run."
+}

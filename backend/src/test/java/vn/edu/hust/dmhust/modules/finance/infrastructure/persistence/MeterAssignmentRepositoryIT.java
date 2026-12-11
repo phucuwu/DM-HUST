@@ -83,7 +83,11 @@ class MeterAssignmentRepositoryIT {
     assertThatIllegalArgumentException()
         .isThrownBy(
             () -> f.tx.executeWithoutResult(s -> write.amend(id, previous, next, unretained)));
-    assertThat(new TariffReadRepositoryAdapter(named).find(id)).contains(previous);
+    assertThat(new TariffReadRepositoryAdapter(named).find(id))
+        .get()
+        .usingRecursiveComparison()
+        .withComparatorForType(java.math.BigDecimal::compareTo, java.math.BigDecimal.class)
+        .isEqualTo(previous);
     var held = new CountDownLatch(1);
     var release = new CountDownLatch(1);
     try (var pool = Executors.newFixedThreadPool(2)) {
@@ -107,12 +111,20 @@ class MeterAssignmentRepositoryIT {
                 () -> f.tx.executeWithoutResult(s -> write.amend(id, previous, next, retained)));
         LockWaits.awaitWaiters(f.jdbc, 1);
         assertThat(second).isNotDone();
-        assertThat(new TariffReadRepositoryAdapter(named).find(id)).contains(previous);
+        assertThat(new TariffReadRepositoryAdapter(named).find(id))
+            .get()
+            .usingRecursiveComparison()
+            .withComparatorForType(java.math.BigDecimal::compareTo, java.math.BigDecimal.class)
+            .isEqualTo(previous);
         release.countDown();
         first.get(10, TimeUnit.SECONDS);
         assertThatThrownBy(() -> second.get(10, TimeUnit.SECONDS))
             .hasCauseInstanceOf(IllegalArgumentException.class);
-        assertThat(new TariffReadRepositoryAdapter(named).find(id)).contains(next);
+        assertThat(new TariffReadRepositoryAdapter(named).find(id))
+            .get()
+            .usingRecursiveComparison()
+            .withComparatorForType(java.math.BigDecimal::compareTo, java.math.BigDecimal.class)
+            .isEqualTo(next);
         assertThat(
                 f.jdbc.queryForObject(
                     "SELECT count(*) FROM finance_tariff_revision WHERE tariff_id=?",
@@ -162,7 +174,11 @@ class MeterAssignmentRepositoryIT {
     var zero = policy.amendFuture(previous, 1, java.math.BigDecimal.ZERO, false, false);
     f.tx.executeWithoutResult(
         s -> write.amend(futureId, previous, zero, tariffOrigin(f, futureId, 1, 2)));
-    assertThat(read.find(futureId)).contains(zero);
+    assertThat(read.find(futureId))
+        .get()
+        .usingRecursiveComparison()
+        .withComparatorForType(java.math.BigDecimal::compareTo, java.math.BigDecimal.class)
+        .isEqualTo(zero);
     assertThat(
             read.effective(assignment, Meter.Utility.WATER, YearMonth.of(2027, 2))
                 .orElseThrow()
@@ -179,7 +195,11 @@ class MeterAssignmentRepositoryIT {
       write.amend(futureId, zero, cancelled, tariffOrigin(f, futureId, 2, 3));
       s.setRollbackOnly();
     });
-    assertThat(read.find(futureId)).contains(zero);
+    assertThat(read.find(futureId))
+        .get()
+        .usingRecursiveComparison()
+        .withComparatorForType(java.math.BigDecimal::compareTo, java.math.BigDecimal.class)
+        .isEqualTo(zero);
     assertThat(
             f.jdbc.queryForObject(
                 "SELECT count(*) FROM finance_tariff_revision WHERE tariff_id=?",
@@ -188,7 +208,11 @@ class MeterAssignmentRepositoryIT {
         .isEqualTo(2);
     f.tx.executeWithoutResult(
         s -> write.amend(futureId, zero, cancelled, tariffOrigin(f, futureId, 2, 3)));
-    assertThat(read.find(futureId)).contains(cancelled);
+    assertThat(read.find(futureId))
+        .get()
+        .usingRecursiveComparison()
+        .withComparatorForType(java.math.BigDecimal::compareTo, java.math.BigDecimal.class)
+        .isEqualTo(cancelled);
     assertThat(
             f.jdbc.queryForObject(
                 "SELECT unit_price FROM finance_tariff_revision WHERE tariff_id=? AND revision=3",
