@@ -5195,6 +5195,54 @@
           "locator": "### 2.5 Submit and review a formal appeal"
         }
       ]
+    },
+    {
+      "id": "US-S2-F13-001",
+      "feature": "S2-F13",
+      "title": "Configure and publish an intake",
+      "persona": "Accommodation Staff",
+      "wbs": [
+        "2.04"
+      ],
+      "spec_path": "specs/013-s2-applications/spec.md",
+      "status": "ready",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.04,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 Configure and publish an intake"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F13-009",
+      "feature": "S2-F13",
+      "title": "Authorize and audit every operation",
+      "persona": "Every caller",
+      "wbs": [
+        "2.04"
+      ],
+      "spec_path": "specs/013-s2-applications/spec.md",
+      "status": "ready",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.04,"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| Review and process accommodation applications |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-49 |"
+        }
+      ]
     }
   ],
   "acceptance_criteria": [
@@ -17035,6 +17083,193 @@
           "locator": "## 5 Review scenarios"
         }
       ]
+    },
+    {
+      "id": "AC-S2-F13-001-01",
+      "story_id": "US-S2-F13-001",
+      "kind": "negative",
+      "given_when_then": "Given an unpublished intake, when staff publishes it, then publication succeeds only if it has opening and closing instants, a review deadline, an exact allocation closing date and time, stay start and end dates, qualifying-document rules for each priority category and a ranking policy, with opening < closing < review deadline < allocation closing and stay start not after stay end. Otherwise publication is refused and the intake stays unpublished.",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "specs/013-s2-applications/approval-record.md PO-F13-06 (\"Duyệt\", relayed 2026-12-09)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 Configure and publish an intake"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| RES-Q05 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F13-001-02",
+      "story_id": "US-S2-F13-001",
+      "kind": "negative",
+      "given_when_then": "Given a published intake with zero or more applications, when staff changes its eligibility rules, document rules, ranking policy, window, review deadline, stay dates or allocation closing instant, then the change is refused and the intake is unchanged. Cancellation before opening (001-07) is the only change allowed.",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "specs/013-s2-applications/approval-record.md PO-F13-06 (\"Duyệt\", relayed 2026-12-09)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 Configure and publish an intake"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "| APP-Q03 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F13-001-03",
+      "story_id": "US-S2-F13-001",
+      "kind": "negative",
+      "given_when_then": "Given a published intake, when the clock reaches its closing instant, then submissions and student edits are refused from that instant. Any request to reopen or extend a closed window is refused.",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "specs/013-s2-applications/approval-record.md PO-F13-01 (\"A\", relayed 2026-12-08)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 Configure and publish an intake"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.4 Definitions and dates"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "| APP-Q03 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F13-001-04",
+      "story_id": "US-S2-F13-001",
+      "kind": "positive",
+      "given_when_then": "Given published, cancelled and unpublished intakes, when a student lists intakes, then only published, not cancelled intakes are returned, with their window, review deadline, stay dates, allocation closing instant, document rules, ranking policy and the notice that applying does not guarantee accommodation.",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "specs/013-s2-applications/approval-record.md PO-F13-06 (\"Duyệt\", relayed 2026-12-09)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 Configure and publish an intake"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Submit, view, edit or withdraw an application"
+        },
+        {
+          "path": "backend/docs/ba/HUST_Dormitory_Management_Project_Charter_v0.4.md",
+          "locator": "#### 6.3.1 Accommodation application"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F13-001-05",
+      "story_id": "US-S2-F13-001",
+      "kind": "positive",
+      "given_when_then": "Given an intake being prepared, when staff gives a review deadline with a date and time, then that instant is the deadline; a date without a time means the end of that day (00:00 of the next day, Vietnam time). When staff gives none, the deadline is the end of the seventh day after the closing date. A deadline not after the closing instant is refused.",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "specs/013-s2-applications/approval-record.md PO-F13-06 (\"Duyệt\", relayed 2026-12-09)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 Configure and publish an intake"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F13-001-06",
+      "story_id": "US-S2-F13-001",
+      "kind": "negative",
+      "given_when_then": "Given a published, not cancelled intake whose allocation closing instant is T, when staff publishes another intake whose opening instant is at or before T, then publication is refused. An intake that opens after T is accepted.",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "specs/013-s2-applications/approval-record.md PO-F13-06 (\"Duyệt\", relayed 2026-12-09)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 Configure and publish an intake"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F13-001-07",
+      "story_id": "US-S2-F13-001",
+      "kind": "positive",
+      "given_when_then": "Given a published intake, when staff cancels it before its opening instant, then it is cancelled with an audit entry, is no longer listed to students, takes no submission and cannot be restored; staff may publish a new intake instead. A cancellation at or after the opening instant is refused.",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "specs/013-s2-applications/approval-record.md PO-F13-06 (\"Duyệt\", relayed 2026-12-09)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 Configure and publish an intake"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "| APP-Q03 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F13-009-02",
+      "story_id": "US-S2-F13-009",
+      "kind": "negative",
+      "given_when_then": "Given a signed-in Student, when they submit, edit, withdraw, read or appeal, then they act only on their own applications; staff accounts are refused these student operations.",
+      "status": "ready",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-04"
+      ],
+      "approval_ref": "specs/013-s2-applications/approval-record.md PO-F13-01 (\"A\", relayed 2026-12-08)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.2 Actors and authority"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F13-009-03",
+      "story_id": "US-S2-F13-009",
+      "kind": "positive",
+      "given_when_then": "Given any successful intake, application, review, ranking or appeal write, when it commits, then one audit entry records actor, time, target and previous and new values. A refused command changes no business data.",
+      "status": "ready",
+      "basis": "TECHNICAL",
+      "br_ids": [],
+      "approval_ref": "specs/013-s2-applications/approval-record.md PO-F13-01 (\"A\", relayed 2026-12-08)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "| BR-S2-APP-01 |"
+        }
+      ]
     }
   ],
   "code_links": [
@@ -19988,6 +20223,72 @@
       "symbol": "AppealDeadline#openUntil",
       "ac_ids": [
         "AC-S2-F13-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-006",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/domain/IntakeDraft.java",
+      "symbol": "IntakeDraft#requireConsistent",
+      "ac_ids": [
+        "AC-S2-F13-001-01",
+        "AC-S2-F13-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-007",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/domain/Intake.java",
+      "symbol": "Intake#publish",
+      "ac_ids": [
+        "AC-S2-F13-001-01",
+        "AC-S2-F13-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-008",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/domain/Intake.java",
+      "symbol": "Intake#edit",
+      "ac_ids": [
+        "AC-S2-F13-001-02",
+        "AC-S2-F13-001-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-009",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/domain/Intake.java",
+      "symbol": "Intake#isOpenAt",
+      "ac_ids": [
+        "AC-S2-F13-001-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-010",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/domain/Intake.java",
+      "symbol": "Intake#cancel",
+      "ac_ids": [
+        "AC-S2-F13-001-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-019",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/infrastructure/persistence/adapter/IntakeWriteRepositoryAdapter.java",
+      "symbol": "IntakeWriteRepositoryAdapter#publishedOverlaps",
+      "ac_ids": [
+        "AC-S2-F13-001-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-022",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/infrastructure/persistence/adapter/IntakeReadRepositoryAdapter.java",
+      "symbol": "IntakeReadRepositoryAdapter#publishedIntakes",
+      "ac_ids": [
+        "AC-S2-F13-001-04"
       ],
       "br_ids": []
     }
@@ -25623,6 +25924,166 @@
       "method": "aRejectionCarriesItsReasonAndAppealDeadline",
       "ac_ids": [
         "AC-S2-F13-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-001-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/domain/IntakeTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.domain.IntakeTest",
+      "method": "eachMissingFieldRefusesPublicationAndLeavesTheIntakeUnpublished",
+      "ac_ids": [
+        "AC-S2-F13-001-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-001-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/domain/IntakeTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.domain.IntakeTest",
+      "method": "aCompleteDraftPublishes",
+      "ac_ids": [
+        "AC-S2-F13-001-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-001-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/domain/IntakeTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.domain.IntakeTest",
+      "method": "datesOutOfOrderAreRefusedEvenInADraft",
+      "ac_ids": [
+        "AC-S2-F13-001-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-001-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/domain/IntakeTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.domain.IntakeTest",
+      "method": "anUnknownCategoryOrBlankTooLongOrTooManyDocumentsAreRefused",
+      "ac_ids": [
+        "AC-S2-F13-001-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-001-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/domain/IntakeTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.domain.IntakeTest",
+      "method": "aPublishedIntakeRefusesEveryChange",
+      "ac_ids": [
+        "AC-S2-F13-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-001-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/domain/IntakeTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.domain.IntakeTest",
+      "method": "aDraftEditReportsWhetherAnythingChanged",
+      "ac_ids": [
+        "AC-S2-F13-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-001-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/domain/IntakeTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.domain.IntakeTest",
+      "method": "withoutADeadlinePublishingUsesTheEndOfTheSeventhDayAfterClosing",
+      "ac_ids": [
+        "AC-S2-F13-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-001-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/domain/IntakeTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.domain.IntakeTest",
+      "method": "theClosingDateIsTakenInVietnamTime",
+      "ac_ids": [
+        "AC-S2-F13-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-001-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/domain/IntakeTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.domain.IntakeTest",
+      "method": "aDateWithoutTimeEndsAtMidnightStartingTheNextDay",
+      "ac_ids": [
+        "AC-S2-F13-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-001-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/domain/IntakeTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.domain.IntakeTest",
+      "method": "aGivenDeadlineIsKeptAndOneNotAfterClosingIsRefused",
+      "ac_ids": [
+        "AC-S2-F13-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-001-11",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/domain/IntakeTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.domain.IntakeTest",
+      "method": "aDefaultDeadlineAtOrAfterAllocationClosingRefusesPublication",
+      "ac_ids": [
+        "AC-S2-F13-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-001-12",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/domain/IntakeTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.domain.IntakeTest",
+      "method": "aPublishedIntakeIsCancelledOnlyBeforeItOpens",
+      "ac_ids": [
+        "AC-S2-F13-001-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-001-13",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/domain/IntakeTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.domain.IntakeTest",
+      "method": "aDraftCannotBeCancelledAndACancelledIntakeCannotBeRestored",
+      "ac_ids": [
+        "AC-S2-F13-001-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-001-14",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/domain/IntakeWindowTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.domain.IntakeWindowTest",
+      "method": "theWindowOpensAtItsOpeningInstant",
+      "ac_ids": [
+        "AC-S2-F13-001-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-001-15",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/domain/IntakeWindowTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.domain.IntakeWindowTest",
+      "method": "theWindowIsClosedAtExactlyItsClosingInstantAndAfter",
+      "ac_ids": [
+        "AC-S2-F13-001-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-001-16",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/domain/IntakeWindowTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.domain.IntakeWindowTest",
+      "method": "anUnpublishedIntakeIsNeverOpen",
+      "ac_ids": [
+        "AC-S2-F13-001-03"
       ],
       "br_ids": []
     }
