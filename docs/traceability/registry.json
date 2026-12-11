@@ -23968,6 +23968,29 @@
         "AC-S2-F15-002-08"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-097",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/BillingIssuePolicy.java",
+      "symbol": "BillingIssuePolicy#prepare",
+      "ac_ids": [
+        "AC-S2-F15-006-01",
+        "AC-S2-F15-006-02",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-098",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/BillingIssuePolicy.java",
+      "symbol": "BillingIssuePolicy#prepare",
+      "ac_ids": [
+        "AC-S2-F15-006-03"
+      ],
+      "br_ids": [
+        "BR-RT-03",
+        "BR-RM-55"
+      ]
     }
   ],
   "test_links": [
@@ -31940,6 +31963,93 @@
       "ac_ids": [
         "AC-S2-F15-002-01",
         "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-950",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/BillingIssuePolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.BillingIssuePolicyTest",
+      "method": "foreignMonthOrInvalidRevisionCannotAuthorizeAnOutputAndDecisionCannotForgeCompletion",
+      "ac_ids": [
+        "AC-S2-F15-006-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-951",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/BillingIssuePolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.BillingIssuePolicyTest",
+      "method": "readyPositiveAndZeroCasesHaveStableImmutableDecisionsAndReconciledAmounts",
+      "ac_ids": [
+        "AC-S2-F15-006-02",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-952",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/BillingIssuePolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.BillingIssuePolicyTest",
+      "method": "incompleteFinalCaseAndStaleSourceOrBatchCannotReturnAnyNewDecision",
+      "ac_ids": [
+        "AC-S2-F15-006-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-953",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/BillingIssuePolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.BillingIssuePolicyTest",
+      "method": "unknownZeroAndUnreconciledLinesCannotBecomeNoChargeOrPartialIssuance",
+      "ac_ids": [
+        "AC-S2-F15-006-02",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-954",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/BillingIssuePolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.BillingIssuePolicyTest",
+      "method": "completedInvoicesAndNoChargeIncludingHistoricalFutureObligationsArePreservedExactly",
+      "ac_ids": [
+        "AC-S2-F15-006-03",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": [
+        "BR-RT-03",
+        "BR-RM-55"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-006-955",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/BillingIssuePolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.BillingIssuePolicyTest",
+      "method": "issuanceWaitsForVietnamMonthEndAndAcceptsOnlyDueDateOnOrAfterActualIssuance",
+      "ac_ids": [
+        "AC-S2-F15-006-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-956",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/BillingIssuePolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.BillingIssuePolicyTest",
+      "method": "selectionRejectsEmptyDuplicateStudentsDuplicateResultsAndMoreThan250Cases",
+      "ac_ids": [
+        "AC-S2-F15-006-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-957",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/BillingIssuePolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.BillingIssuePolicyTest",
+      "method": "impossibleCompletedFactsNegativeMoneyAndOverflowCannotPassAsTrustedInputs",
+      "ac_ids": [
+        "AC-S2-F15-006-03",
+        "AC-S2-F15-006-04"
       ],
       "br_ids": []
     }
