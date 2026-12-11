@@ -1,5 +1,11 @@
 # F15 implementation evidence
 
+## Real evidence command integration scenarios — 2026-12-11
+
+EvidenceCommandsIT now exercises actual request/evidence repositories and handlers on the real Finance PostgreSQL prefix: complete-effect rollback, original replay after loss/retention metadata change, changed-purpose/bytes conflicts, concurrent request wait and one committed evidence identity. This is executable runtime verification authored after the internal command implementation, not a claim that local compile proves PostgreSQL behavior. Both scenarios compile; actual execution remains pending runner under T181. No production source, HTTP route, permission grant, CI configuration or fake adapter is changed by this test slice.
+
+The shared main CI now intentionally has no uploaded JUnit artifacts. The current workflow runs backend-verify after image-smoke and inspects JUnit within that job; C does not restore uploads or weaken those gates. Exact method-level runtime evidence must be collected through the approved available CI mechanism/logs, not inferred from local names. Existing per-SHA downloaded artifacts remain historical valid evidence. Current image job at170d5a9b is still live; missing dependent backend-verify before image completion is expected by the unchanged main workflow.
+
 ## Main integration to restore PR checks — 2026-12-10
 
 GitHub reported PR62 dirty/mergeable=false at5d2ef50 with no check-runs for that HEAD, so its missing CI was not treated as a test pass or failure. Refreshed origin/main5e1d42271d854cfc451c30b84407bf56119e8152 includes lead PR69 deliveries. The merge has one content conflict: docs/traceability/registry.json. Resolution preserves every main registry record/metadata and appends only feature-branch additions (1 feature,3 existing-source BR links,10 stories,50 ACs,86 code links,146 test links,201 DB links,1 design and1 delivery link). No existing ID/status/link is replaced. Structural strict validation passes after resolution.

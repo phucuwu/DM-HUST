@@ -31661,6 +31661,28 @@
         "AC-S2-F15-002-02"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-943",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/EvidenceCommandsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.EvidenceCommandsIT",
+      "method": "requestAndEvidenceRollBackTogetherThenReplayOriginalAndRejectChangedPurposeOrBytes",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-944",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/EvidenceCommandsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.EvidenceCommandsIT",
+      "method": "concurrentLostResponseRetryWaitsForCommitAndReturnsOneEvidenceIdentity",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
