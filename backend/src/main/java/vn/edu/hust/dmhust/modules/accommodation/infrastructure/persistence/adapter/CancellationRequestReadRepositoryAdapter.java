@@ -1,0 +1,80 @@
+package vn.edu.hust.dmhust.modules.accommodation.infrastructure.persistence.adapter;
+
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.util.Collection;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.stereotype.Repository;
+import vn.edu.hust.dmhust.modules.accommodation.application.port.read.CancellationRequestReadRepository;
+import vn.edu.hust.dmhust.modules.accommodation.application.port.read.CancellationRequestRow;
+import vn.edu.hust.dmhust.modules.accommodation.domain.CancellationRequestStatus;
+
+@Repository
+public class CancellationRequestReadRepositoryAdapter implements CancellationRequestReadRepository {
+
+  private static final String COLUMNS =
+      "SELECT c.id, c.assignment_id, c.status, c.reason, c.submitted_at, c.withdrawn_at,"
+          + " c.decided_at, c.decision_reason FROM cancellation_request c";
+
+  private static final RowMapper<CancellationRequestRow> ROW =
+      (r, n) ->
+          new CancellationRequestRow(
+              r.getObject("id", UUID.class),
+              r.getObject("assignment_id", UUID.class),
+              CancellationRequestStatus.valueOf(r.getString("status")),
+              r.getString("reason"),
+              instant(r.getTimestamp("submitted_at")),
+              instant(r.getTimestamp("withdrawn_at")),
+              instant(r.getTimestamp("decided_at")),
+              r.getString("decision_reason"));
+
+  private final NamedParameterJdbcTemplate jdbc;
+
+  public CancellationRequestReadRepositoryAdapter(NamedParameterJdbcTemplate jdbc) {
+    this.jdbc = jdbc;
+  }
+
+  @Override
+  public Optional<CancellationRequestRow> findOwnRequest(UUID requestId, UUID studentAccountId) {
+    return jdbc
+        .query(
+            COLUMNS
+                + " JOIN room_assignment a ON a.id = c.assignment_id"
+                + " WHERE c.id = :id AND a.student_account_id = :student",
+            new MapSqlParameterSource("id", requestId).addValue("student", studentAccountId),
+            ROW)
+        .stream()
+        .findFirst();
+  }
+
+  @Override
+  public boolean hasPending(UUID assignmentId) {
+    Boolean pending =
+        jdbc.queryForObject(
+            "SELECT EXISTS (SELECT 1 FROM cancellation_request"
+                + " WHERE assignment_id = :assignment AND status = 'PENDING')",
+            new MapSqlParameterSource("assignment", assignmentId),
+            Boolean.class);
+    return Boolean.TRUE.equals(pending);
+  }
+
+  @Override
+  public List<CancellationRequestRow> requestsOf(Collection<UUID> assignmentIds) {
+    if (assignmentIds.isEmpty()) {
+      return List.of();
+    }
+    return jdbc.query(
+        COLUMNS + " WHERE c.assignment_id IN (:assignments) ORDER BY c.submitted_at DESC, c.id ASC",
+        new MapSqlParameterSource("assignments", assignmentIds),
+        ROW);
+  }
+
+  private static Instant instant(Timestamp value) {
+    return value == null ? null : value.toInstant();
+  }
+}

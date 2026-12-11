@@ -1,22 +1,109 @@
 package vn.edu.hust.dmhust.modules.accommodation.infrastructure.persistence.adapter;
 
+import java.sql.Timestamp;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
+import vn.edu.hust.dmhust.modules.accommodation.application.port.read.OwnAssignmentRow;
 import vn.edu.hust.dmhust.modules.accommodation.application.port.read.RoomAssignmentReadRepository;
+import vn.edu.hust.dmhust.modules.accommodation.domain.AssignmentStatus;
 import vn.edu.hust.dmhust.modules.accommodation.infrastructure.persistence.jpa.RoomAssignmentJpaRepository;
 
 @Repository
 public class RoomAssignmentReadRepositoryAdapter implements RoomAssignmentReadRepository {
 
-  private final RoomAssignmentJpaRepository jpa;
+  /** The sort keys a student may use, and their columns. */
+  static final Map<String, String> SORT_COLUMNS =
+      Map.of("startDate", "start_date", "createdAt", "created_at", "id", "id");
 
-  public RoomAssignmentReadRepositoryAdapter(RoomAssignmentJpaRepository jpa) {
+  private static final String OWN =
+      "SELECT id, room_id, status, start_date, expected_end_date, checked_in_at, checked_out_at,"
+          + " cancelled_at FROM room_assignment WHERE student_account_id = :student";
+
+  private static final RowMapper<OwnAssignmentRow> ROW =
+      (r, n) ->
+          new OwnAssignmentRow(
+              r.getObject("id", UUID.class),
+              r.getObject("room_id", UUID.class),
+              AssignmentStatus.valueOf(r.getString("status")),
+              r.getObject("start_date", LocalDate.class),
+              r.getObject("expected_end_date", LocalDate.class),
+              instant(r.getTimestamp("checked_in_at")),
+              instant(r.getTimestamp("checked_out_at")),
+              instant(r.getTimestamp("cancelled_at")));
+
+  private final RoomAssignmentJpaRepository jpa;
+  private final NamedParameterJdbcTemplate jdbc;
+
+  public RoomAssignmentReadRepositoryAdapter(
+      RoomAssignmentJpaRepository jpa, NamedParameterJdbcTemplate jdbc) {
     this.jpa = jpa;
+    this.jdbc = jdbc;
   }
 
   @Override
   public boolean blocksInactive(UUID roomId, LocalDate today) {
     return jpa.blocksInactive(roomId, today);
+  }
+
+  @Override
+  public Optional<OwnAssignmentRow> findOwn(UUID assignmentId, UUID studentAccountId) {
+    return jdbc
+        .query(
+            OWN + " AND id = :id",
+            new MapSqlParameterSource("student", studentAccountId).addValue("id", assignmentId),
+            ROW)
+        .stream()
+        .findFirst();
+  }
+
+  @Override
+  public Page<OwnAssignmentRow> pageOwn(UUID studentAccountId, Pageable page) {
+    MapSqlParameterSource params =
+        new MapSqlParameterSource("student", studentAccountId)
+            .addValue("limit", page.getPageSize())
+            .addValue("offset", page.getOffset());
+    Long total =
+        jdbc.queryForObject(
+            "SELECT count(*) FROM room_assignment WHERE student_account_id = :student",
+            params,
+            Long.class);
+    List<OwnAssignmentRow> rows =
+        jdbc.query(OWN + orderBy(page.getSort()) + " LIMIT :limit OFFSET :offset", params, ROW);
+    return new PageImpl<>(rows, page, total == null ? 0 : total);
+  }
+
+  /** {@code ORDER BY} from whitelisted keys only, always ending with the unique id. */
+  static String orderBy(Sort sort) {
+    List<String> terms = new ArrayList<>();
+    boolean hasId = false;
+    for (Sort.Order order : sort) {
+      String column = SORT_COLUMNS.get(order.getProperty());
+      if (column == null) {
+        throw new IllegalArgumentException("Unsupported sort key " + order.getProperty());
+      }
+      hasId |= "id".equals(column);
+      terms.add(column + (order.isDescending() ? " DESC" : " ASC"));
+    }
+    if (!hasId) {
+      terms.add("id ASC");
+    }
+    return " ORDER BY " + String.join(", ", terms);
+  }
+
+  private static Instant instant(Timestamp value) {
+    return value == null ? null : value.toInstant();
   }
 }

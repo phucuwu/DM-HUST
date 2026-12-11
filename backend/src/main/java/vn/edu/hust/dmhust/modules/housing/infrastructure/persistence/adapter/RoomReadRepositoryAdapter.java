@@ -1,6 +1,8 @@
 package vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.adapter;
 
 import java.time.LocalDate;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.RowMapper;
@@ -12,6 +14,7 @@ import vn.edu.hust.dmhust.modules.housing.application.port.read.ReadWindow;
 import vn.edu.hust.dmhust.modules.housing.application.port.read.RoomReadRepository;
 import vn.edu.hust.dmhust.modules.housing.application.port.read.RoomRow;
 import vn.edu.hust.dmhust.modules.housing.application.port.read.RoomTypeAtRow;
+import vn.edu.hust.dmhust.modules.housing.contract.RoomDirectoryQuery;
 import vn.edu.hust.dmhust.modules.housing.domain.RoomStatus;
 
 @Repository
@@ -100,5 +103,25 @@ public class RoomReadRepositoryAdapter implements RoomReadRepository {
                     rs.getObject(5, Long.class)))
         .stream()
         .findFirst();
+  }
+
+  /** One query, no {@code FOR} clause: labels never lock (contract C-17). */
+  @Override
+  public List<RoomDirectoryQuery.RoomLabel> labels(Collection<UUID> roomIds) {
+    if (roomIds.isEmpty()) {
+      return List.of();
+    }
+    return jdbc.query(
+        "SELECT r.id, r.building_id, b.code, r.floor, r.room_number, r.status"
+            + " FROM room r JOIN building b ON b.id = r.building_id WHERE r.id IN (:ids)",
+        new MapSqlParameterSource("ids", roomIds),
+        (r, n) ->
+            new RoomDirectoryQuery.RoomLabel(
+                r.getObject("id", UUID.class),
+                r.getObject("building_id", UUID.class),
+                r.getString("code"),
+                r.getString("floor"),
+                r.getString("room_number"),
+                r.getString("status")));
   }
 }
