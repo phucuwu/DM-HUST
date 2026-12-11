@@ -32,8 +32,10 @@ import tools.jackson.databind.ObjectMapper;
 import vn.edu.hust.dmhust.modules.identity.api.AuthController;
 import vn.edu.hust.dmhust.modules.identity.application.account.ManageAccountHandler;
 import vn.edu.hust.dmhust.modules.identity.application.account.ReadAccountHandler;
+import vn.edu.hust.dmhust.modules.identity.application.account.port.CredentialMail;
 import vn.edu.hust.dmhust.modules.identity.application.audit.IdentityAuditEvents;
 import vn.edu.hust.dmhust.modules.identity.application.auth.TemporaryPasswordGenerator;
+import vn.edu.hust.dmhust.modules.identity.application.port.read.AccountReadRepository;
 import vn.edu.hust.dmhust.modules.identity.application.session.ManageSessionHandler;
 import vn.edu.hust.dmhust.modules.identity.application.session.ReadSessionHandler;
 import vn.edu.hust.dmhust.modules.identity.contract.Permissions;
@@ -89,6 +91,8 @@ class RegistrationWebTest {
   @MockitoBean ManageSessionHandler manageSessions;
   @MockitoBean ReadSessionHandler readSessions;
   @MockitoBean ReadAccountHandler readAccounts;
+  @MockitoBean AccountReadRepository accountReads;
+  @MockitoBean CredentialMail credentialMail;
 
   @BeforeEach
   void saveReturnsItsArgument() {

@@ -300,7 +300,7 @@ Production code lives under `backend/src/main/java/vn/edu/hust/dmhust/`, tests u
 | Slice | ACs | Blocked by (producer) | Unblocks when |
 | --- | --- | --- | --- |
 | S2 catalog and scope | 009-01, 009-02, 003-04 | Lead (operations: on `main` since PR #69 (2026-12-10, re-applying #61)); A (`AccommodationScope`, OPEN-02: merged in PR #53, then reverted by PR #68 on 2026-12-10 for a fresh review) | A's re-merge of the scope contract; D adds no code |
-| S3 allocation | 001-01 to 001-12 | B (contract r2 in PR #63, OPEN-01; needs D's and the lead's agreement); A (locked eligibility read, OPEN-13); lead (L-10 order and `btree_gist`: on `main` since PR #69 (2026-12-10, re-applying #61), G6 pending); PO acceptance of the S3 ACs; G6 re-check of the S3 schema with DM-11 | All merged or recorded |
+| S3 allocation | 001-01 to 001-12 | B (contract r2, on `main` since PR #63 merged on 2026-12-11; OPEN-01: still needs D's and the lead's agreement); A (locked eligibility read, OPEN-13); lead (L-10 order and `btree_gist`: on `main` since PR #69 (2026-12-10, re-applying #61), G6 pending); PO acceptance of the S3 ACs; G6 re-check of the S3 schema with DM-11 | All merged or recorded |
 | S4 arrival, moves, departure, cancellations | 002-*, 003-*, 004-04, 004-05, 005-*, 006-01, 006-02, 006-06, 009-05 | S3; C (billing guard port, OPEN-15, PR #62 draft); PO acceptance | S3 merged and C's port published |
 | S5 clearance | 006-03 to 006-05, 006-07, 006-08 | C (handoff and finance feed, OPEN-03); lead (OPEN-24 operation); G6 | C's feed delivered |
 | S6 corrections and reversals | 007-*, 008-04 | C (OPEN-15); G6; frontend lead review of HTTP v1.1 | All recorded |

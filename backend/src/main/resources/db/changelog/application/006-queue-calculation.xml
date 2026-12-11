@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TRACE: US-S2-F13-006 AC-S2-F13-006-05
+  queue_calculation: retained calculation history, so a past order can be shown and recomputed
+  (specs/013-s2-applications/data-model.md, G6 14-approval-record-s2-f13.md AR-2).
+  Append only: never edit this file once applied; add a new changeset.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="application-006-queue-calculation" author="dms-application">
+    <createTable tableName="queue_calculation">
+      <column name="id" type="uuid">
+        <constraints primaryKey="true" primaryKeyName="pk_queue_calculation" nullable="false"/>
+      </column>
+      <column name="calculated_at" type="timestamptz">
+        <constraints nullable="false"/>
+      </column>
+      <column name="trigger" type="varchar(30)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="policy" type="varchar(20)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="entries" type="jsonb">
+        <constraints nullable="false"/>
+      </column>
+    </createTable>
+    <sql>
+      ALTER TABLE queue_calculation ADD CONSTRAINT ck_queue_calculation_trigger
+        CHECK (trigger IN ('INITIAL_RANKING', 'APPEAL_UPHELD', 'REVIEW_DECISION'));
+    </sql>
+  </changeSet>
+
+</databaseChangeLog>

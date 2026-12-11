@@ -225,14 +225,15 @@ public class AccountWriteRepositoryAdapter implements AccountWriteRepository {
   public Optional<SignInAccount> lockForSignIn(UUID accountId) {
     List<Object[]> rows =
         jdbc.query(
-            "SELECT is_active, locked_until, password_hash FROM user_account"
-                + " WHERE id = :id FOR SHARE",
+            "SELECT is_active, locked_until, password_hash, temporary_password_expires_at"
+                + " FROM user_account WHERE id = :id FOR SHARE",
             Map.of("id", accountId),
             (rs, i) ->
                 new Object[] {
                   rs.getBoolean("is_active"),
                   rs.getTimestamp("locked_until"),
-                  rs.getString("password_hash")
+                  rs.getString("password_hash"),
+                  rs.getTimestamp("temporary_password_expires_at")
                 });
     if (rows.isEmpty()) {
       return Optional.empty();
@@ -243,12 +244,14 @@ public class AccountWriteRepositoryAdapter implements AccountWriteRepository {
             Map.of("id", accountId),
             Integer.class);
     Timestamp locked = (Timestamp) rows.get(0)[1];
+    Timestamp expires = (Timestamp) rows.get(0)[3];
     return Optional.of(
         new SignInAccount(
             (Boolean) rows.get(0)[0],
             locked == null ? null : locked.toInstant(),
             roleCount == null ? 0 : roleCount,
-            (String) rows.get(0)[2]));
+            (String) rows.get(0)[2],
+            expires == null ? null : expires.toInstant()));
   }
 
   @Override
@@ -263,19 +266,39 @@ public class AccountWriteRepositoryAdapter implements AccountWriteRepository {
   }
 
   @Override
+  // TRACE: US-S2-F12-001 AC-S2-F12-001-04
   public void setPassword(
-      UUID accountId, String passwordHash, boolean mustChange, UUID actor, Instant now) {
+      UUID accountId,
+      String passwordHash,
+      boolean mustChange,
+      UUID actor,
+      Instant now,
+      Instant temporaryExpiresAt) {
     jdbc.update(
         "UPDATE user_account SET password_hash = :hash, must_change_password = :mustChange,"
-            + " temporary_password_expires_at = NULL,"
+            + " temporary_password_expires_at = :expires,"
             + " password_changed_at = :now, updated_at = :now, updated_by = :actor,"
             + " version = version + 1 WHERE id = :id",
         new MapSqlParameterSource()
             .addValue("id", accountId)
             .addValue("hash", passwordHash)
             .addValue("mustChange", mustChange)
+            .addValue("expires", temporaryExpiresAt == null ? null : at(temporaryExpiresAt))
             .addValue("actor", actor)
             .addValue("now", at(now)));
+  }
+
+  @Override
+  public Optional<Instant> temporaryPasswordExpiresAt(UUID accountId) {
+    return jdbc
+        .query(
+            "SELECT temporary_password_expires_at FROM user_account WHERE id = :id",
+            Map.of("id", accountId),
+            (rs, i) -> rs.getTimestamp(1))
+        .stream()
+        .filter(java.util.Objects::nonNull)
+        .map(Timestamp::toInstant)
+        .findFirst();
   }
 
   private static boolean violatesEmailIndex(Throwable failure) {

@@ -63,7 +63,8 @@ class StudentSearchIT extends StudentApiIT {
     student("02", "Binh Tran", "ICT", "FEMALE", true);
     student("03", "Chi Le", "Physics", "FEMALE", true);
     Session archived = student("04", "Dung Pham", "ICT", "FEMALE", true);
-    lifecycle.deactivate(fx.administrator().accountId(), archived.accountId());
+    lifecycle.deactivate(
+        fx.administrator().accountId(), archived.accountId(), "Synthetic test reason");
 
     assertThat(ids(search("&faculty=ICT&gender=FEMALE", reader))).containsExactly(prefix + "02");
     assertThat(ids(search("&faculty=ICT&faculty=Physics", reader)))
