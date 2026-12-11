@@ -20275,6 +20275,24 @@
       "br_ids": []
     },
     {
+      "id": "CODE-S2-F13-019",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/infrastructure/persistence/adapter/IntakeWriteRepositoryAdapter.java",
+      "symbol": "IntakeWriteRepositoryAdapter#publishedOverlaps",
+      "ac_ids": [
+        "AC-S2-F13-001-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-022",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/infrastructure/persistence/adapter/IntakeReadRepositoryAdapter.java",
+      "symbol": "IntakeReadRepositoryAdapter#publishedIntakes",
+      "ac_ids": [
+        "AC-S2-F13-001-04"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "CODE-S2-F13-011",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/application/intake/ManageIntakeHandler.java",
       "symbol": "ManageIntakeHandler#publish",
@@ -20352,15 +20370,6 @@
       "br_ids": []
     },
     {
-      "id": "CODE-S2-F13-019",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/infrastructure/persistence/adapter/IntakeWriteRepositoryAdapter.java",
-      "symbol": "IntakeWriteRepositoryAdapter#publishedOverlaps",
-      "ac_ids": [
-        "AC-S2-F13-001-06"
-      ],
-      "br_ids": []
-    },
-    {
       "id": "CODE-S2-F13-020",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/application/intake/ReadIntakeHandler.java",
       "symbol": "ReadIntakeHandler#publishedIntakes",
@@ -20380,15 +20389,6 @@
       "br_ids": [
         "BR-AUTH-04"
       ]
-    },
-    {
-      "id": "CODE-S2-F13-022",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/infrastructure/persistence/adapter/IntakeReadRepositoryAdapter.java",
-      "symbol": "IntakeReadRepositoryAdapter#publishedIntakes",
-      "ac_ids": [
-        "AC-S2-F13-001-04"
-      ],
-      "br_ids": []
     },
     {
       "id": "CODE-S2-F13-023",
