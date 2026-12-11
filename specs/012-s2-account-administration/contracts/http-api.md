@@ -46,4 +46,14 @@ Paths, field names and error codes are proposals.
 - **Section 2:** each new endpoint is frozen with the frontend lead before its slice merges.
 - **OpenAPI:** an endpoint is documented only when implemented (`OpenApiContentIT`).
 
+## 4 Frontend handoff (09 F-1: the frontend follows after the Sprint 2 backend)
+
+| Slice | Change the frontend must make | Contract |
+| --- | --- | --- |
+| S4 | `POST /api/accounts/{accountId}/deactivate`, `/reactivate` and `/password-reset` need a JSON body `{"reason"}` (1 to 500 characters); without it the answer is 400 `VALIDATION_FAILED`, detail `reason` `REQUIRED` or `TOO_LONG` | `student-api.yaml`, `identity-api.yaml` (S4 revision) |
+| S4 | The reset response adds `expiresAt` (ISO-8601, one hour after issuance); show it with the one-time password, and say the password was also emailed | `identity-api.yaml` |
+| S4 | `POST /api/me/password` can answer 400 with detail `currentPassword` `EXPIRED`: offer to request a new temporary password | `identity-api.yaml` |
+| S4 | Sign-in with an expired temporary password gives the usual invalid-credentials answer | — |
+| S5 | New public pages: Forgot password (email form → `POST /api/auth/password-reset-requests`, always 202), `/reset-password?token=` (→ `POST /api/auth/password-resets`, 204, or 409 `LINK_UNUSABLE`, or 400), a "new temporary password" request form (→ `POST /api/auth/temporary-password/replacement-requests`, always 202) and `/temporary-password/confirm?token=` (→ `POST /api/auth/temporary-password/confirmations`, 202 or 409). All four can answer 429 with `Retry-After` | `identity-api.yaml` (S5 revision) |
+
 [DEC12]: ../../../backend/docs/reviews/sprint2/06-approval-record-s2-f12.md

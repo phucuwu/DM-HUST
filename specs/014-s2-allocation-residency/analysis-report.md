@@ -1,0 +1,87 @@
+# S2-F14 analysis report, P0 and slice S1 (gate G5)
+
+**Command:** `/speckit-analyze`, run 2026-12-09 by an AI agent for D, on branch `docs/s2-f14-tasks` at `be7b7b4` (`origin/main` merged at `9e68fde`). **Inputs:** [spec.md](spec.md) revision 10, [plan.md](plan.md), [tasks.md](tasks.md) (41 tasks), [data-model.md](data-model.md), [contracts/](contracts/), [design-gate.md](design-gate.md), constitution 2.4.0, records [DEC5] and [DEC6], the source on this branch, and the open PRs #53, #59, #61 and #63.
+
+**Scope:** P0 (`TransactionKeyLock`) and slice S1 (AC-S2-F14-004-01 to 004-03, 008-01, 008-02; 009-03 for the S1 writes). The analysis was read-only. The fixes were made afterwards, on 2026-12-10: at D's request for H2, M1 to M4 and L1 to L3, and after the relayed answer [DEC7] Q-R6-1 for H1. See [section 5](#5-resolution-2026-12-10).
+
+**This report is evidence for G5, not an approval.** Only a human reviewer closes a P0 or P1 finding (constitution §II).
+
+## 1 Findings
+
+| ID | Category | Severity | Location | Finding | Proposed correction | Owner |
+| --- | --- | --- | --- | --- | --- | --- |
+| H1 | Contract defect | HIGH | `contracts/accommodation-api.yaml` `RoomLabel`; `contracts/http-api.md` §3 and its example; `contracts/dependency-contracts.md` C-17 "Building id and name" | The frozen v1 `RoomLabel` has `buildingName` and `floor: integer`. The `building` table has no name column, only `code` (`changelog/housing/001-building.xml`), and `room.floor` is `varchar(20)`. The existing housing API exposes them as `buildingCode` and a string `floor` (`housing/api/response/RoomResponse`), and the frontend reads `buildingCode` (`frontend/src/api/types.ts:212`, read-only check). As written, S-1 and S-2 cannot be served: a field has no source, and a non-numeric floor cannot be an integer. Renaming a field or changing its type is not backward compatible (http-api.md §5) | Q-R6-1 to the lead and the frontend lead: correct v1 before anything ships to `{roomId, buildingId, buildingCode, floor: string, roomNumber}`. Nothing has shipped and the frontend does not use S-1 or S-2 yet ([DEC6] Q-FE-1). The tasks already gate T030 to T032 on it | Lead, frontend lead |
+| H2 | Contract compliance | HIGH | T024 step 2; T008; T020 | http-api.md §2 fixes the order of checks: body validation (400) comes before lookup (404) and business rules (409). T024 validates the reason inside `CancellationRequest.submit`, after `findOwn` and the status check. A blank reason on another student's assignment would answer 404 instead of 400, and on an own CHECKED_IN assignment 409 instead of 400. T020 tests only 401 and 403 before 400 | T024: validate the reason (trim, nonblank, at most 1000 code points) before `AuditedOperations.run`, with the same static rule T008 tests. T020: add "foreign assignment with a blank reason → 400" and "own CHECKED_IN assignment with a blank reason → 400" | D |
+| M1 | Architecture rule | MEDIUM | T029; plan §4 | T029 gives `ReadRoomAssignmentHandler.listOwn(PageQuery)`. `PageQuery` is in `platform.web`, and `ModuleLayersTest.applicationUsesContracts` forbids `..modules.*.application..` to depend on `..platform.web..`. `housing/application/room/ReadRoomHandler.rooms(…, Pageable)` takes a `Pageable`, and the controller calls `page.pageable()` | T029: `listOwn(Pageable)`; T031 passes `page.pageable()`. State that the sort keys `startDate` and `createdAt` map to `start_date` and `created_at` in the JDBC read | D |
+| M2 | Architecture rule | MEDIUM | T015, T008, T010; plan §4 "application/AccommodationError" | `HousingError` lives in `housing/domain/`, not in `application/`. The domain class of T010 raises `CANCELLATION_REQUEST_STATE_CONFLICT`. If `AccommodationError` is in `application`, the domain depends on application, which `ModuleLayersTest.domainStaysInside` forbids | T015: create `main/…/modules/accommodation/domain/AccommodationError.java`. Fix the plan §4 line to match | D |
+| M3 | Underspecification | MEDIUM | T023, T024, T017 (b) and (c) | A refused submit has no request id, but T023 gives one target type, `CANCELLATION_REQUEST`. The target of the REJECTED row is undefined. 2.08's audit scope check (`AccommodationAuditScope.inScope`) resolves building scope from the target, so the choice matters later | T023: SUCCESS rows target `CANCELLATION_REQUEST` and the request id. A REJECTED submit targets `ROOM_ASSIGNMENT` and the assignment id, and a REJECTED withdraw targets the request. T017 asserts both. Send the targets to A with Q-A-1 (T041) | D (A confirms) |
+| M4 | Ambiguity | MEDIUM | AC 009-03 "A refused write … leaves only its REJECTED audit entry"; T017 (d), T024 step 3 | The tasks write REJECTED rows only for the three 409 refusals. 400, 401, 403 and 404 write none, as `ManageRoomTypeHandler` does. The AC does not say which refusals count. Writing a REJECTED row for a 404 on another student's record would put that record's id in the audit trail with the caller as actor | Keep the tasks' reading: a "refused write" is a business-rule refusal of an authorized, valid, existing target. Record it in the PR. Escalate to the PO only if a reviewer disagrees | D |
+| L1 | Changelog rule | LOW | T011 | `db/changelog/README.md`: "One change per changeset." T011 puts the table, its CHECKs and the partial unique index in one changeset. Precedent `student/003-profile-correction-request.xml` does the same, and research R-15 allows inline constraints for a new table. The index is still a separate change | Put the partial unique index in its own changeset `accommodation-003-cancellation-request-pending-index`. G6 covered the index, so no new review is needed | D |
+| L2 | Task format | LOW | T018 | T018 is marked `[P]`, but it edits `CancellationRequestIT`, the file of T017 | Remove `[P]` from T018 | D |
+| L3 | Coverage | LOW | AC 008-01 "adds no physical occupancy before check-in"; T027 | No task asserts it. S1 writes no `room_assignment` row, and occupancy still reads the profile-gated synthetic adapter (research R-17), so the clause holds by construction in S1 | T027: assert that `upcoming` does not change `room_assignment` or any occupancy figure, or record "by construction in S1; proven with the occupancy switch (S7)" in the PR | D |
+| L4 | Stale text | LOW | plan §2 Scope table, OPEN-04 and OPEN-02 rows; spec "Open items" Q5 | They still say "promised for 2026-12-06". On 2026-12-09 the deliveries are in open PRs #61 and #53. No effect on S1 | Refresh the status cells when those PRs merge | D |
+
+No CRITICAL finding: no conflict with a constitution MUST was found.
+
+- §V: lock order per-student key → request row; a real concurrent PostgreSQL test (T019).
+- §VI: HTTP, OpenAPI and the order of checks, except H2.
+- §VII and §VIII: tests come first, and nothing claims a skipped test as PASS.
+- §IX: the registry depends on the lock (T038), and no AC is marked `implemented` without CI evidence.
+- §II: G2 and G6 are recorded in [DEC5].
+
+## 2 Coverage of P0 and S1
+
+| Requirement | Tasks | Note |
+| --- | --- | --- |
+| C-14 `TransactionKeyLock` (TECHNICAL, [DEC5] L-15, [DEC6] Q-LD-3) | T003 to T006 | No AC; serves 004-01 (T019) and B's S3 ([DEC6] Q-B-1) |
+| AC-S2-F14-004-01, one reasoned Pending request | T007, T008, T010 to T012, T017 (a, b, h), T019, T020, T024 to T026 | Order of checks: H2 |
+| AC-S2-F14-004-02, own pre-arrival assignment only | T017 (c, d, g), T020, T021, T022, T024 | — |
+| AC-S2-F14-004-03, withdraw | T007, T008, T017 (e, f), T020, T024 | — |
+| AC-S2-F14-008-01, own list with labels, dates, requests, Inactive room | T009, T014, T027, T028, T029 to T031 | T030 and T031 gated by H1; L3 |
+| AC-S2-F14-008-02, hide other students' records | T027, T028, T029 | — |
+| AC-S2-F14-009-03, audit of the S1 writes | T017, T018, T023, T024 | Stays `in_progress` ([DEC6] Q-BA-3); M3, M4; T018 waits for PR #59 |
+| HTTP v1 S-1 to S-4, OpenAPI | T020, T025, T026, T028, T030 to T034 | H1, H2 |
+| Student-only access, pre-approval gate ([DEC6] Q-BA-1) | T016, T020, T028 | 009-01 stays `blocked`; its tests run without its tag |
+| Architecture rules | T006, T035, checkpoints | M1, M2 |
+| Traceability | T038, T039 | Gated by [DEC6] Q-BA-2, fallback Q-LD-6 |
+
+Every task maps to a requirement, a contract item or a gate step; no task is unmapped. No task touches `frontend/`, another owner's module internals, `db.changelog-master.xml`, `source-lock.json`, the permission catalog or the constitution.
+
+## 3 Metrics
+
+| Metric | Value |
+| --- | --- |
+| Requirements in scope (6 ACs, C-14, HTTP v1 S-1 to S-4, access gate, architecture, traceability) | 11 |
+| Requirements with at least one task | 11 (100 %) |
+| Tasks | 41 (P0: 4; foundation: 10; US4: 10; US8: 5; cross-cutting: 10; gate: 2) |
+| CRITICAL / HIGH / MEDIUM / LOW | 0 / 2 / 4 / 4 |
+| Ambiguities | 1 (M4) |
+| Duplications | 0 |
+
+## 4 Gate verdict proposed for G5
+
+- **P0: ready.** No finding touches T003 to T006. Code may start once the lead reviews this report.
+- **S1 US4 (cancellation requests): ready after D applies H2, M1 to M3, L1 and L2 to `tasks.md`.** These are wording fixes within D's own tasks; no human decision is needed.
+- **S1 US8 (own reads): BLOCKED by H1 (Q-R6-1)** for T030 to T032. T027 to T029 may proceed.
+- **The S1 PR stays draft** until PR #59 is merged (T018), A confirms Q-A-1 (with M3's targets), and H1 is answered.
+
+## 5 Resolution (2026-12-10)
+
+| ID | Resolution |
+| --- | --- |
+| H1 | **Fixed** after [DEC7] Q-R6-1 "A" (relayed, no name): `RoomLabel` is `{roomId, buildingId, buildingCode, floor: string, roomNumber}` in the YAML, http-api.md (row in section 6) and C-17. T032 is done; T030 and T031 are no longer gated. The S1 PR names the frontend lead as reviewer of the corrected v1 |
+| H2 | **Fixed:** the static rule `CancellationRequest.validReason` (T008, T010) runs in T024 before any lookup; T017 (i) and T020 test 400 before 404 and before 409 |
+| M1 | **Fixed:** T029 takes `Pageable`, maps the sort keys to columns; T031 passes `page.pageable()` |
+| M2 | **Fixed:** T015 places `AccommodationError` in `domain`; plan §4 moved it there |
+| M3 | **Fixed:** T023 defines the targets (REJECTED submit → `ROOM_ASSIGNMENT`); T017 (b), (c), (f) assert them; they go to A with Q-A-1 (T041) |
+| M4 | **Recorded:** the reading of "refused write" is written in T017 and goes into the PR. Escalate to the PO only if a reviewer disagrees |
+| L1 | **Fixed:** T011 now creates two changesets, `002` (table) and `003` (partial unique index) |
+| L2 | **Fixed:** `[P]` removed from T018 |
+| L3 | **Fixed:** T027 asserts that the reads change nothing; the occupancy proof stays with S7 |
+| L4 | **Fixed** after merging `main` on 2026-12-10. PR #69 re-applied #61: the operations, changelog order, `btree_gist` and timeout policy are on `main`, and plan, spec, tasks, http-api.md and the design gate say so. PR #68 reverted #53, so A's `AccommodationScope` (OPEN-02) is not on `main`; S2 and the staff slices still wait for it, and S1 does not use it |
+
+Proposed G5 verdict after the fixes: **P0 and S1 ready for the lead's review.** The S1 PR stays draft until PR #59 is merged (T018) and A confirms Q-A-1.
+
+[DEC5]: ../../backend/docs/reviews/sprint2/05-approval-record-s2-f14.md
+[DEC6]: ../../backend/docs/reviews/sprint2/15-approval-record-s2-f14.md
+[DEC7]: ../../backend/docs/reviews/sprint2/16-approval-record-s2-f14.md

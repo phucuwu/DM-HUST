@@ -65,6 +65,11 @@ class OpenApiContentIT extends PostgresIT {
           "GET /api/occupancy/capacity-history",
           "POST /api/me/password",
           "POST /api/accounts/{accountId}/password-reset",
+          // S2-F12 slice S5: public account recovery
+          "POST /api/auth/temporary-password/replacement-requests",
+          "POST /api/auth/temporary-password/confirmations",
+          "POST /api/auth/password-reset-requests",
+          "POST /api/auth/password-resets",
           // S1-F03 (specs/003-student-accounts/contracts/student-api.yaml, SD-07)
           "GET /api/me/home",
           "GET /api/me/student-profile/history",
@@ -98,7 +103,20 @@ class OpenApiContentIT extends PostgresIT {
           "POST /api/room-types/{roomTypeId}/reactivate",
           "POST /api/rooms",
           "PATCH /api/rooms/{roomId}",
-          "POST /api/rooms/{roomId}/status");
+          "POST /api/rooms/{roomId}/status",
+          // S2-F13 S1 (specs/013-s2-applications/contracts/http-api.md): intakes
+          "GET /api/intakes",
+          "GET /api/intakes/{intakeId}",
+          "POST /api/intakes",
+          "PATCH /api/intakes/{intakeId}",
+          "POST /api/intakes/{intakeId}/publish",
+          "POST /api/intakes/{intakeId}/cancel",
+          "GET /api/me/intakes",
+          // S2-F14 S1 (T034): S-1 to S-4 of specs/014-s2-allocation-residency/contracts/http-api.md
+          "GET /api/me/room-assignments",
+          "GET /api/me/room-assignments/{assignmentId}",
+          "POST /api/me/room-assignments/{assignmentId}/cancellation-requests",
+          "POST /api/me/cancellation-requests/{requestId}/withdraw");
 
   @Test
   @Tag("AC-S1-F01-003-06")

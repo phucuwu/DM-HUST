@@ -61,7 +61,7 @@ This runs the format check (Spotless), unit tests (`*Test`), PostgreSQL integrat
 
 Locally, `verify` also runs `ContainerImageIT`. It builds the deployed image from the root `Dockerfile` with the `docker` CLI (backend, built frontend and proxy; first build about a minute or more, cached after that, kept as `dms-image-it:local`) and checks it the same way CI does. CI runs that test in a separate job against the image it already built, so the CI main job is `./mvnw verify -Dit.test='*IT,!ContainerImageIT'`. Faster commands for one test class are in [`AGENTS.md`](AGENTS.md).
 
-In CI (`.github/workflows/backend-ci.yml`), `verify` also validates and lints `backend/target/openapi.json` with `@redocly/cli` (`--extends=minimal`, failing if missing) and scans `backend` dependencies for fixable `HIGH`/`CRITICAL` CVEs with Trivy. The parallel `image-smoke` job builds and scans the root image with Trivy, then runs `ContainerImageIT` against it. The final `backend-verify` check combines the Maven and image smoke JUnit reports for strict traceability before publishing the application JAR.
+In CI (`.github/workflows/backend-ci.yml`), `image-smoke` builds and scans the root image with Trivy, then runs `ContainerImageIT` against it. The `backend-verify` check runs Maven verification, validates and lints `backend/target/openapi.json` with `@redocly/cli` (`--extends=minimal`, failing if missing), and scans backend dependencies for fixable `HIGH`/`CRITICAL` CVEs with Trivy. It combines its local JUnit reports with the smoke test report from the preceding job for strict traceability, then packages the application JAR on the runner. CI publishes no downloadable run artifacts.
 
 `OpenApiContentIT` exports the live schema during integration verification. Housing and occupancy contract tests complement the existing identity and student checks. SpotBugs baseline exclusions name the existing classes and, for mutable references, individual fields; new findings require a fix or a documented review. See the [issue 15 vulnerability review](docs/security/issue-15-vulnerability-review.md) for the Spring MVC findings addressed by the Boot 4 migration. No CVE exceptions are enabled.
 
@@ -105,6 +105,25 @@ One policy for every module (Sprint 2 decision L-12, `docs/reviews/sprint2/02-ap
 - Lock timeout (SQLSTATE `55P03`), deadlock (`40P01`) and serialization failure (`40001`) surface as Spring's `PessimisticLockingFailureException` family. For `JdbcTemplate`, this depends on `src/main/resources/sql-error-codes.xml`: since Spring 6 the SQL-state translation applies only when that file is at the classpath root. Without it, a lock timeout arrives as `UncategorizedSQLException`. `SqlErrorTranslationTest` checks this. An idempotent command that starts its own transaction may run through `platform.persistence.ContentionRetry`: at most two retries after a complete rollback, 100 ms and then 300 ms later. Each retry re-reads and re-authorizes. Never retry inside a caller-owned transaction, a non-idempotent command, or any other error.
 - When the retries are exhausted, or the command does not retry, the web layer answers `409` with the single code `CONCURRENT_RETRY` (`GlobalExceptionHandler`). Nothing was written. The response never claims success.
 - Concurrency tests that hold a lock on purpose release it well within the lock timeout: they detect the waiting transaction (for example through `pg_stat_activity`) instead of sleeping, and they never raise `lock_timeout` to pass.
+
+### Shared rate limiting
+
+`platform.ratelimit.RateLimiter` limits attempts per policy and key across every instance (S2-PLAT-RL; `specs/012-s2-account-administration/`, slice S3). Counted events live in `rate_limit_event`; a PostgreSQL advisory lock serializes each (policy, key) for the caller's transaction, and expired events of a key are deleted while deciding.
+
+- `DMS_RATE_LIMIT_KEY`: Base64 of a random 256-bit key. Keys are HMAC-SHA-256 digests with it; no raw email, address or token is stored or logged. Rotating it restarts every counter.
+- Required at startup with the web application since slice S5 (account recovery, 09 L-3); a value that is set but invalid also stops startup. The deployment notes in `docs/deployment.technical.md` are a locked source: an authorized person adds the variable there and re-locks it.
+- A store failure, including a lock wait beyond `lock_timeout`, denies the attempt and leaves the caller's transaction usable; the log names the policy and SQL state only.
+
+### Credential email
+
+Temporary passwords (administrator reset; later staff creation and replacement) are emailed over SMTP with STARTTLS after the issuing transaction commits (`specs/012-s2-account-administration/`, slice S4).
+
+- `DMS_MAIL_HOST`, `DMS_MAIL_PORT` (default `587`), `DMS_MAIL_USERNAME`, `DMS_MAIL_PASSWORD`, `DMS_MAIL_FROM`. The team reuses the SMTP provider of its Supabase project (09 L-1).
+- A failed or unconfigured delivery never undoes the change: it is logged with the account id and error type only, and audited as `CREDENTIAL_MAIL_FAILED` without the password or the address. The owner recovers through account recovery.
+
+### Account recovery links
+
+Forgot password and temporary-password replacement email single-use links valid for one hour (slice S5): `${DMS_FRONTEND_BASE_URL}/reset-password?token=…` and `${DMS_FRONTEND_BASE_URL}/temporary-password/confirm?token=…`. Set `DMS_FRONTEND_BASE_URL` to the public frontend origin, for example `https://dms.example.edu`. Only the SHA-256 of a link secret is stored (`account_action_link`).
 
 ### Container runtime
 

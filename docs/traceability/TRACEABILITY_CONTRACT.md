@@ -76,7 +76,7 @@ src/test/java/...                 # JUnit @Test + method-level @Tag
 src/main/resources/db/changelog/  # append-only migrations
 target/surefire-reports/           # actual JUnit XML (not committed)
 target/failsafe-reports/
-target/traceability/              # generated JUnit trace evidence (.json + .md), CI artifact
+target/traceability/              # generated JUnit trace evidence (.json + .md), runner-local
 .github/workflows/..., Dockerfile, render.yaml # link via delivery_links where relevant
 ```
 
@@ -124,7 +124,7 @@ python3 tools/traceability/traceability/trace.py impact --test 'vn.edu.hust.dmhu
 python3 tools/traceability/traceability/trace.py impact --file src/main/java/path/to/RoomService.java
 ```
 
-Generated reports: `target/traceability/trace-evidence.json` and `target/traceability/trace-evidence.md`. Put these in CI artifacts; never make source changes in CI to appease a failed gate. The source lock is a change detector, not a human approval mechanism: an agent must not use `lock` to silently bless modified BA files.
+The CI runner writes `target/traceability/trace-evidence.json` and `target/traceability/trace-evidence.md` while checking JUnit results. Inspect the workflow logs for the gate result. Never make source changes in CI to appease a failed gate. The source lock detects changes and requires human approval before it can be updated.
 
 ## 7. Pass/fail rules, anti-gaming and limitations
 
@@ -134,4 +134,4 @@ Generated reports: `target/traceability/trace-evidence.json` and `target/traceab
 - Java source method/tag scanning deliberately supports simple JUnit 5 method annotations; parameterized tests or renamed display cases require exact `junit_case_name` and careful review, and may need a project-specific scanner extension. Never weaken the gate by skipping unreadable cases.
 - For image/diagram evidence, the CLI only checks file presence and prints `UNVERIFIED_VISUAL`; actual human/agent visual interpretation and v2 design gate remain mandatory.
 - Tool only checks registered source files, including `source_documents` when present. It cannot discover an unregistered document or a BA rule never mapped to an implementation AC. Source-only Sprint 2 entries are not included in the AC reverse matrix or JUnit coverage. `00-preflight-audit.md`, `00A`, `00B`, `00C` and sprint source reconciliation must identify omitted requirements.
-- Preserve full source hashes and test results as immutable CI artifacts per commit; do not assert historical CI results using local tests from a different commit.
+- Record the CI run URL and exact tested commit for delivery evidence. Use that run's results when citing historical verification.

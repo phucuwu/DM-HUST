@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  intake: specs/013-s2-applications/data-model.md, as approved at G6
+  (backend/docs/reviews/sprint2/14-approval-record-s2-f13.md AR-2). The review deadline and the
+  cancellation columns of spec revision 4 wait for the G6 re-check and get their own changeset.
+  Append only: never edit this file once applied; add a new changeset.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="application-001-intake" author="dms-application">
+    <createTable tableName="intake">
+      <column name="id" type="uuid">
+        <constraints primaryKey="true" primaryKeyName="pk_intake" nullable="false"/>
+      </column>
+      <column name="name" type="varchar(200)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="opens_at" type="timestamptz"/>
+      <column name="closes_at" type="timestamptz"/>
+      <column name="stay_start" type="date"/>
+      <column name="stay_end" type="date"/>
+      <column name="allocation_closes_at" type="timestamptz"/>
+      <column name="eligibility_text" type="varchar(2000)"/>
+      <column name="document_rules" type="jsonb"/>
+      <column name="ranking_policy" type="varchar(20)" defaultValue="S2-APP-V1">
+        <constraints nullable="false"/>
+      </column>
+      <column name="published_at" type="timestamptz"/>
+      <column name="published_by" type="uuid"/>
+      <column name="created_at" type="timestamptz">
+        <constraints nullable="false"/>
+      </column>
+      <column name="created_by" type="uuid">
+        <constraints nullable="false"/>
+      </column>
+      <column name="version" type="bigint" defaultValueNumeric="0">
+        <constraints nullable="false"/>
+      </column>
+    </createTable>
+    <sql>
+      ALTER TABLE intake ADD CONSTRAINT ck_intake_window
+        CHECK (opens_at IS NULL OR closes_at IS NULL OR opens_at &lt; closes_at);
+      ALTER TABLE intake ADD CONSTRAINT ck_intake_stay
+        CHECK (stay_start IS NULL OR stay_end IS NULL OR stay_start &lt;= stay_end);
+      ALTER TABLE intake ADD CONSTRAINT fk_intake_created_by
+        FOREIGN KEY (created_by) REFERENCES user_account (id);
+      ALTER TABLE intake ADD CONSTRAINT fk_intake_published_by
+        FOREIGN KEY (published_by) REFERENCES user_account (id);
+    </sql>
+  </changeSet>
+
+</databaseChangeLog>

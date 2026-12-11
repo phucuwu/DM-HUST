@@ -69,31 +69,41 @@ class CiWorkflowTest {
   }
 
   @Test
-  @Tag("AC-S1-F01-001-04")
-  @Tag("AC-S1-F01-001-06")
-  void junitReportsAreAlwaysKeptAndNamedWithTheCommit() throws Exception {
-    assertThat(steps("verify"))
-        .anySatisfy(s -> {
-          assertThat(String.valueOf(s.get("uses"))).startsWith("actions/upload-artifact");
-          assertThat(String.valueOf(s.get("if"))).isEqualTo("always()");
-          assertThat(String.valueOf(s.get("with"))).contains("junit-${{ github.sha }}");
-        });
+  @Tag("AC-S1-F01-001-07")
+  @SuppressWarnings("unchecked")
+  void ciUsesNoRunArtifacts() throws Exception {
+    for (String file : List.of("backend-ci.yml", "frontend-ci.yml")) {
+      try (Reader reader = Files.newBufferedReader(WORKFLOW.resolveSibling(file))) {
+        Map<String, Object> workflow = new Yaml().load(reader);
+        Map<String, Map<String, Object>> jobs =
+            (Map<String, Map<String, Object>>) workflow.get("jobs");
+        for (Map<String, Object> job : jobs.values()) {
+          List<Map<String, Object>> steps = (List<Map<String, Object>>) job.get("steps");
+          assertThat(steps)
+              .as("%s artifact actions", file)
+              .extracting(step -> String.valueOf(step.get("uses")))
+              .noneMatch(action ->
+                  action.startsWith("actions/upload-artifact@")
+                      || action.startsWith("actions/download-artifact@"));
+        }
+      }
+    }
   }
 
   @Test
   @Tag("AC-S1-F01-001-04")
-  @Tag("AC-S1-F01-001-06")
-  void applicationJarIsKeptOnlyOnSuccess() throws Exception {
-    // The JAR is published by the final evidence job, not by the test job.
-    assertThat(steps("verify"))
-        .noneSatisfy(
-            s -> assertThat(String.valueOf(s.get("with"))).contains("app-${{ github.sha }}"));
-    assertThat(steps("evidence"))
-        .anySatisfy(s -> {
-          assertThat(String.valueOf(s.get("uses"))).startsWith("actions/upload-artifact");
-          assertThat(String.valueOf(s.get("with"))).contains("app-${{ github.sha }}");
-          assertThat(String.valueOf(s.get("if"))).isEqualTo("success()");
-        });
+  @Tag("AC-S1-F01-001-07")
+  void applicationJarIsPackagedOnlyOnSuccess() throws Exception {
+    List<Map<String, Object>> steps = steps("verify");
+    int packaging =
+        indexOfRun(
+            steps, "./mvnw -B -Dmaven.test.skip=true package", "test -s target/dms-backend-*.jar");
+    assertThat(packaging)
+        .as("packaging follows the full build")
+        .isGreaterThan(indexOfRun(steps, "./mvnw -B verify"));
+    assertThat(steps.get(packaging).get("if"))
+        .as("packaging uses the default success condition")
+        .isNull();
   }
 
   private static int indexOfRun(List<Map<String, Object>> steps, String... fragments) {
@@ -108,17 +118,20 @@ class CiWorkflowTest {
 
   @Test
   @Tag("AC-S1-F01-001-02")
-  @SuppressWarnings("unchecked")
-  void strictTraceabilityGateRunsAfterTestsAndBeforeTheJarIsKept() throws Exception {
+  void strictTraceabilityGateRunsAfterTestsAndBeforePackaging() throws Exception {
     // Constitution G8: the gate is `validate --strict` and `evidence --strict`.
-    assertThat(indexOfRun(steps("verify"), "./mvnw -B verify"))
-        .as("build step")
-        .isGreaterThanOrEqualTo(0);
-    assertThat((List<Object>) job("evidence").get("needs"))
-        .as("the gate waits for both test jobs")
-        .contains("verify", "image-smoke");
-
-    List<Map<String, Object>> steps = steps("evidence");
+    assertThat(job("verify"))
+        .containsEntry("needs", "image-smoke")
+        .containsEntry("if", "${{ !cancelled() }}");
+    List<Map<String, Object>> steps = steps("verify");
+    int build = indexOfRun(steps, "./mvnw -B verify");
+    int restore =
+        indexOfRun(
+            steps,
+            "IMAGE_SMOKE_RESULT",
+            "exit 1",
+            "base64 --decode",
+            "target/failsafe-reports/TEST-");
     int validate = indexOfRun(steps, "trace.py validate", "--strict");
     int evidence =
         indexOfRun(
@@ -126,26 +139,22 @@ class CiWorkflowTest {
             "trace.py evidence",
             "--strict",
             "backend/target/surefire-reports",
-            "backend/target/failsafe-reports",
-            "backend/target/image-reports");
-    int jar = -1;
-    for (int i = 0; i < steps.size(); i++) {
-      if (String.valueOf(steps.get(i).get("with")).contains("app-${{ github.sha }}")) {
-        jar = i;
-      }
-    }
-    assertThat(validate).as("strict validate step").isGreaterThanOrEqualTo(0);
+            "backend/target/failsafe-reports");
+    int jar = indexOfRun(steps, "./mvnw -B -Dmaven.test.skip=true package");
+    assertThat(build).as("build step").isGreaterThanOrEqualTo(0);
+    assertThat(restore)
+        .as("restore the smoke report after Maven verification")
+        .isGreaterThan(build);
+    assertThat(validate).as("strict validate step").isGreaterThan(restore);
     assertThat(evidence).as("strict evidence step").isGreaterThan(validate);
-    assertThat(jar)
-        .as("JAR upload comes after the gate")
-        .isGreaterThan(Math.max(validate, evidence));
+    assertThat(jar).as("JAR packaging comes after the gate").isGreaterThan(evidence);
     assertThat(steps.get(validate).get("if")).as("validate runs only after a green build").isNull();
     assertThat(steps.get(evidence).get("if")).as("evidence runs only after a green build").isNull();
   }
 
   @Test
   @Tag("AC-S1-F01-010-01")
-  void imageSmokeJobBuildsAndChecksTheImageInParallel() throws Exception {
+  void imageSmokeJobBuildsAndChecksTheImage() throws Exception {
     Map<String, Object> job = job("image-smoke");
     assertThat(job).as("job image-smoke").isNotNull();
     assertThat(job.get("needs")).isNull();
@@ -163,13 +172,10 @@ class CiWorkflowTest {
           assertThat(String.valueOf(s.get("uses"))).startsWith("aquasecurity/trivy-action");
           assertThat(String.valueOf(s.get("with"))).contains("dms-image:${{ github.sha }}");
         });
-    assertThat(steps)
-        .anySatisfy(s -> {
-          assertThat(String.valueOf(s.get("uses"))).startsWith("actions/upload-artifact");
-          assertThat(String.valueOf(s.get("if"))).isEqualTo("always()");
-          assertThat(String.valueOf(s.get("with"))).contains("image-junit-${{ github.sha }}");
-          assertThat(String.valueOf(s.get("with"))).contains("TEST-*ContainerImageIT.xml");
-        });
+    assertThat(job.get("outputs")).isEqualTo(Map.of("junit", "${{ steps.junit.outputs.report }}"));
+    assertThat(indexOfRun(steps, "gzip --stdout", "ContainerImageIT.xml", "$GITHUB_OUTPUT"))
+        .as("the smoke report is passed after the smoke test")
+        .isGreaterThan(indexOfRun(steps, "./mvnw -B -Dit.test=ContainerImageIT"));
   }
 
   @Test

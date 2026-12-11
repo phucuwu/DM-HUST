@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TRACE: US-S2-F14-004 AC-S2-F14-004-01 AC-S2-F14-004-03
+  At most one PENDING cancellation request per assignment (data-model.md §3). The handler checks
+  first under the per-student key; this index is the second guard.
+  G6 for this table: backend/docs/reviews/sprint2/05-approval-record-s2-f14.md AR-1 (1).
+  Append only: never edit this file once applied; add a new changeset.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="accommodation-003-cancellation-request-pending-index" author="dms-accommodation">
+    <sql>
+      CREATE UNIQUE INDEX ux_cancellation_request_pending
+        ON cancellation_request (assignment_id) WHERE status = 'PENDING';
+    </sql>
+    <rollback>DROP INDEX ux_cancellation_request_pending;</rollback>
+  </changeSet>
+
+</databaseChangeLog>

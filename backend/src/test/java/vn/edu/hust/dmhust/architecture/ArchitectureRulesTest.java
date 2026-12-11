@@ -354,6 +354,26 @@ class ArchitectureRulesTest {
         .anyMatch(d -> d.contains("ReservationLookup"));
   }
 
+  /**
+   * S2-F14 T035 (dependency-contracts.md §1, "Forbidden edges"): accommodation feeds occupancy and
+   * never reads it, so the two never form a cycle. Other modules reaching accommodation outside its
+   * contract package is already refused by the module-contract rule above.
+   */
+  static ArchRule accommodationNeverUsesOccupancy(String root) {
+    return noClasses()
+        .that()
+        .resideInAPackage(root + ".modules.accommodation..")
+        .should()
+        .dependOnClassesThat()
+        .resideInAPackage(root + ".modules.occupancy..")
+        .as("accommodation never depends on occupancy");
+  }
+
+  @Test
+  void productionAccommodationNeverUsesOccupancy() {
+    accommodationNeverUsesOccupancy(PRODUCTION).check(production);
+  }
+
   // Issue #15 stricter boundary guards ------------------------------------------------------------
 
   static ArchRule infrastructureNeverUsesApiOrPlatformWeb(String root) {

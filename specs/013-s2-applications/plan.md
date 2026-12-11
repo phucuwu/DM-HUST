@@ -1,18 +1,18 @@
 # Implementation Plan: S2-F13 accommodation applications, ranking and appeals
 
-**Branch**: `docs/s2-f13-spec` (plan); code on `feat/s2-applications` (F13-OW-06) · **Date**: 2026-12-03 · **Spec**: [spec.md](spec.md)
+**Branch**: `docs/s2-f13-r2` (plan revision for contract r2); code on `feat/s2-applications` (F13-OW-06) · **Date**: 2026-12-06 · **Spec**: [spec.md](spec.md)
 **Status:** DRAFT. The spec is not accepted (Q1), so this plan does not authorize implementation. It covers the 27 `draft` ACs and shows where the 23 `blocked` ACs attach once their owners deliver.
 
 ## Summary
 
-A new backend module `application` holds intakes, applications, reviews, appeals and the shared ranked queue. Staff and students use HTTP endpoints ([contracts/http-api.md](contracts/http-api.md)). 2.05 uses a Java contract ([contracts/allocation-queue.md](contracts/allocation-queue.md)) to read the queue and claim a candidate inside its own transaction. Student eligibility and profile files come from A's contracts.
+A new backend module `application` holds intakes, applications, reviews, appeals and the shared ranked queue. Staff and students use HTTP endpoints ([contracts/http-api.md](contracts/http-api.md)). 2.05 uses a Java contract ([contracts/allocation-queue.md](contracts/allocation-queue.md)) to read the queue and claim a candidate inside its own transaction. 2.08 reads outcomes and audit entries as set out in [contracts/notification-producer.md](contracts/notification-producer.md). Student eligibility and profile files come from A's contracts.
 
 ## Technical Context
 
 - **Language/Version**: Java 21, Spring Boot 4 (existing)
 - **Storage**: PostgreSQL, Liquibase changesets in `db/changelog/application/` ([data-model.md](data-model.md))
 - **Testing**: JUnit 5; unit tests for domain rules; PostgreSQL Testcontainers integration tests; concurrent tests with two threads behind a latch (ERD v1 §11 proof obligations); HTTP security tests (CSRF, 401, 403, foreign records); ArchUnit; `OpenApiContentIT`
-- **Constraints**: READ COMMITTED; every guarding check is a fresh query after locks; global lock order of contract r1 §5; injected `Clock`, zone `Asia/Ho_Chi_Minh`
+- **Constraints**: READ COMMITTED; every guarding check is a fresh query after locks; global lock order L-2 with the `student` tier (DR-39, L-17; contract r2 §5); injected `Clock`, zone `Asia/Ho_Chi_Minh`
 - **Scale**: one dormitory, intakes of a few thousand applications; the queue is one indexed ordered query
 
 ## Constitution Check
@@ -20,18 +20,18 @@ A new backend module `application` holds intakes, applications, reviews, appeals
 | Principle / gate | Status |
 | --- | --- |
 | I Source provenance | PASS for the plan: every AC cites literal locators (157 checked). Gaps are OPEN items, none filled |
-| II Design-diagram skepticism | BLOCKED until the lead reviews [design-review.md](design-review.md) and [data-model.md](data-model.md) (G2) |
+| II Design-diagram skepticism | PASS: G2 OPEN for S0 to S2, design direction for S3 to S6; no further diagram audit (`backend/docs/reviews/sprint2/14-approval-record-s2-f13.md` AR-1, AR-8) |
 | III Security and least privilege | PASS by design: operation check first, own-record filter, 404 for foreign records, CSRF unchanged, no profile data in the queue contract |
-| IV Modular monolith | PASS by design: new module, contracts only across modules, layout per `architecture.md`; module name waits for F13-OW-01 |
+| IV Modular monolith | PASS by design: module `application` (L-10), contracts only across modules, consumer-declared probe (L-7), layout per `architecture.md` |
 | V Data integrity and temporality | PASS by design: append-only changesets, one change each, Hibernate validate; instants UTC, dates in business zone |
 | VI HTTP and contracts | OPEN: DTOs and codes are drafts until the lead and frontend lead freeze them |
 | VII Quality | Required tests listed below; concurrency proofs for 002-07, 004-07, 007-03 |
 | VIII Scope control | PASS: no frontend, no room logic, no notification delivery |
-| IX Traceability | BLOCKED: registry delta not applicable until `trace.py` accepts S2 IDs (OPEN-10) |
+| IX Traceability | PASS for the checker: Sprint 2 IDs accepted on `main` (#45). The delta is applied with the code (tasks T003) |
 | X Frontend | Not in scope; HTTP handoff only |
 | G1 Sources | PASS: Sprint 2 sources registered and locked on `main` (#43) |
 | G4 Spec accepted | BLOCKED (Q1) |
-| G6 Schema re-check | BLOCKED (DR-07, F13-OW-04) |
+| G6 Schema re-check | OPEN for the six tables (14 AR-2); the EXCLUDE constraint waits for the `btree_gist` changeset (14 AR-4) |
 
 ## Project Structure
 
@@ -56,36 +56,36 @@ backend/src/main/resources/db/changelog/application/   001-intake.xml, 002-appli
 backend/src/test/java/vn/edu/hust/dmhust/modules/application/  unit, IT, race and HTTP tests
 ```
 
-Shared files touched only through the lead: `identity.contract.Operation` and `RolePermissions` (F13-OW-02), `db.changelog-master.xml` (one `includeAll` line), `docs/traceability/registry.json`.
+Shared files touched only through the lead: `identity.contract.Operation` and `RolePermissions` (one change for B, C and D, L-4), `db.changelog-master.xml` (`application/` before `accommodation/`, L-10), `docs/traceability/registry.json`, and the per-student advisory lock helper, D's `platform.persistence.lock.TransactionKeyLock` (C-14, design accepted at L-15 in `05-approval-record-s2-f14.md`).
 
 ## Transactions and locks
 
 | Command | Locks, in order | Checks after locking |
 | --- | --- | --- |
 | Publish intake | `intake` FOR UPDATE | Unpublished; required fields; `version` |
-| Submit | per-student key | Intake published and open; eligibility (C-01); dates inside intake; no active application in intake; no overlapping active application; no overlapping assignment (C-03); no pending appeal for the intake |
-| Edit | `intake` FOR SHARE → `application` FOR UPDATE → per-student key | Own; window open; not allocated; `revision`; same checks as submit excluding itself |
+| Submit | `readLocked` (C-01) → per-student key | Intake published and open; eligibility (C-01, under the share locks); dates inside intake; no active application in intake; no overlapping active application; no overlapping assignment (`AssignmentOverlapProbe`, implemented by D); no pending appeal for the intake |
+| Edit | `readLocked` (C-01) → `intake` FOR SHARE → `application` FOR UPDATE → per-student key | Own; window open; not allocated; `revision`; same checks as submit excluding itself |
 | Withdraw | `application` FOR UPDATE | Own; active; not allocated; `revision` |
-| Approve / reject | `application` FOR UPDATE | Status SUBMITTED or UNDER_REVIEW; `revision`; STUDYING for approval (C-01) |
+| Approve / reject | approve: `readLocked` (C-01) → `application` FOR UPDATE; reject: `application` FOR UPDATE | Status SUBMITTED or UNDER_REVIEW; `revision`; STUDYING for approval (C-01) |
 | File appeal | `application` FOR UPDATE | Own; REJECTED; latest review is the rejection; before `appeal_open_until`; no appeal for it |
-| Decide appeal | `application` FOR UPDATE → appeal FOR UPDATE | Appeal PENDING; on uphold, new review row; queue entry only while allocation is open |
-| Claim (D's transaction) | `application` FOR UPDATE | Contract r1 §3 |
+| Decide appeal | `application` FOR UPDATE → appeal FOR UPDATE. On uphold, `StudentEligibility.readLocked` first (F13-BA-06); this changes the table of 14 AR-6 and goes to the architect with S4 | Appeal PENDING; on uphold, student STUDYING (008-07), new review row; queue entry only while allocation is open |
+| Claim (D's transaction) | `application` FOR UPDATE, after D's `readLocked` | Contract r2 §3 (clock read after the lock; Active account and STUDYING through `read`) |
 
-The per-student key is CQ-2 (shared with D).
+The per-student key is a platform advisory transaction lock on a namespace and the student UUID, shared with D and placed after `room` in the global order L-2 (B-3). It is D's `platform.persistence.lock.TransactionKeyLock` (C-14, design accepted at L-15 in `05-approval-record-s2-f14.md`). The claim reads the `Clock` after its lock (B-2) and also refuses an Inactive account (B-6, BA-5).
 
 ## Delivery slices
 
 | Slice | Contents | Depends on | Can merge before A and D deliver? |
 | --- | --- | --- | --- |
-| S0 | Changesets, entities, operations in the catalog | Q1, F13-OW-01, OW-02, OW-04 | Yes, after the lead approves the model |
+| S0 | Changesets, entities, operations in the catalog | Q1; L-4 catalog change by the lead and A; architect's G6 | Yes, after the architect approves the model |
 | S1 | Intake: create, edit, publish, fixed policy, window, student list (US-001) | S0 | Yes |
 | S2 | Domain rules without other modules: queue order, appeal deadline, stay range, state machine (unit tests) | S0 | Yes |
 | S3 | Submission, edit, withdraw, own reads (US-002 to US-004) | S1, **C-01 implemented by A**, C-03 by D for 002-06 | **No.** Submission cannot run without an eligibility bean, and no production fake is allowed. 002-06 can follow later only if D's contract arrives after S3 |
 | S4 | Review and appeal decisions (US-005, US-008) | S3; C-02 for evidence ACs | Partly: decisions with points entered by staff; evidence references wait for A |
-| S5 | Queue read and claim contract (US-006, US-007) | S3, S4; D agrees contract r1 | Interface can merge with S0; the implementation follows S4 |
-| S6 | Outcomes for 2.08 (009-04) | OPEN-09 | No |
+| S5 | Queue read, claim and probe interfaces (US-006, US-007) | S3, S4; D and the lead agree contract r2 | Interfaces can merge with S0; the implementation follows S4 |
+| S6 | Outcomes for 2.08 (009-04) | Pull cursor feed (L-8); shapes agreed with A (2.08) | No |
 
-**Critical path:** A's eligibility contract (C-01). If A cannot deliver it soon, F13-A-01 option B (B adds the interface in `student.contract` and A reviews) keeps S3 moving.
+**Critical path:** the PO's acceptance (Q1) and the architect's G2 and G6. A's eligibility contract (C-01) is agreed and on `main` (#47), so S3 also needs D's `TransactionKeyLock` (C-14) and `AssignmentOverlapProbe` implementation.
 
 ## Test plan
 
@@ -93,7 +93,7 @@ The per-student key is CQ-2 (shared with D).
 - **Integration (PostgreSQL):** every AC scenario through handlers; partial unique index; changesets from empty and from the Sprint 1 schema.
 - **Concurrency:** two simultaneous submissions (002-07); edit versus review and versus claim (004-07); two claims (007-03); claim followed by rollback (007-04).
 - **HTTP security:** every staff endpoint refused for System Administrator, Housing Manager, Finance and Maintenance without Accommodation Staff; student endpoints refused for staff; foreign record → 404; unsafe methods without CSRF → 403.
-- **Contract tests:** the nine rows of contract r1 §7, run with D's test-scope double until D merges (reported NOT RUN for real cross-feature evidence).
+- **Contract tests:** the rows of contract r2 §7, run with D's test-scope double until D merges (reported NOT RUN for real cross-feature evidence).
 
 ## Complexity Tracking
 

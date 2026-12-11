@@ -176,10 +176,17 @@ paths:
       tags: [admin]
       operationId: deactivateAccount
       x-status: AGREED
-      x-ac: [AC-S1-F03-004-01, AC-S1-F03-004-02, AC-S1-F03-004-04, AC-S1-F03-004-07, AC-S1-F03-004-08]
+      x-ac: [AC-S1-F03-004-01, AC-S1-F03-004-02, AC-S1-F03-004-04, AC-S1-F03-004-07, AC-S1-F03-004-08, AC-S2-F12-003-01]
+      x-revision: S2-F12 slice S4 adds the required reason body ([DEC12] F-1)
       parameters:
         - $ref: '#/components/parameters/AccountId'
         - $ref: '#/components/parameters/Xsrf'
+      requestBody:
+        required: true
+        description: S2-F12 slice S4 revision ([DEC12] F-1; AC-S2-F12-003-01). Missing or blank reason is 400.
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/AccountActionRequest'}
       responses:
         '200':
           description: Inactive; changed=false when it already was
@@ -189,6 +196,7 @@ paths:
                 allOf:
                   - $ref: '#/components/schemas/SuccessEnvelope'
                   - properties: {data: {$ref: '#/components/schemas/AccountStateChange'}}
+        '400': {description: VALIDATION_FAILED (reason missing, blank or longer than 500)}
         '403': {description: FORBIDDEN}
         '404': {description: NOT_FOUND}
         '409': {description: LAST_ADMINISTRATOR}
@@ -197,10 +205,17 @@ paths:
       tags: [admin]
       operationId: reactivateAccount
       x-status: AGREED
-      x-ac: [AC-S1-F03-004-03, AC-S1-F03-004-04]
+      x-ac: [AC-S1-F03-004-03, AC-S1-F03-004-04, AC-S2-F12-003-01]
+      x-revision: S2-F12 slice S4 adds the required reason body ([DEC12] F-1)
       parameters:
         - $ref: '#/components/parameters/AccountId'
         - $ref: '#/components/parameters/Xsrf'
+      requestBody:
+        required: true
+        description: S2-F12 slice S4 revision ([DEC12] F-1; AC-S2-F12-003-01). Missing or blank reason is 400.
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/AccountActionRequest'}
       responses:
         '200':
           description: Active; changed=false when it already was; no session is created
@@ -210,6 +225,7 @@ paths:
                 allOf:
                   - $ref: '#/components/schemas/SuccessEnvelope'
                   - properties: {data: {$ref: '#/components/schemas/AccountStateChange'}}
+        '400': {description: VALIDATION_FAILED (reason missing, blank or longer than 500)}
         '403': {description: FORBIDDEN}
         '404': {description: NOT_FOUND}
   /api/correction-requests:
@@ -285,6 +301,12 @@ components:
         application/json:
           schema: {$ref: '#/components/schemas/ErrorEnvelope'}
   schemas:
+    AccountActionRequest:
+      type: object
+      additionalProperties: false
+      required: [reason]
+      properties:
+        reason: {type: string, maxLength: 500, description: The administrator's reason, recorded on the audit entry}
     SuccessEnvelope:
       type: object
       properties:

@@ -59,7 +59,7 @@ The locks are row locks on these rows (`FOR SHARE`); no column is added. Slice S
 | Deactivation (extended) | `role` → `user_account` (update) → open `account_action_link` rows (invalidate) → sessions |
 | Link completion | `user_account` (update) → the link (update) |
 | Building-assignment change | target `user_account` (share) → `staff_scope` (update) → assignment rows |
-| Rate-limit decision | advisory lock on (policy, key), taken after the consumer's own row locks and released at commit |
+| Rate-limit decision | advisory lock `pg_advisory_xact_lock("RLMT", hash of policy and key)` in the two-integer key space, which never meets a single `bigint` key; taken after the consumer's own identity row locks and released at commit |
 
 ## 4 Migration plan
 
