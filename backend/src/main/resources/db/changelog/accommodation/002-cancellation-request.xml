@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TRACE: US-S2-F14-004 AC-S2-F14-004-01 AC-S2-F14-004-03
+  cancellation_request: specs/014-s2-allocation-residency/data-model.md §3. A student's reasoned
+  pre-arrival cancellation request on their own ALLOCATED assignment; rows are never deleted.
+  G6 for this table: backend/docs/reviews/sprint2/05-approval-record-s2-f14.md AR-1 (1).
+  The constraints are inline because the table is new (research R-15); the partial unique index on
+  PENDING is its own changeset, accommodation-003.
+  Append only: never edit this file once applied; add a new changeset.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="accommodation-002-cancellation-request" author="dms-accommodation">
+    <sql>
+      CREATE TABLE cancellation_request (
+        id uuid NOT NULL,
+        assignment_id uuid NOT NULL,
+        reason varchar(1000) NOT NULL,
+        status varchar(10) NOT NULL,
+        submitted_at timestamptz NOT NULL,
+        withdrawn_at timestamptz,
+        decided_at timestamptz,
+        decided_by uuid,
+        decision_reason varchar(1000),
+        CONSTRAINT pk_cancellation_request PRIMARY KEY (id),
+        CONSTRAINT fk_cancellation_request_assignment
+          FOREIGN KEY (assignment_id) REFERENCES room_assignment (id),
+        CONSTRAINT fk_cancellation_request_decided_by
+          FOREIGN KEY (decided_by) REFERENCES user_account (id),
+        CONSTRAINT ck_cancellation_request_reason CHECK (length(btrim(reason)) &gt; 0),
+        CONSTRAINT ck_cancellation_request_status
+          CHECK (status IN ('PENDING', 'WITHDRAWN', 'APPROVED', 'REJECTED')),
+        CONSTRAINT ck_cancellation_request_withdrawn
+          CHECK ((status = 'WITHDRAWN') = (withdrawn_at IS NOT NULL)),
+        CONSTRAINT ck_cancellation_request_decided
+          CHECK ((status IN ('APPROVED', 'REJECTED'))
+            = (decided_at IS NOT NULL AND decided_by IS NOT NULL))
+      );
+    </sql>
+    <rollback>DROP TABLE cancellation_request;</rollback>
+  </changeSet>
+
+</databaseChangeLog>

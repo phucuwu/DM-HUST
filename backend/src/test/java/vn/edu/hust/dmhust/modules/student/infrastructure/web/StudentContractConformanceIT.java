@@ -43,6 +43,11 @@ class StudentContractConformanceIT extends StudentApiIT {
           "specs", "005-occupancy-read-access", "contracts", "occupancy-api.yaml");
   private static final List<String> HOUSING_PREFIXES =
       List.of("/api/buildings", "/api/room-types", "/api/rooms", "/api/intakes", "/api/me/intakes");
+
+  /** S2-F14: specs/014-s2-allocation-residency/contracts/accommodation-api.yaml. */
+  private static final List<String> ACCOMMODATION_PREFIXES =
+      List.of("/api/me/room-assignments", "/api/me/cancellation-requests");
+
   private static final Pattern RAISED =
       Pattern.compile("DomainException\\.(?:conflict|forbidden)\\(\\s*\"([A-Z_]+)\"");
 
@@ -63,7 +68,8 @@ class StudentContractConformanceIT extends StudentApiIT {
             fullDocs,
             path ->
                 !excludedPaths.contains(path)
-                    && HOUSING_PREFIXES.stream().noneMatch(path::startsWith));
+                    && HOUSING_PREFIXES.stream().noneMatch(path::startsWith)
+                    && ACCOMMODATION_PREFIXES.stream().noneMatch(path::startsWith));
   }
 
   @Test
