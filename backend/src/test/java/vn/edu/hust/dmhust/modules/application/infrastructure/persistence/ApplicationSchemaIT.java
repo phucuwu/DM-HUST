@@ -180,6 +180,27 @@ class ApplicationSchemaIT extends PostgresIT {
   }
 
   @Test
+  void onlyTheAutomaticRejectionHasNoReviewer() {
+    HousingFixtures fixtures = new HousingFixtures(jdbc);
+    UUID by = actor(fixtures);
+    UUID application = application(intake(by), fixtures.student(), "REJECTED");
+    String review =
+        "INSERT INTO application_review (id, application_id, application_revision, decision,"
+            + " reason, disability_point, hardship_point, decided_by, decided_at,"
+            + " appeal_open_until) VALUES (?, ?, 1, ?, ?, 0, 0, NULL, now(), ?)";
+    refused(
+        () -> jdbc.update(review, UUID.randomUUID(), application, "APPROVED", null, null),
+        "ck_application_review_decided_by");
+    jdbc.update(
+        review,
+        UUID.randomUUID(),
+        application,
+        "REJECTED",
+        "Quá hạn xét duyệt",
+        Timestamp.from(AT.plusSeconds(8 * 86_400)));
+  }
+
+  @Test
   void priorityPointsAreZeroOrOneEach() {
     HousingFixtures fixtures = new HousingFixtures(jdbc);
     UUID by = actor(fixtures);
