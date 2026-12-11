@@ -1,5 +1,9 @@
 # Correction snapshot facts
 
+## Original-location coverage refinement
+
+Confirmed finding F15-IMP-COR-02, HIGH: ReadingSnapshotReadRepositoryAdapter#snapshot at88eec702 bracketed only the replacement time. Counterexample: observations at0,60,120 seconds; moving60 to180 returns only120 as predecessor/latest after exclusion, losing0 needed for the vacated gap0..120. Competing requirement: actual supported corrected consumption and retained source history, AC-S2-F15-002-08/BIL section2.1. Rejected counterargument: excluding target plus latest does not recover its old predecessor when the new time passes the old successor. Fix: load target meter and original observation time under existing meter guard, then bracket both original and replacement points after exclusion, deduplicating unchanged points. Existing source facts are never written. The PostgreSQL correction scenario now asserts0 and120 remain loaded for the moved-time case. Runtime proof is pending, not a claimed local PostgreSQL RED/GREEN. Corrected-interval/rollover validation and charge effects remain separate required work.
+
 Basis: spec.md AC-S2-F15-002-08, original BIL section2.1 correction/retained observations cited by the AC, engineering-resolutions.md Q17. Exact exclusion and query representation are TECHNICAL, not a new business rule or HTTP change.
 
 ReadingSnapshotReadRepository.readForCorrection(source,replacedReadingId) is an internal guarded-command read. It requires the existing caller write transaction and prior complete meter/global guards, like readFor. It accepts exactly one replacement source row and verifies that the excluded canonical reading actually exists on that input meter. Missing/foreign target fails; no caller-controlled ignore-all-history switch. Actual source revision is read/rechecked separately by the correction command after acquiring guards.

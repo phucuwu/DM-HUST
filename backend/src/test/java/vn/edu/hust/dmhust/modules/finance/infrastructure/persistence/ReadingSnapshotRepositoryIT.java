@@ -54,6 +54,13 @@ class ReadingSnapshotRepositoryIT {
       assertThat(corrected.accepted())
           .extracting(r -> r.value().intValueExact())
           .containsExactlyInAnyOrder(1, 20);
+      var moved =
+          f.snapshots.readForCorrection(
+              List.of(row(f, AT.plusSeconds(180), "21", f.source)), ids.get(1));
+      // The vacated old location also needs its real predecessor; a new-time-only query loses it.
+      assertThat(moved.accepted())
+          .extracting(MeterReadingPolicy.Reading::observedAt)
+          .containsExactlyInAnyOrder(AT, AT.plusSeconds(120));
       var last =
           f.snapshots.readForCorrection(
               List.of(row(f, AT.plusSeconds(120), "21", f.source)), ids.get(2));
