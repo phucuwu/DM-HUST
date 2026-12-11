@@ -23,6 +23,218 @@ import vn.edu.hust.dmhust.support.SharedPostgres;
 
 /** Synthetic posted ledger facts test C's producer; these are not an F16 receipt adapter. */
 class PostedBalanceQueryIT {
+  private UUID actualReadingCorrection(Fixture f, Instant when) {
+    return f.tx.execute(s -> {
+      var named = new NamedParameterJdbcTemplate(f.jdbc);
+      UUID meter = UUID.randomUUID(), source = UUID.randomUUID(), proof = UUID.randomUUID();
+      var evidence = new EvidenceWriteRepositoryAdapter(named);
+      evidence.store(
+          FinanceEvidence.create(
+              source,
+              FinanceEvidence.Kind.READING_SOURCE,
+              "text/csv",
+              ("meterId,observedAt,registerValue,unit,evidenceReference\n"
+                      + meter
+                      + ","
+                      + ISSUE
+                      + ",1,m3,"
+                      + source
+                      + "\n")
+                  .getBytes(StandardCharsets.UTF_8),
+              f.student,
+              ISSUE));
+      evidence.store(
+          FinanceEvidence.create(
+              proof,
+              FinanceEvidence.Kind.CORRECTION,
+              "text/plain",
+              "Synthetic actual reading correction from1 to2".getBytes(StandardCharsets.UTF_8),
+              f.student,
+              when));
+      new MeterWriteRepositoryAdapter(named)
+          .insert(
+              vn.edu.hust.dmhust.modules.finance.domain.Meter.create(
+                  meter,
+                  vn.edu.hust.dmhust.modules.finance.domain.Meter.Utility.WATER,
+                  "m3",
+                  meter.toString(),
+                  new java.math.BigDecimal("100")));
+      new MeterAssignmentWriteRepositoryAdapter(named)
+          .insert(
+              UUID.randomUUID(),
+              new vn.edu.hust.dmhust.modules.finance.domain.MeterAssignmentPolicy.Assignment(
+                  meter,
+                  f.room,
+                  vn.edu.hust.dmhust.modules.finance.domain.Meter.Utility.WATER,
+                  ISSUE.minusSeconds(1),
+                  null),
+              source,
+              f.student,
+              ISSUE);
+      var readings = new ReadingWriteRepositoryAdapter(named);
+      var before =
+          new vn.edu.hust.dmhust.modules.finance.domain.MeterReadingPolicy.Reading(
+              meter, ISSUE, java.math.BigDecimal.ONE, "m3");
+      var reading =
+          readings
+              .insertAll(
+                  List.of(
+                      new vn.edu.hust.dmhust.modules.finance.domain.repository.write
+                          .ReadingWriteRepository.AcceptedReading(
+                          before, source, f.student, ISSUE)))
+              .getFirst();
+      var origin =
+          new vn.edu.hust.dmhust.modules.finance.domain.SourceCorrection(
+              UUID.randomUUID(),
+              "READING",
+              reading,
+              "1",
+              "2",
+              proof,
+              "Synthetic observed reading correction",
+              f.student,
+              when);
+      new SourceCorrectionWriteRepositoryAdapter(named).insert(origin);
+      readings.correct(
+          reading,
+          1,
+          new vn.edu.hust.dmhust.modules.finance.domain.MeterReadingPolicy.Reading(
+              meter, ISSUE, new java.math.BigDecimal("2"), "m3"),
+          origin);
+      return origin.id();
+    });
+  }
+
+  private void adjustmentGuards(Fixture f, UUID invoice) {
+    f.jdbc.queryForList("SELECT id FROM user_account WHERE id=? FOR KEY SHARE", f.student);
+    new FinanceBillingGuardAdapter(new NamedParameterJdbcTemplate(f.jdbc)).lock(Set.of(f.student));
+    f.jdbc.queryForList("SELECT id FROM finance_invoice WHERE id=? FOR UPDATE", invoice);
+  }
+
+  private void persistAdjustment(Fixture f, UUID invoice, UUID origin, BigInteger expected) {
+    adjustmentGuards(f, invoice);
+    UUID id = UUID.randomUUID();
+    var publication =
+        f.publisher.publish(List.of(posting(f, invoice, Kind.ADJUSTMENT, 20, id)), List.of(), LATE);
+    new AdjustmentWriteRepositoryAdapter(new NamedParameterJdbcTemplate(f.jdbc))
+        .insert(
+            new vn.edu.hust.dmhust.modules.finance.domain.ChargeAdjustment(
+                id,
+                invoice,
+                BigInteger.valueOf(20),
+                "Synthetic charge correction",
+                f.student,
+                publication.postedAt(),
+                LocalDate.of(2026, 11, 1),
+                origin,
+                publication.revision()),
+            expected);
+  }
+
+  @Test
+  @Tag("AC-S2-F15-007-01")
+  @Tag("AC-S2-F15-007-02")
+  @Tag("BR-RT-03")
+  void actualAdjustmentWriterRollsBackPostingAndConcurrentDuplicateWithoutRewritingOriginal()
+      throws Exception {
+    var f = fixture();
+    var invoice = original(f, f.student, 11, ISSUE, true);
+    var origin = actualReadingCorrection(f, LATE);
+    var write = new AdjustmentWriteRepositoryAdapter(new NamedParameterJdbcTemplate(f.jdbc));
+    assertThatIllegalArgumentException()
+        .isThrownBy(() ->
+            f.tx.executeWithoutResult(s ->
+                write.insert(
+                    new vn.edu.hust.dmhust.modules.finance.domain.ChargeAdjustment(
+                        UUID.randomUUID(),
+                        invoice,
+                        BigInteger.valueOf(20),
+                        "No matching ledger",
+                        f.student,
+                        LATE,
+                        LocalDate.of(2026, 11, 1),
+                        origin,
+                        2),
+                    BigInteger.valueOf(100))));
+    assertThatIllegalStateException()
+        .isThrownBy(() ->
+            f.tx.executeWithoutResult(s -> {
+              persistAdjustment(f, invoice, origin, BigInteger.valueOf(100));
+              throw new IllegalStateException(
+                  "Synthetic failure after actual adjustment and ledger");
+            }));
+    assertThat(f.jdbc.queryForObject("SELECT count(*) FROM finance_adjustment", Integer.class))
+        .isZero();
+    assertThat(
+            f.jdbc.queryForObject(
+                "SELECT ledger_revision FROM finance_publication_fence WHERE id=1", Long.class))
+        .isEqualTo(1);
+    var holding = new CountDownLatch(1);
+    var release = new CountDownLatch(1);
+    var started = new CountDownLatch(1);
+    try (var executor = Executors.newFixedThreadPool(2)) {
+      var first =
+          executor.submit(() ->
+              f.tx.executeWithoutResult(s -> {
+                persistAdjustment(f, invoice, origin, BigInteger.valueOf(100));
+                holding.countDown();
+                try {
+                  if (!release.await(10, TimeUnit.SECONDS))
+                    throw new IllegalStateException("Test release timeout");
+                } catch (InterruptedException interrupted) {
+                  Thread.currentThread().interrupt();
+                  throw new IllegalStateException(interrupted);
+                }
+              }));
+      try {
+        assertThat(holding.await(10, TimeUnit.SECONDS)).isTrue();
+        var second =
+            executor.submit(() -> {
+              started.countDown();
+              try {
+                f.tx.executeWithoutResult(
+                    s -> persistAdjustment(f, invoice, origin, BigInteger.valueOf(100)));
+                return true;
+              } catch (IllegalArgumentException stale) {
+                return false;
+              }
+            });
+        assertThat(started.await(10, TimeUnit.SECONDS)).isTrue();
+        assertThatThrownBy(() -> second.get(200, TimeUnit.MILLISECONDS))
+            .isInstanceOf(TimeoutException.class);
+        release.countDown();
+        first.get(10, TimeUnit.SECONDS);
+        assertThat(second.get(10, TimeUnit.SECONDS)).isFalse();
+      } finally {
+        release.countDown();
+      }
+    }
+    assertThatExceptionOfType(org.springframework.dao.DataIntegrityViolationException.class)
+        .isThrownBy(() ->
+            f.tx.executeWithoutResult(
+                s -> persistAdjustment(f, invoice, origin, BigInteger.valueOf(120))));
+    assertThat(f.jdbc.queryForObject("SELECT count(*) FROM finance_adjustment", Integer.class))
+        .isOne();
+    assertThat(
+            f.jdbc.queryForObject(
+                "SELECT ledger_revision FROM finance_publication_fence WHERE id=1", Long.class))
+        .isEqualTo(2);
+    var page =
+        read(f, f.query.captureReadReference(NOW), BalanceFilter.all(), Optional.empty(), 100);
+    assertThat(page.complete()).isTrue();
+    assertThat(page.totals().positiveOutstanding()).isEqualTo(BigInteger.valueOf(120));
+    assertThat(page.rows()).extracting(BalanceRow::dueDate).containsExactly(DUE);
+    assertThat(
+            f.jdbc.queryForObject(
+                "SELECT original_total FROM finance_invoice WHERE id=?", BigInteger.class, invoice))
+        .isEqualTo(BigInteger.valueOf(100));
+    assertThatExceptionOfType(org.springframework.dao.DataIntegrityViolationException.class)
+        .isThrownBy(() ->
+            f.tx.executeWithoutResult(s ->
+                f.jdbc.update(
+                    "UPDATE finance_adjustment SET reason='Rewrite' WHERE invoice_id=?", invoice)));
+  }
+
   private static final Instant ISSUE = Instant.parse("2026-12-01T00:00:00Z");
   private static final Instant LATE = ISSUE.plusSeconds(86400);
   private static final Instant NOW = Instant.parse("2026-12-09T00:00:00Z");

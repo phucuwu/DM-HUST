@@ -24023,6 +24023,36 @@
       "br_ids": [
         "BR-RT-03"
       ]
+    },
+    {
+      "id": "CODE-S2-F15-102",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/AdjustmentWriteRepositoryAdapter.java",
+      "symbol": "AdjustmentWriteRepositoryAdapter#insert",
+      "ac_ids": [
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": [
+        "BR-RT-03"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-103",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/ChargeAdjustment.java",
+      "symbol": "ChargeAdjustment",
+      "ac_ids": [
+        "AC-S2-F15-007-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-104",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/ChargeAdjustment.java",
+      "symbol": "ChargeAdjustment#validateCharges",
+      "ac_ids": [
+        "AC-S2-F15-007-01"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -32193,6 +32223,40 @@
         "AC-S2-F15-007-01"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-007-955",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/AdjustmentWriteRepositoryAdapterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.AdjustmentWriteRepositoryAdapterTest",
+      "method": "adjustmentCannotWriteWithoutCallerTransactionOrInventAPublication",
+      "ac_ids": [
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-007-956",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/AdjustmentWriteRepositoryAdapterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.AdjustmentWriteRepositoryAdapterTest",
+      "method": "metadataAndAdjustedChargeBoundsRejectZeroNegativeFinalChargeAndInvalidTime",
+      "ac_ids": [
+        "AC-S2-F15-007-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-007-957",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/PostedBalanceQueryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.PostedBalanceQueryIT",
+      "method": "actualAdjustmentWriterRollsBackPostingAndConcurrentDuplicateWithoutRewritingOriginal",
+      "ac_ids": [
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": [
+        "BR-RT-03"
+      ]
     }
   ],
   "db_links": [

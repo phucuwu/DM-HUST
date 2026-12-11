@@ -1,0 +1,24 @@
+{
+  "unit_totals": {
+    "tests": 509,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "spotbugs_findings": 0,
+  "sources_sha256": {
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/ChargeAdjustment.java": "5517beb12395a16e819673fa9e1c9e8d1e5c25f5a8ba048a9b16f30720914bc3",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/AdjustmentWriteRepository.java": "f597bf97fd51ad0bef1913026e5d5c1227a72818da12be13d78ffe6e35bf79af",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/AdjustmentWriteRepositoryAdapter.java": "32fa64cd84f9724115f10c93e51513603a665a736dab7750fa90bc0c217a18bc",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/AdjustmentWriteRepositoryAdapterTest.java": "95cd599f4be33d199a0039e0c4f76666490c3808e75c90e9b581cf528400a6bd",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/PostedBalanceQueryIT.java": "dfe09d107e2374c43aebf073cc6caef484edc85e5387e1f7c5352b6f64810483"
+  },
+  "red": {
+    "tests": 1,
+    "failures": 1,
+    "errors": 0,
+    "junit_sha256": "98cd4a4e0f52050963415abff7161e05d23db410456e60ee30fff7f95e94db7f"
+  },
+  "limitation": "Real PG origin/publication rollback/race test authored and compiled but NOT RUN locally; actual CI pending. No full source-impact/replay/outcome/HTTP or F16 delivery, no original AC promotion.",
+  "engineering_fix": "Private ExactMoney access was corrected by keeping bound validation in domain ChargeAdjustment.validateCharges; isolated actual compilation/unit/SpotBugs passed without widening helper visibility or exclusions."
+}
