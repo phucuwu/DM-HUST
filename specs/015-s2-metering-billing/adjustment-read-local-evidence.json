@@ -1,0 +1,22 @@
+{
+  "unit_totals": {
+    "tests": 510,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "spotbugs_findings": 0,
+  "sources_sha256": {
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/AdjustmentReadRepository.java": "1f83128e533b481bbb851cadb8ece32c938563680f82235049da1fc6421000c7",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/AdjustmentReadRepositoryAdapter.java": "618a904174c0021df56fe9cb38acafbaa8c1aae65b194458743a25b920b03e62",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/AdjustmentReadRepositoryAdapterTest.java": "6bdd3c288761d5f6ef4d9e8938b2fc01fba639a59da3d05b9204da03bd598548",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/PostedBalanceQueryIT.java": "65f6e3f069ad245f7e5c28613f1748e063c5f56fedf3ad5b9f96c52f547ab688"
+  },
+  "red": {
+    "tests": 1,
+    "failures": 1,
+    "errors": 0,
+    "junit_sha256": "895e9084c196787481f300a476c84a3a5e1777b223aee0b045a6983f5e8fcd98"
+  },
+  "limitation": "Actual PostgreSQL lookup/history/publication-corruption/read-only scenarios compiled but NOT RUN locally; CI pending. Metadata reader only, not a balance authority, complete replay command, authenticated HTTP or original AC promotion."
+}

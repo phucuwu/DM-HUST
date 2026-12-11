@@ -233,6 +233,48 @@ class PostedBalanceQueryIT {
             f.tx.executeWithoutResult(s ->
                 f.jdbc.update(
                     "UPDATE finance_adjustment SET reason='Rewrite' WHERE invoice_id=?", invoice)));
+    var adjustments = new AdjustmentReadRepositoryAdapter(new NamedParameterJdbcTemplate(f.jdbc));
+    var history = adjustments.history(invoice, 0, 1).orElseThrow();
+    assertThat(history.total()).isEqualTo(1);
+    var stored = history.adjustments().getFirst();
+    assertThat(stored.invoiceId()).isEqualTo(invoice);
+    assertThat(stored.sourceCorrectionId()).isEqualTo(origin);
+    assertThat(stored.amount()).isEqualTo(BigInteger.valueOf(20));
+    assertThat(adjustments.find(stored.id())).contains(stored);
+    assertThat(adjustments.origin(invoice, origin)).contains(stored);
+    assertThat(adjustments.origin(UUID.randomUUID(), origin)).isEmpty();
+    assertThat(adjustments.find(UUID.randomUUID())).isEmpty();
+    assertThat(adjustments.history(UUID.randomUUID(), 0, 20)).isEmpty();
+    var beyond = adjustments.history(invoice, Integer.MAX_VALUE, 100).orElseThrow();
+    assertThat(beyond.total()).isEqualTo(1);
+    assertThat(beyond.adjustments()).isEmpty();
+    assertThatThrownBy(() -> history.adjustments().clear())
+        .isInstanceOf(UnsupportedOperationException.class);
+    f.tx.executeWithoutResult(s -> {
+      var damagedInvoice = original(f, f.student, 10, LATE.plusSeconds(1), true);
+      var damaged = UUID.randomUUID();
+      // Explicit damaged stored-row fixture; no production writer/fake publication is supplied.
+      f.jdbc.update(
+          "INSERT INTO finance_adjustment(id,invoice_id,amount,reason,actor,posted_at,service_period,source_correction_identity,ledger_revision) VALUES (?,?,5,'Synthetic missing publication',?,?,?,?,999999)",
+          damaged,
+          damagedInvoice,
+          f.student,
+          Timestamp.from(NOW),
+          LocalDate.of(2026, 10, 1),
+          origin);
+      assertThatIllegalStateException().isThrownBy(() -> adjustments.find(damaged));
+      assertThatIllegalStateException()
+          .isThrownBy(() -> adjustments.origin(damagedInvoice, origin));
+      assertThatIllegalStateException()
+          .isThrownBy(() -> adjustments.history(damagedInvoice, Integer.MAX_VALUE, 100));
+      s.setRollbackOnly();
+    });
+    f.tx.setReadOnly(true);
+    f.tx.executeWithoutResult(s -> {
+      assertThat(adjustments.find(stored.id())).contains(stored);
+      assertThat(adjustments.history(invoice, 0, 20).orElseThrow().adjustments())
+          .containsExactly(stored);
+    });
   }
 
   private static final Instant ISSUE = Instant.parse("2026-12-01T00:00:00Z");

@@ -24053,6 +24053,36 @@
         "AC-S2-F15-007-01"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-105",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/AdjustmentReadRepositoryAdapter.java",
+      "symbol": "AdjustmentReadRepositoryAdapter#find",
+      "ac_ids": [
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-106",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/AdjustmentReadRepositoryAdapter.java",
+      "symbol": "AdjustmentReadRepositoryAdapter#origin",
+      "ac_ids": [
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-107",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/AdjustmentReadRepositoryAdapter.java",
+      "symbol": "AdjustmentReadRepositoryAdapter#history",
+      "ac_ids": [
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -32257,6 +32287,17 @@
       "br_ids": [
         "BR-RT-03"
       ]
+    },
+    {
+      "id": "TC-S2-F15-007-958",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/AdjustmentReadRepositoryAdapterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.AdjustmentReadRepositoryAdapterTest",
+      "method": "invalidAdjustmentHistoryPageCannotQueryOrOverflowAnIntegerOffset",
+      "ac_ids": [
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
