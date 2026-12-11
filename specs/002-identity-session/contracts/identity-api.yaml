@@ -308,13 +308,20 @@ paths:
       operationId: resetPassword
       summary: System Administrator sets a temporary password, shown once
       x-status: AGREED
-      x-ac: [AC-S1-F02-012-04, AC-S1-F02-012-05]
+      x-ac: [AC-S1-F02-012-04, AC-S1-F02-012-05, AC-S2-F12-003-01, AC-S2-F12-003-02, AC-S2-F12-001-04]
+      x-revision: S2-F12 slice S4 adds the required reason body, expiresAt and the email of the password ([DEC12] F-1)
       parameters:
         - $ref: '#/components/parameters/AccountId'
         - $ref: '#/components/parameters/Xsrf'
+      requestBody:
+        required: true
+        description: S2-F12 slice S4 revision ([DEC12] F-1; AC-S2-F12-003-01). Missing or blank reason is 400.
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/AccountActionRequest'}
       responses:
         '200':
-          description: Temporary password returned once; all target sessions revoked
+          description: Temporary password returned once with its expiry; all target sessions revoked; also emailed after commit
           headers:
             Cache-Control: {schema: {type: string, const: no-store}}
           content:
@@ -327,6 +334,8 @@ paths:
                         type: object
                         properties:
                           temporaryPassword: {type: string, minLength: 16, maxLength: 16}
+                          expiresAt: {type: string, format: date-time, description: One hour after issuance}
+        '400': {$ref: '#/components/responses/ValidationFailed'}
         '403': {description: FORBIDDEN (caller is not a System Administrator, or targets its own account)}
         '404': {description: Account not found}
 components:
@@ -364,6 +373,12 @@ components:
         application/json:
           schema: {$ref: '#/components/schemas/ErrorEnvelope'}
   schemas:
+    AccountActionRequest:
+      type: object
+      additionalProperties: false
+      required: [reason]
+      properties:
+        reason: {type: string, maxLength: 500, description: The administrator's reason, recorded on the audit entry}
     SuccessEnvelope:
       type: object
       description: Agreed envelope (APISPEC 4.1, SD-06)

@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  accommodation_application and its reference sequence: specs/013-s2-applications/data-model.md,
+  as approved at G6 (14-approval-record-s2-f13.md AR-2, AR-3: the student foreign key stays).
+  The exclusion constraint of AR-4 waits for the G6 re-check of spec revision 4.
+  Append only: never edit this file once applied; add a new changeset.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="application-002-reference-sequence" author="dms-application">
+    <createSequence sequenceName="application_reference_seq" startValue="1" incrementBy="1"/>
+  </changeSet>
+
+  <changeSet id="application-002-application" author="dms-application">
+    <createTable tableName="accommodation_application">
+      <column name="id" type="uuid">
+        <constraints primaryKey="true" primaryKeyName="pk_accommodation_application" nullable="false"/>
+      </column>
+      <column name="reference" type="varchar(20)">
+        <constraints nullable="false" unique="true" uniqueConstraintName="uq_application_reference"/>
+      </column>
+      <column name="intake_id" type="uuid">
+        <constraints nullable="false"/>
+      </column>
+      <column name="student_account_id" type="uuid">
+        <constraints nullable="false"/>
+      </column>
+      <column name="status" type="varchar(20)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="stay_start" type="date">
+        <constraints nullable="false"/>
+      </column>
+      <column name="stay_end" type="date">
+        <constraints nullable="false"/>
+      </column>
+      <column name="preferences" type="varchar(500)"/>
+      <column name="claims_disability" type="boolean">
+        <constraints nullable="false"/>
+      </column>
+      <column name="claims_hardship" type="boolean">
+        <constraints nullable="false"/>
+      </column>
+      <column name="declaration_accepted" type="boolean">
+        <constraints nullable="false"/>
+      </column>
+      <column name="submitted_at" type="timestamptz">
+        <constraints nullable="false"/>
+      </column>
+      <column name="application_time" type="timestamptz">
+        <constraints nullable="false"/>
+      </column>
+      <column name="revision" type="bigint">
+        <constraints nullable="false"/>
+      </column>
+      <column name="allocated_at" type="timestamptz"/>
+      <column name="withdrawn_at" type="timestamptz"/>
+      <column name="withdrawal_reason" type="varchar(500)"/>
+    </createTable>
+    <sql>
+      ALTER TABLE accommodation_application ADD CONSTRAINT fk_application_intake
+        FOREIGN KEY (intake_id) REFERENCES intake (id);
+      ALTER TABLE accommodation_application ADD CONSTRAINT fk_application_student
+        FOREIGN KEY (student_account_id) REFERENCES student (account_id);
+      ALTER TABLE accommodation_application ADD CONSTRAINT ck_application_status
+        CHECK (status IN ('SUBMITTED', 'UNDER_REVIEW', 'APPROVED', 'REJECTED', 'WITHDRAWN'));
+      ALTER TABLE accommodation_application ADD CONSTRAINT ck_application_stay
+        CHECK (stay_start &lt;= stay_end);
+      ALTER TABLE accommodation_application ADD CONSTRAINT ck_application_allocated
+        CHECK (allocated_at IS NULL OR status = 'APPROVED');
+    </sql>
+  </changeSet>
+
+  <changeSet id="application-002-active-index" author="dms-application">
+    <sql>
+      CREATE UNIQUE INDEX uq_application_active_per_intake
+        ON accommodation_application (intake_id, student_account_id)
+        WHERE status IN ('SUBMITTED', 'UNDER_REVIEW')
+           OR (status = 'APPROVED' AND allocated_at IS NULL);
+    </sql>
+  </changeSet>
+
+  <changeSet id="application-002-queue-index" author="dms-application">
+    <sql>
+      CREATE INDEX ix_application_queue
+        ON accommodation_application (status, allocated_at, application_time, reference);
+    </sql>
+  </changeSet>
+
+</databaseChangeLog>

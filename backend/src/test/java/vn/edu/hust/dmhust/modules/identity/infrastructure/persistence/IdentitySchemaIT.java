@@ -356,7 +356,7 @@ class IdentitySchemaIT extends PostgresIT {
     execute(
         c,
         "INSERT INTO student (account_id, classification, student_id, full_name, profile_status,"
-            + " submitted_at, reviewed_at, reviewed_by, rejection_reason, created_at, updated_at,"
+            + " submitted_at, reviewed_at, reviewed_by, reviewed_by_role, rejection_reason, created_at, updated_at,"
             + " version) VALUES ('"
             + account
             + "', 'STUDENT', '"
@@ -366,7 +366,7 @@ class IdentitySchemaIT extends PostgresIT {
             + "', now(), "
             + (reviewed ? "now()" : "NULL")
             + ", "
-            + (reviewed ? "'" + reviewer + "'" : "NULL")
+            + (reviewed ? "'" + reviewer + "', 'HOUSING_MANAGER'" : "NULL, NULL")
             + ", "
             + (rejectionReason == null ? "NULL" : "'" + rejectionReason + "'")
             + ", now(), now(), 0)");

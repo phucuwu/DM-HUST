@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  application_review.decided_by: empty for the automatic rejection at the review deadline, which
+  the system records without a DMS account (spec revision 4, PO-F13-06). Every other decision
+  keeps its reviewer.
+  Append only: never edit this file once applied; add a new changeset.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="application-009-decided-by-optional" author="dms-application">
+    <dropNotNullConstraint tableName="application_review" columnName="decided_by"
+        columnDataType="uuid"/>
+  </changeSet>
+
+  <changeSet id="application-009-system-rejection-rule" author="dms-application">
+    <sql>
+      ALTER TABLE application_review ADD CONSTRAINT ck_application_review_decided_by
+        CHECK (decided_by IS NOT NULL OR (decision = 'REJECTED' AND via_appeal_id IS NULL));
+    </sql>
+  </changeSet>
+
+</databaseChangeLog>
