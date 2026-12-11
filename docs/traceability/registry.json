@@ -24001,6 +24001,16 @@
         "AC-S2-F15-002-06"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-100",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/MeterAssignmentWriteRepositoryAdapter.java",
+      "symbol": "MeterAssignmentWriteRepositoryAdapter#close",
+      "ac_ids": [
+        "AC-S2-F15-002-01",
+        "AC-S2-F15-002-06"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -32079,6 +32089,28 @@
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/MeterReplacementPolicyTest.java",
       "class_name": "vn.edu.hust.dmhust.modules.finance.domain.MeterReplacementPolicyTest",
       "method": "missingEvidenceWrongBoundaryRegisterAndCompetingAssignmentCannotPass",
+      "ac_ids": [
+        "AC-S2-F15-002-01",
+        "AC-S2-F15-002-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-958",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/MeterAssignmentClosureAdapterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.MeterAssignmentClosureAdapterTest",
+      "method": "closingAssignmentRequiresCallerWriteTransactionBeforeAnyDatabaseAccess",
+      "ac_ids": [
+        "AC-S2-F15-002-01",
+        "AC-S2-F15-002-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-959",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/MeterAssignmentRepositoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.MeterAssignmentRepositoryIT",
+      "method": "closurePreservesHistoryRollsBackReplacementAndSerializesStaleRevision",
       "ac_ids": [
         "AC-S2-F15-002-01",
         "AC-S2-F15-002-06"

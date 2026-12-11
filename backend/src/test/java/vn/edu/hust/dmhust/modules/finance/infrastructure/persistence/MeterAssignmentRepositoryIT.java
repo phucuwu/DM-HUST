@@ -21,6 +21,114 @@ class MeterAssignmentRepositoryIT {
 
   @Test
   @Tag("AC-S2-F15-002-01")
+  @Tag("AC-S2-F15-002-06")
+  void closurePreservesHistoryRollsBackReplacementAndSerializesStaleRevision() throws Exception {
+    var f = fixture();
+    var id = f.tx.execute(s -> insert(f, f.first, f.room, boundary, null));
+    var read = new MeterAssignmentReadRepositoryAdapter(new NamedParameterJdbcTemplate(f.jdbc));
+    var original = read.find(id).orElseThrow();
+    var previous = original.revision().assignment();
+    var end = boundary.plusSeconds(60);
+    UUID proof = UUID.randomUUID();
+    f.tx.executeWithoutResult(s ->
+        new EvidenceWriteRepositoryAdapter(new NamedParameterJdbcTemplate(f.jdbc))
+            .store(
+                FinanceEvidence.create(
+                    proof,
+                    FinanceEvidence.Kind.REPLACEMENT,
+                    "text/plain",
+                    "Synthetic actual replacement"
+                        .getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                    f.actor,
+                    boundary)));
+    assertThatIllegalArgumentException()
+        .isThrownBy(() ->
+            f.tx.executeWithoutResult(s ->
+                f.assignments.close(
+                    id, 1, previous, end, f.evidence, "Wrong purpose", f.actor, end)));
+    assertThatIllegalStateException()
+        .isThrownBy(() ->
+            f.tx.executeWithoutResult(s -> {
+              new MeterWriteRepositoryAdapter(new NamedParameterJdbcTemplate(f.jdbc))
+                  .lock(Set.of(f.first, f.second));
+              f.assignments.close(id, 1, previous, end, proof, "Actual replacement", f.actor, end);
+              insert(f, f.second, f.room, end, null);
+              throw new IllegalStateException("Synthetic failure after both changes");
+            }));
+    assertThat(read.find(id)).contains(original);
+    assertThat(
+            f.jdbc.queryForObject("SELECT count(*) FROM finance_meter_assignment", Integer.class))
+        .isOne();
+    assertThat(read.history(id, 0, 20).orElseThrow().revisions())
+        .containsExactly(original.revision());
+    f.tx.executeWithoutResult(s -> {
+      new ReadingWriteRepositoryAdapter(new NamedParameterJdbcTemplate(f.jdbc))
+          .insertAll(
+              List.of(
+                  new vn.edu.hust.dmhust.modules.finance.domain.repository.write
+                      .ReadingWriteRepository.AcceptedReading(
+                      new MeterReadingPolicy.Reading(
+                          f.first, end.plusSeconds(1), java.math.BigDecimal.ONE, "m3"),
+                      f.evidence,
+                      f.actor,
+                      end.plusSeconds(1))));
+      assertThatIllegalArgumentException()
+          .isThrownBy(() ->
+              f.assignments.close(
+                  id, 1, previous, end, proof, "Unsupported earlier boundary", f.actor, end));
+      s.setRollbackOnly();
+    });
+    var holding = new CountDownLatch(1);
+    var release = new CountDownLatch(1);
+    var started = new CountDownLatch(1);
+    try (var executor = Executors.newFixedThreadPool(2)) {
+      var first =
+          executor.submit(() ->
+              f.tx.executeWithoutResult(s -> {
+                f.assignments.close(
+                    id, 1, previous, end, proof, "Actual replacement", f.actor, end);
+                holding.countDown();
+                try {
+                  if (!release.await(10, TimeUnit.SECONDS))
+                    throw new IllegalStateException("Test release timeout");
+                } catch (InterruptedException interrupted) {
+                  Thread.currentThread().interrupt();
+                  throw new IllegalStateException(interrupted);
+                }
+              }));
+      try {
+        assertThat(holding.await(10, TimeUnit.SECONDS)).isTrue();
+        var second =
+            executor.submit(() -> {
+              started.countDown();
+              try {
+                f.tx.executeWithoutResult(s ->
+                    f.assignments.close(
+                        id, 1, previous, end, proof, "Competing replacement", f.actor, end));
+                return true;
+              } catch (IllegalArgumentException stale) {
+                return false;
+              }
+            });
+        assertThat(started.await(10, TimeUnit.SECONDS)).isTrue();
+        assertThatThrownBy(() -> second.get(200, TimeUnit.MILLISECONDS))
+            .isInstanceOf(TimeoutException.class);
+        release.countDown();
+        first.get(10, TimeUnit.SECONDS);
+        assertThat(second.get(10, TimeUnit.SECONDS)).isFalse();
+      } finally {
+        release.countDown();
+      }
+    }
+    assertThat(read.find(id).orElseThrow().revision().assignment().to()).isEqualTo(end);
+    var history = read.history(id, 0, 20).orElseThrow();
+    assertThat(history.total()).isEqualTo(2);
+    assertThat(history.revisions().getFirst()).isEqualTo(original.revision());
+    assertThat(history.revisions().getLast().evidenceReference()).isEqualTo(proof);
+  }
+
+  @Test
+  @Tag("AC-S2-F15-002-01")
   @Tag("AC-S2-F15-002-08")
   void assignmentReaderRetainsActualHistoryAndRejectsAnUnmatchedCurrentProjection()
       throws Exception {

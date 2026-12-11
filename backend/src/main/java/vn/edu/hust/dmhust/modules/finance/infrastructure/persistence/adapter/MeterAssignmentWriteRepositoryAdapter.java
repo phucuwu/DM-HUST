@@ -18,6 +18,80 @@ public class MeterAssignmentWriteRepositoryAdapter implements MeterAssignmentWri
     this.jdbc = jdbc;
   }
 
+  // TRACE: US-S2-F15-002 AC-S2-F15-002-01 AC-S2-F15-002-06
+  @Override
+  public void close(
+      UUID id,
+      long expectedRevision,
+      Assignment previous,
+      Instant boundary,
+      UUID evidence,
+      String reason,
+      UUID actor,
+      Instant recordedAt) {
+    if (!TransactionSynchronizationManager.isActualTransactionActive()
+        || TransactionSynchronizationManager.isCurrentTransactionReadOnly())
+      throw new IllegalStateException("Assignment closure requires a caller write transaction");
+    Objects.requireNonNull(previous);
+    if (expectedRevision < 1
+        || expectedRevision == Long.MAX_VALUE
+        || previous.to() != null
+        || !boundary.isAfter(previous.from())
+        || recordedAt.isBefore(boundary)
+        || boundary.getNano() % 1000 != 0
+        || recordedAt.getNano() % 1000 != 0
+        || reason.isBlank()
+        || reason.codePointCount(0, reason.length()) > 1000)
+      throw new IllegalArgumentException("Invalid assignment closure");
+    var p =
+        new MapSqlParameterSource("id", Objects.requireNonNull(id))
+            .addValue("expected", expectedRevision)
+            .addValue("number", expectedRevision + 1)
+            .addValue("child", UUID.randomUUID())
+            .addValue("meter", previous.meterId())
+            .addValue("room", previous.roomId())
+            .addValue("utility", previous.utility().name())
+            .addValue("start", Timestamp.from(previous.from()))
+            .addValue("end", Timestamp.from(boundary))
+            .addValue("evidence", Objects.requireNonNull(evidence))
+            .addValue("reason", reason)
+            .addValue("actor", Objects.requireNonNull(actor))
+            .addValue("at", Timestamp.from(recordedAt));
+    if (!Set.copyOf(MeterWriteRepositoryAdapter.lockRows(jdbc, Set.of(previous.meterId())))
+        .equals(Set.of(previous.meterId()))) throw new IllegalArgumentException("Missing meter");
+    jdbc.update(
+        """
+        INSERT INTO finance_room_utility_guard(room_id,utility) VALUES (:room,:utility)
+        ON CONFLICT(room_id,utility) DO UPDATE SET utility=EXCLUDED.utility
+        """,
+        p);
+    int changed =
+        jdbc.update(
+            """
+            UPDATE finance_meter_assignment a SET effective_to=:end,current_revision=:child
+            FROM finance_meter_assignment_revision r,finance_evidence e
+            WHERE a.id=:id AND a.meter_id=:meter AND a.room_id=:room AND a.utility=:utility
+              AND a.effective_from=:start AND a.effective_to IS NULL
+              AND r.id=a.current_revision AND r.assignment_id=a.id AND r.revision=:expected
+              AND r.meter_id=a.meter_id AND r.room_id=a.room_id AND r.utility=a.utility
+              AND r.effective_from=a.effective_from AND r.effective_to IS NULL
+              AND r.evidence_reference=a.evidence_reference AND r.recorded_at<=:at
+              AND e.id=:evidence AND e.kind='REPLACEMENT' AND e.created_at<=:at
+              AND NOT EXISTS(SELECT 1 FROM finance_reading x WHERE x.meter_id=:meter AND x.observed_at>:end)
+            """,
+            p);
+    if (changed != 1)
+      throw new IllegalArgumentException(
+          "Stale assignment, unsupported boundary or replacement evidence");
+    jdbc.update(
+        """
+        INSERT INTO finance_meter_assignment_revision(id,assignment_id,revision,effective_from,effective_to,
+          meter_id,room_id,utility,evidence_reference,recorded_at,actor_id,reason)
+        VALUES(:child,:id,:number,:start,:end,:meter,:room,:utility,:evidence,:at,:actor,:reason)
+        """,
+        p);
+  }
+
   // TRACE: US-S2-F15-002 AC-S2-F15-002-01
   @Override
   public void insert(
