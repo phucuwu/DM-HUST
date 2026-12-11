@@ -24011,6 +24011,18 @@
         "AC-S2-F15-002-06"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-101",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/ChargeAdjustmentPolicy.java",
+      "symbol": "ChargeAdjustmentPolicy#propose",
+      "ac_ids": [
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": [
+        "BR-RT-03"
+      ]
     }
   ],
   "test_links": [
@@ -32125,6 +32137,60 @@
       "ac_ids": [
         "AC-S2-F15-002-01",
         "AC-S2-F15-002-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-007-950",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/ChargeAdjustmentPolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.ChargeAdjustmentPolicyTest",
+      "method": "computesOnlyTheRemainingDifferenceAfterPriorAdjustmentsAndNoSecondDeltaOnRepeat",
+      "ac_ids": [
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": [
+        "BR-RT-03"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-007-951",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/ChargeAdjustmentPolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.ChargeAdjustmentPolicyTest",
+      "method": "contradictoryCompleteTotalsDuplicateInvoicesAndUnreconciledBalancesCannotAuthorizeDelta",
+      "ac_ids": [
+        "AC-S2-F15-007-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-007-952",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/ChargeAdjustmentPolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.ChargeAdjustmentPolicyTest",
+      "method": "receiptsReversalsAndOtherInvoiceCreditsDoNotChangeTheChargeCorrection",
+      "ac_ids": [
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-007-953",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/ChargeAdjustmentPolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.ChargeAdjustmentPolicyTest",
+      "method": "missingOrIncompleteFinancialSourceCannotBecomeZeroPostedCharges",
+      "ac_ids": [
+        "AC-S2-F15-007-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-007-954",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/ChargeAdjustmentPolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.ChargeAdjustmentPolicyTest",
+      "method": "negativeAndOverflowTargetsAreRejectedWhileAmountsAboveDoublePrecisionStayExact",
+      "ac_ids": [
+        "AC-S2-F15-007-01"
       ],
       "br_ids": []
     }
