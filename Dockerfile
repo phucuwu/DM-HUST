@@ -24,6 +24,7 @@ WORKDIR /src
 RUN git clone --depth 1 --branch v2.11.9 https://github.com/caddyserver/caddy.git caddy \
     && cd caddy \
     && go get golang.org/x/net@v0.62.0 \
+    && go get github.com/klauspost/compress@v1.20.2 \
     && CGO_ENABLED=0 go build -o /usr/bin/caddy ./cmd/caddy
 
 FROM eclipse-temurin:21-jre

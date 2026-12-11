@@ -2,7 +2,6 @@ package vn.edu.hust.dmhust.platform.audit;
 
 import jakarta.persistence.EntityManager;
 import java.time.Clock;
-import java.util.UUID;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,6 +15,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Component
 public class AuditRecorder {
 
+  private static final TimeOrderedIds IDS = new TimeOrderedIds();
+
   private final EntityManager entityManager;
   private final Clock clock;
 
@@ -27,13 +28,12 @@ public class AuditRecorder {
   /** Records a successful action in the caller's transaction, which must exist. */
   @Transactional(propagation = Propagation.MANDATORY)
   public void record(AuditEntry entry) {
-    entityManager.persist(AuditEventEntity.success(UUID.randomUUID(), clock.instant(), entry));
+    entityManager.persist(AuditEventEntity.success(IDS.next(), clock.instant(), entry));
   }
 
   /** Records a rejection; {@link AuditedOperations} calls it in a fresh transaction only. */
   @Transactional(propagation = Propagation.MANDATORY)
   void recordRejected(AuditEntry entry, String reason) {
-    entityManager.persist(
-        AuditEventEntity.rejected(UUID.randomUUID(), clock.instant(), entry, reason));
+    entityManager.persist(AuditEventEntity.rejected(IDS.next(), clock.instant(), entry, reason));
   }
 }

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TRACE: US-S2-F13-008 AC-S2-F13-008-01
+  application_appeal: one appeal per rejection (specs/013-s2-applications/data-model.md, G6
+  14-approval-record-s2-f13.md AR-2). Appeal files wait for OPEN-07.
+  Append only: never edit this file once applied; add a new changeset.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="application-005-application-appeal" author="dms-application">
+    <createTable tableName="application_appeal">
+      <column name="id" type="uuid">
+        <constraints primaryKey="true" primaryKeyName="pk_application_appeal" nullable="false"/>
+      </column>
+      <column name="rejection_review_id" type="uuid">
+        <constraints nullable="false" unique="true" uniqueConstraintName="uq_application_appeal_rejection"/>
+      </column>
+      <column name="application_id" type="uuid">
+        <constraints nullable="false"/>
+      </column>
+      <column name="reason" type="varchar(2000)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="filed_at" type="timestamptz">
+        <constraints nullable="false"/>
+      </column>
+      <column name="status" type="varchar(10)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="decision_note" type="varchar(1000)"/>
+      <column name="decided_by" type="uuid"/>
+      <column name="decided_at" type="timestamptz"/>
+    </createTable>
+    <sql>
+      ALTER TABLE application_appeal ADD CONSTRAINT fk_application_appeal_review
+        FOREIGN KEY (rejection_review_id) REFERENCES application_review (id);
+      ALTER TABLE application_appeal ADD CONSTRAINT fk_application_appeal_application
+        FOREIGN KEY (application_id) REFERENCES accommodation_application (id);
+      ALTER TABLE application_appeal ADD CONSTRAINT fk_application_appeal_decided_by
+        FOREIGN KEY (decided_by) REFERENCES user_account (id);
+      ALTER TABLE application_appeal ADD CONSTRAINT ck_application_appeal_status
+        CHECK (status IN ('PENDING', 'UPHELD', 'DISMISSED'));
+      ALTER TABLE application_appeal ADD CONSTRAINT ck_application_appeal_reason
+        CHECK (btrim(reason) &lt;&gt; '');
+      ALTER TABLE application_appeal ADD CONSTRAINT ck_application_appeal_decided
+        CHECK ((status = 'PENDING') = (decided_at IS NULL));
+    </sql>
+  </changeSet>
+
+  <changeSet id="application-005-review-appeal-key" author="dms-application">
+    <sql>
+      ALTER TABLE application_review ADD CONSTRAINT fk_application_review_appeal
+        FOREIGN KEY (via_appeal_id) REFERENCES application_appeal (id);
+    </sql>
+  </changeSet>
+
+</databaseChangeLog>

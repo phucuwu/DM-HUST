@@ -123,7 +123,7 @@ public class ManageSessionHandler {
       throw invalidCredentials();
     }
     String verifiedHash = account.passwordHash();
-    return transaction.execute(status -> open(accountId, verifiedHash, now));
+    return transaction.execute(status -> open(accountId, verifiedHash));
   }
 
   /** Ends the current session only (BR-AUTH-12, 13, 23). */
@@ -180,14 +180,24 @@ public class ManageSessionHandler {
   }
 
   // TRACE: US-S1-F02-011 AC-S1-F02-011-03 AC-S1-F02-011-09
-  private SignedInResult open(UUID accountId, String verifiedHash, Instant now) {
+  // TRACE: US-S2-F12-001 AC-S2-F12-001-04 BR-AUTH-193
+  private SignedInResult open(UUID accountId, String verifiedHash) {
     SignInAccount current =
         writeAccounts
             .lockForSignIn(accountId)
             .orElseThrow(ManageSessionHandler::invalidCredentials);
+    // Read once the row is locked: hashing and the lock wait must not backdate the lockout and
+    // temporary-password expiry checks or the new session (AC-S2-F12-001-04).
+    Instant now = clock.instant().truncatedTo(ChronoUnit.MICROS);
     // A password change or reset that committed after the password was checked wins: the
     // checked password is no longer the account's (research B11; AC-S1-F02-012-01).
     if (isLocked(current.lockedUntil(), now) || !verifiedHash.equals(current.passwordHash())) {
+      throw invalidCredentials();
+    }
+    // A temporary password stops at issuance + 1 hour: refused like a wrong password, but the
+    // password was right, so no failure is counted and the account is unchanged (S2-F12).
+    // TRACE: US-S2-F12-001 AC-S2-F12-001-04 BR-AUTH-193
+    if (current.temporaryPasswordExpired(now)) {
       throw invalidCredentials();
     }
     if (!current.active() || current.roleCount() == 0) {

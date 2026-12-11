@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  intake.review_deadline: spec revision 4 (F13-BA-04, F13-BA-07, F13-BA-09, F13-BA-17), G6 OPEN at
+  specs/013-s2-applications/approval-record.md AR-F13-09. Required to publish (handler); when set,
+  it lies after the closing instant and before the allocation closing instant.
+  Append only: never edit this file once applied; add a new changeset.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="application-007-review-deadline" author="dms-application">
+    <addColumn tableName="intake">
+      <column name="review_deadline" type="timestamptz"/>
+    </addColumn>
+  </changeSet>
+
+  <changeSet id="application-007-review-deadline-order" author="dms-application">
+    <sql>
+      ALTER TABLE intake ADD CONSTRAINT ck_intake_review_deadline
+        CHECK (review_deadline IS NULL
+          OR ((closes_at IS NULL OR closes_at &lt; review_deadline)
+            AND (allocation_closes_at IS NULL OR review_deadline &lt; allocation_closes_at)));
+    </sql>
+  </changeSet>
+
+</databaseChangeLog>

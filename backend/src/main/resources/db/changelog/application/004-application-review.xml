@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TRACE: US-S2-F13-008 AC-S2-F13-008-01
+  application_review: one row per decision, including decisions made through an appeal
+  (specs/013-s2-applications/data-model.md, G6 14-approval-record-s2-f13.md AR-2). The foreign
+  key to the appeal is added with the appeal table (005).
+  Append only: never edit this file once applied; add a new changeset.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="application-004-application-review" author="dms-application">
+    <createTable tableName="application_review">
+      <column name="id" type="uuid">
+        <constraints primaryKey="true" primaryKeyName="pk_application_review" nullable="false"/>
+      </column>
+      <column name="application_id" type="uuid">
+        <constraints nullable="false"/>
+      </column>
+      <column name="application_revision" type="bigint">
+        <constraints nullable="false"/>
+      </column>
+      <column name="decision" type="varchar(10)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="reason" type="varchar(1000)"/>
+      <column name="disability_point" type="smallint">
+        <constraints nullable="false"/>
+      </column>
+      <column name="hardship_point" type="smallint">
+        <constraints nullable="false"/>
+      </column>
+      <column name="evidence_refs" type="jsonb"/>
+      <column name="via_appeal_id" type="uuid"/>
+      <column name="decided_by" type="uuid">
+        <constraints nullable="false"/>
+      </column>
+      <column name="decided_at" type="timestamptz">
+        <constraints nullable="false"/>
+      </column>
+      <column name="appeal_open_until" type="timestamptz"/>
+    </createTable>
+    <sql>
+      ALTER TABLE application_review ADD CONSTRAINT fk_application_review_application
+        FOREIGN KEY (application_id) REFERENCES accommodation_application (id);
+      ALTER TABLE application_review ADD CONSTRAINT fk_application_review_decided_by
+        FOREIGN KEY (decided_by) REFERENCES user_account (id);
+      ALTER TABLE application_review ADD CONSTRAINT ck_application_review_decision
+        CHECK (decision IN ('APPROVED', 'REJECTED'));
+      ALTER TABLE application_review ADD CONSTRAINT ck_application_review_points
+        CHECK (disability_point IN (0, 1) AND hardship_point IN (0, 1));
+      ALTER TABLE application_review ADD CONSTRAINT ck_application_review_rejection
+        CHECK (decision = 'APPROVED'
+          OR (reason IS NOT NULL AND appeal_open_until IS NOT NULL));
+      CREATE INDEX ix_application_review_application
+        ON application_review (application_id, decided_at);
+    </sql>
+  </changeSet>
+
+</databaseChangeLog>
