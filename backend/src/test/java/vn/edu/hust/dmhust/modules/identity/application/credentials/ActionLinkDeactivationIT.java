@@ -12,6 +12,7 @@ class ActionLinkDeactivationIT extends RecoveryIT {
 
   @Test
   @Tag("AC-S2-F12-003-03")
+  @Tag("BR-AUTH-26")
   void deactivationEndsEveryOpenLinkKeepsItsRecordAndReactivationRevivesNone() throws Exception {
     UUID owner = sessions.student("links-deactivated").accountId();
     withTemporaryPassword(owner);

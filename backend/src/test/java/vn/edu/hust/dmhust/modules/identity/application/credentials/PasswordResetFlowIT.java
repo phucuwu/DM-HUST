@@ -90,6 +90,8 @@ class PasswordResetFlowIT extends RecoveryIT {
 
   @Test
   @Tag("AC-S2-F12-005-04")
+  @Tag("AC-S2-F12-005-03")
+  @Tag("BR-AUTH-187")
   void anUnusableLinkOrAWeakPasswordChangesNothing() throws Exception {
     UUID owner = sessions.student("reset-refused").accountId();
     requestReset(emailOf(owner));

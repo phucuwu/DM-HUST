@@ -74,6 +74,7 @@ class RecoveryRaceIT extends RecoveryIT {
 
   @Test
   @Tag("AC-S2-F12-003-04")
+  @Tag("BR-AUTH-27")
   void aCompletionRacingADeactivationNeverCompletesOnAnInactiveAccount() throws Exception {
     for (int run = 0; run < RUNS; run++) {
       UUID owner = sessions.student("race-deactivate").accountId();

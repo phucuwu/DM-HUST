@@ -106,6 +106,7 @@ public final class AfterCommitCredentialDelivery implements CredentialDelivery {
         });
   }
 
+  // TRACE: US-S2-F12-003 AC-S2-F12-003-02 AC-S2-F12-012-02
   void deliver(UUID account, String purpose, Runnable send) {
     try {
       send.run();
