@@ -31,6 +31,8 @@ public record IntakeDraft(
 
   public static final int NAME_MAX = 200;
   public static final int ELIGIBILITY_MAX = 2000;
+  public static final int DOCUMENTS_MAX = 20;
+  public static final int DOCUMENT_MAX = 200;
 
   public IntakeDraft {
     name = name == null ? null : name.strip();
@@ -90,9 +92,21 @@ public record IntakeDraft(
     documentRules.forEach((category, documents) -> {
       if (!isCategory(category)) {
         errors.add(new ValidationError("documentRules", "INVALID", "Unknown category."));
+      } else if (documents.size() > DOCUMENTS_MAX) {
+        errors.add(
+            new ValidationError(
+                "documentRules." + category,
+                "INVALID",
+                "Has more than " + DOCUMENTS_MAX + " entries."));
       } else if (documents.stream().anyMatch(d -> d == null || d.isBlank())) {
         errors.add(
             new ValidationError("documentRules." + category, "INVALID", "Has a blank entry."));
+      } else if (documents.stream().anyMatch(d -> d.length() > DOCUMENT_MAX)) {
+        errors.add(
+            new ValidationError(
+                "documentRules." + category,
+                "INVALID",
+                "Has an entry longer than " + DOCUMENT_MAX + "."));
       }
     });
     if (!errors.isEmpty()) {

@@ -31,7 +31,7 @@
 
 No endpoint moves a queue position or reopens an intake (AC-S2-F13-001-03, 006-04).
 
-IntakeDraft: `name` (required), `opensAt`, `closesAt`, `stayStart`, `stayEnd`, `reviewDeadline` (instant) or `reviewDeadlineDate` (date, meaning 00:00 Vietnam time of the next day; not both), `allocationClosesAt`, `eligibilityText`, `documentRules` (`{"DISABILITY": [..], "FINANCIAL_HARDSHIP": [..]}`). Only the name is needed for a draft; fields that are present must be in order, or 400. Publishing fills a missing review deadline with 00:00 of the eighth day after the closing date (001-05). Intake adds `id`, `rankingPolicy`, `status` (`DRAFT`, `PUBLISHED`, `CANCELLED`), `publishedAt`, `cancelledAt` and `version`. Students get PublishedIntake: the same fields without `status`, `publishedAt`, `cancelledAt` and `version`; the "no guarantee" notice is frontend text.
+IntakeDraft: `name` (required), `opensAt`, `closesAt`, `stayStart`, `stayEnd`, `reviewDeadline` (instant) or `reviewDeadlineDate` (date, meaning 00:00 Vietnam time of the next day; not both), `allocationClosesAt`, `eligibilityText`, `documentRules` (`{"DISABILITY": [..], "FINANCIAL_HARDSHIP": [..]}`, at most 20 documents of at most 200 characters per category). Only the name is needed for a draft; fields that are present must be in order, or 400. Publishing fills a missing review deadline with 00:00 of the eighth day after the closing date (001-05). Intake adds `id`, `rankingPolicy`, `status` (`DRAFT`, `PUBLISHED`, `CANCELLED`), `publishedAt`, `cancelledAt` and `version`. Students get PublishedIntake: the same fields without `status`, `publishedAt`, `cancelledAt` and `version`; the "no guarantee" notice is frontend text.
 
 ## Student (own records only)
 

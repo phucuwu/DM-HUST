@@ -26079,7 +26079,7 @@
       "id": "TC-S2-F13-001-04",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/domain/IntakeTest.java",
       "class_name": "vn.edu.hust.dmhust.modules.application.domain.IntakeTest",
-      "method": "anUnknownCategoryOrBlankDocumentIsRefused",
+      "method": "anUnknownCategoryOrBlankTooLongOrTooManyDocumentsAreRefused",
       "ac_ids": [
         "AC-S2-F13-001-01"
       ],

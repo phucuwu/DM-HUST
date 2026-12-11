@@ -141,12 +141,16 @@ class IntakeTest {
 
   @Test
   @Tag("AC-S2-F13-001-01")
-  void anUnknownCategoryOrBlankDocumentIsRefused() {
+  void anUnknownCategoryOrBlankTooLongOrTooManyDocumentsAreRefused() {
     IntakeDraft d = complete();
     for (Map<String, List<String>> rules :
         List.of(
             Map.of("OTHER", List.of("x")),
-            Map.<String, List<String>>of("DISABILITY", List.of(" ")))) {
+            Map.<String, List<String>>of("DISABILITY", List.of(" ")),
+            Map.of("DISABILITY", List.of("x".repeat(IntakeDraft.DOCUMENT_MAX + 1))),
+            Map.of(
+                "FINANCIAL_HARDSHIP",
+                java.util.Collections.nCopies(IntakeDraft.DOCUMENTS_MAX + 1, "x")))) {
       IntakeDraft bad =
           new IntakeDraft(
               d.name(),
