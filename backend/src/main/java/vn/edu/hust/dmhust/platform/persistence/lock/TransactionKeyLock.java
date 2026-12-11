@@ -6,7 +6,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Objects;
 import java.util.UUID;
-import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.JdbcOperations;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,9 +28,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Component
 public class TransactionKeyLock {
 
-  private final JdbcTemplate jdbc;
+  private final JdbcOperations jdbc;
 
-  public TransactionKeyLock(JdbcTemplate jdbc) {
+  public TransactionKeyLock(JdbcOperations jdbc) {
     this.jdbc = jdbc;
   }
 
