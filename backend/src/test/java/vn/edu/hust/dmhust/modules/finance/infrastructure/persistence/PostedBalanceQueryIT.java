@@ -108,7 +108,9 @@ class PostedBalanceQueryIT {
   private void adjustmentGuards(Fixture f, UUID invoice) {
     f.jdbc.queryForList("SELECT id FROM user_account WHERE id=? FOR KEY SHARE", f.student);
     new FinanceBillingGuardAdapter(new NamedParameterJdbcTemplate(f.jdbc)).lock(Set.of(f.student));
-    f.jdbc.queryForList("SELECT id FROM finance_invoice WHERE id=? FOR UPDATE", invoice);
+    var named = new NamedParameterJdbcTemplate(f.jdbc);
+    var identity = new InvoiceReadRepositoryAdapter(named).identify(invoice).orElseThrow();
+    new InvoiceWriteRepositoryAdapter(named).lock(Set.of(identity));
   }
 
   private void persistAdjustment(Fixture f, UUID invoice, UUID origin, BigInteger expected) {
@@ -139,6 +141,37 @@ class PostedBalanceQueryIT {
       throws Exception {
     var f = fixture();
     var invoice = original(f, f.student, 11, ISSUE, true);
+    var named = new NamedParameterJdbcTemplate(f.jdbc);
+    var identities = new InvoiceReadRepositoryAdapter(named);
+    var identity = identities.identify(invoice).orElseThrow();
+    assertThat(identity.studentAccountId()).isEqualTo(f.student);
+    assertThat(identity.billingMonth()).isEqualTo(LocalDate.of(2026, 11, 1));
+    assertThat(identities.identify(UUID.randomUUID())).isEmpty();
+    var guard = new InvoiceWriteRepositoryAdapter(named);
+    for (var wrong :
+        List.of(
+            new vn.edu.hust.dmhust.modules.finance.domain.InvoiceIdentity(
+                invoice, UUID.randomUUID(), identity.billingMonth()),
+            new vn.edu.hust.dmhust.modules.finance.domain.InvoiceIdentity(
+                invoice, f.student, identity.billingMonth().plusMonths(1)),
+            new vn.edu.hust.dmhust.modules.finance.domain.InvoiceIdentity(
+                UUID.randomUUID(), f.student, identity.billingMonth())))
+      assertThatIllegalArgumentException()
+          .isThrownBy(() ->
+              f.tx.executeWithoutResult(s -> {
+                adjustmentGuards(f, invoice);
+                guard.lock(Set.of(wrong));
+              }));
+    assertThatIllegalArgumentException()
+        .isThrownBy(() ->
+            f.tx.executeWithoutResult(s -> {
+              adjustmentGuards(f, invoice);
+              guard.lock(
+                  Set.of(
+                      identity,
+                      new vn.edu.hust.dmhust.modules.finance.domain.InvoiceIdentity(
+                          invoice, UUID.randomUUID(), identity.billingMonth())));
+            }));
     var origin = actualReadingCorrection(f, LATE);
     var write = new AdjustmentWriteRepositoryAdapter(new NamedParameterJdbcTemplate(f.jdbc));
     assertThatIllegalArgumentException()

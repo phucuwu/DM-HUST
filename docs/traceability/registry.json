@@ -24083,6 +24083,33 @@
         "AC-S2-F15-007-02"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-108",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/InvoiceIdentity.java",
+      "symbol": "InvoiceIdentity",
+      "ac_ids": [
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-109",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/InvoiceReadRepositoryAdapter.java",
+      "symbol": "InvoiceReadRepositoryAdapter#identify",
+      "ac_ids": [
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-110",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/InvoiceWriteRepositoryAdapter.java",
+      "symbol": "InvoiceWriteRepositoryAdapter#lock",
+      "ac_ids": [
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -32295,6 +32322,16 @@
       "method": "invalidAdjustmentHistoryPageCannotQueryOrOverflowAnIntegerOffset",
       "ac_ids": [
         "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-007-959",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/InvoiceWriteRepositoryAdapterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.InvoiceWriteRepositoryAdapterTest",
+      "method": "invoiceGuardsCannotBeAcquiredWithoutTheCallerWriteTransaction",
+      "ac_ids": [
         "AC-S2-F15-007-02"
       ],
       "br_ids": []

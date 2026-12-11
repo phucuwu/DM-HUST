@@ -1,0 +1,7 @@
+# Invoice identity and guarded mutation boundary
+
+Internal C-owned Finance contract, based on BIL §2.4 adjustment posting and `AC-S2-F15-007-02`; the key ordering and exact identity comparison are technical safeguards. This is neither an approved HTTP endpoint nor a permission grant.
+
+`InvoiceReadRepository.identify(invoiceId)` discovers the retained Finance invoice, student account and service month. An absent invoice returns empty. Before any adjustment publication, the caller acquires its already authorized actor and student guards, then `InvoiceWriteRepository.lock(expectedIdentities)` in the same write transaction. The latter locks actual invoice rows in ascending UUID order and verifies the complete expected invoice, student and month set. Missing rows, forged ownership or month, repeated invoice ID with conflicting identity, and sets above 250 fail. No caller may acquire an earlier lock tier after this invoice tier. The guard itself does not certify a posted balance, source impact, clearance decision, authorization or request replay.
+
+The existing PostgreSQL adjustment scenario uses these actual guards and checks absent and forged identities before publication. A unit test verifies that even an empty set requires a caller write transaction. One failing unit assertion preceded the implementation; local Java 21 isolated `test spotbugs:check` passed 511 tests, zero failures/errors/skips, and zero SpotBugs findings. Actual PostgreSQL proof for this added guard remains pending CI on its commit. Original AC lifecycle is unchanged.
