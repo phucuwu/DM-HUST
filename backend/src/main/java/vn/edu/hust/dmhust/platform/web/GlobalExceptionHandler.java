@@ -9,6 +9,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.TypeMismatchException;
 import org.springframework.context.MessageSourceResolvable;
+import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -50,6 +51,14 @@ import vn.edu.hust.dmhust.platform.error.ErrorKind;
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
   private static final Logger LOG = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+  /** The single error code for lock contention (decision L-12). */
+  public static final String CONTENTION_CODE = "CONCURRENT_RETRY";
+
+  /** The message of {@link #CONTENTION_CODE}, shared with the security filters. */
+  public static final String CONTENTION_MESSAGE =
+      "The record is being changed by another request. Try again.";
+
   private static final AuthenticationTrustResolverImpl TRUST =
       new AuthenticationTrustResolverImpl();
 
@@ -82,6 +91,22 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
   @ExceptionHandler(ConflictException.class)
   ResponseEntity<Object> conflict(ConflictException ex) {
     return envelope(HttpStatus.CONFLICT, new ApiError(ex.code(), ex.getMessage(), List.of()));
+  }
+
+  /**
+   * Lock timeout, deadlock or serialization failure that survived the platform contention policy
+   * (decision L-12, {@code architecture.md}): one code for every module. Nothing was written,
+   * because the transaction rolled back; the client may repeat the request.
+   */
+  @ExceptionHandler({
+    PessimisticLockingFailureException.class,
+    jakarta.persistence.PessimisticLockException.class,
+    jakarta.persistence.LockTimeoutException.class
+  })
+  ResponseEntity<Object> contention(Exception ex) {
+    LOG.warn("Lock contention: {}", ex.getClass().getSimpleName());
+    return envelope(
+        HttpStatus.CONFLICT, new ApiError(CONTENTION_CODE, CONTENTION_MESSAGE, List.of()));
   }
 
   @ExceptionHandler(InvalidRequestException.class)

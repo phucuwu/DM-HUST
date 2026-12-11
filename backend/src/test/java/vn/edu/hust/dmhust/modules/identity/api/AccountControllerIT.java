@@ -22,7 +22,11 @@ import vn.edu.hust.dmhust.support.TestSessions.Session;
 class AccountControllerIT extends StudentApiIT {
 
   private MockHttpServletResponse change(String action, UUID account, Session as) throws Exception {
-    return post("/api/accounts/" + account + "/" + action, as, null);
+    // S2-F12 slice S4: these actions need a reason (AC-S2-F12-003-01).
+    return post(
+        "/api/accounts/" + account + "/" + action,
+        as,
+        java.util.Map.of("reason", "Synthetic test reason"));
   }
 
   private List<String> roles(UUID account) {

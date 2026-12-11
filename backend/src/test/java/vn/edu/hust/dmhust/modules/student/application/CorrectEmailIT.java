@@ -38,7 +38,7 @@ class CorrectEmailIT extends StudentApiIT {
     Session a = fx.approved("email-a");
     Session b = fx.approved("email-b");
     String bEmail = emailOf(b.accountId());
-    lifecycle.deactivate(fx.administrator().accountId(), b.accountId());
+    lifecycle.deactivate(fx.administrator().accountId(), b.accountId(), "Synthetic test reason");
     String aEmail = emailOf(a.accountId());
     long aVersion = fx.version(a.accountId());
 
