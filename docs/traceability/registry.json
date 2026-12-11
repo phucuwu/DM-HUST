@@ -23991,6 +23991,16 @@
         "BR-RT-03",
         "BR-RM-55"
       ]
+    },
+    {
+      "id": "CODE-S2-F15-099",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/MeterReplacementPolicy.java",
+      "symbol": "MeterReplacementPolicy#validate",
+      "ac_ids": [
+        "AC-S2-F15-002-01",
+        "AC-S2-F15-002-06"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -32050,6 +32060,28 @@
       "ac_ids": [
         "AC-S2-F15-006-03",
         "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-956",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/MeterReplacementPolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.MeterReplacementPolicyTest",
+      "method": "replacementKeepsIndependentRegistersAndExactlyAdjacentAssignments",
+      "ac_ids": [
+        "AC-S2-F15-002-01",
+        "AC-S2-F15-002-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-957",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/MeterReplacementPolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.MeterReplacementPolicyTest",
+      "method": "missingEvidenceWrongBoundaryRegisterAndCompetingAssignmentCannotPass",
+      "ac_ids": [
+        "AC-S2-F15-002-01",
+        "AC-S2-F15-002-06"
       ],
       "br_ids": []
     }
