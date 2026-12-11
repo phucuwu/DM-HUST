@@ -274,3 +274,60 @@ A. Không hủy được. Window vẫn chạy như đã publish.
 B. Được hủy trước thời điểm mở nhận đơn (lúc đó chưa có đơn nào), rồi tạo window mới. Việc hủy được ghi lại.
 C. Khác (ghi rõ):
 ==> Trả lời:B
+
+---
+
+# Go-ahead to start the intake work, 2026-12-09
+
+**Type:** the user's (B's) message after the F13-BA-07 to 15 answers were recorded, copied exactly: "Bắt đầu được rồi, còn câu hỏi gì cần tôi hỏi lại thì soạn text ra đi". The message names no role.
+
+**Effect:** read as lifting the F13-BA-04 hold, so slice S0 (schema and module skeleton) starts on branch `feat/s2-applications-s0`. It does not accept the revision 4 ACs (Q9, PO) or the two new `intake` columns (G6 re-check, architect): S0 writes the tables as approved at G6 (14 AR-2), and the revision 4 columns come later in their own changeset. Q10 asks the BA to confirm the go-ahead in writing.
+
+---
+
+# Answer to F13-BA-17 (default review deadline), 2026-12-09
+
+**Type:** the user's (B's) message, copied exactly: "Cách 1". It answers F13-BA-17 as explained to the user the same day: "Cách 1" is the end of the seventh day after the closing date (closing 15 July 17:00 → deadline 23 July 00:00); "Cách 2" was exactly seven days after the closing instant (22 July 17:00). The message names no role; the question was addressed to the BA.
+
+| Item | Answer | Effect |
+| --- | --- | --- |
+| F13-BA-17 | "Cách 1" | Assumption A-6 is confirmed as relayed: the default review deadline is 00:00 Vietnam time of the eighth day after the closing date. AC-S2-F13-001-05 keeps its text and still waits for the PO (Q9). |
+
+---
+
+# BA lifts the hold on the intake, 2026-12-09
+
+**Type:** the user's (B's) message, copied exactly: "BA bảo bỏ cái hoãn đi". It relays the BA's answer to Q10 / F13-BA-16.
+
+| Item | Answer | Effect |
+| --- | --- | --- |
+| F13-BA-16 | "bỏ cái hoãn đi" (BA, relayed) | The F13-BA-04 hold on coding the intake is lifted. ACs whose only blocker was the hold and whose text the PO accepted (PO-F13-01) become `ready`: 001-03, 002-03, 002-04, 006-06. The revision 4 ACs stay `draft` until the PO accepts them (Q9). |
+
+---
+
+# Approval record: PO-F13-06 to 08 and AR-F13-09, 10, 2026-12-09
+
+**Type:** the user's (B's) message, copied exactly: "1. Duyệt\n2. Duyệt". It answers the numbered list B's agent sent the same day, whose items read:
+
+1. "**PO duyệt 12 AC** (câu PO-F13-06, 07, 08 tôi đã soạn). Chưa duyệt thì phần lớn S1 và việc tự động từ chối chưa được code."
+2. "**Kiến trúc sư duyệt 2 cột mới** (AR-F13-09, 10). Chặn phần hạn xét duyệt và hủy window."
+
+**Approver as stated in the items:** item 1 the PO, item 2 the architect. The message names no person.
+
+The questions, as drafted and sent to the user on 2026-12-09 (option A was the proposal in each):
+
+- **PO-F13-06:** accept the 11 revision 4 ACs 001-01, 001-02, 001-04, 001-05, 001-06, 001-07, 002-05, 002-07, 005-06, 005-08, 006-02. A. Accept all 11. B. Changes needed.
+- **PO-F13-07:** appeal period after an automatic rejection (A-7): a deadline of 23 July 00:00 rejects on 23 July, so the appeal is open to the end of 30 July. A. Agree. B. Count from 22 July.
+- **PO-F13-08:** accept AC-S2-F13-008-07 (an upheld appeal requires STUDYING, F13-BA-06). A. Accept. B. Changes needed.
+- **AR-F13-09:** add `intake.review_deadline` (required to publish, between `closes_at` and `allocation_closes_at`) and `intake.cancelled_at`, `cancelled_by` (set only before `opens_at`), each in its own changeset. A. Agree. B. Other.
+- **AR-F13-10:** drop the EXCLUDE constraint of 14 AR-4 and the cross-intake overlap check, since two intakes never allocate together (F13-BA-08 "B"); the per-intake partial unique index stays. A. Drop. B. Keep 14 AR-4.
+
+## Effect
+
+| Item | Answer | Effect |
+| --- | --- | --- |
+| PO-F13-06 | "Duyệt" (A) | The 11 revision 4 ACs are accepted; each carries this `approval_ref`. |
+| PO-F13-07 | "Duyệt" (A) | A-7 confirmed. |
+| PO-F13-08 | "Duyệt" (A) | AC-S2-F13-008-07 accepted (Q8). |
+| AR-F13-09 | "Duyệt" (A) | **G6 OPEN** for `application-007` (`review_deadline`) and `application-008` (`cancelled_at`, `cancelled_by`). |
+| AR-F13-10 | "Duyệt" (A) | 14 AR-4 is superseded: no EXCLUDE constraint on applications and no cross-intake overlap check. `uq_application_active_per_intake` remains the guard. |

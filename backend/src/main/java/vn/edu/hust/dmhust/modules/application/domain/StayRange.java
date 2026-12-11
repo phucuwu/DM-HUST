@@ -23,6 +23,11 @@ public record StayRange(LocalDate start, LocalDate end) {
     }
   }
 
+  /** Whether this range lies inside {@code outer}; equal ends count as inside (F13-BA-02). */
+  public boolean within(StayRange outer) {
+    return !start.isBefore(outer.start) && !end.isAfter(outer.end);
+  }
+
   /** Whether the two ranges share at least one date. */
   public boolean overlaps(StayRange other) {
     return !start.isAfter(other.end) && !other.start.isAfter(end);

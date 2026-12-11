@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  application_revision: one row per submission and per student edit
+  (specs/013-s2-applications/data-model.md, G6 14-approval-record-s2-f13.md AR-2).
+  Append only: never edit this file once applied; add a new changeset.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="application-003-application-revision" author="dms-application">
+    <createTable tableName="application_revision">
+      <column name="id" type="uuid">
+        <constraints primaryKey="true" primaryKeyName="pk_application_revision" nullable="false"/>
+      </column>
+      <column name="application_id" type="uuid">
+        <constraints nullable="false"/>
+      </column>
+      <column name="revision" type="bigint">
+        <constraints nullable="false"/>
+      </column>
+      <column name="changed_at" type="timestamptz">
+        <constraints nullable="false"/>
+      </column>
+      <column name="changed_by" type="uuid">
+        <constraints nullable="false"/>
+      </column>
+      <column name="stay_start" type="date">
+        <constraints nullable="false"/>
+      </column>
+      <column name="stay_end" type="date">
+        <constraints nullable="false"/>
+      </column>
+      <column name="preferences" type="varchar(500)"/>
+      <column name="claims_disability" type="boolean">
+        <constraints nullable="false"/>
+      </column>
+      <column name="claims_hardship" type="boolean">
+        <constraints nullable="false"/>
+      </column>
+    </createTable>
+    <sql>
+      ALTER TABLE application_revision ADD CONSTRAINT fk_application_revision_application
+        FOREIGN KEY (application_id) REFERENCES accommodation_application (id);
+      ALTER TABLE application_revision ADD CONSTRAINT fk_application_revision_changed_by
+        FOREIGN KEY (changed_by) REFERENCES user_account (id);
+      ALTER TABLE application_revision ADD CONSTRAINT uq_application_revision
+        UNIQUE (application_id, revision);
+    </sql>
+  </changeSet>
+
+</databaseChangeLog>
