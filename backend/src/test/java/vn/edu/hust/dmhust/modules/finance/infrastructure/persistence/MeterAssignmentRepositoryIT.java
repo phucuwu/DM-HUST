@@ -19,6 +19,80 @@ import vn.edu.hust.dmhust.support.*;
 class MeterAssignmentRepositoryIT {
   private static final ZoneId VN = ZoneId.of("Asia/Ho_Chi_Minh");
 
+  @Test
+  @Tag("AC-S2-F15-002-01")
+  @Tag("AC-S2-F15-002-08")
+  void assignmentReaderRetainsActualHistoryAndRejectsAnUnmatchedCurrentProjection()
+      throws Exception {
+    var f = fixture();
+    var id = f.tx.execute(s -> insert(f, f.first, f.room, boundary, null));
+    var read = new MeterAssignmentReadRepositoryAdapter(new NamedParameterJdbcTemplate(f.jdbc));
+    var original = read.find(id).orElseThrow();
+    assertThat(original.id()).isEqualTo(id);
+    assertThat(original.revision().assignment())
+        .isEqualTo(
+            new MeterAssignmentPolicy.Assignment(
+                f.first, f.room, Meter.Utility.WATER, boundary, null));
+    assertThat(original.revision().evidenceReference()).isEqualTo(f.evidence);
+    assertThat(original.revision().actorId()).isEqualTo(f.actor);
+    assertThat(original.revision().recordedAt()).isEqualTo(boundary);
+    assertThat(read.find(UUID.randomUUID())).isEmpty();
+    assertThat(read.history(UUID.randomUUID(), 0, 20)).isEmpty();
+    f.tx.executeWithoutResult(s -> {
+      f.jdbc.update(
+          "UPDATE finance_meter_assignment SET effective_to=? WHERE id=?",
+          java.sql.Timestamp.from(boundary.plusSeconds(120)),
+          id);
+      assertThatIllegalStateException().isThrownBy(() -> read.find(id));
+      s.setRollbackOnly();
+    });
+    assertThat(read.find(id)).contains(original);
+    UUID child = UUID.randomUUID();
+    f.tx.executeWithoutResult(s -> {
+      // Synthetic retained revision fixture, not a production replacement command or fake producer.
+      f.jdbc.update(
+          """
+          INSERT INTO finance_meter_assignment_revision(id,assignment_id,revision,effective_from,effective_to,meter_id,room_id,utility,evidence_reference,recorded_at,actor_id)
+          SELECT ?,assignment_id,2,effective_from,?,meter_id,room_id,utility,evidence_reference,?,actor_id
+          FROM finance_meter_assignment_revision WHERE assignment_id=? AND revision=1
+          """,
+          child,
+          java.sql.Timestamp.from(boundary.plusSeconds(120)),
+          java.sql.Timestamp.from(boundary.plusSeconds(120)),
+          id);
+      f.jdbc.update(
+          "UPDATE finance_meter_assignment SET effective_to=?,current_revision=? WHERE id=?",
+          java.sql.Timestamp.from(boundary.plusSeconds(120)),
+          child,
+          id);
+    });
+    var current = read.find(id).orElseThrow();
+    assertThat(current.revision().revision()).isEqualTo(2);
+    assertThat(current.revision().assignment().to()).isEqualTo(boundary.plusSeconds(120));
+    assertThat(read.history(id, 0, 1).orElseThrow().revisions())
+        .containsExactly(original.revision());
+    var second = read.history(id, 1, 1).orElseThrow();
+    assertThat(second.total()).isEqualTo(2);
+    assertThat(second.revisions()).containsExactly(current.revision());
+    var beyond = read.history(id, Integer.MAX_VALUE, 100).orElseThrow();
+    assertThat(beyond.total()).isEqualTo(2);
+    assertThat(beyond.revisions()).isEmpty();
+    assertThatThrownBy(() -> second.revisions().clear())
+        .isInstanceOf(UnsupportedOperationException.class);
+    assertThatThrownBy(() ->
+            f.tx.executeWithoutResult(s ->
+                f.jdbc.update(
+                    "DELETE FROM finance_meter_assignment_revision WHERE id=?",
+                    original.revision().id())))
+        .isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class);
+    f.tx.setReadOnly(true);
+    f.tx.executeWithoutResult(s -> {
+      assertThat(read.find(id)).contains(current);
+      assertThat(read.history(id, 0, 20).orElseThrow().revisions())
+          .containsExactly(original.revision(), current.revision());
+    });
+  }
+
   private SourceCorrection tariffOrigin(Setup f, UUID tariff, long previous, long next) {
     UUID evidence = UUID.randomUUID();
     new EvidenceWriteRepositoryAdapter(new NamedParameterJdbcTemplate(f.jdbc))

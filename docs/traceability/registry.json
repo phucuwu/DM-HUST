@@ -23948,6 +23948,26 @@
         "AC-S2-F15-002-06"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-095",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/MeterAssignmentReadRepositoryAdapter.java",
+      "symbol": "MeterAssignmentReadRepositoryAdapter#find",
+      "ac_ids": [
+        "AC-S2-F15-002-01",
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-096",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/MeterAssignmentReadRepositoryAdapter.java",
+      "symbol": "MeterAssignmentReadRepositoryAdapter#history",
+      "ac_ids": [
+        "AC-S2-F15-002-01",
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -31898,6 +31918,28 @@
       "ac_ids": [
         "AC-S2-F15-002-08",
         "AC-S2-F15-002-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-954",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/MeterAssignmentReadRepositoryAdapterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.MeterAssignmentReadRepositoryAdapterTest",
+      "method": "invalidAssignmentHistoryPageCannotQueryTheDatabase",
+      "ac_ids": [
+        "AC-S2-F15-002-01",
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-955",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/MeterAssignmentRepositoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.MeterAssignmentRepositoryIT",
+      "method": "assignmentReaderRetainsActualHistoryAndRejectsAnUnmatchedCurrentProjection",
+      "ac_ids": [
+        "AC-S2-F15-002-01",
+        "AC-S2-F15-002-08"
       ],
       "br_ids": []
     }
