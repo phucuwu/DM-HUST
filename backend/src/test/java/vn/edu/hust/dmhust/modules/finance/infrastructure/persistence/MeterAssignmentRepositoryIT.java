@@ -121,6 +121,7 @@ class MeterAssignmentRepositoryIT {
       }
     }
     assertThat(read.find(id).orElseThrow().revision().assignment().to()).isEqualTo(end);
+    assertThat(read.find(id).orElseThrow().revision().evidenceReference()).isEqualTo(proof);
     var history = read.history(id, 0, 20).orElseThrow();
     assertThat(history.total()).isEqualTo(2);
     assertThat(history.revisions().getFirst()).isEqualTo(original.revision());

@@ -69,17 +69,17 @@ public class MeterAssignmentWriteRepositoryAdapter implements MeterAssignmentWri
     int changed =
         jdbc.update(
             """
-            UPDATE finance_meter_assignment a SET effective_to=:end,current_revision=:child
-            FROM finance_meter_assignment_revision r,finance_evidence e
-            WHERE a.id=:id AND a.meter_id=:meter AND a.room_id=:room AND a.utility=:utility
-              AND a.effective_from=:start AND a.effective_to IS NOT DISTINCT FROM CAST(:previousEnd AS timestamptz)
-              AND r.id=a.current_revision AND r.assignment_id=a.id AND r.revision=:expected
-              AND r.meter_id=a.meter_id AND r.room_id=a.room_id AND r.utility=a.utility
-              AND r.effective_from=a.effective_from AND r.effective_to IS NOT DISTINCT FROM a.effective_to
-              AND r.evidence_reference=a.evidence_reference AND r.recorded_at<=:at
-              AND e.id=:evidence AND e.kind='REPLACEMENT' AND e.created_at<=:at
-              AND NOT EXISTS(SELECT 1 FROM finance_reading x WHERE x.meter_id=:meter AND x.observed_at>:end
-                AND (CAST(:previousEnd AS timestamptz) IS NULL OR x.observed_at<=CAST(:previousEnd AS timestamptz)))
+            UPDATE finance_meter_assignment a SET effective_to=:end,current_revision=:child,evidence_reference=:evidence
+                FROM finance_meter_assignment_revision r,finance_evidence e
+                WHERE a.id=:id AND a.meter_id=:meter AND a.room_id=:room AND a.utility=:utility
+                  AND a.effective_from=:start AND a.effective_to IS NOT DISTINCT FROM CAST(:previousEnd AS timestamptz)
+                  AND r.id=a.current_revision AND r.assignment_id=a.id AND r.revision=:expected
+                  AND r.meter_id=a.meter_id AND r.room_id=a.room_id AND r.utility=a.utility
+                  AND r.effective_from=a.effective_from AND r.effective_to IS NOT DISTINCT FROM a.effective_to
+                  AND r.evidence_reference=a.evidence_reference AND r.recorded_at<=:at
+                  AND e.id=:evidence AND e.kind='REPLACEMENT' AND e.created_at<=:at
+                  AND NOT EXISTS(SELECT 1 FROM finance_reading x WHERE x.meter_id=:meter AND x.observed_at>:end
+                    AND (CAST(:previousEnd AS timestamptz) IS NULL OR x.observed_at<=CAST(:previousEnd AS timestamptz)))
             """,
             p);
     if (changed != 1)
