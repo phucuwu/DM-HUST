@@ -5,13 +5,23 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import vn.edu.hust.dmhust.support.TestSessions;
 
 /** S2-F12 T053: Forgot password by an emailed single-use link (005-01 to 005-05). */
 class PasswordResetFlowIT extends RecoveryIT {
+
+  @Autowired PlatformTransactionManager transactions;
 
   @Test
   @Tag("AC-S2-F12-005-01")
@@ -112,6 +122,67 @@ class PasswordResetFlowIT extends RecoveryIT {
                 Long.class,
                 owner))
         .isZero();
+  }
+
+  @Test
+  @Tag("AC-S2-F12-005-04")
+  void aCompletionThatWaitsForTheAccountLockPastTheLinkExpiryChangesNothing() throws Exception {
+    UUID owner = sessions.student("reset-lock-wait").accountId();
+    requestReset(emailOf(owner));
+    String token = mail.lastToken("RESET", emailOf(owner));
+    String hash = hashOf(owner);
+    at(Duration.ofHours(1).minusMillis(1));
+    TransactionTemplate tx = new TransactionTemplate(transactions);
+    CountDownLatch holding = new CountDownLatch(1);
+    CountDownLatch release = new CountDownLatch(1);
+    ExecutorService pool = Executors.newFixedThreadPool(2);
+    try {
+      Future<?> holder =
+          pool.submit(() ->
+              tx.executeWithoutResult(status -> {
+                jdbc.queryForList("SELECT id FROM user_account WHERE id = ? FOR UPDATE", owner);
+                holding.countDown();
+                awaitQuietly(release);
+              }));
+      assertThat(holding.await(5, TimeUnit.SECONDS)).isTrue();
+      Future<MockHttpServletResponse> waiting =
+          pool.submit(() -> completeReset(token, NEW_PASSWORD));
+      awaitRowLockWaiter();
+      at(Duration.ofHours(1));
+      release.countDown();
+      holder.get(5, TimeUnit.SECONDS);
+
+      assertThat(waiting.get(5, TimeUnit.SECONDS).getStatus()).as("expired").isEqualTo(409);
+      assertThat(hashOf(owner)).isEqualTo(hash);
+    } finally {
+      release.countDown();
+      pool.shutdownNow();
+    }
+  }
+
+  /** Waits until another session waits for a row lock, at most five seconds. */
+  private void awaitRowLockWaiter() throws InterruptedException {
+    long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+    while (System.nanoTime() < deadline) {
+      Long waiters =
+          jdbc.queryForObject(
+              "SELECT count(*) FROM pg_stat_activity"
+                  + " WHERE wait_event_type = 'Lock' AND pid <> pg_backend_pid()",
+              Long.class);
+      if (waiters != null && waiters > 0) {
+        return;
+      }
+      Thread.sleep(20);
+    }
+    throw new AssertionError("no session waited for the account row lock");
+  }
+
+  private static void awaitQuietly(CountDownLatch latch) {
+    try {
+      latch.await(5, TimeUnit.SECONDS);
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+    }
   }
 
   @Test

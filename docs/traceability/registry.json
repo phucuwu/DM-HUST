@@ -27008,6 +27008,16 @@
       "br_ids": []
     },
     {
+      "id": "TC-S2-F12-005-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/PasswordResetFlowIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.PasswordResetFlowIT",
+      "method": "aCompletionThatWaitsForTheAccountLockPastTheLinkExpiryChangesNothing",
+      "ac_ids": [
+        "AC-S2-F12-005-04"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "TC-S2-F12-004-02",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/RecoveryRaceIT.java",
       "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.RecoveryRaceIT",

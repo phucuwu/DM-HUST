@@ -173,8 +173,9 @@ public class ManageRecoveryHandler {
     delivery.inTransactionWithoutResult(
         transaction,
         status -> {
-          Instant now = now();
-          RecoveryAccount state = lockUsable(found, now);
+          Locked locked = lockUsable(found);
+          RecoveryAccount state = locked.state();
+          Instant now = locked.now();
           if (!state.mustChangePassword()) {
             throw IdentityErrorCode.LINK_UNUSABLE.toException();
           }
@@ -256,8 +257,7 @@ public class ManageRecoveryHandler {
     AccountActionLink found = linkOf(token, Purpose.PASSWORD_RESET);
     String hash = hasher.hash(newPassword);
     transaction.executeWithoutResult(status -> {
-      Instant now = now();
-      lockUsable(found, now);
+      Instant now = lockUsable(found).now();
       UUID id = found.accountId();
       accounts.applyPassword(id, hash, false, now, null);
       links.consume(found.id(), now);
@@ -303,22 +303,27 @@ public class ManageRecoveryHandler {
         .orElseThrow(IdentityErrorCode.LINK_UNUSABLE::toException);
   }
 
+  /** The locked account state and the instant read once both locks are held. */
+  private record Locked(RecoveryAccount state, Instant now) {}
+
   /**
-   * Locks {@code user_account}, then the link, and rechecks both (research R-10).
+   * Locks {@code user_account}, then the link, and rechecks both (research R-10). The clock is read
+   * only once both locks are held, so a lock wait never lets an expired link complete.
    *
-   * @return the locked account state
+   * @return the locked account state and that instant, for the checks and every write
    */
-  private RecoveryAccount lockUsable(AccountActionLink found, Instant now) {
+  private Locked lockUsable(AccountActionLink found) {
     RecoveryAccount state =
         accounts
             .lockForRecovery(found.accountId())
             .orElseThrow(IdentityErrorCode.LINK_UNUSABLE::toException);
     AccountActionLink locked =
         links.lock(found.id()).orElseThrow(IdentityErrorCode.LINK_UNUSABLE::toException);
+    Instant now = now();
     if (!state.active() || !locked.usableAt(now)) {
       throw IdentityErrorCode.LINK_UNUSABLE.toException();
     }
-    return state;
+    return new Locked(state, now);
   }
 
   /** Ends the older open link of the purpose and stores a new one (P-03). */
