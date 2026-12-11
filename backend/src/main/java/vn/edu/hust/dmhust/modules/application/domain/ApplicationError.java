@@ -9,7 +9,13 @@ import vn.edu.hust.dmhust.platform.error.DomainException;
 public enum ApplicationError {
   APPLICATION_STATE_CONFLICT("The application's status does not allow this action."),
   APPLICATION_ALLOCATED("The application has been allocated, so it can no longer change."),
-  APPEAL_WINDOW_CLOSED("The appeal period for this rejection has ended.");
+  APPEAL_WINDOW_CLOSED("The appeal period for this rejection has ended."),
+  INTAKE_INCOMPLETE("The intake is missing information required to publish it."),
+  INTAKE_PUBLISHED("A published intake cannot be changed."),
+  INTAKE_NOT_PUBLISHED("Only a published intake can be cancelled."),
+  INTAKE_ALREADY_OPEN("The intake has opened, so it can no longer be cancelled."),
+  INTAKE_WINDOW_OVERLAP("The intake opens before the allocation of a published intake has closed."),
+  INTAKE_VERSION_CHANGED("The intake changed; reload it and try again.");
 
   private final String message;
 
@@ -23,5 +29,14 @@ public enum ApplicationError {
 
   public DomainException exception() {
     return DomainException.conflict(name(), message);
+  }
+
+  public DomainException exception(String detail) {
+    return DomainException.conflict(name(), message + " " + detail);
+  }
+
+  /** 404 for a record that is missing or not the caller's (contracts/http-api.md). */
+  public static DomainException notFound() {
+    return DomainException.notFound("NOT_FOUND", "The requested resource was not found.");
   }
 }
