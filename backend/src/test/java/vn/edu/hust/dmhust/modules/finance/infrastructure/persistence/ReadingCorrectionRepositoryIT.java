@@ -176,6 +176,35 @@ class ReadingCorrectionRepositoryIT {
                 UUID.class,
                 f.reading))
         .isEqualTo(c.id());
+    var read = new ReadingReadRepositoryAdapter(new NamedParameterJdbcTemplate(f.jdbc));
+    var current = read.find(f.reading).orElseThrow();
+    assertThat(current.meterId()).isEqualTo(f.meter);
+    assertThat(current.acceptedAt()).isEqualTo(AT);
+    assertThat(current.revision().revision()).isEqualTo(2);
+    assertThat(current.revision().value()).isEqualByComparingTo("11");
+    assertThat(current.revision().sourceCorrectionId()).isEqualTo(c.id());
+    var firstPage = read.history(f.reading, 0, 1).orElseThrow();
+    var secondPage = read.history(f.reading, 1, 1).orElseThrow();
+    assertThat(firstPage.total()).isEqualTo(2);
+    assertThat(firstPage.revisions())
+        .singleElement()
+        .satisfies(r -> {
+          assertThat(r.value()).isEqualByComparingTo("10");
+          assertThat(r.sourceCorrectionId()).isNull();
+        });
+    assertThat(secondPage.revisions()).containsExactly(current.revision());
+    var beyond = read.history(f.reading, Integer.MAX_VALUE, 100).orElseThrow();
+    assertThat(beyond.revisions()).isEmpty();
+    assertThat(beyond.total()).isEqualTo(2);
+    UUID absent = UUID.randomUUID();
+    assertThat(read.find(absent)).isEmpty();
+    assertThat(read.history(absent, 0, 20)).isEmpty();
+    f.tx.executeWithoutResult(s -> {
+      f.jdbc.update("UPDATE finance_reading SET register_value=12 WHERE id=?", f.reading);
+      assertThatIllegalStateException().isThrownBy(() -> read.find(f.reading));
+      s.setRollbackOnly();
+    });
+    assertThat(read.find(f.reading)).contains(current);
     assertThatIllegalArgumentException()
         .isThrownBy(() ->
             f.tx.executeWithoutResult(

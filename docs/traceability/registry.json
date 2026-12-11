@@ -23911,6 +23911,24 @@
         "AC-S2-F15-002-08"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-091",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/ReadingReadRepositoryAdapter.java",
+      "symbol": "ReadingReadRepositoryAdapter#find",
+      "ac_ids": [
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-092",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/ReadingReadRepositoryAdapter.java",
+      "symbol": "ReadingReadRepositoryAdapter#history",
+      "ac_ids": [
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -31737,6 +31755,16 @@
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ReadingCorrectionRepositoryIT.java",
       "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ReadingCorrectionRepositoryIT",
       "method": "concurrentSameRevisionCorrectionWaitsForMeterGuardAndCannotAppendAnotherRevision",
+      "ac_ids": [
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-949",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ReadingReadRepositoryAdapterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ReadingReadRepositoryAdapterTest",
+      "method": "invalidHistoryBoundsCannotQueryDatabase",
       "ac_ids": [
         "AC-S2-F15-002-08"
       ],
