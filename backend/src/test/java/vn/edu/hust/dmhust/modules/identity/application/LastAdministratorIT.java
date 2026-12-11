@@ -65,7 +65,9 @@ class LastAdministratorIT {
 
     for (UUID actor : List.of(admin, other)) {
       DomainException refused =
-          catchThrowableOfType(DomainException.class, () -> lifecycle.deactivate(actor, admin));
+          catchThrowableOfType(
+              DomainException.class,
+              () -> lifecycle.deactivate(actor, admin, "Synthetic test reason"));
       assertThat(refused.code()).isEqualTo(IdentityErrorCode.LAST_ADMINISTRATOR.name());
       assertThat(refused.kind()).isEqualTo(vn.edu.hust.dmhust.platform.error.ErrorKind.CONFLICT);
     }
@@ -99,7 +101,7 @@ class LastAdministratorIT {
     UUID session = UUID.randomUUID();
     statements.openSession(session, staff, UUID.randomUUID().toString(), Instant.now());
 
-    lifecycle.deactivate(admin, staff);
+    lifecycle.deactivate(admin, staff, "Synthetic test reason");
 
     assertThat(
             jdbc.queryForObject(
@@ -145,7 +147,7 @@ class LastAdministratorIT {
       throws InterruptedException {
     start.await();
     try {
-      lifecycle.deactivate(actor, target);
+      lifecycle.deactivate(actor, target, "Synthetic test reason");
       return null;
     } catch (DomainException e) {
       return IdentityErrorCode.valueOf(e.code());
