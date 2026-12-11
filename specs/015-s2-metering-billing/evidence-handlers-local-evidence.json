@@ -1,0 +1,32 @@
+{
+  "kind": "formatted isolated Java21 local unit/architecture and SpotBugs",
+  "unit_totals": {
+    "tests": 407,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "spotbugs_findings": 0,
+  "sources_sha256": {
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/evidence/ManageEvidenceHandler.java": "9a092e04471b2b85274aea65992c884c9457d60644b1d70638317093324c7265",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/evidence/ReadEvidenceHandler.java": "3a180964f3c62e6f65514f7c2d493a6e8cf130d5530f0399a1007dfa074e5758",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/evidence/EvidenceHandlersTest.java": "c5c0923e277daab0e8faaa96705e1a7a7e300c3c5a5b6100db31dc0dd1c380f8"
+  },
+  "red": {
+    "tests": 2,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 0,
+    "log_sha256": "bf0446ddfc60ad35a99866f8a3a4db439b6c9cc5306f12844ab93a96da831ee8",
+    "cause": "Actual missing write-transaction guard and digest verification before implementation; no transient stub committed."
+  },
+  "green": [
+    "lostResponseReplaysOriginalMetadataAndStoresPrivateBytesOnlyOnce",
+    "malformedOrMismatchedReplayCannotBecomeSuccessfulEvidenceUpload",
+    "invalidSourceAndReadFailureDoNotClaimRequestAndStreamReadIsBounded",
+    "privateContentUsesVerifiedImmutableFactsAndDistinguishesAbsenceFromLostBytes",
+    "uploadCannotEscapeCallerWriteTransaction",
+    "readRejectsStoredDigestMismatchRatherThanReturningUnverifiedBytes"
+  ],
+  "limitation": "Internal command/read slice only. Actual PostgreSQL command race/rollback and protected authenticated HTTP remain NOT TESTED; no lifecycle promotion. Prior tariff CI failed numeric-scale test equality and is preserved separately."
+}

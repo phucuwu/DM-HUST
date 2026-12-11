@@ -22165,6 +22165,26 @@
         "AC-S2-F15-003-02"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-087",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/evidence/ManageEvidenceHandler.java",
+      "symbol": "ManageEvidenceHandler#store",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-088",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/evidence/ReadEvidenceHandler.java",
+      "symbol": "ReadEvidenceHandler#content",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -28781,6 +28801,68 @@
         "AC-S2-F15-002-02",
         "AC-S2-F15-002-07",
         "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-937",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/evidence/EvidenceHandlersTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.evidence.EvidenceHandlersTest",
+      "method": "lostResponseReplaysOriginalMetadataAndStoresPrivateBytesOnlyOnce",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-938",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/evidence/EvidenceHandlersTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.evidence.EvidenceHandlersTest",
+      "method": "invalidSourceAndReadFailureDoNotClaimRequestAndStreamReadIsBounded",
+      "ac_ids": [
+        "AC-S2-F15-002-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-939",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/evidence/EvidenceHandlersTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.evidence.EvidenceHandlersTest",
+      "method": "malformedOrMismatchedReplayCannotBecomeSuccessfulEvidenceUpload",
+      "ac_ids": [
+        "AC-S2-F15-002-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-940",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/evidence/EvidenceHandlersTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.evidence.EvidenceHandlersTest",
+      "method": "privateContentUsesVerifiedImmutableFactsAndDistinguishesAbsenceFromLostBytes",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-941",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/evidence/EvidenceHandlersTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.evidence.EvidenceHandlersTest",
+      "method": "uploadCannotEscapeCallerWriteTransaction",
+      "ac_ids": [
+        "AC-S2-F15-002-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-942",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/evidence/EvidenceHandlersTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.evidence.EvidenceHandlersTest",
+      "method": "readRejectsStoredDigestMismatchRatherThanReturningUnverifiedBytes",
+      "ac_ids": [
+        "AC-S2-F15-002-02"
       ],
       "br_ids": []
     }
