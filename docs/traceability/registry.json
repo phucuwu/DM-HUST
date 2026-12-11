@@ -5446,9 +5446,10 @@
       "story_id": "US-S1-F01-001",
       "kind": "positive",
       "given_when_then": "Given a successful CI run, When it completes, Then it has verified JUnit XML evidence for the commit and packaged the runnable service on the CI runner, and the run has zero downloadable artifacts.",
-      "status": "draft",
+      "status": "in_progress",
       "basis": "TECHNICAL",
       "br_ids": [],
+      "approval_ref": "specs/001-platform-foundation/spec.md#owner-decision-on-ci-artifact-retention",
       "design_findings": [],
       "source_refs": [
         {

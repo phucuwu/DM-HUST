@@ -95,12 +95,16 @@ A backend developer clones the clean repository and gets one command that builds
 
 **Given** a successful CI run, **When** it completes, **Then** it has packaged the runnable service artifact from the same commit and kept the JUnit XML reports as downloadable run artifacts labelled with that commit SHA.
 
-##### AC-S1-F01-001-07 (positive · TECHNICAL, draft)
+##### AC-S1-F01-001-07 (positive · TECHNICAL)
 
 **Given** a successful CI run, **When** it completes, **Then**:
 
 - it has verified JUnit XML evidence for the commit and packaged the runnable service on the CI runner;
 - the run has zero downloadable artifacts.
+
+##### Owner decision on CI artifact retention
+
+On 2026-12-11, the repository owner approved AC-S1-F01-001-07 as the replacement for AC-S1-F01-001-06 in the T3 Code conversation for PR #80.
 
 ---
 
