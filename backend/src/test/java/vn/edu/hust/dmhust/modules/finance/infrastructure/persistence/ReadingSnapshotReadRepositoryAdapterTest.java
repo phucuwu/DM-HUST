@@ -15,6 +15,23 @@ import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.*;
 
 class ReadingSnapshotReadRepositoryAdapterTest {
   @Test
+  @Tag("AC-S2-F15-002-08")
+  void correctionSnapshotCannotQueryOutsideGuardedCallerWriteTransaction() {
+    var jdbc = mock(NamedParameterJdbcOperations.class);
+    var read = new ReadingSnapshotReadRepositoryAdapter(jdbc, JsonMapper.builder().build());
+    UUID id = UUID.randomUUID();
+    assertThatIllegalStateException().isThrownBy(() -> read.readForCorrection(List.of(), id));
+    try {
+      TransactionSynchronizationManager.setActualTransactionActive(true);
+      TransactionSynchronizationManager.setCurrentTransactionReadOnly(true);
+      assertThatIllegalStateException().isThrownBy(() -> read.readForCorrection(List.of(), id));
+    } finally {
+      TransactionSynchronizationManager.clear();
+    }
+    verifyNoInteractions(jdbc);
+  }
+
+  @Test
   @Tag("AC-S2-F15-002-02")
   @Tag("AC-S2-F15-002-05")
   void requiresCallerWriteTransactionBeforeLocksOrSnapshotQueries() {

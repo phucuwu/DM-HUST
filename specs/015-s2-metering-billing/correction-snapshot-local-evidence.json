@@ -1,0 +1,34 @@
+{
+  "kind": "formatted isolated Java21 local unit/architecture and SpotBugs",
+  "unit_totals": {
+    "tests": 480,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "spotbugs_findings": 0,
+  "sources_sha256": {
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/ReadingSnapshotReadRepository.java": "5acb3f96aaac7ac7455d5d1c634b1fa643f511161b6c19e382f26ec4fadc1dfe",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/ReadingSnapshotReadRepositoryAdapter.java": "68988af535851b876ceaf16d1d7a1e7fd34e01339c09a08bf08a0a4cef749136",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ReadingSnapshotReadRepositoryAdapterTest.java": "d027f47bf5329d122b0e6cdd3ddf6349751448154dd8bf093f729aa7b8927cd1",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ReadingSnapshotRepositoryIT.java": "c9ce04e6432eea87e58af786796c0b93e86a60b07c92eb4eeac2c4b97c9d0204"
+  },
+  "red": {
+    "tests": 2,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0,
+    "log_sha256": "7e83becb3c9e6467780763a0bdda3c61e009cb532e9c8de6b543c59799821e63",
+    "cause": "New correction snapshot caller-transaction assertion failed against unimplemented method before implementation; existing snapshot unit passed; no stub committed."
+  },
+  "green": [
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ReadingSnapshotReadRepositoryAdapterTest",
+      "methods": [
+        "correctionSnapshotCannotQueryOutsideGuardedCallerWriteTransaction",
+        "requiresCallerWriteTransactionBeforeLocksOrSnapshotQueries"
+      ]
+    }
+  ],
+  "limitation": "New real PostgreSQL correction exclusion/requery case compiles but NOT TESTED locally; runtime proof pending. Supplies facts only, not corrected-interval validation or charge orchestration. No original AC lifecycle promotion."
+}

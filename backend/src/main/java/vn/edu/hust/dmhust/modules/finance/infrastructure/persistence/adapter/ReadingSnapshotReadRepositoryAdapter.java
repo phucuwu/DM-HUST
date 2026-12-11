@@ -27,9 +27,19 @@ public class ReadingSnapshotReadRepositoryAdapter implements ReadingSnapshotRead
     this.decoder = new RolloverEvidenceDecoder(json);
   }
 
+  // TRACE: US-S2-F15-002 AC-S2-F15-002-08
+  @Override
+  public Snapshot readForCorrection(List<SourceRow> source, UUID replacedReadingId) {
+    return snapshot(source, Objects.requireNonNull(replacedReadingId));
+  }
+
   // TRACE: US-S2-F15-002 AC-S2-F15-002-02 AC-S2-F15-002-05 AC-S2-F15-002-06
   @Override
   public Snapshot readFor(List<SourceRow> source) {
+    return snapshot(source, null);
+  }
+
+  private Snapshot snapshot(List<SourceRow> source, UUID replacedReadingId) {
     if (!TransactionSynchronizationManager.isActualTransactionActive()
         || TransactionSynchronizationManager.isCurrentTransactionReadOnly())
       throw new IllegalStateException("Snapshot requires the caller's guarded command transaction");
@@ -37,6 +47,17 @@ public class ReadingSnapshotReadRepositoryAdapter implements ReadingSnapshotRead
     if (input.isEmpty() || input.size() > 50000)
       throw new IllegalArgumentException("Invalid source row count");
     var ids = input.stream().map(r -> r.reading().meterId()).distinct().sorted().toList();
+    if (replacedReadingId != null) {
+      if (input.size() != 1)
+        throw new IllegalArgumentException("One canonical reading per correction snapshot");
+      var owner =
+          jdbc.queryForList(
+              "SELECT meter_id FROM finance_reading WHERE id=:id",
+              new MapSqlParameterSource("id", replacedReadingId),
+              UUID.class);
+      if (owner.size() != 1 || !ids.equals(owner))
+        throw new IllegalArgumentException("Missing or foreign corrected reading");
+    }
     var evidenceIds = input.stream().map(SourceRow::evidenceReference).distinct().sorted().toList();
     var points =
         input.stream()
@@ -45,7 +66,7 @@ public class ReadingSnapshotReadRepositoryAdapter implements ReadingSnapshotRead
             .toList();
     var meters = meters(ids);
     var assignments = assignments(ids);
-    var accepted = accepted(points, ids);
+    var accepted = accepted(points, ids, replacedReadingId);
     var verified = new HashSet<UUID>();
     var proofs = new HashMap<UUID, RolloverProof>();
     evidence(evidenceIds, verified, proofs);
@@ -105,11 +126,12 @@ public class ReadingSnapshotReadRepositoryAdapter implements ReadingSnapshotRead
     return List.copyOf(result.values());
   }
 
-  private List<MeterReadingPolicy.Reading> accepted(List<Point> points, List<UUID> meters) {
+  private List<MeterReadingPolicy.Reading> accepted(
+      List<Point> points, List<UUID> meters, UUID excluded) {
     var result = new LinkedHashMap<Point, MeterReadingPolicy.Reading>();
     for (int start = 0; start < points.size(); start += CHUNK) {
       var part = points.subList(start, Math.min(start + CHUNK, points.size()));
-      var parameters = new MapSqlParameterSource();
+      var parameters = new MapSqlParameterSource("excluded", excluded);
       var values = new ArrayList<String>();
       for (int i = 0; i < part.size(); i++) {
         values.add("(CAST(:m" + i + " AS uuid),CAST(:t" + i + " AS timestamptz))");
@@ -123,10 +145,12 @@ public class ReadingSnapshotReadRepositoryAdapter implements ReadingSnapshotRead
           SELECT r.meter_id,r.observed_at,r.register_value,r.unit
           FROM points p JOIN LATERAL (
             (SELECT meter_id,observed_at,register_value,unit FROM finance_reading
-             WHERE meter_id=p.meter_id AND observed_at<=p.observed_at ORDER BY observed_at DESC LIMIT 1)
+             WHERE meter_id=p.meter_id AND observed_at<=p.observed_at
+               AND (CAST(:excluded AS uuid) IS NULL OR id<>CAST(:excluded AS uuid)) ORDER BY observed_at DESC LIMIT 1)
             UNION
             (SELECT meter_id,observed_at,register_value,unit FROM finance_reading
-             WHERE meter_id=p.meter_id AND observed_at>p.observed_at ORDER BY observed_at ASC LIMIT 1)
+             WHERE meter_id=p.meter_id AND observed_at>p.observed_at
+               AND (CAST(:excluded AS uuid) IS NULL OR id<>CAST(:excluded AS uuid)) ORDER BY observed_at ASC LIMIT 1)
           ) r ON TRUE ORDER BY r.meter_id,r.observed_at
           """
               .replace("REQUEST_POINTS", String.join(",", values));
@@ -149,9 +173,10 @@ public class ReadingSnapshotReadRepositoryAdapter implements ReadingSnapshotRead
       jdbc.query(
           """
           SELECT DISTINCT ON(meter_id) meter_id,observed_at,register_value,unit
-          FROM finance_reading WHERE meter_id IN (:ids) ORDER BY meter_id,observed_at DESC
+          FROM finance_reading WHERE meter_id IN (:ids)
+            AND (CAST(:excluded AS uuid) IS NULL OR id<>CAST(:excluded AS uuid)) ORDER BY meter_id,observed_at DESC
           """,
-          new MapSqlParameterSource("ids", part),
+          new MapSqlParameterSource("ids", part).addValue("excluded", excluded),
           (RowCallbackHandler)
               rs -> {
                 var row =

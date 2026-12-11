@@ -23,6 +23,53 @@ import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
 import vn.edu.hust.dmhust.support.SharedPostgres;
 
 class ReadingSnapshotRepositoryIT {
+  @Test
+  @Tag("AC-S2-F15-002-08")
+  void correctionSnapshotRequeriesBothNeighborsAndLatestWithoutTheReplacedObservation()
+      throws Exception {
+    var f = fixture();
+    var observations =
+        List.of(
+            row(f, AT, "1", f.source),
+            row(f, AT.plusSeconds(60), "10", f.source),
+            row(f, AT.plusSeconds(120), "20", f.source));
+    var ids =
+        f.tx.execute(s -> {
+          guard(f);
+          return f.readings.insertAll(
+              observations.stream()
+                  .map(
+                      r -> new AcceptedReading(r.reading(), f.source, f.actor, AT.plusSeconds(120)))
+                  .toList());
+        });
+    var replacement = List.of(row(f, AT.plusSeconds(60), "11", f.source));
+    f.tx.executeWithoutResult(s -> {
+      guard(f);
+      var ordinary = f.snapshots.readFor(replacement);
+      assertThat(ordinary.accepted()).extracting(r -> r.value().intValueExact()).contains(10, 20);
+      var corrected = f.snapshots.readForCorrection(replacement, ids.get(1));
+      assertThat(corrected.accepted())
+          .extracting(MeterReadingPolicy.Reading::observedAt)
+          .containsExactlyInAnyOrder(AT, AT.plusSeconds(120));
+      assertThat(corrected.accepted())
+          .extracting(r -> r.value().intValueExact())
+          .containsExactlyInAnyOrder(1, 20);
+      var last =
+          f.snapshots.readForCorrection(
+              List.of(row(f, AT.plusSeconds(120), "21", f.source)), ids.get(2));
+      assertThat(last.accepted())
+          .extracting(MeterReadingPolicy.Reading::observedAt)
+          .containsExactly(AT.plusSeconds(60));
+      assertThatIllegalArgumentException()
+          .isThrownBy(() -> f.snapshots.readForCorrection(replacement, UUID.randomUUID()));
+      assertThatIllegalArgumentException()
+          .isThrownBy(() -> f.snapshots.readForCorrection(observations, ids.get(1)));
+    });
+    assertThat(
+            f.jdbc.queryForObject("SELECT count(*) FROM finance_reading_revision", Integer.class))
+        .isEqualTo(3);
+  }
+
   private static final Instant AT = Instant.parse("2026-12-01T00:00:00Z");
 
   private record Fixture(

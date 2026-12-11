@@ -23929,6 +23929,15 @@
         "AC-S2-F15-002-08"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-093",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/ReadingSnapshotReadRepositoryAdapter.java",
+      "symbol": "ReadingSnapshotReadRepositoryAdapter#readForCorrection",
+      "ac_ids": [
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -31765,6 +31774,26 @@
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ReadingReadRepositoryAdapterTest.java",
       "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ReadingReadRepositoryAdapterTest",
       "method": "invalidHistoryBoundsCannotQueryDatabase",
+      "ac_ids": [
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-952",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ReadingSnapshotReadRepositoryAdapterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ReadingSnapshotReadRepositoryAdapterTest",
+      "method": "correctionSnapshotCannotQueryOutsideGuardedCallerWriteTransaction",
+      "ac_ids": [
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-953",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ReadingSnapshotRepositoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ReadingSnapshotRepositoryIT",
+      "method": "correctionSnapshotRequeriesBothNeighborsAndLatestWithoutTheReplacedObservation",
       "ac_ids": [
         "AC-S2-F15-002-08"
       ],

@@ -1,6 +1,7 @@
 package vn.edu.hust.dmhust.modules.finance.application.port.read;
 
 import java.util.List;
+import java.util.UUID;
 import vn.edu.hust.dmhust.modules.finance.domain.ReadingBatchPolicy;
 
 /**
@@ -9,4 +10,7 @@ import vn.edu.hust.dmhust.modules.finance.domain.ReadingBatchPolicy;
  */
 public interface ReadingSnapshotReadRepository {
   ReadingBatchPolicy.Snapshot readFor(List<ReadingBatchPolicy.SourceRow> source);
+
+  ReadingBatchPolicy.Snapshot readForCorrection(
+      List<ReadingBatchPolicy.SourceRow> source, UUID replacedReadingId);
 }
