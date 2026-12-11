@@ -215,6 +215,100 @@ A waiter that times out fails with SQL state `55P03`, or with `409 CONCURRENT_RE
 
 ---
 
+## Phase 5: Slice S2, student labels (C-04) and the current-room javadoc (C-10)
+
+**Goal:** publish `student.contract.StudentLabels` (AC-S2-F12-009-04) for D's staff views and C's billing subjects, and correct the `CurrentRoomProvider` javadoc to RES §1.4 ([DEC12] A-5).
+
+**Entry criteria:** C and D agreed C-04 for labels only (`07-approval-record-s2-f12.md` X-4). No schema change: the labels read `student.student_id` and `student.full_name` ([data-model.md](data-model.md) section 0), so G6 does not apply, as for S1. G5: this phase and the S2 section of [analysis-report.md](analysis-report.md).
+
+**Branch:** `feat/s2-f12-labels`, from `feat/s2-f12-eligibility` (it reuses `AccountStatusQuery.findAll` and `StudentProfileReadRepository.findAll`).
+
+**Known label.** A label is known only for a Student account whose profile is PENDING or APPROVED. Only those two states keep the Student ID unique (S1 constraint on `student.student_id`); a REJECTED profile may carry an ID that belongs to someone else. Every other id, including a Student without a profile, a REJECTED profile, a Staff account and an unknown id, is labelled unknown. Account status does not matter: C bills former residents.
+
+- [x] T023 [P] [US9] Create `main/…/modules/student/contract/StudentLabels.java`:
+  - `Map<UUID, Label> of(Collection<UUID> accountIds)`: one entry per distinct id, at most 1000 ids (`IllegalArgumentException` above, before any query), `NullPointerException` for a `null` collection or element;
+  - `sealed interface Label permits Label.Known, Label.Unknown`, with `UUID accountId()`;
+  - `record Known(UUID accountId, String studentId, String fullName)` and `record Unknown(UUID accountId)`.
+
+  Javadoc: labels only, never email, study, financial or evidence data (D's answer, X-4); the "known label" rule above.
+- [x] T024 [P] [US9] Write the unit test `test/…/modules/student/application/labels/ReadStudentLabelsHandlerTest.java`, tagged `@Tag("AC-S2-F12-009-04")`, with Mockito doubles of `AccountStatusQuery` and `StudentProfileReadRepository`: PENDING and APPROVED give `Known`; REJECTED, no profile, Staff and unknown give `Unknown`; duplicates give one entry; 1001 ids throw; profiles are read only for Student accounts.
+- [x] T025 [P] [US9] Write `test/…/modules/student/application/labels/StudentLabelsIT.java`, extending `StudentApiIT`, tagged `@Tag("AC-S2-F12-009-04")`: the same cases through the real bean and schema, an Inactive student still labelled, and `Known` and `Unknown` having exactly the record components above (reflection).
+- [x] T026 [US9] Create `main/…/modules/student/application/labels/ReadStudentLabelsHandler.java`, `@Service`, implementing `StudentLabels`. `@Transactional(readOnly = true)`: it joins the caller's transaction or opens a read-only one. It calls `AccountStatusQuery.findAll` for the distinct ids, then `StudentProfileReadRepository.findAll` for the Student accounts only. `// TRACE: US-S2-F12-009 AC-S2-F12-009-04` on `of`.
+- [x] T027 [P] Correct the javadoc of `main/…/modules/student/contract/CurrentRoomProvider.java` to RES §1.4 ([DEC12] A-5): an ALLOCATED assignment covering `today`, or a CHECKED_IN assignment not yet checked out or transferred, even after its expected end ("Expected end alone cannot establish departure"). No signature change.
+- [x] T028 Run `ReadStudentLabelsHandlerTest`, `StudentLabelsIT` and the architecture rules until they pass, then `./mvnw spotless:apply` and `./mvnw verify`. The G6 checks of T019 must print nothing.
+- [x] T029 Update [contracts/dependency-contracts.md](contracts/dependency-contracts.md): C-04 shape as built, AGREED (07 X-4), and C-10 javadoc done. In the PR, tell C and D the bean (`ReadStudentLabelsHandler`) and the known-label rule.
+
+---
+
+## Phase 6: Slice S3, the platform rate limiter (S2-PLAT-RL, US-S2-F12-011)
+
+**Goal:** `platform.ratelimit` decides attempts per policy and key, shared by every instance (AC-S2-F12-011-01 to 011-06). No consumer is wired in S3; the first consumers come with S5.
+
+**Entry criteria:** G2 OPEN and G6 OPEN for `rate_limit_event` (`08-approval-record-s2-f12.md` AR-5, AR-6; `04-design-gate.md`); the lead's conditions on C-06 (`07-approval-record-s2-f12.md` L-5). G5: this phase and the S3 section of [analysis-report.md](analysis-report.md).
+
+**Branch:** `feat/s2-f12-rate-limit`, from `feat/s2-f12-labels` (stacked only to keep `tasks.md` linear; no code dependency).
+
+**Design, from research R-07 and L-5:**
+
+- One public call decides and records: `RateLimiter.acquire(policy, subject)` takes `pg_advisory_xact_lock` on a 64-bit hash of policy and key, deletes that key's events older than the policy horizon, decides, and inserts a consuming event when allowed. A caller cannot skip the record after an allowed decision (L-5). `recordCooldown(policy, subject)` adds an event that starts the cooldown without consuming allowance (AC 011-04). Both need the caller's transaction (MANDATORY); acceptance is that transaction's commit.
+- The statements run in a savepoint. Any data-access failure, including a lock wait beyond `lock_timeout`, rolls back to the savepoint and returns `Denied` with reason `UNAVAILABLE`, logged with the policy name and SQL state only (P-04, AC 011-05). The caller's transaction stays usable and gets no side effect.
+- Keys are HMAC-SHA-256 of the normalized subject (`email:` lower-cased and trimmed, `address:` canonical IP text, `account:` UUID) with the secret `DMS_RATE_LIMIT_KEY` (Base64, at least 256 bits; 08 AR-6). `RateLimitSubject.toString()` never shows the raw value. **The secret is not required at startup in S3:** without it every attempt is denied (`UNAVAILABLE`) and a warning without data is logged. S5, the first consumer, adds it to `RequiredSettingsCheck`, the deployment notes and CI through the lead.
+- Policy: `name` (1 to 40 of `[a-z0-9.-]`), `cooldown` (zero or more), `cap` (one or more), `window` (more than zero). Allowed when `now >= last event + cooldown` and the consuming events with `occurred_at > now - window` are fewer than `cap`. `Denied.retryAt` is the later of the cooldown end and, when the cap is reached, the oldest counted event plus the window. Time comes from the injected `Clock`.
+- Lock tier: the advisory lock is the last tier of the identity part (08 AR-5 (2)); a consumer takes it after its own identity rows.
+
+- [x] T030 [P] Create `backend/src/main/resources/db/changelog/platform/004-rate-limit-event.xml`, changeset `platform-004-rate-limit-event`: table `rate_limit_event` exactly as [data-model.md](data-model.md) section 1: `id uuid` PK `pk_rate_limit_event`, `policy varchar(40)`, `key_digest char(64)`, `occurred_at timestamptz`, `consumes_allowance boolean`, all NOT NULL. With a rollback.
+- [x] T031 [P] Create `.../platform/005-rate-limit-event-key-index.xml`, changeset `platform-005-rate-limit-event-key-index`: index `ix_rate_limit_event_key` on `(policy, key_digest, occurred_at)`.
+- [x] T032 [P] Create `main/…/platform/ratelimit/RateLimitPolicy.java` (record with the validation above), `RateLimitSubject.java` (final class; factories `email`, `address(InetAddress)`, `account(UUID)`; `toString` shows the kind only) and `RateLimitDecision.java` (sealed: `Allowed`, `Denied(Instant retryAt, Reason reason)` with `Reason` `LIMITED` or `UNAVAILABLE`).
+- [x] T033 [P] Create the package-private `RateLimitWindow.java`: the pure decision of the rule above over a list of `(occurredAt, consumesAllowance)` events. Unit test `test/…/platform/ratelimit/RateLimitWindowTest.java`, tagged `AC-S2-F12-011-02`: 29.999 s denied and 30.000 s allowed, an event exactly one window old not counted, `retryAt` for cooldown and cap, crossing midnight unchanged.
+- [x] T034 Create `main/…/platform/ratelimit/RateLimitKeys.java` (`@Component`): HMAC-SHA-256 with `DMS_RATE_LIMIT_KEY`, lower-case hex, empty when the secret is missing or shorter than 32 bytes. Unit test `RateLimitKeysTest` (`AC-S2-F12-011-06`): 64 hex characters, normalization, a different secret gives a different digest, no raw value in the digest or `toString`.
+- [x] T035 Create `main/…/platform/ratelimit/RateLimiter.java` (`@Component`): `acquire` and `recordCooldown` as designed, with `NamedParameterJdbcOperations`, `PlatformTransactionManager` (a NESTED `TransactionTemplate` for the savepoint) and `Clock`. `// TRACE: US-S2-F12-011` with the AC ids.
+- [x] T036 Write `test/…/platform/ratelimit/RateLimiterIT.java`, extending `PostgresIT`, one method per AC tag:
+  - 011-01: 20 attempts in parallel, each in its own transaction, against a cap of five: exactly five allowed and five rows;
+  - 011-02: the boundaries through the real store with `MutableClock`;
+  - 011-03: another policy and another key are not affected;
+  - 011-04: a rolled-back acquire counts nothing; a denied attempt writes nothing; `recordCooldown` starts the cooldown and leaves the allowance;
+  - 011-05: another transaction holds `rate_limit_event` in ACCESS EXCLUSIVE mode, the caller sets `SET LOCAL lock_timeout = '200ms'`: `Denied(UNAVAILABLE)`, no row, the caller's transaction still works, and the captured log has neither the email nor the digest. A missing secret also gives `Denied(UNAVAILABLE)`;
+  - 011-06: stored digests are HMACs, never the email;
+  - the lead's list (L-5): cleanup of old events on decide, the index exists, a new `RateLimiter` instance sees earlier events (restart), and `acquire` outside a transaction throws `IllegalTransactionStateException`.
+
+  Every held lock is released within the `lock_timeout` rule of phase 3.
+- [x] T037 Run the architecture rules (`platformNeverUsesModules` proves the platform half of 011-06), the S3 tests, `./mvnw spotless:apply` and `./mvnw verify`. `ddl-auto: validate` must pass with the new table (no JPA entity is needed). **Status 2026-12-06:** the S3 unit tests, `RateLimiterIT`, `MigrationIT`, `SchemaValidationIT`, `ApplicationContextIT`, `StartupFailureIT`, the architecture rules and SpotBugs (0) pass locally. A temporary mutation without the advisory lock made the 20-attempt test fail (6 allowed instead of 5). The whole integration suite runs in CI, because this machine runs out of memory for it.
+- [x] T038 Document `DMS_RATE_LIMIT_KEY` in `backend/README.md` (the policy section) and `backend/.env.example`, without a value.
+- [x] T039 Update [contracts/dependency-contracts.md](contracts/dependency-contracts.md) C-06 to the built shape, and `04-design-gate.md` change log: the S3 changesets are written under G6 OPEN (08 AR-6).
+- [ ] T040 In the PR, give the lead the items L-5 left for the S3 and S5 contract reviews: the per-address thresholds (K-2: 20 per address per 15 minutes), the stage-to-counter mapping and the public response contract are S5 policies, not set in S3.
+
+  **Status 2026-12-06:** the PR text is drafted; done when the PR is opened.
+
+---
+
+## Phase 7: Slice S4, temporary-password expiry, reasons and credential email (US-S2-F12-001, 003, 012)
+
+**ACs:** 001-04 (one-hour expiry), 003-01 (reason required), 003-02 (reset email), 012-02 (audit without secrets). 001-03 (initial email) needs staff creation and completes in S6 on the mail port built here.
+
+**Entry criteria:** G6-S4 OPEN and the mail choice delegated to A (`09-approval-record-s2-f12.md` AR-1, L-1); HTTP revisions of the Sprint 1 endpoints decided ([DEC12] F-1); the frontend follows after the Sprint 2 backend (09 F-1). **Branch:** `feat/s2-f12-credentials`, from `feat/s2-f12-rate-limit` with `chore/s2-lead-deliveries` merged (09 L-5).
+
+**Design:**
+
+- `user_account.temporary_password_expires_at` (nullable `timestamptz`), with `CHECK (temporary_password_expires_at IS NULL OR must_change_password)`, as two changesets. An administrator reset sets it to issue time + 1 hour; a password change by the owner clears it.
+- Sign-in: after the password matches, `open` refuses at or after the expiry with the existing invalid-credentials response, without counting a failure (the account is unchanged). A password change refuses an expired temporary password as the current password (P-01) with the validation code `EXPIRED` on `currentPassword`.
+- The administrator endpoints `deactivate`, `reactivate` and `password-reset` require a body `{"reason"}`: missing or blank → 400 `VALIDATION_FAILED` (`reason`, `REQUIRED`) before anything changes; more than 500 characters → `TOO_LONG`. `AccountLifecycle.deactivate` and `reactivate` take the reason. The reset response adds `expiresAt`.
+- Audit reason (contract C-11, R-16): `AuditEntry` gets an optional `reason`, written to `audit_event.reason` for SUCCESS rows too.
+- Mail (09 L-1): `spring-boot-starter-mail` behind the port `identity.application.port.CredentialMail`; the adapter builds its sender from `DMS_MAIL_HOST`, `DMS_MAIL_PORT`, `DMS_MAIL_USERNAME`, `DMS_MAIL_PASSWORD` and `DMS_MAIL_FROM`, and reports a failure when they are not set. The handler sends after commit (`TransactionSynchronization.afterCommit`); a failure is logged and audited as `CREDENTIAL_MAIL_FAILED` in its own transaction, without the password or the address. Tests replace the port with a recording double.
+
+- [ ] T041 [P] Changesets `identity/005-temporary-password-expiry.xml` (add column) and `identity/006-temporary-password-expiry-check.xml` (the CHECK), with rollbacks.
+- [ ] T042 [P] `AuditEntry` reason (C-11): an eighth component `reason` (at most 500 characters, blank → null), the old seven-argument constructor kept, `withReason(String)`; `AuditEventEntity.success` writes it. Unit test in `AuditEntryTest`.
+- [ ] T043 Expiry: `AccountWriteRepository.setPassword` gains `Instant temporaryExpiresAt`; `SignInAccount` and `lockForSignIn` carry the expiry; a new `temporaryPasswordExpiresAt(UUID)` read under the password lock. `ManageSessionHandler.open` and `ManageAccountHandler.changePassword` enforce it.
+- [ ] T044 Reasons: request record `AccountActionRequest(String reason)` in `identity.api.request`; the three endpoints read it; `ManageAccountHandler.resetPassword(target, reason)`, `AccountLifecycle.deactivate/reactivate(actor, target, reason)`; the audit entries carry the reason. Update every caller and test of the old signatures, and the S1 ITs that post to these endpoints.
+- [ ] T045 Mail: dependency `spring-boot-starter-mail`; port `CredentialMail.sendTemporaryPassword(UUID accountId, String email, String temporaryPassword, Instant expiresAt)`; adapter `SmtpCredentialMail` in `identity.infrastructure.mail`; after-commit sending and the failure audit in `ManageAccountHandler.resetPassword`. Settings in `backend/README.md` and `backend/.env.example`, without values.
+- [ ] T046 Contracts: revise `specs/002-identity-session/contracts/identity-api.yaml` (password-reset body, `expiresAt`, 400) and `specs/003-student-accounts/contracts/student-api.yaml` (deactivate and reactivate bodies, 400), marked as the S2-F12 S4 revision ([DEC12] F-1); `contracts/http-api.md` rows marked built.
+- [ ] T047 Tests:
+  - `TemporaryPasswordExpiryIT` (001-04): sign-in at T + 59:59.999 opens a session and at exactly T + 1 h is refused with no failure counted; a change with an expired temporary password is refused; the owner's own change clears the expiry.
+  - `AccountActionReasonIT` (003-01, 012-02): each endpoint without a body, with a blank reason and with 501 characters → 400 and no change; with a reason → the Sprint 1 outcome and the reason on the audit row.
+  - `AdminResetEmailIT` (003-02, 012-02): the reset returns the password once with `expiresAt`, revokes sessions, and the recording mail double receives it after commit only; a failing double leaves the reset in place and writes `CREDENTIAL_MAIL_FAILED` without the password or the address; no audit row or captured log contains the password.
+- [ ] T048 Run the identity and student ITs touched by the signature changes, `ContractConformanceIT`, `StudentContractConformanceIT`, `OpenApiContentIT`, the architecture rules, SpotBugs and the G6 group check (only the two identity changesets of S4 are new). Frontend handoff: list the three request bodies, `expiresAt` and the `EXPIRED` code in `contracts/http-api.md` section 3.
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies
@@ -274,7 +368,7 @@ A single developer can finish S1. If two work on it, one takes Phase 2 and T014 
 
 ## Notes
 
-- 22 tasks. Each task names its file. Constraints are quoted from the contract: the 1000-id cap, MANDATORY propagation, the lock order and the field mapping.
+- 48 tasks (T001 to T022 for slice S1, T023 to T029 for S2, T030 to T040 for S3, T041 to T048 for S4). Each task names its file. Constraints are quoted from the contract: the 1000-id cap, MANDATORY propagation, the lock order and the field mapping.
 - No schema change, no HTTP change and no new dependency in S1.
 - Test data is synthetic: the fixtures above. Never use real student data.
 - Commit after each phase on `feat/s2-f12-eligibility`. Stage named paths only.

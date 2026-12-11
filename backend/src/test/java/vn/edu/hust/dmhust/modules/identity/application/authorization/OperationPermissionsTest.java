@@ -202,6 +202,19 @@ class OperationPermissionsTest {
     assertThat(holders(Operation.STUDENT_PROFILE_REVIEW)).containsExactly(RoleCode.HOUSING_MANAGER);
   }
 
+  /**
+   * {@code Operation} names the operations, and {@code OperationPermissions} grants them. An
+   * operation added to the first and forgotten in the second would be silently unusable; this test
+   * names it instead.
+   */
+  @Test
+  @Tag("AC-S2-F12-012-01")
+  void everyOperationIsGrantedToAtLeastOneRole() {
+    for (Operation operation : Operation.values()) {
+      assertThat(holders(operation)).as(operation + " is granted to no role").isNotEmpty();
+    }
+  }
+
   private static List<RoleCode> holders(Operation operation) {
     return EnumSet.allOf(RoleCode.class).stream()
         .filter(role -> OperationPermissions.of(role).contains(operation))

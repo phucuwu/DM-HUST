@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TRACE: US-S2-F12-002 AC-S2-F12-002-01
+  A role change revokes the target's sessions with reason ROLE_CHANGED (data-model.md section 1;
+  G6-S6 OPEN): the old CHECK is dropped here and replaced by the next changeset.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="identity-014-session-revocation-reason-drop" author="dms-identity">
+    <sql>ALTER TABLE dms_session DROP CONSTRAINT ck_dms_session_revocation_reason;</sql>
+    <rollback>
+      <sql>
+        ALTER TABLE dms_session ADD CONSTRAINT ck_dms_session_revocation_reason
+          CHECK (revocation_reason IS NULL OR revocation_reason IN
+            ('LOGOUT', 'DEACTIVATED', 'PASSWORD_CHANGED', 'PASSWORD_RESET', 'REFRESH_REUSE'));
+      </sql>
+    </rollback>
+  </changeSet>
+
+</databaseChangeLog>
