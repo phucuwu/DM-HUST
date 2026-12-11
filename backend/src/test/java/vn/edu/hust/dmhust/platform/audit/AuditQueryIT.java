@@ -69,6 +69,30 @@ class AuditQueryIT extends PostgresIT {
   }
 
   @Test
+  @Tag("AC-S1-F03-009-01")
+  void rowsWithTheSameInstantListInTheOrderTheyWereWritten() {
+    clock.set(Instant.parse("2026-11-02T00:00:00Z"));
+    UUID actor = UUID.randomUUID();
+    String mine = UUID.randomUUID().toString();
+    for (int n = 1; n <= 6; n++) {
+      Map<String, Object> values = Map.of("n", n);
+      new TransactionTemplate(transactions)
+          .executeWithoutResult(s ->
+              recorder.record(
+                  AuditEntry.byUser(
+                      actor, "PROFILE_SUBMITTED", "STUDENT_PROFILE", mine, null, values)));
+    }
+
+    // Random ids would pass this by chance once in 720 runs.
+    assertThat(
+            query
+                .forTarget("STUDENT_PROFILE", mine, Set.of("PROFILE_SUBMITTED"), 0, 10)
+                .getContent())
+        .extracting(v -> v.newValues().get("n"))
+        .containsExactly(6, 5, 4, 3, 2, 1);
+  }
+
+  @Test
   @Tag("AC-S1-F03-009-02")
   void aReaderNeverReceivesTheActorsAccountId() {
     List<String> components =
