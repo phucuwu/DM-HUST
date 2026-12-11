@@ -5446,7 +5446,7 @@
       "story_id": "US-S1-F01-001",
       "kind": "positive",
       "given_when_then": "Given a successful CI run, When it completes, Then it has verified JUnit XML evidence for the commit and packaged the runnable service on the CI runner, and the run has zero downloadable artifacts.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "TECHNICAL",
       "br_ids": [],
       "approval_ref": "specs/001-platform-foundation/spec.md#owner-decision-on-ci-artifact-retention",
@@ -28465,6 +28465,30 @@
       "evidence": "the job stopped the Docker daemon, checked docker info fails, and passed only because the integration tests failed for lack of Docker",
       "ac_ids": [
         "AC-S1-F01-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DELIVERY-S1-F01-014",
+      "path": ".github/workflows/backend-ci.yml",
+      "kind": "ci-run: green on PR #80",
+      "evidence_url": "https://github.com/phucuwu/DM-HUST/actions/runs/48782942120",
+      "commit": "456486a5d60302382a09620730fbfcd6f2ca3dea",
+      "evidence": "The image smoke and backend verification jobs passed, strict trace evidence ran on the runner, the application JAR was packaged, and GitHub reported zero run artifacts.",
+      "ac_ids": [
+        "AC-S1-F01-001-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DELIVERY-S1-F01-015",
+      "path": ".github/workflows/frontend-ci.yml",
+      "kind": "ci-run: green on PR #80",
+      "evidence_url": "https://github.com/phucuwu/DM-HUST/actions/runs/48782942092",
+      "commit": "456486a5d60302382a09620730fbfcd6f2ca3dea",
+      "evidence": "Frontend verification passed and GitHub reported zero run artifacts.",
+      "ac_ids": [
+        "AC-S1-F01-001-07"
       ],
       "br_ids": []
     },
