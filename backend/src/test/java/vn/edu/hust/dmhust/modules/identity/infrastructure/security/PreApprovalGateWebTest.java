@@ -50,7 +50,10 @@ import vn.edu.hust.probe.OpenProbeController;
  */
 @WebMvcTest(
     controllers = {MeController.class, MeStudentProfileController.class, OpenProbeController.class},
-    properties = "DMS_JWT_SIGNING_KEY=" + TestKeys.JWT_SIGNING_KEY)
+    properties = {
+      "DMS_JWT_SIGNING_KEY=" + TestKeys.JWT_SIGNING_KEY,
+      "DMS_RATE_LIMIT_KEY=" + TestKeys.JWT_SIGNING_KEY
+    })
 @Import({
   PlatformSecurityConfig.class,
   IdentitySecurityConfig.class,

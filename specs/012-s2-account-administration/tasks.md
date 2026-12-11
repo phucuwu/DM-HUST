@@ -309,6 +309,29 @@ A waiter that times out fails with SQL state `55P03`, or with `409 CONCURRENT_RE
 
 ---
 
+## Phase 8: Slice S5, account recovery (US-S2-F12-003 links, 004, 005)
+
+**ACs:** 003-03, 003-04, 004-01 to 004-06, 005-01 to 005-05. **Entry criteria:** S3 and S4 built; G6-S5 OPEN and the S5 policies approved (`09-approval-record-s2-f12.md` AR-1, L-3, L-4). **Branch:** `feat/s2-f12-recovery`, from `feat/s2-f12-credentials`.
+
+**Design (research R-10, R-11; P-02, P-03, P-04):**
+
+- Table `account_action_link` (data model section 1): purpose `PASSWORD_RESET` or `REPLACEMENT_CONFIRMATION`, the SHA-256 of a 256-bit random secret, `issued_at`, `expires_at` (one hour), `consumed_at`, `invalidated_at`, `invalidation_reason` (`SUPERSEDED`, `DEACTIVATED`, `FLOW_ENDED`); CHECKs; a partial unique index of one open link per account and purpose.
+- Policies (09 L-4): `identity.replacement` and `identity.password-reset`, each 30 s apart and 5 per 24 h per account; `identity.recovery-address`, 20 per 15 minutes per source address, shared by the four public endpoints.
+- Every public endpoint first takes the address limit in its own short transaction (an advisory lock never precedes `user_account`, 08 AR-5); a denial answers 429 with `Retry-After`. The account work follows in a second transaction: `user_account FOR UPDATE`, then the account policy, then the link rows. A per-account denial or an ineligible account answers the same 202 body and does nothing (P-02).
+- Completion and confirmation find the link by digest, lock `user_account`, then the link, and recheck Active, open, unexpired and purpose (R-10), so they serialize with deactivation (003-04).
+- New temporary passwords (administrator reset, confirmed replacement) end older confirmation links (P-03); the reset records a cooldown-only event on `identity.replacement` (004-03). An owner's password change and a completed reset end the replacement flow (`FLOW_ENDED`). Deactivation invalidates every open link (`DEACTIVATED`).
+- `DMS_RATE_LIMIT_KEY` becomes required at startup (09 L-3): `RequiredSettingsCheck`, `ContainerImageIT`, README. The locked deployment notes need a human re-lock and are left to the authorized person.
+- Links are emailed after commit as `${DMS_FRONTEND_BASE_URL}/reset-password?token=…` and `${DMS_FRONTEND_BASE_URL}/temporary-password/confirm?token=…`.
+
+- [x] T049 [P] Changesets `identity/007-account-action-link.xml`, `008-account-action-link-checks.xml` and `009-account-action-link-open-index.xml`.
+- [x] T050 [P] Domain `AccountActionLink`, `AccountActionLinkWriteRepository` and its JDBC adapter.
+- [x] T051 `ManageRecoveryHandler` (`identity.application.recovery`) with the four flows, `RecoveryPolicies`, the mail port's two link methods, and the S4 hooks (reset, password change, deactivation).
+- [x] T052 `RecoveryController` (N-4 to N-7), public endpoints in `IdentitySecurityConfig`, the address resolver shared with registration, the 202 acknowledgement, and the `identity-api.yaml` revision.
+- [x] T053 Tests: `ReplacementFlowIT` (004-01 to 004-06), `PasswordResetFlowIT` (005-01 to 005-05), `RecoveryRaceIT` (004-02, 004-03, 005-03, 003-04 with real concurrency), `ActionLinkDeactivationIT` (003-03).
+- [x] T054 Required secret, `OpenApiContentIT` and conformance lists, frontend handoff, and CI.
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies

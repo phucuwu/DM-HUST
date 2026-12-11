@@ -19,7 +19,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionStatus;
-import vn.edu.hust.dmhust.modules.identity.application.account.port.CredentialMail;
+import org.springframework.transaction.support.TransactionCallback;
+import org.springframework.transaction.support.TransactionTemplate;
 import vn.edu.hust.dmhust.modules.identity.application.audit.IdentityAuditEvents;
 import vn.edu.hust.dmhust.modules.identity.application.auth.TemporaryPasswordGenerator;
 import vn.edu.hust.dmhust.modules.identity.application.auth.port.PasswordHashing;
@@ -31,11 +32,13 @@ import vn.edu.hust.dmhust.modules.identity.contract.Operation;
 import vn.edu.hust.dmhust.modules.identity.contract.Permissions;
 import vn.edu.hust.dmhust.modules.identity.contract.RoleCode;
 import vn.edu.hust.dmhust.modules.identity.domain.PasswordPolicy;
+import vn.edu.hust.dmhust.modules.identity.domain.repository.write.AccountActionLinkWriteRepository;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.AccountWriteRepository;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.SessionWriteRepository;
 import vn.edu.hust.dmhust.platform.audit.AuditedOperations;
 import vn.edu.hust.dmhust.platform.error.DomainException;
 import vn.edu.hust.dmhust.platform.error.ErrorKind;
+import vn.edu.hust.dmhust.platform.ratelimit.RateLimiter;
 
 class ManageAccountHandlerTest {
 
@@ -74,7 +77,9 @@ class ManageAccountHandlerTest {
             mock(AuditedOperations.class),
             tx,
             mock(AccountReadRepository.class),
-            mock(CredentialMail.class),
+            mock(AccountActionLinkWriteRepository.class),
+            mock(RateLimiter.class),
+            runningDelivery(),
             Clock.fixed(Instant.parse("2026-11-25T00:00:00Z"), ZoneOffset.UTC));
 
     UUID missingTarget = UUID.randomUUID();
@@ -127,7 +132,9 @@ class ManageAccountHandlerTest {
             mock(AuditedOperations.class),
             mock(PlatformTransactionManager.class),
             mock(AccountReadRepository.class),
-            mock(CredentialMail.class),
+            mock(AccountActionLinkWriteRepository.class),
+            mock(RateLimiter.class),
+            runningDelivery(),
             Clock.fixed(Instant.parse("2026-11-25T00:00:00Z"), ZoneOffset.UTC));
 
     String oversized = "a".repeat(PasswordPolicy.MAX_LENGTH + 1);
@@ -144,5 +151,15 @@ class ManageAccountHandlerTest {
         });
     verify(hasher, never()).matches(any(), any());
     verify(hasher, never()).hash(any());
+  }
+
+  /** A delivery double whose transaction scope runs the work and sends nothing. */
+  private static CredentialDelivery runningDelivery() {
+    CredentialDelivery delivery = mock(CredentialDelivery.class);
+    when(delivery.inTransaction(any(), any()))
+        .thenAnswer(call ->
+            call.<TransactionTemplate>getArgument(0)
+                .execute(call.<TransactionCallback<?>>getArgument(1)));
+    return delivery;
   }
 }
