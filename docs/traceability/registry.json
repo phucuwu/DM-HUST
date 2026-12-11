@@ -23938,6 +23938,16 @@
         "AC-S2-F15-002-08"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-094",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/ReadingCorrectionPolicy.java",
+      "symbol": "ReadingCorrectionPolicy#validate",
+      "ac_ids": [
+        "AC-S2-F15-002-08",
+        "AC-S2-F15-002-06"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -31796,6 +31806,98 @@
       "method": "correctionSnapshotRequeriesBothNeighborsAndLatestWithoutTheReplacedObservation",
       "ac_ids": [
         "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-970",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/ReadingCorrectionPolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.ReadingCorrectionPolicyTest",
+      "method": "sparseSnapshotMatchesFullAuthoritativeTimelineForEveryMoveAndBoundary",
+      "ac_ids": [
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-971",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/ReadingCorrectionPolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.ReadingCorrectionPolicyTest",
+      "method": "proofsAndAssignmentsMustBeUnambiguousVerifiedAndActuallyRelevant",
+      "ac_ids": [
+        "AC-S2-F15-002-08",
+        "AC-S2-F15-002-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-972",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/ReadingCorrectionPolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.ReadingCorrectionPolicyTest",
+      "method": "correctionValidatesBothSidesRatherThanRejectingEveryHistoricalObservation",
+      "ac_ids": [
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-973",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/ReadingCorrectionPolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.ReadingCorrectionPolicyTest",
+      "method": "movingAnObservationRechecksTheVacatedGapAndBothNewNeighborsWithoutSparseAnchorIntervals",
+      "ac_ids": [
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-974",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/ReadingCorrectionPolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.ReadingCorrectionPolicyTest",
+      "method": "firstLastAndOnlyObservationKeepKnownAbsenceDistinctFromMissingHistory",
+      "ac_ids": [
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-975",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/ReadingCorrectionPolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.ReadingCorrectionPolicyTest",
+      "method": "occupiedTimeAndForeignIdentityCannotMergeCanonicalReadingsOrUseUnexcludedHistory",
+      "ac_ids": [
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-976",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/ReadingCorrectionPolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.ReadingCorrectionPolicyTest",
+      "method": "sourceEvidenceTimeAndRegisterRulesCannotBeBypassedByCorrection",
+      "ac_ids": [
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-977",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/ReadingCorrectionPolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.ReadingCorrectionPolicyTest",
+      "method": "consumptionCannotBridgeAnUnobservedAssignmentBoundaryOrRoomGap",
+      "ac_ids": [
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-978",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/ReadingCorrectionPolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.ReadingCorrectionPolicyTest",
+      "method": "rolloverMustMatchTheActualChangedIntervalAndVerifiedLimitIncludingIncreasingFullCycle",
+      "ac_ids": [
+        "AC-S2-F15-002-08",
+        "AC-S2-F15-002-06"
       ],
       "br_ids": []
     }

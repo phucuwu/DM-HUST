@@ -154,6 +154,19 @@ public final class ReadingBatchPolicy {
 
   private record RoomUtility(UUID room, Meter.Utility utility) {}
 
+  /** Shared source checks; correction chronology is deliberately validated separately. */
+  String sourceProblem(SourceRow row, Snapshot snapshot) {
+    var byMeter =
+        snapshot.assignments().stream()
+            .collect(Collectors.groupingBy(MeterAssignmentPolicy.Assignment::meterId));
+    var byRoom =
+        snapshot.assignments().stream()
+            .collect(Collectors.groupingBy(a -> new RoomUtility(a.roomId(), a.utility())));
+    var conflicts = overlapMeters(byMeter.values());
+    conflicts.addAll(overlapMeters(byRoom.values()));
+    return problem(row, snapshot, byMeter, conflicts, clock.instant());
+  }
+
   private boolean same(MeterReadingPolicy.Reading a, MeterReadingPolicy.Reading b) {
     return a.unit().equals(b.unit()) && a.value().compareTo(b.value()) == 0;
   }

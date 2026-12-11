@@ -61,6 +61,25 @@ class ReadingSnapshotRepositoryIT {
       assertThat(moved.accepted())
           .extracting(MeterReadingPolicy.Reading::observedAt)
           .containsExactlyInAnyOrder(AT, AT.plusSeconds(120));
+      var correctionPolicy =
+          new ReadingCorrectionPolicy(Clock.fixed(AT.plusSeconds(300), ZoneOffset.UTC));
+      var original = observations.get(1).reading();
+      var unchangedTime = correctionPolicy.validate(original, replacement.getFirst(), corrected);
+      assertThat(unchangedTime.ready()).isTrue();
+      assertThat(unchangedTime.consumption())
+          .extracting(c -> c.quantity().intValueExact())
+          .containsExactly(10, 9);
+      var changedTime =
+          correctionPolicy.validate(original, row(f, AT.plusSeconds(180), "21", f.source), moved);
+      assertThat(changedTime.ready()).isTrue();
+      assertThat(changedTime.consumption())
+          .extracting(c -> c.quantity().intValueExact())
+          .containsExactly(19, 1);
+      var invalid =
+          correctionPolicy.validate(
+              original, row(f, AT.plusSeconds(60), "21", f.source), corrected);
+      assertThat(invalid.ready()).isFalse();
+      assertThat(invalid.consumption()).isEmpty();
       var last =
           f.snapshots.readForCorrection(
               List.of(row(f, AT.plusSeconds(120), "21", f.source)), ids.get(2));
