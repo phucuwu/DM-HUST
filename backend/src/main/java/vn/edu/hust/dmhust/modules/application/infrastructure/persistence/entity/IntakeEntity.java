@@ -7,16 +7,16 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
+import vn.edu.hust.dmhust.modules.application.domain.Intake;
+import vn.edu.hust.dmhust.modules.application.domain.IntakeDraft;
 
-/**
- * A row of {@code intake} (changeset application-001-intake). Mapped now so that {@code ddl-auto:
- * validate} checks the table (tasks T007); the intake handlers of slice S1 add the domain mapping.
- */
+/** A row of {@code intake} (changesets application-001, 007 and 008). */
 @Entity
 @Table(name = "intake")
 public class IntakeEntity {
@@ -78,6 +78,54 @@ public class IntakeEntity {
   private Long version;
 
   protected IntakeEntity() {}
+
+  public static IntakeEntity created(Intake intake, UUID actor, Instant now) {
+    IntakeEntity entity = new IntakeEntity();
+    entity.id = intake.id();
+    entity.createdAt = now;
+    entity.createdBy = actor;
+    entity.apply(intake);
+    return entity;
+  }
+
+  /** Copies every changeable field; the id and creation stamps never change. */
+  public void apply(Intake intake) {
+    IntakeDraft draft = intake.draft();
+    name = draft.name();
+    opensAt = draft.opensAt();
+    closesAt = draft.closesAt();
+    stayStart = draft.stayStart();
+    stayEnd = draft.stayEnd();
+    reviewDeadline = draft.reviewDeadline();
+    allocationClosesAt = draft.allocationClosesAt();
+    eligibilityText = draft.eligibilityText();
+    documentRules = new LinkedHashMap<>(draft.documentRules());
+    rankingPolicy = intake.rankingPolicy();
+    publishedAt = intake.publishedAt();
+    publishedBy = intake.publishedBy();
+    cancelledAt = intake.cancelledAt();
+    cancelledBy = intake.cancelledBy();
+  }
+
+  public Intake toDomain() {
+    return Intake.restore(
+        id,
+        new IntakeDraft(
+            name,
+            opensAt,
+            closesAt,
+            stayStart,
+            stayEnd,
+            reviewDeadline,
+            allocationClosesAt,
+            eligibilityText,
+            getDocumentRules()),
+        rankingPolicy,
+        publishedAt,
+        publishedBy,
+        cancelledAt,
+        cancelledBy);
+  }
 
   public UUID getId() {
     return id;
