@@ -8,7 +8,7 @@ import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
-import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcOperations;
 import org.springframework.stereotype.Repository;
 import vn.edu.hust.dmhust.modules.accommodation.application.port.read.CancellationRequestReadRepository;
 import vn.edu.hust.dmhust.modules.accommodation.application.port.read.CancellationRequestRow;
@@ -33,9 +33,9 @@ public class CancellationRequestReadRepositoryAdapter implements CancellationReq
               instant(r.getTimestamp("decided_at")),
               r.getString("decision_reason"));
 
-  private final NamedParameterJdbcTemplate jdbc;
+  private final NamedParameterJdbcOperations jdbc;
 
-  public CancellationRequestReadRepositoryAdapter(NamedParameterJdbcTemplate jdbc) {
+  public CancellationRequestReadRepositoryAdapter(NamedParameterJdbcOperations jdbc) {
     this.jdbc = jdbc;
   }
 

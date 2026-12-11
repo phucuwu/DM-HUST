@@ -146,7 +146,7 @@ Production code lives under `backend/src/main/java/vn/edu/hust/dmhust/`, tests u
 - [ ] T012 Create persistence for the request:
   - `main/…/modules/accommodation/infrastructure/persistence/entity/CancellationRequestEntity.java` (mutable; `created`, `apply`, `toDomain`, as the housing entities do);
   - `…/persistence/jpa/CancellationRequestJpaRepository.java`, with `findForUpdate(UUID id)` (`@Lock(PESSIMISTIC_WRITE)`);
-  - the write port `main/…/modules/accommodation/domain/repository/write/CancellationRequestWriteRepository.java`: `insert(CancellationRequest)`, `lockById(UUID)`, `update(CancellationRequest)`. No delete method;
+  - the write port `main/…/modules/accommodation/domain/repository/write/CancellationRequestWriteRepository.java`: `create(CancellationRequest)`, `lockById(UUID)`, `update(CancellationRequest)`; `create` and `update` return the stored request. No delete method. The name `create` (not `insert`) follows housing’s write ports; SpotBugs treats a field typed with an `insert…` method as mutable (EI_EXPOSE_REP2);
   - its adapter in `…/persistence/adapter/`.
 
   `ddl-auto: validate` must pass.

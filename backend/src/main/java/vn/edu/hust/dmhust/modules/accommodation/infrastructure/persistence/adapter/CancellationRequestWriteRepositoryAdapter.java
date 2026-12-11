@@ -1,6 +1,5 @@
 package vn.edu.hust.dmhust.modules.accommodation.infrastructure.persistence.adapter;
 
-import jakarta.persistence.EntityManager;
 import java.util.Optional;
 import java.util.UUID;
 import org.hibernate.exception.ConstraintViolationException;
@@ -19,12 +18,9 @@ public class CancellationRequestWriteRepositoryAdapter
   static final String PENDING_INDEX = "ux_cancellation_request_pending";
 
   private final CancellationRequestJpaRepository jpa;
-  private final EntityManager entityManager;
 
-  public CancellationRequestWriteRepositoryAdapter(
-      CancellationRequestJpaRepository jpa, EntityManager entityManager) {
+  public CancellationRequestWriteRepositoryAdapter(CancellationRequestJpaRepository jpa) {
     this.jpa = jpa;
-    this.entityManager = entityManager;
   }
 
   /**
@@ -33,10 +29,9 @@ public class CancellationRequestWriteRepositoryAdapter
    * refused, is answered as {@link AccommodationError#CANCELLATION_REQUEST_PENDING} (second guard).
    */
   @Override
-  public void insert(CancellationRequest request) {
+  public CancellationRequest create(CancellationRequest request) {
     try {
-      entityManager.persist(CancellationRequestEntity.created(request));
-      entityManager.flush();
+      return jpa.saveAndFlush(CancellationRequestEntity.created(request)).toDomain();
     } catch (DataIntegrityViolationException | jakarta.persistence.PersistenceException failure) {
       if (violates(failure, PENDING_INDEX)) {
         throw AccommodationError.CANCELLATION_REQUEST_PENDING.exception();
@@ -61,9 +56,10 @@ public class CancellationRequestWriteRepositoryAdapter
   }
 
   @Override
-  public void update(CancellationRequest request) {
+  public CancellationRequest update(CancellationRequest request) {
     CancellationRequestEntity entity =
         jpa.findById(request.id()).orElseThrow(() -> new IllegalStateException("request vanished"));
     entity.apply(request);
+    return entity.toDomain();
   }
 }

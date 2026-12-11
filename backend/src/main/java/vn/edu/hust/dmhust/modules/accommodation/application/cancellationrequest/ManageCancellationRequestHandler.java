@@ -87,9 +87,9 @@ public class ManageCancellationRequestHandler {
           }
           CancellationRequest request =
               CancellationRequest.submit(UUID.randomUUID(), assignmentId, valid, now());
-          writes.insert(request);
-          audit.record(AccommodationAudit.submitted(student, request));
-          return row(request);
+          CancellationRequest stored = writes.create(request);
+          audit.record(AccommodationAudit.submitted(student, stored));
+          return row(stored);
         },
         failure ->
             AccommodationError.ASSIGNMENT_STATE_CONFLICT.is(failure)
@@ -111,9 +111,9 @@ public class ManageCancellationRequestHandler {
           CancellationRequest current =
               writes.lockById(requestId).orElseThrow(DomainException::notFound);
           CancellationRequest withdrawn = current.withdraw(now());
-          writes.update(withdrawn);
-          audit.record(AccommodationAudit.withdrawn(student, withdrawn));
-          return row(withdrawn);
+          CancellationRequest stored = writes.update(withdrawn);
+          audit.record(AccommodationAudit.withdrawn(student, stored));
+          return row(stored);
         },
         failure ->
             AccommodationError.CANCELLATION_REQUEST_STATE_CONFLICT.is(failure)

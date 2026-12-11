@@ -14,7 +14,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
-import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcOperations;
 import org.springframework.stereotype.Repository;
 import vn.edu.hust.dmhust.modules.accommodation.application.port.read.OwnAssignmentRow;
 import vn.edu.hust.dmhust.modules.accommodation.application.port.read.RoomAssignmentReadRepository;
@@ -45,10 +45,10 @@ public class RoomAssignmentReadRepositoryAdapter implements RoomAssignmentReadRe
               instant(r.getTimestamp("cancelled_at")));
 
   private final RoomAssignmentJpaRepository jpa;
-  private final NamedParameterJdbcTemplate jdbc;
+  private final NamedParameterJdbcOperations jdbc;
 
   public RoomAssignmentReadRepositoryAdapter(
-      RoomAssignmentJpaRepository jpa, NamedParameterJdbcTemplate jdbc) {
+      RoomAssignmentJpaRepository jpa, NamedParameterJdbcOperations jdbc) {
     this.jpa = jpa;
     this.jdbc = jdbc;
   }

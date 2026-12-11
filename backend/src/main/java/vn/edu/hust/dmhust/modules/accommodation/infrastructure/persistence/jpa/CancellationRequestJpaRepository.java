@@ -13,7 +13,7 @@ import vn.edu.hust.dmhust.modules.accommodation.infrastructure.persistence.entit
 public interface CancellationRequestJpaRepository
     extends Repository<CancellationRequestEntity, UUID> {
 
-  CancellationRequestEntity save(CancellationRequestEntity entity);
+  CancellationRequestEntity saveAndFlush(CancellationRequestEntity entity);
 
   Optional<CancellationRequestEntity> findById(UUID id);
 
