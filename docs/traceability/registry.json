@@ -139,6 +139,14 @@
         "2.03"
       ],
       "spec_path": "specs/012-s2-account-administration/spec.md"
+    },
+    {
+      "id": "S2-F13",
+      "title": "Accommodation applications, ranking and appeals (backend)",
+      "wbs": [
+        "2.04"
+      ],
+      "spec_path": "specs/013-s2-applications/spec.md"
     }
   ],
   "business_rules": [
@@ -5119,6 +5127,72 @@
         {
           "path": "backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md",
           "locator": "## Decision"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F13-004",
+      "feature": "S2-F13",
+      "title": "Edit, withdraw and reapply",
+      "persona": "Student",
+      "wbs": [
+        "2.04"
+      ],
+      "spec_path": "specs/013-s2-applications/spec.md",
+      "status": "ready",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.04,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Submit, view, edit or withdraw an application"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F13-006",
+      "feature": "S2-F13",
+      "title": "Maintain one reproducible ranked queue",
+      "persona": "Accommodation Staff",
+      "wbs": [
+        "2.04"
+      ],
+      "spec_path": "specs/013-s2-applications/spec.md",
+      "status": "ready",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.04,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Rank and maintain the allocation queue"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F13-008",
+      "feature": "S2-F13",
+      "title": "File and decide a formal appeal",
+      "persona": "Student, Accommodation Staff",
+      "wbs": [
+        "2.04"
+      ],
+      "spec_path": "specs/013-s2-applications/spec.md",
+      "status": "ready",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.04,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.5 Submit and review a formal appeal"
         }
       ]
     }
@@ -16856,6 +16930,111 @@
           "locator": "7. Record recovery metadata without passwords or link secrets and confirm the result to the owner."
         }
       ]
+    },
+    {
+      "id": "AC-S2-F13-004-02",
+      "story_id": "US-S2-F13-004",
+      "kind": "positive",
+      "given_when_then": "Given an own Approved application, when the student edits it, then it becomes UnderReview, leaves the ranked queue and cannot be allocated until approved again.",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "specs/013-s2-applications/approval-record.md PO-F13-01 (\"A\", relayed 2026-12-08)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Submit, view, edit or withdraw an application"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "## 5 Review scenarios"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F13-004-04",
+      "story_id": "US-S2-F13-004",
+      "kind": "positive",
+      "given_when_then": "Given an own Submitted, UnderReview or unallocated Approved application, including after approval and after the window closed, when the student withdraws it with or without a reason, then it becomes Withdrawn, its history is kept and it leaves review, ranking and the queue.",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "specs/013-s2-applications/approval-record.md PO-F13-01 (\"A\", relayed 2026-12-08)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Submit, view, edit or withdraw an application"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "## 5 Review scenarios"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F13-006-01",
+      "story_id": "US-S2-F13-006",
+      "kind": "positive",
+      "given_when_then": "Given approved, unallocated candidates from every intake whose allocation is open, when the queue is read, then it is one list ordered by total score descending, then application time ascending, then reference ascending.",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "specs/013-s2-applications/approval-record.md PO-F13-01 (\"A\", relayed 2026-12-08)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Rank and maintain the allocation queue"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "| APP-Q02 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F13-006-05",
+      "story_id": "US-S2-F13-006",
+      "kind": "positive",
+      "given_when_then": "Given a ranking that was produced, when it is recalculated from its retained policy, scores, application times, references and evidence references, then it yields the same order.",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "specs/013-s2-applications/approval-record.md PO-F13-01 (\"A\", relayed 2026-12-08)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "| BR-S2-APP-01 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Rank and maintain the allocation queue"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F13-008-01",
+      "story_id": "US-S2-F13-008",
+      "kind": "boundary",
+      "given_when_then": "Given a rejection made visible on date d in Vietnam time, when the student appeals with a nonblank reason before 00:00 of d + 8, then one pending appeal is recorded, even after the window closed. At or after 00:00 of d + 8, a blank reason or a second appeal against the same rejection is refused. Example: rejected 24 November 07:00, accepted at 23:59 on 1 December, refused at 00:00 on 2 December.",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "specs/013-s2-applications/approval-record.md PO-F13-01 (\"A\", relayed 2026-12-08)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.5 Submit and review a formal appeal"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "## 5 Review scenarios"
+        }
+      ]
     }
   ],
   "code_links": [
@@ -19762,6 +19941,53 @@
       "ac_ids": [
         "AC-S2-F12-003-01",
         "AC-S2-F12-012-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-001",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/domain/ApplicationState.java",
+      "symbol": "ApplicationState#inQueue",
+      "ac_ids": [
+        "AC-S2-F13-004-02",
+        "AC-S2-F13-004-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-002",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/domain/ApplicationState.java",
+      "symbol": "ApplicationState#edit",
+      "ac_ids": [
+        "AC-S2-F13-004-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-003",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/domain/ApplicationState.java",
+      "symbol": "ApplicationState#withdraw",
+      "ac_ids": [
+        "AC-S2-F13-004-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-004",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/domain/QueueOrder.java",
+      "symbol": "QueueOrder#rank",
+      "ac_ids": [
+        "AC-S2-F13-006-01",
+        "AC-S2-F13-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-005",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/domain/AppealDeadline.java",
+      "symbol": "AppealDeadline#openUntil",
+      "ac_ids": [
+        "AC-S2-F13-008-01"
       ],
       "br_ids": []
     }
@@ -25247,6 +25473,126 @@
       "method": "everyOperationIsGrantedToAtLeastOneRole",
       "ac_ids": [
         "AC-S2-F12-012-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-004-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/domain/ApplicationStateTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.domain.ApplicationStateTest",
+      "method": "editingAnApprovedApplicationSendsItBackToReviewAndOutOfTheQueue",
+      "ac_ids": [
+        "AC-S2-F13-004-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-004-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/domain/ApplicationStateTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.domain.ApplicationStateTest",
+      "method": "anActiveUnallocatedApplicationCanBeWithdrawnAndLeavesTheQueue",
+      "ac_ids": [
+        "AC-S2-F13-004-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-006-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/domain/QueueOrderTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.domain.QueueOrderTest",
+      "method": "higherScoreComesFirst",
+      "ac_ids": [
+        "AC-S2-F13-006-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-006-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/domain/QueueOrderTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.domain.QueueOrderTest",
+      "method": "equalScoresGoByEarlierApplicationTime",
+      "ac_ids": [
+        "AC-S2-F13-006-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-006-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/domain/QueueOrderTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.domain.QueueOrderTest",
+      "method": "equalTimesGoByLowerReference",
+      "ac_ids": [
+        "AC-S2-F13-006-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-006-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/domain/QueueOrderTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.domain.QueueOrderTest",
+      "method": "anyInputOrderGivesTheSameRanking",
+      "ac_ids": [
+        "AC-S2-F13-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-006-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/domain/QueueOrderTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.domain.QueueOrderTest",
+      "method": "rankingTheRetainedEntriesReproducesTheirOrder",
+      "ac_ids": [
+        "AC-S2-F13-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-008-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/domain/AppealDeadlineTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.domain.AppealDeadlineTest",
+      "method": "theSpecExampleIsOpenUntilMidnightStartingTheEighthDay",
+      "ac_ids": [
+        "AC-S2-F13-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-008-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/domain/AppealDeadlineTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.domain.AppealDeadlineTest",
+      "method": "theRejectionDateIsTakenInVietnamTime",
+      "ac_ids": [
+        "AC-S2-F13-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-008-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/domain/AppealDeadlineTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.domain.AppealDeadlineTest",
+      "method": "monthAndYearEndsCarryOver",
+      "ac_ids": [
+        "AC-S2-F13-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-008-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/domain/AppealDeadlineTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.domain.AppealDeadlineTest",
+      "method": "theJvmDefaultZoneDoesNotMatter",
+      "ac_ids": [
+        "AC-S2-F13-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-008-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/domain/AppealDeadlineTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.domain.AppealDeadlineTest",
+      "method": "aLateAppealIsRefusedWithItsCode",
+      "ac_ids": [
+        "AC-S2-F13-008-01"
       ],
       "br_ids": []
     }

@@ -23,7 +23,7 @@
 | GET `/api/applications/{applicationId}` | `ACCOMMODATION_APPLICATION_REVIEW` | → StaffApplication (revisions, reviews, appeal) | 200 | 005-01 |
 | POST `/api/applications/{applicationId}/approve` | `ACCOMMODATION_APPLICATION_REVIEW` | `{revision, disabilityPoint, hardshipPoint, evidenceRefs}` → StaffApplication | 200 | 005-01 to 005-03, 005-07 |
 | POST `/api/applications/{applicationId}/reject` | `ACCOMMODATION_APPLICATION_REVIEW` | `{revision, reason}` → StaffApplication | 200 | 005-01, 005-02, 005-07 |
-| GET `/api/allocation-queue` | `ACCOMMODATION_APPLICATION_REVIEW` | page → QueueEntryPage (order of contract r1 §2) | 200 | 006-01 |
+| GET `/api/allocation-queue` | `ACCOMMODATION_APPLICATION_REVIEW` | page → QueueEntryPage (order of contract r2 §2) | 200 | 006-01 |
 | GET `/api/appeals` | `ACCOMMODATION_APPEAL_REVIEW` | `status`, page; default sort `filedAt,asc` then `id` → AppealPage | 200 | 008-04 |
 | POST `/api/appeals/{appealId}/uphold` | `ACCOMMODATION_APPEAL_REVIEW` | `{decisionNote, disabilityPoint, hardshipPoint, evidenceRefs}` → Appeal | 200 | 008-04 to 008-06 |
 | POST `/api/appeals/{appealId}/dismiss` | `ACCOMMODATION_APPEAL_REVIEW` | `{decisionNote}` → Appeal | 200 | 008-04 |

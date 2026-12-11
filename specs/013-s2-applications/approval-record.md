@@ -43,3 +43,234 @@ B. Một hàng chờ chung cho mọi intake đang mở allocation, xếp theo c�
 C. Intake publish trước được ưu tiên hết, rồi mới tới intake sau.
 Hệ quả: quyết định contract hàng chờ giao cho 2.05.
 Trả lời:B
+
+---
+
+# Answers by B (contract owner) to S2-F14's requests B-1, B-4 and B-5, 2026-12-06
+
+**Type:** Positions of the S2-F13 owner, relayed by the user on 2026-12-06 in answer to `backend/docs/reviews/sprint2/01-approval-record-s2-f05.md` §5 (branch `docs/s2-f05-spec`). They are B's own design positions on its contract, not an approval of any AC.
+
+| Item | Answer | Effect |
+| --- | --- | --- |
+| B-1 | "A" (relayed as "Đồng ý") | B declares `AssignmentOverlapProbe` in `application.contract`; D implements it in `accommodation.infrastructure` (L-7). Contract r2 §6. |
+| B-4 | Confirmed | The probe counts Allocated and CheckedIn reservation intervals; Cancelled and CheckedOut do not count. Contract r2 §6. |
+| B-5 | Confirmed | `preferences` is advisory free text. Contract r2 §2. |
+
+---
+
+# Answers by B to S2-F12's X-1 and X-2, 2026-12-06
+
+**Type:** a verbatim copy of B's answers as recorded in `backend/docs/reviews/sprint2/07-approval-record-s2-f12.md` (on `main`, #46), questions X-1 and X-2. That record states that the user relayed the answered sheet and confirmed that each person had confirmed their answers. The text is copied exactly; the team did not fill in any answer.
+
+| Item | Answer | Effect for S2-F13 |
+| --- | --- | --- |
+| X-1 | "Chọn r1 có chỉnh sửa" | B's submission, edit and approval call `readLocked` first, in the same transaction, before `intake` and `application`; no cached facts; `readAll` for reads only. Contract r2 §3 and §5 |
+| X-2 (C-02) | "Đồng ý" | Reviews keep immutable evidence version references; after closure only pre-cutoff evidence counts in ordinary review |
+| X-2 (appeal files) | "Đồng ý" | Appeal files reuse PostgreSQL storage and PDF/JPEG/PNG, at most 5 MB each; the appeal owns its file associations (OPEN-07) |
+
+B's X-1 answer also says that B confirms the callers, the error contract and the round-1 changes in its own documents: contract r2 §3 and §5 and [contracts/http-api.md](contracts/http-api.md).
+
+## Verbatim answers
+
+==> B: (Developer B, WBS 2.04), 2026-12-06): Chọn r1 có chỉnh sửa. `readLocked` là bắt buộc khi nộp, sửa, duyệt đơn hoặc bất kỳ quyết định ghi nào dựa trên điều kiện hợp lệ; gọi trong cùng transaction với lệnh ghi, khóa account rồi student trước intake/application và không đọc lại từ cache. `eligibleForAccommodation()` chỉ true khi là Student, Active, profile đã Approved, enrollment STUDYING. Unknown/staff trả NOT_A_STUDENT và không tiết lộ các facts khác; thiếu hồ sơ hoặc enrollment null thì không eligible. `readAll` phục vụ đọc, không thay thế locked read. B cần xác nhận các caller, error contract và trường hợp sửa đã nêu ở vòng 1; không được coi đây là chữ ký của B.
+
+==> B (dạng C-02): (Developer B), 2026-12-06: Đồng ý. Hợp đồng trả immutable version reference, thời điểm upload/effective và metadata tối thiểu để tái lập quyết định. Quy định thời điểm cutoff của intake, timezone và cách xử lý file thay thế/xóa theo lịch sử; không trả nội dung file hàng loạt. Trước closure, thay đổi evidence trước allocation kích hoạt re-review theo 2.04; sau closure chỉ dùng evidence trước cutoff trong review thông thường, evidence mới đi qua appeal. Kiểm tra quyền và scope ở use case/đường tải file; không tin accountId hoặc timestamp từ client làm bằng chứng quyền truy cập. Giữ được file/version đã được dùng làm căn cứ review.
+
+==> B (dùng chung cách lưu file cho kháng nghị): (Developer B), 2026-12-06 : Đồng ý tái sử dụng cơ chế lưu PostgreSQL và validation PDF/JPEG/PNG, tối đa 5 MB/file theo vòng 1; kiểm tra MIME thực, kích thước và quyền truy cập, không overwrite phiên bản. Appeal sở hữu association và lifecycle của evidence kháng nghị; không trộn quyền truy cập, không cho phép sửa/xóa lịch sử profile hoặc appeal. Không truy cập trực tiếp bảng của module khác.
+
+---
+
+# Approval record: Q1 (PO-F13-01 to PO-F13-05) and F13-BA-04 to F13-BA-06, 2026-12-08
+
+**Type:** Verbatim copy of the question sheet as answered and relayed by the user (B) on
+2026-12-08. Answers are kept exactly as written; the team did not fill in any answer.
+
+**Approver as stated:** PO for PO-F13-01 to PO-F13-05; BA for F13-BA-04 to F13-BA-06 (no names
+written in the sheet).
+
+## Effect
+
+| Item | Answer | Effect |
+| --- | --- | --- |
+| PO-F13-01 | "A" | The PO accepts all 50 ACs of revision 1 as written. This is the `approval_ref` for each AC. ACs that wait for another member stay `blocked` until that part is done. |
+| PO-F13-02 | "A" | A-1 confirmed: opening before closing, stay start not after stay end. |
+| PO-F13-03 | "A" | A-2 confirmed: only student edits change the application time. |
+| PO-F13-04 | "A" | A-3 confirmed: the application records its allocation through the claim, in 2.05's transaction. |
+| PO-F13-05 | "A" | Opening an application does not change its status. UnderReview is entered only when an Approved application is edited or its evidence changes. |
+| F13-BA-04 | Free text | Only one intake runs at a time. After the intake closes, staff review until a review deadline (default one week after closing, set by staff, must be after closing). Applications not reviewed by the deadline are rejected automatically. The BA will refine the documents this week and asks that the intake is **not coded yet**. |
+| F13-BA-05 | "còn" (under the F13-BA-04 model) | No longer a separate question while only one intake runs at a time. Waits for the BA's refined documents. |
+| F13-BA-06 | "A, bác kháng nghị" | An upheld appeal also requires STUDYING. If the student is no longer STUDYING, staff rejects the appeal. |
+
+---
+
+## Verbatim answers
+
+F13-BA-04 · Hàng chờ chung: khi nào ứng viên của một intake được vào hàng chờ
+Ở F13-BA-03, BA đã chọn một hàng chờ chung cho mọi intake đang mở xếp phòng. BSP §2.4 lại ghi phải đợi duyệt hết đơn nộp đúng hạn rồi mới xếp hạng lần đầu, và quy tắc này áp dụng theo từng intake.
+Ví dụ: intake X đã duyệt xong hết đơn, intake Y còn 5 đơn chưa duyệt. Ứng viên của X có được vào hàng chờ chung và được xếp phòng chưa?
+A. Có. Mỗi intake vào hàng chờ ngay khi chính intake đó duyệt xong. Intake Y không làm chậm intake X.
+B. Không. Phải đợi mọi intake đang mở duyệt xong thì mới xếp hạng lần đầu cho tất cả.
+==> Trả lời:t đang hiểu ý agent ở đây intake là 1 đợt mở xét duyệt thuê ktx phải ko ? Nói lại là tại 1 thời điểm chỉ có 1 intake thôi, ko có 2 intake đồng thời diễn ra. Khi thời gian intake kết thúc thì ko nhận thêm hồ sơ nữa. Staff sẽ duyệt hồ sơ cho tới hạn xét duyệt (mặc định là 1 tuần sau khi intake kết thúc, khi tạo intake staff có thể tự chọn ngày làm hạn xét duyệt, nhưng bắt buộc phải sau intake kết thúc). Những hồ sơ staff chưa duyệt + quá hạn rồi thì tự động từ chối. Khi code cố gắng hướng cho agent đừng code cái intake này vội, trong tuần này t sẽ define thêm/refine lại doc cụ thể hơn, hướng đi sẽ hòm hòm như trên 
+
+F13-BA-05 · Hết hạn trong hàng chờ chung
+Mỗi intake có thời điểm đóng xếp phòng riêng (RES-Q05).
+Ví dụ: intake X đóng xếp phòng ngày 10/12, intake Y đóng ngày 20/12. Đến ngày 11/12, ứng viên của X còn nằm trong hàng chờ chung không?
+A. Không. Mỗi ứng viên rời hàng chờ đúng thời điểm đóng xếp phòng của intake mình. Từ 10/12, ứng viên X không xếp phòng được nữa.
+B. Khác (ghi rõ):
+==> Trả lời: theo logic bên trên thì là còn 
+
+F13-BA-06 · Kháng nghị được chấp nhận có cần kiểm tra STUDYING không
+Khi duyệt đơn, sinh viên phải đang có tình trạng học tập STUDYING (BSP §2.3, AC 005-02). Khi một kháng nghị được chấp nhận, đơn cũng chuyển sang Approved, nhưng BSP §2.5 không nói có kiểm tra STUDYING lại hay không.
+Ví dụ: đơn của sinh viên X bị từ chối ngày 01/12. Ngày 03/12 X chuyển sang bảo lưu (ON_LEAVE). Ngày 05/12 staff chấp nhận kháng nghị của X.
+A. Có kiểm tra. Nếu X không còn STUDYING thì không được chấp nhận kháng nghị theo hướng duyệt đơn. Staff chỉ có thể bác kháng nghị, hoặc chấp nhận nhưng chỉ sửa hồ sơ.
+B. Không kiểm tra lúc xử lý kháng nghị. Đơn vẫn Approved, và chỉ bị chặn ở bước xếp phòng (2.05 đã kiểm tra STUDYING).
+==> Trả lời: A, bác kháng nghị
+
+Bối cảnh
+Spec có 9 user story và 50 acceptance criteria (AC). Mọi AC đều trích nguồn từ BSP 2.04 và các quyết định đã chốt (APP-Q01 đến APP-Q04, F13-BA-01 đến 03, RES-Q05). Theo quy trình, chưa được PO duyệt thì B chưa được viết code cho AC nào.
+Việc PO duyệt nội dung AC khác với việc AC có làm được ngay không: một số AC còn chờ phần của A (file minh chứng), của D (xếp phòng) hoặc lead (catalog quyền). Các AC đó vẫn được duyệt nội dung bây giờ, và sẽ code khi phần kia xong.
+
+9 user story
+- US-001 Cấu hình và publish đợt nhận đơn (4 AC)
+- US-002 Nộp đơn (9 AC)
+- US-003 Sinh viên xem đơn của mình (2 AC)
+- US-004 Sửa, rút và nộp lại đơn (7 AC)
+- US-005 Duyệt đơn (7 AC)
+- US-006 Hàng chờ xếp hạng chung, tái lập được (7 AC)
+- US-007 Giao ứng viên cho bước xếp phòng (4 AC)
+- US-008 Kháng nghị (6 AC)
+- US-009 Phân quyền và audit (4 AC)
+
+PO-F13-01 · Duyệt bộ AC
+A. Duyệt cả 50 AC như trong spec.
+B. Chỉ duyệt các AC không phụ thuộc thành viên khác trước. Các AC còn lại duyệt sau khi phần phụ thuộc xong.
+C. Cần sửa: ghi rõ mã AC và nội dung cần sửa.
+==> Trả lời:A
+
+PO-F13-02 · Ngày hợp lệ của intake (giả định A-1)
+BSP chỉ ghi ngày phải "valid". B hiểu là: thời điểm mở đơn phải trước thời điểm đóng đơn, và ngày bắt đầu ở không được sau ngày kết thúc ở. Intake sai điều này thì không publish được.
+A. Đồng ý.
+B. Khác (ghi rõ):
+==> Trả lời:A
+
+PO-F13-03 · Thời điểm đơn dùng để xếp hạng (giả định A-2)
+Chỉ khi sinh viên sửa đơn thì thời điểm đơn mới đổi. Quyết định của nhân viên (duyệt, từ chối, xử lý kháng nghị) không làm đổi. Thời điểm nộp lần đầu luôn được giữ lại.
+Ví dụ: nộp ngày 01/12, staff duyệt ngày 03/12 → thời điểm đơn vẫn là 01/12. Sinh viên sửa ngày 04/12 → thời điểm đơn thành 04/12 và đơn phải duyệt lại.
+A. Đồng ý.
+B. Khác (ghi rõ):
+==> Trả lời:A
+
+PO-F13-04 · Đánh dấu "đã xếp phòng" (giả định A-3)
+Đơn tự ghi nhận đã được xếp phòng tại đúng thời điểm bước xếp phòng (2.05) nhận đơn đó, trong cùng giao dịch. Module đơn không đọc bảng phòng của 2.05. Nếu việc xếp phòng thất bại thì đơn trở lại nguyên trạng.
+A. Đồng ý.
+B. Khác (ghi rõ):
+==> Trả lời: A
+
+PO-F13-05 · Ý nghĩa trạng thái UnderReview
+BSP có trạng thái UnderReview. B hiểu: nhân viên mở đơn ra xem thì trạng thái không đổi, đơn Submitted vẫn duyệt được trực tiếp. Đơn chỉ chuyển sang UnderReview khi một đơn đã Approved bị sinh viên sửa, hoặc minh chứng của đơn đó thay đổi. Khi đó đơn rời hàng chờ cho đến khi được duyệt lại.
+A. Đồng ý.
+B. Đơn chuyển sang UnderReview ngay khi nhân viên bắt đầu xem.
+C. Khác (ghi rõ):
+==> Trả lời:A
+
+---
+
+# Approval record: F13-BA-07 to F13-BA-15 (application window), 2026-12-09
+
+**Type:** Verbatim copy of the question sheet "Câu hỏi cho BA về application window (đợt nhận đơn), S2-F13" as answered and relayed by the user (B) on 2026-12-09. Answers are kept exactly as written; the team did not fill in any answer.
+
+**Approver as stated:** BA (no name written in the sheet).
+
+**Term:** "application window" in the sheet is the `intake` of this specification and its code.
+
+## Effect
+
+| Item | Answer | Effect |
+| --- | --- | --- |
+| F13-BA-07 | "A" | Opening < closing < review deadline < allocation closing. A window out of this order cannot be published. |
+| F13-BA-08 | "B" | A new window may open only after the previous window's allocation closing instant. Two windows never allocate at the same time, so the shared queue across intakes (F13-BA-03) and the overlap check between applications of two intakes are no longer needed. |
+| F13-BA-09 | Free text | Staff sets the review deadline as a date and time; a date without a time means the end of that day. Read for the default "one week after closing" (F13-BA-04): the end of the seventh day after the closing date (00:00 on the eighth day), the same as the appeal deadline. This reading is B's and is put to the BA for confirmation. |
+| F13-BA-10 | "A" | The review deadline is fixed at publication like the other dates (APP-Q03). |
+| F13-BA-11 | "A" | At the review deadline, every Submitted and UnderReview application of the window is rejected automatically. |
+| F13-BA-12 | "A" | An automatic rejection can be appealed like any rejection. Reason "Quá hạn xét duyệt". The 7-day appeal period counts from the day of the review deadline (BSP §2.5). |
+| F13-BA-13 | "A" | The first ranking runs when every timely application has a result, or at the review deadline, whichever comes first. |
+| F13-BA-14 | "A" | Candidates leave the queue at the allocation closing instant, as BSP §2.4.9 says. "Còn" in F13-BA-05 means only while the allocation is open. |
+| F13-BA-15 | "B" | A published window can be cancelled before its opening instant, when it has no application yet; the cancellation is audited and a new window is created instead. |
+
+## Verbatim answers
+
+Câu hỏi cho BA về application window (đợt nhận đơn), S2-F13
+
+Application window là gì
+Application window là một đợt mở cho sinh viên nộp đơn thuê ký túc xá. Mỗi window có:
+- thời điểm mở nhận đơn và thời điểm đóng nhận đơn (gọi chung là "thời gian nhận đơn");
+- hạn xét duyệt;
+- thời điểm đóng xếp phòng (RES-Q05);
+- ngày ở mà sinh viên được đăng ký;
+- danh sách giấy tờ cho từng diện ưu tiên và chính sách xếp hạng.
+Ở câu F13-BA-04, BA đã chốt: mỗi lúc chỉ một window; hết thời gian nhận đơn thì không nhận thêm; staff duyệt đến hạn xét duyệt (mặc định 1 tuần sau khi đóng nhận đơn, staff tự chọn được nhưng phải sau thời điểm đóng); đơn chưa duyệt khi quá hạn thì tự động bị từ chối. Các câu dưới đây làm rõ những chỗ còn chưa nói, hoặc khác với BSP.
+
+F13-BA-07 · Thứ tự các mốc thời gian của một window
+Ví dụ: mở nhận đơn 1/7, đóng nhận đơn 15/7, hạn xét duyệt 22/7, đóng xếp phòng 15/8.
+A. Bắt buộc: mở < đóng < hạn xét duyệt < đóng xếp phòng. Window sai thứ tự thì không publish được.
+B. Chỉ bắt buộc mở < đóng < hạn xét duyệt. Đóng xếp phòng chỉ cần sau đóng nhận đơn (có thể trước hạn xét duyệt).
+C. Khác (ghi rõ):
+==> Trả lời: A
+
+F13-BA-08 · "Mỗi lúc chỉ một window" tính theo mốc nào
+Ví dụ: window HK1 đóng nhận đơn 15/7, hạn xét duyệt 22/7, đóng xếp phòng 15/8. Staff muốn publish window HK2 mở nhận đơn ngày 1/8.
+A. Chỉ cấm hai thời gian nhận đơn chồng nhau. HK2 mở 1/8 được, dù HK1 còn đang xếp phòng tới 15/8.
+B. Window mới chỉ được mở nhận đơn sau khi window trước đóng xếp phòng. HK2 mở 1/8 bị từ chối; sớm nhất là sau 15/8.
+C. Mỗi lúc chỉ có một window chưa kết thúc, kể cả bản nháp chưa publish.
+Hệ quả: với A, có lúc hai window cùng xếp phòng, nên vẫn cần hàng chờ chung (F13-BA-03) và kiểm tra trùng ngày ở giữa đơn của hai window. Với B hoặc C thì hai việc này bỏ được.
+==> Trả lời: B
+
+F13-BA-09 · Hạn xét duyệt mặc định là thời điểm nào
+"Mặc định 1 tuần sau khi đóng nhận đơn". Ví dụ: đóng nhận đơn 15/7 lúc 17:00 (giờ Việt Nam).
+A. Đúng 7 ngày sau thời điểm đóng: 22/7 lúc 17:00.
+B. Hết ngày thứ 7, giống cách tính hạn kháng nghị: tới 00:00 ngày 23/7.
+Khi staff tự chọn hạn: chọn cả ngày và giờ, hay chỉ chọn ngày (tính tới hết ngày đó)?
+==> Trả lời: cho chọn cả ngày và giờ, không chọn giờ thì mặc định là tính tới hết ngày
+
+F13-BA-10 · Có được sửa hạn xét duyệt sau khi publish không
+APP-Q03: chính sách và các mốc của window cố định từ lúc publish.
+Ví dụ: hạn xét duyệt 22/7, tới 20/7 còn 200 đơn chưa duyệt.
+A. Không. Hạn xét duyệt cố định như các mốc khác.
+B. Được lùi hạn (không được rút ngắn), và chỉ trước khi hạn cũ tới. Mỗi lần sửa được ghi lại.
+C. Khác (ghi rõ):
+==> Trả lời:A
+
+F13-BA-11 · Đơn nào bị tự động từ chối khi tới hạn xét duyệt
+Lúc tới hạn, đơn chưa có kết quả có thể ở trạng thái Submitted (chưa duyệt lần nào) hoặc UnderReview (đã được duyệt, rồi sinh viên sửa đơn hoặc đổi minh chứng trước khi đóng nhận đơn).
+Ví dụ: đơn của X được duyệt 10/7, X sửa đơn 14/7 nên đơn về UnderReview, tới 22/7 staff vẫn chưa duyệt lại.
+A. Cả Submitted và UnderReview đều bị tự động từ chối.
+B. Chỉ Submitted bị tự động từ chối. UnderReview vẫn chờ staff duyệt, không có hạn.
+C. Khác (ghi rõ):
+==> Trả lời:A
+
+F13-BA-12 · Đơn bị tự động từ chối có được kháng nghị không
+A. Có, như từ chối thường. Lý do ghi là "Quá hạn xét duyệt". Hạn kháng nghị 7 ngày tính từ ngày tới hạn xét duyệt (BSP §2.5).
+B. Không được kháng nghị. Sinh viên chỉ chờ window sau.
+==> Trả lời: A
+
+F13-BA-13 · Khi nào xếp hạng lần đầu và bắt đầu xếp phòng
+BSP §2.4.1: sau khi đóng nhận đơn, phải duyệt hết đơn nộp đúng hạn rồi mới xếp hạng lần đầu.
+Ví dụ: đóng nhận đơn 15/7, hạn xét duyệt 22/7. Staff duyệt xong mọi đơn ngày 19/7.
+A. Xếp hạng lần đầu ngay khi mọi đơn đã có kết quả: staff duyệt xong (19/7) hoặc tới hạn xét duyệt, tùy mốc nào tới trước.
+B. Luôn đợi tới hạn xét duyệt (22/7), kể cả khi staff đã duyệt xong sớm.
+==> Trả lời:A
+
+F13-BA-14 · Hàng chờ sau thời điểm đóng xếp phòng
+BSP §2.4.9 ghi: tới thời điểm đóng xếp phòng thì hàng chờ hết hạn. Ở F13-BA-05, BA trả lời là ứng viên "còn" trong hàng chờ.
+Ví dụ: window HK1 đóng xếp phòng 15/8. Sinh viên Y đã được duyệt nhưng chưa có phòng. Ngày 16/8 thì sao?
+A. Y rời hàng chờ từ 15/8, đúng như BSP. Muốn ở thì nộp đơn ở window sau. "Còn" ở F13-BA-05 chỉ có nghĩa là còn trong lúc window chưa đóng xếp phòng.
+B. Y vẫn trong hàng chờ và được xếp phòng tiếp sau 15/8. Thời điểm đóng xếp phòng không chặn nữa.
+C. Y được chuyển sang hàng chờ của window sau.
+==> Trả lời: A
+
+F13-BA-15 · Hủy window đã publish
+Ví dụ: staff publish window ngày 20/6, mở nhận đơn 1/7, rồi phát hiện nhập sai ngày ở. APP-Q03 không cho sửa sau khi publish.
+A. Không hủy được. Window vẫn chạy như đã publish.
+B. Được hủy trước thời điểm mở nhận đơn (lúc đó chưa có đơn nào), rồi tạo window mới. Việc hủy được ghi lại.
+C. Khác (ghi rõ):
+==> Trả lời:B
