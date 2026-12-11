@@ -15,8 +15,9 @@
 | Method and path | Operation (proposed) | Request → response | Success | AC |
 | --- | --- | --- | --- | --- |
 | POST `/api/intakes` | `ACCOMMODATION_INTAKE_MANAGE` | IntakeDraft → Intake | 201 | 001-01 |
-| PATCH `/api/intakes/{intakeId}` | `ACCOMMODATION_INTAKE_MANAGE` | IntakeDraft + `version` → Intake | 200 | 001-01, 001-02 |
-| POST `/api/intakes/{intakeId}/publish` | `ACCOMMODATION_INTAKE_MANAGE` | `{version}` → Intake | 200 | 001-01 |
+| PATCH `/api/intakes/{intakeId}` | `ACCOMMODATION_INTAKE_MANAGE` | IntakeDraft + `version` → Intake; the body replaces the whole draft | 200 | 001-01, 001-02, 001-05 |
+| POST `/api/intakes/{intakeId}/publish` | `ACCOMMODATION_INTAKE_MANAGE` | `{version}` → Intake | 200 | 001-01, 001-05, 001-06 |
+| POST `/api/intakes/{intakeId}/cancel` | `ACCOMMODATION_INTAKE_MANAGE` | `{version}` → Intake; a second cancel answers "No change" | 200 | 001-07 |
 | GET `/api/intakes` | `ACCOMMODATION_INTAKE_MANAGE` | `published`, page → IntakePage | 200 | 001-01 |
 | GET `/api/intakes/{intakeId}` | `ACCOMMODATION_INTAKE_MANAGE` | → Intake | 200 | 001-01 |
 | GET `/api/applications` | `ACCOMMODATION_APPLICATION_REVIEW` | `intakeId`, `status`, page; default sort `submittedAt,asc` then `reference` → ApplicationSummaryPage | 200 | 005-01 |
@@ -30,11 +31,13 @@
 
 No endpoint moves a queue position or reopens an intake (AC-S2-F13-001-03, 006-04).
 
+IntakeDraft: `name` (required), `opensAt`, `closesAt`, `stayStart`, `stayEnd`, `reviewDeadline` (instant) or `reviewDeadlineDate` (date, meaning 00:00 Vietnam time of the next day; not both), `allocationClosesAt`, `eligibilityText`, `documentRules` (`{"DISABILITY": [..], "FINANCIAL_HARDSHIP": [..]}`, at most 20 documents of at most 200 characters per category). Only the name is needed for a draft; fields that are present must be in order, or 400. Publishing fills a missing review deadline with 00:00 of the eighth day after the closing date (001-05). Intake adds `id`, `rankingPolicy`, `status` (`DRAFT`, `PUBLISHED`, `CANCELLED`), `publishedAt`, `cancelledAt` and `version`. Students get PublishedIntake: the same fields without `status`, `publishedAt`, `cancelledAt` and `version`; the "no guarantee" notice is frontend text.
+
 ## Student (own records only)
 
 | Method and path | Request → response | Success | AC |
 | --- | --- | --- | --- |
-| GET `/api/me/intakes` | page → PublishedIntakePage | 200 | 001-04 |
+| GET `/api/me/intakes` | page → PublishedIntakePage (published, not cancelled; latest opening first) | 200 | 001-04, 001-07 |
 | POST `/api/me/applications` | `{intakeId, stayStart, stayEnd, preferences, claimsDisability, claimsHardship, declarationAccepted}` → OwnApplication | 201 | 002-01 to 002-09 |
 | GET `/api/me/applications` | page → OwnApplicationPage | 200 | 003-01 |
 | GET `/api/me/applications/{applicationId}` | → OwnApplication | 200 | 003-01, 003-02 |
@@ -52,7 +55,11 @@ Student operations require classification STUDENT and act only on the caller's o
 | `AUTH_REQUIRED`, `FORBIDDEN`, `CSRF_INVALID` | 401, 403, 403 | Existing |
 | `NOT_FOUND` | 404 | Missing or not the caller's |
 | `INTAKE_INCOMPLETE` | 409 | Publish without a required field (001-01) |
-| `INTAKE_PUBLISHED` | 409 | Any change to a published intake (001-02) |
+| `INTAKE_PUBLISHED` | 409 | Any change to a published intake, or publishing it again (001-02) |
+| `INTAKE_NOT_PUBLISHED` | 409 | Cancelling an intake that is not published (001-07) |
+| `INTAKE_ALREADY_OPEN` | 409 | Cancelling at or after `opensAt` (001-07) |
+| `INTAKE_WINDOW_OVERLAP` | 409 | Publishing an intake that opens at or before the allocation close of a published, not cancelled intake (001-06) |
+| `INTAKE_VERSION_CHANGED` | 409 | Stale intake `version` |
 | `INTAKE_NOT_OPEN` | 409 | Unpublished, not yet open, or at/after `closesAt` for submissions and edits (001-03, 002-03, 004-03) |
 | `STUDENT_NOT_ELIGIBLE` | 409 | Account Inactive, profile not approved, or not STUDYING; `details` names the failed gate (002-02) |
 | `STAY_OUTSIDE_INTAKE` | 409 | Dates outside the intake's stay range (002-04) |

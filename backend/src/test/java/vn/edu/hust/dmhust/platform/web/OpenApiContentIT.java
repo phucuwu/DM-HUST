@@ -98,7 +98,15 @@ class OpenApiContentIT extends PostgresIT {
           "POST /api/room-types/{roomTypeId}/reactivate",
           "POST /api/rooms",
           "PATCH /api/rooms/{roomId}",
-          "POST /api/rooms/{roomId}/status");
+          "POST /api/rooms/{roomId}/status",
+          // S2-F13 S1 (specs/013-s2-applications/contracts/http-api.md): intakes
+          "GET /api/intakes",
+          "GET /api/intakes/{intakeId}",
+          "POST /api/intakes",
+          "PATCH /api/intakes/{intakeId}",
+          "POST /api/intakes/{intakeId}/publish",
+          "POST /api/intakes/{intakeId}/cancel",
+          "GET /api/me/intakes");
 
   @Test
   @Tag("AC-S1-F01-003-06")

@@ -20291,6 +20291,124 @@
         "AC-S2-F13-001-04"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-011",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/application/intake/ManageIntakeHandler.java",
+      "symbol": "ManageIntakeHandler#publish",
+      "ac_ids": [
+        "AC-S2-F13-001-01",
+        "AC-S2-F13-001-05",
+        "AC-S2-F13-001-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-012",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/application/intake/ManageIntakeHandler.java",
+      "symbol": "ManageIntakeHandler#publish",
+      "ac_ids": [
+        "AC-S2-F13-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-013",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/application/intake/ManageIntakeHandler.java",
+      "symbol": "ManageIntakeHandler#create",
+      "ac_ids": [
+        "AC-S2-F13-001-01",
+        "AC-S2-F13-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-014",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/application/intake/ManageIntakeHandler.java",
+      "symbol": "ManageIntakeHandler#create",
+      "ac_ids": [
+        "AC-S2-F13-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-015",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/application/intake/ManageIntakeHandler.java",
+      "symbol": "ManageIntakeHandler#edit",
+      "ac_ids": [
+        "AC-S2-F13-001-01",
+        "AC-S2-F13-001-02",
+        "AC-S2-F13-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-016",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/application/intake/ManageIntakeHandler.java",
+      "symbol": "ManageIntakeHandler#edit",
+      "ac_ids": [
+        "AC-S2-F13-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-017",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/application/intake/ManageIntakeHandler.java",
+      "symbol": "ManageIntakeHandler#cancel",
+      "ac_ids": [
+        "AC-S2-F13-001-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-018",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/application/intake/ManageIntakeHandler.java",
+      "symbol": "ManageIntakeHandler#cancel",
+      "ac_ids": [
+        "AC-S2-F13-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-020",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/application/intake/ReadIntakeHandler.java",
+      "symbol": "ReadIntakeHandler#publishedIntakes",
+      "ac_ids": [
+        "AC-S2-F13-001-04",
+        "AC-S2-F13-001-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-021",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/application/intake/ReadIntakeHandler.java",
+      "symbol": "ReadIntakeHandler#publishedIntakes",
+      "ac_ids": [
+        "AC-S2-F13-009-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "CODE-S2-F13-023",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/application/ApplicationActor.java",
+      "symbol": "ApplicationActor#requireStudent",
+      "ac_ids": [
+        "AC-S2-F13-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-024",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/application/ApplicationActor.java",
+      "symbol": "ApplicationActor#requireStudent",
+      "ac_ids": [
+        "AC-S2-F13-009-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
     }
   ],
   "test_links": [
@@ -26084,6 +26202,172 @@
       "method": "anUnpublishedIntakeIsNeverOpen",
       "ac_ids": [
         "AC-S2-F13-001-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-001-17",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/IntakeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.IntakeApiIT",
+      "method": "anIncompleteIntakeIsNotPublishedAndACompleteOneIs",
+      "ac_ids": [
+        "AC-S2-F13-001-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-001-18",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/IntakeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.IntakeApiIT",
+      "method": "datesOutOfOrderAreRefusedWith400AndNothingIsStored",
+      "ac_ids": [
+        "AC-S2-F13-001-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-001-19",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/IntakeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.IntakeApiIT",
+      "method": "aPublishedIntakeRefusesEveryChange",
+      "ac_ids": [
+        "AC-S2-F13-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-001-20",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/IntakeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.IntakeApiIT",
+      "method": "aStaleVersionIsRefused",
+      "ac_ids": [
+        "AC-S2-F13-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-001-21",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/IntakeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.IntakeApiIT",
+      "method": "studentsSeePublishedNotCancelledIntakesWithTheirRules",
+      "ac_ids": [
+        "AC-S2-F13-001-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-001-22",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/IntakeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.IntakeApiIT",
+      "method": "theStudentListIsPaginated",
+      "ac_ids": [
+        "AC-S2-F13-001-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-001-23",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/IntakeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.IntakeApiIT",
+      "method": "theReviewDeadlineIsGivenAsAnInstantOrADateOrDefaults",
+      "ac_ids": [
+        "AC-S2-F13-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-001-24",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/IntakeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.IntakeApiIT",
+      "method": "anIntakeOpeningAtOrBeforeAPublishedAllocationCloseIsRefused",
+      "ac_ids": [
+        "AC-S2-F13-001-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-001-25",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/IntakeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.IntakeApiIT",
+      "method": "anIntakeOpeningAfterThePublishedAllocationCloseIsAccepted",
+      "ac_ids": [
+        "AC-S2-F13-001-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-001-26",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/IntakeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.IntakeApiIT",
+      "method": "cancellationIsAllowedOnlyBeforeOpeningAndIsFinal",
+      "ac_ids": [
+        "AC-S2-F13-001-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-009-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/IntakeAuthorizationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.IntakeAuthorizationIT",
+      "method": "staffAreRefusedTheStudentListAndAStudentGetsIt",
+      "ac_ids": [
+        "AC-S2-F13-009-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "TC-S2-F13-009-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/IntakeAuthorizationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.IntakeAuthorizationIT",
+      "method": "withoutASessionEveryRouteGives401",
+      "ac_ids": [
+        "AC-S2-F13-009-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "TC-S2-F13-009-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/IntakeAuthorizationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.IntakeAuthorizationIT",
+      "method": "anUnsafeMethodWithoutCsrfIsRefused",
+      "ac_ids": [
+        "AC-S2-F13-009-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "TC-S2-F13-009-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/application/intake/IntakeAuditIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.application.intake.IntakeAuditIT",
+      "method": "createEditPublishAndCancelEachLeaveOneAuditRow",
+      "ac_ids": [
+        "AC-S2-F13-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-009-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/application/intake/IntakeAuditIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.application.intake.IntakeAuditIT",
+      "method": "aRefusedPublishChangesNothingAndIsNotAudited",
+      "ac_ids": [
+        "AC-S2-F13-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-009-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/application/intake/IntakeAuditIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.application.intake.IntakeAuditIT",
+      "method": "anEditThatChangesNothingIsNotAudited",
+      "ac_ids": [
+        "AC-S2-F13-009-03"
       ],
       "br_ids": []
     }
