@@ -93,7 +93,8 @@ class SecurityErrorBodyTest {
                     Classification.STAFF,
                     Set.of(RoleCode.FINANCE_STAFF),
                     false)));
-    when(manageAccounts.resetPassword(any())).thenThrow(IdentityErrorCode.FORBIDDEN.toException());
+    when(manageAccounts.resetPassword(any(), any()))
+        .thenThrow(IdentityErrorCode.FORBIDDEN.toException());
     Cookie cookie = new Cookie(AuthCookies.ACCESS, codec.encode(account, session));
 
     check(mvc.perform(get("/api/me")).andReturn().getResponse(), 401, "AUTH_REQUIRED");

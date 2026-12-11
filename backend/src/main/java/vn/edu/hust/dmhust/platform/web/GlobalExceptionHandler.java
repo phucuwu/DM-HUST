@@ -55,6 +55,10 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
   /** The single error code for lock contention (decision L-12). */
   public static final String CONTENTION_CODE = "CONCURRENT_RETRY";
 
+  /** The message of {@link #CONTENTION_CODE}, shared with the security filters. */
+  public static final String CONTENTION_MESSAGE =
+      "The record is being changed by another request. Try again.";
+
   private static final AuthenticationTrustResolverImpl TRUST =
       new AuthenticationTrustResolverImpl();
 
@@ -102,11 +106,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
   ResponseEntity<Object> contention(Exception ex) {
     LOG.warn("Lock contention: {}", ex.getClass().getSimpleName());
     return envelope(
-        HttpStatus.CONFLICT,
-        new ApiError(
-            CONTENTION_CODE,
-            "The record is being changed by another request. Try again.",
-            List.of()));
+        HttpStatus.CONFLICT, new ApiError(CONTENTION_CODE, CONTENTION_MESSAGE, List.of()));
   }
 
   @ExceptionHandler(InvalidRequestException.class)

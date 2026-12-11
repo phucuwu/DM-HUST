@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE beans PUBLIC "-//SPRING//DTD BEAN 2.0//EN" "https://www.springframework.org/dtd/spring-beans-2.0.dtd">
+<!--
+  Decision L-12 (backend/README.md, "Lock timeouts and retries"): PostgreSQL's lock timeout (55P03),
+  deadlock (40P01) and serialization failure (40001) must reach the application as
+  PessimisticLockingFailureException, so that ContentionRetry retries them and the web layer answers
+  409 CONCURRENT_RETRY. Since Spring 6, JdbcTemplate translates SQL states this way only when this
+  file is at the classpath root; otherwise a lock timeout arrives as UncategorizedSQLException.
+  The codes below repeat Spring's own PostgreSQL definition (spring-jdbc sql-error-codes.xml).
+  Checked by SqlErrorTranslationTest and SessionLockContentionIT.
+-->
+<beans>
+
+	<bean id="PostgreSQL" name="Postgres" class="org.springframework.jdbc.support.SQLErrorCodes">
+		<property name="useSqlStateForTranslation">
+			<value>true</value>
+		</property>
+		<property name="badSqlGrammarCodes">
+			<value>03000,42000,42601,42602,42622,42804,42P01</value>
+		</property>
+		<property name="duplicateKeyCodes">
+			<value>21000,23505</value>
+		</property>
+		<property name="dataIntegrityViolationCodes">
+			<value>23000,23502,23503,23514</value>
+		</property>
+		<property name="dataAccessResourceFailureCodes">
+			<value>53000,53100,53200,53300</value>
+		</property>
+		<property name="cannotAcquireLockCodes">
+			<value>55P03</value>
+		</property>
+		<property name="cannotSerializeTransactionCodes">
+			<value>40001</value>
+		</property>
+		<property name="deadlockLoserCodes">
+			<value>40P01</value>
+		</property>
+	</bean>
+
+</beans>

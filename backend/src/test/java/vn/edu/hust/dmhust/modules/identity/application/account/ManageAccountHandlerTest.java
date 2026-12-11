@@ -19,9 +19,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionStatus;
+import vn.edu.hust.dmhust.modules.identity.application.account.port.CredentialMail;
 import vn.edu.hust.dmhust.modules.identity.application.audit.IdentityAuditEvents;
 import vn.edu.hust.dmhust.modules.identity.application.auth.TemporaryPasswordGenerator;
 import vn.edu.hust.dmhust.modules.identity.application.auth.port.PasswordHashing;
+import vn.edu.hust.dmhust.modules.identity.application.port.read.AccountReadRepository;
 import vn.edu.hust.dmhust.modules.identity.contract.Classification;
 import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
 import vn.edu.hust.dmhust.modules.identity.contract.IdentityQueries;
@@ -71,17 +73,22 @@ class ManageAccountHandlerTest {
             mock(IdentityAuditEvents.class),
             mock(AuditedOperations.class),
             tx,
+            mock(AccountReadRepository.class),
+            mock(CredentialMail.class),
             Clock.fixed(Instant.parse("2026-11-25T00:00:00Z"), ZoneOffset.UTC));
 
     UUID missingTarget = UUID.randomUUID();
     when(accounts.lockPasswordHash(missingTarget)).thenReturn(Optional.empty());
     DomainException notFound =
-        catchThrowableOfType(DomainException.class, () -> handler.resetPassword(missingTarget));
+        catchThrowableOfType(
+            DomainException.class,
+            () -> handler.resetPassword(missingTarget, "Synthetic test reason"));
     assertThat(notFound.kind()).isEqualTo(ErrorKind.NOT_FOUND);
     verify(permissions).require(Operation.PASSWORD_RESET);
 
     DomainException selfReset =
-        catchThrowableOfType(DomainException.class, () -> handler.resetPassword(adminId));
+        catchThrowableOfType(
+            DomainException.class, () -> handler.resetPassword(adminId, "Synthetic test reason"));
     assertThat(selfReset.kind()).isEqualTo(ErrorKind.FORBIDDEN);
 
     doThrow(new AccessDeniedException("denied"))
@@ -89,7 +96,8 @@ class ManageAccountHandlerTest {
         .require(Operation.PASSWORD_RESET);
     AccessDeniedException denied =
         catchThrowableOfType(
-            AccessDeniedException.class, () -> handler.resetPassword(missingTarget));
+            AccessDeniedException.class,
+            () -> handler.resetPassword(missingTarget, "Synthetic test reason"));
     assertThat(denied).isNotNull();
   }
 
@@ -118,6 +126,8 @@ class ManageAccountHandlerTest {
             mock(IdentityAuditEvents.class),
             mock(AuditedOperations.class),
             mock(PlatformTransactionManager.class),
+            mock(AccountReadRepository.class),
+            mock(CredentialMail.class),
             Clock.fixed(Instant.parse("2026-11-25T00:00:00Z"), ZoneOffset.UTC));
 
     String oversized = "a".repeat(PasswordPolicy.MAX_LENGTH + 1);

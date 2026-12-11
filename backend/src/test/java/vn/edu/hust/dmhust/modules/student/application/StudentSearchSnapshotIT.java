@@ -51,7 +51,7 @@ class StudentSearchSnapshotIT extends StudentApiIT {
                     .submit(() ->
                         jdbc.update(
                             "UPDATE student SET profile_status = 'APPROVED', reviewed_at ="
-                                + " now(), reviewed_by = ? WHERE account_id = ?",
+                                + " now(), reviewed_by = ?, reviewed_by_role = 'HOUSING_MANAGER' WHERE account_id = ?",
                             reviewerId,
                             pending.accountId()))
                     .get(10, TimeUnit.SECONDS);
