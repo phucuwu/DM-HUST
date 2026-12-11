@@ -23902,6 +23902,15 @@
         "AC-S2-F15-003-02"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-090",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/ReadingWriteRepositoryAdapter.java",
+      "symbol": "ReadingWriteRepositoryAdapter#correct",
+      "ac_ids": [
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -31700,6 +31709,36 @@
       "method": "invalidHistoryPageCannotQueryOrOverflowOffset",
       "ac_ids": [
         "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-946",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ReadingCorrectionWriteRepositoryAdapterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ReadingCorrectionWriteRepositoryAdapterTest",
+      "method": "correctionCannotWriteWithoutCallerTransactionOrWithinReadOnlyTransaction",
+      "ac_ids": [
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-947",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ReadingCorrectionRepositoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ReadingCorrectionRepositoryIT",
+      "method": "correctionPreservesOriginalHistoryAndAcceptanceAndRollsBackOriginOnCollisionOrLateFailure",
+      "ac_ids": [
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-948",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ReadingCorrectionRepositoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ReadingCorrectionRepositoryIT",
+      "method": "concurrentSameRevisionCorrectionWaitsForMeterGuardAndCannotAppendAnotherRevision",
+      "ac_ids": [
+        "AC-S2-F15-002-08"
       ],
       "br_ids": []
     }

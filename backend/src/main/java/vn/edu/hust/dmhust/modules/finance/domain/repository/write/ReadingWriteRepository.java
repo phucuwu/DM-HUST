@@ -3,6 +3,7 @@ package vn.edu.hust.dmhust.modules.finance.domain.repository.write;
 import java.time.Instant;
 import java.util.*;
 import vn.edu.hust.dmhust.modules.finance.domain.MeterReadingPolicy;
+import vn.edu.hust.dmhust.modules.finance.domain.SourceCorrection;
 
 /**
  * Canonical persistence after assignment, chronology and evidence authorization checks by the
@@ -32,4 +33,11 @@ public interface ReadingWriteRepository {
 
   /** Caller owns one transaction and earlier guards. Returns canonical IDs in input order. */
   List<UUID> insertAll(List<AcceptedReading> readings);
+
+  /** Caller validates actual evidence/temporal neighbors and owns meter/billing/source guards. */
+  void correct(
+      UUID readingId,
+      long expectedRevision,
+      MeterReadingPolicy.Reading replacement,
+      SourceCorrection origin);
 }
