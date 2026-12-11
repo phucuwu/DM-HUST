@@ -37,6 +37,7 @@ public final class RecordingCredentialMail implements CredentialMail {
   /** Forget earlier messages and stop failing. */
   public void reset(UUID accountToWatch) {
     sent.clear();
+    links.clear();
     failing = false;
     watchedAccount = accountToWatch;
   }
@@ -55,6 +56,45 @@ public final class RecordingCredentialMail implements CredentialMail {
       throw new CredentialMailException("Synthetic delivery failure", null);
     }
     sent.add(new Sent(email, temporaryPassword, expiresAt, committedExpiry(expiresAt)));
+  }
+
+  /** One recorded link email. */
+  public record SentLink(String kind, String email, String link, Instant expiresAt) {}
+
+  private final List<SentLink> links = new CopyOnWriteArrayList<>();
+
+  public List<SentLink> links() {
+    return List.copyOf(links);
+  }
+
+  /** The token of the last link of {@code kind} sent to {@code email}. */
+  public String lastToken(String kind, String email) {
+    String link = null;
+    for (SentLink sentLink : links) {
+      if (sentLink.kind().equals(kind) && sentLink.email().equals(email)) {
+        link = sentLink.link();
+      }
+    }
+    if (link == null) {
+      throw new AssertionError("no " + kind + " link was sent to " + email);
+    }
+    return link.substring(link.indexOf("token=") + "token=".length());
+  }
+
+  @Override
+  public void sendPasswordResetLink(String email, String link, Instant expiresAt) {
+    if (failing) {
+      throw new CredentialMailException("Synthetic delivery failure", null);
+    }
+    links.add(new SentLink("RESET", email, link, expiresAt));
+  }
+
+  @Override
+  public void sendReplacementConfirmation(String email, String link, Instant expiresAt) {
+    if (failing) {
+      throw new CredentialMailException("Synthetic delivery failure", null);
+    }
+    links.add(new SentLink("CONFIRM", email, link, expiresAt));
   }
 
   /** Whether a fresh connection already sees the watched account's new expiry. */

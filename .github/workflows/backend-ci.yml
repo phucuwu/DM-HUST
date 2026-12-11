@@ -1,4 +1,4 @@
-# TRACE: US-S1-F01-001 AC-S1-F01-001-02 AC-S1-F01-001-04 AC-S1-F01-001-05 AC-S1-F01-001-06 (research R14)
+# TRACE: US-S1-F01-001 AC-S1-F01-001-02 AC-S1-F01-001-04 AC-S1-F01-001-05 AC-S1-F01-001-07 (research R14)
 # TRACE: US-S1-F01-010 AC-S1-F01-010-01 (job image-smoke, research R15)
 name: backend-ci
 
@@ -14,7 +14,9 @@ permissions:
 
 jobs:
   verify:
-    name: backend-tests
+    name: backend-verify
+    needs: image-smoke
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -52,55 +54,36 @@ jobs:
           severity: "CRITICAL,HIGH"
           ignore-unfixed: true
           exit-code: "1"
-      - name: Keep JUnit reports
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: junit-${{ github.sha }}
-          path: |
-            backend/target/surefire-reports/
-            backend/target/failsafe-reports/
-          if-no-files-found: warn
-  evidence:
-    name: backend-verify
-    needs: [verify, image-smoke]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: junit-${{ github.sha }}
-          path: backend/target
-      - uses: actions/download-artifact@v4
-        with:
-          name: image-junit-${{ github.sha }}
-          path: backend/target/image-reports
+      - name: Restore the image smoke test report
+        shell: bash
+        env:
+          IMAGE_SMOKE_RESULT: ${{ needs.image-smoke.result }}
+          IMAGE_JUNIT: ${{ needs.image-smoke.outputs.junit }}
+        run: |
+          if [[ "$IMAGE_SMOKE_RESULT" != success ]]; then
+            echo "::error::Image smoke verification did not pass."
+            exit 1
+          fi
+          test -n "$IMAGE_JUNIT"
+          printf '%s' "$IMAGE_JUNIT" | base64 --decode | gzip --decompress > target/failsafe-reports/TEST-vn.edu.hust.dmhust.platform.ContainerImageIT.xml
       # The checker gates every PR, so its own tests run first.
       - name: Test the traceability checker
+        working-directory: .
         run: python3 -m unittest discover -s tools/traceability/traceability/tests -p 'test_*.py'
-      # Constitution G8: strict validation and strict evidence gate the build before any JAR is kept.
+      # Constitution G8: strict validation and strict evidence gate the final packaging step.
       - name: Validate the traceability registry strictly
+        working-directory: .
         run: python3 tools/traceability/traceability/trace.py validate --source-prefix backend/docs/ --strict
       - name: Check passing test evidence strictly
+        working-directory: .
         run: >-
           python3 tools/traceability/traceability/trace.py evidence --source-prefix backend/docs/ --strict
-          --reports backend/target/surefire-reports backend/target/failsafe-reports backend/target/image-reports
+          --reports backend/target/surefire-reports backend/target/failsafe-reports
           --commit "${{ github.sha }}" --out backend/target/traceability
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "21"
-          cache: maven
       - name: Package the application JAR after verification
-        working-directory: backend
-        run: ./mvnw -B -Dmaven.test.skip=true package
-      - name: Keep the application JAR
-        if: success()
-        uses: actions/upload-artifact@v4
-        with:
-          name: app-${{ github.sha }}
-          path: backend/target/dms-backend-*.jar
-          if-no-files-found: error
+        run: |
+          ./mvnw -B -Dmaven.test.skip=true package
+          test -s target/dms-backend-*.jar
 
   docker-unavailable:
     runs-on: ubuntu-latest
@@ -141,6 +124,8 @@ jobs:
 
   image-smoke:
     runs-on: ubuntu-latest
+    outputs:
+      junit: ${{ steps.junit.outputs.report }}
     steps:
       - name: Check out
         uses: actions/checkout@v4
@@ -167,10 +152,10 @@ jobs:
         run: >-
           ./mvnw -B -Dit.test=ContainerImageIT -Ddms.smoke.image=dms-image:${{ github.sha }}
           test-compile failsafe:integration-test failsafe:verify
-      - name: Keep image smoke test evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: image-junit-${{ github.sha }}
-          path: backend/target/failsafe-reports/TEST-*ContainerImageIT.xml
-          if-no-files-found: error
+      - name: Pass the image smoke test report to verification
+        id: junit
+        shell: bash
+        working-directory: backend
+        run: |
+          report=$(gzip --stdout target/failsafe-reports/TEST-vn.edu.hust.dmhust.platform.ContainerImageIT.xml | base64 --wrap=0)
+          printf 'report=%s\n' "$report" >> "$GITHUB_OUTPUT"

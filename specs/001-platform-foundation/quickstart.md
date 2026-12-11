@@ -57,8 +57,8 @@ Expected: `id -u` inside the container is not 0; readiness UP; `/api/anything` r
 Open a pull request that adds a deliberately failing test. Expected:
 
 - the `verify` job fails and names the test;
-- no JAR artifact is uploaded for that commit;
-- the JUnit XML artifact is uploaded and named with the SHA (AC-S1-F01-001-04, 001-06).
+- the final packaging step is skipped after a test failure (AC-S1-F01-001-04);
+- the run has zero downloadable artifacts. The traceability gate reads JUnit XML on the CI runner (AC-S1-F01-001-07).
 
 Run the `docker-unavailable` job: it passes only because Maven failed (AC-S1-F01-001-05).
 
