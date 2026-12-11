@@ -23893,6 +23893,15 @@
         "AC-S2-F15-002-07"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-089",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/TariffHistoryReadRepositoryAdapter.java",
+      "symbol": "TariffHistoryReadRepositoryAdapter#read",
+      "ac_ids": [
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -31681,6 +31690,16 @@
       "ac_ids": [
         "AC-S2-F15-002-02",
         "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-003-945",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/TariffHistoryReadRepositoryAdapterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.TariffHistoryReadRepositoryAdapterTest",
+      "method": "invalidHistoryPageCannotQueryOrOverflowOffset",
+      "ac_ids": [
+        "AC-S2-F15-003-02"
       ],
       "br_ids": []
     }

@@ -213,6 +213,37 @@ class MeterAssignmentRepositoryIT {
         .usingRecursiveComparison()
         .withComparatorForType(java.math.BigDecimal::compareTo, java.math.BigDecimal.class)
         .isEqualTo(cancelled);
+    var history = new TariffHistoryReadRepositoryAdapter(named);
+    var firstPage = history.read(futureId, 0, 2).orElseThrow();
+    var lastPage = history.read(futureId, 1, 2).orElseThrow();
+    assertThat(firstPage.total()).isEqualTo(3);
+    assertThat(firstPage.revisions()).extracting(r -> r.revision()).containsExactly(1L, 2L);
+    assertThat(firstPage.revisions().getFirst().unitPrice()).isEqualByComparingTo("10");
+    assertThat(firstPage.revisions().get(1).unitPrice()).isZero();
+    assertThat(firstPage.revisions().get(1).sourceCorrectionId()).isNotNull();
+    assertThat(lastPage.total()).isEqualTo(3);
+    assertThat(lastPage.revisions())
+        .singleElement()
+        .satisfies(r -> {
+          assertThat(r.action()).isEqualTo("CANCEL_FUTURE");
+          assertThat(r.unitPrice()).isNull();
+          assertThat(r.actorId()).isEqualTo(f.actor);
+          assertThat(r.sourceCorrectionId()).isNotNull();
+          assertThat(r.reason()).isEqualTo("Synthetic supported tariff amendment");
+        });
+    var beyond = history.read(futureId, Integer.MAX_VALUE, 100).orElseThrow();
+    assertThat(beyond.revisions()).isEmpty();
+    assertThat(beyond.total()).isEqualTo(3);
+    assertThat(history.read(UUID.randomUUID(), 0, 20)).isEmpty();
+    assertThat(history.read(oldId, 0, 20).orElseThrow().total()).isOne();
+    var readOnly = new TransactionTemplate(f.tx.getTransactionManager());
+    readOnly.setReadOnly(true);
+    assertThat(
+            readOnly
+                .<vn.edu.hust.dmhust.modules.finance.application.port.read
+                        .TariffHistoryReadRepository.Page>
+                    execute(s -> history.read(futureId, 0, 2).orElseThrow()))
+        .isEqualTo(firstPage);
     assertThat(
             f.jdbc.queryForObject(
                 "SELECT unit_price FROM finance_tariff_revision WHERE tariff_id=? AND revision=3",
