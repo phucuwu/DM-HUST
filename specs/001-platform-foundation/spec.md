@@ -91,12 +91,20 @@ A backend developer clones the clean repository and gets one command that builds
 
 **Given** Docker is unavailable to the build, **When** `./mvnw verify` runs, **Then** integration verification fails. The integration tests are never silently skipped or counted as passed.
 
-##### AC-S1-F01-001-06 (positive · TECHNICAL)
+##### AC-S1-F01-001-06 (positive · TECHNICAL, superseded by AC-S1-F01-001-07)
+
+**Given** a successful CI run, **When** it completes, **Then** it has packaged the runnable service artifact from the same commit and kept the JUnit XML reports as downloadable run artifacts labelled with that commit SHA.
+
+##### AC-S1-F01-001-07 (positive · TECHNICAL)
 
 **Given** a successful CI run, **When** it completes, **Then**:
 
-- it has packaged the runnable service artifact from the same commit;
-- it has kept the JUnit XML reports as downloadable run artifacts, labelled with that commit SHA.
+- it has verified JUnit XML evidence for the commit and packaged the runnable service on the CI runner;
+- the run has zero downloadable artifacts.
+
+##### Owner decision on CI artifact retention
+
+On 2026-12-11, the repository owner approved AC-S1-F01-001-07 as the replacement for AC-S1-F01-001-06 in the T3 Code conversation for PR #80.
 
 ---
 
@@ -420,7 +428,7 @@ This evidence is stored separately from JUnit results.
 
 - **FR-001**: The repository MUST build and run all tests from a clean checkout with one documented command. Prerequisites: JDK 21 and Docker. *(AC-S1-F01-001-01)*
 - **FR-002**: CI MUST run the full verification on every pull request and cancel superseded runs for that pull request. It MUST fail on any failing, erroring or missing test. *(AC-S1-F01-001-02, AC-S1-F01-001-04, AC-S1-F01-001-05)*
-- **FR-003**: CI MUST package the service and keep the JUnit XML reports, together with the commit SHA, as run artifacts. *(AC-S1-F01-001-06)*
+- **FR-003**: CI MUST check JUnit XML evidence for the commit and package the service without publishing run artifacts. *(AC-S1-F01-001-07)*
 
 **Migrations**
 
@@ -540,7 +548,7 @@ These are out of scope for S1-F01:
 
 | Asset | AC |
 | --- | --- |
-| GitHub Actions workflow | AC-S1-F01-001-02, 001-04, 001-06 |
+| GitHub Actions workflow | AC-S1-F01-001-02, 001-04, 001-07 |
 | Compose file | AC-S1-F01-001-03, AC-S1-F01-009-01 |
 | Dockerfile | AC-S1-F01-010-01 |
 | Render Blueprint | AC-S1-F01-010-02 |

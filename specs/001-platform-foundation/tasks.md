@@ -129,7 +129,7 @@ description: "Task list for S1-F01: backend foundation, reliable database bootst
 - [X] T014 [P] [US1] Write `backend/src/test/java/vn/edu/hust/dmhust/hygiene/CiWorkflowTest.java`. It parses `.github/workflows/backend-ci.yml` and asserts:
   - triggers are `pull_request`, `push` to `main` and to `develop` [AC-S1-F01-001-02];
   - the `verify` job runs `./mvnw -B verify` [AC-S1-F01-001-02];
-  - JUnit XML is uploaded with `if: always()` and a name containing `${{ github.sha }}`, and the JAR only on success [AC-S1-F01-001-04, 001-06];
+  - the CI workflows use no artifact actions and final packaging runs only after successful verification [AC-S1-F01-001-04, AC-S1-F01-001-07];
   - a `docker-unavailable` job exists [AC-S1-F01-001-05];
   - no step uses `continue-on-error: true` on a test step [AC-S1-F01-001-02].
 - [X] T015 [P] [US1] Write `backend/src/test/java/vn/edu/hust/dmhust/hygiene/ComposeBindingTest.java`. In `backend/compose.yaml`, every published port is bound to `127.0.0.1`. Tags: AC-S1-F01-001-03.
@@ -137,7 +137,7 @@ description: "Task list for S1-F01: backend foundation, reliable database bootst
 ### Implementation
 
 - [X] T016 [US1] Create `.github/workflows/backend-ci.yml` (research R14):
-  - job `verify`: Temurin 21 with the Maven cache; `working-directory: backend`; `./mvnw -B verify`; upload `backend/target/surefire-reports` and `failsafe-reports` as `junit-${{ github.sha }}` with `if: always()`; upload the JAR as `app-${{ github.sha }}` only on success; run `python tools/traceability/traceability/trace.py --source-prefix backend/docs/ validate`;
+  - job `verify`: Temurin 21 with the Maven cache; run `./mvnw -B verify`, combine the local JUnit XML with the report from the `image-smoke` job output, run strict traceability validation and evidence checks, then package the JAR on the runner;
   - job `docker-unavailable`: run `./mvnw -B -Dit.test=ApplicationContextIT failsafe:integration-test failsafe:verify` with `DOCKER_HOST=tcp://127.0.0.1:1`; the job succeeds **only if** Maven exits non-zero.
 - [X] T017 [P] [US1] Create `backend/compose.yaml`: one `postgres:17` service; port `127.0.0.1:5432:5432`; `POSTGRES_DB`, `POSTGRES_USER` and `POSTGRES_PASSWORD` from `.env`; a named volume (research R13).
 - [X] T018 [US1] Prove AC-S1-F01-001-04 once on a throwaway branch with `.github/workflows/backend-ci.yml`: add a test asserting `false`, open a pull request, and confirm `verify` fails, names the test, and uploads no `app-` artifact. Record the run URL in the PR description, then delete the branch. Never merge it.
