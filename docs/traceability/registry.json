@@ -20210,6 +20210,37 @@
         }
       ],
       "notes": "BA answer DEC12 BA-1, option A; accepted by the PO (DEC13 PO-1): the effective assignments are revoked in the role-change transaction."
+    },
+    {
+      "id": "AC-S2-F12-009-01",
+      "story_id": "US-S2-F12-009",
+      "kind": "security",
+      "given_when_then": "Given a PENDING profile, when an Accommodation Staff member approves it, or rejects it with a reason, then the outcome equals Sprint 1 profile review: the same states, version check, reasons, audit and pre-approval gate. A caller without the Accommodation Staff role, including a Housing Manager with no other role, is refused.",
+      "status": "blocked",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-195"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint2/06-approval-record-s2-f12.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md",
+          "locator": "- Student profile approval moves from Housing Manager to Accommodation Staff."
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| Approve or reject a student profile |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "| ACC-Q01 |"
+        }
+      ],
+      "blocked_by": [
+        "OPEN-01"
+      ],
+      "notes": "Slice S8 delivers the review grant; the spec keeps this AC blocked until that merges (OPEN-01)."
     }
   ],
   "code_links": [
@@ -24961,6 +24992,24 @@
         "AC-S2-F15-006-05"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-060",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/ProfileAudit.java",
+      "symbol": "ProfileAudit#ProfileAudit",
+      "ac_ids": [
+        "AC-S2-F12-009-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-061",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/domain/ProfileRow.java",
+      "symbol": "ProfileRow#ProfileRow",
+      "ac_ids": [
+        "AC-S2-F12-009-01"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -27522,7 +27571,8 @@
       "class_name": "vn.edu.hust.dmhust.modules.student.application.ProfileReviewConcurrencyIT",
       "method": "approvingAStaleVersionIsRefusedAndTheProfileStaysPending",
       "ac_ids": [
-        "AC-S1-F02-013-09"
+        "AC-S1-F02-013-09",
+        "AC-S2-F12-009-01"
       ],
       "br_ids": []
     },
@@ -27532,7 +27582,8 @@
       "class_name": "vn.edu.hust.dmhust.modules.student.application.ProfileReviewConcurrencyIT",
       "method": "anApprovalRacingAnEditEndsAsOneSerialOrder",
       "ac_ids": [
-        "AC-S1-F02-013-09"
+        "AC-S1-F02-013-09",
+        "AC-S2-F12-009-01"
       ],
       "br_ids": []
     },
@@ -27542,7 +27593,8 @@
       "class_name": "vn.edu.hust.dmhust.modules.student.application.ProfileReviewIT",
       "method": "anApprovalTakesEffectOnTheStudentsNextRequestWithoutSigningInAgain",
       "ac_ids": [
-        "AC-S1-F02-013-05"
+        "AC-S1-F02-013-05",
+        "AC-S2-F12-009-01"
       ],
       "br_ids": []
     },
@@ -27552,7 +27604,8 @@
       "class_name": "vn.edu.hust.dmhust.modules.student.application.ProfileReviewIT",
       "method": "aRejectionNeedsAReasonAndTheStudentMayResubmitAgainAndAgain",
       "ac_ids": [
-        "AC-S1-F02-013-06"
+        "AC-S1-F02-013-06",
+        "AC-S2-F12-009-01"
       ],
       "br_ids": []
     },
@@ -27562,7 +27615,8 @@
       "class_name": "vn.edu.hust.dmhust.modules.student.application.ProfileReviewIT",
       "method": "everyOtherRoleIsForbiddenToReviewOrList",
       "ac_ids": [
-        "AC-S1-F02-013-07"
+        "AC-S1-F02-013-07",
+        "AC-S2-F12-009-01"
       ],
       "br_ids": []
     },
@@ -27572,7 +27626,8 @@
       "class_name": "vn.edu.hust.dmhust.modules.student.application.ProfileReviewIT",
       "method": "theListHasOnlyPendingProfilesOldestFirstInPagesOfTwentyByDefault",
       "ac_ids": [
-        "AC-S1-F02-013-11"
+        "AC-S1-F02-013-11",
+        "AC-S2-F12-009-01"
       ],
       "br_ids": []
     },
@@ -29309,7 +29364,8 @@
       "class_name": "vn.edu.hust.dmhust.modules.student.application.OwnHistoryIT",
       "method": "theHistoryListsEveryProfileEventNewestFirstWithFieldsValuesAndRoles",
       "ac_ids": [
-        "AC-S1-F03-009-01"
+        "AC-S1-F03-009-01",
+        "AC-S2-F12-009-01"
       ],
       "br_ids": []
     },
@@ -29371,7 +29427,8 @@
       "class_name": "vn.edu.hust.dmhust.modules.student.application.StaffProfileReadIT",
       "method": "housingManagersAndAccommodationStaffReadEveryMatrixFieldOfAnApprovedStudent",
       "ac_ids": [
-        "AC-S1-F03-005-01"
+        "AC-S1-F03-005-01",
+        "AC-S2-F12-009-01"
       ],
       "br_ids": []
     },
@@ -33549,6 +33606,27 @@
         "AC-S2-F15-002-01"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-009-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/authorization/OperationPermissionsTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.authorization.OperationPermissionsTest",
+      "method": "profileReviewBelongsToAccommodationStaffAloneSinceTheSprint2ActorChange",
+      "ac_ids": [
+        "AC-S2-F12-009-01",
+        "AC-S2-F12-012-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-009-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/ProfileReviewIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.ProfileReviewIT",
+      "method": "aHousingManagerNoLongerReviewsAndASprintOneReviewKeepsItsRole",
+      "ac_ids": [
+        "AC-S2-F12-009-01"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
@@ -36005,6 +36083,36 @@
       "kind": "liquibase-changeset",
       "ac_ids": [
         "AC-S2-F12-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F12-017",
+      "path": "backend/src/main/resources/db/changelog/student/005-reviewed-by-role.xml",
+      "changeset": "student-005-reviewed-by-role",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F12-009-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F12-018",
+      "path": "backend/src/main/resources/db/changelog/student/006-reviewed-by-role-backfill.xml",
+      "changeset": "student-006-reviewed-by-role-backfill",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F12-009-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F12-019",
+      "path": "backend/src/main/resources/db/changelog/student/007-reviewed-by-role-check.xml",
+      "changeset": "student-007-reviewed-by-role-check",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F12-009-01"
       ],
       "br_ids": []
     }

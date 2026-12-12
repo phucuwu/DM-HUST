@@ -214,6 +214,6 @@ class ReadStudentEligibilityHandlerTest {
   private static ProfileRow profile(UUID id, ProfileStatus status, String enrollment) {
     ProfileInput fields =
         new ProfileInput("S20260001", "Synthetic Student", null, null, null, enrollment, "FEMALE");
-    return new ProfileRow(id, fields, status, Instant.EPOCH, null, null, null, 0);
+    return new ProfileRow(id, fields, status, Instant.EPOCH, null, null, null, null, 0);
   }
 }

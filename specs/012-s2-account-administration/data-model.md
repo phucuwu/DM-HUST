@@ -33,6 +33,7 @@ The locks are row locks on these rows (`FOR SHARE`); no column is added. Slice S
 | S6 | `dms_session` revocation reason CHECK | identity | Replaced to add `ROLE_CHANGED`: drop and add, two changesets |
 | S7 | `staff_scope` (new) | housing | `account_id` PK, `revision` bigint, `version`. One row per Accommodation Staff account, created on first assignment |
 | S7 | `staff_building_assignment` (new) | housing | `id`, `account_id`, `building_id` FK `building`, `assigned_at`, `assigned_by`, `ended_at`, `ended_by`, `end_reason`. Partial UNIQUE `(account_id, building_id)` where `ended_at IS NULL` |
+| S8 | `student.reviewed_by_role` (new column) | student | `varchar(30)`, the role the reviewer decided in. `student-005` adds it; `student-006` backfills `HOUSING_MANAGER` for every reviewed profile; `student-007` CHECK: set exactly when `reviewed_by` is set, value `HOUSING_MANAGER` or `ACCOMMODATION_STAFF` (research R-19) |
 | S9 | `profile_evidence_file` (new) | student | `id`, `account_id` FK `student`, `slot` varchar(40), `version` int, `content` bytea, `content_type` (`application/pdf`, `image/jpeg`, `image/png`), `size_bytes` ≤ 5 242 880, `sha256`, `uploaded_at`, `superseded_at`, `removed_at`. UNIQUE `(account_id, slot, version)` |
 | S10 | `google_identity` (new) | identity | `account_id` PK FK, `issuer`, `subject` varchar(255), `linked_at`. UNIQUE `(issuer, subject)`. Never updated or deleted |
 | S10 | `oauth_authorization_request` (new) | identity | `id`, `state_digest` UNIQUE, `nonce`, `purpose` (`LINK`, `SIGN_IN`), `account_id` (for `LINK`), `issued_at`, `expires_at`, `consumed_at` |
@@ -71,6 +72,7 @@ The locks are row locks on these rows (`FOR SHARE`); no column is added. Slice S
 | S5 | create `account_action_link`; its partial unique index | G6 |
 | S6 | add `full_name_search`, backfill Staff rows, index; replace the revocation-reason CHECK | G6 |
 | S7 | `housing-004` create `staff_scope`; `housing-005` create `staff_building_assignment`; `housing-006` its end CHECKs (`end_reason` in `REMOVED`, `ROLE_REMOVED`; end columns set together; `ended_at >= assigned_at`); `housing-007` the partial unique open index; `housing-008` the open-by-building index for the selector filter | G6; master changelog unchanged (housing is already included) |
+| S8 | `student-005` add `reviewed_by_role`; `student-006` backfill; `student-007` its CHECK (research R-19) | **G6-S8 not open**: 09 AR-1 did not cover S8, which was planned without a schema change. The architect must open it before merge |
 | S9 | create `profile_evidence_file` | G6 |
 | S10 | create `google_identity`; create `oauth_authorization_request` | G6 |
 

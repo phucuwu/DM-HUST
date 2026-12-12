@@ -206,4 +206,17 @@ Code facts come from the tree at `5c13a3c`. Paths are relative to `backend/src/m
   - Mail and Google are reached only through real adapters in production; tests use containers or test-scope verifiers.
   - A slice that needs a missing dependency does not merge.
 
+## R-19 The reviewer's role after the review move (S8)
+
+- **Decision.** A chose this in the S8 implementation session (2026-12-06): record the role the reviewer actually decided in.
+  - New column `student.reviewed_by_role`. Profiles reviewed before S8 are backfilled with `HOUSING_MANAGER`, the only role that held `STUDENT_PROFILE_REVIEW` in Sprint 1 (DEC BQ-29b). New reviews write `ACCOMMODATION_STAFF`.
+  - A CHECK requires the role exactly when `reviewed_by` is set, and allows only those two values.
+  - `reviewedByRole` comes from the column, not from a constant.
+  - The history's `actorRole` gains `ACCOMMODATION_STAFF`. Older entries keep `HOUSING_MANAGER`.
+  - `student-api.yaml` adds the enum value, and `identity-api.yaml` revises the queue's summary and 403 text. Paths and bodies are unchanged.
+- **Rationale.** Audit and history must name the true actor role (constitution, audit). A constant would relabel every Sprint 1 review as Accommodation Staff, or every new review as Housing Manager.
+- **Alternatives.**
+  - Keep the `HOUSING_MANAGER` label. Rejected: it misstates who reviewed.
+  - Derive the role from the audit row on every read. Rejected: an extra query per profile in list views.
+
 [DEC12]: ../../backend/docs/reviews/sprint2/06-approval-record-s2-f12.md

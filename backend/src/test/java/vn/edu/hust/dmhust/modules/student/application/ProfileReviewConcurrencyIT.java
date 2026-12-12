@@ -45,9 +45,10 @@ class ProfileReviewConcurrencyIT extends PostgresIT {
 
   @Test
   @Tag("AC-S1-F02-013-09")
+  @Tag("AC-S2-F12-009-01")
   void approvingAStaleVersionIsRefusedAndTheProfileStaysPending() throws Exception {
     TestSessions sessions = new TestSessions(jdbc, signIn, codec);
-    Session manager = sessions.staff("stale-manager", RoleCode.HOUSING_MANAGER);
+    Session manager = sessions.staff("stale-reviewer", RoleCode.ACCOMMODATION_STAFF);
     Session student = sessions.student("stale-student");
     String id = uniqueStudentId();
     long seen = version(perform(submit(student, id, "Seen by the reviewer")));
@@ -62,9 +63,10 @@ class ProfileReviewConcurrencyIT extends PostgresIT {
 
   @Test
   @Tag("AC-S1-F02-013-09")
+  @Tag("AC-S2-F12-009-01")
   void anApprovalRacingAnEditEndsAsOneSerialOrder() throws Exception {
     TestSessions sessions = new TestSessions(jdbc, signIn, codec);
-    Session manager = sessions.staff("race-manager", RoleCode.HOUSING_MANAGER);
+    Session manager = sessions.staff("race-reviewer", RoleCode.ACCOMMODATION_STAFF);
     ExecutorService pool = Executors.newFixedThreadPool(2);
     try {
       for (int run = 0; run < 50; run++) {

@@ -152,16 +152,21 @@ public class StudentProfileWriteRepositoryAdapter implements StudentProfileWrite
   /** Records a review decision on a profile already locked by the caller. */
   @Override
   public void review(
-      UUID accountId, ProfileStatus decision, UUID reviewer, String reason, Instant now) {
+      UUID accountId,
+      ProfileStatus decision,
+      UUID reviewer,
+      String reviewerRole,
+      String reason,
+      Instant now) {
     jdbc.update(
         "UPDATE student SET profile_status = :status, reviewed_at = :now, reviewed_by = :reviewer,"
-            + " reviewed_by_role = 'HOUSING_MANAGER',"
-            + " rejection_reason = :reason, updated_at = :now, updated_by = :reviewer,"
+            + " reviewed_by_role = :role, rejection_reason = :reason, updated_at = :now, updated_by = :reviewer,"
             + " version = version + 1 WHERE account_id = :id",
         new MapSqlParameterSource()
             .addValue("id", accountId)
             .addValue("status", decision.name())
             .addValue("reviewer", reviewer)
+            .addValue("role", reviewerRole)
             .addValue("reason", reason)
             .addValue("now", StudentRowMappers.atUtc(now)));
   }
