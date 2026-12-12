@@ -70,6 +70,10 @@ class OpenApiContentIT extends PostgresIT {
           "POST /api/auth/temporary-password/confirmations",
           "POST /api/auth/password-reset-requests",
           "POST /api/auth/password-resets",
+          // S2-F12 slice S6: staff accounts
+          "GET /api/staff-accounts",
+          "POST /api/staff-accounts",
+          "PUT /api/staff-accounts/{accountId}/roles",
           // S1-F03 (specs/003-student-accounts/contracts/student-api.yaml, SD-07)
           "GET /api/me/home",
           "GET /api/me/student-profile/history",
