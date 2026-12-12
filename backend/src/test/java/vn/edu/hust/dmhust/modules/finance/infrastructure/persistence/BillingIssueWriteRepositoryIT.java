@@ -188,6 +188,31 @@ class BillingIssueWriteRepositoryIT {
                     f.charged().student(),
                     month))
         .isZero();
+    var before =
+        new MonthResultReadRepositoryAdapter(f.named()).find(f.charged().id()).orElseThrow();
+    assertThatThrownBy(() ->
+            f.tx()
+                .execute(s ->
+                    writes.savePreview(
+                        f.charged().student(),
+                        MONTH,
+                        "{\"changed\":true}",
+                        "{\"complete\":false}",
+                        null,
+                        f.actor(),
+                        AT)))
+        .isInstanceOf(IllegalStateException.class)
+        .hasMessageContaining("publication unavailable");
+    var after =
+        new MonthResultReadRepositoryAdapter(f.named()).find(f.charged().id()).orElseThrow();
+    assertThat(after).isEqualTo(before);
+    assertThat(
+            f.jdbc()
+                .queryForObject(
+                    "SELECT COUNT(*) FROM finance_month_result_revision WHERE result_id=?",
+                    Long.class,
+                    f.charged().id()))
+        .isEqualTo(1L);
   }
 
   private BillingIssueRecord positive(Setup f) {
