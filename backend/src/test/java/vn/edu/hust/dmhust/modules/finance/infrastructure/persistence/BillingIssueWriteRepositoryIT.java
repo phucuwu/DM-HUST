@@ -435,6 +435,28 @@ class BillingIssueWriteRepositoryIT {
         .isEqualTo(1);
     assertThat(f.jdbc.queryForObject("SELECT count(*) FROM finance_ledger_event", Integer.class))
         .isEqualTo(2);
+    var previews = new MonthResultWriteRepositoryAdapter(f.named, f.publication);
+    for (var completed : List.of(f.charged, f.zero)) {
+      var before = new MonthResultReadRepositoryAdapter(f.named).find(completed.id()).orElseThrow();
+      var preserved =
+          f.tx.execute(s -> {
+            guards(f);
+            return previews.savePreview(
+                completed.student(),
+                MONTH,
+                "{\"replacement\":true}",
+                "{\"complete\":false}",
+                null,
+                f.actor,
+                AT.plusSeconds(1));
+          });
+      assertThat(preserved.preservedCompleted()).isTrue();
+      assertThat(preserved.currentRevisionId()).isEqualTo(before.currentRevision().id());
+      assertThat(new MonthResultReadRepositoryAdapter(f.named).find(completed.id()).orElseThrow())
+          .isEqualTo(before);
+    }
+    assertThat(f.jdbc.queryForObject("SELECT count(*) FROM finance_ledger_event", Integer.class))
+        .isEqualTo(2);
   }
 
   @Test
