@@ -120,6 +120,19 @@ public class MonthResultWriteRepositoryAdapter implements MonthResultWriteReposi
     }
 
     var current = existing.getFirst();
+    var previousRecordedAt =
+        jdbc.queryForObject(
+            """
+            SELECT recorded_at FROM finance_month_result_revision
+            WHERE id=:revision AND result_id=:result AND revision=:number AND state=:state
+            """,
+            new MapSqlParameterSource("revision", current.currentRevisionId())
+                .addValue("result", current.id())
+                .addValue("number", current.revision())
+                .addValue("state", current.state()),
+            (rs, n) -> rs.getTimestamp("recorded_at").toInstant());
+    if (previousRecordedAt == null || previousRecordedAt.isAfter(at))
+      throw new IllegalArgumentException("Preview recording precedes current result revision");
     if (!current.state().equals("PREVIEW")) {
       return new SavedPreview(
           current.id(),

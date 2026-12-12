@@ -133,6 +133,18 @@ class BillingIssueWriteRepositoryIT {
     assertThat(created.revision()).isEqualTo(1L);
     assertThat(updated.revision()).isEqualTo(2L);
     assertThat(updated.resultId()).isEqualTo(created.resultId());
+    assertThatIllegalArgumentException()
+        .isThrownBy(() ->
+            f.tx()
+                .execute(s ->
+                    writes.savePreview(
+                        f.charged().student(),
+                        month,
+                        "{\"basis\":3}",
+                        "{\"complete\":true}",
+                        null,
+                        f.actor(),
+                        AT.minusSeconds(1))));
     assertThat(
             f.jdbc()
                 .queryForObject(
