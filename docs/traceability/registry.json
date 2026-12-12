@@ -24970,6 +24970,15 @@
       "br_ids": []
     },
     {
+      "id": "CODE-S2-F15-123",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/MonthResultWriteRepositoryAdapter.java",
+      "symbol": "MonthResultWriteRepositoryAdapter#savePreview",
+      "ac_ids": [
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "CODE-S2-F15-122",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/authorization/FinanceActorGuard.java",
       "symbol": "FinanceActorGuard#requireRead",
@@ -33672,6 +33681,26 @@
       "method": "aHousingManagerNoLongerReviewsAndASprintOneReviewKeepsItsRole",
       "ac_ids": [
         "AC-S2-F12-009-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-997",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/BillingIssueWriteRepositoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.BillingIssueWriteRepositoryIT",
+      "method": "everySavedPreviewRevisionPublishesAnAtomicZeroAmountStateEvent",
+      "ac_ids": [
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-998",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/BillingIssueWriteRepositoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.BillingIssueWriteRepositoryIT",
+      "method": "failedPreviewPublicationRollsBackResultAndRevision",
+      "ac_ids": [
+        "AC-S2-F15-006-04"
       ],
       "br_ids": []
     },

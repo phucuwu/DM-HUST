@@ -1,6 +1,8 @@
 package vn.edu.hust.dmhust.modules.finance.infrastructure.persistence;
 
 import static org.assertj.core.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
 
 import java.math.*;
 import java.sql.Timestamp;
@@ -98,6 +100,94 @@ class BillingIssueWriteRepositoryIT {
           actor);
     });
     return new Result(id, basis, student);
+  }
+
+  @Test
+  @Tag("AC-S2-F15-006-04")
+  void everySavedPreviewRevisionPublishesAnAtomicZeroAmountStateEvent() throws Exception {
+    var f = setup();
+    var writes = new MonthResultWriteRepositoryAdapter(f.named(), f.publication());
+    var month = MONTH.plusMonths(1);
+    var created =
+        f.tx()
+            .execute(s ->
+                writes.savePreview(
+                    f.charged().student(),
+                    month,
+                    "{\"basis\":1}",
+                    "{\"complete\":false}",
+                    null,
+                    f.actor(),
+                    AT));
+    var updated =
+        f.tx()
+            .execute(s ->
+                writes.savePreview(
+                    f.charged().student(),
+                    month,
+                    "{\"basis\":2}",
+                    "{\"complete\":true}",
+                    null,
+                    f.actor(),
+                    AT.plusSeconds(1)));
+    assertThat(created.revision()).isEqualTo(1L);
+    assertThat(updated.revision()).isEqualTo(2L);
+    assertThat(updated.resultId()).isEqualTo(created.resultId());
+    assertThat(
+            f.jdbc()
+                .queryForObject(
+                    "SELECT COUNT(*) FROM finance_ledger_event WHERE kind='RESULT_STATE_CHANGED' AND source_id IN (?,?)",
+                    Long.class,
+                    created.currentRevisionId(),
+                    updated.currentRevisionId()))
+        .isEqualTo(2L);
+    assertThat(
+            f.jdbc()
+                .queryForObject(
+                    "SELECT COALESCE(SUM(signed_amount),0) FROM finance_ledger_event WHERE source_id IN (?,?)",
+                    BigDecimal.class,
+                    created.currentRevisionId(),
+                    updated.currentRevisionId()))
+        .isZero();
+    assertThat(
+            f.jdbc()
+                .queryForObject(
+                    "SELECT COUNT(*) FROM finance_month_result_revision WHERE result_id=?",
+                    Long.class,
+                    created.resultId()))
+        .isEqualTo(2L);
+  }
+
+  @Test
+  @Tag("AC-S2-F15-006-04")
+  void failedPreviewPublicationRollsBackResultAndRevision() throws Exception {
+    var f = setup();
+    var publication = mock(PublicationWriteRepository.class);
+    when(publication.publish(anyList(), anyList(), any()))
+        .thenThrow(new IllegalStateException("publication unavailable"));
+    var writes = new MonthResultWriteRepositoryAdapter(f.named(), publication);
+    var month = MONTH.plusMonths(2);
+    assertThatThrownBy(() ->
+            f.tx()
+                .execute(s ->
+                    writes.savePreview(
+                        f.charged().student(),
+                        month,
+                        "{\"basis\":1}",
+                        "{\"complete\":false}",
+                        null,
+                        f.actor(),
+                        AT)))
+        .isInstanceOf(IllegalStateException.class)
+        .hasMessageContaining("publication unavailable");
+    assertThat(
+            f.jdbc()
+                .queryForObject(
+                    "SELECT COUNT(*) FROM finance_month_result WHERE student_account_id=? AND billing_month=?",
+                    Long.class,
+                    f.charged().student(),
+                    month))
+        .isZero();
   }
 
   private BillingIssueRecord positive(Setup f) {
