@@ -243,6 +243,37 @@ class BillingIssueWriteRepositoryIT {
   }
 
   @Test
+  @Tag("AC-S2-F15-006-04")
+  void monthResultReadKeepsOriginalAndPagesImmutableRevisions() throws Exception {
+    var f = setup();
+    var original = positive(f);
+    var reader = new MonthResultReadRepositoryAdapter(f.named);
+    var preview = reader.find(f.charged.id()).orElseThrow();
+    assertThat(preview.state()).isEqualTo("PREVIEW");
+    assertThat(preview.currentRevision().id()).isEqualTo(f.charged.basis());
+    assertThat(preview.historyCount()).isEqualTo(1);
+    assertThat(preview.originalInvoiceId()).isEmpty();
+    f.tx.executeWithoutResult(s -> {
+      guards(f);
+      new BillingIssueWriteRepositoryAdapter(f.named, f.publication)
+          .issue(List.of(original), List.of(), f.actor, AT);
+    });
+    var issued = reader.find(f.charged.id()).orElseThrow();
+    assertThat(issued.state()).isEqualTo("ISSUED");
+    assertThat(issued.originalInvoiceId()).contains(original.invoiceId());
+    assertThat(issued.historyCount()).isEqualTo(2);
+    assertThat(issued.currentRevision().revision()).isEqualTo(2);
+    var first = reader.history(f.charged.id(), 0, 1).orElseThrow();
+    var second = reader.history(f.charged.id(), 1, 1).orElseThrow();
+    assertThat(first.total()).isEqualTo(2);
+    assertThat(first.revisions()).extracting("revision").containsExactly(1L);
+    assertThat(second.revisions()).extracting("revision").containsExactly(2L);
+    assertThat(reader.history(f.charged.id(), 2, 1).orElseThrow().revisions()).isEmpty();
+    assertThat(reader.find(UUID.randomUUID())).isEmpty();
+    assertThat(reader.history(UUID.randomUUID(), 0, 20)).isEmpty();
+  }
+
+  @Test
   @Tag("AC-S2-F15-006-02")
   @Tag("AC-S2-F15-006-03")
   @Tag("AC-S2-F15-006-04")

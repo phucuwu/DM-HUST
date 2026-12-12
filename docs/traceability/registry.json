@@ -25010,6 +25010,24 @@
         "AC-S2-F12-009-01"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-120",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/MonthResultReadRepositoryAdapter.java",
+      "symbol": "MonthResultReadRepositoryAdapter#find",
+      "ac_ids": [
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-121",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/MonthResultReadRepositoryAdapter.java",
+      "symbol": "MonthResultReadRepositoryAdapter#history",
+      "ac_ids": [
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -33625,6 +33643,16 @@
       "method": "aHousingManagerNoLongerReviewsAndASprintOneReviewKeepsItsRole",
       "ac_ids": [
         "AC-S2-F12-009-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-999",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/BillingIssueWriteRepositoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.BillingIssueWriteRepositoryIT",
+      "method": "monthResultReadKeepsOriginalAndPagesImmutableRevisions",
+      "ac_ids": [
+        "AC-S2-F15-006-04"
       ],
       "br_ids": []
     }
