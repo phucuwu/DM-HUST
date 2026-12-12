@@ -1,0 +1,265 @@
+package vn.edu.hust.dmhust.modules.finance.infrastructure.persistence;
+
+import static org.assertj.core.api.Assertions.*;
+
+import java.math.*;
+import java.sql.Timestamp;
+import java.time.*;
+import java.util.*;
+import org.junit.jupiter.api.*;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.jdbc.datasource.*;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.TransactionTemplate;
+import vn.edu.hust.dmhust.modules.finance.domain.BillingIssueRecord;
+import vn.edu.hust.dmhust.modules.finance.domain.repository.write.*;
+import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.*;
+import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
+import vn.edu.hust.dmhust.support.SharedPostgres;
+
+class BillingIssueWriteRepositoryIT {
+  private static final Instant AT = Instant.parse("2026-12-01T00:00:00Z");
+  private static final LocalDate MONTH = LocalDate.of(2026, 11, 1);
+  private static final LocalDate DUE = LocalDate.of(2026, 12, 15);
+
+  private record Result(UUID id, UUID basis, UUID student) {}
+
+  private record Setup(
+      JdbcTemplate jdbc,
+      NamedParameterJdbcTemplate named,
+      DataSourceTransactionManager manager,
+      TransactionTemplate tx,
+      UUID actor,
+      UUID room,
+      UUID type,
+      Result charged,
+      Result zero,
+      PublicationWriteRepositoryAdapter publication) {}
+
+  private Setup setup() throws Exception {
+    var ds =
+        new DriverManagerDataSource(
+            FinanceSchemaFixtureSupport.database(),
+            SharedPostgres.CONTAINER.getUsername(),
+            SharedPostgres.CONTAINER.getPassword());
+    var jdbc = new JdbcTemplate(ds);
+    var named = new NamedParameterJdbcTemplate(ds);
+    var manager = new DataSourceTransactionManager(ds);
+    var tx = new TransactionTemplate(manager);
+    var actor = UUID.randomUUID();
+    jdbc.update(
+        "INSERT INTO user_account(id,login_email,classification,full_name,password_hash,created_at,updated_at) VALUES (?,?,'STAFF','Synthetic Finance','no-login',now(),now())",
+        actor,
+        actor + "@example.invalid");
+    var housing = new HousingFixtures(jdbc);
+    var type = housing.roomType(1, LocalDate.of(2026, 1, 1));
+    var room = housing.room(housing.building(1), "101", type, LocalDate.of(2026, 1, 1));
+    var first = preview(jdbc, tx, actor);
+    var second = preview(jdbc, tx, actor);
+    return new Setup(
+        jdbc,
+        named,
+        manager,
+        tx,
+        actor,
+        room,
+        type.id(),
+        first,
+        second,
+        new PublicationWriteRepositoryAdapter(named));
+  }
+
+  private Result preview(JdbcTemplate jdbc, TransactionTemplate tx, UUID actor) {
+    var student = UUID.randomUUID();
+    jdbc.update(
+        "INSERT INTO user_account(id,login_email,classification,password_hash,created_at,updated_at) VALUES (?,?,'STUDENT','synthetic',now(),now())",
+        student,
+        student + "@example.invalid");
+    jdbc.update(
+        "INSERT INTO student(account_id,student_id,full_name,profile_status,submitted_at,created_at,updated_at) VALUES (?,?,'Synthetic issue','PENDING',now(),now(),now())",
+        student,
+        student.toString().replace("-", "").substring(0, 20));
+    var id = UUID.randomUUID();
+    var basis = UUID.randomUUID();
+    tx.executeWithoutResult(s -> {
+      jdbc.update(
+          "INSERT INTO finance_month_result(id,student_account_id,billing_month,revision,state,current_revision_id) VALUES (?,?,?,1,'PREVIEW',?)",
+          id,
+          student,
+          MONTH,
+          basis);
+      jdbc.update(
+          "INSERT INTO finance_month_result_revision(id,result_id,revision,state,basis_json,source_coverage_json,recorded_at,actor_id) VALUES (?,?,1,'PREVIEW','{\"v\":1}','{\"complete\":true}',?,?)",
+          basis,
+          id,
+          Timestamp.from(AT.minusSeconds(60)),
+          actor);
+    });
+    return new Result(id, basis, student);
+  }
+
+  private BillingIssueRecord positive(Setup f) {
+    return new BillingIssueRecord(
+        UUID.randomUUID(),
+        f.charged.id(),
+        f.charged.basis(),
+        f.charged.student(),
+        MONTH,
+        DUE,
+        BigInteger.valueOf(100),
+        List.of(
+            new BillingIssueRecord.Line(
+                UUID.randomUUID(),
+                f.room,
+                f.type,
+                MONTH,
+                BillingIssueRecord.Kind.RENT,
+                1,
+                30,
+                BigDecimal.ONE,
+                "{\"numerator\":100}",
+                BigInteger.valueOf(100),
+                "F15-VND-HALF-UP-LARGEST-REMAINDER-v1",
+                "synthetic-assignment-revision",
+                "{\"source\":\"synthetic\"}",
+                "synthetic-rent-revision",
+                null,
+                null)));
+  }
+
+  private BillingIssueWriteRepository.ZeroResult zero(Setup f) {
+    return new BillingIssueWriteRepository.ZeroResult(
+        f.zero.id(), f.zero.basis(), f.zero.student(), MONTH);
+  }
+
+  private void guards(Setup f) {
+    f.jdbc.queryForList("SELECT id FROM user_account WHERE id=? FOR KEY SHARE", f.actor);
+    new FinanceBillingGuardAdapter(f.named).lock(Set.of(f.charged.student(), f.zero.student()));
+  }
+
+  @Test
+  @Tag("AC-S2-F15-006-02")
+  @Tag("AC-S2-F15-006-03")
+  @Tag("AC-S2-F15-006-04")
+  @Tag("AC-S2-F15-006-06")
+  void positiveAndZeroResultsPostAtomicallyAndRerunCannotRewriteTheOriginal() throws Exception {
+    var f = setup();
+    var original = positive(f);
+    var writer = new BillingIssueWriteRepositoryAdapter(f.named, f.publication);
+    assertThatIllegalStateException()
+        .isThrownBy(() -> writer.issue(List.of(original), List.of(zero(f)), f.actor, AT));
+    var posted =
+        f.tx.execute(s -> {
+          guards(f);
+          return writer.issue(List.of(original), List.of(zero(f)), f.actor, AT);
+        });
+    assertThat(posted.revision()).isPositive();
+    assertThat(f.jdbc.queryForObject("SELECT count(*) FROM finance_invoice", Integer.class))
+        .isEqualTo(1);
+    assertThat(f.jdbc.queryForObject("SELECT count(*) FROM finance_invoice_line", Integer.class))
+        .isEqualTo(1);
+    assertThat(
+            f.jdbc.queryForObject(
+                "SELECT issued_ledger_revision FROM finance_invoice WHERE id=?",
+                Long.class,
+                original.invoiceId()))
+        .isEqualTo(posted.revision());
+    assertThat(f.jdbc.queryForObject("SELECT count(*) FROM finance_ledger_event", Integer.class))
+        .isEqualTo(2);
+    assertThat(
+            f.jdbc.queryForObject(
+                "SELECT state FROM finance_month_result WHERE id=?", String.class, f.charged.id()))
+        .isEqualTo("ISSUED");
+    assertThat(
+            f.jdbc.queryForObject(
+                "SELECT state FROM finance_month_result WHERE id=?", String.class, f.zero.id()))
+        .isEqualTo("NO_CHARGE");
+    assertThatIllegalArgumentException()
+        .isThrownBy(() ->
+            f.tx.execute(s -> {
+              guards(f);
+              return writer.issue(List.of(original), List.of(zero(f)), f.actor, AT);
+            }));
+    assertThat(f.jdbc.queryForObject("SELECT count(*) FROM finance_invoice", Integer.class))
+        .isEqualTo(1);
+    assertThat(f.jdbc.queryForObject("SELECT count(*) FROM finance_ledger_event", Integer.class))
+        .isEqualTo(2);
+  }
+
+  @Test
+  @Tag("AC-S2-F15-006-04")
+  void callerFailureRollsBackAllNewResultsLinesLedgerAndFence() throws Exception {
+    var f = setup();
+    var original = positive(f);
+    var writer = new BillingIssueWriteRepositoryAdapter(f.named, f.publication);
+    assertThatIllegalStateException()
+        .isThrownBy(() ->
+            f.tx.executeWithoutResult(s -> {
+              guards(f);
+              writer.issue(List.of(original), List.of(zero(f)), f.actor, AT);
+              throw new IllegalStateException("Injected caller failure");
+            }));
+    assertThat(f.jdbc.queryForObject("SELECT count(*) FROM finance_invoice", Integer.class))
+        .isZero();
+    assertThat(f.jdbc.queryForObject("SELECT count(*) FROM finance_invoice_line", Integer.class))
+        .isZero();
+    assertThat(f.jdbc.queryForObject("SELECT count(*) FROM finance_ledger_event", Integer.class))
+        .isZero();
+    assertThat(
+            f.jdbc.queryForObject(
+                "SELECT ledger_revision FROM finance_publication_fence WHERE id=1", Long.class))
+        .isZero();
+    assertThat(
+            f.jdbc.queryForObject(
+                "SELECT state FROM finance_month_result WHERE id=?", String.class, f.charged.id()))
+        .isEqualTo("PREVIEW");
+    assertThat(
+            f.jdbc.queryForObject(
+                "SELECT state FROM finance_month_result WHERE id=?", String.class, f.zero.id()))
+        .isEqualTo("PREVIEW");
+  }
+
+  @Test
+  @Tag("AC-S2-F15-006-04")
+  void competingPublicationInvalidatesForecastAndRollsBackOnlyThisIssueBatch() throws Exception {
+    var f = setup();
+    var other = new TransactionTemplate(f.manager);
+    other.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+    PublicationWriteRepository competing =
+        (postings, outcomes, at) -> {
+          other.executeWithoutResult(s ->
+              f.publication.publish(
+                  List.of(
+                      new PublicationWriteRepository.Posting(
+                          UUID.randomUUID(),
+                          null,
+                          PublicationWriteRepository.Kind.NO_CHARGE_RESULT,
+                          BigInteger.ZERO,
+                          UUID.randomUUID(),
+                          f.actor)),
+                  List.of(),
+                  at));
+          return f.publication.publish(postings, outcomes, at);
+        };
+    var writer = new BillingIssueWriteRepositoryAdapter(f.named, competing);
+    assertThatIllegalStateException()
+        .isThrownBy(() ->
+            f.tx.execute(s -> {
+              guards(f);
+              return writer.issue(List.of(positive(f)), List.of(zero(f)), f.actor, AT);
+            }));
+    assertThat(f.jdbc.queryForObject("SELECT count(*) FROM finance_invoice", Integer.class))
+        .isZero();
+    assertThat(f.jdbc.queryForObject("SELECT count(*) FROM finance_ledger_event", Integer.class))
+        .isEqualTo(1);
+    assertThat(
+            f.jdbc.queryForObject(
+                "SELECT ledger_revision FROM finance_publication_fence WHERE id=1", Long.class))
+        .isEqualTo(1);
+    assertThat(
+            f.jdbc.queryForObject(
+                "SELECT state FROM finance_month_result WHERE id=?", String.class, f.charged.id()))
+        .isEqualTo("PREVIEW");
+  }
+}

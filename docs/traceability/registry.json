@@ -24149,6 +24149,30 @@
         "AC-S2-F15-003-01"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-115",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/BillingIssueRecord.java",
+      "symbol": "BillingIssueRecord",
+      "ac_ids": [
+        "AC-S2-F15-006-02",
+        "AC-S2-F15-006-03",
+        "AC-S2-F15-006-04",
+        "AC-S2-F15-006-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-116",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/BillingIssueWriteRepositoryAdapter.java",
+      "symbol": "BillingIssueWriteRepositoryAdapter#issue",
+      "ac_ids": [
+        "AC-S2-F15-006-02",
+        "AC-S2-F15-006-03",
+        "AC-S2-F15-006-04",
+        "AC-S2-F15-006-06"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -32424,6 +32448,39 @@
       "method": "unexpectedFutureRecordedResultProtectsTariffAndRollsBackTheRequest",
       "ac_ids": [
         "AC-S2-F15-003-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-973",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/BillingIssueWriteRepositoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.BillingIssueWriteRepositoryIT",
+      "method": "positiveAndZeroResultsPostAtomicallyAndRerunCannotRewriteTheOriginal",
+      "ac_ids": [
+        "AC-S2-F15-006-02",
+        "AC-S2-F15-006-03",
+        "AC-S2-F15-006-04",
+        "AC-S2-F15-006-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-974",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/BillingIssueWriteRepositoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.BillingIssueWriteRepositoryIT",
+      "method": "callerFailureRollsBackAllNewResultsLinesLedgerAndFence",
+      "ac_ids": [
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-975",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/BillingIssueWriteRepositoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.BillingIssueWriteRepositoryIT",
+      "method": "competingPublicationInvalidatesForecastAndRollsBackOnlyThisIssueBatch",
+      "ac_ids": [
+        "AC-S2-F15-006-04"
       ],
       "br_ids": []
     }
