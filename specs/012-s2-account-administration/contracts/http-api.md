@@ -34,8 +34,8 @@
 | N-7 | `POST /api/auth/password-resets` | public | `{token, newPassword}` → 204; every session revoked | S5 | 005-03 to 005-05 |
 | N-8 | `GET /api/auth/google/start?purpose=SIGN_IN\|LINK` | public (`SIGN_IN`) or signed in (`LINK`) | → 302 to Google | S10 | 006-01, 006-04 |
 | N-9 | `GET /api/auth/google/callback` | browser redirect from Google | `code`, `state` → 302 to the frontend, without the parameters | S10 | 006-01 to 006-04 |
-| N-10 | `GET /api/staff-building-access` | `STAFF_BUILDING_ASSIGN` | filters on name, email, status, building → page of Accommodation Staff with their buildings | S7 | 008-01 |
-| N-11 | `PUT /api/staff-building-access/{accountId}` | `STAFF_BUILDING_ASSIGN` | `{add[], remove[], reason}` → assignments and revision (200) | S7 | 008-02 to 008-06 |
+| N-10 | `GET /api/staff-building-access` | `STAFF_BUILDING_ASSIGN` | `fullName`, `email` (partial, case and accents ignored), `status` and `building` (repeatable), paging → page of `{accountId, fullName, email, status, buildings[{id, code}]}`. Built in S7 | S7 | 008-01 |
+| N-11 | `PUT /api/staff-building-access/{accountId}` | `STAFF_BUILDING_ASSIGN` | `{add[], remove[], reason}` → `{accountId, buildings[{id, code}], revision, changed}` (200). 403 `SELF_ASSIGNMENT` for the caller's own account; 400 `VALIDATION_FAILED` (`reason` `REQUIRED`/`TOO_LONG`, `add` `REQUIRED` when both lists are empty, `remove` `CONFLICTING`, `add`/`remove` `REFERENCE_NOT_FOUND`); 404 unknown account; 409 `NOT_ACCOMMODATION_STAFF`. Built in S7 | S7 | 008-02 to 008-06 |
 | N-12 | `POST/GET /api/me/profile/evidence-files…` | Student, own profile | multipart upload and version list | S9 | 010-01, 010-03 |
 
 Paths, field names and error codes are proposals.
@@ -55,5 +55,7 @@ Paths, field names and error codes are proposals.
 | S4 | `POST /api/me/password` can answer 400 with detail `currentPassword` `EXPIRED`: offer to request a new temporary password | `identity-api.yaml` |
 | S4 | Sign-in with an expired temporary password gives the usual invalid-credentials answer | — |
 | S5 | New public pages: Forgot password (email form → `POST /api/auth/password-reset-requests`, always 202), `/reset-password?token=` (→ `POST /api/auth/password-resets`, 204, or 409 `LINK_UNUSABLE`, or 400), a "new temporary password" request form (→ `POST /api/auth/temporary-password/replacement-requests`, always 202) and `/temporary-password/confirm?token=` (→ `POST /api/auth/temporary-password/confirmations`, 202 or 409). All four can answer 429 with `Retry-After` | `identity-api.yaml` (S5 revision) |
+| S6 | System Administrator screens: staff directory (`GET /api/staff-accounts`, filters `fullName`, `email`, repeatable `role` and `status`, paging), create staff (`POST /api/staff-accounts`, show `temporaryPassword` and `expiresAt` once) and change roles (`PUT /api/staff-accounts/{accountId}/roles` with `{roles, reason}`; `changed` false means nothing changed; 409 `LAST_ADMINISTRATOR`) | `identity-api.yaml` (S6 revision) |
+| S7 | Accommodation Staff screen: a selector (`GET /api/staff-building-access`, filters `fullName`, `email`, repeatable `status` and `building`, paging) and a building editor for another member (`PUT /api/staff-building-access/{accountId}` with `{add[], remove[], reason}`). Hide the editor for the signed-in member's own row (the API answers 403 `SELF_ASSIGNMENT`). Show `NOT_ACCOMMODATION_STAFF` (409) and the 400 details | N-10, N-11 above |
 
 [DEC12]: ../../../backend/docs/reviews/sprint2/06-approval-record-s2-f12.md

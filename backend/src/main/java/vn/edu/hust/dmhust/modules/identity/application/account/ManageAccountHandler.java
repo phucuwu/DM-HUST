@@ -271,7 +271,7 @@ public class ManageAccountHandler implements AccountLifecycle, AccountAdministra
    * AC-S2-F12-003-01), checked before anything changes.
    */
   // TRACE: US-S2-F12-003 AC-S2-F12-003-01
-  static String requireReason(String reason) {
+  public static String requireReason(String reason) {
     if (reason == null || reason.isBlank()) {
       throw IdentityErrorCode.validation(
           List.of(new ValidationError("reason", "REQUIRED", "Is required.")));

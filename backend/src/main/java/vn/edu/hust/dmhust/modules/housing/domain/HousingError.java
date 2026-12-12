@@ -33,6 +33,7 @@ public enum HousingError {
       Kind.CONFLICT,
       "A room becomes Available only by completing maintenance, which is not available yet."),
   VERSION_CONFLICT(Kind.CONFLICT, "The record changed; reload it and try again."),
+  NOT_ACCOMMODATION_STAFF(Kind.CONFLICT, "The account does not hold the Accommodation Staff role."),
 
   FIELD_NOT_EDITABLE(Kind.DETAIL, "Cannot be set through this operation."),
   FLOOR_OUT_OF_RANGE(Kind.DETAIL, "Is above the building's floor count."),

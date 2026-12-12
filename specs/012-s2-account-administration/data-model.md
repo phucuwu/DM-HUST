@@ -55,7 +55,7 @@ The locks are row locks on these rows (`FOR SHARE`); no column is added. Slice S
 | C-01 `readLocked` | `user_account` (share) → `student` (share) |
 | C-01 `readAllLocked` | every `user_account` row (share, one statement, ascending `id`) → every `student` row (share, one statement, ascending `account_id`); never per id in a loop |
 | Staff creation | none before the insert; email uniqueness through the existing unique index on `lower(login_email)` |
-| Role change | `role` (administrator guard) → `user_account` (update) → `account_role` rows → session revocation |
+| Role change | `role` (administrator guard) → `user_account` (update) → `account_role` rows → when Accommodation Staff is removed, `staff_scope` (update) → its assignment rows (S7, `RoleRemovalParticipant`) → session revocation |
 | Deactivation (extended) | `role` → `user_account` (update) → open `account_action_link` rows (invalidate) → sessions |
 | Link completion | `user_account` (update) → the link (update) |
 | Building-assignment change | target `user_account` (share) → `staff_scope` (update) → assignment rows |
@@ -70,7 +70,7 @@ The locks are row locks on these rows (`FOR SHARE`); no column is added. Slice S
 | S4 | add `temporary_password_expires_at`; its CHECK | G6 |
 | S5 | create `account_action_link`; its partial unique index | G6 |
 | S6 | add `full_name_search`, backfill Staff rows, index; replace the revocation-reason CHECK | G6 |
-| S7 | create `staff_scope`; create `staff_building_assignment`; its partial unique index | G6; master changelog unchanged (housing is already included) |
+| S7 | `housing-004` create `staff_scope`; `housing-005` create `staff_building_assignment`; `housing-006` its end CHECKs (`end_reason` in `REMOVED`, `ROLE_REMOVED`; end columns set together; `ended_at >= assigned_at`); `housing-007` the partial unique open index; `housing-008` the open-by-building index for the selector filter | G6; master changelog unchanged (housing is already included) |
 | S9 | create `profile_evidence_file` | G6 |
 | S10 | create `google_identity`; create `oauth_authorization_request` | G6 |
 

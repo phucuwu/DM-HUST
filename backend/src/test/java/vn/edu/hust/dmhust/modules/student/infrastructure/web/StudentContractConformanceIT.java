@@ -42,7 +42,13 @@ class StudentContractConformanceIT extends StudentApiIT {
       OpenApiContractSupport.repoPath(
           "specs", "005-occupancy-read-access", "contracts", "occupancy-api.yaml");
   private static final List<String> HOUSING_PREFIXES =
-      List.of("/api/buildings", "/api/room-types", "/api/rooms", "/api/intakes", "/api/me/intakes");
+      List.of(
+          "/api/buildings",
+          "/api/room-types",
+          "/api/rooms",
+          "/api/intakes",
+          "/api/me/intakes",
+          "/api/staff-building-access");
 
   /** S2-F14: specs/014-s2-allocation-residency/contracts/accommodation-api.yaml. */
   private static final List<String> ACCOMMODATION_PREFIXES =
