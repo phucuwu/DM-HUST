@@ -352,7 +352,7 @@ components:
         profileStatus: {$ref: '#/components/schemas/ProfileStatus'}
         rejectionReason: {type: [string, 'null']}
         reviewedAt: {type: [string, 'null'], format: date-time}
-        reviewedByRole: {type: [string, 'null'], description: role only; never the reviewer's identity}
+        reviewedByRole: {type: [string, 'null'], enum: [HOUSING_MANAGER, ACCOMMODATION_STAFF, null], description: "role only; never the reviewer's identity. The role the reviewer decided in: HOUSING_MANAGER for Sprint 1 reviews, ACCOMMODATION_STAFF since S2-F12 slice S8 (AC-S2-F12-009-01)"}
         accountStatus: {type: string, enum: [ACTIVE, INACTIVE]}
         version: {type: integer, description: present for System Administrators (correction token)}
     StudentProfileViewPage:
@@ -405,7 +405,7 @@ components:
       properties:
         occurredAt: {type: string, format: date-time}
         event: {type: string, enum: [PROFILE_SUBMITTED, PROFILE_APPROVED, PROFILE_REJECTED, PROFILE_CORRECTED, PROFILE_PHONE_UPDATED, CORRECTION_REQUESTED, CORRECTION_REQUEST_APPROVED, CORRECTION_REQUEST_REJECTED]}
-        actorRole: {type: string, enum: [STUDENT, HOUSING_MANAGER, SYSTEM_ADMINISTRATOR, UNKNOWN]}
+        actorRole: {type: string, enum: [STUDENT, HOUSING_MANAGER, ACCOMMODATION_STAFF, SYSTEM_ADMINISTRATOR, UNKNOWN], description: "S2-F12 slice S8 adds ACCOMMODATION_STAFF, the profile reviewer since Sprint 2; earlier entries keep HOUSING_MANAGER"}
         changes:
           type: array
           items:

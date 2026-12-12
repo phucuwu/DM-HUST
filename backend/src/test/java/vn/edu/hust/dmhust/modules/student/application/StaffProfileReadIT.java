@@ -34,6 +34,7 @@ class StaffProfileReadIT extends StudentApiIT {
 
   @Test
   @Tag("AC-S1-F03-005-01")
+  @Tag("AC-S2-F12-009-01")
   void housingManagersAndAccommodationStaffReadEveryMatrixFieldOfAnApprovedStudent()
       throws Exception {
     Session student = fx.approved("hm-read");
@@ -59,8 +60,9 @@ class StaffProfileReadIT extends StudentApiIT {
             "profileStatus", "rejectionReason", "reviewedAt", "reviewedByRole", "accountStatus")
         .doesNotContain("version");
     assertThat(manager.get("profileStatus").asText()).isEqualTo("APPROVED");
-    assertThat(manager.get("reviewedByRole").asText()).isEqualTo("HOUSING_MANAGER");
-    assertThat(manager.toString()).doesNotContain(fx.manager().accountId().toString());
+    // S2-F12 slice S8 (AC-S2-F12-009-01): the role the reviewer decided in, never who.
+    assertThat(manager.get("reviewedByRole").asText()).isEqualTo("ACCOMMODATION_STAFF");
+    assertThat(manager.toString()).doesNotContain(fx.reviewer().accountId().toString());
   }
 
   @Test

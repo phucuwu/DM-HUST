@@ -504,7 +504,8 @@ paths:
     get:
       tags: [profile-review]
       operationId: listProfilesForReview
-      summary: Housing Manager review queue, oldest submission first
+      summary: Accommodation Staff review queue, oldest submission first
+      x-revision: S2-F12 slice S8 moves profile review from Housing Manager to Accommodation Staff ([DEC12] L-1; AC-S2-F12-009-01); paths and bodies unchanged
       x-status: AGREED
       x-ac: [AC-S1-F02-013-11, AC-S1-F02-013-07]
       parameters:
@@ -513,7 +514,7 @@ paths:
         - {name: size, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 20}}
       responses:
         '200': {description: Paginated envelope (APISPEC section 4.4) of StudentProfile}
-        '403': {description: FORBIDDEN for every role except Housing Manager}
+        '403': {description: FORBIDDEN for every role except Accommodation Staff (Housing Manager until S2-F12 slice S8)}
   /api/student-profiles/{accountId}/approve:
     post:
       tags: [profile-review]

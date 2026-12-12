@@ -62,6 +62,9 @@ public class StudentEntity {
   @Column(name = "reviewed_by")
   private UUID reviewedBy;
 
+  @Column(name = "reviewed_by_role")
+  private String reviewedByRole;
+
   @Column(name = "rejection_reason", columnDefinition = "text")
   private String rejectionReason;
 
@@ -95,6 +98,7 @@ public class StudentEntity {
         submittedAt,
         reviewedAt,
         reviewedBy,
+        reviewedByRole,
         rejectionReason,
         version);
   }
