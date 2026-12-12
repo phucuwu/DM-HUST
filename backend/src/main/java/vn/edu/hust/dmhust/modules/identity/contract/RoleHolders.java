@@ -18,10 +18,17 @@ public interface RoleHolders {
   /**
    * Filters: a partial full name (accents and case ignored), a partial email (case ignored), any of
    * the statuses ({@code true} for Active; empty for any), and, when {@code within} is not {@code
-   * null}, only those account ids. Pages count from 0.
+   * null}, only those account ids. Pages count from 0, ordered by name then id; {@code descending}
+   * reverses both.
    */
   record Query(
-      String fullName, String email, Set<Boolean> active, Set<UUID> within, int page, int size) {
+      String fullName,
+      String email,
+      Set<Boolean> active,
+      Set<UUID> within,
+      int page,
+      int size,
+      boolean descending) {
 
     public Query {
       active = active == null ? Set.of() : Set.copyOf(active);

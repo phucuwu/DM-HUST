@@ -34,7 +34,10 @@ public class StaffDirectoryReadRepositoryAdapter implements StaffDirectoryReadRe
             + " WHERE r.account_id = a.id) AS roles"
             + " FROM user_account a WHERE "
             + where
-            + " ORDER BY a.full_name_search, a.id LIMIT :limit OFFSET :offset",
+            + (query.descending()
+                ? " ORDER BY a.full_name_search DESC, a.id DESC"
+                : " ORDER BY a.full_name_search, a.id")
+            + " LIMIT :limit OFFSET :offset",
         params,
         (rs, i) -> {
           String roles = rs.getString("roles");

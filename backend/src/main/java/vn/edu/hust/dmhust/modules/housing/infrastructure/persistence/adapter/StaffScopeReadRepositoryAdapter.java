@@ -41,9 +41,21 @@ public class StaffScopeReadRepositoryAdapter implements StaffScopeReadRepository
   @Override
   public StaffScopeRow lockedScopeOf(UUID accountId) {
     MapSqlParameterSource id = new MapSqlParameterSource("id", accountId);
-    jdbc.queryForList(
-        "SELECT account_id FROM staff_scope WHERE account_id = :id FOR SHARE", id, UUID.class);
-    return jdbc.queryForObject(SCOPE, id, (rs, i) -> scope(rs));
+    while (true) {
+      boolean locked =
+          !jdbc.queryForList(
+                  "SELECT account_id FROM staff_scope WHERE account_id = :id FOR SHARE",
+                  id,
+                  UUID.class)
+              .isEmpty();
+      StaffScopeRow scope = jdbc.queryForObject(SCOPE, id, (rs, i) -> scope(rs));
+      // Without a staff_scope row there was nothing to lock. An empty scope then has nothing to
+      // protect; a non-empty one means a first assignment committed in between (it creates the
+      // row under lock first), so lock that row and read again.
+      if (locked || scope.buildings().isEmpty()) {
+        return scope;
+      }
+    }
   }
 
   @Override

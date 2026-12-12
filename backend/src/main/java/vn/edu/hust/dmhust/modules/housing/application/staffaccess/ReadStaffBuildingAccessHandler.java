@@ -50,7 +50,8 @@ public class ReadStaffBuildingAccessHandler {
       List<String> statuses,
       List<UUID> buildings,
       int page,
-      int size) {
+      int size,
+      boolean descending) {
     actor.require(Operation.STAFF_BUILDING_ASSIGN);
     Set<Boolean> active = new HashSet<>();
     List<ValidationError> details = new ArrayList<>();
@@ -73,7 +74,7 @@ public class ReadStaffBuildingAccessHandler {
     RoleHolders.Page holders =
         roles.find(
             RoleCode.ACCOMMODATION_STAFF,
-            new RoleHolders.Query(fullName, email, active, within, page, size));
+            new RoleHolders.Query(fullName, email, active, within, page, size, descending));
     Map<UUID, List<AssignedBuilding>> assigned = new LinkedHashMap<>();
     List<UUID> ids = holders.items().stream().map(RoleHolders.Holder::accountId).toList();
     for (StaffAssignmentRow row : scopes.assignmentsOf(ids)) {

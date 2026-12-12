@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -59,7 +60,8 @@ public class StaffBuildingAccessController {
       @RequestParam(name = "building", required = false) List<UUID> buildings,
       @Sortable({"fullName"}) PageQuery page) {
     StaffBuildingAccessPage found =
-        read.selector(fullName, email, statuses, buildings, page.page(), page.size());
+        read.selector(
+            fullName, email, statuses, buildings, page.page(), page.size(), descending(page));
     return ApiResponse.ok(
         PageResponse.of(
             new PageImpl<>(found.items(), PageRequest.of(page.page(), page.size()), found.total()),
@@ -95,5 +97,11 @@ public class StaffBuildingAccessController {
                 request == null ? null : request.add(),
                 request == null ? null : request.remove(),
                 request == null ? null : request.reason())));
+  }
+
+  /** Whether the validated sort asks for {@code fullName} descending (the only sortable key). */
+  private static boolean descending(PageQuery page) {
+    Sort.Order order = page.sort().getOrderFor("fullName");
+    return order != null && order.isDescending();
   }
 }

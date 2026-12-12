@@ -28025,6 +28025,46 @@
         "AC-S2-F12-008-07"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-008-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/persistence/adapter/StaffScopeReadRepositoryAdapterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.adapter.StaffScopeReadRepositoryAdapterTest",
+      "method": "aFirstAssignmentCommittedBetweenTheLockAndTheReadIsLockedAndReadAgain",
+      "ac_ids": [
+        "AC-S2-F12-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-008-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/persistence/adapter/StaffScopeReadRepositoryAdapterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.adapter.StaffScopeReadRepositoryAdapterTest",
+      "method": "anAccountWithoutAScopeRowAndWithoutBuildingsIsReadOnce",
+      "ac_ids": [
+        "AC-S2-F12-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-008-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/StaffBuildingAccessIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.StaffBuildingAccessIT",
+      "method": "theSelectorSortsByFullNameInTheRequestedDirection",
+      "ac_ids": [
+        "AC-S2-F12-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-007-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/StaffAccountsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.StaffAccountsIT",
+      "method": "theDirectorySortsByFullNameInTheRequestedDirection",
+      "ac_ids": [
+        "AC-S2-F12-007-01"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [

@@ -103,6 +103,26 @@ class StaffBuildingAccessIT extends CredentialsIT {
   }
 
   @Test
+  @Tag("AC-S2-F12-008-01")
+  void theSelectorSortsByFullNameInTheRequestedDirection() throws Exception {
+    String tag = UUID.randomUUID().toString().substring(0, 8);
+    named("An " + tag, RoleCode.ACCOMMODATION_STAFF);
+    named("Bình " + tag, RoleCode.ACCOMMODATION_STAFF);
+    named("Cường " + tag, RoleCode.ACCOMMODATION_STAFF);
+
+    assertThat(names(data(ok(selector(actor, Map.of("fullName", List.of(tag)))))))
+        .containsExactly("An " + tag, "Bình " + tag, "Cường " + tag);
+    assertThat(
+            names(
+                data(
+                    ok(
+                        selector(
+                            actor,
+                            Map.of("fullName", List.of(tag), "sort", List.of("fullName,desc")))))))
+        .containsExactly("Cường " + tag, "Bình " + tag, "An " + tag);
+  }
+
+  @Test
   @Tag("AC-S2-F12-008-02")
   @Tag("AC-S2-F12-008-05")
   void aChangeAppliesAtOnceOutsideTheActorsBuildingsKeepsRolesAndSessionsAndIsAudited()

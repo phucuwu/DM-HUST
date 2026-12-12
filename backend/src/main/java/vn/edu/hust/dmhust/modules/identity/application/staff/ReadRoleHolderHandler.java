@@ -43,7 +43,8 @@ public class ReadRoleHolderHandler implements RoleHolders {
             query.active(),
             query.within(),
             query.page(),
-            query.size());
+            query.size(),
+            query.descending());
     return new Page(
         directory.find(filters).stream()
             .map(row -> new Holder(row.id(), row.fullName(), row.email(), row.active()))
