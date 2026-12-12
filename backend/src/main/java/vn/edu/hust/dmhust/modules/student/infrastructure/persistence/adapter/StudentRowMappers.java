@@ -16,8 +16,8 @@ final class StudentRowMappers {
 
   static final String PROFILE_COLUMNS =
       "account_id, student_id, full_name, phone, faculty, academic_program, enrollment_status,"
-          + " gender, profile_status, submitted_at, reviewed_at, reviewed_by, rejection_reason,"
-          + " version";
+          + " gender, profile_status, submitted_at, reviewed_at, reviewed_by, reviewed_by_role,"
+          + " rejection_reason, version";
 
   static final RowMapper<ProfileRow> PROFILE_ROW =
       (rs, i) ->
@@ -35,6 +35,7 @@ final class StudentRowMappers {
               instant(rs, "submitted_at"),
               instant(rs, "reviewed_at"),
               rs.getObject("reviewed_by", UUID.class),
+              rs.getString("reviewed_by_role"),
               rs.getString("rejection_reason"),
               rs.getLong("version"));
 

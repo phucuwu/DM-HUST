@@ -32,6 +32,7 @@ public final class StudentFixtures {
   private final ObjectMapper json;
   private final TestSessions sessions;
   private Session manager;
+  private Session reviewer;
   private Session administrator;
 
   public StudentFixtures(
@@ -66,7 +67,18 @@ public final class StudentFixtures {
     return sessions.staff("staff", roles);
   }
 
-  /** A Housing Manager shared by this fixture set, to review profiles. */
+  /**
+   * An Accommodation Staff member shared by this fixture set, to review profiles (S2-F12 slice S8,
+   * AC-S2-F12-009-01; Housing Manager reviewed them in Sprint 1).
+   */
+  public Session reviewer() {
+    if (reviewer == null) {
+      reviewer = staff(RoleCode.ACCOMMODATION_STAFF);
+    }
+    return reviewer;
+  }
+
+  /** A Housing Manager shared by this fixture set, for the Housing Manager's reads. */
   public Session manager() {
     if (manager == null) {
       manager = staff(RoleCode.HOUSING_MANAGER);
@@ -115,7 +127,7 @@ public final class StudentFixtures {
     return student;
   }
 
-  /** The Housing Manager approves or rejects the PENDING profile of {@code account}. */
+  /** The reviewer approves or rejects the PENDING profile of {@code account}. */
   public void review(UUID account, String action, String reason) throws Exception {
     Map<String, Object> body = new LinkedHashMap<>();
     body.put("version", version(account));
@@ -123,7 +135,7 @@ public final class StudentFixtures {
       body.put("reason", reason);
     }
     MockHttpServletResponse response =
-        call(HttpMethod.POST, "/api/student-profiles/" + account + "/" + action, manager(), body);
+        call(HttpMethod.POST, "/api/student-profiles/" + account + "/" + action, reviewer(), body);
     assertThat(response.getStatus()).as(response.getContentAsString()).isEqualTo(200);
   }
 

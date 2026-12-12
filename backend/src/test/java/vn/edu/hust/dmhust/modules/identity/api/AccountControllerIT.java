@@ -213,7 +213,7 @@ class AccountControllerIT extends StudentApiIT {
   private boolean queued(UUID account) throws Exception {
     for (int page = 0; ; page++) {
       JsonNode data =
-          data(get("/api/student-profiles?status=PENDING&size=100&page=" + page, fx.manager()));
+          data(get("/api/student-profiles?status=PENDING&size=100&page=" + page, fx.reviewer()));
       for (JsonNode item : data.get("items")) {
         if (item.get("accountId").asText().equals(account.toString())) {
           return true;

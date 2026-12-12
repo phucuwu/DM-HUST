@@ -354,6 +354,21 @@ A waiter that times out fails with SQL state `55P03`, or with `409 CONCURRENT_RE
 - [x] T061 `housing.contract.AccommodationScope` (`ReadStaffScopeHandler`), `ManageStaffBuildingAccessHandler` (change; `roleRemoved`), `ReadStaffBuildingAccessHandler` (selector), `StaffScopeWriteRepository`, `StaffScopeReadRepository` and their adapters, `StaffBuildingAccessController` (N-10, N-11), `HousingError.NOT_ACCOMMODATION_STAFF`, and `OpenApiContentIT`.
 - [x] T062 `StaffBuildingAccessIT`: the selector with every filter and the 403 for System Administrator and Housing Manager (008-01); a change outside the actor's buildings with roles, sessions and audit (008-02, 008-05); refusals that change nothing (008-03); the next read after commit and the locked read holding off a removal (008-04); two concurrent changes, 5 runs, on an existing scope row (008-06); role removal ending the assignments and a re-grant starting empty (008-07). Mutation checks: without `FOR UPDATE` the race test fails; without `FOR SHARE` the locked-read test fails.
 
+## Phase 11: Slice S8, profile review moves to Accommodation Staff (US-S2-F12-009, 012)
+
+**ACs:** 009-01, 012-01 (both `blocked` by OPEN-01 until this merges; the lead delegated the delivery to A, [DEC13] L-2). **Entry criteria:** S7. **G6-S8 is not open:** 09 AR-1 covers S4, S5, S6, S7, S9 and S10 only, and S8 now adds a column (research R-19). The architect must open G6-S8 before merge. **Branch:** `feat/s2-f12-profile-review`, from `feat/s2-f12-buildings`.
+
+**Design:** `STUDENT_PROFILE_REVIEW` moves from Housing Manager to Accommodation Staff in `OperationPermissions`. The review keeps every Sprint 1 rule. The reviewer's role is now stored, not a constant (research R-19, A's decision of 2026-12-06): `student.reviewed_by_role`, backfilled `HOUSING_MANAGER` for Sprint 1 reviews, and `ACCOMMODATION_STAFF` in the history's `actorRole`. Sprint 1 tests of AC-S1-F02-013-05 to 013-11 keep their method names, which the registry links, and also carry `AC-S2-F12-009-01`. The registry marks those ACs `superseded` in T020.
+
+- [x] T063 [P] Changesets `student/005-reviewed-by-role.xml`, `006-reviewed-by-role-backfill.xml`, `007-reviewed-by-role-check.xml`.
+- [x] T064 The grant move, `ProfileAudit.REVIEWER`, `ProfileRow.reviewedByRole` through the mappers, the entity and the review write, and `StudentProfileResult` reading the stored role.
+- [x] T065 `identity-api.yaml` (queue summary and 403) and `student-api.yaml` (`reviewedByRole`, `actorRole`) S8 revision; frontend handoff row S8 in `contracts/http-api.md` §4.
+- [x] T066 Tests:
+  - Accommodation Staff as the fixture reviewer (`StudentFixtures.reviewer`).
+  - `ProfileReviewIT`: a Housing Manager refused, and a Sprint 1 review keeping its role.
+  - `OperationPermissionsTest`: the grant belongs to Accommodation Staff alone.
+  - Sprint 1 review, history, read and audit tests updated to the new reviewer.
+
 ---
 
 ## Dependencies & Execution Order
