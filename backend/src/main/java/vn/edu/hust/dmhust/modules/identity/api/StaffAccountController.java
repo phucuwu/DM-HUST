@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -118,10 +119,17 @@ public class StaffAccountController {
       @RequestParam(name = "status", required = false) List<String> statuses,
       @Sortable({"fullName"}) PageQuery page) {
     StaffDirectoryPage found =
-        read.directory(fullName, email, roles, statuses, page.page(), page.size());
+        read.directory(
+            fullName, email, roles, statuses, page.page(), page.size(), descending(page));
     return ApiResponse.ok(
         PageResponse.of(
             new PageImpl<>(found.items(), PageRequest.of(page.page(), page.size()), found.total()),
             StaffAccountResponse::listed));
+  }
+
+  /** Whether the validated sort asks for {@code fullName} descending (the only sortable key). */
+  private static boolean descending(PageQuery page) {
+    Sort.Order order = page.sort().getOrderFor("fullName");
+    return order != null && order.isDescending();
   }
 }

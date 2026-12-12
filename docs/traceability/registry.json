@@ -5339,6 +5339,31 @@
           "locator": "| Browse the staff administration directory |"
         }
       ]
+    },
+    {
+      "id": "US-S2-F12-008",
+      "feature": "S2-F12",
+      "title": "Assign or remove another Accommodation Staff member's building access",
+      "persona": "Accommodation Staff",
+      "wbs": [
+        "2.03"
+      ],
+      "spec_path": "specs/012-s2-account-administration/spec.md",
+      "status": "ready",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.7 Assign or remove Accommodation Staff building access"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md",
+          "locator": "## Building-assignment authority and record scope"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| Assign/remove another Accommodation Staff member's building access |"
+        }
+      ]
     }
   ],
   "acceptance_criteria": [
@@ -17960,6 +17985,156 @@
         }
       ],
       "notes": "BA decisions of account BSP §5.10 and §5.11."
+    },
+    {
+      "id": "AC-S2-F12-008-01",
+      "story_id": "US-S2-F12-008",
+      "kind": "security",
+      "given_when_then": "Given an Accommodation Staff member, when they open building-access management, then it lists the accounts that hold the Accommodation Staff role. Each row shows name, email, account status and assigned buildings, each filterable except ID, and nothing from the administrator directory. A caller without the Accommodation Staff role, including a System Administrator, is refused.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/06-approval-record-s2-f12.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.15 Confirmed building-assignment screen"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.23 Adopted facilities/accommodation split"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| Assign/remove another Accommodation Staff member's building access |"
+        }
+      ],
+      "notes": "BA decisions of account BSP §2.7, §5.15 and §5.23."
+    },
+    {
+      "id": "AC-S2-F12-008-02",
+      "story_id": "US-S2-F12-008",
+      "kind": "positive",
+      "given_when_then": "Given another account that holds the Accommodation Staff role, existing buildings to add or remove, and a nonblank reason, when an Accommodation Staff member applies the change, then the target's assignments change at once. The buildings may lie outside the actor's own buildings. The target's roles are unchanged and its sessions stay valid. The audit records the actor, the time, the previous and new assignments, and the reason.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/06-approval-record-s2-f12.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.24 Building assignments for other staff only"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "Building assignments immediately reflect the Accommodation Staff's permitted changes and the audit includes the mandatory reason."
+        }
+      ],
+      "notes": "BA decisions of account BSP §5.13, §5.14 and §5.24."
+    },
+    {
+      "id": "AC-S2-F12-008-03",
+      "story_id": "US-S2-F12-008",
+      "kind": "negative",
+      "given_when_then": "Given a change to the actor's own assignments, a missing or blank reason, a target that does not hold the Accommodation Staff role, or a building that does not exist, when it is applied, then it is refused and nothing changes.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/06-approval-record-s2-f12.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "reject changes to the actor's own assignments"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "Missing target role or invalid building: reject."
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.13 Confirmed building-change reasons and immediate effect"
+        }
+      ],
+      "notes": "BA decisions of account BSP §5.13 and §5.24."
+    },
+    {
+      "id": "AC-S2-F12-008-04",
+      "story_id": "US-S2-F12-008",
+      "kind": "security",
+      "given_when_then": "Given a staff member with an open session whose Building B was removed, when they make their next request after the change commits, then the published building scope no longer contains B, so every scoped operation treats B's records as outside their scope. The session is not invalidated. The scope carries a revision that changes with every change.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/06-approval-record-s2-f12.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.14 Confirmed session behavior for building-scope changes"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "Removed building access must not remain usable through stale authorization data."
+        }
+      ],
+      "notes": "BA decision of account BSP §5.14. The scope revision is requested by C and D (contract C-03)."
+    },
+    {
+      "id": "AC-S2-F12-008-05",
+      "story_id": "US-S2-F12-008",
+      "kind": "security",
+      "given_when_then": "Given an actor assigned only to Building A, when they assign another staff member to Building B, then the actor's own scope is still Building A only.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/06-approval-record-s2-f12.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "Assignment authority does not itself grant operational access to student or residency records outside the actor's assigned buildings."
+        }
+      ],
+      "notes": "BA decision of account BSP §5.24 and the role decision."
+    },
+    {
+      "id": "AC-S2-F12-008-06",
+      "story_id": "US-S2-F12-008",
+      "kind": "concurrency",
+      "given_when_then": "Given two changes to the same target's buildings at the same time, when both are applied, then each applies to the state the other left, or one is refused as stale. No change is lost, and the previous assignments in each audit entry match the state it replaced.",
+      "status": "implemented",
+      "basis": "TECHNICAL",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/06-approval-record-s2-f12.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.7 Assign or remove Accommodation Staff building access"
+        }
+      ],
+      "notes": "Lost-update protection under constitution §V for the audited previous and new assignments that account BSP §2.7 step 5 requires."
+    },
+    {
+      "id": "AC-S2-F12-008-07",
+      "story_id": "US-S2-F12-008",
+      "kind": "security",
+      "given_when_then": "Given an account with building assignments, when a System Administrator removes its Accommodation Staff role, then from that commit its assignments give no scope and stay in history as ended. When the role is granted again later, the account starts with no building until an Accommodation Staff member assigns one with a reason.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/07-approval-record-s2-f12.md#po-1-accepted-ac-008-07",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.7 Assign or remove Accommodation Staff building access"
+        }
+      ],
+      "notes": "BA answer DEC12 BA-1, option A; accepted by the PO (DEC13 PO-1): the effective assignments are revoked in the role-change transaction."
     }
   ],
   "code_links": [
@@ -21388,6 +21563,144 @@
       "ac_ids": [
         "AC-S2-F12-007-01",
         "AC-S2-F12-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-046",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/api/StaffBuildingAccessController.java",
+      "symbol": "StaffBuildingAccessController#selector",
+      "ac_ids": [
+        "AC-S2-F12-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-047",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/api/StaffBuildingAccessController.java",
+      "symbol": "StaffBuildingAccessController#change",
+      "ac_ids": [
+        "AC-S2-F12-008-02",
+        "AC-S2-F12-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-048",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/api/request/ChangeStaffBuildingsRequest.java",
+      "symbol": "ChangeStaffBuildingsRequest#ChangeStaffBuildingsRequest",
+      "ac_ids": [
+        "AC-S2-F12-008-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-049",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/staffaccess/ManageStaffBuildingAccessHandler.java",
+      "symbol": "ManageStaffBuildingAccessHandler#change",
+      "ac_ids": [
+        "AC-S2-F12-008-02",
+        "AC-S2-F12-008-03",
+        "AC-S2-F12-008-04",
+        "AC-S2-F12-008-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-050",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/staffaccess/ManageStaffBuildingAccessHandler.java",
+      "symbol": "ManageStaffBuildingAccessHandler#change",
+      "ac_ids": [
+        "AC-S2-F12-008-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-051",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/staffaccess/ManageStaffBuildingAccessHandler.java",
+      "symbol": "ManageStaffBuildingAccessHandler#roleRemoved",
+      "ac_ids": [
+        "AC-S2-F12-008-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-052",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/staffaccess/ReadStaffBuildingAccessHandler.java",
+      "symbol": "ReadStaffBuildingAccessHandler#selector",
+      "ac_ids": [
+        "AC-S2-F12-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-053",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/staffaccess/ReadStaffScopeHandler.java",
+      "symbol": "ReadStaffScopeHandler#of",
+      "ac_ids": [
+        "AC-S2-F12-008-04",
+        "AC-S2-F12-008-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-054",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/staffaccess/ReadStaffScopeHandler.java",
+      "symbol": "ReadStaffScopeHandler#lockedOf",
+      "ac_ids": [
+        "AC-S2-F12-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-055",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/infrastructure/persistence/adapter/StaffScopeWriteRepositoryAdapter.java",
+      "symbol": "StaffScopeWriteRepositoryAdapter#StaffScopeWriteRepositoryAdapter",
+      "ac_ids": [
+        "AC-S2-F12-008-02",
+        "AC-S2-F12-008-06",
+        "AC-S2-F12-008-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-056",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/staff/ManageStaffAccountHandler.java",
+      "symbol": "ManageStaffAccountHandler#changeRoles",
+      "ac_ids": [
+        "AC-S2-F12-002-05",
+        "AC-S2-F12-008-07"
+      ],
+      "br_ids": [
+        "BR-AUTH-31"
+      ]
+    },
+    {
+      "id": "CODE-S2-F12-057",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/staff/ReadRoleHolderHandler.java",
+      "symbol": "ReadRoleHolderHandler#holds",
+      "ac_ids": [
+        "AC-S2-F12-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-058",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/staff/ReadRoleHolderHandler.java",
+      "symbol": "ReadRoleHolderHandler#find",
+      "ac_ids": [
+        "AC-S2-F12-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-059",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/adapter/StaffDirectoryReadRepositoryAdapter.java",
+      "symbol": "StaffDirectoryReadRepositoryAdapter#StaffDirectoryReadRepositoryAdapter",
+      "ac_ids": [
+        "AC-S2-F12-007-01",
+        "AC-S2-F12-007-02",
+        "AC-S2-F12-008-01"
       ],
       "br_ids": []
     }
@@ -27641,6 +27954,117 @@
         "AC-S2-F12-001-01"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-008-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/StaffBuildingAccessIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.StaffBuildingAccessIT",
+      "method": "theSelectorListsAccommodationStaffWithTheirBuildingsAndRefusesOtherRoles",
+      "ac_ids": [
+        "AC-S2-F12-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-008-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/StaffBuildingAccessIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.StaffBuildingAccessIT",
+      "method": "aChangeAppliesAtOnceOutsideTheActorsBuildingsKeepsRolesAndSessionsAndIsAudited",
+      "ac_ids": [
+        "AC-S2-F12-008-02",
+        "AC-S2-F12-008-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-008-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/StaffBuildingAccessIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.StaffBuildingAccessIT",
+      "method": "selfChangesAndInvalidRequestsAreRefusedAndChangeNothing",
+      "ac_ids": [
+        "AC-S2-F12-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-008-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/StaffBuildingAccessIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.StaffBuildingAccessIT",
+      "method": "theNextReadAfterCommitNoLongerHoldsARemovedBuildingAndTheRevisionMoves",
+      "ac_ids": [
+        "AC-S2-F12-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-008-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/StaffBuildingAccessIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.StaffBuildingAccessIT",
+      "method": "theLockedScopeReadHoldsOffABuildingChangeUntilItsTransactionEnds",
+      "ac_ids": [
+        "AC-S2-F12-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-008-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/StaffBuildingAccessIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.StaffBuildingAccessIT",
+      "method": "twoConcurrentChangesToOneTargetLoseNothingAndAuditTheStateEachReplaced",
+      "ac_ids": [
+        "AC-S2-F12-008-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-008-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/StaffBuildingAccessIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.StaffBuildingAccessIT",
+      "method": "removingTheRoleEndsTheAssignmentsAndARegrantedRoleStartsWithNoBuilding",
+      "ac_ids": [
+        "AC-S2-F12-008-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-008-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/persistence/adapter/StaffScopeReadRepositoryAdapterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.adapter.StaffScopeReadRepositoryAdapterTest",
+      "method": "aFirstAssignmentCommittedBetweenTheLockAndTheReadIsLockedAndReadAgain",
+      "ac_ids": [
+        "AC-S2-F12-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-008-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/persistence/adapter/StaffScopeReadRepositoryAdapterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.adapter.StaffScopeReadRepositoryAdapterTest",
+      "method": "anAccountWithoutAScopeRowAndWithoutBuildingsIsReadOnce",
+      "ac_ids": [
+        "AC-S2-F12-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-008-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/StaffBuildingAccessIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.StaffBuildingAccessIT",
+      "method": "theSelectorSortsByFullNameInTheRequestedDirection",
+      "ac_ids": [
+        "AC-S2-F12-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-007-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/StaffAccountsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.StaffAccountsIT",
+      "method": "theDirectorySortsByFullNameInTheRequestedDirection",
+      "ac_ids": [
+        "AC-S2-F12-007-01"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
@@ -27956,6 +28380,58 @@
       "kind": "liquibase-changeset",
       "ac_ids": [
         "AC-S2-F12-002-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F12-012",
+      "path": "backend/src/main/resources/db/changelog/housing/004-staff-scope.xml",
+      "changeset": "housing-004-staff-scope",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F12-008-04",
+        "AC-S2-F12-008-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F12-013",
+      "path": "backend/src/main/resources/db/changelog/housing/005-staff-building-assignment.xml",
+      "changeset": "housing-005-staff-building-assignment",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F12-008-02",
+        "AC-S2-F12-008-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F12-014",
+      "path": "backend/src/main/resources/db/changelog/housing/006-staff-building-assignment-checks.xml",
+      "changeset": "housing-006-staff-building-assignment-checks",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F12-008-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F12-015",
+      "path": "backend/src/main/resources/db/changelog/housing/007-staff-building-assignment-open-index.xml",
+      "changeset": "housing-007-staff-building-assignment-open-index",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F12-008-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F12-016",
+      "path": "backend/src/main/resources/db/changelog/housing/008-staff-building-assignment-building-index.xml",
+      "changeset": "housing-008-staff-building-assignment-building-index",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F12-008-01"
       ],
       "br_ids": []
     }

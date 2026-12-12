@@ -343,6 +343,17 @@ A waiter that times out fails with SQL state `55P03`, or with `409 CONCURRENT_RE
 - [x] T057 `StaffAccountController` (N-1 to N-3), the `identity-api.yaml` revision, `OpenApiContentIT`, and `NoAdministratorBackdoorTest` updated to allow exactly the two approved staff-administration routes (BR-AUTH-85 still forbids any provisioning route).
 - [x] T058 `StaffAccountsIT`: creation and its email (001-01, 001-03), refusals (001-02), an actual role change ending every session with the reason audited (002-01), refusals and the unchanged set (002-02, 002-03, 002-05), two administrators stepping down together (002-04, 5 runs), the directory with accent-insensitive filters and the 403 for Accommodation Staff (007-01, 007-02).
 
+## Phase 10: Slice S7, building access and the scope contract C-03 (US-S2-F12-008)
+
+**ACs:** 008-01 to 008-07. **Entry criteria:** S6 (the role change that 008-07 hooks into), G6-S7 OPEN (09 AR-1), consumer review X-3 (D and C agreed the shape). **Branch:** `feat/s2-f12-buildings`, from `feat/s2-f12-staff`.
+
+**Design:** housing owns `staff_scope` (revision) and `staff_building_assignment` (history; never deleted). A change takes the target's `user_account` share lock (`AccountStatusQuery.lockForShare`), checks the role through the new `identity.contract.RoleHolders`, then locks `staff_scope` `FOR UPDATE`, ends or opens assignments and advances the revision, so concurrent changes serialize and each audit's previous set is the state it replaced. For 008-07, research R-13 is revised: identity calls the new `identity.contract.RoleRemovalParticipant`, which housing implements, inside the role change, so the assignments end (`ROLE_REMOVED`) in that transaction and the revision moves; identity still never depends on housing. `AccommodationScope.of` reads the buildings and revision in one statement; `lockedOf` holds `staff_scope FOR SHARE` for writes that recheck scope (07 X-3).
+
+- [x] T059 [P] Changesets `housing/004-staff-scope.xml`, `005-staff-building-assignment.xml`, `006-staff-building-assignment-checks.xml`, `007-staff-building-assignment-open-index.xml`, `008-staff-building-assignment-building-index.xml`.
+- [x] T060 `identity.contract.RoleHolders` (`ReadRoleHolderHandler`, the directory query's `within` filter and `holdsRole`) and `RoleRemovalParticipant`, called by `ManageStaffAccountHandler.changeRoles` for every removed role.
+- [x] T061 `housing.contract.AccommodationScope` (`ReadStaffScopeHandler`), `ManageStaffBuildingAccessHandler` (change; `roleRemoved`), `ReadStaffBuildingAccessHandler` (selector), `StaffScopeWriteRepository`, `StaffScopeReadRepository` and their adapters, `StaffBuildingAccessController` (N-10, N-11), `HousingError.NOT_ACCOMMODATION_STAFF`, and `OpenApiContentIT`.
+- [x] T062 `StaffBuildingAccessIT`: the selector with every filter and the 403 for System Administrator and Housing Manager (008-01); a change outside the actor's buildings with roles, sessions and audit (008-02, 008-05); refusals that change nothing (008-03); the next read after commit and the locked read holding off a removal (008-04); two concurrent changes, 5 runs, on an existing scope row (008-06); role removal ending the assignments and a re-grant starting empty (008-07). Mutation checks: without `FOR UPDATE` the race test fails; without `FOR SHARE` the locked-read test fails.
+
 ---
 
 ## Dependencies & Execution Order

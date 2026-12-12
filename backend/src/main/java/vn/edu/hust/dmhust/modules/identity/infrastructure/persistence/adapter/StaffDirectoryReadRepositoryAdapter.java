@@ -13,7 +13,7 @@ import vn.edu.hust.dmhust.modules.identity.application.port.read.StaffDirectoryR
 import vn.edu.hust.dmhust.modules.identity.domain.NameFolding;
 
 /** JDBC adapter for the staff directory (S2-F12 slice S6). */
-// TRACE: US-S2-F12-007 AC-S2-F12-007-01 AC-S2-F12-007-02
+// TRACE: US-S2-F12-007 AC-S2-F12-007-01 AC-S2-F12-007-02 US-S2-F12-008 AC-S2-F12-008-01
 @Repository
 public class StaffDirectoryReadRepositoryAdapter implements StaffDirectoryReadRepository {
 
@@ -34,7 +34,10 @@ public class StaffDirectoryReadRepositoryAdapter implements StaffDirectoryReadRe
             + " WHERE r.account_id = a.id) AS roles"
             + " FROM user_account a WHERE "
             + where
-            + " ORDER BY a.full_name_search, a.id LIMIT :limit OFFSET :offset",
+            + (query.descending()
+                ? " ORDER BY a.full_name_search DESC, a.id DESC"
+                : " ORDER BY a.full_name_search, a.id")
+            + " LIMIT :limit OFFSET :offset",
         params,
         (rs, i) -> {
           String roles = rs.getString("roles");
@@ -56,6 +59,16 @@ public class StaffDirectoryReadRepositoryAdapter implements StaffDirectoryReadRe
             params,
             Long.class);
     return n == null ? 0 : n;
+  }
+
+  @Override
+  public boolean holdsRole(UUID accountId, String role) {
+    Boolean held =
+        jdbc.queryForObject(
+            "SELECT EXISTS (SELECT 1 FROM account_role WHERE account_id = :id AND role_code = :role)",
+            new MapSqlParameterSource().addValue("id", accountId).addValue("role", role),
+            Boolean.class);
+    return Boolean.TRUE.equals(held);
   }
 
   /** Staff only; each given filter narrows (AND); values inside one filter widen (OR). */
@@ -83,6 +96,14 @@ public class StaffDirectoryReadRepositoryAdapter implements StaffDirectoryReadRe
     if (!query.active().isEmpty()) {
       clauses.add("a.is_active IN (:active)");
       params.addValue("active", query.active());
+    }
+    if (query.within() != null) {
+      if (query.within().isEmpty()) {
+        clauses.add("FALSE");
+      } else {
+        clauses.add("a.id IN (:within)");
+        params.addValue("within", query.within());
+      }
     }
     return String.join(" AND ", clauses);
   }

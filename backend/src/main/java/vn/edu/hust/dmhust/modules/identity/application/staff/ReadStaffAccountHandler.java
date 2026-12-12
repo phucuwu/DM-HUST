@@ -44,7 +44,8 @@ public class ReadStaffAccountHandler {
       List<String> roles,
       List<String> statuses,
       int page,
-      int size) {
+      int size,
+      boolean descending) {
     permissions.require(Operation.STAFF_DIRECTORY_READ);
     List<ValidationError> details = new ArrayList<>();
     Set<String> roleFilter = new HashSet<>();
@@ -72,7 +73,8 @@ public class ReadStaffAccountHandler {
       throw IdentityErrorCode.validation(details);
     }
     StaffDirectoryQuery query =
-        new StaffDirectoryQuery(fold(fullName), fold(email), roleFilter, activeFilter, page, size);
+        new StaffDirectoryQuery(
+            fold(fullName), fold(email), roleFilter, activeFilter, null, page, size, descending);
     return new StaffDirectoryPage(directory.find(query), page, size, directory.count(query));
   }
 

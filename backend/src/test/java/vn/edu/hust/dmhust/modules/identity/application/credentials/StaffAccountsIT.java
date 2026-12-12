@@ -247,6 +247,24 @@ class StaffAccountsIT extends CredentialsIT {
   }
 
   @Test
+  @Tag("AC-S2-F12-007-01")
+  void theDirectorySortsByFullNameInTheRequestedDirection() throws Exception {
+    String tag = UUID.randomUUID().toString().substring(0, 8);
+    for (String first : List.of("An", "Bình", "Cường")) {
+      create(
+          admin,
+          first + " " + tag,
+          first.charAt(0) + "-" + tag + "@example.test",
+          List.of("FINANCE_STAFF"));
+    }
+
+    assertThat(names(directory(admin, "fullName=" + tag)))
+        .containsExactly("An " + tag, "Bình " + tag, "Cường " + tag);
+    assertThat(names(directory(admin, "fullName=" + tag + "&sort=fullName,desc")))
+        .containsExactly("Cường " + tag, "Bình " + tag, "An " + tag);
+  }
+
+  @Test
   @Tag("AC-S2-F12-007-02")
   void anAccentedEmailIsFoundByItselfAndByItsUnaccentedForm() throws Exception {
     String tag = UUID.randomUUID().toString().substring(0, 8);
