@@ -9,7 +9,7 @@ import org.springframework.stereotype.Repository;
 import vn.edu.hust.dmhust.modules.finance.application.port.read.BillingIssueSelectionReadRepository;
 
 @Repository
-public final class BillingIssueSelectionReadRepositoryAdapter
+public class BillingIssueSelectionReadRepositoryAdapter
     implements BillingIssueSelectionReadRepository {
   private final NamedParameterJdbcOperations jdbc;
 

@@ -12,7 +12,7 @@ import vn.edu.hust.dmhust.modules.finance.domain.BillingIssueRecord;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.*;
 
 @Repository
-public final class BillingIssueWriteRepositoryAdapter implements BillingIssueWriteRepository {
+public class BillingIssueWriteRepositoryAdapter implements BillingIssueWriteRepository {
   @FunctionalInterface
   private interface Publish {
     PublicationWriteRepository.Published apply(

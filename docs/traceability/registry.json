@@ -24937,6 +24937,20 @@
         "AC-S2-F12-008-01"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-118",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/authorization/FinanceActorGuard.java",
+      "symbol": "FinanceActorGuard#requireMutation",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
     }
   ],
   "test_links": [
@@ -33465,6 +33479,45 @@
         "AC-S2-F12-007-01"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-001-978",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/authorization/FinanceActorGuardTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.authorization.FinanceActorGuardTest",
+      "method": "activeFinanceMemberCanEnterAnyFinanceMutationWithoutBuildingScope",
+      "ac_ids": [
+        "AC-S2-F15-001-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-001-979",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/authorization/FinanceActorGuardTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.authorization.FinanceActorGuardTest",
+      "method": "revokedRoleOrInactiveAccountCannotEnterAfterTheAccountLock",
+      "ac_ids": [
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-001-980",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/authorization/FinanceActorGuardTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.authorization.FinanceActorGuardTest",
+      "method": "callerMustHoldWriteTransactionAndChooseOnlyFinanceMutation",
+      "ac_ids": [
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
     }
   ],
   "db_links": [
