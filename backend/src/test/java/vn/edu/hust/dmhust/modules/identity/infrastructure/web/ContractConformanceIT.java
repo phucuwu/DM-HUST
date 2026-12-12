@@ -52,7 +52,7 @@ class ContractConformanceIT extends PostgresIT {
           // S2-F14: specs/014-s2-allocation-residency/contracts/accommodation-api.yaml
           "/api/me/room-assignments",
           "/api/me/cancellation-requests",
-          // S2-F12 slice S7: specs/012-s2-account-administration/contracts/housing-api.yaml
+          // S2-F12 slice S7: specs/012-s2-account-administration/contracts/http-api.md
           "/api/staff-building-access");
 
   @Autowired MockMvc mvc;
