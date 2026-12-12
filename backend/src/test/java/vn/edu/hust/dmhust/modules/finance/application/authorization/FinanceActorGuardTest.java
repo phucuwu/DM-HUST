@@ -39,6 +39,9 @@ class FinanceActorGuardTest {
     when(accounts.lockForShare(actor))
         .thenReturn(
             Optional.of(new AccountStatusQuery.AccountStatus(actor, Classification.STAFF, active)));
+    when(accounts.find(actor))
+        .thenReturn(
+            Optional.of(new AccountStatusQuery.AccountStatus(actor, Classification.STAFF, active)));
     when(roles.holds(actor, RoleCode.FINANCE_STAFF)).thenReturn(financeRole);
   }
 
@@ -83,5 +86,31 @@ class FinanceActorGuardTest {
     assertThatIllegalArgumentException()
         .isThrownBy(() -> guard.requireMutation(Operation.FINANCE_BILLING_READ));
     verifyNoInteractions(permissions, identity, accounts, roles);
+  }
+
+  @Test
+  @Tag("AC-S2-F15-001-01")
+  @Tag("AC-S2-F15-001-03")
+  @Tag("BR-AUTH-03")
+  @Tag("BR-AUTH-04")
+  @Tag("BR-AUTH-49")
+  void readGuardAllowsActiveFinanceMemberWithoutRowLockAndRejectsRevokedRoleOrMutations() {
+    caller(true, true);
+    TransactionSynchronizationManager.setActualTransactionActive(false);
+    assertThat(guard.requireRead(Operation.FINANCE_INVOICE_READ)).isEqualTo(actor);
+    verify(permissions).require(Operation.FINANCE_INVOICE_READ);
+    verify(accounts).find(actor);
+    verify(accounts, never()).lockForShare(actor);
+    when(roles.holds(actor, RoleCode.FINANCE_STAFF)).thenReturn(false);
+    assertThatThrownBy(() -> guard.requireRead(Operation.FINANCE_INVOICE_READ))
+        .isInstanceOf(AccessDeniedException.class);
+    when(roles.holds(actor, RoleCode.FINANCE_STAFF)).thenReturn(true);
+    when(accounts.find(actor))
+        .thenReturn(
+            Optional.of(new AccountStatusQuery.AccountStatus(actor, Classification.STAFF, false)));
+    assertThatThrownBy(() -> guard.requireRead(Operation.FINANCE_INVOICE_READ))
+        .isInstanceOf(AccessDeniedException.class);
+    assertThatIllegalArgumentException()
+        .isThrownBy(() -> guard.requireRead(Operation.FINANCE_BILLING_ISSUE));
   }
 }

@@ -21,6 +21,16 @@ public class FinanceActorGuard {
           Operation.FINANCE_CHARGE_ADJUST,
           Operation.FINANCE_EVIDENCE_MANAGE);
 
+  private static final Set<Operation> READS =
+      EnumSet.of(
+          Operation.FINANCE_METER_READ,
+          Operation.FINANCE_READING_READ,
+          Operation.FINANCE_TARIFF_READ,
+          Operation.FINANCE_BILLING_READ,
+          Operation.FINANCE_INVOICE_READ,
+          Operation.FINANCE_EVIDENCE_READ,
+          Operation.FINANCE_AUDIT_READ);
+
   private final Permissions permissions;
   private final IdentityQueries identity;
   private final AccountStatusQuery accounts;
@@ -35,6 +45,27 @@ public class FinanceActorGuard {
     this.identity = identity;
     this.accounts = accounts;
     this.roles = roles;
+  }
+
+  // TRACE: US-S2-F15-001 AC-S2-F15-001-01 AC-S2-F15-001-03 BR-AUTH-03 BR-AUTH-04 BR-AUTH-49
+  public UUID requireRead(Operation operation) {
+    if (!READS.contains(Objects.requireNonNull(operation)))
+      throw new IllegalArgumentException("Not a Finance read operation");
+    permissions.require(operation);
+    var current =
+        identity
+            .current()
+            .orElseThrow(() -> new AuthenticationCredentialsNotFoundException("Sign in required"));
+    var actor = current.accountId();
+    var status =
+        accounts
+            .find(actor)
+            .orElseThrow(() -> new AccessDeniedException("Finance actor no longer exists"));
+    if (!status.active()
+        || status.classification() != Classification.STAFF
+        || !roles.holds(actor, RoleCode.FINANCE_STAFF))
+      throw new AccessDeniedException("Finance role or active account required");
+    return actor;
   }
 
   // TRACE: US-S2-F15-001 AC-S2-F15-001-01 AC-S2-F15-001-03 BR-AUTH-03 BR-AUTH-04 BR-AUTH-49
