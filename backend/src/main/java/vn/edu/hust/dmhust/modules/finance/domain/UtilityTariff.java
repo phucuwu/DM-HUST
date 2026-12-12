@@ -34,6 +34,11 @@ public final class UtilityTariff {
     this.zone = Objects.requireNonNull(zone);
   }
 
+  /** Validates exact tariff input without inventing a temporary source identity. */
+  public static BigDecimal validatePrice(BigDecimal price) {
+    return ExactMoney.quantity(price);
+  }
+
   // TRACE: US-S2-F15-003 AC-S2-F15-003-01
   public void validateSchedule(
       LocalDate effectiveMonth, LocalDate assignmentCreatedOn, boolean initial, boolean basisUsed) {

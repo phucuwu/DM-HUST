@@ -24120,6 +24120,35 @@
         "AC-S2-F15-006-05"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-112",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/tariff/ManageTariffHandler.java",
+      "symbol": "ManageTariffHandler#schedule",
+      "ac_ids": [
+        "AC-S2-F15-003-01",
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-113",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/tariff/ManageTariffHandler.java",
+      "symbol": "ManageTariffHandler#amendFuture",
+      "ac_ids": [
+        "AC-S2-F15-003-01",
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-114",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/TariffProtectedBasisRepositoryAdapter.java",
+      "symbol": "TariffProtectedBasisRepositoryAdapter#hasRecordedResultFrom",
+      "ac_ids": [
+        "AC-S2-F15-003-01"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -32364,6 +32393,37 @@
       "method": "failedMeterCreateRollsBackBothRequestAndEffect",
       "ac_ids": [
         "AC-S2-F15-002-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-003-970",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ManageTariffHandlerIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ManageTariffHandlerIT",
+      "method": "futureScheduleAmendCancelAndReplayKeepOneRetainedHistory",
+      "ac_ids": [
+        "AC-S2-F15-003-01",
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-003-971",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ManageTariffHandlerIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ManageTariffHandlerIT",
+      "method": "wrongEvidenceOrStaleAmendmentRollsBackRequestAndOrigin",
+      "ac_ids": [
+        "AC-S2-F15-003-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-003-972",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ManageTariffHandlerIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ManageTariffHandlerIT",
+      "method": "unexpectedFutureRecordedResultProtectsTariffAndRollsBackTheRequest",
+      "ac_ids": [
+        "AC-S2-F15-003-01"
       ],
       "br_ids": []
     }
