@@ -53,6 +53,23 @@ public class MonthResultWriteRepositoryAdapter implements MonthResultWriteReposi
         || Objects.requireNonNull(sourceCoverageJson).isBlank())
       throw new IllegalArgumentException("Invalid month-result preview input");
 
+    if (sourceCorrectionId != null) {
+      Boolean verified =
+          jdbc.queryForObject(
+              """
+              SELECT EXISTS(
+                SELECT 1 FROM finance_source_correction c
+                JOIN finance_evidence e ON e.id=c.evidence_reference
+                WHERE c.id=:correction AND c.recorded_at<=:at
+                  AND e.kind='CORRECTION' AND e.created_at<=c.recorded_at)
+              """,
+              new MapSqlParameterSource("correction", sourceCorrectionId)
+                  .addValue("at", Timestamp.from(at)),
+              Boolean.class);
+      if (!Boolean.TRUE.equals(verified))
+        throw new IllegalArgumentException("Unverified or future source correction");
+    }
+
     var existing =
         jdbc.query(
             """

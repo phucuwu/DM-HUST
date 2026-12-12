@@ -162,6 +162,25 @@ class BillingIssueWriteRepositoryIT {
   @Tag("AC-S2-F15-006-04")
   void failedPreviewPublicationRollsBackResultAndRevision() throws Exception {
     var f = setup();
+    assertThatIllegalArgumentException()
+        .isThrownBy(() ->
+            f.tx.execute(s ->
+                new MonthResultWriteRepositoryAdapter(f.named(), f.publication())
+                    .savePreview(
+                        f.charged().student(),
+                        MONTH,
+                        "{\"basis\":1}",
+                        "{\"complete\":false}",
+                        UUID.randomUUID(),
+                        f.actor(),
+                        AT)));
+    assertThat(
+            f.jdbc()
+                .queryForObject(
+                    "SELECT revision FROM finance_month_result WHERE id=?",
+                    Long.class,
+                    f.charged().id()))
+        .isEqualTo(1L);
     var publication = mock(PublicationWriteRepository.class);
     when(publication.publish(anyList(), anyList(), any()))
         .thenThrow(new IllegalStateException("publication unavailable"));
