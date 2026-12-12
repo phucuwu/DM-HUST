@@ -12,6 +12,7 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.datasource.*;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
+import vn.edu.hust.dmhust.modules.finance.application.port.read.BillingIssueSelectionReadRepository.State;
 import vn.edu.hust.dmhust.modules.finance.domain.BillingIssueRecord;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.*;
 import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.*;
@@ -136,6 +137,61 @@ class BillingIssueWriteRepositoryIT {
   private void guards(Setup f) {
     f.jdbc.queryForList("SELECT id FROM user_account WHERE id=? FOR KEY SHARE", f.actor);
     new FinanceBillingGuardAdapter(f.named).lock(Set.of(f.charged.student(), f.zero.student()));
+  }
+
+  @Test
+  @Tag("AC-S2-F15-006-02")
+  @Tag("AC-S2-F15-006-03")
+  @Tag("AC-S2-F15-006-04")
+  void selectedMonthReadSeparatesMissingPreviewIssuedAndNoCharge() throws Exception {
+    var f = setup();
+    var missing = UUID.randomUUID();
+    var reader = new BillingIssueSelectionReadRepositoryAdapter(f.named);
+    var before = reader.read(MONTH, Set.of(f.charged.student(), f.zero.student(), missing));
+    assertThat(before).hasSize(3);
+    assertThat(before)
+        .filteredOn(item -> item.studentAccountId().equals(missing))
+        .singleElement()
+        .satisfies(item -> {
+          assertThat(item.state()).isEqualTo(State.MISSING);
+          assertThat(item.originalTotal()).isNull();
+        });
+    assertThat(before)
+        .filteredOn(item -> item.studentAccountId().equals(f.charged.student()))
+        .singleElement()
+        .satisfies(item -> {
+          assertThat(item.state()).isEqualTo(State.PREVIEW);
+          assertThat(item.basisRevisionId()).isEqualTo(f.charged.basis());
+        });
+    var original = positive(f);
+    f.tx.executeWithoutResult(s -> {
+      guards(f);
+      new BillingIssueWriteRepositoryAdapter(f.named, f.publication)
+          .issue(List.of(original), List.of(zero(f)), f.actor, AT);
+    });
+    var after = reader.read(MONTH, Set.of(f.charged.student(), f.zero.student(), missing));
+    assertThat(after)
+        .filteredOn(item -> item.studentAccountId().equals(f.charged.student()))
+        .singleElement()
+        .satisfies(item -> {
+          assertThat(item.state()).isEqualTo(State.ISSUED);
+          assertThat(item.invoiceId()).isEqualTo(original.invoiceId());
+          assertThat(item.originalTotal()).isEqualTo(BigInteger.valueOf(100));
+          assertThat(item.originalDueDate()).isEqualTo(DUE);
+        });
+    assertThat(after)
+        .filteredOn(item -> item.studentAccountId().equals(f.zero.student()))
+        .singleElement()
+        .satisfies(item -> {
+          assertThat(item.state()).isEqualTo(State.NO_CHARGE);
+          assertThat(item.invoiceId()).isNull();
+          assertThat(item.originalTotal()).isNull();
+        });
+    assertThat(after)
+        .filteredOn(item -> item.studentAccountId().equals(missing))
+        .singleElement()
+        .extracting(item -> item.state())
+        .isEqualTo(State.MISSING);
   }
 
   @Test

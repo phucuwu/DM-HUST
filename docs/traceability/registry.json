@@ -24173,6 +24173,17 @@
         "AC-S2-F15-006-06"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-117",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/BillingIssueSelectionReadRepositoryAdapter.java",
+      "symbol": "BillingIssueSelectionReadRepositoryAdapter#read",
+      "ac_ids": [
+        "AC-S2-F15-006-02",
+        "AC-S2-F15-006-03",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -32480,6 +32491,18 @@
       "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.BillingIssueWriteRepositoryIT",
       "method": "competingPublicationInvalidatesForecastAndRollsBackOnlyThisIssueBatch",
       "ac_ids": [
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-976",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/BillingIssueWriteRepositoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.BillingIssueWriteRepositoryIT",
+      "method": "selectedMonthReadSeparatesMissingPreviewIssuedAndNoCharge",
+      "ac_ids": [
+        "AC-S2-F15-006-02",
+        "AC-S2-F15-006-03",
         "AC-S2-F15-006-04"
       ],
       "br_ids": []
