@@ -24951,6 +24951,16 @@
         "BR-AUTH-04",
         "BR-AUTH-49"
       ]
+    },
+    {
+      "id": "CODE-S2-F15-119",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/meter/ManageMeterAssignmentHandler.java",
+      "symbol": "ManageMeterAssignmentHandler#assign",
+      "ac_ids": [
+        "AC-S2-F15-002-01",
+        "AC-S2-F15-006-05"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -33518,6 +33528,27 @@
         "BR-AUTH-04",
         "BR-AUTH-49"
       ]
+    },
+    {
+      "id": "TC-S2-F15-002-982",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/meter/ManageMeterAssignmentHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.meter.ManageMeterAssignmentHandlerTest",
+      "method": "replayReturnsTheOriginalAssignmentAndInsertsOnlyOnce",
+      "ac_ids": [
+        "AC-S2-F15-002-01",
+        "AC-S2-F15-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-983",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/meter/ManageMeterAssignmentHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.meter.ManageMeterAssignmentHandlerTest",
+      "method": "changedPayloadOnReplayIsRejectedAndNeedsAWriteTransaction",
+      "ac_ids": [
+        "AC-S2-F15-002-01"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
