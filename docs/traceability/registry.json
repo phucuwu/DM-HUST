@@ -24970,6 +24970,16 @@
       "br_ids": []
     },
     {
+      "id": "CODE-S2-F15-124",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/metering/ReplacementEvidenceDecoder.java",
+      "symbol": "ReplacementEvidenceDecoder#decode",
+      "ac_ids": [
+        "AC-S2-F15-002-01",
+        "AC-S2-F15-002-06"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "CODE-S2-F15-123",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/MonthResultWriteRepositoryAdapter.java",
       "symbol": "MonthResultWriteRepositoryAdapter#savePreview",
@@ -31566,6 +31576,27 @@
         "AC-S2-F15-002-06",
         "AC-S2-F15-003-02",
         "AC-S2-F15-005-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-988",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/metering/ReplacementEvidenceDecoderTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.ReplacementEvidenceDecoderTest",
+      "method": "acceptsTwoActualBoundaryObservationsInStrictJsonOrCsv",
+      "ac_ids": [
+        "AC-S2-F15-002-01",
+        "AC-S2-F15-002-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-989",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/metering/ReplacementEvidenceDecoderTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.ReplacementEvidenceDecoderTest",
+      "method": "rejectsMetadataOnlyDuplicateFieldsWrongMeterAndBoundaryWithoutDefaultingToVerified",
+      "ac_ids": [
+        "AC-S2-F15-002-06"
       ],
       "br_ids": []
     },
