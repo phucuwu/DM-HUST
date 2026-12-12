@@ -14,7 +14,7 @@ public class BillingIssueSelectionReadRepositoryAdapter
   private final NamedParameterJdbcOperations jdbc;
 
   public BillingIssueSelectionReadRepositoryAdapter(NamedParameterJdbcOperations jdbc) {
-    this.jdbc = Objects.requireNonNull(jdbc);
+    this.jdbc = jdbc;
   }
 
   // TRACE: US-S2-F15-006 AC-S2-F15-006-02 AC-S2-F15-006-03 AC-S2-F15-006-04

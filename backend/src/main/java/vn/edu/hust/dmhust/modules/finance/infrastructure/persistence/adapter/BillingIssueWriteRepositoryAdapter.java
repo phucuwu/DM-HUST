@@ -13,24 +13,16 @@ import vn.edu.hust.dmhust.modules.finance.domain.repository.write.*;
 
 @Repository
 public class BillingIssueWriteRepositoryAdapter implements BillingIssueWriteRepository {
-  @FunctionalInterface
-  private interface Publish {
-    PublicationWriteRepository.Published apply(
-        List<PublicationWriteRepository.Posting> postings,
-        List<PublicationWriteRepository.Outcome> outcomes,
-        Instant requestedAt);
-  }
-
   private record Forecast(long revision, Instant postedAt) {}
 
   private static final ZoneId VIETNAM = ZoneId.of("Asia/Ho_Chi_Minh");
   private final NamedParameterJdbcOperations jdbc;
-  private final Publish publish;
+  private final PublicationWriteRepository publication;
 
   public BillingIssueWriteRepositoryAdapter(
       NamedParameterJdbcOperations jdbc, PublicationWriteRepository publication) {
     this.jdbc = jdbc;
-    publish = Objects.requireNonNull(publication)::publish;
+    this.publication = publication;
   }
 
   // TRACE: US-S2-F15-006 AC-S2-F15-006-02 AC-S2-F15-006-03 AC-S2-F15-006-04 AC-S2-F15-006-06
@@ -123,7 +115,7 @@ public class BillingIssueWriteRepositoryAdapter implements BillingIssueWriteRepo
               item.resultId(),
               actor));
     }
-    var actual = publish.apply(postings, List.of(), requested);
+    var actual = publication.publish(postings, List.of(), requested);
     if (actual.revision() != predictedRevision || !actual.postedAt().equals(predictedAt))
       throw new IllegalStateException(
           "Publication advanced after invoice forecast; retry full batch");

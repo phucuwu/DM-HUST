@@ -31,10 +31,10 @@ public class FinanceActorGuard {
       IdentityQueries identity,
       AccountStatusQuery accounts,
       RoleHolders roles) {
-    this.permissions = Objects.requireNonNull(permissions);
-    this.identity = Objects.requireNonNull(identity);
-    this.accounts = Objects.requireNonNull(accounts);
-    this.roles = Objects.requireNonNull(roles);
+    this.permissions = permissions;
+    this.identity = identity;
+    this.accounts = accounts;
+    this.roles = roles;
   }
 
   // TRACE: US-S2-F15-001 AC-S2-F15-001-01 AC-S2-F15-001-03 BR-AUTH-03 BR-AUTH-04 BR-AUTH-49
