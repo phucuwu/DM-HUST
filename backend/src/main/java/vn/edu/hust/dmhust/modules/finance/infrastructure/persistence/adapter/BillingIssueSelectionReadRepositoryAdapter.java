@@ -34,7 +34,7 @@ public final class BillingIssueSelectionReadRepositoryAdapter
         SELECT m.id result_id,m.student_account_id,m.billing_month,m.revision,m.state,
                m.current_revision_id,r.id verified_revision_id,r.state verified_state,
                i.id invoice_id,i.original_total,i.due_date,i.issued_at,
-               CASE WHEN m.state='ISSUED' THEN EXISTS(
+               CASE WHEN i.id IS NOT NULL THEN EXISTS(
                  SELECT 1 FROM finance_ledger_event e
                  WHERE e.invoice_id=i.id AND e.source_id=i.id AND e.kind='ORIGINAL'
                    AND e.signed_amount=i.original_total AND e.ledger_revision=i.issued_ledger_revision)
@@ -70,7 +70,8 @@ public final class BillingIssueSelectionReadRepositoryAdapter
     var state = State.valueOf(rs.getString("state"));
     if (rs.getObject("verified_revision_id") == null
         || !rs.getBoolean("publication_verified")
-        || (state == State.ISSUED) != (rs.getObject("invoice_id") != null))
+        || (state == State.ISSUED && rs.getObject("invoice_id") == null)
+        || (state == State.NO_CHARGE && rs.getObject("invoice_id") != null))
       throw new IllegalStateException("Incomplete Finance result publication");
     return new Selection(
         rs.getObject("student_account_id", UUID.class),

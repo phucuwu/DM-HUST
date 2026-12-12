@@ -32506,6 +32506,17 @@
         "AC-S2-F15-006-04"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-977",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/BillingIssueWriteRepositoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.BillingIssueWriteRepositoryIT",
+      "method": "correctedPreviewRetainsTheImmutableOriginalInvoice",
+      "ac_ids": [
+        "AC-S2-F15-006-03",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [

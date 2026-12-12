@@ -43,7 +43,7 @@ public interface BillingIssueSelectionReadRepository {
         Objects.requireNonNull(resultId);
         Objects.requireNonNull(basisRevisionId);
         if (revision < 1) throw new IllegalArgumentException("Invalid result revision");
-        if (state == State.ISSUED) {
+        if (state == State.ISSUED || (state == State.PREVIEW && invoiceId != null)) {
           Objects.requireNonNull(invoiceId);
           Objects.requireNonNull(originalTotal);
           Objects.requireNonNull(originalDueDate);
@@ -54,7 +54,7 @@ public interface BillingIssueSelectionReadRepository {
             || originalTotal != null
             || originalDueDate != null
             || issuedAt != null) {
-          throw new IllegalArgumentException("Unissued result has an invoice");
+          throw new IllegalArgumentException("Result has incomplete original invoice facts");
         }
       }
     }

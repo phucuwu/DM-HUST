@@ -195,6 +195,54 @@ class BillingIssueWriteRepositoryIT {
   }
 
   @Test
+  @Tag("AC-S2-F15-006-03")
+  @Tag("AC-S2-F15-006-04")
+  void correctedPreviewRetainsTheImmutableOriginalInvoice() throws Exception {
+    var f = setup();
+    var original = positive(f);
+    f.tx.executeWithoutResult(s -> {
+      guards(f);
+      new BillingIssueWriteRepositoryAdapter(f.named, f.publication)
+          .issue(List.of(original), List.of(), f.actor, AT);
+    });
+    var reopened = UUID.randomUUID();
+    f.tx.executeWithoutResult(s -> {
+      f.jdbc.update(
+          "UPDATE finance_month_result SET state='PREVIEW',revision=revision+1,current_revision_id=? WHERE id=? AND state='ISSUED'",
+          reopened,
+          f.charged.id());
+      f.jdbc.update(
+          "INSERT INTO finance_month_result_revision(id,result_id,revision,state,basis_json,source_coverage_json,recorded_at,actor_id) SELECT ?,id,revision,'PREVIEW','{\"correction\":true}'::jsonb,'{\"complete\":false}'::jsonb,?,? FROM finance_month_result WHERE id=?",
+          reopened,
+          Timestamp.from(AT.plusSeconds(1)),
+          f.actor,
+          f.charged.id());
+      f.publication.publish(
+          List.of(
+              new PublicationWriteRepository.Posting(
+                  UUID.randomUUID(),
+                  null,
+                  PublicationWriteRepository.Kind.RESULT_STATE_CHANGED,
+                  BigInteger.ZERO,
+                  reopened,
+                  f.actor)),
+          List.of(),
+          AT.plusSeconds(1));
+    });
+    var selection =
+        new BillingIssueSelectionReadRepositoryAdapter(f.named)
+            .read(MONTH, Set.of(f.charged.student()))
+            .getFirst();
+    assertThat(selection.state()).isEqualTo(State.PREVIEW);
+    assertThat(selection.basisRevisionId()).isEqualTo(reopened);
+    assertThat(selection.invoiceId()).isEqualTo(original.invoiceId());
+    assertThat(selection.originalTotal()).isEqualTo(original.originalTotal());
+    assertThat(selection.originalDueDate()).isEqualTo(DUE);
+    assertThat(f.jdbc.queryForObject("SELECT count(*) FROM finance_invoice", Integer.class))
+        .isEqualTo(1);
+  }
+
+  @Test
   @Tag("AC-S2-F15-006-02")
   @Tag("AC-S2-F15-006-03")
   @Tag("AC-S2-F15-006-04")
