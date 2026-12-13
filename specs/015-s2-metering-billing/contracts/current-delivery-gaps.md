@@ -37,3 +37,8 @@ ManageBillingIssueHandler now accepts request identities only and requires Month
 ## Current independent preparation and meter-read candidates
 
 PR87 at8c5cc9ec and PR88 atcdad1ee5 each passed all4 actual GitHub checks. T214/T215/T216 close their explicitly bounded internal C component scopes, not whole workflow ACs. The meter-read HTTP candidate supplies GET list/detail behind an off-by-default feature property; its source/report hashes and runtime activation limits are in meter-read-http-local-evidence.json and meter-read-http-candidate.md. It consumes real Identity producers and real Finance PostgreSQL tables in tests, with no fake debt or residency. This is not completion of all C work: other HTTP writes/reads, protected source-change orchestration and correction-to-recalculated-charge integration remain unfinished. Runtime calculation additionally requires D full-room roster/stability/residency and housing facts; A downstream delivery, F16 receipt integration and shared production migration activation remain their own handoffs.
+
+
+## Meter catalog create candidate
+
+The previously read-only opt-in catalog now also has POST meter creation using real authorization, the existing canonical request protocol and one actual database transaction. Nine actual HTTP methods pass for GET+POST, including duplicate races and PostgreSQL-trigger failure/rollback/retry. The concrete duplicate-identity409 and legacy feature-switch activation scope are described in meter-create-http-candidate.md. All production activation/consumer gates remain. This closes another independent C implementation slice, not the remaining meter assignment/import/tariff/billing HTTP or source-recalculation workflows.

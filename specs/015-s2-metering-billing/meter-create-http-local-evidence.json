@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-13",
+  "baseline": "b092e9de",
+  "source_hashes": {
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceMeterController.java": "9de310fc0f2f8fe59176a893fe97b22ef1669715685361daf31baca1ac291cac",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/config/FinanceMeterReadApiConfiguration.java": "76957edb578849f60de934800f656bf29cb64468884d0900fcd94860a7dbdbf1",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/meter/ManageMeterCatalogHandler.java": "6a5a33e7816fd12abc4847182c677d0de99e64b8ae26528b0fa05e60577beeab",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceMeterCreateHttpIT.java": "96e3bc3f3eb3cfd67f8ef584f2a8eea4138ca3d27772b2128a07a4a92f2c041d",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceMeterReadHttpIT.java": "263bed9217bab44f79d053d1314eccb554def00510ab755407a6abf9f859d3fe"
+  },
+  "reports": [
+    {
+      "path": "backend/target/failsafe-reports/TEST-vn.edu.hust.dmhust.modules.finance.api.FinanceMeterCreateHttpIT.xml",
+      "sha256": "317bccd27b7eb003008f9f40dee85c54e7d03396dd6619ab6f67c5d0d69edb02",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "path": "backend/target/failsafe-reports/TEST-vn.edu.hust.dmhust.modules.finance.api.FinanceMeterReadHttpIT.xml",
+      "sha256": "7f13b0b9c01108fa1f8bc6d9fc0310ca472414e5e2f14b45838a30f587e2986a",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "path": "backend/target/failsafe-reports/TEST-vn.edu.hust.dmhust.platform.web.OpenApiContentIT.xml",
+      "sha256": "3722496c51fdd13ed122d5d99c4ebfde4f7fd5f8348e367e6f9cb3b6bd08404c",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    }
+  ],
+  "behavioral_red": [
+    {
+      "scope": "Actual POST absent",
+      "tests": 5,
+      "failures": 5,
+      "errors": 0
+    },
+    {
+      "scope": "Actual Spring repository translation returned500 for existing request conflict",
+      "test": "createReplaysOriginalExactDataAndConflictsWithoutAnotherMeter",
+      "failures": 1
+    }
+  ],
+  "final_build": "SUCCESS",
+  "spotbugs": 0,
+  "local_http_tests": 9,
+  "architecture": "34 unit/architecture tests passed in comprehensive invocation; specific proxy-conflict mapping then fixed and both HTTP classes rerun",
+  "ci": "Pending candidate SHA; b092e9de parent backend still running at capture",
+  "runtime_gate": "Default disabled; real lead/consumer review and Finance production master activation required",
+  "scope": "Actual C meter create/read only. No residency, billing issue HTTP or upstream producer fake."
+}

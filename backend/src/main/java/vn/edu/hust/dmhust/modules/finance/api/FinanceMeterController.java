@@ -5,16 +5,22 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.math.BigDecimal;
 import java.util.*;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.StreamReadFeature;
+import tools.jackson.databind.*;
+import vn.edu.hust.dmhust.modules.finance.application.meter.ManageMeterCatalogHandler;
 import vn.edu.hust.dmhust.modules.finance.application.meter.ReadMeterDirectoryHandler;
 import vn.edu.hust.dmhust.modules.finance.domain.Meter;
 import vn.edu.hust.dmhust.platform.error.DomainException;
 import vn.edu.hust.dmhust.platform.error.ValidationError;
 import vn.edu.hust.dmhust.platform.web.ApiResponse;
 
-/** C's exact read-only HTTP candidate. Disabled until contract/schema rollout is coordinated. */
+/** C's meter catalog HTTP candidate. Disabled until contract/schema rollout is coordinated. */
 @RestController
 @RequestMapping("/api/finance/meters")
 @ConditionalOnProperty(name = "dms.finance.meter-read-api.enabled", havingValue = "true")
@@ -60,7 +66,8 @@ public class FinanceMeterController {
       @Schema(
               requiredMode = Schema.RequiredMode.REQUIRED,
               types = {"string", "null"},
-              pattern = "^(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,6})?$")
+              pattern = "^(?=.*[1-9])(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,6})?$",
+              description = "Positive configured limit; null means unknown/unconfigured.")
           String registerLimit) {
     static MeterResponse from(Meter meter, long revision) {
       if (revision < 0) throw new IllegalStateException("Invalid persisted meter revision");
@@ -108,9 +115,104 @@ public class FinanceMeterController {
           String message) {}
 
   private final ReadMeterDirectoryHandler meters;
+  private final ManageMeterCatalogHandler writes;
+  private final ObjectReader json;
 
-  public FinanceMeterController(ReadMeterDirectoryHandler meters) {
+  public FinanceMeterController(
+      ReadMeterDirectoryHandler meters, ManageMeterCatalogHandler writes, ObjectMapper mapper) {
     this.meters = meters;
+    this.writes = writes;
+    json =
+        mapper
+            .readerFor(JsonNode.class)
+            .with(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
+            .with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
+  }
+
+  @Schema(name = "FinanceMeterCreate")
+  public record MeterCreateRequest(
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED) UUID requestId,
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED) Meter.Utility utility,
+      @Schema(
+              requiredMode = Schema.RequiredMode.REQUIRED,
+              allowableValues = {"kWh", "m3"})
+          String unit,
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED, minLength = 1, maxLength = 128)
+          String identifier,
+      @Schema(
+              types = {"string", "null"},
+              pattern = "^(?=.*[1-9])(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,6})?$",
+              description = "Positive configured limit; null means unknown/unconfigured.")
+          String registerLimit) {}
+
+  @Operation(
+      operationId = "createFinanceMeter",
+      summary = "Create a Finance meter with an original request identity")
+  @io.swagger.v3.oas.annotations.parameters.RequestBody(
+      required = true,
+      content =
+          @Content(
+              mediaType = "application/json",
+              schema = @Schema(implementation = MeterCreateRequest.class)))
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "201",
+      description = "Created or original request replay",
+      content =
+          @Content(
+              mediaType = "application/json",
+              schema = @Schema(implementation = MeterEnvelope.class)))
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "409",
+      description = "IDEMPOTENCY_CONFLICT or METER_IDENTITY_CONFLICT",
+      content =
+          @Content(
+              mediaType = "application/json",
+              schema =
+                  @Schema(implementation = vn.edu.hust.dmhust.platform.web.ApiErrorResponse.class)))
+  @PostMapping(consumes = "application/json", produces = "application/json")
+  @ResponseStatus(HttpStatus.CREATED)
+  // TRACE: AC-S2-F15-001-01 AC-S2-F15-001-03 AC-S2-F15-001-05 BR-AUTH-03 BR-AUTH-04 BR-AUTH-49
+  // TRACE: US-S2-F15-002 AC-S2-F15-002-01
+  public ApiResponse<MeterResponse> create(@RequestBody String body) {
+    // Initial revision 0 is the original creation snapshot written/cached by the command.
+    return ApiResponse.ok(MeterResponse.from(writes.create(() -> parseCreate(body)), 0));
+  }
+
+  private ManageMeterCatalogHandler.Create parseCreate(String body) {
+    try {
+      JsonNode node = json.readValue(body);
+      var allowed = Set.of("requestId", "utility", "unit", "identifier", "registerLimit");
+      if (node == null
+          || !node.isObject()
+          || node.properties().stream().anyMatch(e -> !allowed.contains(e.getKey())))
+        throw invalid("body");
+      var id = text(node, "requestId");
+      if (!id.matches(
+          "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"))
+        throw invalid("requestId");
+      var limit = node.get("registerLimit");
+      BigDecimal value = null;
+      if (limit != null && !limit.isNull()) {
+        if (!limit.isString()
+            || !limit.asText().matches("(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,6})?"))
+          throw invalid("registerLimit");
+        value = new BigDecimal(limit.asText());
+      }
+      return new ManageMeterCatalogHandler.Create(
+          UUID.fromString(id),
+          Meter.Utility.valueOf(text(node, "utility")),
+          text(node, "unit"),
+          text(node, "identifier"),
+          value);
+    } catch (JacksonException malformed) {
+      throw invalid("body");
+    }
+  }
+
+  private static String text(JsonNode node, String field) {
+    var value = node.get(field);
+    if (value == null || !value.isString()) throw invalid(field);
+    return value.asText();
   }
 
   // TRACE: US-S2-F15-001 US-S2-F15-002 AC-S2-F15-001-01 AC-S2-F15-001-03 AC-S2-F15-001-05
