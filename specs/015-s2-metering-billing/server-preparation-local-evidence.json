@@ -1,0 +1,59 @@
+{
+  "date": "2026-12-13",
+  "baseline": "8c5cc9ec",
+  "scope": "C internal preparation, actual PostgreSQL preparation-to-issue and batch fence ordering",
+  "source_hashes": {
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageBillingPrepareHandler.java": "7f8ccfec10ce9754befa66ca8e147591ad113bfe00ddfcdbe59e4db6ad201d50",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/MonthResultWriteRepository.java": "30044de3010436b6138950f914f6eb6ac22cc0c610cad45b51353676f4ca8f4f",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/MonthResultWriteRepositoryAdapter.java": "53645931f097c03a91285f2fe67462309052b7be9b4af69e3394677a60f9f3ad",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageBillingPrepareHandlerTest.java": "b3581c96555bc289b44a89d02e4a3568690b5885cae11ad0df8990ed3cda2dd7",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/BillingIssueWriteRepositoryIT.java": "d2bf728b74747853d6e2b37179dd3c83312a8ca3eff3fb92e5ef7227de47c8f7"
+  },
+  "reports": [
+    {
+      "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.modules.finance.application.billing.ManageBillingPrepareHandlerTest.xml",
+      "sha256": "ef89158904cfe592b806e9cf2357483d69f0e51a03cefbe855492eea0ff67654",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.modules.finance.application.billing.ManageBillingIssueHandlerTest.xml",
+      "sha256": "699a702dcfb87d5ea428b622361e00bc270cde931832540195f2c158866e4845",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.modules.finance.application.billing.MonthlyChargeBasisTest.xml",
+      "sha256": "16cf753790d759da38b37d915d9bd4ad617d42d45584985aa406dd39f0ff7b21",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "path": "backend/target/failsafe-reports/TEST-vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.BillingIssueWriteRepositoryIT.xml",
+      "sha256": "e46374d20ec9fe909c7f4c88ca3a97eef8063b50bdfca1cbe1e6ac32b3363c4e",
+      "tests": "12",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    }
+  ],
+  "behavioral_red": {
+    "test": "previewBatchLocksEverySelectedResultBeforeItsSingleFinalPublication",
+    "failures": 1,
+    "cause": "second selected result was not locked when first publication began"
+  },
+  "build": "SUCCESS",
+  "spotbugs": 0,
+  "ci": "Pending candidate SHA; parent8c5cc9ec PASS4/4",
+  "blockers": [
+    "Real full-room roster/stability and residency/housing fact admission",
+    "HTTP/consumer review and shared migration activation"
+  ],
+  "approval": "Existing user implementation authorization; no lead/consumer approval invented"
+}

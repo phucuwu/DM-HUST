@@ -25377,6 +25377,36 @@
         "AC-S2-F15-009-03"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-155",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageBillingPrepareHandler.java",
+      "symbol": "ManageBillingPrepareHandler#prepare",
+      "ac_ids": [
+        "AC-S2-F15-006-02",
+        "AC-S2-F15-006-04",
+        "AC-S2-F15-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-156",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/MonthResultWriteRepositoryAdapter.java",
+      "symbol": "MonthResultWriteRepositoryAdapter#savePreviews",
+      "ac_ids": [
+        "AC-S2-F15-006-02",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-157",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/MonthResultWriteRepositoryAdapter.java",
+      "symbol": "MonthResultWriteRepositoryAdapter#savePreviews",
+      "ac_ids": [
+        "AC-S2-F15-009-03"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -34540,6 +34570,63 @@
         "BR-RM-55",
         "BR-S2-NOT-01"
       ]
+    },
+    {
+      "id": "TC-S2-F15-006-820",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageBillingPrepareHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.ManageBillingPrepareHandlerTest",
+      "method": "storesOnlyServerGeneratedHeldBasisAndReplaysWithoutRefreshingSources",
+      "ac_ids": [
+        "AC-S2-F15-006-02",
+        "AC-S2-F15-006-04",
+        "AC-S2-F15-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-821",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageBillingPrepareHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.ManageBillingPrepareHandlerTest",
+      "method": "completedNoChargeIsPreservedWithoutAnySourceOrWriteDependency",
+      "ac_ids": [
+        "AC-S2-F15-006-02",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-822",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageBillingPrepareHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.ManageBillingPrepareHandlerTest",
+      "method": "missingOrForeignServerScopeAndChangedSelectionNeverWriteAPreview",
+      "ac_ids": [
+        "AC-S2-F15-006-02",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-823",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageBillingPrepareHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.ManageBillingPrepareHandlerTest",
+      "method": "unendedMonthDoesNotAskForSyntheticClosingFacts",
+      "ac_ids": [
+        "AC-S2-F15-006-02",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-824",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/BillingIssueWriteRepositoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.BillingIssueWriteRepositoryIT",
+      "method": "previewBatchLocksEverySelectedResultBeforeItsSingleFinalPublication",
+      "ac_ids": [
+        "AC-S2-F15-006-02",
+        "AC-S2-F15-006-04",
+        "AC-S2-F15-009-03"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
@@ -37989,6 +38076,20 @@
         "BR-S2-NOT-01"
       ],
       "notes": "C-only issuer and atomic outcome producer; mandatory source admission has no default implementation. Real D scope/guard protocol and A/D consumer review remain blocked."
+    },
+    {
+      "id": "DESIGN-S2-F15-006",
+      "path": "specs/015-s2-metering-billing/contracts/server-preparation-v1.md",
+      "kind": "internal-contract",
+      "status": "draft",
+      "ac_ids": [
+        "AC-S2-F15-006-02",
+        "AC-S2-F15-006-04",
+        "AC-S2-F15-006-05",
+        "AC-S2-F15-009-03"
+      ],
+      "br_ids": [],
+      "notes": "Server preparation and batch publication candidate; real full-room source admission and HTTP remain unavailable. No approval inferred."
     }
   ],
   "delivery_links": [
