@@ -45,7 +45,7 @@
   "local_build": "SUCCESS",
   "spotbugs": 0,
   "architecture_unit_regression": "34 tests passed in comprehensive invocation; final HTTP/SpotBugs rerun after schema annotations/transport assertions",
-  "ci": "Pending candidate SHA; parentcdad1ee5 PASS4/4",
+  "ci": "Actual b092e9de PASS4/4; backend49083938215 job150985889224 success",
   "scope": "Read-only GET meter candidate, disabled by default; no write HTTP or producer simulation",
   "runtime_gate": "Actual lead/consumer HTTP review and Finance production schema rollout required; no approvals inferred"
 }

@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.*;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpStatus;
@@ -14,6 +15,7 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.core.StreamReadFeature;
 import tools.jackson.databind.*;
 import vn.edu.hust.dmhust.modules.finance.application.meter.ManageMeterCatalogHandler;
+import vn.edu.hust.dmhust.modules.finance.application.meter.ReadMeterAssignmentHandler;
 import vn.edu.hust.dmhust.modules.finance.application.meter.ReadMeterDirectoryHandler;
 import vn.edu.hust.dmhust.modules.finance.domain.Meter;
 import vn.edu.hust.dmhust.platform.error.DomainException;
@@ -114,18 +116,130 @@ public class FinanceMeterController {
           String message) {}
 
   private final ReadMeterDirectoryHandler meters;
+  private final ReadMeterAssignmentHandler assignments;
   private final ManageMeterCatalogHandler writes;
   private final ObjectReader json;
 
   public FinanceMeterController(
-      ReadMeterDirectoryHandler meters, ManageMeterCatalogHandler writes, ObjectMapper mapper) {
+      ReadMeterDirectoryHandler meters,
+      ManageMeterCatalogHandler writes,
+      ObjectMapper mapper,
+      ReadMeterAssignmentHandler assignments) {
     this.meters = meters;
     this.writes = writes;
+    this.assignments = assignments;
     json =
         mapper
             .readerFor(JsonNode.class)
             .with(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
             .with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
+  }
+
+  @Schema(name = "FinanceMeterAssignment")
+  @JsonInclude(JsonInclude.Include.ALWAYS)
+  public record AssignmentResponse(
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED) UUID id,
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED) UUID meterId,
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED) UUID roomId,
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED, format = "date-time")
+          Instant effectiveFrom,
+      @Schema(
+              requiredMode = Schema.RequiredMode.REQUIRED,
+              types = {"string", "null"},
+              format = "date-time")
+          Instant effectiveTo,
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED, minLength = 1, maxLength = 128)
+          String revision) {}
+
+  @Schema(name = "FinanceMeterAssignmentPage")
+  public record AssignmentPageResponse(
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<AssignmentResponse> items,
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED, minimum = "0") int page,
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED, minimum = "1", maximum = "100") int size,
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED, minimum = "0") long totalElements,
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED, minimum = "0") long totalPages) {
+    public AssignmentPageResponse {
+      items = List.copyOf(items);
+    }
+  }
+
+  @Schema(name = "FinanceMeterAssignmentPageEnvelope")
+  public record AssignmentPageEnvelope(
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED) boolean success,
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED) AssignmentPageResponse data,
+      @Schema(
+              requiredMode = Schema.RequiredMode.REQUIRED,
+              types = {"string", "null"})
+          String message) {}
+
+  @Operation(
+      operationId = "listFinanceMeterAssignments",
+      summary = "Read a meter's effective assignments")
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "200",
+      description = "Authorized assignment page",
+      content =
+          @Content(
+              mediaType = "application/json",
+              schema = @Schema(implementation = AssignmentPageEnvelope.class)))
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "404",
+      description = "NOT_FOUND",
+      content =
+          @Content(
+              mediaType = "application/json",
+              schema =
+                  @Schema(implementation = vn.edu.hust.dmhust.platform.web.ApiErrorResponse.class)))
+  @GetMapping(value = "/{meterId}/assignments", produces = "application/json")
+  // TRACE: AC-S2-F15-001-01 AC-S2-F15-001-03 BR-AUTH-03 BR-AUTH-04 BR-AUTH-49
+  // TRACE: US-S2-F15-002 AC-S2-F15-002-01 AC-S2-F15-002-08
+  public ApiResponse<AssignmentPageResponse> assignments(
+      @PathVariable String meterId,
+      @Parameter(schema = @Schema(type = "integer", minimum = "0", defaultValue = "0"))
+          @RequestParam(defaultValue = "0")
+          String page,
+      @Parameter(
+              schema =
+                  @Schema(type = "integer", minimum = "1", maximum = "100", defaultValue = "20"))
+          @RequestParam(defaultValue = "20")
+          String size,
+      @Parameter(
+              schema =
+                  @Schema(
+                      allowableValues = {"effectiveFrom,asc", "effectiveFrom,desc", "id,asc"},
+                      defaultValue = "effectiveFrom,asc"))
+          @RequestParam(defaultValue = "effectiveFrom,asc")
+          String sort) {
+    var result =
+        assignments
+            .forMeter(() -> {
+              if (!Set.of("effectiveFrom,asc", "effectiveFrom,desc", "id,asc").contains(sort))
+                throw invalid("sort");
+              int p = number(page, "page"), s = number(size, "size");
+              if (s < 1 || s > 100) throw invalid("size");
+              if (!meterId.matches(
+                  "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"))
+                throw invalid("meterId");
+              return new ReadMeterAssignmentHandler.MeterQuery(
+                  UUID.fromString(meterId), p, s, sort);
+            })
+            .orElseThrow(DomainException::notFound);
+    var items =
+        result.assignments().stream()
+            .map(row -> {
+              var r = row.revision();
+              var a = r.assignment();
+              return new AssignmentResponse(
+                  row.id(), a.meterId(), a.roomId(), a.from(), a.to(), Long.toString(r.revision()));
+            })
+            .toList();
+    return ApiResponse.ok(
+        new AssignmentPageResponse(
+            items,
+            result.page(),
+            result.size(),
+            result.total(),
+            result.total() / result.size() + (result.total() % result.size() == 0 ? 0 : 1)));
   }
 
   @Schema(name = "FinanceMeterCreate")

@@ -187,6 +187,7 @@ class FinanceMeterReadHttpIT {
     assertThat(paths.get(PATH).get("post").get("responses").has("201")).isTrue();
     assertThat(paths.get(PATH).get("post").get("responses").has("409")).isTrue();
     assertThat(paths.get(PATH + "/{meterId}").has("get")).isTrue();
+    assertThat(paths.get(PATH + "/{meterId}/assignments").has("get")).isTrue();
     var meter =
         json.readTree(r.getContentAsString()).get("components").get("schemas").get("FinanceMeter");
     assertThat(meter.get("required").toString()).contains("registerLimit", "revision", "id");
@@ -196,6 +197,11 @@ class FinanceMeterReadHttpIT {
         .contains("items", "page", "size", "totalElements", "totalPages");
     assertThat(schemas.get("FinanceMeterCreate").get("required").toString())
         .contains("requestId", "utility", "unit", "identifier");
+    var assignment = schemas.get("FinanceMeterAssignment");
+    assertThat(assignment.get("required").toString())
+        .contains("id", "meterId", "roomId", "effectiveFrom", "effectiveTo", "revision");
+    assertThat(assignment.get("properties").get("effectiveTo").toString())
+        .contains("string", "null", "date-time");
     assertThat(
             mvc.perform(
                     delete(PATH)

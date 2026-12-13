@@ -42,3 +42,8 @@ PR87 at8c5cc9ec and PR88 atcdad1ee5 each passed all4 actual GitHub checks. T214/
 ## Meter catalog create candidate
 
 The previously read-only opt-in catalog now also has POST meter creation using real authorization, the existing canonical request protocol and one actual database transaction. Nine actual HTTP methods pass for GET+POST, including duplicate races and PostgreSQL-trigger failure/rollback/retry. The concrete duplicate-identity409 and legacy feature-switch activation scope are described in meter-create-http-candidate.md. All production activation/consumer gates remain. This closes another independent C implementation slice, not the remaining meter assignment/import/tariff/billing HTTP or source-recalculation workflows.
+
+
+## Offered assignment read candidate
+
+The catalog candidate adds only the already-offered GET meter/{id}/assignments path, with all three exact offered sorts, permission-before-transport-validation and one-statement current revision/count consistency. Thirteen actual HTTP methods plus nine assignment PostgreSQL regressions passed; the final seven assignment/OpenAPI methods and SpotBugs passed after removing printf-style SQL formatting. All3 catalog/preparation parent slices throughbf845a65 have actual4/4 CI proof. The unrelated remainingForReplacement draft stays excluded from the staged query files; see projection hashes and clean-CI caveat in meter-assignment-http-local-evidence.json. No D residency/assignment state is changed, and other C source/HTTP workflows are still unfinished.

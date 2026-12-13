@@ -51,7 +51,7 @@
   "spotbugs": 0,
   "local_http_tests": 9,
   "architecture": "34 unit/architecture tests passed in comprehensive invocation; specific proxy-conflict mapping then fixed and both HTTP classes rerun",
-  "ci": "Pending candidate SHA; b092e9de parent backend still running at capture",
+  "ci": "Actual bf845a65 PASS4/4; backend49085047339 job150989467160 success",
   "runtime_gate": "Default disabled; real lead/consumer review and Finance production master activation required",
   "scope": "Actual C meter create/read only. No residency, billing issue HTTP or upstream producer fake."
 }
