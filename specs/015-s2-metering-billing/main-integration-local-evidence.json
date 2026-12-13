@@ -1,0 +1,14 @@
+{
+  "head_sha": "772ab19cab9e1bb06558843b2e2df0b0506dff32",
+  "upstream_main": "5e1d42271d854cfc451c30b84407bf56119e8152",
+  "kind": "clean isolated committed Java21 build after main merge",
+  "unit_totals": {
+    "tests": 401,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "spotbugs_findings": 0,
+  "log_sha256": "4b1201d5898058a9721d9ae31117b8abf982a7eaa52ae2436d4e6f5e33ed1f0b",
+  "limitation": "Actual PostgreSQL/runtime CI still pending run48469145132 at this SHA. No original requirement lifecycle promotion, no producer/auth delivery inferred from catalog or local PASS."
+}

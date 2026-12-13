@@ -1,0 +1,18 @@
+{
+  "kind": "formatted isolated Java21 local unit/architecture and SpotBugs",
+  "baseline_head": "5d2ef5022eb6f185bf8aa8a2d0688238783ec764",
+  "unit_totals": {
+    "tests": 387,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "spotbugs_findings": 0,
+  "sources_sha256": {
+    "backend/src/main/resources/db/changelog/finance/016-finance-evidence-history.xml": "ed1eb852031963059412abbe08b736f27903040fd62c57b5134cb016d52c56c0",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/EvidenceHistorySchemaIT.java": "425da55cac3f80db6ba61750d5812f1c513d17957465ddf15652767bc361f595",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ReadingSnapshotRepositoryIT.java": "657712a1868ca48cdc344c1806af62f560668d1716861901e951d973d9e50665",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/FinanceSchemaFixtureSupport.java": "52eeb0f385e3d8a40c8085eaf5c98593ebf7580f65496ffadff9c1523b930d54"
+  },
+  "limitation": "New real PostgreSQL upgrade/counterexample scenario and changed corrupt-evidence fixture compile but NOT RUN locally. Pending runner, no PG RED/GREEN claimed. Subsequent main merge requires new build/CI proof; no requirement lifecycle promotion."
+}

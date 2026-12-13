@@ -1,0 +1,45 @@
+{
+  "head_sha": "c1aecdd191d192e506b22c44064a5b8e673987af",
+  "tested_merge_sha": "341606bcb7a8962aa24a7bb8fa410251568669a7",
+  "run_id": 48443265428,
+  "artifact_id": 16354130375,
+  "totals": {
+    "tests": 766,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "suites": [
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.RequestRepositoryIT",
+      "methods": [
+        {
+          "method": "upgradePreservesCompletedResponsesAndAppliesDeferredChecksToNewClaims",
+          "passed": true
+        },
+        {
+          "method": "concurrentDuplicateWaitsAndReturnsTheCommittedResponseWithOneEffect",
+          "passed": true
+        },
+        {
+          "method": "claimEffectAndResponseCommitTogetherAndReplayCannotRewriteTheResult",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.RequestWriteRepositoryAdapterTest",
+      "methods": [
+        {
+          "method": "rejectsNonObjectAmbiguousOrTrailingResponseBeforeDatabaseAccess",
+          "passed": true
+        },
+        {
+          "method": "requiresCallerWriteTransactionBeforeAnyClaimOrCompletion",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "gates": "All backend-tests/image-smoke/docker-unavailable/backend-verify jobs completed success. CSV processor/Finance014 changes are outside this tested SHA."
+}

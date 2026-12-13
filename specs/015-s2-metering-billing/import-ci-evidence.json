@@ -1,0 +1,104 @@
+{
+  "head_sha": "e76a63e6864057dc5be962079d6a7264d1292a1c",
+  "tested_merge_sha": "d8ad1c0d4b6ad7d8dd007eaaf57f1dc1cb12b7c4",
+  "run_id": 48342242675,
+  "artifact_id": 16304204956,
+  "totals": {
+    "tests": 746,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "suites": [
+    {
+      "class": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ImportRepositoryIT",
+      "methods": [
+        {
+          "method": "canonicalRowsAndAcceptanceRollBackTogetherAndPreserveAcceptor",
+          "passed": true
+        },
+        {
+          "method": "invalidImportRemainsImmutableAndCorrectedResubmissionKeepsItsParent",
+          "passed": true
+        },
+        {
+          "method": "upgradeRetainsLegacyAcceptanceWithoutInventingAnAcceptor",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "class": "vn.edu.hust.dmhust.modules.finance.application.metering.MeterReadingCsvParserTest",
+      "methods": [
+        {
+          "method": "malformedUtf8OrUnknownHeaderCannotBeAccepted",
+          "passed": true
+        },
+        {
+          "method": "preservesAllSourceRowsForDuplicateAndConflictReconciliation",
+          "passed": true
+        },
+        {
+          "method": "invalidLastRowRejectsWholeFileWithZeroBasedLogicalIndex",
+          "passed": true
+        },
+        {
+          "method": "acceptsBomQuotedFieldsAndPreservesActualObservationAndEvidence",
+          "passed": true
+        },
+        {
+          "method": "rejectsBrokenQuotesExtraColumnsAndOverPrecision",
+          "passed": true
+        },
+        {
+          "method": "quotedLineBreakCountsAsOneLogicalRowAndEscapedQuoteIsParsed",
+          "passed": true
+        },
+        {
+          "method": "boundsInputBeforeAllocatingAnUnboundedSource",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "class": "vn.edu.hust.dmhust.modules.finance.application.metering.ReadingImportReportTest",
+      "methods": [
+        {
+          "method": "invalidLastRowRetainsCompleteReportWithoutAcceptedSubset",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "class": "vn.edu.hust.dmhust.modules.finance.application.metering.ReadingImportValidationTest",
+      "methods": [
+        {
+          "method": "identicalDuplicateIsCountedOnceWithoutLosingSourceEvidence",
+          "passed": true
+        },
+        {
+          "method": "conflictingDuplicateBlocksTheWholeSource",
+          "passed": true
+        },
+        {
+          "method": "invalidFinalRowDoesNotExposePartialAcceptedData",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "class": "vn.edu.hust.dmhust.modules.finance.domain.ReadingImportTest",
+      "methods": [
+        {
+          "method": "unresolvedOrPartialReportCannotBeAcceptedAsAWholeFile",
+          "passed": true
+        },
+        {
+          "method": "acceptanceRetainsSourceReportAndRecordsActualAcceptor",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "limitation": "Actual backend-tests job passed build, PostgreSQL integration, SpotBugs, OpenAPI and dependency scan. Overall image CVE gate remains failed. New semantic policy changes are outside this SHA."
+}

@@ -1,0 +1,23 @@
+{
+  "unit_totals": {
+    "tests": 502,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "spotbugs_findings": 0,
+  "sources_sha256": {
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/MeterReplacementPolicy.java": "a2581987313c27e5be0caae2d4a88a5526d04894cba90305e963c37752a5ed7f",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/MeterReplacementPolicyTest.java": "9db9c7539aac3e1a6b104b8fc819b0f7e3d74bb881999977e28eaabe2e9ff6d0",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/MeterAssignmentWriteRepository.java": "feddec7f009e6dbe938212f038be363f0ab21bb0162a2b9be89c97b27db22da7",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/MeterAssignmentWriteRepositoryAdapter.java": "124925d1a710f6a709e07bf01655d42d3fcd0085ab275d5d2e259a22a68f44b8",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/MeterAssignmentRepositoryIT.java": "0ef244b4fd509841897c2cd7d6d99eeb9ac00ae83e741812312b3ec002eb37ea"
+  },
+  "red": {
+    "tests": 3,
+    "failures": 0,
+    "errors": 1,
+    "junit_sha256": "0aa9170abe1fb94102ce0e7147730ebd47b1f535a0dc0f6519b4c9b6b7d89619"
+  },
+  "limitation": "Finite PostgreSQL reuse scenario authored/compiled but NOT RUN locally. Actual CI pending. No complete replacement/charge workflow or original AC promotion."
+}

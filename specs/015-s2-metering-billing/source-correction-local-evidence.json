@@ -1,0 +1,37 @@
+{
+  "kind": "formatted isolated Java21 local build",
+  "unit_totals": {
+    "tests": 383,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "spotbugs_findings": 0,
+  "sources_sha256": {
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/SourceCorrection.java": "fc32e2ec294387c32f5039c817d2cf85e0c9f2def3646d92c4477d2306bec5f4",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/SourceCorrectionWriteRepositoryAdapter.java": "719b4fa3ff7a3f9812cf5631ad240654861e1110b8b91fa54fa1ce3bdcfbc182",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/SourceCorrectionReadRepositoryAdapter.java": "e41f61479aeadcc01e420782828462587e2af3c7595e82c5e0134fa89d72ea9c",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/SourceCorrectionWriteRepositoryAdapterTest.java": "c1bb1eef23da33b63968ccbcc3e69edb1024af7b0a2ace88e6a315f5ce10d4cd",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/SourceCorrectionRepositoryIT.java": "972b86150be2c9bfaa1d23cec4b3c07da75ab5cac1a85098a1b880feb0882324"
+  },
+  "red": {
+    "tests": 1,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0,
+    "log_sha256": "3c5d6a5af11673131b4a41edc4781d970d741be1d25eebe080b678b7e90af611",
+    "cause": "Actual unimplemented write method before implementation; no transient stub committed."
+  },
+  "green": [
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.SourceCorrectionWriteRepositoryAdapterTest",
+      "methods": [
+        {
+          "method": "originCannotEscapeMissingOrReadOnlyCallerTransaction",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "limitation": "Three additional PostgreSQL scenarios compile but await actual runner execution. Metadata alone is not a corrected source or reconciled financial adjustment; no requirement lifecycle promotion."
+}

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Finance-owned prefix; implementation-authorization.md and schema-recheck.md.
+     TRACE: US-S2-F15-002 AC-S2-F15-002-01
+     Append only. Production-master inclusion remains a coordinated dependency. -->
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+ xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+ xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+  <changeSet id="finance-create-finance_meter" author="dms-finance">
+    <createTable tableName="finance_meter">
+      <column name="id" type="uuid"><constraints nullable="false"/></column>
+      <column name="utility" type="varchar(11)"><constraints nullable="false"/></column>
+      <column name="unit" type="varchar(3)"><constraints nullable="false"/></column>
+      <column name="register_identity" type="varchar(128)"><constraints nullable="false"/></column>
+      <column name="normalized_identity" type="varchar(128)"><constraints nullable="false"/></column>
+      <column name="revision" type="bigint"><constraints nullable="false"/></column>
+      <column name="register_limit" type="numeric(18,6)"><constraints nullable="true"/></column>
+      <column name="evidence_revision" type="uuid"><constraints nullable="true"/></column>
+    </createTable>
+  </changeSet>
+
+  <changeSet id="finance-pk-finance_meter" author="dms-finance">
+    <addPrimaryKey tableName="finance_meter" columnNames="id" constraintName="pk_finance_meter"/>
+  </changeSet>
+
+  <changeSet id="finance-fk-finance_meter-evidence_revision" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_meter" baseColumnNames="evidence_revision" referencedTableName="finance_evidence" referencedColumnNames="id" constraintName="fk_finance_meter_evidence_revision"/>
+  </changeSet>
+
+  <changeSet id="finance-ck-finance_meter-utility_unit" author="dms-finance">
+    <sql>ALTER TABLE finance_meter ADD CONSTRAINT ck_finance_meter_utility_unit CHECK ((utility='ELECTRICITY' AND unit='kWh') OR (utility='WATER' AND unit='m3'))</sql>
+  </changeSet>
+
+  <changeSet id="finance-ck-finance_meter-identity" author="dms-finance">
+    <sql>ALTER TABLE finance_meter ADD CONSTRAINT ck_finance_meter_identity CHECK (length(btrim(register_identity))&gt;0 AND length(btrim(normalized_identity))&gt;0)</sql>
+  </changeSet>
+
+  <changeSet id="finance-ck-finance_meter-limit" author="dms-finance">
+    <sql>ALTER TABLE finance_meter ADD CONSTRAINT ck_finance_meter_limit CHECK (register_limit IS NULL OR register_limit&gt;=0)</sql>
+  </changeSet>
+
+  <changeSet id="finance-ck-finance_meter-revision" author="dms-finance">
+    <sql>ALTER TABLE finance_meter ADD CONSTRAINT ck_finance_meter_revision CHECK (revision&gt;=0)</sql>
+  </changeSet>
+
+  <changeSet id="finance-uq-finance_meter-identity" author="dms-finance">
+    <addUniqueConstraint tableName="finance_meter" columnNames="utility,normalized_identity" constraintName="uq_finance_meter_identity"/>
+  </changeSet>
+
+  <changeSet id="finance-uq-finance_meter-utility" author="dms-finance">
+    <addUniqueConstraint tableName="finance_meter" columnNames="id,utility" constraintName="uq_finance_meter_utility"/>
+  </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,21 @@
+{
+  "unit_totals": {
+    "tests": 501,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "spotbugs_findings": 0,
+  "sources_sha256": {
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/MeterAssignmentWriteRepository.java": "82817a2aa8264b16b0676df5d2169f84afe1746ff4d5bab00fabe1efada26f2a",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/MeterAssignmentWriteRepositoryAdapter.java": "5bdb7cd794d141f4214125f2d317111390d31ad037551f696c238a32aa0da6db",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/MeterAssignmentClosureAdapterTest.java": "5dd156c251468474b4eb760725ce0c9917c33190cb8073557b24eac5f929c5ad",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/MeterAssignmentRepositoryIT.java": "03d2c663299b4299bd100c5ac682d8b9713a77f4610af15f9d7867ca0e2006cb"
+  },
+  "red": {
+    "tests": 1,
+    "failures": 1,
+    "errors": 0
+  },
+  "limitation": "Actual PostgreSQL rollback/race scenario compiled but NOT RUN locally. CI pending. This is persistence only, not protected source/evidence/charge workflow or authenticated HTTP, no original AC promotion."
+}

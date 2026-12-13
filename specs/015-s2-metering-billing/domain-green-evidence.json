@@ -1,0 +1,71 @@
+{
+  "stage": "GREEN local unit run, not CI/full feature",
+  "jdk": "21.0.11",
+  "suites": [
+    {
+      "name": "vn.edu.hust.dmhust.modules.finance.domain.FinanceF1500401Test",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.188"
+    },
+    {
+      "name": "vn.edu.hust.dmhust.modules.finance.domain.FinanceF1500402Test",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.016"
+    },
+    {
+      "name": "vn.edu.hust.dmhust.modules.finance.domain.FinanceF1500403Test",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.011"
+    },
+    {
+      "name": "vn.edu.hust.dmhust.modules.finance.domain.FinanceF1500404Test",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.035"
+    },
+    {
+      "name": "vn.edu.hust.dmhust.modules.finance.domain.FinanceF1500501Test",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.016"
+    },
+    {
+      "name": "vn.edu.hust.dmhust.modules.finance.domain.FinanceF1500502Test",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.062"
+    },
+    {
+      "name": "vn.edu.hust.dmhust.modules.finance.domain.FinanceF1500504Test",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.005"
+    }
+  ],
+  "source_sha256": {
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/BillableNightPolicy.java": "d6f63569466c409bd7150d4fd1b03376829c862133ac9170f8206646938749b9",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/ExactMoney.java": "34ff5f279c622a33d2a2ea2ea94de30d354f8b8541ca8da5ecbdaa1f0769b2c0",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/UtilitySharePolicy.java": "caae3f255b147e61d69b325472b8d22cbcb0a3cb98e203cb50b230befdbf87d1"
+  },
+  "limitations": [
+    "No actual HTTP/authorization/DB/producer/race integration",
+    "No implemented status or CI evidence claimed"
+  ]
+}

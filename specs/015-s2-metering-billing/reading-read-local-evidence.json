@@ -1,0 +1,33 @@
+{
+  "kind": "formatted isolated Java21 local unit/architecture and SpotBugs",
+  "unit_totals": {
+    "tests": 479,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "spotbugs_findings": 0,
+  "sources_sha256": {
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/ReadingReadRepository.java": "1e3e2cb7c1764da340a86cd77d9d70f21f3fdd02994b90cd99c31add25b515f2",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/ReadingReadRepositoryAdapter.java": "9cf8450c53cff65d1dea01d73963863abd4b73328575bee046b9ea2cd949611a",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ReadingReadRepositoryAdapterTest.java": "a6cc071e222eb577ca0c56a60bd5da66739b7b3dcd0ab053b03689d43aa4b867",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ReadingCorrectionRepositoryIT.java": "d8e0c4d676104fe0f565752480ce6e57644b39618c596f23514d03396c1f2f9d"
+  },
+  "red": {
+    "tests": 1,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0,
+    "log_sha256": "1256dd2fe053c970c11ad8f89e4f5c4bbf23e719d74483e8ac804ec64cb8ff64",
+    "cause": "Actual invalid paging guard assertion failed against unimplemented method before implementation; no stub committed."
+  },
+  "green": [
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ReadingReadRepositoryAdapterTest",
+      "methods": [
+        "invalidHistoryBoundsCannotQueryDatabase"
+      ]
+    }
+  ],
+  "limitation": "Extended PostgreSQL correction/current/history assertions compile but NOT RUN locally; actual CI proof pending. No source semantic validation, HTTP authorization or original AC lifecycle promotion."
+}

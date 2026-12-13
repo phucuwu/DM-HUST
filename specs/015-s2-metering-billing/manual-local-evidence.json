@@ -1,0 +1,123 @@
+{
+  "kind": "local formatted isolated Java21 build",
+  "unit_totals": {
+    "tests": 372,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "spotbugs_findings": 0,
+  "sources_sha256": {
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/metering/ManualReadingSourceValidation.java": "51e2b84d8d191f93677925f5fb5593214243b1990e8ef10890e32b76410a821e",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/metering/MeterReadingCsvParser.java": "b71bd5dc2a9b7d04fb0e60d24fb0890edea255ab0548f17f52176a0259b11866",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/metering/ReadingImportValidation.java": "8f6c8782f96b63d5671954e833badf8deab3404ff446f530ae9e6f214e1f5312",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/metering/ReadingImportProcessor.java": "fe47bd6c4a80f82b62225ba7a8ee8a06fba0658851720b081e318316e804ed23",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/metering/ManualReadingSourceValidationTest.java": "bce4a4bcc0bf7204a943a9f7d3d9ea35371fb3058a5a364051c29b0c3475bdfb",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ReadingImportProcessorIT.java": "1c58f89451cecc9a0a9653b4fadbee75ac91d102782e656ce4cf531023018dcd"
+  },
+  "red": {
+    "tests": 3,
+    "failures": 0,
+    "errors": 3,
+    "skipped": 0,
+    "log_sha256": "ef5aeb66068b61d3830ac9d07c473ec8f5688e78ba4d69c82f68355cf0111f85",
+    "cause": "Actual transient unimplemented manual validator before implementation; no stub committed."
+  },
+  "green": [
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.ManualReadingSourceValidationTest",
+      "methods": [
+        {
+          "method": "invalidLastRowOrConflictingValueWithholdsTheWholeSourceAndKeepsEveryDiagnostic",
+          "passed": true
+        },
+        {
+          "method": "rejectsAmbiguousUnknownInexactAndOversizedSourcesWithoutCoercion",
+          "passed": true
+        },
+        {
+          "method": "preservesAllFiveHundredRowsAndAcceptsOnlyTheCompleteEquivalentTypedSource",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.MeterReadingCsvParserTest",
+      "methods": [
+        {
+          "method": "malformedUtf8OrUnknownHeaderCannotBeAccepted",
+          "passed": true
+        },
+        {
+          "method": "preservesAllSourceRowsForDuplicateAndConflictReconciliation",
+          "passed": true
+        },
+        {
+          "method": "impossibleCalendarDateRemainsARowProblem",
+          "passed": true
+        },
+        {
+          "method": "invalidLastRowRejectsWholeFileWithZeroBasedLogicalIndex",
+          "passed": true
+        },
+        {
+          "method": "acceptsBomQuotedFieldsAndPreservesActualObservationAndEvidence",
+          "passed": true
+        },
+        {
+          "method": "rejectsBrokenQuotesExtraColumnsAndOverPrecision",
+          "passed": true
+        },
+        {
+          "method": "quotedLineBreakCountsAsOneLogicalRowAndEscapedQuoteIsParsed",
+          "passed": true
+        },
+        {
+          "method": "boundsInputBeforeAllocatingAnUnboundedSource",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.ReadingImportProcessorTest",
+      "methods": [
+        {
+          "method": "invalidWholeFileStagesItsCompleteExceptionReportWithoutCanonicalWrites",
+          "passed": true
+        },
+        {
+          "method": "failedFreshSemanticValidationNeverAcceptsOrWritesACanonicalSubset",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.ReadingImportReportTest",
+      "methods": [
+        {
+          "method": "invalidLastRowRetainsCompleteReportWithoutAcceptedSubset",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.ReadingImportValidationTest",
+      "methods": [
+        {
+          "method": "identicalDuplicateIsCountedOnceWithoutLosingSourceEvidence",
+          "passed": true
+        },
+        {
+          "method": "conflictingDuplicateBlocksTheWholeSource",
+          "passed": true
+        },
+        {
+          "method": "invalidFinalRowDoesNotExposePartialAcceptedData",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "execution_note": "Full372-unit/architecture run and SpotBugs passed. The strengthened three-method manual suite then passed again with explicit order/evidence mismatch assertions; production source stayed unchanged.",
+  "limitation": "The added500-row manual JSON PostgreSQL scenario compiles but has NOT RUN locally; awaits runner evidence for the new SHA. No AC lifecycle promotion."
+}

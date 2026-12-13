@@ -1,0 +1,71 @@
+{
+  "head_sha": "de0902a9ea870fe3a8c8f31d0b65b669b32e4efc",
+  "run_id": 48825170434,
+  "job_id": 150128318989,
+  "job_log_sha256": "2a9f751ea97b88256dd647b310983fca57e64ada4654de108740e00ba2484891",
+  "backend_totals": {
+    "tests": 1045,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+  },
+  "finance_totals": {
+    "tests": 180,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "selected_suites": [
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.BillingIssuePolicyTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/BillingIssuePolicyTest.java",
+      "source_sha256": "40b4901a4ae97441f171126a63604b9654d7d65d6ef9333cb6a574b978bebcac",
+      "source_test_manifest": [
+        "foreignMonthOrInvalidRevisionCannotAuthorizeAnOutputAndDecisionCannotForgeCompletion",
+        "readyPositiveAndZeroCasesHaveStableImmutableDecisionsAndReconciledAmounts",
+        "incompleteFinalCaseAndStaleSourceOrBatchCannotReturnAnyNewDecision",
+        "unknownZeroAndUnreconciledLinesCannotBecomeNoChargeOrPartialIssuance",
+        "completedInvoicesAndNoChargeIncludingHistoricalFutureObligationsArePreservedExactly",
+        "issuanceWaitsForVietnamMonthEndAndAcceptsOnlyDueDateOnOrAfterActualIssuance",
+        "selectionRejectsEmptyDuplicateStudentsDuplicateResultsAndMoreThan250Cases",
+        "impossibleCompletedFactsNegativeMoneyAndOverflowCannotPassAsTrustedInputs"
+      ]
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.MeterAssignmentReadRepositoryAdapterTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/MeterAssignmentReadRepositoryAdapterTest.java",
+      "source_sha256": "522df2f88da88f157f4051ce79d5b1843305936e5f8244ccc3827309156ac306",
+      "source_test_manifest": [
+        "invalidAssignmentHistoryPageCannotQueryTheDatabase"
+      ]
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.MeterAssignmentRepositoryIT",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/MeterAssignmentRepositoryIT.java",
+      "source_sha256": "3b3c68ed3fadf32a72088ee033fca27180a5ed1befb9786ae76e2592b9acf912",
+      "source_test_manifest": [
+        "assignmentReaderRetainsActualHistoryAndRejectsAnUnmatchedCurrentProjection",
+        "tariffAmendmentRejectsUnretainedOriginAndConcurrentSameRevisionCannotAppendTwice",
+        "tariffAmendmentPreservesHistoryZeroPriceAndCancellationFallbackAtomically",
+        "readingBatchKeepsIdenticalDuplicateAndRollsBackEarlierRowsOnConflict",
+        "readsOnlyTheEffectiveTariffForTheExactAssignmentAfterCommit",
+        "allowsTouchingIntervalsAndRollsBackBothProjectionAndRevision",
+        "simultaneousFirstAssignmentsForDifferentMetersCannotDoubleBookRoom"
+      ]
+    }
+  ],
+  "gates": "All backend jobs/steps succeeded, including actual PostgreSQL verify, OpenAPI, scans and strict trace/evidence.",
+  "limitation": "Suite log plus exact source/count manifests, not downloaded per-method XML. JUnit generated/checked within unchanged CI. T190/T191/T192 are later code and not covered. One inherited accommodation skip; no original AC promotion."
+}

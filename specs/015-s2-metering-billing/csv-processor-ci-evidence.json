@@ -1,0 +1,49 @@
+{
+  "head_sha": "5c8b4fd3cbe0bad5cd60577fc711a2a71af14a4a",
+  "tested_merge_sha": "ed4d641a342d4721120b09f05dc8f4f5163661c0",
+  "run_id": 48448596178,
+  "artifact_id": 16356247042,
+  "totals": {
+    "tests": 772,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "suites": [
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ReadingImportProcessorIT",
+      "methods": [
+        {
+          "method": "freshDuplicatesKeepTheOriginalReportAndRecordActualCanonicalAttribution",
+          "passed": true
+        },
+        {
+          "method": "refusesMissingOrReadOnlyCallerTransactionBeforeProcessingSource",
+          "passed": true
+        },
+        {
+          "method": "concurrentDifferentImportsShareOneCanonicalObservationAndRetainBothAcceptances",
+          "passed": true
+        },
+        {
+          "method": "invalidSourceAndLateMappingFailureLeaveNoAcceptedSubsetAndRerunSucceeds",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.ReadingImportProcessorTest",
+      "methods": [
+        {
+          "method": "invalidWholeFileStagesItsCompleteExceptionReportWithoutCanonicalWrites",
+          "passed": true
+        },
+        {
+          "method": "failedFreshSemanticValidationNeverAcceptsOrWritesACanonicalSubset",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "gates": "All backend-tests/image-smoke/docker-unavailable/backend-verify jobs completed success; actual API status and JUnit inspected. Manual JSON source is outside this tested SHA."
+}

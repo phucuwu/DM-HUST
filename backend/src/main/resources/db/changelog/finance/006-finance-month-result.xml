@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TRACE: US-S2-F15-006 AC-S2-F15-006-03 AC-S2-F15-006-04 -->
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+  <changeSet id="finance-create-finance_month_result" author="dms-finance">
+    <createTable tableName="finance_month_result">
+      <column name="id" type="uuid"><constraints nullable="false"/></column>
+      <column name="student_account_id" type="uuid"><constraints nullable="false"/></column>
+      <column name="billing_month" type="date"><constraints nullable="false"/></column>
+      <column name="revision" type="bigint"><constraints nullable="false"/></column>
+      <column name="state" type="varchar(16)"><constraints nullable="false"/></column>
+      <column name="current_revision_id" type="uuid"><constraints nullable="false"/></column>
+    </createTable>
+  </changeSet>
+
+  <changeSet id="finance-pk-finance_month_result" author="dms-finance">
+    <addPrimaryKey tableName="finance_month_result" columnNames="id" constraintName="pk_finance_month_result"/>
+  </changeSet>
+
+  <changeSet id="finance-uq-finance_month_result-student_month" author="dms-finance">
+    <addUniqueConstraint tableName="finance_month_result" columnNames="student_account_id,billing_month" constraintName="uq_finance_month_result_student_month"/>
+  </changeSet>
+
+  <changeSet id="finance-fk-finance_month_result-student" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_month_result" baseColumnNames="student_account_id" referencedTableName="student" referencedColumnNames="account_id" constraintName="fk_finance_month_result_student"/>
+  </changeSet>
+
+  <changeSet id="finance-ck-result-period" author="dms-finance">
+    <sql>ALTER TABLE finance_month_result ADD CONSTRAINT ck_finance_month_result_period CHECK (extract(day from billing_month)=1 AND revision&gt;=1 AND state IN ('PREVIEW','NO_CHARGE','ISSUED'))</sql>
+  </changeSet>
+
+  <changeSet id="finance-create-finance_month_result_revision" author="dms-finance">
+    <createTable tableName="finance_month_result_revision">
+      <column name="id" type="uuid"><constraints nullable="false"/></column>
+      <column name="result_id" type="uuid"><constraints nullable="false"/></column>
+      <column name="revision" type="bigint"><constraints nullable="false"/></column>
+      <column name="state" type="varchar(16)"><constraints nullable="false"/></column>
+      <column name="basis_json" type="jsonb"><constraints nullable="false"/></column>
+      <column name="source_coverage_json" type="jsonb"><constraints nullable="false"/></column>
+      <column name="recorded_at" type="timestamptz(6)"><constraints nullable="false"/></column>
+      <column name="actor_id" type="uuid"><constraints nullable="false"/></column>
+      <column name="source_correction_id" type="uuid"><constraints nullable="true"/></column>
+    </createTable>
+  </changeSet>
+
+  <changeSet id="finance-pk-finance_month_result_revision" author="dms-finance">
+    <addPrimaryKey tableName="finance_month_result_revision" columnNames="id" constraintName="pk_finance_month_result_revision"/>
+  </changeSet>
+
+  <changeSet id="finance-uq-finance_month_result_revision-number" author="dms-finance">
+    <addUniqueConstraint tableName="finance_month_result_revision" columnNames="result_id,revision" constraintName="uq_finance_month_result_revision_number"/>
+  </changeSet>
+
+  <changeSet id="finance-uq-finance_month_result_revision-owner" author="dms-finance">
+    <addUniqueConstraint tableName="finance_month_result_revision" columnNames="id,result_id" constraintName="uq_finance_month_result_revision_owner"/>
+  </changeSet>
+
+  <changeSet id="finance-uq-finance_month_result_revision-projection" author="dms-finance">
+    <addUniqueConstraint tableName="finance_month_result_revision" columnNames="id,result_id,revision,state" constraintName="uq_finance_month_result_revision_projection"/>
+  </changeSet>
+
+  <changeSet id="finance-fk-finance_month_result_revision-result" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_month_result_revision" baseColumnNames="result_id" referencedTableName="finance_month_result" referencedColumnNames="id" constraintName="fk_finance_month_result_revision_result"/>
+  </changeSet>
+
+  <changeSet id="finance-fk-finance_month_result_revision-actor" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_month_result_revision" baseColumnNames="actor_id" referencedTableName="user_account" referencedColumnNames="id" constraintName="fk_finance_month_result_revision_actor"/>
+  </changeSet>
+
+  <changeSet id="finance-fk-finance_month_result_revision-correction" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_month_result_revision" baseColumnNames="source_correction_id" referencedTableName="finance_source_correction" referencedColumnNames="id" constraintName="fk_finance_month_result_revision_correction"/>
+  </changeSet>
+
+  <changeSet id="finance-ck-result-revision" author="dms-finance">
+    <sql>ALTER TABLE finance_month_result_revision ADD CONSTRAINT ck_finance_result_revision CHECK (revision&gt;=1 AND state IN ('PREVIEW','NO_CHARGE','ISSUED') AND jsonb_typeof(basis_json)='object' AND jsonb_typeof(source_coverage_json)='object')</sql>
+  </changeSet>
+
+  <changeSet id="finance-fk-finance_month_result-current_owner" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_month_result" baseColumnNames="current_revision_id,id,revision,state" referencedTableName="finance_month_result_revision" referencedColumnNames="id,result_id,revision,state" constraintName="fk_finance_month_result_current_owner" deferrable="true" initiallyDeferred="true"/>
+  </changeSet>
+
+  <changeSet id="finance-immutable-result-revision" author="dms-finance">
+    <sql>CREATE TRIGGER immutable_finance_month_result_revision BEFORE UPDATE OR DELETE ON finance_month_result_revision FOR EACH ROW EXECUTE FUNCTION finance_reject_history_change()</sql>
+  </changeSet>
+</databaseChangeLog>

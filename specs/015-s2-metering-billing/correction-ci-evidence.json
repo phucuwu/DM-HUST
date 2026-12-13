@@ -1,0 +1,57 @@
+{
+  "head_sha": "9a92058651271ea79c6982302a8586d77466890e",
+  "run_id": 48816958886,
+  "job_id": 150099173629,
+  "job_log_sha256": "c435b7aa76690037313bb9f368e91f7bd9bc96a83629a86e802beb323e939ac4",
+  "backend_totals": {
+    "tests": 1035,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+  },
+  "finance_totals": {
+    "tests": 170,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "selected_suites": [
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.ReadingCorrectionPolicyTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/ReadingCorrectionPolicyTest.java",
+      "source_sha256": "f313797bf1d0defa89915d42dbf0350abbbb3d53faa0e8dc21ba7aa35b9bc89b",
+      "source_test_manifest": [
+        "sparseSnapshotMatchesFullAuthoritativeTimelineForEveryMoveAndBoundary",
+        "proofsAndAssignmentsMustBeUnambiguousVerifiedAndActuallyRelevant",
+        "correctionValidatesBothSidesRatherThanRejectingEveryHistoricalObservation",
+        "movingAnObservationRechecksTheVacatedGapAndBothNewNeighborsWithoutSparseAnchorIntervals",
+        "firstLastAndOnlyObservationKeepKnownAbsenceDistinctFromMissingHistory",
+        "occupiedTimeAndForeignIdentityCannotMergeCanonicalReadingsOrUseUnexcludedHistory",
+        "sourceEvidenceTimeAndRegisterRulesCannotBeBypassedByCorrection",
+        "consumptionCannotBridgeAnUnobservedAssignmentBoundaryOrRoomGap",
+        "rolloverMustMatchTheActualChangedIntervalAndVerifiedLimitIncludingIncreasingFullCycle"
+      ]
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ReadingSnapshotRepositoryIT",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ReadingSnapshotRepositoryIT.java",
+      "source_sha256": "45db658829e746ed168492b6becdc803314724f8a06d6b3a0f5856a89ebd448c",
+      "source_test_manifest": [
+        "correctionSnapshotRequeriesBothNeighborsAndLatestWithoutTheReplacedObservation",
+        "loadsActualAnchorsAndVerifiedProofBeforeComputingOneCycle",
+        "distinguishesKnownEmptyHistoryFromProducerFailureAndKeepsLatestAnchor",
+        "waitingValidatorSeesTheCommittedPredecessorAfterTheMeterGuard"
+      ]
+    }
+  ],
+  "gates": "All backend jobs/steps succeeded, including actual PostgreSQL verify, OpenAPI, scans and strict trace/evidence.",
+  "limitation": "Suite log plus exact source/count manifests, not downloaded per-method XML. JUnit generated/checked within unchanged CI. T188/T189 are later code and not covered. One inherited accommodation skip; no original AC promotion."
+}

@@ -1,0 +1,24 @@
+# All-selected issuance admission
+
+Internal pure-domain candidate under `../implementation-authorization.md`; it neither creates a financial result nor implements an HTTP route. Original ACs remain at their actual lifecycle/approval status.
+
+Basis: `backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md`, literal `### 2.3 Issue monthly invoices and recover a run`, items1..6, and `### 2.2 Prepare and reconcile monthly charges`, item7; `../engineering-resolutions.md`, literal `**Q30` and `**Q31`; `../spec.md`, literal `#### AC-S2-F15-006-01` through `#### AC-S2-F15-006-04`. Preserving generated originals also uses the AC003 sources `BR-RT-03` and `BR-RM-55`, without claiming to implement Housing's scheduling checks.
+
+`BillingIssuePolicy.prepare(month,due,expectedRevision,actualRevision,selected)` consumes actual guarded server facts for a single billing month. `Pending` contains the real result identity, current source-derived completeness/freshness, exact total and rounded lines. `Completed` contains the actual existing result/invoice identity and original amount. These are internal trusted facts, not client-supplied flags and not a replacement for producer queries. The eventual coordinator must hold the complete agreed guards, read persisted results, recompute every pending case from real current source contracts and prove reviewed batch revision before invoking the policy. A missing producer cannot be replaced by `complete=true` or `fresh=true` defaults.
+
+Validate1..250 selections, unique students and result identities, exact requested month, bounded nonblank batch revision and expected/actual revision equality. Pending cases need complete and fresh facts with nonnegative bounded integer VND lines summing exactly to the total. An incomplete zero is not a no-charge result. If any selected pending case is incomplete/stale/unreconciled, return no decisions at all; never return a successful prefix. Shape/identity count violations reject. A foreign-month result is not proof that this month's student case is complete.
+
+Only after all pending cases pass, validate month-end and due date using injected Clock/business ZoneId. New positive totals plan ISSUE; reconciled zero totals plan NO_CHARGE. Completed positive charges require a real invoice ID; completed zero requires no invoice ID. Previously completed outputs plan PRESERVE with their exact supplied original facts. They are not recalculated/reopened by this ordinary issuance operation; changed completed results need the separate correction/reopen command. If every item is already completed, recovery causes no new issuance, so it cannot rewrite the original due date or reject/erase a previously generated future obligation merely because ordinary new advance issuance is now prohibited. A mixed batch still validates every new pending issuance's month/due constraints.
+
+Decisions are immutable and sorted by unsigned account UUID for stable output. This is not a declaration of database lock order; the command still follows the global multi-tier protocol. Plan/decision constructors reject a failure carrying successful decisions or a completed/no-charge/positive action with the wrong shape. No invoice reference, ledger revision, source basis or notification outcome is invented by this method.
+
+## Counterexamples and verification
+
+- A final selected zero with missing readings cannot become a completed zero result. Earlier valid cases yield no issue plan when that final case fails.
+- Equal batch tokens do not prove the source remained current; every pending case also needs freshly recomputed source facts. The actual guard/producer integration is still required.
+- A valid old invoice from a different month cannot suppress issuance for the requested month; explicit month binding rejects it.
+- Original totals above JavaScript's exact integer range retain exact BigInteger values; no float or cross-invoice netting is involved.
+- Existing future originals must survive recovery. This does not permit new future pending invoices: those still fail the month-end check.
+- Before Vietnam midnight ending leap February issuance fails; at midnight it succeeds, with due date at or after the actual local issue date.
+
+Seven actual unit RED cases (3 failures/4 errors) precede implementation; eight methods then pass including selected bound250, stable UUID order, source/amount/shape failures, retained original/no-charge outputs and calendar boundaries. This is not a PostgreSQL rollback/race proof. Actual persistent batch selection/preview basis/revision, no-charge/immutable invoice+lines/ledger/outcome transaction, lost-response replay, concurrent duplicate protection, protected rent/source attribution and actual A/D/F16 integrations remain unfinished. T189 stays unchecked until actual CI evidence; original AC status is unchanged even after the pure slice passes.

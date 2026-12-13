@@ -1,0 +1,10 @@
+{
+  "local_unit": {
+    "tests": 333,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "spotbugs": "PASS,0bugs/0errors, no exclusion",
+  "CI": "schema/guard699JUnitPASS at f9ffd05; next history RED pending"
+}
