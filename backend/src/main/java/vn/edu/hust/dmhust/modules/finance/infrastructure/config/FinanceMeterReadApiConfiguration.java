@@ -8,7 +8,9 @@ import tools.jackson.databind.ObjectMapper;
 import vn.edu.hust.dmhust.modules.finance.application.authorization.FinanceActorGuard;
 import vn.edu.hust.dmhust.modules.finance.application.meter.ManageMeterCatalogHandler;
 import vn.edu.hust.dmhust.modules.finance.application.meter.ManageMeterHandler;
+import vn.edu.hust.dmhust.modules.finance.application.meter.ReadMeterAssignmentHandler;
 import vn.edu.hust.dmhust.modules.finance.application.meter.ReadMeterDirectoryHandler;
+import vn.edu.hust.dmhust.modules.finance.application.port.read.MeterAssignmentReadRepository;
 import vn.edu.hust.dmhust.modules.finance.application.port.read.MeterReadRepository;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.*;
 
@@ -20,6 +22,12 @@ public class FinanceMeterReadApiConfiguration {
   ReadMeterDirectoryHandler readMeterDirectoryHandler(
       FinanceActorGuard actors, MeterReadRepository meters) {
     return new ReadMeterDirectoryHandler(actors, meters);
+  }
+
+  @Bean
+  ReadMeterAssignmentHandler readMeterAssignmentHandler(
+      FinanceActorGuard actors, MeterAssignmentReadRepository assignments) {
+    return new ReadMeterAssignmentHandler(actors, assignments);
   }
 
   @Bean

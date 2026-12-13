@@ -109,6 +109,46 @@ class FinanceMeterCreateHttpIT {
 
   @Test
   @Tag("AC-S2-F15-002-01")
+  void unicodeCodePointBoundaryAndExpandedCanonicalIdentityUseTheActualSchema() throws Exception {
+    var label = "\u0130".repeat(128);
+    var payload =
+        json.writeValueAsString(
+            Map.of(
+                "requestId",
+                UUID.randomUUID(),
+                "utility",
+                "WATER",
+                "unit",
+                "m3",
+                "identifier",
+                label));
+    var saved = data(create(finance, payload, true));
+    assertThat(saved.get("identifier").asText()).isEqualTo(label);
+    assertThat(saved.get("registerLimit").isNull()).isTrue();
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT length(normalized_identity) FROM finance_meter WHERE id=?",
+                Integer.class,
+                UUID.fromString(saved.get("id").asText())))
+        .isEqualTo(256);
+    var invalid =
+        json.writeValueAsString(
+            Map.of(
+                "requestId",
+                UUID.randomUUID(),
+                "utility",
+                "WATER",
+                "unit",
+                "m3",
+                "identifier",
+                label + "\u0130"));
+    assertThat(create(finance, invalid, true).getStatus()).isEqualTo(400);
+    assertThat(count("finance_meter")).isEqualTo(1);
+    assertThat(count("finance_request")).isEqualTo(1);
+  }
+
+  @Test
+  @Tag("AC-S2-F15-002-01")
   void createReplaysOriginalExactDataAndConflictsWithoutAnotherMeter() throws Exception {
     var request = UUID.randomUUID();
     var payload = body(request, "E-HTTP");

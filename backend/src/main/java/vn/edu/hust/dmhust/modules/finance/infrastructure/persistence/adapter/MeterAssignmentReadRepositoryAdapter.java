@@ -20,6 +20,28 @@ public class MeterAssignmentReadRepositoryAdapter implements MeterAssignmentRead
   // TRACE: AC-S2-F15-002-01 AC-S2-F15-002-08
   @Override
   public Optional<MeterPage> forMeter(UUID meterId, int page, int size) {
+    return forMeter(meterId, page, size, "effectiveFrom,asc");
+  }
+
+  // TRACE: US-S2-F15-002 AC-S2-F15-002-01 AC-S2-F15-002-08
+  @Override
+  public Optional<MeterPage> forMeter(UUID meterId, int page, int size, String sort) {
+    String inside, outside;
+    switch (Objects.requireNonNull(sort)) {
+      case "effectiveFrom,asc" -> {
+        inside = "p.effective_from,p.id";
+        outside = "a.effective_from,a.assignment_owner";
+      }
+      case "effectiveFrom,desc" -> {
+        inside = "p.effective_from DESC,p.id";
+        outside = "a.effective_from DESC,a.assignment_owner";
+      }
+      case "id,asc" -> {
+        inside = "p.id";
+        outside = "a.assignment_owner";
+      }
+      default -> throw new IllegalArgumentException("Unsupported meter assignment sort");
+    }
     Objects.requireNonNull(meterId);
     if (page < 0 || size < 1 || size > 100)
       throw new IllegalArgumentException("Invalid meter assignment page");
@@ -39,9 +61,11 @@ public class MeterAssignmentReadRepositoryAdapter implements MeterAssignmentRead
              AND p.evidence_reference=r.evidence_reference) AS consistent
           FROM finance_meter_assignment p LEFT JOIN finance_meter_assignment_revision r
             ON r.id=p.current_revision AND r.assignment_id=p.id
-          WHERE p.meter_id=o.id ORDER BY p.effective_from,p.id LIMIT :limit OFFSET :offset
-        ) a ON TRUE ORDER BY a.effective_from,a.assignment_owner
-        """,
+          WHERE p.meter_id=o.id ORDER BY __INNER_ORDER__ LIMIT :limit OFFSET :offset
+        ) a ON TRUE ORDER BY __OUTER_ORDER__
+        """
+            .replace("__INNER_ORDER__", inside)
+            .replace("__OUTER_ORDER__", outside),
         new MapSqlParameterSource("meter", meterId)
             .addValue("limit", size)
             .addValue("offset", (long) page * size),
