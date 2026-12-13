@@ -112,5 +112,14 @@ class FinanceActorGuardTest {
         .isInstanceOf(AccessDeniedException.class);
     assertThatIllegalArgumentException()
         .isThrownBy(() -> guard.requireRead(Operation.FINANCE_BILLING_ISSUE));
+    when(accounts.find(actor)).thenReturn(Optional.empty());
+    assertThatThrownBy(() -> guard.requireRead(Operation.FINANCE_INVOICE_READ))
+        .isInstanceOf(AccessDeniedException.class)
+        .hasMessageContaining("no longer exists");
+    when(accounts.find(actor))
+        .thenReturn(
+            Optional.of(new AccountStatusQuery.AccountStatus(actor, Classification.STUDENT, true)));
+    assertThatThrownBy(() -> guard.requireRead(Operation.FINANCE_INVOICE_READ))
+        .isInstanceOf(AccessDeniedException.class);
   }
 }
