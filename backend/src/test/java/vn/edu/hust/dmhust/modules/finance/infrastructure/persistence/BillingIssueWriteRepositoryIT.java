@@ -246,6 +246,64 @@ class BillingIssueWriteRepositoryIT {
         .isEqualTo(1L);
   }
 
+  @Test
+  @Tag("AC-S2-F15-006-04")
+  void reopenRejectsRecordingBeforeCompletedRevision() throws Exception {
+    var f = setup();
+    var evidence = UUID.randomUUID();
+    var origin = UUID.randomUUID();
+    f.tx.executeWithoutResult(s -> {
+      new EvidenceWriteRepositoryAdapter(f.named)
+          .store(
+              vn.edu.hust.dmhust.modules.finance.domain.FinanceEvidence.create(
+                  evidence,
+                  vn.edu.hust.dmhust.modules.finance.domain.FinanceEvidence.Kind.CORRECTION,
+                  "text/plain",
+                  "Synthetic corrected observation"
+                      .getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                  f.actor,
+                  AT));
+      new SourceCorrectionWriteRepositoryAdapter(f.named)
+          .insert(
+              new vn.edu.hust.dmhust.modules.finance.domain.SourceCorrection(
+                  origin,
+                  "READING",
+                  UUID.randomUUID(),
+                  "1",
+                  "2",
+                  evidence,
+                  "Synthetic retained correction",
+                  f.actor,
+                  AT));
+      guards(f);
+      new BillingIssueWriteRepositoryAdapter(f.named, f.publication)
+          .issue(List.of(), List.of(zero(f)), f.actor, AT.plusSeconds(500));
+    });
+    var writes = new MonthResultWriteRepositoryAdapter(f.named, f.publication);
+    assertThatIllegalArgumentException()
+        .isThrownBy(() ->
+            f.tx.execute(s -> {
+              guards(f);
+              return writes.reopen(
+                  f.zero.id(),
+                  2L,
+                  origin,
+                  "{}",
+                  "{\"complete\":false}",
+                  f.actor,
+                  AT.plusSeconds(450));
+            }));
+    assertThat(
+            new MonthResultReadRepositoryAdapter(f.named).find(f.zero.id()).orElseThrow().state())
+        .isEqualTo("NO_CHARGE");
+    assertThat(
+            f.jdbc.queryForObject(
+                "SELECT COUNT(*) FROM finance_month_result_revision WHERE result_id=?",
+                Long.class,
+                f.zero.id()))
+        .isEqualTo(2L);
+  }
+
   private BillingIssueRecord positive(Setup f) {
     return new BillingIssueRecord(
         UUID.randomUUID(),

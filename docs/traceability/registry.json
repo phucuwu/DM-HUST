@@ -24970,6 +24970,17 @@
       "br_ids": []
     },
     {
+      "id": "CODE-S2-F15-126",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/MonthResultWriteRepositoryAdapter.java",
+      "symbol": "MonthResultWriteRepositoryAdapter#reopen",
+      "ac_ids": [
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-009-02",
+        "AC-S2-F15-009-03"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "CODE-S2-F15-125",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageAdjustmentHandler.java",
       "symbol": "ManageAdjustmentHandler#apply",
@@ -33739,6 +33750,16 @@
       "method": "aHousingManagerNoLongerReviewsAndASprintOneReviewKeepsItsRole",
       "ac_ids": [
         "AC-S2-F12-009-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-996",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/BillingIssueWriteRepositoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.BillingIssueWriteRepositoryIT",
+      "method": "reopenRejectsRecordingBeforeCompletedRevision",
+      "ac_ids": [
+        "AC-S2-F15-006-04"
       ],
       "br_ids": []
     },

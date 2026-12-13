@@ -203,6 +203,9 @@ public class MonthResultWriteRepositoryAdapter implements MonthResultWriteReposi
             """
             SELECT m.id,m.student_account_id,m.billing_month,m.revision,m.state,m.current_revision_id
             FROM finance_month_result m
+            JOIN finance_month_result_revision r
+              ON r.id=m.current_revision_id AND r.result_id=m.id
+                AND r.revision=m.revision AND r.state=m.state AND r.recorded_at<=:at
             JOIN finance_source_correction c ON c.id=:correction
             JOIN finance_evidence e ON e.id=c.evidence_reference
             WHERE m.id=:id AND c.recorded_at<=:at AND e.kind='CORRECTION' AND e.created_at<=c.recorded_at
