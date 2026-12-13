@@ -3224,7 +3224,7 @@
     },
     {
       "id": "BR-AUTH-177",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 12.2 Business rules",
       "source_refs": [
         {
@@ -3232,11 +3232,11 @@
           "locator": "| BR-AUTH-177 |"
         }
       ],
-      "notes": "Auth v0.4 owns this rule. Registered for S2-F12 on 2026-12-06 (backend/docs/reviews/sprint2/06-approval-record-s2-f12.md, L-6). No individual human confirmation is asserted here."
+      "notes": "Auth v0.4 owns this rule. Registered for S2-F12 on 2026-12-06 (backend/docs/reviews/sprint2/06-approval-record-s2-f12.md, L-6). Confirmed by the BR owner on 2026-12-06 (backend/docs/reviews/sprint2/07-approval-record-s2-f12.md, BR-1); recorded as confirmed when its S2-F12 AC was registered, as note 2 of that record provides."
     },
     {
       "id": "BR-AUTH-178",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 12.2 Business rules",
       "source_refs": [
         {
@@ -3244,11 +3244,11 @@
           "locator": "| BR-AUTH-178 |"
         }
       ],
-      "notes": "Auth v0.4 owns this rule. Registered for S2-F12 on 2026-12-06 (backend/docs/reviews/sprint2/06-approval-record-s2-f12.md, L-6). No individual human confirmation is asserted here."
+      "notes": "Auth v0.4 owns this rule. Registered for S2-F12 on 2026-12-06 (backend/docs/reviews/sprint2/06-approval-record-s2-f12.md, L-6). Confirmed by the BR owner on 2026-12-06 (backend/docs/reviews/sprint2/07-approval-record-s2-f12.md, BR-1); recorded as confirmed when its S2-F12 AC was registered, as note 2 of that record provides."
     },
     {
       "id": "BR-AUTH-179",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 12.2 Business rules",
       "source_refs": [
         {
@@ -3256,11 +3256,11 @@
           "locator": "| BR-AUTH-179 |"
         }
       ],
-      "notes": "Auth v0.4 owns this rule. Registered for S2-F12 on 2026-12-06 (backend/docs/reviews/sprint2/06-approval-record-s2-f12.md, L-6). No individual human confirmation is asserted here."
+      "notes": "Auth v0.4 owns this rule. Registered for S2-F12 on 2026-12-06 (backend/docs/reviews/sprint2/06-approval-record-s2-f12.md, L-6). Confirmed by the BR owner on 2026-12-06 (backend/docs/reviews/sprint2/07-approval-record-s2-f12.md, BR-1); recorded as confirmed when its S2-F12 AC was registered, as note 2 of that record provides."
     },
     {
       "id": "BR-AUTH-180",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 12.2 Business rules",
       "source_refs": [
         {
@@ -3268,7 +3268,7 @@
           "locator": "| BR-AUTH-180 |"
         }
       ],
-      "notes": "Auth v0.4 owns this rule. Registered for S2-F12 on 2026-12-06 (backend/docs/reviews/sprint2/06-approval-record-s2-f12.md, L-6). No individual human confirmation is asserted here."
+      "notes": "Auth v0.4 owns this rule. Registered for S2-F12 on 2026-12-06 (backend/docs/reviews/sprint2/06-approval-record-s2-f12.md, L-6). Confirmed by the BR owner on 2026-12-06 (backend/docs/reviews/sprint2/07-approval-record-s2-f12.md, BR-1); recorded as confirmed when its S2-F12 AC was registered, as note 2 of that record provides."
     },
     {
       "id": "BR-AUTH-187",
@@ -5773,6 +5773,27 @@
         "F15-P00-06",
         "F15-P00-07",
         "F15-P00-10"
+      ]
+    },
+    {
+      "id": "US-S2-F12-006",
+      "feature": "S2-F12",
+      "title": "Link a personal Google identity and sign in with it",
+      "persona": "Account owner (signed in to link; not signed in to use Google sign-in)",
+      "wbs": [
+        "2.03"
+      ],
+      "spec_path": "specs/012-s2-account-administration/spec.md",
+      "status": "ready",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Link personal Google identity"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "## 12 PR-AUTH-12: Linking a personal Google account (planned for Sprint 2)"
+        }
       ]
     },
     {
@@ -20421,6 +20442,118 @@
       "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
     },
     {
+      "id": "AC-S2-F12-006-01",
+      "story_id": "US-S2-F12-006",
+      "kind": "positive",
+      "given_when_then": "Given a signed-in account with no linked identity, when the owner completes a Google authentication bound to that linking request, and DMS validates its issuer, audience, signature, expiry and request integrity, then the identity, by issuer and subject, is linked to the account. The Google email plays no part. The link is audited, and no account is created.",
+      "status": "in_progress",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-154",
+        "BR-AUTH-155",
+        "BR-AUTH-177"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint2/06-approval-record-s2-f12.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Link personal Google identity"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-177 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "### 12.1 Main flow"
+        }
+      ],
+      "notes": "Code and tests are in place; the per-BR test evidence for the cited Auth rules is not yet established, so it stays in_progress."
+    },
+    {
+      "id": "AC-S2-F12-006-02",
+      "story_id": "US-S2-F12-006",
+      "kind": "negative",
+      "given_when_then": "Given an account that already has a linked identity, or a Google identity already linked to any account including an Inactive one, when linking is attempted, then it is refused, and both stay unchanged. No operation removes or replaces a link.",
+      "status": "in_progress",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-72",
+        "BR-AUTH-154",
+        "BR-AUTH-155",
+        "BR-AUTH-178",
+        "BR-AUTH-179"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint2/06-approval-record-s2-f12.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-178 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-179 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "- A Google identity linked to an Inactive account cannot be linked to another account."
+        }
+      ],
+      "notes": "Code and tests are in place; the per-BR test evidence for the cited Auth rules is not yet established, so it stays in_progress."
+    },
+    {
+      "id": "AC-S2-F12-006-03",
+      "story_id": "US-S2-F12-006",
+      "kind": "negative",
+      "given_when_then": "Given a Google error, a cancelled authentication, or a result that fails validation or is not bound to the request, when linking or Google sign-in completes, then the account is unchanged and no session is created. Password sign-in and existing sessions are unaffected.",
+      "status": "in_progress",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-76",
+        "BR-AUTH-180"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint2/06-approval-record-s2-f12.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "Google failure: leave the account unchanged."
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-180 |"
+        }
+      ],
+      "notes": "Code and tests are in place; the per-BR test evidence for the cited Auth rules is not yet established, so it stays in_progress."
+    },
+    {
+      "id": "AC-S2-F12-006-04",
+      "story_id": "US-S2-F12-006",
+      "kind": "security",
+      "given_when_then": "Given a valid Google result for a linked identity, when it is used to sign in, then a DMS session is created only if the account is Active and holds a role. The temporary-password and profile gates of password sign-in apply. An unlinked identity is refused: no account is matched by email and none is created.",
+      "status": "in_progress",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-27",
+        "BR-AUTH-56"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint2/06-approval-record-s2-f12.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "5. Allow subsequent Google sign-in under the same account eligibility checks as password sign-in."
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "Do not match accounts by email."
+        }
+      ],
+      "notes": "Code and tests are in place; the per-BR test evidence for the cited Auth rules is not yet established, so it stays in_progress."
+    },
+    {
       "id": "AC-S2-F14-004-01",
       "story_id": "US-S2-F14-004",
       "kind": "functional",
@@ -25733,6 +25866,117 @@
         "AC-S2-F15-002-06",
         "AC-S2-F15-003-02",
         "AC-S2-F15-005-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-074",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/api/GoogleSignInController.java",
+      "symbol": "GoogleSignInController#startSignIn",
+      "ac_ids": [
+        "AC-S2-F12-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-075",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/api/GoogleSignInController.java",
+      "symbol": "GoogleSignInController#callback",
+      "ac_ids": [
+        "AC-S2-F12-006-01",
+        "AC-S2-F12-006-03",
+        "AC-S2-F12-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-076",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/api/MeGoogleIdentityController.java",
+      "symbol": "MeGoogleIdentityController#get",
+      "ac_ids": [
+        "AC-S2-F12-006-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-077",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/api/MeGoogleIdentityController.java",
+      "symbol": "MeGoogleIdentityController#startLink",
+      "ac_ids": [
+        "AC-S2-F12-006-01",
+        "AC-S2-F12-006-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-078",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/google/ManageGoogleIdentityHandler.java",
+      "symbol": "ManageGoogleIdentityHandler#startLink",
+      "ac_ids": [
+        "AC-S2-F12-006-01",
+        "AC-S2-F12-006-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-079",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/google/ManageGoogleIdentityHandler.java",
+      "symbol": "ManageGoogleIdentityHandler#startSignIn",
+      "ac_ids": [
+        "AC-S2-F12-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-080",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/google/ManageGoogleIdentityHandler.java",
+      "symbol": "ManageGoogleIdentityHandler#complete",
+      "ac_ids": [
+        "AC-S2-F12-006-01",
+        "AC-S2-F12-006-02",
+        "AC-S2-F12-006-03",
+        "AC-S2-F12-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-081",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/google/ReadGoogleIdentityHandler.java",
+      "symbol": "ReadGoogleIdentityHandler#own",
+      "ac_ids": [
+        "AC-S2-F12-006-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-082",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/session/ManageSessionHandler.java",
+      "symbol": "ManageSessionHandler#signInLinked",
+      "ac_ids": [
+        "AC-S2-F12-006-04"
+      ],
+      "br_ids": [
+        "BR-AUTH-27",
+        "BR-AUTH-56"
+      ]
+    },
+    {
+      "id": "CODE-S2-F12-083",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/adapter/GoogleIdentityWriteRepositoryAdapter.java",
+      "symbol": "GoogleIdentityWriteRepositoryAdapter#GoogleIdentityWriteRepositoryAdapter",
+      "ac_ids": [
+        "AC-S2-F12-006-01",
+        "AC-S2-F12-006-02",
+        "AC-S2-F12-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-084",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/adapter/GoogleLinkReadRepositoryAdapter.java",
+      "symbol": "GoogleLinkReadRepositoryAdapter#GoogleLinkReadRepositoryAdapter",
+      "ac_ids": [
+        "AC-S2-F12-006-01"
       ],
       "br_ids": []
     },
@@ -34908,6 +35152,90 @@
       "br_ids": []
     },
     {
+      "id": "TC-S2-F12-006-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/google/GoogleIdentityIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.google.GoogleIdentityIT",
+      "method": "theOwnerLinksAnIdentityByIssuerAndSubjectAndNoAccountIsCreated",
+      "ac_ids": [
+        "AC-S2-F12-006-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-006-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/google/GoogleIdentityIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.google.GoogleIdentityIT",
+      "method": "aSecondLinkOrAnIdentityLinkedElsewhereIsRefusedAndNothingCanRemoveALink",
+      "ac_ids": [
+        "AC-S2-F12-006-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-006-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/google/GoogleIdentityIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.google.GoogleIdentityIT",
+      "method": "everyGoogleFailureLeavesTheAccountAndItsSessionsUnchanged",
+      "ac_ids": [
+        "AC-S2-F12-006-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-006-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/google/GoogleIdentityIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.google.GoogleIdentityIT",
+      "method": "aLinkedIdentitySignsInOnlyAnEligibleAccountAndNoAccountIsMatchedByEmail",
+      "ac_ids": [
+        "AC-S2-F12-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-006-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/google/GoogleIdentityIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.google.GoogleIdentityIT",
+      "method": "theTemporaryPasswordGateAppliesAfterGoogleSignIn",
+      "ac_ids": [
+        "AC-S2-F12-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-006-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/google/GoogleIdentityIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.google.GoogleIdentityIT",
+      "method": "bothGoogleIssuerSpellingsAreOneIdentity",
+      "ac_ids": [
+        "AC-S2-F12-006-02",
+        "AC-S2-F12-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-006-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/google/GoogleIdentityIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.google.GoogleIdentityIT",
+      "method": "aLinkStoredUnderTheShortSpellingStillMatchesTheCanonicalOne",
+      "ac_ids": [
+        "AC-S2-F12-006-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-006-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/TemporaryPasswordExpiryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.TemporaryPasswordExpiryIT",
+      "method": "aGoogleSignInThatWaitsForTheAccountLockPastTheExpiryIsRefused",
+      "ac_ids": [
+        "AC-S2-F12-001-04",
+        "AC-S2-F12-006-04"
+      ],
+      "br_ids": [
+        "BR-AUTH-193"
+      ]
+    },
+    {
       "id": "TC-S2-F14-004-01",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/persistence/CancellationRequestSchemaIT.java",
       "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.persistence.CancellationRequestSchemaIT",
@@ -37847,6 +38175,48 @@
       "kind": "constraint",
       "ac_ids": [
         "AC-S2-F15-002-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F12-024",
+      "path": "backend/src/main/resources/db/changelog/identity/014-google-identity.xml",
+      "changeset": "identity-016-google-identity",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F12-006-01",
+        "AC-S2-F12-006-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F12-025",
+      "path": "backend/src/main/resources/db/changelog/identity/015-google-identity-subject-unique.xml",
+      "changeset": "identity-017-google-identity-subject-unique",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F12-006-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F12-026",
+      "path": "backend/src/main/resources/db/changelog/identity/016-oauth-authorization-request.xml",
+      "changeset": "identity-018-oauth-authorization-request",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F12-006-01",
+        "AC-S2-F12-006-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F12-027",
+      "path": "backend/src/main/resources/db/changelog/identity/017-oauth-authorization-request-checks.xml",
+      "changeset": "identity-019-oauth-authorization-request-checks",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F12-006-01"
       ],
       "br_ids": []
     },

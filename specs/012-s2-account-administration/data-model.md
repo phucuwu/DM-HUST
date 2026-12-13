@@ -74,7 +74,7 @@ The locks are row locks on these rows (`FOR SHARE`); no column is added. Slice S
 | S7 | `housing-004` create `staff_scope`; `housing-005` create `staff_building_assignment`; `housing-006` its end CHECKs (`end_reason` in `REMOVED`, `ROLE_REMOVED`; end columns set together; `ended_at >= assigned_at`); `housing-007` the partial unique open index; `housing-008` the open-by-building index for the selector filter | G6; master changelog unchanged (housing is already included) |
 | S8 | `student-005` add `reviewed_by_role`; `student-006` backfill; `student-007` its CHECK (research R-19) | **G6-S8 not open**: 09 AR-1 did not cover S8, which was planned without a schema change. The architect must open it before merge |
 | S9 | create `profile_evidence_file` | G6 |
-| S10 | create `google_identity`; create `oauth_authorization_request` | G6 |
+| S10 | `identity-016` create `google_identity`; `identity-017` `UNIQUE (issuer, subject)`; `identity-018` create `oauth_authorization_request`, with `binding_digest` char(64) added (research R-15); `identity-019` its CHECKs (purpose, account set exactly for `LINK`, expiry after issue) | G6 (OPEN, 09 AR-1) |
 
 Each group is tested from an empty database and from the Sprint 1 head, and then `ddl-auto: validate` must pass. Test data is synthetic.
 
