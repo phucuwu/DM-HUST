@@ -68,6 +68,9 @@ public class MeProfileEvidenceController {
   @io.swagger.v3.oas.annotations.responses.ApiResponse(
       responseCode = "404",
       description = "No profile submitted yet")
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "409",
+      description = "EVIDENCE_QUOTA_EXCEEDED")
   // TRACE: US-S2-F12-010 AC-S2-F12-010-01
   @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
   public ResponseEntity<ApiResponse<EvidenceFileResponse>> add(

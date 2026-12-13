@@ -10,6 +10,12 @@ import java.util.UUID;
  */
 public interface ProfileEvidenceWriteRepository {
 
+  /** Every stored version of the student's files, withdrawn and superseded ones included. */
+  record StoredTotals(int versions, long bytes) {}
+
+  /** The totals that count against the per-account quota; call under {@link #lockStudent}. */
+  StoredTotals storedTotals(UUID accountId);
+
   /** The slot's current version, if any. */
   record CurrentVersion(UUID fileId, int version) {}
 

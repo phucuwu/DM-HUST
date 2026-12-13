@@ -42,6 +42,12 @@ public class ManageProfileEvidenceHandler {
   /** The largest file accepted, 5 MB ([DEC12] L-3). */
   public static final int MAX_BYTES = 5 * 1024 * 1024;
 
+  /** Stored versions per account, withdrawn and superseded ones included. */
+  public static final int MAX_STORED_VERSIONS = 20;
+
+  /** Stored bytes per account across every version. */
+  public static final long MAX_STORED_BYTES = 50L * 1024 * 1024;
+
   private static final Pattern SLOT = Pattern.compile("[A-Za-z0-9_-]{1,40}");
 
   private final IdentityQueries identity;
@@ -92,6 +98,13 @@ public class ManageProfileEvidenceHandler {
     return transaction.execute(status -> {
       if (!files.lockStudent(student)) {
         throw DomainException.notFound();
+      }
+      // Every version is kept, so bound what one account can store (A's decision of 2026-12-13,
+      // to be confirmed by the BA and lead): checked under the student lock, so it is atomic.
+      ProfileEvidenceWriteRepository.StoredTotals totals = files.storedTotals(student);
+      if (totals.versions() + 1 > MAX_STORED_VERSIONS
+          || totals.bytes() + stored.length > MAX_STORED_BYTES) {
+        throw ProfileErrors.evidenceQuotaExceeded();
       }
       Instant now = now();
       Optional<CurrentVersion> current = files.current(student, name);

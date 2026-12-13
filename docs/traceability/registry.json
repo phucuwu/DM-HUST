@@ -28375,6 +28375,26 @@
         "AC-S2-F12-010-03"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-010-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/ProfileEvidenceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.ProfileEvidenceIT",
+      "method": "anUploadBeyondTheAccountQuotaIsRefusedAndNothingIsStored",
+      "ac_ids": [
+        "AC-S2-F12-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-010-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/ProfileEvidenceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.ProfileEvidenceIT",
+      "method": "anAsOfReadWaitsForAnInFlightUploadAndAnswersAsAfterItsCommit",
+      "ac_ids": [
+        "AC-S2-F12-010-02"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [

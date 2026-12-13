@@ -39,7 +39,11 @@ public interface ProfileEvidence {
   /**
    * The versions current at {@code at}: for each slot, the version uploaded at or before {@code at}
    * and neither superseded nor removed by then. Ordered by slot. Empty for an unknown account.
-   * Joins the caller's transaction.
+   *
+   * <p>Joins the caller's transaction, which must not be read-only: it first takes the student row
+   * {@code FOR SHARE}, the row an upload or withdrawal holds {@code FOR UPDATE}, so it waits for an
+   * in-flight change and the same call returns the same versions before and after that change
+   * commits. {@code at} is expected not to lie after the call.
    */
   List<EvidenceFile> asOf(UUID accountId, Instant at);
 

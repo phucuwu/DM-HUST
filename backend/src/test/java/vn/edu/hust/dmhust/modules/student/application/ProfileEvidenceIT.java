@@ -5,12 +5,18 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 
 import java.nio.charset.StandardCharsets;
+import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,9 +24,12 @@ import org.springframework.http.HttpMethod;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.JsonNode;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 import vn.edu.hust.dmhust.modules.student.StudentApiIT;
+import vn.edu.hust.dmhust.modules.student.application.evidence.ManageProfileEvidenceHandler;
 import vn.edu.hust.dmhust.modules.student.contract.ProfileEvidence;
 import vn.edu.hust.dmhust.support.TestSessions.Session;
 
@@ -36,6 +45,7 @@ class ProfileEvidenceIT extends StudentApiIT {
   private static final byte[] JPEG = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE0, 9, 9};
 
   @Autowired ProfileEvidence evidence;
+  @Autowired PlatformTransactionManager transactions;
 
   @Test
   @Tag("AC-S2-F12-010-01")
@@ -138,6 +148,97 @@ class ProfileEvidenceIT extends StudentApiIT {
     UUID firstId = UUID.fromString(first.get("fileId").asText());
     assertThat(evidence.content(student.accountId(), firstId).orElseThrow().content())
         .isEqualTo(PDF);
+  }
+
+  @Test
+  @Tag("AC-S2-F12-010-01")
+  void anUploadBeyondTheAccountQuotaIsRefusedAndNothingIsStored() throws Exception {
+    Session student = fx.approved("evidence-quota");
+    for (int i = 0; i < ManageProfileEvidenceHandler.MAX_STORED_VERSIONS; i++) {
+      created(upload(student, "claim", PDF));
+    }
+    long stored = count();
+
+    MockHttpServletResponse refused = upload(student, "other", PDF);
+
+    assertThat(refused.getStatus()).as(refused.getContentAsString()).isEqualTo(409);
+    assertThat(refused.getContentAsString()).contains("EVIDENCE_QUOTA_EXCEEDED");
+    assertThat(count()).isEqualTo(stored);
+  }
+
+  @Test
+  @Tag("AC-S2-F12-010-02")
+  void anAsOfReadWaitsForAnInFlightUploadAndAnswersAsAfterItsCommit() throws Exception {
+    Session student = fx.approved("evidence-as-of-race");
+    JsonNode first = data(created(upload(student, "claim", PDF)));
+    UUID firstId = UUID.fromString(first.get("fileId").asText());
+    Instant inFlightAt = Instant.now().truncatedTo(ChronoUnit.MICROS).plusSeconds(1);
+    TransactionTemplate tx = new TransactionTemplate(transactions);
+    CountDownLatch holding = new CountDownLatch(1);
+    CountDownLatch release = new CountDownLatch(1);
+    ExecutorService pool = Executors.newFixedThreadPool(2);
+    try {
+      // An upload as the handler does it: the student row FOR UPDATE, then a new version at T.
+      Future<?> upload =
+          pool.submit(() ->
+              tx.executeWithoutResult(status -> {
+                jdbc.queryForList(
+                    "SELECT account_id FROM student WHERE account_id = ? FOR UPDATE",
+                    student.accountId());
+                jdbc.update(
+                    "UPDATE profile_evidence_file SET superseded_at = ? WHERE id = ?",
+                    Timestamp.from(inFlightAt),
+                    firstId);
+                jdbc.update(
+                    "INSERT INTO profile_evidence_file (id, account_id, slot, version,"
+                        + " content, content_type, size_bytes, sha256, uploaded_at)"
+                        + " SELECT ?, account_id, slot, 2, content, content_type,"
+                        + " size_bytes, sha256, ? FROM profile_evidence_file WHERE id = ?",
+                    UUID.randomUUID(),
+                    Timestamp.from(inFlightAt),
+                    firstId);
+                holding.countDown();
+                awaitQuietly(release);
+              }));
+      assertThat(holding.await(5, TimeUnit.SECONDS)).isTrue();
+      Future<List<ProfileEvidence.EvidenceFile>> read =
+          pool.submit(() -> evidence.asOf(student.accountId(), inFlightAt.plusSeconds(1)));
+      awaitLockWaiter();
+      release.countDown();
+      upload.get(5, TimeUnit.SECONDS);
+
+      assertThat(read.get(5, TimeUnit.SECONDS))
+          .extracting(ProfileEvidence.EvidenceFile::version)
+          .containsExactly(2);
+    } finally {
+      release.countDown();
+      pool.shutdownNow();
+    }
+  }
+
+  /** Waits until another session waits for a lock, at most five seconds. */
+  private void awaitLockWaiter() throws InterruptedException {
+    long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+    while (System.nanoTime() < deadline) {
+      Long waiters =
+          jdbc.queryForObject(
+              "SELECT count(*) FROM pg_stat_activity"
+                  + " WHERE wait_event_type = 'Lock' AND pid <> pg_backend_pid()",
+              Long.class);
+      if (waiters != null && waiters > 0) {
+        return;
+      }
+      Thread.sleep(20);
+    }
+    throw new AssertionError("no session waited for the student row lock");
+  }
+
+  private static void awaitQuietly(CountDownLatch latch) {
+    try {
+      latch.await(5, TimeUnit.SECONDS);
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+    }
   }
 
   @Test

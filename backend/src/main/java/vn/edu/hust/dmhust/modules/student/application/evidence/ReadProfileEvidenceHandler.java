@@ -52,9 +52,12 @@ public class ReadProfileEvidenceHandler implements ProfileEvidence {
 
   // TRACE: US-S2-F12-010 AC-S2-F12-010-02
   @Override
+  @Transactional
   public List<EvidenceFile> asOf(UUID accountId, Instant at) {
     Objects.requireNonNull(accountId, "accountId");
     Objects.requireNonNull(at, "at");
+    // Serialize with an in-flight upload or withdrawal, so the answer never changes afterwards.
+    files.lockStudentForShare(accountId);
     return files.asOf(accountId, at).stream()
         .map(row ->
             new EvidenceFile(

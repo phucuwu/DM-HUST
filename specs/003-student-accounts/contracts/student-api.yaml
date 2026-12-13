@@ -149,6 +149,7 @@ paths:
                   - properties: {data: {$ref: '#/components/schemas/EvidenceFile'}}
         '400': {description: 'VALIDATION_FAILED: slot INVALID; file REQUIRED, TOO_LARGE or UNSUPPORTED_TYPE'}
         '404': {description: No profile submitted yet}
+        '409': {description: 'EVIDENCE_QUOTA_EXCEEDED: the account already stores 20 versions or 50 MB, withdrawn and superseded ones included'}
   /api/me/profile/evidence-files/{slot}/remove:
     post:
       tags: [me]
@@ -407,7 +408,8 @@ components:
               type: string
               enum: [FORBIDDEN, NOT_FOUND, VALIDATION_FAILED, EMAIL_ALREADY_USED, PROFILE_STATE_CONFLICT,
                      PROFILE_VERSION_CONFLICT, PROFILE_NOT_APPROVED, LAST_ADMINISTRATOR,
-                     CORRECTION_REQUEST_ALREADY_OPEN, CORRECTION_REQUEST_STATE_CONFLICT]
+                     CORRECTION_REQUEST_ALREADY_OPEN, CORRECTION_REQUEST_STATE_CONFLICT,
+                     EVIDENCE_QUOTA_EXCEEDED]
             message: {type: string}
             details:
               type: array

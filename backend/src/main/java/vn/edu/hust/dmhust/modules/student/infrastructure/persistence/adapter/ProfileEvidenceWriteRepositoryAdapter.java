@@ -21,6 +21,15 @@ public class ProfileEvidenceWriteRepositoryAdapter implements ProfileEvidenceWri
   }
 
   @Override
+  public StoredTotals storedTotals(UUID accountId) {
+    return jdbc.queryForObject(
+        "SELECT count(*) AS versions, COALESCE(sum(size_bytes), 0) AS bytes"
+            + " FROM profile_evidence_file WHERE account_id = :id",
+        new MapSqlParameterSource("id", accountId),
+        (rs, i) -> new StoredTotals(rs.getInt("versions"), rs.getLong("bytes")));
+  }
+
+  @Override
   public boolean lockStudent(UUID accountId) {
     return !jdbc.queryForList(
             "SELECT account_id FROM student WHERE account_id = :id FOR UPDATE",

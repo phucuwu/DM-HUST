@@ -46,6 +46,14 @@ public class ProfileEvidenceReadRepositoryAdapter implements ProfileEvidenceRead
   }
 
   @Override
+  public void lockStudentForShare(UUID accountId) {
+    jdbc.queryForList(
+        "SELECT account_id FROM student WHERE account_id = :id FOR SHARE",
+        new MapSqlParameterSource("id", accountId),
+        UUID.class);
+  }
+
+  @Override
   public List<EvidenceRow> asOf(UUID accountId, Instant at) {
     return jdbc.query(
         COLUMNS

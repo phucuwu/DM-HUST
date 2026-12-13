@@ -8,6 +8,12 @@ import java.util.UUID;
 /** Reads of supporting-file versions; lists never load the bytes (S2-F12 slice S9). */
 public interface ProfileEvidenceReadRepository {
 
+  /**
+   * Takes the student row {@code FOR SHARE}, which waits for an in-flight upload or withdrawal of
+   * this student's files. In the global lock order it is the student tier.
+   */
+  void lockStudentForShare(UUID accountId);
+
   /** Current versions, ordered by slot. */
   List<EvidenceRow> current(UUID accountId);
 

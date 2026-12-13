@@ -185,6 +185,9 @@ Code facts come from the tree at `5c13a3c`. Paths are relative to `backend/src/m
   - The handler refuses more than 5 MB with 400 `TOO_LARGE`. The multipart limit is 6 MB per file and 7 MB per request, so a larger upload gets 413 before it is buffered.
   - The routes are not on the pre-approval allowlist: a student whose profile is not APPROVED gets 403 `PROFILE_NOT_APPROVED`, as for applications.
   - Audit: `PROFILE_EVIDENCE_ADDED` and `PROFILE_EVIDENCE_REMOVED`, with slot, version, type, size and SHA-256, never the bytes. They are not in the student's own history list.
+- **Added after the review of #85 (A's decision of 2026-12-13; BA and lead to confirm in the next question sheet, per [DEC13] L-5).**
+  - Per-account quota: at most 20 stored versions and 50 MB in all, withdrawn and superseded versions included, checked under the `student` lock before a new version is stored. Over the quota: 409 `EVIDENCE_QUOTA_EXCEEDED`, nothing stored. Without it, kept versions let one account grow the shared database without bound. A retention policy that frees old versions is still open.
+  - `asOf` takes the `student` row `FOR SHARE` in the caller's transaction before reading, so it waits for an in-flight upload or withdrawal and returns the same versions before and after that commits. The caller's transaction must not be read-only.
 - **Rationale.** The answer chose PostgreSQL. Its transaction and backups cover evidence together with decisions.
 
 ## R-15 Google linking and sign-in (S10)
