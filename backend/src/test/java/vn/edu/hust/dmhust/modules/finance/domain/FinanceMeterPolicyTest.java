@@ -11,6 +11,26 @@ import org.junit.jupiter.api.Test;
 class FinanceMeterPolicyTest {
   @Test
   @Tag("AC-S2-F15-002-01")
+  void configuredRegisterLimitsMustBePositiveWhileUnknownLimitsStayNull() {
+    for (var utility : Meter.Utility.values()) {
+      var unit = utility == Meter.Utility.ELECTRICITY ? "kWh" : "m3";
+      for (var zero : List.of(BigDecimal.ZERO, new BigDecimal("0.000000"))) {
+        assertThatIllegalArgumentException()
+            .isThrownBy(() -> Meter.create(UUID.randomUUID(), utility, unit, "M", zero));
+        assertThatIllegalArgumentException()
+            .isThrownBy(() -> new Meter(UUID.randomUUID(), utility, unit, "M", "m", zero));
+      }
+      assertThat(Meter.create(UUID.randomUUID(), utility, unit, "M", null).registerLimit())
+          .isNull();
+      assertThat(
+              Meter.create(UUID.randomUUID(), utility, unit, "M", new BigDecimal("0.000001"))
+                  .registerLimit())
+          .isEqualByComparingTo("0.000001");
+    }
+  }
+
+  @Test
+  @Tag("AC-S2-F15-002-01")
   void normalizesIdentityWithoutDefaultLocaleOrUtf16LengthRules() {
     var m =
         Meter.create(UUID.randomUUID(), Meter.Utility.ELECTRICITY, "kWh", "  E\u0301-01  ", null);
@@ -18,7 +38,7 @@ class FinanceMeterPolicyTest {
     assertThat(m.normalizedIdentity()).isEqualTo("é-01");
     assertThat(
             Meter.create(
-                    UUID.randomUUID(), Meter.Utility.WATER, "m3", "😀".repeat(128), BigDecimal.ZERO)
+                    UUID.randomUUID(), Meter.Utility.WATER, "m3", "😀".repeat(128), BigDecimal.ONE)
                 .identifier()
                 .codePointCount(0, 256))
         .isEqualTo(128);
