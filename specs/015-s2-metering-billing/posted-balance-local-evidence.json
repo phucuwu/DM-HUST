@@ -1,0 +1,62 @@
+{
+  "kind": "local isolated Java21 unit/architecture and SpotBugs",
+  "unit_totals": {
+    "tests": 382,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "spotbugs_findings": 0,
+  "sources": {
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/PostedBalanceSql.java": {
+      "current_sha256": "d1ca1ffda599aaef8e73d46b316a1e926995a3714c01357264dd1f49d0b65ec5",
+      "compiled_sha256": "d1ca1ffda599aaef8e73d46b316a1e926995a3714c01357264dd1f49d0b65ec5"
+    },
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/PostedBalanceQueryAdapter.java": {
+      "current_sha256": "aa1bdbe69a503dbe4432ff851c60887841838bd4c23732b7f73bb99178d7f7ed",
+      "compiled_sha256": "9a608ea724ad1f92493d838dc52f9170314f1f19c49ecc932e906e8044999d61"
+    },
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/PostedBalanceReadRepositoryAdapter.java": {
+      "current_sha256": "53efbb8f6470c8528ca88237beb5efcb2453b8a8d8543e8e8ca224220e5586ba",
+      "compiled_sha256": "2b4d9607f834a6ea63f6949e24baf489d794599f84520ba26b942c88a7758d68"
+    }
+  },
+  "source_note": "Two TRACE comments were split into separate registered links after compilation to remain compatible with formatter and checker; executable source unchanged. PostgreSQL IT source compiled, not run locally.",
+  "red": {
+    "tests": 4,
+    "failures": 3,
+    "errors": 1,
+    "skipped": 0,
+    "log_sha256": "1f5b6fa53cebee4870cfc965148cc7bd9ba00052f6d322cbb8505a03c5e5e01c",
+    "cause": "Actual unimplemented query methods before implementation; no transient stubs committed."
+  },
+  "green": [
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.PostedBalanceQueryAdapterTest",
+      "methods": [
+        {
+          "method": "reminderReadersUseTheSamePostedBasisAndOriginalDueDateBoundary",
+          "passed": true
+        },
+        {
+          "method": "ordinaryAndReportLimitsAreDistinctAndInvalidRequestsNeverReachTheProducer",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.PostedBalanceReadRepositoryAdapterTest",
+      "methods": [
+        {
+          "method": "missingPublicationProducerCannotBecomeAnEmptySuccessfulZeroReference",
+          "passed": true
+        },
+        {
+          "method": "futureReferencesCannotReadOrCaptureBeforeDatabaseAccess",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "limitation": "Six PostgreSQL scenarios await CI; actual F16/A/D integration NOT TESTED. No AC lifecycle promotion."
+}

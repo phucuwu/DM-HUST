@@ -1,0 +1,33 @@
+{
+  "kind": "formatted isolated Java21 local unit/architecture and SpotBugs",
+  "unit_totals": {
+    "tests": 387,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "spotbugs_findings": 0,
+  "sources_sha256": {
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/TariffWriteRepositoryAdapter.java": "95dbbecb7335b86ef4e306f54389c8648e75365bf78c2f1475b2abdb8807ed84",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/TariffReadRepositoryAdapter.java": "1e2633093df1c02e5114fcec987bfc2ca2f7767517fd25d7a7edc9dd47718043",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/TariffAmendmentWriteRepositoryAdapterTest.java": "3183ac73b86364a80b5ce30fcb9de51c43c5ab3adbaa9fd51fda0e1838bf1014",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/MeterAssignmentRepositoryIT.java": "2a4476b74822c455d48c8f2642a86d59fd03f01ea894ace725fa2d262e6bedb3"
+  },
+  "red": {
+    "tests": 1,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0,
+    "log_sha256": "fa3b9a47bc719effbb5982e09bbc6c6ba410b0056c80e826a7a5a36a190276cb",
+    "cause": "Actual mandatory-transaction assertion failed against unimplemented adapter before implementation; no stub committed."
+  },
+  "green": [
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.TariffAmendmentWriteRepositoryAdapterTest",
+      "methods": [
+        "amendmentCannotWriteOutsideCallerTransactionOrWithinReadOnlyTransaction"
+      ]
+    }
+  ],
+  "limitation": "Two new real PostgreSQL scenarios compiled but NOT RUN locally; CI evidence pending. Repository does not authorize future eligibility, derive protected basis, implement request replay or expose HTTP. No AC lifecycle promotion."
+}

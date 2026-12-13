@@ -1,0 +1,20 @@
+{
+  "unit_totals": {
+    "tests": 507,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "spotbugs_findings": 0,
+  "sources_sha256": {
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/ChargeAdjustmentPolicy.java": "09574bb5aa4d88d2db5dbddfbc697e190c18c31c89609b6fa32f28d6c10f0f69",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/ChargeAdjustmentPolicyTest.java": "3e7893b2c1a7be2b810a75dbb2e62b5c98553a43ec9a05b071bb14f74dc4b940"
+  },
+  "red": {
+    "tests": 4,
+    "failures": 1,
+    "errors": 3,
+    "junit_sha256": "080f5f2259b23f6d6a61dbd91d1414eef6053147f46455edbf382f4fe5936ff0"
+  },
+  "limitation": "Pure exact proposal only. Actual CI pending; no persistent adjustment/ledger/outcome/replay/correction identity concurrency or authenticated HTTP delivery, no original AC promotion."
+}

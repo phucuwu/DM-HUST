@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-13",
+  "scope": "Local independent command and real identity producer evidence; not whole-AC lifecycle approval",
+  "postgres": "PostgreSQL 17 Testcontainers",
+  "results": [
+    {
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/BillingIssueWriteRepositoryIT.java",
+      "sha256": "8d464677760217a7bb481d301659c9875c71e4e4f4a2a3e96811a0191c42b032",
+      "tests": [
+        "linkedAdjustmentCommandReplaysRollsBackAndPreservesHistoricalBalance"
+      ],
+      "counts": {
+        "tests": "1",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      }
+    },
+    {
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/FinanceActorGuardIT.java",
+      "sha256": "a7ef89459fe5a770bca1d48e04368f8d921b7afef54149731ed2f1da913bfc7a",
+      "tests": [
+        "mutationHoldsRealAccountShareLockUntilCallerTransactionEnds",
+        "realRoleAndStatusProducersRejectStaleCallerClaims"
+      ],
+      "counts": {
+        "tests": "2",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      }
+    }
+  ],
+  "clean_verify": {
+    "sha": "32ad4f4b",
+    "command": "mvnw.cmd verify -Dit.test=*IT,!ContainerImageIT",
+    "exit_code": 0,
+    "unit_tests": 530,
+    "integration_tests": 582,
+    "failures": 0,
+    "errors": 0,
+    "existing_upstream_skips": 1,
+    "spotbugs": 0
+  },
+  "github": {
+    "sha": "d9bdd2bc",
+    "backend_run": 49072324895,
+    "checks": "4/4 success"
+  },
+  "limitations": [
+    "Local focused new tests still require their own committed-SHA CI",
+    "No complete source admission, protected correction/replacement or HTTP delivery claim",
+    "No receipt/clearance draft adapter used"
+  ]
+}

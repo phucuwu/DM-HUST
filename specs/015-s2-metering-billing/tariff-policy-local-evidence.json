@@ -1,0 +1,31 @@
+{
+  "kind": "formatted isolated Java21 local unit/architecture and SpotBugs",
+  "unit_totals": {
+    "tests": 386,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "spotbugs_findings": 0,
+  "sources_sha256": {
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/UtilityTariff.java": "90746140c71de49b727791a78e9c9f53b8130e176197c17dc04ca1de1657d919",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/UtilityTariffTest.java": "e102e8f2164f23eb539f024be6540bffa0202ab68e901d5ba03d92ccff86e7db"
+  },
+  "red": {
+    "tests": 5,
+    "failures": 1,
+    "errors": 1,
+    "skipped": 0,
+    "log_sha256": "21fa9173a7cce2479901afc032e746102395dfc0d4c4d2e00c2f6ce7a51bf920",
+    "cause": "Two actual behavioral failures from unimplemented amendment before implementation; no transient stub committed."
+  },
+  "methods": [
+    "futureAmendmentClosesAtVietnamMonthBoundaryAndCannotOverflowRevision",
+    "initialCreationMonthExceptionDoesNotInventAPastRateOrOverwriteUsedBasis",
+    "selectsOneEffectiveAssignmentTariffIncludingExplicitZeroWithoutCrossAssignmentFallback",
+    "ordinaryChangesAreFirstDayOfFutureMonthAndUsedBasisIsProtected",
+    "futureAmendmentRejectsStaleUsedEffectiveCancelledAndAmbiguousActions",
+    "futureAmendmentRetainsIdentityAndCancellationRestoresPriorApplicableRate"
+  ],
+  "limitation": "Pure domain transition only; CI execution pending. Protected basis loading, atomic history/projection command, request replay and HTTP delivery incomplete. No AC status promotion."
+}

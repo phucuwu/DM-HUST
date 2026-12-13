@@ -1,0 +1,17 @@
+{
+  "sha": "e671b8bccf67e728f0ee160eac6c69772984d70d",
+  "backend_ci_run": "https://github.com/phucuwu/DM-HUST/actions/runs/48834269638",
+  "backend_verify_job_id": 150160623693,
+  "backend_verify_conclusion": "success",
+  "evidence_scope": "Source SHA and real CI Maven suite summaries from backend-verify job log; raw per-method JUnit XML is not published by the current CI workflow. This proves the named included suites ran, not that complete original AC or external integration is implemented.",
+  "maven_unit_tests": {"tests": 509, "failures": 0, "errors": 0, "skipped": 0},
+  "maven_integration_tests": {"tests": 549, "failures": 0, "errors": 0, "skipped": 1},
+  "named_finance_suites": {
+    "MeterAssignmentRepositoryIT": {"tests": 8, "failures": 0, "errors": 0, "skipped": 0},
+    "PostedBalanceQueryIT": {"tests": 7, "failures": 0, "errors": 0, "skipped": 0},
+    "AdjustmentWriteRepositoryAdapterTest": {"tests": 2, "failures": 0, "errors": 0, "skipped": 0}
+  },
+  "other_gates": "image-smoke, Docker-unavailable negative check, SpotBugs, OpenAPI export/lint, dependency and image scans, trace self-tests, strict registry validation and evidence checker all succeeded; global inherited accommodation skip remains unchanged.",
+  "source_tasks_with_runtime_evidence": ["T190", "T191", "T192", "T193", "T194", "T195"],
+  "remaining_limit": "Only internal C-owned policy/repository slices. Full replacement, correction, adjustment, issuance, authorization and external producers remain pending."
+}

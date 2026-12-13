@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TRACE: US-S2-F15-006 AC-S2-F15-006-05 -->
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+ xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+ xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+  <changeSet id="finance-check-request-response-shape" author="dms-finance">
+    <sql>ALTER TABLE finance_request ADD CONSTRAINT ck_finance_request_response_shape CHECK (jsonb_typeof(response_json) IN ('object','null'))</sql>
+  </changeSet>
+  <changeSet id="finance-function-request-completion" author="dms-finance">
+    <sql splitStatements="false"><![CDATA[
+      CREATE FUNCTION finance_require_request_completion() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN
+        IF NOT EXISTS (SELECT 1 FROM finance_request
+          WHERE actor_id=NEW.actor_id AND operation=NEW.operation AND resource_key=NEW.resource_key
+            AND request_id=NEW.request_id AND jsonb_typeof(response_json)='object') THEN
+          RAISE EXCEPTION 'Finance request must complete in its effect transaction' USING ERRCODE='23514';
+        END IF;
+        RETURN NULL;
+      END; $$
+    ]]></sql>
+  </changeSet>
+  <changeSet id="finance-trigger-request-completion" author="dms-finance">
+    <sql>CREATE CONSTRAINT TRIGGER complete_finance_request AFTER INSERT OR UPDATE ON finance_request DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION finance_require_request_completion()</sql>
+  </changeSet>
+  <changeSet id="finance-function-request-immutable" author="dms-finance">
+    <sql splitStatements="false"><![CDATA[
+      CREATE FUNCTION finance_protect_request_response() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN
+        IF jsonb_typeof(OLD.response_json)<>'null'
+          OR ROW(NEW.actor_id,NEW.operation,NEW.resource_key,NEW.request_id,NEW.payload_sha256,NEW.created_at)
+            IS DISTINCT FROM ROW(OLD.actor_id,OLD.operation,OLD.resource_key,OLD.request_id,OLD.payload_sha256,OLD.created_at)
+          OR jsonb_typeof(NEW.response_json)<>'object' THEN
+          RAISE EXCEPTION 'Finance request response is immutable after completion' USING ERRCODE='23514';
+        END IF;
+        RETURN NEW;
+      END; $$
+    ]]></sql>
+  </changeSet>
+  <changeSet id="finance-trigger-request-immutable" author="dms-finance">
+    <sql>CREATE TRIGGER immutable_finance_request_response BEFORE UPDATE ON finance_request FOR EACH ROW EXECUTE FUNCTION finance_protect_request_response()</sql>
+  </changeSet>
+  <changeSet id="finance-trigger-request-retention" author="dms-finance">
+    <sql>CREATE TRIGGER immutable_finance_request_retention BEFORE DELETE ON finance_request FOR EACH ROW EXECUTE FUNCTION finance_reject_history_change()</sql>
+  </changeSet>
+</databaseChangeLog>

@@ -17,14 +17,20 @@ import org.junit.jupiter.api.Test;
 
 /**
  * S1-F03 T008: the SQL of the student module names only the relations it may read: its own {@code
- * student} and {@code profile_correction_request}, identity's published view {@code
- * account_directory} (10-approval-record.md K-2; research R2) and {@code audit_event}. Any other
- * identity relation, such as {@code user_account}, fails the build.
+ * student}, {@code profile_correction_request} and, since S2-F12 slice S9, {@code
+ * profile_evidence_file}, identity's published view {@code account_directory}
+ * (10-approval-record.md K-2; research R2) and {@code audit_event}. Any other identity relation,
+ * such as {@code user_account}, fails the build.
  */
 class StudentSqlWhitelistTest {
 
   static final Set<String> ALLOWED =
-      Set.of("student", "profile_correction_request", "account_directory", "audit_event");
+      Set.of(
+          "student",
+          "profile_correction_request",
+          "profile_evidence_file",
+          "account_directory",
+          "audit_event");
 
   private static final Path SOURCES =
       Path.of("src", "main", "java", "vn", "edu", "hust", "dmhust", "modules", "student");

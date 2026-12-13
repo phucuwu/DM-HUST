@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TRACE: US-S2-F15-002 AC-S2-F15-002-01 AC-S2-F15-002-08
+     Finance-owned prefix, append only. See schema-recheck.md; production master unchanged. -->
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+ xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+ xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+  <changeSet id="finance-uq-finance_meter-unit" author="dms-finance">
+    <addUniqueConstraint tableName="finance_meter" columnNames="id,unit" constraintName="uq_finance_meter_unit"/>
+  </changeSet>
+
+  <changeSet id="finance-create-finance_reading" author="dms-finance">
+    <createTable tableName="finance_reading">
+      <column name="id" type="uuid"><constraints nullable="false"/></column>
+      <column name="meter_id" type="uuid"><constraints nullable="false"/></column>
+      <column name="observed_at" type="timestamptz(6)"><constraints nullable="false"/></column>
+      <column name="current_revision" type="uuid"><constraints nullable="false"/></column>
+      <column name="accepted_at" type="timestamptz(6)"><constraints nullable="false"/></column>
+      <column name="unit" type="varchar(3)"><constraints nullable="false"/></column>
+      <column name="register_value" type="numeric(18,6)"><constraints nullable="false"/></column>
+      <column name="source_revision" type="bigint"><constraints nullable="false"/></column>
+      <column name="import_id" type="uuid"><constraints nullable="true"/></column>
+    </createTable>
+  </changeSet>
+
+  <changeSet id="finance-pk-finance_reading" author="dms-finance">
+    <addPrimaryKey tableName="finance_reading" columnNames="id" constraintName="pk_finance_reading"/>
+  </changeSet>
+
+  <changeSet id="finance-fk-finance_reading-meter_unit" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_reading" baseColumnNames="meter_id,unit" referencedTableName="finance_meter" referencedColumnNames="id,unit" constraintName="fk_finance_reading_meter_unit"/>
+  </changeSet>
+
+  <changeSet id="finance-fk-finance_reading-import_id" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_reading" baseColumnNames="import_id" referencedTableName="finance_import" referencedColumnNames="id" constraintName="fk_finance_reading_import_id"/>
+  </changeSet>
+
+  <changeSet id="finance-uq-finance_reading-observation" author="dms-finance">
+    <addUniqueConstraint tableName="finance_reading" columnNames="meter_id,observed_at" constraintName="uq_finance_reading_observation"/>
+  </changeSet>
+
+  <changeSet id="finance-ck-finance_reading-value" author="dms-finance">
+    <sql>ALTER TABLE finance_reading ADD CONSTRAINT ck_finance_reading_value CHECK (register_value&gt;=0 AND source_revision&gt;=1)</sql>
+  </changeSet>
+
+  <changeSet id="finance-create-finance_reading_revision" author="dms-finance">
+    <createTable tableName="finance_reading_revision">
+      <column name="id" type="uuid"><constraints nullable="false"/></column>
+      <column name="reading_id" type="uuid"><constraints nullable="false"/></column>
+      <column name="revision" type="bigint"><constraints nullable="false"/></column>
+      <column name="register_value" type="numeric(18,6)"><constraints nullable="false"/></column>
+      <column name="observed_at" type="timestamptz(6)"><constraints nullable="false"/></column>
+      <column name="evidence_reference" type="uuid"><constraints nullable="false"/></column>
+      <column name="recorded_at" type="timestamptz(6)"><constraints nullable="false"/></column>
+      <column name="actor_id" type="uuid"><constraints nullable="false"/></column>
+      <column name="source_correction_id" type="uuid"><constraints nullable="true"/></column>
+    </createTable>
+  </changeSet>
+
+  <changeSet id="finance-pk-finance_reading_revision" author="dms-finance">
+    <addPrimaryKey tableName="finance_reading_revision" columnNames="id" constraintName="pk_finance_reading_revision"/>
+  </changeSet>
+
+  <changeSet id="finance-fk-finance_reading_revision-reading_id" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_reading_revision" baseColumnNames="reading_id" referencedTableName="finance_reading" referencedColumnNames="id" constraintName="fk_finance_reading_revision_reading_id"/>
+  </changeSet>
+
+  <changeSet id="finance-fk-finance_reading_revision-evidence_reference" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_reading_revision" baseColumnNames="evidence_reference" referencedTableName="finance_evidence" referencedColumnNames="id" constraintName="fk_finance_reading_revision_evidence_reference"/>
+  </changeSet>
+
+  <changeSet id="finance-fk-finance_reading_revision-source_correction_id" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_reading_revision" baseColumnNames="source_correction_id" referencedTableName="finance_source_correction" referencedColumnNames="id" constraintName="fk_finance_reading_revision_source_correction_id"/>
+  </changeSet>
+
+  <changeSet id="finance-fk-finance_reading_revision-actor_id" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_reading_revision" baseColumnNames="actor_id" referencedTableName="user_account" referencedColumnNames="id" constraintName="fk_finance_reading_revision_actor_id"/>
+  </changeSet>
+
+  <changeSet id="finance-ck-finance_reading_revision-value" author="dms-finance">
+    <sql>ALTER TABLE finance_reading_revision ADD CONSTRAINT ck_finance_reading_revision_value CHECK (revision&gt;=1 AND register_value&gt;=0)</sql>
+  </changeSet>
+
+  <changeSet id="finance-uq-finance_reading_revision-number" author="dms-finance">
+    <addUniqueConstraint tableName="finance_reading_revision" columnNames="reading_id,revision" constraintName="uq_finance_reading_revision_number"/>
+  </changeSet>
+
+  <changeSet id="finance-uq-finance_reading_revision-owner" author="dms-finance">
+    <addUniqueConstraint tableName="finance_reading_revision" columnNames="id,reading_id" constraintName="uq_finance_reading_revision_owner"/>
+  </changeSet>
+
+  <changeSet id="finance-fk-finance_reading-current_owner" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_reading" baseColumnNames="current_revision,id" referencedTableName="finance_reading_revision" referencedColumnNames="id,reading_id" constraintName="fk_finance_reading_current_owner" deferrable="true" initiallyDeferred="true"/>
+  </changeSet>
+
+  <changeSet id="finance-immutable-finance_reading_revision" author="dms-finance">
+    <sql>CREATE TRIGGER immutable_finance_reading_revision BEFORE UPDATE OR DELETE ON finance_reading_revision FOR EACH ROW EXECUTE FUNCTION finance_reject_history_change()</sql>
+  </changeSet>
+</databaseChangeLog>

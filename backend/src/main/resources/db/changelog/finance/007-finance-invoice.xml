@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TRACE: US-S2-F15-006 AC-S2-F15-006-03 AC-S2-F15-006-04 -->
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+  <changeSet id="finance-create-finance_invoice" author="dms-finance">
+    <createTable tableName="finance_invoice">
+      <column name="id" type="uuid"><constraints nullable="false"/></column>
+      <column name="month_result_id" type="uuid"><constraints nullable="false"/></column>
+      <column name="reference" type="varchar(40)"><constraints nullable="false"/></column>
+      <column name="issued_at" type="timestamptz(6)"><constraints nullable="false"/></column>
+      <column name="due_date" type="date"><constraints nullable="false"/></column>
+      <column name="original_total" type="numeric(28,0)"><constraints nullable="false"/></column>
+      <column name="basis_revision" type="uuid"><constraints nullable="false"/></column>
+      <column name="issued_ledger_revision" type="bigint"><constraints nullable="false"/></column>
+    </createTable>
+  </changeSet>
+
+  <changeSet id="finance-pk-finance_invoice" author="dms-finance">
+    <addPrimaryKey tableName="finance_invoice" columnNames="id" constraintName="pk_finance_invoice"/>
+  </changeSet>
+
+  <changeSet id="finance-uq-finance_invoice-result" author="dms-finance">
+    <addUniqueConstraint tableName="finance_invoice" columnNames="month_result_id" constraintName="uq_finance_invoice_result"/>
+  </changeSet>
+
+  <changeSet id="finance-uq-finance_invoice-reference" author="dms-finance">
+    <addUniqueConstraint tableName="finance_invoice" columnNames="reference" constraintName="uq_finance_invoice_reference"/>
+  </changeSet>
+
+  <changeSet id="finance-fk-finance_invoice-result" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_invoice" baseColumnNames="month_result_id" referencedTableName="finance_month_result" referencedColumnNames="id" constraintName="fk_finance_invoice_result"/>
+  </changeSet>
+
+  <changeSet id="finance-fk-finance_invoice-basis_owner" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_invoice" baseColumnNames="basis_revision,month_result_id" referencedTableName="finance_month_result_revision" referencedColumnNames="id,result_id" constraintName="fk_finance_invoice_basis_owner"/>
+  </changeSet>
+
+  <changeSet id="finance-ck-invoice-original" author="dms-finance">
+    <sql>ALTER TABLE finance_invoice ADD CONSTRAINT ck_finance_invoice_original CHECK (original_total&gt;0 AND issued_ledger_revision&gt;=1 AND length(btrim(reference))&gt;0 AND due_date &gt;= (issued_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date)</sql>
+  </changeSet>
+
+  <changeSet id="finance-immutable-invoice" author="dms-finance">
+    <sql>CREATE TRIGGER immutable_finance_invoice BEFORE UPDATE OR DELETE ON finance_invoice FOR EACH ROW EXECUTE FUNCTION finance_reject_history_change()</sql>
+  </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TRACE: US-S2-F15-005 AC-S2-F15-005-02 US-S2-F15-006 AC-S2-F15-006-06 US-S2-F15-007 AC-S2-F15-007-01 AC-S2-F15-007-02 US-S2-F15-008 AC-S2-F15-008-03 -->
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+  <changeSet id="finance-create-finance_ledger_event" author="dms-finance">
+    <createTable tableName="finance_ledger_event">
+      <column name="id" type="uuid"><constraints nullable="false"/></column>
+      <column name="kind" type="varchar(32)"><constraints nullable="false"/></column>
+      <column name="signed_amount" type="numeric(28,0)"><constraints nullable="false"/></column>
+      <column name="posted_at" type="timestamptz(6)"><constraints nullable="false"/></column>
+      <column name="ledger_revision" type="bigint"><constraints nullable="false"/></column>
+      <column name="event_ordinal" type="int"><constraints nullable="false"/></column>
+      <column name="source_id" type="uuid"><constraints nullable="false"/></column>
+      <column name="actor_id" type="uuid"><constraints nullable="false"/></column>
+      <column name="invoice_id" type="uuid"><constraints nullable="true"/></column>
+    </createTable>
+  </changeSet>
+
+  <changeSet id="finance-pk-finance_ledger_event" author="dms-finance">
+    <addPrimaryKey tableName="finance_ledger_event" columnNames="id" constraintName="pk_finance_ledger_event"/>
+  </changeSet>
+
+  <changeSet id="finance-fk-finance_ledger_event-invoice" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_ledger_event" baseColumnNames="invoice_id" referencedTableName="finance_invoice" referencedColumnNames="id" constraintName="fk_finance_ledger_event_invoice"/>
+  </changeSet>
+
+  <changeSet id="finance-fk-finance_ledger_event-actor" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_ledger_event" baseColumnNames="actor_id" referencedTableName="user_account" referencedColumnNames="id" constraintName="fk_finance_ledger_event_actor"/>
+  </changeSet>
+
+  <changeSet id="finance-uq-finance_ledger_event-ordinal" author="dms-finance">
+    <addUniqueConstraint tableName="finance_ledger_event" columnNames="ledger_revision,event_ordinal" constraintName="uq_finance_ledger_event_ordinal"/>
+  </changeSet>
+
+  <changeSet id="finance-uq-finance_ledger_event-source" author="dms-finance">
+    <addUniqueConstraint tableName="finance_ledger_event" columnNames="kind,source_id" constraintName="uq_finance_ledger_event_source"/>
+  </changeSet>
+
+  <changeSet id="finance-ck-ledger-kind" author="dms-finance">
+    <sql>ALTER TABLE finance_ledger_event ADD CONSTRAINT ck_finance_ledger_kind CHECK (
+ ledger_revision&gt;=1 AND event_ordinal&gt;=0 AND
+ ((kind IN ('ORIGINAL','ADJUSTMENT','RECEIPT','REVERSAL') AND invoice_id IS NOT NULL) OR
+ (kind IN ('NO_CHARGE_RESULT','RESULT_STATE_CHANGED') AND signed_amount=0)))</sql>
+  </changeSet>
+
+  <changeSet id="finance-immutable-finance_ledger_event" author="dms-finance">
+    <sql>CREATE TRIGGER immutable_finance_ledger_event BEFORE UPDATE OR DELETE ON finance_ledger_event FOR EACH ROW EXECUTE FUNCTION finance_reject_history_change()</sql>
+  </changeSet>
+
+  <changeSet id="finance-create-finance_outcome" author="dms-finance">
+    <createTable tableName="finance_outcome">
+      <column name="event_id" type="uuid"><constraints nullable="false"/></column>
+      <column name="source_id" type="uuid"><constraints nullable="false"/></column>
+      <column name="source_revision" type="varchar(128)"><constraints nullable="false"/></column>
+      <column name="owner" type="uuid"><constraints nullable="false"/></column>
+      <column name="audience" type="varchar(16)"><constraints nullable="false"/></column>
+      <column name="type" type="varchar(48)"><constraints nullable="false"/></column>
+      <column name="posted_at" type="timestamptz(6)"><constraints nullable="false"/></column>
+      <column name="ledger_revision" type="bigint"><constraints nullable="false"/></column>
+      <column name="stream" type="varchar(16)"><constraints nullable="false"/></column>
+      <column name="record_type" type="varchar(64)"><constraints nullable="false"/></column>
+      <column name="record_ref" type="varchar(128)"><constraints nullable="false"/></column>
+      <column name="recipient" type="uuid"><constraints nullable="true"/></column>
+      <column name="position" type="bigint"><constraints nullable="true"/></column>
+      <column name="corrects_event_id" type="uuid"><constraints nullable="true"/></column>
+    </createTable>
+  </changeSet>
+
+  <changeSet id="finance-pk-finance_outcome" author="dms-finance">
+    <addPrimaryKey tableName="finance_outcome" columnNames="event_id" constraintName="pk_finance_outcome"/>
+  </changeSet>
+
+  <changeSet id="finance-fk-finance_outcome-owner" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_outcome" baseColumnNames="owner" referencedTableName="user_account" referencedColumnNames="id" constraintName="fk_finance_outcome_owner"/>
+  </changeSet>
+
+  <changeSet id="finance-fk-finance_outcome-recipient" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_outcome" baseColumnNames="recipient" referencedTableName="user_account" referencedColumnNames="id" constraintName="fk_finance_outcome_recipient"/>
+  </changeSet>
+
+  <changeSet id="finance-fk-finance_outcome-corrects" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_outcome" baseColumnNames="corrects_event_id" referencedTableName="finance_outcome" referencedColumnNames="event_id" constraintName="fk_finance_outcome_corrects"/>
+  </changeSet>
+
+  <changeSet id="finance-uq-finance_outcome-position" author="dms-finance">
+    <addUniqueConstraint tableName="finance_outcome" columnNames="stream,position" constraintName="uq_finance_outcome_position"/>
+  </changeSet>
+
+  <changeSet id="finance-uq-finance_outcome-recipient" author="dms-finance">
+    <addUniqueConstraint tableName="finance_outcome" columnNames="source_id,source_revision,type,audience,recipient" constraintName="uq_finance_outcome_recipient"/>
+  </changeSet>
+
+  <changeSet id="finance-uq-outcome-no-recipient" author="dms-finance">
+    <sql>CREATE UNIQUE INDEX uq_finance_outcome_no_recipient ON finance_outcome(source_id,source_revision,type,audience) WHERE recipient IS NULL</sql>
+  </changeSet>
+
+  <changeSet id="finance-ck-outcome-stream" author="dms-finance">
+    <sql>ALTER TABLE finance_outcome ADD CONSTRAINT ck_finance_outcome_stream CHECK (
+ ledger_revision&gt;=1 AND length(btrim(source_revision))&gt;0 AND length(btrim(type))&gt;0 AND length(btrim(audience))&gt;0 AND length(btrim(record_type))&gt;0 AND length(btrim(record_ref))&gt;0 AND
+ ((stream='INTERNAL' AND position IS NULL) OR (stream IN ('NOTICE','READINESS') AND position&gt;0 AND position IS NOT NULL)))</sql>
+  </changeSet>
+
+  <changeSet id="finance-immutable-finance_outcome" author="dms-finance">
+    <sql>CREATE TRIGGER immutable_finance_outcome BEFORE UPDATE OR DELETE ON finance_outcome FOR EACH ROW EXECUTE FUNCTION finance_reject_history_change()</sql>
+  </changeSet>
+
+  <changeSet id="finance-create-finance_financial_reference" author="dms-finance">
+    <createTable tableName="finance_financial_reference">
+      <column name="id" type="uuid"><constraints nullable="false"/></column>
+      <column name="as_of" type="timestamptz(6)"><constraints nullable="false"/></column>
+      <column name="ledger_revision" type="bigint"><constraints nullable="false"/></column>
+      <column name="authorized_context_hash" type="char(64)"><constraints nullable="false"/></column>
+      <column name="created_at" type="timestamptz(6)"><constraints nullable="false"/></column>
+      <column name="retained_by_source" type="uuid"><constraints nullable="true"/></column>
+    </createTable>
+  </changeSet>
+
+  <changeSet id="finance-pk-finance_financial_reference" author="dms-finance">
+    <addPrimaryKey tableName="finance_financial_reference" columnNames="id" constraintName="pk_finance_financial_reference"/>
+  </changeSet>
+
+  <changeSet id="finance-ck-reference" author="dms-finance">
+    <sql>ALTER TABLE finance_financial_reference ADD CONSTRAINT ck_finance_reference CHECK (ledger_revision&gt;=0 AND authorized_context_hash ~ '^[0-9a-f]{64}$' AND as_of&lt;=created_at)</sql>
+  </changeSet>
+
+  <changeSet id="finance-immutable-finance_financial_reference" author="dms-finance">
+    <sql>CREATE TRIGGER immutable_finance_financial_reference BEFORE UPDATE OR DELETE ON finance_financial_reference FOR EACH ROW EXECUTE FUNCTION finance_reject_history_change()</sql>
+  </changeSet>
+</databaseChangeLog>

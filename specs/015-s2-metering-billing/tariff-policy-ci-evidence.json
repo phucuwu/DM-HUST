@@ -1,0 +1,21 @@
+{
+  "head_sha": "43bf43b25d1d1c004d09d98d6beae341c5fd8dc0",
+  "tested_merge_sha": "3b0fe4b2bb492d1b65b5a4de02e36792bfac81e1",
+  "run_id": 48467011286,
+  "artifact_id": 16363802734,
+  "totals": {
+    "tests": 802,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "methods": [
+    "futureAmendmentClosesAtVietnamMonthBoundaryAndCannotOverflowRevision",
+    "initialCreationMonthExceptionDoesNotInventAPastRateOrOverwriteUsedBasis",
+    "selectsOneEffectiveAssignmentTariffIncludingExplicitZeroWithoutCrossAssignmentFallback",
+    "ordinaryChangesAreFirstDayOfFutureMonthAndUsedBasisIsProtected",
+    "futureAmendmentRejectsStaleUsedEffectiveCancelledAndAmbiguousActions",
+    "futureAmendmentRetainsIdentityAndCancellationRestoresPriorApplicableRate"
+  ],
+  "gates": "Run completed success. Actual802-case JUnit inspected, zero failures/errors/skips. This SHA predates tariff amendment persistence, evidence history migration and main integration; it does not prove those later changes."
+}

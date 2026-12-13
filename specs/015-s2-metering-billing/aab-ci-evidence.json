@@ -1,0 +1,86 @@
+{
+  "head_sha": "aab217ff9363294a0d7ba79687014dd101dd4f64",
+  "tested_merge_short_sha": "24775f1",
+  "run_id": 48812746679,
+  "job_id": 150084167248,
+  "job_log_sha256": "66b2e96c7062f831639ff89daf182bd9d3d0ccada1fe83a081de097d0a90553b",
+  "evidence_kind": "completed actual CI Maven suite summaries plus exact-SHA source manifest, not downloaded per-method XML",
+  "backend_maven_suite_totals": {
+    "tests": 1026,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+  },
+  "finance_suite_totals": {
+    "tests": 161,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "selected_suites": [
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ReadingSnapshotReadRepositoryAdapterTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ReadingSnapshotReadRepositoryAdapterTest.java",
+      "source_sha256": "4845e4f624dc26a45eb6928be6a7743e40a96303191a4ea22427df8c8eeee5fe",
+      "source_test_manifest": [
+        "correctionSnapshotCannotQueryOutsideGuardedCallerWriteTransaction",
+        "requiresCallerWriteTransactionBeforeLocksOrSnapshotQueries"
+      ]
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ReadingReadRepositoryAdapterTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ReadingReadRepositoryAdapterTest.java",
+      "source_sha256": "d9542910a565e5b04b2afdf7c74f95a8926b4b8768ee2b16802d3c548d6b2345",
+      "source_test_manifest": [
+        "invalidHistoryBoundsCannotQueryDatabase"
+      ]
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ReadingCorrectionRepositoryIT",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ReadingCorrectionRepositoryIT.java",
+      "source_sha256": "03c43f7fa8f579bdd06af8b3f2c0c89900d34020b2fb0ddb2c46fda6dbc80588",
+      "source_test_manifest": [
+        "correctionPreservesOriginalHistoryAndAcceptanceAndRollsBackOriginOnCollisionOrLateFailure",
+        "concurrentSameRevisionCorrectionWaitsForMeterGuardAndCannotAppendAnotherRevision"
+      ]
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ReadingSnapshotRepositoryIT",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ReadingSnapshotRepositoryIT.java",
+      "source_sha256": "61b15151de92bc652b97828185cff34464ba42c018c66abceb82588f87c108f3",
+      "source_test_manifest": [
+        "correctionSnapshotRequeriesBothNeighborsAndLatestWithoutTheReplacedObservation",
+        "loadsActualAnchorsAndVerifiedProofBeforeComputingOneCycle",
+        "distinguishesKnownEmptyHistoryFromProducerFailureAndKeepsLatestAnchor",
+        "waitingValidatorSeesTheCommittedPredecessorAfterTheMeterGuard"
+      ]
+    }
+  ],
+  "unrelated_skips": [
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.CancellationRequestIT",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    }
+  ],
+  "gates": "All three backend jobs and all steps success: PostgreSQL verify, image smoke, SpotBugs, OpenAPI lint, dependency/image scans, strict trace/evidence, package.",
+  "limitation": "Raw JUnit generated/checked inside unchanged runner but not downloaded under main policy. Later04d0a878/c8adc5d1 are NOT covered by this run; original-location regression and correction policy require new CI. No original AC promotion."
+}

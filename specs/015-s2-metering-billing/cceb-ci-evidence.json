@@ -1,0 +1,129 @@
+{
+  "head_sha": "ccebff3116328011273a9a463b52d56fb3feed1c",
+  "tested_merge_sha": "3ffa485543a27a2d4571c29fa8432bc14a6d0ee6",
+  "run_id": 48808501271,
+  "job_id": 150069541823,
+  "job_log_sha256": "398acce2dfc733997261ccdc425a7c9e12c589582f5e359ff8b5ec28209970b7",
+  "evidence_kind": "actual completed CI Maven suite summaries plus exact-SHA test manifests; raw JUnit XML generated/checked within unchanged CI but NOT downloaded",
+  "backend_maven_suite_totals_excluding_separate_image_report": {
+    "tests": 1023,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+  },
+  "finance_suite_totals": {
+    "tests": 158,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "selected_suites": [
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.MeterAssignmentRepositoryIT",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/MeterAssignmentRepositoryIT.java",
+      "compiled_source_sha256": "4ca113dcbae37922caa245c61d072ed64b72519ee339243eabe525dbb2337c57",
+      "source_test_manifest": [
+        "tariffAmendmentRejectsUnretainedOriginAndConcurrentSameRevisionCannotAppendTwice",
+        "tariffAmendmentPreservesHistoryZeroPriceAndCancellationFallbackAtomically",
+        "readingBatchKeepsIdenticalDuplicateAndRollsBackEarlierRowsOnConflict",
+        "readsOnlyTheEffectiveTariffForTheExactAssignmentAfterCommit",
+        "allowsTouchingIntervalsAndRollsBackBothProjectionAndRevision",
+        "simultaneousFirstAssignmentsForDifferentMetersCannotDoubleBookRoom"
+      ]
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.EvidenceHistorySchemaIT",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/EvidenceHistorySchemaIT.java",
+      "compiled_source_sha256": "4a9c5d13f531cf126e500e73cde48812636eec112b481b3c912e2d012c4fad1e",
+      "source_test_manifest": [
+        "upgradeClosesRewriteAndDeleteGapWithoutChangingRetainedFactsOrRetentionFlag"
+      ]
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.EvidenceCommandsIT",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/EvidenceCommandsIT.java",
+      "compiled_source_sha256": "ad14ef107872f7c1fbb06f14326c8915037dc667f13e431e5bb99c1472b19d98",
+      "source_test_manifest": [
+        "requestAndEvidenceRollBackTogetherThenReplayOriginalAndRejectChangedPurposeOrBytes",
+        "concurrentLostResponseRetryWaitsForCommitAndReturnsOneEvidenceIdentity"
+      ]
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.evidence.EvidenceHandlersTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/evidence/EvidenceHandlersTest.java",
+      "compiled_source_sha256": "69ba939b3e7fb1f6bab34d9d74bcade67d55af50e70474e84ecaca2eaa2487f6",
+      "source_test_manifest": [
+        "lostResponseReplaysOriginalMetadataAndStoresPrivateBytesOnlyOnce",
+        "invalidSourceAndReadFailureDoNotClaimRequestAndStreamReadIsBounded",
+        "malformedOrMismatchedReplayCannotBecomeSuccessfulEvidenceUpload",
+        "privateContentUsesVerifiedImmutableFactsAndDistinguishesAbsenceFromLostBytes",
+        "uploadCannotEscapeCallerWriteTransaction",
+        "readRejectsStoredDigestMismatchRatherThanReturningUnverifiedBytes"
+      ]
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.TariffHistoryReadRepositoryAdapterTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/TariffHistoryReadRepositoryAdapterTest.java",
+      "compiled_source_sha256": "8612ba6c60d02e9ea8f1c139a80503adbdeac544cdd9b517ae522b5d8bb98fe1",
+      "source_test_manifest": [
+        "invalidHistoryPageCannotQueryOrOverflowOffset"
+      ]
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ReadingCorrectionRepositoryIT",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ReadingCorrectionRepositoryIT.java",
+      "compiled_source_sha256": "83135a40a4314a1d2d1024ec7a31c7716a51a49ff0bad43d23cd720ce93d404b",
+      "source_test_manifest": [
+        "correctionPreservesOriginalHistoryAndAcceptanceAndRollsBackOriginOnCollisionOrLateFailure",
+        "concurrentSameRevisionCorrectionWaitsForMeterGuardAndCannotAppendAnotherRevision"
+      ]
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ReadingCorrectionWriteRepositoryAdapterTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ReadingCorrectionWriteRepositoryAdapterTest.java",
+      "compiled_source_sha256": "eb689b3e85d160e23cda01f3a0cc3d88c765c073f7f006c4c98089cdb8dafb91",
+      "source_test_manifest": [
+        "correctionCannotWriteWithoutCallerTransactionOrWithinReadOnlyTransaction"
+      ]
+    }
+  ],
+  "unrelated_skips": [
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.CancellationRequestIT",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    }
+  ],
+  "gates": "All backend-verify/image-smoke/docker-unavailable jobs succeeded; Maven verify, SpotBugs zero findings, exported OpenAPI lint, dependency and image vulnerability scans, strict trace validation/evidence all succeeded.",
+  "limitation": "No raw backend JUnit artifact retrieval under current main no-upload policy. Manifest is exact source/count reconciliation, not invented per-method XML. No original AC lifecycle promotion. T184/T185 code is later than this SHA and remains untested by this run. One upstream accommodation test skipped; C did not add/modify/bypass it."
+}

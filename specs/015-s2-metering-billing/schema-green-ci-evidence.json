@@ -1,0 +1,121 @@
+{
+  "pr": 62,
+  "source_head": "f9ffd05da2106c857f455b8bf2531894655531a9",
+  "merge_sha": "d4f523d5ef522c64968c60669768bc8a9088475e",
+  "run_id": 48102088833,
+  "artifact_id": 16184889230,
+  "all_suites": {
+    "tests": 699,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "finance_suites": [
+    {
+      "name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.FinanceBillingGuardIT",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.MeterSchemaIT",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "vn.edu.hust.dmhust.modules.finance.application.metering.MeterReadingCsvParserTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "vn.edu.hust.dmhust.modules.finance.domain.BillingCalendarPolicyTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "vn.edu.hust.dmhust.modules.finance.domain.FinanceF1500401Test",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "vn.edu.hust.dmhust.modules.finance.domain.FinanceF1500402Test",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "vn.edu.hust.dmhust.modules.finance.domain.FinanceF1500403Test",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "vn.edu.hust.dmhust.modules.finance.domain.FinanceF1500404Test",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "vn.edu.hust.dmhust.modules.finance.domain.FinanceF1500501Test",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "vn.edu.hust.dmhust.modules.finance.domain.FinanceF1500502Test",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "vn.edu.hust.dmhust.modules.finance.domain.FinanceF1500504Test",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "vn.edu.hust.dmhust.modules.finance.domain.FinancialReadinessPolicyTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "vn.edu.hust.dmhust.modules.finance.domain.MeterReadingPolicyTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "vn.edu.hust.dmhust.modules.finance.domain.PostedBalancePolicyTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.FinanceBillingGuardAdapterTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    }
+  ],
+  "global_gate": "FAILED after JUnit: EI_EXPOSE_REP2 on FinanceBillingGuardAdapter.jdbc. Correcting dependency to NamedParameterJdbcOperations; no exclusion or gate edit."
+}

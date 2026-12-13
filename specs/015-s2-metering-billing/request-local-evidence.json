@@ -1,0 +1,39 @@
+{
+  "kind": "local formatted isolated Java21 source build",
+  "unit_totals": {
+    "tests": 367,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "spotbugs_findings": 0,
+  "sources_sha256": {
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/FinanceRequest.java": "7baf27cdcb77243c9ef2fb28fc55b9bfc0ba8857637d1479aebd9e3c5908e250",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/RequestWriteRepository.java": "45ac7c17e2fe88ecafae695bdbd05cb1e656bdffb4ebce76db4589bc4383113e",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/RequestWriteRepositoryAdapter.java": "d4509dfc31e3a52b372f0266ee5d9774249acd99962f8a306ee34de0f6c1a86d"
+  },
+  "red": {
+    "tests": 2,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 0,
+    "log_sha256": "49bbfd866b6cc47a776074b05c1485f823b9ca2342fe4cdaa35a0ebc392b7529",
+    "cause": "Both behavioral methods failed with UnsupportedOperationException before implementation; transient stub removed before commit."
+  },
+  "green": [
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.RequestWriteRepositoryAdapterTest",
+      "methods": [
+        {
+          "method": "rejectsNonObjectAmbiguousOrTrailingResponseBeforeDatabaseAccess",
+          "passed": true
+        },
+        {
+          "method": "requiresCallerWriteTransactionBeforeAnyClaimOrCompletion",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "limitation": "RequestRepositoryIT compiled but not executed locally; Finance013 PostgreSQL replay/race/upgrade evidence awaits runner. No lifecycle status promoted."
+}

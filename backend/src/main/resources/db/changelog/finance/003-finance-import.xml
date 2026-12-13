@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TRACE: US-S2-F15-002 AC-S2-F15-002-01 AC-S2-F15-002-08
+     Finance-owned prefix, append only. See schema-recheck.md; production master unchanged. -->
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+ xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+ xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+  <changeSet id="finance-create-finance_import" author="dms-finance">
+    <createTable tableName="finance_import">
+      <column name="id" type="uuid"><constraints nullable="false"/></column>
+      <column name="source_digest" type="char(64)"><constraints nullable="false"/></column>
+      <column name="source_reference" type="uuid"><constraints nullable="false"/></column>
+      <column name="actor" type="uuid"><constraints nullable="false"/></column>
+      <column name="outcome" type="varchar(16)"><constraints nullable="false"/></column>
+      <column name="revision" type="bigint"><constraints nullable="false"/></column>
+      <column name="recorded_at" type="timestamptz(6)"><constraints nullable="false"/></column>
+      <column name="row_report" type="jsonb"><constraints nullable="false"/></column>
+      <column name="parent_import_id" type="uuid"><constraints nullable="true"/></column>
+      <column name="accepted_at" type="timestamptz(6)"><constraints nullable="true"/></column>
+    </createTable>
+  </changeSet>
+
+  <changeSet id="finance-pk-finance_import" author="dms-finance">
+    <addPrimaryKey tableName="finance_import" columnNames="id" constraintName="pk_finance_import"/>
+  </changeSet>
+
+  <changeSet id="finance-fk-finance_import-source_reference" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_import" baseColumnNames="source_reference" referencedTableName="finance_evidence" referencedColumnNames="id" constraintName="fk_finance_import_source_reference"/>
+  </changeSet>
+
+  <changeSet id="finance-fk-finance_import-actor" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_import" baseColumnNames="actor" referencedTableName="user_account" referencedColumnNames="id" constraintName="fk_finance_import_actor"/>
+  </changeSet>
+
+  <changeSet id="finance-fk-finance_import-parent_import_id" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_import" baseColumnNames="parent_import_id" referencedTableName="finance_import" referencedColumnNames="id" constraintName="fk_finance_import_parent_import_id"/>
+  </changeSet>
+
+  <changeSet id="finance-ck-finance_import-state" author="dms-finance">
+    <sql>ALTER TABLE finance_import ADD CONSTRAINT ck_finance_import_state CHECK (outcome IN ('VALIDATED','EXCEPTION','ACCEPTED') AND ((outcome='ACCEPTED')=(accepted_at IS NOT NULL)))</sql>
+  </changeSet>
+
+  <changeSet id="finance-ck-finance_import-source" author="dms-finance">
+    <sql>ALTER TABLE finance_import ADD CONSTRAINT ck_finance_import_source CHECK (source_digest ~ '^[0-9a-f]{64}$' AND revision&gt;=0 AND (parent_import_id IS NULL OR parent_import_id&lt;&gt;id))</sql>
+  </changeSet>
+
+  <changeSet id="finance-ck-finance_import-rows" author="dms-finance">
+    <sql>ALTER TABLE finance_import ADD CONSTRAINT ck_finance_import_rows CHECK (jsonb_typeof(row_report)='array' AND jsonb_array_length(row_report)&lt;=50000)</sql>
+  </changeSet>
+
+  <changeSet id="finance-ck-finance_import-chronology" author="dms-finance">
+    <sql>ALTER TABLE finance_import ADD CONSTRAINT ck_finance_import_chronology CHECK (accepted_at IS NULL OR accepted_at&gt;=recorded_at)</sql>
+  </changeSet>
+</databaseChangeLog>

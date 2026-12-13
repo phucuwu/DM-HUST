@@ -1,0 +1,33 @@
+{
+  "kind": "formatted isolated Java21 local unit/architecture and SpotBugs",
+  "unit_totals": {
+    "tests": 478,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "spotbugs_findings": 0,
+  "sources_sha256": {
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/repository/write/ReadingWriteRepository.java": "87d0a75c6de54059b0d9d07df3d4f616cfa7b164d5c22b3b978cd17d11090332",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/ReadingWriteRepositoryAdapter.java": "7a532fad80fac1625c68dc908d73547d4347fea8f80811b113b9f26d71fa927b",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ReadingCorrectionWriteRepositoryAdapterTest.java": "58d7bd3148e272b48a678d6edc49c4345f79a5267636b75975b75008be36a1e7",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ReadingCorrectionRepositoryIT.java": "1f9425fc627d3c3ead9bebe48be2fda3cdf82f6bd514d4b594dffeca5af6cd04"
+  },
+  "red": {
+    "tests": 1,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0,
+    "log_sha256": "e0707a31123d32e8cc65b81b4f75a7a9f67a364f35ba9d404874f76fba69ca05",
+    "cause": "Actual mandatory-transaction assertion failed against unimplemented method before implementation; no stub committed."
+  },
+  "green": [
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ReadingCorrectionWriteRepositoryAdapterTest",
+      "methods": [
+        "correctionCannotWriteWithoutCallerTransactionOrWithinReadOnlyTransaction"
+      ]
+    }
+  ],
+  "limitation": "Two new real PostgreSQL correction scenarios compile but are NOT TESTED locally; runtime CI pending. Full source semantic validation, pricing invalidation/adjustment command, request replay and HTTP/auth remain incomplete. No original AC lifecycle promotion."
+}

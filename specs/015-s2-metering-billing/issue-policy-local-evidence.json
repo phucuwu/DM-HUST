@@ -1,0 +1,19 @@
+{
+  "unit_totals": {
+    "tests": 498,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "spotbugs_findings": 0,
+  "red": {
+    "tests": 7,
+    "failures": 3,
+    "errors": 4
+  },
+  "sources_sha256": {
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/BillingIssuePolicy.java": "b5f4699916e277138ad2a1d90879cc8e74d39f1b203193b85bf450f7b6a6b796",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/BillingIssuePolicyTest.java": "cea56b4a761f802d9997b02b3e4470bfeb5ceedf64dcb27e35666ec5a46e65ac"
+  },
+  "limitation": "Pure admission only; actual CI pending. No persistent issuance/rollback/race/producer/HTTP delivery or original AC promotion claimed."
+}
