@@ -155,6 +155,14 @@
         "2.06"
       ],
       "spec_path": "specs/015-s2-metering-billing/spec.md"
+    },
+    {
+      "id": "S2-F14",
+      "title": "Room allocation and residency lifecycle (backend)",
+      "wbs": [
+        "2.05"
+      ],
+      "spec_path": "specs/014-s2-allocation-residency/spec.md"
     }
   ],
   "business_rules": [
@@ -5766,6 +5774,94 @@
         "F15-P00-07",
         "F15-P00-10"
       ]
+    },
+    {
+      "id": "US-S2-F14-004",
+      "feature": "S2-F14",
+      "title": "Request, withdraw and decide a pre-arrival cancellation",
+      "persona": "Student; Accommodation Staff",
+      "wbs": [
+        "2.05"
+      ],
+      "spec_path": "specs/014-s2-allocation-residency/spec.md",
+      "status": "ready",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Cancel before check-in or record checkout"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Student cancellation before check-in**"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.2 Student request to cancel before arrival"
+        },
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.05,"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F14-008",
+      "feature": "S2-F14",
+      "title": "Let a student read their own assignments",
+      "persona": "Student",
+      "wbs": [
+        "2.05"
+      ],
+      "spec_path": "specs/014-s2-allocation-residency/spec.md",
+      "status": "ready",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.2 Actors and access"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| A future allocation is viewed before its start. |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F14-009",
+      "feature": "S2-F14",
+      "title": "Authorize, scope, audit and hand off every operation",
+      "persona": "Accommodation Staff; Student; other staff roles",
+      "wbs": [
+        "2.05"
+      ],
+      "spec_path": "specs/014-s2-allocation-residency/spec.md",
+      "status": "ready",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| Allocate a room to a student |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md",
+          "locator": "## Building-assignment authority and record scope"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Review the trail of sensitive changes"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-49 |"
+        }
+      ],
+      "notes": "The spec also cites backend/docs/reviews/sprint2/02-approval-record-s2-f14.md `## L-9.`, which is not in docs/traceability/source-lock.json yet; it joins source_refs once the S2-F14 decision records are locked (backend/docs/reviews/sprint2/17-approval-record-s2-f14.md, Q7-BA-1)."
     }
   ],
   "acceptance_criteria": [
@@ -20323,6 +20419,170 @@
         "F15-P00-10"
       ],
       "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
+    },
+    {
+      "id": "AC-S2-F14-004-01",
+      "story_id": "US-S2-F14-004",
+      "kind": "functional",
+      "given_when_then": "Given a student's own Allocated assignment with no Pending request, when the student submits a cancellation request with a nonblank reason, then one Pending request is recorded and the assignment and its reservation are unchanged. A blank reason, or a second request while one is Pending, is refused and the existing records are unchanged.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/05-approval-record-s2-f14.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Student cancellation before check-in**"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.2 Student request to cancel before arrival"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| A student submits a second cancellation request, or one with a blank reason. |"
+        }
+      ],
+      "notes": "BA decision of RES §5.2 on student cancellation requests. RES assigns its section 5 decisions no BR ID."
+    },
+    {
+      "id": "AC-S2-F14-004-02",
+      "story_id": "US-S2-F14-004",
+      "kind": "security",
+      "given_when_then": "Given another student's assignment, when a student submits or withdraws a request against it, then the response does not reveal that the assignment exists. Given the student's own CheckedIn, Cancelled or CheckedOut assignment, the request is refused; a resident who wants to leave uses checkout.",
+      "status": "implemented",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-04"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint2/05-approval-record-s2-f14.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Student cancellation before check-in**"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.2 Student request to cancel before arrival"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F14-004-03",
+      "story_id": "US-S2-F14-004",
+      "kind": "functional",
+      "given_when_then": "Given a Pending request, when the student withdraws it, then it becomes Withdrawn and is preserved, the assignment is unchanged and any later decision on it is refused.",
+      "status": "in_progress",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/05-approval-record-s2-f14.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Student cancellation before check-in**"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.2 Student request to cancel before arrival"
+        }
+      ],
+      "notes": "BA decision of RES §5.2: a student may withdraw a Pending request. RES assigns its section 5 decisions no BR ID. Slice S1 proves the withdrawal: Withdrawn, preserved, assignment unchanged, a second withdrawal refused. \"Any later decision on it is refused\" needs the staff decision command of AC-S2-F14-004-04 (slice S4), so the AC stays in_progress until that slice proves it."
+    },
+    {
+      "id": "AC-S2-F14-008-01",
+      "story_id": "US-S2-F14-008",
+      "kind": "security",
+      "given_when_then": "Given a signed-in student with an upcoming Allocated assignment and a past one, when they request their assignments, then both are returned with status, room, stay dates and any cancellation request outcome, also when the room has since become Inactive. The upcoming one is marked upcoming and adds no physical occupancy before check-in. No other student's data appears.",
+      "status": "implemented",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-04",
+        "BR-RM-15",
+        "BR-RM-40"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint2/05-approval-record-s2-f14.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.2 Actors and access"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| A future allocation is viewed before its start. |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-15 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-40 |"
+        }
+      ],
+      "notes": "\"Adds no physical occupancy before check-in\" is proven in S1 by reads that change no row and by S1 writing no assignment; occupancy still reads its synthetic source, so the occupancy proof comes with slice S7 (specs/014-s2-allocation-residency/analysis-report.md L3)."
+    },
+    {
+      "id": "AC-S2-F14-008-02",
+      "story_id": "US-S2-F14-008",
+      "kind": "security",
+      "given_when_then": "Given student S2's assignment identifier, when student S1 requests it, then the response reveals nothing about it, as if it did not exist.",
+      "status": "implemented",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-04"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint2/05-approval-record-s2-f14.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.2 Actors and access"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F14-009-03",
+      "story_id": "US-S2-F14-009",
+      "kind": "audit",
+      "given_when_then": "Given any successful 2.05 write (allocation, skip record, check-in, transfer, cancellation request, withdrawal or decision, staff cancellation, checkout, correction, clearance change), when it commits, then one audit entry in the same transaction records actor, action, affected records, old and new values, reason when given, and effective and recorded times. A refused write changes no business record and leaves only its REJECTED audit entry.",
+      "status": "in_progress",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/05-approval-record-s2-f14.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [
+        "DR-10"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Review the trail of sensitive changes"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Student cancellation before check-in**"
+        },
+        {
+          "path": "backend/docs/design/erd-v1.md",
+          "locator": "## 1 Conventions"
+        }
+      ],
+      "notes": "Audit trail of NOT §2.4 and the ERD §1 convention. No BR covers 2.05 audit: BR-AUTH-205 and BR-RM-38 cover account and room operations only. Proven for the two S1 writes only (submit and withdraw a cancellation request); later slices add the other writes ([DEC6] Q-BA-3). A refused write is a 409 business-rule refusal; 400, 401, 403 and 404 write no audit row (backend/docs/reviews/sprint2/17-approval-record-s2-f14.md, Q7-BA-2). The effective time waits for AuditContext (Q7-A-1, task T043)."
     }
   ],
   "code_links": [
@@ -25473,6 +25733,69 @@
         "AC-S2-F15-002-06",
         "AC-S2-F15-003-02",
         "AC-S2-F15-005-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-001",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/cancellationrequest/ManageCancellationRequestHandler.java",
+      "symbol": "ManageCancellationRequestHandler#submit",
+      "ac_ids": [
+        "AC-S2-F14-004-01",
+        "AC-S2-F14-004-02",
+        "AC-S2-F14-009-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "CODE-S2-F14-002",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/cancellationrequest/ManageCancellationRequestHandler.java",
+      "symbol": "ManageCancellationRequestHandler#withdraw",
+      "ac_ids": [
+        "AC-S2-F14-004-03",
+        "AC-S2-F14-004-02",
+        "AC-S2-F14-009-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "CODE-S2-F14-003",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/roomassignment/ReadRoomAssignmentHandler.java",
+      "symbol": "ReadRoomAssignmentHandler#listOwn",
+      "ac_ids": [
+        "AC-S2-F14-008-01",
+        "AC-S2-F14-008-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-04",
+        "BR-RM-15",
+        "BR-RM-40"
+      ]
+    },
+    {
+      "id": "CODE-S2-F14-004",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/roomassignment/ReadRoomAssignmentHandler.java",
+      "symbol": "ReadRoomAssignmentHandler#readOwn",
+      "ac_ids": [
+        "AC-S2-F14-008-01",
+        "AC-S2-F14-008-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-04",
+        "BR-RM-15",
+        "BR-RM-40"
+      ]
+    },
+    {
+      "id": "CODE-S2-F14-005",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/room/ReadRoomDirectoryHandler.java",
+      "symbol": "ReadRoomDirectoryHandler#labels",
+      "ac_ids": [
+        "AC-S2-F14-008-01"
       ],
       "br_ids": []
     }
@@ -34583,6 +34906,410 @@
         "AC-S2-F15-002-01"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-004-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/persistence/CancellationRequestSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.persistence.CancellationRequestSchemaIT",
+      "method": "blankReasonIsRefused",
+      "ac_ids": [
+        "AC-S2-F14-004-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-004-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/persistence/CancellationRequestSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.persistence.CancellationRequestSchemaIT",
+      "method": "reasonHoldsOneThousandCodePointsAndNoMore",
+      "ac_ids": [
+        "AC-S2-F14-004-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-004-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/persistence/CancellationRequestSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.persistence.CancellationRequestSchemaIT",
+      "method": "withdrawnTimeIsSetExactlyWhenWithdrawn",
+      "ac_ids": [
+        "AC-S2-F14-004-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-004-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/persistence/CancellationRequestSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.persistence.CancellationRequestSchemaIT",
+      "method": "onePendingRequestPerAssignment",
+      "ac_ids": [
+        "AC-S2-F14-004-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-004-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/persistence/CancellationRequestSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.persistence.CancellationRequestSchemaIT",
+      "method": "aWithdrawnRequestDoesNotBlockANewPendingOne",
+      "ac_ids": [
+        "AC-S2-F14-004-01",
+        "AC-S2-F14-004-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-004-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/domain/CancellationRequestTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.domain.CancellationRequestTest",
+      "method": "reasonIsTrimmed",
+      "ac_ids": [
+        "AC-S2-F14-004-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-004-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/domain/CancellationRequestTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.domain.CancellationRequestTest",
+      "method": "missingOrBlankReasonIsRequired",
+      "ac_ids": [
+        "AC-S2-F14-004-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-004-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/domain/CancellationRequestTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.domain.CancellationRequestTest",
+      "method": "reasonCountsCodePointsNotCharsUpToOneThousand",
+      "ac_ids": [
+        "AC-S2-F14-004-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-004-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/domain/CancellationRequestTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.domain.CancellationRequestTest",
+      "method": "submitMakesAPendingRequestWithTheTrimmedReason",
+      "ac_ids": [
+        "AC-S2-F14-004-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-004-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/domain/CancellationRequestTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.domain.CancellationRequestTest",
+      "method": "submitAppliesTheReasonRule",
+      "ac_ids": [
+        "AC-S2-F14-004-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-004-11",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/domain/CancellationRequestTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.domain.CancellationRequestTest",
+      "method": "withdrawFromPendingKeepsTheRequestWithItsTime",
+      "ac_ids": [
+        "AC-S2-F14-004-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-004-12",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/domain/CancellationRequestTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.domain.CancellationRequestTest",
+      "method": "withdrawFromAnyOtherStateIsAConflict",
+      "ac_ids": [
+        "AC-S2-F14-004-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-008-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/application/RoomDirectoryQueryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.application.RoomDirectoryQueryIT",
+      "method": "anInactiveRoomKeepsItsLabel",
+      "ac_ids": [
+        "AC-S2-F14-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-004-13",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/CancellationRequestIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.CancellationRequestIT",
+      "method": "submitOnOwnAllocatedCreatesOnePendingRequestAndLeavesTheAssignment",
+      "ac_ids": [
+        "AC-S2-F14-004-01",
+        "AC-S2-F14-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-004-14",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/CancellationRequestIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.CancellationRequestIT",
+      "method": "aSecondSubmitWhilePendingIsRefusedAndAudited",
+      "ac_ids": [
+        "AC-S2-F14-004-01",
+        "AC-S2-F14-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-004-15",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/CancellationRequestIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.CancellationRequestIT",
+      "method": "ownAssignmentsPastAllocationAreRefusedAndAudited",
+      "ac_ids": [
+        "AC-S2-F14-004-02",
+        "AC-S2-F14-009-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "TC-S2-F14-004-16",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/CancellationRequestIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.CancellationRequestIT",
+      "method": "anotherStudentsAssignmentIsNotFoundLikeAMissingOne",
+      "ac_ids": [
+        "AC-S2-F14-004-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "TC-S2-F14-004-17",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/CancellationRequestIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.CancellationRequestIT",
+      "method": "withdrawOwnPendingKeepsTheRowAndTheAssignment",
+      "ac_ids": [
+        "AC-S2-F14-004-03",
+        "AC-S2-F14-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-004-18",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/CancellationRequestIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.CancellationRequestIT",
+      "method": "withdrawingTwiceIsRefusedAndAudited",
+      "ac_ids": [
+        "AC-S2-F14-004-03",
+        "AC-S2-F14-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-004-19",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/CancellationRequestIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.CancellationRequestIT",
+      "method": "anotherStudentsRequestCannotBeWithdrawn",
+      "ac_ids": [
+        "AC-S2-F14-004-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "TC-S2-F14-004-20",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/CancellationRequestIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.CancellationRequestIT",
+      "method": "aNewRequestIsAcceptedAfterWithdrawal",
+      "ac_ids": [
+        "AC-S2-F14-004-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-004-21",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/CancellationRequestIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.CancellationRequestIT",
+      "method": "anInvalidReasonIsA400BeforeAnyLookup",
+      "ac_ids": [
+        "AC-S2-F14-004-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-004-22",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/CancellationRequestDuplicateRaceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.CancellationRequestDuplicateRaceIT",
+      "method": "twoConcurrentSubmitsLeaveExactlyOnePendingRequest",
+      "ac_ids": [
+        "AC-S2-F14-004-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-004-23",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/CancellationRequestDuplicateRaceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.CancellationRequestDuplicateRaceIT",
+      "method": "theStudentKeySerializesASubmit",
+      "ac_ids": [
+        "AC-S2-F14-004-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-004-24",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/api/MeCancellationRequestApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.api.MeCancellationRequestApiIT",
+      "method": "submitReturnsTheOwnCancellationRequestShape",
+      "ac_ids": [
+        "AC-S2-F14-004-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-004-25",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/api/MeCancellationRequestApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.api.MeCancellationRequestApiIT",
+      "method": "invalidBodiesAre400",
+      "ac_ids": [
+        "AC-S2-F14-004-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-004-26",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/api/MeCancellationRequestApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.api.MeCancellationRequestApiIT",
+      "method": "conflictsCarryTheirCodes",
+      "ac_ids": [
+        "AC-S2-F14-004-01",
+        "AC-S2-F14-004-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-004-27",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/api/MeCancellationRequestApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.api.MeCancellationRequestApiIT",
+      "method": "anotherStudentsRecordsAre404LikeMissingOnes",
+      "ac_ids": [
+        "AC-S2-F14-004-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "TC-S2-F14-004-28",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/api/MeCancellationRequestApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.api.MeCancellationRequestApiIT",
+      "method": "withdrawThenWithdrawAgain",
+      "ac_ids": [
+        "AC-S2-F14-004-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-004-29",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/api/CancellationRequestContentionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.api.CancellationRequestContentionIT",
+      "method": "aSubmitWaitingPastTheLockTimeoutIsAConcurrentRetryAndWritesNothing",
+      "ac_ids": [
+        "AC-S2-F14-004-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-004-30",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/api/CancellationRequestContentionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.api.CancellationRequestContentionIT",
+      "method": "aWithdrawWaitingPastTheLockTimeoutIsAConcurrentRetryAndLeavesTheRequestPending",
+      "ac_ids": [
+        "AC-S2-F14-004-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-008-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/OwnRoomAssignmentReadIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.OwnRoomAssignmentReadIT",
+      "method": "upcomingFollowsTheBusinessDateOfTheExpectedEnd",
+      "ac_ids": [
+        "AC-S2-F14-008-01"
+      ],
+      "br_ids": [
+        "BR-RM-40"
+      ]
+    },
+    {
+      "id": "TC-S2-F14-008-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/OwnRoomAssignmentReadIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.OwnRoomAssignmentReadIT",
+      "method": "upcomingEndsAtMidnightBusinessTime",
+      "ac_ids": [
+        "AC-S2-F14-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-008-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/OwnRoomAssignmentReadIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.OwnRoomAssignmentReadIT",
+      "method": "listsOwnAssignmentsWithLabelsAndRequestsNewestFirst",
+      "ac_ids": [
+        "AC-S2-F14-008-01"
+      ],
+      "br_ids": [
+        "BR-RM-15"
+      ]
+    },
+    {
+      "id": "TC-S2-F14-008-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/OwnRoomAssignmentReadIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.OwnRoomAssignmentReadIT",
+      "method": "anotherStudentsAssignmentIsNeverShown",
+      "ac_ids": [
+        "AC-S2-F14-008-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "TC-S2-F14-008-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/OwnRoomAssignmentReadIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.OwnRoomAssignmentReadIT",
+      "method": "readingChangesNothing",
+      "ac_ids": [
+        "AC-S2-F14-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-008-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/api/MeRoomAssignmentApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.api.MeRoomAssignmentApiIT",
+      "method": "listIsAPageSortedByStartDateDescendingByDefault",
+      "ac_ids": [
+        "AC-S2-F14-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-008-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/api/MeRoomAssignmentApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.api.MeRoomAssignmentApiIT",
+      "method": "readReturnsTheOwnRoomAssignmentShapeAndHidesOthers",
+      "ac_ids": [
+        "AC-S2-F14-008-01",
+        "AC-S2-F14-008-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
     }
   ],
   "db_links": [
@@ -37120,6 +37847,27 @@
       "kind": "constraint",
       "ac_ids": [
         "AC-S2-F15-002-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F14-001",
+      "path": "backend/src/main/resources/db/changelog/accommodation/002-cancellation-request.xml",
+      "changeset": "accommodation-002-cancellation-request",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F14-004-01",
+        "AC-S2-F14-004-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F14-002",
+      "path": "backend/src/main/resources/db/changelog/accommodation/003-cancellation-request-pending-index.xml",
+      "changeset": "accommodation-003-cancellation-request-pending-index",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F14-004-01"
       ],
       "br_ids": []
     }
