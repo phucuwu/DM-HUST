@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TRACE: US-S2-F15-005 AC-S2-F15-005-02 US-S2-F15-006 AC-S2-F15-006-06 US-S2-F15-007 AC-S2-F15-007-01 AC-S2-F15-007-02 US-S2-F15-008 AC-S2-F15-008-03 -->
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+  <changeSet id="finance-create-finance_invoice_line" author="dms-finance">
+    <createTable tableName="finance_invoice_line">
+      <column name="id" type="uuid"><constraints nullable="false"/></column>
+      <column name="invoice_id" type="uuid"><constraints nullable="false"/></column>
+      <column name="room_id" type="uuid"><constraints nullable="false"/></column>
+      <column name="room_type_id" type="uuid"><constraints nullable="false"/></column>
+      <column name="service_month" type="date"><constraints nullable="false"/></column>
+      <column name="kind" type="varchar(11)"><constraints nullable="false"/></column>
+      <column name="nights" type="int"><constraints nullable="false"/></column>
+      <column name="month_days" type="int"><constraints nullable="false"/></column>
+      <column name="quantity" type="numeric(18,6)"><constraints nullable="false"/></column>
+      <column name="exact_basis" type="jsonb"><constraints nullable="false"/></column>
+      <column name="rounded_amount" type="numeric(28,0)"><constraints nullable="false"/></column>
+      <column name="rounding_rule_version" type="varchar(64)"><constraints nullable="false"/></column>
+      <column name="assignment_revision" type="varchar(128)"><constraints nullable="false"/></column>
+      <column name="basis_refs_json" type="jsonb"><constraints nullable="false"/></column>
+      <column name="rent_revision" type="varchar(128)"><constraints nullable="true"/></column>
+      <column name="reading_revision" type="varchar(128)"><constraints nullable="true"/></column>
+      <column name="tariff_revision" type="varchar(128)"><constraints nullable="true"/></column>
+    </createTable>
+  </changeSet>
+
+  <changeSet id="finance-pk-finance_invoice_line" author="dms-finance">
+    <addPrimaryKey tableName="finance_invoice_line" columnNames="id" constraintName="pk_finance_invoice_line"/>
+  </changeSet>
+
+  <changeSet id="finance-fk-finance_invoice_line-invoice" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_invoice_line" baseColumnNames="invoice_id" referencedTableName="finance_invoice" referencedColumnNames="id" constraintName="fk_finance_invoice_line_invoice"/>
+  </changeSet>
+
+  <changeSet id="finance-fk-finance_invoice_line-room" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_invoice_line" baseColumnNames="room_id" referencedTableName="room" referencedColumnNames="id" constraintName="fk_finance_invoice_line_room"/>
+  </changeSet>
+
+  <changeSet id="finance-fk-finance_invoice_line-room_type" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_invoice_line" baseColumnNames="room_type_id" referencedTableName="room_type" referencedColumnNames="id" constraintName="fk_finance_invoice_line_room_type"/>
+  </changeSet>
+
+  <changeSet id="finance-ck-line-boundaries" author="dms-finance">
+    <sql>ALTER TABLE finance_invoice_line ADD CONSTRAINT ck_finance_line_boundaries CHECK (
+ extract(day from service_month)=1 AND
+ month_days=extract(day from (service_month + interval '1 month - 1 day')) AND
+ nights BETWEEN 0 AND month_days AND quantity&gt;=0 AND rounded_amount&gt;=0 AND
+ kind IN ('RENT','ELECTRICITY','WATER') AND
+ jsonb_typeof(exact_basis)='object' AND jsonb_typeof(basis_refs_json)='object' AND
+ length(btrim(rounding_rule_version))&gt;0 AND length(btrim(assignment_revision))&gt;0)</sql>
+  </changeSet>
+
+  <changeSet id="finance-ck-line-source-kind" author="dms-finance">
+    <sql>ALTER TABLE finance_invoice_line ADD CONSTRAINT ck_finance_line_source_kind CHECK (
+ (kind='RENT' AND rent_revision IS NOT NULL AND length(btrim(rent_revision))&gt;0 AND reading_revision IS NULL AND tariff_revision IS NULL) OR
+ (kind IN ('ELECTRICITY','WATER') AND rent_revision IS NULL AND reading_revision IS NOT NULL AND length(btrim(reading_revision))&gt;0 AND tariff_revision IS NOT NULL AND length(btrim(tariff_revision))&gt;0))</sql>
+  </changeSet>
+
+  <changeSet id="finance-immutable-finance_invoice_line" author="dms-finance">
+    <sql>CREATE TRIGGER immutable_finance_invoice_line BEFORE UPDATE OR DELETE ON finance_invoice_line FOR EACH ROW EXECUTE FUNCTION finance_reject_history_change()</sql>
+  </changeSet>
+</databaseChangeLog>

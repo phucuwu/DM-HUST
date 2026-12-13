@@ -1,0 +1,43 @@
+{
+  "kind": "actual local JUnit XML and SpotBugs from isolated formatted Java21 build",
+  "unit_totals": {
+    "tests": 489,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "spotbugs_findings": 0,
+  "red": {
+    "tests": 7,
+    "errors": 7,
+    "failures": 0,
+    "skipped": 0,
+    "reason": "Unimplemented validation throws before implementation; temporary throw removed",
+    "junit_sha256": "0271faabdcf1d76e6f88493a05d9b24bbcd6e5bc9e65e9c287fa697680c0c53d"
+  },
+  "correction_policy": {
+    "tests": 9,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "full_vs_sparse_timeline_comparisons": 143,
+    "methods": [
+      "firstLastAndOnlyObservationKeepKnownAbsenceDistinctFromMissingHistory",
+      "sourceEvidenceTimeAndRegisterRulesCannotBeBypassedByCorrection",
+      "rolloverMustMatchTheActualChangedIntervalAndVerifiedLimitIncludingIncreasingFullCycle",
+      "consumptionCannotBridgeAnUnobservedAssignmentBoundaryOrRoomGap",
+      "correctionValidatesBothSidesRatherThanRejectingEveryHistoricalObservation",
+      "occupiedTimeAndForeignIdentityCannotMergeCanonicalReadingsOrUseUnexcludedHistory",
+      "sparseSnapshotMatchesFullAuthoritativeTimelineForEveryMoveAndBoundary",
+      "movingAnObservationRechecksTheVacatedGapAndBothNewNeighborsWithoutSparseAnchorIntervals",
+      "proofsAndAssignmentsMustBeUnambiguousVerifiedAndActuallyRelevant"
+    ]
+  },
+  "sources_sha256": {
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/ReadingCorrectionPolicy.java": "d7d59e466c70322adfb0f46c534023a6541ba7a7fecd80fc5dbc55e657def3a6",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/ReadingBatchPolicy.java": "d7cb4889d23cd1ff7feb054507cfbcdfb90c48ede3867e500cea8fdaaacb33f6",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/ReadingCorrectionPolicyTest.java": "db12f6eeec5b03037a29883ed99247fcb85fac09784c99e7360eb6f9c291cd48",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ReadingSnapshotRepositoryIT.java": "5a4db0aa3abc946cd9406f8745fb81a125980c06561d867ae8d1cbd945203ab6"
+  },
+  "limitation": "Real PostgreSQL scenario authored/test-compiled but NOT RUN locally. Actual runner proof pending. No original AC lifecycle promotion, HTTP/auth/correction-purpose decoder/charge side-effect delivery claimed."
+}

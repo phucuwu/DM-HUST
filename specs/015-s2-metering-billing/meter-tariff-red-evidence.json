@@ -1,0 +1,16 @@
+[
+  {
+    "name": "vn.edu.hust.dmhust.modules.finance.domain.FinanceMeterPolicyTest",
+    "tests": "2",
+    "failures": "0",
+    "errors": "2",
+    "skipped": "0"
+  },
+  {
+    "name": "vn.edu.hust.dmhust.modules.finance.domain.UtilityTariffTest",
+    "tests": "3",
+    "failures": "0",
+    "errors": "3",
+    "skipped": "0"
+  }
+]

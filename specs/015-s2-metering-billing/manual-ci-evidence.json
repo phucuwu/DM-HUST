@@ -1,0 +1,120 @@
+{
+  "head_sha": "ade307bd9ace86b1807f531da1ec9602ccbfdd78",
+  "tested_merge_sha": "c430c1b40f1cddc46c9e2aa1e44761f19b7a9343",
+  "run_id": 48451640157,
+  "artifact_id": 16356757626,
+  "totals": {
+    "tests": 776,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "suites": [
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ReadingImportProcessorIT",
+      "methods": [
+        {
+          "method": "freshDuplicatesKeepTheOriginalReportAndRecordActualCanonicalAttribution",
+          "passed": true
+        },
+        {
+          "method": "manualJsonRequiresTheCompleteSourceAndAcceptsFiveHundredRowsAtomically",
+          "passed": true
+        },
+        {
+          "method": "refusesMissingOrReadOnlyCallerTransactionBeforeProcessingSource",
+          "passed": true
+        },
+        {
+          "method": "concurrentDifferentImportsShareOneCanonicalObservationAndRetainBothAcceptances",
+          "passed": true
+        },
+        {
+          "method": "invalidSourceAndLateMappingFailureLeaveNoAcceptedSubsetAndRerunSucceeds",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.ManualReadingSourceValidationTest",
+      "methods": [
+        {
+          "method": "invalidLastRowOrConflictingValueWithholdsTheWholeSourceAndKeepsEveryDiagnostic",
+          "passed": true
+        },
+        {
+          "method": "rejectsAmbiguousUnknownInexactAndOversizedSourcesWithoutCoercion",
+          "passed": true
+        },
+        {
+          "method": "preservesAllFiveHundredRowsAndAcceptsOnlyTheCompleteEquivalentTypedSource",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.MeterReadingCsvParserTest",
+      "methods": [
+        {
+          "method": "malformedUtf8OrUnknownHeaderCannotBeAccepted",
+          "passed": true
+        },
+        {
+          "method": "preservesAllSourceRowsForDuplicateAndConflictReconciliation",
+          "passed": true
+        },
+        {
+          "method": "impossibleCalendarDateRemainsARowProblem",
+          "passed": true
+        },
+        {
+          "method": "invalidLastRowRejectsWholeFileWithZeroBasedLogicalIndex",
+          "passed": true
+        },
+        {
+          "method": "acceptsBomQuotedFieldsAndPreservesActualObservationAndEvidence",
+          "passed": true
+        },
+        {
+          "method": "rejectsBrokenQuotesExtraColumnsAndOverPrecision",
+          "passed": true
+        },
+        {
+          "method": "quotedLineBreakCountsAsOneLogicalRowAndEscapedQuoteIsParsed",
+          "passed": true
+        },
+        {
+          "method": "boundsInputBeforeAllocatingAnUnboundedSource",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.ReadingImportReportTest",
+      "methods": [
+        {
+          "method": "invalidLastRowRetainsCompleteReportWithoutAcceptedSubset",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.ReadingImportValidationTest",
+      "methods": [
+        {
+          "method": "identicalDuplicateIsCountedOnceWithoutLosingSourceEvidence",
+          "passed": true
+        },
+        {
+          "method": "conflictingDuplicateBlocksTheWholeSource",
+          "passed": true
+        },
+        {
+          "method": "invalidFinalRowDoesNotExposePartialAcceptedData",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "gates": "All backend-tests/image-smoke/docker-unavailable/backend-verify jobs completed success; actual JUnit inspected, including500-row manual PostgreSQL scenario. Request-aware import command source is outside this tested SHA."
+}

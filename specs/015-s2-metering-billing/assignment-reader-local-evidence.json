@@ -1,0 +1,25 @@
+{
+  "kind": "actual local JUnit/SpotBugs in formatted isolated Java21 build",
+  "unit_totals": {
+    "tests": 490,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "spotbugs_findings": 0,
+  "red": {
+    "tests": 1,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0,
+    "junit_sha256": "4042901583c63a75ce3432484d9a95ec63c7a8190c2355b39202b291a46a11d8"
+  },
+  "sources_sha256": {
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/MeterAssignmentReadRepository.java": "bab7379ffe3d1ccd7267f6cbc97b4bf72653e79cbfea4a184dabc7461f19f499",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/MeterAssignmentReadRepositoryAdapter.java": "c379fd2d722725a763afefc0d0c808ad57a2c96b028ede40d864a9621598a985",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/MeterAssignmentReadRepositoryAdapterTest.java": "9ae5b916e5f63ed5d4c7bd9c45f934e356d1e2907833d274ae1f04e2254c42e1",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/MeterAssignmentRepositoryIT.java": "c15a82af1a443b2982b897aa56e1230f9681b97fb70ed9c846b37224043f5bd2"
+  },
+  "finding": "F15-IMP-ASG-01",
+  "limitation": "Actual PostgreSQL scenario authored and compiled, NOT RUN locally. Runtime evidence pending CI; no parent mutation database protection or full replacement command/HTTP/authorization claimed, no original AC promotion."
+}

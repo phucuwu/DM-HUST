@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TRACE: US-S2-F15-002 AC-S2-F15-002-02 AC-S2-F15-002-07 -->
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+ xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+ xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+  <changeSet id="finance-import-accepted-by" author="dms-finance">
+    <addColumn tableName="finance_import"><column name="accepted_by" type="uuid"/></addColumn>
+  </changeSet>
+  <changeSet id="finance-fk-import-acceptor" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_import" baseColumnNames="accepted_by" referencedTableName="user_account" referencedColumnNames="id" constraintName="fk_finance_import_acceptor"/>
+  </changeSet>
+  <changeSet id="finance-import-history-function" author="dms-finance">
+    <sql splitStatements="false"><![CDATA[
+CREATE FUNCTION finance_protect_import() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF TG_OP='INSERT' THEN
+    IF NEW.outcome='ACCEPTED' THEN
+      RAISE EXCEPTION 'An import must be staged before acceptance' USING ERRCODE='23514';
+    END IF;
+    RETURN NEW;
+  END IF;
+  IF TG_OP='DELETE' THEN
+    RAISE EXCEPTION 'Import history is retained' USING ERRCODE='23514';
+  END IF;
+  IF OLD.outcome<>'VALIDATED' OR NEW.outcome<>'ACCEPTED' OR
+     NEW.revision<>OLD.revision+1 OR NEW.accepted_by IS NULL OR NEW.accepted_at IS NULL OR
+     ROW(NEW.id,NEW.parent_import_id,NEW.source_reference,NEW.source_digest,NEW.actor,NEW.recorded_at,NEW.row_report)
+       IS DISTINCT FROM
+     ROW(OLD.id,OLD.parent_import_id,OLD.source_reference,OLD.source_digest,OLD.actor,OLD.recorded_at,OLD.row_report)
+  THEN
+    RAISE EXCEPTION 'Import source and report are immutable' USING ERRCODE='23514';
+  END IF;
+  RETURN NEW;
+END;
+$$
+    ]]></sql>
+  </changeSet>
+  <changeSet id="finance-import-history-trigger" author="dms-finance">
+    <sql>CREATE TRIGGER protect_finance_import BEFORE INSERT OR UPDATE OR DELETE ON finance_import FOR EACH ROW EXECUTE FUNCTION finance_protect_import()</sql>
+  </changeSet>
+</databaseChangeLog>

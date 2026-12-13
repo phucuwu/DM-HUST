@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TRACE: US-S2-F15-006 AC-S2-F15-006-03 US-S2-F15-008 AC-S2-F15-008-03 AC-S2-F15-008-05 -->
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+ xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+ xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+  <changeSet id="finance-index-ledger-invoice-cut" author="dms-finance">
+    <createIndex tableName="finance_ledger_event" indexName="ix_finance_ledger_invoice_cut"><column name="invoice_id"/><column name="ledger_revision"/><column name="posted_at"/></createIndex>
+  </changeSet>
+  <changeSet id="finance-index-invoice-line-owner" author="dms-finance">
+    <createIndex tableName="finance_invoice_line" indexName="ix_finance_line_invoice"><column name="invoice_id"/></createIndex>
+  </changeSet>
+  <changeSet id="finance-index-invoice-due-cut" author="dms-finance">
+    <createIndex tableName="finance_invoice" indexName="ix_finance_invoice_due_cut"><column name="due_date"/><column name="issued_ledger_revision"/></createIndex>
+  </changeSet>
+  <changeSet id="finance-function-result-identity" author="dms-finance">
+    <sql splitStatements="false"><![CDATA[
+      CREATE FUNCTION finance_protect_result_identity() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN
+        IF ROW(NEW.id,NEW.student_account_id,NEW.billing_month)
+          IS DISTINCT FROM ROW(OLD.id,OLD.student_account_id,OLD.billing_month) THEN
+          RAISE EXCEPTION 'Finance student-month identity is immutable' USING ERRCODE='23514';
+        END IF;
+        RETURN NEW;
+      END; $$
+    ]]></sql>
+  </changeSet>
+  <changeSet id="finance-trigger-result-identity" author="dms-finance">
+    <sql>CREATE TRIGGER immutable_finance_result_identity BEFORE UPDATE ON finance_month_result FOR EACH ROW EXECUTE FUNCTION finance_protect_result_identity()</sql>
+  </changeSet>
+</databaseChangeLog>

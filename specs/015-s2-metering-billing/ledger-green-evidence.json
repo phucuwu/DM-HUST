@@ -1,0 +1,170 @@
+{
+  "stage": "Local policy GREEN plus actual clean verify failure",
+  "jdk": "21.0.11",
+  "policy_suites": [
+    {
+      "name": "vn.edu.hust.dmhust.modules.finance.domain.MeterReadingPolicyTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.026"
+    },
+    {
+      "name": "vn.edu.hust.dmhust.modules.finance.domain.BillingCalendarPolicyTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.019"
+    },
+    {
+      "name": "vn.edu.hust.dmhust.modules.finance.domain.PostedBalancePolicyTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.049"
+    },
+    {
+      "name": "vn.edu.hust.dmhust.modules.finance.domain.FinancialReadinessPolicyTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.014"
+    }
+  ],
+  "clean_verify": {
+    "surefire-reports": {
+      "tests": 319,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "failsafe-reports": {
+      "tests": 357,
+      "failures": 0,
+      "errors": 352,
+      "skipped": 0
+    }
+  },
+  "integration_root_cause": "Could not find a valid Docker environment (Testcontainers, ApplicationContextIT XML)",
+  "source_sha256": {
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/BillableNightPolicy.java": "d6f63569466c409bd7150d4fd1b03376829c862133ac9170f8206646938749b9",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/BillingCalendarPolicy.java": "6aa0b756717389797017b451de4f29bc1399c0fc56814d24ca4d2c1c6c0cfde1",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/ExactMoney.java": "34ff5f279c622a33d2a2ea2ea94de30d354f8b8541ca8da5ecbdaa1f0769b2c0",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/FinancialReadinessPolicy.java": "9244bf1dd97dd5d2d00f130ae4e1ea8b97d4d501850da34f3eac1e40a51772c8",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/MeterReadingPolicy.java": "cf56aa8f68d32321e37a7f4196784ae3828e05025e659b2522c61f2d6b26d677",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/PostedBalancePolicy.java": "919433bd08c6cfa0d8a80d9bf9dc4453383cf14004060691ecc4caca330049a4",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/UtilitySharePolicy.java": "caae3f255b147e61d69b325472b8d22cbcb0a3cb98e203cb50b230befdbf87d1"
+  },
+  "CI_status": "NOT VERIFIED",
+  "feature_implemented": false,
+  "final_unit_recheck": {
+    "tests": 319,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "final_policy_suites": [
+    {
+      "name": "vn.edu.hust.dmhust.modules.finance.domain.BillingCalendarPolicyTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.026"
+    },
+    {
+      "name": "vn.edu.hust.dmhust.modules.finance.domain.FinanceF1500401Test",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.033"
+    },
+    {
+      "name": "vn.edu.hust.dmhust.modules.finance.domain.FinanceF1500402Test",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.009"
+    },
+    {
+      "name": "vn.edu.hust.dmhust.modules.finance.domain.FinanceF1500403Test",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.003"
+    },
+    {
+      "name": "vn.edu.hust.dmhust.modules.finance.domain.FinanceF1500404Test",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.029"
+    },
+    {
+      "name": "vn.edu.hust.dmhust.modules.finance.domain.FinanceF1500501Test",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.015"
+    },
+    {
+      "name": "vn.edu.hust.dmhust.modules.finance.domain.FinanceF1500502Test",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.051"
+    },
+    {
+      "name": "vn.edu.hust.dmhust.modules.finance.domain.FinanceF1500504Test",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.002"
+    },
+    {
+      "name": "vn.edu.hust.dmhust.modules.finance.domain.FinancialReadinessPolicyTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.014"
+    },
+    {
+      "name": "vn.edu.hust.dmhust.modules.finance.domain.MeterReadingPolicyTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.032"
+    },
+    {
+      "name": "vn.edu.hust.dmhust.modules.finance.domain.PostedBalancePolicyTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.045"
+    }
+  ],
+  "static_analysis": {
+    "command": "mvnw.cmd -B spotbugs:check",
+    "bugs": 0,
+    "errors": 0,
+    "warnings": 0,
+    "result": "PASS; separate diagnostic, full verify still FAILED"
+  },
+  "trace_validation": "PASS structural",
+  "source_lock": "unchanged",
+  "frontend_dirty_hash": "unchanged"
+}

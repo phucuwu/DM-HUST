@@ -1,0 +1,45 @@
+{
+  "head_sha": "5f19dc1fefd877e8a2584527433fd0fa9803525a",
+  "tested_merge_sha": "49ebdaf54415969fd5229dc83b034d333bb7075d",
+  "run_id": 48459406364,
+  "artifact_id": 16361031807,
+  "totals": {
+    "tests": 795,
+    "failures": 0,
+    "errors": 2,
+    "skipped": 0
+  },
+  "methods": [
+    {
+      "method": "pageTotalsCoverWholeFilteredSetAndEmptyScopeCannotExpandToAllStudents",
+      "passed": true,
+      "error": null
+    },
+    {
+      "method": "invoiceIdentityCannotMoveToAnotherStudentOrMonthAndTimestampCaptureFloorsToMicros",
+      "passed": true,
+      "error": null
+    },
+    {
+      "method": "orphanAdjustmentAndOverReversalCannotBeReportedAsReconciledDebt",
+      "passed": false,
+      "error": "PreparedStatementCallback; SQL [INSERT INTO finance_evidence(id,kind,content,sha256,size_bytes,media_type,actor_id,created_at,retention_held) VALUES (?,'CORRECTION',decode('01','hex'),?,1,'application/octet-stream',?,?,false)]; ERROR: new row for relation \"finance_evidence\" violates check constraint \"ck_finance_evidence_media\"\n  Detail: Failing row contains (1bd5f4b4-4dc4-472f-8ecb-f911d02a3009, CORRECTION, \\x01, 4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a, 1, application/octet-stream, 0e4ef1f3-ee94-4a5a-8c59-5ed73e2445b9, 2026-12-02 00:00:03+00, f)."
+    },
+    {
+      "method": "readersDoNotWaitForPublisherAndPinnedCutSurvivesReceiptCommit",
+      "passed": true,
+      "error": null
+    },
+    {
+      "method": "missingOrUnreconciledSourceRemainsIncompleteEvenWhenStatusFilterWouldHideIt",
+      "passed": true,
+      "error": null
+    },
+    {
+      "method": "postedDebtAndCreditsStayOnTheirInvoiceAndHistoricalCutsIgnoreLateServiceCorrections",
+      "passed": false,
+      "error": "PreparedStatementCallback; SQL [INSERT INTO finance_evidence(id,kind,content,sha256,size_bytes,media_type,actor_id,created_at,retention_held) VALUES (?,'CORRECTION',decode('01','hex'),?,1,'application/octet-stream',?,?,false)]; ERROR: new row for relation \"finance_evidence\" violates check constraint \"ck_finance_evidence_media\"\n  Detail: Failing row contains (264ebdde-f3a7-4f0a-89ee-0386875a97c3, CORRECTION, \\x01, 4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a, 1, application/octet-stream, 58368af2-f9b6-491f-a841-f36d2889e78f, 2026-12-02 00:00:01+00, f)."
+    }
+  ],
+  "disposition": "NOT PASS. Four query PostgreSQL scenarios passed; two fixture setup errors used application/octet-stream rejected by the existing evidence MIME CHECK. Fix fixture through existing FinanceEvidence/EvidenceWriteRepositoryAdapter with actual UTF8 text/plain bytes and digest. Preserve production constraints; rerun full unchanged CI. T175 remains unchecked. Other integration/HTTP approval is not inferred."
+}

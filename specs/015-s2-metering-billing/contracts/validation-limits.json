@@ -1,0 +1,111 @@
+{
+  "revision": "p08-selected-1",
+  "provenance": "Current user explicitly delegates engineering choices; not invented BA rules or other-owner approval.",
+  "decimal": {
+    "precision": 18,
+    "scale": 6,
+    "minimum": "0",
+    "maximum": "999999999999.999999",
+    "pattern": "^(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,6})?$"
+  },
+  "money": {
+    "precision": 28,
+    "scale": 0,
+    "absoluteMaximum": "9999999999999999999999999999",
+    "unsignedPattern": "^(?:0|[1-9][0-9]{0,27})$",
+    "signedPattern": "^(?:0|-?[1-9][0-9]{0,27})$"
+  },
+  "import": {
+    "maxBytes": 5242880,
+    "maxFileRows": 50000,
+    "maxManualRows": 500,
+    "encoding": "UTF-8",
+    "bom": "optional",
+    "format": "RFC4180 CSV",
+    "header": [
+      "meterId",
+      "observedAt",
+      "registerValue",
+      "unit",
+      "evidenceReference"
+    ]
+  },
+  "text": {
+    "identifierMaxCodePoints": 128,
+    "reasonMaxCodePoints": 1000,
+    "revisionMaxCodePoints": 128
+  },
+  "batch": {
+    "maxSelectedStudentMonths": 250
+  },
+  "pagination": {
+    "defaultPage": 0,
+    "defaultSize": 20,
+    "maxSize": 100
+  },
+  "transaction": {
+    "isolation": "READ_COMMITTED",
+    "lockTimeoutMs": 5000,
+    "statementTimeoutMs": 30000,
+    "configurationOwner": "platform default from pending PR61, no feature SET LOCAL override",
+    "maxAdditionalRetries": 2,
+    "retryBackoffMs": [
+      100,
+      300
+    ],
+    "retryOwner": "platform.persistence.ContentionRetry from PR61 only for a standalone outer transaction",
+    "nestedRetryAllowed": false,
+    "producerSnapshotReadsTakeLocks": false,
+    "publicationFenceIsLastFinanceTier": true,
+    "notificationTierIsLastGlobalTier": true
+  },
+  "time": {
+    "businessTimezone": "Asia/Ho_Chi_Minh",
+    "timestampFractionDigits": 6,
+    "interval": "[from,to)"
+  },
+  "storage": {
+    "driver": "finance-owned PostgreSQL BYTEA",
+    "maxBytes": 5242880,
+    "mimeTypes": [
+      "text/csv",
+      "text/plain",
+      "application/json"
+    ],
+    "stagingExpiryHours": 24,
+    "stagingExpiryMeaning": "Token invalidation only; no physical deletion job in Sprint2",
+    "linkedExpiry": "10-year financial policy + unresolved/dependency holds; no F15 deletion",
+    "sourceRelation": "PR55 is profile-only precedent, not a shared storage API or Finance grant"
+  },
+  "tariff": {
+    "scope": "METER_ASSIGNMENT",
+    "zeroAllowed": true,
+    "ordinaryEffectiveDay": 1,
+    "ordinaryEffectivePeriod": "future month"
+  },
+  "scope": "Backend only. No secrets, production fake facts, shared checker/source-lock/CI edits or frontend changes.",
+  "feeds": {
+    "noticeMaxPageSize": 200,
+    "readinessMaxPageSize": 100,
+    "position": "separate transactional gapless BIGINT per public stream; no PostgreSQL sequence",
+    "snapshotReadOnly": true,
+    "consumerCheckpointOwner": "consumer only; no producer ack callback"
+  },
+  "performance": {
+    "invoiceRows": 15000,
+    "students": 3000,
+    "months": 5,
+    "queryTargetMs": 3000,
+    "targetSource": "https://github.com/phucuwu/DM-HUST/blob/065527cdd6cd53da16859b4d9567711ccc41b619/backend/docs/reviews/sprint2/13-approval-record-s2-f17.md#c-1-tốc-độ-của-postedbalancequery-gap-g-4",
+    "measured": false,
+    "referenceEnvironment": "PROPOSED P08 Q08: dedicated Linux4vCPU/8GiB SSD; PostgreSQL17; JVM21 heap2GiB; pool10; PG shared_buffers1GiB; not measured or accepted runner",
+    "protocol": {
+      "warmups": 5,
+      "samples": 20,
+      "quantile": "nearest-rank p95, sample19 sorted",
+      "queryBudgetMs": 3000,
+      "coldStart": "record separately",
+      "scope": "capture + C query and mapping15000 rows; A labels/network/CSV excluded"
+    }
+  }
+}

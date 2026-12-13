@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-13",
+  "baseline": "10917f4b",
+  "verification": "Local worktree source candidate; exact committed-SHA CI pending",
+  "source_hashes": {
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/RoomUtilitySourceReadRepository.java": "3c1bc4e4f87a125f6a05736bb83fc3bce3d8bf58aa8bd83870269f731d9947ef",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadRoomUtilityHandler.java": "936d5ef636cf05eb7f3c7bd689c8ef17a035cb9fdf5519f0f9ef0ec14382132f",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/RoomUtilitySourceReadRepositoryAdapter.java": "4140ae31c0ef2c957e891c002d15dfae2819326b01f1c63b6158ba4db206d331",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/RoomUtilitySourceRepositoryIT.java": "1c0e8e6e5a69095ba0de9246d9b858be402ce86bedef86a781907d4e9a4dd9ae",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadRoomUtilityHandlerTest.java": "c0502b178e36cea46e79987bcae7cc463348f7b6a4fa6e7758c651fc219630cd"
+  },
+  "postgres": {
+    "counts": {
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    "methods": [
+      "observedZeroConsumptionIsDistinctFromAMissingExactMonthBoundary",
+      "retainedRolloverMustMatchTheActualMeterAndBothObservedEndpoints",
+      "missingReadingsOrTariffOrUnfinishedMonthNeverBecomeZero",
+      "inconsistentCurrentProjectionsCannotBecomeAChargeBasis",
+      "persistedSourcesPriceLeapMonthAndRetainExactRevisionBasis",
+      "replacementPricesBothMeterSegmentsAndRoundsOnlyTheRoomTotal",
+      "concurrentCorrectionIsInvisibleUntilCommitAndChangesTheRetainedBasisAfterCommit"
+    ]
+  },
+  "unit_and_architecture_tests": 35,
+  "spotbugs_findings": 0,
+  "strict_trace": "PASS structural; not human approval",
+  "limitations": [
+    "No complete D resident roster or occupancy adapter",
+    "No issue-time guard/freshness admission",
+    "No API/cookie/CSRF or production migration activation",
+    "Original AC lifecycle preserved"
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "head_sha": "2929609f6e473833b47027b51faa8a8777ceced3",
+  "tested_merge_sha": "f0cd6cfbedb0c1ec04ed3d451646d29bc186240f",
+  "run_id": 48454836181,
+  "artifact_id": 16359291497,
+  "totals": {
+    "tests": 785,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "suites": [
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ReadingImportProcessorIT",
+      "methods": [
+        {
+          "method": "requestReplayPreservesOriginalStageAndAcceptanceAfterLostResponsesAndRejectsChangedPayload",
+          "passed": true
+        },
+        {
+          "method": "freshDuplicatesKeepTheOriginalReportAndRecordActualCanonicalAttribution",
+          "passed": true
+        },
+        {
+          "method": "manualJsonRequiresTheCompleteSourceAndAcceptsFiveHundredRowsAtomically",
+          "passed": true
+        },
+        {
+          "method": "refusesMissingOrReadOnlyCallerTransactionBeforeProcessingSource",
+          "passed": true
+        },
+        {
+          "method": "concurrentRequestRetryReturnsOneAcceptedResultAndOneCanonicalEffect",
+          "passed": true
+        },
+        {
+          "method": "concurrentDifferentImportsShareOneCanonicalObservationAndRetainBothAcceptances",
+          "passed": true
+        },
+        {
+          "method": "failureAfterRequestCompletionRollsBackRequestCanonicalHistoryParentAndMapping",
+          "passed": true
+        },
+        {
+          "method": "invalidSourceAndLateMappingFailureLeaveNoAcceptedSubsetAndRerunSucceeds",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.ReadingImportCommandsTest",
+      "methods": [
+        {
+          "method": "stageReplayRetainsOriginalSnapshotAndDoesNotRunTheNowStaleProcessorAgain",
+          "passed": true
+        },
+        {
+          "method": "acceptanceReplayReturnsTheOriginalCanonicalRowsWithoutAnotherEffect",
+          "passed": true
+        },
+        {
+          "method": "malformedCachedSnapshotFailsWithoutInventingAResponseOrRunningAnotherEffect",
+          "passed": true
+        },
+        {
+          "method": "missingOrReadOnlyCallerTransactionCannotReadAReplayOrRunAnEffect",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.ReadingImportRequestIdentityTest",
+      "methods": [
+        {
+          "method": "manualRegisterScaleIsEquivalentWhileEveryOrderedFactualFieldRemainsBound",
+          "passed": true
+        },
+        {
+          "method": "requestTimeAndActorDoNotChangePayloadButSourceParentModeAndRevisionDo",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "gates": "All backend-tests/image-smoke/docker-unavailable/backend-verify jobs completed success. Actual JUnit inspected. New posted-balance query source is outside this SHA."
+}

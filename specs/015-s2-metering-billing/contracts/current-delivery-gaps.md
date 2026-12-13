@@ -1,0 +1,29 @@
+# Current delivery gaps — reconciliation 2026-12-13
+
+This inventory distinguishes unfinished C work from missing producer delivery. It does not approve contracts or change AC lifecycle statuses.
+
+| Work | Current evidence | Next action / owner |
+| --- | --- | --- |
+| Authoritative source admission before original issuance | `ManageBillingBatchHandler` is an untracked draft accepting `IssueCandidate.complete`, totals and lines. `ReadMonthlyRentHandler` calls `ResidencyFactsPort` and `EffectiveHousingFactsPort`; no production implementation of either port exists in the current tree. | C must build admitted calculation and fresh revision checks under the agreed guards. D and the housing contract owner must deliver reviewed real snapshots before runtime integration; do not accept client totals as authoritative or wire default adapters. |
+| Whole-room utility calculation and resident allocation | Pure policies exist; the draft issuance command does not derive its lines from verified monthly readings, tariff segments and complete occupancy. | C owns calculation orchestration and source checks; actual occupancy snapshot delivery depends on D. This is unfinished C work as well as an integration dependency. |
+| Replacement command | Retained evidence decoder is committed; compound command and tests remain worktree drafts. | C must prove protected-result effects, lock ordering, current revisions, boundary-reading conflicts, rollback and concurrent commands before committing the full workflow. |
+| Linked corrections and adjustments | Draft application handlers remain untracked. Focused persistence and policies already exist. | C must connect actual source correction to affected charges and preserve original invoices, due dates and historical cuts. F16 receipt integration remains a separate dependency. |
+| HTTP delivery | Proposed feature HTTP/OpenAPI contracts exist; no Finance API package is shipped. Identity permission contracts exist, but actual cookie/CSRF, row scope and error mapping have not been proven for Finance routes. | C owns controllers and HTTP tests for reviewed contracts; consumer review remains required before exposing unreviewed contracts. |
+| PostgreSQL and global CI evidence | GitHub backend runs49070262886 at752aebcc and49071269879 at8a43b7ec passed all global gates; 581 integration cases, zero failures/errors and one unchanged upstream skip. Each SHA passed all four GitHub checks. | Billing-capacity blocker is resolved for these runs. Later commits need their own CI; no automatic whole-AC promotion. |
+| Production Finance schema activation | `backend/src/main/resources/db/changelog/db.changelog-master.xml` currently includes platform, identity, student, housing, application and accommodation; it does not include Finance. Finance integration fixtures apply the owned prefix explicitly. | Lead coordinates the shared master include order and migration review. C supplies Finance changesets and fresh/upgrade proof; do not expose a route that assumes nonexistent production tables or change the shared master without coordination. |
+
+The replay fingerprint draft now includes invoice reference and complete line content, with local regression checks for changed reference and changed exact basis at unchanged total. This improves replay correctness but does not resolve source admission and is not a shipped issuance endpoint.
+
+## Subsequent independent deliveries
+
+`9acaa85d` supplies an internal adjustment command over caller-admitted corrected targets; source recomputation is still pending. `a661e636` protects reopen chronology with an independent PostgreSQL regression. `85b9e7d6` / `3436b4d2` compose exact monthly room utility and night shares; full-room discovery remains a producer gap documented in monthly-room-utility.md. `214427ea` supplies the default UUID-ordered internal meter page and actual PostgreSQL tests, not the full proposed HTTP directory. Docker local is now operational. Full backend execution completed 583 integration tests without failures/errors, with one unchanged upstream accommodation skip, then failed a draft SpotBugs condition subsequently fixed and verified by focused Maven BUILD SUCCESS. These facts supersede earlier statements that no local PostgreSQL execution was possible; they do not close HTTP/source-delivery/CI lifecycle gates.
+
+
+## Current independent read delivery
+
+Commits3547528b/aa2798aa/32ad4f4b provide current assignment pages and guarded detail/history reads. Commitd9bdd2bc adds guarded reading/import/tariff/month-result/adjustment history queries; focused local tests and SpotBugs pass, exact CI is running. The internal adjustment PostgreSQL scenario is now isolated from all draft batch/receipt/readiness adapters and passes locally. These supersede earlier statements that all application readers or all adjustment command tests remain untracked. Source correction orchestration, protected replacement, admitted original issuance and HTTP delivery are still unfinished C work; they must not be relabeled as A/D/F16-only blockers.
+
+
+## Persisted room-source calculation candidate
+
+RoomUtilitySourceReadRepositoryAdapter and ReadRoomUtilityHandler now read actual C-owned assignment/reading/tariff/evidence sources in one statement and calculate the room total with retained revision IDs. Seven local PostgreSQL cases, two new application unit cases and existing architecture checks pass; SpotBugs0. This closes the absent persisted room-charge reader portion once its own committed-SHA CI is verified. Full-room residency discovery and allocation, aggregate student source admission, protected correction/replacement effects and original issuance remain separate. The reader is a current source snapshot, not a historical financial as-of query or a write-freshness guarantee.

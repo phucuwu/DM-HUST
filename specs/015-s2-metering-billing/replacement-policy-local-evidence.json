@@ -1,0 +1,19 @@
+{
+  "unit_totals": {
+    "tests": 500,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "spotbugs_findings": 0,
+  "sources_sha256": {
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/MeterReplacementPolicy.java": "7fa582ff400c297836cc977d324add6ca6dcfc3000c2206089c279ba00a0134f",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/MeterReplacementPolicyTest.java": "b6773195acad0fd3dd012f65b1341c90add34d36da906ef51e64b99b1dec8b15"
+  },
+  "red": {
+    "tests": 2,
+    "failures": 1,
+    "errors": 1
+  },
+  "limitation": "Pure open-assignment boundary validation only. Actual CI pending, no persisted replacement/reading intake/protected charge/source decoder/HTTP delivery or original AC promotion."
+}

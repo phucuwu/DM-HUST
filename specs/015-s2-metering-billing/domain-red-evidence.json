@@ -1,0 +1,57 @@
+{
+  "stage": "RED before policy implementation",
+  "source_head": "f7bc5ce",
+  "working_tree": "test source and transient failure-only API skeleton; not runtime delivery",
+  "command": "mvnw.cmd test -Dtest=FinanceF1500401Test,FinanceF1500402Test,FinanceF1500403Test,FinanceF1500404Test,FinanceF1500501Test,FinanceF1500502Test,FinanceF1500504Test",
+  "suites": [
+    {
+      "class": "vn.edu.hust.dmhust.modules.finance.domain.FinanceF1500401Test",
+      "tests": 3,
+      "failures": 1,
+      "errors": 2,
+      "skipped": 0
+    },
+    {
+      "class": "vn.edu.hust.dmhust.modules.finance.domain.FinanceF1500402Test",
+      "tests": 1,
+      "failures": 0,
+      "errors": 1,
+      "skipped": 0
+    },
+    {
+      "class": "vn.edu.hust.dmhust.modules.finance.domain.FinanceF1500403Test",
+      "tests": 1,
+      "failures": 0,
+      "errors": 1,
+      "skipped": 0
+    },
+    {
+      "class": "vn.edu.hust.dmhust.modules.finance.domain.FinanceF1500404Test",
+      "tests": 1,
+      "failures": 0,
+      "errors": 1,
+      "skipped": 0
+    },
+    {
+      "class": "vn.edu.hust.dmhust.modules.finance.domain.FinanceF1500501Test",
+      "tests": 1,
+      "failures": 0,
+      "errors": 1,
+      "skipped": 0
+    },
+    {
+      "class": "vn.edu.hust.dmhust.modules.finance.domain.FinanceF1500502Test",
+      "tests": 4,
+      "failures": 0,
+      "errors": 4,
+      "skipped": 0
+    },
+    {
+      "class": "vn.edu.hust.dmhust.modules.finance.domain.FinanceF1500504Test",
+      "tests": 1,
+      "failures": 0,
+      "errors": 1,
+      "skipped": 0
+    }
+  ]
+}

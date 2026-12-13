@@ -1,0 +1,23 @@
+{
+  "stage": "PostgreSQL RED before finance DDL",
+  "pr": 62,
+  "head": "3e972ce639f823af4c5ded96af3364ad09f90974",
+  "merge_sha": "4e9c4dcd2ce3d05d60eed992eecba9313dc7a91a",
+  "run_id": 48099355038,
+  "artifact_id": 16185833132,
+  "xml_sha256": "c000b2284b5a3207996f686cc635111a5fb59db134bdd4a9876279f668c18ad8",
+  "schema_suite": {
+    "name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.MeterSchemaIT",
+    "tests": "2",
+    "failures": "2",
+    "errors": "0",
+    "skipped": "0"
+  },
+  "whole_artifact": {
+    "tests": 688,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 0
+  },
+  "classification": "Only expected table-existence assertions failed; actual PostgreSQL initialized. Not environment RED."
+}

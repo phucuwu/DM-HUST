@@ -1,0 +1,97 @@
+{
+  "head_sha": "7043e14857921a3f242701a6c2935bfc16e65ef0",
+  "tested_merge_sha": "3ea7427c25c7d8e8f708cd21bd43f97229bac4a1",
+  "run_id": 48461454025,
+  "artifact_id": 16360814396,
+  "totals": {
+    "tests": 799,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "suites": [
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.PostedBalanceQueryIT",
+      "methods": [
+        {
+          "method": "pageTotalsCoverWholeFilteredSetAndEmptyScopeCannotExpandToAllStudents",
+          "passed": true
+        },
+        {
+          "method": "invoiceIdentityCannotMoveToAnotherStudentOrMonthAndTimestampCaptureFloorsToMicros",
+          "passed": true
+        },
+        {
+          "method": "orphanAdjustmentAndOverReversalCannotBeReportedAsReconciledDebt",
+          "passed": true
+        },
+        {
+          "method": "readersDoNotWaitForPublisherAndPinnedCutSurvivesReceiptCommit",
+          "passed": true
+        },
+        {
+          "method": "missingOrUnreconciledSourceRemainsIncompleteEvenWhenStatusFilterWouldHideIt",
+          "passed": true
+        },
+        {
+          "method": "postedDebtAndCreditsStayOnTheirInvoiceAndHistoricalCutsIgnoreLateServiceCorrections",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.SourceCorrectionRepositoryIT",
+      "methods": [
+        {
+          "method": "immutableOriginRoundTripsAndRollsBackWithoutProducingAnInputChange",
+          "passed": true
+        },
+        {
+          "method": "concurrentDuplicateOriginWaitsThenRejectsDifferentIdentityWithoutRewritingFirst",
+          "passed": true
+        },
+        {
+          "method": "missingWrongPurposeOrLaterEvidenceCannotBecomeCorrectionHistory",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.PostedBalanceQueryAdapterTest",
+      "methods": [
+        {
+          "method": "reminderReadersUseTheSamePostedBasisAndOriginalDueDateBoundary",
+          "passed": true
+        },
+        {
+          "method": "ordinaryAndReportLimitsAreDistinctAndInvalidRequestsNeverReachTheProducer",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.PostedBalanceReadRepositoryAdapterTest",
+      "methods": [
+        {
+          "method": "missingPublicationProducerCannotBecomeAnEmptySuccessfulZeroReference",
+          "passed": true
+        },
+        {
+          "method": "futureReferencesCannotReadOrCaptureBeforeDatabaseAccess",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.SourceCorrectionWriteRepositoryAdapterTest",
+      "methods": [
+        {
+          "method": "originCannotEscapeMissingOrReadOnlyCallerTransaction",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "gates": "All backend-tests/image-smoke/docker-unavailable/backend-verify jobs completed success, including PostgreSQL, SpotBugs, OpenAPI/dependency/image scans, strict trace validation/evidence. Actual JUnit methods inspected.",
+  "limitation": "C-owned internal producer/persistence slices only. Actual A/D/F16 integration, complete correction/issuance/adjustment/clearance and protected HTTP remain incomplete. No AC lifecycle promotion."
+}

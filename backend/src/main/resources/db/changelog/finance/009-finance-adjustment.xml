@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TRACE: US-S2-F15-005 AC-S2-F15-005-02 US-S2-F15-006 AC-S2-F15-006-06 US-S2-F15-007 AC-S2-F15-007-01 AC-S2-F15-007-02 US-S2-F15-008 AC-S2-F15-008-03 -->
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+  <changeSet id="finance-create-finance_adjustment" author="dms-finance">
+    <createTable tableName="finance_adjustment">
+      <column name="id" type="uuid"><constraints nullable="false"/></column>
+      <column name="invoice_id" type="uuid"><constraints nullable="false"/></column>
+      <column name="amount" type="numeric(28,0)"><constraints nullable="false"/></column>
+      <column name="reason" type="varchar(1000)"><constraints nullable="false"/></column>
+      <column name="actor" type="uuid"><constraints nullable="false"/></column>
+      <column name="posted_at" type="timestamptz(6)"><constraints nullable="false"/></column>
+      <column name="service_period" type="date"><constraints nullable="false"/></column>
+      <column name="source_correction_identity" type="uuid"><constraints nullable="false"/></column>
+      <column name="ledger_revision" type="bigint"><constraints nullable="false"/></column>
+    </createTable>
+  </changeSet>
+
+  <changeSet id="finance-pk-finance_adjustment" author="dms-finance">
+    <addPrimaryKey tableName="finance_adjustment" columnNames="id" constraintName="pk_finance_adjustment"/>
+  </changeSet>
+
+  <changeSet id="finance-fk-finance_adjustment-invoice" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_adjustment" baseColumnNames="invoice_id" referencedTableName="finance_invoice" referencedColumnNames="id" constraintName="fk_finance_adjustment_invoice"/>
+  </changeSet>
+
+  <changeSet id="finance-fk-finance_adjustment-actor" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_adjustment" baseColumnNames="actor" referencedTableName="user_account" referencedColumnNames="id" constraintName="fk_finance_adjustment_actor"/>
+  </changeSet>
+
+  <changeSet id="finance-fk-finance_adjustment-correction" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_adjustment" baseColumnNames="source_correction_identity" referencedTableName="finance_source_correction" referencedColumnNames="id" constraintName="fk_finance_adjustment_correction"/>
+  </changeSet>
+
+  <changeSet id="finance-uq-finance_adjustment-invoice_correction" author="dms-finance">
+    <addUniqueConstraint tableName="finance_adjustment" columnNames="invoice_id,source_correction_identity" constraintName="uq_finance_adjustment_invoice_correction"/>
+  </changeSet>
+
+  <changeSet id="finance-ck-adjustment-values" author="dms-finance">
+    <sql>ALTER TABLE finance_adjustment ADD CONSTRAINT ck_finance_adjustment_values CHECK (amount&lt;&gt;0 AND length(btrim(reason))&gt;0 AND ledger_revision&gt;=1 AND extract(day from service_period)=1)</sql>
+  </changeSet>
+
+  <changeSet id="finance-immutable-finance_adjustment" author="dms-finance">
+    <sql>CREATE TRIGGER immutable_finance_adjustment BEFORE UPDATE OR DELETE ON finance_adjustment FOR EACH ROW EXECUTE FUNCTION finance_reject_history_change()</sql>
+  </changeSet>
+</databaseChangeLog>
