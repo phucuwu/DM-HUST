@@ -25,7 +25,11 @@ public record Meter(
       throw new IllegalArgumentException("Utility/unit mismatch");
     if (!normalized(identifier).equals(normalizedIdentity))
       throw new IllegalArgumentException("Noncanonical meter identity");
-    if (registerLimit != null) ExactMoney.quantity(registerLimit);
+    if (registerLimit != null) {
+      ExactMoney.quantity(registerLimit);
+      if (registerLimit.signum() == 0)
+        throw new IllegalArgumentException("Configured register limit must be positive");
+    }
   }
 
   // TRACE: US-S2-F15-002 AC-S2-F15-002-01
