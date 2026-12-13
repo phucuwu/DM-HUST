@@ -24970,6 +24970,19 @@
       "br_ids": []
     },
     {
+      "id": "CODE-S2-F15-125",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageAdjustmentHandler.java",
+      "symbol": "ManageAdjustmentHandler#apply",
+      "ac_ids": [
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02",
+        "AC-S2-F15-006-05"
+      ],
+      "br_ids": [
+        "BR-RT-03"
+      ]
+    },
+    {
       "id": "CODE-S2-F15-124",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/metering/ReplacementEvidenceDecoder.java",
       "symbol": "ReplacementEvidenceDecoder#decode",
@@ -31578,6 +31591,20 @@
         "AC-S2-F15-005-02"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-007-989",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageAdjustmentHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.ManageAdjustmentHandlerTest",
+      "method": "publishesLinkedAdjustmentAgainstPostedChargesAndReplaysOriginalOutcome",
+      "ac_ids": [
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02",
+        "AC-S2-F15-006-05"
+      ],
+      "br_ids": [
+        "BR-RT-03"
+      ]
     },
     {
       "id": "TC-S2-F15-002-988",
