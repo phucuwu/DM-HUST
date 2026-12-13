@@ -31,8 +31,9 @@ public interface PublicationWriteRepository {
       if (signedAmount.abs().compareTo(BigInteger.TEN.pow(28)) >= 0)
         throw new IllegalArgumentException("Posting exceeds money bound");
       if (kind == Kind.NO_CHARGE_RESULT || kind == Kind.RESULT_STATE_CHANGED) {
-        if (signedAmount.signum() != 0)
-          throw new IllegalArgumentException("Internal event has an amount");
+        if (signedAmount.signum() != 0 || invoiceId != null)
+          throw new IllegalArgumentException(
+              "Internal result event requires zero amount and no invoice");
       } else {
         Objects.requireNonNull(invoiceId);
         if (signedAmount.signum() == 0

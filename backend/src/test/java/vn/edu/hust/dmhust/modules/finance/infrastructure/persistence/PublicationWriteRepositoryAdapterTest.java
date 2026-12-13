@@ -38,6 +38,11 @@ class PublicationWriteRepositoryAdapterTest {
         .isThrownBy(() -> new Posting(id, id, Kind.ADJUSTMENT, BigInteger.TEN.pow(28), id, id));
     assertThatIllegalArgumentException()
         .isThrownBy(() -> new Posting(id, null, Kind.NO_CHARGE_RESULT, BigInteger.ONE, id, id));
+    for (var kind : List.of(Kind.NO_CHARGE_RESULT, Kind.RESULT_STATE_CHANGED)) {
+      assertThat(new Posting(id, null, kind, BigInteger.ZERO, id, id).invoiceId()).isNull();
+      assertThatIllegalArgumentException()
+          .isThrownBy(() -> new Posting(id, id, kind, BigInteger.ZERO, id, id));
+    }
   }
 
   @Test
