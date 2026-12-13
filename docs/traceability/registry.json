@@ -26017,6 +26017,78 @@
         "AC-S2-F15-002-07"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-193",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/metering/ManageImportResourceHandler.java",
+      "symbol": "ManageImportResourceHandler#stage",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-194",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/metering/ManageImportResourceHandler.java",
+      "symbol": "ManageImportResourceHandler#stage",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-195",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceMeterImportController.java",
+      "symbol": "FinanceMeterImportController#create",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-196",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceMeterImportController.java",
+      "symbol": "FinanceMeterImportController#create",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-197",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceMeterImportController.java",
+      "symbol": "FinanceMeterImportController#resubmit",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-198",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceMeterImportController.java",
+      "symbol": "FinanceMeterImportController#resubmit",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -35677,6 +35749,88 @@
         "AC-S2-F15-002-07"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-930",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceImportCreateHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceImportCreateHttpIT",
+      "method": "wholeFileValidationAndOriginalReplayNeverAcceptReadings",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-931",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceImportCreateHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceImportCreateHttpIT",
+      "method": "cookieCsrfAndFreshOperationPrecedeTransportParsing",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03",
+        "AC-S2-F15-002-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-002-932",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceImportCreateHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceImportCreateHttpIT",
+      "method": "resubmissionRetainsTheImmutableParentAndRejectsPathMismatch",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-933",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceImportCreateHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceImportCreateHttpIT",
+      "method": "concurrentSameRequestCreatesOneStoredImport",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-934",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceImportCreateHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceImportCreateHttpIT",
+      "method": "realDatabaseFailureRollsBackImportAndRequestThenAllowsTheSameRequest",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-935",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceImportCreateHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceImportCreateHttpIT",
+      "method": "manualRowsMustMatchTheCompleteRetainedJsonWithExactStringMoney",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-945",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceImportCreateHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceImportCreateHttpIT",
+      "method": "runtimeOpenApiDescribesTheExactOfferedStagingRequestsAndOutcomes",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
@@ -39293,6 +39447,24 @@
         "BR-AUTH-49"
       ],
       "notes": "Default-disabled diagnostic reads; counts cover the whole stored report, no acceptance inference, actual consumer/schema activation still required."
+    },
+    {
+      "id": "DESIGN-S2-F15-012",
+      "path": "specs/015-s2-metering-billing/contracts/import-stage-http-candidate.md",
+      "kind": "http-contract",
+      "status": "draft",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03",
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ],
+      "notes": "Offered whole-source staging/resubmission; existing producer and actual authorization, no acceptance or production approval inferred."
     }
   ],
   "delivery_links": [

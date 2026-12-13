@@ -3,11 +3,20 @@ package vn.edu.hust.dmhust.modules.finance.api;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import io.swagger.v3.oas.annotations.*;
 import io.swagger.v3.oas.annotations.media.*;
+import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.*;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.StreamReadFeature;
+import tools.jackson.databind.*;
+import vn.edu.hust.dmhust.modules.finance.application.metering.ManageImportResourceHandler;
 import vn.edu.hust.dmhust.modules.finance.application.metering.ReadMeteringHandler;
+import vn.edu.hust.dmhust.modules.finance.domain.MeterReadingPolicy;
+import vn.edu.hust.dmhust.modules.finance.domain.ReadingBatchPolicy.SourceRow;
 import vn.edu.hust.dmhust.modules.finance.domain.ReadingImport;
 import vn.edu.hust.dmhust.platform.error.*;
 import vn.edu.hust.dmhust.platform.web.ApiResponse;
@@ -118,8 +127,20 @@ public class FinanceMeterImportController {
 
   private final ReadMeteringHandler reads;
 
-  public FinanceMeterImportController(@Qualifier("financeImportReads") ReadMeteringHandler reads) {
+  private final ManageImportResourceHandler writes;
+  private final ObjectReader json;
+
+  public FinanceMeterImportController(
+      @Qualifier("financeImportReads") ReadMeteringHandler reads,
+      ManageImportResourceHandler writes,
+      ObjectMapper mapper) {
     this.reads = reads;
+    this.writes = writes;
+    json =
+        mapper
+            .readerFor(JsonNode.class)
+            .with(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
+            .with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
   }
 
   @Operation(
@@ -139,17 +160,20 @@ public class FinanceMeterImportController {
   public ApiResponse<Summary> summary(@PathVariable String importId) {
     var found =
         reads.findImportRequest(() -> uuid(importId)).orElseThrow(DomainException::notFound);
+    return ApiResponse.ok(summaryOf(found));
+  }
+
+  private static Summary summaryOf(ReadingImport found) {
     var report = found.report();
-    return ApiResponse.ok(
-        new Summary(
-            found.id(),
-            Long.toString(found.revision()),
-            found.outcome() == ReadingImport.Outcome.ACCEPTED,
-            report.stream().limit(100).map(Row::from).toList(),
-            report.size(),
-            report.stream().filter(r -> r.status() == ReadingImport.Status.VALID).count(),
-            report.stream().filter(r -> r.status() == ReadingImport.Status.DUPLICATE).count(),
-            report.stream().filter(r -> r.status() == ReadingImport.Status.EXCEPTION).count()));
+    return new Summary(
+        found.id(),
+        Long.toString(found.revision()),
+        found.outcome() == ReadingImport.Outcome.ACCEPTED,
+        report.stream().limit(100).map(Row::from).toList(),
+        report.size(),
+        report.stream().filter(r -> r.status() == ReadingImport.Status.VALID).count(),
+        report.stream().filter(r -> r.status() == ReadingImport.Status.DUPLICATE).count(),
+        report.stream().filter(r -> r.status() == ReadingImport.Status.EXCEPTION).count());
   }
 
   @Operation(
@@ -195,10 +219,142 @@ public class FinanceMeterImportController {
             found.total() / found.size() + (found.total() % found.size() == 0 ? 0 : 1)));
   }
 
+  @Schema(name = "FinanceImportReadingInput")
+  public record ReadingInput(
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED, format = "uuid") UUID meterId,
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED, format = "date-time") String observedAt,
+      @Schema(
+              requiredMode = Schema.RequiredMode.REQUIRED,
+              pattern = "^(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,6})?$")
+          String registerValue,
+      @Schema(
+              requiredMode = Schema.RequiredMode.REQUIRED,
+              allowableValues = {"kWh", "m3"})
+          String unit,
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED, format = "uuid")
+          UUID evidenceReference) {}
+
+  @Schema(name = "FinanceImportCreateInput")
+  public record CreateInput(
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED, format = "uuid") UUID requestId,
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED, format = "uuid") UUID sourceReference,
+      UUID parentImportId,
+      @ArraySchema(minItems = 1, maxItems = 500) List<ReadingInput> rows) {
+    public CreateInput {
+      rows = rows == null ? null : List.copyOf(rows);
+    }
+  }
+
+  @Operation(
+      operationId = "createFinanceImport",
+      summary = "Validate and retain the complete staged source")
+  @io.swagger.v3.oas.annotations.parameters.RequestBody(
+      required = true,
+      content = @Content(schema = @Schema(implementation = CreateInput.class)))
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "201",
+      description = "Stored diagnostic or original replay",
+      content = @Content(schema = @Schema(implementation = SummaryEnvelope.class)))
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "409",
+      description = "IDEMPOTENCY_CONFLICT")
+  @PostMapping(consumes = "application/json", produces = "application/json")
+  @ResponseStatus(HttpStatus.CREATED)
+  // TRACE: AC-S2-F15-001-01 AC-S2-F15-001-03 BR-AUTH-03 BR-AUTH-04 BR-AUTH-49
+  // TRACE: US-S2-F15-002 AC-S2-F15-002-02 AC-S2-F15-002-07
+  public ApiResponse<Summary> create(@RequestBody(required = false) String body) {
+    return ApiResponse.ok(summaryOf(writes.stage(() -> parseCreate(body, null))));
+  }
+
+  @Operation(
+      operationId = "resubmitFinanceImport",
+      summary = "Retain a corrected complete source linked to its original import")
+  @io.swagger.v3.oas.annotations.parameters.RequestBody(
+      required = true,
+      content = @Content(schema = @Schema(implementation = CreateInput.class)))
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "201",
+      description = "Stored linked diagnostic or original replay",
+      content = @Content(schema = @Schema(implementation = SummaryEnvelope.class)))
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "409",
+      description = "IDEMPOTENCY_CONFLICT")
+  @PostMapping(
+      value = "/{importId}/resubmissions",
+      consumes = "application/json",
+      produces = "application/json")
+  @ResponseStatus(HttpStatus.CREATED)
+  // TRACE: AC-S2-F15-001-01 AC-S2-F15-001-03 BR-AUTH-03 BR-AUTH-04 BR-AUTH-49
+  // TRACE: US-S2-F15-002 AC-S2-F15-002-02 AC-S2-F15-002-07
+  public ApiResponse<Summary> resubmit(
+      @PathVariable String importId, @RequestBody(required = false) String body) {
+    return ApiResponse.ok(summaryOf(writes.stage(() -> parseCreate(body, uuid(importId)))));
+  }
+
+  private ManageImportResourceHandler.Create parseCreate(String body, UUID pathParent) {
+    try {
+      var n = (JsonNode) json.readValue(body);
+      var fields = Set.of("requestId", "sourceReference", "parentImportId", "rows");
+      if (n == null
+          || !n.isObject()
+          || n.properties().stream().anyMatch(e -> !fields.contains(e.getKey())))
+        throw invalid("body");
+      UUID request = uuid(text(n, "requestId"), "requestId"),
+          source = uuid(text(n, "sourceReference"), "sourceReference");
+      var parentValue = n.get("parentImportId");
+      UUID parent =
+          parentValue == null || parentValue.isNull()
+              ? null
+              : uuid(text(n, "parentImportId"), "parentImportId");
+      if (pathParent != null) {
+        if (parent != null && !parent.equals(pathParent)) throw invalid("parentImportId");
+        parent = pathParent;
+      }
+      List<SourceRow> rows = null;
+      var values = n.get("rows");
+      if (values != null) {
+        if (!values.isArray() || values.isEmpty() || values.size() > 500) throw invalid("rows");
+        rows = new ArrayList<>();
+        for (var r : values) {
+          if (!r.isObject()
+              || !new HashSet<>(r.propertyNames())
+                  .equals(
+                      Set.of(
+                          "meterId", "observedAt", "registerValue", "unit", "evidenceReference")))
+            throw invalid("rows");
+          String price = text(r, "registerValue"), unit = text(r, "unit");
+          if (!price.matches("(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,6})?")
+              || !Set.of("kWh", "m3").contains(unit)) throw invalid("rows");
+          rows.add(
+              new SourceRow(
+                  new MeterReadingPolicy.Reading(
+                      uuid(text(r, "meterId"), "meterId"),
+                      Instant.parse(text(r, "observedAt")),
+                      new BigDecimal(price),
+                      unit),
+                  uuid(text(r, "evidenceReference"), "evidenceReference")));
+        }
+      }
+      return new ManageImportResourceHandler.Create(request, source, parent, rows);
+    } catch (JacksonException | java.time.DateTimeException malformed) {
+      throw invalid("body");
+    }
+  }
+
+  private static String text(JsonNode node, String name) {
+    var v = node.get(name);
+    if (v == null || !v.isString()) throw invalid(name);
+    return v.asText();
+  }
+
   private static UUID uuid(String value) {
+    return uuid(value, "importId");
+  }
+
+  private static UUID uuid(String value, String field) {
     if (!value.matches(
         "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"))
-      throw invalid("importId");
+      throw invalid(field);
     return UUID.fromString(value);
   }
 

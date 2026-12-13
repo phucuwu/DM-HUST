@@ -57,3 +57,10 @@ POST evidence plus metadata/content GET now use real C storage and real Identity
 ## Stored import diagnostic HTTP candidate
 
 The offered summary/rows GET now reads actual C persisted outcomes with real Identity scope, full-report counters despite the100-row preview, and bounded stable ordinal pages. New HTTP4, real producer8 and default OpenAPI4 pass along with36 unit/architecture and SpotBugs0. These GETs do not accept imports or substitute for whole-file validation. Evidence PR92/f7d8cdcb has actual4/4 CI proof; this next candidate still needs its own SHA checks and reviewed activation. Other C read/write/source orchestration work remains open; no frontend or unavailable producer is implemented here.
+
+
+## Whole-source staging HTTP candidate and actual parent CI
+
+PR93/83246835 passed all4 actual GitHub checks and is Ready for Review. Parent assignment65203044 and private evidence81db3531 also passed4/4; the positive-limit fixcf5db765 and HTTP441d996a passed4/4, superseding their earlier pending statements. No original AC status/approval changes follow from these component results.
+
+The next C candidate connects POST source staging and linked resubmission to the existing actual processor, retained file integrity, request identity and real Finance role/account guards. It covers whole-file CSV and exact manual-source matching, preserves immutable parents and never inserts accepted readings. Its PostgreSQL/HTTP race/rollback/OpenAPI evidence is recorded separately in import-stage-http-local-evidence.json. Acceptance, protected source replacement/correction effects, other Finance HTTP routes and admitted charge-source orchestration remain unfinished C work. Missing real D roster/residency/housing and A/F16 consumer integration remain separate producer/consumer handoffs, not excuses for the remaining C code.
