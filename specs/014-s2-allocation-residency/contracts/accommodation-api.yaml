@@ -1,11 +1,11 @@
 openapi: 3.0.3
 x-status: MIXED
-x-approval: S-1 to S-4 frozen as v1 by backend/docs/reviews/sprint2/05-approval-record-s2-f14.md L-14 (relayed 2026-12-06, no name; http-api.md section 6); wording clarified and two existing error codes listed by backend/docs/reviews/sprint2/15-approval-record-s2-f14.md Q-FE-1, Q-FE-2 (2026-12-09), no shape change; RoomLabel corrected before release by backend/docs/reviews/sprint2/16-approval-record-s2-f14.md Q-R6-1 (buildingCode, floor as string). Operations marked x-status BLOCKED are shapes for producer agreement only and are not exposed.
+x-approval: S-1 to S-4 frozen as v1 by backend/docs/reviews/sprint2/05-approval-record-s2-f14.md L-14 (relayed 2026-12-06, no name; http-api.md section 6); wording clarified and two existing error codes listed by backend/docs/reviews/sprint2/15-approval-record-s2-f14.md Q-FE-1, Q-FE-2 (2026-12-09), no shape change; RoomLabel corrected before release by backend/docs/reviews/sprint2/16-approval-record-s2-f14.md Q-R6-1 (buildingCode, floor as string); status wording updated by backend/docs/reviews/sprint2/17-approval-record-s2-f14.md Q7-LD-5 (2026-12-13), no shape change. Operations marked x-status BLOCKED are shapes for producer agreement only and are not exposed.
 info:
   title: S2-F14 room allocation and residency (backend)
   version: 'v1'
   description: >-
-    Contract for D's accommodation endpoints: S-1 to S-4 frozen as v1, staff operations BLOCKED drafts. Common rules, examples and error tables are in http-api.md.
+    Contract for D's accommodation endpoints: S-1 to S-4 frozen as v1 and implemented, staff operations BLOCKED drafts. Common rules, examples and error tables are in http-api.md.
     Unsafe methods need the X-XSRF-TOKEN header matching the XSRF-TOKEN cookie; the session is the existing
     access_token cookie. Instants are UTC ISO-8601 with microsecond precision; dates are business dates.
 paths:
