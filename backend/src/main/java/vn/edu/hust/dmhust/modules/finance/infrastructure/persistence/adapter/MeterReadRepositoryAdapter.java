@@ -40,7 +40,7 @@ public class MeterReadRepositoryAdapter implements MeterReadRepository {
           ORDER BY id %s LIMIT :limit OFFSET :offset
         ) m ON TRUE ORDER BY m.id %s
         """
-            .formatted(direction, direction),
+            .replace("%s", direction),
         new MapSqlParameterSource("limit", size)
             .addValue("offset", (long) page * size)
             .addValue("utility", selectedUtility, java.sql.Types.VARCHAR),
