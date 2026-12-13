@@ -73,4 +73,37 @@ class MonthlyRoomUtilityPolicyTest {
     assertThatIllegalArgumentException()
         .isThrownBy(() -> policy.calculate(room, Meter.Utility.WATER, month, List.of(), List.of()));
   }
+
+  @Test
+  @Tag("AC-S2-F15-005-01")
+  @Tag("AC-S2-F15-005-02")
+  void midnightTransferCountsOneRoomAndSameDayDepartureAddsNoNight() {
+    var a = UUID.randomUUID();
+    var b = UUID.randomUUID();
+    var dayVisitor = UUID.randomUUID();
+    var transfer = Instant.parse("2024-02-14T17:00:00Z");
+    var result =
+        policy.calculate(
+            room,
+            Meter.Utility.WATER,
+            month,
+            source(),
+            List.of(
+                new BillableNightPolicy.Stay(a, room, from, transfer, true),
+                new BillableNightPolicy.Stay(a, UUID.randomUUID(), transfer, to, true),
+                new BillableNightPolicy.Stay(b, room, transfer, to, true),
+                new BillableNightPolicy.Stay(
+                    dayVisitor,
+                    room,
+                    Instant.parse("2024-02-10T01:00:00Z"),
+                    Instant.parse("2024-02-10T05:00:00Z"),
+                    true)));
+    assertThat(result.residentNights())
+        .containsOnlyKeys(a, b)
+        .containsEntry(a, 14)
+        .containsEntry(b, 15);
+    assertThat(result.allocation().shares())
+        .containsEntry(a, BigInteger.valueOf(48276))
+        .containsEntry(b, BigInteger.valueOf(51724));
+  }
 }

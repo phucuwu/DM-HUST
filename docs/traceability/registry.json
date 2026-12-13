@@ -33765,6 +33765,17 @@
       "br_ids": []
     },
     {
+      "id": "TC-S2-F15-005-987",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/MonthlyRoomUtilityPolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.MonthlyRoomUtilityPolicyTest",
+      "method": "midnightTransferCountsOneRoomAndSameDayDepartureAddsNoNight",
+      "ac_ids": [
+        "AC-S2-F15-005-01",
+        "AC-S2-F15-005-02"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "TC-S2-F15-005-988",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/MonthlyRoomUtilityPolicyTest.java",
       "class_name": "vn.edu.hust.dmhust.modules.finance.domain.MonthlyRoomUtilityPolicyTest",
