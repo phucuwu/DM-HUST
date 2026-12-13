@@ -1,0 +1,18 @@
+package vn.edu.hust.dmhust.modules.finance.infrastructure.config;
+
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.context.annotation.*;
+import vn.edu.hust.dmhust.modules.finance.application.authorization.FinanceActorGuard;
+import vn.edu.hust.dmhust.modules.finance.application.meter.ReadMeterDirectoryHandler;
+import vn.edu.hust.dmhust.modules.finance.application.port.read.MeterReadRepository;
+
+/** Opt-in candidate: production activation requires reviewed HTTP and Finance schema rollout. */
+@Configuration(proxyBeanMethods = false)
+@ConditionalOnProperty(name = "dms.finance.meter-read-api.enabled", havingValue = "true")
+public class FinanceMeterReadApiConfiguration {
+  @Bean
+  ReadMeterDirectoryHandler readMeterDirectoryHandler(
+      FinanceActorGuard actors, MeterReadRepository meters) {
+    return new ReadMeterDirectoryHandler(actors, meters);
+  }
+}

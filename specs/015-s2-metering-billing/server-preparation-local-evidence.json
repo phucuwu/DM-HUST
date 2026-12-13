@@ -50,7 +50,7 @@
   },
   "build": "SUCCESS",
   "spotbugs": 0,
-  "ci": "Pending candidate SHA; parent8c5cc9ec PASS4/4",
+  "ci": "Actual cdad1ee5 PASS4/4; backend49082088142 job150980321532 success",
   "blockers": [
     "Real full-room roster/stability and residency/housing fact admission",
     "HTTP/consumer review and shared migration activation"

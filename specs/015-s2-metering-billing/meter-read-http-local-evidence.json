@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-13",
+  "baseline": "cdad1ee5",
+  "source_hashes": {
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceMeterController.java": "e906a50d121e11f6db012d7406a0295214ff59345a528596d886f78e46e5b6cf",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/config/FinanceMeterReadApiConfiguration.java": "87a51a4728577368c4382268ab0eeedfe8e968fdb492676a89c0587067b0cec7",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/meter/ReadMeterDirectoryHandler.java": "fd18536c4b2dfc1b4b4c7867b4629e404108e7655327e2f543ead4c5c20dbbdd",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/MeterReadRepository.java": "653fbc7db2d87dc2d5f1aca327144264d1127d0143b3acf5a2ca04c8a52aff9c",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/MeterReadRepositoryAdapter.java": "e51b7eb826a4e742ffdfaaa922a7c20c64280c653a202d67f71a6d9253219985",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceMeterReadHttpIT.java": "cef31bd048b5b5c0559ac903c0df58e4bc1e0d5dbc45560a9f6b8f972324210b",
+    "backend/src/test/resources/finance-meter-http-test.xml": "a0539588cced5ac2a0bec9a80cc5c740d4f2e81c2f4eded644b4afdff8ff5068"
+  },
+  "reports": [
+    {
+      "path": "backend/target/failsafe-reports/TEST-vn.edu.hust.dmhust.modules.finance.api.FinanceMeterReadHttpIT.xml",
+      "sha256": "329df0c0dce92a9a1a2351b568d9d220ddd49c6b08803bb12410a6f699951245",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "path": "backend/target/failsafe-reports/TEST-vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.MeterRepositoryIT.xml",
+      "sha256": "623678544894a2f64d5667aea62bd52f762168efaf3d60b2d89c99ed3dcbbc55",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "path": "backend/target/failsafe-reports/TEST-vn.edu.hust.dmhust.platform.web.OpenApiContentIT.xml",
+      "sha256": "59ef9ee4f0aedb00ca5376c4695069e91024256b9a9279681afd26d0dce64406",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    }
+  ],
+  "behavioral_red": {
+    "scope": "Four actual HTTP methods against absent routes",
+    "tests": 4,
+    "failures": 4,
+    "errors": 0
+  },
+  "local_build": "SUCCESS",
+  "spotbugs": 0,
+  "architecture_unit_regression": "34 tests passed in comprehensive invocation; final HTTP/SpotBugs rerun after schema annotations/transport assertions",
+  "ci": "Pending candidate SHA; parentcdad1ee5 PASS4/4",
+  "scope": "Read-only GET meter candidate, disabled by default; no write HTTP or producer simulation",
+  "runtime_gate": "Actual lead/consumer HTTP review and Finance production schema rollout required; no approvals inferred"
+}
