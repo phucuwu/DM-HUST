@@ -16,4 +16,6 @@ public interface MeterReadRepository {
   }
 
   Page list(int page, int size);
+
+  Page list(int page, int size, Optional<Meter.Utility> utility, boolean descending);
 }

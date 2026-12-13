@@ -21,16 +21,29 @@ public class MeterReadRepositoryAdapter implements MeterReadRepository {
   // TRACE: US-S2-F15-002 AC-S2-F15-002-01
   @Override
   public Page list(int page, int size) {
+    return list(page, size, Optional.empty(), false);
+  }
+
+  // TRACE: US-S2-F15-002 AC-S2-F15-002-01
+  @Override
+  public Page list(int page, int size, Optional<Meter.Utility> utility, boolean descending) {
     if (page < 0 || size < 1 || size > 100)
       throw new IllegalArgumentException("Invalid meter page");
+    var selectedUtility = java.util.Objects.requireNonNull(utility).map(Enum::name).orElse(null);
+    var direction = descending ? "DESC" : "ASC";
     return jdbc.query(
         """
-        SELECT t.total,m.* FROM (SELECT count(*) AS total FROM finance_meter) t
+        SELECT t.total,m.* FROM (SELECT count(*) AS total FROM finance_meter
+          WHERE (:utility IS NULL OR utility=:utility)) t
         LEFT JOIN LATERAL (
-          SELECT * FROM finance_meter ORDER BY id LIMIT :limit OFFSET :offset
-        ) m ON TRUE ORDER BY m.id
-        """,
-        new MapSqlParameterSource("limit", size).addValue("offset", (long) page * size),
+          SELECT * FROM finance_meter WHERE (:utility IS NULL OR utility=:utility)
+          ORDER BY id %s LIMIT :limit OFFSET :offset
+        ) m ON TRUE ORDER BY m.id %s
+        """
+            .formatted(direction, direction),
+        new MapSqlParameterSource("limit", size)
+            .addValue("offset", (long) page * size)
+            .addValue("utility", selectedUtility, java.sql.Types.VARCHAR),
         (ResultSetExtractor<Page>)
             rs -> {
               var meters = new ArrayList<Meter>();

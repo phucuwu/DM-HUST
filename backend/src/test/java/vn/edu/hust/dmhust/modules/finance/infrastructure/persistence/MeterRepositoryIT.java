@@ -73,5 +73,13 @@ class MeterRepositoryIT {
     assertThat(read.list(1, 1).meters()).extracting(Meter::id).containsExactly(expected.get(1));
     assertThat(read.list(2, 1).meters()).isEmpty();
     assertThat(read.list(2, 1).total()).isEqualTo(2L);
+    assertThat(read.list(0, 1, java.util.Optional.empty(), true).meters())
+        .extracting(Meter::id)
+        .containsExactly(expected.get(1));
+    var water = read.list(0, 20, java.util.Optional.of(Meter.Utility.WATER), false);
+    assertThat(water.total()).isEqualTo(1L);
+    assertThat(water.meters()).extracting(Meter::id).containsExactly(second.id());
+    assertThat(read.list(5, 20, java.util.Optional.of(Meter.Utility.WATER), true).total())
+        .isEqualTo(1L);
   }
 }
