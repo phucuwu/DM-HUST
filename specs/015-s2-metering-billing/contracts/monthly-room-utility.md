@@ -1,0 +1,7 @@
+# Monthly room utility composition
+
+`MonthlyRoomUtilityPolicy.calculate` composes the existing month-meter pricing, Vietnam billable-night and exact apportionment policies. It accepts complete, revision-verified source facts from a trusted caller. It does not query D, certify completeness, filter selected students or expose an HTTP endpoint.
+
+The caller supplies all relevant residents, including unselected students and transfer segments needed to detect overlapping CheckedIn facts. The policy prices every meter-assignment segment before rounding the whole room charge once, counts only nights belonging to the target room, and allocates across that full denominator. Shares plus deferred money must equal the rounded room amount. Zero billable nights defer the charge, but missing readings/assignments remain an error, never a zero charge. Missing producer delivery is not replaced by an empty factual snapshot.
+
+Basis: BIL sections 2.1–2.3 and section 5.2 selected rounding proposal, existing AC-S2-F15-005-01/02/04 and engineering-resolutions.md Q11. Exact money and temporal algorithms are reused rather than duplicated. Local tests exercise a leap month, UUID remainder ordering, full room denominator, other-room exclusion, vacancy and missing source refusal. Source admission, D snapshot delivery, persistence, correction fanout and HTTP integration remain pending; no complete AC status is claimed.

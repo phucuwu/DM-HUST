@@ -24970,6 +24970,17 @@
       "br_ids": []
     },
     {
+      "id": "CODE-S2-F15-127",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/MonthlyRoomUtilityPolicy.java",
+      "symbol": "MonthlyRoomUtilityPolicy#calculate",
+      "ac_ids": [
+        "AC-S2-F15-005-01",
+        "AC-S2-F15-005-02",
+        "AC-S2-F15-005-04"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "CODE-S2-F15-126",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/MonthResultWriteRepositoryAdapter.java",
       "symbol": "MonthResultWriteRepositoryAdapter#reopen",
@@ -33750,6 +33761,27 @@
       "method": "aHousingManagerNoLongerReviewsAndASprintOneReviewKeepsItsRole",
       "ac_ids": [
         "AC-S2-F12-009-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-988",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/MonthlyRoomUtilityPolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.MonthlyRoomUtilityPolicyTest",
+      "method": "fullRoomDenominatorAndStableRemainderReconcileAtLeapMonthBoundary",
+      "ac_ids": [
+        "AC-S2-F15-005-01",
+        "AC-S2-F15-005-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-989",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/MonthlyRoomUtilityPolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.MonthlyRoomUtilityPolicyTest",
+      "method": "vacantRoomChargeIsDeferredWithoutInventingResidents",
+      "ac_ids": [
+        "AC-S2-F15-005-04"
       ],
       "br_ids": []
     },
