@@ -1,10 +1,10 @@
 # Backend local verification on Windows
 
-JDK 21 is present on the current machine. Docker Desktop and WSL were not installed during inspection. Integration tests use `SharedPostgres` with PostgreSQL 17 in Testcontainers; they create isolated databases automatically. No application `.env`, manual PostgreSQL service or production database is needed.
+JDK 21, WSL 3.0.5 and Docker Desktop Linux engine 29.10.1 are now available on the current machine. Testcontainers connected successfully and the first Finance integration run is exercising PostgreSQL migrations. Integration tests use `SharedPostgres` with PostgreSQL 17; they create isolated databases automatically. No application `.env`, manual PostgreSQL service or production database is needed. Successful startup alone does not prove all tests pass.
 
 ## One-time machine preparation
 
-Open PowerShell as Administrator and run `wsl --install`. Restart Windows if requested, then complete the WSL setup. Install Docker Desktop from https://docs.docker.com/desktop/setup/install/windows-install/ and start it with the WSL 2 backend and Linux containers. Verify `wsl --version` and `docker info` work. The agent's attempted `wsl --install --no-distribution --no-launch` returned exit 1 and did not establish WSL; machine setup is not completed.
+For another machine, open PowerShell as Administrator and run `wsl --install`. Restart Windows if requested, then complete the WSL setup. Install Docker Desktop from https://docs.docker.com/desktop/setup/install/windows-install/ and start it with the WSL 2 backend and Linux containers. Verify `wsl --version` and `docker info` work. The helper discovers both per-user and all-users Docker installation paths.
 
 ## Run from repository root
 

@@ -18,8 +18,16 @@ $env:PATH = (Join-Path $JdkHome 'bin') + ';' + $env:PATH
 if ($LASTEXITCODE -ne 0) { throw 'Java check failed.' }
 if ($Mode -ne 'Unit') {
   if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
-    $dockerBin = 'C:/Program Files/Docker/Docker/resources/bin'
-    if (Test-Path (Join-Path $dockerBin 'docker.exe')) { $env:PATH = $dockerBin + ';' + $env:PATH }
+    $dockerBins = @(
+      (Join-Path $env:LOCALAPPDATA 'Programs/DockerDesktop/resources/bin'),
+      'C:/Program Files/Docker/Docker/resources/bin'
+    )
+    foreach ($dockerBin in $dockerBins) {
+      if (Test-Path (Join-Path $dockerBin 'docker.exe')) {
+        $env:PATH = $dockerBin + ';' + $env:PATH
+        break
+      }
+    }
   }
   if (-not (Get-Command docker -ErrorAction SilentlyContinue)) { throw 'Install and start Docker Desktop (Linux containers).' }
   & docker info --format '{{.OSType}}'
