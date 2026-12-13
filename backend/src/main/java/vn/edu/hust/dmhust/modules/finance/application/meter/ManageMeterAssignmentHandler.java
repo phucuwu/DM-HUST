@@ -27,6 +27,7 @@ public final class ManageMeterAssignmentHandler {
   private final TransactionTemplate transaction;
   private final Clock clock;
   private final RequestWriteRepository requests;
+
   @FunctionalInterface
   private interface InsertAssignment {
     void apply(UUID id, Assignment assignment, UUID evidence, UUID actor, java.time.Instant at);
