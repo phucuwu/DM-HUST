@@ -152,6 +152,51 @@ class TemporaryPasswordExpiryIT extends CredentialsIT {
     }
   }
 
+  @Test
+  @Tag("AC-S2-F12-001-04")
+  @Tag("AC-S2-F12-006-04")
+  @Tag("BR-AUTH-193")
+  void aGoogleSignInThatWaitsForTheAccountLockPastTheExpiryIsRefused() throws Exception {
+    clock.set(T);
+    Session admin = sessions.staff("expiry-google-wait-admin", RoleCode.SYSTEM_ADMINISTRATOR);
+    Session target = sessions.student("expiry-google-wait");
+    String temporary = reset(admin, target.accountId());
+    String email = emailOf(target.accountId());
+    long sessionsBefore = openSessions(target.accountId());
+    clock.set(T.plus(Duration.ofHours(1)).minusMillis(1));
+    TransactionTemplate tx = new TransactionTemplate(transactions);
+    CountDownLatch holding = new CountDownLatch(1);
+    CountDownLatch release = new CountDownLatch(1);
+    ExecutorService pool = Executors.newFixedThreadPool(2);
+    try {
+      Future<?> holder =
+          pool.submit(() ->
+              tx.executeWithoutResult(status -> {
+                jdbc.queryForList(
+                    "SELECT id FROM user_account WHERE id = ? FOR UPDATE", target.accountId());
+                holding.countDown();
+                await(release);
+              }));
+      assertThat(holding.await(5, TimeUnit.SECONDS)).isTrue();
+      Future<SignedInResult> waiting = pool.submit(() -> signIn.signInLinked(target.accountId()));
+      awaitRowLockWaiter();
+      clock.set(T.plus(Duration.ofHours(1)));
+      release.countDown();
+      holder.get(5, TimeUnit.SECONDS);
+
+      ExecutionException refused =
+          catchThrowableOfType(ExecutionException.class, () -> waiting.get(5, TimeUnit.SECONDS));
+      assertThat(refused.getCause())
+          .isInstanceOfSatisfying(
+              DomainException.class,
+              e -> assertThat(e.code()).isEqualTo("AUTH_INVALID_CREDENTIALS"));
+      assertThat(openSessions(target.accountId())).isEqualTo(sessionsBefore);
+    } finally {
+      release.countDown();
+      pool.shutdownNow();
+    }
+  }
+
   /** Waits until another session waits for a row lock, at most five seconds. */
   private void awaitRowLockWaiter() throws InterruptedException {
     long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);

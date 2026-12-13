@@ -294,6 +294,92 @@ paths:
           content:
             application/json:
               schema: {$ref: '#/components/schemas/ErrorEnvelope'}
+  /api/auth/google/sign-in-requests:
+    post:
+      tags: [auth]
+      operationId: startGoogleSignIn
+      summary: Start Google sign-in; returns Google's authorization URL and sets the browser binding cookie
+      x-status: S2-F12 slice S10 (N-8; PROPOSED)
+      x-ac: [AC-S2-F12-006-04]
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/Xsrf'
+      responses:
+        '200':
+          description: "Google's authorization URL (scope openid, state, nonce); Set-Cookie google_binding (HttpOnly, SameSite=Lax, path /api/auth/google, 10 minutes)"
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - properties: {data: {$ref: '#/components/schemas/GoogleAuthorization'}}
+        '403': {$ref: '#/components/responses/CsrfInvalid'}
+        '409': {description: GOOGLE_NOT_CONFIGURED}
+        '429':
+          description: RATE_LIMITED for the source address (20 per 15 minutes), with Retry-After
+          headers:
+            Retry-After: {schema: {type: integer}}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ErrorEnvelope'}
+  /api/auth/google/callback:
+    get:
+      tags: [auth]
+      operationId: completeGoogle
+      summary: Google's redirect target for linking and sign-in
+      description: |
+        Consumes the authorization request once, checks the google_binding cookie, exchanges the code
+        and verifies the ID token (signature, issuer, audience, expiry, nonce). Then it redirects to
+        {DMS_FRONTEND_BASE_URL}/google/result?outcome=linked|signed-in|failed, with reason on failure:
+        REQUEST_INVALID, CANCELLED, GOOGLE_FAILED, ALREADY_LINKED, IDENTITY_IN_USE, NOT_LINKED or
+        NOT_ELIGIBLE. The redirect carries neither code nor state. On sign-in the session cookies are set.
+        On failure the account is unchanged and no session is created (AC-S2-F12-006-03).
+      x-status: S2-F12 slice S10 (N-9; PROPOSED)
+      x-ac: [AC-S2-F12-006-01, AC-S2-F12-006-02, AC-S2-F12-006-03, AC-S2-F12-006-04]
+      security: []
+      parameters:
+        - {name: state, in: query, schema: {type: string}}
+        - {name: code, in: query, schema: {type: string}}
+        - {name: error, in: query, schema: {type: string}}
+      responses:
+        '302': {description: "To {DMS_FRONTEND_BASE_URL}/google/result?outcome=linked|signed-in|failed[&reason=...]; on sign-in the session cookies are set"}
+  /api/me/google-identity:
+    get:
+      tags: [me]
+      operationId: getOwnGoogleIdentity
+      summary: Whether a Google identity is linked to the signed-in account
+      x-status: S2-F12 slice S10 (N-8; PROPOSED)
+      x-ac: [AC-S2-F12-006-01]
+      responses:
+        '200':
+          description: Whether a Google identity is linked, and whether Google is available
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - properties: {data: {$ref: '#/components/schemas/GoogleIdentity'}}
+        '401': {$ref: '#/components/responses/AuthRequired'}
+  /api/me/google-identity/link-requests:
+    post:
+      tags: [me]
+      operationId: startGoogleLink
+      summary: Start linking a Google identity to the signed-in account; no operation removes a link
+      x-status: S2-F12 slice S10 (N-8; PROPOSED)
+      x-ac: [AC-S2-F12-006-01, AC-S2-F12-006-02]
+      parameters:
+        - $ref: '#/components/parameters/Xsrf'
+      responses:
+        '200':
+          description: Google's authorization URL; Set-Cookie google_binding as for sign-in
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - properties: {data: {$ref: '#/components/schemas/GoogleAuthorization'}}
+        '401': {$ref: '#/components/responses/AuthRequired'}
+        '409': {description: GOOGLE_ALREADY_LINKED or GOOGLE_NOT_CONFIGURED}
   /api/auth/register:
     post:
       tags: [auth]
@@ -640,6 +726,18 @@ components:
       required: [reason]
       properties:
         reason: {type: string, maxLength: 500, description: The administrator's reason, recorded on the audit entry}
+    GoogleAuthorization:
+      type: object
+      description: Where the browser goes next (S2-F12 slice S10)
+      properties:
+        authorizationUrl: {type: string, format: uri}
+    GoogleIdentity:
+      type: object
+      description: The signed-in account's Google link; never the subject or the Google email (S2-F12 slice S10)
+      properties:
+        linked: {type: boolean}
+        linkedAt: {type: [string, 'null'], format: date-time}
+        available: {type: boolean, description: whether Google sign-in is configured}
     SuccessEnvelope:
       type: object
       description: Agreed envelope (APISPEC 4.1, SD-06)
@@ -662,7 +760,7 @@ components:
               enum: [AUTH_INVALID_CREDENTIALS, ACCOUNT_NOT_ELIGIBLE, AUTH_REQUIRED, PASSWORD_CHANGE_REQUIRED,
                      PROFILE_NOT_APPROVED, FORBIDDEN, CSRF_INVALID, VALIDATION_FAILED, EMAIL_ALREADY_USED,
                      STUDENT_ID_TAKEN, PROFILE_VERSION_CONFLICT, PROFILE_STATE_CONFLICT, LAST_ADMINISTRATOR,
-                     LINK_UNUSABLE, RATE_LIMITED]
+                     LINK_UNUSABLE, GOOGLE_NOT_CONFIGURED, GOOGLE_ALREADY_LINKED, RATE_LIMITED]
             message: {type: string}
             details:
               type: array

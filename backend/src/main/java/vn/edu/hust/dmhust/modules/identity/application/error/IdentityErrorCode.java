@@ -28,6 +28,8 @@ public enum IdentityErrorCode {
   LAST_ADMINISTRATOR(ErrorKind.CONFLICT, "The last active System Administrator must remain."),
   LINK_UNUSABLE(
       ErrorKind.CONFLICT, "This link has expired, was already used or is no longer valid."),
+  GOOGLE_NOT_CONFIGURED(ErrorKind.CONFLICT, "Google sign-in is not available."),
+  GOOGLE_ALREADY_LINKED(ErrorKind.CONFLICT, "A Google identity is already linked to this account."),
   RATE_LIMITED(ErrorKind.RATE_LIMITED, "Too many requests. Try again later.");
 
   private final ErrorKind kind;
