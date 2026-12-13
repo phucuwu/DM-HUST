@@ -14,8 +14,13 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.datasource.*;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
+import tools.jackson.databind.json.JsonMapper;
+import vn.edu.hust.dmhust.modules.finance.application.billing.ManageAdjustmentHandler;
 import vn.edu.hust.dmhust.modules.finance.application.port.read.BillingIssueSelectionReadRepository.State;
+import vn.edu.hust.dmhust.modules.finance.contract.BalanceFilter;
 import vn.edu.hust.dmhust.modules.finance.domain.BillingIssueRecord;
+import vn.edu.hust.dmhust.modules.finance.domain.FinanceEvidence;
+import vn.edu.hust.dmhust.modules.finance.domain.SourceCorrection;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.*;
 import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.*;
 import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
@@ -25,6 +30,180 @@ class BillingIssueWriteRepositoryIT {
   private static final Instant AT = Instant.parse("2026-12-01T00:00:00Z");
   private static final LocalDate MONTH = LocalDate.of(2026, 11, 1);
   private static final LocalDate DUE = LocalDate.of(2026, 12, 15);
+
+  @Test
+  @Tag("AC-S2-F15-007-01")
+  @Tag("AC-S2-F15-007-02")
+  @Tag("AC-S2-F15-006-05")
+  @Tag("BR-RT-03")
+  void linkedAdjustmentCommandReplaysRollsBackAndPreservesHistoricalBalance() throws Exception {
+    var f = setup();
+    var original = positive(f);
+    f.tx.executeWithoutResult(s -> {
+      guards(f);
+      new BillingIssueWriteRepositoryAdapter(f.named, f.publication)
+          .issue(List.of(original), List.of(), f.actor, AT);
+    });
+    var evidence = UUID.randomUUID();
+    var origin = UUID.randomUUID();
+    f.tx.executeWithoutResult(s -> {
+      new EvidenceWriteRepositoryAdapter(f.named)
+          .store(
+              FinanceEvidence.create(
+                  evidence,
+                  FinanceEvidence.Kind.CORRECTION,
+                  "text/plain",
+                  "Synthetic retained correction".getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                  f.actor,
+                  AT.plusSeconds(1)));
+      new SourceCorrectionWriteRepositoryAdapter(f.named)
+          .insert(
+              new SourceCorrection(
+                  origin,
+                  "TARIFF",
+                  UUID.randomUUID(),
+                  "1",
+                  "2",
+                  evidence,
+                  "Synthetic source correction",
+                  f.actor,
+                  AT.plusSeconds(2)));
+    });
+    var json = JsonMapper.builder().build();
+    var balances =
+        new PostedBalanceReadRepositoryAdapter(
+            f.named, Clock.fixed(AT.plusSeconds(60), ZoneOffset.UTC));
+    var handler =
+        new ManageAdjustmentHandler(
+            f.manager,
+            Clock.fixed(AT.plusSeconds(30), ZoneOffset.UTC),
+            new RequestWriteRepositoryAdapter(f.named, json),
+            new SourceCorrectionReadRepositoryAdapter(f.named),
+            new InvoiceReadRepositoryAdapter(f.named),
+            new FinanceBillingGuardAdapter(f.named),
+            new InvoiceWriteRepositoryAdapter(f.named),
+            balances,
+            f.publication,
+            new AdjustmentWriteRepositoryAdapter(f.named),
+            json);
+    var request = UUID.randomUUID();
+    var outcome =
+        f.tx.execute(s ->
+            handler.adjust(
+                f.actor,
+                request,
+                original.invoiceId(),
+                origin,
+                BigInteger.valueOf(80),
+                "Correct retained charges"));
+    assertThat(outcome.adjustments())
+        .singleElement()
+        .satisfies(a -> {
+          assertThat(a.amount()).isEqualTo(BigInteger.valueOf(-20));
+          assertThat(a.invoiceId()).isEqualTo(original.invoiceId());
+          assertThat(a.sourceCorrectionId()).isEqualTo(origin);
+        });
+    var replay =
+        f.tx.execute(s ->
+            handler.adjust(
+                f.actor,
+                request,
+                original.invoiceId(),
+                origin,
+                BigInteger.valueOf(80),
+                "Correct retained charges"));
+    assertThat(replay).isEqualTo(outcome);
+    assertThat(f.jdbc.queryForObject("SELECT count(*) FROM finance_adjustment", Integer.class))
+        .isEqualTo(1);
+    var old =
+        balances.read(
+            balances.capture(AT.plusSeconds(10)),
+            BalanceFilter.all(),
+            Optional.empty(),
+            100,
+            Optional.empty());
+    var current =
+        balances.read(
+            balances.capture(AT.plusSeconds(60)),
+            BalanceFilter.all(),
+            Optional.empty(),
+            100,
+            Optional.empty());
+    assertThat(old.rows())
+        .singleElement()
+        .satisfies(row -> assertThat(row.adjustedCharges()).isEqualTo(BigInteger.valueOf(100)));
+    assertThat(current.rows())
+        .singleElement()
+        .satisfies(row -> assertThat(row.adjustedCharges()).isEqualTo(BigInteger.valueOf(80)));
+    assertThatIllegalArgumentException()
+        .isThrownBy(() ->
+            f.tx.execute(s ->
+                handler.adjust(
+                    f.actor,
+                    request,
+                    original.invoiceId(),
+                    origin,
+                    BigInteger.valueOf(70),
+                    "Changed request")))
+        .withMessage("IDEMPOTENCY_CONFLICT");
+    var nextOrigin = UUID.randomUUID();
+    f.tx.executeWithoutResult(s ->
+        new SourceCorrectionWriteRepositoryAdapter(f.named)
+            .insert(
+                new SourceCorrection(
+                    nextOrigin,
+                    "TARIFF",
+                    UUID.randomUUID(),
+                    "2",
+                    "3",
+                    evidence,
+                    "Second synthetic source correction",
+                    f.actor,
+                    AT.plusSeconds(3))));
+    var failedRequest = UUID.randomUUID();
+    assertThatIllegalStateException()
+        .isThrownBy(() ->
+            f.tx.executeWithoutResult(s -> {
+              handler.adjust(
+                  f.actor,
+                  failedRequest,
+                  original.invoiceId(),
+                  nextOrigin,
+                  BigInteger.valueOf(70),
+                  "Rollback correction");
+              throw new IllegalStateException("Injected caller failure");
+            }));
+    assertThat(f.jdbc.queryForObject("SELECT count(*) FROM finance_adjustment", Integer.class))
+        .isEqualTo(1);
+    assertThat(
+            f.jdbc.queryForObject(
+                "SELECT count(*) FROM finance_ledger_event WHERE kind='ADJUSTMENT'", Integer.class))
+        .isEqualTo(1);
+    var retried =
+        f.tx.execute(s ->
+            handler.adjust(
+                f.actor,
+                failedRequest,
+                original.invoiceId(),
+                nextOrigin,
+                BigInteger.valueOf(70),
+                "Rollback correction"));
+    assertThat(retried.adjustments())
+        .singleElement()
+        .satisfies(a -> assertThat(a.amount()).isEqualTo(BigInteger.valueOf(-10)));
+    assertThat(
+            f.jdbc.queryForObject(
+                "SELECT original_total FROM finance_invoice WHERE id=?",
+                BigDecimal.class,
+                original.invoiceId()))
+        .isEqualByComparingTo("100");
+    assertThat(
+            f.jdbc.queryForObject(
+                "SELECT due_date FROM finance_invoice WHERE id=?",
+                LocalDate.class,
+                original.invoiceId()))
+        .isEqualTo(DUE);
+  }
 
   private record Result(UUID id, UUID basis, UUID student) {}
 

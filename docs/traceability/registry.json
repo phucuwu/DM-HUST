@@ -34128,6 +34128,50 @@
         "AC-S2-F15-007-02"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-007-810",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/BillingIssueWriteRepositoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.BillingIssueWriteRepositoryIT",
+      "method": "linkedAdjustmentCommandReplaysRollsBackAndPreservesHistoricalBalance",
+      "ac_ids": [
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02",
+        "AC-S2-F15-006-05"
+      ],
+      "br_ids": [
+        "BR-RT-03"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-001-800",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/FinanceActorGuardIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.FinanceActorGuardIT",
+      "method": "realRoleAndStatusProducersRejectStaleCallerClaims",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-001-801",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/FinanceActorGuardIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.FinanceActorGuardIT",
+      "method": "mutationHoldsRealAccountShareLockUntilCallerTransactionEnds",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
     }
   ],
   "db_links": [
@@ -37513,6 +37557,35 @@
       ],
       "br_ids": [],
       "notes": "C engineering recheck with real user authorization; no lead/architect G6 approval inferred."
+    },
+    {
+      "id": "DESIGN-S2-F15-002",
+      "path": "specs/015-s2-metering-billing/contracts/meter-assignment-directory.md",
+      "kind": "internal-contract",
+      "status": "draft",
+      "ac_ids": [
+        "AC-S2-F15-002-01",
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": [],
+      "notes": "Internal C implementation handoff only; no HTTP consumer or lead approval inferred."
+    },
+    {
+      "id": "DESIGN-S2-F15-003",
+      "path": "specs/015-s2-metering-billing/contracts/authorized-history-reads.md",
+      "kind": "internal-contract",
+      "status": "draft",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07",
+        "AC-S2-F15-002-08",
+        "AC-S2-F15-003-02",
+        "AC-S2-F15-006-04",
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": [],
+      "notes": "Internal C implementation handoff only; no HTTP consumer or lead approval inferred."
     }
   ],
   "delivery_links": [
