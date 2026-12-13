@@ -25151,48 +25151,30 @@
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/meter/ReadMeterAssignmentHandler.java",
       "symbol": "ReadMeterAssignmentHandler#find",
       "ac_ids": [
-        "AC-S2-F15-001-01",
-        "AC-S2-F15-001-03",
         "AC-S2-F15-002-01",
         "AC-S2-F15-002-08"
       ],
-      "br_ids": [
-        "BR-AUTH-03",
-        "BR-AUTH-04",
-        "BR-AUTH-49"
-      ]
+      "br_ids": []
     },
     {
       "id": "CODE-S2-F15-133",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/meter/ReadMeterAssignmentHandler.java",
       "symbol": "ReadMeterAssignmentHandler#history",
       "ac_ids": [
-        "AC-S2-F15-001-01",
-        "AC-S2-F15-001-03",
         "AC-S2-F15-002-01",
         "AC-S2-F15-002-08"
       ],
-      "br_ids": [
-        "BR-AUTH-03",
-        "BR-AUTH-04",
-        "BR-AUTH-49"
-      ]
+      "br_ids": []
     },
     {
       "id": "CODE-S2-F15-134",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/meter/ReadMeterAssignmentHandler.java",
       "symbol": "ReadMeterAssignmentHandler#forMeter",
       "ac_ids": [
-        "AC-S2-F15-001-01",
-        "AC-S2-F15-001-03",
         "AC-S2-F15-002-01",
         "AC-S2-F15-002-08"
       ],
-      "br_ids": [
-        "BR-AUTH-03",
-        "BR-AUTH-04",
-        "BR-AUTH-49"
-      ]
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -33988,7 +33970,7 @@
       ]
     },
     {
-      "id": "TC-S2-F15-002-978",
+      "id": "TC-S2-F15-002-800",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/meter/ReadMeterAssignmentHandlerTest.java",
       "class_name": "vn.edu.hust.dmhust.modules.finance.application.meter.ReadMeterAssignmentHandlerTest",
       "method": "invalidPageIsRejectedBeforeRepositoryAccess",
