@@ -369,6 +369,17 @@ A waiter that times out fails with SQL state `55P03`, or with `409 CONCURRENT_RE
   - `OperationPermissionsTest`: the grant belongs to Accommodation Staff alone.
   - Sprint 1 review, history, read and audit tests updated to the new reviewer.
 
+## Phase 12: Slice S9, supporting files on the student profile and contract C-02 (US-S2-F12-010)
+
+**ACs:** 010-01, 010-02, 010-03. **Entry criteria:** S8; G6-S9 OPEN (09 AR-1); storage in PostgreSQL ([DEC12] L-3). **Branch:** `feat/s2-f12-evidence`, from `feat/s2-f12-profile-review`.
+
+**Design** (research R-14): immutable versions in `profile_evidence_file`; replace supersedes, remove marks removed, nothing is deleted. The type is detected from the bytes. One student's changes serialize on the `student` row. `ProfileEvidence.asOf` gives 2.04 the versions current at an instant; B checks its own review scope before it calls.
+
+- [x] T067 [P] Changesets `student/008-profile-evidence-file.xml`, `009-profile-evidence-file-checks.xml`, `010-profile-evidence-file-version-unique.xml`, `011-profile-evidence-file-current-unique.xml`.
+- [x] T068 `student.contract.ProfileEvidence`, `ReadProfileEvidenceHandler`, `ManageProfileEvidenceHandler`, `EvidenceType`, `ProfileEvidenceWriteRepository`, `ProfileEvidenceReadRepository` and their adapters; multipart limits in `application.yml`.
+- [x] T069 `MeProfileEvidenceController` (N-12), the `student-api.yaml` S9 revision, `OpenApiContentIT`, and frontend handoff row S9.
+- [x] T070 `ProfileEvidenceIT`: add, replace, remove and re-add with every version kept and audited without bytes (010-01); invalid slot, type, empty and oversized files, a staff caller and a PENDING student all refused, with nothing stored (010-01); as-of reads before, at and between versions and after removal (010-02); another student's file answered exactly like a missing one, administrator 403 and anonymous 401 (010-03).
+
 ---
 
 ## Dependencies & Execution Order
