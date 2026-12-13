@@ -25776,6 +25776,151 @@
         "AC-S2-F15-002-08"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-173",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/authorization/FinanceActorGuard.java",
+      "symbol": "FinanceActorGuard#requirePreflight",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-174",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/evidence/ReadEvidenceHandler.java",
+      "symbol": "ReadEvidenceHandler#read",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-175",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/evidence/ReadFinanceEvidenceHandler.java",
+      "symbol": "ReadFinanceEvidenceHandler#read",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-176",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/evidence/ReadFinanceEvidenceHandler.java",
+      "symbol": "ReadFinanceEvidenceHandler#read",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-177",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/evidence/ManageEvidenceResourceHandler.java",
+      "symbol": "ManageEvidenceResourceHandler#store",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-178",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/evidence/ManageEvidenceResourceHandler.java",
+      "symbol": "ManageEvidenceResourceHandler#store",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-179",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceEvidenceController.java",
+      "symbol": "FinanceEvidenceController#metadata",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-180",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceEvidenceController.java",
+      "symbol": "FinanceEvidenceController#metadata",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-181",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceEvidenceController.java",
+      "symbol": "FinanceEvidenceController#content",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-182",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceEvidenceController.java",
+      "symbol": "FinanceEvidenceController#content",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-183",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceEvidenceController.java",
+      "symbol": "FinanceEvidenceController#upload",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03",
+        "AC-S2-F15-001-05"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-184",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceEvidenceController.java",
+      "symbol": "FinanceEvidenceController#upload",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -35212,6 +35357,141 @@
         "AC-S2-F15-002-01"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-870",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceEvidenceHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceEvidenceHttpIT",
+      "method": "privateMetadataAndVerifiedDownloadRemainAvailableAcrossFinanceActors",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-884",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceEvidenceHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceEvidenceHttpIT",
+      "method": "realRoleAndCookieDenyBeforeMalformedEvidenceScopeOrUpload",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03",
+        "AC-S2-F15-001-05"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-002-885",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceEvidenceHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceEvidenceHttpIT",
+      "method": "missingAndCorruptEvidenceNeverBecomeSuccessfulMetadataOrBytes",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-886",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceEvidenceHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceEvidenceHttpIT",
+      "method": "uploadReplaysOriginalBytesAndConflictingPayloadLeavesOnlyOneArtifact",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-887",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceEvidenceHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceEvidenceHttpIT",
+      "method": "concurrentSameRequestProducesOneImmutableArtifactAndOriginalResponse",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-888",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceEvidenceHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceEvidenceHttpIT",
+      "method": "actualStorageFailureRollsBackRequestAndAllowsTheSameUploadToRetry",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-889",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceEvidenceHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceEvidenceHttpIT",
+      "method": "invalidUtf8EmptyAndOversizeDoNotCreateRequestOrEvidence",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-890",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceEvidenceHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceEvidenceHttpIT",
+      "method": "runtimeOpenApiPreservesBinaryAndPrivateMetadataShapes",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-891",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/evidence/ManageEvidenceResourceHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.evidence.ManageEvidenceResourceHandlerTest",
+      "method": "deniedAdmissionNeverParsesOrConsumesUntrustedInput",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-002-892",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/evidence/ManageEvidenceResourceHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.evidence.ManageEvidenceResourceHandlerTest",
+      "method": "revocationAfterInputReadRollsBackWithoutPersistingAnArtifact",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03",
+        "AC-S2-F15-002-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-002-893",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/evidence/ManageEvidenceResourceHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.evidence.ManageEvidenceResourceHandlerTest",
+      "method": "unreadableSourceNeverStartsTheWriteTransaction",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
@@ -38770,6 +39050,25 @@
         "BR-AUTH-49"
       ],
       "notes": "Off-by-default offered assignment directory GET, all sorts and real current-revision consistency. No replacement write, other-owner production access or approval."
+    },
+    {
+      "id": "DESIGN-S2-F15-010",
+      "path": "specs/015-s2-metering-billing/contracts/evidence-http-candidate.md",
+      "kind": "http-contract",
+      "status": "draft",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03",
+        "AC-S2-F15-001-05",
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ],
+      "notes": "Default-disabled real private evidence upload/metadata/binary contract. Byte integrity is not business reading acceptance; actual consumer/schema activation review remains required."
     }
   ],
   "delivery_links": [

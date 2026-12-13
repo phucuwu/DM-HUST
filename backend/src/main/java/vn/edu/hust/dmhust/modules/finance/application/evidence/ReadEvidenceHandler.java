@@ -2,6 +2,7 @@ package vn.edu.hust.dmhust.modules.finance.application.evidence;
 
 import java.util.*;
 import vn.edu.hust.dmhust.modules.finance.application.port.read.EvidenceReadRepository;
+import vn.edu.hust.dmhust.modules.finance.application.port.read.EvidenceRow;
 import vn.edu.hust.dmhust.modules.finance.domain.FinanceEvidence;
 
 public final class ReadEvidenceHandler {
@@ -13,6 +14,13 @@ public final class ReadEvidenceHandler {
 
   // TRACE: US-S2-F15-002 AC-S2-F15-002-02 AC-S2-F15-002-07
   public Optional<FinanceEvidence> content(UUID id) {
+    return read(id).map(Verified::value);
+  }
+
+  public record Verified(EvidenceRow metadata, FinanceEvidence value) {}
+
+  // TRACE: US-S2-F15-002 AC-S2-F15-002-02 AC-S2-F15-002-07
+  public Optional<Verified> read(UUID id) {
     var metadata = evidence.find(Objects.requireNonNull(id));
     if (metadata.isEmpty()) return Optional.empty();
     var row = metadata.get();
@@ -39,6 +47,6 @@ public final class ReadEvidenceHandler {
         || !result.sha256().equals(row.sha256())
         || result.sizeBytes() != row.sizeBytes())
       throw new IllegalStateException("Retained evidence integrity mismatch");
-    return Optional.of(result);
+    return Optional.of(new Verified(row, result));
   }
 }
