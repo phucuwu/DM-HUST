@@ -25175,6 +25175,90 @@
         "AC-S2-F15-002-08"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-135",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/tariff/ReadTariffHandler.java",
+      "symbol": "ReadTariffHandler#findTariff",
+      "ac_ids": [
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-136",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/tariff/ReadTariffHandler.java",
+      "symbol": "ReadTariffHandler#readTariffHistory",
+      "ac_ids": [
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-137",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/metering/ReadMeteringHandler.java",
+      "symbol": "ReadMeteringHandler#findImport",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-138",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/metering/ReadMeteringHandler.java",
+      "symbol": "ReadMeteringHandler#readImportRows",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-139",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/metering/ReadMeteringHandler.java",
+      "symbol": "ReadMeteringHandler#findReading",
+      "ac_ids": [
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-140",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/metering/ReadMeteringHandler.java",
+      "symbol": "ReadMeteringHandler#readReadingHistory",
+      "ac_ids": [
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-141",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadBillingHandler.java",
+      "symbol": "ReadBillingHandler#findMonthResult",
+      "ac_ids": [
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-142",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadBillingHandler.java",
+      "symbol": "ReadBillingHandler#readMonthResultHistory",
+      "ac_ids": [
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-143",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadBillingHandler.java",
+      "symbol": "ReadBillingHandler#readInvoiceAdjustments",
+      "ac_ids": [
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -33988,6 +34072,60 @@
       "ac_ids": [
         "AC-S2-F15-002-01",
         "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-810",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/FinanceReadHandlersTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.FinanceReadHandlersTest",
+      "method": "delegatesResourceAndHistoryReadsAndPaginatesRetainedImportRowDiagnostics",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07",
+        "AC-S2-F15-002-08",
+        "AC-S2-F15-003-02",
+        "AC-S2-F15-006-04",
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-811",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/FinanceReadHandlersTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.FinanceReadHandlersTest",
+      "method": "authorizationPrecedesEveryReadAndRevealsNoExistenceOrDiagnostics",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03",
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07",
+        "AC-S2-F15-002-08",
+        "AC-S2-F15-003-02",
+        "AC-S2-F15-006-04",
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-002-812",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/FinanceReadHandlersTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.FinanceReadHandlersTest",
+      "method": "allHistoryQueriesRejectUnboundedPagesBeforeDataAccess",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07",
+        "AC-S2-F15-002-08",
+        "AC-S2-F15-003-02",
+        "AC-S2-F15-006-04",
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
       ],
       "br_ids": []
     }
