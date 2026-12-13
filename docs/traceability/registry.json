@@ -33852,6 +33852,16 @@
       "br_ids": []
     },
     {
+      "id": "TC-S2-F15-006-995",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/PublicationWriteRepositoryAdapterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.PublicationWriteRepositoryAdapterTest",
+      "method": "internalResultPublicationNeverReferencesAnInvoiceOrCarriesMoney",
+      "ac_ids": [
+        "AC-S2-F15-006-06"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "TC-S2-F15-006-996",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/BillingIssueWriteRepositoryIT.java",
       "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.BillingIssueWriteRepositoryIT",
