@@ -176,7 +176,7 @@ class FinanceMeterReadHttpIT {
   @Test
   @Tag("AC-S2-F15-002-01")
   @Tag("AC-S2-F15-001-05")
-  void enabledOpenApiDocumentsOnlyImplementedReadRoutesAndCsrfStillGuardsUnsafeMethods()
+  void enabledOpenApiDocumentsImplementedMeterRoutesAndCsrfStillGuardsUnsafeMethods()
       throws Exception {
     var r = read("/v3/api-docs", finance);
     assertThat(r.getStatus()).isEqualTo(200);
@@ -184,7 +184,8 @@ class FinanceMeterReadHttpIT {
         java.nio.file.Path.of("target/finance-meter-openapi.json"), r.getContentAsString());
     var paths = json.readTree(r.getContentAsString()).get("paths");
     assertThat(paths.get(PATH).has("get")).isTrue();
-    assertThat(paths.get(PATH).has("post")).isFalse();
+    assertThat(paths.get(PATH).get("post").get("responses").has("201")).isTrue();
+    assertThat(paths.get(PATH).get("post").get("responses").has("409")).isTrue();
     assertThat(paths.get(PATH + "/{meterId}").has("get")).isTrue();
     var meter =
         json.readTree(r.getContentAsString()).get("components").get("schemas").get("FinanceMeter");
@@ -193,9 +194,11 @@ class FinanceMeterReadHttpIT {
     var schemas = json.readTree(r.getContentAsString()).get("components").get("schemas");
     assertThat(schemas.get("FinanceMeterPage").get("required").toString())
         .contains("items", "page", "size", "totalElements", "totalPages");
+    assertThat(schemas.get("FinanceMeterCreate").get("required").toString())
+        .contains("requestId", "utility", "unit", "identifier");
     assertThat(
             mvc.perform(
-                    post(PATH)
+                    delete(PATH)
                         .cookie(finance.cookie())
                         .contentType("application/json")
                         .content("{}"))
@@ -205,7 +208,7 @@ class FinanceMeterReadHttpIT {
         .isEqualTo(403);
     assertThat(
             mvc.perform(
-                    post(PATH)
+                    delete(PATH)
                         .cookie(finance.cookie())
                         .cookie(
                             new jakarta.servlet.http.Cookie("XSRF-TOKEN", "f15-real-csrf-token"))
