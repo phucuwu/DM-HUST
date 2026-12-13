@@ -1,0 +1,5 @@
+# Internal meter directory read
+
+`MeterReadRepository.list(page,size)` returns Finance-owned meters in PostgreSQL UUID ascending order (unsigned UUID bytes), with a full-set count from the same SQL statement. Page is zero-based, size is 1..100; invalid input fails before SQL. A page beyond the end or an empty table returns no meters and the accurate total. The DTO defensively copies the list.
+
+Basis: BIL section2.1 meter identity/history, AC-S2-F15-002-01 and the existing HTTP handoff's stable pagination requirements. This internal method currently supplies only default UUID ordering and no filters; it is not the full proposed public meter directory contract. Caller authorization and eventual HTTP sort/filter mapping remain separate. The existing `MeterRepositoryIT#storeReadRollbackAndUniqueness` scenario exercises empty/invalid pages, inserted records, unsigned UUID order, next page and beyond-last count on real PostgreSQL. No D/receipt producer is queried and no frontend work is added.

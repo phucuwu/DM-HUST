@@ -1,7 +1,9 @@
 package vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter;
 
+import java.util.ArrayList;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.jdbc.core.ResultSetExtractor;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcOperations;
 import org.springframework.stereotype.Repository;
@@ -14,6 +16,37 @@ public class MeterReadRepositoryAdapter implements MeterReadRepository {
 
   public MeterReadRepositoryAdapter(NamedParameterJdbcOperations jdbc) {
     this.jdbc = jdbc;
+  }
+
+  // TRACE: US-S2-F15-002 AC-S2-F15-002-01
+  @Override
+  public Page list(int page, int size) {
+    if (page < 0 || size < 1 || size > 100)
+      throw new IllegalArgumentException("Invalid meter page");
+    return jdbc.query(
+        """
+        SELECT t.total,m.* FROM (SELECT count(*) AS total FROM finance_meter) t
+        LEFT JOIN LATERAL (
+          SELECT * FROM finance_meter ORDER BY id LIMIT :limit OFFSET :offset
+        ) m ON TRUE ORDER BY m.id
+        """,
+        new MapSqlParameterSource("limit", size).addValue("offset", (long) page * size),
+        (ResultSetExtractor<Page>)
+            rs -> {
+              var meters = new ArrayList<Meter>();
+              if (!rs.next()) throw new IllegalStateException("Missing meter count");
+              long total = rs.getLong("total");
+              do {
+                if (rs.getObject("id") != null)
+                  meters.add(
+                      new Meter(
+                          rs.getObject("id", UUID.class),
+                              Meter.Utility.valueOf(rs.getString("utility")),
+                          rs.getString("unit"), rs.getString("register_identity"),
+                          rs.getString("normalized_identity"), rs.getBigDecimal("register_limit")));
+              } while (rs.next());
+              return new Page(meters, total, page, size);
+            });
   }
 
   // TRACE: US-S2-F15-002 AC-S2-F15-002-01

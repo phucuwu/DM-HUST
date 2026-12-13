@@ -24970,6 +24970,15 @@
       "br_ids": []
     },
     {
+      "id": "CODE-S2-F15-128",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/MeterReadRepositoryAdapter.java",
+      "symbol": "MeterReadRepositoryAdapter#list",
+      "ac_ids": [
+        "AC-S2-F15-002-01"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "CODE-S2-F15-127",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/MonthlyRoomUtilityPolicy.java",
       "symbol": "MonthlyRoomUtilityPolicy#calculate",

@@ -29,6 +29,10 @@ class MeterRepositoryIT {
     var tx = new TransactionTemplate(new DataSourceTransactionManager(ds));
     var read = new MeterReadRepositoryAdapter(jdbc);
     var write = new MeterWriteRepositoryAdapter(jdbc);
+    assertThat(read.list(0, 20).total()).isZero();
+    assertThat(read.list(0, 20).meters()).isEmpty();
+    assertThatIllegalArgumentException().isThrownBy(() -> read.list(-1, 20));
+    assertThatIllegalArgumentException().isThrownBy(() -> read.list(0, 101));
     var first =
         Meter.create(
             UUID.randomUUID(),
@@ -54,5 +58,20 @@ class MeterRepositoryIT {
     assertThatThrownBy(() -> tx.executeWithoutResult(status -> write.insert(duplicate)))
         .isInstanceOf(DataIntegrityViolationException.class);
     assertThat(read.find(duplicate.id())).isEmpty();
+    var second = Meter.create(UUID.randomUUID(), Meter.Utility.WATER, "m3", "water-02", null);
+    tx.executeWithoutResult(status -> write.insert(second));
+    var expected =
+        java.util.stream.Stream.of(first.id(), second.id())
+            .sorted((a, b) -> {
+              int hi = Long.compareUnsigned(a.getMostSignificantBits(), b.getMostSignificantBits());
+              return hi != 0
+                  ? hi
+                  : Long.compareUnsigned(a.getLeastSignificantBits(), b.getLeastSignificantBits());
+            })
+            .toList();
+    assertThat(read.list(0, 1).meters()).extracting(Meter::id).containsExactly(expected.get(0));
+    assertThat(read.list(1, 1).meters()).extracting(Meter::id).containsExactly(expected.get(1));
+    assertThat(read.list(2, 1).meters()).isEmpty();
+    assertThat(read.list(2, 1).total()).isEqualTo(2L);
   }
 }
