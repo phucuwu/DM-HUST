@@ -10,6 +10,14 @@ public interface MeterAssignmentReadRepository {
 
   Optional<Page> history(UUID assignmentId, int page, int size);
 
+  record MeterPage(UUID meterId, List<Current> assignments, long total, int page, int size) {
+    public MeterPage {
+      assignments = List.copyOf(assignments);
+    }
+  }
+
+  Optional<MeterPage> forMeter(UUID meterId, int page, int size);
+
   record Revision(
       UUID id,
       long revision,

@@ -17,6 +17,51 @@ public class MeterAssignmentReadRepositoryAdapter implements MeterAssignmentRead
     this.jdbc = jdbc;
   }
 
+  // TRACE: AC-S2-F15-002-01 AC-S2-F15-002-08
+  @Override
+  public Optional<MeterPage> forMeter(UUID meterId, int page, int size) {
+    Objects.requireNonNull(meterId);
+    if (page < 0 || size < 1 || size > 100)
+      throw new IllegalArgumentException("Invalid meter assignment page");
+    return jdbc.query(
+        """
+        WITH owner AS (SELECT id FROM finance_meter WHERE id=:meter),
+        total AS (SELECT count(*) AS total FROM finance_meter_assignment WHERE meter_id=:meter)
+        SELECT o.id AS meter_owner,t.total,a.assignment_owner,a.consistent,a.id,a.assignment_id,
+          a.revision,a.meter_id,a.room_id,a.utility,a.effective_from,a.effective_to,
+          a.evidence_reference,a.recorded_at,a.actor_id,a.source_correction_id,a.reason
+        FROM owner o CROSS JOIN total t
+        LEFT JOIN LATERAL (
+          SELECT p.id AS assignment_owner,r.*,
+            (r.id IS NOT NULL AND p.meter_id=r.meter_id AND p.room_id=r.room_id
+             AND p.utility=r.utility AND p.effective_from=r.effective_from
+             AND p.effective_to IS NOT DISTINCT FROM r.effective_to
+             AND p.evidence_reference=r.evidence_reference) AS consistent
+          FROM finance_meter_assignment p LEFT JOIN finance_meter_assignment_revision r
+            ON r.id=p.current_revision AND r.assignment_id=p.id
+          WHERE p.meter_id=o.id ORDER BY p.effective_from,p.id LIMIT :limit OFFSET :offset
+        ) a ON TRUE ORDER BY a.effective_from,a.assignment_owner
+        """,
+        new MapSqlParameterSource("meter", meterId)
+            .addValue("limit", size)
+            .addValue("offset", (long) page * size),
+        (ResultSetExtractor<Optional<MeterPage>>)
+            rs -> {
+              if (!rs.next()) return Optional.empty();
+              long total = rs.getLong("total");
+              var assignments = new ArrayList<Current>();
+              do {
+                if (rs.getObject("assignment_owner") != null) {
+                  if (!rs.getBoolean("consistent"))
+                    throw new IllegalStateException("Inconsistent current assignment revision");
+                  assignments.add(
+                      new Current(rs.getObject("assignment_owner", UUID.class), revision(rs)));
+                }
+              } while (rs.next());
+              return Optional.of(new MeterPage(meterId, assignments, total, page, size));
+            });
+  }
+
   // TRACE: US-S2-F15-002 AC-S2-F15-002-01 AC-S2-F15-002-08
   @Override
   public Optional<Current> find(UUID assignmentId) {

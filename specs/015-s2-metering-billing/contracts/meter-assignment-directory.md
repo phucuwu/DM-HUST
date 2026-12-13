@@ -1,0 +1,5 @@
+# Meter assignment directory (internal)
+
+`MeterAssignmentReadRepository.forMeter(meterId,page,size)` returns absent for an unknown meter, an empty page for an existing unassigned meter, and current assignment revisions ordered by effective start then UUID. The total and page are read in one SQL statement with size1..100 and nonnegative page. Beyond-last pages retain the accurate count. Every returned parent must agree with its current immutable revision (meter, room, utility, interval, evidence); mismatch fails instead of returning inconsistent facts.
+
+Basis: BIL section2.1 room-level assignment/history and existing AC-S2-F15-002-01/08. `MeterAssignmentRepositoryIT#meterAssignmentPagesDistinguishMissingEmptyAndBeyondLast` passes on PostgreSQL locally, including two adjacent assignments and isolation from another meter. This is an internal repository slice for the proposed meter assignments GET route; authorization, HTTP wire sorting and production activation remain separate. The uncommitted replacement command is not delivered by this query.

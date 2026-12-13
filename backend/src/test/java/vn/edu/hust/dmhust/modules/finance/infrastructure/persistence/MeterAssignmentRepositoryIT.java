@@ -21,6 +21,29 @@ class MeterAssignmentRepositoryIT {
 
   @Test
   @Tag("AC-S2-F15-002-01")
+  @Tag("AC-S2-F15-002-08")
+  void meterAssignmentPagesDistinguishMissingEmptyAndBeyondLast() throws Exception {
+    var f = fixture();
+    var read = new MeterAssignmentReadRepositoryAdapter(new NamedParameterJdbcTemplate(f.jdbc));
+    assertThat(read.forMeter(UUID.randomUUID(), 0, 20)).isEmpty();
+    assertThat(read.forMeter(f.first, 0, 20).orElseThrow().assignments()).isEmpty();
+    assertThatIllegalArgumentException().isThrownBy(() -> read.forMeter(f.first, -1, 20));
+    var first = f.tx.execute(s -> insert(f, f.first, f.room, boundary, boundary.plusSeconds(60)));
+    var second = f.tx.execute(s -> insert(f, f.first, f.room, boundary.plusSeconds(60), null));
+    assertThat(read.forMeter(f.first, 0, 1).orElseThrow().assignments())
+        .extracting("id")
+        .containsExactly(first);
+    assertThat(read.forMeter(f.first, 1, 1).orElseThrow().assignments())
+        .extracting("id")
+        .containsExactly(second);
+    var beyond = read.forMeter(f.first, 2, 1).orElseThrow();
+    assertThat(beyond.assignments()).isEmpty();
+    assertThat(beyond.total()).isEqualTo(2L);
+    assertThat(read.forMeter(f.second, 0, 20).orElseThrow().total()).isZero();
+  }
+
+  @Test
+  @Tag("AC-S2-F15-002-01")
   @Tag("AC-S2-F15-002-06")
   void closurePreservesHistoryRollsBackReplacementAndSerializesStaleRevision() throws Exception {
     var f = fixture();

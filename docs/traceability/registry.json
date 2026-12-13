@@ -24970,6 +24970,16 @@
       "br_ids": []
     },
     {
+      "id": "CODE-S2-F15-131",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/MeterAssignmentReadRepositoryAdapter.java",
+      "symbol": "MeterAssignmentReadRepositoryAdapter#forMeter",
+      "ac_ids": [
+        "AC-S2-F15-002-01",
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "CODE-S2-F15-130",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/meter/ReadMeterDirectoryHandler.java",
       "symbol": "ReadMeterDirectoryHandler#find",
@@ -31666,6 +31676,17 @@
       "br_ids": [
         "BR-RT-03"
       ]
+    },
+    {
+      "id": "TC-S2-F15-002-987",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/MeterAssignmentRepositoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.MeterAssignmentRepositoryIT",
+      "method": "meterAssignmentPagesDistinguishMissingEmptyAndBeyondLast",
+      "ac_ids": [
+        "AC-S2-F15-002-01",
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
     },
     {
       "id": "TC-S2-F15-002-988",
