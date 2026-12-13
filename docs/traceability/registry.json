@@ -28689,6 +28689,40 @@
         "AC-S2-F12-006-04"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-006-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/google/GoogleIdentityIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.google.GoogleIdentityIT",
+      "method": "bothGoogleIssuerSpellingsAreOneIdentity",
+      "ac_ids": [
+        "AC-S2-F12-006-02",
+        "AC-S2-F12-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-006-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/google/GoogleIdentityIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.google.GoogleIdentityIT",
+      "method": "aLinkStoredUnderTheShortSpellingStillMatchesTheCanonicalOne",
+      "ac_ids": [
+        "AC-S2-F12-006-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-006-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/TemporaryPasswordExpiryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.TemporaryPasswordExpiryIT",
+      "method": "aGoogleSignInThatWaitsForTheAccountLockPastTheExpiryIsRefused",
+      "ac_ids": [
+        "AC-S2-F12-001-04",
+        "AC-S2-F12-006-04"
+      ],
+      "br_ids": [
+        "BR-AUTH-193"
+      ]
     }
   ],
   "db_links": [

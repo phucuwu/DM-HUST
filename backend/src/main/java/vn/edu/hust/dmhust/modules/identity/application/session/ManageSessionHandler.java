@@ -135,12 +135,14 @@ public class ManageSessionHandler implements LinkedIdentitySignIn {
   // TRACE: US-S2-F12-006 AC-S2-F12-006-04 BR-AUTH-27 BR-AUTH-56
   @Override
   public SignedInResult signInLinked(UUID accountId) {
-    Instant now = clock.instant().truncatedTo(ChronoUnit.MICROS);
     return transaction.execute(status -> {
       SignInAccount current =
           writeAccounts
               .lockForSignIn(accountId)
               .orElseThrow(ManageSessionHandler::invalidCredentials);
+      // Read once the row is locked, as password sign-in does: a lock wait must not let a
+      // temporary password that expired meanwhile open a session (AC-S2-F12-006-04, 001-04).
+      Instant now = clock.instant().truncatedTo(ChronoUnit.MICROS);
       if (isLocked(current.lockedUntil(), now) || current.temporaryPasswordExpired(now)) {
         throw invalidCredentials();
       }

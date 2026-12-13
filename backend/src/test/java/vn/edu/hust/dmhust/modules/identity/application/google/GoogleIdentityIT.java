@@ -274,6 +274,54 @@ class GoogleIdentityIT extends PostgresIT {
   }
 
   @Test
+  @Tag("AC-S2-F12-006-02")
+  @Tag("AC-S2-F12-006-04")
+  void bothGoogleIssuerSpellingsAreOneIdentity() throws Exception {
+    Session owner = sessions.staff("google-spelling", RoleCode.FINANCE_STAFF);
+    String subject = subject();
+    Started link = startLink(owner);
+    MockHttpServletResponse linked =
+        callback(
+            link, token(link.nonce(), subject, CLIENT_ID, "accounts.google.com", 300, KEY, null));
+    assertThat(outcome(linked)).isEqualTo("linked");
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT issuer FROM google_identity WHERE account_id = ?",
+                String.class,
+                owner.accountId()))
+        .isEqualTo(ISSUER);
+
+    Started signIn = startSignIn();
+    assertThat(outcome(callback(signIn, valid(signIn, subject)))).isEqualTo("signed-in");
+
+    Session other = sessions.staff("google-spelling-other", RoleCode.FINANCE_STAFF);
+    Started second = startLink(other);
+    MockHttpServletResponse taken =
+        callback(
+            second,
+            token(second.nonce(), subject, CLIENT_ID, "accounts.google.com", 300, KEY, null));
+    assertThat(reason(taken)).isEqualTo("IDENTITY_IN_USE");
+  }
+
+  @Test
+  @Tag("AC-S2-F12-006-02")
+  void aLinkStoredUnderTheShortSpellingStillMatchesTheCanonicalOne() throws Exception {
+    Session owner = sessions.staff("google-legacy", RoleCode.FINANCE_STAFF);
+    String subject = subject();
+    jdbc.update(
+        "INSERT INTO google_identity (account_id, issuer, subject, linked_at)"
+            + " VALUES (?, 'accounts.google.com', ?, now())",
+        owner.accountId(),
+        subject);
+
+    Started signIn = startSignIn();
+    assertThat(outcome(callback(signIn, valid(signIn, subject)))).isEqualTo("signed-in");
+    Session other = sessions.staff("google-legacy-other", RoleCode.FINANCE_STAFF);
+    Started second = startLink(other);
+    assertThat(reason(callback(second, valid(second, subject)))).isEqualTo("IDENTITY_IN_USE");
+  }
+
+  @Test
   @Tag("AC-S2-F12-006-04")
   void aLinkedIdentitySignsInOnlyAnEligibleAccountAndNoAccountIsMatchedByEmail() throws Exception {
     Session owner = sessions.staff("google-signin", RoleCode.FINANCE_STAFF);

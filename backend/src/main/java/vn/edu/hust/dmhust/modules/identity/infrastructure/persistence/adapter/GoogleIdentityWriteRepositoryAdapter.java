@@ -3,11 +3,13 @@ package vn.edu.hust.dmhust.modules.identity.infrastructure.persistence.adapter;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcOperations;
 import org.springframework.stereotype.Repository;
+import vn.edu.hust.dmhust.modules.identity.domain.GoogleIssuer;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.DuplicateGoogleIdentityException;
 import vn.edu.hust.dmhust.modules.identity.domain.repository.write.GoogleIdentityWriteRepository;
 
@@ -90,8 +92,12 @@ public class GoogleIdentityWriteRepositoryAdapter implements GoogleIdentityWrite
   public Optional<UUID> accountOf(String issuer, String subject) {
     return jdbc
         .queryForList(
-            "SELECT account_id FROM google_identity WHERE issuer = :issuer AND subject = :subject",
-            new MapSqlParameterSource().addValue("issuer", issuer).addValue("subject", subject),
+            "SELECT account_id FROM google_identity"
+                + " WHERE issuer IN (:issuers) AND subject = :subject",
+            new MapSqlParameterSource()
+                // A link stored under either Google spelling is the same identity.
+                .addValue("issuers", spellingsOf(issuer))
+                .addValue("subject", subject),
             UUID.class)
         .stream()
         .findFirst();
@@ -111,5 +117,9 @@ public class GoogleIdentityWriteRepositoryAdapter implements GoogleIdentityWrite
     } catch (DuplicateKeyException e) {
       throw new DuplicateGoogleIdentityException(e);
     }
+  }
+
+  private static Set<String> spellingsOf(String issuer) {
+    return GoogleIssuer.SPELLINGS.contains(issuer) ? GoogleIssuer.SPELLINGS : Set.of(issuer);
   }
 }

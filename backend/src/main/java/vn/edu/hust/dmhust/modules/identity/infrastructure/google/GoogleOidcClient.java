@@ -27,6 +27,7 @@ import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 import vn.edu.hust.dmhust.modules.identity.application.google.port.GoogleOidc;
 import vn.edu.hust.dmhust.modules.identity.application.google.port.GoogleRejectedException;
+import vn.edu.hust.dmhust.modules.identity.domain.GoogleIssuer;
 
 /**
  * Google's authorization code flow (S2-F12 slice S10, research R-15). Settings come from the
@@ -40,7 +41,7 @@ import vn.edu.hust.dmhust.modules.identity.application.google.port.GoogleRejecte
 public final class GoogleOidcClient implements GoogleOidc {
 
   /** The two issuer spellings Google's ID tokens use. */
-  static final Set<String> ISSUERS = Set.of("https://accounts.google.com", "accounts.google.com");
+  static final Set<String> ISSUERS = GoogleIssuer.SPELLINGS;
 
   private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(5);
   private static final Duration READ_TIMEOUT = Duration.ofSeconds(10);
@@ -146,7 +147,8 @@ public final class GoogleOidcClient implements GoogleOidc {
     if (subject == null || subject.isBlank() || subject.length() > 255) {
       throw new GoogleRejectedException("bad subject");
     }
-    return new GoogleSubject(jwt.getClaimAsString("iss"), subject);
+    // Both spellings are one issuer: the identity is always the canonical one.
+    return new GoogleSubject(GoogleIssuer.canonical(jwt.getClaimAsString("iss")), subject);
   }
 
   private static OAuth2TokenValidatorResult issuer(Jwt jwt) {
