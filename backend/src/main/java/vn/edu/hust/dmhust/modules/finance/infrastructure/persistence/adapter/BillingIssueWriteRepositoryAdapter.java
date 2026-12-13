@@ -26,6 +26,8 @@ public class BillingIssueWriteRepositoryAdapter implements BillingIssueWriteRepo
   }
 
   // TRACE: US-S2-F15-006 AC-S2-F15-006-02 AC-S2-F15-006-03 AC-S2-F15-006-04 AC-S2-F15-006-06
+  // TRACE: US-S2-F15-006 AC-S2-F15-006-06 BR-S2-NOT-01
+  // TRACE: US-S2-F15-009 AC-S2-F15-009-03
   @Override
   public PublicationWriteRepository.Published issue(
       List<BillingIssueRecord> positives, List<ZeroResult> zeros, UUID actor, Instant requestedAt) {
@@ -77,6 +79,7 @@ public class BillingIssueWriteRepositoryAdapter implements BillingIssueWriteRepo
     if (due != null && due.isBefore(predictedAt.atZone(VIETNAM).toLocalDate()))
       throw new IllegalArgumentException("Due date precedes actual issuance date");
     var postings = new ArrayList<PublicationWriteRepository.Posting>();
+    var outcomes = new ArrayList<PublicationWriteRepository.Outcome>();
     for (var item : charged) {
       advance(
           item.resultId(),
@@ -96,16 +99,36 @@ public class BillingIssueWriteRepositoryAdapter implements BillingIssueWriteRepo
               item.originalTotal(),
               item.invoiceId(),
               actor));
+      outcomes.add(
+          new PublicationWriteRepository.Outcome(
+              UUID.randomUUID(),
+              item.invoiceId(),
+              Long.toString(predictedRevision),
+              item.studentAccountId(),
+              item.studentAccountId(),
+              "STUDENT",
+              "INVOICE_ISSUED",
+              PublicationWriteRepository.Stream.NOTICE,
+              null,
+              "INVOICE",
+              item.invoiceId().toString()));
+      outcomes.add(
+          readiness(
+              item.invoiceId(),
+              Long.toString(predictedRevision),
+              item.studentAccountId(),
+              "INVOICE"));
     }
     for (var item : free) {
-      advance(
-          item.resultId(),
-          item.basisRevisionId(),
-          item.studentAccountId(),
-          item.billingMonth(),
-          "NO_CHARGE",
-          actor,
-          predictedAt);
+      var resultRevision =
+          advance(
+              item.resultId(),
+              item.basisRevisionId(),
+              item.studentAccountId(),
+              item.billingMonth(),
+              "NO_CHARGE",
+              actor,
+              predictedAt);
       postings.add(
           new PublicationWriteRepository.Posting(
               UUID.randomUUID(),
@@ -114,8 +137,11 @@ public class BillingIssueWriteRepositoryAdapter implements BillingIssueWriteRepo
               BigInteger.ZERO,
               item.resultId(),
               actor));
+      outcomes.add(
+          readiness(
+              item.resultId(), resultRevision.toString(), item.studentAccountId(), "MONTH_RESULT"));
     }
-    var actual = publication.publish(postings, List.of(), requested);
+    var actual = publication.publish(postings, outcomes, requested);
     if (actual.revision() != predictedRevision || !actual.postedAt().equals(predictedAt))
       throw new IllegalStateException(
           "Publication advanced after invoice forecast; retry full batch");
@@ -129,7 +155,7 @@ public class BillingIssueWriteRepositoryAdapter implements BillingIssueWriteRepo
     return actual;
   }
 
-  private void advance(
+  private UUID advance(
       UUID result,
       UUID expectedBasis,
       UUID student,
@@ -171,6 +197,23 @@ public class BillingIssueWriteRepositoryAdapter implements BillingIssueWriteRepo
             """,
             p);
     if (changed != 1) throw new IllegalStateException("Cannot retain issued result revision");
+    return child;
+  }
+
+  private static PublicationWriteRepository.Outcome readiness(
+      UUID source, String revision, UUID student, String recordType) {
+    return new PublicationWriteRepository.Outcome(
+        UUID.randomUUID(),
+        source,
+        revision,
+        student,
+        null,
+        "ACCOMMODATION",
+        "FINANCIAL_READINESS_CHANGED",
+        PublicationWriteRepository.Stream.READINESS,
+        null,
+        recordType,
+        source.toString());
   }
 
   private void insertInvoice(BillingIssueRecord item, long revision, Instant at) {

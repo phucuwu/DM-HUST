@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-13",
+  "baseline": "733a6dea",
+  "scope": "C-only issue coordinator and actual immutable persistence/outcome feeds; no real D source integration",
+  "source_hashes": {
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/MonthlyChargeAdmission.java": "875e673e282fc415ddeea2a14d2879eb3c1140cddfac5aa297f8ec0d81aab11e",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/MonthlyChargeBasis.java": "9ddabd625b75bd2e598b7b58840bd2850a2b9c78063e0287701610c19cf93368",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageBillingIssueHandler.java": "815fb0f45bf9bf32a3edc1bed132f61576f556f666246738092e7b95a60b0978",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/BillingIssueWriteRepositoryAdapter.java": "2cf9fc96577d8dcacab3b8aa8fd4eb374a06aaec78b6fb44e38a055c0742d365",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/MonthlyChargeBasisTest.java": "ca81d49197213e99dc318cd862f5ac1e03912dd70f17a80db2cd08992c24f3dc",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageBillingIssueHandlerTest.java": "9bfc7e030fc60171e66421f5af3d54f7d4968e3c54cf218cdb95ab2024bf8d81",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/BillingIssueWriteRepositoryIT.java": "ddf8e938552ba037f6d0dd711372c576d037f3acc34d89c41c12184b75510702"
+  },
+  "behavioral_red": [
+    {
+      "test": "MonthlyChargeBasisTest#contradictoryOrMalformedSourceReasonsCannotMintAReadyFingerprint",
+      "tests": 1,
+      "failures": 1,
+      "errors": 0
+    },
+    {
+      "test": "BillingIssueWriteRepositoryIT#serverCalculatedIssueRollsBackReplaysAndSerializesDuplicateRequests",
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "cause": "Actual invoice notice feed was empty"
+    }
+  ],
+  "final_local": {
+    "unit_tests": 10,
+    "postgres": {
+      "tests": "11",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    "spotbugs": 0,
+    "build": "SUCCESS",
+    "shell_exit": 0
+  },
+  "ci": "Pending this candidate SHA; parent733a6dea passed4/4",
+  "runtime_blockers": [
+    "Required MonthlyChargeAdmission implementation absent; no fake/default adapter",
+    "D full room roster/stability and effective housing/residency producers require delivery/review",
+    "C preparation must generate matching server basis fingerprints",
+    "HTTP/consumer freeze and lead-coordinated production Finance migrations remain pending"
+  ],
+  "approval": "Existing user implementation authorization only; no lead/consumer approval invented"
+}
