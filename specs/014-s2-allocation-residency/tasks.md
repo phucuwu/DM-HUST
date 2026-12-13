@@ -345,3 +345,50 @@ US8:  T027 OwnRoomAssignmentReadIT  |  T028 MeRoomAssignmentApiIT
 [DEC5]: ../../backend/docs/reviews/sprint2/05-approval-record-s2-f14.md
 [DEC6]: ../../backend/docs/reviews/sprint2/15-approval-record-s2-f14.md
 [DEC7]: ../../backend/docs/reviews/sprint2/16-approval-record-s2-f14.md
+
+---
+
+## Phase 7: Convergence
+
+Appended by `/speckit-converge` on 2026-12-13 (member guide P07), assessed on `main` at `ed78f2c`, after PR #67, #77 and #79 were merged on 2026-12-11. Earlier tasks are unchanged; this section only adds work. Human questions are in `G:\Questions\S2-F14_P07_cau-hoi_theo-vai-tro_2026-12-13.docx` (Q7-…), which is outside the repository.
+
+- [ ] T042 CRITICAL: register the six S1 ACs in `docs/traceability/registry.json`, because no S2-F14 AC is in the registry and `trace.py impact --file` links none of the 52 S1 files. The chain must be complete:
+  - the S1 entries of `registry-delta.json` (features, stories, ACs with the [DEC5] PO-1 `approval_ref`);
+  - `code_links` for `ManageCancellationRequestHandler#submit` and `#withdraw`, `ReadRoomAssignmentHandler#listOwn` and `#readOwn`, `ReadRoomDirectoryHandler#labels`;
+  - `test_links` with new stable IDs `TC-S2-F14-<story>-<NN>`, one per tagged test method of T007 to T009, T017, T019, T020, T027 and T028 (`class_name`, `method`, `ac_ids`, `br_ids` as the method tags say);
+  - `db_links` for `accommodation-002-cancellation-request` and `accommodation-003-cancellation-request-pending-index`.
+
+  Statuses: 004-01 to 004-03, 008-01 and 008-02 `ready` until the follow-up PR's CI run passes, then `implemented` with that run as evidence (Q7-LD-3); 009-03 `in_progress` ([DEC6] Q-BA-3). **Gated** by Q7-BA-1 (the lock) or Q7-LD-2 (register now, as S2-F12 and S2-F13 did). Until one is answered, keep "traceability NOT TESTED for S2-F14 S1". Never run `trace.py lock`. Per Constitution IX, T038 (missing)
+- [ ] T043 HIGH: once a replacement for closed PR #59 puts `AuditContext` on `main` (Q7-A-1), attach `AuditContext("RESIDENCY", "STUDENT", now, null)` with `withContext` to the SUCCESS and REJECTED entries in `ManageCancellationRequestHandler`, remove `@Disabled` from `CancellationRequestIT#auditCarriesResidencyContext` and make it pass. BLOCKED until then: main has no `AuditContext`, and AC 009-03's effective time is not stored. Per AC-S2-F14-009-03, T018, T024 step 4 (partial)
+- [ ] T044 MEDIUM: add a contention test, in `MeCancellationRequestApiIT` or a new `CancellationRequestContentionIT`. A transaction holds `TransactionKeyLock.lock("student-residency", student)` beyond the platform `lock_timeout` (5000 ms, never changed). Meanwhile S-3, and S-4 on a PENDING request, each return `409 CONCURRENT_RETRY`. No request row is written or changed, and no SUCCESS audit row exists. Assert the actual REJECTED-row behaviour and state it in the PR. Tag `AC-S2-F14-004-01` and `AC-S2-F14-004-03`. No S1 test proves the `CONCURRENT_RETRY` row of the student error table today. Per http-api.md §3 "Errors (student)", Spec FR-004 (partial)
+- [ ] T045 MEDIUM: record A's answer to Q7-A-2 (event types `CANCELLATION_REQUEST_SUBMITTED` and `CANCELLATION_REQUEST_WITHDRAWN`, and the targets of T023) in a new numbered approval record under `backend/docs/reviews/sprint2/`. If A renames anything, change `AccommodationAudit` and the assertions of T017 in the same PR. Per T041, [DEC6] Q-A-1 (missing)
+- [ ] T046 MEDIUM: in the follow-up PR, mark `[x]` the tasks that the code on `main` satisfies (T002 to T017, T019 to T037), citing the CI run id and SHA of that PR, and record T001's entry-gate outcome under T001. T018, T038, T040 and T041 stay open with their blockers named. Converge found the code for these tasks, but none of them is ticked: tasks.md still has 1 of 41 marked. Per T001, T037, T040, Constitution IX (partial)
+- [ ] T047 LOW: if Q7-LD-5 is answered "A", update `contracts/http-api.md` and `contracts/accommodation-api.yaml`, with no shape change and one row in http-api.md section 6:
+  - the status lines: S-1 to S-4 are implemented, and `AccommodationContractConformanceIT` reads the YAML;
+  - the `CONCURRENT_RETRY` row: the error is answered without a retry, because `AuditedOperations` owns the transaction.
+
+  Per http-api.md header and §3 "Errors (student)" (contradicts)
+- [ ] T048 LOW: record the lead's answer to Q7-LD-4 on the four places where the code follows a reason other than the task text:
+  - T005 `JdbcOperations`, not `JdbcTemplate` (SpotBugs);
+  - T016 `StudentSelfService` in `application.authorization` (ArchUnit);
+  - T024 step 2 `create`, not `insert` (SpotBugs; T012 already says `create`);
+  - T031 operation id `readOwnRoomAssignment`, as the frozen YAML says.
+
+  If the lead rejects one, change the code. Per T005, T016, T024, T031 (contradicts)
+- [ ] T049 LOW: get the lead's and the owners' acknowledgment (Q7-LD-6) of the S1 change to two tests outside the task list. `modules/identity/infrastructure/web/ContractConformanceIT` (`OTHER_FEATURE_PREFIXES`) and `modules/student/infrastructure/web/StudentContractConformanceIT` (`ACCOMMODATION_PREFIXES`) now skip `/api/me/room-assignments` and `/api/me/cancellation-requests`. Per member guide P06 "notify lead before touching another owner's files" (unrequested)
+
+**Evidence used by this assessment** (local, Docker, `main` at `ed78f2c`):
+
+- `./mvnw -B clean verify -Dit.test='*IT,!ContainerImageIT'`: 378 unit tests passed. 507 integration tests ran: 1 skipped (T018) and 1 failed.
+  - The failure is `modules/identity/application/AccountStatusQueryIT#aHeldShareLockMakesAConcurrentDeactivationWaitUntilTheHolderCommits`: "expected 1 session(s) waiting for a lock within PT2S".
+  - The test is outside S1 and belongs to the identity module. Run alone, it passed 3 times out of 3. Classified as a timing flake under load, reported to its owner, and not fixed here.
+- Every S1 and regression class passed in the full run, with counts:
+  - S1 schema, domain and housing contract: `CancellationRequestSchemaIT` 8, `CancellationRequestTest` 7, `RoomDirectoryQueryIT` 4;
+  - US4: `CancellationRequestIT` 9 + 1 disabled, `CancellationRequestDuplicateRaceIT` 2, `MeCancellationRequestApiIT` 7;
+  - US8: `OwnRoomAssignmentReadIT` 5, `MeRoomAssignmentApiIT` 3, `AccommodationContractConformanceIT` 4;
+  - P0: `TransactionKeyLockTest` 6, `TransactionKeyLockIT` 6;
+  - regression: `RoomReservationProbeIT` 4, `RoomAssignmentSchemaIT` 3, `OpenApiContentIT` 4, `ContractConformanceIT` 5, `StudentContractConformanceIT` 5, `ArchitectureRulesTest` 29.
+- `./mvnw -B -DskipTests verify`: Spotless passes; SpotBugs 0.
+- `trace.py validate --strict` passes, and the checker self-tests pass (32).
+- `trace.py evidence --strict` fails only on AC-S1-F01-010-01. Its test `ContainerImageIT` is excluded locally, as in CI, where the `image-smoke` job runs it. S2-F14 has no registry entries, so evidence for S1 is NOT TESTED (T042).
+- No frontend or workflow file is in the S1 merge.
