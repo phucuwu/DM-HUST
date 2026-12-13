@@ -99,6 +99,88 @@ paths:
         '400': {$ref: '#/components/responses/Error'}
         '403': {description: 'FORBIDDEN (not a Student) or PROFILE_NOT_APPROVED'}
         '409': {description: CORRECTION_REQUEST_ALREADY_OPEN}
+  /api/me/profile/evidence-files:
+    get:
+      tags: [me]
+      operationId: listOwnEvidenceFiles
+      x-status: PROPOSED
+      x-revision: S2-F12 slice S9 (N-12)
+      x-ac: [AC-S2-F12-010-01]
+      parameters:
+        - {name: history, in: query, schema: {type: boolean, default: false}, description: every version, superseded and removed ones included}
+      responses:
+        '200':
+          description: Current files by slot, or every version with history=true
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - properties: {data: {type: array, items: {$ref: '#/components/schemas/EvidenceFile'}}}
+    post:
+      tags: [me]
+      operationId: addOwnEvidenceFile
+      x-status: PROPOSED
+      x-revision: S2-F12 slice S9 (N-12)
+      x-ac: [AC-S2-F12-010-01]
+      description: |
+        Adds a file to a slot, or replaces the slot's current file; the earlier version is kept, superseded.
+        PDF, JPEG or PNG, recognized from the bytes, 1 byte to 5 MB. Slot: 1 to 40 letters, digits, hyphens or underscores.
+      parameters:
+        - $ref: '#/components/parameters/Xsrf'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [slot, file]
+              properties:
+                slot: {type: string, pattern: '^[A-Za-z0-9_-]{1,40}$'}
+                file: {type: string, format: binary}
+      responses:
+        '201':
+          description: Stored as the slot's current version; an earlier one is kept, superseded
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - properties: {data: {$ref: '#/components/schemas/EvidenceFile'}}
+        '400': {description: 'VALIDATION_FAILED: slot INVALID; file REQUIRED, TOO_LARGE or UNSUPPORTED_TYPE'}
+        '404': {description: No profile submitted yet}
+        '409': {description: 'EVIDENCE_QUOTA_EXCEEDED: the account already stores 20 versions or 50 MB, withdrawn and superseded ones included'}
+  /api/me/profile/evidence-files/{slot}/remove:
+    post:
+      tags: [me]
+      operationId: removeOwnEvidenceFile
+      x-status: PROPOSED
+      x-revision: S2-F12 slice S9 (N-12)
+      x-ac: [AC-S2-F12-010-01]
+      parameters:
+        - $ref: '#/components/parameters/Xsrf'
+        - {name: slot, in: path, required: true, schema: {type: string}}
+      responses:
+        '204': {description: The slot's current version is removed; it stays in the history}
+        '400': {description: 'VALIDATION_FAILED: slot INVALID'}
+        '404': {description: The slot has no current file}
+  /api/me/profile/evidence-files/{fileId}/content:
+    get:
+      tags: [me]
+      operationId: getOwnEvidenceFileContent
+      x-status: PROPOSED
+      x-revision: S2-F12 slice S9 (N-12)
+      x-ac: [AC-S2-F12-010-03]
+      parameters:
+        - {name: fileId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: The version's bytes as an attachment, with its content type, nosniff and no-store
+          content:
+            application/pdf: {schema: {type: string, format: binary}}
+            image/jpeg: {schema: {type: string, format: binary}}
+            image/png: {schema: {type: string, format: binary}}
+        '404': {description: 'NOT_FOUND, also for another student''s file'}
   /api/students:
     get:
       tags: [students]
@@ -326,7 +408,8 @@ components:
               type: string
               enum: [FORBIDDEN, NOT_FOUND, VALIDATION_FAILED, EMAIL_ALREADY_USED, PROFILE_STATE_CONFLICT,
                      PROFILE_VERSION_CONFLICT, PROFILE_NOT_APPROVED, LAST_ADMINISTRATOR,
-                     CORRECTION_REQUEST_ALREADY_OPEN, CORRECTION_REQUEST_STATE_CONFLICT]
+                     CORRECTION_REQUEST_ALREADY_OPEN, CORRECTION_REQUEST_STATE_CONFLICT,
+                     EVIDENCE_QUOTA_EXCEEDED]
             message: {type: string}
             details:
               type: array
@@ -355,6 +438,19 @@ components:
         reviewedByRole: {type: [string, 'null'], enum: [HOUSING_MANAGER, ACCOMMODATION_STAFF, null], description: "role only; never the reviewer's identity. The role the reviewer decided in: HOUSING_MANAGER for Sprint 1 reviews, ACCOMMODATION_STAFF since S2-F12 slice S8 (AC-S2-F12-009-01)"}
         accountStatus: {type: string, enum: [ACTIVE, INACTIVE]}
         version: {type: integer, description: present for System Administrators (correction token)}
+    EvidenceFile:
+      type: object
+      description: One supporting-file version (S2-F12 slice S9; AC-S2-F12-010-01). The bytes are read separately.
+      properties:
+        fileId: {type: string, format: uuid}
+        slot: {type: string}
+        version: {type: integer, minimum: 1}
+        contentType: {type: string, enum: [application/pdf, image/jpeg, image/png]}
+        sizeBytes: {type: integer, minimum: 1, maximum: 5242880}
+        sha256: {type: string, description: lowercase hex SHA-256 of the bytes}
+        uploadedAt: {type: string, format: date-time}
+        supersededAt: {type: [string, 'null'], format: date-time}
+        removedAt: {type: [string, 'null'], format: date-time}
     StudentProfileViewPage:
       type: object
       properties:

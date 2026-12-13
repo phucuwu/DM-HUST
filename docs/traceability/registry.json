@@ -5118,7 +5118,7 @@
         "2.03"
       ],
       "spec_path": "specs/012-s2-account-administration/spec.md",
-      "status": "blocked",
+      "status": "ready",
       "source_refs": [
         {
           "path": "backend/docs/ba/access-control-matrix.md",
@@ -5362,6 +5362,27 @@
         {
           "path": "backend/docs/ba/access-control-matrix.md",
           "locator": "| Assign/remove another Accommodation Staff member's building access |"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F12-010",
+      "feature": "S2-F12",
+      "title": "Keep supporting files on the student profile for application review",
+      "persona": "Student (own files); 2.04 through a contract (reads)",
+      "wbs": [
+        "2.03"
+      ],
+      "spec_path": "specs/012-s2-account-administration/spec.md",
+      "status": "ready",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "- **2.03 to 2.04:** account status, approved profile, current enrollment status and scoped access to supporting files."
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "| Profile evidence and applications |"
         }
       ]
     }
@@ -17070,7 +17091,7 @@
       "story_id": "US-S2-F12-012",
       "kind": "security",
       "given_when_then": "Given each operation of this feature, when it is called, then only these callers may perform it: System Administrator for staff creation, role change, deactivation, reactivation, administrator reset and the directory; Accommodation Staff for building access and profile review; the account owner for Google linking; anyone for the public recovery requests. Any other caller is refused: unauthenticated with 401, lacking the operation with 403. Holding System Administrator grants no accommodation operation.",
-      "status": "blocked",
+      "status": "in_progress",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-25",
@@ -17081,9 +17102,6 @@
       ],
       "approval_ref": "backend/docs/reviews/sprint2/06-approval-record-s2-f12.md#po-1-accepted-acceptance-criteria",
       "design_findings": [],
-      "blocked_by": [
-        "OPEN-01"
-      ],
       "source_refs": [
         {
           "path": "backend/docs/ba/access-control-matrix.md",
@@ -17093,7 +17111,8 @@
           "path": "backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md",
           "locator": "This role alone grants no dormitory operational authority."
         }
-      ]
+      ],
+      "notes": "OPEN-01 delivered (#69 catalog, #84 review grant). Code and tests are in place; the per-BR test evidence for the cited Auth rules is not yet established, so it stays in_progress."
     },
     {
       "id": "AC-S2-F12-012-02",
@@ -18141,7 +18160,7 @@
       "story_id": "US-S2-F12-009",
       "kind": "security",
       "given_when_then": "Given a PENDING profile, when an Accommodation Staff member approves it, or rejects it with a reason, then the outcome equals Sprint 1 profile review: the same states, version check, reasons, audit and pre-approval gate. A caller without the Accommodation Staff role, including a Housing Manager with no other role, is refused.",
-      "status": "blocked",
+      "status": "in_progress",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-195"
@@ -18162,10 +18181,73 @@
           "locator": "| ACC-Q01 |"
         }
       ],
-      "blocked_by": [
-        "OPEN-01"
+      "notes": "OPEN-01 delivered (#69 catalog, #84 review grant). Code and tests are in place; the per-BR test evidence for the cited Auth rules is not yet established, so it stays in_progress."
+    },
+    {
+      "id": "AC-S2-F12-010-01",
+      "story_id": "US-S2-F12-010",
+      "kind": "positive",
+      "given_when_then": "Given a signed-in student, when they add, replace or remove a supporting file on their own profile, then every file version is kept with its upload instant and never altered, and a removed file stays in the history. No student can touch another student's files.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/06-approval-record-s2-f12.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "2. Student enters dates, preferences, declarations and priority claims. Supporting images/files are saved on the student profile."
+        },
+        {
+          "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
+          "locator": "| Profile evidence and applications |"
+        }
       ],
-      "notes": "Slice S8 delivers the review grant; the spec keeps this AC blocked until that merges (OPEN-01)."
+      "notes": "2.04 handoff in APP §2.2 and the reconciliation report. Files are kept in the database as immutable versions; PDF, JPEG or PNG, at most 5 MB each (DEC12 L-3)."
+    },
+    {
+      "id": "AC-S2-F12-010-02",
+      "story_id": "US-S2-F12-010",
+      "kind": "positive",
+      "given_when_then": "Given a student and an instant, when 2.04 asks for the supporting files as of that instant, then it receives exactly the versions current at that instant, with their references and upload instants. A later decision can therefore be reproduced.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/06-approval-record-s2-f12.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "6. After application closure, students may still change their profile evidence, but normal intake review uses evidence saved before closure."
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "| BR-S2-APP-01 |"
+        }
+      ],
+      "notes": "Requested by B (C-02); APP requires evidence used in decisions to be preserved."
+    },
+    {
+      "id": "AC-S2-F12-010-03",
+      "story_id": "US-S2-F12-010",
+      "kind": "security",
+      "given_when_then": "Given a supporting file, when the owner reads it, or Accommodation Staff read it while reviewing an application within their scope, then it is returned. For any other caller the response is the same as for a file that does not exist.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/06-approval-record-s2-f12.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "Do not disclose other applicants' identities or evidence."
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "reconcile pending-profile review and scoped profile-evidence reads through derived contracts rather than inferring unrestricted access"
+        }
+      ],
+      "notes": "APP §2.2 and the matrix note on scoped profile-evidence reads."
     }
   ],
   "code_links": [
@@ -21750,6 +21832,116 @@
       "symbol": "ProfileRow#ProfileRow",
       "ac_ids": [
         "AC-S2-F12-009-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-062",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/api/MeProfileEvidenceController.java",
+      "symbol": "MeProfileEvidenceController#list",
+      "ac_ids": [
+        "AC-S2-F12-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-063",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/api/MeProfileEvidenceController.java",
+      "symbol": "MeProfileEvidenceController#add",
+      "ac_ids": [
+        "AC-S2-F12-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-064",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/api/MeProfileEvidenceController.java",
+      "symbol": "MeProfileEvidenceController#remove",
+      "ac_ids": [
+        "AC-S2-F12-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-065",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/api/MeProfileEvidenceController.java",
+      "symbol": "MeProfileEvidenceController#content",
+      "ac_ids": [
+        "AC-S2-F12-010-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-066",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/evidence/ManageProfileEvidenceHandler.java",
+      "symbol": "ManageProfileEvidenceHandler#upload",
+      "ac_ids": [
+        "AC-S2-F12-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-067",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/evidence/ManageProfileEvidenceHandler.java",
+      "symbol": "ManageProfileEvidenceHandler#withdraw",
+      "ac_ids": [
+        "AC-S2-F12-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-068",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/evidence/ReadProfileEvidenceHandler.java",
+      "symbol": "ReadProfileEvidenceHandler#own",
+      "ac_ids": [
+        "AC-S2-F12-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-069",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/evidence/ReadProfileEvidenceHandler.java",
+      "symbol": "ReadProfileEvidenceHandler#ownContent",
+      "ac_ids": [
+        "AC-S2-F12-010-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-070",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/evidence/ReadProfileEvidenceHandler.java",
+      "symbol": "ReadProfileEvidenceHandler#asOf",
+      "ac_ids": [
+        "AC-S2-F12-010-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-071",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/evidence/ReadProfileEvidenceHandler.java",
+      "symbol": "ReadProfileEvidenceHandler#content",
+      "ac_ids": [
+        "AC-S2-F12-010-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-072",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/persistence/adapter/ProfileEvidenceReadRepositoryAdapter.java",
+      "symbol": "ProfileEvidenceReadRepositoryAdapter#ProfileEvidenceReadRepositoryAdapter",
+      "ac_ids": [
+        "AC-S2-F12-010-01",
+        "AC-S2-F12-010-02",
+        "AC-S2-F12-010-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-073",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/persistence/adapter/ProfileEvidenceWriteRepositoryAdapter.java",
+      "symbol": "ProfileEvidenceWriteRepositoryAdapter#ProfileEvidenceWriteRepositoryAdapter",
+      "ac_ids": [
+        "AC-S2-F12-010-01"
       ],
       "br_ids": []
     }
@@ -28143,6 +28335,66 @@
         "AC-S2-F12-009-01"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-010-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/ProfileEvidenceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.ProfileEvidenceIT",
+      "method": "addReplaceAndRemoveKeepEveryVersionWithItsUploadInstant",
+      "ac_ids": [
+        "AC-S2-F12-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-010-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/ProfileEvidenceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.ProfileEvidenceIT",
+      "method": "invalidFilesAreRefusedAndNothingIsStored",
+      "ac_ids": [
+        "AC-S2-F12-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-010-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/ProfileEvidenceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.ProfileEvidenceIT",
+      "method": "theContractReturnsExactlyTheVersionsCurrentAtAnInstant",
+      "ac_ids": [
+        "AC-S2-F12-010-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-010-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/ProfileEvidenceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.ProfileEvidenceIT",
+      "method": "anotherCallerSeesAnotherStudentsFileExactlyLikeAMissingOne",
+      "ac_ids": [
+        "AC-S2-F12-010-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-010-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/ProfileEvidenceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.ProfileEvidenceIT",
+      "method": "anUploadBeyondTheAccountQuotaIsRefusedAndNothingIsStored",
+      "ac_ids": [
+        "AC-S2-F12-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-010-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/ProfileEvidenceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.ProfileEvidenceIT",
+      "method": "anAsOfReadWaitsForAnInFlightUploadAndAnswersAsAfterItsCommit",
+      "ac_ids": [
+        "AC-S2-F12-010-02"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
@@ -28540,6 +28792,47 @@
       "kind": "liquibase-changeset",
       "ac_ids": [
         "AC-S2-F12-009-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F12-020",
+      "path": "backend/src/main/resources/db/changelog/student/008-profile-evidence-file.xml",
+      "changeset": "student-008-profile-evidence-file",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F12-010-01",
+        "AC-S2-F12-010-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F12-021",
+      "path": "backend/src/main/resources/db/changelog/student/009-profile-evidence-file-checks.xml",
+      "changeset": "student-009-profile-evidence-file-checks",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F12-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F12-022",
+      "path": "backend/src/main/resources/db/changelog/student/010-profile-evidence-file-version-unique.xml",
+      "changeset": "student-010-profile-evidence-file-version-unique",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F12-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F12-023",
+      "path": "backend/src/main/resources/db/changelog/student/011-profile-evidence-file-current-unique.xml",
+      "changeset": "student-011-profile-evidence-file-current-unique",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F12-010-01"
       ],
       "br_ids": []
     }
