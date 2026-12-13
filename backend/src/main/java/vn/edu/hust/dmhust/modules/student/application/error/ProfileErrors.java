@@ -18,6 +18,13 @@ public final class ProfileErrors {
         "STUDENT_ID_TAKEN", "This Student ID is already used by another profile.");
   }
 
+  /** The per-account evidence quota would be exceeded (S2-F12 slice S9). */
+  public static DomainException evidenceQuotaExceeded() {
+    return DomainException.conflict(
+        "EVIDENCE_QUOTA_EXCEEDED",
+        "The stored supporting files would exceed the per-account limit.");
+  }
+
   public static DomainException versionConflict() {
     return DomainException.conflict(
         "PROFILE_VERSION_CONFLICT", "The profile changed; reload it and try again.");

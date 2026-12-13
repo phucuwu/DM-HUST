@@ -548,13 +548,13 @@ Profile review moves to Accommodation Staff without changing its states or gate.
 - **Independent test:** A Housing Manager who holds no other role is refused profile approval, and an Accommodation Staff member approves. 2.04 reads an approved STUDYING student as eligible and an ON_LEAVE one as not.
 - **Sources:** [ACC] `| ACC-Q01 |` · [ROLES] `## Superseded responsibility assignments` · [S2] `| 2.03 accounts/profiles |`
 
-#### AC-S2-F12-009-01 · Review profiles as Accommodation Staff · `blocked`
+#### AC-S2-F12-009-01 · Review profiles as Accommodation Staff · `ready`
 
 Given a PENDING profile, when an Accommodation Staff member approves it, or rejects it with a reason, then the outcome equals Sprint 1 profile review: the same states, version check, reasons, audit and pre-approval gate. A caller without the Accommodation Staff role, including a Housing Manager with no other role, is refused.
 
 - **Basis:** BR · **BR:** BR-AUTH-195 · **Kind:** security
 - **Approval:** [DEC12] `### PO-1 accepted acceptance criteria`
-- **Blocked by:** OPEN-01
+- **Unblocked:** OPEN-01 delivered: the operation catalog in #69 and the review grant in #84 (slice S8)
 - **Sources:** [ROLES] `- Student profile approval moves from Housing Manager to Accommodation Staff.` · [MATRIX] `| Approve or reject a student profile |` · [ACC] `| ACC-Q01 |`
 
 #### AC-S2-F12-009-02 · Publish student eligibility to other modules · `ready`
@@ -711,7 +711,7 @@ Each operation is granted only to its role. Every write is audited, and no secre
 - **Independent test:** Call each new staff operation as each role and as anonymous; check 401 and 403, and that no audit row or log contains a password or a link secret.
 - **Sources:** [MATRIX] `## Reconciled operation grants` · [ROLES] `## Decision`
 
-#### AC-S2-F12-012-01 · Grant each operation only to its role · `blocked`
+#### AC-S2-F12-012-01 · Grant each operation only to its role · `ready`
 
 Given each operation of this feature, when it is called, then only these callers may perform it:
 
@@ -724,7 +724,7 @@ Any other caller is refused: unauthenticated with 401, lacking the operation wit
 
 - **Basis:** BR · **BR:** BR-AUTH-25, BR-AUTH-30, BR-AUTH-36, BR-AUTH-41, BR-AUTH-49 · **Kind:** security
 - **Approval:** [DEC12] `### PO-1 accepted acceptance criteria`
-- **Blocked by:** OPEN-01
+- **Unblocked:** OPEN-01 delivered: the operation catalog in #69 and the review grant in #84 (slice S8)
 - **Sources:** [MATRIX] `| Create/administer staff accounts and assign staff roles |` · [ROLES] `This role alone grants no dormitory operational authority.`
 
 #### AC-S2-F12-012-02 · Audit every write without secrets · `ready`
@@ -849,7 +849,7 @@ No Sprint 1 wording is changed. The PO decided the dispositions below ([DEC12] P
 
 | ID | Question | Owner | Status | Blocks (AC suffixes) |
 | --- | --- | --- | --- | --- |
-| OPEN-01 | Permission catalog: operations for staff creation, role change, staff directory and building access, and the profile-review grant moved to Accommodation Staff, in the lead's single catalog change | Lead + A + PO | DECIDED ([DEC12] L-1); delivery delegated by the lead to A ([DEC13] L-2). The new operations came with the lead branch (09 L-5); the review grant moves in slice S8 (`feat/s2-f12-profile-review`). 009-01 and 012-01 stay `blocked` until that merges | 009-01, 012-01 |
+| OPEN-01 | Permission catalog: operations for staff creation, role change, staff directory and building access, and the profile-review grant moved to Accommodation Staff, in the lead's single catalog change | Lead + A + PO | DECIDED ([DEC12] L-1); delivery delegated by the lead to A ([DEC13] L-2). DELIVERED: the new operations in #69 (the lead's catalog, re-applied after #68) and the review grant in #84 (slice S8, merged 2026-12-12). 009-01 and 012-01 are `ready` | 009-01, 012-01 |
 | OPEN-02 | Email transport: provider, sender address, secrets, and the test mail server dependency (CVE review) | Lead, operations | DECIDED: reuse the SMTP credentials of the provider configured for the team's Supabase ([DEC13] L-3); provider name, sender address and secret holder still to be stated | Delivery of 001-03, 003-02, US-004, US-005 |
 | OPEN-03 | Profile evidence storage: where files live, allowed types and sizes, versioning, and access enforcement. B's appeal-file storage (B's OPEN-07) asks the same | Lead | RESOLVED: PostgreSQL, immutable versions, PDF/JPEG/PNG, at most 5 MB ([DEC12] L-3); B to confirm for appeal files | — |
 | OPEN-04 | Module placement of building assignments and the scope contract. Identity cannot depend on housing, which already depends on identity | Lead, architect | RESOLVED: housing module ([DEC12] L-4) | — |
