@@ -25407,6 +25407,78 @@
         "AC-S2-F15-009-03"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-158",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceMeterController.java",
+      "symbol": "FinanceMeterController#list",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03",
+        "AC-S2-F15-001-05"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-159",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceMeterController.java",
+      "symbol": "FinanceMeterController#find",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03",
+        "AC-S2-F15-001-05"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-160",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/MeterReadRepositoryAdapter.java",
+      "symbol": "MeterReadRepositoryAdapter#findSnapshot",
+      "ac_ids": [
+        "AC-S2-F15-002-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-161",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/meter/ReadMeterDirectoryHandler.java",
+      "symbol": "ReadMeterDirectoryHandler#snapshot",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03",
+        "AC-S2-F15-002-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-162",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceMeterController.java",
+      "symbol": "FinanceMeterController#list",
+      "ac_ids": [
+        "AC-S2-F15-002-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-163",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceMeterController.java",
+      "symbol": "FinanceMeterController#find",
+      "ac_ids": [
+        "AC-S2-F15-002-01"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -34627,6 +34699,58 @@
         "AC-S2-F15-009-03"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-001-830",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceMeterReadHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceMeterReadHttpIT",
+      "method": "actualFinanceCookieReadsExactMeterFieldsAndStableFilteredPages",
+      "ac_ids": [
+        "AC-S2-F15-002-01",
+        "AC-S2-F15-001-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-001-831",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceMeterReadHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceMeterReadHttpIT",
+      "method": "realCookieStatusAndLiveRolePreventDisclosureBeforeQueryValidation",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03",
+        "AC-S2-F15-001-05"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-001-832",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceMeterReadHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceMeterReadHttpIT",
+      "method": "invalidBoundsSortAndUtilityUseSafeErrorsAndNoCookieMeansNoBearerAlternative",
+      "ac_ids": [
+        "AC-S2-F15-002-01",
+        "AC-S2-F15-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-001-833",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceMeterReadHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceMeterReadHttpIT",
+      "method": "enabledOpenApiDocumentsOnlyImplementedReadRoutesAndCsrfStillGuardsUnsafeMethods",
+      "ac_ids": [
+        "AC-S2-F15-002-01",
+        "AC-S2-F15-001-05"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
@@ -38090,6 +38214,24 @@
       ],
       "br_ids": [],
       "notes": "Server preparation and batch publication candidate; real full-room source admission and HTTP remain unavailable. No approval inferred."
+    },
+    {
+      "id": "DESIGN-S2-F15-007",
+      "path": "specs/015-s2-metering-billing/contracts/meter-read-http-candidate.md",
+      "kind": "http-contract",
+      "status": "draft",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03",
+        "AC-S2-F15-001-05",
+        "AC-S2-F15-002-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ],
+      "notes": "GET meter candidate is disabled by default; real consumer/lead HTTP and Finance schema activation still required. No write endpoint or approval invented."
     }
   ],
   "delivery_links": [
