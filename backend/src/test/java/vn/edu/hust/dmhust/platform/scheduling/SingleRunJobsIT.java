@@ -11,6 +11,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import vn.edu.hust.dmhust.support.LockWaits;
 import vn.edu.hust.dmhust.support.PostgresIT;
 
 /** S2-F17 T008: one run of a job at a time, on a real PostgreSQL advisory lock. */
@@ -35,7 +36,7 @@ class SingleRunJobsIT extends PostgresIT {
                     started.countDown();
                     await(release);
                   }));
-      assertThat(started.await(5, TimeUnit.SECONDS)).isTrue();
+      assertThat(started.await(LockWaits.MAX_WAIT.toMillis(), TimeUnit.MILLISECONDS)).isTrue();
 
       boolean second = jobs.runOnce("test.same", runs::incrementAndGet);
       boolean other = jobs.runOnce("test.other", () -> {});
@@ -54,7 +55,8 @@ class SingleRunJobsIT extends PostgresIT {
 
   private static void await(CountDownLatch latch) {
     try {
-      latch.await(5, TimeUnit.SECONDS);
+      // T008: a held job ends within LockWaits.MAX_WAIT (2 s), well inside lock_timeout.
+      latch.await(LockWaits.MAX_WAIT.toMillis(), TimeUnit.MILLISECONDS);
     } catch (InterruptedException e) {
       Thread.currentThread().interrupt();
     }
