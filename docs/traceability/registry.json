@@ -34679,6 +34679,36 @@
       "br_ids": []
     },
     {
+      "id": "TC-S2-F15-002-650",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/FinanceMeterPolicyTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.FinanceMeterPolicyTest",
+      "method": "configuredRegisterLimitsMustBePositiveWhileUnknownLimitsStayNull",
+      "ac_ids": [
+        "AC-S2-F15-002-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-651",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/MeterSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.MeterSchemaIT",
+      "method": "rejectsConfiguredZeroAtTheDatabaseBoundary",
+      "ac_ids": [
+        "AC-S2-F15-002-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-652",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/MeterSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.MeterSchemaIT",
+      "method": "upgradingAnInvalidLegacyLimitFailsWithoutInventingOrDeletingItsValue",
+      "ac_ids": [
+        "AC-S2-F15-002-01"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "TC-S2-F15-006-800",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/MonthlyChargeBasisTest.java",
       "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.MonthlyChargeBasisTest",
@@ -37408,6 +37438,16 @@
         "AC-S2-F15-002-08"
       ],
       "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-900",
+      "path": "backend/src/main/resources/db/changelog/finance/017-finance-meter-register-limit.xml",
+      "changeset": "finance-meter-positive-register-limit",
+      "kind": "constraint",
+      "ac_ids": [
+        "AC-S2-F15-002-01"
+      ],
+      "br_ids": []
     }
   ],
   "design_links": [
@@ -38348,6 +38388,17 @@
       ],
       "br_ids": [],
       "notes": "Current-source calculation from Finance records only; not financial as-of, full resident coverage, issuance authorization or consumer approval."
+    },
+    {
+      "id": "DESIGN-S2-F15-900",
+      "path": "specs/015-s2-metering-billing/contracts/meter-register-limit.md",
+      "kind": "technical-correction",
+      "status": "draft",
+      "ac_ids": [
+        "AC-S2-F15-002-01"
+      ],
+      "br_ids": [],
+      "notes": "Align nullable meter limit with existing consumption/validation policies; no BA/consumer approval inferred, no automatic legacy-data guess."
     },
     {
       "id": "DESIGN-S2-F15-005",
