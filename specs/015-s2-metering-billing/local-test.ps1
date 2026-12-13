@@ -50,3 +50,4 @@ try {
   if ($LASTEXITCODE -ne 0) { throw 'Strict trace validation failed.' }
 } finally { Pop-Location }
 Write-Host "PASS: $Mode checks only. This does not certify GitHub CI, container image scans or complete F15 delivery."
+exit 0
