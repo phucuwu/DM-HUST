@@ -27,7 +27,12 @@ public final class ManageMeterAssignmentHandler {
   private final TransactionTemplate transaction;
   private final Clock clock;
   private final RequestWriteRepository requests;
-  private final MeterAssignmentWriteRepository assignments;
+  @FunctionalInterface
+  private interface InsertAssignment {
+    void apply(UUID id, Assignment assignment, UUID evidence, UUID actor, java.time.Instant at);
+  }
+
+  private final InsertAssignment insertAssignment;
   private final ObjectReader reader;
   private final ObjectWriter writer;
 
@@ -41,7 +46,7 @@ public final class ManageMeterAssignmentHandler {
     transaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_MANDATORY);
     this.clock = Objects.requireNonNull(clock);
     this.requests = Objects.requireNonNull(requests);
-    this.assignments = Objects.requireNonNull(assignments);
+    insertAssignment = Objects.requireNonNull(assignments)::insert;
     reader =
         Objects.requireNonNull(json)
             .readerFor(Outcome.class)
@@ -82,7 +87,7 @@ public final class ManageMeterAssignmentHandler {
         return original;
       }
       var outcome = new Outcome(UUID.randomUUID(), assignment, evidenceReference);
-      assignments.insert(outcome.assignmentId(), assignment, evidenceReference, actor, at);
+      insertAssignment.apply(outcome.assignmentId(), assignment, evidenceReference, actor, at);
       requests.complete(request, writer.writeValueAsString(outcome));
       return outcome;
     });
