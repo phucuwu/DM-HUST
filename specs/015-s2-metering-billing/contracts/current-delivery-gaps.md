@@ -22,3 +22,8 @@ The replay fingerprint draft now includes invoice reference and complete line co
 ## Current independent read delivery
 
 Commits3547528b/aa2798aa/32ad4f4b provide current assignment pages and guarded detail/history reads. Commitd9bdd2bc adds guarded reading/import/tariff/month-result/adjustment history queries; focused local tests and SpotBugs pass, exact CI is running. The internal adjustment PostgreSQL scenario is now isolated from all draft batch/receipt/readiness adapters and passes locally. These supersede earlier statements that all application readers or all adjustment command tests remain untracked. Source correction orchestration, protected replacement, admitted original issuance and HTTP delivery are still unfinished C work; they must not be relabeled as A/D/F16-only blockers.
+
+
+## Persisted room-source calculation candidate
+
+RoomUtilitySourceReadRepositoryAdapter and ReadRoomUtilityHandler now read actual C-owned assignment/reading/tariff/evidence sources in one statement and calculate the room total with retained revision IDs. Seven local PostgreSQL cases, two new application unit cases and existing architecture checks pass; SpotBugs0. This closes the absent persisted room-charge reader portion once its own committed-SHA CI is verified. Full-room residency discovery and allocation, aggregate student source admission, protected correction/replacement effects and original issuance remain separate. The reader is a current source snapshot, not a historical financial as-of query or a write-freshness guarantee.

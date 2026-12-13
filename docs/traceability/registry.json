@@ -25259,6 +25259,30 @@
         "AC-S2-F15-007-02"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-144",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadRoomUtilityHandler.java",
+      "symbol": "ReadRoomUtilityHandler#read",
+      "ac_ids": [
+        "AC-S2-F15-002-05",
+        "AC-S2-F15-002-06",
+        "AC-S2-F15-003-02",
+        "AC-S2-F15-005-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-145",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/RoomUtilitySourceReadRepositoryAdapter.java",
+      "symbol": "RoomUtilitySourceReadRepositoryAdapter#read",
+      "ac_ids": [
+        "AC-S2-F15-002-05",
+        "AC-S2-F15-002-06",
+        "AC-S2-F15-003-02",
+        "AC-S2-F15-005-02"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -34172,6 +34196,111 @@
         "BR-AUTH-04",
         "BR-AUTH-49"
       ]
+    },
+    {
+      "id": "TC-S2-F15-005-800",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/RoomUtilitySourceRepositoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.RoomUtilitySourceRepositoryIT",
+      "method": "persistedSourcesPriceLeapMonthAndRetainExactRevisionBasis",
+      "ac_ids": [
+        "AC-S2-F15-002-05",
+        "AC-S2-F15-003-02",
+        "AC-S2-F15-005-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-801",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/RoomUtilitySourceRepositoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.RoomUtilitySourceRepositoryIT",
+      "method": "missingReadingsOrTariffOrUnfinishedMonthNeverBecomeZero",
+      "ac_ids": [
+        "AC-S2-F15-002-05",
+        "AC-S2-F15-003-02",
+        "AC-S2-F15-005-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-802",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/RoomUtilitySourceRepositoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.RoomUtilitySourceRepositoryIT",
+      "method": "retainedRolloverMustMatchTheActualMeterAndBothObservedEndpoints",
+      "ac_ids": [
+        "AC-S2-F15-002-06",
+        "AC-S2-F15-005-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-803",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/RoomUtilitySourceRepositoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.RoomUtilitySourceRepositoryIT",
+      "method": "inconsistentCurrentProjectionsCannotBecomeAChargeBasis",
+      "ac_ids": [
+        "AC-S2-F15-002-05",
+        "AC-S2-F15-002-06",
+        "AC-S2-F15-003-02",
+        "AC-S2-F15-005-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-804",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/RoomUtilitySourceRepositoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.RoomUtilitySourceRepositoryIT",
+      "method": "replacementPricesBothMeterSegmentsAndRoundsOnlyTheRoomTotal",
+      "ac_ids": [
+        "AC-S2-F15-002-05",
+        "AC-S2-F15-002-06",
+        "AC-S2-F15-003-02",
+        "AC-S2-F15-005-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-805",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/RoomUtilitySourceRepositoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.RoomUtilitySourceRepositoryIT",
+      "method": "concurrentCorrectionIsInvisibleUntilCommitAndChangesTheRetainedBasisAfterCommit",
+      "ac_ids": [
+        "AC-S2-F15-002-08",
+        "AC-S2-F15-005-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-806",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/RoomUtilitySourceRepositoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.RoomUtilitySourceRepositoryIT",
+      "method": "observedZeroConsumptionIsDistinctFromAMissingExactMonthBoundary",
+      "ac_ids": [
+        "AC-S2-F15-002-05",
+        "AC-S2-F15-005-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-807",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadRoomUtilityHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.ReadRoomUtilityHandlerTest",
+      "method": "unfinishedMonthDoesNotReadOrEstimateAnySources",
+      "ac_ids": [
+        "AC-S2-F15-002-05",
+        "AC-S2-F15-005-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-808",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadRoomUtilityHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.ReadRoomUtilityHandlerTest",
+      "method": "mismatchedRoomUtilityMonthOrReferenceCannotAuthorizeCalculation",
+      "ac_ids": [
+        "AC-S2-F15-002-05",
+        "AC-S2-F15-005-02"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
@@ -37586,6 +37715,20 @@
       ],
       "br_ids": [],
       "notes": "Internal C implementation handoff only; no HTTP consumer or lead approval inferred."
+    },
+    {
+      "id": "DESIGN-S2-F15-004",
+      "path": "specs/015-s2-metering-billing/contracts/room-utility-source.md",
+      "kind": "internal-contract",
+      "status": "draft",
+      "ac_ids": [
+        "AC-S2-F15-002-05",
+        "AC-S2-F15-002-06",
+        "AC-S2-F15-003-02",
+        "AC-S2-F15-005-02"
+      ],
+      "br_ids": [],
+      "notes": "Current-source calculation from Finance records only; not financial as-of, full resident coverage, issuance authorization or consumer approval."
     }
   ],
   "delivery_links": [
