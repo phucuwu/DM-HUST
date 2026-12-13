@@ -16,7 +16,7 @@ public final class ReadMeterDirectoryHandler {
     this.meters = Objects.requireNonNull(meters);
   }
 
-  // TRACE: US-S2-F15-001 US-S2-F15-002 AC-S2-F15-001-01 AC-S2-F15-001-03 AC-S2-F15-002-01 BR-AUTH-03 BR-AUTH-04 BR-AUTH-49
+  // TRACE: AC-S2-F15-001-01 AC-S2-F15-001-03 AC-S2-F15-002-01 BR-AUTH-03 BR-AUTH-04 BR-AUTH-49
   public MeterReadRepository.Page read(int page, int size, Meter.Utility utility, String sort) {
     actors.requireRead(Operation.FINANCE_METER_READ);
     var order = sort == null ? "id,asc" : sort;
