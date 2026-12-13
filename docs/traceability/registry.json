@@ -35136,6 +35136,16 @@
         "AC-S2-F15-002-01"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-653",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceMeterCreateHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceMeterCreateHttpIT",
+      "method": "zeroConfiguredLimitsFailWithoutAnEffectAndTheSameRequestCanRetryWithARealLimit",
+      "ac_ids": [
+        "AC-S2-F15-002-01"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [

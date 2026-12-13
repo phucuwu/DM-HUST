@@ -6,4 +6,6 @@
     <include file="db/changelog/db.changelog-master.xml"/>
     <include file="db/changelog/finance/000-finance-write-support.xml"/>
     <include file="db/changelog/finance/001-finance-meter.xml"/>
+    <include file="db/changelog/finance/002-finance-meter-assignment.xml"/>
+    <include file="db/changelog/finance/017-finance-meter-register-limit.xml"/>
 </databaseChangeLog>
