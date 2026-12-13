@@ -1,0 +1,125 @@
+{
+  "head_sha": "a79185dbcdba62db25286c9ceb96aa64d87722c6",
+  "tested_merge_sha": "10e2572c1fd7ae1064d57be04ce1daf76360dd25",
+  "run_id": 48330766537,
+  "artifact_id": 16298647865,
+  "totals": {
+    "tests": 736,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "suites": [
+    {
+      "class": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ChargeHistorySchemaIT",
+      "methods": [
+        {
+          "method": "publicationRollsBackLedgerCountersAndOutcomesTogether",
+          "passed": true
+        },
+        {
+          "method": "immutableChargeLinesRequireActualMonthLengthAndKindSpecificSources",
+          "passed": true
+        },
+        {
+          "method": "ledgerRetainsPostingCutAndImmutableSourceDeduplication",
+          "passed": true
+        },
+        {
+          "method": "outcomeStreamsHaveSeparatePositionsAndNullRecipientIsDeduplicated",
+          "passed": true
+        },
+        {
+          "method": "concurrentPublishersWaitForCommitAndAllocateGaplessStreamPositions",
+          "passed": true
+        },
+        {
+          "method": "correctionOriginMayAffectTwoInvoicesButOnlyOnceOnEach",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "class": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.FinanceBillingGuardIT",
+      "methods": [
+        {
+          "method": "concurrentWriterWaitsForCommitRatherThanReadingPastTheGuard",
+          "passed": true
+        },
+        {
+          "method": "reversedRequestLocksTheLowerDatabaseUuidBeforeWaitingOnTheHigherOne",
+          "passed": true
+        },
+        {
+          "method": "rollbackDoesNotLeaveAClaimedGuardAndRetryUsesRealRows",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "class": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.InvoiceSchemaIT",
+      "methods": [
+        {
+          "method": "retainsOneImmutableOriginalAndRequiresOwnedCurrentRevision",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "class": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.MeterAssignmentRepositoryIT",
+      "methods": [
+        {
+          "method": "allowsTouchingIntervalsAndRollsBackBothProjectionAndRevision",
+          "passed": true
+        },
+        {
+          "method": "readsOnlyTheEffectiveTariffForTheExactAssignmentAfterCommit",
+          "passed": true
+        },
+        {
+          "method": "simultaneousFirstAssignmentsForDifferentMetersCannotDoubleBookRoom",
+          "passed": true
+        },
+        {
+          "method": "readingBatchKeepsIdenticalDuplicateAndRollsBackEarlierRowsOnConflict",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "class": "vn.edu.hust.dmhust.modules.finance.application.billing.ReadMonthlyRentHandlerTest",
+      "methods": [
+        {
+          "method": "unpricedOrAmbiguousBilledNightBlocksEntireResult",
+          "passed": true
+        },
+        {
+          "method": "consumesHistoricRoomRateAtTheLeftLimitOfMidnightAndReconcilesRent",
+          "passed": true
+        },
+        {
+          "method": "missingCoverageStaleSourceAndForeignStudentCannotBecomeZeroRent",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "class": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.PublicationWriteRepositoryAdapterTest",
+      "methods": [
+        {
+          "method": "missingTransactionNeverClaimsPublicationFence",
+          "passed": true
+        },
+        {
+          "method": "readOnlyTransactionNeverClaimsPublicationFence",
+          "passed": true
+        },
+        {
+          "method": "receiptLowersDebtAndReversalRestoresItWithBoundedSignedMoney",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "limitation": "Actual backend JUnit results. The reported base-image CVE still fails the image scan. New feed changes are outside this SHA."
+}

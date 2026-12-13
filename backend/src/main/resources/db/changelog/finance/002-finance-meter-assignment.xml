@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TRACE: US-S2-F15-002 AC-S2-F15-002-01 AC-S2-F15-002-08
+     Finance-owned prefix, append only. See schema-recheck.md; production master unchanged. -->
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+ xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+ xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+  <changeSet id="finance-meter-normalized-capacity" author="dms-finance">
+    <modifyDataType tableName="finance_meter" columnName="normalized_identity" newDataType="varchar(512)"/>
+  </changeSet>
+
+  <changeSet id="finance-history-protection-function" author="dms-finance">
+    <sql splitStatements="false">CREATE FUNCTION finance_reject_history_change() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'Finance history is append-only' USING ERRCODE='23514'; END; $$</sql>
+  </changeSet>
+
+  <changeSet id="finance-immutable-finance_source_correction" author="dms-finance">
+    <sql>CREATE TRIGGER immutable_finance_source_correction BEFORE UPDATE OR DELETE ON finance_source_correction FOR EACH ROW EXECUTE FUNCTION finance_reject_history_change()</sql>
+  </changeSet>
+
+  <changeSet id="finance-create-finance_meter_assignment" author="dms-finance">
+    <createTable tableName="finance_meter_assignment">
+      <column name="id" type="uuid"><constraints nullable="false"/></column>
+      <column name="meter_id" type="uuid"><constraints nullable="false"/></column>
+      <column name="room_id" type="uuid"><constraints nullable="false"/></column>
+      <column name="utility" type="varchar(11)"><constraints nullable="false"/></column>
+      <column name="effective_from" type="timestamptz(6)"><constraints nullable="false"/></column>
+      <column name="evidence_reference" type="uuid"><constraints nullable="false"/></column>
+      <column name="current_revision" type="uuid"><constraints nullable="false"/></column>
+      <column name="effective_to" type="timestamptz(6)"><constraints nullable="true"/></column>
+    </createTable>
+  </changeSet>
+
+  <changeSet id="finance-pk-finance_meter_assignment" author="dms-finance">
+    <addPrimaryKey tableName="finance_meter_assignment" columnNames="id" constraintName="pk_finance_meter_assignment"/>
+  </changeSet>
+
+  <changeSet id="finance-fk-finance_meter_assignment-meter_utility" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_meter_assignment" baseColumnNames="meter_id,utility" referencedTableName="finance_meter" referencedColumnNames="id,utility" constraintName="fk_finance_meter_assignment_meter_utility"/>
+  </changeSet>
+
+  <changeSet id="finance-fk-finance_meter_assignment-room_id" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_meter_assignment" baseColumnNames="room_id" referencedTableName="room" referencedColumnNames="id" constraintName="fk_finance_meter_assignment_room_id"/>
+  </changeSet>
+
+  <changeSet id="finance-fk-finance_meter_assignment-evidence_reference" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_meter_assignment" baseColumnNames="evidence_reference" referencedTableName="finance_evidence" referencedColumnNames="id" constraintName="fk_finance_meter_assignment_evidence_reference"/>
+  </changeSet>
+
+  <changeSet id="finance-uq-finance_meter_assignment-utility" author="dms-finance">
+    <addUniqueConstraint tableName="finance_meter_assignment" columnNames="id,utility" constraintName="uq_finance_meter_assignment_utility"/>
+  </changeSet>
+
+  <changeSet id="finance-ck-finance_meter_assignment-period" author="dms-finance">
+    <sql>ALTER TABLE finance_meter_assignment ADD CONSTRAINT ck_finance_meter_assignment_period CHECK (effective_to IS NULL OR effective_to&gt;effective_from)</sql>
+  </changeSet>
+
+  <changeSet id="finance-create-finance_meter_assignment_revision" author="dms-finance">
+    <createTable tableName="finance_meter_assignment_revision">
+      <column name="id" type="uuid"><constraints nullable="false"/></column>
+      <column name="assignment_id" type="uuid"><constraints nullable="false"/></column>
+      <column name="revision" type="bigint"><constraints nullable="false"/></column>
+      <column name="effective_from" type="timestamptz(6)"><constraints nullable="false"/></column>
+      <column name="meter_id" type="uuid"><constraints nullable="false"/></column>
+      <column name="room_id" type="uuid"><constraints nullable="false"/></column>
+      <column name="utility" type="varchar(11)"><constraints nullable="false"/></column>
+      <column name="evidence_reference" type="uuid"><constraints nullable="false"/></column>
+      <column name="recorded_at" type="timestamptz(6)"><constraints nullable="false"/></column>
+      <column name="actor_id" type="uuid"><constraints nullable="false"/></column>
+      <column name="effective_to" type="timestamptz(6)"><constraints nullable="true"/></column>
+      <column name="source_correction_id" type="uuid"><constraints nullable="true"/></column>
+      <column name="reason" type="varchar(1000)"><constraints nullable="true"/></column>
+    </createTable>
+  </changeSet>
+
+  <changeSet id="finance-pk-finance_meter_assignment_revision" author="dms-finance">
+    <addPrimaryKey tableName="finance_meter_assignment_revision" columnNames="id" constraintName="pk_finance_meter_assignment_revision"/>
+  </changeSet>
+
+  <changeSet id="finance-fk-finance_meter_assignment_revision-assignment_id" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_meter_assignment_revision" baseColumnNames="assignment_id" referencedTableName="finance_meter_assignment" referencedColumnNames="id" constraintName="fk_finance_meter_assignment_revision_assignment_id"/>
+  </changeSet>
+
+  <changeSet id="finance-fk-finance_meter_assignment_revision-room_id" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_meter_assignment_revision" baseColumnNames="room_id" referencedTableName="room" referencedColumnNames="id" constraintName="fk_finance_meter_assignment_revision_room_id"/>
+  </changeSet>
+
+  <changeSet id="finance-fk-finance_meter_assignment_revision-evidence_reference" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_meter_assignment_revision" baseColumnNames="evidence_reference" referencedTableName="finance_evidence" referencedColumnNames="id" constraintName="fk_finance_meter_assignment_revision_evidence_reference"/>
+  </changeSet>
+
+  <changeSet id="finance-fk-finance_meter_assignment_revision-source_correction_id" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_meter_assignment_revision" baseColumnNames="source_correction_id" referencedTableName="finance_source_correction" referencedColumnNames="id" constraintName="fk_finance_meter_assignment_revision_source_correction_id"/>
+  </changeSet>
+
+  <changeSet id="finance-fk-finance_meter_assignment_revision-actor_id" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_meter_assignment_revision" baseColumnNames="actor_id" referencedTableName="user_account" referencedColumnNames="id" constraintName="fk_finance_meter_assignment_revision_actor_id"/>
+  </changeSet>
+
+  <changeSet id="finance-fk-finance_meter_assignment_revision-meter_utility" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_meter_assignment_revision" baseColumnNames="meter_id,utility" referencedTableName="finance_meter" referencedColumnNames="id,utility" constraintName="fk_finance_meter_assignment_revision_meter_utility"/>
+  </changeSet>
+
+  <changeSet id="finance-ck-finance_meter_assignment_revision-revision" author="dms-finance">
+    <sql>ALTER TABLE finance_meter_assignment_revision ADD CONSTRAINT ck_finance_meter_assignment_revision_revision CHECK (revision&gt;=1)</sql>
+  </changeSet>
+
+  <changeSet id="finance-ck-finance_meter_assignment_revision-period" author="dms-finance">
+    <sql>ALTER TABLE finance_meter_assignment_revision ADD CONSTRAINT ck_finance_meter_assignment_revision_period CHECK (effective_to IS NULL OR effective_to&gt;effective_from)</sql>
+  </changeSet>
+
+  <changeSet id="finance-uq-finance_meter_assignment_revision-number" author="dms-finance">
+    <addUniqueConstraint tableName="finance_meter_assignment_revision" columnNames="assignment_id,revision" constraintName="uq_finance_meter_assignment_revision_number"/>
+  </changeSet>
+
+  <changeSet id="finance-uq-finance_meter_assignment_revision-owner" author="dms-finance">
+    <addUniqueConstraint tableName="finance_meter_assignment_revision" columnNames="id,assignment_id" constraintName="uq_finance_meter_assignment_revision_owner"/>
+  </changeSet>
+
+  <changeSet id="finance-fk-finance_meter_assignment-current_owner" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_meter_assignment" baseColumnNames="current_revision,id" referencedTableName="finance_meter_assignment_revision" referencedColumnNames="id,assignment_id" constraintName="fk_finance_meter_assignment_current_owner" deferrable="true" initiallyDeferred="true"/>
+  </changeSet>
+
+  <changeSet id="finance-immutable-finance_meter_assignment_revision" author="dms-finance">
+    <sql>CREATE TRIGGER immutable_finance_meter_assignment_revision BEFORE UPDATE OR DELETE ON finance_meter_assignment_revision FOR EACH ROW EXECUTE FUNCTION finance_reject_history_change()</sql>
+  </changeSet>
+
+  <changeSet id="finance-index-meter-assignment-room" author="dms-finance">
+    <sql>CREATE INDEX ix_finance_meter_assignment_room ON finance_meter_assignment(room_id,utility,effective_from)</sql>
+  </changeSet>
+
+  <changeSet id="finance-index-meter-assignment-meter" author="dms-finance">
+    <sql>CREATE INDEX ix_finance_meter_assignment_meter ON finance_meter_assignment(meter_id,effective_from)</sql>
+  </changeSet>
+</databaseChangeLog>

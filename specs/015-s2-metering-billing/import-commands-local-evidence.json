@@ -1,0 +1,62 @@
+{
+  "kind": "local formatted isolated Java21 build",
+  "unit_totals": {
+    "tests": 378,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "spotbugs_findings": 0,
+  "sources_sha256": {
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/ReadingImportRequestIdentity.java": "f1f0c5be1dc6061865d749cef718700f193dc7a2ab5f257b3b59f15e14d457b0",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/metering/ReadingImportCommands.java": "83123171a4dc945ccec698f94cd36e1f94d76ec83c05e261e71659d334bb9f11",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/ReadingImportRequestIdentityTest.java": "d9b87505fa3cf372fe154b2c53ffe7e7942c6022bb924efc20f2113b90b125b0",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/metering/ReadingImportCommandsTest.java": "8002bb37674871031b40f60fcfff63b7f985fd7bfb6a62091b118cd2680dfb89",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ReadingImportProcessorIT.java": "099f0c2d119e6e5e25626b882c0f4c113e60ba8231aa2b94af5ff15ebf289849"
+  },
+  "red": {
+    "tests": 4,
+    "failures": 0,
+    "errors": 4,
+    "skipped": 0,
+    "log_sha256": "33a8216dbaa080090cd6123b8164f01a7a3c50ac5ed2701922f650a35a1d3275",
+    "cause": "Actual transient unimplemented command/identity methods before implementation; no stub committed. New register-scale test name replaces the uncommitted money-scale label."
+  },
+  "green": [
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.ReadingImportCommandsTest",
+      "methods": [
+        {
+          "method": "stageReplayRetainsOriginalSnapshotAndDoesNotRunTheNowStaleProcessorAgain",
+          "passed": true
+        },
+        {
+          "method": "acceptanceReplayReturnsTheOriginalCanonicalRowsWithoutAnotherEffect",
+          "passed": true
+        },
+        {
+          "method": "malformedCachedSnapshotFailsWithoutInventingAResponseOrRunningAnotherEffect",
+          "passed": true
+        },
+        {
+          "method": "missingOrReadOnlyCallerTransactionCannotReadAReplayOrRunAnEffect",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.ReadingImportRequestIdentityTest",
+      "methods": [
+        {
+          "method": "manualRegisterScaleIsEquivalentWhileEveryOrderedFactualFieldRemainsBound",
+          "passed": true
+        },
+        {
+          "method": "requestTimeAndActorDoNotChangePayloadButSourceParentModeAndRevisionDo",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "limitation": "Three additional PostgreSQL command integration methods compile but have NOT RUN locally. Actual rollback/replay/concurrent evidence awaits runner. No AC lifecycle promotion."
+}

@@ -1,0 +1,28 @@
+{
+  "scope": "Source-scoped actual GitHub backend-verify Maven suite summaries. CI generated and checked JUnit XML on its runner; current workflow does not publish raw per-method XML. Original feature AC lifecycle and external integration remain unchanged.",
+  "invoice_guard_and_adjustment_history": {
+    "sha": "2a29aae014bd9f02b4bb2fe889be2f500aa01d64",
+    "run": "https://github.com/phucuwu/DM-HUST/actions/runs/48839670104",
+    "job_id": 150179224544,
+    "unit_tests": 511,
+    "integration_tests": 549,
+    "failures": 0,
+    "errors": 0,
+    "inherited_unrelated_skips": 1,
+    "named_suites": ["AdjustmentReadRepositoryAdapterTest:1/0/0/0", "InvoiceWriteRepositoryAdapterTest:1/0/0/0", "PostedBalanceQueryIT:7/0/0/0"],
+    "tasks": ["T196", "T197"]
+  },
+  "meter_creation": {
+    "sha": "0d1c9395cc2c3860d46c96ad42be53632d5e4726",
+    "run": "https://github.com/phucuwu/DM-HUST/actions/runs/48843175682",
+    "job_id": 150192093176,
+    "unit_tests": 511,
+    "integration_tests": 551,
+    "failures": 0,
+    "errors": 0,
+    "inherited_unrelated_skips": 1,
+    "named_suite": "ManageMeterHandlerIT:2/0/0/0",
+    "tasks": ["T198"]
+  },
+  "gates": "Both runs passed image-smoke, Docker-unavailable negative check, Maven verify with PostgreSQL, SpotBugs, OpenAPI export/lint, dependency/image scans, strict trace and evidence checks. This proves the included internal slices only."
+}

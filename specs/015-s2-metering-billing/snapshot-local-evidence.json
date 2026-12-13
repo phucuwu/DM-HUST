@@ -1,0 +1,107 @@
+{
+  "kind": "local isolated formatted Java21 source build",
+  "unit_totals": {
+    "tests": 365,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "spotbugs_findings": 0,
+  "sources_sha256": {
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/metering/RolloverEvidenceDecoder.java": "52b435d145ffeaca234ad4271d82dca7ba8a7395312594dc1dfd0519cb437f11",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/MeterReadingInput.java": "ec0355344567bc457bcb90cb956ce596757cc8ddb9e0b4f08c47449901af7dab",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/ReadingSnapshotReadRepositoryAdapter.java": "0fe2e9d37221b0484be0488a214673a4c7d7897eb9ed580b8e4c8e5a7d1695fe",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/MeterWriteRepositoryAdapter.java": "b67080cdefecaa0eacde524b84e6cccb45aa3dd9dcd99bc7be6a2a1bfadcfd9f"
+  },
+  "suites": [
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.MeterReadingCsvParserTest",
+      "methods": [
+        {
+          "method": "malformedUtf8OrUnknownHeaderCannotBeAccepted",
+          "passed": true
+        },
+        {
+          "method": "preservesAllSourceRowsForDuplicateAndConflictReconciliation",
+          "passed": true
+        },
+        {
+          "method": "impossibleCalendarDateRemainsARowProblem",
+          "passed": true
+        },
+        {
+          "method": "invalidLastRowRejectsWholeFileWithZeroBasedLogicalIndex",
+          "passed": true
+        },
+        {
+          "method": "acceptsBomQuotedFieldsAndPreservesActualObservationAndEvidence",
+          "passed": true
+        },
+        {
+          "method": "rejectsBrokenQuotesExtraColumnsAndOverPrecision",
+          "passed": true
+        },
+        {
+          "method": "quotedLineBreakCountsAsOneLogicalRowAndEscapedQuoteIsParsed",
+          "passed": true
+        },
+        {
+          "method": "boundsInputBeforeAllocatingAnUnboundedSource",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.RolloverEvidenceDecoderTest",
+      "methods": [
+        {
+          "method": "rejectsAmbiguousMissingWrongPurposeAndInexactProof",
+          "passed": true
+        },
+        {
+          "method": "decodesExactJsonAndCsvWithoutGuessingARegisterLimitOrCycle",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.ReadingBatchPolicyTest",
+      "methods": [
+        {
+          "method": "conflictingLastObservationWithholdsEveryNewReading",
+          "passed": true
+        },
+        {
+          "method": "oldFinalReadingAtReplacementBoundaryIsSupportedButNewBackdatedInputNeedsReview",
+          "passed": true
+        },
+        {
+          "method": "acceptsDocumentedRolloverOnlyWhenActualMeterLimitAndBothObservationsMatch",
+          "passed": true
+        },
+        {
+          "method": "baselineAndDuplicateRowsPreserveOneNewEffectAndActualObservation",
+          "passed": true
+        },
+        {
+          "method": "missingHistoryEvidenceAssignmentAndFutureDataCannotBecomeReady",
+          "passed": true
+        },
+        {
+          "method": "overlappingRoomMetersAndMismatchedUnitsHoldTheWholeSource",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ReadingSnapshotReadRepositoryAdapterTest",
+      "methods": [
+        {
+          "method": "requiresCallerWriteTransactionBeforeLocksOrSnapshotQueries",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "limitation": "PostgreSQL ReadingSnapshotRepositoryIT is compiled but NOT EXECUTED locally; actual runner evidence remains required. No AC lifecycle promotion."
+}

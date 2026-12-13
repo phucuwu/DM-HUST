@@ -1,0 +1,35 @@
+{
+  "finding": "F15-IMP-ASG-02",
+  "ci_head": "892f869cc4573475789f3ed2ab3d6e593ee381af",
+  "run_id": 48829103138,
+  "job_id": 150142230770,
+  "job_log_sha256": "8aa65d12145cac9b38ea729164d31000761c9816ea3a4c8f9108fe5ffb3d5e44",
+  "actual_ci_totals": {
+    "tests": 1050,
+    "failures": 0,
+    "errors": 1,
+    "skipped": 1
+  },
+  "failed_suites": [
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.MeterAssignmentRepositoryIT",
+      "tests": 8,
+      "failures": 0,
+      "errors": 1,
+      "skipped": 0
+    }
+  ],
+  "error": "closurePreservesHistoryRollsBackReplacementAndSerializesStaleRevision line123: Inconsistent current assignment revision",
+  "local_fixed_unit_totals": {
+    "tests": 509,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "spotbugs_findings": 0,
+  "sources_sha256": {
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/MeterAssignmentWriteRepositoryAdapter.java": "174cae2f15907903132b6ad84a604fbbc66bdf4aa8c9d844df3c38a71e838eb7",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/MeterAssignmentRepositoryIT.java": "2b9570f7d8ca54c605ffc10a37592196793f5078c0e194d43986bc9124dab854"
+  },
+  "limitation": "Actual PostgreSQL RED retained; fixed code compiled and local unit/architecture/SpotBugs PASS. New PG GREEN still pending CI. No reader/test/gate weakened; original AC unchanged."
+}

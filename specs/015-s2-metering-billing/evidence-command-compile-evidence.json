@@ -1,0 +1,12 @@
+{
+  "kind": "local formatted Java21 test-compile",
+  "source": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/EvidenceCommandsIT.java",
+  "sha256": "ebb3eb5822609b330791c8609fc2366f5bff64afabe6703f522cfd8ce3c64c6c",
+  "compiled": true,
+  "runtime": "NOT TESTED locally; requires PostgreSQL CI",
+  "scenarios": [
+    "requestAndEvidenceRollBackTogetherThenReplayOriginalAndRejectChangedPurposeOrBytes",
+    "concurrentLostResponseRetryWaitsForCommitAndReturnsOneEvidenceIdentity"
+  ],
+  "limitation": "No successful PG RED/GREEN, HTTP security, external producer or AC implementation claim."
+}

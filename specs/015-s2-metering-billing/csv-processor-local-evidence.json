@@ -1,0 +1,41 @@
+{
+  "kind": "local formatted isolated Java21 build",
+  "unit_totals": {
+    "tests": 369,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "spotbugs_findings": 0,
+  "sources_sha256": {
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/metering/ReadingImportProcessor.java": "71098f495b8c15796d6b00c75ec3c922cfa2199e82758a8f7b6c0679649a87ef",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/ReadingImportAcceptance.java": "04e5822f1dd7db0bf1a26af7b573f7f58a0d6cae168c03617a5b8d9ff129385e",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/ImportAcceptanceWriteRepositoryAdapter.java": "5708f849947ecde21e3b03a4853c50eb8f6ac109ee705ae3cbd2e1a345676cf7",
+    "backend/src/main/resources/db/changelog/finance/014-finance-import-acceptance.xml": "dd4c551f5854ba2d309804954928ad748424a53adc59eb73f77242633363d77d",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ReadingImportProcessorIT.java": "46d1790d3987bc108deed8afd218b7bfc2f07a815018bf631ac6024083593977"
+  },
+  "red": {
+    "tests": 2,
+    "failures": 1,
+    "errors": 1,
+    "skipped": 0,
+    "log_sha256": "c90ae07510294c55c8b527aa560e762de1631a3e6968392fb989855158ed24b2",
+    "cause": "Actual transient unimplemented processor before production code; no stub committed."
+  },
+  "green": [
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.ReadingImportProcessorTest",
+      "methods": [
+        {
+          "method": "invalidWholeFileStagesItsCompleteExceptionReportWithoutCanonicalWrites",
+          "passed": true
+        },
+        {
+          "method": "failedFreshSemanticValidationNeverAcceptsOrWritesACanonicalSubset",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "limitation": "Four ReadingImportProcessorIT methods compile but have NOT RUN locally. Exact revision FK/Finance014 runtime, rollback and race proof awaits the runner. No AC lifecycle promotion."
+}

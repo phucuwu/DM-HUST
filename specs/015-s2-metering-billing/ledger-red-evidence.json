@@ -1,0 +1,33 @@
+{
+  "stage": "RED before policy implementation",
+  "suites": [
+    {
+      "name": "vn.edu.hust.dmhust.modules.finance.domain.MeterReadingPolicyTest",
+      "tests": "4",
+      "failures": "1",
+      "errors": "3",
+      "skipped": "0"
+    },
+    {
+      "name": "vn.edu.hust.dmhust.modules.finance.domain.BillingCalendarPolicyTest",
+      "tests": "2",
+      "failures": "1",
+      "errors": "1",
+      "skipped": "0"
+    },
+    {
+      "name": "vn.edu.hust.dmhust.modules.finance.domain.PostedBalancePolicyTest",
+      "tests": "6",
+      "failures": "1",
+      "errors": "5",
+      "skipped": "0"
+    },
+    {
+      "name": "vn.edu.hust.dmhust.modules.finance.domain.FinancialReadinessPolicyTest",
+      "tests": "2",
+      "failures": "1",
+      "errors": "1",
+      "skipped": "0"
+    }
+  ]
+}

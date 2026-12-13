@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TRACE: US-S2-F15-002 AC-S2-F15-002-02 AC-S2-F15-002-03 AC-S2-F15-002-07 -->
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+ xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+ xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+  <changeSet id="finance-create-import-accepted-row" author="dms-finance">
+    <createTable tableName="finance_import_accepted_row">
+      <column name="import_id" type="uuid"><constraints nullable="false"/></column>
+      <column name="row_index" type="integer"><constraints nullable="false"/></column>
+      <column name="reading_id" type="uuid"><constraints nullable="false"/></column>
+      <column name="reading_revision_id" type="uuid"><constraints nullable="false"/></column>
+      <column name="status" type="varchar(9)"><constraints nullable="false"/></column>
+    </createTable>
+  </changeSet>
+  <changeSet id="finance-pk-import-accepted-row" author="dms-finance">
+    <addPrimaryKey tableName="finance_import_accepted_row" columnNames="import_id,row_index" constraintName="pk_finance_import_accepted_row"/>
+  </changeSet>
+  <changeSet id="finance-fk-import-accepted-row-parent" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_import_accepted_row" baseColumnNames="import_id" referencedTableName="finance_import" referencedColumnNames="id" constraintName="fk_finance_import_accepted_row_parent"/>
+  </changeSet>
+  <changeSet id="finance-fk-import-accepted-row-reading" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_import_accepted_row" baseColumnNames="reading_revision_id,reading_id" referencedTableName="finance_reading_revision" referencedColumnNames="id,reading_id" constraintName="fk_finance_import_accepted_row_reading_owner"/>
+  </changeSet>
+  <changeSet id="finance-check-import-accepted-row" author="dms-finance">
+    <sql>ALTER TABLE finance_import_accepted_row ADD CONSTRAINT ck_finance_import_accepted_row CHECK (row_index BETWEEN 0 AND 49999 AND status IN ('VALID','DUPLICATE'))</sql>
+  </changeSet>
+  <changeSet id="finance-immutable-import-accepted-row" author="dms-finance">
+    <sql>CREATE TRIGGER immutable_finance_import_accepted_row BEFORE UPDATE OR DELETE ON finance_import_accepted_row FOR EACH ROW EXECUTE FUNCTION finance_reject_history_change()</sql>
+  </changeSet>
+</databaseChangeLog>

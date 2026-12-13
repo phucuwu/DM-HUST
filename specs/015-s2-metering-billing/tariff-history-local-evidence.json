@@ -1,0 +1,28 @@
+{
+  "kind": "formatted isolated Java21 local unit/architecture and SpotBugs",
+  "unit_totals": {
+    "tests": 477,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "spotbugs_findings": 0,
+  "sources_sha256": {
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/TariffHistoryReadRepository.java": "9dcac3286166aa39f694b33ef8ddca3e51a233f08057145f944d70b39ad3081d",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/TariffHistoryReadRepositoryAdapter.java": "626ebe6d72f0db7a4f66c00e66e58a5da240bcedf59b6b270d5cd621383b23c8",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/TariffHistoryReadRepositoryAdapterTest.java": "69d57916c41db059cdfbee188c5ce3f34ca51fb1c3a9d32c1e3d42d20fe17f05",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/MeterAssignmentRepositoryIT.java": "e47ed04c54ab55922caf5cda4588e005ca2ebe0388f9b59d731d924df91c9d08"
+  },
+  "red": {
+    "tests": 1,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0,
+    "log_sha256": "3538559afedba8eb61bbe2ee43decf29d4a971d833d8d60c59964d6aec05d50b",
+    "cause": "Actual invalid pagination assertion failed against unimplemented method before implementation, no stub committed."
+  },
+  "green": [
+    "invalidHistoryPageCannotQueryOrOverflowOffset"
+  ],
+  "limitation": "Extended PostgreSQL history assertions compile but NOT RUN locally; CI needed. No HTTP/auth/producer or original AC lifecycle promotion."
+}

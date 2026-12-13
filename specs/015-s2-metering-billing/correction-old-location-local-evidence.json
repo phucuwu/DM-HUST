@@ -1,0 +1,17 @@
+{
+  "kind": "formatted isolated Java21 local unit/architecture and SpotBugs",
+  "unit_totals": {
+    "tests": 480,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "spotbugs_findings": 0,
+  "sources_sha256": {
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/ReadingSnapshotReadRepositoryAdapter.java": "0b39c0e3f2672984894516a3a78e0a59d4b9805fbae5f257e575c0f285d6ef9c",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ReadingSnapshotRepositoryIT.java": "6fb624db78076bb7a603e36bb620c51dcf1c84bce0b6fe85a4fe47fb17314786"
+  },
+  "finding": "F15-IMP-COR-02",
+  "regression": "Move observation60 to180 among0/60/120; old-time predecessor0 must still be read after excluding60.",
+  "limitation": "Regression PostgreSQL scenario authored before source fix, compiles but NOT TESTED locally. No local PG RED/GREEN claimed. Source-specific interval/rollover/pricing validation and actual HTTP remain incomplete, no original AC promotion."
+}

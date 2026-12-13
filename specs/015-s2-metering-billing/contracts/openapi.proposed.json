@@ -1,0 +1,6573 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "S2-F15 upstream-aligned offered API - unimplemented",
+    "version": "p08-selected-1",
+    "description": "Baseline main merged, pending PRs not merged. Permission FINANCE_CHARGE_ADJUST; Finance evidence PostgreSQL BYTEA; common audit viewer belongs to A, D readiness contains no money. Current handoffs and remaining questions in upstream-reconciliation.md. No accepted F15 implementation or runtime endpoint claimed."
+  },
+  "paths": {
+    "/api/finance/meters": {
+      "post": {
+        "operationId": "postMeter0",
+        "summary": "PROPOSED: FINANCE_METER_MANAGE",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
+        "x-permission-candidate": "FINANCE_METER_MANAGE",
+        "security": [
+          {
+            "dmsAccessCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-XSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Proposed successful outcome",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Meter"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN or CSRF_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND; safe target hiding",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Proposed business conflict; see handoff",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR, generic safe existing platform mapping",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MeterCreate"
+              }
+            }
+          }
+        },
+        "x-contract-revision": "p07-upstream-1",
+        "description": " Existing cookie/session/CSRF rules. requestId replay exact payload; different payload conflict. No partial financial effects; expectedRevision fresh after guard."
+      },
+      "get": {
+        "operationId": "listFinanceMeters",
+        "summary": "FINANCE_METER_READ",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
+        "x-permission-candidate": "FINANCE_METER_READ",
+        "security": [
+          {
+            "dmsAccessCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "id,asc",
+                "id,desc"
+              ],
+              "default": "id,asc"
+            }
+          },
+          {
+            "name": "utility",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ELECTRICITY",
+                "WATER"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Concrete proposed outcome, no execution claim",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/MeterPage"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN or CSRF_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Declared finance conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR (safe generic)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-contract-revision": "p07-upstream-1",
+        "description": " Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break. Read-only snapshot: no SELECT FOR UPDATE/SHARE, advisory lock, sequence allocation, reference insertion or callback while an A consumer transaction holds notification locks."
+      }
+    },
+    "/api/finance/meters/{meterId}/assignments": {
+      "post": {
+        "operationId": "postAssignment1",
+        "summary": "PROPOSED: FINANCE_METER_MANAGE",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
+        "x-permission-candidate": "FINANCE_METER_MANAGE",
+        "security": [
+          {
+            "dmsAccessCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "meterId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-XSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Proposed successful outcome",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Assignment"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN or CSRF_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND; safe target hiding",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Proposed business conflict; see handoff",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR, generic safe existing platform mapping",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignmentCreate"
+              }
+            }
+          }
+        },
+        "x-contract-revision": "p07-upstream-1",
+        "description": " Existing cookie/session/CSRF rules. requestId replay exact payload; different payload conflict. No partial financial effects; expectedRevision fresh after guard."
+      },
+      "get": {
+        "operationId": "listFinanceMeterAssignments",
+        "summary": "FINANCE_METER_READ",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
+        "x-permission-candidate": "FINANCE_METER_READ",
+        "security": [
+          {
+            "dmsAccessCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "meterId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "effectiveFrom,asc",
+                "effectiveFrom,desc",
+                "id,asc"
+              ],
+              "default": "effectiveFrom,asc"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Concrete proposed outcome, no execution claim",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AssignmentPage"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN or CSRF_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Declared finance conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR (safe generic)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-contract-revision": "p07-upstream-1",
+        "description": " Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break. Read-only snapshot: no SELECT FOR UPDATE/SHARE, advisory lock, sequence allocation, reference insertion or callback while an A consumer transaction holds notification locks."
+      }
+    },
+    "/api/finance/meter-imports": {
+      "post": {
+        "operationId": "postImport2",
+        "summary": "PROPOSED: FINANCE_READING_MANAGE",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
+        "x-permission-candidate": "FINANCE_READING_MANAGE",
+        "security": [
+          {
+            "dmsAccessCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-XSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Proposed successful outcome",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Import"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN or CSRF_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND; safe target hiding",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Proposed business conflict; see handoff",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR, generic safe existing platform mapping",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportCreate"
+              }
+            }
+          }
+        },
+        "x-contract-revision": "p07-upstream-1",
+        "description": " Existing cookie/session/CSRF rules. requestId replay exact payload; different payload conflict. No partial financial effects; expectedRevision fresh after guard."
+      }
+    },
+    "/api/finance/meter-imports/{importId}": {
+      "get": {
+        "operationId": "getImport3",
+        "summary": "PROPOSED: FINANCE_READING_READ",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
+        "x-permission-candidate": "FINANCE_READING_READ",
+        "security": [
+          {
+            "dmsAccessCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "importId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Proposed successful outcome",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Import"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN or CSRF_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND; safe target hiding",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Proposed business conflict; see handoff",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR, generic safe existing platform mapping",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-contract-revision": "p07-upstream-1",
+        "description": " Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break. Read-only snapshot: no SELECT FOR UPDATE/SHARE, advisory lock, sequence allocation, reference insertion or callback while an A consumer transaction holds notification locks."
+      }
+    },
+    "/api/finance/meter-imports/{importId}/accept": {
+      "post": {
+        "operationId": "postImport4",
+        "summary": "PROPOSED: FINANCE_READING_ACCEPT",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
+        "x-permission-candidate": "FINANCE_READING_ACCEPT",
+        "security": [
+          {
+            "dmsAccessCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "importId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-XSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Proposed successful outcome",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Import"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN or CSRF_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND; safe target hiding",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Proposed business conflict; see handoff",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR, generic safe existing platform mapping",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptImport"
+              }
+            }
+          }
+        },
+        "x-contract-revision": "p07-upstream-1",
+        "description": " Existing cookie/session/CSRF rules. requestId replay exact payload; different payload conflict. No partial financial effects; expectedRevision fresh after guard."
+      }
+    },
+    "/api/finance/utility-tariffs": {
+      "post": {
+        "operationId": "postTariff5",
+        "summary": "PROPOSED: FINANCE_TARIFF_MANAGE",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
+        "x-permission-candidate": "FINANCE_TARIFF_MANAGE",
+        "security": [
+          {
+            "dmsAccessCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-XSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Proposed successful outcome",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Tariff"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN or CSRF_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND; safe target hiding",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Proposed business conflict; see handoff",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR, generic safe existing platform mapping",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TariffCreate"
+              }
+            }
+          }
+        },
+        "x-contract-revision": "p07-upstream-1",
+        "description": " Existing cookie/session/CSRF rules. requestId replay exact payload; different payload conflict. No partial financial effects; expectedRevision fresh after guard."
+      },
+      "get": {
+        "operationId": "listFinanceTariffs",
+        "summary": "FINANCE_TARIFF_READ",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
+        "x-permission-candidate": "FINANCE_TARIFF_READ",
+        "security": [
+          {
+            "dmsAccessCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "effectiveMonth,desc",
+                "effectiveMonth,asc",
+                "id,asc"
+              ],
+              "default": "effectiveMonth,desc"
+            }
+          },
+          {
+            "name": "meterAssignmentId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "utility",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ELECTRICITY",
+                "WATER"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Concrete proposed outcome, no execution claim",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/TariffPage"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN or CSRF_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Declared finance conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR (safe generic)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-contract-revision": "p07-upstream-1",
+        "description": " Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break. Read-only snapshot: no SELECT FOR UPDATE/SHARE, advisory lock, sequence allocation, reference insertion or callback while an A consumer transaction holds notification locks."
+      }
+    },
+    "/api/finance/billing-batches": {
+      "post": {
+        "operationId": "postBatch6",
+        "summary": "PROPOSED: FINANCE_BILLING_PREPARE",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
+        "x-permission-candidate": "FINANCE_BILLING_PREPARE",
+        "security": [
+          {
+            "dmsAccessCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-XSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Proposed successful outcome",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Batch"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN or CSRF_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND; safe target hiding",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Proposed business conflict; see handoff",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR, generic safe existing platform mapping",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchCreate"
+              }
+            }
+          }
+        },
+        "x-contract-revision": "p07-upstream-1",
+        "description": " Existing cookie/session/CSRF rules. requestId replay exact payload; different payload conflict. No partial financial effects; expectedRevision fresh after guard."
+      }
+    },
+    "/api/finance/billing-batches/{batchId}": {
+      "get": {
+        "operationId": "getBatch7",
+        "summary": "PROPOSED: FINANCE_BILLING_READ",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
+        "x-permission-candidate": "FINANCE_BILLING_READ",
+        "security": [
+          {
+            "dmsAccessCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "batchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Proposed successful outcome",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Batch"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN or CSRF_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND; safe target hiding",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Proposed business conflict; see handoff",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR, generic safe existing platform mapping",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-contract-revision": "p07-upstream-1",
+        "description": " Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break. Read-only snapshot: no SELECT FOR UPDATE/SHARE, advisory lock, sequence allocation, reference insertion or callback while an A consumer transaction holds notification locks."
+      }
+    },
+    "/api/finance/billing-batches/{batchId}/issue": {
+      "post": {
+        "operationId": "postIssueResult8",
+        "summary": "PROPOSED: FINANCE_BILLING_ISSUE",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
+        "x-permission-candidate": "FINANCE_BILLING_ISSUE",
+        "security": [
+          {
+            "dmsAccessCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "batchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-XSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Proposed successful outcome",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/IssueResult"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN or CSRF_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND; safe target hiding",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Proposed business conflict; see handoff",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR, generic safe existing platform mapping",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IssueBatch"
+              }
+            }
+          }
+        },
+        "x-contract-revision": "p07-upstream-1",
+        "description": " Existing cookie/session/CSRF rules. requestId replay exact payload; different payload conflict. No partial financial effects; expectedRevision fresh after guard."
+      }
+    },
+    "/api/finance/invoices/{invoiceId}/adjustments": {
+      "post": {
+        "operationId": "postAdjustment9",
+        "summary": "PROPOSED: FINANCE_CHARGE_ADJUST",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
+        "x-permission-candidate": "FINANCE_CHARGE_ADJUST",
+        "security": [
+          {
+            "dmsAccessCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "invoiceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-XSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Proposed successful outcome",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Adjustment"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN or CSRF_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND; safe target hiding",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Proposed business conflict; see handoff",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR, generic safe existing platform mapping",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdjustmentCreate"
+              }
+            }
+          }
+        },
+        "x-contract-revision": "p07-upstream-1",
+        "description": " Existing cookie/session/CSRF rules. requestId replay exact payload; different payload conflict. No partial financial effects; expectedRevision fresh after guard."
+      },
+      "get": {
+        "operationId": "listFinanceInvoiceAdjustments",
+        "summary": "FINANCE_INVOICE_READ",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
+        "x-permission-candidate": "FINANCE_INVOICE_READ",
+        "security": [
+          {
+            "dmsAccessCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "invoiceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "postedAt,asc",
+                "postedAt,desc",
+                "id,asc"
+              ],
+              "default": "postedAt,asc"
+            }
+          },
+          {
+            "name": "referenceId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Concrete proposed outcome, no execution claim",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AdjustmentPage"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN or CSRF_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Declared finance conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR (safe generic)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "Use referenceId to repeat exact FinancialReference {asOf,ledgerRevision}; referenceId and free asOf are mutually exclusive. Time-only asOf captures a new explicit committed cut; response reference is authoritative for repeats. Reauthorize scope; source unavailable is explicit incomplete, not zero. Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break. Read-only snapshot: no SELECT FOR UPDATE/SHARE, advisory lock, sequence allocation, reference insertion or callback while an A consumer transaction holds notification locks.",
+        "x-contract-revision": "p07-upstream-1"
+      }
+    },
+    "/api/finance/billing-results/{resultId}/reopen": {
+      "post": {
+        "operationId": "postBatch10",
+        "summary": "PROPOSED: FINANCE_CHARGE_ADJUST",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
+        "x-permission-candidate": "FINANCE_CHARGE_ADJUST",
+        "security": [
+          {
+            "dmsAccessCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "resultId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-XSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Proposed successful outcome",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Batch"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN or CSRF_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND; safe target hiding",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Proposed business conflict; see handoff",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR, generic safe existing platform mapping",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReopenResult"
+              }
+            }
+          }
+        },
+        "x-contract-revision": "p07-upstream-1",
+        "description": " Existing cookie/session/CSRF rules. requestId replay exact payload; different payload conflict. No partial financial effects; expectedRevision fresh after guard."
+      }
+    },
+    "/api/finance/invoices/{invoiceId}": {
+      "get": {
+        "operationId": "getInvoice11",
+        "summary": "PROPOSED: FINANCE_INVOICE_READ",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
+        "x-permission-candidate": "FINANCE_INVOICE_READ",
+        "security": [
+          {
+            "dmsAccessCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "asOf",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "invoiceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "referenceId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Proposed successful outcome",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Invoice"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN or CSRF_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND; safe target hiding",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Proposed business conflict; see handoff",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR, generic safe existing platform mapping",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "Use referenceId to repeat exact FinancialReference {asOf,ledgerRevision}; referenceId and free asOf are mutually exclusive. Time-only asOf captures a new explicit committed cut; response reference is authoritative for repeats. Reauthorize scope; source unavailable is explicit incomplete, not zero. Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break. Read-only snapshot: no SELECT FOR UPDATE/SHARE, advisory lock, sequence allocation, reference insertion or callback while an A consumer transaction holds notification locks.",
+        "x-contract-revision": "p07-upstream-1"
+      }
+    },
+    "/api/finance/invoices": {
+      "get": {
+        "operationId": "getInvoicePage12",
+        "summary": "PROPOSED: FINANCE_INVOICE_READ",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
+        "x-permission-candidate": "FINANCE_INVOICE_READ",
+        "security": [
+          {
+            "dmsAccessCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "issuedAt,asc",
+                "issuedAt,desc",
+                "id,asc",
+                "id,desc"
+              ],
+              "default": "issuedAt,desc"
+            }
+          },
+          {
+            "name": "studentAccountId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "billingMonth",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "asOf",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "referenceId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Proposed successful outcome",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/InvoicePage"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN or CSRF_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND; safe target hiding",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Proposed business conflict; see handoff",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR, generic safe existing platform mapping",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "Use referenceId to repeat exact FinancialReference {asOf,ledgerRevision}; referenceId and free asOf are mutually exclusive. Time-only asOf captures a new explicit committed cut; response reference is authoritative for repeats. Reauthorize scope; source unavailable is explicit incomplete, not zero. Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break. Read-only snapshot: no SELECT FOR UPDATE/SHARE, advisory lock, sequence allocation, reference insertion or callback while an A consumer transaction holds notification locks.",
+        "x-contract-revision": "p07-upstream-1"
+      }
+    },
+    "/api/finance/meters/{meterId}": {
+      "get": {
+        "operationId": "readFinanceMeter",
+        "summary": "FINANCE_METER_READ",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
+        "x-permission-candidate": "FINANCE_METER_READ",
+        "security": [
+          {
+            "dmsAccessCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "meterId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Concrete proposed outcome, no execution claim",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Meter"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN or CSRF_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Declared finance conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR (safe generic)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-contract-revision": "p07-upstream-1",
+        "description": " Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break. Read-only snapshot: no SELECT FOR UPDATE/SHARE, advisory lock, sequence allocation, reference insertion or callback while an A consumer transaction holds notification locks."
+      }
+    },
+    "/api/finance/meter-replacements": {
+      "post": {
+        "operationId": "replaceFinanceMeter",
+        "summary": "FINANCE_METER_MANAGE",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
+        "x-permission-candidate": "FINANCE_METER_MANAGE",
+        "security": [
+          {
+            "dmsAccessCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-XSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Concrete proposed outcome, no execution claim",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Assignment"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN or CSRF_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Declared finance conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR (safe generic)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplacementCreate"
+              }
+            }
+          }
+        },
+        "x-contract-revision": "p07-upstream-1",
+        "description": " Existing cookie/session/CSRF rules. requestId replay exact payload; different payload conflict. No partial financial effects; expectedRevision fresh after guard."
+      }
+    },
+    "/api/finance/readings": {
+      "get": {
+        "operationId": "listFinanceReadings",
+        "summary": "FINANCE_READING_READ",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
+        "x-permission-candidate": "FINANCE_READING_READ",
+        "security": [
+          {
+            "dmsAccessCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "observedAt,desc",
+                "observedAt,asc",
+                "id,asc"
+              ],
+              "default": "observedAt,desc"
+            }
+          },
+          {
+            "name": "meterId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Explicit offset, <=6 nonzero fractional digits, UTC output; observed timestamps not future."
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Explicit offset, <=6 nonzero fractional digits, UTC output; observed timestamps not future."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Concrete proposed outcome, no execution claim",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/ReadingPage"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN or CSRF_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Declared finance conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR (safe generic)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-contract-revision": "p07-upstream-1",
+        "description": " Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break. Read-only snapshot: no SELECT FOR UPDATE/SHARE, advisory lock, sequence allocation, reference insertion or callback while an A consumer transaction holds notification locks."
+      }
+    },
+    "/api/finance/readings/{readingId}/history": {
+      "get": {
+        "operationId": "readFinanceReadingHistory",
+        "summary": "FINANCE_READING_READ",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
+        "x-permission-candidate": "FINANCE_READING_READ",
+        "security": [
+          {
+            "dmsAccessCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "readingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Concrete proposed outcome, no execution claim",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/ReadingHistory"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN or CSRF_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Declared finance conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR (safe generic)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-contract-revision": "p07-upstream-1",
+        "description": " Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break. Read-only snapshot: no SELECT FOR UPDATE/SHARE, advisory lock, sequence allocation, reference insertion or callback while an A consumer transaction holds notification locks."
+      }
+    },
+    "/api/finance/readings/{readingId}/corrections": {
+      "post": {
+        "operationId": "correctFinanceReading",
+        "summary": "FINANCE_READING_MANAGE",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
+        "x-permission-candidate": "FINANCE_READING_MANAGE",
+        "security": [
+          {
+            "dmsAccessCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "readingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-XSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Concrete proposed outcome, no execution claim",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/ReadingRevision"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN or CSRF_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Declared finance conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR (safe generic)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReadingCorrectionCreate"
+              }
+            }
+          }
+        },
+        "x-contract-revision": "p07-upstream-1",
+        "description": " Existing cookie/session/CSRF rules. requestId replay exact payload; different payload conflict. No partial financial effects; expectedRevision fresh after guard."
+      }
+    },
+    "/api/finance/meter-imports/{importId}/resubmissions": {
+      "post": {
+        "operationId": "resubmitFinanceMeterImport",
+        "summary": "FINANCE_READING_MANAGE",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
+        "x-permission-candidate": "FINANCE_READING_MANAGE",
+        "security": [
+          {
+            "dmsAccessCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "importId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-XSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Concrete proposed outcome, no execution claim",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Import"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN or CSRF_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Declared finance conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR (safe generic)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportCreate"
+              }
+            }
+          }
+        },
+        "x-contract-revision": "p07-upstream-1",
+        "description": " Existing cookie/session/CSRF rules. requestId replay exact payload; different payload conflict. No partial financial effects; expectedRevision fresh after guard."
+      }
+    },
+    "/api/finance/utility-tariffs/{tariffId}": {
+      "get": {
+        "operationId": "readFinanceTariff",
+        "summary": "FINANCE_TARIFF_READ",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
+        "x-permission-candidate": "FINANCE_TARIFF_READ",
+        "security": [
+          {
+            "dmsAccessCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tariffId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Concrete proposed outcome, no execution claim",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Tariff"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN or CSRF_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Declared finance conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR (safe generic)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-contract-revision": "p07-upstream-1",
+        "description": " Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break. Read-only snapshot: no SELECT FOR UPDATE/SHARE, advisory lock, sequence allocation, reference insertion or callback while an A consumer transaction holds notification locks."
+      }
+    },
+    "/api/finance/utility-tariffs/{tariffId}/history": {
+      "get": {
+        "operationId": "readFinanceTariffHistory",
+        "summary": "FINANCE_TARIFF_READ",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
+        "x-permission-candidate": "FINANCE_TARIFF_READ",
+        "security": [
+          {
+            "dmsAccessCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tariffId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Concrete proposed outcome, no execution claim",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/TariffHistory"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN or CSRF_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Declared finance conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR (safe generic)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-contract-revision": "p07-upstream-1",
+        "description": " Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break. Read-only snapshot: no SELECT FOR UPDATE/SHARE, advisory lock, sequence allocation, reference insertion or callback while an A consumer transaction holds notification locks."
+      }
+    },
+    "/api/finance/utility-tariffs/{tariffId}/amendments": {
+      "post": {
+        "operationId": "amendFinanceTariff",
+        "summary": "FINANCE_TARIFF_MANAGE",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
+        "x-permission-candidate": "FINANCE_TARIFF_MANAGE",
+        "security": [
+          {
+            "dmsAccessCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tariffId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-XSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Concrete proposed outcome, no execution claim",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Tariff"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN or CSRF_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Declared finance conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR (safe generic)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TariffAmendmentCreate"
+              }
+            }
+          }
+        },
+        "x-contract-revision": "p07-upstream-1",
+        "description": " Existing cookie/session/CSRF rules. requestId replay exact payload; different payload conflict. No partial financial effects; expectedRevision fresh after guard."
+      }
+    },
+    "/api/finance/evidence": {
+      "post": {
+        "operationId": "uploadFinanceEvidence",
+        "summary": "FINANCE_EVIDENCE_MANAGE",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
+        "x-permission-candidate": "FINANCE_EVIDENCE_MANAGE",
+        "security": [
+          {
+            "dmsAccessCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "READING_SOURCE",
+                "REPLACEMENT",
+                "ROLLOVER",
+                "CORRECTION"
+              ]
+            }
+          },
+          {
+            "name": "requestId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-XSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Concrete proposed outcome, no execution claim",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Evidence"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN or CSRF_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Declared finance conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR (safe generic)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "text/csv": {
+              "schema": {
+                "type": "string",
+                "format": "binary",
+                "description": "UTF-8 validated stream max5242880 bytes, no arbitrary fetch URL."
+              }
+            },
+            "text/plain": {
+              "schema": {
+                "type": "string",
+                "format": "binary",
+                "description": "UTF-8 validated stream max5242880 bytes, no arbitrary fetch URL."
+              }
+            },
+            "application/json": {
+              "schema": {
+                "type": "string",
+                "format": "binary",
+                "description": "UTF-8 validated stream max5242880 bytes, no arbitrary fetch URL."
+              }
+            }
+          }
+        },
+        "x-contract-revision": "p07-upstream-1",
+        "description": " Existing cookie/session/CSRF rules. requestId replay exact payload; different payload conflict. No partial financial effects; expectedRevision fresh after guard."
+      }
+    },
+    "/api/finance/evidence/{evidenceId}": {
+      "get": {
+        "operationId": "readFinanceEvidenceMetadata",
+        "summary": "FINANCE_EVIDENCE_READ",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
+        "x-permission-candidate": "FINANCE_EVIDENCE_READ",
+        "security": [
+          {
+            "dmsAccessCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "evidenceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Concrete proposed outcome, no execution claim",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Evidence"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN or CSRF_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Declared finance conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR (safe generic)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-contract-revision": "p07-upstream-1",
+        "description": " Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break. Read-only snapshot: no SELECT FOR UPDATE/SHARE, advisory lock, sequence allocation, reference insertion or callback while an A consumer transaction holds notification locks."
+      }
+    },
+    "/api/finance/evidence/{evidenceId}/content": {
+      "get": {
+        "operationId": "downloadFinanceEvidence",
+        "summary": "FINANCE_EVIDENCE_READ",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
+        "x-permission-candidate": "FINANCE_EVIDENCE_READ",
+        "security": [
+          {
+            "dmsAccessCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "evidenceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Concrete proposed outcome, no execution claim",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            },
+            "headers": {
+              "Content-Disposition": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "attachment; generated safe filename"
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN or CSRF_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Declared finance conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR (safe generic)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-contract-revision": "p07-upstream-1",
+        "description": " Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break. Read-only snapshot: no SELECT FOR UPDATE/SHARE, advisory lock, sequence allocation, reference insertion or callback while an A consumer transaction holds notification locks."
+      }
+    },
+    "/api/finance/billing-results/{resultId}": {
+      "get": {
+        "operationId": "readFinanceMonthResult",
+        "summary": "FINANCE_BILLING_READ",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
+        "x-permission-candidate": "FINANCE_BILLING_READ",
+        "security": [
+          {
+            "dmsAccessCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "resultId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Concrete proposed outcome, no execution claim",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/MonthResult"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN or CSRF_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Declared finance conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR (safe generic)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-contract-revision": "p07-upstream-1",
+        "description": " Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break. Read-only snapshot: no SELECT FOR UPDATE/SHARE, advisory lock, sequence allocation, reference insertion or callback while an A consumer transaction holds notification locks."
+      }
+    },
+    "/api/finance/balance-references": {
+      "post": {
+        "operationId": "captureFinanceReference",
+        "summary": "FINANCE_INVOICE_READ",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
+        "x-permission-candidate": "FINANCE_INVOICE_READ",
+        "security": [
+          {
+            "dmsAccessCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-XSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Concrete proposed outcome, no execution claim",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/FinancialReference"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN or CSRF_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Declared finance conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR (safe generic)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinancialReferenceCreate"
+              }
+            }
+          }
+        },
+        "x-contract-revision": "p07-upstream-1",
+        "description": " Existing cookie/session/CSRF rules. requestId replay exact payload; different payload conflict. No partial financial effects; expectedRevision fresh after guard."
+      }
+    },
+    "/api/finance/meter-imports/{importId}/rows": {
+      "get": {
+        "operationId": "listFinanceImportRows",
+        "summary": "FINANCE_READING_READ",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
+        "x-permission-candidate": "FINANCE_READING_READ",
+        "security": [
+          {
+            "dmsAccessCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "importId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Concrete proposed outcome, no execution claim",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/ImportRowPage"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN or CSRF_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Declared finance conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR (safe generic)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-contract-revision": "p07-upstream-1",
+        "description": " Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break. Read-only snapshot: no SELECT FOR UPDATE/SHARE, advisory lock, sequence allocation, reference insertion or callback while an A consumer transaction holds notification locks."
+      }
+    },
+    "/api/finance/billing-results/{resultId}/history": {
+      "get": {
+        "operationId": "readFinanceMonthResultHistory",
+        "summary": "FINANCE_BILLING_READ",
+        "x-status": "F15_REVIEW_AND_PENDING_DEPENDENCIES_NOT_IMPLEMENTED",
+        "x-permission-candidate": "FINANCE_BILLING_READ",
+        "security": [
+          {
+            "dmsAccessCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "resultId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Concrete proposed outcome, no execution claim",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/MonthResultHistoryPage"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN or CSRF_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Declared finance conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR (safe generic)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-contract-revision": "p07-upstream-1",
+        "description": " Enforce operation then resource/field scope; Finance-wide. Collection count/page same filter/scope; stable unique tie-break. Read-only snapshot: no SELECT FOR UPDATE/SHARE, advisory lock, sequence allocation, reference insertion or callback while an A consumer transaction holds notification locks."
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "dmsAccessCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "access_token",
+        "description": "Existing AuthCookies.ACCESS, HttpOnly, path /api. Preserve existing refresh/session/CSRF configuration."
+      }
+    },
+    "schemas": {
+      "MeterCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "utility": {
+            "type": "string",
+            "enum": [
+              "ELECTRICITY",
+              "WATER"
+            ]
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "kWh",
+              "m3"
+            ]
+          },
+          "identifier": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "registerLimit": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^(?=.*[1-9])(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,6})?$",
+                "description": "Configured limit must be strictly positive NUMERIC(18,6). Use null for an unknown/unconfigured limit; zero is not a sentinel."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "utility",
+          "unit",
+          "identifier",
+          "requestId"
+        ]
+      },
+      "Meter": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "utility": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "identifier": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "registerLimit": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^(?=.*[1-9])(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,6})?$",
+                "description": "Configured limit must be strictly positive NUMERIC(18,6). Use null for an unknown/unconfigured limit; zero is not a sentinel."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "utility",
+          "unit",
+          "identifier",
+          "revision",
+          "registerLimit"
+        ]
+      },
+      "AssignmentCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "roomId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "effectiveFrom": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "effectiveTo": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "evidenceReference": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "expectedRevision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "roomId",
+          "effectiveFrom",
+          "effectiveTo",
+          "evidenceReference",
+          "expectedRevision",
+          "requestId"
+        ]
+      },
+      "Assignment": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "meterId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "roomId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "effectiveFrom": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "effectiveTo": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "id",
+          "meterId",
+          "roomId",
+          "effectiveFrom",
+          "effectiveTo",
+          "revision"
+        ]
+      },
+      "Reading": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "meterId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "observedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "registerValue": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,6})?$",
+            "description": "NUMERIC(18,6): exact 0..999999999999.999999, no exponent/binary float."
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "kWh",
+              "m3"
+            ]
+          },
+          "evidenceReference": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "meterId",
+          "observedAt",
+          "registerValue",
+          "unit",
+          "evidenceReference"
+        ]
+      },
+      "ImportCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sourceReference": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "rows": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/Reading"
+            },
+            "maxItems": 500
+          },
+          "parentImportId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "sourceReference",
+          "requestId"
+        ],
+        "description": "No rows: parse complete staged CSV, max50000 rows. With rows: manual JSON max500; rows must exactly match complete staged JSON source, never a selected subset of a CSV. parentImportId must match resubmission path if present. Uploaded source is authorized server UUID."
+      },
+      "Import": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "accepted": {
+            "type": "boolean"
+          },
+          "rowResults": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "row": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "VALID",
+                    "DUPLICATE",
+                    "EXCEPTION"
+                  ]
+                },
+                "reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "row",
+                "status",
+                "reason"
+              ]
+            },
+            "maxItems": 100,
+            "description": "First page only, complete counts in totalRows/validRows/duplicateRows/exceptionRows. Fetch all paginated row reports via rows endpoint; all rows validated before acceptance."
+          },
+          "totalRows": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50000
+          },
+          "validRows": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "duplicateRows": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "exceptionRows": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "accepted",
+          "rowResults",
+          "totalRows",
+          "validRows",
+          "duplicateRows",
+          "exceptionRows"
+        ]
+      },
+      "AcceptImport": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "expectedRevision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "requestId"
+        ]
+      },
+      "TariffCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "utility": {
+            "type": "string",
+            "enum": [
+              "ELECTRICITY",
+              "WATER"
+            ]
+          },
+          "effectiveMonth": {
+            "type": "string",
+            "format": "date"
+          },
+          "unitPrice": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,6})?$",
+            "description": "NUMERIC(18,6): exact 0..999999999999.999999, no exponent/binary float."
+          },
+          "expectedRevision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "meterAssignmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "utility",
+          "effectiveMonth",
+          "unitPrice",
+          "expectedRevision",
+          "meterAssignmentId",
+          "requestId"
+        ]
+      },
+      "Tariff": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "utility": {
+            "type": "string"
+          },
+          "effectiveMonth": {
+            "type": "string",
+            "format": "date"
+          },
+          "unitPrice": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,6})?$",
+            "description": "NUMERIC(18,6): exact 0..999999999999.999999, no exponent/binary float."
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "meterAssignmentId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "id",
+          "utility",
+          "effectiveMonth",
+          "unitPrice",
+          "revision",
+          "meterAssignmentId"
+        ]
+      },
+      "BatchCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "billingMonth": {
+            "type": "string",
+            "format": "date"
+          },
+          "studentAccountIds": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 250
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "billingMonth",
+          "studentAccountIds",
+          "requestId"
+        ]
+      },
+      "Line": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "roomId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "roomTypeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "serviceMonth": {
+            "type": "string",
+            "format": "date"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "RENT",
+              "ELECTRICITY",
+              "WATER"
+            ]
+          },
+          "amountVnd": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]{0,27})$",
+            "description": "Nonnegative whole VND, <=28 digits."
+          },
+          "sourceRevision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "calculation": {
+            "$ref": "#/components/schemas/LineCalculation"
+          },
+          "sourceReferences": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CalculationSourceReference"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "id",
+          "roomId",
+          "roomTypeId",
+          "serviceMonth",
+          "kind",
+          "amountVnd",
+          "sourceRevision",
+          "calculation",
+          "sourceReferences"
+        ]
+      },
+      "Batch": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "ready": {
+            "type": "boolean"
+          },
+          "cases": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "studentAccountId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "complete": {
+                  "type": "boolean"
+                },
+                "lines": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Line"
+                  }
+                },
+                "totalVnd": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "reasons": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "studentAccountId",
+                "complete",
+                "lines",
+                "totalVnd",
+                "reasons"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "ready",
+          "cases"
+        ]
+      },
+      "IssueBatch": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "expectedRevision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "dueDate",
+          "requestId"
+        ]
+      },
+      "IssueResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "batchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "invoiceIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "noChargeResultIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "batchId",
+          "revision",
+          "invoiceIds",
+          "noChargeResultIds"
+        ]
+      },
+      "AdjustmentCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "expectedRevision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "sourceCorrectionReference": {
+            "type": "string",
+            "format": "uuid",
+            "description": "UUID sourceCorrectionId; one origin correction may affect many invoices, once per invoice."
+          },
+          "serviceMonth": {
+            "type": "string",
+            "format": "date"
+          },
+          "deltaVnd": {
+            "type": "string",
+            "pattern": "^(?:0|-?[1-9][0-9]{0,27})$",
+            "description": "Signed whole VND, absolute <=28 digits."
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "description": "Nonblank after trimming, Unicode code-point bound enforced server-side."
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "sourceCorrectionReference",
+          "serviceMonth",
+          "deltaVnd",
+          "reason",
+          "requestId"
+        ]
+      },
+      "Adjustment": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "invoiceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "postedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "deltaVnd": {
+            "type": "string",
+            "pattern": "^(?:0|-?[1-9][0-9]{0,27})$",
+            "description": "Signed whole VND, absolute <=28 digits."
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "description": "Nonblank after trimming, Unicode code-point bound enforced server-side."
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "id",
+          "invoiceId",
+          "postedAt",
+          "deltaVnd",
+          "reason",
+          "revision"
+        ]
+      },
+      "ReopenResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "expectedRevision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "sourceCorrectionReference": {
+            "type": "string",
+            "format": "uuid",
+            "description": "UUID sourceCorrectionId; one origin correction may affect many invoices, once per invoice."
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "description": "Nonblank after trimming, Unicode code-point bound enforced server-side."
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "sourceCorrectionReference",
+          "reason",
+          "requestId"
+        ]
+      },
+      "Invoice": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "studentAccountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "billingMonth": {
+            "type": "string",
+            "format": "date"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "issuedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "originalTotalVnd": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]{0,27})$",
+            "description": "Nonnegative whole VND, <=28 digits."
+          },
+          "netAdjustmentsVnd": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^(?:0|-?[1-9][0-9]{0,27})$",
+            "description": "Signed whole VND, absolute <=28 digits."
+          },
+          "netReceiptsVnd": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^(?:0|-?[1-9][0-9]{0,27})$",
+            "description": "Signed whole VND, absolute <=28 digits."
+          },
+          "outstandingVnd": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^(?:0|[1-9][0-9]{0,27})$",
+            "description": "Nonnegative whole VND, <=28 digits."
+          },
+          "creditVnd": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^(?:0|[1-9][0-9]{0,27})$",
+            "description": "Nonnegative whole VND, <=28 digits."
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "complete": {
+            "type": "boolean"
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Line"
+            }
+          },
+          "knownAmounts": {
+            "$ref": "#/components/schemas/KnownInvoiceAmounts"
+          },
+          "completenessReasons": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "SOURCE_UNAVAILABLE",
+                "SOURCE_CONFLICT",
+                "MISSING_READING",
+                "MISSING_TARIFF",
+                "MISSING_RESIDENCY",
+                "UNISSUED_FINAL_MONTH",
+                "UNRESOLVED_CORRECTION",
+                "POSITIVE_DEBT",
+                "HISTORY_UNAVAILABLE",
+                "STALE_REFERENCE"
+              ]
+            },
+            "description": "Safe reason vocabulary remains R09; no source internals or private evidence."
+          },
+          "financialReference": {
+            "$ref": "#/components/schemas/FinancialReference"
+          }
+        },
+        "required": [
+          "id",
+          "studentAccountId",
+          "billingMonth",
+          "reference",
+          "issuedAt",
+          "dueDate",
+          "originalTotalVnd",
+          "netAdjustmentsVnd",
+          "netReceiptsVnd",
+          "outstandingVnd",
+          "creditVnd",
+          "asOf",
+          "complete",
+          "revision",
+          "lines",
+          "knownAmounts",
+          "completenessReasons",
+          "financialReference"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "complete": {
+                  "const": true
+                }
+              },
+              "required": [
+                "complete"
+              ]
+            },
+            "then": {
+              "properties": {
+                "netAdjustmentsVnd": {
+                  "type": "string",
+                  "pattern": "^(?:0|-?[1-9][0-9]{0,27})$",
+                  "description": "Signed whole VND, absolute <=28 digits."
+                },
+                "netReceiptsVnd": {
+                  "type": "string",
+                  "pattern": "^(?:0|-?[1-9][0-9]{0,27})$",
+                  "description": "Signed whole VND, absolute <=28 digits."
+                },
+                "outstandingVnd": {
+                  "type": "string",
+                  "pattern": "^(?:0|[1-9][0-9]{0,27})$",
+                  "description": "Nonnegative whole VND, <=28 digits."
+                },
+                "creditVnd": {
+                  "type": "string",
+                  "pattern": "^(?:0|[1-9][0-9]{0,27})$",
+                  "description": "Nonnegative whole VND, <=28 digits."
+                },
+                "completenessReasons": {
+                  "maxItems": 0
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "netAdjustmentsVnd": {
+                  "type": "null"
+                },
+                "netReceiptsVnd": {
+                  "type": "null"
+                },
+                "outstandingVnd": {
+                  "type": "null"
+                },
+                "creditVnd": {
+                  "type": "null"
+                },
+                "completenessReasons": {
+                  "minItems": 1
+                }
+              }
+            }
+          }
+        ]
+      },
+      "InvoicePage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Invoice"
+            }
+          },
+          "page": {
+            "type": "integer"
+          },
+          "size": {
+            "type": "integer"
+          },
+          "totalElements": {
+            "type": "integer"
+          },
+          "totalPages": {
+            "type": "integer"
+          },
+          "financialReference": {
+            "$ref": "#/components/schemas/FinancialReference"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "size",
+          "totalElements",
+          "totalPages",
+          "financialReference"
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "success": {
+            "const": false
+          },
+          "data": {
+            "type": "null"
+          },
+          "error": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "details": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "field": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "field",
+                    "code",
+                    "message"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "details"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data",
+          "error"
+        ]
+      },
+      "ExactRational": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "numerator": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        },
+        "required": [
+          "numerator",
+          "denominator"
+        ]
+      },
+      "CalculationSourceReference": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "description": "Authorized source kind; exact vocabulary frozen under R09.",
+            "enum": [
+              "READING",
+              "METER_ASSIGNMENT",
+              "TARIFF",
+              "RESIDENCY",
+              "ROOM_TYPE",
+              "RENT_PRICE",
+              "RESULT_REVISION",
+              "RECEIPT_POSTING",
+              "ADJUSTMENT"
+            ]
+          },
+          "resourceId": {
+            "type": "string",
+            "description": "Opaque source identity, never an arbitrary URL or filesystem path."
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "kind",
+          "resourceId",
+          "revision"
+        ]
+      },
+      "LineCalculation": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "periodStart": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "periodEnd": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "unit": {
+            "type": "string",
+            "description": "Billing unit (resident-night, kWh or m3); final encoding frozen with consumer.",
+            "enum": [
+              "resident-night",
+              "kWh",
+              "m3"
+            ]
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,6})?$",
+            "description": "NUMERIC(18,6): exact 0..999999999999.999999, no exponent/binary float."
+          },
+          "unitRateVnd": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,6})?$",
+            "description": "NUMERIC(18,6): exact 0..999999999999.999999, no exponent/binary float."
+          },
+          "residentBillableNights": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "actualMonthDays": {
+            "type": "integer",
+            "enum": [
+              28,
+              29,
+              30,
+              31
+            ]
+          },
+          "roomBillableNights": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Utility denominator across every billable resident, null for rent."
+          },
+          "roomConsumption": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,6})?$",
+            "description": "NUMERIC(18,6): exact 0..999999999999.999999, no exponent/binary float."
+          },
+          "roundedRoomChargeVnd": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^(?:0|[1-9][0-9]{0,27})$",
+            "description": "Nonnegative whole VND, <=28 digits."
+          },
+          "exactAmountVnd": {
+            "$ref": "#/components/schemas/ExactRational"
+          },
+          "roundingAdjustmentVnd": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]{0,27})$",
+            "description": "Nonnegative whole VND, <=28 digits."
+          },
+          "roundingRuleVersion": {
+            "type": "string",
+            "description": "Identifies the selected algorithm, scale contract and comparator once R01 is frozen.",
+            "const": "S2-F15-VND-HALFUP-LR-UUID-BYTE-V1"
+          }
+        },
+        "required": [
+          "periodStart",
+          "periodEnd",
+          "unit",
+          "quantity",
+          "unitRateVnd",
+          "residentBillableNights",
+          "actualMonthDays",
+          "roomBillableNights",
+          "roomConsumption",
+          "roundedRoomChargeVnd",
+          "exactAmountVnd",
+          "roundingAdjustmentVnd",
+          "roundingRuleVersion"
+        ],
+        "description": "Refined proposal for AC-S2-F15-005-03. Rent unitRateVnd is effective monthly rent, quantity/residentBillableNights is segment nights, exact amount divides by actualMonthDays. Utility quantity is room consumption, unitRateVnd is tariff, resident/room nights form share of rounded room charge. Room-only fields are null for rent. Remainder allocation adjustment is relative to floor(exactAmountVnd). period/source validity and sum reconciliation checked by server. No float approximation of a repeating rational."
+      },
+      "KnownInvoiceAmounts": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "netAdjustmentsVnd": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^(?:0|-?[1-9][0-9]{0,27})$",
+            "description": "Signed whole VND, absolute <=28 digits."
+          },
+          "netReceiptsVnd": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^(?:0|-?[1-9][0-9]{0,27})$",
+            "description": "Signed whole VND, absolute <=28 digits."
+          },
+          "outstandingVnd": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^(?:0|[1-9][0-9]{0,27})$",
+            "description": "Nonnegative whole VND, <=28 digits."
+          },
+          "creditVnd": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^(?:0|[1-9][0-9]{0,27})$",
+            "description": "Nonnegative whole VND, <=28 digits."
+          }
+        },
+        "required": [
+          "netAdjustmentsVnd",
+          "netReceiptsVnd",
+          "outstandingVnd",
+          "creditVnd"
+        ],
+        "description": "Known partials, never final totals or zero-debt proof; limits match persisted amounts, aggregates exact arbitrary integers."
+      },
+      "Evidence": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "READING_SOURCE",
+              "REPLACEMENT",
+              "ROLLOVER",
+              "CORRECTION"
+            ]
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "sizeBytes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5242880
+          },
+          "mediaType": {
+            "type": "string",
+            "enum": [
+              "text/csv",
+              "text/plain",
+              "application/json"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Explicit offset, <=6 nonzero fractional digits, UTC output; observed timestamps not future."
+          },
+          "createdBy": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "retentionHeld": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "sha256",
+          "sizeBytes",
+          "mediaType",
+          "createdAt",
+          "createdBy",
+          "retentionHeld"
+        ],
+        "description": "Finance-owned private PostgreSQL BYTEA up to5242880 bytes; SHA/size validated, content not public or exposed in metadata. Independent of student ProfileEvidence C-02 and its profile ownership/approval rules."
+      },
+      "ReplacementCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "oldAssignmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "newMeterId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "boundary": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Explicit offset, <=6 nonzero fractional digits, UTC output; observed timestamps not future."
+          },
+          "oldFinalReadingId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "newOpeningReadingId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "evidenceReference": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "description": "Nonblank after trimming, Unicode code-point bound enforced server-side."
+          },
+          "expectedRevision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "requestId",
+          "oldAssignmentId",
+          "newMeterId",
+          "boundary",
+          "oldFinalReadingId",
+          "newOpeningReadingId",
+          "evidenceReference",
+          "reason",
+          "expectedRevision"
+        ]
+      },
+      "ReadingCorrectionCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sourceCorrectionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "expectedRevision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "registerValue": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,6})?$",
+            "description": "NUMERIC(18,6): exact 0..999999999999.999999, no exponent/binary float."
+          },
+          "observedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Explicit offset, <=6 nonzero fractional digits, UTC output; observed timestamps not future."
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "kWh",
+              "m3"
+            ]
+          },
+          "evidenceReference": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "description": "Nonblank after trimming, Unicode code-point bound enforced server-side."
+          }
+        },
+        "required": [
+          "requestId",
+          "sourceCorrectionId",
+          "expectedRevision",
+          "registerValue",
+          "observedAt",
+          "unit",
+          "evidenceReference",
+          "reason"
+        ]
+      },
+      "ReadingRevision": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "readingId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "meterId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "observedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Explicit offset, <=6 nonzero fractional digits, UTC output; observed timestamps not future."
+          },
+          "registerValue": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,6})?$",
+            "description": "NUMERIC(18,6): exact 0..999999999999.999999, no exponent/binary float."
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "kWh",
+              "m3"
+            ]
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "recordedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Explicit offset, <=6 nonzero fractional digits, UTC output; observed timestamps not future."
+          },
+          "supersedesRevision": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 128
+          },
+          "sourceCorrectionId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "id",
+          "readingId",
+          "meterId",
+          "observedAt",
+          "registerValue",
+          "unit",
+          "revision",
+          "recordedAt",
+          "supersedesRevision",
+          "sourceCorrectionId",
+          "reason"
+        ]
+      },
+      "TariffAmendmentCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "expectedRevision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "sourceCorrectionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "SUPERSEDE_FUTURE",
+              "CANCEL_FUTURE",
+              "CORRECT_EFFECTIVE"
+            ]
+          },
+          "unitPrice": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,6})?$",
+                "description": "NUMERIC(18,6): exact 0..999999999999.999999, no exponent/binary float."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "description": "Nonblank after trimming, Unicode code-point bound enforced server-side."
+          },
+          "evidenceReference": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "requestId",
+          "expectedRevision",
+          "sourceCorrectionId",
+          "action",
+          "unitPrice",
+          "reason",
+          "evidenceReference"
+        ]
+      },
+      "MonthResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "studentAccountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "billingMonth": {
+            "type": "string",
+            "format": "date",
+            "description": "First date of calendar month in Vietnam."
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "PREVIEW",
+              "NO_CHARGE",
+              "ISSUED"
+            ]
+          },
+          "invoiceId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "complete": {
+            "type": "boolean"
+          },
+          "historyCount": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "studentAccountId",
+          "billingMonth",
+          "revision",
+          "state",
+          "invoiceId",
+          "complete",
+          "historyCount"
+        ]
+      },
+      "FinancialReferenceCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Explicit offset, <=6 nonzero fractional digits, UTC output; observed timestamps not future."
+          }
+        },
+        "required": [
+          "requestId",
+          "asOf"
+        ]
+      },
+      "FinancialReference": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "referenceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Explicit offset, <=6 nonzero fractional digits, UTC output; observed timestamps not future."
+          },
+          "ledgerRevision": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]*)$"
+          }
+        },
+        "required": [
+          "referenceId",
+          "asOf",
+          "ledgerRevision"
+        ]
+      },
+      "MeterPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Meter"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "totalElements": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "totalPages": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "size",
+          "totalElements",
+          "totalPages"
+        ]
+      },
+      "AssignmentPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Assignment"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "totalElements": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "totalPages": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "size",
+          "totalElements",
+          "totalPages"
+        ]
+      },
+      "ReadingPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReadingRevision"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "totalElements": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "totalPages": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "size",
+          "totalElements",
+          "totalPages"
+        ]
+      },
+      "TariffPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Tariff"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "totalElements": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "totalPages": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "size",
+          "totalElements",
+          "totalPages"
+        ]
+      },
+      "AdjustmentPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Adjustment"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "totalElements": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "totalPages": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "financialReference": {
+            "$ref": "#/components/schemas/FinancialReference"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "size",
+          "totalElements",
+          "totalPages",
+          "financialReference"
+        ]
+      },
+      "ReadingHistory": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "readingId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReadingRevision"
+            },
+            "minItems": 1
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "totalElements": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "totalPages": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "readingId",
+          "items",
+          "page",
+          "size",
+          "totalElements",
+          "totalPages"
+        ]
+      },
+      "TariffHistory": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "tariffId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Tariff"
+            },
+            "minItems": 1
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "totalElements": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "totalPages": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "tariffId",
+          "items",
+          "page",
+          "size",
+          "totalElements",
+          "totalPages"
+        ]
+      },
+      "ImportRowPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "row": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "VALID",
+                    "DUPLICATE",
+                    "EXCEPTION"
+                  ]
+                },
+                "reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "row",
+                "status",
+                "reason"
+              ]
+            }
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "totalElements": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "totalPages": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "size",
+          "totalElements",
+          "totalPages"
+        ]
+      },
+      "MonthResultRevision": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "resultId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "revision": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "PREVIEW",
+              "NO_CHARGE",
+              "ISSUED"
+            ]
+          },
+          "sourceCorrectionId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "recordedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "resultId",
+          "revision",
+          "state",
+          "sourceCorrectionId",
+          "recordedAt"
+        ]
+      },
+      "MonthResultHistoryPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonthResultRevision"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "totalElements": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "totalPages": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "size",
+          "totalElements",
+          "totalPages"
+        ]
+      }
+    }
+  }
+}

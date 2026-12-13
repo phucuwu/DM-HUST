@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Finance-owned prefix; implementation-authorization.md and schema-recheck.md.
+     TRACE: US-S2-F15-002 AC-S2-F15-002-01
+     Append only. Production-master inclusion remains a coordinated dependency. -->
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+ xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+ xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+  <changeSet id="finance-create-finance_publication_fence" author="dms-finance">
+    <createTable tableName="finance_publication_fence">
+      <column name="id" type="smallint"><constraints nullable="false"/></column>
+      <column name="ledger_revision" type="bigint"><constraints nullable="false"/></column>
+      <column name="last_notice_position" type="bigint"><constraints nullable="false"/></column>
+      <column name="last_readiness_position" type="bigint"><constraints nullable="false"/></column>
+      <column name="last_posted_at" type="timestamptz(6)"><constraints nullable="true"/></column>
+    </createTable>
+  </changeSet>
+
+  <changeSet id="finance-pk-finance_publication_fence" author="dms-finance">
+    <addPrimaryKey tableName="finance_publication_fence" columnNames="id" constraintName="pk_finance_publication_fence"/>
+  </changeSet>
+
+  <changeSet id="finance-ck-finance_publication_fence-singleton" author="dms-finance">
+    <sql>ALTER TABLE finance_publication_fence ADD CONSTRAINT ck_finance_publication_fence_singleton CHECK (id=1)</sql>
+  </changeSet>
+
+  <changeSet id="finance-ck-finance_publication_fence-positions" author="dms-finance">
+    <sql>ALTER TABLE finance_publication_fence ADD CONSTRAINT ck_finance_publication_fence_positions CHECK (ledger_revision&gt;=0 AND last_notice_position&gt;=0 AND last_readiness_position&gt;=0)</sql>
+  </changeSet>
+
+  <changeSet id="finance-seed-publication-fence" author="dms-finance">
+    <insert tableName="finance_publication_fence"><column name="id" valueNumeric="1"/><column name="ledger_revision" valueNumeric="0"/><column name="last_notice_position" valueNumeric="0"/><column name="last_readiness_position" valueNumeric="0"/></insert>
+  </changeSet>
+
+  <changeSet id="finance-create-finance_student_guard" author="dms-finance">
+    <createTable tableName="finance_student_guard">
+      <column name="student_account_id" type="uuid"><constraints nullable="false"/></column>
+    </createTable>
+  </changeSet>
+
+  <changeSet id="finance-pk-finance_student_guard" author="dms-finance">
+    <addPrimaryKey tableName="finance_student_guard" columnNames="student_account_id" constraintName="pk_finance_student_guard"/>
+  </changeSet>
+
+  <changeSet id="finance-fk-finance_student_guard-student_account_id" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_student_guard" baseColumnNames="student_account_id" referencedTableName="student" referencedColumnNames="account_id" constraintName="fk_finance_student_guard_student_account_id"/>
+  </changeSet>
+
+  <changeSet id="finance-create-finance_room_utility_guard" author="dms-finance">
+    <createTable tableName="finance_room_utility_guard">
+      <column name="room_id" type="uuid"><constraints nullable="false"/></column>
+      <column name="utility" type="varchar(11)"><constraints nullable="false"/></column>
+    </createTable>
+  </changeSet>
+
+  <changeSet id="finance-pk-finance_room_utility_guard" author="dms-finance">
+    <addPrimaryKey tableName="finance_room_utility_guard" columnNames="room_id,utility" constraintName="pk_finance_room_utility_guard"/>
+  </changeSet>
+
+  <changeSet id="finance-fk-finance_room_utility_guard-room_id" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_room_utility_guard" baseColumnNames="room_id" referencedTableName="room" referencedColumnNames="id" constraintName="fk_finance_room_utility_guard_room_id"/>
+  </changeSet>
+
+  <changeSet id="finance-ck-finance_room_utility_guard-utility" author="dms-finance">
+    <sql>ALTER TABLE finance_room_utility_guard ADD CONSTRAINT ck_finance_room_utility_guard_utility CHECK (utility IN ('ELECTRICITY','WATER'))</sql>
+  </changeSet>
+
+  <changeSet id="finance-create-finance_student_month_guard" author="dms-finance">
+    <createTable tableName="finance_student_month_guard">
+      <column name="student_account_id" type="uuid"><constraints nullable="false"/></column>
+      <column name="billing_month" type="date"><constraints nullable="false"/></column>
+    </createTable>
+  </changeSet>
+
+  <changeSet id="finance-pk-finance_student_month_guard" author="dms-finance">
+    <addPrimaryKey tableName="finance_student_month_guard" columnNames="student_account_id,billing_month" constraintName="pk_finance_student_month_guard"/>
+  </changeSet>
+
+  <changeSet id="finance-fk-finance_student_month_guard-student_account_id" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_student_month_guard" baseColumnNames="student_account_id" referencedTableName="student" referencedColumnNames="account_id" constraintName="fk_finance_student_month_guard_student_account_id"/>
+  </changeSet>
+
+  <changeSet id="finance-ck-finance_student_month_guard-month" author="dms-finance">
+    <sql>ALTER TABLE finance_student_month_guard ADD CONSTRAINT ck_finance_student_month_guard_month CHECK (extract(day from billing_month)=1)</sql>
+  </changeSet>
+
+  <changeSet id="finance-create-finance_request" author="dms-finance">
+    <createTable tableName="finance_request">
+      <column name="actor_id" type="uuid"><constraints nullable="false"/></column>
+      <column name="operation" type="varchar(128)"><constraints nullable="false"/></column>
+      <column name="resource_key" type="varchar(128)"><constraints nullable="false"/></column>
+      <column name="request_id" type="uuid"><constraints nullable="false"/></column>
+      <column name="payload_sha256" type="char(64)"><constraints nullable="false"/></column>
+      <column name="response_json" type="jsonb"><constraints nullable="false"/></column>
+      <column name="created_at" type="timestamptz(6)"><constraints nullable="false"/></column>
+    </createTable>
+  </changeSet>
+
+  <changeSet id="finance-pk-finance_request" author="dms-finance">
+    <addPrimaryKey tableName="finance_request" columnNames="actor_id,operation,resource_key,request_id" constraintName="pk_finance_request"/>
+  </changeSet>
+
+  <changeSet id="finance-fk-finance_request-actor_id" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_request" baseColumnNames="actor_id" referencedTableName="user_account" referencedColumnNames="id" constraintName="fk_finance_request_actor_id"/>
+  </changeSet>
+
+  <changeSet id="finance-ck-finance_request-digest" author="dms-finance">
+    <sql>ALTER TABLE finance_request ADD CONSTRAINT ck_finance_request_digest CHECK (payload_sha256 ~ '^[0-9a-f]{64}$')</sql>
+  </changeSet>
+
+  <changeSet id="finance-ck-finance_request-scope" author="dms-finance">
+    <sql>ALTER TABLE finance_request ADD CONSTRAINT ck_finance_request_scope CHECK (length(btrim(operation))&gt;0 AND length(btrim(resource_key))&gt;0)</sql>
+  </changeSet>
+
+  <changeSet id="finance-create-finance_evidence" author="dms-finance">
+    <createTable tableName="finance_evidence">
+      <column name="id" type="uuid"><constraints nullable="false"/></column>
+      <column name="kind" type="varchar(32)"><constraints nullable="false"/></column>
+      <column name="content" type="bytea"><constraints nullable="false"/></column>
+      <column name="sha256" type="char(64)"><constraints nullable="false"/></column>
+      <column name="size_bytes" type="int"><constraints nullable="false"/></column>
+      <column name="media_type" type="varchar(32)"><constraints nullable="false"/></column>
+      <column name="actor_id" type="uuid"><constraints nullable="false"/></column>
+      <column name="created_at" type="timestamptz(6)"><constraints nullable="false"/></column>
+      <column name="retention_held" type="boolean"><constraints nullable="false"/></column>
+    </createTable>
+  </changeSet>
+
+  <changeSet id="finance-pk-finance_evidence" author="dms-finance">
+    <addPrimaryKey tableName="finance_evidence" columnNames="id" constraintName="pk_finance_evidence"/>
+  </changeSet>
+
+  <changeSet id="finance-fk-finance_evidence-actor_id" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_evidence" baseColumnNames="actor_id" referencedTableName="user_account" referencedColumnNames="id" constraintName="fk_finance_evidence_actor_id"/>
+  </changeSet>
+
+  <changeSet id="finance-ck-finance_evidence-content" author="dms-finance">
+    <sql>ALTER TABLE finance_evidence ADD CONSTRAINT ck_finance_evidence_content CHECK (size_bytes BETWEEN 1 AND 5242880 AND size_bytes=octet_length(content))</sql>
+  </changeSet>
+
+  <changeSet id="finance-ck-finance_evidence-digest" author="dms-finance">
+    <sql>ALTER TABLE finance_evidence ADD CONSTRAINT ck_finance_evidence_digest CHECK (sha256 ~ '^[0-9a-f]{64}$')</sql>
+  </changeSet>
+
+  <changeSet id="finance-ck-finance_evidence-media" author="dms-finance">
+    <sql>ALTER TABLE finance_evidence ADD CONSTRAINT ck_finance_evidence_media CHECK (media_type IN ('text/csv','text/plain','application/json'))</sql>
+  </changeSet>
+
+  <changeSet id="finance-ck-finance_evidence-kind" author="dms-finance">
+    <sql>ALTER TABLE finance_evidence ADD CONSTRAINT ck_finance_evidence_kind CHECK (length(btrim(kind))&gt;0)</sql>
+  </changeSet>
+
+  <changeSet id="finance-create-finance_source_correction" author="dms-finance">
+    <createTable tableName="finance_source_correction">
+      <column name="id" type="uuid"><constraints nullable="false"/></column>
+      <column name="source_kind" type="varchar(32)"><constraints nullable="false"/></column>
+      <column name="source_id" type="uuid"><constraints nullable="false"/></column>
+      <column name="previous_revision" type="varchar(128)"><constraints nullable="false"/></column>
+      <column name="corrected_revision" type="varchar(128)"><constraints nullable="false"/></column>
+      <column name="evidence_reference" type="uuid"><constraints nullable="false"/></column>
+      <column name="reason" type="varchar(1000)"><constraints nullable="false"/></column>
+      <column name="actor_id" type="uuid"><constraints nullable="false"/></column>
+      <column name="recorded_at" type="timestamptz(6)"><constraints nullable="false"/></column>
+    </createTable>
+  </changeSet>
+
+  <changeSet id="finance-pk-finance_source_correction" author="dms-finance">
+    <addPrimaryKey tableName="finance_source_correction" columnNames="id" constraintName="pk_finance_source_correction"/>
+  </changeSet>
+
+  <changeSet id="finance-fk-finance_source_correction-actor_id" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_source_correction" baseColumnNames="actor_id" referencedTableName="user_account" referencedColumnNames="id" constraintName="fk_finance_source_correction_actor_id"/>
+  </changeSet>
+
+  <changeSet id="finance-fk-finance_source_correction-evidence_reference" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_source_correction" baseColumnNames="evidence_reference" referencedTableName="finance_evidence" referencedColumnNames="id" constraintName="fk_finance_source_correction_evidence_reference"/>
+  </changeSet>
+
+  <changeSet id="finance-ck-finance_source_correction-reason" author="dms-finance">
+    <sql>ALTER TABLE finance_source_correction ADD CONSTRAINT ck_finance_source_correction_reason CHECK (length(btrim(reason))&gt;0 AND length(btrim(source_kind))&gt;0 AND length(btrim(previous_revision))&gt;0 AND length(btrim(corrected_revision))&gt;0 AND previous_revision&lt;&gt;corrected_revision)</sql>
+  </changeSet>
+
+  <changeSet id="finance-uq-finance_source_correction-origin" author="dms-finance">
+    <addUniqueConstraint tableName="finance_source_correction" columnNames="source_kind,source_id,previous_revision,corrected_revision" constraintName="uq_finance_source_correction_origin"/>
+  </changeSet>
+</databaseChangeLog>

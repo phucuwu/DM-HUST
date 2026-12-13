@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TRACE: US-S2-F15-008 AC-S2-F15-008-01 -->
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+ xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+ xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+  <changeSet id="finance-ck-ledger-effect-sign" author="dms-finance">
+    <sql>ALTER TABLE finance_ledger_event ADD CONSTRAINT ck_finance_ledger_effect_sign CHECK (
+      (kind IN ('ORIGINAL','REVERSAL') AND signed_amount&gt;0) OR
+      (kind='RECEIPT' AND signed_amount&lt;0) OR
+      (kind='ADJUSTMENT' AND signed_amount&lt;&gt;0) OR
+      (kind IN ('NO_CHARGE_RESULT','RESULT_STATE_CHANGED') AND signed_amount=0)
+    )</sql>
+  </changeSet>
+</databaseChangeLog>
