@@ -26,4 +26,10 @@ public final class ReadMeterDirectoryHandler {
       throw new IllegalArgumentException("Invalid meter page");
     return meters.list(page, size, Optional.ofNullable(utility), order.equals("id,desc"));
   }
+
+  // TRACE: AC-S2-F15-001-01 AC-S2-F15-001-03 AC-S2-F15-002-01 BR-AUTH-03 BR-AUTH-04 BR-AUTH-49
+  public Optional<Meter> find(UUID meterId) {
+    actors.requireRead(Operation.FINANCE_METER_READ);
+    return meters.find(Objects.requireNonNull(meterId));
+  }
 }

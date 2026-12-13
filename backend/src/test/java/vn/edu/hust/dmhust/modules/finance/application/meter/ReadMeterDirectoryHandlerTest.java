@@ -27,6 +27,7 @@ class ReadMeterDirectoryHandlerTest {
         .thenThrow(new AccessDeniedException("denied"));
     assertThatThrownBy(() -> handler.read(-1, 101, null, "invalid"))
         .isInstanceOf(AccessDeniedException.class);
+    assertThatThrownBy(() -> handler.find(null)).isInstanceOf(AccessDeniedException.class);
     verifyNoInteractions(meters);
     doReturn(UUID.randomUUID()).when(actors).requireRead(Operation.FINANCE_METER_READ);
     assertThatIllegalArgumentException()
@@ -35,5 +36,8 @@ class ReadMeterDirectoryHandlerTest {
     var expected = new MeterReadRepository.Page(List.of(), 0, 0, 20);
     when(meters.list(0, 20, Optional.of(Meter.Utility.WATER), true)).thenReturn(expected);
     assertThat(handler.read(0, 20, Meter.Utility.WATER, "id,desc")).isEqualTo(expected);
+    var missing = UUID.randomUUID();
+    when(meters.find(missing)).thenReturn(Optional.empty());
+    assertThat(handler.find(missing)).isEmpty();
   }
 }

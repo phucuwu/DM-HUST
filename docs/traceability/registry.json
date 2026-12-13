@@ -24970,6 +24970,21 @@
       "br_ids": []
     },
     {
+      "id": "CODE-S2-F15-130",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/meter/ReadMeterDirectoryHandler.java",
+      "symbol": "ReadMeterDirectoryHandler#find",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03",
+        "AC-S2-F15-002-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
       "id": "CODE-S2-F15-129",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/meter/ReadMeterDirectoryHandler.java",
       "symbol": "ReadMeterDirectoryHandler#read",
