@@ -1626,3 +1626,8 @@ the existing nonfinal Spring repository construction pattern. No proxy mode,
 shared configuration, CI gate or exclusion is changed. Initial docker-unavailable
 job independently failed downloading Maven before tests; neither failure is
 reported as backend acceptance. Fresh SHA verification remains required.
+
+
+### T044/T052: authenticated replacement HTTP candidate
+
+C-owned replacement HTTP candidate now connects retained evidence to the real atomic command. Files: FinanceMeterReplacementController, ManageMeterReplacementResourceHandler, FinanceMeterReplacementApiConfiguration, their unit/HTTP tests and contracts/meter-replacement-http-candidate.md. Local two unit cases pass with zero failures/errors/skips; format, test compilation, SpotBugs and strict trace pass. Actual PostgreSQL HTTP execution at the new SHA is pending. F15-REP-01 consumer/lead review gates production activation; protected source correction and whole original tasks remain open. No original AC lifecycle promotion.

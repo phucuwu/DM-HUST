@@ -1,0 +1,191 @@
+package vn.edu.hust.dmhust.modules.finance.api;
+
+import static org.assertj.core.api.Assertions.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+
+import jakarta.servlet.http.Cookie;
+import java.nio.charset.StandardCharsets;
+import java.time.*;
+import java.util.*;
+import org.junit.jupiter.api.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.*;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.support.TransactionTemplate;
+import tools.jackson.databind.*;
+import vn.edu.hust.dmhust.modules.finance.application.port.read.MeterAssignmentReadRepository;
+import vn.edu.hust.dmhust.modules.finance.domain.*;
+import vn.edu.hust.dmhust.modules.finance.domain.repository.write.*;
+import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
+import vn.edu.hust.dmhust.modules.identity.application.session.ManageSessionHandler;
+import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
+import vn.edu.hust.dmhust.modules.identity.infrastructure.security.DmsJwtCodec;
+import vn.edu.hust.dmhust.support.*;
+
+@SpringBootTest(
+    properties = {
+      "dms.finance.meter-replacement-api.enabled=true",
+      "dms.docs.public=true",
+      "spring.liquibase.change-log=classpath:finance-read-http-test.xml"
+    })
+@ActiveProfiles("test")
+@AutoConfigureMockMvc
+@Import(MutableClockConfig.class)
+class FinanceMeterReplacementHttpIT {
+  private static final String URL = SharedPostgres.freshDatabase();
+  private static final Instant AT = Instant.parse("2027-01-15T00:00:00Z");
+
+  @DynamicPropertySource
+  static void database(DynamicPropertyRegistry r) {
+    r.add("DB_URL", () -> URL);
+    r.add("DB_USERNAME", SharedPostgres.CONTAINER::getUsername);
+    r.add("DB_PASSWORD", SharedPostgres.CONTAINER::getPassword);
+  }
+
+  @Autowired MockMvc mvc;
+  @Autowired JdbcTemplate jdbc;
+  @Autowired ObjectMapper json;
+  @Autowired ManageSessionHandler signIn;
+  @Autowired DmsJwtCodec codec;
+  @Autowired TransactionTemplate tx;
+  @Autowired MutableClock clock;
+  @Autowired MeterWriteRepository meters;
+  @Autowired MeterAssignmentWriteRepository assignments;
+  @Autowired MeterAssignmentReadRepository assignmentReads;
+  @Autowired EvidenceWriteRepository evidence;
+
+  private record Source(UUID assignmentId, UUID nextMeterId, UUID proof, String revision) {}
+
+  private TestSessions.Session finance;
+  private Source source;
+
+  @BeforeEach
+  void setup() {
+    clock.set(AT);
+    finance =
+        new TestSessions(jdbc, signIn, codec)
+            .staff("f15-replacement-http-" + UUID.randomUUID(), RoleCode.FINANCE_STAFF);
+    var h = new HousingFixtures(jdbc);
+    var start = LocalDate.of(2026, 1, 1);
+    var room =
+        h.room(
+            h.building(1),
+            "1",
+            h.roomType("replacement-" + UUID.randomUUID(), 1, 100, "ACTIVE", start),
+            start);
+    UUID old = UUID.randomUUID(), next = UUID.randomUUID(), assignment = UUID.randomUUID();
+    UUID proof = UUID.randomUUID();
+    byte[] bytes =
+        ("""
+        {"version":"v1","oldMeterId":"%s","newMeterId":"%s","effectiveBoundary":"%s",
+        "observations":[{"meterId":"%s","observedAt":"%s","registerValue":"20","unit":"m3"},
+        {"meterId":"%s","observedAt":"%s","registerValue":"3","unit":"m3"}],"reason":"Replacement"}
+        """)
+            .formatted(old, next, AT, old, AT, next, AT)
+            .getBytes(StandardCharsets.UTF_8);
+    tx.executeWithoutResult(s -> {
+      meters.insert(Meter.create(old, Meter.Utility.WATER, "m3", old.toString(), null));
+      meters.insert(Meter.create(next, Meter.Utility.WATER, "m3", next.toString(), null));
+      evidence.store(
+          FinanceEvidence.create(
+              proof,
+              FinanceEvidence.Kind.REPLACEMENT,
+              "application/json",
+              bytes,
+              finance.accountId(),
+              AT));
+      assignments.insert(
+          assignment,
+          new MeterAssignmentPolicy.Assignment(
+              old, room, Meter.Utility.WATER, AT.minusSeconds(100), AT.plusSeconds(100)),
+          proof,
+          finance.accountId(),
+          AT);
+    });
+    source =
+        new Source(
+            assignment,
+            next,
+            proof,
+            assignmentReads.find(assignment).orElseThrow().revision().id().toString());
+  }
+
+  private String body(UUID requestId) {
+    return json.writeValueAsString(
+        Map.of(
+            "requestId",
+            requestId,
+            "assignmentId",
+            source.assignmentId(),
+            "expectedRevision",
+            source.revision(),
+            "newMeterId",
+            source.nextMeterId(),
+            "boundary",
+            AT.toString(),
+            "evidenceReference",
+            source.proof(),
+            "reason",
+            "Replacement"));
+  }
+
+  @Test
+  @Tag("AC-S2-F15-001-01")
+  @Tag("AC-S2-F15-001-03")
+  @Tag("AC-S2-F15-002-06")
+  @Tag("BR-AUTH-03")
+  void cookieCsrfAtomicReplacementAndReplayExposeServerCreatedBoundaryReadings() throws Exception {
+    var path = "/api/finance/meter-replacements";
+    var payload = body(UUID.randomUUID());
+    assertThat(
+            mvc.perform(
+                    post(path)
+                        .cookie(new Cookie("XSRF-TOKEN", "replacement-anonymous"))
+                        .header("X-XSRF-TOKEN", "replacement-anonymous")
+                        .contentType("application/json")
+                        .content(payload))
+                .andReturn()
+                .getResponse()
+                .getStatus())
+        .isEqualTo(401);
+    assertThat(
+            mvc.perform(
+                    post(path)
+                        .cookie(finance.cookie())
+                        .contentType("application/json")
+                        .content(payload))
+                .andReturn()
+                .getResponse()
+                .getStatus())
+        .isEqualTo(403);
+    var request =
+        post(path)
+            .cookie(finance.cookie())
+            .cookie(new Cookie("XSRF-TOKEN", "replacement-csrf"))
+            .header("X-XSRF-TOKEN", "replacement-csrf")
+            .contentType("application/json")
+            .content(payload);
+    var first = mvc.perform(request).andReturn().getResponse();
+    assertThat(first.getStatus()).as(first.getContentAsString()).isEqualTo(201);
+    JsonNode response = json.readTree(first.getContentAsString()).get("data");
+    assertThat(response.size()).isEqualTo(9);
+    assertThat(response.get("closedAssignmentId").asText())
+        .isEqualTo(source.assignmentId().toString());
+    assertThat(response.get("newMeterId").asText()).isEqualTo(source.nextMeterId().toString());
+    assertThat(jdbc.queryForObject("SELECT count(*) FROM finance_reading", Integer.class))
+        .isEqualTo(2);
+    var replay = mvc.perform(request).andReturn().getResponse();
+    assertThat(replay.getStatus()).isEqualTo(201);
+    assertThat(json.readTree(replay.getContentAsString()).get("data")).isEqualTo(response);
+    assertThat(jdbc.queryForObject("SELECT count(*) FROM finance_reading", Integer.class))
+        .isEqualTo(2);
+    var api = mvc.perform(get("/v3/api-docs")).andReturn().getResponse();
+    assertThat(api.getStatus()).isEqualTo(200);
+    assertThat(json.readTree(api.getContentAsString()).get("paths").get(path).get("post"))
+        .isNotNull();
+  }
+}
