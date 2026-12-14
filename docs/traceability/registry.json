@@ -26089,6 +26089,153 @@
         "AC-S2-F15-002-07"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-199",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/tariff/ReadTariffDirectoryHandler.java",
+      "symbol": "ReadTariffDirectoryHandler#read",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-200",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/tariff/ReadTariffDirectoryHandler.java",
+      "symbol": "ReadTariffDirectoryHandler#read",
+      "ac_ids": [
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-201",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/tariff/ReadTariffDirectoryHandler.java",
+      "symbol": "ReadTariffDirectoryHandler#find",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-202",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/tariff/ReadTariffDirectoryHandler.java",
+      "symbol": "ReadTariffDirectoryHandler#find",
+      "ac_ids": [
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-203",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/tariff/ReadTariffDirectoryHandler.java",
+      "symbol": "ReadTariffDirectoryHandler#history",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-204",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/tariff/ReadTariffDirectoryHandler.java",
+      "symbol": "ReadTariffDirectoryHandler#history",
+      "ac_ids": [
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-205",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceTariffController.java",
+      "symbol": "FinanceTariffController#list",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-206",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceTariffController.java",
+      "symbol": "FinanceTariffController#list",
+      "ac_ids": [
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-207",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceTariffController.java",
+      "symbol": "FinanceTariffController#find",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-208",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceTariffController.java",
+      "symbol": "FinanceTariffController#find",
+      "ac_ids": [
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-209",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceTariffController.java",
+      "symbol": "FinanceTariffController#history",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-210",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceTariffController.java",
+      "symbol": "FinanceTariffController#history",
+      "ac_ids": [
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-211",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/TariffReadRepositoryAdapter.java",
+      "symbol": "TariffReadRepositoryAdapter#page",
+      "ac_ids": [
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -35831,6 +35978,52 @@
         "AC-S2-F15-002-07"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-003-950",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceTariffReadHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceTariffReadHttpIT",
+      "method": "directorySupportsAllOfferedSortsFiltersAndStableEmptyPages",
+      "ac_ids": [
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-003-951",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceTariffReadHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceTariffReadHttpIT",
+      "method": "currentAndHistoryDistinguishAZeroPriceFromCancellationAndPreserveTheOriginal",
+      "ac_ids": [
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-003-952",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceTariffReadHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceTariffReadHttpIT",
+      "method": "financeWideScopeIsFreshAndAuthorizationPrecedesBadQueryDisclosure",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03",
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-003-953",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceTariffReadHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceTariffReadHttpIT",
+      "method": "projectionCorruptionFailsSecurelyAndOpenApiPublishesTheReadCandidateOnly",
+      "ac_ids": [
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
@@ -39465,6 +39658,23 @@
         "BR-AUTH-49"
       ],
       "notes": "Offered whole-source staging/resubmission; existing producer and actual authorization, no acceptance or production approval inferred."
+    },
+    {
+      "id": "DESIGN-S2-F15-013",
+      "path": "specs/015-s2-metering-billing/contracts/tariff-read-http-candidate.md",
+      "kind": "http-contract",
+      "status": "draft",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03",
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ],
+      "notes": "F15-TR-01 pending consumer/lead review: explicit cancellation versus zero; default-disabled readonly candidate, no approval or activation inferred."
     }
   ],
   "delivery_links": [
