@@ -133,6 +133,49 @@ class FinanceMeterReplacementHttpIT {
             "Replacement"));
   }
 
+  private org.springframework.mock.web.MockHttpServletResponse replace(String payload)
+      throws Exception {
+    return mvc.perform(
+            post("/api/finance/meter-replacements")
+                .cookie(finance.cookie())
+                .cookie(new Cookie("XSRF-TOKEN", "replacement-csrf"))
+                .header("X-XSRF-TOKEN", "replacement-csrf")
+                .contentType("application/json")
+                .content(payload))
+        .andReturn()
+        .getResponse();
+  }
+
+  @Test
+  @Tag("AC-S2-F15-002-06")
+  void storageFailureRollsBackReplacementAndSameHttpRequestCanRetry() throws Exception {
+    var payload = body(UUID.randomUUID());
+    var original = assignmentReads.find(source.assignmentId());
+    long requests = jdbc.queryForObject("SELECT count(*) FROM finance_request", Long.class);
+    long readings = jdbc.queryForObject("SELECT count(*) FROM finance_reading", Long.class);
+    jdbc.execute(
+        "CREATE FUNCTION f15_http_replacement_fail() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'synthetic replacement failure'; END $$");
+    jdbc.execute(
+        "CREATE TRIGGER f15_http_replacement_fail BEFORE INSERT ON finance_reading FOR EACH ROW EXECUTE FUNCTION f15_http_replacement_fail()");
+    try {
+      var failed = replace(payload);
+      assertThat(failed.getStatus()).isEqualTo(500);
+      assertThat(failed.getContentAsString())
+          .doesNotContain("synthetic replacement failure", "INSERT INTO");
+      assertThat(assignmentReads.find(source.assignmentId())).isEqualTo(original);
+      assertThat(jdbc.queryForObject("SELECT count(*) FROM finance_request", Long.class))
+          .isEqualTo(requests);
+      assertThat(jdbc.queryForObject("SELECT count(*) FROM finance_reading", Long.class))
+          .isEqualTo(readings);
+    } finally {
+      jdbc.execute("DROP TRIGGER f15_http_replacement_fail ON finance_reading");
+      jdbc.execute("DROP FUNCTION f15_http_replacement_fail()");
+    }
+    assertThat(replace(payload).getStatus()).isEqualTo(201);
+    assertThat(jdbc.queryForObject("SELECT count(*) FROM finance_reading", Long.class))
+        .isEqualTo(readings + 2);
+  }
+
   @Test
   @Tag("AC-S2-F15-001-01")
   @Tag("AC-S2-F15-001-03")
