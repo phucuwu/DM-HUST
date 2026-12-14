@@ -1636,3 +1636,6 @@ C-owned replacement HTTP candidate now connects retained evidence to the real at
 ### T039/T047: assignment authorization entrypoint
 
 C-owned ManageMeterAssignmentResourceHandler wraps the real command with preflight before bounded body IO and fresh locked FINANCE_METER_MANAGE authorization in the caller write transaction. Tests deny before reading and revoke before parsing with rollback. This entrypoint is not wired into a public route yet: expected meter revision, retained evidence validation and HTTP/OpenAPI integration remain required. Original tasks/AC lifecycle remain open. Registry CODE284/285 and TC002-896/803 identify the exact component.
+
+
+Assignment source-admission component: ManageMeterAssignmentHandler.assignVerified checks expected meter revision and utility after the actual meter lock, then retained replacement evidence purpose/time using a fresh injected clock. Original replay returns before revalidating changed sources; the expected revision is included in its distinct request digest. Existing internal assign behavior/replay format remains compatible. Unit assertions cover stale-revision rejection before write and original verified replay without source access. HTTP wiring and PostgreSQL source-admission races remain unfinished; no full task/AC completion is inferred.

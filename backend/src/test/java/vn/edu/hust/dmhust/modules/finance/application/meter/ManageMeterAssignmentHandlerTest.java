@@ -15,6 +15,57 @@ import vn.edu.hust.dmhust.modules.finance.domain.MeterAssignmentPolicy.Assignmen
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.*;
 
 class ManageMeterAssignmentHandlerTest {
+  @Test
+  @Tag("AC-S2-F15-002-01")
+  @Tag("AC-S2-F15-006-05")
+  void verifiedReplayDoesNotRequireCurrentMeterOrEvidenceAfterOriginalCommit() {
+    var handler = handler();
+    TransactionSynchronizationManager.setActualTransactionActive(true);
+    var meters = mock(MeterWriteRepository.class);
+    var reads =
+        mock(vn.edu.hust.dmhust.modules.finance.application.port.read.MeterReadRepository.class);
+    var evidenceReads =
+        mock(vn.edu.hust.dmhust.modules.finance.application.port.read.EvidenceReadRepository.class);
+    var original =
+        new ManageMeterAssignmentHandler.Outcome(UUID.randomUUID(), assignment, evidence);
+    when(requests.claim(any()))
+        .thenReturn(Optional.of(JsonMapper.builder().build().writeValueAsString(original)));
+    assertThat(
+            handler.assignVerified(
+                actor, request, assignment, evidence, "1", meters, reads, evidenceReads))
+        .isEqualTo(original);
+    verifyNoInteractions(meters, reads, evidenceReads, writes);
+    verify(requests, never()).complete(any(), any());
+  }
+
+  @Test
+  @Tag("AC-S2-F15-002-01")
+  void verifiedAssignmentRejectsStaleMeterBeforeWriting() {
+    var handler = handler();
+    TransactionSynchronizationManager.setActualTransactionActive(true);
+    var meters = mock(MeterWriteRepository.class);
+    var reads =
+        mock(vn.edu.hust.dmhust.modules.finance.application.port.read.MeterReadRepository.class);
+    var evidenceReads =
+        mock(vn.edu.hust.dmhust.modules.finance.application.port.read.EvidenceReadRepository.class);
+    when(requests.claim(any())).thenReturn(Optional.empty());
+    when(meters.lock(Set.of(assignment.meterId()))).thenReturn(Set.of(assignment.meterId()));
+    when(reads.findSnapshot(assignment.meterId()))
+        .thenReturn(
+            Optional.of(
+                new vn.edu.hust.dmhust.modules.finance.application.port.read.MeterReadRepository
+                    .Snapshot(
+                    Meter.create(
+                        assignment.meterId(), Meter.Utility.ELECTRICITY, "kWh", "synthetic", null),
+                    2)));
+    assertThatIllegalArgumentException()
+        .isThrownBy(() ->
+            handler.assignVerified(
+                actor, request, assignment, evidence, "1", meters, reads, evidenceReads));
+    verifyNoInteractions(writes, evidenceReads);
+    verify(requests, never()).complete(any(), any());
+  }
+
   private final UUID actor = UUID.randomUUID(), request = UUID.randomUUID();
   private final UUID evidence = UUID.randomUUID();
   private final Instant at = Instant.parse("2026-12-01T00:00:00Z");
