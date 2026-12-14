@@ -27258,6 +27258,34 @@
       "br_ids": []
     },
     {
+      "id": "CODE-S2-F15-263",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/authorization/FinanceActorGuard.java",
+      "symbol": "FinanceActorGuard#requireReferencePreflight",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-264",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/authorization/FinanceActorGuard.java",
+      "symbol": "FinanceActorGuard#requireReferenceCapture",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
       "id": "CODE-S2-F15-252",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageFinancialReferenceHandler.java",
       "symbol": "ManageFinancialReferenceHandler#captureForRead",
@@ -38294,6 +38322,36 @@
         "AC-S2-F15-008-03"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-001-100",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/authorization/FinanceActorGuardTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.authorization.FinanceActorGuardTest",
+      "method": "referenceMetadataUsesTheExistingReadGrantWithoutGrantingFinancialMutation",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-001-101",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/authorization/FinanceActorGuardTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.authorization.FinanceActorGuardTest",
+      "method": "referenceCaptureRequiresAWriteTransactionAndFreshActiveFinanceAfterTheLock",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
     },
     {
       "id": "TC-S2-F15-007-100",

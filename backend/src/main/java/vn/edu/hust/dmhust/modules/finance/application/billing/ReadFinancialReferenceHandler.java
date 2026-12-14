@@ -25,7 +25,7 @@ public final class ReadFinancialReferenceHandler {
   // TRACE: AC-S2-F15-001-01 AC-S2-F15-001-03 BR-AUTH-03 BR-AUTH-04 BR-AUTH-49
   // TRACE: US-S2-F15-008 AC-S2-F15-008-03
   public FinancialReadReference resolve(Supplier<UUID> input) {
-    var actor = actors.requirePreflight(Operation.FINANCE_INVOICE_READ);
+    var actor = actors.requireRead(Operation.FINANCE_INVOICE_READ);
     return references
         .find(Objects.requireNonNull(input.get()), context(actor))
         .orElseThrow(DomainException::notFound);

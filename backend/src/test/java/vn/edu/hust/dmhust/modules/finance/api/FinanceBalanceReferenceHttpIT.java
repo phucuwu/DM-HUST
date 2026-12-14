@@ -241,9 +241,10 @@ class FinanceBalanceReferenceHttpIT {
             "SELECT last_posted_at FROM finance_publication_fence WHERE id=1",
             java.sql.Timestamp.class);
     long refs = count("finance_financial_reference"), requests = count("finance_request");
+    var payload = body(UUID.randomUUID(), AT);
     jdbc.update("DELETE FROM finance_publication_fence WHERE id=1");
     try {
-      assertThat(postBody(body(UUID.randomUUID(), AT), finance, true).getStatus()).isEqualTo(500);
+      assertThat(postBody(payload, finance, true).getStatus()).isEqualTo(500);
       assertThat(count("finance_financial_reference")).isEqualTo(refs);
       assertThat(count("finance_request")).isEqualTo(requests);
     } finally {
@@ -254,6 +255,9 @@ class FinanceBalanceReferenceHttpIT {
           readiness,
           postedAt);
     }
+    created(postBody(payload, finance, true));
+    assertThat(count("finance_financial_reference")).isEqualTo(refs + 1);
+    assertThat(count("finance_request")).isEqualTo(requests + 1);
   }
 
   @Test
