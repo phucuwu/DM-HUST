@@ -4,6 +4,7 @@ import java.time.*;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import org.springframework.dao.InvalidDataAccessApiUsageException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -62,14 +63,37 @@ public final class ManageFinancialReferenceHandler {
   // TRACE: US-S2-F15-008 AC-S2-F15-008-03
   public FinancialReadReference createStream(
       FinanceJsonBody.Body body, Function<String, Create> parser) {
+    requireStandalone();
     var admitted = actors.requirePreflight(Operation.FINANCE_INVOICE_READ);
     var text = FinanceJsonBody.read(body);
+    return create(admitted, () -> parser.apply(text));
+  }
+
+  // TRACE: US-S2-F15-001
+  // TRACE: AC-S2-F15-001-01 AC-S2-F15-001-03 BR-AUTH-03 BR-AUTH-04 BR-AUTH-49
+  // TRACE: US-S2-F15-008 AC-S2-F15-008-03
+  public FinancialReadReference captureForRead() {
+    requireStandalone();
+    var admitted = actors.requirePreflight(Operation.FINANCE_INVOICE_READ);
+    return create(
+        admitted,
+        () -> new Create(UUID.randomUUID(), clock.instant().truncatedTo(ChronoUnit.MICROS)));
+  }
+
+  private static void requireStandalone() {
+    if (org.springframework.transaction.support.TransactionSynchronizationManager
+        .isActualTransactionActive())
+      throw new IllegalStateException(
+          "Interactive reference acquisition requires its own command transaction");
+  }
+
+  private FinancialReadReference create(UUID admitted, Supplier<Create> inputSupplier) {
     try {
       return transaction.execute(status -> {
         var actor = actors.requireMutation(Operation.FINANCE_INVOICE_READ);
         if (!admitted.equals(actor))
           throw new AccessDeniedException("Reference actor changed during IO");
-        var input = Objects.requireNonNull(parser.apply(text));
+        var input = Objects.requireNonNull(inputSupplier.get());
         var at = clock.instant().truncatedTo(ChronoUnit.MICROS);
         if (input.requestId() == null
             || input.asOf() == null

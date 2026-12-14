@@ -111,3 +111,10 @@ The existing planned T026 financial-reference relation and T139 POST are now imp
 This removes a concrete C-owned schema/API prerequisite for later invoice/adjustment reads, but those routes, protected replacement/correction and admitted full-room computation remain unfinished C work. Missing D/housing real stable facts and A/F16 consumer integration remain separate genuine dependencies, not a reason to stop the remaining independent C implementation.
 
 F15-REF-03 corrects the prior schema inventory: Finance010 already owns the reference table/PK/check/trigger. Initial018 duplicated it and failed CI before applying. Current018 only strengthens finite-time validation, with existing-row preservation and invalid-legacy failure tests; actual new-SHA CI remains pending.
+
+
+## Same-cut adjustment history candidate - 2026-12-14
+
+The offered invoice adjustment-history GET now reuses the canonical posted-balance CTE basis, current/fixed retained reference, exact safe DTO and all offered sorts/page bounds. This is independent C delivery from T098-T108/T139, not source correction/recomputation or a fake invoice endpoint.37 local unit/architecture cases and SpotBugs0/format/trace pass; five PostgreSQL HTTP methods require exact-head CI, including an actual held publication versus reference capture and corrupt-source/head failure. Existing source query contracts remain compatible; implicit GET reference metadata/standalone boundary is an explicit activation proposal. Invoice detail/list with complete typed calculation/source provenance remains C work, not an A/D/F16-only excuse. Parent schema duplicate defect F15-REF-03 is repaired in1010a7a9; its actual new-SHA CI is tracked separately.
+
+Actual result-read #101/038b2973 all4 PASS now has downloaded HTTP4/unit4 suite/source proof in result-read-ci-evidence-20261214.json. This supersedes the earlier pending-log statement, not source-consumer approval or full T139 completion.
