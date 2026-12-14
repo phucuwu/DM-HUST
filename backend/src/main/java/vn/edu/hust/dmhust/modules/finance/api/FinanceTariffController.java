@@ -411,7 +411,7 @@ public class FinanceTariffController {
         price = new BigDecimal(rawPrice.asText());
       }
       String revision = text(node, "expectedRevision");
-      if (!revision.matches("[1-9][0-9]{0,17}")) throw invalid("expectedRevision");
+      if (!revision.matches("[1-9][0-9]{0,18}")) throw invalid("expectedRevision");
       long parsedRevision = Long.parseLong(revision);
       String reason = text(node, "reason");
       if (reason.isBlank() || reason.codePointCount(0, reason.length()) > 1000)
