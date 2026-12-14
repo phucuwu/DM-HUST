@@ -1,8 +1,8 @@
 # S2-F14 backend HTTP API handoff (v1)
 
-**Producer** D (accommodation module) · **Consumers** frontend (screens are out of this assignment), and nothing else in the backend · **Date** 2026-12-05, updated 2026-12-10
-**Status:** the student endpoints S-1 to S-4 are **FROZEN as v1** by [DEC5] L-14 ("A", relayed 2026-12-06, no name). The relay does not show whether the lead, the frontend lead or both gave that answer. The staff endpoints are BLOCKED shapes, not frozen: before code, each one's DTOs are frozen with the lead and the frontend lead (`backend/docs/architecture.md`: "freeze each endpoint's DTOs with the frontend before shipping it"). Operation names wait for the catalog change ([DEC2] L-4). Nothing here is implemented.
-**Machine-readable draft:** [accommodation-api.yaml](accommodation-api.yaml) (OpenAPI 3.0.3; `x-status: FROZEN` on S-1 to S-4, `BLOCKED` elsewhere). No conformance test reads it until an endpoint ships; then `AccommodationContractConformanceIT` compares the implemented paths with it, as `OccupancyContractConformanceIT` does for occupancy.
+**Producer** D (accommodation module) · **Consumers** frontend (screens are out of this assignment), and nothing else in the backend · **Date** 2026-12-05, updated 2026-12-13
+**Status:** the student endpoints S-1 to S-4 are **FROZEN as v1** by [DEC5] L-14 ("A", relayed 2026-12-06, no name). The relay does not show whether the lead, the frontend lead or both gave that answer. The staff endpoints are BLOCKED shapes, not frozen: before code, each one's DTOs are frozen with the lead and the frontend lead (`backend/docs/architecture.md`: "freeze each endpoint's DTOs with the frontend before shipping it"). Operation names wait for the catalog change ([DEC2] L-4). S-1 to S-4 are implemented on `main` (PR #77 and #79, merged 2026-12-11); no staff endpoint is.
+**Machine-readable form:** [accommodation-api.yaml](accommodation-api.yaml) (OpenAPI 3.0.3; `x-status: FROZEN` on S-1 to S-4, `BLOCKED` elsewhere). `AccommodationContractConformanceIT` reads it and compares the live operations, parameters, status codes and required success fields of S-1 to S-4 with it, as `OccupancyContractConformanceIT` does for occupancy; `BLOCKED` operations are left out.
 
 This handoff is for the backend contract only. It contains no client code.
 
@@ -33,7 +33,7 @@ This handoff is for the backend contract only. It contains no client code.
   - Dates are `yyyy-MM-dd` business dates in `Asia/Ho_Chi_Minh` (`dms.business-timezone`).
   - An optional `effectiveAt` that is absent means the server clock at recording (P-02). A value later than the recording instant gives `409 EFFECTIVE_TIME_IN_FUTURE` (A-1).
 - **Reasons:** nonblank after trimming, at most 1000 Unicode code points (P-06).
-- **Contention:** a lock wait beyond the platform policy ([DEC3] L-12, `platform.persistence.ContentionRetry`, on `main` since PR #69 (2026-12-10, re-applying #61)) gives that policy's single error code, `409 CONCURRENT_RETRY`. Nothing is partly written in either case.
+- **Contention:** a lock wait beyond the connection's `lock_timeout` (5 s, `application.yml`) gives the platform policy's single error code, `409 CONCURRENT_RETRY` ([DEC3] L-12). S-3 and S-4 are answered without a retry: their transaction is owned by `AuditedOperations`, and `platform.persistence.ContentionRetry` (on `main` since PR #69) refuses to run inside an active transaction. Nothing is partly written.
 - **Commands carry no `version`.** Each transition is checked against the current state after locking (research R-10). Responses include `version` where staff see it.
 
 ## 3 Student endpoints (own records only)
@@ -82,7 +82,7 @@ Caller: an account classified STUDENT. A staff caller gets `403 FORBIDDEN`. No `
 | `CANCELLATION_REQUEST_PENDING` | 409 | A Pending request already exists for the assignment (004-01) | S-3 |
 | `ASSIGNMENT_STATE_CONFLICT` | 409 | The own assignment is CheckedIn, Cancelled or CheckedOut (004-02) | S-3 |
 | `CANCELLATION_REQUEST_STATE_CONFLICT` | 409 | The request is not Pending (004-03) | S-4 |
-| `CONCURRENT_RETRY` | 409 | Lock contention that survived the platform contention policy ([DEC3] L-12, `ContentionRetry`); nothing was written ([DEC6] Q-FE-2) | S-3, S-4 |
+| `CONCURRENT_RETRY` | 409 | A lock wait past the connection's lock timeout ([DEC3] L-12). It is answered without a retry, because `AuditedOperations` owns the transaction; nothing was written ([DEC6] Q-FE-2) | S-3, S-4 |
 
 ### Examples
 
@@ -223,8 +223,10 @@ Notes:
 | v1 | S-1 to S-4 | [DEC5] L-14 "A", relayed 2026-12-06, no name | Not shown separately in the relay | 2026-12-06 |
 | v1 (clarified) | S-1, S-2 `upcoming` wording; `PROFILE_NOT_APPROVED` and `CONCURRENT_RETRY` listed. No shape change; v1 keeps its number | D's default at [DEC6] Q-LD-5, pending the lead's confirmation | [DEC6] Q-FE-1, Q-FE-2 "A", signed "Frontend lead" | 2026-12-09 |
 | v1 (corrected before release) | `room.buildingName` → `buildingCode`; `room.floor` integer → string. Nothing had shipped and no client used S-1 or S-2 | [DEC7] Q-R6-1 "A", relayed 2026-12-10, no name | The same answer; the relay does not show who gave it | 2026-12-10 |
+| v1 (wording after release) | Status lines say S-1 to S-4 are implemented and that `AccommodationContractConformanceIT` reads the YAML; the `CONCURRENT_RETRY` row and the contention rule say S-3 and S-4 are answered without a retry. No shape change; v1 keeps its number | [DEC8] Q7-LD-5 "A", relayed 2026-12-13, no name | [DEC8] Q7-FE-1 "A": the corrected v1 was reviewed. This wording was not put to the frontend lead separately | 2026-12-13 |
 | v1.1 | `REVERSED` in `OwnRoomAssignment.status` (DR-40) | — | — | — |
 
 [DEC5]: ../../../backend/docs/reviews/sprint2/05-approval-record-s2-f14.md
 [DEC6]: ../../../backend/docs/reviews/sprint2/15-approval-record-s2-f14.md
 [DEC7]: ../../../backend/docs/reviews/sprint2/16-approval-record-s2-f14.md
+[DEC8]: ../../../backend/docs/reviews/sprint2/17-approval-record-s2-f14.md

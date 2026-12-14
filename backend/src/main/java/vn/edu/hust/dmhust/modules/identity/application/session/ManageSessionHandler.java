@@ -43,7 +43,7 @@ import vn.edu.hust.dmhust.platform.error.ValidationError;
  * per-request authentication.
  */
 @Service
-public class ManageSessionHandler {
+public class ManageSessionHandler implements LinkedIdentitySignIn {
 
   public static final String LOCKED_EVENT = "LOGIN_LOCKED";
   public static final String LOGOUT_REASON = "LOGOUT";
@@ -126,6 +126,30 @@ public class ManageSessionHandler {
     return transaction.execute(status -> open(accountId, verifiedHash));
   }
 
+  /**
+   * Google sign-in for a verified, linked identity (S2-F12 AC-S2-F12-006-04): the same eligibility
+   * as password sign-in. A locked account or an expired temporary password is refused like a wrong
+   * password; an Inactive or role-less account is {@code ACCOUNT_NOT_ELIGIBLE}. The forced password
+   * change and the profile gate then apply to the session as after a password sign-in.
+   */
+  // TRACE: US-S2-F12-006 AC-S2-F12-006-04 BR-AUTH-27 BR-AUTH-56
+  @Override
+  public SignedInResult signInLinked(UUID accountId) {
+    return transaction.execute(status -> {
+      SignInAccount current =
+          writeAccounts
+              .lockForSignIn(accountId)
+              .orElseThrow(ManageSessionHandler::invalidCredentials);
+      // Read once the row is locked, as password sign-in does: a lock wait must not let a
+      // temporary password that expired meanwhile open a session (AC-S2-F12-006-04, 001-04).
+      Instant now = clock.instant().truncatedTo(ChronoUnit.MICROS);
+      if (isLocked(current.lockedUntil(), now) || current.temporaryPasswordExpired(now)) {
+        throw invalidCredentials();
+      }
+      return issue(accountId, current, now);
+    });
+  }
+
   /** Ends the current session only (BR-AUTH-12, 13, 23). */
   // TRACE: US-S1-F02-003 AC-S1-F02-003-04 AC-S1-F02-003-09 BR-AUTH-12 BR-AUTH-23
   public void logout(UUID sessionId) {
@@ -200,6 +224,11 @@ public class ManageSessionHandler {
     if (current.temporaryPasswordExpired(now)) {
       throw invalidCredentials();
     }
+    return issue(accountId, current, now);
+  }
+
+  /** Opens the session once the credential is verified: Active with a role, as BR-AUTH-27. */
+  private SignedInResult issue(UUID accountId, SignInAccount current, Instant now) {
     if (!current.active() || current.roleCount() == 0) {
       throw IdentityErrorCode.ACCOUNT_NOT_ELIGIBLE.toException();
     }

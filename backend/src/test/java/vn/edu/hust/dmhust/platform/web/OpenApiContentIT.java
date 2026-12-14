@@ -74,6 +74,11 @@ class OpenApiContentIT extends PostgresIT {
           "GET /api/staff-accounts",
           "POST /api/staff-accounts",
           "PUT /api/staff-accounts/{accountId}/roles",
+          // S2-F12 slice S10: Google linking and sign-in
+          "POST /api/auth/google/sign-in-requests",
+          "GET /api/auth/google/callback",
+          "GET /api/me/google-identity",
+          "POST /api/me/google-identity/link-requests",
           // S2-F12 slice S9: a student's own supporting files
           "GET /api/me/profile/evidence-files",
           "POST /api/me/profile/evidence-files",
