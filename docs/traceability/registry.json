@@ -38677,6 +38677,33 @@
         "AC-S2-F15-003-02"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-007-110",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageAdjustmentHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.ManageAdjustmentHandlerTest",
+      "method": "currentChargeSnapshotUsesAdmissionTimeAfterInvoiceGuardWait",
+      "ac_ids": [
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": [
+        "BR-RT-03"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-007-111",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/BillingIssueWriteRepositoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.BillingIssueWriteRepositoryIT",
+      "method": "concurrentCorrectionsRebaseDeltaOnChargesPostedWhileWaitingForGuards",
+      "ac_ids": [
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02",
+        "AC-S2-F15-006-05"
+      ],
+      "br_ids": [
+        "BR-RT-03"
+      ]
     }
   ],
   "db_links": [

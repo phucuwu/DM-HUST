@@ -9,3 +9,18 @@ Basis: BIL section 2.4, US-S2-F15-007 / AC-S2-F15-007-01, AC-S2-F15-007-02 and A
 ## Independent PostgreSQL command proof (2026-12-13)
 
 `BillingIssueWriteRepositoryIT#linkedAdjustmentCommandReplaysRollsBackAndPreservesHistoricalBalance` uses the committed issue writer to create an original 100 VND invoice, retained correction evidence and real correction origins. The real adjustment handler and all Finance adapters then post -20 VND, replay the original response, reject a changed replay payload, retain the historical 100 VND cut and expose the new 80 VND balance. A second correction injects caller failure after posting: adjustment and ledger changes roll back together, and retry posts exactly -10 VND. Original total and due date remain unchanged. PostgreSQL 17/Testcontainers invocation and JUnit XML passed one test with zero failures/errors/skips. No draft batch, receipt, clearance or producer adapter participates. Source recomputation and HTTP authorization remain separate requirements; this test does not establish real F16 integration or complete the whole AC.
+
+
+## Fresh current-charge admission after guard waits (2026-12-14)
+
+As-of time is sampled after all student/invoice guards, with clock-regression
+refusal, and also supplied to publication. The request's original replay identity
+is unchanged. A correction that committed during a guard wait must participate
+in the next delta. Counterexample: second request starts at t10; first transaction,
+already holding the guards, posts target80 at t20; second admits at t30 with target70.
+The correct second delta is-10, not-30. Previously the t10 historical projection
+omitted the t20 posting and the writer's existing expected-charge CAS rejected it.
+The CAS remains unchanged. This is a valid-serialization repair, not removal of
+an accounting integrity check. Unit and actual PG regression method links are in
+the registry. Source recomputation/admitted target ownership and F16 receipts are
+still separate integration requirements, not supplied by these synthetic fixtures.

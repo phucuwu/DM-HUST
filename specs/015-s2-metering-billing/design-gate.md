@@ -167,3 +167,16 @@ at0a6c86a4 failed Spring startup because the new final repository cannot be
 subclassed by the existing application CGLIB mode. Correct the owned adapter,
 retain global proxy/CI configuration, and test real ProxyFactory class mode.
 This defect blocks readiness until fresh CI passes; not an external A/D dependency.
+
+
+F15-ADJ-01 (confirmed current-view admission gap; medium availability severity):
+`ManageAdjustmentHandler#apply` used pre-wait request time in loadSnapshot. BIL
+section2.4 requires deltas from current adjusted charges. A newly committed
+correction after that time was excluded despite its newer ledger cut. Competing
+counterexample rejected: silent overposting is NOT established because
+`AdjustmentWriteRepositoryAdapter#insert` already checks current adjusted charges
+and rolls back stale proposals. Keep that check; refresh time after invoice guards.
+Regression: `ManageAdjustmentHandlerTest#currentChargeSnapshotUsesAdmissionTimeAfterInvoiceGuardWait`
+and `BillingIssueWriteRepositoryIT#concurrentCorrectionsRebaseDeltaOnChargesPostedWhileWaitingForGuards`.
+GO for C-owned repair; full source recomputation, actual receipt producer races,
+HTTP activation and original AC lifecycle remain separately gated.
