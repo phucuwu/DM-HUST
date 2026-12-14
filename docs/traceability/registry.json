@@ -38827,6 +38827,16 @@
         "AC-S2-F15-006-05"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-806",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/meter/ManageMeterAssignmentResourceHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.meter.ManageMeterAssignmentResourceHandlerTest",
+      "method": "verifiedEntrypointPassesRevisionAndRealSourcePortsInsideAuthorizedTransaction",
+      "ac_ids": [
+        "AC-S2-F15-002-01"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
