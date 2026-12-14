@@ -1,0 +1,44 @@
+{
+  "failed_ci": {
+    "source_sha": "0a6c86a468069aa325f6471a5d84a23a9900a509",
+    "job": 151473997358,
+    "log_sha256": "a825d182c68a589e8b721536fc29e9dd82067e5720ef90df52230706bebee173",
+    "cause": "Cannot subclass final MeterReplacementReadRepositoryAdapter under existing CGLIB"
+  },
+  "behavioral_red": "1 executed test error reproduces same class-proxy failure (the earlier no-matching-test invocation is not behavioral evidence)",
+  "green_local_junit": [
+    {
+      "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.modules.finance.application.meter.ManageMeterReplacementHandlerTest.xml",
+      "sha256": "18c5ecbd3f20f54f2126293a0f5e3b623cbdfbe962540bca02f4520e35162ac8",
+      "counts": {
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.MeterReplacementReadRepositoryAdapterTest.xml",
+      "sha256": "f06d23a1faaf45172b70356cc4e06b78ccf8b9bcf4235944c71e320cfc28c3e3",
+      "counts": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.architecture.ArchitectureRulesTest.xml",
+      "sha256": "3f21d030780036ed0c789218570b0ca98cc931a029450a7e407be2a2e1300684",
+      "counts": {
+        "tests": 29,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    }
+  ],
+  "spotbugs": "0 bugs/0 errors",
+  "changed_source_sha256": "ef14838f810d05ec4868be66d865e2771e97d58aca91c55e571e66f7f3bc59ce",
+  "postgresql": "Fresh actual CI pending; no local Docker"
+}

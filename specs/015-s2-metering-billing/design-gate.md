@@ -160,3 +160,10 @@ Test: `ManageTariffHandlerTest#futureAmendmentMustWaitForActualSourceGuardThenRe
 real lock-wait test in `ManageTariffHandlerIT`. GO for this C-owned repair;
 external real source producer integration and HTTP activation remain gated.
 No approval/consumer signature or production source producer is inferred.
+
+
+F15-REP-02 (confirmed implementation defect): actual image-smoke job151473997358
+at0a6c86a4 failed Spring startup because the new final repository cannot be
+subclassed by the existing application CGLIB mode. Correct the owned adapter,
+retain global proxy/CI configuration, and test real ProxyFactory class mode.
+This defect blocks readiness until fresh CI passes; not an external A/D dependency.

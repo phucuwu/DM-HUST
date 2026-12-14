@@ -1630,3 +1630,13 @@ A real PostgreSQL lock-wait/midnight/rejected-request rollback test is added to
 `ManageTariffHandlerIT`; runtime execution still requires this SHA CI.
 No new endpoint, source-lock, global lock tier, protected-period correction or
 external producer is introduced. Original whole tasks/AC lifecycle remain unchanged.
+
+
+T044/T052 component CI repair: initial PR104/0a6c86a4 image startup exposed the
+new repository's final class incompatibility with existing CGLIB translation.
+`MeterReplacementReadRepositoryAdapterTest#repositoryCanUseTheActualApplicationClassProxyMode`
+reproduces that exact failure locally (1 actual test error); adapter now follows
+the existing nonfinal Spring repository construction pattern. No proxy mode,
+shared configuration, CI gate or exclusion is changed. Initial docker-unavailable
+job independently failed downloading Maven before tests; neither failure is
+reported as backend acceptance. Fresh SHA verification remains required.
