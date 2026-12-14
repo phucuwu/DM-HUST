@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.servlet.http.HttpServletRequest;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.*;
@@ -287,9 +288,10 @@ public class FinanceMeterController {
   @ResponseStatus(HttpStatus.CREATED)
   // TRACE: AC-S2-F15-001-01 AC-S2-F15-001-03 AC-S2-F15-001-05 BR-AUTH-03 BR-AUTH-04 BR-AUTH-49
   // TRACE: US-S2-F15-002 AC-S2-F15-002-01
-  public ApiResponse<MeterResponse> create(@RequestBody String body) {
+  public ApiResponse<MeterResponse> create(@Parameter(hidden = true) HttpServletRequest request) {
     // Initial revision 0 is the original creation snapshot written/cached by the command.
-    return ApiResponse.ok(MeterResponse.from(writes.create(() -> parseCreate(body)), 0));
+    return ApiResponse.ok(
+        MeterResponse.from(writes.createStream(request::getInputStream, this::parseCreate), 0));
   }
 
   private ManageMeterCatalogHandler.Create parseCreate(String body) {
