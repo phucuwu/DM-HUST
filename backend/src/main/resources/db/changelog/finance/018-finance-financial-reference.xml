@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TRACE: US-S2-F15-008 AC-S2-F15-008-03 -->
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+  <changeSet id="finance-create-financial-reference" author="dms-finance">
+    <createTable tableName="finance_financial_reference">
+      <column name="id" type="uuid"><constraints nullable="false"/></column>
+      <column name="as_of" type="timestamptz(6)"><constraints nullable="false"/></column>
+      <column name="ledger_revision" type="bigint"><constraints nullable="false"/></column>
+      <column name="authorized_context_hash" type="char(64)"><constraints nullable="false"/></column>
+      <column name="created_at" type="timestamptz(6)"><constraints nullable="false"/></column>
+      <column name="retained_by_source" type="uuid"/>
+    </createTable>
+  </changeSet>
+  <changeSet id="finance-pk-financial-reference" author="dms-finance">
+    <addPrimaryKey tableName="finance_financial_reference" columnNames="id" constraintName="pk_finance_financial_reference"/>
+  </changeSet>
+  <changeSet id="finance-check-financial-reference" author="dms-finance">
+    <sql>ALTER TABLE finance_financial_reference ADD CONSTRAINT ck_finance_financial_reference CHECK (ledger_revision&gt;=0 AND authorized_context_hash ~ '^[0-9a-f]{64}$' AND isfinite(as_of) AND isfinite(created_at) AND as_of&lt;=created_at)</sql>
+  </changeSet>
+  <changeSet id="finance-immutable-financial-reference" author="dms-finance">
+    <sql>CREATE TRIGGER immutable_finance_financial_reference BEFORE UPDATE OR DELETE ON finance_financial_reference FOR EACH ROW EXECUTE FUNCTION finance_reject_history_change()</sql>
+  </changeSet>
+</databaseChangeLog>

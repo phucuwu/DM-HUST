@@ -100,3 +100,12 @@ Initial utility-tariff creation HTTP is the next independent C candidate, using 
 ## Initial tariff creation candidate
 
 The offered initial tariff POST now wraps the existing actual schedule command with bounded preflight/IO/fresh write authorization, strict exact DTO fields, declared409 classifications, actual assignment revision and existing calendar protection.35 local unit/architecture tests and SpotBugs0 passed; six real PostgreSQL HTTP cases compile and require new-SHA CI, including opposite Finance actors/natural uniqueness, atomic storage rollback/retry and a deterministic Vietnam month boundary. The earlier read TC ID is retained with its actual combined GET+POST OpenAPI assertion. No amendment/historical correction route or unavailable source success is published. Global audit/notice/report delivery and protected source orchestration are still separate work/dependencies, not inferred from append-only tariff actor/history data.
+
+
+## Existing-task reference foundation and result-read CI - 2026-12-14
+
+PR101/038b2973 passed all4 actual checks with no conflict/finding and moved Ready for Review. This is only the offered persisted result detail/history pair from T139, not a real admitted source calculator or runtime issue endpoint. Exact backend suite log retrieval remains in progress; no downloaded per-method XML claim.
+
+The missing planned T026 financial-reference relation and T139 POST are now implemented as a default-off candidate using actual C publication cut, immutable scope/time row and atomic request replay. Six real PostgreSQL HTTP methods and two schema/upgrade methods compile;34 unit/architecture tests and final SpotBugs0 pass. Context binding/shared-lock reconciliation remain explicit activation proposals, not fabricated consumer acceptance. Actual new-SHA CI is still required. Reference creation performs no financial posting or other-owner write and no consumer-side reference insertion. Retention/disposal and shared migration master activation remain separately reviewed; no new complete AC is claimed.
+
+This removes a concrete C-owned schema/API prerequisite for later invoice/adjustment reads, but those routes, protected replacement/correction and admitted full-room computation remain unfinished C work. Missing D/housing real stable facts and A/F16 consumer integration remain separate genuine dependencies, not a reason to stop the remaining independent C implementation.
