@@ -406,7 +406,12 @@ class FinanceTariffCreateHttpIT {
                 "Correct future schedule"));
     String route = PATH + "/" + tariffId + "/amendments";
     var denied =
-        mvc.perform(post(route).contentType("application/json").content(payload))
+        mvc.perform(
+                post(route)
+                    .cookie(new Cookie("XSRF-TOKEN", "tariff-anonymous"))
+                    .header("X-XSRF-TOKEN", "tariff-anonymous")
+                    .contentType("application/json")
+                    .content(payload))
             .andReturn()
             .getResponse();
     assertThat(denied.getStatus()).isEqualTo(401);
