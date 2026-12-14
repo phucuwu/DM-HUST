@@ -1654,3 +1654,21 @@ not a claim that the old CAS silently corrupted debt. Behavioral local unit RED1
 preceded the fix. Real PG test coordinates two corrected targets100->80->70,
 requires deltas-20 then-10, and preserves original100/due date. No F16 receipt fake,
 HTTP trusted-total input, source recomputation or whole-T206 completion is claimed.
+## A/D upstream and task-status audit — 2026-12-14
+
+Repository evidence: fetched `origin/main` at `5ad6701a` and `origin/feat/s2-allocation-residency` at `bc60e38b`; compared GitHub PRs through #106 and branch heads. The D branch has no implementation of `ResidencyFactsPort` or `EffectiveHousingFactsPort`, and neither interface has a producer in `main`. A's merged S2-F12 work supplies Identity and `housing.contract.AccommodationScope`; this supports existing Finance authorization but does not supply full room roster, historical rent, or stable residency facts. PR #100 is platform scheduling, not an F15 facts producer. No A/D update closes the F15 charge-admission dependency.
+
+Task markers above are preserved where a narrowly defined C component has actual evidence. A checked component is not completion of its parent US/AC or the broader original T001–T142 task. The following reconciliation is the current execution queue; it supersedes older narrative saying a still-open component has passed CI:
+
+| Scope | Status after upstream review | Next action / owner |
+| --- | --- | --- |
+| C metering, tariff, import, billing and posted-balance components already marked `[x]` (T143–T205 and T208–T228 individually) | Keep existing `[x]` only for the specific component proved in its task line; inspect linked exact-SHA evidence before broader claims. | C; no parent AC promotion. |
+| T044/T052 replacement | PARTIAL: internal retained-proof command in PR #104; public `ReplacementCreate` has an ID-before-assignment contract cycle (F15-REP-01). Latest PR #104 backend check failed; do not mark original tasks complete. | C fixes actual CI defects; lead/API consumers review changed request/response contract before HTTP. |
+| T056/T057/T059/T060 future tariff changes | PARTIAL: initial POST and internal amendment exist; source-guard repair in PR #105. Latest PR #105 backend check failed; historical correction/HTTP amendment still open. | C investigates CI and finishes independent command/API slices; lead/API consumer review for activation. |
+| T098–T108 and T206 linked adjustments | PARTIAL: C internal command and history GET; fresh-admission correction in PR #106. Latest PR #106 backend check failed; trusted recalculation and affected-target admission still open. | C fixes CI and builds source correction orchestration; C-F16 only for real receipt concurrency. |
+| T109–T119/T139 Finance reads | PARTIAL: posted-balance producer, reference, result and adjustment-history candidates exist. Rich invoice list/detail and full wire reconciliation still open. | C independent; A report and F16 payment consumption are separate handoffs. |
+| T063–T097/T207/T214/T216 full monthly charge and issuance | Pure arithmetic/source readers/internal coordinators complete as named, but full roster, stable residency, historical housing/rent and runtime `MonthlyChargeAdmission` are absent. No fake source/default zero. | D/housing publish and review real producer contracts; C then composes full room charge and runtime issue. |
+| T120–T137/T138 clearance, notices and cross-owner races | Finance posted balance/readiness/outcome producers are partial; D clearance transitions and A notification/report delivery are outside C-F15 implementation. | D/A consumers; C supplies and verifies its own authoritative interfaces. |
+| T027/T140–T142 production migration/performance/final gate | Open: Finance production master include, agreed environment benchmark, complete backend CI and human review are not established by local component tests. | Lead coordinates shared master/review; C supplies Finance proof. |
+
+No original BA, Sprint 1 ID, frontend artifact, source-lock, shared permission catalog or migration master is changed by this audit. GitHub failed checks are observations only: their exact failure causes require log inspection before assigning a code or infrastructure disposition. The A/D branch names and historical design documents are not treated as delivered runtime contracts.
