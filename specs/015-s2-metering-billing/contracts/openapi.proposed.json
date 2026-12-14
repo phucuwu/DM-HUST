@@ -2677,7 +2677,7 @@
             "schema": {
               "type": "string",
               "format": "date-time",
-              "description": "Explicit offset, <=6 nonzero fractional digits, UTC output; observed timestamps not future."
+              "description": "Explicit UTC offset and microsecond-exact instant; inclusive opening filter boundary. Future bounds may select an empty result; filters create no observations. Technical reading-read-candidate-1 offer pending consumer review."
             }
           },
           {
@@ -2687,7 +2687,7 @@
             "schema": {
               "type": "string",
               "format": "date-time",
-              "description": "Explicit offset, <=6 nonzero fractional digits, UTC output; observed timestamps not future."
+              "description": "Explicit UTC offset and microsecond-exact instant; exclusive closing filter boundary. Future bounds may select an empty result; filters create no observations. Technical reading-read-candidate-1 offer pending consumer review."
             }
           }
         ],
@@ -6365,8 +6365,7 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ReadingRevision"
-            },
-            "minItems": 1
+            }
           },
           "page": {
             "type": "integer",
