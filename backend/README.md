@@ -121,6 +121,14 @@ Temporary passwords (administrator reset; later staff creation and replacement) 
 - `DMS_MAIL_HOST`, `DMS_MAIL_PORT` (default `587`), `DMS_MAIL_USERNAME`, `DMS_MAIL_PASSWORD`, `DMS_MAIL_FROM`. The team reuses the SMTP provider of its Supabase project (09 L-1).
 - A failed or unconfigured delivery never undoes the change: it is logged with the account id and error type only, and audited as `CREDENTIAL_MAIL_FAILED` without the password or the address. The owner recovers through account recovery.
 
+### Google linking and sign-in
+
+A signed-in owner links one personal Google identity; it can then sign in with Google under the eligibility rules of password sign-in (slice S10). The identity is the ID token's issuer and subject, never the email, and Google never creates an account.
+
+- `DMS_GOOGLE_CLIENT_ID`, `DMS_GOOGLE_CLIENT_SECRET`, `DMS_GOOGLE_REDIRECT_URI` (for example `https://dms.example.edu/api/auth/google/callback`). Without a client id the feature is off and its start endpoints answer 409 `GOOGLE_NOT_CONFIGURED`. A client id without the other two stops startup. Setting up the Google client: `huong-dan-google-oauth-s2-f12.md` at the repository root.
+- The endpoints default to Google's. `DMS_GOOGLE_AUTHORIZATION_URI`, `DMS_GOOGLE_TOKEN_URI` and `DMS_GOOGLE_JWKS_URI` exist for tests, which run a local identity provider; production leaves them unset.
+- The callback redirects to `${DMS_FRONTEND_BASE_URL}/google/result?outcome=…`, without the code or the state.
+
 ### Account recovery links
 
 Forgot password and temporary-password replacement email single-use links valid for one hour (slice S5): `${DMS_FRONTEND_BASE_URL}/reset-password?token=…` and `${DMS_FRONTEND_BASE_URL}/temporary-password/confirm?token=…`. Set `DMS_FRONTEND_BASE_URL` to the public frontend origin, for example `https://dms.example.edu`. Only the SHA-256 of a link secret is stored (`account_action_link`).
