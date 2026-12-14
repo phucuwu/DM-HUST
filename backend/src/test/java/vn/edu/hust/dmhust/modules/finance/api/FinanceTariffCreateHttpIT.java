@@ -453,4 +453,74 @@ class FinanceTariffCreateHttpIT {
                 .get("post"))
         .isNotNull();
   }
+
+  @Test
+  @Tag("AC-S2-F15-003-01")
+  @Tag("AC-S2-F15-003-02")
+  void futureCancellationRequiresExplicitNullAndRejectsChangedReplayOrUnsupportedAction()
+      throws Exception {
+    var original =
+        created(postBody(body(UUID.randomUUID(), source, "2027-04-01", "2"), finance, true));
+    var tariffId = original.get("id").asText();
+    var proof = UUID.randomUUID();
+    tx.executeWithoutResult(s ->
+        evidence.store(
+            FinanceEvidence.create(
+                proof,
+                FinanceEvidence.Kind.CORRECTION,
+                "text/plain",
+                "Synthetic cancellation".getBytes(StandardCharsets.UTF_8),
+                finance.accountId(),
+                clock.instant())));
+    var payload = new LinkedHashMap<String, Object>();
+    payload.put("requestId", UUID.randomUUID());
+    payload.put("expectedRevision", "1");
+    payload.put("sourceCorrectionId", UUID.randomUUID());
+    payload.put("action", "CANCEL_FUTURE");
+    payload.put("unitPrice", null);
+    payload.put("evidenceReference", proof);
+    payload.put("reason", "Cancel unused future schedule");
+    var route = PATH + "/" + tariffId + "/amendments";
+    var request =
+        post(route)
+            .cookie(finance.cookie())
+            .cookie(new Cookie("XSRF-TOKEN", "tariff-cancel"))
+            .header("X-XSRF-TOKEN", "tariff-cancel")
+            .contentType("application/json")
+            .content(json.writeValueAsString(payload));
+    var cancelled = created(mvc.perform(request).andReturn().getResponse());
+    assertThat(cancelled.get("cancelled").asBoolean()).isTrue();
+    assertThat(cancelled.get("unitPrice").isNull()).isTrue();
+    assertThat(cancelled.get("revision").asText()).isEqualTo("2");
+    assertThat(created(mvc.perform(request).andReturn().getResponse())).isEqualTo(cancelled);
+    var changed =
+        json.writeValueAsString(payload)
+            .replace("Cancel unused future schedule", "Different reason");
+    assertThat(
+            mvc.perform(
+                    post(route)
+                        .cookie(finance.cookie())
+                        .cookie(new Cookie("XSRF-TOKEN", "tariff-cancel"))
+                        .header("X-XSRF-TOKEN", "tariff-cancel")
+                        .contentType("application/json")
+                        .content(changed))
+                .andReturn()
+                .getResponse()
+                .getStatus())
+        .isEqualTo(409);
+    var unsupported =
+        json.writeValueAsString(payload).replace("CANCEL_FUTURE", "CORRECT_EFFECTIVE");
+    assertThat(
+            mvc.perform(
+                    post(route)
+                        .cookie(finance.cookie())
+                        .cookie(new Cookie("XSRF-TOKEN", "tariff-cancel"))
+                        .header("X-XSRF-TOKEN", "tariff-cancel")
+                        .contentType("application/json")
+                        .content(unsupported))
+                .andReturn()
+                .getResponse()
+                .getStatus())
+        .isEqualTo(400);
+  }
 }

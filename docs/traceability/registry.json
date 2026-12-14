@@ -38776,6 +38776,17 @@
       "br_ids": [
         "BR-AUTH-03"
       ]
+    },
+    {
+      "id": "TC-S2-F15-003-992",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceTariffCreateHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceTariffCreateHttpIT",
+      "method": "futureCancellationRequiresExplicitNullAndRejectsChangedReplayOrUnsupportedAction",
+      "ac_ids": [
+        "AC-S2-F15-003-01",
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
