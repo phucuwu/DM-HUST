@@ -150,6 +150,60 @@ class FinanceMeterReplacementHttpIT {
   @Test
   @Tag("AC-S2-F15-002-01")
   @Tag("AC-S2-F15-006-05")
+  void assignmentHistoryFailureRollsBackRequestAndParentThenIdenticalHttpRequestRetries()
+      throws Exception {
+    var current = assignmentReads.find(source.assignmentId()).orElseThrow().revision().assignment();
+    var input = new LinkedHashMap<String, Object>();
+    input.put("requestId", UUID.randomUUID());
+    input.put("roomId", current.roomId());
+    input.put("effectiveFrom", AT.plusSeconds(100).toString());
+    input.put("effectiveTo", null);
+    input.put("evidenceReference", source.proof());
+    input.put("expectedRevision", "0");
+    String payload = json.writeValueAsString(input);
+    String path = "/api/finance/meters/" + source.nextMeterId() + "/assignments";
+    long before = jdbc.queryForObject("SELECT count(*) FROM finance_request", Long.class);
+    jdbc.execute(
+        "CREATE FUNCTION f15_assignment_http_fail() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'synthetic assignment history failure'; END $$");
+    jdbc.execute(
+        "CREATE TRIGGER f15_assignment_http_fail BEFORE INSERT ON finance_meter_assignment_revision FOR EACH ROW EXECUTE FUNCTION f15_assignment_http_fail()");
+    var request =
+        post(path)
+            .cookie(finance.cookie())
+            .cookie(new Cookie("XSRF-TOKEN", "assignment-rollback"))
+            .header("X-XSRF-TOKEN", "assignment-rollback")
+            .contentType("application/json")
+            .content(payload);
+    try {
+      var failed = mvc.perform(request).andReturn().getResponse();
+      assertThat(failed.getStatus()).isEqualTo(500);
+      assertThat(failed.getContentAsString())
+          .doesNotContain("synthetic assignment history failure");
+      assertThat(jdbc.queryForObject("SELECT count(*) FROM finance_request", Long.class))
+          .isEqualTo(before);
+      assertThat(
+              jdbc.queryForObject(
+                  "SELECT count(*) FROM finance_meter_assignment WHERE meter_id=?",
+                  Integer.class,
+                  source.nextMeterId()))
+          .isZero();
+    } finally {
+      jdbc.execute("DROP TRIGGER f15_assignment_http_fail ON finance_meter_assignment_revision");
+      jdbc.execute("DROP FUNCTION f15_assignment_http_fail()");
+    }
+    var retried = mvc.perform(request).andReturn().getResponse();
+    assertThat(retried.getStatus()).as(retried.getContentAsString()).isEqualTo(200);
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT count(*) FROM finance_meter_assignment WHERE meter_id=?",
+                Integer.class,
+                source.nextMeterId()))
+        .isEqualTo(1);
+  }
+
+  @Test
+  @Tag("AC-S2-F15-002-01")
+  @Tag("AC-S2-F15-006-05")
   void concurrentAssignmentHttpRequestsWithSameIdentityCreateExactlyOneAssignment()
       throws Exception {
     var current = assignmentReads.find(source.assignmentId()).orElseThrow().revision().assignment();
