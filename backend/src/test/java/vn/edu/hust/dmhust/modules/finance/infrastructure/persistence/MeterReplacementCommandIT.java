@@ -269,7 +269,7 @@ class MeterReplacementCommandIT {
     f.jdbc.update(
         "INSERT INTO student(account_id,student_id,full_name,profile_status,submitted_at,created_at,updated_at) VALUES (?,?,'Synthetic','PENDING',now(),now(),now())",
         student,
-        student.toString());
+        student.toString().replace("-", "").substring(0, 20));
     f.tx.executeWithoutResult(s -> {
       f.jdbc.update(
           "INSERT INTO finance_month_result(id,student_account_id,billing_month,revision,state,current_revision_id) VALUES (?,?,DATE '2027-01-01',1,'NO_CHARGE',?)",
