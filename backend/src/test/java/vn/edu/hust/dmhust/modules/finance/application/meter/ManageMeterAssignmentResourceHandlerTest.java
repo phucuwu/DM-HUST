@@ -16,6 +16,38 @@ import vn.edu.hust.dmhust.modules.identity.contract.Operation;
 class ManageMeterAssignmentResourceHandlerTest {
   @Test
   @Tag("AC-S2-F15-002-01")
+  void repositoryTranslatedOverlapIsAConflictAfterTransactionRollback() {
+    var actors = mock(FinanceActorGuard.class);
+    var manager = mock(PlatformTransactionManager.class);
+    var command = mock(ManageMeterAssignmentHandler.class);
+    UUID actor = UUID.randomUUID();
+    when(actors.requirePreflight(Operation.FINANCE_METER_MANAGE)).thenReturn(actor);
+    when(actors.requireMutation(Operation.FINANCE_METER_MANAGE)).thenReturn(actor);
+    when(manager.getTransaction(any())).thenReturn(new SimpleTransactionStatus());
+    when(command.assign(any(), any(), any(), any()))
+        .thenThrow(
+            new org.springframework.dao.InvalidDataAccessApiUsageException(
+                "Translated", new IllegalArgumentException("Overlapping room/meter assignment")));
+    var handler = new ManageMeterAssignmentResourceHandler(manager, actors, command);
+    var assignment =
+        new vn.edu.hust.dmhust.modules.finance.domain.MeterAssignmentPolicy.Assignment(
+            UUID.randomUUID(),
+            UUID.randomUUID(),
+            vn.edu.hust.dmhust.modules.finance.domain.Meter.Utility.WATER,
+            java.time.Instant.parse("2027-01-01T00:00:00Z"),
+            null);
+    assertThatThrownBy(() ->
+            handler.assignStream(
+                () -> new ByteArrayInputStream(new byte[] {123, 125}),
+                body ->
+                    new ManageMeterAssignmentResourceHandler.Input(
+                        UUID.randomUUID(), assignment, UUID.randomUUID())))
+        .isInstanceOf(vn.edu.hust.dmhust.platform.error.DomainException.class);
+    verify(manager).rollback(any());
+  }
+
+  @Test
+  @Tag("AC-S2-F15-002-01")
   void verifiedEntrypointPassesRevisionAndRealSourcePortsInsideAuthorizedTransaction() {
     var actors = mock(FinanceActorGuard.class);
     var manager = mock(PlatformTransactionManager.class);

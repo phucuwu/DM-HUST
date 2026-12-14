@@ -1639,3 +1639,6 @@ C-owned ManageMeterAssignmentResourceHandler wraps the real command with preflig
 
 
 Assignment source-admission component: ManageMeterAssignmentHandler.assignVerified checks expected meter revision and utility after the actual meter lock, then retained replacement evidence purpose/time using a fresh injected clock. Original replay returns before revalidating changed sources; the expected revision is included in its distinct request digest. Existing internal assign behavior/replay format remains compatible. Unit assertions cover stale-revision rejection before write and original verified replay without source access. HTTP wiring and PostgreSQL source-admission races remain unfinished; no full task/AC completion is inferred.
+
+
+Assignment POST component: FinanceMeterAssignmentController and FinanceMeterAssignmentApiConfiguration connect the offered route through verified source admission, deriving utility server-side. Cookie/CSRF create/replay/overlap PostgreSQL HTTP assertions and a repository-translated conflict unit regression are added. Contract: contracts/meter-assignment-http-candidate.md. Local compilation/unit/SpotBugs and exact new-SHA CI are required before component completion; full original tasks and AC statuses remain unchanged.

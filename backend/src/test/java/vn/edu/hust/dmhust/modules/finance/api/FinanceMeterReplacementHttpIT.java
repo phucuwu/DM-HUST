@@ -29,6 +29,7 @@ import vn.edu.hust.dmhust.support.*;
 @SpringBootTest(
     properties = {
       "dms.finance.meter-replacement-api.enabled=true",
+      "dms.finance.assignment-api.enabled=true",
       "dms.docs.public=true",
       "spring.liquibase.change-log=classpath:finance-read-http-test.xml"
     })
@@ -144,6 +145,77 @@ class FinanceMeterReplacementHttpIT {
                 .content(payload))
         .andReturn()
         .getResponse();
+  }
+
+  @Test
+  @Tag("AC-S2-F15-001-01")
+  @Tag("AC-S2-F15-002-01")
+  @Tag("BR-AUTH-03")
+  void assignmentHttpDerivesUtilityAndReplaysOriginalWithoutOverlappingEffects() throws Exception {
+    var current = assignmentReads.find(source.assignmentId()).orElseThrow().revision().assignment();
+    var body = new LinkedHashMap<String, Object>();
+    body.put("requestId", UUID.randomUUID());
+    body.put("roomId", current.roomId());
+    body.put("effectiveFrom", AT.plusSeconds(100).toString());
+    body.put("effectiveTo", null);
+    body.put("evidenceReference", source.proof());
+    body.put("expectedRevision", "0");
+    String path = "/api/finance/meters/" + source.nextMeterId() + "/assignments";
+    String payload = json.writeValueAsString(body);
+    assertThat(
+            mvc.perform(
+                    post(path)
+                        .cookie(finance.cookie())
+                        .contentType("application/json")
+                        .content(payload))
+                .andReturn()
+                .getResponse()
+                .getStatus())
+        .isEqualTo(403);
+    assertThat(
+            mvc.perform(
+                    post(path)
+                        .cookie(new Cookie("XSRF-TOKEN", "assignment-anonymous"))
+                        .header("X-XSRF-TOKEN", "assignment-anonymous")
+                        .contentType("application/json")
+                        .content(payload))
+                .andReturn()
+                .getResponse()
+                .getStatus())
+        .isEqualTo(401);
+    var request =
+        post(path)
+            .cookie(finance.cookie())
+            .cookie(new Cookie("XSRF-TOKEN", "assignment"))
+            .header("X-XSRF-TOKEN", "assignment")
+            .contentType("application/json")
+            .content(payload);
+    var first = mvc.perform(request).andReturn().getResponse();
+    assertThat(first.getStatus()).as(first.getContentAsString()).isEqualTo(200);
+    var data = json.readTree(first.getContentAsString()).get("data");
+    assertThat(data.get("meterId").asText()).isEqualTo(source.nextMeterId().toString());
+    assertThat(data.get("effectiveTo").isNull()).isTrue();
+    var replay = mvc.perform(request).andReturn().getResponse();
+    assertThat(replay.getStatus()).isEqualTo(200);
+    assertThat(json.readTree(replay.getContentAsString()).get("data")).isEqualTo(data);
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT count(*) FROM finance_meter_assignment WHERE meter_id=?",
+                Integer.class,
+                source.nextMeterId()))
+        .isEqualTo(1);
+    body.put("requestId", UUID.randomUUID());
+    var overlap =
+        mvc.perform(
+                post(path)
+                    .cookie(finance.cookie())
+                    .cookie(new Cookie("XSRF-TOKEN", "assignment"))
+                    .header("X-XSRF-TOKEN", "assignment")
+                    .contentType("application/json")
+                    .content(json.writeValueAsString(body)))
+            .andReturn()
+            .getResponse();
+    assertThat(overlap.getStatus()).isEqualTo(409);
   }
 
   @Test
