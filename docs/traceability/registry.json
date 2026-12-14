@@ -27428,6 +27428,52 @@
         "AC-S2-F15-002-06"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-268",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/tariff/ManageTariffResourceHandler.java",
+      "symbol": "ManageTariffResourceHandler#amendStream",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-269",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/tariff/ManageTariffResourceHandler.java",
+      "symbol": "ManageTariffResourceHandler#amendStream",
+      "ac_ids": [
+        "AC-S2-F15-003-01",
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-270",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceTariffController.java",
+      "symbol": "FinanceTariffController#amend",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-271",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceTariffController.java",
+      "symbol": "FinanceTariffController#amend",
+      "ac_ids": [
+        "AC-S2-F15-003-01",
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -38703,6 +38749,32 @@
       ],
       "br_ids": [
         "BR-RT-03"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-003-990",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/tariff/ManageTariffResourceHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.tariff.ManageTariffResourceHandlerTest",
+      "method": "deniedAmendmentDoesNotReadUntrustedInput",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-03"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-003-991",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceTariffCreateHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceTariffCreateHttpIT",
+      "method": "futureAmendmentRequiresFinanceAndCorrectionEvidenceAndReplaysOriginal",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-03"
       ]
     }
   ],

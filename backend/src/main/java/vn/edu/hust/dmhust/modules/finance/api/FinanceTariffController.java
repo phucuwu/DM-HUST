@@ -334,6 +334,101 @@ public class FinanceTariffController {
               pattern = "^(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,6})?$")
           String unitPrice) {}
 
+  @Schema(
+      name = "FinanceTariffAmendmentInput",
+      additionalProperties = Schema.AdditionalPropertiesValue.FALSE)
+  public record AmendInput(
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED, format = "uuid") UUID requestId,
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String expectedRevision,
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED, format = "uuid") UUID sourceCorrectionId,
+      @Schema(
+              requiredMode = Schema.RequiredMode.REQUIRED,
+              allowableValues = {"SUPERSEDE_FUTURE", "CANCEL_FUTURE"})
+          String action,
+      @Schema(
+              requiredMode = Schema.RequiredMode.REQUIRED,
+              types = {"string", "null"})
+          String unitPrice,
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED, format = "uuid") UUID evidenceReference,
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED, minLength = 1, maxLength = 1000)
+          String reason) {}
+
+  @Operation(operationId = "amendFinanceTariff", summary = "Amend a future unused utility tariff")
+  @io.swagger.v3.oas.annotations.parameters.RequestBody(
+      required = true,
+      content = @Content(schema = @Schema(implementation = AmendInput.class)))
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "201",
+      description = "Amended tariff or original request replay",
+      content = @Content(schema = @Schema(implementation = TariffEnvelope.class)))
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "409",
+      description = "TARIFF_CONFLICT, EVIDENCE_CONFLICT or IDEMPOTENCY_CONFLICT",
+      content =
+          @Content(
+              schema =
+                  @Schema(implementation = vn.edu.hust.dmhust.platform.web.ApiErrorResponse.class)))
+  @PostMapping(
+      value = "/{tariffId}/amendments",
+      consumes = "application/json",
+      produces = "application/json")
+  @ResponseStatus(HttpStatus.CREATED)
+  // TRACE: US-S2-F15-001 AC-S2-F15-001-01 AC-S2-F15-001-03 BR-AUTH-03 BR-AUTH-04
+  // TRACE: US-S2-F15-003 AC-S2-F15-003-01 AC-S2-F15-003-02
+  public ApiResponse<Tariff> amend(
+      @PathVariable String tariffId, @Parameter(hidden = true) HttpServletRequest request) {
+    var result = writes.amendStream(tariffId, request::getInputStream, this::parseAmend);
+    return ApiResponse.ok(
+        Tariff.from(new TariffReadRepository.Entry(result.tariffId(), result.rate())));
+  }
+
+  private ManageTariffResourceHandler.Amend parseAmend(String body) {
+    try {
+      JsonNode node = json.readValue(body);
+      if (node == null
+          || !node.isObject()
+          || !new HashSet<>(node.propertyNames())
+              .equals(
+                  Set.of(
+                      "requestId",
+                      "expectedRevision",
+                      "sourceCorrectionId",
+                      "action",
+                      "unitPrice",
+                      "reason",
+                      "evidenceReference"))) throw invalid("body");
+      String action = text(node, "action");
+      if (!Set.of("SUPERSEDE_FUTURE", "CANCEL_FUTURE").contains(action)) throw invalid("action");
+      boolean cancel = action.equals("CANCEL_FUTURE");
+      JsonNode rawPrice = node.get("unitPrice");
+      BigDecimal price = null;
+      if (cancel) {
+        if (!rawPrice.isNull()) throw invalid("unitPrice");
+      } else {
+        if (!rawPrice.isString()
+            || !rawPrice.asText().matches("(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,6})?"))
+          throw invalid("unitPrice");
+        price = new BigDecimal(rawPrice.asText());
+      }
+      String revision = text(node, "expectedRevision");
+      if (!revision.matches("[1-9][0-9]{0,17}")) throw invalid("expectedRevision");
+      long parsedRevision = Long.parseLong(revision);
+      String reason = text(node, "reason");
+      if (reason.isBlank() || reason.codePointCount(0, reason.length()) > 1000)
+        throw invalid("reason");
+      return new ManageTariffResourceHandler.Amend(
+          uuid(text(node, "requestId"), "requestId"),
+          parsedRevision,
+          uuid(text(node, "sourceCorrectionId"), "sourceCorrectionId"),
+          cancel,
+          price,
+          uuid(text(node, "evidenceReference"), "evidenceReference"),
+          reason);
+    } catch (JacksonException | NumberFormatException malformed) {
+      throw invalid("body");
+    }
+  }
+
   @Operation(
       operationId = "postTariff5",
       summary = "Schedule an assignment-scoped utility tariff",

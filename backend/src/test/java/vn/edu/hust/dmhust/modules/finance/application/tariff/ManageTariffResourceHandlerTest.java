@@ -23,6 +23,26 @@ class ManageTariffResourceHandlerTest {
 
   @Test
   @Tag("AC-S2-F15-001-01")
+  @Tag("AC-S2-F15-003-02")
+  @Tag("BR-AUTH-03")
+  void deniedAmendmentDoesNotReadUntrustedInput() {
+    when(actors.requirePreflight(Operation.FINANCE_TARIFF_MANAGE))
+        .thenThrow(new AccessDeniedException("Denied"));
+    assertThatThrownBy(() ->
+            handler.amendStream(
+                UUID.randomUUID().toString(),
+                () -> {
+                  throw new AssertionError("Input opened");
+                },
+                s -> {
+                  throw new AssertionError("Input parsed");
+                }))
+        .isInstanceOf(AccessDeniedException.class);
+    verifyNoInteractions(manager, commands);
+  }
+
+  @Test
+  @Tag("AC-S2-F15-001-01")
   @Tag("AC-S2-F15-001-03")
   @Tag("AC-S2-F15-003-01")
   @Tag("BR-AUTH-03")

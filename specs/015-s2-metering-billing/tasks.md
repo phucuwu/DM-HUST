@@ -1654,3 +1654,17 @@ not a claim that the old CAS silently corrupted debt. Behavioral local unit RED1
 preceded the fix. Real PG test coordinates two corrected targets100->80->70,
 requires deltas-20 then-10, and preserves original100/due date. No F16 receipt fake,
 HTTP trusted-total input, source recomputation or whole-T206 completion is claimed.
+
+### T056/T057/T059/T060 execution update - 2026-12-14: future tariff HTTP candidate
+
+The C-owned future amendment command now has an authenticated, bounded
+`POST /api/finance/utility-tariffs/{tariffId}/amendments` candidate for
+`SUPERSEDE_FUTURE` and `CANCEL_FUTURE`. It requires retained correction evidence,
+fresh Finance authorization, exact revision and request replay. The facade
+test was RED before the new method existed; local focused unit/SpotBugs and
+test compilation pass. The PostgreSQL cookie/CSRF, atomic correction-history,
+replay and runtime OpenAPI test needs exact new-SHA CI evidence. See
+`contracts/tariff-future-amendment-http-candidate.md` for the explicit
+`CORRECT_EFFECTIVE` exclusion and consumer review dependency. Original whole
+tasks and AC lifecycle remain unchecked; protected-period correction still
+requires source recomputation and linked charge adjustments.
