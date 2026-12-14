@@ -1616,3 +1616,17 @@ Prior components now have actual successful runner evidence: PR102 at e3bbef14,
 See financial-reference-green-ci-evidence-20261214.json and
 adjustment-read-ci-evidence-20261214.json. This resolves their implementation
 regressions, not pending human API activation/consumer review.
+
+
+### T056/T057/T059/T060 execution update - 2026-12-14: future amendment source guard
+
+C-owned `ManageTariffHandler#amendFuture` now acquires the existing actual source
+meter guard, rereads actual tariff/assignment identity, and checks the future
+month after the wait with the injected Clock. Origin recordedAt uses fresh
+admission time, not stale request-claim time. Existing request replay is preserved.
+A behavioral unit RED (amendment wrongly succeeded across Vietnam midnight)
+preceded the fix;36 focused unit/domain/architecture methods pass and SpotBugs0.
+A real PostgreSQL lock-wait/midnight/rejected-request rollback test is added to
+`ManageTariffHandlerIT`; runtime execution still requires this SHA CI.
+No new endpoint, source-lock, global lock tier, protected-period correction or
+external producer is introduced. Original whole tasks/AC lifecycle remain unchanged.
