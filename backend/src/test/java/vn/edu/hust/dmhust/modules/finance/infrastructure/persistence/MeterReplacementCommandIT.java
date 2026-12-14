@@ -263,7 +263,7 @@ class MeterReplacementCommandIT {
     var id = UUID.randomUUID();
     var revision = UUID.randomUUID();
     f.jdbc.update(
-        "INSERT INTO user_account(id,login_email,classification,full_name,password_hash,created_at,updated_at) VALUES (?,?,'STUDENT','Synthetic','no-login',now(),now())",
+        "INSERT INTO user_account(id,login_email,classification,password_hash,created_at,updated_at) VALUES (?,?,'STUDENT','no-login',now(),now())",
         student,
         student + "@example.invalid");
     f.jdbc.update(
