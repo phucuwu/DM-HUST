@@ -1616,3 +1616,13 @@ Prior components now have actual successful runner evidence: PR102 at e3bbef14,
 See financial-reference-green-ci-evidence-20261214.json and
 adjustment-read-ci-evidence-20261214.json. This resolves their implementation
 regressions, not pending human API activation/consumer review.
+
+
+T044/T052 component CI repair: initial PR104/0a6c86a4 image startup exposed the
+new repository's final class incompatibility with existing CGLIB translation.
+`MeterReplacementReadRepositoryAdapterTest#repositoryCanUseTheActualApplicationClassProxyMode`
+reproduces that exact failure locally (1 actual test error); adapter now follows
+the existing nonfinal Spring repository construction pattern. No proxy mode,
+shared configuration, CI gate or exclusion is changed. Initial docker-unavailable
+job independently failed downloading Maven before tests; neither failure is
+reported as backend acceptance. Fresh SHA verification remains required.

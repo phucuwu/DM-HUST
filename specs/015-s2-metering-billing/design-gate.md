@@ -143,3 +143,10 @@ No approval_ref is invented. See `contracts/meter-replacement-command.md`.
 Protected finalized periods remain held for the linked correction workflow.
 Real future source-admission producer must share source guards through issuance;
 that integration/race is not proven by C-only replacement concurrency tests.
+
+
+F15-REP-02 (confirmed implementation defect): actual image-smoke job151473997358
+at0a6c86a4 failed Spring startup because the new final repository cannot be
+subclassed by the existing application CGLIB mode. Correct the owned adapter,
+retain global proxy/CI configuration, and test real ProxyFactory class mode.
+This defect blocks readiness until fresh CI passes; not an external A/D dependency.

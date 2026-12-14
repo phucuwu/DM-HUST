@@ -11,14 +11,14 @@ import vn.edu.hust.dmhust.modules.finance.domain.MeterAssignmentPolicy.Assignmen
 
 /** Finance-only protected source discovery under the command's sorted meter guards. */
 @Repository
-public final class MeterReplacementReadRepositoryAdapter implements MeterReplacementReadRepository {
+public class MeterReplacementReadRepositoryAdapter implements MeterReplacementReadRepository {
   private final NamedParameterJdbcOperations jdbc;
   private final ObjectReader reader;
 
   public MeterReplacementReadRepositoryAdapter(
       NamedParameterJdbcOperations jdbc, ObjectMapper json) {
-    this.jdbc = Objects.requireNonNull(jdbc);
-    reader = Objects.requireNonNull(json).readerFor(JsonNode.class);
+    this.jdbc = jdbc;
+    reader = json.readerFor(JsonNode.class);
   }
 
   // TRACE: US-S2-F15-002 AC-S2-F15-002-01 AC-S2-F15-002-06
