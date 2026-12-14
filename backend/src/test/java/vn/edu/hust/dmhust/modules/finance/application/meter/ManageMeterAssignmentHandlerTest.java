@@ -17,6 +17,48 @@ import vn.edu.hust.dmhust.modules.finance.domain.repository.write.*;
 class ManageMeterAssignmentHandlerTest {
   @Test
   @Tag("AC-S2-F15-002-01")
+  void corruptRetainedAssignmentEvidenceCannotWriteAssignmentOrCompleteRequest() {
+    var handler = handler();
+    TransactionSynchronizationManager.setActualTransactionActive(true);
+    var meters = mock(MeterWriteRepository.class);
+    var reads =
+        mock(vn.edu.hust.dmhust.modules.finance.application.port.read.MeterReadRepository.class);
+    var evidenceReads =
+        mock(vn.edu.hust.dmhust.modules.finance.application.port.read.EvidenceReadRepository.class);
+    when(requests.claim(any())).thenReturn(Optional.empty());
+    when(meters.lock(Set.of(assignment.meterId()))).thenReturn(Set.of(assignment.meterId()));
+    when(reads.findSnapshot(assignment.meterId()))
+        .thenReturn(
+            Optional.of(
+                new vn.edu.hust.dmhust.modules.finance.application.port.read.MeterReadRepository
+                    .Snapshot(
+                    Meter.create(
+                        assignment.meterId(), Meter.Utility.ELECTRICITY, "kWh", "synthetic", null),
+                    1)));
+    when(evidenceReads.find(evidence))
+        .thenReturn(
+            Optional.of(
+                new vn.edu.hust.dmhust.modules.finance.application.port.read.EvidenceRow(
+                    evidence,
+                    vn.edu.hust.dmhust.modules.finance.domain.FinanceEvidence.Kind.REPLACEMENT,
+                    "0".repeat(64),
+                    2,
+                    "text/plain",
+                    actor,
+                    at,
+                    false)));
+    when(evidenceReads.content(evidence)).thenReturn(Optional.of(new byte[] {65, 66}));
+    assertThatIllegalStateException()
+        .isThrownBy(() ->
+            handler.assignVerified(
+                actor, request, assignment, evidence, "1", meters, reads, evidenceReads))
+        .withMessage("Corrupt retained assignment evidence");
+    verifyNoInteractions(writes);
+    verify(requests, never()).complete(any(), any());
+  }
+
+  @Test
+  @Tag("AC-S2-F15-002-01")
   @Tag("AC-S2-F15-006-05")
   void verifiedReplayDoesNotRequireCurrentMeterOrEvidenceAfterOriginalCommit() {
     var handler = handler();

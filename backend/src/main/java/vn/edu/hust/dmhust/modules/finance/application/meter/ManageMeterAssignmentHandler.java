@@ -150,6 +150,24 @@ public final class ManageMeterAssignmentHandler {
         if (proof.kind() != FinanceEvidence.Kind.REPLACEMENT
             || proof.createdAt().isAfter(admittedAt))
           throw new IllegalArgumentException("Invalid assignment evidence purpose or time");
+        var content =
+            evidenceReads
+                .content(evidenceReference)
+                .orElseThrow(
+                    () -> new IllegalStateException("Missing retained assignment evidence"));
+        var retained =
+            FinanceEvidence.create(
+                evidenceReference,
+                proof.kind(),
+                proof.mediaType(),
+                content,
+                proof.actorId(),
+                proof.createdAt());
+        if (content.length != proof.sizeBytes()
+            || !MessageDigest.isEqual(
+                retained.sha256().getBytes(StandardCharsets.US_ASCII),
+                proof.sha256().getBytes(StandardCharsets.US_ASCII)))
+          throw new IllegalStateException("Corrupt retained assignment evidence");
       }
       var outcome = new Outcome(UUID.randomUUID(), assignment, evidenceReference);
       insertAssignment.apply(
