@@ -44,8 +44,7 @@ class ManageFinancialReferenceHandlerTest {
   @Tag("BR-AUTH-04")
   @Tag("BR-AUTH-49")
   void forbiddenCallerCannotOpenTheReferenceBodyOrCaptureACut() {
-    when(actors.requirePreflight(Operation.FINANCE_INVOICE_READ))
-        .thenThrow(new AccessDeniedException("Denied"));
+    when(actors.requireReferencePreflight()).thenThrow(new AccessDeniedException("Denied"));
     assertThatThrownBy(() ->
             handler.createStream(
                 () -> {
@@ -65,8 +64,8 @@ class ManageFinancialReferenceHandlerTest {
   @Tag("BR-AUTH-04")
   @Tag("BR-AUTH-49")
   void changedActorAfterIoRollsBackBeforeParsingOrCapturing() {
-    when(actors.requirePreflight(Operation.FINANCE_INVOICE_READ)).thenReturn(UUID.randomUUID());
-    when(actors.requireMutation(Operation.FINANCE_INVOICE_READ)).thenReturn(UUID.randomUUID());
+    when(actors.requireReferencePreflight()).thenReturn(UUID.randomUUID());
+    when(actors.requireReferenceCapture()).thenReturn(UUID.randomUUID());
     when(manager.getTransaction(any())).thenReturn(new SimpleTransactionStatus());
     assertThatThrownBy(() ->
             handler.createStream(
@@ -86,7 +85,7 @@ class ManageFinancialReferenceHandlerTest {
   @Tag("BR-AUTH-04")
   @Tag("BR-AUTH-49")
   void internalReferenceResolutionAlsoAuthorizesBeforeScopeParsing() {
-    when(actors.requirePreflight(Operation.FINANCE_INVOICE_READ))
+    when(actors.requireRead(Operation.FINANCE_INVOICE_READ))
         .thenThrow(new AccessDeniedException("Denied"));
     assertThatThrownBy(() ->
             new ReadFinancialReferenceHandler(actors, references)

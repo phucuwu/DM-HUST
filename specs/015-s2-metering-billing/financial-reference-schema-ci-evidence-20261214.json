@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-14",
+  "head_sha": "1010a7a9fd8f019d2811dfe1449ce7eb28d9bef7",
+  "run_id": 49225659155,
+  "backend_job": 151438621658,
+  "overall": "FAIL: four reference HTTP failures from wrong mutation guard, not a passing PR",
+  "total": {
+    "tests": 1254,
+    "failures": 4,
+    "errors": 0,
+    "skipped": 1
+  },
+  "schema_component": {
+    "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.FinancialReferenceSchemaIT",
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/FinancialReferenceSchemaIT.java",
+    "source_sha256": "95e37ce4f135c6e4583f38c7b33922bef80b919e5471afc88316903bdc6b5c1d",
+    "source_method_manifest": [
+      "freshSchemaEnforcesImmutableCutScopeAndFiniteNonnegativeValues",
+      "upgradingExistingFinancePrefixPreservesRowsAndRerunsExactlyOnce",
+      "invalidLegacyInfiniteTimeBlocksValidationWithoutChangingItsEvidence"
+    ]
+  },
+  "log_sha256": "9141757ef531fb5cfeb1b0a49a1d653a1e647355426c89139bad0c1eaf8ac62a",
+  "limits": "Downloaded actual Maven suite summary and exact-head source, no raw JUnit upload. Proves F15-REF-03 schema repair only; no whole AC/PR/activation approval."
+}

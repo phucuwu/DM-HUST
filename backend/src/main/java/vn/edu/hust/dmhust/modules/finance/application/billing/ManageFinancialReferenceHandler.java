@@ -15,7 +15,6 @@ import vn.edu.hust.dmhust.modules.finance.application.input.FinanceJsonBody;
 import vn.edu.hust.dmhust.modules.finance.application.port.read.*;
 import vn.edu.hust.dmhust.modules.finance.domain.*;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.*;
-import vn.edu.hust.dmhust.modules.identity.contract.Operation;
 import vn.edu.hust.dmhust.platform.error.*;
 
 /** Standalone interactive command only; internal report/notification consumers retain pure cuts. */
@@ -62,11 +61,11 @@ public final class ManageFinancialReferenceHandler {
   // TRACE: US-S2-F15-008 AC-S2-F15-008-03
   public FinancialReadReference createStream(
       FinanceJsonBody.Body body, Function<String, Create> parser) {
-    var admitted = actors.requirePreflight(Operation.FINANCE_INVOICE_READ);
+    var admitted = actors.requireReferencePreflight();
     var text = FinanceJsonBody.read(body);
     try {
       return transaction.execute(status -> {
-        var actor = actors.requireMutation(Operation.FINANCE_INVOICE_READ);
+        var actor = actors.requireReferenceCapture();
         if (!admitted.equals(actor))
           throw new AccessDeniedException("Reference actor changed during IO");
         var input = Objects.requireNonNull(parser.apply(text));
