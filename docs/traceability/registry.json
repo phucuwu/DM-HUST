@@ -38170,6 +38170,16 @@
         "AC-S2-F15-008-03"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-113",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/FinancialReferenceSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.FinancialReferenceSchemaIT",
+      "method": "invalidLegacyInfiniteTimeBlocksValidationWithoutChangingItsEvidence",
+      "ac_ids": [
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
@@ -40775,8 +40785,8 @@
     },
     {
       "id": "DB-S2-F15-202",
-      "path": "backend/src/main/resources/db/changelog/finance/018-finance-financial-reference.xml",
-      "changeset": "finance-create-financial-reference",
+      "path": "backend/src/main/resources/db/changelog/finance/010-finance-ledger-outcome.xml",
+      "changeset": "finance-create-finance_financial_reference",
       "kind": "liquibase-changeset",
       "ac_ids": [
         "AC-S2-F15-008-03"
@@ -40785,8 +40795,8 @@
     },
     {
       "id": "DB-S2-F15-203",
-      "path": "backend/src/main/resources/db/changelog/finance/018-finance-financial-reference.xml",
-      "changeset": "finance-pk-financial-reference",
+      "path": "backend/src/main/resources/db/changelog/finance/010-finance-ledger-outcome.xml",
+      "changeset": "finance-pk-finance_financial_reference",
       "kind": "liquibase-changeset",
       "ac_ids": [
         "AC-S2-F15-008-03"
@@ -40796,7 +40806,7 @@
     {
       "id": "DB-S2-F15-204",
       "path": "backend/src/main/resources/db/changelog/finance/018-finance-financial-reference.xml",
-      "changeset": "finance-check-financial-reference",
+      "changeset": "finance-check-financial-reference-finite",
       "kind": "liquibase-changeset",
       "ac_ids": [
         "AC-S2-F15-008-03"
@@ -40805,8 +40815,18 @@
     },
     {
       "id": "DB-S2-F15-205",
+      "path": "backend/src/main/resources/db/changelog/finance/010-finance-ledger-outcome.xml",
+      "changeset": "finance-immutable-finance_financial_reference",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-206",
       "path": "backend/src/main/resources/db/changelog/finance/018-finance-financial-reference.xml",
-      "changeset": "finance-immutable-financial-reference",
+      "changeset": "finance-validate-financial-reference-finite",
       "kind": "liquibase-changeset",
       "ac_ids": [
         "AC-S2-F15-008-03"

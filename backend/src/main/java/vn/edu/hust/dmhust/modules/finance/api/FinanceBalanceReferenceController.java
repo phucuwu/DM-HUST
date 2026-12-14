@@ -74,6 +74,15 @@ public class FinanceBalanceReferenceController {
       @Schema(requiredMode = Schema.RequiredMode.REQUIRED, pattern = "^(?:0|[1-9][0-9]*)$")
           String ledgerRevision) {}
 
+  @Schema(name = "FinanceFinancialReferenceEnvelope")
+  public record ReferenceEnvelope(
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED) boolean success,
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED) Reference data,
+      @Schema(
+              requiredMode = Schema.RequiredMode.REQUIRED,
+              types = {"string", "null"})
+          String message) {}
+
   private final ManageFinancialReferenceHandler commands;
   private final ObjectReader reader;
 
@@ -95,6 +104,13 @@ public class FinanceBalanceReferenceController {
   @io.swagger.v3.oas.annotations.responses.ApiResponse(
       responseCode = "409",
       description = "IDEMPOTENCY_CONFLICT")
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "201",
+      description = "Retained committed financial reference",
+      content =
+          @Content(
+              mediaType = "application/json",
+              schema = @Schema(implementation = ReferenceEnvelope.class)))
   @PostMapping(consumes = "application/json", produces = "application/json")
   @ResponseStatus(HttpStatus.CREATED)
   // TRACE: US-S2-F15-001

@@ -71,6 +71,10 @@ class FinancialReferenceSchemaIT {
     try (var connection = FinanceSchemaFixtureSupport.connect(url);
         var sql = connection.createStatement()) {
       sql.executeUpdate(
+          "INSERT INTO finance_financial_reference VALUES ('"
+              + id
+              + "','2026-12-01T00:00:00Z',0,repeat('a',64),'2026-12-01T00:00:00Z',NULL)");
+      sql.executeUpdate(
           "INSERT INTO finance_meter(id,utility,unit,register_identity,normalized_identity,register_limit,revision) VALUES ('"
               + id
               + "','WATER','m3','synthetic-reference-upgrade','synthetic-reference-upgrade',NULL,0)");
@@ -93,12 +97,48 @@ class FinancialReferenceSchemaIT {
           sql.executeQuery(
               "SELECT count(*) FROM databasechangelog WHERE filename='" + CHANGE + "'")) {
         assertThat(row.next()).isTrue();
-        assertThat(row.getInt(1)).isEqualTo(4);
+        assertThat(row.getInt(1)).isEqualTo(2);
       }
-      try (var row = sql.executeQuery("SELECT count(*) FROM finance_financial_reference")) {
+      try (var row =
+          sql.executeQuery(
+              "SELECT count(*) FROM finance_financial_reference WHERE id='"
+                  + id
+                  + "' AND ledger_revision=0 AND authorized_context_hash=repeat('a',64) AND as_of='2026-12-01T00:00:00Z'::timestamptz")) {
         assertThat(row.next()).isTrue();
-        assertThat(row.getInt(1)).isZero();
+        assertThat(row.getInt(1)).isEqualTo(1);
       }
+    }
+  }
+
+  @Test
+  @Tag("AC-S2-F15-008-03")
+  void invalidLegacyInfiniteTimeBlocksValidationWithoutChangingItsEvidence() throws Exception {
+    var url = SharedPostgres.freshDatabase();
+    FinanceSchemaFixtureSupport.migrate(url, "db/changelog/db.changelog-master.xml");
+    for (var file : FinanceSchemaFixtureSupport.FILES) {
+      if (file.startsWith("018-")) break;
+      FinanceSchemaFixtureSupport.migrate(url, "db/changelog/finance/" + file);
+    }
+    var id = UUID.randomUUID();
+    try (var connection = FinanceSchemaFixtureSupport.connect(url);
+        var sql = connection.createStatement()) {
+      sql.executeUpdate(
+          "INSERT INTO finance_financial_reference VALUES ('"
+              + id
+              + "','infinity',0,repeat('a',64),'infinity',NULL)");
+    }
+    assertThatThrownBy(() -> FinanceSchemaFixtureSupport.migrate(url, CHANGE))
+        .hasStackTraceContaining("ck_finance_reference_finite");
+    try (var connection = FinanceSchemaFixtureSupport.connect(url);
+        var sql = connection.createStatement();
+        var row =
+            sql.executeQuery(
+                "SELECT as_of::text,created_at::text FROM finance_financial_reference WHERE id='"
+                    + id
+                    + "'")) {
+      assertThat(row.next()).isTrue();
+      assertThat(row.getString(1)).isEqualTo("infinity");
+      assertThat(row.getString(2)).isEqualTo("infinity");
     }
   }
 }
