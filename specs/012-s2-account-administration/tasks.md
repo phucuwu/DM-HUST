@@ -380,6 +380,21 @@ A waiter that times out fails with SQL state `55P03`, or with `409 CONCURRENT_RE
 - [x] T069 `MeProfileEvidenceController` (N-12), the `student-api.yaml` S9 revision, `OpenApiContentIT`, and frontend handoff row S9.
 - [x] T070 `ProfileEvidenceIT`: add, replace, remove and re-add with every version kept and audited without bytes (010-01); invalid slot, type, empty and oversized files, a staff caller and a PENDING student all refused, with nothing stored (010-01); as-of reads before, at and between versions and after removal (010-02); another student's file answered exactly like a missing one, administrator 403 and anonymous 401 (010-03).
 
+## Phase 13: Slice S10, Google linking and sign-in (US-S2-F12-006)
+
+**ACs:** 006-01 to 006-04. **Entry criteria:** S9; G6-S10 OPEN (09 AR-1). The Google clients are not set up yet (09 A-1, blank), so the code reads its settings from the environment and is tested without Google; the feature is off without `DMS_GOOGLE_CLIENT_ID`. **Branch:** `feat/s2-f12-google`, from `feat/s2-f12-evidence`.
+
+**Design:** research R-15, "Built in S10". The authorization code flow is hand-built on Nimbus, with a stored state, nonce and browser binding. The ID token is checked for signature, issuer, audience, expiry and nonce. The identity is the issuer and subject, a link is immutable, and sign-in has the eligibility of password sign-in.
+
+- [x] T071 [P] Changesets `identity/014-google-identity.xml`, `015-google-identity-subject-unique.xml`, `016-oauth-authorization-request.xml`, `017-oauth-authorization-request-checks.xml`.
+- [x] T072 `GoogleOidc` port and `GoogleOidcClient`; `ManageGoogleIdentityHandler`, `ReadGoogleIdentityHandler`, `GoogleIdentityWriteRepository`, `GoogleLinkReadRepository` and their adapters; `LinkedIdentitySignIn`, implemented by `ManageSessionHandler`; the binding cookie in `AuthCookies`; `GOOGLE_NOT_CONFIGURED` and `GOOGLE_ALREADY_LINKED`.
+- [x] T073 `GoogleSignInController` and `MeGoogleIdentityController` (N-8, N-9), the public routes, the `identity-api.yaml` S10 revision, `OpenApiContentIT`, `IdentityErrorCodeTest`, `.env.example` and `README.md`, and frontend handoff row S10.
+- [x] T074 `GoogleIdentityIT`, with a local identity provider:
+  - 006-01: a link by issuer and subject, where a misleading email claim is ignored, no account is created, and the link is audited.
+  - 006-02: a second link refused with 409; an identity linked to an Inactive account refused; no removal route.
+  - 006-03: each failure leaves the account and its sessions unchanged. The failures are cancellation, wrong nonce, wrong audience, wrong issuer, expired token, foreign key, token endpoint refusal, another browser and a replayed state.
+  - 006-04: sign-in for a linked, Active account. Refused for an unlinked identity, with no email match and no account created, and for an Inactive account. The forced password change gate applies; an expired temporary password is refused.
+
 ---
 
 ## Dependencies & Execution Order

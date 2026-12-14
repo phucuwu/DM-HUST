@@ -28,7 +28,6 @@ public class AuthCookies {
   public static final String REFRESH = AuthCookieDelivery.REFRESH_COOKIE;
   static final String ACCESS_PATH = "/api";
   static final String REFRESH_PATH = "/api/auth/refresh";
-
   private final boolean secure;
   private final String domain;
 
@@ -53,6 +52,25 @@ public class AuthCookies {
 
   public ResponseCookie expiredRefresh() {
     return base(REFRESH, "", REFRESH_PATH, "Strict").maxAge(Duration.ZERO).build();
+  }
+
+  static final String GOOGLE_PATH = "/api/auth/google";
+  static final Duration GOOGLE_BINDING_LIFETIME = Duration.ofMinutes(10);
+
+  /**
+   * The Google binding cookie (S2-F12 slice S10). {@code SameSite=Lax}, because Google's redirect
+   * back is a top-level cross-site GET; the path limits it to the callback.
+   */
+  public ResponseCookie googleBinding(String value) {
+    return base(AuthCookieDelivery.GOOGLE_BINDING_COOKIE, value, GOOGLE_PATH, "Lax")
+        .maxAge(GOOGLE_BINDING_LIFETIME)
+        .build();
+  }
+
+  public ResponseCookie expiredGoogleBinding() {
+    return base(AuthCookieDelivery.GOOGLE_BINDING_COOKIE, "", GOOGLE_PATH, "Lax")
+        .maxAge(Duration.ZERO)
+        .build();
   }
 
   private ResponseCookie.ResponseCookieBuilder base(
