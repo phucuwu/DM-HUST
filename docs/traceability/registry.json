@@ -27537,6 +27537,18 @@
         "AC-S2-F15-002-01"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-290",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/UtilityCorrectionTargetReadRepositoryAdapter.java",
+      "symbol": "UtilityCorrectionTargetReadRepositoryAdapter#issuedTargets",
+      "ac_ids": [
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": [
+        "BR-RT-03"
+      ]
     }
   ],
   "test_links": [
@@ -38923,6 +38935,29 @@
         "AC-S2-F15-006-05"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-007-980",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/UtilityCorrectionTargetReadRepositoryAdapterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.UtilityCorrectionTargetReadRepositoryAdapterTest",
+      "method": "discoveryRequiresWriteTransactionAndEmptyScopeNeverMeansEveryInvoice",
+      "ac_ids": [
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-007-981",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/BillingIssueWriteRepositoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.BillingIssueWriteRepositoryIT",
+      "method": "utilityCorrectionDiscoveryUsesRoomKindAndExclusiveServiceMonthWithoutDuplicates",
+      "ac_ids": [
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": [
+        "BR-RT-03"
+      ]
     }
   ],
   "db_links": [

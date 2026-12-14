@@ -1642,3 +1642,8 @@ Assignment source-admission component: ManageMeterAssignmentHandler.assignVerifi
 
 
 Assignment POST component: FinanceMeterAssignmentController and FinanceMeterAssignmentApiConfiguration connect the offered route through verified source admission, deriving utility server-side. Cookie/CSRF create/replay/overlap PostgreSQL HTTP assertions and a repository-translated conflict unit regression are added. Contract: contracts/meter-assignment-http-candidate.md. Local compilation/unit/SpotBugs and exact new-SHA CI are required before component completion; full original tasks and AC statuses remain unchanged.
+
+
+### T054/T098-T108/T206: issued utility target discovery component
+
+UtilityCorrectionTargetReadRepository and adapter discover distinct invoice/student/month identities by explicit room, utility and half-open service-month scope. Empty is never global; no due/debt/credit filter; over250 rejects rather than truncates. Caller authorization, early source stability and complete-set recheck are required. New transaction/empty-scope unit case and actual issue-writer PostgreSQL filtering case are linked in registry. Local unit/SpotBugs pass; full test compilation and new-SHA PostgreSQL CI remain required. See contracts/utility-correction-target-discovery.md. NO_CHARGE/unresolved results, actual corrected-charge calculation and atomic source/adjustment orchestration remain open; original task/AC lifecycle not promoted.

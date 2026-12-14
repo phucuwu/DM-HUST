@@ -31,6 +31,81 @@ import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
 import vn.edu.hust.dmhust.support.SharedPostgres;
 
 class BillingIssueWriteRepositoryIT {
+  @Test
+  @Tag("AC-S2-F15-007-01")
+  @Tag("AC-S2-F15-007-02")
+  @Tag("BR-RT-03")
+  void utilityCorrectionDiscoveryUsesRoomKindAndExclusiveServiceMonthWithoutDuplicates()
+      throws Exception {
+    var f = setup();
+    var base = positive(f);
+    var l = base.lines().getFirst();
+    var utilityLine =
+        new BillingIssueRecord.Line(
+            l.id(),
+            l.roomId(),
+            l.roomTypeId(),
+            l.serviceMonth(),
+            BillingIssueRecord.Kind.WATER,
+            l.nights(),
+            l.monthDays(),
+            l.quantity(),
+            l.exactBasisJson(),
+            l.roundedAmount(),
+            l.roundingRuleVersion(),
+            l.assignmentRevision(),
+            l.basisRefsJson(),
+            null,
+            "synthetic-reading",
+            "synthetic-tariff");
+    var invoice =
+        new BillingIssueRecord(
+            base.invoiceId(),
+            base.resultId(),
+            base.basisRevisionId(),
+            base.studentAccountId(),
+            base.billingMonth(),
+            base.dueDate(),
+            base.originalTotal(),
+            List.of(utilityLine));
+    f.tx.executeWithoutResult(s -> {
+      guards(f);
+      new BillingIssueWriteRepositoryAdapter(f.named, f.publication)
+          .issue(List.of(invoice), List.of(), f.actor, AT);
+    });
+    var repository = new UtilityCorrectionTargetReadRepositoryAdapter(f.named);
+    f.tx.executeWithoutResult(s -> {
+      var targets =
+          repository.issuedTargets(
+              Set.of(f.room),
+              vn.edu.hust.dmhust.modules.finance.domain.Meter.Utility.WATER,
+              MONTH,
+              MONTH.plusMonths(1));
+      assertThat(targets).extracting("invoiceId").containsExactly(invoice.invoiceId());
+      assertThat(
+              repository.issuedTargets(
+                  Set.of(f.room),
+                  vn.edu.hust.dmhust.modules.finance.domain.Meter.Utility.ELECTRICITY,
+                  MONTH,
+                  MONTH.plusMonths(1)))
+          .isEmpty();
+      assertThat(
+              repository.issuedTargets(
+                  Set.of(f.room),
+                  vn.edu.hust.dmhust.modules.finance.domain.Meter.Utility.WATER,
+                  MONTH.minusMonths(1),
+                  MONTH))
+          .isEmpty();
+      assertThat(
+              repository.issuedTargets(
+                  Set.of(UUID.randomUUID()),
+                  vn.edu.hust.dmhust.modules.finance.domain.Meter.Utility.WATER,
+                  MONTH,
+                  MONTH.plusMonths(1)))
+          .isEmpty();
+    });
+  }
+
   private static final Instant AT = Instant.parse("2026-12-01T00:00:00Z");
   private static final LocalDate MONTH = LocalDate.of(2026, 11, 1);
   private static final LocalDate DUE = LocalDate.of(2026, 12, 15);
