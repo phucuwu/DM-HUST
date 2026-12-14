@@ -1627,7 +1627,9 @@ admission time, not stale request-claim time. Existing request replay is preserv
 A behavioral unit RED (amendment wrongly succeeded across Vietnam midnight)
 preceded the fix;36 focused unit/domain/architecture methods pass and SpotBugs0.
 A real PostgreSQL lock-wait/midnight/rejected-request rollback test is added to
-`ManageTariffHandlerIT`; runtime execution still requires this SHA CI.
+`ManageTariffHandlerIT`; later PR105 HEAD `1da7195f` passed all four CI checks,
+including backend run `49268284591`. Method-level JUnit XML is still required
+before original AC lifecycle promotion.
 No new endpoint, source-lock, global lock tier, protected-period correction or
 external producer is introduced. Original whole tasks/AC lifecycle remain unchanged.
 
@@ -1639,7 +1641,16 @@ reproduces that exact failure locally (1 actual test error); adapter now follows
 the existing nonfinal Spring repository construction pattern. No proxy mode,
 shared configuration, CI gate or exclusion is changed. Initial docker-unavailable
 job independently failed downloading Maven before tests; neither failure is
-reported as backend acceptance. Fresh SHA verification remains required.
+reported as backend acceptance. Later fresh SHA check results are recorded below.
+
+Exact later PR104 HEAD `28015f95` passed all four checks (backend job
+`151581491488`, run `49268195368`) after its synthetic student account and
+20-character student ID fixture repairs. Stacked PR105 HEAD `1da7195f`
+(backend job `151581847669`, run `49268284591`) and PR106 HEAD `b351cb57`
+(backend job `151581886224`, run `49268364128`) also passed all four checks.
+These are CI check results; original T044/T052, protected source correction,
+consumer approval and production activation remain open. No AC is promoted
+from the check badge alone.
 
 
 ### T206/T098-T108 execution update - 2026-12-14: fresh adjustment admission
@@ -1654,6 +1665,11 @@ not a claim that the old CAS silently corrupted debt. Behavioral local unit RED1
 preceded the fix. Real PG test coordinates two corrected targets100->80->70,
 requires deltas-20 then-10, and preserves original100/due date. No F16 receipt fake,
 HTTP trusted-total input, source recomputation or whole-T206 completion is claimed.
+
+PR106 HEAD `b351cb57` passed all four CI checks, including backend run
+`49268364128`. This proves the check gate passed for that SHA, while whole
+adjustment workflow and original T206 remain open.
+
 ## A/D upstream and task-status audit — 2026-12-14
 
 Repository evidence: fetched `origin/main` at `5ad6701a` and `origin/feat/s2-allocation-residency` at `bc60e38b`; compared GitHub PRs through #106 and branch heads. The D branch has no implementation of `ResidencyFactsPort` or `EffectiveHousingFactsPort`, and neither interface has a producer in `main`. A's merged S2-F12 work supplies Identity and `housing.contract.AccommodationScope`; this supports existing Finance authorization but does not supply full room roster, historical rent, or stable residency facts. PR #100 is platform scheduling, not an F15 facts producer. No A/D update closes the F15 charge-admission dependency.
@@ -1663,12 +1679,12 @@ Task markers above are preserved where a narrowly defined C component has actual
 | Scope | Status after upstream review | Next action / owner |
 | --- | --- | --- |
 | C metering, tariff, import, billing and posted-balance components already marked `[x]` (T143–T205 and T208–T228 individually) | Keep existing `[x]` only for the specific component proved in its task line; inspect linked exact-SHA evidence before broader claims. | C; no parent AC promotion. |
-| T044/T052 replacement | PARTIAL: internal retained-proof command in PR #104; public `ReplacementCreate` has an ID-before-assignment contract cycle (F15-REP-01). Latest PR #104 backend check failed; do not mark original tasks complete. | C fixes actual CI defects; lead/API consumers review changed request/response contract before HTTP. |
-| T056/T057/T059/T060 future tariff changes | PARTIAL: initial POST and internal amendment exist; source-guard repair in PR #105. Latest PR #105 backend check failed; historical correction/HTTP amendment still open. | C investigates CI and finishes independent command/API slices; lead/API consumer review for activation. |
-| T098–T108 and T206 linked adjustments | PARTIAL: C internal command and history GET; fresh-admission correction in PR #106. Latest PR #106 backend check failed; trusted recalculation and affected-target admission still open. | C fixes CI and builds source correction orchestration; C-F16 only for real receipt concurrency. |
+| T044/T052 replacement | PARTIAL: internal retained-proof command in PR #104; public `ReplacementCreate` has an ID-before-assignment contract cycle (F15-REP-01). Latest PR #104 HEAD 28015f95 passed all four checks; do not mark original tasks complete. | C completed the fixture repair; lead/API consumers review changed request/response contract before HTTP. |
+| T056/T057/T059/T060 future tariff changes | PARTIAL: initial POST and internal amendment exist; source-guard repair in PR #105. Latest PR #105 HEAD 1da7195f passed all four checks; historical correction/HTTP amendment remains separate. | C handles independent HTTP/source-correction slices; lead/API consumer review for activation. |
+| T098–T108 and T206 linked adjustments | PARTIAL: C internal command and history GET; fresh-admission correction in PR #106. Latest PR #106 HEAD b351cb57 passed all four checks; trusted recalculation and affected-target admission remain open. | C builds source correction orchestration; C-F16 owns real receipt concurrency. |
 | T109–T119/T139 Finance reads | PARTIAL: posted-balance producer, reference, result and adjustment-history candidates exist. Rich invoice list/detail and full wire reconciliation still open. | C independent; A report and F16 payment consumption are separate handoffs. |
 | T063–T097/T207/T214/T216 full monthly charge and issuance | Pure arithmetic/source readers/internal coordinators complete as named, but full roster, stable residency, historical housing/rent and runtime `MonthlyChargeAdmission` are absent. No fake source/default zero. | D/housing publish and review real producer contracts; C then composes full room charge and runtime issue. |
 | T120–T137/T138 clearance, notices and cross-owner races | Finance posted balance/readiness/outcome producers are partial; D clearance transitions and A notification/report delivery are outside C-F15 implementation. | D/A consumers; C supplies and verifies its own authoritative interfaces. |
 | T027/T140–T142 production migration/performance/final gate | Open: Finance production master include, agreed environment benchmark, complete backend CI and human review are not established by local component tests. | Lead coordinates shared master/review; C supplies Finance proof. |
 
-No original BA, Sprint 1 ID, frontend artifact, source-lock, shared permission catalog or migration master is changed by this audit. GitHub failed checks are observations only: their exact failure causes require log inspection before assigning a code or infrastructure disposition. The A/D branch names and historical design documents are not treated as delivered runtime contracts.
+No original BA, Sprint 1 ID, frontend artifact, source-lock, shared permission catalog or migration master is changed by this audit. Earlier failed GitHub checks were investigated and repaired in the exact later SHA results above; future failures still require log inspection before assigning a code or infrastructure disposition. The A/D branch names and historical design documents are not treated as delivered runtime contracts.
