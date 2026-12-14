@@ -236,13 +236,13 @@ class FinanceTariffReadHttpIT {
 
   @Test
   @Tag("AC-S2-F15-003-02")
-  void projectionCorruptionFailsSecurelyAndOpenApiPublishesTheReadCandidateOnly() throws Exception {
+  void projectionCorruptionFailsSecurelyAndOpenApiPublishesTheTariffCandidate() throws Exception {
     var r = read("/v3/api-docs", finance);
     assertThat(r.getStatus()).isEqualTo(200);
     var doc = json.readTree(r.getContentAsString());
     for (var path : List.of(PATH, PATH + "/{tariffId}", PATH + "/{tariffId}/history")) {
       assertThat(doc.get("paths").get(path).has("get")).isTrue();
-      assertThat(doc.get("paths").get(path).has("post")).isFalse();
+      assertThat(doc.get("paths").get(path).has("post")).isEqualTo(path.equals(PATH));
     }
     var props = doc.get("components").get("schemas").get("FinanceTariff").get("properties");
     assertThat(props.has("cancelled")).isTrue();

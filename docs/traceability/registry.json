@@ -26970,6 +26970,54 @@
         "AC-S2-F15-002-08"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-227",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/tariff/ManageTariffResourceHandler.java",
+      "symbol": "ManageTariffResourceHandler#createStream",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-228",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/tariff/ManageTariffResourceHandler.java",
+      "symbol": "ManageTariffResourceHandler#createStream",
+      "ac_ids": [
+        "AC-S2-F15-003-01",
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-229",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceTariffController.java",
+      "symbol": "FinanceTariffController#create",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-230",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceTariffController.java",
+      "symbol": "FinanceTariffController#create",
+      "ac_ids": [
+        "AC-S2-F15-003-01",
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -37356,7 +37404,7 @@
       "id": "TC-S2-F15-003-953",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceTariffReadHttpIT.java",
       "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceTariffReadHttpIT",
-      "method": "projectionCorruptionFailsSecurelyAndOpenApiPublishesTheReadCandidateOnly",
+      "method": "projectionCorruptionFailsSecurelyAndOpenApiPublishesTheTariffCandidate",
       "ac_ids": [
         "AC-S2-F15-003-02"
       ],
@@ -37441,6 +37489,108 @@
       "method": "projectionFailureIsNotAnEmptySuccessAndRuntimeOpenApiHasOnlyTheOfferedReads",
       "ac_ids": [
         "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-003-954",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/tariff/ManageTariffResourceHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.tariff.ManageTariffResourceHandlerTest",
+      "method": "deniedTariffOperationNeverOpensTheBodyOrClaimsARequest",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03",
+        "AC-S2-F15-003-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-003-955",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/tariff/ManageTariffResourceHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.tariff.ManageTariffResourceHandlerTest",
+      "method": "freshRevocationAfterBoundedIoRollsBackBeforeParsingOrScheduling",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03",
+        "AC-S2-F15-003-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-003-956",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceTariffCreateHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceTariffCreateHttpIT",
+      "method": "exactInitialScheduleReplaysItsOriginalIdentityAndIsReadableWithoutASecondReviewer",
+      "ac_ids": [
+        "AC-S2-F15-003-01",
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-003-957",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceTariffCreateHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceTariffCreateHttpIT",
+      "method": "cookieCsrfAndActiveFinancePermissionPrecedeBodyValidation",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03",
+        "AC-S2-F15-003-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-003-958",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceTariffCreateHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceTariffCreateHttpIT",
+      "method": "actualAssignmentRevisionAndCalendarConflictsDoNotLeaveRequestEffects",
+      "ac_ids": [
+        "AC-S2-F15-003-01",
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-003-959",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceTariffCreateHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceTariffCreateHttpIT",
+      "method": "vietnamMonthBoundaryIsEvaluatedByTheInjectedClockOnADistinctUnpricedAssignment",
+      "ac_ids": [
+        "AC-S2-F15-003-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-003-960",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceTariffCreateHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceTariffCreateHttpIT",
+      "method": "concurrentSameRequestReplaysOnceAndNaturalDuplicateConflictsAtomically",
+      "ac_ids": [
+        "AC-S2-F15-003-01",
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-003-961",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceTariffCreateHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceTariffCreateHttpIT",
+      "method": "realStorageFailureRollsBackRequestParentAndHistoryThenTheSameRequestCanRetry",
+      "ac_ids": [
+        "AC-S2-F15-003-01",
+        "AC-S2-F15-003-02"
       ],
       "br_ids": []
     }
@@ -41192,6 +41342,24 @@
         "BR-AUTH-49"
       ],
       "notes": "Disabled reading directory/history with actual source-origin metadata; technical time/id filter offer and empty history refinement pending consumer review; no source or approval changes."
+    },
+    {
+      "id": "DESIGN-S2-F15-016",
+      "path": "specs/015-s2-metering-billing/contracts/tariff-create-http-candidate.md",
+      "kind": "http-contract",
+      "status": "draft",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03",
+        "AC-S2-F15-003-01",
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ],
+      "notes": "Existing offered initial tariff POST and domain calendar/source guards; actual consumer/schema activation gated, not historical amendment or invoice correction completion."
     }
   ],
   "delivery_links": [
