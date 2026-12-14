@@ -3,6 +3,7 @@ package vn.edu.hust.dmhust.modules.finance.api;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import io.swagger.v3.oas.annotations.*;
 import io.swagger.v3.oas.annotations.media.*;
+import jakarta.servlet.http.HttpServletRequest;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.*;
@@ -262,8 +263,9 @@ public class FinanceMeterImportController {
   @ResponseStatus(HttpStatus.CREATED)
   // TRACE: AC-S2-F15-001-01 AC-S2-F15-001-03 BR-AUTH-03 BR-AUTH-04 BR-AUTH-49
   // TRACE: US-S2-F15-002 AC-S2-F15-002-02 AC-S2-F15-002-07
-  public ApiResponse<Summary> create(@RequestBody(required = false) String body) {
-    return ApiResponse.ok(summaryOf(writes.stage(() -> parseCreate(body, null))));
+  public ApiResponse<Summary> create(@Parameter(hidden = true) HttpServletRequest request) {
+    return ApiResponse.ok(
+        summaryOf(writes.stageStream(request::getInputStream, body -> parseCreate(body, null))));
   }
 
   @Operation(
@@ -287,8 +289,11 @@ public class FinanceMeterImportController {
   // TRACE: AC-S2-F15-001-01 AC-S2-F15-001-03 BR-AUTH-03 BR-AUTH-04 BR-AUTH-49
   // TRACE: US-S2-F15-002 AC-S2-F15-002-02 AC-S2-F15-002-07
   public ApiResponse<Summary> resubmit(
-      @PathVariable String importId, @RequestBody(required = false) String body) {
-    return ApiResponse.ok(summaryOf(writes.stage(() -> parseCreate(body, uuid(importId)))));
+      @PathVariable String importId, @Parameter(hidden = true) HttpServletRequest request) {
+    return ApiResponse.ok(
+        summaryOf(
+            writes.stageStream(
+                request::getInputStream, body -> parseCreate(body, uuid(importId)))));
   }
 
   private ManageImportResourceHandler.Create parseCreate(String body, UUID pathParent) {

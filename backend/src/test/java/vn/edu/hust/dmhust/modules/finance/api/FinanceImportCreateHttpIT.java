@@ -3,16 +3,21 @@ package vn.edu.hust.dmhust.modules.finance.api;
 import static org.assertj.core.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 
+import jakarta.servlet.ReadListener;
+import jakarta.servlet.ServletInputStream;
 import jakarta.servlet.http.Cookie;
+import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.time.*;
 import java.util.*;
 import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.*;
 import org.springframework.test.web.servlet.MockMvc;
@@ -377,5 +382,90 @@ class FinanceImportCreateHttpIT {
                 "rows",
                 rows));
     assertThat(postTo(PATH, invalid, finance, true).getStatus()).isEqualTo(400);
+  }
+
+  private MockHttpServletResponse streamingPost(
+      String path, TestSessions.Session actor, AtomicInteger read, int length) throws Exception {
+    return mvc.perform(
+            post(path)
+                .contentType("application/json")
+                .cookie(actor.cookie(), new Cookie("XSRF-TOKEN", "stream-stage"))
+                .header("X-XSRF-TOKEN", "stream-stage")
+                .with(original -> {
+                  var streamed =
+                      new MockHttpServletRequest(original.getServletContext(), "POST", path) {
+                        private final ServletInputStream stream =
+                            new ServletInputStream() {
+                              public int read() {
+                                if (read.get() >= length) return -1;
+                                read.incrementAndGet();
+                                return ' ';
+                              }
+
+                              public boolean isFinished() {
+                                return read.get() >= length;
+                              }
+
+                              public boolean isReady() {
+                                return true;
+                              }
+
+                              public void setReadListener(ReadListener listener) {
+                                throw new UnsupportedOperationException("Synchronous test source");
+                              }
+                            };
+
+                        @Override
+                        public ServletInputStream getInputStream() {
+                          return stream;
+                        }
+
+                        @Override
+                        public int getContentLength() {
+                          return -1;
+                        }
+
+                        @Override
+                        public long getContentLengthLong() {
+                          return -1;
+                        }
+                      };
+                  streamed.setCookies(original.getCookies());
+                  streamed.setCharacterEncoding("UTF-8");
+                  streamed.setContentType("application/json");
+                  streamed.setServletPath(original.getServletPath());
+                  for (var name : Collections.list(original.getHeaderNames()))
+                    for (var value : Collections.list(original.getHeaders(name)))
+                      streamed.addHeader(name, value);
+                  streamed.addHeader("Transfer-Encoding", "chunked");
+                  return streamed;
+                }))
+        .andReturn()
+        .getResponse();
+  }
+
+  @Test
+  @Tag("AC-S2-F15-001-01")
+  @Tag("AC-S2-F15-001-03")
+  @Tag("AC-S2-F15-002-02")
+  @Tag("BR-AUTH-03")
+  @Tag("BR-AUTH-04")
+  @Tag("BR-AUTH-49")
+  void chunkedBodiesAreNotReadForDeniedCallersAndStopAtTheByteLimitForFinance() throws Exception {
+    int limit = 5242880;
+    var denied = sessions.staff("f15-stage-stream-denied", RoleCode.ACCOMMODATION_STAFF);
+    for (var path : List.of(PATH, PATH + "/" + UUID.randomUUID() + "/resubmissions")) {
+      var bytes = new AtomicInteger();
+      assertThat(streamingPost(path, denied, bytes, limit + 64).getStatus()).isEqualTo(403);
+      assertThat(bytes.get()).as("Denied caller body must remain unread").isZero();
+      long requests = count("finance_request"), imports = count("finance_import");
+      bytes.set(0);
+      assertThat(streamingPost(path, finance, bytes, limit + 64).getStatus()).isEqualTo(400);
+      assertThat(bytes.get())
+          .as("Read at most one overflow byte, independent of Content-Length")
+          .isEqualTo(limit + 1);
+      assertThat(count("finance_request")).isEqualTo(requests);
+      assertThat(count("finance_import")).isEqualTo(imports);
+    }
   }
 }

@@ -69,3 +69,10 @@ The next C candidate connects POST source staging and linked resubmission to the
 ## Tariff read HTTP candidate
 
 The offered directory/detail/history GET set now has actual cookie/Finance scope, one-statement filtered page/count/current integrity, all offered sorts and real immutable history. Local36 unit/architecture and17 PostgreSQL methods passed, SpotBugs0; new-SHA CI remains pending. F15-TR-01 records the unshipped draft representation gap for cancellation versus zero and paged empty history, with explicit proposed schema/migration and pending lead/consumer activation review. No source rule or approval is invented. Tariff writes, protected source-change orchestration and the other unfinished C routes remain open; missing source producers and A/D/F16 consumer delivery remain separate dependencies.
+
+
+## JSON transport hardening and refreshed upstream, 2026-12-14
+
+PR94 at03776867 passed all4 checks, but its material review4904007343 prevents readiness until fixed. Its own generated-stream regression plus sibling catalog regression require denial before any body read and max+1 byte consumption for actual chunked input, with no effects. Existing preflight and fresh mutation guards now bracket bounded5MiB UTF-8 IO outside the write transaction. Local39 unit/architecture methods and SpotBugs0 passed; local Docker was absent so actual new-SHA HTTP/PostgreSQL remains CI-only pending, not skipped or inferred. The same catalog defect was found in merged PR90 and addressed in this candidate. PR96/9cd7432d contains the independently verified tariff reads; the body fix must propagate there.
+
+Fetched actual origin/main5ad6701a includes merged earlier Finance slices and S2-F14/Google work. No new accommodation/housing published producer contract changed in that diff; existing Finance source ports remain offers, not real D roster/residency or housing adapter delivery. No other-owner files or source-lock were edited. This refresh does not close the outstanding producer admission, consumer review or C protected source-change workflows.
