@@ -18,6 +18,47 @@ import vn.edu.hust.dmhust.platform.web.ApiResponse;
 @RestController
 @ConditionalOnProperty(name = "dms.finance.assignment-api.enabled", havingValue = "true")
 @RequestMapping("/api/finance/meters/{meterId}/assignments")
+@io.swagger.v3.oas.annotations.responses.ApiResponses({
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "400",
+      description = "VALIDATION_FAILED",
+      content =
+          @Content(
+              schema =
+                  @Schema(
+                      implementation = vn.edu.hust.dmhust.platform.web.ApiErrorResponse.class))),
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "401",
+      description = "AUTH_REQUIRED",
+      content =
+          @Content(
+              schema =
+                  @Schema(
+                      implementation = vn.edu.hust.dmhust.platform.web.ApiErrorResponse.class))),
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "403",
+      description = "FORBIDDEN or CSRF_INVALID",
+      content =
+          @Content(
+              schema =
+                  @Schema(
+                      implementation = vn.edu.hust.dmhust.platform.web.ApiErrorResponse.class))),
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "404",
+      description = "NOT_FOUND",
+      content =
+          @Content(
+              schema =
+                  @Schema(
+                      implementation = vn.edu.hust.dmhust.platform.web.ApiErrorResponse.class))),
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "500",
+      description = "INTERNAL_ERROR",
+      content =
+          @Content(
+              schema =
+                  @Schema(implementation = vn.edu.hust.dmhust.platform.web.ApiErrorResponse.class)))
+})
 public final class FinanceMeterAssignmentController {
   @Schema(name = "FinanceAssignmentEnvelope")
   public record Envelope(

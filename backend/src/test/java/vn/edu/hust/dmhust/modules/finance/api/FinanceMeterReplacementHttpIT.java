@@ -205,6 +205,16 @@ class FinanceMeterReplacementHttpIT {
   @Tag("AC-S2-F15-002-01")
   @Tag("BR-AUTH-03")
   void assignmentHttpDerivesUtilityAndReplaysOriginalWithoutOverlappingEffects() throws Exception {
+    var api = mvc.perform(get("/v3/api-docs")).andReturn().getResponse();
+    assertThat(api.getStatus()).isEqualTo(200);
+    var document = json.readTree(api.getContentAsString());
+    var operation =
+        document.get("paths").get("/api/finance/meters/{meterId}/assignments").get("post");
+    assertThat(operation.get("responses").get("200")).isNotNull();
+    assertThat(operation.get("responses").get("409")).isNotNull();
+    var schema = document.get("components").get("schemas").get("FinanceAssignmentCreate");
+    assertThat(schema.get("required").size()).isEqualTo(6);
+    assertThat(schema.get("additionalProperties").asBoolean()).isFalse();
     var current = assignmentReads.find(source.assignmentId()).orElseThrow().revision().assignment();
     var body = new LinkedHashMap<String, Object>();
     body.put("requestId", UUID.randomUUID());
