@@ -279,6 +279,25 @@ class FinanceMeterReplacementHttpIT {
     body.put("expectedRevision", "0");
     String path = "/api/finance/meters/" + source.nextMeterId() + "/assignments";
     String payload = json.writeValueAsString(body);
+    var stale =
+        mvc.perform(
+                post(path)
+                    .cookie(finance.cookie())
+                    .cookie(new Cookie("XSRF-TOKEN", "assignment-stale"))
+                    .header("X-XSRF-TOKEN", "assignment-stale")
+                    .contentType("application/json")
+                    .content(
+                        payload.replace(
+                            "\"expectedRevision\":\"0\"", "\"expectedRevision\":\"1\"")))
+            .andReturn()
+            .getResponse();
+    assertThat(stale.getStatus()).as(stale.getContentAsString()).isEqualTo(409);
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT count(*) FROM finance_meter_assignment WHERE meter_id=?",
+                Integer.class,
+                source.nextMeterId()))
+        .isZero();
     assertThat(
             mvc.perform(
                     post(path)
@@ -315,6 +334,19 @@ class FinanceMeterReplacementHttpIT {
     var replay = mvc.perform(request).andReturn().getResponse();
     assertThat(replay.getStatus()).isEqualTo(200);
     assertThat(json.readTree(replay.getContentAsString()).get("data")).isEqualTo(data);
+    body.put("effectiveFrom", AT.plusSeconds(101).toString());
+    var changed =
+        mvc.perform(
+                post(path)
+                    .cookie(finance.cookie())
+                    .cookie(new Cookie("XSRF-TOKEN", "assignment-changed"))
+                    .header("X-XSRF-TOKEN", "assignment-changed")
+                    .contentType("application/json")
+                    .content(json.writeValueAsString(body)))
+            .andReturn()
+            .getResponse();
+    assertThat(changed.getStatus()).as(changed.getContentAsString()).isEqualTo(409);
+    body.put("effectiveFrom", AT.plusSeconds(100).toString());
     assertThat(
             jdbc.queryForObject(
                 "SELECT count(*) FROM finance_meter_assignment WHERE meter_id=?",
