@@ -148,6 +148,59 @@ class FinanceMeterReplacementHttpIT {
   }
 
   @Test
+  @Tag("AC-S2-F15-002-01")
+  @Tag("AC-S2-F15-006-05")
+  void concurrentAssignmentHttpRequestsWithSameIdentityCreateExactlyOneAssignment()
+      throws Exception {
+    var current = assignmentReads.find(source.assignmentId()).orElseThrow().revision().assignment();
+    var input = new LinkedHashMap<String, Object>();
+    input.put("requestId", UUID.randomUUID());
+    input.put("roomId", current.roomId());
+    input.put("effectiveFrom", AT.plusSeconds(100).toString());
+    input.put("effectiveTo", null);
+    input.put("evidenceReference", source.proof());
+    input.put("expectedRevision", "0");
+    String payload = json.writeValueAsString(input);
+    String path = "/api/finance/meters/" + source.nextMeterId() + "/assignments";
+    var start = new java.util.concurrent.CountDownLatch(1);
+    var pool = java.util.concurrent.Executors.newFixedThreadPool(2);
+    try {
+      java.util.concurrent.Callable<org.springframework.mock.web.MockHttpServletResponse> action =
+          () -> {
+            if (!start.await(10, java.util.concurrent.TimeUnit.SECONDS))
+              throw new AssertionError("Start timeout");
+            return mvc.perform(
+                    post(path)
+                        .cookie(finance.cookie())
+                        .cookie(new Cookie("XSRF-TOKEN", "assignment-race"))
+                        .header("X-XSRF-TOKEN", "assignment-race")
+                        .contentType("application/json")
+                        .content(payload))
+                .andReturn()
+                .getResponse();
+          };
+      var first = pool.submit(action);
+      var second = pool.submit(action);
+      start.countDown();
+      var a = first.get(30, java.util.concurrent.TimeUnit.SECONDS);
+      var b = second.get(30, java.util.concurrent.TimeUnit.SECONDS);
+      assertThat(a.getStatus()).as(a.getContentAsString()).isEqualTo(200);
+      assertThat(b.getStatus()).as(b.getContentAsString()).isEqualTo(200);
+      assertThat(json.readTree(a.getContentAsString()).get("data"))
+          .isEqualTo(json.readTree(b.getContentAsString()).get("data"));
+      assertThat(
+              jdbc.queryForObject(
+                  "SELECT count(*) FROM finance_meter_assignment WHERE meter_id=?",
+                  Integer.class,
+                  source.nextMeterId()))
+          .isEqualTo(1);
+    } finally {
+      start.countDown();
+      pool.shutdownNow();
+    }
+  }
+
+  @Test
   @Tag("AC-S2-F15-001-01")
   @Tag("AC-S2-F15-002-01")
   @Tag("BR-AUTH-03")
