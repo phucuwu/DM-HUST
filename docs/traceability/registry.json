@@ -27474,6 +27474,28 @@
         "AC-S2-F15-002-06"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-284",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/meter/ManageMeterAssignmentResourceHandler.java",
+      "symbol": "ManageMeterAssignmentResourceHandler#assignStream",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-285",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/meter/ManageMeterAssignmentResourceHandler.java",
+      "symbol": "ManageMeterAssignmentResourceHandler#assignStream",
+      "ac_ids": [
+        "AC-S2-F15-002-01"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -38748,6 +38770,32 @@
         "AC-S2-F15-002-06"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-896",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/meter/ManageMeterAssignmentResourceHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.meter.ManageMeterAssignmentResourceHandlerTest",
+      "method": "deniedAssignmentNeverReadsTheBody",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-002-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-03"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-002-803",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/meter/ManageMeterAssignmentResourceHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.meter.ManageMeterAssignmentResourceHandlerTest",
+      "method": "revokedActorRollsBackBeforeParsingOrAssigning",
+      "ac_ids": [
+        "AC-S2-F15-001-03",
+        "AC-S2-F15-002-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
     }
   ],
   "db_links": [
