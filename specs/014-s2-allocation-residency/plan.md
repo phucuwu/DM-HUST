@@ -56,12 +56,12 @@ Isolated blocked items and what unblocks them:
 | --- | --- | --- | --- |
 | OPEN-01 B's contract r2 (B-1, B-4, B-5 decided in [DEC5]; B's own confirmation pending) | B, D, lead | 001-01 to 001-05, 001-12, 004-05 | S3 |
 | OPEN-02 building scope (C-04): DELIVERED on `main` by PR #82 (2026-12-12) as `housing.contract.AccommodationScope` (`of`, `lockedOf`); agreed at `backend/docs/reviews/sprint2/07-approval-record-s2-f12.md` X-3 | A | 003-04, 009-02 and every staff endpoint | S2 → S3 to S7 |
-| OPEN-03 C's handoff: readiness and feed (decided in [DEC5]) | C | 006-02 to 006-05, 006-07, 006-08 | S5 |
+| OPEN-03 C's handoff: readiness and feed (decided in [DEC5]). The feed is on `main` (PR #62); C's readiness query is not (FC-3) | C | 006-02 to 006-05, 006-07, 006-08 | S5 |
 | OPEN-04 operations in the catalog (on `main` since PR #69 (2026-12-10, re-applying #61)) | lead, A, PO | 006-05, 009-01 | S2 |
 | OPEN-24 operation for resolving a review item | lead, A, PO | 006-08 | S5 |
 | OPEN-11 `StudentHome` change (decided, [DEC5] A-3) | A, frontend lead | 008-03 | S7 |
 | OPEN-13 eligibility with the locked read (DR-39): DELIVERED on `main` by PR #47 as `student.contract.StudentEligibility` (C-01 r1.1, `readLocked`, `readAllLocked`); agreed at `backend/docs/reviews/sprint2/07-approval-record-s2-f12.md` X-1 | A | 001-05, 001-12, 002-06 | S3 |
-| OPEN-15 C's billing guard port (decided, [DEC5] C-1) | C | 007-02 | S6 |
+| OPEN-15 C's billing guard port (decided, [DEC5] C-1). DELIVERED on `main` (PR #62), not agreed; runtime blocked by FC-1, lock order by FC-2 | C, lead | 007-02 | S6 |
 | OPEN-23 2.08 contracts (D drafts, A reviews, [DEC5] A-4) | A, D, lead | 009-04, 009-06 | S7 |
 
 ## 3 Constitution check
@@ -288,7 +288,7 @@ No code starts for a slice until its rows below are approved by a human and reco
 | C-14 key, C-16 scheduler | Lead | S1, S5 | Designs accepted ([DEC5] L-15, L-17); code review at merge |
 | C-01, C-02, C-13 r2 | B, D, lead | S3 | Decided in substance ([DEC5] B-1, B-4, B-5). B's r2 is on `main` (`specs/013-s2-applications/contracts/allocation-queue.md`, PR #63) as PROPOSED; D's and the lead's agreement to its text are pending. No Java interface of it is on `main` yet |
 | C-03 with the DR-39 lock tier, C-04 | A, B, D, lead | S2, S3 | Delivered on `main`: C-03 as A's C-01 r1.1 (PR #47), C-04 as A's `AccommodationScope` (PR #82). Agreed at `backend/docs/reviews/sprint2/07-approval-record-s2-f12.md` X-1 and X-3 |
-| C-09 (with the billing guard), C-10, C-6 feed | C, D, lead | S4 to S6 | Decided ([DEC5] C-1 to C-4, C-6); C's handoff pending, date not given |
+| C-09 (with the billing guard), C-10, C-6 feed | C, D, lead | S4 to S6 | Decided ([DEC5] C-1 to C-4, C-6). On `main` (PR #62): the guard, the declared facts port and the feed; C-10 is not. FC-1 to FC-7 in contracts/dependency-contracts.md §3.1 are open; none of C's revisions is agreed |
 | C-11, C-15 | A, D, lead | S7 | D drafts, A reviews ([DEC5] A-4) |
 | OPEN-24: operation for resolving a review item | Lead, A, PO | S5 | Open |
 | Operations (L-4), changelog order (L-10), `btree_gist` (L-11), timeout policy (L-12) | Lead | S2, S3 | On `main` since PR #69 (2026-12-10, re-applying #61); `btree_gist` still needs G6 |
