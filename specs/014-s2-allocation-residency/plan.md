@@ -1,6 +1,6 @@
 # Implementation Plan: S2-F14 room allocation and residency lifecycle (backend)
 
-**Branch** `docs/s2-f05-spec` (plan); code later on a `feat/` branch per slice · **Date** 2026-12-05, updated 2026-12-09 ([DEC6]) · **Spec** [spec.md](spec.md) revision 9
+**Branch** `docs/s2-f05-spec` (plan); code later on a `feat/` branch per slice · **Date** 2026-12-05, updated 2026-12-09 ([DEC6]) and 2026-12-14 (P00 continuation for S2 and S3) · **Spec** [spec.md](spec.md) revision 9
 **Status:** REVIEWED. The architect passed G2 on this plan's design ([DEC5] AR-1). Every review that slice S1 needs is recorded in [DEC5]: the PO's acceptance of its six ACs (PO-1), G6 for `cancellation_request` (AR-1), the freeze of S-1 to S-4 (L-14), and the lead's acceptance of C-14 and C-17 (L-15). These answers were relayed and carry no name. **S1 may be implemented once G5 is complete** (`tasks.md` and the analyze report). Every other slice still needs the rows of [section 10](#10-freeze-and-review-before-code) that are marked open.
 
 **Artifacts:**
@@ -35,7 +35,7 @@ The six ACs that need no blocked producer are now `ready` ([DEC5] PO-1): the stu
 | Target | The existing backend service (`Dockerfile`, `heroku.yml`); backend only |
 | Project type | Modular monolith web service |
 | Performance | No source sets a target and none is invented. The design keeps lock sections to the rooms and student involved, the outcome counter last, and queries indexed (data model section 2) |
-| Constraints | Global lock order [DEC2] L-2 plus DM-3 (section 5). Fresh checks after locks. Injected `Clock` (UTC) and `BusinessCalendar` (`dms.business-timezone`, default `Asia/Ho_Chi_Minh`). `statement_timeout=30000` until the shared timeout policy ([DEC3] L-12) is delivered |
+| Constraints | Global lock order [DEC2] L-2 plus DM-3 (section 5). Fresh checks after locks. Injected `Clock` (UTC) and `BusinessCalendar` (`dms.business-timezone`, default `Asia/Ho_Chi_Minh`). `statement_timeout=30000` and `lock_timeout=5000` on every connection; a lock wait past it is `409 CONCURRENT_RETRY` ([DEC3] L-12; on `main` since PR #69, re-applying #61) |
 | Scale | One dormitory; intakes of a few thousand applications (B's plan); assignments of the same order per term |
 
 No NEEDS CLARIFICATION remains in this table. Open questions are tracked as blockers (section 2) or gaps (section 11).
@@ -55,12 +55,12 @@ Isolated blocked items and what unblocks them:
 | Blocker | Owner | ACs | Unblocks slice |
 | --- | --- | --- | --- |
 | OPEN-01 B's contract r2 (B-1, B-4, B-5 decided in [DEC5]; B's own confirmation pending) | B, D, lead | 001-01 to 001-05, 001-12, 004-05 | S3 |
-| OPEN-02 building scope (C-04; A-2 unanswered) | A | 003-04, 009-02 and every staff endpoint | S2 → S3 to S7 |
+| OPEN-02 building scope (C-04): DELIVERED on `main` by PR #82 (2026-12-12) as `housing.contract.AccommodationScope` (`of`, `lockedOf`); agreed at `backend/docs/reviews/sprint2/07-approval-record-s2-f12.md` X-3 | A | 003-04, 009-02 and every staff endpoint | S2 → S3 to S7 |
 | OPEN-03 C's handoff: readiness and feed (decided in [DEC5]) | C | 006-02 to 006-05, 006-07, 006-08 | S5 |
 | OPEN-04 operations in the catalog (on `main` since PR #69 (2026-12-10, re-applying #61)) | lead, A, PO | 006-05, 009-01 | S2 |
 | OPEN-24 operation for resolving a review item | lead, A, PO | 006-08 | S5 |
 | OPEN-11 `StudentHome` change (decided, [DEC5] A-3) | A, frontend lead | 008-03 | S7 |
-| OPEN-13 eligibility with the locked read (DR-39 decided; A-1 unanswered) | A | 001-05, 001-12, 002-06 | S3 |
+| OPEN-13 eligibility with the locked read (DR-39): DELIVERED on `main` by PR #47 as `student.contract.StudentEligibility` (C-01 r1.1, `readLocked`, `readAllLocked`); agreed at `backend/docs/reviews/sprint2/07-approval-record-s2-f12.md` X-1 | A | 001-05, 001-12, 002-06 | S3 |
 | OPEN-15 C's billing guard port (decided, [DEC5] C-1) | C | 007-02 | S6 |
 | OPEN-23 2.08 contracts (D drafts, A reviews, [DEC5] A-4) | A, D, lead | 009-04, 009-06 | S7 |
 
@@ -74,7 +74,7 @@ Pre-design and post-design results are the same unless marked.
 | II Diagram skepticism | PASS: the architect passed G2 on design review r7 ([DEC5] AR-1), which closes DR-07, DR-01, DR-30 and DR-38 and decides DR-39 and DM-10. r8 adds DM-11 (P2, fixed in the data model) and DR-40 (P3); the G6 re-check of S3 covers DM-11. Diagram inspection is in design review section 2; no new diagram affects 2.05. |
 | III Security | PASS by design: operation and record scope on every write and sensitive read; 404 for foreign or out-of-scope records; cookie JWT, refresh, CSRF, CORS and session rules unchanged. Staff endpoints wait for A's scope contract; no fake scope. |
 | IV Modular monolith | PASS by design. Contracts only across modules, and the graph has no cycle ([dependency-contracts.md](contracts/dependency-contracts.md) section 1). Layout follows `architecture.md`, with JPA in `infrastructure.persistence.entity`. No `modules.auth`, and no `api` package used as an inter-module contract. Changes D makes in housing and platform are under [DEC4] L-13 with lead review. |
-| V Data integrity | PASS by design: append-only changesets with one change each; Hibernate validate; FK, UNIQUE, CHECK and exclusion constraints in the database; non-declarative invariants under named locks with concurrency tests; `Clock` and business zone. **OPEN:** constitution §V still says `building → room_type → room`. The extended order, with the `student` tier of DR-39 and the outcome sequence last, is decided ([DEC2] L-2; [DEC5] L-17) and promised for 2026-12-06, but not yet written (R-01). |
+| V Data integrity | PASS by design: append-only changesets with one change each; Hibernate validate; FK, UNIQUE, CHECK and exclusion constraints in the database; non-declarative invariants under named locks with concurrency tests; `Clock` and business zone. Constitution §V carries the extended global order since 2.3.0 (2.4.0 adds the `notification` tier), with the `student` and `staff_building_assignment` tiers ([DEC2] L-2; [DEC5] L-17). |
 | VI HTTP | PASS for S-1 to S-4, frozen as v1 ([DEC5] L-14). Staff DTOs stay drafts until frozen (section 10). |
 | VII Quality | Tests listed in section 9, with real PostgreSQL concurrency proofs. Implementation also needs `tasks.md` and the analyze report, which do not exist yet. |
 | VIII Scope | PASS: backend only; no frontend artifact, mock or test; no notification delivery or billing logic. |
@@ -177,7 +177,9 @@ The module dependency graph, and the rule for who declares which interface, are 
 
 ### Lock order per command
 
-Global order, accepted by [DEC5] L-17: `role` → `user_account` → `student` (DR-39) → `finance_request` → `intake` → `application` → `building` → `room_type` → `room` (ascending id) → per-student key → D's rows → C's finance tiers → publication fence → `assignment_outcome_sequence`.
+Global order, accepted by [DEC5] L-17 and written in constitution §V (2.3.0): `role` → `user_account` → `student` (DR-39) → `staff_building_assignment` → `finance_request` → `intake` → `application` → `building` → `room_type` → `room` (ascending id) → per-student key → D's rows → C's finance tiers → publication fence → `assignment_outcome_sequence`.
+
+**Building scope in staff writes** (`backend/docs/reviews/sprint2/07-approval-record-s2-f12.md` X-3, which D agreed): every staff command reads the actor's scope with `AccommodationScope.of` for the request, then rechecks it in its transaction with `AccommodationScope.lockedOf(actor)`, at tier `staff_building_assignment`. That is after `StudentEligibility.readLocked` when the command needs it, and before `application`, `building` and every later tier. A scope removed while the command runs therefore either waits for it or makes it fail. The rows below list only the other locks.
 
 Each listed lock is taken in this order, and every check is a fresh query after the last lock.
 
@@ -185,7 +187,7 @@ Each listed lock is taken in this order, and every check is a fresh query after 
 | --- | --- | --- | --- | --- |
 | Submit request (S-3) | per-student key (caller) | Own assignment; status ALLOCATED; no PENDING request | `cancellation_request`, audit | S1 |
 | Withdraw request (S-4) | per-student key → request `FOR UPDATE` | Own request; status PENDING | Request WITHDRAWN, audit | S1 |
-| Allocate | eligibility rows (`user_account`, `student` `FOR SHARE`, DR-39) → B's claim (`application`) → `RoomCapacityLock`: buildings, types (share), room (update) → per-student key | Queue order and skips; room Available, type Active; capacity in every interval; no overlap; account Active; cutoff with the clock read after the locks | Assignment, skips, `residency_event`, audit, outcome | S3 |
+| Allocate | eligibility rows (`user_account`, `student` `FOR SHARE`, DR-39) → actor's scope (`staff_building_assignment` `FOR SHARE`, `lockedOf`) → B's claim (`application`) → `RoomCapacityLock`: buildings, types (share), room (update) → per-student key | Queue order and skips; room Available, type Active; capacity in every interval; no overlap; account Active; cutoff with the clock read after the locks | Assignment, skips, `residency_event`, audit, outcome | S3 |
 | Check-in | room tiers → key → requests of the assignment | ALLOCATED; inside the reservation; no PENDING request; room Available; overstay conflict; repeat check | Assignment, stay, event, audit, outcome | S4 |
 | Continuation check-in | both rooms' tiers → key | Previous assignment CHECKED_IN; same instant | Two assignments, events, audit, outcome | S4 |
 | Transfer | both rooms' tiers → key | CHECKED_IN; target valid; capacity from t; revised end not later and not before the date of t | Close and create, linked events, audit, outcome | S4 |
@@ -284,8 +286,8 @@ No code starts for a slice until its rows below are approved by a human and reco
 | Staff HTTP shapes | Lead and frontend lead | S3 onwards | Open |
 | C-06 `RoomCapacityLock`, C-17 `RoomDirectoryQuery` | Lead (housing change), architect | S1 (C-17), S3 (C-06) | Designs accepted ([DEC5] L-15, L-17, AR-1); code review at merge |
 | C-14 key, C-16 scheduler | Lead | S1, S5 | Designs accepted ([DEC5] L-15, L-17); code review at merge |
-| C-01, C-02, C-13 r2 | B, D, lead | S3 | Decided in substance ([DEC5] B-1, B-4, B-5); B's r2 pending |
-| C-03 with the DR-39 lock tier, C-04 | A, B, D, lead | S2, S3 | Lock tier decided ([DEC5] DR-39, L-17); A-1 and A-2 unanswered |
+| C-01, C-02, C-13 r2 | B, D, lead | S3 | Decided in substance ([DEC5] B-1, B-4, B-5). B's r2 is on `main` (`specs/013-s2-applications/contracts/allocation-queue.md`, PR #63) as PROPOSED; D's and the lead's agreement to its text are pending. No Java interface of it is on `main` yet |
+| C-03 with the DR-39 lock tier, C-04 | A, B, D, lead | S2, S3 | Delivered on `main`: C-03 as A's C-01 r1.1 (PR #47), C-04 as A's `AccommodationScope` (PR #82). Agreed at `backend/docs/reviews/sprint2/07-approval-record-s2-f12.md` X-1 and X-3 |
 | C-09 (with the billing guard), C-10, C-6 feed | C, D, lead | S4 to S6 | Decided ([DEC5] C-1 to C-4, C-6); C's handoff pending, date not given |
 | C-11, C-15 | A, D, lead | S7 | D drafts, A reviews ([DEC5] A-4) |
 | OPEN-24: operation for resolving a review item | Lead, A, PO | S5 | Open |
