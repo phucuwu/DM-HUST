@@ -65,7 +65,7 @@ The existing `modulesAreFreeOfCycles` rule stays as it is.
 | --- | --- | --- | --- |
 | Producer → consumer | B → D | B → D | D implements → B consumes |
 | Package | `application.contract` (name pending B's CQ-1) | same | `application.contract` (L-7; [DEC5] B-1) |
-| Revision | r1 PROPOSED 2026-12-03 ([APPC]) | r1 PROPOSED; D asks r2: no `Instant now` argument, clock read after the lock ([DEC2] B-2) | Proposed by D; replaces [APPC] §6 |
+| Revision | r2 (`specs/013-s2-applications/contracts/allocation-queue.md`, PR #63), text approved by the lead and D ([DEC9] Q8-LD-1, Q8-D-1); r1 was PROPOSED 2026-12-03 ([APPC]) | r2, same approval. r2 takes D's request: no `Instant now` argument, clock read after the lock ([DEC2] B-2). `allocationClosesAt` is fixed once the intake is published, so the claim does not lock `intake` ([DEC9] Q8-B-2) | r2 declares it in `application.contract` (B-1); same approval |
 | Inputs → outputs | `rankedCandidates(Instant at)` → `List<RankedCandidate>` (application id, revision, student, stay dates, score, position, intake closing instant, `blocked`) | `claim(applicationId, expectedRevision)` → `ClaimedApplication` (student, stay dates, revision) | `hasOverlappingAssignment(studentAccountId, LocalDate start, LocalDate endInclusive)` → boolean |
 | Transaction and locks | No transaction needed; takes no lock; D never relies on it for correctness | `MANDATORY`. It is the first lock in D's allocation transaction (`application FOR UPDATE`, after `user_account` and `student` (DR-39, [DEC5])). It never starts or commits a transaction | Runs in B's transaction after B holds the per-student key; D takes no lock |
 | Semantics | Order: score desc, application time asc, reference asc. Blocked candidates stay listed | Each check is fresh after the lock. A rollback of D's transaction restores the application exactly | Counts the reservation intervals of ALLOCATED and CHECKED_IN rows (BA-1), with the stay converted to business-zone instants. CANCELLED, CHECKED_OUT and any reversed state do not count. A legacy open-ended row overlaps everything after its start (CQ-5 answer, B-4 unconfirmed) |
@@ -73,7 +73,7 @@ The existing `modulesAreFreeOfCycles` rule stays as it is.
 | Failure | Exception → D refuses with `ALLOCATION_HELD`; nothing written | `DomainException` codes mapped to D codes (R-14); D's transaction rolls back | Exception → B's transaction fails; D writes nothing |
 | Permission scope | D calls it after `ROOM_ALLOCATE` and the room scope pass; no profile data returned | Same | No caller identity; returns a boolean only |
 | Cross-owner tests | Queue order and blocked entry ([APPC] §7 row 9) | [APPC] §7 rows 1 to 7: claim and failure codes; claim at the closing instant; two concurrent claims; rollback after a claim; no transaction; edit racing claim | Overlap at the 30 June / 1 July boundary; CheckedIn beyond the expected end; Cancelled ignored; B's submit racing D's allocation on the shared key |
-| Status | Decided in substance ([DEC5] B-1, B-4, B-5); waiting for B's r2 (OPEN-01) | Same | Same |
+| Status | Text agreed ([DEC9] Q8-LD-1, Q8-D-1). No Java interface on `main`: B merges an interface-only PR first, with no production fake ([DEC9] Q8-B-1) | Same | Same; D implements it once the interface is on `main` |
 
 ### C ↔ D
 
@@ -163,7 +163,7 @@ This is D's read-only review of what C merged in PR #62 (`main` @ `bbd8141`), ag
 
 | Contract | Revision | Producer | Consumer | Lead | Date |
 | --- | --- | --- | --- | --- | --- |
-| C-01, C-02, C-13 | r2 PROPOSED by B (`specs/013-s2-applications/contracts/allocation-queue.md`, PR #63); decided in substance ([DEC5] B-1, B-4, B-5); D's and the lead's agreement to the text pending | — | — | — | — |
+| C-01, C-02, C-13 | r2 by B (`specs/013-s2-applications/contracts/allocation-queue.md`, PR #63); decided in substance ([DEC5] B-1, B-4, B-5) | B (r2 author; B's own entry in its agreement row is B's to make) | D: "A" ([DEC9] Q8-D-1) | "A" ([DEC9] Q8-LD-1) | 2026-12-16, relayed, no name |
 | C-09, C-10, C-6 feed | C's v1 on `main` (PR #62): `ResidencyFactsPort`, `FinanceBillingGuard` and `FinanceReadinessChangeFeed`. C-10 is offered in text only (section 3.1). Decided in substance ([DEC5] C-1 to C-4, C-6) | — | — | — | — |
 | C-03, C-04 | A's C-01 r1.1 and A's C-03 | A | D (and B for C-03): "Đồng ý" at `backend/docs/reviews/sprint2/07-approval-record-s2-f12.md` X-1 and X-3 | Not recorded for these revisions | 2026-12-06 |
 | C-11, C-15 | none; D drafts them for A ([DEC5] A-4) | — | — | — | — |
@@ -177,3 +177,4 @@ Rows are filled only from a recorded human decision. For B's, C's and A's contra
 [DEC4]: ../../../backend/docs/reviews/sprint2/03-approval-record-s2-f14.md
 [DEC5]: ../../../backend/docs/reviews/sprint2/05-approval-record-s2-f14.md
 [DEC7]: ../../../backend/docs/reviews/sprint2/16-approval-record-s2-f14.md
+[DEC9]: ../../../backend/docs/reviews/sprint2/18-approval-record-s2-f14.md

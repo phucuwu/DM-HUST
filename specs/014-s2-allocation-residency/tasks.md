@@ -34,7 +34,7 @@ Production code lives under `backend/src/main/java/vn/edu/hust/dmhust/`, tests u
 
 **Purpose:** confirm that code may start, and fix the branch order.
 
-- [ ] T001 Confirm the entry criteria, each recorded in a numbered record under `backend/docs/reviews/sprint2/`:
+- [X] T001 Confirm the entry criteria, each recorded in a numbered record under `backend/docs/reviews/sprint2/`:
   - G2 OPEN for the design and G6 OPEN for `cancellation_request`: [DEC5] AR-1 (1) and (2); row copied into `04-design-gate.md` (2026-12-09);
   - the six ACs `ready`: [DEC5] PO-1 (1);
   - HTTP v1 frozen ([DEC5] L-14) and clarified ([DEC6] Q-FE-1, Q-FE-2);
@@ -52,6 +52,8 @@ Production code lives under `backend/src/main/java/vn/edu/hust/dmhust/`, tests u
   - G2 and G6 OPEN, the six ACs `ready`, HTTP v1 frozen and clarified, C-14 and C-17 accepted: in the records named above. The corrected v1 ([DEC7]) was reviewed by the frontend lead ([DEC8] Q7-FE-1).
   - G5: no numbered record shows the lead's review of this file and `analysis-report.md`. Both reached `main` through PR #67, merged on 2026-12-11 with no GitHub review. [DEC8] Q7-LD-1 accepts the merge of the S1 code, but it does not state a G5 review. Still needed: the lead's G5 review, in a numbered record.
   - Q-A-1: the event types and targets are confirmed by [DEC8] Q7-A-2; `AuditContext` waits for T043. Q-BA-2: the lock is still to be done ([DEC8] Q7-BA-1); T042 registered the ACs under [DEC8] Q7-LD-2 instead.
+
+  **Outcome, recorded 2026-12-16:** G5 passed. The lead confirms the G5 review of this file and `analysis-report.md` ([DEC9] Q8-LD-3 "A"), so every slice-wide criterion is met and T001 is complete. S3 gets its own G5 through a separate tasks and analysis PR.
 - [X] T002 Branches, in merge order:
   1. `docs/s2-f14-tasks` (spec revision 10, this file, the analysis report) → `main`, through the PR of [DEC6] Q-LD-2;
   2. **P0:** `feat/s2-f14-key-lock` from `main`; its own PR, lead review ([DEC6] Q-LD-3). Tell B when it merges;
@@ -310,8 +312,8 @@ Production code lives under `backend/src/main/java/vn/edu/hust/dmhust/`, tests u
 
 | Slice | ACs | Blocked by (producer) | Unblocks when |
 | --- | --- | --- | --- |
-| S2 catalog and scope | 009-01, 009-02, 003-04 | Lead (operations: on `main` since PR #69 (2026-12-10, re-applying #61)); A (`AccommodationScope`, OPEN-02: merged in PR #53, then reverted by PR #68 on 2026-12-10 for a fresh review) | A's re-merge of the scope contract; D adds no code |
-| S3 allocation | 001-01 to 001-12 | B (contract r2, on `main` since PR #63 merged on 2026-12-11; OPEN-01: still needs D's and the lead's agreement); A (locked eligibility read, OPEN-13); lead (L-10 order and `btree_gist`: on `main` since PR #69 (2026-12-10, re-applying #61), G6 pending); PO acceptance of the S3 ACs; G6 re-check of the S3 schema with DM-11 | All merged or recorded |
+| S2 catalog and scope | 009-01, 009-02, 003-04 | None left for 009-01 and 009-02: both `ready` ([DEC9] Q8-BA-1); operations on `main` (PR #69); A's `AccommodationScope` on `main` (PR #82), its use confirmed ([DEC9] Q8-A-2). 003-04 (transfer authority) was not in Q8-BA-1: its blocker OPEN-02 is delivered, and it waits for the PO's acceptance with S4 | D adds no code of its own; the two ACs are proved by the staff endpoints of S3 onwards |
+| S3 allocation | 001-01 to 001-12 | B (r2 text approved by the lead and D, [DEC9] Q8-LD-1, Q8-D-1; interface-only PR not yet on `main`, Q8-B-1); architect (G6 of the S3 schema in a schema-only PR, Q8-LD-2); frontend lead (S3 HTTP shapes, Q8-FE-1); lead (G5 of the S3 tasks, Q8-LD-3). PO acceptance done (Q8-BA-1); A's eligibility and scope delivered | B's interfaces merged, G6 passed, the HTTP shapes frozen and the S3 tasks reviewed |
 | S4 arrival, moves, departure, cancellations | 002-*, 003-*, 004-04, 004-05, 005-*, 006-01, 006-02, 006-06, 009-05 | S3; C (billing guard port, OPEN-15: on `main` since PR #62, not agreed; finance schema not in the master, FC-1; `student` tier lock first, FC-2); PO acceptance | S3 merged; FC-1 and FC-2 resolved; C's revision agreed |
 | S5 clearance | 006-03 to 006-05, 006-07, 006-08 | C (readiness query C-10, OPEN-03, FC-3; the feed is on `main` since PR #62); lead (OPEN-24 operation); G6 | C's readiness query delivered and agreed |
 | S6 corrections and reversals | 007-*, 008-04 | C (OPEN-15; `REVERSED` segments in C-09, FC-5); G6; frontend lead review of HTTP v1.1 | All recorded |
@@ -357,6 +359,7 @@ US8:  T027 OwnRoomAssignmentReadIT  |  T028 MeRoomAssignmentApiIT
 [DEC6]: ../../backend/docs/reviews/sprint2/15-approval-record-s2-f14.md
 [DEC7]: ../../backend/docs/reviews/sprint2/16-approval-record-s2-f14.md
 [DEC8]: ../../backend/docs/reviews/sprint2/17-approval-record-s2-f14.md
+[DEC9]: ../../backend/docs/reviews/sprint2/18-approval-record-s2-f14.md
 
 ---
 
@@ -371,7 +374,7 @@ Appended by `/speckit-converge` on 2026-12-13 (member guide P07), assessed on `m
   - `db_links` for `accommodation-002-cancellation-request` and `accommodation-003-cancellation-request-pending-index`.
 
   Statuses: 004-01 to 004-03, 008-01 and 008-02 `ready` until the follow-up PR's CI run passes, then `implemented` with that run as evidence (Q7-LD-3); 009-03 `in_progress` ([DEC6] Q-BA-3). **Gated** by Q7-BA-1 (the lock) or Q7-LD-2 (register now, as S2-F12 and S2-F13 did). Until one is answered, keep "traceability NOT TESTED for S2-F14 S1". Never run `trace.py lock`. Per Constitution IX, T038 (missing)
-- [ ] T043 HIGH: once a replacement for closed PR #59 puts `AuditContext` on `main` (Q7-A-1), attach `AuditContext("RESIDENCY", "STUDENT", now, null)` with `withContext` to the SUCCESS and REJECTED entries in `ManageCancellationRequestHandler`, remove `@Disabled` from `CancellationRequestIT#auditCarriesResidencyContext` and make it pass. BLOCKED until then: main has no `AuditContext`, and AC 009-03's effective time is not stored. Per AC-S2-F14-009-03, T018, T024 step 4 (partial)
+- [ ] T043 HIGH: once a replacement for closed PR #59 puts `AuditContext` on `main` (Q7-A-1; A expects it around 2026-12-18, PR number not given, [DEC9] Q8-A-3), attach `AuditContext("RESIDENCY", "STUDENT", now, null)` with `withContext` to the SUCCESS and REJECTED entries in `ManageCancellationRequestHandler`, remove `@Disabled` from `CancellationRequestIT#auditCarriesResidencyContext` and make it pass. BLOCKED until then: main has no `AuditContext`, and AC 009-03's effective time is not stored. Per AC-S2-F14-009-03, T018, T024 step 4 (partial)
 - [X] T044 MEDIUM: add a contention test, in `MeCancellationRequestApiIT` or a new `CancellationRequestContentionIT`. A transaction holds `TransactionKeyLock.lock("student-residency", student)` beyond the platform `lock_timeout` (5000 ms, never changed). Meanwhile S-3, and S-4 on a PENDING request, each return `409 CONCURRENT_RETRY`. No request row is written or changed, and no SUCCESS audit row exists. Assert the actual REJECTED-row behaviour and state it in the PR. Tag `AC-S2-F14-004-01` and `AC-S2-F14-004-03`. No S1 test proves the `CONCURRENT_RETRY` row of the student error table today. Per http-api.md §3 "Errors (student)", Spec FR-004 (partial)
 - [X] T045 MEDIUM: record A's answer to Q7-A-2 (event types `CANCELLATION_REQUEST_SUBMITTED` and `CANCELLATION_REQUEST_WITHDRAWN`, and the targets of T023) in a new numbered approval record under `backend/docs/reviews/sprint2/`. If A renames anything, change `AccommodationAudit` and the assertions of T017 in the same PR. Per T041, [DEC6] Q-A-1 (missing)
 - [X] T046 MEDIUM: in the follow-up PR, mark `[x]` the tasks that the code on `main` satisfies (T002 to T017, T019 to T037), citing the CI run id and SHA of that PR, and record T001's entry-gate outcome under T001. T018, T038, T040 and T041 stay open with their blockers named. Converge found the code for these tasks, but none of them is ticked: tasks.md still has 1 of 41 marked. Per T001, T037, T040, Constitution IX (partial)
