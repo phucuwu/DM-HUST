@@ -312,10 +312,10 @@ Production code lives under `backend/src/main/java/vn/edu/hust/dmhust/`, tests u
 | --- | --- | --- | --- |
 | S2 catalog and scope | 009-01, 009-02, 003-04 | Lead (operations: on `main` since PR #69 (2026-12-10, re-applying #61)); A (`AccommodationScope`, OPEN-02: merged in PR #53, then reverted by PR #68 on 2026-12-10 for a fresh review) | A's re-merge of the scope contract; D adds no code |
 | S3 allocation | 001-01 to 001-12 | B (contract r2, on `main` since PR #63 merged on 2026-12-11; OPEN-01: still needs D's and the lead's agreement); A (locked eligibility read, OPEN-13); lead (L-10 order and `btree_gist`: on `main` since PR #69 (2026-12-10, re-applying #61), G6 pending); PO acceptance of the S3 ACs; G6 re-check of the S3 schema with DM-11 | All merged or recorded |
-| S4 arrival, moves, departure, cancellations | 002-*, 003-*, 004-04, 004-05, 005-*, 006-01, 006-02, 006-06, 009-05 | S3; C (billing guard port, OPEN-15, PR #62 draft); PO acceptance | S3 merged and C's port published |
-| S5 clearance | 006-03 to 006-05, 006-07, 006-08 | C (handoff and finance feed, OPEN-03); lead (OPEN-24 operation); G6 | C's feed delivered |
-| S6 corrections and reversals | 007-*, 008-04 | C (OPEN-15); G6; frontend lead review of HTTP v1.1 | All recorded |
-| S7 consumers | 009-04, 009-06, 008-03, occupancy switch | A (OPEN-23, 2.08 feed: mapping of outcome kinds, [DEC6] Q-A-2; OPEN-11 `StudentHome`); C (OPEN-15) | Each part separately |
+| S4 arrival, moves, departure, cancellations | 002-*, 003-*, 004-04, 004-05, 005-*, 006-01, 006-02, 006-06, 009-05 | S3; C (billing guard port, OPEN-15: on `main` since PR #62, not agreed; finance schema not in the master, FC-1; `student` tier lock first, FC-2); PO acceptance | S3 merged; FC-1 and FC-2 resolved; C's revision agreed |
+| S5 clearance | 006-03 to 006-05, 006-07, 006-08 | C (readiness query C-10, OPEN-03, FC-3; the feed is on `main` since PR #62); lead (OPEN-24 operation); G6 | C's readiness query delivered and agreed |
+| S6 corrections and reversals | 007-*, 008-04 | C (OPEN-15; `REVERSED` segments in C-09, FC-5); G6; frontend lead review of HTTP v1.1 | All recorded |
+| S7 consumers | 009-04, 009-06, 008-03, occupancy switch | A (OPEN-23, 2.08 feed: mapping of outcome kinds, [DEC6] Q-A-2; OPEN-11 `StudentHome`); C (OPEN-15; C-09 map keys, status values and `heldPlace`, FC-5); lead (owner of `EffectiveHousingFactsPort`, FC-6) | Each part separately |
 
 Each slice gets its own revision of this file when its entry criteria are met. No production fake, stub endpoint or `501` placeholder is written for any of them (research R-16).
 
