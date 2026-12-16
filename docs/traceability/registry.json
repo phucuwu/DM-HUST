@@ -163,6 +163,14 @@
         "2.05"
       ],
       "spec_path": "specs/014-s2-allocation-residency/spec.md"
+    },
+    {
+      "id": "S2-F17",
+      "title": "Notifications, debt reports and audit review",
+      "wbs": [
+        "2.08"
+      ],
+      "spec_path": "specs/017-s2-notifications-reports/spec.md"
     }
   ],
   "business_rules": [
@@ -5883,6 +5891,31 @@
         }
       ],
       "notes": "The spec also cites backend/docs/reviews/sprint2/02-approval-record-s2-f14.md `## L-9.`, which is not in docs/traceability/source-lock.json yet; it joins source_refs once the S2-F14 decision records are locked (backend/docs/reviews/sprint2/17-approval-record-s2-f14.md, Q7-BA-1)."
+    },
+    {
+      "id": "US-S2-F17-001",
+      "feature": "S2-F17",
+      "title": "Create one notice per recorded outcome for the record's owner",
+      "persona": "DMS, for the student who owns the record",
+      "wbs": [
+        "2.08"
+      ],
+      "spec_path": "specs/017-s2-notifications-reports/spec.md",
+      "status": "ready",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 Select events, recipients and content"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| NOT-Q01 |"
+        },
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.08,"
+        }
+      ]
     }
   ],
   "acceptance_criteria": [
@@ -20716,6 +20749,28 @@
         }
       ],
       "notes": "Audit trail of NOT §2.4 and the ERD §1 convention. No BR covers 2.05 audit: BR-AUTH-205 and BR-RM-38 cover account and room operations only. Proven for the two S1 writes only (submit and withdraw a cancellation request); later slices add the other writes ([DEC6] Q-BA-3). A refused write is a 409 business-rule refusal; 400, 401, 403 and 404 write no audit row (backend/docs/reviews/sprint2/17-approval-record-s2-f14.md, Q7-BA-2). The effective time waits for AuditContext (Q7-A-1, task T043)."
+    },
+    {
+      "id": "AC-S2-F17-001-02",
+      "story_id": "US-S2-F17-001",
+      "kind": "concurrency",
+      "given_when_then": "Given an outcome that 2.08 reads more than once, because of a retry, a restart or two concurrent readers, when the notices are created, then exactly one notice exists for that event and recipient, and its read state is kept.",
+      "status": "in_progress",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "notes": "Only the single-run scheduling building block (tasks T007, T008) is delivered: one instance runs a job at a time. Notice creation and its one-notice-per-event guarantee come with wave 1 (OPEN-03).",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "1. Resolve the owner from the recorded source event. Create one logical notice per event and recipient."
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| The same invoice-issued event is delivered twice. |"
+        }
+      ]
     }
   ],
   "code_links": [
@@ -35638,6 +35693,16 @@
       "br_ids": [
         "BR-AUTH-04"
       ]
+    },
+    {
+      "id": "TC-S2-F17-001-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/scheduling/SingleRunJobsIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.scheduling.SingleRunJobsIT",
+      "method": "aSecondRunOfTheSameJobIsSkippedWhileTheFirstRuns",
+      "ac_ids": [
+        "AC-S2-F17-001-02"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
