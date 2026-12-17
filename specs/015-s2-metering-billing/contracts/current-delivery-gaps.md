@@ -78,6 +78,13 @@ PR94 at03776867 passed all4 checks, but its material review4904007343 prevents r
 Fetched actual origin/main5ad6701a includes merged earlier Finance slices and S2-F14/Google work. No new accommodation/housing published producer contract changed in that diff; existing Finance source ports remain offers, not real D roster/residency or housing adapter delivery. No other-owner files or source-lock were edited. This refresh does not close the outstanding producer admission, consumer review or C protected source-change workflows.
 
 
+## Verified security and tariff components; new reading pair pending
+
+Actual #94/0e094aa7 and #96/e0fce6db passed all4 checks with no conflict and moved Ready for Review after source/log verification. finance-http-ci-evidence-20261214.json records suite counts, exact-source manifests and raw-XML retrieval limits. FinanceActorGuard(T202), private evidence(T220), staging(T224), tariff reads(T225) and bounded JSON(T226) now have bounded component proof, not whole original AC approval. One unchanged accommodation skip is reported for lead awareness; no Finance skip or bypass.
+
+The offered reading collection/history pair now has a complete retained-origin projection, exact value/time/version and reason/previous-source metadata.38 local unit/architecture methods and SpotBugs0 passed; five actual PostgreSQL HTTP tests require new-SHA CI. Default disabled and consumer/schema activation remain gated. Source correction writes/protected replacement, admitted full-room charge calculation and other unfinished C routes remain open. Actual Identity producer is available and consumed; it is not a blanket A blocker. Real D full-room/residency/housing source stability and A/F16 downstream integration remain their own dependencies, not inferred delivery.
+
+
 ## Main integration topology repair, 2026-12-14
 
 Closed/merged feature-parent PRs had not established main delivery: main5ad6701a has no Finance API tree and does not contain the known assignment/evidence/import-read heads. #94 is now the main-targeted integration root, with #96/#97 kept as focused children. Current main merged normally; only registry needed conflict resolution, preserving upstream records plus owned C deltas. Against main, product changes remain exclusively owned Finance/feature015/registry files; no frontend/source-lock delta. See pr-integration-topology.md for exact observations, closed component review map and future retarget protocol. Prior green heads and Ready states are historical; all changed integration heads need fresh CI before readiness. No source approval or missing producer is inferred.

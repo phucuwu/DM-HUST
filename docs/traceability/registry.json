@@ -26860,6 +26860,116 @@
         "AC-S2-F15-003-02"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-217",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/metering/ReadReadingDirectoryHandler.java",
+      "symbol": "ReadReadingDirectoryHandler#page",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-218",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/metering/ReadReadingDirectoryHandler.java",
+      "symbol": "ReadReadingDirectoryHandler#page",
+      "ac_ids": [
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-219",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/metering/ReadReadingDirectoryHandler.java",
+      "symbol": "ReadReadingDirectoryHandler#history",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-220",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/metering/ReadReadingDirectoryHandler.java",
+      "symbol": "ReadReadingDirectoryHandler#history",
+      "ac_ids": [
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-221",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceReadingController.java",
+      "symbol": "FinanceReadingController#list",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-222",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceReadingController.java",
+      "symbol": "FinanceReadingController#list",
+      "ac_ids": [
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-223",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceReadingController.java",
+      "symbol": "FinanceReadingController#history",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-224",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceReadingController.java",
+      "symbol": "FinanceReadingController#history",
+      "ac_ids": [
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-225",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/ReadingDirectoryReadRepositoryAdapter.java",
+      "symbol": "ReadingDirectoryReadRepositoryAdapter#page",
+      "ac_ids": [
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-226",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/ReadingDirectoryReadRepositoryAdapter.java",
+      "symbol": "ReadingDirectoryReadRepositoryAdapter#history",
+      "ac_ids": [
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -37251,6 +37361,88 @@
         "AC-S2-F15-003-02"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-607",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/metering/ReadReadingDirectoryHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.ReadReadingDirectoryHandlerTest",
+      "method": "bothReadsDenyBeforeParsingScopeOrQueryingStorage",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03",
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-002-608",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/metering/ReadReadingDirectoryHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.ReadReadingDirectoryHandlerTest",
+      "method": "allowedQueriesPreserveRepositoryPagesAndMissingOwnersWithoutInventingData",
+      "ac_ids": [
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-609",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceReadingReadHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceReadingReadHttpIT",
+      "method": "currentDirectoryUsesTheActualRevisionAndAllOfferedStableSorts",
+      "ac_ids": [
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-610",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceReadingReadHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceReadingReadHttpIT",
+      "method": "offsetTimeFiltersUseInclusiveOpeningExclusiveClosingAndActualObservationTime",
+      "ac_ids": [
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-611",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceReadingReadHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceReadingReadHttpIT",
+      "method": "immutableHistoryRetainsTheOriginalValueAndCorrectionMetadataWithAccurateEmptyPages",
+      "ac_ids": [
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-612",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceReadingReadHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceReadingReadHttpIT",
+      "method": "liveFinanceOperationPrecedesMalformedScopeOrFilters",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03",
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-002-613",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceReadingReadHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceReadingReadHttpIT",
+      "method": "projectionFailureIsNotAnEmptySuccessAndRuntimeOpenApiHasOnlyTheOfferedReads",
+      "ac_ids": [
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
@@ -40983,6 +41175,23 @@
         "BR-AUTH-49"
       ],
       "notes": "F15-TR-01 pending consumer/lead review: explicit cancellation versus zero; default-disabled readonly candidate, no approval or activation inferred."
+    },
+    {
+      "id": "DESIGN-S2-F15-015",
+      "path": "specs/015-s2-metering-billing/contracts/reading-read-http-candidate.md",
+      "kind": "http-contract",
+      "status": "draft",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03",
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ],
+      "notes": "Disabled reading directory/history with actual source-origin metadata; technical time/id filter offer and empty history refinement pending consumer review; no source or approval changes."
     }
   ],
   "delivery_links": [
