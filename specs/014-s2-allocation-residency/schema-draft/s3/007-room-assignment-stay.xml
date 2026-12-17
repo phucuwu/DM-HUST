@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  DRAFT for the architect's G6 re-check of S3 ([DEC9] Q8-LD-2). Not included by the master
+  changelog; the number is provisional.
+
+  room_assignment.stay_id (data-model.md §2; DR-24). Legacy backfill: every CHECKED_IN or
+  CHECKED_OUT row gets its own stay, OPEN or CLOSED, opened at checked_in_at. The stay reuses the
+  assignment's id: a legacy row has no predecessor, so each stay holds exactly that one
+  assignment, and the backfill is repeatable without generated ids. A legacy arrived row with no
+  checked_in_at stops the migration here (opened_at NOT NULL); nothing is changed silently.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="accommodation-007-stay-column" author="dms-accommodation">
+    <sql>
+      ALTER TABLE room_assignment ADD COLUMN stay_id uuid
+        CONSTRAINT fk_room_assignment_stay REFERENCES residency_stay (id);
+    </sql>
+    <rollback>ALTER TABLE room_assignment DROP COLUMN stay_id;</rollback>
+  </changeSet>
+
+  <changeSet id="accommodation-007-legacy-stays" author="dms-accommodation">
+    <sql>
+      INSERT INTO residency_stay (id, student_account_id, status, revision, opened_at, closed_at,
+                                  created_at, created_by, updated_at, updated_by, version)
+      SELECT a.id, a.student_account_id,
+             CASE a.status WHEN 'CHECKED_IN' THEN 'OPEN' ELSE 'CLOSED' END,
+             0, a.checked_in_at,
+             CASE a.status WHEN 'CHECKED_OUT' THEN a.checked_out_at END,
+             a.created_at, a.created_by, a.updated_at, a.updated_by, 0
+        FROM room_assignment a
+       WHERE a.status IN ('CHECKED_IN', 'CHECKED_OUT')
+         AND a.stay_id IS NULL
+         AND NOT EXISTS (SELECT 1 FROM residency_stay s WHERE s.id = a.id);
+    </sql>
+    <rollback>
+      DELETE FROM residency_stay s
+       WHERE EXISTS (SELECT 1 FROM room_assignment a WHERE a.id = s.id);
+    </rollback>
+  </changeSet>
+
+  <changeSet id="accommodation-007-legacy-stay-links" author="dms-accommodation">
+    <sql>
+      UPDATE room_assignment
+         SET stay_id = id
+       WHERE status IN ('CHECKED_IN', 'CHECKED_OUT') AND stay_id IS NULL;
+    </sql>
+    <rollback>UPDATE room_assignment SET stay_id = NULL WHERE stay_id = id;</rollback>
+  </changeSet>
+
+</databaseChangeLog>
