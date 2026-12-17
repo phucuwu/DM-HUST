@@ -1,5 +1,11 @@
 # Tasks: S2-F15 backend metering, billing and debt
 
+## Independent continuation from current upstream — 2026-12-17
+
+The current user requests continued independent C implementation, commit/push and draft PR publication; Ready for review requires successful exact-head CI and no conflicts. Current upstream936b159e supersedes the stale localf7d8cdcb implementation inventory. Main59a54cbe is integrated on PR116; no source-lock, original BA or approval lifecycle is changed. Older local candidates are retained separately and are not shipped over newer producer/API delivery.
+
+- [ ] T229 [S2-F15:T229] [US-S2-F15-001][US-S2-F15-003][AC-S2-F15-001-01][AC-S2-F15-001-03][AC-S2-F15-003-01][AC-S2-F15-003-02][BR-AUTH-03][BR-AUTH-04][BR-AUTH-49] Deliver the offered future-only tariff amendment POST over actual amendFuture command. Preflight before bounded UTF-8 IO, fresh locked actor before parsing/claim, strict seven-field body, current revision, exact nonnegative price or explicit cancellation, retained source correction/evidence, replay/conflict and atomic rollback. Effective/past correction remains unavailable rather than bypassing recalculation. Route RED3 absent404 assertions preceded implementation; component unit and real PostgreSQL HTTP/CI evidence remain separately required before completion. Preserve default-off activation and record actual code/test links in this PR.
+
 ## Current C-owned persistence execution (runner CI)
 
 Completion evidence at head a79185d is recorded in publication-ci-evidence.json, runner48330766537/artifact16298647865. It supersedes historical pending-runtime notes on T153/T159–T164. These checked items describe their specific owned slices. Full HTTP/producer workflow tasks retain their separate status. T165 is the next feed change and requires evidence for its own revision.

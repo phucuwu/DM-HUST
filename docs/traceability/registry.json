@@ -27604,6 +27604,54 @@
       "br_ids": [
         "BR-RT-03"
       ]
+    },
+    {
+      "id": "CODE-S2-F15-291",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceTariffController.java",
+      "symbol": "FinanceTariffController#amend",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-292",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceTariffController.java",
+      "symbol": "FinanceTariffController#amend",
+      "ac_ids": [
+        "AC-S2-F15-003-01",
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-293",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/tariff/ManageTariffResourceHandler.java",
+      "symbol": "ManageTariffResourceHandler#amendStream",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-294",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/tariff/ManageTariffResourceHandler.java",
+      "symbol": "ManageTariffResourceHandler#amendStream",
+      "ac_ids": [
+        "AC-S2-F15-003-01",
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -39021,6 +39069,176 @@
       "method": "aSecondRunOfTheSameJobIsSkippedWhileTheFirstRuns",
       "ac_ids": [
         "AC-S2-F17-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-003-500",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceTariffAmendmentRouteTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceTariffAmendmentRouteTest",
+      "method": "offeredFutureAmendmentRouteUsesTheExistingExactCommandAndTariffShape",
+      "ac_ids": [
+        "AC-S2-F15-003-01",
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-003-501",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceTariffAmendmentRouteTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceTariffAmendmentRouteTest",
+      "method": "amendmentDenialPrecedesMalformedPathAndBodyParsing",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03",
+        "AC-S2-F15-003-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-003-502",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceTariffAmendmentRouteTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceTariffAmendmentRouteTest",
+      "method": "effectiveCorrectionIsNotRoutedThroughTheFutureOnlyCommand",
+      "ac_ids": [
+        "AC-S2-F15-003-01",
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-003-503",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceTariffAmendmentRouteTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceTariffAmendmentRouteTest",
+      "method": "cancellationRequiresExplicitNullAndReturnsTheExistingCancellationShape",
+      "ac_ids": [
+        "AC-S2-F15-003-01",
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-003-504",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceTariffAmendmentRouteTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceTariffAmendmentRouteTest",
+      "method": "closedExactInputRejectsUnknownDuplicateAndNonStringDecimalFields",
+      "ac_ids": [
+        "AC-S2-F15-003-01",
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-003-505",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceTariffAmendmentRouteTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceTariffAmendmentRouteTest",
+      "method": "deniedStreamStaysUnreadAndFreshActorChangeRejectsBeforeParsing",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03",
+        "AC-S2-F15-003-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-003-506",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceTariffAmendmentRouteTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceTariffAmendmentRouteTest",
+      "method": "repositoryTranslatedStaleAmendmentUsesTheDeclaredRevisionConflict",
+      "ac_ids": [
+        "AC-S2-F15-003-01",
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-003-507",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceTariffAmendmentHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceTariffAmendmentHttpIT",
+      "method": "exactFutureAmendmentPreservesHistoryAndOriginalReplayAfterMonthBecomesEffective",
+      "ac_ids": [
+        "AC-S2-F15-003-01",
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-003-508",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceTariffAmendmentHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceTariffAmendmentHttpIT",
+      "method": "cancellationReturnsNullWithoutDestroyingItsOriginalOrAllowingFurtherChanges",
+      "ac_ids": [
+        "AC-S2-F15-003-01",
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-003-509",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceTariffAmendmentHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceTariffAmendmentHttpIT",
+      "method": "actualCookieCsrfAndFreshRoleProtectTheAmendmentBeforeMalformedInput",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03",
+        "AC-S2-F15-001-05",
+        "AC-S2-F15-003-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-003-510",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceTariffAmendmentHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceTariffAmendmentHttpIT",
+      "method": "invalidOrWrongPurposeSourcesAndHistoricalActionHaveNoEffects",
+      "ac_ids": [
+        "AC-S2-F15-003-01",
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-003-511",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceTariffAmendmentHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceTariffAmendmentHttpIT",
+      "method": "duplicateRequestsAndCompetingRevisionsCommitOnlyOneEffect",
+      "ac_ids": [
+        "AC-S2-F15-003-01",
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-003-512",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceTariffAmendmentHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceTariffAmendmentHttpIT",
+      "method": "databaseFailureRollsBackOriginRequestAndProjectionBeforeIdenticalRetry",
+      "ac_ids": [
+        "AC-S2-F15-003-01",
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-003-513",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceTariffAmendmentHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceTariffAmendmentHttpIT",
+      "method": "runtimeOpenApiDeclaresTheOfferedAmendmentBodyAndHistoricalRestriction",
+      "ac_ids": [
+        "AC-S2-F15-003-01",
+        "AC-S2-F15-003-02"
       ],
       "br_ids": []
     }

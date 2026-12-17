@@ -204,6 +204,8 @@ public final class ManageTariffHandler {
       }
       var current =
           tariffs.find(tariffId).orElseThrow(() -> new IllegalArgumentException("Unknown tariff"));
+      if (current.revision() != expectedRevision)
+        throw new IllegalArgumentException("Stale tariff revision");
       var used = protectedBasis.hasRecordedResultFrom(current.effectiveMonth());
       var next = policy.amendFuture(current, expectedRevision, replacementPrice, cancel, used);
       var origin =
