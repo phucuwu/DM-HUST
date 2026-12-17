@@ -84,5 +84,14 @@ public enum Operation {
   STAFF_ACCOUNT_CREATE,
   STAFF_ROLE_CHANGE,
   STAFF_DIRECTORY_READ,
-  STAFF_BUILDING_ASSIGN
+  STAFF_BUILDING_ASSIGN,
+  // 2.08 (specs/017-s2-notifications-reports): access-control-matrix.md, 2.08 rows (NOT-Q02 to
+  // NOT-Q04); names agreed by the lead and the grant confirmed by the PO in
+  // 11-approval-record-s2-f17.md L-1. Finance Staff (FINANCE_AUDIT_READ is listed above):
+  FINANCE_DEBT_REPORT_READ,
+  FINANCE_DEBT_REPORT_EXPORT,
+  FINANCE_NOTICE_FAILURE_MANAGE,
+  // the same rows and record: Accommodation Staff, within the source process's scope
+  ACCOMMODATION_AUDIT_READ,
+  ACCOMMODATION_NOTICE_FAILURE_MANAGE
 }

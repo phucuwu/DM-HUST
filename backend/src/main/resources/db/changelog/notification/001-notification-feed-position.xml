@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TRACE: US-S2-F17-001
+  S2-F17 group N1 (G6 PASS, 13-approval-record-s2-f17.md AR-3). Each producer's last processed position.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="notification-001-feed-position" author="dms-notification">
+    <createTable tableName="notification_feed_position">
+      <column name="source" type="varchar(20)">
+        <constraints primaryKey="true" primaryKeyName="pk_notification_feed_position"/>
+      </column>
+      <column name="last_position" type="bigint">
+        <constraints nullable="false"/>
+      </column>
+      <column name="updated_at" type="timestamptz">
+        <constraints nullable="false"/>
+      </column>
+    </createTable>
+    <sql>ALTER TABLE notification_feed_position ADD CONSTRAINT ck_notification_feed_position_source
+      CHECK (source IN ('APPLICATION', 'RESIDENCY', 'FINANCE'))</sql>
+    <rollback>
+      <dropTable tableName="notification_feed_position"/>
+    </rollback>
+  </changeSet>
+
+</databaseChangeLog>

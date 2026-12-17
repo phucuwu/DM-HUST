@@ -19,3 +19,7 @@ DMS_RATE_LIMIT_KEY: 9b2sKa7ZA9GztR22b0xcmRijZORNRSsEHyP/TPyG6Tc=
 dms:
   registration:
     rate-limit: 100000
+  # Tests poll the notification feeds directly (S2-F17 T018).
+  notification:
+    polling:
+      enabled: false

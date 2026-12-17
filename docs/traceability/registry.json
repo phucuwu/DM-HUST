@@ -5916,6 +5916,44 @@
           "locator": "2,2.08,"
         }
       ]
+    },
+    {
+      "id": "US-S2-F17-002",
+      "feature": "S2-F17",
+      "title": "Read own notices and open their links safely",
+      "persona": "Student",
+      "wbs": [
+        "2.08"
+      ],
+      "spec_path": "specs/017-s2-notifications-reports/spec.md",
+      "status": "ready",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Create, read and recover notices"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| Read own notices and manage own business-email preference |"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F17-010",
+      "feature": "S2-F17",
+      "title": "Authorize every 2.08 operation",
+      "persona": "every role",
+      "wbs": [
+        "2.08"
+      ],
+      "spec_path": "specs/017-s2-notifications-reports/spec.md",
+      "status": "ready",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "## Reconciled operation grants"
+        }
+      ]
     }
   ],
   "acceptance_criteria": [
@@ -20760,7 +20798,7 @@
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
       "design_findings": [],
-      "notes": "Only the single-run scheduling building block (tasks T007, T008) is delivered: one instance runs a job at a time. Notice creation and its one-notice-per-event guarantee come with wave 1 (OPEN-03).",
+      "notes": "One notice per event and recipient (ON CONFLICT DO NOTHING under the locked feed position) and the single-run scheduling are delivered. Real producer feeds are open (OPEN-03).",
       "source_refs": [
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
@@ -20771,6 +20809,227 @@
           "locator": "| The same invoice-issued event is delivered twice. |"
         }
       ]
+    },
+    {
+      "id": "AC-S2-F17-001-01",
+      "story_id": "US-S2-F17-001",
+      "kind": "positive",
+      "given_when_then": "Given a recorded outcome of one of these kinds, when 2.08 reads it from its producer, then one notice is created for the student who owns the related record, carrying the outcome, the reference and a link to the student's own record: - application approved or rejected; appeal decided (2.04); - room allocated, transferred or cancelled; cancellation request decided (2.05). An approved cancellation request gives one notice covering both the decision and the cancelled assignment; - invoice issued; a posted adjustment changes the amount owed (2.06); - payment claim confirmed or rejected; a confirmed posting corrected (2.07). No other account receives the notice, and any other outcome creates none.",
+      "status": "in_progress",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| Recorded outcome | Source | Content and destination |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "An approved cancellation request produces one student notice covering the decision and cancelled assignment."
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| NOT-Q01 |"
+        }
+      ],
+      "notes": "Notice creation from the producer feeds is delivered (wave 1); the feeds of B (2.04) and D (2.05) are test doubles until they deliver them (OPEN-03), so the cross-owner checks are not run."
+    },
+    {
+      "id": "AC-S2-F17-001-03",
+      "story_id": "US-S2-F17-001",
+      "kind": "negative",
+      "given_when_then": "Given any notice creation, delivery attempt, failure or read, when it happens, then the source outcome, its recorded time and its effects are unchanged. A late notice or a failed delivery does not move the appeal period of 2.04, which starts when the rejection is visible in DMS. A producer command never waits for, or fails because of, 2.08.",
+      "status": "in_progress",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| BA decision: BR-S2-NOT-01 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| An application rejection creates a notice late or its delivery fails. |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "Publication, delivery attempt and read state leave the source outcome unchanged."
+        }
+      ],
+      "notes": "2.08 reads the producer feeds and takes no lock of another module; real producer feeds are open (OPEN-03)."
+    },
+    {
+      "id": "AC-S2-F17-001-04",
+      "story_id": "US-S2-F17-001",
+      "kind": "positive",
+      "given_when_then": "Given an earlier outcome with a notice, when its producer records a correction, then a new notice links to the current record, and the earlier notice stays in the student's history until its retention ends.",
+      "status": "in_progress",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "5. A later correction is a new source event."
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| A verified posting is later reversed. |"
+        }
+      ],
+      "notes": "A correction is a new event and so a new notice; real producer feeds are open (OPEN-03)."
+    },
+    {
+      "id": "AC-S2-F17-001-05",
+      "story_id": "US-S2-F17-001",
+      "kind": "security",
+      "given_when_then": "Given any notice, in-app or by email, when it is created, then its text names only the action, the record reference and the next step. Amounts, reasons, other students' data and any detail of the record are reachable only through the authorized source record.",
+      "status": "in_progress",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "Keep message text limited to action, reference and next step, with details accessible through the authorized source record."
+        }
+      ],
+      "notes": "Notice text comes from fixed per-kind templates; real producer feeds are open (OPEN-03)."
+    },
+    {
+      "id": "AC-S2-F17-001-06",
+      "story_id": "US-S2-F17-001",
+      "kind": "concurrency",
+      "given_when_then": "Given producers that keep committing outcomes while 2.08 is stopped, slow or restarted, when 2.08 resumes, then it creates a notice for every outcome committed in the meantime, in each producer's order, and none twice.",
+      "status": "in_progress",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 Select events, recipients and content"
+        }
+      ],
+      "notes": "The feed position advances in the transaction that inserts the notices; real producer feeds are open (OPEN-03). Its decision sources ([DEC2] L-8 and AC-S2-F14-009-04) are not in the source lock; the registry cites the process step it refines."
+    },
+    {
+      "id": "AC-S2-F17-002-01",
+      "story_id": "US-S2-F17-002",
+      "kind": "positive",
+      "given_when_then": "Given a signed-in student, when they list their notices, then they get only their own notices, newest first, each with its time, reference, summary and Unread or Read state, and the count of Unread notices.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "2. Make the in-app notice available Unread with time, reference and summary."
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F17-002-02",
+      "story_id": "US-S2-F17-002",
+      "kind": "positive",
+      "given_when_then": "Given an Unread notice of the student, when the student opens it or marks it read, then it becomes Read, and doing it again changes nothing. Read state is independent of email delivery and of the source record.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "Record Read when the student opens or marks it read. Track email delivery separately, honoring the business-email preference."
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F17-002-03",
+      "story_id": "US-S2-F17-002",
+      "kind": "security",
+      "given_when_then": "Given a notice of student X, when student Y or any staff member reads or marks it, then the answer is the same as for a notice that does not exist, and nothing changes.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| BA decision: BR-S2-NOT-02 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.2 Actors and access"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F17-002-04",
+      "story_id": "US-S2-F17-002",
+      "kind": "security",
+      "given_when_then": "Given a notice whose link points to a record, when the student opens the link, then DMS checks again that the account is Active and that the student may see that record now. If not, the student gets a generic result that discloses no detail of the record, and the notice itself is unchanged.",
+      "status": "in_progress",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "3. On opening a notice or its link, recheck the recipient's account and current access to the underlying record."
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| A student opens another student's record through a notice link. |"
+        }
+      ],
+      "notes": "The account and ownership recheck is delivered; the recheck of the student current access to the source record waits for the producers (OPEN-03)."
+    },
+    {
+      "id": "AC-S2-F17-010-01",
+      "story_id": "US-S2-F17-010",
+      "kind": "security",
+      "given_when_then": "Given the 2.08 operations, when each role calls them, then: - only the student reads their notices and changes their business-email preference; - only Finance Staff view and export the debt report and review financial audit history; - only Accommodation Staff review accommodation audit history, within scope; - Accommodation Staff and Finance Staff handle the failure queue of their own team only. Every other caller is refused, and refusals of record-level access hide existence.",
+      "status": "in_progress",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| View/export dormitory-wide debt reports as CSV |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| Review dormitory-wide financial audit history |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| Review accommodation audit history within source-process scope |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| Handle failed business-notice delivery for the owning team's records |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| Read own notices and manage own business-email preference |"
+        }
+      ],
+      "notes": "The six 2.08 operations are in the catalog with their grants; only the student inbox endpoints exist so far. The audit-history, debt-report and failure-queue endpoints come later."
     }
   ],
   "code_links": [
@@ -26095,6 +26354,165 @@
       "symbol": "ReadRoomDirectoryHandler#labels",
       "ac_ids": [
         "AC-S2-F14-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-001",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/api/NoticeController.java",
+      "symbol": "NoticeController#list",
+      "ac_ids": [
+        "AC-S2-F17-002-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-002",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/api/NoticeController.java",
+      "symbol": "NoticeController#markRead",
+      "ac_ids": [
+        "AC-S2-F17-002-02",
+        "AC-S2-F17-002-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-003",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/api/NoticeController.java",
+      "symbol": "NoticeController#open",
+      "ac_ids": [
+        "AC-S2-F17-002-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-004",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/notice/ManageNoticeHandler.java",
+      "symbol": "ManageNoticeHandler#poll",
+      "ac_ids": [
+        "AC-S2-F17-001-01",
+        "AC-S2-F17-001-02",
+        "AC-S2-F17-001-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-005",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/notice/ManageNoticeHandler.java",
+      "symbol": "ManageNoticeHandler#poll",
+      "ac_ids": [
+        "AC-S2-F17-001-03",
+        "AC-S2-F17-001-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-006",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/notice/ManageNoticeHandler.java",
+      "symbol": "ManageNoticeHandler#markRead",
+      "ac_ids": [
+        "AC-S2-F17-002-02",
+        "AC-S2-F17-002-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-007",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/notice/ManageNoticeHandler.java",
+      "symbol": "ManageNoticeHandler#open",
+      "ac_ids": [
+        "AC-S2-F17-002-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-008",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/notice/ReadNoticeHandler.java",
+      "symbol": "ReadNoticeHandler#inbox",
+      "ac_ids": [
+        "AC-S2-F17-002-01",
+        "AC-S2-F17-002-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-009",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/notice/StudentCaller.java",
+      "symbol": "StudentCaller#require",
+      "ac_ids": [
+        "AC-S2-F17-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-010",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/domain/Notice.java",
+      "symbol": "Notice",
+      "ac_ids": [
+        "AC-S2-F17-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-011",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/domain/NoticeKind.java",
+      "symbol": "NoticeKind",
+      "ac_ids": [
+        "AC-S2-F17-001-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-012",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/infrastructure/persistence/adapter/NoticeReadRepositoryAdapter.java",
+      "symbol": "NoticeReadRepositoryAdapter#inbox",
+      "ac_ids": [
+        "AC-S2-F17-002-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-013",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/infrastructure/persistence/adapter/NoticeReadRepositoryAdapter.java",
+      "symbol": "NoticeReadRepositoryAdapter#unreadCount",
+      "ac_ids": [
+        "AC-S2-F17-002-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-014",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/infrastructure/persistence/adapter/NoticeReadRepositoryAdapter.java",
+      "symbol": "NoticeReadRepositoryAdapter#find",
+      "ac_ids": [
+        "AC-S2-F17-002-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-015",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/infrastructure/persistence/adapter/NoticeWriteRepositoryAdapter.java",
+      "symbol": "NoticeWriteRepositoryAdapter#lockPosition",
+      "ac_ids": [
+        "AC-S2-F17-001-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-016",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/infrastructure/persistence/adapter/NoticeWriteRepositoryAdapter.java",
+      "symbol": "NoticeWriteRepositoryAdapter#createIfAbsent",
+      "ac_ids": [
+        "AC-S2-F17-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-017",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/infrastructure/persistence/adapter/NoticeWriteRepositoryAdapter.java",
+      "symbol": "NoticeWriteRepositoryAdapter#markRead",
+      "ac_ids": [
+        "AC-S2-F17-002-02"
       ],
       "br_ids": []
     }
@@ -35701,6 +36119,136 @@
       "method": "aSecondRunOfTheSameJobIsSkippedWhileTheFirstRuns",
       "ac_ids": [
         "AC-S2-F17-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-010-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/authorization/OperationPermissionsTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.authorization.OperationPermissionsTest",
+      "method": "theNotificationOperationsGoToFinanceStaffOrAccommodationStaffOnly",
+      "ac_ids": [
+        "AC-S2-F17-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-002-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/NoticeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.NoticeApiIT",
+      "method": "aStudentListsOnlyOwnNoticesNewestFirstWithTheUnreadCount",
+      "ac_ids": [
+        "AC-S2-F17-002-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-002-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/NoticeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.NoticeApiIT",
+      "method": "markingReadIsIdempotentAndLowersTheUnreadCount",
+      "ac_ids": [
+        "AC-S2-F17-002-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-002-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/NoticeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.NoticeApiIT",
+      "method": "anotherStudentsNoticeIsAnsweredLikeAMissingOneAndStaffAreRefused",
+      "ac_ids": [
+        "AC-S2-F17-002-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-002-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/NoticeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.NoticeApiIT",
+      "method": "openingGivesOnlyTheLinkTargetAndADeactivatedAccountIsSignedOut",
+      "ac_ids": [
+        "AC-S2-F17-002-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-001-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeConcurrencyIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.NoticeConcurrencyIT",
+      "method": "anOutcomeReadAgainStillGivesOneNotice",
+      "ac_ids": [
+        "AC-S2-F17-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-001-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeConcurrencyIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.NoticeConcurrencyIT",
+      "method": "twoPollersStartedTogetherCreateOneNotice",
+      "ac_ids": [
+        "AC-S2-F17-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-001-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeConcurrencyIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.NoticeConcurrencyIT",
+      "method": "outcomesCommittedWhileStoppedAreAllNotifiedOnceAfterRestart",
+      "ac_ids": [
+        "AC-S2-F17-001-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-001-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeCreationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.NoticeCreationIT",
+      "method": "everyKindOfBAndDGivesOneNoticeForItsOwnerOnly",
+      "ac_ids": [
+        "AC-S2-F17-001-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-001-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeCreationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.NoticeCreationIT",
+      "method": "aNoticeKeepsTheRecordedTimeOfItsOutcome",
+      "ac_ids": [
+        "AC-S2-F17-001-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-001-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeCreationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.NoticeCreationIT",
+      "method": "aCorrectionIsANewNoticeAndTheEarlierOneStays",
+      "ac_ids": [
+        "AC-S2-F17-001-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-001-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/domain/NoticeContentTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.domain.NoticeContentTest",
+      "method": "aNoticeHasNoFieldForAnAmountAReasonOrFreeText",
+      "ac_ids": [
+        "AC-S2-F17-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-001-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/domain/NoticeContentTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.domain.NoticeContentTest",
+      "method": "theOwningTeamFollowsTheSource",
+      "ac_ids": [
+        "AC-S2-F17-001-05"
       ],
       "br_ids": []
     }
