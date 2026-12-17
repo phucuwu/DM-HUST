@@ -39,10 +39,14 @@ class ManageAdjustmentHandlerTest {
   }
 
   private ManageAdjustmentHandler handler() {
+    return handler(Clock.fixed(at, ZoneOffset.UTC));
+  }
+
+  private ManageAdjustmentHandler handler(Clock clock) {
     when(manager.getTransaction(any())).thenReturn(new SimpleTransactionStatus());
     return new ManageAdjustmentHandler(
         manager,
-        Clock.fixed(at, ZoneOffset.UTC),
+        clock,
         requests,
         origins,
         invoiceReads,
@@ -229,5 +233,49 @@ class ManageAdjustmentHandlerTest {
                 "Over-read closing register"))
         .withMessageContaining("Unexpected posted balance student scope");
     verify(publication, times(1)).publish(any(), any(), eq(at));
+  }
+
+  @Test
+  @Tag("AC-S2-F15-007-01")
+  @Tag("AC-S2-F15-007-02")
+  @Tag("BR-RT-03")
+  void currentChargeSnapshotUsesAdmissionTimeAfterInvoiceGuardWait() {
+    TransactionSynchronizationManager.setActualTransactionActive(true);
+    var clock = mock(Clock.class);
+    when(clock.instant()).thenReturn(at);
+    var admitted = at.plusSeconds(10);
+    var identity = new InvoiceIdentity(invoiceId, studentId, month);
+    when(requests.claim(any())).thenReturn(Optional.empty());
+    when(origins.find(originId))
+        .thenReturn(
+            Optional.of(
+                new SourceCorrection(
+                    originId,
+                    "READING",
+                    UUID.randomUUID(),
+                    "1",
+                    "2",
+                    evidenceId,
+                    "Actual correction",
+                    actor,
+                    at)));
+    when(invoiceReads.identify(invoiceId)).thenReturn(Optional.of(identity));
+    doAnswer(
+            call -> {
+              when(clock.instant()).thenReturn(admitted);
+              return null;
+            })
+        .when(invoiceWrites)
+        .lock(Set.of(identity));
+    when(balances.capture(admitted)).thenThrow(new IllegalStateException("FRESH_SNAPSHOT_PROBE"));
+    assertThatThrownBy(() ->
+            handler(clock)
+                .adjust(actor, request, invoiceId, originId, BigInteger.ONE, "Recalculate"))
+        .isInstanceOf(IllegalStateException.class)
+        .hasMessage("FRESH_SNAPSHOT_PROBE");
+    verify(balances).capture(admitted);
+    verify(balances, never()).capture(at);
+    verifyNoInteractions(publication, adjustmentWrites);
+    verify(requests, never()).complete(any(), any());
   }
 }

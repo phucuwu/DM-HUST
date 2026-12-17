@@ -1,0 +1,49 @@
+{
+  "behavioral_red": {
+    "executed": 2,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0,
+    "reason": "old pre-wait snapshot time used instead of fresh admission time"
+  },
+  "green_junit": [
+    {
+      "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.modules.finance.application.billing.ManageAdjustmentHandlerTest.xml",
+      "sha256": "54614247ca6d47dc9818ca2f3b0769941269b336892b0e3ef53d610193a38314",
+      "counts": {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.modules.finance.domain.ChargeAdjustmentPolicyTest.xml",
+      "sha256": "ade949a9e8a80ac7244a5c0cc78e21be88abe642c8df77968f24ac12c395ab54",
+      "counts": {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.architecture.ArchitectureRulesTest.xml",
+      "sha256": "c0a3e2a8673c22e2363746d81d9db4b5fdf3115184de348bfa2f0b1af35299ab",
+      "counts": {
+        "tests": 29,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    }
+  ],
+  "spotbugs": "0 bugs/0 errors",
+  "integration": "Real coordinated two-correction PG test compiled; NOT TESTED locally without Docker; exact-head CI required",
+  "source_hashes": {
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageAdjustmentHandler.java": "4a403854db3b34527e557e51d90f9b8fc3c19fdf0951d540dee3e18081ffaff9",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageAdjustmentHandlerTest.java": "8ca1891e659306f1c3caa98cff182990f9568b4db56fbec43e9568f340efb214",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/BillingIssueWriteRepositoryIT.java": "e17b8d74f9f2d737e6288e31a34107ee7014234aa25a0573f502fc2dacb6964c"
+  },
+  "limitation": "The existing current-charge CAS prevented stale writes already; this fixes valid serialized admission, not a claim of silent historical corruption. No lifecycle/approval promotion."
+}

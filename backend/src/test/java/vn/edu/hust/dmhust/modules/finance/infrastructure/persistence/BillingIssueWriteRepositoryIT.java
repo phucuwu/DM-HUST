@@ -8,6 +8,7 @@ import java.math.*;
 import java.sql.Timestamp;
 import java.time.*;
 import java.util.*;
+import java.util.concurrent.*;
 import org.junit.jupiter.api.*;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -28,6 +29,7 @@ import vn.edu.hust.dmhust.modules.finance.domain.SourceCorrection;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.*;
 import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.*;
 import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
+import vn.edu.hust.dmhust.support.LockWaits;
 import vn.edu.hust.dmhust.support.SharedPostgres;
 
 class BillingIssueWriteRepositoryIT {
@@ -1146,5 +1148,164 @@ class BillingIssueWriteRepositoryIT {
             f.jdbc.queryForObject(
                 "SELECT state FROM finance_month_result WHERE id=?", String.class, f.charged.id()))
         .isEqualTo("PREVIEW");
+  }
+
+  private ManageAdjustmentHandler adjustmentCommands(Setup f, Clock clock) {
+    var json = JsonMapper.builder().build();
+    return new ManageAdjustmentHandler(
+        f.manager,
+        clock,
+        new RequestWriteRepositoryAdapter(f.named, json),
+        new SourceCorrectionReadRepositoryAdapter(f.named),
+        new InvoiceReadRepositoryAdapter(f.named),
+        new FinanceBillingGuardAdapter(f.named),
+        new InvoiceWriteRepositoryAdapter(f.named),
+        new PostedBalanceReadRepositoryAdapter(
+            f.named, Clock.fixed(AT.plusSeconds(60), ZoneOffset.UTC)),
+        f.publication,
+        new AdjustmentWriteRepositoryAdapter(f.named),
+        json);
+  }
+
+  @Test
+  @Tag("AC-S2-F15-007-01")
+  @Tag("AC-S2-F15-007-02")
+  @Tag("AC-S2-F15-006-05")
+  @Tag("BR-RT-03")
+  void concurrentCorrectionsRebaseDeltaOnChargesPostedWhileWaitingForGuards() throws Exception {
+    var f = setup();
+    var invoice = positive(f);
+    f.tx.executeWithoutResult(status -> {
+      guards(f);
+      new BillingIssueWriteRepositoryAdapter(f.named, f.publication)
+          .issue(List.of(invoice), List.of(), f.actor, AT);
+    });
+    var proof = UUID.randomUUID();
+    var originA = UUID.randomUUID();
+    var originB = UUID.randomUUID();
+    f.tx.executeWithoutResult(status -> {
+      new EvidenceWriteRepositoryAdapter(f.named)
+          .store(
+              FinanceEvidence.create(
+                  proof,
+                  FinanceEvidence.Kind.CORRECTION,
+                  "text/plain",
+                  "Synthetic corrected-charge targets"
+                      .getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                  f.actor,
+                  AT.plusSeconds(1)));
+      for (var origin : List.of(originA, originB))
+        new SourceCorrectionWriteRepositoryAdapter(f.named)
+            .insert(
+                new SourceCorrection(
+                    origin,
+                    "TARIFF",
+                    UUID.randomUUID(),
+                    "1",
+                    "2",
+                    proof,
+                    "Independent actual retained correction",
+                    f.actor,
+                    AT.plusSeconds(2)));
+    });
+    var held = new CountDownLatch(1);
+    var release = new CountDownLatch(1);
+    var samples = new java.util.concurrent.atomic.AtomicInteger();
+    Clock firstClock =
+        new Clock() {
+          public ZoneId getZone() {
+            return ZoneOffset.UTC;
+          }
+
+          public Clock withZone(ZoneId zone) {
+            return Clock.fixed(AT.plusSeconds(20), zone);
+          }
+
+          public Instant instant() {
+            if (samples.incrementAndGet() == 1) return AT.plusSeconds(5);
+            // Pause inside fresh-time admission AFTER taking invoice guards. The second
+            // request can start at t10 before the first posting is recorded at t20.
+            held.countDown();
+            try {
+              if (!release.await(15, TimeUnit.SECONDS))
+                throw new IllegalStateException("release timeout");
+            } catch (InterruptedException e) {
+              Thread.currentThread().interrupt();
+              throw new IllegalStateException(e);
+            }
+            return AT.plusSeconds(20);
+          }
+        };
+    var first = adjustmentCommands(f, firstClock);
+    var instant = new java.util.concurrent.atomic.AtomicReference<>(AT.plusSeconds(10));
+    Clock clock =
+        new Clock() {
+          public ZoneId getZone() {
+            return ZoneOffset.UTC;
+          }
+
+          public Clock withZone(ZoneId zone) {
+            return Clock.fixed(instant.get(), zone);
+          }
+
+          public Instant instant() {
+            return instant.get();
+          }
+        };
+    var second = adjustmentCommands(f, clock);
+    try (var pool = Executors.newFixedThreadPool(2)) {
+      try {
+        var earlier =
+            pool.submit(() ->
+                f.tx.execute(status ->
+                    first.adjust(
+                        f.actor,
+                        UUID.randomUUID(),
+                        invoice.invoiceId(),
+                        originA,
+                        BigInteger.valueOf(80),
+                        "First corrected target")));
+        assertThat(held.await(15, TimeUnit.SECONDS)).isTrue();
+        var later =
+            pool.submit(() ->
+                f.tx.execute(status ->
+                    second.adjust(
+                        f.actor,
+                        UUID.randomUUID(),
+                        invoice.invoiceId(),
+                        originB,
+                        BigInteger.valueOf(70),
+                        "Second corrected target")));
+        LockWaits.awaitWaiters(f.jdbc, 1);
+        instant.set(AT.plusSeconds(30));
+        release.countDown();
+        assertThat(earlier.get(15, TimeUnit.SECONDS).adjustments())
+            .singleElement()
+            .satisfies(a -> assertThat(a.amount()).isEqualTo(BigInteger.valueOf(-20)));
+        assertThat(later.get(15, TimeUnit.SECONDS).adjustments())
+            .singleElement()
+            .satisfies(a -> assertThat(a.amount()).isEqualTo(BigInteger.valueOf(-10)));
+        assertThat(
+                f.jdbc.queryForObject(
+                    "SELECT sum(amount) FROM finance_adjustment WHERE invoice_id=?",
+                    BigDecimal.class,
+                    invoice.invoiceId()))
+            .isEqualByComparingTo("-30");
+        assertThat(
+                f.jdbc.queryForObject(
+                    "SELECT original_total FROM finance_invoice WHERE id=?",
+                    BigDecimal.class,
+                    invoice.invoiceId()))
+            .isEqualByComparingTo("100");
+        assertThat(
+                f.jdbc.queryForObject(
+                    "SELECT due_date FROM finance_invoice WHERE id=?",
+                    LocalDate.class,
+                    invoice.invoiceId()))
+            .isEqualTo(DUE);
+      } finally {
+        release.countDown();
+      }
+    }
   }
 }

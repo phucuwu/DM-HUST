@@ -1640,3 +1640,17 @@ the existing nonfinal Spring repository construction pattern. No proxy mode,
 shared configuration, CI gate or exclusion is changed. Initial docker-unavailable
 job independently failed downloading Maven before tests; neither failure is
 reported as backend acceptance. Fresh SHA verification remains required.
+
+
+### T206/T098-T108 execution update - 2026-12-14: fresh adjustment admission
+
+`ManageAdjustmentHandler#apply` now captures the current-charge as-of time AFTER
+student/invoice guards, rejects clock regression, and requests publication at
+that fresh time. Request replay identity/time remains original. Before this,
+waiting behind a correction posted after the initial request time could omit it
+from the historical view; the existing writer CAS correctly refused the stale
+baseline rather than overposting. This repair enables the valid serialized path,
+not a claim that the old CAS silently corrupted debt. Behavioral local unit RED1
+preceded the fix. Real PG test coordinates two corrected targets100->80->70,
+requires deltas-20 then-10, and preserves original100/due date. No F16 receipt fake,
+HTTP trusted-total input, source recomputation or whole-T206 completion is claimed.

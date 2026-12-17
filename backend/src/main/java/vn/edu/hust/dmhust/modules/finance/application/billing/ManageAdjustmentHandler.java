@@ -176,7 +176,10 @@ public final class ManageAdjustmentHandler {
       lockStudents.accept(Set.copyOf(studentIds));
       lockInvoices.accept(Set.copyOf(identities.values()));
 
-      var snapshot = loadSnapshot(Set.copyOf(studentIds), at);
+      var admittedAt = clock.instant().truncatedTo(ChronoUnit.MICROS);
+      if (admittedAt.isBefore(at))
+        throw new IllegalStateException("Clock regressed during adjustment admission");
+      var snapshot = loadSnapshot(Set.copyOf(studentIds), admittedAt);
       var proposals = new ArrayList<ChargeAdjustmentPolicy.Proposal>();
       for (Target target : orderedTargets) {
         proposals.add(policy.propose(target.invoiceId(), target.correctedCharges(), snapshot));
@@ -236,7 +239,7 @@ public final class ManageAdjustmentHandler {
         return none;
       }
 
-      var published = publish.apply(postings, outcomes, at);
+      var published = publish.apply(postings, outcomes, admittedAt);
       var recorded = new ArrayList<ChargeAdjustment>();
       for (var proposal : proposals) {
         if (proposal.delta().signum() == 0) continue;
