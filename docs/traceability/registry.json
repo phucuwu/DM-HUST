@@ -27160,6 +27160,130 @@
         "AC-S2-F15-006-04"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-243",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/FinancialReadReference.java",
+      "symbol": "FinancialReadReference",
+      "ac_ids": [
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-244",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageFinancialReferenceHandler.java",
+      "symbol": "ManageFinancialReferenceHandler#createStream",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-245",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageFinancialReferenceHandler.java",
+      "symbol": "ManageFinancialReferenceHandler#createStream",
+      "ac_ids": [
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-246",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadFinancialReferenceHandler.java",
+      "symbol": "ReadFinancialReferenceHandler#resolve",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-247",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadFinancialReferenceHandler.java",
+      "symbol": "ReadFinancialReferenceHandler#resolve",
+      "ac_ids": [
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-248",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/FinancialReferenceWriteRepositoryAdapter.java",
+      "symbol": "FinancialReferenceWriteRepositoryAdapter#insert",
+      "ac_ids": [
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-249",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/FinancialReferenceReadRepositoryAdapter.java",
+      "symbol": "FinancialReferenceReadRepositoryAdapter#find",
+      "ac_ids": [
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-250",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBalanceReferenceController.java",
+      "symbol": "FinanceBalanceReferenceController#create",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-251",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBalanceReferenceController.java",
+      "symbol": "FinanceBalanceReferenceController#create",
+      "ac_ids": [
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-263",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/authorization/FinanceActorGuard.java",
+      "symbol": "FinanceActorGuard#requireReferencePreflight",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-264",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/authorization/FinanceActorGuard.java",
+      "symbol": "FinanceActorGuard#requireReferenceCapture",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
     }
   ],
   "test_links": [
@@ -37923,6 +38047,197 @@
         "AC-S2-F15-006-04"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-100",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/FinancialReadReferenceTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.FinancialReadReferenceTest",
+      "method": "rejectsUnrepresentableOrFutureCutsWithoutRoundingOrGuessingScope",
+      "ac_ids": [
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-101",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/FinancialReadReferenceTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.FinancialReadReferenceTest",
+      "method": "zeroIsARealEmptyLedgerCutAndValuesRemainExact",
+      "ac_ids": [
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-102",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageFinancialReferenceHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.ManageFinancialReferenceHandlerTest",
+      "method": "forbiddenCallerCannotOpenTheReferenceBodyOrCaptureACut",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-008-103",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageFinancialReferenceHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.ManageFinancialReferenceHandlerTest",
+      "method": "changedActorAfterIoRollsBackBeforeParsingOrCapturing",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-008-104",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageFinancialReferenceHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.ManageFinancialReferenceHandlerTest",
+      "method": "internalReferenceResolutionAlsoAuthorizesBeforeScopeParsing",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-008-105",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBalanceReferenceHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceBalanceReferenceHttpIT",
+      "method": "capturesRealCutExactlyAndReplaysWithoutRecapturingOrLeakingContext",
+      "ac_ids": [
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-106",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBalanceReferenceHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceBalanceReferenceHttpIT",
+      "method": "cookieCsrfFreshFinanceAndStrictTimeInputPrecedeAnyReferenceWrite",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03",
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-008-107",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBalanceReferenceHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceBalanceReferenceHttpIT",
+      "method": "concurrentOriginalRequestsRetainOneCutAndOneRequest",
+      "ac_ids": [
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-108",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBalanceReferenceHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceBalanceReferenceHttpIT",
+      "method": "actualStorageFailureRollsBackRequestAndReferenceAndAllowsSafeRetry",
+      "ac_ids": [
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-109",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBalanceReferenceHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceBalanceReferenceHttpIT",
+      "method": "unavailableRealCutProducerFailsInsteadOfCreatingAZeroReference",
+      "ac_ids": [
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-110",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBalanceReferenceHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceBalanceReferenceHttpIT",
+      "method": "runtimeOpenApiDescribesOnlyTheOfferedCreateContract",
+      "ac_ids": [
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-111",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/FinancialReferenceSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.FinancialReferenceSchemaIT",
+      "method": "freshSchemaEnforcesImmutableCutScopeAndFiniteNonnegativeValues",
+      "ac_ids": [
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-112",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/FinancialReferenceSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.FinancialReferenceSchemaIT",
+      "method": "upgradingExistingFinancePrefixPreservesRowsAndRerunsExactlyOnce",
+      "ac_ids": [
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-113",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/FinancialReferenceSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.FinancialReferenceSchemaIT",
+      "method": "invalidLegacyInfiniteTimeBlocksValidationWithoutChangingItsEvidence",
+      "ac_ids": [
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-001-100",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/authorization/FinanceActorGuardTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.authorization.FinanceActorGuardTest",
+      "method": "referenceMetadataUsesTheExistingReadGrantWithoutGrantingFinancialMutation",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-001-101",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/authorization/FinanceActorGuardTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.authorization.FinanceActorGuardTest",
+      "method": "referenceCaptureRequiresAWriteTransactionAndFreshActiveFinanceAfterTheLock",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
     }
   ],
   "db_links": [
@@ -40525,6 +40840,56 @@
         "AC-S2-F14-004-01"
       ],
       "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-202",
+      "path": "backend/src/main/resources/db/changelog/finance/010-finance-ledger-outcome.xml",
+      "changeset": "finance-create-finance_financial_reference",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-203",
+      "path": "backend/src/main/resources/db/changelog/finance/010-finance-ledger-outcome.xml",
+      "changeset": "finance-pk-finance_financial_reference",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-204",
+      "path": "backend/src/main/resources/db/changelog/finance/018-finance-financial-reference.xml",
+      "changeset": "finance-check-financial-reference-finite",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-205",
+      "path": "backend/src/main/resources/db/changelog/finance/010-finance-ledger-outcome.xml",
+      "changeset": "finance-immutable-finance_financial_reference",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-206",
+      "path": "backend/src/main/resources/db/changelog/finance/018-finance-financial-reference.xml",
+      "changeset": "finance-validate-financial-reference-finite",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
     }
   ],
   "design_links": [
@@ -41727,6 +42092,23 @@
         "BR-AUTH-49"
       ],
       "notes": "Existing offered result detail/history; requires exact-head CI and actual lead/consumer/schema activation, not admitted runtime calculation or full issuance."
+    },
+    {
+      "id": "DESIGN-S2-F15-019",
+      "path": "specs/015-s2-metering-billing/contracts/financial-reference-http-candidate.md",
+      "kind": "http-contract",
+      "status": "draft",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03",
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ],
+      "notes": "Already planned reference schema and interactive POST; context/shared-lock reconciliation remains consumer/lead activation proposal, no fake producer or physical commit-time claim."
     }
   ],
   "delivery_links": [
