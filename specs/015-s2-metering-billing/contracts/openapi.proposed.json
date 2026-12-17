@@ -1080,7 +1080,8 @@
           }
         },
         "x-contract-revision": "p07-upstream-1",
-        "description": " Existing cookie/session/CSRF rules. requestId replay exact payload; different payload conflict. No partial financial effects; expectedRevision fresh after guard."
+        "description": " Existing cookie/session/CSRF rules. requestId replay exact payload; different payload conflict. No partial financial effects; expectedRevision fresh after guard. UTF-8 JSON max5MiB with preflight before opening input and fresh locked Finance authorization afterward. Initial assignment-scoped schedule uses actual opaque assignment revision and existing Vietnam calendar policy; no historical correction action through this POST.",
+        "x-max-request-body-bytes": 5242880
       },
       "get": {
         "operationId": "listFinanceTariffs",
@@ -4874,7 +4875,9 @@
           },
           "effectiveMonth": {
             "type": "string",
-            "format": "date"
+            "format": "date",
+            "pattern": "(?!0000)[0-9]{4}-(?:0[1-9]|1[0-2])-01",
+            "description": "Four-digit ISO date, day1, transport years0001..9999; existing domain policy evaluates current/future month with the injected Vietnam clock."
           },
           "unitPrice": {
             "type": "string",

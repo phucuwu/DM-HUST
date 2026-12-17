@@ -3,11 +3,17 @@ package vn.edu.hust.dmhust.modules.finance.api;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import io.swagger.v3.oas.annotations.*;
 import io.swagger.v3.oas.annotations.media.*;
+import jakarta.servlet.http.HttpServletRequest;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.*;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import tools.jackson.core.*;
+import tools.jackson.databind.*;
 import vn.edu.hust.dmhust.modules.finance.application.port.read.TariffReadRepository;
+import vn.edu.hust.dmhust.modules.finance.application.tariff.ManageTariffResourceHandler;
 import vn.edu.hust.dmhust.modules.finance.application.tariff.ReadTariffDirectoryHandler;
 import vn.edu.hust.dmhust.modules.finance.domain.Meter;
 import vn.edu.hust.dmhust.platform.error.*;
@@ -146,8 +152,18 @@ public class FinanceTariffController {
 
   private final ReadTariffDirectoryHandler reads;
 
-  public FinanceTariffController(ReadTariffDirectoryHandler reads) {
+  private final ManageTariffResourceHandler writes;
+  private final ObjectReader json;
+
+  public FinanceTariffController(
+      ReadTariffDirectoryHandler reads, ManageTariffResourceHandler writes, ObjectMapper mapper) {
     this.reads = reads;
+    this.writes = writes;
+    json =
+        mapper
+            .readerFor(JsonNode.class)
+            .with(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
+            .with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
   }
 
   @Operation(operationId = "listFinanceTariffs", summary = "Read Finance utility tariff schedules")
@@ -297,5 +313,92 @@ public class FinanceTariffController {
   private static DomainException invalid(String field) {
     return DomainException.validation(
         List.of(new ValidationError(field, "INVALID", "Invalid " + field + ".")));
+  }
+
+  @Schema(
+      name = "FinanceTariffCreateInput",
+      additionalProperties = Schema.AdditionalPropertiesValue.FALSE)
+  public record CreateInput(
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED, format = "uuid") UUID requestId,
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED, format = "uuid") UUID meterAssignmentId,
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED, minLength = 1, maxLength = 128)
+          String expectedRevision,
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED) Meter.Utility utility,
+      @Schema(
+              requiredMode = Schema.RequiredMode.REQUIRED,
+              format = "date",
+              pattern = "(?!0000)[0-9]{4}-(?:0[1-9]|1[0-2])-01")
+          LocalDate effectiveMonth,
+      @Schema(
+              requiredMode = Schema.RequiredMode.REQUIRED,
+              pattern = "^(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,6})?$")
+          String unitPrice) {}
+
+  @Operation(
+      operationId = "postTariff5",
+      summary = "Schedule an assignment-scoped utility tariff",
+      description =
+          "UTF-8 JSON at most5MiB, preflight before IO, fresh locked Finance authorization after IO.")
+  @io.swagger.v3.oas.annotations.parameters.RequestBody(
+      required = true,
+      content = @Content(schema = @Schema(implementation = CreateInput.class)))
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "201",
+      description = "Initial tariff or original request replay",
+      content = @Content(schema = @Schema(implementation = TariffEnvelope.class)))
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "409",
+      description = "IDEMPOTENCY_CONFLICT, REVISION_CONFLICT or TARIFF_CONFLICT",
+      content =
+          @Content(
+              schema =
+                  @Schema(implementation = vn.edu.hust.dmhust.platform.web.ApiErrorResponse.class)))
+  @PostMapping(consumes = "application/json", produces = "application/json")
+  @ResponseStatus(HttpStatus.CREATED)
+  // TRACE: AC-S2-F15-001-01 AC-S2-F15-001-03 BR-AUTH-03 BR-AUTH-04 BR-AUTH-49
+  // TRACE: US-S2-F15-003 AC-S2-F15-003-01 AC-S2-F15-003-02
+  public ApiResponse<Tariff> create(@Parameter(hidden = true) HttpServletRequest request) {
+    var v = writes.createStream(request::getInputStream, this::parseCreate);
+    return ApiResponse.ok(Tariff.from(new TariffReadRepository.Entry(v.tariffId(), v.rate())));
+  }
+
+  private ManageTariffResourceHandler.Create parseCreate(String body) {
+    try {
+      JsonNode node = json.readValue(body);
+      if (node == null
+          || !node.isObject()
+          || !new HashSet<>(node.propertyNames())
+              .equals(
+                  Set.of(
+                      "requestId",
+                      "meterAssignmentId",
+                      "expectedRevision",
+                      "utility",
+                      "effectiveMonth",
+                      "unitPrice"))) throw invalid("body");
+      String revision = text(node, "expectedRevision"), price = text(node, "unitPrice");
+      if (revision.isBlank() || revision.codePointCount(0, revision.length()) > 128)
+        throw invalid("expectedRevision");
+      if (!price.matches("(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,6})?")) throw invalid("unitPrice");
+      var date = text(node, "effectiveMonth");
+      if (!date.matches("[0-9]{4}-[0-9]{2}-[0-9]{2}")) throw invalid("effectiveMonth");
+      var month = LocalDate.parse(date);
+      if (month.getYear() < 1 || month.getDayOfMonth() != 1) throw invalid("effectiveMonth");
+      return new ManageTariffResourceHandler.Create(
+          uuid(text(node, "requestId"), "requestId"),
+          uuid(text(node, "meterAssignmentId"), "meterAssignmentId"),
+          revision,
+          Meter.Utility.valueOf(text(node, "utility")),
+          month,
+          new BigDecimal(price));
+    } catch (JacksonException | java.time.DateTimeException malformed) {
+      throw invalid("body");
+    }
+  }
+
+  private static String text(JsonNode node, String field) {
+    var v = node.get(field);
+    if (v == null || !v.isString()) throw invalid(field);
+    return v.asText();
   }
 }

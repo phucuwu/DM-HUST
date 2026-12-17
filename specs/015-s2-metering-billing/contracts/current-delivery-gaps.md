@@ -88,3 +88,15 @@ The offered reading collection/history pair now has a complete retained-origin p
 ## Main integration topology repair, 2026-12-14
 
 Closed/merged feature-parent PRs had not established main delivery: main5ad6701a has no Finance API tree and does not contain the known assignment/evidence/import-read heads. #94 is now the main-targeted integration root, with #96/#97 kept as focused children. Current main merged normally; only registry needed conflict resolution, preserving upstream records plus owned C deltas. Against main, product changes remain exclusively owned Finance/feature015/registry files; no frontend/source-lock delta. See pr-integration-topology.md for exact observations, closed component review map and future retarget protocol. Prior green heads and Ready states are historical; all changed integration heads need fresh CI before readiness. No source approval or missing producer is inferred.
+
+
+## Main-integrated CI proof, 2026-12-14
+
+#94/ce87799d, #96/07251155 and #97/d24d74a6 passed all4 checks with no conflict and are Ready for Review on the repaired main-targeted topology. New reading PostgreSQL HTTP5 and reader2 passed in actual job151383551696; reading-read-ci-evidence-20261214.json records the exact-source manifests, totals and raw-XML availability limit. One unchanged accommodation skip is reported, no Finance skip. The first reading job failed Maven download before tests; same-SHA retry succeeded without changing workflow.
+
+Initial utility-tariff creation HTTP is the next independent C candidate, using existing real assignment/request/meter guards and injected Vietnam clock. Future/historical amendment orchestration, protected replacement/corrections, complete guarded source calculation and other C endpoints remain separate unfinished work; none is marked complete from this new POST. git grep on current main confirms ResidencyFactsPort/EffectiveHousingFactsPort only occur in Finance interfaces/consumer, with no actual housing/accommodation implementation. Identity is already available and verified, not a blanket A dependency. Production/consumer/schema activation and original AC lifecycles remain unchanged.
+
+
+## Initial tariff creation candidate
+
+The offered initial tariff POST now wraps the existing actual schedule command with bounded preflight/IO/fresh write authorization, strict exact DTO fields, declared409 classifications, actual assignment revision and existing calendar protection.35 local unit/architecture tests and SpotBugs0 passed; six real PostgreSQL HTTP cases compile and require new-SHA CI, including opposite Finance actors/natural uniqueness, atomic storage rollback/retry and a deterministic Vietnam month boundary. The earlier read TC ID is retained with its actual combined GET+POST OpenAPI assertion. No amendment/historical correction route or unavailable source success is published. Global audit/notice/report delivery and protected source orchestration are still separate work/dependencies, not inferred from append-only tariff actor/history data.
