@@ -27652,6 +27652,18 @@
         "AC-S2-F15-003-02"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-295",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/UnissuedUtilityCorrectionTargetReadRepositoryAdapter.java",
+      "symbol": "UnissuedUtilityCorrectionTargetReadRepositoryAdapter#targets",
+      "ac_ids": [
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": [
+        "BR-RT-03"
+      ]
     }
   ],
   "test_links": [
@@ -39241,6 +39253,84 @@
         "AC-S2-F15-003-02"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-007-500",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/UnissuedUtilityCorrectionTargetReadRepositoryAdapterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.UnissuedUtilityCorrectionTargetReadRepositoryAdapterTest",
+      "method": "persistedPreviewAndNoChargeProduceTypedUnknownScopeInsteadOfEmptySuccess",
+      "ac_ids": [
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": [
+        "BR-RT-03"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-007-501",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/UnissuedUtilityCorrectionTargetReadRepositoryAdapterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.UnissuedUtilityCorrectionTargetReadRepositoryAdapterTest",
+      "method": "overflowingUnknownResultsRejectTheWholeScopeWithAnExplicitBoundReason",
+      "ac_ids": [
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": [
+        "BR-RT-03"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-007-502",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/UnissuedUtilityCorrectionTargetReadRepositoryAdapterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.UnissuedUtilityCorrectionTargetReadRepositoryAdapterTest",
+      "method": "discoveryRequiresCallerWriteTransactionAndValidExplicitScopeBeforeAnyQuery",
+      "ac_ids": [
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": [
+        "BR-RT-03"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-007-503",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/UnissuedUtilityCorrectionTargetReadRepositoryAdapterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.UnissuedUtilityCorrectionTargetReadRepositoryAdapterTest",
+      "method": "emptyRoomScopeNeverExpandsToGlobalResultsAndAbsentCandidatesStayEmpty",
+      "ac_ids": [
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": [
+        "BR-RT-03"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-007-504",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/UnissuedUtilityCorrectionTargetRepositoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.UnissuedUtilityCorrectionTargetRepositoryIT",
+      "method": "currentPreviewAndNoChargeRemainUnknownEvenWhenOpaqueBasisLooksUnrelated",
+      "ac_ids": [
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": [
+        "BR-RT-03"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-007-505",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/UnissuedUtilityCorrectionTargetRepositoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.UnissuedUtilityCorrectionTargetRepositoryIT",
+      "method": "resultOverflowReturnsOnlyAnExplicitlyIncompleteStableDiagnosticSample",
+      "ac_ids": [
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": [
+        "BR-RT-03"
+      ]
     }
   ],
   "db_links": [
