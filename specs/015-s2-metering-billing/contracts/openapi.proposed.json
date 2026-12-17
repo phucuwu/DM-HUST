@@ -4920,9 +4920,12 @@
             "format": "date"
           },
           "unitPrice": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "pattern": "^(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,6})?$",
-            "description": "NUMERIC(18,6): exact 0..999999999999.999999, no exponent/binary float."
+            "description": "Exact NUMERIC(18,6) decimal string; null only for a cancelled revision, never an inferred zero."
           },
           "revision": {
             "type": "string",
@@ -4932,6 +4935,10 @@
           "meterAssignmentId": {
             "type": "string",
             "format": "uuid"
+          },
+          "cancelled": {
+            "type": "boolean",
+            "description": "Actual retained CANCEL_FUTURE state; cancelled tariffs are not zero-priced effective tariffs."
           }
         },
         "required": [
@@ -4940,8 +4947,10 @@
           "effectiveMonth",
           "unitPrice",
           "revision",
-          "meterAssignmentId"
-        ]
+          "meterAssignmentId",
+          "cancelled"
+        ],
+        "x-proposal-status": "tariff-read-candidate-1: consumer/lead review required before activation"
       },
       "BatchCreate": {
         "type": "object",
@@ -6398,8 +6407,7 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Tariff"
-            },
-            "minItems": 1
+            }
           },
           "page": {
             "type": "integer",
