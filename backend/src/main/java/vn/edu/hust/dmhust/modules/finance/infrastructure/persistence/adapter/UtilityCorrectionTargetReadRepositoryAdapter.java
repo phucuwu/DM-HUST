@@ -46,11 +46,13 @@ public class UtilityCorrectionTargetReadRepositoryAdapter
     var targets =
         jdbc.query(
             """
-            SELECT DISTINCT i.id,i.student_account_id,i.billing_month
-            FROM finance_invoice i JOIN finance_invoice_line l ON l.invoice_id=i.id
+            SELECT DISTINCT i.id,m.student_account_id,m.billing_month
+            FROM finance_invoice i
+            JOIN finance_month_result m ON m.id=i.month_result_id
+            JOIN finance_invoice_line l ON l.invoice_id=i.id
             WHERE l.room_id IN (:rooms) AND l.kind=:kind
               AND l.service_month>=:fromMonth AND l.service_month<:untilMonth
-            ORDER BY i.student_account_id,i.billing_month,i.id
+            ORDER BY m.student_account_id,m.billing_month,i.id
             LIMIT 251
             """,
             parameters,
