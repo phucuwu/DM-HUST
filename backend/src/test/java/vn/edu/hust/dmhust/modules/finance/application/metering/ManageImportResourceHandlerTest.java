@@ -119,4 +119,46 @@ class ManageImportResourceHandlerTest {
     verify(manager).rollback(any());
     verifyNoInteractions(commands, imports);
   }
+
+  @Test
+  @Tag("AC-S2-F15-001-01")
+  @Tag("AC-S2-F15-001-03")
+  @Tag("BR-AUTH-03")
+  @Tag("BR-AUTH-04")
+  @Tag("BR-AUTH-49")
+  void acceptanceUsesItsOwnPermissionBeforeOpeningTheBody() {
+    when(actors.requirePreflight(Operation.FINANCE_READING_ACCEPT))
+        .thenThrow(new AccessDeniedException("Denied"));
+    assertThatThrownBy(() ->
+            handler.acceptStream(
+                () -> {
+                  throw new AssertionError("Must not open");
+                },
+                text -> {
+                  throw new AssertionError("Must not parse");
+                }))
+        .isInstanceOf(AccessDeniedException.class);
+    verifyNoInteractions(manager, commands, imports);
+  }
+
+  @Test
+  @Tag("AC-S2-F15-001-01")
+  @Tag("AC-S2-F15-001-03")
+  @Tag("BR-AUTH-03")
+  @Tag("BR-AUTH-04")
+  @Tag("BR-AUTH-49")
+  void acceptanceRechecksTheSameActorAfterIoBeforeParsing() {
+    when(actors.requirePreflight(Operation.FINANCE_READING_ACCEPT)).thenReturn(actor);
+    when(manager.getTransaction(any())).thenReturn(new SimpleTransactionStatus());
+    when(actors.requireMutation(Operation.FINANCE_READING_ACCEPT)).thenReturn(UUID.randomUUID());
+    assertThatThrownBy(() ->
+            handler.acceptStream(
+                () -> new ByteArrayInputStream(new byte[] {65}),
+                text -> {
+                  throw new AssertionError("Must not parse after actor change");
+                }))
+        .isInstanceOf(AccessDeniedException.class);
+    verify(manager).rollback(any());
+    verifyNoInteractions(commands, imports);
+  }
 }
