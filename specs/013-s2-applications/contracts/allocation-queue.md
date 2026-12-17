@@ -1,7 +1,7 @@
 # Contract: ranked queue, allocation claim and overlap probe (B ↔ D)
 
-**Revision:** r2 (proposal), 2026-12-06, updated the same day for DR-39 and A's C-01, and on 2026-12-07 for C-01 and C-14 status · **Owner of the queue and claim:** B, S2-F13 (WBS 2.04) · **Owner of the overlap probe implementation:** D, S2-F14 (WBS 2.05)
-**Status:** PROPOSED. The positions below are recorded, but the r2 text itself still needs D's and the lead's agreement. Nothing here is implemented.
+**Revision:** r2, 2026-12-06, updated the same day for DR-39 and A's C-01, and on 2026-12-07 for C-01 and C-14 status · **Owner of the queue and claim:** B, S2-F13 (WBS 2.04) · **Owner of the overlap probe implementation:** D, S2-F14 (WBS 2.05)
+**Status:** AGREED. The lead approved the r2 text (Q8-LD-1) and D agreed (Q8-D-1) on 2026-12-16; B confirmed B-2, B-3 and B-6 on 2026-12-17. Nothing here is implemented.
 
 This answers OPEN-01 of `specs/014-s2-allocation-residency/spec.md` (D's C-01, C-02 and C-13) and OPEN-03 and OPEN-04 of `specs/013-s2-applications/spec.md`. It is an in-process Java contract between modules of the monolith, not an HTTP API. D maps its failures to HTTP responses.
 
@@ -10,9 +10,9 @@ This answers OPEN-01 of `specs/014-s2-allocation-residency/spec.md` (D's C-01, C
 | Item | r1 | r2 | Basis |
 | --- | --- | --- | --- |
 | Overlap check against assignments (§6) | Method in D's `accommodation.contract`, called by B | `AssignmentOverlapProbe` declared in `application.contract`, implemented by D | B-1 answered A by B on 2026-12-06; lead rule L-7 |
-| Claim time | `claim(applicationId, expectedRevision, now)` | `claim(applicationId, expectedRevision)`; the claim reads the injected `Clock` after locking the application | B-2 "A"; DR-23 of S2-F14 |
-| Per-student key | Open (CQ-2) | Platform advisory transaction lock on a namespace and the student UUID, after `room` in the global order | B-3 "A"; L-2 |
-| Inactive account | Not checked by the claim | Claim refuses `ACCOUNT_INACTIVE` | B-6 "Đồng ý"; BA-5 "A" |
+| Claim time | `claim(applicationId, expectedRevision, now)` | `claim(applicationId, expectedRevision)`; the claim reads the injected `Clock` after locking the application | B-2 "A", confirmed by B on 2026-12-17; DR-23 of S2-F14 |
+| Per-student key | Open (CQ-2) | Platform advisory transaction lock on a namespace and the student UUID, after `room` in the global order | B-3 "A", confirmed by B on 2026-12-17; L-2 |
+| Inactive account | Not checked by the claim | Claim refuses `ACCOUNT_INACTIVE` | B-6 "Đồng ý", confirmed by B on 2026-12-17; BA-5 "A" |
 | Eligibility read | A's contract, shape open | `StudentEligibility`: `readLocked` first in B's commands and in D's allocation; `read` inside the claim; `readAll` for the queue | DR-39 "A"; C-01 agreed (07 X-1) |
 | Overlap states (CQ-5) | Open | Allocated and CheckedIn reservation intervals only | B-4 confirmed by B on 2026-12-06 |
 | `preferences` (CQ-4) | `List<String>` | One advisory free-text `String` | B-5 confirmed by B on 2026-12-06 |
@@ -124,7 +124,7 @@ Guarantees:
 
 ## 4 After allocation
 
-- **Cancellation (2.05).** B is not called. The application stays allocated and never re-enters the queue (AC-S2-F13-006-07, D's 004-05). A new stay needs a new application in an open window.
+- **Cancellation (2.05).** B is not called. The application stays allocated and never re-enters the queue (AC-S2-F13-006-07, D's AC-S2-F14-004-05). A new stay needs a new application in an open window.
 - **Edits and withdrawal.** B refuses them using its own marker; it does not ask D.
 - There is deliberately no "release" or "requeue" method.
 
@@ -208,4 +208,6 @@ Until B's module is merged, D uses only a test-scope double of B's interfaces an
 | r2 | B | B-1 "A"; B-4 and B-5 confirmed | 2026-12-06 | [../approval-record.md](../approval-record.md) |
 | r2 | D + lead | DR-39 "A", L-17 "Đồng ý" (student tier, claim uses the locked read) | 2026-12-06 | `05-approval-record-s2-f14.md` (branch `docs/s2-f05-spec`) |
 | r2 | A, B, D | C-01 r1 agreed with clarifications (X-1); r1.1 adds `readAllLocked` | 2026-12-06 | `backend/docs/reviews/sprint2/07-approval-record-s2-f12.md` X-1 |
-| r2 text | D + lead | — | — | Awaiting review of this revision |
+| r2 text | Lead | Q8-LD-1 "A": approves the r2 text as it stands, with the answer to Q8-B-2 | 2026-12-16 | `18-approval-record-s2-f14.md` (branch `docs/s2-f14-round8-record`) |
+| r2 text | D | Q8-D-1 "A": agrees; Q8-B-2 is answered, so the agreement is unconditional | 2026-12-16 | same record |
+| r2 | B | B-2, B-3 and B-6 confirmed as B's own; Q8-B-2 source cited | 2026-12-17 | [../approval-record.md](../approval-record.md) |
