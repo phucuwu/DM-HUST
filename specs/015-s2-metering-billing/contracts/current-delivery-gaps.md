@@ -120,3 +120,12 @@ The offered invoice adjustment-history GET now reuses the canonical posted-balan
 Actual result-read #101/038b2973 all4 PASS now has downloaded HTTP4/unit4 suite/source proof in result-read-ci-evidence-20261214.json. This supersedes the earlier pending-log statement, not source-consumer approval or full T139 completion.
 
 F15-REF-04: corrected1010a7a9 CI proves all schema3 cases pass, but four HTTP cases exposed misuse of mutation-only authorization for the existing reference READ grant. Explicit Finance-owned metadata preflight/capture now reuses fresh read/status/role and locked account checks, leaves all mutation/read allowlists and shared permission catalog unchanged, and uses requireRead for resolution. Two actual guard regressions first fail, then40 local unit/architecture methods and SpotBugs pass. Missing-source HTTP now proves same-request recovery after source restoration. Current corrected-SHA CI and activation review remain separate; no fake zero cut/permission or original AC promotion.
+
+
+## 2026-12-14 replacement component
+
+F15-REP-01 (OPEN, C/lead/API consumers): ReplacementCreate requires accepted opening
+reading before a brand-new meter can have an effective assignment. See
+`meter-replacement-command.md` for counterexample and proposed request migration.
+The internal atomic command is independent C work; public HTTP remains unpublished.
+Protected charges are held for linked correction, never silently rewritten.

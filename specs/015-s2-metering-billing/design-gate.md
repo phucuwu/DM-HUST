@@ -127,3 +127,26 @@ F15-AH-01 OPEN technical activation review, not a deployed compatibility break: 
 F15-REF-03 schema verification: actual1010a7a9/job151438621658 passes FinancialReferenceSchemaIT3 with zero failures/errors/skips; duplicate table setup errors are eliminated. Overall run still fails four reference HTTP cases due F15-REF-04, so readiness is not green. Schema source/suite evidence is recorded with the authorization repair, not fabricated raw XML or whole-AC approval.
 
 F15-REF-04 confirmed P1 bug: ManageFinancialReferenceHandler#createStream and ReadFinancialReferenceHandler#resolve called FinanceActorGuard#requirePreflight(FINANCE_INVOICE_READ), while that method deliberately accepts only financial mutation operations. Actual1254-case1010a7a9 CI shows four HTTP failures and "Not a Finance mutation operation"; schema and unrelated cases pass. Counterexample: a genuinely active authorized Finance user with a valid POST receives500 before capture. Fix is a narrow read-scoped metadata preflight/capture boundary, not adding READ to MUTATIONS or granting a new shared permission. Extracted locked account/role checks preserve original mutation behavior; resolver uses existing requireRead. Tests assert general mutation still rejects the READ op, metadata uses only its exact existing read grant, read-only/no transaction and stale role/status fail, and real missing-producer recovery works. Affects AC001-01/03/008-03 and T139; owner:C. BLOCKED readiness until corrected exact-head HTTP/PG CI passes; activation/consumer review remains separate, no human approval invented.
+
+
+## 2026-12-14: atomic replacement component gate
+
+GO for internal C-only T044/T052 component under existing implementation authorization,
+with local/CI evidence requirements and caller-held real authorization transaction.
+BLOCKED for public replacement route: F15-REP-01 OPEN, source
+`contracts/openapi.proposed.json#/components/schemas/ReplacementCreate/required`;
+`ReadingBatchPolicy#problem` assignment requirement makes new opening-reading ID
+unavailable before first assignment. Severity: high for public workflow, not a
+reason to fabricate values or mark internal code unavailable. C + lead + affected
+API consumers must review the proposed proof-reference request/server-ID response.
+No approval_ref is invented. See `contracts/meter-replacement-command.md`.
+Protected finalized periods remain held for the linked correction workflow.
+Real future source-admission producer must share source guards through issuance;
+that integration/race is not proven by C-only replacement concurrency tests.
+
+
+F15-REP-02 (confirmed implementation defect): actual image-smoke job151473997358
+at0a6c86a4 failed Spring startup because the new final repository cannot be
+subclassed by the existing application CGLIB mode. Correct the owned adapter,
+retain global proxy/CI configuration, and test real ProxyFactory class mode.
+This defect blocks readiness until fresh CI passes; not an external A/D dependency.

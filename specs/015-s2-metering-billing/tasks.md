@@ -1595,3 +1595,34 @@ F15-REF-04 existing T139 authorization fix: actual1010a7a9 CI passed all three s
 F15-REF-04 final local verification:40 unit/architecture methods, zero failures/errors/skips, SpotBugs0 and all revised HTTP compilation PASS. Actual XML/source hashes:financial-reference-auth-local-evidence.json. New exact-head HTTP/PG CI remains required; earlier schema-only PASS is not a green PR or original AC approval.
 
 Adjustment-read parent synchronization: incorporated e3bbef14 metadata authorization fix into both explicit and implicit reference entrypoints while preserving the child standalone boundary.45 actual local unit/architecture methods pass without failures/errors/skips, SpotBugs0, strict trace PASS. Source/JUnit hashes:adjustment-read-auth-merge-local-evidence.json. Current parent/child HTTP/PostgreSQL CI remains required; earlier79d337dd source is superseded.
+
+
+### T044/T052 execution update - 2026-12-14: internal replacement command
+
+C-owned component: `ManageMeterReplacementHandler`, focused
+`MeterReplacementReadRepository`/adapter, `ManageMeterReplacementHandlerTest`,
+`MeterReplacementCommandIT`; registry CODE265..267 and exact method test links.
+Depends on actual T190/T191/T192/T195/T205 components. The command consumes retained
+proof and preserves finite intervals, exact boundary observations, source-history
+validation, protected final charges, replay and atomic rollback. Initial behavioral
+RED2 then GREEN; final local/actual PG evidence tracked with this component.
+See `contracts/meter-replacement-command.md` for ownership and F15-REP-01 DTO cycle.
+Full T044/T052 remain unchecked: no public replacement HTTP, external source
+admission concurrency or linked protected-basis correction is claimed delivered.
+
+Prior components now have actual successful runner evidence: PR102 at e3bbef14,
+1256 tests/0 failures/0 errors/1 inherited unrelated skip; PR103 at b32b6d70,
+1266/0/0/1. Both all four GitHub checks passed and were made Ready for Review.
+See financial-reference-green-ci-evidence-20261214.json and
+adjustment-read-ci-evidence-20261214.json. This resolves their implementation
+regressions, not pending human API activation/consumer review.
+
+
+T044/T052 component CI repair: initial PR104/0a6c86a4 image startup exposed the
+new repository's final class incompatibility with existing CGLIB translation.
+`MeterReplacementReadRepositoryAdapterTest#repositoryCanUseTheActualApplicationClassProxyMode`
+reproduces that exact failure locally (1 actual test error); adapter now follows
+the existing nonfinal Spring repository construction pattern. No proxy mode,
+shared configuration, CI gate or exclusion is changed. Initial docker-unavailable
+job independently failed downloading Maven before tests; neither failure is
+reported as backend acceptance. Fresh SHA verification remains required.
