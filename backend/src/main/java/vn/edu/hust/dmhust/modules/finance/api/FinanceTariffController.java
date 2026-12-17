@@ -401,4 +401,119 @@ public class FinanceTariffController {
     if (v == null || !v.isString()) throw invalid(field);
     return v.asText();
   }
+
+  @Schema(
+      name = "FinanceTariffAmendmentInput",
+      additionalProperties = Schema.AdditionalPropertiesValue.FALSE)
+  public record AmendmentInput(
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED, format = "uuid") UUID requestId,
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED, minLength = 1, maxLength = 128)
+          String expectedRevision,
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED, format = "uuid") UUID sourceCorrectionId,
+      @Schema(
+              requiredMode = Schema.RequiredMode.REQUIRED,
+              allowableValues = {"SUPERSEDE_FUTURE", "CANCEL_FUTURE", "CORRECT_EFFECTIVE"},
+              description =
+                  "CORRECT_EFFECTIVE is a reserved offered action and returns409; this candidate changes future unused tariffs only.")
+          String action,
+      @Schema(
+              requiredMode = Schema.RequiredMode.REQUIRED,
+              types = {"string", "null"},
+              pattern = "^(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,6})?$")
+          String unitPrice,
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED, minLength = 1, maxLength = 1000)
+          String reason,
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED, format = "uuid")
+          UUID evidenceReference) {}
+
+  @Operation(
+      operationId = "amendFinanceTariff",
+      summary = "Amend or cancel a future unused tariff",
+      description =
+          "Bounded UTF-8 JSON with preflight before IO and fresh locked authorization before parsing. Historical correction remains unavailable and returns409 TARIFF_CONFLICT.")
+  @io.swagger.v3.oas.annotations.parameters.RequestBody(
+      required = true,
+      content = @Content(schema = @Schema(implementation = AmendmentInput.class)))
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "201",
+      description = "Retained future amendment or original request replay",
+      content = @Content(schema = @Schema(implementation = TariffEnvelope.class)))
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "409",
+      description = "IDEMPOTENCY_CONFLICT, REVISION_CONFLICT or TARIFF_CONFLICT",
+      content =
+          @Content(
+              schema =
+                  @Schema(implementation = vn.edu.hust.dmhust.platform.web.ApiErrorResponse.class)))
+  @PostMapping(
+      value = "/{tariffId}/amendments",
+      consumes = "application/json",
+      produces = "application/json")
+  @ResponseStatus(HttpStatus.CREATED)
+  // TRACE: AC-S2-F15-001-01 AC-S2-F15-001-03 BR-AUTH-03 BR-AUTH-04 BR-AUTH-49
+  // TRACE: US-S2-F15-003 AC-S2-F15-003-01 AC-S2-F15-003-02
+  public ApiResponse<Tariff> amend(
+      @PathVariable String tariffId, @Parameter(hidden = true) HttpServletRequest request) {
+    var value = writes.amendStream(request::getInputStream, body -> parseAmendment(tariffId, body));
+    return ApiResponse.ok(
+        Tariff.from(new TariffReadRepository.Entry(value.tariffId(), value.rate())));
+  }
+
+  private ManageTariffResourceHandler.Amendment parseAmendment(String tariffId, String body) {
+    var id = uuid(tariffId, "tariffId");
+    try {
+      JsonNode node = json.readValue(body);
+      if (node == null
+          || !node.isObject()
+          || !new HashSet<>(node.propertyNames())
+              .equals(
+                  Set.of(
+                      "requestId",
+                      "expectedRevision",
+                      "sourceCorrectionId",
+                      "action",
+                      "unitPrice",
+                      "reason",
+                      "evidenceReference"))) throw invalid("body");
+      var revision = text(node, "expectedRevision");
+      if (!revision.matches("[1-9][0-9]{0,18}")) throw invalid("expectedRevision");
+      long expected;
+      try {
+        expected = Long.parseLong(revision);
+      } catch (NumberFormatException invalidRevision) {
+        throw invalid("expectedRevision");
+      }
+      if (expected == Long.MAX_VALUE) throw invalid("expectedRevision");
+      var action = text(node, "action");
+      if (action.equals("CORRECT_EFFECTIVE"))
+        throw DomainException.conflict(
+            "TARIFF_CONFLICT",
+            "Effective tariff correction requires an admitted source correction workflow.");
+      if (!Set.of("SUPERSEDE_FUTURE", "CANCEL_FUTURE").contains(action)) throw invalid("action");
+      boolean cancel = action.equals("CANCEL_FUTURE");
+      var priceNode = node.get("unitPrice");
+      if (priceNode == null || cancel != priceNode.isNull()) throw invalid("unitPrice");
+      BigDecimal price = null;
+      if (!cancel) {
+        var priceText = text(node, "unitPrice");
+        if (!priceText.matches("(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,6})?"))
+          throw invalid("unitPrice");
+        price = new BigDecimal(priceText);
+      }
+      var reason = text(node, "reason");
+      if (reason.isBlank() || reason.codePointCount(0, reason.length()) > 1000)
+        throw invalid("reason");
+      return new ManageTariffResourceHandler.Amendment(
+          uuid(text(node, "requestId"), "requestId"),
+          id,
+          expected,
+          uuid(text(node, "sourceCorrectionId"), "sourceCorrectionId"),
+          cancel,
+          price,
+          uuid(text(node, "evidenceReference"), "evidenceReference"),
+          reason);
+    } catch (JacksonException malformed) {
+      throw invalid("body");
+    }
+  }
 }

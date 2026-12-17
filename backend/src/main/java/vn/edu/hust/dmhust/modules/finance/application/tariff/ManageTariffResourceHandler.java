@@ -24,6 +24,16 @@ public final class ManageTariffResourceHandler {
       LocalDate effectiveMonth,
       BigDecimal unitPrice) {}
 
+  public record Amendment(
+      UUID requestId,
+      UUID tariffId,
+      long expectedRevision,
+      UUID sourceCorrectionId,
+      boolean cancel,
+      BigDecimal unitPrice,
+      UUID evidenceReference,
+      String reason) {}
+
   private final TransactionTemplate transaction;
   private final FinanceActorGuard actors;
   private final ManageTariffHandler commands;
@@ -81,5 +91,53 @@ public final class ManageTariffResourceHandler {
   private static DomainException conflict(String code) {
     return DomainException.conflict(
         code, "Tariff request conflicts with its original request or current source basis.");
+  }
+
+  // TRACE: AC-S2-F15-001-01 AC-S2-F15-001-03 BR-AUTH-03 BR-AUTH-04 BR-AUTH-49
+  // TRACE: US-S2-F15-003 AC-S2-F15-003-01 AC-S2-F15-003-02
+  public ManageTariffHandler.Outcome amendStream(
+      FinanceJsonBody.Body source, Function<String, Amendment> parser) {
+    var admitted = actors.requirePreflight(Operation.FINANCE_TARIFF_MANAGE);
+    var text = FinanceJsonBody.read(source);
+    try {
+      return transaction.execute(s -> {
+        var actor = actors.requireMutation(Operation.FINANCE_TARIFF_MANAGE);
+        if (!admitted.equals(actor))
+          throw new AccessDeniedException("Tariff actor changed during IO");
+        var value = Objects.requireNonNull(parser.apply(text));
+        return commands.amendFuture(
+            actor,
+            value.requestId(),
+            value.tariffId(),
+            value.expectedRevision(),
+            value.sourceCorrectionId(),
+            value.cancel(),
+            value.unitPrice(),
+            value.evidenceReference(),
+            value.reason());
+      });
+    } catch (DuplicateKeyException duplicate) {
+      throw conflict("TARIFF_CONFLICT");
+    } catch (InvalidDataAccessApiUsageException translated) {
+      if (translated.getCause() instanceof IllegalArgumentException cause)
+        throw amendmentFailure(cause);
+      throw translated;
+    } catch (IllegalArgumentException invalid) {
+      throw amendmentFailure(invalid);
+    }
+  }
+
+  private static DomainException amendmentFailure(IllegalArgumentException invalid) {
+    var message = invalid.getMessage();
+    if ("IDEMPOTENCY_CONFLICT".equals(message)) return conflict("IDEMPOTENCY_CONFLICT");
+    if ("Unknown tariff".equals(message)) return DomainException.notFound();
+    if ("Stale tariff revision".equals(message)
+        || "Stale tariff or unmatched retained correction origin".equals(message))
+      return conflict("REVISION_CONFLICT");
+    if ("Tariff is stale, protected or amendment action is invalid".equals(message))
+      return conflict("TARIFF_CONFLICT");
+    return DomainException.validation(
+        List.of(
+            new ValidationError("tariff", "INVALID", "Invalid future tariff amendment values.")));
   }
 }
