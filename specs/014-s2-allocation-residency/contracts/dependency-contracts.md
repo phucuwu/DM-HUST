@@ -1,6 +1,6 @@
 # S2-F14 dependency contracts (cross-module handoffs)
 
-**Feature** S2-F14 (D, `accommodation`) · **Date** 2026-12-05, updated 2026-12-06 · **Status:** reviewed at G2 ([DEC5] AR-1). The lead accepted the designs of the housing and platform contracts that D writes: C-06, C-14, C-16 and C-17 ([DEC5] L-15, L-17). [DEC5] decides the contracts with B, C and A in substance where noted. Each is agreed only when its producer publishes the revision and the agreement table records it. Until then D tests against a test-scope double and reports the real cross-owner check NOT RUN (research R-16). No production fake is shipped.
+**Feature** S2-F14 (D, `accommodation`) · **Date** 2026-12-05, updated 2026-12-14 · **Status:** reviewed at G2 ([DEC5] AR-1). The lead accepted the designs of the housing and platform contracts that D writes: C-06, C-14, C-16 and C-17 ([DEC5] L-15, L-17). [DEC5] decides the contracts with B, C and A in substance where noted. Each is agreed only when its producer publishes the revision and the agreement table records it. Until then D tests against a test-scope double and reports the real cross-owner check NOT RUN (research R-16). No production fake is shipped.
 
 The contract IDs follow [spec.md](../spec.md) `## Integration contracts`. C-17 and C-18 are added by this plan.
 
@@ -48,8 +48,9 @@ The existing `modulesAreFreeOfCycles` rule stays as it is.
 
 [DEC2] L-2, extended by DM-3 and DR-39, and accepted by [DEC5] L-17. It is in constitution §V since 2.3.0 (2.4.0 adds the `notification` tier), on `main`.
 
-`role` → `user_account` → `student` (DR-39) → `finance_request` → `intake` → `application` → `building` → `room_type` → `room` (ascending id) → shared per-student key → C's finance tiers → publication fence → `assignment_outcome_sequence`
+`role` → `user_account` → `student` (DR-39) → `staff_building_assignment` → `finance_request` → `intake` → `application` → `building` → `room_type` → `room` (ascending id) → shared per-student key → C's finance tiers → publication fence → `assignment_outcome_sequence`
 
+- A staff command rechecks the actor's building scope with `AccommodationScope.lockedOf` at tier `staff_building_assignment` (`backend/docs/reviews/sprint2/07-approval-record-s2-f12.md` X-3).
 - Within a tier, locks are taken in ascending UUID order.
 - No callback ever takes an earlier tier.
 - D's own rows (assignment, request, stay, clearance) are locked after the per-student key and before C's tiers.
@@ -96,14 +97,14 @@ The existing `modulesAreFreeOfCycles` rule stays as it is.
 | | C-03 `StudentEligibility` | C-04 `AccommodationScope` | C-07 `CurrentRoomProvider` | C-11 and C-15 (2.08) |
 | --- | --- | --- | --- | --- |
 | Producer → consumer | A → B, D | A → D | D implements → A (`student.contract`) | D implements → 2.08 (A) |
-| Revision | None offered (A-1, OPEN-13) | None (A-2, OPEN-02) | Interface exists: `Optional<CurrentRoom> forAccount(UUID accountId, LocalDate today)` | None; D drafts both and A reviews them ([DEC5] A-4, OPEN-23) |
-| Inputs → outputs | Student account id → account Active, profile approved, enrollment (STUDYING or not), coverage | Staff account id → building ids, `scopeRevision` | Account and today → building and room label | Outcome source: cursor and limit 100 → outcomes in sequence order and the next cursor. Scope check: staff account and audit-entry reference → in scope or not |
-| Transaction and locks | Decided ([DEC5] DR-39): a locked variant inside the caller's transaction takes `user_account FOR SHARE`, then `student FOR SHARE`; A's deactivation and enrollment writes take the same rows `FOR UPDATE` | Read once per request before any lock; never inside D's lock section | Joins the caller's read-only transaction; takes no lock | Read-only, no lock; outcomes are visible only after commit, in commit order |
+| Revision | A's C-01 r1.1, AGREED (`backend/docs/reviews/sprint2/07-approval-record-s2-f12.md` X-1); on `main` (PR #47) | A's C-03, agreed (`backend/docs/reviews/sprint2/07-approval-record-s2-f12.md` X-3); on `main` (PR #82) | Interface exists: `Optional<CurrentRoom> forAccount(UUID accountId, LocalDate today)` | None; D drafts both and A reviews them ([DEC5] A-4, OPEN-23) |
+| Inputs → outputs | Student account id → account Active, profile approved, enrollment (STUDYING or not), coverage | Staff account id → `Scope(buildings, revision)` | Account and today → building and room label | Outcome source: cursor and limit 100 → outcomes in sequence order and the next cursor. Scope check: staff account and audit-entry reference → in scope or not |
+| Transaction and locks | Decided ([DEC5] DR-39): a locked variant inside the caller's transaction takes `user_account FOR SHARE`, then `student FOR SHARE`; A's deactivation and enrollment writes take the same rows `FOR UPDATE` | `of` once per request, without a lock; every staff write then rechecks with `lockedOf` inside its transaction, at tier `staff_building_assignment`, before `application` and `building` (X-3) | Joins the caller's read-only transaction; takes no lock | Read-only, no lock; outcomes are visible only after commit, in commit order |
 | Freshness | Exact under the lock (DR-39) | Per request; a change applies from the next request (ACC `### 5.14`) | Current | Committed data only |
 | Failure | Unavailable → `ALLOCATION_HELD`; nothing written (P-04) | Unavailable → the request is refused; never treated as campus-wide | Not registered until OPEN-11, so `ReadHomeHandler` keeps `UNASSIGNED` | Exception to 2.08; D state is unaffected |
 | Permission scope | Minimum eligibility facts, no profile data | Accommodation Staff only | The student's own room only | Scope check: in scope when at least one room the entry affects is in the staff member's scope (P-11); reveals nothing else |
 | Cross-owner tests | Deactivation racing allocation (DR-39); enrollment change after allocation shows in the review list | Scope change applies on the next request without sign-out; out-of-scope record → 404 | Overstaying resident still has a room (A-5); home stays `UNASSIGNED` until OPEN-11 | Feed order equals commit order under two concurrent writers; duplicates deduplicated; scope true and false cases |
-| Status | Blocked: OPEN-13 (A-1 unanswered) | Blocked: OPEN-02 (A-2 unanswered) | Decided ([DEC5] A-3); waiting for A's change (OPEN-11) | D drafts, A reviews (OPEN-23) |
+| Status | Delivered (OPEN-13) | Delivered (OPEN-02) | Decided ([DEC5] A-3); waiting for A's change (OPEN-11) | D drafts, A reviews (OPEN-23) |
 
 ### Housing (written by D under [DEC4] L-13, reviewed by the lead)
 
@@ -138,9 +139,9 @@ The existing `modulesAreFreeOfCycles` rule stays as it is.
 
 | Contract | Revision | Producer | Consumer | Lead | Date |
 | --- | --- | --- | --- | --- | --- |
-| C-01, C-02, C-13 | r2, to be written by B; decided in substance ([DEC5] B-1, B-4, B-5) | — | — | — | — |
+| C-01, C-02, C-13 | r2 PROPOSED by B (`specs/013-s2-applications/contracts/allocation-queue.md`, PR #63); decided in substance ([DEC5] B-1, B-4, B-5); D's and the lead's agreement to the text pending | — | — | — | — |
 | C-09, C-10, C-6 feed | v1 offer; decided in substance ([DEC5] C-1 to C-4, C-6) | — | — | — | — |
-| C-03, C-04 | none; the lock of C-03 is decided ([DEC5] DR-39) | — | — | — | — |
+| C-03, C-04 | A's C-01 r1.1 and A's C-03 | A | D (and B for C-03): "Đồng ý" at `backend/docs/reviews/sprint2/07-approval-record-s2-f12.md` X-1 and X-3 | Not recorded for these revisions | 2026-12-06 |
 | C-11, C-15 | none; D drafts them for A ([DEC5] A-4) | — | — | — | — |
 | C-06, C-17 | this file | D, writing in housing ([DEC4] L-13) | D | "Đồng ý" ([DEC5] L-17 for C-06, L-15 for C-17); the architect's G2 ([DEC5] AR-1) | 2026-12-06, relayed, no name |
 | C-14, C-16 | this file | D, writing in platform ([DEC4] L-13) | B and D (C-14); D (C-16) | "Đồng ý" ([DEC5] L-15 for C-14, L-17 for C-16) | 2026-12-06, relayed, no name |
