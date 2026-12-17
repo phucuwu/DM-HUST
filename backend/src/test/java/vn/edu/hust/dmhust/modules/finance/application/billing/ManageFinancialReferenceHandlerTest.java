@@ -95,4 +95,27 @@ class ManageFinancialReferenceHandlerTest {
         .isInstanceOf(AccessDeniedException.class);
     verifyNoInteractions(references);
   }
+
+  @Test
+  @Tag("AC-S2-F15-008-03")
+  void referenceAcquisitionCannotJoinAnExternalOrLastTierTransaction() {
+    org.springframework.transaction.support.TransactionSynchronizationManager
+        .setActualTransactionActive(true);
+    try {
+      assertThatIllegalStateException()
+          .isThrownBy(() ->
+              handler.createStream(
+                  () -> {
+                    throw new AssertionError("No body");
+                  },
+                  text -> {
+                    throw new AssertionError("No parse");
+                  }));
+      assertThatIllegalStateException().isThrownBy(handler::captureForRead);
+      verifyNoInteractions(actors, manager, requests, writes, references, balances);
+    } finally {
+      org.springframework.transaction.support.TransactionSynchronizationManager
+          .setActualTransactionActive(false);
+    }
+  }
 }
