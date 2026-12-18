@@ -17681,7 +17681,7 @@
       "story_id": "US-S2-F12-012",
       "kind": "security",
       "given_when_then": "Given each operation of this feature, when it is called, then only these callers may perform it: System Administrator for staff creation, role change, deactivation, reactivation, administrator reset and the directory; Accommodation Staff for building access and profile review; the account owner for Google linking; anyone for the public recovery requests. Any other caller is refused: unauthenticated with 401, lacking the operation with 403. Holding System Administrator grants no accommodation operation.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-25",
@@ -17702,7 +17702,7 @@
           "locator": "This role alone grants no dormitory operational authority."
         }
       ],
-      "notes": "OPEN-01 delivered (#69 catalog, #84 review grant). Code and tests are in place; the per-BR test evidence for the cited Auth rules is not yet established, so it stays in_progress."
+      "notes": "OPEN-01 delivered (#69 catalog, #84 review grant). Each cited Auth rule is asserted by a tagged test: the administrator-only grants (TC-S2-F12-012-02), 401 and 403 refusals over HTTP (TC-S2-F12-001-08) and the union of role permissions (TC-S2-F12-012-04)."
     },
     {
       "id": "AC-S2-F12-012-02",
@@ -18322,7 +18322,7 @@
       "story_id": "US-S2-F12-001",
       "kind": "positive",
       "given_when_then": "Given a System Administrator, a full name, an email that no account uses (compared ignoring letter case, Inactive accounts included) and one or more staff roles without the Student role, when the administrator creates the account, then an Active Staff account exists with exactly those roles and a system-generated temporary password. The password is returned once in the response and never again, and the creation is audited without the password.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-41",
@@ -18354,14 +18354,14 @@
           "locator": "| Create/administer staff accounts and assign staff roles |"
         }
       ],
-      "notes": "Code and tests are in place; the per-BR test evidence for the cited Auth rules is not yet established, so it stays in_progress."
+      "notes": "Each cited Auth rule is asserted by a tagged test: creation, roles, Active state, audit and full name (TC-S2-F12-001-05), case-insensitive uniqueness (TC-S2-F12-001-06), and the administrator-only grant with 401 and 403 refusals (TC-S2-F12-001-08)."
     },
     {
       "id": "AC-S2-F12-001-02",
       "story_id": "US-S2-F12-001",
       "kind": "negative",
       "given_when_then": "Given an email already used by any account, including an Inactive one or one that differs only in letter case, or a missing full name or email, or no staff role, or the Student role among the roles, when the administrator creates the account, then it is refused, no account is created and no email is sent.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-43",
@@ -18386,7 +18386,7 @@
           "locator": "- Creating a Student through the staff-account flow is refused."
         }
       ],
-      "notes": "Code and tests are in place; the per-BR test evidence for the cited Auth rules is not yet established, so it stays in_progress."
+      "notes": "Each cited Auth rule is asserted by TC-S2-F12-001-06: duplicate emails in another letter case and of an Inactive account, a missing role and the Student role, alone or mixed, are refused and nothing is created or sent."
     },
     {
       "id": "AC-S2-F12-001-03",
@@ -18419,7 +18419,7 @@
       "story_id": "US-S2-F12-002",
       "kind": "positive",
       "given_when_then": "Given a Staff account, an intended set of one or more staff roles that differs from its current set, and a nonblank reason, when a System Administrator applies it, then the account holds exactly the intended roles. Every session of the account is invalidated in the same transaction, and each of those sessions is refused as unauthenticated on its next request. The audit records the previous roles, the new roles, the actor, the time and the reason.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-30",
@@ -18446,7 +18446,7 @@
           "locator": "| BR-AUTH-35 |"
         }
       ],
-      "notes": "Code and tests are in place; the per-BR test evidence for the cited Auth rules is not yet established, so it stays in_progress."
+      "notes": "Each cited Auth rule is asserted by a tagged test: the old session is refused with 401 and the next sign-in carries the new multi-role set, with actor, time and previous and new roles audited (TC-S2-F12-002-04); administrator-only grant (TC-S2-F12-001-08)."
     },
     {
       "id": "AC-S2-F12-002-02",
@@ -18475,7 +18475,7 @@
       "story_id": "US-S2-F12-002",
       "kind": "negative",
       "given_when_then": "Given a Student account as target, an empty role set, a set that contains the Student role, a duplicated role or a role that does not exist, when a System Administrator applies it, then it is refused and the account is unchanged.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-51",
@@ -18498,14 +18498,14 @@
           "locator": "Student/staff mixture or removing the last Active System Administrator: reject."
         }
       ],
-      "notes": "Code and tests are in place; the per-BR test evidence for the cited Auth rules is not yet established, so it stays in_progress."
+      "notes": "Each cited Auth rule is asserted by TC-S2-F12-002-02: empty, duplicated, unknown, Student and mixed Student/staff sets and a Student target are refused; roles and classification stay unchanged."
     },
     {
       "id": "AC-S2-F12-002-04",
       "story_id": "US-S2-F12-002",
       "kind": "concurrency",
       "given_when_then": "Given the only Active System Administrator, when its System Administrator role is removed, also by itself, then the change is refused. Given two Active System Administrators, when both lose the role at the same moment, or one loses it while the other is deactivated, then at most one change commits and one Active System Administrator remains. Proven by a concurrent test. An administrator may change their own roles when these constraints hold.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-63",
@@ -18529,14 +18529,14 @@
           "locator": "- Removing the only Active System Administrator's administrator role is refused."
         }
       ],
-      "notes": "Code and tests are in place; the per-BR test evidence for the cited Auth rules is not yet established, so it stays in_progress."
+      "notes": "Each cited Auth rule is asserted by a tagged test: concurrent self-removal by two administrators (TC-S2-F12-002-03), the only administrator refused while other self-changes apply (TC-S2-F12-002-05), and a role removal racing the other administrator's deactivation (TC-S2-F12-002-06)."
     },
     {
       "id": "AC-S2-F12-002-05",
       "story_id": "US-S2-F12-002",
       "kind": "boundary",
       "given_when_then": "Given an intended role set equal to the current set, when a System Administrator applies it, then nothing changes, no session is invalidated and no role change is recorded.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-31"
@@ -18549,7 +18549,7 @@
           "locator": "Unchanged request: do not invalidate sessions."
         }
       ],
-      "notes": "Code and tests are in place; the per-BR test evidence for the cited Auth rules is not yet established, so it stays in_progress."
+      "notes": "BR-AUTH-31 is asserted by TC-S2-F12-002-02: an unchanged set revokes no session and records no role change."
     },
     {
       "id": "AC-S2-F12-007-01",
@@ -18750,7 +18750,7 @@
       "story_id": "US-S2-F12-009",
       "kind": "security",
       "given_when_then": "Given a PENDING profile, when an Accommodation Staff member approves it, or rejects it with a reason, then the outcome equals Sprint 1 profile review: the same states, version check, reasons, audit and pre-approval gate. A caller without the Accommodation Staff role, including a Housing Manager with no other role, is refused.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-195"
@@ -18771,7 +18771,7 @@
           "locator": "| ACC-Q01 |"
         }
       ],
-      "notes": "OPEN-01 delivered (#69 catalog, #84 review grant). Code and tests are in place; the per-BR test evidence for the cited Auth rules is not yet established, so it stays in_progress."
+      "notes": "OPEN-01 delivered (#69 catalog, #84 review grant). BR-AUTH-195 (the pre-approval gate under Accommodation Staff review) is asserted by TC-S1-F02-013-14."
     },
     {
       "id": "AC-S2-F12-010-01",
@@ -20538,7 +20538,7 @@
       "story_id": "US-S2-F12-006",
       "kind": "positive",
       "given_when_then": "Given a signed-in account with no linked identity, when the owner completes a Google authentication bound to that linking request, and DMS validates its issuer, audience, signature, expiry and request integrity, then the identity, by issuer and subject, is linked to the account. The Google email plays no part. The link is audited, and no account is created.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-154",
@@ -20561,14 +20561,14 @@
           "locator": "### 12.1 Main flow"
         }
       ],
-      "notes": "Code and tests are in place; the per-BR test evidence for the cited Auth rules is not yet established, so it stays in_progress."
+      "notes": "Each cited Auth rule is asserted by a tagged test: owner-only linking that ignores the Google email (TC-S2-F12-006-01) and a link left unchanged by every administrative operation (TC-S2-F12-006-09)."
     },
     {
       "id": "AC-S2-F12-006-02",
       "story_id": "US-S2-F12-006",
       "kind": "negative",
       "given_when_then": "Given an account that already has a linked identity, or a Google identity already linked to any account including an Inactive one, when linking is attempted, then it is refused, and both stay unchanged. No operation removes or replaces a link.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-72",
@@ -20593,14 +20593,14 @@
           "locator": "- A Google identity linked to an Inactive account cannot be linked to another account."
         }
       ],
-      "notes": "Code and tests are in place; the per-BR test evidence for the cited Auth rules is not yet established, so it stays in_progress."
+      "notes": "Each cited Auth rule is asserted by a tagged test: one link per account and per identity, Inactive accounts included, and no removal (TC-S2-F12-006-02); no operation changes a link (TC-S2-F12-006-09)."
     },
     {
       "id": "AC-S2-F12-006-03",
       "story_id": "US-S2-F12-006",
       "kind": "negative",
       "given_when_then": "Given a Google error, a cancelled authentication, or a result that fails validation or is not bound to the request, when linking or Google sign-in completes, then the account is unchanged and no session is created. Password sign-in and existing sessions are unaffected.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-76",
@@ -20618,14 +20618,14 @@
           "locator": "| BR-AUTH-180 |"
         }
       ],
-      "notes": "Code and tests are in place; the per-BR test evidence for the cited Auth rules is not yet established, so it stays in_progress."
+      "notes": "Each cited Auth rule is asserted by a tagged test: failed linking and failed sign-in of a linked identity open no session, and password sign-in and existing sessions keep working (TC-S2-F12-006-03, TC-S2-F12-006-10)."
     },
     {
       "id": "AC-S2-F12-006-04",
       "story_id": "US-S2-F12-006",
       "kind": "security",
       "given_when_then": "Given a valid Google result for a linked identity, when it is used to sign in, then a DMS session is created only if the account is Active and holds a role. The temporary-password and profile gates of password sign-in apply. An unlinked identity is refused: no account is matched by email and none is created.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-27",
@@ -20643,7 +20643,7 @@
           "locator": "Do not match accounts by email."
         }
       ],
-      "notes": "Code and tests are in place; the per-BR test evidence for the cited Auth rules is not yet established, so it stays in_progress."
+      "notes": "Each cited Auth rule is asserted by a tagged test: an Inactive account (TC-S2-F12-006-04) and an account without a role (TC-S2-F12-006-11) get no session."
     },
     {
       "id": "AC-S2-F14-004-01",
@@ -29190,7 +29190,9 @@
         "AC-S1-F02-013-05",
         "AC-S2-F12-009-01"
       ],
-      "br_ids": []
+      "br_ids": [
+        "BR-AUTH-195"
+      ]
     },
     {
       "id": "TC-S1-F02-013-15",
@@ -32115,7 +32117,12 @@
       "ac_ids": [
         "AC-S2-F12-012-01"
       ],
-      "br_ids": []
+      "br_ids": [
+        "BR-AUTH-25",
+        "BR-AUTH-30",
+        "BR-AUTH-36",
+        "BR-AUTH-41"
+      ]
     },
     {
       "id": "TC-S2-F12-012-03",
@@ -32789,7 +32796,12 @@
         "AC-S2-F12-001-01",
         "AC-S2-F12-001-03"
       ],
-      "br_ids": []
+      "br_ids": [
+        "BR-AUTH-43",
+        "BR-AUTH-45",
+        "BR-AUTH-47",
+        "BR-AUTH-204"
+      ]
     },
     {
       "id": "TC-S2-F12-001-06",
@@ -32797,9 +32809,16 @@
       "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.StaffAccountsIT",
       "method": "anInvalidOrDuplicateStaffAccountIsRefusedAndNothingIsCreatedOrSent",
       "ac_ids": [
-        "AC-S2-F12-001-02"
+        "AC-S2-F12-001-02",
+        "AC-S2-F12-001-01"
       ],
-      "br_ids": []
+      "br_ids": [
+        "BR-AUTH-43",
+        "BR-AUTH-53",
+        "BR-AUTH-143",
+        "BR-AUTH-144",
+        "BR-AUTH-146"
+      ]
     },
     {
       "id": "TC-S2-F12-002-01",
@@ -32809,7 +32828,10 @@
       "ac_ids": [
         "AC-S2-F12-002-01"
       ],
-      "br_ids": []
+      "br_ids": [
+        "BR-AUTH-31",
+        "BR-AUTH-35"
+      ]
     },
     {
       "id": "TC-S2-F12-002-02",
@@ -32821,7 +32843,16 @@
         "AC-S2-F12-002-03",
         "AC-S2-F12-002-05"
       ],
-      "br_ids": []
+      "br_ids": [
+        "BR-AUTH-31",
+        "BR-AUTH-51",
+        "BR-AUTH-53",
+        "BR-AUTH-55",
+        "BR-AUTH-56",
+        "BR-AUTH-59",
+        "BR-AUTH-60",
+        "BR-AUTH-61"
+      ]
     },
     {
       "id": "TC-S2-F12-002-03",
@@ -32831,7 +32862,11 @@
       "ac_ids": [
         "AC-S2-F12-002-04"
       ],
-      "br_ids": []
+      "br_ids": [
+        "BR-AUTH-63",
+        "BR-AUTH-66",
+        "BR-AUTH-67"
+      ]
     },
     {
       "id": "TC-S2-F12-007-01",
@@ -35721,7 +35756,9 @@
       "ac_ids": [
         "AC-S2-F12-006-01"
       ],
-      "br_ids": []
+      "br_ids": [
+        "BR-AUTH-177"
+      ]
     },
     {
       "id": "TC-S2-F12-006-02",
@@ -35731,7 +35768,11 @@
       "ac_ids": [
         "AC-S2-F12-006-02"
       ],
-      "br_ids": []
+      "br_ids": [
+        "BR-AUTH-72",
+        "BR-AUTH-178",
+        "BR-AUTH-179"
+      ]
     },
     {
       "id": "TC-S2-F12-006-03",
@@ -35741,7 +35782,10 @@
       "ac_ids": [
         "AC-S2-F12-006-03"
       ],
-      "br_ids": []
+      "br_ids": [
+        "BR-AUTH-76",
+        "BR-AUTH-180"
+      ]
     },
     {
       "id": "TC-S2-F12-006-04",
@@ -35751,7 +35795,9 @@
       "ac_ids": [
         "AC-S2-F12-006-04"
       ],
-      "br_ids": []
+      "br_ids": [
+        "BR-AUTH-27"
+      ]
     },
     {
       "id": "TC-S2-F12-006-05",
@@ -36370,6 +36416,119 @@
         "AC-S2-F17-008-01"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-001-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/StaffAccountsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.StaffAccountsIT",
+      "method": "everyAdministratorOperationRefusesAnonymousWith401AndOtherRolesWith403",
+      "ac_ids": [
+        "AC-S2-F12-001-01",
+        "AC-S2-F12-002-01",
+        "AC-S2-F12-012-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-25",
+        "BR-AUTH-30",
+        "BR-AUTH-36",
+        "BR-AUTH-41",
+        "BR-AUTH-202"
+      ]
+    },
+    {
+      "id": "TC-S2-F12-002-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/StaffAccountsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.StaffAccountsIT",
+      "method": "aRoleChangeEndsTheOldSessionAndTheNextSignInCarriesTheNewRoles",
+      "ac_ids": [
+        "AC-S2-F12-002-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-31",
+        "BR-AUTH-32",
+        "BR-AUTH-33",
+        "BR-AUTH-35",
+        "BR-AUTH-48",
+        "BR-AUTH-54"
+      ]
+    },
+    {
+      "id": "TC-S2-F12-002-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/StaffAccountsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.StaffAccountsIT",
+      "method": "theOnlyActiveAdministratorKeepsTheRoleButMayChangeItsOtherRoles",
+      "ac_ids": [
+        "AC-S2-F12-002-04"
+      ],
+      "br_ids": [
+        "BR-AUTH-63",
+        "BR-AUTH-65",
+        "BR-AUTH-66"
+      ]
+    },
+    {
+      "id": "TC-S2-F12-002-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/StaffAccountsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.StaffAccountsIT",
+      "method": "aRoleRemovalRacingTheOtherAdministratorsDeactivationLeavesOneActiveAdministrator",
+      "ac_ids": [
+        "AC-S2-F12-002-04"
+      ],
+      "br_ids": [
+        "BR-AUTH-63",
+        "BR-AUTH-67"
+      ]
+    },
+    {
+      "id": "TC-S2-F12-006-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/google/GoogleIdentityIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.google.GoogleIdentityIT",
+      "method": "aLinkedIdentityStaysUnchangedThroughEveryAdministrativeOperation",
+      "ac_ids": [
+        "AC-S2-F12-006-01",
+        "AC-S2-F12-006-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-154",
+        "BR-AUTH-155"
+      ]
+    },
+    {
+      "id": "TC-S2-F12-006-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/google/GoogleIdentityIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.google.GoogleIdentityIT",
+      "method": "aFailedGoogleSignInOfALinkedIdentityOpensNoSessionAndLeavesPasswordSignIn",
+      "ac_ids": [
+        "AC-S2-F12-006-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-76",
+        "BR-AUTH-180"
+      ]
+    },
+    {
+      "id": "TC-S2-F12-006-11",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/google/GoogleIdentityIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.google.GoogleIdentityIT",
+      "method": "aLinkedIdentityOfAnAccountWithoutARoleOpensNoSession",
+      "ac_ids": [
+        "AC-S2-F12-006-04"
+      ],
+      "br_ids": [
+        "BR-AUTH-56"
+      ]
+    },
+    {
+      "id": "TC-S2-F12-012-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/authorization/OperationPermissionsTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.authorization.OperationPermissionsTest",
+      "method": "anAdministratorWhoIsAlsoAccommodationStaffHoldsTheUnionAndNothingMore",
+      "ac_ids": [
+        "AC-S2-F12-012-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-49"
+      ]
     }
   ],
   "db_links": [
