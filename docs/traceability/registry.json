@@ -20792,7 +20792,7 @@
       "story_id": "US-S2-F14-001",
       "kind": "temporal",
       "given_when_then": "Given a CheckedIn resident X in room R with expected end date E and no recorded checkout, when staff confirms a new allocation into R for a stay starting on E + 1 or later, or allocates X's own next stay starting on E + 1 or later, then X's assignment is counted only until 00:00 business time on E + 1, and the allocation can succeed if capacity allows. If X is still CheckedIn after that instant, X keeps counting as present for occupancy, billing, the current room and the Inactive guard, and the overstay is handled by AC-S2-F14-007-03.",
-      "status": "ready",
+      "status": "in_progress",
       "basis": "BR",
       "br_ids": [
         "BR-RM-01",
@@ -20825,7 +20825,7 @@
           "locator": "Current residents may apply for a non-overlapping future stay."
         }
       ],
-      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1). Cites only locked sources until the S2-F14 decision records are locked (17-approval-record-s2-f14.md Q7-BA-1); spec.md also cites 01-approval-record-s2-f05.md ### BA-1.."
+      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1). Cites only locked sources until the S2-F14 decision records are locked (17-approval-record-s2-f14.md Q7-BA-1); spec.md also cites 01-approval-record-s2-f05.md ### BA-1.. In progress (2026-12-18): the reservation interval is applied first by D's AssignmentOverlapProbe (contract C-13, allocation-queue.md r2 §6 and the Probe row of §7, D AC chosen by D), on the Sprint 1 columns start_date and expected_end_date. The allocation capacity count of this AC comes with S3."
     },
     {
       "id": "AC-S2-F14-004-01",
@@ -26688,6 +26688,28 @@
         "AC-S2-F14-008-01"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-007",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/application/AssignmentOverlapProbeAdapter.java",
+      "symbol": "AssignmentOverlapProbeAdapter#hasOverlappingAssignment",
+      "ac_ids": [
+        "AC-S2-F14-001-11"
+      ],
+      "br_ids": [
+        "BR-RM-40"
+      ]
+    },
+    {
+      "id": "CODE-S2-F14-008",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/roomassignment/ReadRoomAssignmentHandler.java",
+      "symbol": "ReadRoomAssignmentHandler#hasOverlappingAssignment",
+      "ac_ids": [
+        "AC-S2-F14-001-11"
+      ],
+      "br_ids": [
+        "BR-RM-40"
+      ]
     },
     {
       "id": "CODE-S2-F17-001",
@@ -36471,6 +36493,80 @@
       "br_ids": [
         "BR-AUTH-04"
       ]
+    },
+    {
+      "id": "TC-S2-F14-001-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/application/AssignmentOverlapProbeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.application.AssignmentOverlapProbeIT",
+      "method": "bothEndsCountAndTheNextDayIsFree",
+      "ac_ids": [
+        "AC-S2-F14-001-11"
+      ],
+      "br_ids": [
+        "BR-RM-40"
+      ]
+    },
+    {
+      "id": "TC-S2-F14-001-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/application/AssignmentOverlapProbeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.application.AssignmentOverlapProbeIT",
+      "method": "aCheckedInResidentCountsThroughTheExpectedEndOnly",
+      "ac_ids": [
+        "AC-S2-F14-001-11"
+      ],
+      "br_ids": [
+        "BR-RM-40"
+      ]
+    },
+    {
+      "id": "TC-S2-F14-001-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/application/AssignmentOverlapProbeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.application.AssignmentOverlapProbeIT",
+      "method": "anUnknownExpectedEndOverlapsEveryLaterDay",
+      "ac_ids": [
+        "AC-S2-F14-001-11"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-001-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/application/AssignmentOverlapProbeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.application.AssignmentOverlapProbeIT",
+      "method": "cancelledAndCheckedOutAssignmentsNeverCount",
+      "ac_ids": [
+        "AC-S2-F14-001-11"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-001-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/application/AssignmentOverlapProbeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.application.AssignmentOverlapProbeIT",
+      "method": "anotherStudentsAssignmentNeverCounts",
+      "ac_ids": [
+        "AC-S2-F14-001-11"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-001-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/application/AssignmentOverlapProbeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.application.AssignmentOverlapProbeIT",
+      "method": "itReadsInsideTheCallersTransaction",
+      "ac_ids": [
+        "AC-S2-F14-001-11"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-001-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/application/AssignmentOverlapProbeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.application.AssignmentOverlapProbeIT",
+      "method": "aReversedRangeIsRefused",
+      "ac_ids": [
+        "AC-S2-F14-001-11"
+      ],
+      "br_ids": []
     },
     {
       "id": "TC-S2-F17-001-01",

@@ -59,6 +59,11 @@ public class RoomAssignmentReadRepositoryAdapter implements RoomAssignmentReadRe
   }
 
   @Override
+  public boolean overlapsStay(UUID studentAccountId, LocalDate start, LocalDate endInclusive) {
+    return jpa.overlapsStay(studentAccountId, start, endInclusive);
+  }
+
+  @Override
   public Optional<OwnAssignmentRow> findOwn(UUID assignmentId, UUID studentAccountId) {
     return jdbc
         .query(

@@ -428,3 +428,12 @@ Run by `/speckit-implement` on branch `docs/s2-f14-s1-converge`, from `main` at 
 - `trace.py evidence --strict` with these reports: 1138 JUnit cases, no integrity error. AC-S2-F14-004-01, 004-02, 008-01 and 008-02 PASSED; 004-03 and 009-03 IN_PROGRESS. The gate fails only on AC-S1-F01-010-01 (NOT_RUN): `ContainerImageIT` is excluded locally, as in CI's main job, and the `image-smoke` job runs it.
 - `trace.py impact --file` now links every S1 file that carries a `// TRACE:` marker or an S2-F14 test tag.
 - No file under `frontend/` or `.github/` differs from `origin/main`.
+
+## Contract C-13 ahead of S3, 2026-12-18
+
+B's interface-only PR (#123) declares `application.contract.AssignmentOverlapProbe`, and the lead's order is "B merges the interfaces first, D then implements the probe (C-13)" ([DEC9] Q8-B-1). B's S3 submission cannot merge without a production probe (B's T027 merge gate; contract r2 §6 allows no production fake), so the probe goes ahead of the rest of S3. It needs no S3 schema.
+
+- [X] T050 [US1] Implement `AssignmentOverlapProbe` in `accommodation.infrastructure.application.AssignmentOverlapProbeAdapter`, through `ReadRoomAssignmentHandler#hasOverlappingAssignment` and `RoomAssignmentReadRepository#overlapsStay`. Semantics of r2 §6: ALLOCATED and CHECKED_IN only, both ranges inclusive by business day, a CHECKED_IN row counts through its expected end and no further ([DEC2] BA-1), an unknown expected end overlaps every later day, no lock (B holds the per-student key), joins the caller's transaction. Until S3, the days come from `start_date` and `expected_end_date`; S3 switches the query to the reservation interval columns.
+  - Tests: `AssignmentOverlapProbeIT`, 7 methods, TC-S2-F14-001-01 to 001-07, tagged `AC-S2-F14-001-11`, the D AC that D chose for the "Probe" row of r2 §7. They cover the 30 June end and 1 July start case, a CheckedIn resident past the expected end, Cancelled and CheckedOut rows, another student's row, an uncommitted row of the caller's transaction, and a reversed range. Changing `>=` to `>` in the query makes 2 of them fail.
+  - Not here: B's submission wiring and its AC-S2-F13-002-06, which B proves against this implementation once both are on `main` (r2 §7, "Probe" row). The real cross-feature race of B's submit against D's allocation (r2 §7, AC 001-09) comes with S3.
+  - Registry: CODE-S2-F14-007, CODE-S2-F14-008. AC 001-11 moves from `ready` to `in_progress`.
