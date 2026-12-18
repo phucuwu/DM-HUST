@@ -104,3 +104,35 @@ Each item resolves an unknown of the plan's Technical Context. Decisions taken i
 | 2 | US-003, 004, 005, 009 | Email transport (OPEN-02, G-1), reminder facts from C |
 
 Until a producer delivers, its feed exists only as a test-scope double; no production fake is registered (constitution: no production fakes).
+
+## R-16 Wave 2 status of the decisions (2026-12-18)
+
+R-08 to R-12 are the wave 2 decisions; this section records what is sourced, what exists on `main`, and what is still a question. Nothing here is an approval.
+
+| Topic | Decision | Source | State on `main` |
+| --- | --- | --- | --- |
+| Delivery tracking | One `notice_delivery` row per notice and channel; the `FAILED` row is the failure entry (R-10; data model §1.3, §1.5) | [DEC19] AR-5, AR-7 (direction); table PROPOSED, awaiting G6 N2 | Not built |
+| Retry spacing | Attempts immediately, after 5 minutes and after 30 minutes; three in total (R-10) | P-04, accepted by the PO ([DEC18] PO-2); AC 005-01 | Not built |
+| Job cadence | Delivery every minute; reminders hourly from 08:00 to 23:00 Vietnam time; cleanup daily (R-08) | [DEC19] AR-6 | `platform.scheduling.SingleRunJobs` exists (PR #100); the wave 2 jobs do not |
+| Reminder dates | Vietnam calendar date D: due date D + 3 and D − 1, under the 2.06 boundary (R-11) | AC 004-01, 004-02; [DEC17] X-3 | Waits for C's reminder facts ((c), (d)) |
+| Retention | Notices older than 12 calendar months by Vietnam date, with their deliveries (R-12) | AC 009-01, 009-02 | The `(created_at)` index exists (wave 1 changeset 006) |
+| Email transport | One mail port in `platform.mail`, shared with identity's credential mail; business mail sent after commit by the delivery job (R-09) | [DEC17] L-2; [DEC19] L-7, L-8 | **Not moved yet:** `modules/identity/infrastructure/mail/SmtpCredentialMail.java` still builds its own `JavaMailSenderImpl` from `DMS_MAIL_HOST`, `DMS_MAIL_PORT`, `DMS_MAIL_USERNAME`, `DMS_MAIL_PASSWORD` and `DMS_MAIL_FROM` |
+
+**Transport settings.** The `platform.mail` adapter reads the same `DMS_MAIL_*` settings that `SmtpCredentialMail` reads today (one channel and one sender, [DEC17] L-2), not a new property name. The values come from the environment, never from the repository. Which provider and account sit behind them is OPEN-02.
+
+## Wave 2 open questions
+
+These are not decisions. Each blocks or shapes a task in [tasks-wave2.md](tasks-wave2.md) and is asked in [wave2-questions.md](wave2-questions.md). Until answered, the code uses no invented value: a parameter without a source is a named setting whose value is supplied by the answer, and the tests set it explicitly.
+
+| ID | Question | Owner | Affects |
+| --- | --- | --- | --- |
+| WQ-01 | G6 verdict for group N2: `notice_delivery`, `business_email_preference`, their indexes, and the drop-and-add of `ck_notice_kind` with the two reminder kinds | Architect | Every N2 changeset (T110, T111) and everything after them |
+| WQ-02 | Email provider, sender address and secret holder for business email (OPEN-02; [DEC17] L-2 answered only "same channel and sender as 2.03") | Lead, operations | Real email in a deployed environment; tests use `RecordingMailPort` |
+| WQ-03 | The provider's daily sending limit, and what DMS does when it is reached: count the refusal as a failed attempt (so it can reach the failure queue), or hold the delivery without spending an attempt until the next day | Lead, operations; PO for the behavior | T118, T125; AC 005-01 |
+| WQ-04 | How long a claimed delivery stays leased before another run may claim it again after a crash (T118 proposes a lease; no value is sourced) | Architect | T118 |
+| WQ-05 | The Vietnam hour of the daily cleanup, and its batch size ([DEC19] AR-6 says "daily" only) | Architect | T135, T136 |
+| WQ-06 | A student account with no email address, or an Inactive one (P-02): `SUPPRESSED` with no attempt and no queue entry, or a failure entry for the team | PO | T118; AC 003-01, 005-02 |
+| WQ-07 | A `FAILED` entry whose notice reaches 12 months is deleted with it (cascade). Acceptable, or must a failure entry outlive its notice | PO | T135; AC 009-01, 005-02 |
+| WQ-08 | A staff retry that fails again: one more attempt per retry with no further automatic attempts (tasks-wave2 T126), or a new cycle of three | PO | T125, T126; AC 005-01, 005-04 |
+| WQ-09 | The reminder email and in-app text for `REMINDER_BEFORE_DUE` and `REMINDER_FIRST_OVERDUE`: may it name the due date (no amount, as for every notice) | PO | T114, T115 |
+| WQ-10 | Delivery date of C's reminder facts ((c), (d) of `PostedBalanceQuery` v1) | C | US4 (T130 to T132) |

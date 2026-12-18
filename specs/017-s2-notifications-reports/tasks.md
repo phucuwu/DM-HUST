@@ -9,7 +9,7 @@
 - [contracts/producer-contracts.md](contracts/producer-contracts.md);
 - [quickstart.md](quickstart.md) "Wave 1".
 
-**Scope:** wave 1 only ([DEC17] L-4). The ACs are those of the user stories below; wave 2 (US-003, 004, 005, 009) gets its own revision of this file.
+**Scope:** wave 1 only ([DEC17] L-4). The ACs are those of the user stories below; wave 2 (US-003, 004, 005, 009) has its own file, [tasks-wave2.md](tasks-wave2.md), with IDs T101 to T141 so that they never clash with T001 to T049 here.
 
 | Label | User story | Spec priority |
 | --- | --- | --- |
