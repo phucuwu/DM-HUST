@@ -21328,12 +21328,12 @@
       "story_id": "US-S2-F17-008",
       "kind": "positive",
       "given_when_then": "Given an authorized staff member, when they search audit history by record reference, event type, actor and time range, then they get the matching entries they may see, newest first.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
       "design_findings": [],
-      "notes": "The platform part is delivered: audit search by domain, record, type, actor and time, newest first (tasks T035 to T038). The staff audit-history endpoint and its permission checks come with the notification part (T039 to T042).",
+      "notes": "Delivered: GET /api/audit-history searches by record, type, actor and time, newest first, paged by cursor (contracts/http-api.md §3), for Finance Staff across FINANCE and for Accommodation Staff through the source processes' scope checks. The Accommodation half runs against a test double of D's RESIDENCY check; its real checks are AC-S2-F17-008-04, blocked on OPEN-11.",
       "source_refs": [
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
@@ -21346,12 +21346,12 @@
       "story_id": "US-S2-F17-008",
       "kind": "positive",
       "given_when_then": "Given an audit entry, when it is shown, then it gives the operation, the actor and their role, the recorded time, the effective time where there is one, the source record, the changed business values and any reason required by the source process. An original entry and its correcting entries are both shown and linked.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
       "design_findings": [],
-      "notes": "The platform part is delivered: an entry carries its domain, actor role, effective time and the entry it corrects, and the search returns them. Linking originals and corrections in the staff view comes with the notification part (T039 to T042).",
+      "notes": "Delivered: each item gives operation, actor and role, recorded and effective time, record, changes (before and after) and reason; an original lists its corrections in correctedBy and a correction its original in correctsId, each only when the caller may see the linked entry.",
       "source_refs": [
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
@@ -21360,6 +21360,67 @@
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
           "locator": "3. Preserve original and linked correcting entries."
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F17-008-03",
+      "story_id": "US-S2-F17-008",
+      "kind": "security",
+      "given_when_then": "Given an Active Finance Staff member, when they review audit history, then they see every financial entry of the dormitory, and no accommodation or account entry.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "notes": "Finance Staff search domain FINANCE with FINANCE_AUDIT_READ; APPLICATION, RESIDENCY and entries without a domain are never read for them, and the ACCOMMODATION domain answers 403.",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| Review dormitory-wide financial audit history |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "Every Active Finance Staff member may review financial audit history across the dormitory."
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F17-008-04",
+      "story_id": "US-S2-F17-008",
+      "kind": "security",
+      "given_when_then": "Given an Accommodation Staff member, when they review accommodation audit history, then they see an entry of 2.04 or 2.05 only when that process's scope check says it is within their current scope. An out-of-scope entry is answered like a missing one, and no financial entry is shown.",
+      "status": "blocked",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "notes": "The 2.08 side filters through every AccommodationAuditScope bean and is tested with a test double of D's RESIDENCY check (AuditHistoryScopeIT). B's APPLICATION check and D's real check are not delivered: NOT RUN.",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| Review accommodation audit history within source-process scope |"
+        }
+      ],
+      "blocked_by": [
+        "OPEN-11"
+      ]
+    },
+    {
+      "id": "AC-S2-F17-008-05",
+      "story_id": "US-S2-F17-008",
+      "kind": "security",
+      "given_when_then": "Given any audit entry, when it is shown, then it contains no credential, no copy of a raw receipt and no supporting profile file. Evidence is reached only through its authorized source record.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "notes": "Values under password, secret, token, receiptFile, evidenceFile or fileContent keys are stripped from changes, as defense in depth behind the producers.",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "Keep credentials, copies of raw receipts and supporting profile files out of the audit view."
         }
       ]
     }
@@ -26873,6 +26934,68 @@
       "ac_ids": [
         "AC-S2-F17-008-01",
         "AC-S2-F17-008-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-021",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/audithistory/ReadAuditHistoryHandler.java",
+      "symbol": "ReadAuditHistoryHandler#search",
+      "ac_ids": [
+        "AC-S2-F17-008-01",
+        "AC-S2-F17-008-02",
+        "AC-S2-F17-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-022",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/audithistory/ReadAuditHistoryHandler.java",
+      "symbol": "ReadAuditHistoryHandler#search",
+      "ac_ids": [
+        "AC-S2-F17-008-04",
+        "AC-S2-F17-008-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-023",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/audithistory/ReadAuditHistoryHandler.java",
+      "symbol": "ReadAuditHistoryHandler#read",
+      "ac_ids": [
+        "AC-S2-F17-008-01",
+        "AC-S2-F17-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-024",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/audithistory/ReadAuditHistoryHandler.java",
+      "symbol": "ReadAuditHistoryHandler#items",
+      "ac_ids": [
+        "AC-S2-F17-008-02",
+        "AC-S2-F17-008-04",
+        "AC-S2-F17-008-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-025",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/audithistory/AuditValues.java",
+      "symbol": "AuditValues#withoutProtected",
+      "ac_ids": [
+        "AC-S2-F17-008-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-026",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/api/AuditHistoryController.java",
+      "symbol": "AuditHistoryController#search",
+      "ac_ids": [
+        "AC-S2-F17-008-01",
+        "AC-S2-F17-008-03",
+        "AC-S2-F17-008-04"
       ],
       "br_ids": []
     }
@@ -36800,6 +36923,96 @@
       "br_ids": [
         "BR-AUTH-49"
       ]
+    },
+    {
+      "id": "TC-S2-F17-008-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/AuditHistoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.AuditHistoryIT",
+      "method": "financeStaffFindEntriesByRecordTypeActorAndTimeNewestFirst",
+      "ac_ids": [
+        "AC-S2-F17-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/AuditHistoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.AuditHistoryIT",
+      "method": "financePagesFollowTheCursorWithoutSkippingOrRepeating",
+      "ac_ids": [
+        "AC-S2-F17-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/AuditHistoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.AuditHistoryIT",
+      "method": "anEntryShowsItsContextAndItsCorrectionsBothWays",
+      "ac_ids": [
+        "AC-S2-F17-008-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/AuditHistoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.AuditHistoryIT",
+      "method": "financeStaffSeeFinancialEntriesOnlyAndOthersAreRefused",
+      "ac_ids": [
+        "AC-S2-F17-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/AuditHistoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.AuditHistoryIT",
+      "method": "credentialsReceiptsAndProfileFilesNeverLeave",
+      "ac_ids": [
+        "AC-S2-F17-008-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/AuditHistoryScopeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.AuditHistoryScopeIT",
+      "method": "accommodationStaffSeeOnlyEntriesTheScopeCheckAccepts",
+      "ac_ids": [
+        "AC-S2-F17-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/AuditHistoryScopeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.AuditHistoryScopeIT",
+      "method": "followingTheCursorReturnsEveryInScopeEntryOnceInOrder",
+      "ac_ids": [
+        "AC-S2-F17-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-11",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/AuditHistoryScopeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.AuditHistoryScopeIT",
+      "method": "aPageStopsAfterFiveChunksAndTheCursorGoesOnFromThere",
+      "ac_ids": [
+        "AC-S2-F17-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-12",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/AuditHistoryScopeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.AuditHistoryScopeIT",
+      "method": "linksNameOnlyEntriesTheScopeCheckAccepts",
+      "ac_ids": [
+        "AC-S2-F17-008-04"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
