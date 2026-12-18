@@ -96,7 +96,7 @@ public class ManageCancellationRequestHandler {
                     || AccommodationError.CANCELLATION_REQUEST_PENDING.is(failure)
                 ? Optional.of(
                     AccommodationAudit.submitRefused(
-                        student, assignmentId, valid, ((DomainException) failure).code()))
+                        student, assignmentId, valid, ((DomainException) failure).code(), now()))
                 : Optional.empty());
   }
 
@@ -119,7 +119,7 @@ public class ManageCancellationRequestHandler {
             AccommodationError.CANCELLATION_REQUEST_STATE_CONFLICT.is(failure)
                 ? Optional.of(
                     AccommodationAudit.withdrawRefused(
-                        student, requestId, ((DomainException) failure).code()))
+                        student, requestId, ((DomainException) failure).code(), now()))
                 : Optional.empty());
   }
 

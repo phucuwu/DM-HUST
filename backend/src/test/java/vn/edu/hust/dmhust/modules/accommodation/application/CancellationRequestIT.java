@@ -3,12 +3,14 @@ package vn.edu.hust.dmhust.modules.accommodation.application;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.sql.Timestamp;
+import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -213,13 +215,40 @@ class CancellationRequestIT extends AccommodationIT {
     assertThat(fixtures.auditRowsBy(SUBMITTED, student)).isEqualTo(auditBefore);
   }
 
-  /** T018: waits for PR #59 ({@code AuditContext}) and A's confirmation of Q-A-1. */
+  /**
+   * T018, T043: the SUCCESS and REJECTED rows of a submit (a), a refused second submit (b) and a
+   * withdrawal and its refused repeat (e) carry domain RESIDENCY, the role STUDENT and the
+   * recording instant as effective time (platform {@code AuditContext}, PR #125). Each step runs at
+   * a later instant, so a row that took another step's time would fail. The event types and targets
+   * stay D's proposal until A confirms them (15-approval-record-s2-f14 Q-A-1).
+   */
   @Test
   @Tag("AC-S2-F14-009-03")
-  @Disabled("PR #59 (AuditContext) not merged; 15-approval-record-s2-f14 Q-A-1 pending")
   void auditCarriesResidencyContext() {
-    // Once PR #59 is on the branch: the SUCCESS and REJECTED rows of the tests above have
-    // domain = 'RESIDENCY', actor_role = 'STUDENT' and effective_at = the recording instant.
+    CancellationRequestRow pending = submit(assignment, "first");
+    clock.advance(Duration.ofMinutes(1));
+    assertConflict(() -> submit(assignment, "second"), "CANCELLATION_REQUEST_PENDING");
+    clock.advance(Duration.ofMinutes(1));
+    withdraw(pending.id());
+    clock.advance(Duration.ofMinutes(1));
+    assertConflict(() -> withdraw(pending.id()), "CANCELLATION_REQUEST_STATE_CONFLICT");
+
+    assertResidencyContext(fixtures.auditRows(SUBMITTED, pending.id(), "SUCCESS"), NOW);
+    assertResidencyContext(
+        fixtures.auditRows(SUBMITTED, assignment, "REJECTED"), NOW.plus(Duration.ofMinutes(1)));
+    assertResidencyContext(
+        fixtures.auditRows(WITHDRAWN, pending.id(), "SUCCESS"), NOW.plus(Duration.ofMinutes(2)));
+    assertResidencyContext(
+        fixtures.auditRows(WITHDRAWN, pending.id(), "REJECTED"), NOW.plus(Duration.ofMinutes(3)));
+  }
+
+  private static void assertResidencyContext(List<Map<String, Object>> rows, Instant effectiveAt) {
+    assertThat(rows).hasSize(1);
+    Map<String, Object> row = rows.getFirst();
+    assertThat(row.get("domain")).isEqualTo("RESIDENCY");
+    assertThat(row.get("actor_role")).isEqualTo("STUDENT");
+    assertThat(((Timestamp) row.get("effective_at")).toInstant()).isEqualTo(effectiveAt);
+    assertThat(row.get("corrects_event_id")).isNull();
   }
 
   private CancellationRequestRow submit(UUID assignmentId, String reason) {

@@ -21078,7 +21078,7 @@
           "locator": "## 1 Conventions"
         }
       ],
-      "notes": "Audit trail of NOT §2.4 and the ERD §1 convention. No BR covers 2.05 audit: BR-AUTH-205 and BR-RM-38 cover account and room operations only. Proven for the two S1 writes only (submit and withdraw a cancellation request); later slices add the other writes ([DEC6] Q-BA-3). A refused write is a 409 business-rule refusal; 400, 401, 403 and 404 write no audit row (backend/docs/reviews/sprint2/17-approval-record-s2-f14.md, Q7-BA-2). The effective time waits for AuditContext (Q7-A-1, task T043)."
+      "notes": "Audit trail of NOT §2.4 and the ERD §1 convention. No BR covers 2.05 audit: BR-AUTH-205 and BR-RM-38 cover account and room operations only. Proven for the two S1 writes only (submit and withdraw a cancellation request); later slices add the other writes ([DEC6] Q-BA-3). A refused write is a 409 business-rule refusal; 400, 401, 403 and 404 write no audit row (backend/docs/reviews/sprint2/17-approval-record-s2-f14.md, Q7-BA-2). Each S1 row carries the platform AuditContext (PR #125): domain RESIDENCY, actor role STUDENT, and the recording instant as effective time (task T043). The event types and targets still wait for A's confirmation (Q-A-1, task T041)."
     },
     {
       "id": "AC-S2-F17-001-02",
@@ -26686,6 +26686,15 @@
       "symbol": "ReadRoomDirectoryHandler#labels",
       "ac_ids": [
         "AC-S2-F14-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-006",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/AccommodationAudit.java",
+      "symbol": "AccommodationAudit#studentContext",
+      "ac_ids": [
+        "AC-S2-F14-009-03"
       ],
       "br_ids": []
     },
@@ -36493,6 +36502,16 @@
       "br_ids": [
         "BR-AUTH-04"
       ]
+    },
+    {
+      "id": "TC-S2-F14-009-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/CancellationRequestIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.CancellationRequestIT",
+      "method": "auditCarriesResidencyContext",
+      "ac_ids": [
+        "AC-S2-F14-009-03"
+      ],
+      "br_ids": []
     },
     {
       "id": "TC-S2-F14-001-01",
