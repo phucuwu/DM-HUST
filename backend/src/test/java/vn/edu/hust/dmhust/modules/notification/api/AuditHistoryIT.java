@@ -103,6 +103,34 @@ class AuditHistoryIT extends NotificationIT {
     assertThat(search(finance, "FINANCE", "size=101").getStatus()).isEqualTo(400);
   }
 
+  /**
+   * Codex review of PR #126 (P2): an offset cursor shifted when an entry was recorded between two
+   * page requests, so page 2 repeated the last entry of page 1. The cursor names the last row read.
+   */
+  @Test
+  @Tag("AC-S2-F17-008-01")
+  void aNewerEntryRecordedBetweenTwoPagesNeitherRepeatsNorSkipsOne() throws Exception {
+    Session finance = fx.staff(RoleCode.FINANCE_STAFF);
+    String invoice = "INV-" + UUID.randomUUID();
+    rows.writeMany("FINANCE", "CHARGE_ADJUSTED", "INVOICE", invoice, 15);
+    List<UUID> before = rows.ids(Set.of("FINANCE"), "INVOICE", invoice);
+
+    JsonNode first = data(search(finance, "FINANCE", "recordRef=" + invoice + "&size=10"));
+    rows.write("FINANCE", "CHARGE_ADJUSTED", "INVOICE", invoice, Map.of(), null);
+    JsonNode second =
+        data(
+            search(
+                finance,
+                "FINANCE",
+                "recordRef=" + invoice + "&size=10&cursor=" + first.get("nextCursor").asText()));
+
+    List<UUID> seen = new ArrayList<>();
+    first.get("items").forEach(i -> seen.add(UUID.fromString(i.get("id").asText())));
+    second.get("items").forEach(i -> seen.add(UUID.fromString(i.get("id").asText())));
+    assertThat(seen).containsExactlyElementsOf(before);
+    assertThat(second.get("nextCursor").isNull()).isTrue();
+  }
+
   @Test
   @Tag("AC-S2-F17-008-02")
   void anEntryShowsItsContextAndItsCorrectionsBothWays() throws Exception {

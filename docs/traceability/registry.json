@@ -26998,6 +26998,15 @@
         "AC-S2-F17-008-04"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-038",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/audit/AuditSearch.java",
+      "symbol": "AuditSearch#olderThan",
+      "ac_ids": [
+        "AC-S2-F17-008-01"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -37011,6 +37020,26 @@
       "method": "linksNameOnlyEntriesTheScopeCheckAccepts",
       "ac_ids": [
         "AC-S2-F17-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-13",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/AuditHistoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.AuditHistoryIT",
+      "method": "aNewerEntryRecordedBetweenTwoPagesNeitherRepeatsNorSkipsOne",
+      "ac_ids": [
+        "AC-S2-F17-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-14",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditSearchIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.audit.AuditSearchIT",
+      "method": "aKeysetBoundaryReturnsOnlyTheRowsAfterItInTheSearchOrder",
+      "ac_ids": [
+        "AC-S2-F17-008-01"
       ],
       "br_ids": []
     }

@@ -118,7 +118,7 @@ public class AuditQuery {
 
   /**
    * SUCCESS rows of the given domains matching every non-null filter, newest first, id as
-   * tie-breaker (S2-F17 research R-07).
+   * tie-breaker (S2-F17 research R-07). With a keyset boundary, only rows after it in that order.
    */
   // TRACE: US-S2-F17-008 AC-S2-F17-008-01 AC-S2-F17-008-02
   @Transactional(readOnly = true)
@@ -150,6 +150,10 @@ public class AuditQuery {
     }
     if (criteria.to() != null) {
       where.append(" AND e.occurredAt < :to");
+    }
+    if (criteria.olderThanId() != null) {
+      where.append(
+          " AND (e.occurredAt < :olderAt OR (e.occurredAt = :olderAt AND e.id < :olderId))");
     }
     PageRequest request = PageRequest.of(criteria.page(), criteria.size());
     TypedQuery<AuditEventEntity> rows =
@@ -199,6 +203,11 @@ public class AuditQuery {
     }
     if (criteria.to() != null) {
       query.setParameter("to", criteria.to());
+    }
+    if (criteria.olderThanId() != null) {
+      query
+          .setParameter("olderAt", criteria.olderThanOccurredAt())
+          .setParameter("olderId", criteria.olderThanId());
     }
     return query;
   }

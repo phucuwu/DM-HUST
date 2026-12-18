@@ -30,8 +30,9 @@ import vn.edu.hust.dmhust.platform.web.PageQuery;
  * accepts them (2.05 record 02 L-9). Linked corrections are shown only when the caller may see them
  * too. Credentials, receipt files and profile files never leave.
  *
- * <p>Paging is by cursor: the cursor counts the matching rows already read, in scope or not, so a
- * page that fills in the middle of an underlying chunk resumes on the next row and skips nothing.
+ * <p>Paging is by keyset cursor: the cursor names the last row read, in scope or not, so a page
+ * that fills in the middle of a chunk resumes on the next row, and an entry recorded between two
+ * requests neither repeats nor skips one.
  */
 @Service
 @Transactional(readOnly = true)
@@ -90,38 +91,41 @@ public class ReadAuditHistoryHandler {
   }
 
   /**
-   * Reads chunks from the cursor on, keeping the rows the caller may see, until the page is full,
-   * the rows run out or {@link #MAX_ROUNDS} chunks were read. The next cursor is the position of
-   * the first row not yet looked at.
+   * Reads chunks after the cursor's row, keeping the rows the caller may see, until the page is
+   * full, the rows run out or {@link #MAX_ROUNDS} chunks were read. The next cursor names the last
+   * row looked at, in scope or not, so reading resumes on the row after it.
    */
   // TRACE: US-S2-F17-008 AC-S2-F17-008-01 AC-S2-F17-008-04
   private AuditHistoryPage read(Set<String> domains, AuditHistoryQuery query, Visibility visible) {
     int size = size(query.size());
-    long offset = AuditCursor.decode(query.cursor());
+    AuditCursor boundary = AuditCursor.decode(query.cursor());
     List<AuditSearchView> shown = new ArrayList<>();
-    long total = offset;
+    boolean more = false;
     for (int round = 0; round < MAX_ROUNDS && shown.size() < size; round++) {
-      Page<AuditSearchView> chunk =
-          audit.search(criteria(domains, query, (int) (offset / CHUNK), CHUNK));
-      total = chunk.getTotalElements();
-      List<AuditSearchView> rows = chunk.getContent();
-      int skip = (int) (offset % CHUNK);
-      if (skip >= rows.size()) {
-        break;
+      AuditSearch criteria = criteria(domains, query);
+      if (boundary != null) {
+        criteria = criteria.olderThan(boundary.occurredAt(), boundary.id());
       }
-      List<AuditSearchView> candidates = rows.subList(skip, rows.size());
-      Set<UUID> allowed = visible.of(candidates);
-      for (AuditSearchView row : candidates) {
+      Page<AuditSearchView> chunk = audit.search(criteria);
+      List<AuditSearchView> rows = chunk.getContent();
+      Set<UUID> allowed = rows.isEmpty() ? Set.of() : visible.of(rows);
+      int read = 0;
+      for (AuditSearchView row : rows) {
         if (shown.size() == size) {
           break;
         }
-        offset++;
+        read++;
+        boundary = new AuditCursor(row.occurredAt(), row.id());
         if (allowed.contains(row.id())) {
           shown.add(row);
         }
       }
+      more = read < rows.size() || chunk.hasNext();
+      if (!more) {
+        break;
+      }
     }
-    String next = offset < total ? AuditCursor.encode(offset) : null;
+    String next = more && boundary != null ? boundary.encode() : null;
     return new AuditHistoryPage(items(domains, shown, visible), size, next);
   }
 
@@ -186,8 +190,7 @@ public class ReadAuditHistoryHandler {
     return size;
   }
 
-  private static AuditSearch criteria(
-      Set<String> domains, AuditHistoryQuery query, int page, int size) {
+  private static AuditSearch criteria(Set<String> domains, AuditHistoryQuery query) {
     return new AuditSearch(
         domains,
         query.recordType(),
@@ -197,8 +200,8 @@ public class ReadAuditHistoryHandler {
         null,
         query.from(),
         query.to(),
-        page,
-        size);
+        0,
+        CHUNK);
   }
 
   /** Which entries the caller may see. */
