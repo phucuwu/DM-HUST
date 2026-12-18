@@ -247,23 +247,23 @@ The labels keep the spec's numbers so that tasks map one-to-one to AC IDs.
 
 ### Platform part (PR `feat/platform-audit-search`, record 13 L-8)
 
-- [ ] T035 Write the group P1 changesets in `changelog/platform/` (G6 P1 PASS), one change each, with rollbacks, author `dms-platform`:
-  - `004-audit-event-domain.xml`: column `domain` varchar(20) NULL;
-  - `005-audit-event-domain-check.xml`: CHECK `domain IS NULL OR domain IN ('APPLICATION','RESIDENCY','FINANCE')`;
-  - `006-audit-event-actor-role.xml`: `actor_role` varchar(40) NULL;
-  - `007-audit-event-effective-at.xml`: `effective_at` timestamptz NULL;
-  - `008-audit-event-corrects.xml`: `corrects_event_id` uuid NULL;
-  - `009-audit-event-domain-index.xml`: index `(domain, occurred_at DESC)`.
+- [x] T035 Write the group P1 changesets in `changelog/platform/` (G6 P1 PASS), one change each, with rollbacks, author `dms-platform`:
+  - `006-audit-event-domain.xml`: column `domain` varchar(20) NULL;
+  - `007-audit-event-domain-check.xml`: CHECK `domain IS NULL OR domain IN ('APPLICATION','RESIDENCY','FINANCE')`;
+  - `008-audit-event-actor-role.xml`: `actor_role` varchar(40) NULL;
+  - `009-audit-event-effective-at.xml`: `effective_at` timestamptz NULL;
+  - `010-audit-event-corrects.xml`: `corrects_event_id` uuid NULL;
+  - `011-audit-event-domain-index.xml`: index `(domain, occurred_at DESC)`.
 
-  Before writing, check the next free numbers in `changelog/platform/` on `main` and on the lead's branch (`003-btree-gist-extension.xml` exists there), and renumber if needed. No existing row is rewritten.
-- [ ] T036 Extend `main/…/platform/audit/AuditEntry.java` and `AuditEventEntity.java` with the four optional fields. Branch `feat/s2-f12-credentials` also changes these two files (analysis M2): build on whichever merges first, and rebase. Add a builder method `AuditEntry.inDomain(String domain, String actorRole, Instant effectiveAt, UUID correctsEventId)`, or an equivalent that keeps every existing call compiling unchanged. The domain values stay strings: platform imports no module.
-- [ ] T037 Add `Page<AuditSearchView> search(AuditSearch criteria)` to `main/…/platform/audit/AuditQuery.java`:
+  Before writing, check the next free numbers in `changelog/platform/` on `main` and on the lead's branch (`003-btree-gist-extension.xml` exists there), and renumber if needed. Done: S2-F12 took `004` and `005` (rate limit), so the group is `006` to `011`. No existing row is rewritten.
+- [x] T036 Extend `main/…/platform/audit/AuditEntry.java` and `AuditEventEntity.java` with the four optional fields. Branch `feat/s2-f12-credentials` also changes these two files (analysis M2): build on whichever merges first, and rebase. Add a builder method `AuditEntry.inDomain(String domain, String actorRole, Instant effectiveAt, UUID correctsEventId)`, or an equivalent that keeps every existing call compiling unchanged. The domain values stay strings: platform imports no module.
+- [x] T037 Add `Page<AuditSearchView> search(AuditSearch criteria)` to `main/…/platform/audit/AuditQuery.java`:
   - filters `domains` (set), `targetType`, `targetId`, `eventType`, `actorAccountId`, `from`, `to`, plus `page` and `size`;
   - newest first; SUCCESS rows only;
   - `AuditSearchView` adds `id`, `domain`, `actorAccountId`, `actorRole`, `effectiveAt`, `targetType`, `targetId`, `reason`, `correctsEventId`.
 
   `forTarget` stays unchanged.
-- [ ] T038 [P] Write `test/…/platform/audit/AuditSearchIT.java`:
+- [x] T038 [P] Write `test/…/platform/audit/AuditSearchIT.java`:
   - each filter, alone and combined;
   - newest first;
   - rows written without the new fields still found, with nulls;

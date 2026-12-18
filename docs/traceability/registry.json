@@ -5954,6 +5954,27 @@
           "locator": "## Reconciled operation grants"
         }
       ]
+    },
+    {
+      "id": "US-S2-F17-008",
+      "feature": "S2-F17",
+      "title": "Review the trail of sensitive changes",
+      "persona": "Finance Staff; Accommodation Staff",
+      "wbs": [
+        "2.08"
+      ],
+      "spec_path": "specs/017-s2-notifications-reports/spec.md",
+      "status": "ready",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Review the trail of sensitive changes"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| NOT-Q04 |"
+        }
+      ]
     }
   ],
   "acceptance_criteria": [
@@ -21030,6 +21051,46 @@
         }
       ],
       "notes": "The six 2.08 operations are in the catalog with their grants; only the student inbox endpoints exist so far. The audit-history, debt-report and failure-queue endpoints come later."
+    },
+    {
+      "id": "AC-S2-F17-008-01",
+      "story_id": "US-S2-F17-008",
+      "kind": "positive",
+      "given_when_then": "Given an authorized staff member, when they search audit history by record reference, event type, actor and time range, then they get the matching entries they may see, newest first.",
+      "status": "in_progress",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "notes": "The platform part is delivered: audit search by domain, record, type, actor and time, newest first (tasks T035 to T038). The staff audit-history endpoint and its permission checks come with the notification part (T039 to T042).",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "2. Find events by authorized record reference, event type, actor and time range."
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F17-008-02",
+      "story_id": "US-S2-F17-008",
+      "kind": "positive",
+      "given_when_then": "Given an audit entry, when it is shown, then it gives the operation, the actor and their role, the recorded time, the effective time where there is one, the source record, the changed business values and any reason required by the source process. An original entry and its correcting entries are both shown and linked.",
+      "status": "in_progress",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "notes": "The platform part is delivered: an entry carries its domain, actor role, effective time and the entry it corrects, and the search returns them. Linking originals and corrections in the staff view comes with the notification part (T039 to T042).",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "Show the operation, actor and role, recorded time, effective time where applicable, source record, changed business values and any reason required by the originating process."
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "3. Preserve original and linked correcting entries."
+        }
+      ]
     }
   ],
   "code_links": [
@@ -26513,6 +26574,34 @@
       "symbol": "NoticeWriteRepositoryAdapter#markRead",
       "ac_ids": [
         "AC-S2-F17-002-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-018",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/audit/AuditContext.java",
+      "symbol": "AuditContext",
+      "ac_ids": [
+        "AC-S2-F17-008-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-019",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/audit/AuditEntry.java",
+      "symbol": "AuditEntry#withContext",
+      "ac_ids": [
+        "AC-S2-F17-008-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-020",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/audit/AuditQuery.java",
+      "symbol": "AuditQuery#search",
+      "ac_ids": [
+        "AC-S2-F17-008-01",
+        "AC-S2-F17-008-02"
       ],
       "br_ids": []
     }
@@ -36251,6 +36340,36 @@
         "AC-S2-F17-001-05"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditSearchIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.audit.AuditSearchIT",
+      "method": "eachFilterAloneAndCombinedFindsTheRightRowsNewestFirst",
+      "ac_ids": [
+        "AC-S2-F17-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditSearchIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.audit.AuditSearchIT",
+      "method": "aCorrectionPointsToItsOriginalAndCarriesItsContext",
+      "ac_ids": [
+        "AC-S2-F17-008-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditSearchIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.audit.AuditSearchIT",
+      "method": "rowsWrittenWithoutContextAreNotInAnyDomainAndTheCriteriaAreChecked",
+      "ac_ids": [
+        "AC-S2-F17-008-01"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
@@ -38851,6 +38970,66 @@
       "kind": "liquibase-changeset",
       "ac_ids": [
         "AC-S2-F14-004-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F17-001",
+      "path": "backend/src/main/resources/db/changelog/platform/006-audit-event-domain.xml",
+      "changeset": "platform-006-audit-event-domain",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F17-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F17-002",
+      "path": "backend/src/main/resources/db/changelog/platform/007-audit-event-domain-check.xml",
+      "changeset": "platform-007-audit-event-domain-check",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F17-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F17-003",
+      "path": "backend/src/main/resources/db/changelog/platform/008-audit-event-actor-role.xml",
+      "changeset": "platform-008-audit-event-actor-role",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F17-008-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F17-004",
+      "path": "backend/src/main/resources/db/changelog/platform/009-audit-event-effective-at.xml",
+      "changeset": "platform-009-audit-event-effective-at",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F17-008-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F17-005",
+      "path": "backend/src/main/resources/db/changelog/platform/010-audit-event-corrects.xml",
+      "changeset": "platform-010-audit-event-corrects",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F17-008-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F17-006",
+      "path": "backend/src/main/resources/db/changelog/platform/011-audit-event-domain-index.xml",
+      "changeset": "platform-011-audit-event-domain-index",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F17-008-01"
       ],
       "br_ids": []
     }
