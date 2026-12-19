@@ -346,3 +346,27 @@ The questions, as drafted and sent to the user on 2026-12-09 (option A was the p
 | B-3 | "Đồng ý" | B's own position: the per-student key is the platform advisory transaction lock on a namespace and the student UUID, after `room` in the L-2 order. Contract r2 §5. |
 | B-6 | "Đồng ý" | B's own position: the claim refuses an Inactive account (`ACCOUNT_INACTIVE`, with BA-5). B's references to D's data-model finding use DR-02. |
 | Q8-B-2 source | — | `allocationClosesAt` cannot change after publish: spec.md US-S2-F13-001 Postconditions; AC-S2-F13-001-02; `contracts/http-api.md` `409 INTAKE_PUBLISHED`; `Intake.edit` calls `requireDraft()` (`modules/application/domain/Intake.java`). Intake cancellation is allowed only before `opens_at`, when no claim can run. |
+
+---
+
+# Frontend lead freezes the S3 student DTOs, 2026-12-19
+
+**Type:** the user's message, copied exactly: "Duyệt, ghi đóng băng". It answers B's agent, which proposed the shapes in [contracts/http-api.md](contracts/http-api.md) "Student DTOs (S3)" (commit `951687e1`) and asked for approval, naming two choices: `allocated` is a boolean without `allocatedAt`, and only the total `score` is returned, not the points per category.
+
+**Approver as stated:** the frontend lead (the user also acts as Developer B).
+
+| Item | Answer | Effect |
+| --- | --- | --- |
+| S3 student DTOs | "Duyệt" | `SubmitApplicationRequest`, `EditApplicationRequest`, `WithdrawApplicationRequest`, `OwnApplication` and `OwnApplicationPage` are frozen as written (constitution §VI). A field change after this needs the frontend lead again. Satisfies the DTO item of tasks T027 and closes analysis S3-L1. |
+
+---
+
+# G5 for slice S3 accepted, 2026-12-19
+
+**Type:** the user's message, copied exactly: "Duyệt G5 cho S3, làm tiếp đi". It answers B's agent, which asked whether the reviewer accepts G5 for S3: [tasks.md](tasks.md) T027 to T051 and the S3 part of [analysis-report.md](analysis-report.md) (PR #124). The lead and the BA had asked B to review and merge B's own PRs.
+
+**Approver as stated:** the user, as reviewer of PR #124 (Q8-LD-3).
+
+| Item | Answer | Effect |
+| --- | --- | --- |
+| G5, slice S3 | "Duyệt" | G5 PASS for S3. The G5 item of T027 is met. S3-M2 (002-08) is still open for the lead. |
