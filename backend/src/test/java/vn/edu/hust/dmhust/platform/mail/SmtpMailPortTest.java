@@ -1,0 +1,167 @@
+package vn.edu.hust.dmhust.platform.mail;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import jakarta.mail.MessagingException;
+import jakarta.mail.Session;
+import jakarta.mail.internet.InternetAddress;
+import jakarta.mail.internet.MimeMessage;
+import java.io.IOException;
+import java.net.ConnectException;
+import java.net.SocketTimeoutException;
+import java.util.Map;
+import java.util.Properties;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.mail.MailAuthenticationException;
+import org.springframework.mail.MailException;
+import org.springframework.mail.MailSendException;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.JavaMailSenderImpl;
+import org.springframework.test.util.ReflectionTestUtils;
+import vn.edu.hust.dmhust.platform.mail.MailDeliveryException.Failure;
+
+/** The platform SMTP port: message shape, failure classes without the address, and TLS. */
+class SmtpMailPortTest {
+
+  private static final String FROM = "DMS <sender@example.test>";
+  private static final String TO = "owner@example.test";
+
+  private final JavaMailSender sender = mock(JavaMailSender.class);
+
+  private SmtpMailPort port() {
+    when(sender.createMimeMessage())
+        .thenAnswer(ignored -> new MimeMessage(Session.getInstance(new Properties())));
+    return new SmtpMailPort(sender, FROM);
+  }
+
+  @Test
+  @Tag("AC-S2-F12-003-02")
+  void aMessageHasTheSenderTheRecipientTheSubjectAndAUtf8Body() throws Exception {
+    port().send(new OutgoingMail(TO, "DMS - Mật khẩu tạm thời", "Mật khẩu tạm thời: ạ"));
+
+    ArgumentCaptor<MimeMessage> sent = ArgumentCaptor.forClass(MimeMessage.class);
+    verify(sender).send(sent.capture());
+    MimeMessage message = sent.getValue();
+    message.saveChanges();
+    assertThat(message.getFrom()).containsExactly(new InternetAddress(FROM));
+    assertThat(message.getAllRecipients()).containsExactly(new InternetAddress(TO));
+    assertThat(message.getSubject()).isEqualTo("DMS - Mật khẩu tạm thời");
+    assertThat(message.getContentType()).containsIgnoringCase("text/plain").contains("UTF-8");
+    assertThat(message.getContent()).isEqualTo("Mật khẩu tạm thời: ạ");
+  }
+
+  @Test
+  @Tag("AC-S2-F12-003-02")
+  void aMailExceptionBecomesADeliveryFailureThatNamesNoAddress() {
+    SmtpMailPort port = port();
+    MessagingException quotingTheAddress =
+        new MessagingException("550 5.1.1 <" + TO + ">: Recipient address rejected");
+    doThrow(new MailSendException(Map.of(new Object(), quotingTheAddress)))
+        .when(sender)
+        .send(any(MimeMessage.class));
+
+    assertThatThrownBy(() -> port.send(new OutgoingMail(TO, "subject", "body")))
+        .isInstanceOfSatisfying(
+            MailDeliveryException.class,
+            failure -> {
+              assertThat(failure.failure()).isEqualTo(Failure.REJECTED);
+              assertThat(failure.getMessage()).doesNotContain(TO).doesNotContain("example.test");
+              assertThat(failure.getCause()).isNull();
+            });
+  }
+
+  @Test
+  void eachSpringMailFailureHasAShortFailureClass() {
+    assertThat(classify(new MailAuthenticationException("535 bad credentials")))
+        .isEqualTo(Failure.AUTH);
+    assertThat(
+            classify(
+                new MailSendException(
+                    "Mail server connection failed",
+                    new MessagingException("connect", new ConnectException("refused")))))
+        .isEqualTo(Failure.CONNECT);
+    assertThat(
+            classify(
+                new MailSendException(
+                    "Mail server connection failed",
+                    new MessagingException("read", new SocketTimeoutException("timed out")))))
+        .isEqualTo(Failure.TIMEOUT);
+    assertThat(
+            classify(
+                new MailSendException(
+                    Map.of(new Object(), new MessagingException("io", new IOException("x"))))))
+        .isEqualTo(Failure.REJECTED);
+  }
+
+  @Test
+  @Tag("AC-S2-F12-003-02")
+  void withoutAHostOrASenderNothingIsSentAndTheSendFails() {
+    SmtpMailPort noHost = new SmtpMailPort("", 587, "", "", FROM);
+    assertThatThrownBy(() -> noHost.send(new OutgoingMail(TO, "s", "b")))
+        .isInstanceOfSatisfying(
+            MailDeliveryException.class,
+            failure -> assertThat(failure.failure()).isEqualTo(Failure.NOT_CONFIGURED));
+
+    SmtpMailPort noSender = new SmtpMailPort(sender, " ");
+    assertThatThrownBy(() -> noSender.send(new OutgoingMail(TO, "s", "b")))
+        .isInstanceOf(MailDeliveryException.class);
+    verify(sender, never()).send(any(MimeMessage.class));
+  }
+
+  @Test
+  void anOutgoingMailNeedsARecipientAndHidesItsContent() {
+    assertThatThrownBy(() -> new OutgoingMail(" ", "s", "b"))
+        .isInstanceOf(IllegalArgumentException.class);
+    assertThat(new OutgoingMail(TO, "s", "secret").toString())
+        .doesNotContain(TO)
+        .doesNotContain("secret");
+  }
+
+  @Test
+  @Tag("AC-S2-F12-003-02")
+  void tlsIsRequiredAndTheServerIdentityIsChecked() {
+    SmtpMailPort port =
+        new SmtpMailPort(
+            "smtp.example.test", 587, "sender@example.test", "synthetic-app-password", FROM);
+
+    JavaMailSenderImpl configured =
+        (JavaMailSenderImpl) ReflectionTestUtils.getField(port, "sender");
+
+    assertThat(configured).isNotNull();
+    assertThat(configured.getHost()).isEqualTo("smtp.example.test");
+    assertThat(configured.getPort()).isEqualTo(587);
+    assertThat(configured.getJavaMailProperties())
+        .containsEntry("mail.smtp.starttls.enable", "true")
+        .containsEntry("mail.smtp.starttls.required", "true")
+        .containsEntry("mail.smtp.ssl.checkserveridentity", "true")
+        .containsEntry("mail.smtp.connectiontimeout", "10000")
+        .containsEntry("mail.smtp.timeout", "10000")
+        .containsEntry("mail.smtp.writetimeout", "10000")
+        .containsEntry("mail.smtp.auth", "true");
+  }
+
+  @Test
+  void withoutAUsernameTheClientDoesNotAuthenticate() {
+    SmtpMailPort port = new SmtpMailPort("smtp.example.test", 587, "", "", FROM);
+
+    JavaMailSenderImpl configured =
+        (JavaMailSenderImpl) ReflectionTestUtils.getField(port, "sender");
+
+    assertThat(configured).isNotNull();
+    assertThat(configured.getUsername()).isNull();
+    assertThat(configured.getJavaMailProperties()).doesNotContainKey("mail.smtp.auth");
+  }
+
+  private static Failure classify(MailException failure) {
+    return SmtpMailPort.classify(failure);
+  }
+}
