@@ -38787,6 +38787,16 @@
         "AC-S2-F15-003-02"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-003-700",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/tariff/ManageTariffResourceHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.tariff.ManageTariffResourceHandlerTest",
+      "method": "translatedEvidenceRejectionIsConflictWhileUnknownFailurePropagates",
+      "ac_ids": [
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [

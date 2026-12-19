@@ -1668,3 +1668,5 @@ replay and runtime OpenAPI test needs exact new-SHA CI evidence. See
 `CORRECT_EFFECTIVE` exclusion and consumer review dependency. Original whole
 tasks and AC lifecycle remain unchecked; protected-period correction still
 requires source recomputation and linked charge adjustments.
+
+PR108 review correction: Spring-translated rejection for missing, wrong-purpose or later correction evidence maps to EVIDENCE_CONFLICT (409). Unknown translated repository errors still propagate. Unit regression passed; fresh CI on the correction commit remains required before merge.

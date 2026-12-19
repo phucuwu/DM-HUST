@@ -8,11 +8,13 @@ import java.io.*;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.junit.jupiter.api.*;
+import org.springframework.dao.InvalidDataAccessApiUsageException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.transaction.*;
 import org.springframework.transaction.support.SimpleTransactionStatus;
 import vn.edu.hust.dmhust.modules.finance.application.authorization.FinanceActorGuard;
 import vn.edu.hust.dmhust.modules.identity.contract.Operation;
+import vn.edu.hust.dmhust.platform.error.DomainException;
 
 class ManageTariffResourceHandlerTest {
   private final FinanceActorGuard actors = mock(FinanceActorGuard.class);
@@ -20,6 +22,51 @@ class ManageTariffResourceHandlerTest {
   private final PlatformTransactionManager manager = mock(PlatformTransactionManager.class);
   private final ManageTariffResourceHandler handler =
       new ManageTariffResourceHandler(manager, actors, commands);
+
+  @Test
+  @Tag("AC-S2-F15-003-02")
+  void translatedEvidenceRejectionIsConflictWhileUnknownFailurePropagates() {
+    var actor = UUID.randomUUID();
+    when(actors.requirePreflight(Operation.FINANCE_TARIFF_MANAGE)).thenReturn(actor);
+    when(actors.requireMutation(Operation.FINANCE_TARIFF_MANAGE)).thenReturn(actor);
+    when(manager.getTransaction(any())).thenReturn(new SimpleTransactionStatus());
+    var input =
+        new ManageTariffResourceHandler.Amend(
+            UUID.randomUUID(),
+            0,
+            UUID.randomUUID(),
+            false,
+            java.math.BigDecimal.ONE,
+            UUID.randomUUID(),
+            "Correction");
+    var evidence =
+        new InvalidDataAccessApiUsageException(
+            "translated",
+            new IllegalArgumentException("Missing, wrong-purpose or later correction evidence"));
+    when(commands.amendFuture(
+            any(), any(), any(), anyLong(), any(), anyBoolean(), any(), any(), any()))
+        .thenThrow(evidence);
+    assertThatThrownBy(() ->
+            handler.amendStream(
+                UUID.randomUUID().toString(),
+                () -> new ByteArrayInputStream(new byte[] {123, 125}),
+                text -> input))
+        .isInstanceOfSatisfying(
+            DomainException.class,
+            error -> assertThat(error.code()).isEqualTo("EVIDENCE_CONFLICT"));
+    var unknown =
+        new InvalidDataAccessApiUsageException(
+            "translated", new IllegalArgumentException("Private repository failure"));
+    doThrow(unknown)
+        .when(commands)
+        .amendFuture(any(), any(), any(), anyLong(), any(), anyBoolean(), any(), any(), any());
+    assertThatThrownBy(() ->
+            handler.amendStream(
+                UUID.randomUUID().toString(),
+                () -> new ByteArrayInputStream(new byte[] {123, 125}),
+                text -> input))
+        .isSameAs(unknown);
+  }
 
   @Test
   @Tag("AC-S2-F15-001-01")

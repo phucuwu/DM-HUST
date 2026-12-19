@@ -126,6 +126,9 @@ public final class ManageTariffResourceHandler {
       if (translated.getCause() instanceof IllegalArgumentException cause
           && "IDEMPOTENCY_CONFLICT".equals(cause.getMessage()))
         throw conflict("IDEMPOTENCY_CONFLICT");
+      if (translated.getCause() instanceof IllegalArgumentException cause
+          && "Missing, wrong-purpose or later correction evidence".equals(cause.getMessage()))
+        throw conflict("EVIDENCE_CONFLICT");
       throw translated;
     } catch (IllegalArgumentException invalid) {
       var message = invalid.getMessage();
