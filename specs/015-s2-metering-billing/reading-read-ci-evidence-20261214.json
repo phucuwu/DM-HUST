@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-14",
+  "head_sha": "d24d74a669840327ebee94677a6988cc22916869",
+  "run_id": 49208214154,
+  "successful_backend_job": 151383551696,
+  "retry_reason": "Attempt1 Maven bootstrap download failed before tests, terminal failed job151382787166; same-SHA retry only, no gate change.",
+  "log_sha256": "e4cc1c7afacae655347b0e3a42b4af664bdbf898295c7c4af62713964fe0f9a5",
+  "total": {
+    "tests": 1217,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+  },
+  "selected_suites": [
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.ReadReadingDirectoryHandlerTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/metering/ReadReadingDirectoryHandlerTest.java",
+      "source_sha256": "5b2c794f8e08016be628d0daf48c7c69a44cbe060c8f10f39ac479ab4aef73ea",
+      "source_method_manifest": [
+        "bothReadsDenyBeforeParsingScopeOrQueryingStorage",
+        "allowedQueriesPreserveRepositoryPagesAndMissingOwnersWithoutInventingData"
+      ]
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceReadingReadHttpIT",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceReadingReadHttpIT.java",
+      "source_sha256": "0fcfe3b2928ebb3c5c2c2d04161ecaba8f1a239996bfbc02b0dec6cb0619ff6f",
+      "source_method_manifest": [
+        "currentDirectoryUsesTheActualRevisionAndAllOfferedStableSorts",
+        "offsetTimeFiltersUseInclusiveOpeningExclusiveClosingAndActualObservationTime",
+        "immutableHistoryRetainsTheOriginalValueAndCorrectionMetadataWithAccurateEmptyPages",
+        "liveFinanceOperationPrecedesMalformedScopeOrFilters",
+        "projectionFailureIsNotAnEmptySuccessAndRuntimeOpenApiHasOnlyTheOfferedReads"
+      ]
+    }
+  ],
+  "unrelated_skips": [
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.CancellationRequestIT",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    }
+  ],
+  "gates": "All4 latest-head checks success, mergeable/no conflict; PR97 Ready for Review. Actual new PostgreSQL HTTP5 and reader2 passed.",
+  "limitation": "Raw JUnit generated/checked inside unchanged CI; artifacts not uploaded by repository policy. These are actual Maven summaries reconciled with exact-head source manifests, not invented per-method XML or AC approval."
+}

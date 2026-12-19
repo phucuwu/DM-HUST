@@ -1,0 +1,112 @@
+{
+  "date": "2026-12-14",
+  "finding": "F15-REF-04",
+  "failed_head": "1010a7a9fd8f019d2811dfe1449ce7eb28d9bef7",
+  "failed_backend_job": 151438621658,
+  "cause": "Read-scoped reference facade/resolver wrongly entered mutation-only guard, failing4 of6 HTTP cases; schemas3 passed.",
+  "red": {
+    "log": ".tmp-f15-reference-auth-red.log",
+    "tests": 6,
+    "failures": 1,
+    "errors": 1
+  },
+  "local_final": {
+    "log": ".tmp-f15-reference-auth-final.log",
+    "tests": 40,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "spotbugs": 0,
+    "reports": [
+      {
+        "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.architecture.ArchitectureRulesTest.xml",
+        "sha256": "5450dfd999f3e25c71b8ad3d0fb043a976cbcb64e8336616e6b795dff29ab201",
+        "tests": 29,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "methods": [
+          "productionInfrastructureNeverUsesApiOrPlatformWeb",
+          "domainUsingContractFails",
+          "productionModulesAreFreeOfCycles",
+          "aSoftDeletableEntityWithoutTheFilterFails",
+          "productionNonIdentityModulesNeverUseSecurityContextHolder",
+          "productionModulesMeetOnlyThroughTheirApi",
+          "productionWebExposesNoEntity",
+          "productionSoftDeletableRepositoriesCannotHardDelete",
+          "aCycleBetweenModulesFailsAndIsNamed",
+          "productionHousingNeverUsesAccommodation",
+          "usingAnotherModulesInternalPackageFails",
+          "platformUsingAModuleFails",
+          "housingUsingAccommodationFails",
+          "productionModulesUseClockOrBusinessCalendarOverSystemNow",
+          "productionAccommodationNeverUsesOccupancy",
+          "nonIdentityModuleUsingSecurityContextHolderFails",
+          "aRepositoryThatCanHardDeleteFails",
+          "infrastructureUsingApiOrPlatformWebFails",
+          "productionDomainNeverUsesContracts",
+          "theCorrectTestFixturePassesBothSoftDeleteRules",
+          "writeRepositoryUsingApplicationOrReadProjectionFails",
+          "productionDomainIsFreeOfFrameworks",
+          "aFrameworkTypeInTheDomainFails",
+          "productionSoftDeletableEntitiesCarryTheFilter",
+          "theProductionScanSeesProductionClassesOnly",
+          "productionWriteRepositoriesNeverUseApplicationOrReadProjections",
+          "productionPlatformNeverUsesModules",
+          "anEntityInAWebSignatureFails",
+          "nondeterministicNowInModuleFails"
+        ]
+      },
+      {
+        "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.modules.finance.domain.FinancialReadReferenceTest.xml",
+        "sha256": "546f97f73ee144e3e73943fbb3b2c53652cbaa7994fc4bc4474e8c8732e19d5c",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "methods": [
+          "zeroIsARealEmptyLedgerCutAndValuesRemainExact",
+          "rejectsUnrepresentableOrFutureCutsWithoutRoundingOrGuessingScope"
+        ]
+      },
+      {
+        "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.modules.finance.application.billing.ManageFinancialReferenceHandlerTest.xml",
+        "sha256": "b2fe8b9b05a1253d32b25565e4b6e47a6c74c119ed0d23c0e6c73b8c515e2c4f",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "methods": [
+          "changedActorAfterIoRollsBackBeforeParsingOrCapturing",
+          "forbiddenCallerCannotOpenTheReferenceBodyOrCaptureACut",
+          "internalReferenceResolutionAlsoAuthorizesBeforeScopeParsing"
+        ]
+      },
+      {
+        "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.modules.finance.application.authorization.FinanceActorGuardTest.xml",
+        "sha256": "28f5bf123dab6c71d1550e761543120e24db94499f72e775ce3d810510060547",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "methods": [
+          "revokedRoleOrInactiveAccountCannotEnterAfterTheAccountLock",
+          "callerMustHoldWriteTransactionAndChooseOnlyFinanceMutation",
+          "referenceMetadataUsesTheExistingReadGrantWithoutGrantingFinancialMutation",
+          "referenceCaptureRequiresAWriteTransactionAndFreshActiveFinanceAfterTheLock",
+          "activeFinanceMemberCanEnterAnyFinanceMutationWithoutBuildingScope",
+          "readGuardAllowsActiveFinanceMemberWithoutRowLockAndRejectsRevokedRoleOrMutations"
+        ]
+      }
+    ]
+  },
+  "source_sha256": {
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/authorization/FinanceActorGuard.java": "dc87de9f56a9bc12dcb38aa25edde01832637323217449a8bc750d9793c87476",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageFinancialReferenceHandler.java": "47f1f3f4588454320a6cea0989d2fc62dce06caf8f64cf4494b1bb2c78bb13f6",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadFinancialReferenceHandler.java": "ff7f322896d72ab18cdec7e190d42afccf8cb0c4b1bbade3e198ecb3b5bcf2f3",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/authorization/FinanceActorGuardTest.java": "5444c91745ca282b4173681760e8cd4aee8dc69022cd21d139bd2367c8b95e65",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageFinancialReferenceHandlerTest.java": "ee8d4a81af795cf493028a44572f283c354482aebe68ec1df30d8d169e5d9190",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBalanceReferenceHttpIT.java": "2bb0ac27aa90e57e2455644b5d9438b74576c2f28dba2714f7b02998d13c0c9a"
+  },
+  "postgres": "NOT TESTED locally: no Docker; revised HTTP cases compile and require corrected-SHA real CI. Generic read is still rejected as financial mutation; metadata capture uses only its explicit existing read grant. No shared permission/default grant/CI/BA/source-lock/frontend change."
+}

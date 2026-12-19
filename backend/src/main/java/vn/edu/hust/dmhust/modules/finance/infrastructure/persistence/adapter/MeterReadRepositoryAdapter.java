@@ -1,6 +1,7 @@
 package vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.ResultSetExtractor;
@@ -47,36 +48,47 @@ public class MeterReadRepositoryAdapter implements MeterReadRepository {
         (ResultSetExtractor<Page>)
             rs -> {
               var meters = new ArrayList<Meter>();
+              var revisions = new HashMap<UUID, Long>();
               if (!rs.next()) throw new IllegalStateException("Missing meter count");
               long total = rs.getLong("total");
               do {
-                if (rs.getObject("id") != null)
+                if (rs.getObject("id") != null) {
+                  revisions.put(rs.getObject("id", UUID.class), rs.getLong("revision"));
                   meters.add(
                       new Meter(
                           rs.getObject("id", UUID.class),
                               Meter.Utility.valueOf(rs.getString("utility")),
                           rs.getString("unit"), rs.getString("register_identity"),
                           rs.getString("normalized_identity"), rs.getBigDecimal("register_limit")));
+                }
               } while (rs.next());
-              return new Page(meters, total, page, size);
+              return new Page(meters, total, page, size, revisions);
             });
   }
 
   // TRACE: US-S2-F15-002 AC-S2-F15-002-01
   @Override
   public Optional<Meter> find(UUID id) {
+    return findSnapshot(id).map(Snapshot::meter);
+  }
+
+  // TRACE: US-S2-F15-002 AC-S2-F15-002-01
+  @Override
+  public Optional<Snapshot> findSnapshot(UUID id) {
     return jdbc
         .query(
-            "SELECT id,utility,unit,register_identity,normalized_identity,register_limit FROM finance_meter WHERE id=:id",
+            "SELECT id,utility,unit,register_identity,normalized_identity,register_limit,revision FROM finance_meter WHERE id=:id",
             new MapSqlParameterSource("id", id),
             (r, n) ->
-                new Meter(
-                    r.getObject("id", UUID.class),
-                    Meter.Utility.valueOf(r.getString("utility")),
-                    r.getString("unit"),
-                    r.getString("register_identity"),
-                    r.getString("normalized_identity"),
-                    r.getBigDecimal("register_limit")))
+                new Snapshot(
+                    new Meter(
+                        r.getObject("id", UUID.class),
+                        Meter.Utility.valueOf(r.getString("utility")),
+                        r.getString("unit"),
+                        r.getString("register_identity"),
+                        r.getString("normalized_identity"),
+                        r.getBigDecimal("register_limit")),
+                    r.getLong("revision")))
         .stream()
         .findFirst();
   }

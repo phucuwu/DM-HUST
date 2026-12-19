@@ -331,4 +331,103 @@ class ManageTariffHandlerIT {
     assertThat(f.jdbc.queryForObject("SELECT count(*) FROM finance_request", Integer.class))
         .isZero();
   }
+
+  @Test
+  @Tag("AC-S2-F15-003-01")
+  @Tag("AC-S2-F15-003-02")
+  void amendmentWaitsForSourceGuardAndRejectsMonthThatBecameEffectiveWhileWaiting()
+      throws Exception {
+    var f = setup();
+    var named = new NamedParameterJdbcTemplate(f.jdbc);
+    var assignment =
+        new MeterAssignmentReadRepositoryAdapter(named).find(f.assignment).orElseThrow();
+    var scheduled =
+        f.tx.execute(status ->
+            f.handler.schedule(
+                f.actor,
+                UUID.randomUUID(),
+                f.assignment,
+                assignment.revision().id().toString(),
+                Meter.Utility.WATER,
+                LocalDate.of(2027, 1, 1),
+                BigDecimal.TEN));
+    var instant =
+        new java.util.concurrent.atomic.AtomicReference<>(Instant.parse("2026-12-31T16:59:59Z"));
+    Clock clock =
+        new Clock() {
+          public ZoneId getZone() {
+            return VN;
+          }
+
+          public Clock withZone(ZoneId zone) {
+            return Clock.fixed(instant.get(), zone);
+          }
+
+          public Instant instant() {
+            return instant.get();
+          }
+        };
+    var commands =
+        new ManageTariffHandler(
+            f.tx.getTransactionManager(),
+            clock,
+            VN,
+            new RequestWriteRepositoryAdapter(named, JsonMapper.builder().build()),
+            new MeterAssignmentReadRepositoryAdapter(named),
+            new MeterWriteRepositoryAdapter(named),
+            f.rates,
+            new TariffProtectedBasisRepositoryAdapter(named),
+            new TariffWriteRepositoryAdapter(named),
+            new SourceCorrectionWriteRepositoryAdapter(named),
+            JsonMapper.builder().build());
+    var held = new java.util.concurrent.CountDownLatch(1);
+    var release = new java.util.concurrent.CountDownLatch(1);
+    try (var pool = java.util.concurrent.Executors.newFixedThreadPool(2)) {
+      try {
+        var source =
+            pool.submit(() ->
+                f.tx.executeWithoutResult(status -> {
+                  new MeterWriteRepositoryAdapter(named)
+                      .lock(Set.of(assignment.revision().assignment().meterId()));
+                  held.countDown();
+                  try {
+                    if (!release.await(15, java.util.concurrent.TimeUnit.SECONDS))
+                      throw new IllegalStateException("release timeout");
+                  } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    throw new IllegalStateException(e);
+                  }
+                }));
+        assertThat(held.await(15, java.util.concurrent.TimeUnit.SECONDS)).isTrue();
+        var amendment =
+            pool.submit(() ->
+                f.tx.execute(status ->
+                    commands.amendFuture(
+                        f.actor,
+                        UUID.randomUUID(),
+                        scheduled.tariffId(),
+                        1,
+                        UUID.randomUUID(),
+                        false,
+                        BigDecimal.ONE,
+                        f.correctionEvidence,
+                        "Boundary amendment")));
+        vn.edu.hust.dmhust.support.LockWaits.awaitWaiters(f.jdbc, 1);
+        instant.set(Instant.parse("2026-12-31T17:00:01Z"));
+        release.countDown();
+        source.get(15, java.util.concurrent.TimeUnit.SECONDS);
+        assertThatThrownBy(() -> amendment.get(15, java.util.concurrent.TimeUnit.SECONDS))
+            .hasCauseInstanceOf(IllegalArgumentException.class);
+        assertThat(f.rates.find(scheduled.tariffId()).orElseThrow().revision()).isEqualTo(1);
+        assertThat(
+                f.jdbc.queryForObject(
+                    "SELECT count(*) FROM finance_source_correction", Integer.class))
+            .isZero();
+        assertThat(f.jdbc.queryForObject("SELECT count(*) FROM finance_request", Integer.class))
+            .isOne();
+      } finally {
+        release.countDown();
+      }
+    }
+  }
 }

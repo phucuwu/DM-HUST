@@ -9,7 +9,7 @@
 - [contracts/producer-contracts.md](contracts/producer-contracts.md);
 - [quickstart.md](quickstart.md) "Wave 1".
 
-**Scope:** wave 1 only ([DEC17] L-4). The ACs are those of the user stories below; wave 2 (US-003, 004, 005, 009) gets its own revision of this file.
+**Scope:** wave 1 only ([DEC17] L-4). The ACs are those of the user stories below; wave 2 (US-003, 004, 005, 009) has its own file, [tasks-wave2.md](tasks-wave2.md), with IDs T101 to T141 so that they never clash with T001 to T049 here.
 
 | Label | User story | Spec priority |
 | --- | --- | --- |
@@ -175,12 +175,14 @@ The labels keep the spec's numbers so that tasks map one-to-one to AC IDs.
 
 ## Phase 5: Finance outcomes for User Story 1 ⏳C
 
-- [ ] T024 [US1] ⏳C After C's `finance.contract` is on `main`:
+- [x] T024 [US1] ⏳C After C's `finance.contract` is on `main`:
   - add `FINANCE` polling of `FinancialOutcomeFeed` v1 to `ManageNoticeHandler` and `NoticeFeedJobs`;
   - add C's kind names to `NoticeKind` (invoice issued, posted adjustment changing the amount owed, payment claim confirmed or rejected, confirmed posting corrected);
   - extend `NoticeCreationIT` (a) with a test-scope double of C's feed, tagged `AC-S2-F17-001-01`.
 
   If C's names differ from the HTTP or notice codes agreed in the spec, use C's and note it in the PR.
+
+  Done: C's kinds are `INVOICE_ISSUED`, `CHARGE_ADJUSTED` (C's name in code; the S2-F15 handoff proposed `INVOICE_ADJUSTED`), `PAYMENT_CLAIM_CONFIRMED`, `PAYMENT_CLAIM_REJECTED`, `PAYMENT_POSTING_CORRECTED`, added to the `kind` CHECK by `notification/007-notice-kind-check-drop.xml` and `008-notice-kind-check-add.xml`. Instead of a double, `FinanceNoticeCreationIT` drives C's real publication writer and `FinancialOutcomeFeedAdapter` on a database built from the master plus C's `finance/` changesets: those are not in the production master yet (S2-F15 T027), so the `FINANCE` poll job stays off until `dms.notification.polling.finance-enabled=true`.
 
 ---
 
@@ -190,23 +192,23 @@ The labels keep the spec's numbers so that tasks map one-to-one to AC IDs.
 
 **Independent test:** [quickstart.md](quickstart.md) scenarios 8 to 10.
 
-- [ ] T025 [P] [US6] ⏳C Create a test-scope double of C's `PostedBalanceQuery` in `test/…/modules/notification/support/FakePostedBalanceQuery.java`. It loads synthetic invoices with charges, adjustments and receipt postings with posting times, and returns completeness per Q24.
-- [ ] T026 [P] [US6] ⏳C Write `test/…/modules/notification/api/DebtReportIT.java` as Finance Staff:
+- [x] T025 [P] [US6] ⏳C Create a test-scope double of C's `PostedBalanceQuery` in `test/…/modules/notification/support/FakePostedBalanceQuery.java`. It loads synthetic invoices with charges, adjustments and receipt postings with posting times, and returns completeness per Q24.
+- [x] T026 [P] [US6] ⏳C Write `test/…/modules/notification/api/DebtReportIT.java` as Finance Staff:
   - `@Tag("AC-S2-F17-006-01")`: one row per invoice issued at or before the reference, with the columns of http-api §2, labelled with reference, coverage and filters;
   - `@Tag("AC-S2-F17-006-02")`: the BSP review example (1,000,000 + 50,000 − 400,000 = 650,000 VND; the Pending 200,000 VND claim ignored); a later-posted receipt stays in the original billing month; a report at an earlier reference ignores a later reversal;
   - `@Tag("AC-S2-F17-006-03")`: one student with one outstanding invoice and one in credit; the student total counts only the positive amount, the credit is separate, and the overdue total uses the due date;
   - `@Tag("AC-S2-F17-006-04")`: filters by student, billing month and status; the default is `OUTSTANDING`;
   - `@Tag("AC-S2-F17-006-05")`: the totals equal the row sums and the double's balances;
   - `@Tag("AC-S2-F17-006-06")`: an `AVAILABLE_INCOMPLETE` result is flagged and gets no final total; a complete empty set gives zero.
-- [ ] T027 [P] [US6] Write `test/…/modules/notification/application/debtreport/DebtReportFingerprintTest.java`: the same inputs give the same SHA-256; any change of reference, filter, source revision or row changes it.
-- [ ] T028 [US6] ⏳C Create `notification/application/debtreport/ReadDebtReportHandler.java` (`@Transactional(readOnly = true)`):
+- [x] T027 [P] [US6] Write `test/…/modules/notification/application/debtreport/DebtReportFingerprintTest.java`: the same inputs give the same SHA-256; any change of reference, filter, source revision or row changes it.
+- [x] T028 [US6] ⏳C Create `notification/application/debtreport/ReadDebtReportHandler.java` (`@Transactional(readOnly = true)`):
   - require `FINANCE_DEBT_REPORT_READ` through `Permissions.require`;
   - read `PostedBalanceQuery` at the reference (default `clock.instant()`), then build the rows, the student totals and the totals (outstanding, overdue under the 2.06 boundary, credit separately);
   - flag incomplete or unreconciled results;
   - compute `resultFingerprint` in `notification/domain/DebtReportFingerprint.java`, pure Java.
 
   Amounts are whole VND as `long`. Add `// TRACE:` markers for 006-01 to 006-06.
-- [ ] T029 [US6] ⏳C Create `notification/api/DebtReportController.java`, `GET /api/finance/debt-report`, with DTOs in `notification/api/response/`. Run T026 and T027 until they pass.
+- [x] T029 [US6] ⏳C Create `notification/api/DebtReportController.java`, `GET /api/finance/debt-report`, with DTOs in `notification/api/response/`. Run T026 and T027 until they pass. Done: C's real `PostedBalanceQuery` is also exercised by `application/debtreport/DebtReportPostedBalanceIT.java` on a fresh database with the Finance changelogs (they are not in the master yet); T027's test is `domain/DebtReportFingerprintTest.java`. Rows carry the student's account id; the Student ID and name wait for an architect decision on `student.contract.StudentLabels` (AC 006-01 stays in progress).
 
 ---
 
@@ -216,26 +218,26 @@ The labels keep the spec's numbers so that tasks map one-to-one to AC IDs.
 
 **Independent test:** [quickstart.md](quickstart.md) scenarios 10 to 12.
 
-- [ ] T030 [P] [US7] Write `test/…/modules/notification/domain/CsvWriterTest.java`:
+- [x] T030 [P] [US7] Write `test/…/modules/notification/domain/CsvWriterTest.java`:
   - a UTF-8 BOM and a header row;
   - every cell starting with `=`, `+`, `-` or `@` is prefixed with `'`;
   - quotes and commas are escaped;
   - Vietnamese names keep their diacritics;
   - the reference is on every row.
-- [ ] T031 [P] [US7] ⏳C Write `test/…/modules/notification/api/DebtReportExportIT.java`:
+- [x] T031 [P] [US7] ⏳C Write `test/…/modules/notification/api/DebtReportExportIT.java`:
   - `@Tag("AC-S2-F17-007-01")`: the CSV rows equal the report rows for the same reference, filters and fingerprint;
   - `@Tag("AC-S2-F17-007-02")`: a receipt posted with a posting time before the reference after viewing gives `409 REPORT_CHANGED` and no body; a Finance Staff account deactivated after viewing gets 401 or 403;
   - `@Tag("AC-S2-F17-007-03")`: a flagged result gives `409 REPORT_INCOMPLETE`;
   - `@Tag("AC-S2-F17-007-04")`: one audit entry with exporter, reference, filters and row counts, and no amount (P-07).
-- [ ] T032 [US7] Create `notification/domain/CsvWriter.java` (pure Java) for T030.
-- [ ] T033 [US7] ⏳C Add `export` to a new `notification/application/debtreport/ManageDebtReportExportHandler.java`:
+- [x] T032 [US7] Create `notification/domain/CsvWriter.java` (pure Java) for T030.
+- [x] T033 [US7] ⏳C Add `export` to a new `notification/application/debtreport/ManageDebtReportExportHandler.java`:
   - require `FINANCE_DEBT_REPORT_EXPORT`;
   - recompute through `ReadDebtReportHandler`; a different fingerprint gives `REPORT_CHANGED`, a flag `REPORT_INCOMPLETE`;
   - stream the CSV;
   - record the audit entry through `platform.audit.AuditRecorder`, event `DEBT_REPORT_EXPORTED`, with the counts and filters in `new_values`.
 
   Add the two codes to the notification error code enum, mapped to 409. Add `// TRACE:` for 007-01 to 007-04.
-- [ ] T034 [US7] ⏳C Add `GET /api/finance/debt-report.csv` to `DebtReportController`. Run T030 and T031 until they pass.
+- [x] T034 [US7] ⏳C Add `GET /api/finance/debt-report.csv` to `DebtReportController`. Run T030 and T031 until they pass.
 
 ---
 
@@ -271,19 +273,21 @@ The labels keep the spec's numbers so that tasks map one-to-one to AC IDs.
 
 ### Notification part
 
-- [ ] T039 [P] [US8] Write `test/…/modules/notification/api/AuditHistoryIT.java` (audit rows written through `AuditRecorder` with `domain = FINANCE`, plus a reversal linked by `corrects_event_id`):
+- [x] T039 [P] [US8] Write `test/…/modules/notification/api/AuditHistoryIT.java` (audit rows written through `AuditRecorder` with `domain = FINANCE`, plus a reversal linked by `corrects_event_id`):
   - `@Tag("AC-S2-F17-008-01")`: search by record, type, actor and time, newest first;
   - `@Tag("AC-S2-F17-008-02")`: an item shows operation, actor, role, recorded and effective time, record, changes and reason; the original lists its correction in `correctedBy` and the correction its `correctsId`;
   - `@Tag("AC-S2-F17-008-03")`: Finance Staff see every FINANCE entry and no APPLICATION, RESIDENCY or account entry;
   - `@Tag("AC-S2-F17-008-05")`: values under keys `password`, `passwordHash`, `temporaryPassword`, `secret`, `receiptFile`, `evidenceFile` or `fileContent` are never returned.
-- [ ] T040 [P] [US8] Write `test/…/modules/notification/api/AuditHistoryScopeIT.java`, tagged `@Tag("AC-S2-F17-008-04")`, with `FakeAccommodationAuditScope` as domain `RESIDENCY`. Accommodation Staff see only the entries the double allows; another entry's id gives 404, and no FINANCE entry is shown. Over-fetching fills a page when most candidates are out of scope, within five rounds. AC 008-04 stays `blocked` until OPEN-11 settles 2.04's rule, and its `APPLICATION` half is reported NOT RUN.
-- [ ] T041 [US8] Create `notification/application/audithistory/ReadAuditHistoryHandler.java` (`@Transactional(readOnly = true)`):
+- [x] T040 [P] [US8] Write `test/…/modules/notification/api/AuditHistoryScopeIT.java`, tagged `@Tag("AC-S2-F17-008-04")`, with `FakeAccommodationAuditScope` as domain `RESIDENCY`. Accommodation Staff see only the entries the double allows; another entry's id gives 404, and no FINANCE entry is shown. Over-fetching fills a page when most candidates are out of scope, within five rounds. AC 008-04 stays `blocked` until OPEN-11 settles 2.04's rule, and its `APPLICATION` half is reported NOT RUN.
+- [x] T041 [US8] Create `notification/application/audithistory/ReadAuditHistoryHandler.java` (`@Transactional(readOnly = true)`):
   - `domain = FINANCE` requires `FINANCE_AUDIT_READ` and searches `FINANCE`;
   - `domain = ACCOMMODATION` requires `ACCOMMODATION_AUDIT_READ`, searches `APPLICATION` and `RESIDENCY`, and filters each page through every `AccommodationAuditScope` bean of the entry's domain (no bean means not in scope), over-fetching at most five rounds;
   - strip the forbidden value keys of T039;
   - add `correctedBy` with a second search by `corrects_event_id`;
   - add `// TRACE:` for 008-01 to 008-05.
-- [ ] T042 [US8] Create `notification/api/AuditHistoryController.java`, `GET /api/audit-history` (http-api §3). Run T039 and T040 until they pass.
+- [x] T042 [US8] Create `notification/api/AuditHistoryController.java`, `GET /api/audit-history` (http-api §3). Run T039 and T040 until they pass.
+
+  Done with cursor paging instead of page numbers (http-api §3 updated): the Codex review of PR #60 found that a page filled early made the next page skip entries, and that `correctedBy` and `correctsId` named out-of-scope entries. §3 has no read-by-id route, so T040's "another entry's id gives 404" is not tested yet; `gaps[]` waits for T043.
 - [ ] T043 [US8] ⏳X-5 Implement the gap marking of AC 008-06 (P-08):
   - a declaration map in `notification/application/audithistory/AuditDeclarations.java`, from each outcome kind to the audit event type its owner declared in the record 11 X-5 lists;
   - for a searched record that has a notice with such a kind but no audit entry of the declared type, return a `gaps[]` item;
@@ -293,24 +297,24 @@ The labels keep the spec's numbers so that tasks map one-to-one to AC IDs.
 
 ## Phase 9: User Story 10 and polish
 
-- [ ] T044 [US10] Write `test/…/modules/notification/api/NotificationAuthorizationIT.java`, tagged `@Tag("AC-S2-F17-010-01")`. Call every wave-1 endpoint as Student, Accommodation Staff, Finance Staff, Housing Manager, Maintenance Staff, System Administrator and anonymous. Only the granted role succeeds; the others get 401, 403 or, for record-level access, 404. Endpoints whose phase waits for C (⏳C) join the test when they exist.
-- [ ] T045 [P] Run the architecture rules: `./mvnw test -Dtest=ArchitectureRulesTest,ResourceNamingRulesTest,ModuleLayersTest`. Every handler is named `Manage*` or `Read*`; no `Read*Handler` depends on a write repository; `platform` imports no module.
-- [ ] T046 Run `./mvnw spotless:apply` and `./mvnw verify` from `backend/` (Docker). Fix every failure, including SpotBugs findings, without exclusions. Then check that the diff adds only changesets of groups N1 and P1:
+- [x] T044 [US10] Write `test/…/modules/notification/api/NotificationAuthorizationIT.java`, tagged `@Tag("AC-S2-F17-010-01")`. Call every wave-1 endpoint as Student, Accommodation Staff, Finance Staff, Housing Manager, Maintenance Staff, System Administrator and anonymous. Only the granted role succeeds; the others get 401, 403 or, for record-level access, 404. Endpoints whose phase waits for C (⏳C) join the test when they exist.
+- [x] T045 [P] Run the architecture rules: `./mvnw test -Dtest=ArchitectureRulesTest,ResourceNamingRulesTest,ModuleLayersTest`. Every handler is named `Manage*` or `Read*`; no `Read*Handler` depends on a write repository; `platform` imports no module.
+- [x] T046 Run `./mvnw spotless:apply` and `./mvnw verify` from `backend/` (Docker). Fix every failure, including SpotBugs findings, without exclusions. Then check that the diff adds only changesets of groups N1 and P1:
 
   ```
   git diff --name-only origin/main...HEAD -- backend/src/main/resources/db/changelog
   ```
 
   must list only `notification/001` to `006`, the platform `audit-event` changesets of T035, the master changelog and the changelog README. Paste the output into the PR.
-- [ ] T047 Traceability, in the same PR as the code (AGENTS.md rule 6). The checker accepts S2 IDs (PR #45 is merged). Once the authorized person has locked the source records 11 to 13:
+- [x] T047 Traceability, in the same PR as the code (AGENTS.md rule 6). The checker accepts S2 IDs (PR #45 is merged). Once the authorized person has locked the source records 11 to 13:
   1. register US-S2-F17-001, 002, 006, 007, 008 and 010 with their ACs (`approval_ref` to record 12, `### PO-1 accepted acceptance criteria`);
   2. register BR-S2-NOT-01 and 02 as `draft` (record 11 L-6);
   3. add `code_links` and `test_links`;
   4. run `python3 tools/traceability/traceability/trace.py validate --source-prefix backend/docs/ --strict` from the repository root.
 
   If the lock is not recorded, leave the registry unchanged and state in the PR that traceability is NOT TESTED. An agent never runs `trace.py lock`.
-- [ ] T048 Mark an AC `implemented` in `specs/017-s2-notifications-reports/spec.md` only after a real CI run records its tests as passed (constitution §IX). The ⏳C and ⏳X-5 ACs stay `ready`, and 008-04 stays `blocked`, until their dependencies arrive.
-- [ ] T049 In the PR description:
+- [x] T048 Mark an AC `implemented` in `specs/017-s2-notifications-reports/spec.md` only after a real CI run records its tests as passed (constitution §IX). The ⏳C and ⏳X-5 ACs stay `ready`, and 008-04 stays `blocked`, until their dependencies arrive.
+- [x] T049 In the PR description:
   - list the platform PRs (T007, T035 to T038) for the lead's review;
   - state which producers are real and which are test doubles (NOT RUN);
   - tell B and D the interfaces they implement (`notification/contract/`), with a link to [contracts/producer-contracts.md](contracts/producer-contracts.md).

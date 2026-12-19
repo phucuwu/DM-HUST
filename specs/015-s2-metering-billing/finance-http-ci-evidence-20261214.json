@@ -1,0 +1,203 @@
+{
+  "date": "2026-12-14",
+  "runs": [
+    {
+      "head_sha": "0e094aa70f7847a960f40ae670e1050d1aa51886",
+      "run_id": 49204165129,
+      "job_id": 151369880203,
+      "log_sha256": "485dd72709324fa1cae96e63608c0d0a7785242d4aa6f7f1dea91eec302c274d",
+      "totals": {
+        "tests": 1196,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 1
+      },
+      "selected_suites": [
+        {
+          "class_name": "vn.edu.hust.dmhust.modules.finance.application.authorization.FinanceActorGuardTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/authorization/FinanceActorGuardTest.java",
+          "source_sha256": "a243212363a7b137f5b0edb38157d2e46b20d1a84263699f924f3714d1ed9f63",
+          "source_method_manifest": [
+            "activeFinanceMemberCanEnterAnyFinanceMutationWithoutBuildingScope",
+            "revokedRoleOrInactiveAccountCannotEnterAfterTheAccountLock",
+            "callerMustHoldWriteTransactionAndChooseOnlyFinanceMutation",
+            "readGuardAllowsActiveFinanceMemberWithoutRowLockAndRejectsRevokedRoleOrMutations"
+          ]
+        },
+        {
+          "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceEvidenceHttpIT",
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceEvidenceHttpIT.java",
+          "source_sha256": "4b02964a3cddf662919fcf2961c42d9a29df5ed8656112955cdab06b84a49e28",
+          "source_method_manifest": [
+            "privateMetadataAndVerifiedDownloadRemainAvailableAcrossFinanceActors",
+            "realRoleAndCookieDenyBeforeMalformedEvidenceScopeOrUpload",
+            "missingAndCorruptEvidenceNeverBecomeSuccessfulMetadataOrBytes",
+            "uploadReplaysOriginalBytesAndConflictingPayloadLeavesOnlyOneArtifact",
+            "concurrentSameRequestProducesOneImmutableArtifactAndOriginalResponse",
+            "actualStorageFailureRollsBackRequestAndAllowsTheSameUploadToRetry",
+            "invalidUtf8EmptyAndOversizeDoNotCreateRequestOrEvidence",
+            "runtimeOpenApiPreservesBinaryAndPrivateMetadataShapes"
+          ]
+        },
+        {
+          "class_name": "vn.edu.hust.dmhust.modules.finance.application.evidence.ManageEvidenceResourceHandlerTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/evidence/ManageEvidenceResourceHandlerTest.java",
+          "source_sha256": "465efbb747b25ff4bbb5c3c7635611c69478ecd83b3a8049ee6af49ddd323c04",
+          "source_method_manifest": [
+            "deniedAdmissionNeverParsesOrConsumesUntrustedInput",
+            "revocationAfterInputReadRollsBackWithoutPersistingAnArtifact",
+            "unreadableSourceNeverStartsTheWriteTransaction"
+          ]
+        },
+        {
+          "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceImportCreateHttpIT",
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceImportCreateHttpIT.java",
+          "source_sha256": "8d5408cab1bc20fb4a13eb3b216472f2133cea2a15d8a974e1956f4c0e775dab",
+          "source_method_manifest": [
+            "wholeFileValidationAndOriginalReplayNeverAcceptReadings",
+            "cookieCsrfAndFreshOperationPrecedeTransportParsing",
+            "resubmissionRetainsTheImmutableParentAndRejectsPathMismatch",
+            "concurrentSameRequestCreatesOneStoredImport",
+            "realDatabaseFailureRollsBackImportAndRequestThenAllowsTheSameRequest",
+            "manualRowsMustMatchTheCompleteRetainedJsonWithExactStringMoney",
+            "runtimeOpenApiDescribesTheExactOfferedStagingRequestsAndOutcomes",
+            "chunkedBodiesAreNotReadForDeniedCallersAndStopAtTheByteLimitForFinance"
+          ]
+        },
+        {
+          "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceMeterCreateHttpIT",
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceMeterCreateHttpIT.java",
+          "source_sha256": "46d1ce10b75ad70ec6bc741489eb9257a4f146e65a5d73971a007d74756366c3",
+          "source_method_manifest": [
+            "zeroConfiguredLimitsFailWithoutAnEffectAndTheSameRequestCanRetryWithARealLimit",
+            "unicodeCodePointBoundaryAndExpandedCanonicalIdentityUseTheActualSchema",
+            "createReplaysOriginalExactDataAndConflictsWithoutAnotherMeter",
+            "authenticationLiveRoleAndRealCsrfRejectBeforePayloadAndWrites",
+            "malformedExactQuantitiesUnknownAndDuplicateFieldsNeverReserveARequest",
+            "concurrentRequestReplaysAndIdentityRacesLeaveOneEffect",
+            "actualDatabaseFailureRollsBackTheRequestAndSuccessfulRetryKeepsItsIdentity",
+            "chunkedBodiesAreNotReadForDeniedCallersAndStopAtTheByteLimitForFinance"
+          ]
+        },
+        {
+          "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.ManageImportResourceHandlerTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/metering/ManageImportResourceHandlerTest.java",
+          "source_sha256": "5b6c597e79458481a3c7adab1dcd654942086409a144b47bdad057a85a9e18f7",
+          "source_method_manifest": [
+            "deniedPreflightDoesNotOpenOrParseTheBody",
+            "oversizedStreamStopsAtOneOverflowByteBeforeAnyTransactionOrParsing",
+            "emptyAndMalformedUtf8BodiesFailBeforeTheWriteTransaction",
+            "freshMutationDenialAfterBodyIoRollsBackBeforeParsingOrAnyEffect"
+          ]
+        },
+        {
+          "class_name": "vn.edu.hust.dmhust.modules.finance.application.meter.ManageMeterCatalogBodyTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/meter/ManageMeterCatalogBodyTest.java",
+          "source_sha256": "5edc64833b0c6b3f8f962d54f651fe3d52fe19d17b9b2290938e58b1e2b53edf",
+          "source_method_manifest": [
+            "deniedMeterPreflightNeverOpensTheBodyOrStartsAWrite",
+            "meterRevocationAfterBoundedIoRollsBackBeforeParsingOrPersistence"
+          ]
+        }
+      ],
+      "unrelated_skips": [
+        {
+          "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.CancellationRequestIT",
+          "tests": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 1
+        }
+      ]
+    },
+    {
+      "head_sha": "e0fce6dbf992228a4d2c474885d1660f446a0120",
+      "run_id": 49204351015,
+      "job_id": 151370355080,
+      "log_sha256": "bc7a80609fdbc7ac1be24871f060328a802c19871800e237884a9dd89b0c8070",
+      "totals": {
+        "tests": 1200,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 1
+      },
+      "selected_suites": [
+        {
+          "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceTariffReadHttpIT",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceTariffReadHttpIT.java",
+          "source_sha256": "08f47f01f74c7699c09ada455ecc1ff5ffd4e4f2985c6eb0eac2c7082628532c",
+          "source_method_manifest": [
+            "directorySupportsAllOfferedSortsFiltersAndStableEmptyPages",
+            "currentAndHistoryDistinguishAZeroPriceFromCancellationAndPreserveTheOriginal",
+            "financeWideScopeIsFreshAndAuthorizationPrecedesBadQueryDisclosure",
+            "projectionCorruptionFailsSecurelyAndOpenApiPublishesTheReadCandidateOnly"
+          ]
+        },
+        {
+          "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.MeterAssignmentRepositoryIT",
+          "tests": 9,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/MeterAssignmentRepositoryIT.java",
+          "source_sha256": "51521f6731ef6d2f185d5e47684847b83ab4251f7035c70fb885d81946fe994d",
+          "source_method_manifest": [
+            "meterAssignmentPagesDistinguishMissingEmptyAndBeyondLast",
+            "closurePreservesHistoryRollsBackReplacementAndSerializesStaleRevision",
+            "assignmentReaderRetainsActualHistoryAndRejectsAnUnmatchedCurrentProjection",
+            "tariffAmendmentRejectsUnretainedOriginAndConcurrentSameRevisionCannotAppendTwice",
+            "tariffAmendmentPreservesHistoryZeroPriceAndCancellationFallbackAtomically",
+            "readingBatchKeepsIdenticalDuplicateAndRollsBackEarlierRowsOnConflict",
+            "readsOnlyTheEffectiveTariffForTheExactAssignmentAfterCommit",
+            "allowsTouchingIntervalsAndRollsBackBothProjectionAndRevision",
+            "simultaneousFirstAssignmentsForDifferentMetersCannotDoubleBookRoom"
+          ]
+        }
+      ],
+      "unrelated_skips": [
+        {
+          "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.CancellationRequestIT",
+          "tests": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 1
+        }
+      ]
+    }
+  ],
+  "kind": "Actual completed Maven/JUnit suite summaries plus exact-head source manifests; per-method raw XML not downloaded",
+  "gate": "All4 GitHub checks succeeded for both heads; no conflict, PR94/96 Ready for Review after actual security regressions passed.",
+  "limits": "Raw JUnit was generated and inspected by unchanged strict CI evidence gate; no raw artifacts are uploaded by repository policy. Manifest/count reconciliation is not invented per-method XML. One inherited accommodation skip per run, no Finance skip. No AC status promotion, human approval or production activation inferred."
+}

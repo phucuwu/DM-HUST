@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-14",
+  "baseline": "e0fce6dbf992228a4d2c474885d1660f446a0120",
+  "source_hashes": {
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceReadingController.java": "ef815a99345d36d9e535f6b88686b9c8127ec7baab19eb2c0610a2ed2585ffce",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/config/FinanceReadingReadApiConfiguration.java": "565f33551d8bd395fddeee4dfefe4b57f2366c86e76b32fad5eb3fb5b4ad05fd",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/metering/ReadReadingDirectoryHandler.java": "699b785145c5a022043d753bf8d27316749abcaceb84f21fb0d3e35412f42011",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/ReadingDirectoryReadRepository.java": "b6021d8c33c0d19f7e13f3f558828d8bb9cf5e7a5d2ceeea4af4e97493cf097d",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/ReadingDirectoryReadRepositoryAdapter.java": "17e3f099fb18143690fac187f729ad3977a211601c93b16b428a1d029be48cf5",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/metering/ReadReadingDirectoryHandlerTest.java": "e59452870fc6f272a323e3bdcad8f1ce9d78bd40feb835505764fa98f1b3c96c",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceReadingReadHttpIT.java": "73c630c16e83500c02bb8dfc28dd16d6f31c5738be21cf95ecc9221611bd5af7"
+  },
+  "reports": [
+    {
+      "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.architecture.ArchitectureRulesTest.xml",
+      "sha256": "9888ad9b4d36c8ae4800c9f892d3a04af166b30a3e13d1a621987be5ea082e12",
+      "tests": "29",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.modules.finance.application.authorization.FinanceActorGuardTest.xml",
+      "sha256": "9c5dc86eac5982eaeb90cdf0cf2805d87e96db50dec508b6f5ea04b99b1def96",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.modules.finance.application.FinanceReadHandlersTest.xml",
+      "sha256": "227b0600cfac71b8c2d3ec2ce6e653600038bafde47487334ca91826aea85933",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.modules.finance.application.metering.ReadReadingDirectoryHandlerTest.xml",
+      "sha256": "44d8cb2e561982b9014139c36d67fd99b00c01acb25dc071202bf00d6c33a90b",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    }
+  ],
+  "red": {
+    "tests": 2,
+    "failures": 1,
+    "errors": 1,
+    "scope": "New reader before permission/delegation implementation"
+  },
+  "local": {
+    "unit_architecture": 38,
+    "spotbugs": 0,
+    "build": "SUCCESS",
+    "http_postgres": "NOT TESTED locally: Docker unavailable. Five real new HTTP/PostgreSQL methods compile and must run on unchanged CI."
+  },
+  "ci": "Pending new SHA. Parent94/96 actual all4 PASS; parent proof does not cover these new queries/routes.",
+  "scope": "Read-only actual retained sources/origins; no invoice correction writes, billing readiness or missing producer success inferred; default-disabled consumer/schema activation still gated."
+}

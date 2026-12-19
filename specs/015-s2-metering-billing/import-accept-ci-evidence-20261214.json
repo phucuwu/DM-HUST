@@ -1,0 +1,75 @@
+{
+  "date": "2026-12-14",
+  "head_sha": "0de116be2eb3da215fc5bd40cc2616d086a0901c",
+  "run_id": 49215903964,
+  "successful_backend_job": 151407427561,
+  "log_sha256": "72c7e99dae9b72a63a4189d7dea9173480204b83a25d2b569d633096302e2458",
+  "total": {
+    "tests": 1232,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+  },
+  "selected_suites": [
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.ManageImportResourceHandlerTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/metering/ManageImportResourceHandlerTest.java",
+      "source_sha256": "94c46e5dea08defaef4ad487b8a4a2fa86d227234c59c157bc6aea79e8901498",
+      "source_method_manifest": [
+        "deniedPreflightDoesNotOpenOrParseTheBody",
+        "oversizedStreamStopsAtOneOverflowByteBeforeAnyTransactionOrParsing",
+        "emptyAndMalformedUtf8BodiesFailBeforeTheWriteTransaction",
+        "freshMutationDenialAfterBodyIoRollsBackBeforeParsingOrAnyEffect",
+        "acceptanceUsesItsOwnPermissionBeforeOpeningTheBody",
+        "acceptanceRechecksTheSameActorAfterIoBeforeParsing"
+      ]
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceImportAcceptHttpIT",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceImportAcceptHttpIT.java",
+      "source_sha256": "aae1295dbb86f96e3f76c982ee64aefc29ed9e2ada1c81cc812cd4bee6517614",
+      "source_method_manifest": [
+        "database",
+        "setup",
+        "store",
+        "wholeSourceAcceptanceReplaysAndMapsIdenticalRowsToOneReading",
+        "unresolvedAndStaleImportsHaveNoPartialAcceptedEffect",
+        "acceptanceCookieCsrfScopeAndStrictInputPrecedeLookup",
+        "concurrentAcceptanceArbitratesTheSameRequestAndCompetingFinanceActors",
+        "acceptanceStorageFailureRollsBackReadingsRequestAndOutcomeThenRetries"
+      ]
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceImportCreateHttpIT",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceImportCreateHttpIT.java",
+      "source_sha256": "43d64a92dcb49ca083abaa70faaaac095964936cf87fac1d19431c306ea284c3",
+      "source_method_manifest": [
+        "database",
+        "setup",
+        "store",
+        "wholeFileValidationAndOriginalReplayNeverAcceptReadings",
+        "cookieCsrfAndFreshOperationPrecedeTransportParsing",
+        "resubmissionRetainsTheImmutableParentAndRejectsPathMismatch",
+        "concurrentSameRequestCreatesOneStoredImport",
+        "realDatabaseFailureRollsBackImportAndRequestThenAllowsTheSameRequest",
+        "manualRowsMustMatchTheCompleteRetainedJsonWithExactStringMoney",
+        "runtimeOpenApiDescribesTheExactOfferedStagingRequestsAndOutcomes",
+        "setReadListener",
+        "chunkedBodiesAreNotReadForDeniedCallersAndStopAtTheByteLimitForFinance"
+      ]
+    }
+  ],
+  "limits": "Actual downloaded Maven suite summaries and exact-head source manifests, not raw JUnit XML (no-upload workflow). All4 checks PASS; one unchanged accommodation skip unrelated, no Finance skip or gate bypass. Component proof only, not whole AC/activation approval."
+}

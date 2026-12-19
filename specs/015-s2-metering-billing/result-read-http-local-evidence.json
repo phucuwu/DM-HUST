@@ -1,0 +1,87 @@
+{
+  "date": "2026-12-14",
+  "existing_task_refs": [
+    "T088",
+    "T094",
+    "T097",
+    "T139"
+  ],
+  "behavioral_red": {
+    "log": ".tmp-f15-result-read-red.log",
+    "tests": 2,
+    "failures": 2,
+    "errors": 0
+  },
+  "local_final": {
+    "log": ".tmp-f15-result-read-final.log",
+    "tests": 33,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "spotbugs": 0,
+    "reports": [
+      {
+        "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.modules.finance.application.billing.ReadMonthResultHandlerTest.xml",
+        "sha256": "060b917b9179b4fd289642106b09ba8b665ed4d79412c96e7e20d3013d502950",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "methods": [
+          "permissionPrecedesScopeParsingAndLookup",
+          "unknownResultIsNotFabricatedAsNoCharge",
+          "historyAlsoDeniesBeforeParsing",
+          "completenessIsAnExplicitStoredFactNotAStateGuessOrDefault"
+        ]
+      },
+      {
+        "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.architecture.ArchitectureRulesTest.xml",
+        "sha256": "420304e9e02fc71f88cc7228c2585466efc86fecc7fa960373f867aa67448ac4",
+        "tests": 29,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "methods": [
+          "productionInfrastructureNeverUsesApiOrPlatformWeb",
+          "domainUsingContractFails",
+          "productionModulesAreFreeOfCycles",
+          "aSoftDeletableEntityWithoutTheFilterFails",
+          "productionNonIdentityModulesNeverUseSecurityContextHolder",
+          "productionModulesMeetOnlyThroughTheirApi",
+          "productionWebExposesNoEntity",
+          "productionSoftDeletableRepositoriesCannotHardDelete",
+          "aCycleBetweenModulesFailsAndIsNamed",
+          "productionHousingNeverUsesAccommodation",
+          "usingAnotherModulesInternalPackageFails",
+          "platformUsingAModuleFails",
+          "housingUsingAccommodationFails",
+          "productionModulesUseClockOrBusinessCalendarOverSystemNow",
+          "productionAccommodationNeverUsesOccupancy",
+          "nonIdentityModuleUsingSecurityContextHolderFails",
+          "aRepositoryThatCanHardDeleteFails",
+          "infrastructureUsingApiOrPlatformWebFails",
+          "productionDomainNeverUsesContracts",
+          "theCorrectTestFixturePassesBothSoftDeleteRules",
+          "writeRepositoryUsingApplicationOrReadProjectionFails",
+          "productionDomainIsFreeOfFrameworks",
+          "aFrameworkTypeInTheDomainFails",
+          "productionSoftDeletableEntitiesCarryTheFilter",
+          "theProductionScanSeesProductionClassesOnly",
+          "productionWriteRepositoriesNeverUseApplicationOrReadProjections",
+          "productionPlatformNeverUsesModules",
+          "anEntityInAWebSignatureFails",
+          "nondeterministicNowInModuleFails"
+        ]
+      }
+    ]
+  },
+  "source_sha256": {
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadMonthResultHandler.java": "e29efda25275b79fb014c62bf48bdcd79d643378fc3c6ddc4cf9ead667e8ad6b",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingResultController.java": "2cfc5b1e1b618e7784e0acc4ee55e978aa66befc0c48e28f379e7acd8b454401",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/config/FinanceResultReadApiConfiguration.java": "f2a1f379752af8d7f4e98948979004db16f47fbde818bf8b8028cc9ff3013412",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadMonthResultHandlerTest.java": "6bf24f26e9c79fd0a93712fed6e94ba5da565e68d723660de8bb06c63f315067",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingResultReadHttpIT.java": "d06511e95faca2425cbe3e471cdb0f170ed7b1d059d43f7fb0ab905b8d7caf2f"
+  },
+  "postgres_http": "NOT TESTED locally: Docker unavailable; four new actual PostgreSQL HTTP methods compile, exact-head CI required.",
+  "lifecycle": "No complete original AC/task or production activation approval claimed."
+}

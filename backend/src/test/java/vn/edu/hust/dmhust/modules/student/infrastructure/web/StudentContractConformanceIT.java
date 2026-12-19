@@ -50,7 +50,9 @@ class StudentContractConformanceIT extends StudentApiIT {
           "/api/me/intakes",
           "/api/staff-building-access",
           // S2-F17: specs/017-s2-notifications-reports/contracts/http-api.md
-          "/api/me/notices");
+          "/api/me/notices",
+          "/api/audit-history",
+          "/api/finance/debt-report");
 
   /** S2-F14: specs/014-s2-allocation-residency/contracts/accommodation-api.yaml. */
   private static final List<String> ACCOMMODATION_PREFIXES =
