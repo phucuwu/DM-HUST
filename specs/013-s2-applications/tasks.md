@@ -493,3 +493,55 @@ S2 tests are partial evidence only. Those ACs change status when their handler t
 - Phase 20 (queue read) comes before Phase 21's rollback test (it checks the queue) and Phase 22.
 - T085's changeset waits for S5-H1. Without it, T080 and T085 move to a later PR and the rest of S5 goes ahead.
 - T093 to T095 come last.
+
+---
+
+# Slice S6: outcomes and audit scope for 2.08
+
+**Goal:** 2.08 reads each 2.04 review and appeal outcome exactly once through `ApplicationOutcomeFeed`, and filters 2.04 audit entries through `AccommodationAuditScope`, as [contracts/notification-producer.md](contracts/notification-producer.md) r1 sets out.
+
+**Scope:**
+
+| Story | ACs that S6 proves | Partly, or later |
+| --- | --- | --- |
+| US-S2-F13-009 `[US9]` | 009-04 if A accepts r1 and the lead closes OPEN-09 at T096 | Otherwise the feed ships with tests and 009-04 stays untagged |
+
+A's interfaces are on `main` (`notification.contract.ApplicationOutcomeFeed`, `AccommodationAuditScope`, `OutcomeEvent`, `OutcomePage`). 2.08 looks them up through `ObjectProvider`, so nothing breaks while B's implementation is missing.
+
+## Phase 25: Entry gate (S6)
+
+- [ ] T096 Confirm each entry criterion and record the evidence in the PR. If one is missing, stop and report it.
+  - G5 for S6: a human reviewer accepts this part of `tasks.md` and the S6 part of [analysis-report.md](analysis-report.md).
+  - S4 is merged (#142).
+  - A accepts notification-producer r1, or names the changes (S6-H2).
+  - Architect: the outcome table and the place of its position lock in the global order (S6-H1).
+- [ ] T097 Create branch `feat/s2-applications-s6` from `main`. Stage only `application` module files, `specs/013-s2-applications/**` and B's rows in `docs/traceability/registry.json`.
+
+## Phase 26: Audit context (US-S2-F13-009)
+
+- [ ] T098 [P] [US9] Extend `ReviewAuditIT` and the S3 audit tests: every 2.04 audit row has domain `APPLICATION` and the role the actor used (`ACCOMMODATION_STAFF`, `STUDENT`, or `SYSTEM` for the job); `APPEAL_UPHELD` has `corrects_event_id` = the `APPLICATION_REJECTED` row it overturns (r1 §2).
+- [ ] T099 [US9] Add `application/ApplicationAudit.java`, as 2.05's `AccommodationAudit`, and write every 2.04 audit row through it with `AuditContext("APPLICATION", role, null, corrects)`.
+
+## Phase 27: Audit scope (US-S2-F13-009)
+
+- [ ] T100 [P] [US9] Write `test/…/application/ApplicationAuditScopeIT.java`: `domain()` is `APPLICATION`; `inScope` returns exactly the ids of `APPLICATION` rows for any Active Accommodation Staff member (rule "all", F13-BA-01); `recordInScope` is true for an existing `APPLICATION`, `APPEAL` or `INTAKE` and false otherwise.
+- [ ] T101 [US9] Implement `infrastructure/notification/ApplicationAuditScopeAdapter.java` (`AccommodationAuditScope`), read only, no lock.
+
+## Phase 28: Outcome feed (US-S2-F13-009)
+
+- [ ] T102 [P] [US9] Write `test/…/application/ApplicationOutcomeFeedIT.java`:
+  - an approval, a rejection, the automatic rejection and an appeal decision each write one event in their own transaction, with `recordedAt` = the decision time (009-04);
+  - a refused or rolled-back command writes none;
+  - `readAfter` returns events above a position, ascending, at most `limit`, and `highestPosition` as the contract says;
+  - positions are gapless under concurrent decisions (two threads, many rounds).
+- [ ] T103 [US9] Add the outcome table in a new changeset (only after S6-H1), the writer in `ApplicationWriteRepository`, and the calls in `ManageReviewHandler` and `ManageAppealHandler` as the last write of each transaction.
+- [ ] T104 [US9] Implement `infrastructure/notification/ApplicationOutcomeFeedAdapter.java` (`ApplicationOutcomeFeed`): a snapshot read, no lock.
+
+## Phase 29: Close-out (S6)
+
+- [ ] T105 Update the registry, run `trace.py validate --source-prefix backend/docs/ --strict`, `./mvnw spotless:apply` and `./mvnw verify`; record the counts in the PR. Update `spec.md` (OPEN-09) and `plan.md` (S6 row).
+
+## Dependencies (S6)
+
+- T096 blocks every S6 task. Phase 26 and Phase 27 need no schema change and can ship before Phase 28 if S6-H1 is late.
+- T105 comes last.

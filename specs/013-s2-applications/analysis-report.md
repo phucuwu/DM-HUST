@@ -179,3 +179,28 @@ Every S4 AC that is not `blocked` has at least one task. 23 tasks; none is done.
 
 21 tasks; none is done. One possible schema change (S5-H1), which needs the architect.
 
+---
+
+# S2-F13 analysis report, slice S6 (gate G5)
+
+**Scope:** tasks T096 to T105, checked against spec.md (009-04, OPEN-09), contracts/notification-producer.md r1, A's `notification.contract` on `main` and constitution 2.4.0. Written 2026-12-20.
+
+## 1 Findings
+
+| ID | Category | Severity | Location | Summary | Recommendation |
+| --- | --- | --- | --- | --- | --- |
+| S6-H1 | Schema, locks | HIGH | r1 §3; constitution §V lock order | Gapless positions need a table and a counter row locked last in the decision transaction. The global order names `assignment_outcome_sequence` for D but no tier for 2.04's counter | Architect: accept table `application_outcome` (`position` bigint PK, `event_id` uuid unique, `kind`, `student_account_id`, `record_type`, `record_ref`, `recorded_at`) and a one-row counter `application_outcome_sequence`, taken FOR UPDATE as the last lock, after every other 2.04 lock |
+| S6-H2 | Dependency | HIGH | OPEN-09; r1 §4 | A has not accepted r1 | Ask A to accept r1 (event types, scope rule "all", outcome kinds); 009-04 stays untagged until then |
+| S6-M1 | Gap in S3 and S4 | MEDIUM | r1 §2; `ManageReviewHandler`, `ManageAppealHandler`, S3 handlers | 2.04 audit rows are written without `AuditContext`, so they have no domain `APPLICATION`, no actor role and no `corrects_event_id`. 2.08's audit history cannot see them as 2.04 entries | T098 and T099 fix it; no schema change |
+| S6-L1 | Contention | LOW | S6-H1 | The counter row serializes every 2.04 decision for the length of the transaction's tail | Accept: decisions are short and few (one dormitory); D uses the same pattern |
+
+## 2 Coverage of slice S6
+
+| Requirement | Tasks | Note |
+| --- | --- | --- |
+| 009-04, outcomes once | T102 to T104 | Waits for S6-H1, S6-H2 |
+| r1 §1, scope "all" | T100, T101 | — |
+| r1 §2, audit context | T098, T099 | — |
+
+10 tasks; none is done. One schema change (S6-H1), which needs the architect.
+
