@@ -51,6 +51,10 @@ class StaffAccountsIT extends CredentialsIT {
   @Test
   @Tag("AC-S2-F12-001-01")
   @Tag("AC-S2-F12-001-03")
+  @Tag("BR-AUTH-43")
+  @Tag("BR-AUTH-45")
+  @Tag("BR-AUTH-47")
+  @Tag("BR-AUTH-204")
   void anAdministratorCreatesAnActiveStaffAccountWithAOneTimeTemporaryPassword() throws Exception {
     String email = "new-staff-" + UUID.randomUUID() + "@example.test";
 
@@ -70,6 +74,19 @@ class StaffAccountsIT extends CredentialsIT {
                 String.class,
                 id))
         .isEqualTo("STAFF:true:true");
+    // BR-AUTH-204: the full name is recorded as given.
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT full_name FROM user_account WHERE id = ?", String.class, id))
+        .isEqualTo("Nguyễn Thị Hoa");
+    // BR-AUTH-47: the creation is audited with its actor.
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT actor_account_id FROM audit_event"
+                    + " WHERE event_type = 'STAFF_ACCOUNT_CREATED' AND target_id = ?",
+                UUID.class,
+                id.toString()))
+        .isEqualTo(admin.accountId());
     assertThat(mail.sent()).extracting(RecordingCredentialMail.Sent::email).containsExactly(email);
     assertThat(mail.sent().get(0).temporaryPassword()).isEqualTo(temporary);
     assertThat(
@@ -85,7 +102,13 @@ class StaffAccountsIT extends CredentialsIT {
   }
 
   @Test
+  @Tag("AC-S2-F12-001-01")
   @Tag("AC-S2-F12-001-02")
+  @Tag("BR-AUTH-43")
+  @Tag("BR-AUTH-53")
+  @Tag("BR-AUTH-143")
+  @Tag("BR-AUTH-144")
+  @Tag("BR-AUTH-146")
   void anInvalidOrDuplicateStaffAccountIsRefusedAndNothingIsCreatedOrSent() throws Exception {
     String taken = "taken-" + UUID.randomUUID() + "@example.test";
     assertThat(create(admin, "First Holder", taken, List.of("FINANCE_STAFF")).getStatus())
@@ -95,6 +118,23 @@ class StaffAccountsIT extends CredentialsIT {
 
     assertThat(
             create(admin, "Same Email", taken.toUpperCase(), List.of("FINANCE_STAFF")).getStatus())
+        .isEqualTo(409);
+    // BR-AUTH-144: an Inactive account's email stays taken, in any letter case.
+    String inactive = "inactive-" + UUID.randomUUID() + "@example.test";
+    UUID retired =
+        UUID.fromString(
+            data(create(admin, "Retired Holder", inactive, List.of("FINANCE_STAFF")))
+                .get("accountId")
+                .asText());
+    jdbc.update(
+        "UPDATE user_account SET is_active = false, deactivated_at = now() WHERE id = ?", retired);
+    mail.reset(null);
+    accounts = count("SELECT count(*) FROM user_account");
+    assertThat(create(admin, "Reuse Inactive", inactive, List.of("FINANCE_STAFF")).getStatus())
+        .isEqualTo(409);
+    assertThat(
+            create(admin, "Reuse Inactive", inactive.toUpperCase(), List.of("FINANCE_STAFF"))
+                .getStatus())
         .isEqualTo(409);
     assertThat(
             create(admin, " ", "a-" + UUID.randomUUID() + "@x.test", List.of("FINANCE_STAFF"))
@@ -108,6 +148,14 @@ class StaffAccountsIT extends CredentialsIT {
             create(admin, "Student Role", "c-" + UUID.randomUUID() + "@x.test", List.of("STUDENT"))
                 .getStatus())
         .isEqualTo(400);
+    assertThat(
+            create(
+                    admin,
+                    "Mixed Roles",
+                    "d-" + UUID.randomUUID() + "@x.test",
+                    List.of("FINANCE_STAFF", "STUDENT"))
+                .getStatus())
+        .isEqualTo(400);
 
     assertThat(count("SELECT count(*) FROM user_account")).isEqualTo(accounts);
     assertThat(mail.sent()).isEmpty();
@@ -115,6 +163,8 @@ class StaffAccountsIT extends CredentialsIT {
 
   @Test
   @Tag("AC-S2-F12-002-01")
+  @Tag("BR-AUTH-31")
+  @Tag("BR-AUTH-35")
   void anActualRoleChangeAppliesTheSetEndsEverySessionAndRecordsTheReason() throws Exception {
     UUID target = sessions.staff("role-target", RoleCode.FINANCE_STAFF).accountId();
     signIn.signIn(emailOf(target), vn.edu.hust.dmhust.support.TestSessions.PASSWORD);
@@ -145,6 +195,14 @@ class StaffAccountsIT extends CredentialsIT {
   @Tag("AC-S2-F12-002-02")
   @Tag("AC-S2-F12-002-03")
   @Tag("AC-S2-F12-002-05")
+  @Tag("BR-AUTH-31")
+  @Tag("BR-AUTH-51")
+  @Tag("BR-AUTH-53")
+  @Tag("BR-AUTH-55")
+  @Tag("BR-AUTH-56")
+  @Tag("BR-AUTH-59")
+  @Tag("BR-AUTH-60")
+  @Tag("BR-AUTH-61")
   void invalidOrUnchangedRoleChangesChangeNothing() throws Exception {
     UUID target = sessions.staff("role-refused", RoleCode.FINANCE_STAFF).accountId();
     UUID student = sessions.student("role-student").accountId();
@@ -159,6 +217,9 @@ class StaffAccountsIT extends CredentialsIT {
                 .getStatus())
         .isEqualTo(400);
     assertThat(changeRoles(admin, target, List.of("WIZARD"), "Reason").getStatus()).isEqualTo(400);
+    assertThat(
+            changeRoles(admin, target, List.of("FINANCE_STAFF", "STUDENT"), "Reason").getStatus())
+        .isEqualTo(400);
     assertThat(changeRoles(admin, student, List.of("FINANCE_STAFF"), "Reason").getStatus())
         .isEqualTo(400);
     MockHttpServletResponse same = changeRoles(admin, target, List.of("FINANCE_STAFF"), "Reason");
@@ -167,6 +228,8 @@ class StaffAccountsIT extends CredentialsIT {
     assertThat(data(same).get("changed").asBoolean()).isFalse();
     assertThat(roles(target)).containsExactly("FINANCE_STAFF");
     assertThat(roles(student)).containsExactly("STUDENT");
+    assertThat(classification(target)).isEqualTo("STAFF");
+    assertThat(classification(student)).isEqualTo("STUDENT");
     assertThat(openSessions(target)).isEqualTo(sessionsBefore);
     assertThat(
             count(
@@ -179,6 +242,9 @@ class StaffAccountsIT extends CredentialsIT {
 
   @Test
   @Tag("AC-S2-F12-002-04")
+  @Tag("BR-AUTH-63")
+  @Tag("BR-AUTH-66")
+  @Tag("BR-AUTH-67")
   void twoAdministratorsLosingTheRoleTogetherLeaveOneActiveAdministrator() throws Exception {
     for (int run = 0; run < 5; run++) {
       Session first = sessions.staff("admin-a", RoleCode.SYSTEM_ADMINISTRATOR);
@@ -313,6 +379,233 @@ class StaffAccountsIT extends CredentialsIT {
       creationWaiting.countDown();
       pool.shutdownNow();
     }
+  }
+
+  @Test
+  @Tag("AC-S2-F12-002-01")
+  @Tag("BR-AUTH-31")
+  @Tag("BR-AUTH-32")
+  @Tag("BR-AUTH-33")
+  @Tag("BR-AUTH-35")
+  @Tag("BR-AUTH-48")
+  @Tag("BR-AUTH-54")
+  void aRoleChangeEndsTheOldSessionAndTheNextSignInCarriesTheNewRoles() throws Exception {
+    Session target = sessions.staff("role-next-session", RoleCode.FINANCE_STAFF);
+    assertThat(directory(target, "").getStatus()).isEqualTo(403);
+    Instant before = clock.instant();
+
+    MockHttpServletResponse changed =
+        changeRoles(
+            admin,
+            target.accountId(),
+            List.of("FINANCE_STAFF", "SYSTEM_ADMINISTRATOR"),
+            "Takes on administration");
+
+    assertThat(changed.getStatus()).as(changed.getContentAsString()).isEqualTo(200);
+    // BR-AUTH-48, BR-AUTH-54: a Staff account holds several staff roles.
+    assertThat(roles(target.accountId())).containsExactly("FINANCE_STAFF", "SYSTEM_ADMINISTRATOR");
+    // BR-AUTH-31, BR-AUTH-32: the old session is refused as unauthenticated.
+    assertThat(mvc.perform(get("/api/me").cookie(target.cookie())).andReturn().getResponse())
+        .extracting(MockHttpServletResponse::getStatus)
+        .isEqualTo(401);
+    // BR-AUTH-33: a new session uses the new roles.
+    var renewed =
+        signIn.signIn(
+            emailOf(target.accountId()), vn.edu.hust.dmhust.support.TestSessions.PASSWORD);
+    jakarta.servlet.http.Cookie fresh =
+        new jakarta.servlet.http.Cookie(
+            vn.edu.hust.dmhust.modules.identity.infrastructure.security.AuthCookies.ACCESS,
+            codec.encode(renewed.accountId(), renewed.sessionId()));
+    assertThat(
+            mvc.perform(get("/api/staff-accounts").cookie(fresh))
+                .andReturn()
+                .getResponse()
+                .getStatus())
+        .isEqualTo(200);
+    // BR-AUTH-35: actor, time, previous and new roles.
+    Map<String, Object> audit =
+        jdbc.queryForMap(
+            "SELECT actor_account_id, occurred_at, old_values::text AS old,"
+                + " new_values::text AS new FROM audit_event"
+                + " WHERE event_type = 'ACCOUNT_ROLES_CHANGED' AND target_id = ?",
+            target.accountId().toString());
+    assertThat(audit.get("actor_account_id")).isEqualTo(admin.accountId());
+    assertThat(((java.sql.Timestamp) audit.get("occurred_at")).toInstant())
+        .isAfterOrEqualTo(before.minusSeconds(1));
+    assertThat((String) audit.get("old")).contains("FINANCE_STAFF").doesNotContain("SYSTEM_ADMIN");
+    assertThat((String) audit.get("new")).contains("FINANCE_STAFF", "SYSTEM_ADMINISTRATOR");
+  }
+
+  @Test
+  @Tag("AC-S2-F12-001-01")
+  @Tag("AC-S2-F12-002-01")
+  @Tag("AC-S2-F12-012-01")
+  @Tag("BR-AUTH-25")
+  @Tag("BR-AUTH-30")
+  @Tag("BR-AUTH-36")
+  @Tag("BR-AUTH-41")
+  @Tag("BR-AUTH-202")
+  void everyAdministratorOperationRefusesAnonymousWith401AndOtherRolesWith403() throws Exception {
+    UUID target = sessions.staff("guarded-target", RoleCode.FINANCE_STAFF).accountId();
+    long accounts = count("SELECT count(*) FROM user_account");
+    Session accommodation = sessions.staff("not-admin-acc", RoleCode.ACCOMMODATION_STAFF);
+    Session manager =
+        sessions.staff("not-admin-hm", RoleCode.HOUSING_MANAGER, RoleCode.FINANCE_STAFF);
+    Session student = sessions.student("not-admin-student");
+    accounts += 3;
+    String email = "refused-" + UUID.randomUUID() + "@example.test";
+
+    for (Session caller : List.of(accommodation, manager, student)) {
+      assertThat(create(caller, "Refused", email, List.of("FINANCE_STAFF")).getStatus())
+          .isEqualTo(403);
+      assertThat(changeRoles(caller, target, List.of("ACCOMMODATION_STAFF"), REASON).getStatus())
+          .isEqualTo(403);
+      for (String action : List.of("deactivate", "reactivate", "password-reset")) {
+        assertThat(action(caller, target, action, REASON).getStatus()).as(action).isEqualTo(403);
+      }
+      assertThat(directory(caller, "").getStatus()).isEqualTo(403);
+    }
+    Map<String, Object> body = new LinkedHashMap<>();
+    body.put("fullName", "Anonymous");
+    body.put("email", email);
+    body.put("roles", List.of("FINANCE_STAFF"));
+    assertThat(
+            mvc.perform(
+                    post("/api/staff-accounts")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(body)))
+                .andReturn()
+                .getResponse()
+                .getStatus())
+        .isEqualTo(401);
+    assertThat(
+            mvc.perform(
+                    put("/api/staff-accounts/" + target + "/roles")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"roles\":[\"ACCOMMODATION_STAFF\"],\"reason\":\"x\"}"))
+                .andReturn()
+                .getResponse()
+                .getStatus())
+        .isEqualTo(401);
+    for (String action : List.of("deactivate", "reactivate", "password-reset")) {
+      assertThat(
+              mvc.perform(
+                      post("/api/accounts/" + target + "/" + action)
+                          .with(csrf())
+                          .contentType(MediaType.APPLICATION_JSON)
+                          .content("{\"reason\":\"x\"}"))
+                  .andReturn()
+                  .getResponse()
+                  .getStatus())
+          .as(action)
+          .isEqualTo(401);
+    }
+    assertThat(mvc.perform(get("/api/staff-accounts")).andReturn().getResponse().getStatus())
+        .isEqualTo(401);
+
+    assertThat(count("SELECT count(*) FROM user_account")).isEqualTo(accounts);
+    assertThat(roles(target)).containsExactly("FINANCE_STAFF");
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT is_active FROM user_account WHERE id = ?", Boolean.class, target))
+        .isTrue();
+    assertThat(mail.sent()).isEmpty();
+  }
+
+  @Test
+  @Tag("AC-S2-F12-002-04")
+  @Tag("BR-AUTH-63")
+  @Tag("BR-AUTH-65")
+  @Tag("BR-AUTH-66")
+  void theOnlyActiveAdministratorKeepsTheRoleButMayChangeItsOtherRoles() throws Exception {
+    retireOtherAdministrators(admin.accountId());
+
+    MockHttpServletResponse refused =
+        changeRoles(admin, admin.accountId(), List.of("FINANCE_STAFF"), "Step down");
+
+    assertThat(refused.getStatus()).as(refused.getContentAsString()).isEqualTo(409);
+    assertThat(error(refused).get("code").asText()).isEqualTo("LAST_ADMINISTRATOR");
+    assertThat(roles(admin.accountId())).containsExactly("SYSTEM_ADMINISTRATOR");
+    assertThat(activeAdministrators()).isEqualTo(1);
+    assertThat(
+            count(
+                "SELECT count(*) FROM audit_event WHERE event_type = 'ACCOUNT_ROLES_CHANGED'"
+                    + " AND outcome = 'REJECTED' AND target_id = '"
+                    + admin.accountId()
+                    + "'"))
+        .isEqualTo(1);
+
+    // BR-AUTH-66: a change of its own roles that keeps the constraints is applied.
+    MockHttpServletResponse kept =
+        changeRoles(
+            admin,
+            admin.accountId(),
+            List.of("SYSTEM_ADMINISTRATOR", "FINANCE_STAFF"),
+            "Also handles finance");
+    assertThat(kept.getStatus()).as(kept.getContentAsString()).isEqualTo(200);
+    assertThat(roles(admin.accountId())).containsExactly("FINANCE_STAFF", "SYSTEM_ADMINISTRATOR");
+    assertThat(activeAdministrators()).isEqualTo(1);
+  }
+
+  @Test
+  @Tag("AC-S2-F12-002-04")
+  @Tag("BR-AUTH-63")
+  @Tag("BR-AUTH-67")
+  void aRoleRemovalRacingTheOtherAdministratorsDeactivationLeavesOneActiveAdministrator()
+      throws Exception {
+    for (int run = 0; run < 5; run++) {
+      Session first = sessions.staff("admin-c", RoleCode.SYSTEM_ADMINISTRATOR);
+      Session second = sessions.staff("admin-d", RoleCode.SYSTEM_ADMINISTRATOR);
+      retireOtherAdministrators(first.accountId(), second.accountId());
+      AtomicReference<MockHttpServletResponse> demoted = new AtomicReference<>();
+      AtomicReference<MockHttpServletResponse> deactivated = new AtomicReference<>();
+
+      Race.run(
+          () ->
+              demoted.set(
+                  call(() ->
+                      changeRoles(
+                          first, first.accountId(), List.of("FINANCE_STAFF"), "Step down"))),
+          () ->
+              deactivated.set(
+                  call(() -> action(first, second.accountId(), "deactivate", "Leaves"))));
+
+      assertThat(
+              List.of(demoted.get().getStatus(), deactivated.get().getStatus()).stream()
+                  .filter(status -> status == 200)
+                  .count())
+          .as("run %d: %s / %s", run, demoted.get().getStatus(), deactivated.get().getStatus())
+          .isLessThanOrEqualTo(1);
+      assertThat(activeAdministrators()).as("run %d", run).isEqualTo(1);
+    }
+  }
+
+  /** Deactivates every Active System Administrator except {@code keep}. */
+  private void retireOtherAdministrators(UUID... keep) {
+    List<UUID> kept = List.of(keep);
+    for (UUID id :
+        jdbc.queryForList(
+            "SELECT u.id FROM user_account u JOIN account_role r ON r.account_id = u.id"
+                + " WHERE r.role_code = 'SYSTEM_ADMINISTRATOR' AND u.is_active",
+            UUID.class)) {
+      if (!kept.contains(id)) {
+        jdbc.update(
+            "UPDATE user_account SET is_active = false, deactivated_at = now() WHERE id = ?", id);
+      }
+    }
+  }
+
+  private long activeAdministrators() {
+    return count(
+        "SELECT count(*) FROM account_role r JOIN user_account u ON u.id = r.account_id"
+            + " WHERE r.role_code = 'SYSTEM_ADMINISTRATOR' AND u.is_active");
+  }
+
+  private String classification(UUID account) {
+    return jdbc.queryForObject(
+        "SELECT classification FROM user_account WHERE id = ?", String.class, account);
   }
 
   /** Waits until another session waits for a lock, at most five seconds. */
