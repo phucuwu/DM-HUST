@@ -130,7 +130,8 @@
           }
         },
         "x-contract-revision": "p07-upstream-1",
-        "description": " Existing cookie/session/CSRF rules. requestId replay exact payload; different payload conflict. No partial financial effects; expectedRevision fresh after guard."
+        "description": " Existing cookie/session/CSRF rules. requestId replay exact payload; different payload conflict. No partial financial effects; expectedRevision fresh after guard. UTF-8 JSON max5MiB based on actual bytes, including chunked/no Content-Length; Finance preflight before opening input, fresh locked mutation after bounded IO. Overflow/empty/invalid UTF-8 is400 VALIDATION_FAILED; no effects.",
+        "x-max-request-body-bytes": 5242880
       },
       "get": {
         "operationId": "listFinanceMeters",
@@ -697,7 +698,8 @@
           }
         },
         "x-contract-revision": "p07-upstream-1",
-        "description": " Existing cookie/session/CSRF rules. requestId replay exact payload; different payload conflict. No partial financial effects; expectedRevision fresh after guard."
+        "description": " Existing cookie/session/CSRF rules. requestId replay exact payload; different payload conflict. No partial financial effects; expectedRevision fresh after guard. UTF-8 JSON max5MiB based on actual bytes, including chunked/no Content-Length; Finance preflight before opening input, fresh locked mutation after bounded IO. Overflow/empty/invalid UTF-8 is400 VALIDATION_FAILED; no effects.",
+        "x-max-request-body-bytes": 5242880
       }
     },
     "/api/finance/meter-imports/{importId}": {
@@ -3191,7 +3193,8 @@
           }
         },
         "x-contract-revision": "p07-upstream-1",
-        "description": " Existing cookie/session/CSRF rules. requestId replay exact payload; different payload conflict. No partial financial effects; expectedRevision fresh after guard."
+        "description": " Existing cookie/session/CSRF rules. requestId replay exact payload; different payload conflict. No partial financial effects; expectedRevision fresh after guard. UTF-8 JSON max5MiB based on actual bytes, including chunked/no Content-Length; Finance preflight before opening input, fresh locked mutation after bounded IO. Overflow/empty/invalid UTF-8 is400 VALIDATION_FAILED; no effects.",
+        "x-max-request-body-bytes": 5242880
       }
     },
     "/api/finance/utility-tariffs/{tariffId}": {
@@ -4917,9 +4920,12 @@
             "format": "date"
           },
           "unitPrice": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "pattern": "^(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,6})?$",
-            "description": "NUMERIC(18,6): exact 0..999999999999.999999, no exponent/binary float."
+            "description": "Exact NUMERIC(18,6) decimal string; null only for a cancelled revision, never an inferred zero."
           },
           "revision": {
             "type": "string",
@@ -4929,6 +4935,10 @@
           "meterAssignmentId": {
             "type": "string",
             "format": "uuid"
+          },
+          "cancelled": {
+            "type": "boolean",
+            "description": "Actual retained CANCEL_FUTURE state; cancelled tariffs are not zero-priced effective tariffs."
           }
         },
         "required": [
@@ -4937,8 +4947,10 @@
           "effectiveMonth",
           "unitPrice",
           "revision",
-          "meterAssignmentId"
-        ]
+          "meterAssignmentId",
+          "cancelled"
+        ],
+        "x-proposal-status": "tariff-read-candidate-1: consumer/lead review required before activation"
       },
       "BatchCreate": {
         "type": "object",
@@ -6395,8 +6407,7 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Tariff"
-            },
-            "minItems": 1
+            }
           },
           "page": {
             "type": "integer",

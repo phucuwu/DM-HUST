@@ -16,6 +16,10 @@ import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.json.JsonMapper;
 import vn.edu.hust.dmhust.modules.finance.application.billing.ManageAdjustmentHandler;
+import vn.edu.hust.dmhust.modules.finance.application.billing.ManageBillingIssueHandler;
+import vn.edu.hust.dmhust.modules.finance.application.billing.ManageBillingPrepareHandler;
+import vn.edu.hust.dmhust.modules.finance.application.billing.MonthlyChargeAdmission;
+import vn.edu.hust.dmhust.modules.finance.application.billing.MonthlyChargeBasis;
 import vn.edu.hust.dmhust.modules.finance.application.port.read.BillingIssueSelectionReadRepository.State;
 import vn.edu.hust.dmhust.modules.finance.contract.BalanceFilter;
 import vn.edu.hust.dmhust.modules.finance.domain.BillingIssueRecord;
@@ -30,6 +34,347 @@ class BillingIssueWriteRepositoryIT {
   private static final Instant AT = Instant.parse("2026-12-01T00:00:00Z");
   private static final LocalDate MONTH = LocalDate.of(2026, 11, 1);
   private static final LocalDate DUE = LocalDate.of(2026, 12, 15);
+
+  @Test
+  @Tag("AC-S2-F15-006-02")
+  @Tag("AC-S2-F15-006-04")
+  @Tag("AC-S2-F15-009-03")
+  void previewBatchLocksEverySelectedResultBeforeItsSingleFinalPublication() throws Exception {
+    var f = setup();
+    var calls = new java.util.concurrent.atomic.AtomicInteger();
+    var probe = new TransactionTemplate(f.manager);
+    probe.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+    PublicationWriteRepository checked =
+        (postings, outcomes, at) -> {
+          calls.incrementAndGet();
+          assertThatThrownBy(() ->
+                  probe.execute(s ->
+                      f.jdbc.queryForObject(
+                          "SELECT id FROM finance_month_result WHERE id=? FOR UPDATE NOWAIT",
+                          UUID.class,
+                          f.zero.id())))
+              .isInstanceOf(org.springframework.dao.CannotAcquireLockException.class);
+          return f.publication.publish(postings, outcomes, at);
+        };
+    var writes = new MonthResultWriteRepositoryAdapter(f.named, checked);
+    var saved =
+        f.tx.execute(s -> {
+          guards(f);
+          return writes.savePreviews(
+              List.of(
+                  new MonthResultWriteRepository.Preview(
+                      f.charged.student(), MONTH, "{\"v\":2}", "{\"complete\":false}", null),
+                  new MonthResultWriteRepository.Preview(
+                      f.zero.student(), MONTH, "{\"v\":2}", "{\"complete\":false}", null)),
+              f.actor,
+              AT);
+        });
+    assertThat(saved).hasSize(2).allSatisfy(p -> assertThat(p.revision()).isEqualTo(2));
+    assertThat(calls.get()).isEqualTo(1);
+    assertThat(
+            f.jdbc.queryForObject(
+                "SELECT ledger_revision FROM finance_publication_fence WHERE id=1", Long.class))
+        .isEqualTo(1);
+    assertThat(
+            f.jdbc.queryForObject(
+                "SELECT count(*) FROM finance_ledger_event WHERE kind='RESULT_STATE_CHANGED'",
+                Integer.class))
+        .isEqualTo(2);
+    assertThat(
+            new FinanceReadinessChangeFeedAdapter(new OutcomeFeedReadRepositoryAdapter(f.named))
+                .readAfter(0, 100)
+                .events())
+        .hasSize(2);
+  }
+
+  private ManageBillingIssueHandler.Outcome admittedCall(
+      Setup f,
+      ManageBillingIssueHandler handler,
+      UUID request,
+      String batch,
+      Map<UUID, UUID> selected) {
+    return f.tx.execute(s -> {
+      f.jdbc.queryForList("SELECT id FROM user_account WHERE id=? FOR SHARE", f.actor);
+      f.jdbc.queryForList(
+          "SELECT account_id FROM student WHERE account_id IN (?,?) ORDER BY account_id FOR KEY SHARE",
+          f.charged.student(),
+          f.zero.student());
+      return handler.issue(f.actor, request, MONTH, DUE, batch, selected);
+    });
+  }
+
+  private ManageBillingPrepareHandler.Outcome preparedCall(
+      Setup f, ManageBillingPrepareHandler handler, UUID request, Set<UUID> students) {
+    return f.tx.execute(s -> {
+      f.jdbc.queryForList("SELECT id FROM user_account WHERE id=? FOR SHARE", f.actor);
+      f.jdbc.queryForList(
+          "SELECT account_id FROM student WHERE account_id IN (?,?) ORDER BY account_id FOR KEY SHARE",
+          f.charged.student(),
+          f.zero.student());
+      return handler.prepare(f.actor, request, MONTH, students);
+    });
+  }
+
+  private void serverCalculation(
+      Setup f,
+      MonthlyChargeAdmission admission,
+      Set<UUID> selected,
+      List<MonthlyChargeAdmission.Calculation> calculations) {
+    doAnswer(
+            inv -> {
+              new FinanceBillingGuardAdapter(f.named).lock(selected);
+              return calculations;
+            })
+        .when(admission)
+        .admit(MONTH, selected, selected);
+  }
+
+  @Test
+  @Tag("AC-S2-F15-006-01")
+  @Tag("AC-S2-F15-006-02")
+  @Tag("AC-S2-F15-006-03")
+  @Tag("AC-S2-F15-006-04")
+  @Tag("AC-S2-F15-006-05")
+  @Tag("AC-S2-F15-006-06")
+  @Tag("AC-S2-F15-009-03")
+  @Tag("BR-RT-03")
+  @Tag("BR-RM-55")
+  @Tag("BR-S2-NOT-01")
+  void serverCalculatedIssueRollsBackReplaysAndSerializesDuplicateRequests() throws Exception {
+    var f = setup();
+    var json = JsonMapper.builder().build();
+    var basis = new MonthlyChargeBasis(json);
+    var positive =
+        new MonthlyChargeAdmission.Calculation(
+            f.charged.student(),
+            MONTH,
+            AT,
+            positive(f).lines(),
+            "{\"sourceRevision\":\"synthetic-v1\"}",
+            "{\"complete\":true}");
+    var zero =
+        new MonthlyChargeAdmission.Calculation(
+            f.zero.student(),
+            MONTH,
+            AT,
+            List.of(),
+            "{\"sourceRevision\":\"synthetic-zero-v1\"}",
+            "{\"complete\":true}");
+    var all = Set.of(f.charged.student(), f.zero.student());
+    var selections = new BillingIssueSelectionReadRepositoryAdapter(f.named);
+    var admission = mock(MonthlyChargeAdmission.class);
+    serverCalculation(f, admission, all, List.of(positive, zero));
+    var preparer =
+        new ManageBillingPrepareHandler(
+            f.manager,
+            Clock.fixed(AT, ZoneOffset.UTC),
+            ZoneId.of("Asia/Ho_Chi_Minh"),
+            new RequestWriteRepositoryAdapter(f.named, json),
+            selections,
+            admission,
+            new FinanceBillingGuardAdapter(f.named),
+            new MonthResultWriteRepositoryAdapter(f.named, f.publication),
+            json);
+    assertThatIllegalStateException()
+        .isThrownBy(() ->
+            f.tx.executeWithoutResult(s -> {
+              preparedCall(f, preparer, UUID.randomUUID(), all);
+              throw new IllegalStateException("Injected caller failure after preparation");
+            }));
+    assertThat(
+            f.jdbc.queryForObject(
+                "SELECT count(*) FROM finance_month_result_revision", Integer.class))
+        .isEqualTo(2);
+    assertThat(f.jdbc.queryForObject("SELECT count(*) FROM finance_ledger_event", Integer.class))
+        .isZero();
+    assertThat(
+            f.jdbc.queryForObject(
+                "SELECT count(*) FROM finance_request WHERE operation='BILLING_ISSUE_ADMITTED_V1'",
+                Integer.class))
+        .isZero();
+    var prepareRequest = UUID.randomUUID();
+    var prepareStart = new java.util.concurrent.CountDownLatch(1);
+    ManageBillingPrepareHandler.Outcome prepared;
+    try (var executor = java.util.concurrent.Executors.newFixedThreadPool(2)) {
+      var first =
+          executor.submit(() -> {
+            prepareStart.await();
+            return preparedCall(f, preparer, prepareRequest, all);
+          });
+      var second =
+          executor.submit(() -> {
+            prepareStart.await();
+            return preparedCall(f, preparer, prepareRequest, all);
+          });
+      prepareStart.countDown();
+      prepared = first.get(15, java.util.concurrent.TimeUnit.SECONDS);
+      assertThat(second.get(15, java.util.concurrent.TimeUnit.SECONDS)).isEqualTo(prepared);
+    }
+    assertThat(preparedCall(f, preparer, prepareRequest, all)).isEqualTo(prepared);
+    var selected = new HashMap<UUID, UUID>();
+    for (var row : prepared.results())
+      selected.put(row.studentAccountId(), row.currentRevisionId());
+    var batch = prepared.batchRevision();
+    // C command/persistence integration only; the source capability is a test fixture, not a
+    // production D adapter.
+    var handler =
+        new ManageBillingIssueHandler(
+            f.manager,
+            Clock.fixed(AT, ZoneOffset.UTC),
+            ZoneId.of("Asia/Ho_Chi_Minh"),
+            new RequestWriteRepositoryAdapter(f.named, json),
+            new FinanceBillingGuardAdapter(f.named),
+            selections,
+            new MonthResultReadRepositoryAdapter(f.named),
+            admission,
+            new BillingIssueWriteRepositoryAdapter(f.named, f.publication),
+            json);
+    assertThatThrownBy(() -> handler.issue(f.actor, UUID.randomUUID(), MONTH, DUE, batch, selected))
+        .isInstanceOf(org.springframework.transaction.IllegalTransactionStateException.class);
+    var incomplete =
+        new MonthlyChargeAdmission.Calculation(
+            positive.studentId(),
+            MONTH,
+            AT,
+            positive.lines(),
+            positive.sourceBasisJson(),
+            "{\"complete\":false}");
+    serverCalculation(f, admission, selected.keySet(), List.of(incomplete, zero));
+    assertThatIllegalStateException()
+        .isThrownBy(() -> admittedCall(f, handler, UUID.randomUUID(), batch, selected))
+        .withMessageContaining("BATCH_NOT_READY");
+    var changed =
+        new MonthlyChargeAdmission.Calculation(
+            positive.studentId(),
+            MONTH,
+            AT,
+            positive.lines(),
+            "{\"sourceRevision\":\"synthetic-v2\"}",
+            positive.coverageJson());
+    serverCalculation(f, admission, selected.keySet(), List.of(changed, zero));
+    assertThatIllegalStateException()
+        .isThrownBy(() -> admittedCall(f, handler, UUID.randomUUID(), batch, selected))
+        .withMessageContaining("STALE_PREVIEW");
+    assertThat(f.jdbc.queryForObject("SELECT count(*) FROM finance_invoice", Integer.class))
+        .isZero();
+    assertThat(
+            f.jdbc.queryForObject(
+                "SELECT count(*) FROM finance_request WHERE operation='BILLING_ISSUE_ADMITTED_V1'",
+                Integer.class))
+        .isZero();
+    serverCalculation(f, admission, selected.keySet(), List.of(positive, zero));
+    var fence =
+        f.jdbc.queryForObject(
+            "SELECT ledger_revision FROM finance_publication_fence WHERE id=1", Long.class);
+    var retainedOutcomes =
+        f.jdbc.queryForObject("SELECT count(*) FROM finance_outcome", Long.class);
+    assertThatIllegalStateException()
+        .isThrownBy(() ->
+            f.tx.executeWithoutResult(s -> {
+              admittedCall(f, handler, UUID.randomUUID(), batch, selected);
+              throw new IllegalStateException("Injected caller failure after admitted issue");
+            }));
+    assertThat(f.jdbc.queryForObject("SELECT count(*) FROM finance_invoice", Integer.class))
+        .isZero();
+    assertThat(
+            f.jdbc.queryForObject(
+                "SELECT count(*) FROM finance_request WHERE operation='BILLING_ISSUE_ADMITTED_V1'",
+                Integer.class))
+        .isZero();
+    assertThat(
+            f.jdbc.queryForObject(
+                "SELECT ledger_revision FROM finance_publication_fence WHERE id=1", Long.class))
+        .isEqualTo(fence);
+    assertThat(f.jdbc.queryForList("SELECT state FROM finance_month_result", String.class))
+        .containsOnly("PREVIEW");
+    assertThat(f.jdbc.queryForObject("SELECT count(*) FROM finance_invoice_line", Integer.class))
+        .isZero();
+    assertThat(f.jdbc.queryForObject("SELECT count(*) FROM finance_outcome", Long.class))
+        .isEqualTo(retainedOutcomes);
+    var request = UUID.randomUUID();
+    var start = new java.util.concurrent.CountDownLatch(1);
+    ManageBillingIssueHandler.Outcome issued;
+    try (var executor = java.util.concurrent.Executors.newFixedThreadPool(2)) {
+      var first =
+          executor.submit(() -> {
+            start.await();
+            return admittedCall(f, handler, request, batch, selected);
+          });
+      var second =
+          executor.submit(() -> {
+            start.await();
+            return admittedCall(f, handler, request, batch, selected);
+          });
+      start.countDown();
+      issued = first.get(15, java.util.concurrent.TimeUnit.SECONDS);
+      assertThat(second.get(15, java.util.concurrent.TimeUnit.SECONDS)).isEqualTo(issued);
+    }
+    assertThat(admittedCall(f, handler, request, batch, selected)).isEqualTo(issued);
+    assertThat(issued.items())
+        .extracting(ManageBillingIssueHandler.Item::action)
+        .containsExactlyInAnyOrder(
+            vn.edu.hust.dmhust.modules.finance.domain.BillingIssuePolicy.Action.ISSUE,
+            vn.edu.hust.dmhust.modules.finance.domain.BillingIssuePolicy.Action.NO_CHARGE);
+    assertThat(f.jdbc.queryForObject("SELECT count(*) FROM finance_invoice", Integer.class))
+        .isEqualTo(1);
+    var notices =
+        new FinancialOutcomeFeedAdapter(new OutcomeFeedReadRepositoryAdapter(f.named))
+            .readAfter(0, 100);
+    assertThat(notices.events())
+        .singleElement()
+        .satisfies(event -> {
+          assertThat(event.kind()).isEqualTo("INVOICE_ISSUED");
+          assertThat(event.studentAccountId()).isEqualTo(f.charged.student());
+          assertThat(event.recordType()).isEqualTo("INVOICE");
+          assertThat(event.recordRef())
+              .isEqualTo(
+                  issued.items().stream()
+                      .filter(i -> i.studentId().equals(f.charged.student()))
+                      .findFirst()
+                      .orElseThrow()
+                      .invoiceId()
+                      .toString());
+        });
+    assertThat(notices.highestPosition()).isEqualTo(1);
+    var readiness =
+        new FinanceReadinessChangeFeedAdapter(new OutcomeFeedReadRepositoryAdapter(f.named))
+            .readAfter(2, 100);
+    assertThat(readiness.events())
+        .extracting(vn.edu.hust.dmhust.modules.finance.contract.ReadinessEvent::studentAccountId)
+        .containsExactlyInAnyOrder(f.charged.student(), f.zero.student());
+    assertThat(readiness.events())
+        .allSatisfy(
+            event -> assertThat(event.financeRevision()).isEqualTo(issued.ledgerRevision()));
+    assertThat(readiness.highestPosition()).isEqualTo(4);
+    assertThat(
+            f.jdbc.queryForObject(
+                "SELECT count(*) FROM finance_ledger_event WHERE kind IN ('ORIGINAL','NO_CHARGE_RESULT')",
+                Integer.class))
+        .isEqualTo(2);
+    assertThat(
+            f.jdbc.queryForObject(
+                "SELECT count(DISTINCT ledger_revision) FROM finance_ledger_event WHERE kind IN ('ORIGINAL','NO_CHARGE_RESULT')",
+                Integer.class))
+        .isEqualTo(1);
+    assertThatIllegalArgumentException()
+        .isThrownBy(() ->
+            f.tx.execute(
+                s -> handler.issue(f.actor, request, MONTH, DUE.plusDays(1), batch, selected)))
+        .withMessage("IDEMPOTENCY_CONFLICT");
+    assertThat(preparedCall(f, preparer, prepareRequest, all)).isEqualTo(prepared);
+    doThrow(new IllegalStateException("Source producer unavailable"))
+        .when(admission)
+        .admit(any(), any(), any());
+    var beforePreserve =
+        f.jdbc.queryForObject(
+            "SELECT ledger_revision FROM finance_publication_fence WHERE id=1", Long.class);
+    var preserved = preparedCall(f, preparer, UUID.randomUUID(), all);
+    assertThat(preserved.results()).allSatisfy(v -> assertThat(v.preservedCompleted()).isTrue());
+    assertThat(
+            f.jdbc.queryForObject(
+                "SELECT ledger_revision FROM finance_publication_fence WHERE id=1", Long.class))
+        .isEqualTo(beforePreserve);
+  }
 
   @Test
   @Tag("AC-S2-F15-007-01")
