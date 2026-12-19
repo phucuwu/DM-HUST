@@ -1,0 +1,43 @@
+{
+  "source_sha": "e3bbef14e8b42c878eba13f820cf8a2f54e2a33e",
+  "job_id": "151450503725",
+  "url": "https://github.com/phucuwu/DM-HUST/actions/jobs/151450503725",
+  "log_sha256": "99368aeb1b8aab72a5189e9b920315b703d78c3e39c970b4c0dfef88d41be44f",
+  "suite_totals": [
+    1256,
+    0,
+    0,
+    1
+  ],
+  "selected_suites": [
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.ManageFinancialReferenceHandlerTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.authorization.FinanceActorGuardTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.FinanceActorGuardIT",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.FinancialReferenceSchemaIT",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "limitation": "Downloaded actual successful CI Maven class summaries; workflow does not upload raw JUnit XML. Existing unrelated skip preserved. No AC lifecycle/approval promotion."
+}

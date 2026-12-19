@@ -34,8 +34,59 @@ public class MonthResultWriteRepositoryAdapter implements MonthResultWriteReposi
   }
 
   // TRACE: US-S2-F15-006 AC-S2-F15-006-02 AC-S2-F15-006-04
+  // TRACE: US-S2-F15-009 AC-S2-F15-009-03
+  @Override
+  public List<SavedPreview> savePreviews(List<Preview> previews, UUID actor, Instant recordedAt) {
+    requireTransaction();
+    Objects.requireNonNull(actor);
+    var at = Objects.requireNonNull(recordedAt).truncatedTo(ChronoUnit.MICROS);
+    var input = List.copyOf(previews);
+    if (input.isEmpty()
+        || input.size() > 250
+        || input.stream().map(Preview::studentAccountId).distinct().count() != input.size()
+        || input.stream().anyMatch(v -> !v.billingMonth().equals(input.getFirst().billingMonth())))
+      throw new IllegalArgumentException("Invalid selected preview batch");
+    var ordered =
+        input.stream().sorted(Comparator.comparing(v -> v.studentAccountId().toString())).toList();
+    var saved = new ArrayList<SavedPreview>();
+    for (var v : ordered)
+      saved.add(
+          savePreviewState(
+              v.studentAccountId(),
+              v.billingMonth(),
+              v.basisJson(),
+              v.sourceCoverageJson(),
+              v.sourceCorrectionId(),
+              actor,
+              at));
+    publishStates(saved, actor, at);
+    return List.copyOf(saved);
+  }
+
+  // TRACE: US-S2-F15-006 AC-S2-F15-006-02 AC-S2-F15-006-04
   @Override
   public SavedPreview savePreview(
+      UUID studentAccountId,
+      LocalDate billingMonth,
+      String basisJson,
+      String sourceCoverageJson,
+      UUID sourceCorrectionId,
+      UUID actor,
+      Instant recordedAt) {
+    return savePreviews(
+            List.of(
+                new Preview(
+                    studentAccountId,
+                    billingMonth,
+                    basisJson,
+                    sourceCoverageJson,
+                    sourceCorrectionId)),
+            actor,
+            recordedAt)
+        .getFirst();
+  }
+
+  private SavedPreview savePreviewState(
       UUID studentAccountId,
       LocalDate billingMonth,
       String basisJson,
@@ -114,7 +165,6 @@ public class MonthResultWriteRepositoryAdapter implements MonthResultWriteReposi
           VALUES(:revId,:id,1,'PREVIEW',CAST(:basis AS jsonb),CAST(:coverage AS jsonb),:at,:actor,:correction)
           """,
           p);
-      publishState(resultId, revId, 1L, studentAccountId, actor, at);
       return new SavedPreview(
           resultId, studentAccountId, billingMonth, 1L, "PREVIEW", revId, false);
     }
@@ -172,7 +222,6 @@ public class MonthResultWriteRepositoryAdapter implements MonthResultWriteReposi
         VALUES(:revId,:id,:next,'PREVIEW',CAST(:basis AS jsonb),CAST(:coverage AS jsonb),:at,:actor,:correction)
         """,
         p);
-    publishState(current.id(), nextRevId, nextRevision, studentAccountId, actor, at);
     return new SavedPreview(
         current.id(), studentAccountId, billingMonth, nextRevision, "PREVIEW", nextRevId, false);
   }
@@ -297,30 +346,33 @@ public class MonthResultWriteRepositoryAdapter implements MonthResultWriteReposi
       throw new IllegalStateException("Month-result mutation requires a caller write transaction");
   }
 
-  private void publishState(
-      UUID resultId, UUID revisionId, long revision, UUID student, UUID actor, Instant at) {
-    publication.publish(
-        List.of(
-            new Posting(
-                UUID.randomUUID(),
-                null,
-                Kind.RESULT_STATE_CHANGED,
-                BigInteger.ZERO,
-                revisionId,
-                actor)),
-        List.of(
-            new Outcome(
-                UUID.randomUUID(),
-                resultId,
-                Long.toString(revision),
-                student,
-                null,
-                "ACCOMMODATION",
-                "FINANCIAL_READINESS_CHANGED",
-                Stream.READINESS,
-                null,
-                "MONTH_RESULT",
-                resultId.toString())),
-        at);
+  private void publishStates(List<SavedPreview> saved, UUID actor, Instant at) {
+    var postings = new ArrayList<Posting>();
+    var outcomes = new ArrayList<Outcome>();
+    for (var result : saved) {
+      if (result.preservedCompleted()) continue;
+      postings.add(
+          new Posting(
+              UUID.randomUUID(),
+              null,
+              Kind.RESULT_STATE_CHANGED,
+              BigInteger.ZERO,
+              result.currentRevisionId(),
+              actor));
+      outcomes.add(
+          new Outcome(
+              UUID.randomUUID(),
+              result.resultId(),
+              Long.toString(result.revision()),
+              result.studentAccountId(),
+              null,
+              "ACCOMMODATION",
+              "FINANCIAL_READINESS_CHANGED",
+              Stream.READINESS,
+              null,
+              "MONTH_RESULT",
+              result.resultId().toString()));
+    }
+    if (!postings.isEmpty()) publication.publish(postings, outcomes, at);
   }
 }
