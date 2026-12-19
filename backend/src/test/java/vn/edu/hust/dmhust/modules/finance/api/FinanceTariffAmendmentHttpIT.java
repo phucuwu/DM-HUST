@@ -244,7 +244,9 @@ class FinanceTariffAmendmentHttpIT {
     long requests = count("finance_request"), origins = count("finance_source_correction");
     var wrongProof =
         body(UUID.randomUUID(), 1, UUID.randomUUID(), "SUPERSEDE_FUTURE", "0", installation);
-    assertThat(amend(wrongProof).getStatus()).isEqualTo(400);
+    var evidenceConflict = amend(wrongProof);
+    assertThat(evidenceConflict.getStatus()).isEqualTo(409);
+    assertThat(evidenceConflict.getContentAsString()).contains("EVIDENCE_CONFLICT");
     assertThat(amend(body(UUID.randomUUID(), "CORRECT_EFFECTIVE", "0")).getStatus()).isEqualTo(409);
     assertThat(amend(body(UUID.randomUUID(), "CANCEL_FUTURE", "0")).getStatus()).isEqualTo(400);
     assertThat(amend(body(UUID.randomUUID(), "SUPERSEDE_FUTURE", "0.0000001")).getStatus())

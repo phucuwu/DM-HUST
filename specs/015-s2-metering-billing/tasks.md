@@ -1683,3 +1683,5 @@ The authorized assignment HTTP entry now resolves the target through the publish
 PR109 review correction: a stale source at the replacement boundary now maps the known repository rejection to METER_SOURCE_CONFLICT (409), including Spring's translated exception. Unknown repository errors still propagate. Unit and authenticated HTTP regression cases check the response and rolled-back claim. Fresh CI on the correction commit remains required before merge.
 
 PR116 integration preserves PR108 evidence handling in the newer future-amendment endpoint: the known missing/wrong-purpose/later-created correction evidence returns 409 EVIDENCE_CONFLICT, while unknown Spring-translated repository failures propagate. The regression is linked to AC-S2-F15-003-02; original AC status remains unchanged.
+
+PR116 CI correction at a3eb75b5: the real PostgreSQL tariff amendment test still expected 400 for wrong-purpose correction evidence, while the reviewed contract and handler now correctly return 409 EVIDENCE_CONFLICT. The existing no-effects assertions remain; the test now checks the 409 code. Fresh exact-head CI is required.
