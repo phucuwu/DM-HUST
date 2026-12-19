@@ -27664,6 +27664,24 @@
       "br_ids": [
         "BR-RT-03"
       ]
+    },
+    {
+      "id": "CODE-S2-F15-296",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/InvoiceLineBasisDecoder.java",
+      "symbol": "InvoiceLineBasisDecoder#decode",
+      "ac_ids": [
+        "AC-S2-F15-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-297",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/InvoiceLineBasisDecoder.java",
+      "symbol": "InvoiceLineBasisDecoder#decode",
+      "ac_ids": [
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -39331,6 +39349,116 @@
       "br_ids": [
         "BR-RT-03"
       ]
+    },
+    {
+      "id": "TC-S2-F15-005-600",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/InvoiceLineBasisDecoderTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.InvoiceLineBasisDecoderTest",
+      "method": "supportedVersionReturnsAllExactTypedFieldsWithoutRoundingARepeatingFraction",
+      "ac_ids": [
+        "AC-S2-F15-005-03",
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-601",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/InvoiceLineBasisDecoderTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.InvoiceLineBasisDecoderTest",
+      "method": "legacyAndUnknownFormatsRemainTypedUnavailableWithoutInventingFacts",
+      "ac_ids": [
+        "AC-S2-F15-005-03",
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-602",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/InvoiceLineBasisDecoderTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.InvoiceLineBasisDecoderTest",
+      "method": "stableSourceIdentityMustMatchTheActualRetainedRow",
+      "ac_ids": [
+        "AC-S2-F15-005-03",
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-603",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/InvoiceLineBasisDecoderTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.InvoiceLineBasisDecoderTest",
+      "method": "closedVersionedObjectsRejectDuplicateUnknownAndTrailingDataWithoutPrivatePayload",
+      "ac_ids": [
+        "AC-S2-F15-005-03",
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-604",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/InvoiceLineBasisDecoderTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.InvoiceLineBasisDecoderTest",
+      "method": "exactRentBindingRejectsApproximationAndPreservesTheAllocatedRoundingUnit",
+      "ac_ids": [
+        "AC-S2-F15-005-03",
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-605",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/InvoiceLineBasisDecoderTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.InvoiceLineBasisDecoderTest",
+      "method": "utilityShareBindsFullRoomDenominatorAndExactRetainedAmount",
+      "ac_ids": [
+        "AC-S2-F15-005-03",
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-606",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/InvoiceLineBasisDecoderTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.InvoiceLineBasisDecoderTest",
+      "method": "explicitZeroTariffAndMaximumExactQuantityStayDistinctFromUnavailable",
+      "ac_ids": [
+        "AC-S2-F15-005-03",
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-607",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/InvoiceLineBasisDecoderTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.InvoiceLineBasisDecoderTest",
+      "method": "numericPrecisionRationalAndMonthBoundariesAreNeverCoercedOrDefaulted",
+      "ac_ids": [
+        "AC-S2-F15-005-03",
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-608",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/InvoiceLineBasisDecoderTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.InvoiceLineBasisDecoderTest",
+      "method": "sourceReferencesAcceptOnlyTheOfferedKindsUuidIdentityAndClosedRevisionFields",
+      "ac_ids": [
+        "AC-S2-F15-005-03",
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-609",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/InvoiceLineBasisDecoderTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.InvoiceLineBasisDecoderTest",
+      "method": "excessiveRetainedInputIsTypedUnavailableAndTheOriginalLineIsUnchanged",
+      "ac_ids": [
+        "AC-S2-F15-005-03",
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
