@@ -15,6 +15,7 @@ import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
 import java.io.IOException;
 import java.net.ConnectException;
+import java.net.SocketException;
 import java.net.SocketTimeoutException;
 import java.util.Map;
 import java.util.Properties;
@@ -108,6 +109,37 @@ class SmtpMailPortTest {
   }
 
   @Test
+  @Tag("AC-S2-F12-003-02")
+  void aTransientFailureAfterConnectingIsNotARefusal() {
+    assertThat(
+            classify(
+                new MailSendException(
+                    Map.of(
+                        new Object(),
+                        new MessagingException("send", new SocketException("Connection reset"))))))
+        .isEqualTo(Failure.CONNECT);
+    assertThat(
+            classify(
+                new MailSendException(
+                    Map.of(new Object(), new MessagingException("421 4.7.0 Try again later")))))
+        .isEqualTo(Failure.TEMPORARY);
+    assertThat(
+            classify(
+                new MailSendException(
+                    Map.of(
+                        new Object(),
+                        new MessagingException("451-4.3.0 Mail server temporarily rejected")))))
+        .isEqualTo(Failure.TEMPORARY);
+    assertThat(
+            classify(
+                new MailSendException(
+                    Map.of(
+                        new Object(),
+                        new MessagingException("550 5.1.1 Recipient address rejected")))))
+        .isEqualTo(Failure.REJECTED);
+  }
+
+  @Test
   void eachSpringMailFailureHasAShortFailureClass() {
     assertThat(classify(new MailAuthenticationException("535 bad credentials")))
         .isEqualTo(Failure.AUTH);
@@ -127,7 +159,7 @@ class SmtpMailPortTest {
             classify(
                 new MailSendException(
                     Map.of(new Object(), new MessagingException("io", new IOException("x"))))))
-        .isEqualTo(Failure.REJECTED);
+        .isEqualTo(Failure.CONNECT);
   }
 
   @Test

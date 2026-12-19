@@ -2,11 +2,13 @@ package vn.edu.hust.dmhust.platform.mail;
 
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
+import java.io.IOException;
 import java.net.SocketTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
+import java.util.regex.Pattern;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.MailAuthenticationException;
@@ -42,6 +44,10 @@ import vn.edu.hust.dmhust.platform.mail.MailDeliveryException.Failure;
  *   <li>any other {@link MailSendException} with a cause: {@link Failure#CONNECT}. Spring gives a
  *       cause only when the connection to the server failed or broke ("Mail server connection
  *       failed", or closing it failed); a missing STARTTLS lands here;
+ *   <li>a {@link MailSendException} whose per-message failures hold an I/O failure (the connection
+ *       dropped while sending): {@link Failure#CONNECT};
+ *   <li>one whose per-message failures carry an SMTP 4xx reply ("421", "451", "4.7.0 Try again
+ *       later"): {@link Failure#TEMPORARY};
  *   <li>any other {@link MailSendException}, which lists only per-message failures, and any other
  *       {@link MailException}: {@link Failure#REJECTED}.
  * </ul>
@@ -56,6 +62,7 @@ public final class SmtpMailPort implements MailPort {
 
   private static final String TIMEOUT_MS = "10000";
   private static final int MAX_CAUSE_DEPTH = 16;
+  private static final Pattern TEMPORARY_REPLY = Pattern.compile("\\s*4\\d\\d[\\s-]");
   private static final String CLOSE_FAILED_AFTER_SENDING =
       "Failed to close server connection after message sending";
 
@@ -165,9 +172,43 @@ public final class SmtpMailPort implements MailPort {
       if (roots.stream().anyMatch(SmtpMailPort::timedOut)) {
         return Failure.TIMEOUT;
       }
-      return send.getCause() != null ? Failure.CONNECT : Failure.REJECTED;
+      if (send.getCause() != null || roots.stream().anyMatch(SmtpMailPort::connectionBroke)) {
+        return Failure.CONNECT;
+      }
+      if (roots.stream().anyMatch(SmtpMailPort::temporaryReply)) {
+        return Failure.TEMPORARY;
+      }
+      return Failure.REJECTED;
     }
     return Failure.REJECTED;
+  }
+
+  /** An I/O failure while the message was being sent: the connection dropped, not a refusal. */
+  private static boolean connectionBroke(Throwable root) {
+    Throwable current = root;
+    for (int depth = 0; current != null && depth < MAX_CAUSE_DEPTH; depth++) {
+      if (current instanceof IOException) {
+        return true;
+      }
+      current = current.getCause();
+    }
+    return false;
+  }
+
+  /**
+   * An SMTP 4xx reply. JavaMail's SMTP exceptions carry the server's reply as their message, which
+   * starts with the reply code; the message is only matched here and never kept.
+   */
+  private static boolean temporaryReply(Throwable root) {
+    Throwable current = root;
+    for (int depth = 0; current != null && depth < MAX_CAUSE_DEPTH; depth++) {
+      String message = current.getMessage();
+      if (message != null && TEMPORARY_REPLY.matcher(message).lookingAt()) {
+        return true;
+      }
+      current = current.getCause();
+    }
+    return false;
   }
 
   private static boolean timedOut(Throwable root) {

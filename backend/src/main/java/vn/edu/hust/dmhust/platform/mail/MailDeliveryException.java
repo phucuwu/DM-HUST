@@ -22,6 +22,11 @@ public final class MailDeliveryException extends RuntimeException {
     AUTH,
     /** The message could not be built, for example a malformed address. */
     INVALID,
+    /**
+     * The mail server answered with a temporary refusal (an SMTP 4xx reply, for example "421" or
+     * "4.7.0 Try again later"); the same message may be accepted later.
+     */
+    TEMPORARY,
     /** The mail server was reached and refused the message or a recipient. */
     REJECTED
   }
