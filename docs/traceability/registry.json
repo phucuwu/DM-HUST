@@ -5805,6 +5805,52 @@
       ]
     },
     {
+      "id": "US-S2-F14-001",
+      "feature": "S2-F14",
+      "title": "Allocate a room to the next eligible ranked applicant",
+      "persona": "Accommodation Staff",
+      "wbs": [
+        "2.05"
+      ],
+      "spec_path": "specs/014-s2-allocation-residency/spec.md",
+      "status": "ready",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 Match a ranked applicant to a room"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Confirm immediate allocation"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.1 Immediate room allocation"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| RES-Q04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| RES-Q05 |"
+        },
+        {
+          "path": "backend/docs/ba/HUST_Dormitory_Management_Project_Charter_v0.4.md",
+          "locator": "#### 6.3.2 Application review and room allocation"
+        },
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.05,"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| Allocate a room to a student |"
+        }
+      ],
+      "notes": "Registered with the ACs the PO accepted in round 8 (backend/docs/reviews/sprint2/18-approval-record-s2-f14.md) that the checker admits. 001-01 to 001-05 and 001-12 wait for B's application.contract interfaces; 001-06 and 001-07 wait for BA confirmation of BR-RM-05, BR-RM-53 and BR-RM-56, which are draft."
+    },
+    {
       "id": "US-S2-F14-004",
       "feature": "S2-F14",
       "title": "Request, withdraw and decide a pre-arrival cancellation",
@@ -5952,6 +5998,27 @@
         {
           "path": "backend/docs/ba/access-control-matrix.md",
           "locator": "## Reconciled operation grants"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F17-008",
+      "feature": "S2-F17",
+      "title": "Review the trail of sensitive changes",
+      "persona": "Finance Staff; Accommodation Staff",
+      "wbs": [
+        "2.08"
+      ],
+      "spec_path": "specs/017-s2-notifications-reports/spec.md",
+      "status": "ready",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Review the trail of sensitive changes"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| NOT-Q04 |"
         }
       ]
     }
@@ -17660,7 +17727,7 @@
       "story_id": "US-S2-F12-012",
       "kind": "security",
       "given_when_then": "Given each operation of this feature, when it is called, then only these callers may perform it: System Administrator for staff creation, role change, deactivation, reactivation, administrator reset and the directory; Accommodation Staff for building access and profile review; the account owner for Google linking; anyone for the public recovery requests. Any other caller is refused: unauthenticated with 401, lacking the operation with 403. Holding System Administrator grants no accommodation operation.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-25",
@@ -17681,7 +17748,7 @@
           "locator": "This role alone grants no dormitory operational authority."
         }
       ],
-      "notes": "OPEN-01 delivered (#69 catalog, #84 review grant). Code and tests are in place; the per-BR test evidence for the cited Auth rules is not yet established, so it stays in_progress."
+      "notes": "OPEN-01 delivered (#69 catalog, #84 review grant). Each cited Auth rule is asserted by a tagged test: the administrator-only grants (TC-S2-F12-012-02), 401 and 403 refusals over HTTP (TC-S2-F12-001-08) and the union of role permissions (TC-S2-F12-012-04)."
     },
     {
       "id": "AC-S2-F12-012-02",
@@ -18301,7 +18368,7 @@
       "story_id": "US-S2-F12-001",
       "kind": "positive",
       "given_when_then": "Given a System Administrator, a full name, an email that no account uses (compared ignoring letter case, Inactive accounts included) and one or more staff roles without the Student role, when the administrator creates the account, then an Active Staff account exists with exactly those roles and a system-generated temporary password. The password is returned once in the response and never again, and the creation is audited without the password.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-41",
@@ -18333,14 +18400,14 @@
           "locator": "| Create/administer staff accounts and assign staff roles |"
         }
       ],
-      "notes": "Code and tests are in place; the per-BR test evidence for the cited Auth rules is not yet established, so it stays in_progress."
+      "notes": "Each cited Auth rule is asserted by a tagged test: creation, roles, Active state, audit and full name (TC-S2-F12-001-05), case-insensitive uniqueness (TC-S2-F12-001-06), and the administrator-only grant with 401 and 403 refusals (TC-S2-F12-001-08)."
     },
     {
       "id": "AC-S2-F12-001-02",
       "story_id": "US-S2-F12-001",
       "kind": "negative",
       "given_when_then": "Given an email already used by any account, including an Inactive one or one that differs only in letter case, or a missing full name or email, or no staff role, or the Student role among the roles, when the administrator creates the account, then it is refused, no account is created and no email is sent.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-43",
@@ -18365,7 +18432,7 @@
           "locator": "- Creating a Student through the staff-account flow is refused."
         }
       ],
-      "notes": "Code and tests are in place; the per-BR test evidence for the cited Auth rules is not yet established, so it stays in_progress."
+      "notes": "Each cited Auth rule is asserted by TC-S2-F12-001-06: duplicate emails in another letter case and of an Inactive account, a missing role and the Student role, alone or mixed, are refused and nothing is created or sent."
     },
     {
       "id": "AC-S2-F12-001-03",
@@ -18398,7 +18465,7 @@
       "story_id": "US-S2-F12-002",
       "kind": "positive",
       "given_when_then": "Given a Staff account, an intended set of one or more staff roles that differs from its current set, and a nonblank reason, when a System Administrator applies it, then the account holds exactly the intended roles. Every session of the account is invalidated in the same transaction, and each of those sessions is refused as unauthenticated on its next request. The audit records the previous roles, the new roles, the actor, the time and the reason.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-30",
@@ -18425,7 +18492,7 @@
           "locator": "| BR-AUTH-35 |"
         }
       ],
-      "notes": "Code and tests are in place; the per-BR test evidence for the cited Auth rules is not yet established, so it stays in_progress."
+      "notes": "Each cited Auth rule is asserted by a tagged test: the old session is refused with 401 and the next sign-in carries the new multi-role set, with actor, time and previous and new roles audited (TC-S2-F12-002-04); administrator-only grant (TC-S2-F12-001-08)."
     },
     {
       "id": "AC-S2-F12-002-02",
@@ -18454,7 +18521,7 @@
       "story_id": "US-S2-F12-002",
       "kind": "negative",
       "given_when_then": "Given a Student account as target, an empty role set, a set that contains the Student role, a duplicated role or a role that does not exist, when a System Administrator applies it, then it is refused and the account is unchanged.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-51",
@@ -18477,14 +18544,14 @@
           "locator": "Student/staff mixture or removing the last Active System Administrator: reject."
         }
       ],
-      "notes": "Code and tests are in place; the per-BR test evidence for the cited Auth rules is not yet established, so it stays in_progress."
+      "notes": "Each cited Auth rule is asserted by TC-S2-F12-002-02: empty, duplicated, unknown, Student and mixed Student/staff sets and a Student target are refused; roles and classification stay unchanged."
     },
     {
       "id": "AC-S2-F12-002-04",
       "story_id": "US-S2-F12-002",
       "kind": "concurrency",
       "given_when_then": "Given the only Active System Administrator, when its System Administrator role is removed, also by itself, then the change is refused. Given two Active System Administrators, when both lose the role at the same moment, or one loses it while the other is deactivated, then at most one change commits and one Active System Administrator remains. Proven by a concurrent test. An administrator may change their own roles when these constraints hold.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-63",
@@ -18508,14 +18575,14 @@
           "locator": "- Removing the only Active System Administrator's administrator role is refused."
         }
       ],
-      "notes": "Code and tests are in place; the per-BR test evidence for the cited Auth rules is not yet established, so it stays in_progress."
+      "notes": "Each cited Auth rule is asserted by a tagged test: concurrent self-removal by two administrators (TC-S2-F12-002-03), the only administrator refused while other self-changes apply (TC-S2-F12-002-05), and a role removal racing the other administrator's deactivation (TC-S2-F12-002-06)."
     },
     {
       "id": "AC-S2-F12-002-05",
       "story_id": "US-S2-F12-002",
       "kind": "boundary",
       "given_when_then": "Given an intended role set equal to the current set, when a System Administrator applies it, then nothing changes, no session is invalidated and no role change is recorded.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-31"
@@ -18528,7 +18595,7 @@
           "locator": "Unchanged request: do not invalidate sessions."
         }
       ],
-      "notes": "Code and tests are in place; the per-BR test evidence for the cited Auth rules is not yet established, so it stays in_progress."
+      "notes": "BR-AUTH-31 is asserted by TC-S2-F12-002-02: an unchanged set revokes no session and records no role change."
     },
     {
       "id": "AC-S2-F12-007-01",
@@ -18729,7 +18796,7 @@
       "story_id": "US-S2-F12-009",
       "kind": "security",
       "given_when_then": "Given a PENDING profile, when an Accommodation Staff member approves it, or rejects it with a reason, then the outcome equals Sprint 1 profile review: the same states, version check, reasons, audit and pre-approval gate. A caller without the Accommodation Staff role, including a Housing Manager with no other role, is refused.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-195"
@@ -18750,7 +18817,7 @@
           "locator": "| ACC-Q01 |"
         }
       ],
-      "notes": "OPEN-01 delivered (#69 catalog, #84 review grant). Code and tests are in place; the per-BR test evidence for the cited Auth rules is not yet established, so it stays in_progress."
+      "notes": "OPEN-01 delivered (#69 catalog, #84 review grant). BR-AUTH-195 (the pre-approval gate under Accommodation Staff review) is asserted by TC-S1-F02-013-14."
     },
     {
       "id": "AC-S2-F12-010-01",
@@ -20517,7 +20584,7 @@
       "story_id": "US-S2-F12-006",
       "kind": "positive",
       "given_when_then": "Given a signed-in account with no linked identity, when the owner completes a Google authentication bound to that linking request, and DMS validates its issuer, audience, signature, expiry and request integrity, then the identity, by issuer and subject, is linked to the account. The Google email plays no part. The link is audited, and no account is created.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-154",
@@ -20540,14 +20607,14 @@
           "locator": "### 12.1 Main flow"
         }
       ],
-      "notes": "Code and tests are in place; the per-BR test evidence for the cited Auth rules is not yet established, so it stays in_progress."
+      "notes": "Each cited Auth rule is asserted by a tagged test: owner-only linking that ignores the Google email (TC-S2-F12-006-01) and a link left unchanged by every administrative operation (TC-S2-F12-006-09)."
     },
     {
       "id": "AC-S2-F12-006-02",
       "story_id": "US-S2-F12-006",
       "kind": "negative",
       "given_when_then": "Given an account that already has a linked identity, or a Google identity already linked to any account including an Inactive one, when linking is attempted, then it is refused, and both stay unchanged. No operation removes or replaces a link.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-72",
@@ -20572,14 +20639,14 @@
           "locator": "- A Google identity linked to an Inactive account cannot be linked to another account."
         }
       ],
-      "notes": "Code and tests are in place; the per-BR test evidence for the cited Auth rules is not yet established, so it stays in_progress."
+      "notes": "Each cited Auth rule is asserted by a tagged test: one link per account and per identity, Inactive accounts included, and no removal (TC-S2-F12-006-02); no operation changes a link (TC-S2-F12-006-09)."
     },
     {
       "id": "AC-S2-F12-006-03",
       "story_id": "US-S2-F12-006",
       "kind": "negative",
       "given_when_then": "Given a Google error, a cancelled authentication, or a result that fails validation or is not bound to the request, when linking or Google sign-in completes, then the account is unchanged and no session is created. Password sign-in and existing sessions are unaffected.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-76",
@@ -20597,14 +20664,14 @@
           "locator": "| BR-AUTH-180 |"
         }
       ],
-      "notes": "Code and tests are in place; the per-BR test evidence for the cited Auth rules is not yet established, so it stays in_progress."
+      "notes": "Each cited Auth rule is asserted by a tagged test: failed linking and failed sign-in of a linked identity open no session, and password sign-in and existing sessions keep working (TC-S2-F12-006-03, TC-S2-F12-006-10)."
     },
     {
       "id": "AC-S2-F12-006-04",
       "story_id": "US-S2-F12-006",
       "kind": "security",
       "given_when_then": "Given a valid Google result for a linked identity, when it is used to sign in, then a DMS session is created only if the account is Active and holds a role. The temporary-password and profile gates of password sign-in apply. An unlinked identity is refused: no account is matched by email and none is created.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-27",
@@ -20622,7 +20689,143 @@
           "locator": "Do not match accounts by email."
         }
       ],
-      "notes": "Code and tests are in place; the per-BR test evidence for the cited Auth rules is not yet established, so it stays in_progress."
+      "notes": "Each cited Auth rule is asserted by a tagged test: an Inactive account (TC-S2-F12-006-04) and an account without a role (TC-S2-F12-006-11) get no session."
+    },
+    {
+      "id": "AC-S2-F14-001-08",
+      "story_id": "US-S2-F14-001",
+      "kind": "concurrency",
+      "given_when_then": "Given two staff members confirming otherwise valid allocations for the last capacity unit over overlapping periods at the same time, when both commit, then exactly one succeeds and the other is refused after rechecking under the room lock. No interval then exceeds capacity and only one success outcome record exists. A real concurrent PostgreSQL test proves it.",
+      "status": "ready",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-01"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint2/18-approval-record-s2-f14.md#po-acceptance-of-the-s2-and-s3-acceptance-criteria",
+      "design_findings": [
+        "DR-07",
+        "DR-22"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Confirm immediate allocation"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| Two allocation attempts compete for the last place. |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-01 |"
+        },
+        {
+          "path": "backend/docs/design/erd-v1.md",
+          "locator": "### 11.2 Sprint 2 operations"
+        },
+        {
+          "path": "backend/docs/architecture.md",
+          "locator": "## Persistence and concurrency"
+        }
+      ],
+      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1)."
+    },
+    {
+      "id": "AC-S2-F14-001-09",
+      "story_id": "US-S2-F14-001",
+      "kind": "concurrency",
+      "given_when_then": "Given a student who holds an Allocated or CheckedIn assignment whose reservation interval (AC-S2-F14-001-11) overlaps the requested stay, when staff confirms any allocation for that student, including concurrently with a transfer, a continuation or another allocation for the same student, then at most one of the overlapping assignments commits and the existing assignment is unchanged.",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/18-approval-record-s2-f14.md#po-acceptance-of-the-s2-and-s3-acceptance-criteria",
+      "design_findings": [
+        "DR-02",
+        "DR-03",
+        "DR-19",
+        "DR-22"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-11 |"
+        },
+        {
+          "path": "backend/docs/ba/HUST_Dormitory_Management_Project_Charter_v0.4.md",
+          "locator": "#### 6.3.2 Application review and room allocation"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "## 3 Business rules"
+        },
+        {
+          "path": "backend/docs/design/erd-v1.md",
+          "locator": "## 7 Constraints the diagrams cannot show"
+        }
+      ],
+      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1). Cites only locked sources until the S2-F14 decision records are locked (17-approval-record-s2-f14.md Q7-BA-1); spec.md also cites 01-approval-record-s2-f05.md ### AR-2., 03-approval-record-s2-f14.md | L-13 |."
+    },
+    {
+      "id": "AC-S2-F14-001-10",
+      "story_id": "US-S2-F14-001",
+      "kind": "negative",
+      "given_when_then": "Given any refused, stale or failed allocation attempt, when it ends, then there is no assignment, no capacity reservation, no queue or application change and no success outcome record. Only the REJECTED audit entry written after rollback remains.",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/18-approval-record-s2-f14.md#po-acceptance-of-the-s2-and-s3-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Confirm immediate allocation"
+        },
+        {
+          "path": "backend/docs/design/erd-v1.md",
+          "locator": "## 1 Conventions"
+        }
+      ],
+      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1)."
+    },
+    {
+      "id": "AC-S2-F14-001-11",
+      "story_id": "US-S2-F14-001",
+      "kind": "temporal",
+      "given_when_then": "Given a CheckedIn resident X in room R with expected end date E and no recorded checkout, when staff confirms a new allocation into R for a stay starting on E + 1 or later, or allocates X's own next stay starting on E + 1 or later, then X's assignment is counted only until 00:00 business time on E + 1, and the allocation can succeed if capacity allows. If X is still CheckedIn after that instant, X keeps counting as present for occupancy, billing, the current room and the Inactive guard, and the overstay is handled by AC-S2-F14-007-03.",
+      "status": "ready",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-01",
+        "BR-RM-40"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint2/18-approval-record-s2-f14.md#po-acceptance-of-the-s2-and-s3-acceptance-criteria",
+      "design_findings": [
+        "DR-04",
+        "DR-19"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.4 Assignment states and dates"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Record check-in or a transfer"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| S4-9 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-40 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "Current residents may apply for a non-overlapping future stay."
+        }
+      ],
+      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1). Cites only locked sources until the S2-F14 decision records are locked (17-approval-record-s2-f14.md Q7-BA-1); spec.md also cites 01-approval-record-s2-f05.md ### BA-1.."
     },
     {
       "id": "AC-S2-F14-004-01",
@@ -20759,6 +20962,95 @@
           "locator": "| BR-AUTH-04 |"
         }
       ]
+    },
+    {
+      "id": "AC-S2-F14-009-01",
+      "story_id": "US-S2-F14-009",
+      "kind": "security",
+      "given_when_then": "Given an account without the Accommodation Staff role (System Administrator, Housing Manager, Finance Staff or Maintenance Staff alone), when it calls any staff 2.05 command, then it is denied with 403. A Student reaches only its own cancellation request, withdrawal and assignment reads. An account holding Accommodation Staff, alone or with other roles, is permitted. An unauthenticated call gets 401 before any business check, and an unsafe call without a valid CSRF token gets 403 CSRF_INVALID.",
+      "status": "ready",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint2/18-approval-record-s2-f14.md#po-acceptance-of-the-s2-and-s3-acceptance-criteria",
+      "design_findings": [
+        "DR-12"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| Allocate a room to a student |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| Record student check-in |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| Record student checkout |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md",
+          "locator": "## Decision"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-49 |"
+        },
+        {
+          "path": "backend/docs/architecture.md",
+          "locator": "## HTTP and security"
+        }
+      ],
+      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1)."
+    },
+    {
+      "id": "AC-S2-F14-009-02",
+      "story_id": "US-S2-F14-009",
+      "kind": "security",
+      "given_when_then": "Given Accommodation Staff assigned only to building A, when they act on or read an assignment, room, request or clearance in building B, then the response reveals nothing about the B record and nothing changes. A change to their building assignments applies from the next request without signing them out.",
+      "status": "ready",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-04"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint2/18-approval-record-s2-f14.md#po-acceptance-of-the-s2-and-s3-acceptance-criteria",
+      "design_findings": [
+        "DR-13"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.2 Actors and access"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 Match a ranked applicant to a room"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.7 Assign or remove Accommodation Staff building access"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.14 Confirmed session behavior for building-scope changes"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md",
+          "locator": "## Building-assignment authority and record scope"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        }
+      ],
+      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1)."
     },
     {
       "id": "AC-S2-F14-009-03",
@@ -21030,6 +21322,46 @@
         }
       ],
       "notes": "The six 2.08 operations are in the catalog with their grants; only the student inbox endpoints exist so far. The audit-history, debt-report and failure-queue endpoints come later."
+    },
+    {
+      "id": "AC-S2-F17-008-01",
+      "story_id": "US-S2-F17-008",
+      "kind": "positive",
+      "given_when_then": "Given an authorized staff member, when they search audit history by record reference, event type, actor and time range, then they get the matching entries they may see, newest first.",
+      "status": "in_progress",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "notes": "The platform part is delivered: audit search by domain, record, type, actor and time, newest first (tasks T035 to T038). The staff audit-history endpoint and its permission checks come with the notification part (T039 to T042).",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "2. Find events by authorized record reference, event type, actor and time range."
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F17-008-02",
+      "story_id": "US-S2-F17-008",
+      "kind": "positive",
+      "given_when_then": "Given an audit entry, when it is shown, then it gives the operation, the actor and their role, the recorded time, the effective time where there is one, the source record, the changed business values and any reason required by the source process. An original entry and its correcting entries are both shown and linked.",
+      "status": "in_progress",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "notes": "The platform part is delivered: an entry carries its domain, actor role, effective time and the entry it corrects, and the search returns them. Linking originals and corrections in the staff view comes with the notification part (T039 to T042).",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "Show the operation, actor and role, recorded time, effective time where applicable, source record, changed business values and any reason required by the originating process."
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "3. Preserve original and linked correcting entries."
+        }
+      ]
     }
   ],
   "code_links": [
@@ -26515,6 +26847,34 @@
         "AC-S2-F17-002-02"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-018",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/audit/AuditContext.java",
+      "symbol": "AuditContext",
+      "ac_ids": [
+        "AC-S2-F17-008-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-019",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/audit/AuditEntry.java",
+      "symbol": "AuditEntry#withContext",
+      "ac_ids": [
+        "AC-S2-F17-008-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-020",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/audit/AuditQuery.java",
+      "symbol": "AuditQuery#search",
+      "ac_ids": [
+        "AC-S2-F17-008-01",
+        "AC-S2-F17-008-02"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -29101,7 +29461,9 @@
         "AC-S1-F02-013-05",
         "AC-S2-F12-009-01"
       ],
-      "br_ids": []
+      "br_ids": [
+        "BR-AUTH-195"
+      ]
     },
     {
       "id": "TC-S1-F02-013-15",
@@ -32026,7 +32388,12 @@
       "ac_ids": [
         "AC-S2-F12-012-01"
       ],
-      "br_ids": []
+      "br_ids": [
+        "BR-AUTH-25",
+        "BR-AUTH-30",
+        "BR-AUTH-36",
+        "BR-AUTH-41"
+      ]
     },
     {
       "id": "TC-S2-F12-012-03",
@@ -32700,7 +33067,12 @@
         "AC-S2-F12-001-01",
         "AC-S2-F12-001-03"
       ],
-      "br_ids": []
+      "br_ids": [
+        "BR-AUTH-43",
+        "BR-AUTH-45",
+        "BR-AUTH-47",
+        "BR-AUTH-204"
+      ]
     },
     {
       "id": "TC-S2-F12-001-06",
@@ -32708,9 +33080,16 @@
       "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.StaffAccountsIT",
       "method": "anInvalidOrDuplicateStaffAccountIsRefusedAndNothingIsCreatedOrSent",
       "ac_ids": [
-        "AC-S2-F12-001-02"
+        "AC-S2-F12-001-02",
+        "AC-S2-F12-001-01"
       ],
-      "br_ids": []
+      "br_ids": [
+        "BR-AUTH-43",
+        "BR-AUTH-53",
+        "BR-AUTH-143",
+        "BR-AUTH-144",
+        "BR-AUTH-146"
+      ]
     },
     {
       "id": "TC-S2-F12-002-01",
@@ -32720,7 +33099,10 @@
       "ac_ids": [
         "AC-S2-F12-002-01"
       ],
-      "br_ids": []
+      "br_ids": [
+        "BR-AUTH-31",
+        "BR-AUTH-35"
+      ]
     },
     {
       "id": "TC-S2-F12-002-02",
@@ -32732,7 +33114,16 @@
         "AC-S2-F12-002-03",
         "AC-S2-F12-002-05"
       ],
-      "br_ids": []
+      "br_ids": [
+        "BR-AUTH-31",
+        "BR-AUTH-51",
+        "BR-AUTH-53",
+        "BR-AUTH-55",
+        "BR-AUTH-56",
+        "BR-AUTH-59",
+        "BR-AUTH-60",
+        "BR-AUTH-61"
+      ]
     },
     {
       "id": "TC-S2-F12-002-03",
@@ -32742,7 +33133,11 @@
       "ac_ids": [
         "AC-S2-F12-002-04"
       ],
-      "br_ids": []
+      "br_ids": [
+        "BR-AUTH-63",
+        "BR-AUTH-66",
+        "BR-AUTH-67"
+      ]
     },
     {
       "id": "TC-S2-F12-007-01",
@@ -35632,7 +36027,9 @@
       "ac_ids": [
         "AC-S2-F12-006-01"
       ],
-      "br_ids": []
+      "br_ids": [
+        "BR-AUTH-177"
+      ]
     },
     {
       "id": "TC-S2-F12-006-02",
@@ -35642,7 +36039,11 @@
       "ac_ids": [
         "AC-S2-F12-006-02"
       ],
-      "br_ids": []
+      "br_ids": [
+        "BR-AUTH-72",
+        "BR-AUTH-178",
+        "BR-AUTH-179"
+      ]
     },
     {
       "id": "TC-S2-F12-006-03",
@@ -35652,7 +36053,10 @@
       "ac_ids": [
         "AC-S2-F12-006-03"
       ],
-      "br_ids": []
+      "br_ids": [
+        "BR-AUTH-76",
+        "BR-AUTH-180"
+      ]
     },
     {
       "id": "TC-S2-F12-006-04",
@@ -35662,7 +36066,9 @@
       "ac_ids": [
         "AC-S2-F12-006-04"
       ],
-      "br_ids": []
+      "br_ids": [
+        "BR-AUTH-27"
+      ]
     },
     {
       "id": "TC-S2-F12-006-05",
@@ -36251,6 +36657,149 @@
         "AC-S2-F17-001-05"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditSearchIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.audit.AuditSearchIT",
+      "method": "eachFilterAloneAndCombinedFindsTheRightRowsNewestFirst",
+      "ac_ids": [
+        "AC-S2-F17-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditSearchIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.audit.AuditSearchIT",
+      "method": "aCorrectionPointsToItsOriginalAndCarriesItsContext",
+      "ac_ids": [
+        "AC-S2-F17-008-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditSearchIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.audit.AuditSearchIT",
+      "method": "rowsWrittenWithoutContextAreNotInAnyDomainAndTheCriteriaAreChecked",
+      "ac_ids": [
+        "AC-S2-F17-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-001-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/StaffAccountsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.StaffAccountsIT",
+      "method": "everyAdministratorOperationRefusesAnonymousWith401AndOtherRolesWith403",
+      "ac_ids": [
+        "AC-S2-F12-001-01",
+        "AC-S2-F12-002-01",
+        "AC-S2-F12-012-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-25",
+        "BR-AUTH-30",
+        "BR-AUTH-36",
+        "BR-AUTH-41",
+        "BR-AUTH-202"
+      ]
+    },
+    {
+      "id": "TC-S2-F12-002-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/StaffAccountsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.StaffAccountsIT",
+      "method": "aRoleChangeEndsTheOldSessionAndTheNextSignInCarriesTheNewRoles",
+      "ac_ids": [
+        "AC-S2-F12-002-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-31",
+        "BR-AUTH-32",
+        "BR-AUTH-33",
+        "BR-AUTH-35",
+        "BR-AUTH-48",
+        "BR-AUTH-54"
+      ]
+    },
+    {
+      "id": "TC-S2-F12-002-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/StaffAccountsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.StaffAccountsIT",
+      "method": "theOnlyActiveAdministratorKeepsTheRoleButMayChangeItsOtherRoles",
+      "ac_ids": [
+        "AC-S2-F12-002-04"
+      ],
+      "br_ids": [
+        "BR-AUTH-63",
+        "BR-AUTH-65",
+        "BR-AUTH-66"
+      ]
+    },
+    {
+      "id": "TC-S2-F12-002-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/StaffAccountsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.StaffAccountsIT",
+      "method": "aRoleRemovalRacingTheOtherAdministratorsDeactivationLeavesOneActiveAdministrator",
+      "ac_ids": [
+        "AC-S2-F12-002-04"
+      ],
+      "br_ids": [
+        "BR-AUTH-63",
+        "BR-AUTH-67"
+      ]
+    },
+    {
+      "id": "TC-S2-F12-006-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/google/GoogleIdentityIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.google.GoogleIdentityIT",
+      "method": "aLinkedIdentityStaysUnchangedThroughEveryAdministrativeOperation",
+      "ac_ids": [
+        "AC-S2-F12-006-01",
+        "AC-S2-F12-006-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-154",
+        "BR-AUTH-155"
+      ]
+    },
+    {
+      "id": "TC-S2-F12-006-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/google/GoogleIdentityIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.google.GoogleIdentityIT",
+      "method": "aFailedGoogleSignInOfALinkedIdentityOpensNoSessionAndLeavesPasswordSignIn",
+      "ac_ids": [
+        "AC-S2-F12-006-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-76",
+        "BR-AUTH-180"
+      ]
+    },
+    {
+      "id": "TC-S2-F12-006-11",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/google/GoogleIdentityIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.google.GoogleIdentityIT",
+      "method": "aLinkedIdentityOfAnAccountWithoutARoleOpensNoSession",
+      "ac_ids": [
+        "AC-S2-F12-006-04"
+      ],
+      "br_ids": [
+        "BR-AUTH-56"
+      ]
+    },
+    {
+      "id": "TC-S2-F12-012-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/authorization/OperationPermissionsTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.authorization.OperationPermissionsTest",
+      "method": "anAdministratorWhoIsAlsoAccommodationStaffHoldsTheUnionAndNothingMore",
+      "ac_ids": [
+        "AC-S2-F12-012-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-49"
+      ]
     }
   ],
   "db_links": [
@@ -38851,6 +39400,66 @@
       "kind": "liquibase-changeset",
       "ac_ids": [
         "AC-S2-F14-004-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F17-001",
+      "path": "backend/src/main/resources/db/changelog/platform/006-audit-event-domain.xml",
+      "changeset": "platform-006-audit-event-domain",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F17-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F17-002",
+      "path": "backend/src/main/resources/db/changelog/platform/007-audit-event-domain-check.xml",
+      "changeset": "platform-007-audit-event-domain-check",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F17-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F17-003",
+      "path": "backend/src/main/resources/db/changelog/platform/008-audit-event-actor-role.xml",
+      "changeset": "platform-008-audit-event-actor-role",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F17-008-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F17-004",
+      "path": "backend/src/main/resources/db/changelog/platform/009-audit-event-effective-at.xml",
+      "changeset": "platform-009-audit-event-effective-at",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F17-008-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F17-005",
+      "path": "backend/src/main/resources/db/changelog/platform/010-audit-event-corrects.xml",
+      "changeset": "platform-010-audit-event-corrects",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F17-008-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F17-006",
+      "path": "backend/src/main/resources/db/changelog/platform/011-audit-event-domain-index.xml",
+      "changeset": "platform-011-audit-event-domain-index",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F17-008-01"
       ],
       "br_ids": []
     }

@@ -183,12 +183,19 @@ class OperationPermissionsTest {
 
   @Test
   @Tag("AC-S2-F12-012-01")
+  @Tag("BR-AUTH-25")
+  @Tag("BR-AUTH-30")
+  @Tag("BR-AUTH-36")
+  @Tag("BR-AUTH-41")
   void onlyASystemAdministratorAdministersStaffAccounts() {
     for (Operation operation :
         List.of(
             Operation.STAFF_ACCOUNT_CREATE,
             Operation.STAFF_ROLE_CHANGE,
-            Operation.STAFF_DIRECTORY_READ)) {
+            Operation.STAFF_DIRECTORY_READ,
+            Operation.ACCOUNT_DEACTIVATE,
+            Operation.ACCOUNT_REACTIVATE,
+            Operation.PASSWORD_RESET)) {
       assertThat(holders(operation))
           .as(operation.name())
           .containsExactly(RoleCode.SYSTEM_ADMINISTRATOR);
@@ -208,6 +215,29 @@ class OperationPermissionsTest {
     assertThat(OperationPermissions.of(RoleCode.HOUSING_MANAGER))
         .doesNotContain(Operation.STUDENT_PROFILE_REVIEW);
     assertThat(OperationPermissions.of(RoleCode.SYSTEM_ADMINISTRATOR))
+        .doesNotContain(Operation.STUDENT_PROFILE_REVIEW, Operation.STAFF_BUILDING_ASSIGN);
+  }
+
+  @Test
+  @Tag("AC-S2-F12-012-01")
+  @Tag("BR-AUTH-49")
+  void anAdministratorWhoIsAlsoAccommodationStaffHoldsTheUnionAndNothingMore() {
+    Set<Operation> both =
+        OperationPermissions.union(
+            List.of(RoleCode.SYSTEM_ADMINISTRATOR, RoleCode.ACCOMMODATION_STAFF));
+    Set<Operation> expected = EnumSet.noneOf(Operation.class);
+    expected.addAll(OperationPermissions.of(RoleCode.SYSTEM_ADMINISTRATOR));
+    expected.addAll(OperationPermissions.of(RoleCode.ACCOMMODATION_STAFF));
+
+    assertThat(both).isEqualTo(expected);
+    assertThat(both)
+        .contains(
+            Operation.STAFF_ACCOUNT_CREATE,
+            Operation.STUDENT_PROFILE_REVIEW,
+            Operation.STAFF_BUILDING_ASSIGN)
+        .doesNotContain(Operation.ROOM_CREATE, Operation.FINANCE_AUDIT_READ);
+    assertThat(OperationPermissions.union(List.of(RoleCode.SYSTEM_ADMINISTRATOR)))
+        .isEqualTo(OperationPermissions.of(RoleCode.SYSTEM_ADMINISTRATOR))
         .doesNotContain(Operation.STUDENT_PROFILE_REVIEW, Operation.STAFF_BUILDING_ASSIGN);
   }
 
