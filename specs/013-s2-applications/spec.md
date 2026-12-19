@@ -634,11 +634,11 @@ An AI cannot approve these. Record approver, role and date for each.
 | --- | --- |
 | G1 Source inventory | PASS: Sprint 2 sources registered and locked on `main` (#43) |
 | G2 Design gate | OPEN for slices S0 to S2; OPEN as design direction for S3 to S6 (`backend/docs/reviews/sprint2/14-approval-record-s2-f13.md` AR-1) |
-| G3 Registry validates | NOT TESTED for this feature: the delta is applied with the code; main registry passes unchanged |
+| G3 Registry validates | PASS for S0 to S3: US-001 to 004, 006, 008, 009 and their linked ACs are in the registry; `trace.py validate --strict` passes (#139) |
 | G4 Spec accepted | PASS for all 55 ACs: PO-F13-01 (2026-12-08), PO-F13-06 and PO-F13-08 (2026-12-09). 37 are `ready`; the others are `blocked` on other members' work |
-| G5 Plan, checklist, tasks, analyze | Slices S0 to S2: [tasks.md](tasks.md) and [analysis-report.md](analysis-report.md); not reviewed |
+| G5 Plan, checklist, tasks, analyze | PASS for S3 (2026-12-19, [approval-record.md](approval-record.md)); S0 to S2 tasks done; S4 to S6 not yet written |
 | G6 Schema re-check | OPEN for the six tables of [data-model.md](data-model.md) (14 AR-2); appeal files pending |
-| G7 to G9 | NOT TESTED: no code |
+| G7 to G9 | S1 to S3 code on `main` with tests (#63, #66, #73, #74, #139); 003-01 queue position, 004-03 and 004-05 wait for S5 |
 
 ## Source keys
 
