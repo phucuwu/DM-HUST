@@ -24,14 +24,18 @@ A new backend module `application` holds intakes, applications, reviews, appeals
 | III Security and least privilege | PASS by design: operation check first, own-record filter, 404 for foreign records, CSRF unchanged, no profile data in the queue contract |
 | IV Modular monolith | PASS by design: module `application` (L-10), contracts only across modules, consumer-declared probe (L-7), layout per `architecture.md` |
 | V Data integrity and temporality | PASS by design: append-only changesets, one change each, Hibernate validate; instants UTC, dates in business zone |
-| VI HTTP and contracts | OPEN: DTOs and codes are drafts until the lead and frontend lead freeze them |
+| VI HTTP and contracts | PASS for S1 to S4: student and staff DTOs frozen by the frontend lead (2026-12-19, 2026-12-20, [approval-record.md](approval-record.md)). OPEN for the S5 queue DTOs (T075) and for the contract header until the lead marks the routes agreed |
 | VII Quality | Required tests listed below; concurrency proofs for 002-07, 004-07, 007-03 |
 | VIII Scope control | PASS: no frontend, no room logic, no notification delivery |
 | IX Traceability | PASS for the checker: Sprint 2 IDs accepted on `main` (#45). The delta is applied with the code (tasks T003) |
 | X Frontend | Not in scope; HTTP handoff only |
 | G1 Sources | PASS: Sprint 2 sources registered and locked on `main` (#43) |
-| G4 Spec accepted | BLOCKED (Q1) |
+| G2 Design gate | OPEN for S0 to S2, design direction for S3 to S6 (14 AR-1) |
+| G3 Registry validates | PASS for S0 to S4 (`trace.py validate --strict`) |
+| G4 Spec accepted | PASS for all 55 ACs (PO-F13-01, PO-F13-06, PO-F13-08); see the gate table in [spec.md](spec.md) |
+| G5 Plan, checklist, tasks, analyze | PASS for S3 and S4; S5 and S6 waiting |
 | G6 Schema re-check | OPEN for the six tables (14 AR-2); the EXCLUDE constraint waits for the `btree_gist` changeset (14 AR-4) |
+| G7 to G9 | S1 to S4 on `main` with `./mvnw verify` green in CI and a human review per PR; S5 and S6 not started |
 
 ## Project Structure
 
