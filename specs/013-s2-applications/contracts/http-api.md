@@ -88,9 +88,9 @@ It never contains another applicant's data, a reviewer's identity, evidence refe
 
 **OwnApplicationPage**: the paginated envelope of `OwnApplication`, newest `submittedAt` first, then `reference`.
 
-### Staff DTOs (S4) — PROPOSED, not frozen
+### Staff DTOs (S4)
 
-Proposed 2026-12-19 for the frontend lead (tasks.md T052). Paging, envelope and errors as elsewhere.
+Frozen by the frontend lead on 2026-12-20 ([approval-record.md](../approval-record.md)). Paging, envelope and errors as elsewhere.
 
 **ApplicationSummary** (items of `ApplicationSummaryPage`): `id`, `reference`, `intakeId`, `intakeName`, `studentAccountId`, `studentId`, `studentName`, `status`, `allocated`, `stayStart`, `stayEnd`, `claimsDisability`, `claimsHardship`, `submittedAt`, `applicationTime`, `revision`.
 
@@ -141,4 +141,4 @@ Proposed 2026-12-19 for the frontend lead (tasks.md T052). Paging, envelope and 
 | `APPEAL_EXISTS` | 409 | Second appeal against one rejection (008-01) |
 | `APPEAL_DECIDED` | 409 | Second decision on an appeal (008-04) |
 | `STUDENT_NOT_STUDYING` | 409 | Approval of a non-STUDYING student (005-02) |
-| `REVIEW_CLOSED` | 409 | An ordinary review at or after the intake's `reviewDeadline` (005-06); proposed with S4 |
+| `REVIEW_CLOSED` | 409 | An ordinary review at or after the intake's `reviewDeadline` (005-06); frozen with S4 |
