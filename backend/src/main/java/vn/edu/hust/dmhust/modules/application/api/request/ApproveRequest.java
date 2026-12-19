@@ -6,6 +6,8 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import vn.edu.hust.dmhust.modules.application.domain.ReviewDecision.Points;
 
@@ -16,6 +18,12 @@ public record ApproveRequest(
     @NotNull @Min(0) @Max(1) Integer disabilityPoint,
     @NotNull @Min(0) @Max(1) Integer hardshipPoint,
     @Size(max = 20) List<@Valid @NotNull EvidenceRefRequest> evidenceRefs) {
+
+  public ApproveRequest {
+    // Null elements stay until validation refuses them with 400.
+    evidenceRefs =
+        evidenceRefs == null ? null : Collections.unmodifiableList(new ArrayList<>(evidenceRefs));
+  }
 
   public Points points() {
     return toPoints(disabilityPoint, hardshipPoint, evidenceRefs);

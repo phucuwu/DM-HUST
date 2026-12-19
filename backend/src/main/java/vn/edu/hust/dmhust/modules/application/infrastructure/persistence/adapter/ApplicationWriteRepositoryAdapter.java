@@ -171,6 +171,18 @@ public class ApplicationWriteRepositoryAdapter implements ApplicationWriteReposi
   }
 
   @Override
+  public Optional<Instant> reviewDeadline(UUID intakeId) {
+    return jdbc
+        .query(
+            "SELECT review_deadline FROM intake WHERE id = ?",
+            (rs, n) -> Optional.ofNullable(instant(rs, "review_deadline")),
+            intakeId)
+        .stream()
+        .findFirst()
+        .flatMap(d -> d);
+  }
+
+  @Override
   public void createReview(ReviewDecision r) {
     jdbc.update(
         "INSERT INTO application_review ("

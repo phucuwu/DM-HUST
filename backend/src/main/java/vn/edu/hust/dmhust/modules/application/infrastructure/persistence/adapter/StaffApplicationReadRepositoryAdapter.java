@@ -11,13 +11,13 @@ import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.JdbcOperations;
 import org.springframework.stereotype.Repository;
+import vn.edu.hust.dmhust.modules.application.application.port.read.AppealRow;
+import vn.edu.hust.dmhust.modules.application.application.port.read.ApplicationReviewRow;
+import vn.edu.hust.dmhust.modules.application.application.port.read.ApplicationRevisionRow;
+import vn.edu.hust.dmhust.modules.application.application.port.read.ApplicationSummaryRow;
 import vn.edu.hust.dmhust.modules.application.application.port.read.ReadSlice;
 import vn.edu.hust.dmhust.modules.application.application.port.read.StaffApplicationReadRepository;
-import vn.edu.hust.dmhust.modules.application.application.port.read.StaffApplicationRows.Appeal;
-import vn.edu.hust.dmhust.modules.application.application.port.read.StaffApplicationRows.Detail;
-import vn.edu.hust.dmhust.modules.application.application.port.read.StaffApplicationRows.Review;
-import vn.edu.hust.dmhust.modules.application.application.port.read.StaffApplicationRows.Revision;
-import vn.edu.hust.dmhust.modules.application.application.port.read.StaffApplicationRows.Summary;
+import vn.edu.hust.dmhust.modules.application.application.port.read.StaffApplicationRow;
 import vn.edu.hust.dmhust.modules.application.domain.ReviewDecision;
 
 /** Staff reads of applications and appeals through JDBC. */
@@ -51,7 +51,8 @@ public class StaffApplicationReadRepositoryAdapter implements StaffApplicationRe
 
   // TRACE: US-S2-F13-005 AC-S2-F13-005-06
   @Override
-  public ReadSlice<Summary> applications(UUID intakeId, String status, long offset, int size) {
+  public ReadSlice<ApplicationSummaryRow> applications(
+      UUID intakeId, String status, long offset, int size) {
     StringBuilder where = new StringBuilder(" WHERE true");
     List<Object> args = new ArrayList<>();
     if (intakeId != null) {
@@ -66,7 +67,7 @@ public class StaffApplicationReadRepositoryAdapter implements StaffApplicationRe
     List<Object> page = new ArrayList<>(args);
     page.add(size);
     page.add(offset);
-    List<Summary> items =
+    List<ApplicationSummaryRow> items =
         jdbc.query(
             SUMMARY + where + " ORDER BY a.submitted_at ASC, a.reference ASC LIMIT ? OFFSET ?",
             (rs, n) -> summary(rs),
@@ -75,13 +76,13 @@ public class StaffApplicationReadRepositoryAdapter implements StaffApplicationRe
   }
 
   @Override
-  public Optional<Detail> application(UUID id) {
+  public Optional<StaffApplicationRow> application(UUID id) {
     return jdbc.query(SUMMARY + " WHERE a.id = ?", (rs, n) -> detail(rs), id).stream().findFirst();
   }
 
   // TRACE: US-S2-F13-008 AC-S2-F13-008-04
   @Override
-  public ReadSlice<Appeal> appeals(String status, long offset, int size) {
+  public ReadSlice<AppealRow> appeals(String status, long offset, int size) {
     String where = status == null ? "" : " WHERE p.status = ?";
     Object[] filter = status == null ? new Object[0] : new Object[] {status};
     Long total =
@@ -90,7 +91,7 @@ public class StaffApplicationReadRepositoryAdapter implements StaffApplicationRe
     List<Object> args = new ArrayList<>(List.of(filter));
     args.add(size);
     args.add(offset);
-    List<Appeal> items =
+    List<AppealRow> items =
         jdbc.query(
             APPEAL + where + " ORDER BY p.filed_at ASC, p.id ASC LIMIT ? OFFSET ?",
             (rs, n) -> appeal(rs),
@@ -99,19 +100,19 @@ public class StaffApplicationReadRepositoryAdapter implements StaffApplicationRe
   }
 
   @Override
-  public Optional<Appeal> appeal(UUID id) {
+  public Optional<AppealRow> appeal(UUID id) {
     return jdbc.query(APPEAL + " WHERE p.id = ?", (rs, n) -> appeal(rs), id).stream().findFirst();
   }
 
-  private Detail detail(ResultSet rs) throws SQLException {
+  private StaffApplicationRow detail(ResultSet rs) throws SQLException {
     UUID id = rs.getObject("id", UUID.class);
-    List<Revision> revisions =
+    List<ApplicationRevisionRow> revisions =
         jdbc.query(
             "SELECT revision, changed_at, stay_start, stay_end, preferences, claims_disability,"
                 + " claims_hardship FROM application_revision WHERE application_id = ?"
                 + " ORDER BY revision",
             (r, n) ->
-                new Revision(
+                new ApplicationRevisionRow(
                     r.getLong("revision"),
                     instant(r, "changed_at"),
                     r.getObject("stay_start", LocalDate.class),
@@ -120,13 +121,13 @@ public class StaffApplicationReadRepositoryAdapter implements StaffApplicationRe
                     r.getBoolean("claims_disability"),
                     r.getBoolean("claims_hardship")),
             id);
-    List<Review> reviews =
+    List<ApplicationReviewRow> reviews =
         jdbc.query(
             "SELECT * FROM application_review WHERE application_id = ?"
                 + " ORDER BY application_revision, decided_at",
             (r, n) -> review(ApplicationWriteRepositoryAdapter.review(r)),
             id);
-    Appeal appeal =
+    AppealRow appeal =
         jdbc
             .query(
                 APPEAL + " WHERE p.application_id = ? ORDER BY p.filed_at DESC, p.id DESC LIMIT 1",
@@ -135,7 +136,7 @@ public class StaffApplicationReadRepositoryAdapter implements StaffApplicationRe
             .stream()
             .findFirst()
             .orElse(null);
-    return new Detail(
+    return new StaffApplicationRow(
         summary(rs),
         rs.getString("preferences"),
         instant(rs, "withdrawn_at"),
@@ -145,8 +146,8 @@ public class StaffApplicationReadRepositoryAdapter implements StaffApplicationRe
         appeal);
   }
 
-  private static Review review(ReviewDecision d) {
-    return new Review(
+  private static ApplicationReviewRow review(ReviewDecision d) {
+    return new ApplicationReviewRow(
         d.id(),
         d.applicationRevision(),
         d.result().name(),
@@ -160,8 +161,8 @@ public class StaffApplicationReadRepositoryAdapter implements StaffApplicationRe
         d.viaAppealId());
   }
 
-  private static Summary summary(ResultSet rs) throws SQLException {
-    return new Summary(
+  private static ApplicationSummaryRow summary(ResultSet rs) throws SQLException {
+    return new ApplicationSummaryRow(
         rs.getObject("id", UUID.class),
         rs.getString("reference"),
         rs.getObject("intake_id", UUID.class),
@@ -180,8 +181,8 @@ public class StaffApplicationReadRepositoryAdapter implements StaffApplicationRe
         rs.getLong("revision"));
   }
 
-  private static Appeal appeal(ResultSet rs) throws SQLException {
-    return new Appeal(
+  private static AppealRow appeal(ResultSet rs) throws SQLException {
+    return new AppealRow(
         rs.getObject("id", UUID.class),
         rs.getObject("application_id", UUID.class),
         rs.getString("reference"),

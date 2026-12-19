@@ -11,17 +11,15 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import vn.edu.hust.dmhust.modules.application.application.ApplicationActor;
 import vn.edu.hust.dmhust.modules.application.application.port.read.StaffApplicationReadRepository;
-import vn.edu.hust.dmhust.modules.application.application.port.read.StaffApplicationRows.Detail;
+import vn.edu.hust.dmhust.modules.application.application.port.read.StaffApplicationRow;
 import vn.edu.hust.dmhust.modules.application.domain.Application;
 import vn.edu.hust.dmhust.modules.application.domain.ApplicationError;
-import vn.edu.hust.dmhust.modules.application.domain.Intake;
 import vn.edu.hust.dmhust.modules.application.domain.ReviewDecision;
 import vn.edu.hust.dmhust.modules.application.domain.ReviewDecision.Points;
 import vn.edu.hust.dmhust.modules.application.domain.ReviewResult;
 import vn.edu.hust.dmhust.modules.application.domain.repository.write.ApplicationWriteRepository;
 import vn.edu.hust.dmhust.modules.application.domain.repository.write.ApplicationWriteRepository.Overdue;
 import vn.edu.hust.dmhust.modules.application.domain.repository.write.ApplicationWriteRepository.Owner;
-import vn.edu.hust.dmhust.modules.application.domain.repository.write.IntakeWriteRepository;
 import vn.edu.hust.dmhust.modules.identity.contract.Operation;
 import vn.edu.hust.dmhust.modules.student.contract.StudentEligibility;
 import vn.edu.hust.dmhust.platform.audit.ActorType;
@@ -31,8 +29,9 @@ import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
 
 /**
  * Staff review decisions and the automatic rejection at the review deadline (US-S2-F13-005). Locks
- * follow plan.md "Transactions and locks" and the order of submission: eligibility, then {@code
- * intake}, then {@code application}. A refused decision rolls back and records nothing.
+ * follow contract r2 §5: an approval takes the student's eligibility rows, then {@code
+ * application}; a rejection takes only {@code application}. A refused decision rolls back and
+ * records nothing.
  */
 @Service
 public class ManageReviewHandler {
@@ -41,7 +40,6 @@ public class ManageReviewHandler {
 
   private final ApplicationActor actor;
   private final ApplicationWriteRepository applications;
-  private final IntakeWriteRepository intakes;
   private final StaffApplicationReadRepository reads;
   private final StudentEligibility eligibility;
   private final AuditRecorder audit;
@@ -52,7 +50,6 @@ public class ManageReviewHandler {
   public ManageReviewHandler(
       ApplicationActor actor,
       ApplicationWriteRepository applications,
-      IntakeWriteRepository intakes,
       StaffApplicationReadRepository reads,
       StudentEligibility eligibility,
       AuditRecorder audit,
@@ -61,7 +58,6 @@ public class ManageReviewHandler {
       BusinessCalendar calendar) {
     this.actor = actor;
     this.applications = applications;
-    this.intakes = intakes;
     this.reads = reads;
     this.eligibility = eligibility;
     this.audit = audit;
@@ -72,7 +68,7 @@ public class ManageReviewHandler {
 
   // TRACE: US-S2-F13-005 AC-S2-F13-005-02 AC-S2-F13-005-06 AC-S2-F13-005-07
   // TRACE: US-S2-F13-009 AC-S2-F13-009-02 AC-S2-F13-009-03
-  public Detail approve(UUID id, Long revision, Points points) {
+  public StaffApplicationRow approve(UUID id, Long revision, Points points) {
     UUID by = actor.require(Operation.ACCOMMODATION_APPLICATION_REVIEW);
     Owner owner = owner(id);
     return transaction.execute(status -> {
@@ -93,7 +89,7 @@ public class ManageReviewHandler {
 
   // TRACE: US-S2-F13-005 AC-S2-F13-005-02 AC-S2-F13-005-06 AC-S2-F13-005-07
   // TRACE: US-S2-F13-009 AC-S2-F13-009-02 AC-S2-F13-009-03
-  public Detail reject(UUID id, Long revision, String reason) {
+  public StaffApplicationRow reject(UUID id, Long revision, String reason) {
     UUID by = actor.require(Operation.ACCOMMODATION_APPLICATION_REVIEW);
     Owner owner = owner(id);
     return transaction.execute(status -> {
@@ -152,11 +148,10 @@ public class ManageReviewHandler {
    * the deadline on, only the automatic rejection decides (005-06).
    */
   private Application open(UUID id, Owner owner, Long revision, Instant now) {
-    Intake intake = intakes.findForShare(owner.intakeId()).orElseThrow();
     Application application =
         applications.findForUpdate(id).orElseThrow(ApplicationError::notFound);
     application.requireRevision(revision);
-    Instant deadline = intake.draft().reviewDeadline();
+    Instant deadline = applications.reviewDeadline(owner.intakeId()).orElse(null);
     if (deadline != null && !now.isBefore(deadline)) {
       throw ApplicationError.REVIEW_CLOSED.exception();
     }

@@ -35,6 +35,12 @@ public interface ApplicationWriteRepository {
   /** Updates the application; with {@code newRevisionRow}, also adds a revision row (004-01). */
   void save(Application application, UUID changedBy, boolean newRevisionRow);
 
+  /**
+   * The review deadline of an intake, read without a lock: it cannot change once the intake is
+   * published (001-02).
+   */
+  Optional<Instant> reviewDeadline(UUID intakeId);
+
   /** Inserts a review decision (S4). */
   void createReview(ReviewDecision review);
 

@@ -9,10 +9,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import vn.edu.hust.dmhust.modules.application.application.ApplicationActor;
+import vn.edu.hust.dmhust.modules.application.application.port.read.AppealRow;
 import vn.edu.hust.dmhust.modules.application.application.port.read.ApplicationReadRepository;
 import vn.edu.hust.dmhust.modules.application.application.port.read.OwnApplicationRow;
 import vn.edu.hust.dmhust.modules.application.application.port.read.StaffApplicationReadRepository;
-import vn.edu.hust.dmhust.modules.application.application.port.read.StaffApplicationRows;
 import vn.edu.hust.dmhust.modules.application.domain.Appeal;
 import vn.edu.hust.dmhust.modules.application.domain.Application;
 import vn.edu.hust.dmhust.modules.application.domain.ApplicationError;
@@ -107,7 +107,7 @@ public class ManageAppealHandler {
    */
   // TRACE: US-S2-F13-008 AC-S2-F13-008-04 AC-S2-F13-008-07
   // TRACE: US-S2-F13-009 AC-S2-F13-009-02 AC-S2-F13-009-03
-  public StaffApplicationRows.Appeal uphold(UUID appealId, String note, Points points) {
+  public AppealRow uphold(UUID appealId, String note, Points points) {
     UUID by = actor.require(Operation.ACCOMMODATION_APPEAL_REVIEW);
     Owner owner = ownerOf(appealId);
     return transaction.execute(status -> {
@@ -149,7 +149,7 @@ public class ManageAppealHandler {
   /** Dismisses a pending appeal with a note; the rejection stands (008-04). */
   // TRACE: US-S2-F13-008 AC-S2-F13-008-04
   // TRACE: US-S2-F13-009 AC-S2-F13-009-02 AC-S2-F13-009-03
-  public StaffApplicationRows.Appeal dismiss(UUID appealId, String note) {
+  public AppealRow dismiss(UUID appealId, String note) {
     UUID by = actor.require(Operation.ACCOMMODATION_APPEAL_REVIEW);
     Owner owner = ownerOf(appealId);
     return transaction.execute(status -> {
