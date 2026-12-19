@@ -16,6 +16,57 @@ import vn.edu.hust.dmhust.modules.identity.contract.Operation;
 class ManageMeterAssignmentResourceHandlerTest {
   @Test
   @Tag("AC-S2-F15-002-01")
+  void missingRoomIsNotFoundBeforeAnyAssignmentAndRollsBack() {
+    var actors = mock(FinanceActorGuard.class);
+    var manager = mock(PlatformTransactionManager.class);
+    var command = mock(ManageMeterAssignmentHandler.class);
+    var meters =
+        mock(vn.edu.hust.dmhust.modules.finance.domain.repository.write.MeterWriteRepository.class);
+    var reads =
+        mock(vn.edu.hust.dmhust.modules.finance.application.port.read.MeterReadRepository.class);
+    var evidence =
+        mock(vn.edu.hust.dmhust.modules.finance.application.port.read.EvidenceReadRepository.class);
+    var rooms = mock(vn.edu.hust.dmhust.modules.housing.contract.RoomDirectoryQuery.class);
+    var actor = UUID.randomUUID();
+    var meter = UUID.randomUUID();
+    var room = UUID.randomUUID();
+    when(actors.requirePreflight(Operation.FINANCE_METER_MANAGE)).thenReturn(actor);
+    when(actors.requireMutation(Operation.FINANCE_METER_MANAGE)).thenReturn(actor);
+    when(manager.getTransaction(any())).thenReturn(new SimpleTransactionStatus());
+    when(reads.find(meter))
+        .thenReturn(
+            java.util.Optional.of(
+                vn.edu.hust.dmhust.modules.finance.domain.Meter.create(
+                    meter,
+                    vn.edu.hust.dmhust.modules.finance.domain.Meter.Utility.WATER,
+                    "m3",
+                    "test",
+                    null)));
+    var handler =
+        new ManageMeterAssignmentResourceHandler(
+            manager, actors, command, meters, reads, evidence, rooms);
+    assertThatThrownBy(() ->
+            handler.assignDraftStream(
+                () -> new ByteArrayInputStream(new byte[] {123, 125}),
+                body ->
+                    new ManageMeterAssignmentResourceHandler.Draft(
+                        UUID.randomUUID(),
+                        meter,
+                        room,
+                        java.time.Instant.parse("2027-01-01T00:00:00Z"),
+                        null,
+                        UUID.randomUUID(),
+                        "0")))
+        .isInstanceOfSatisfying(
+            vn.edu.hust.dmhust.platform.error.DomainException.class,
+            e -> assertThat(e.code()).isEqualTo("NOT_FOUND"));
+    verifyNoInteractions(command);
+    verify(manager).rollback(any());
+    verify(manager, never()).commit(any());
+  }
+
+  @Test
+  @Tag("AC-S2-F15-002-01")
   void repositoryTranslatedOverlapIsAConflictAfterTransactionRollback() {
     var actors = mock(FinanceActorGuard.class);
     var manager = mock(PlatformTransactionManager.class);

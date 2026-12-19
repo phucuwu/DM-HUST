@@ -49,7 +49,8 @@ public final class ReadMonthResultHandler {
       throw new IllegalStateException("Inconsistent month result");
     validate(current.currentRevision());
     boolean issued = "ISSUED".equals(current.state());
-    if (issued != current.originalInvoiceId().isPresent())
+    if ((issued && current.originalInvoiceId().isEmpty())
+        || ("NO_CHARGE".equals(current.state()) && current.originalInvoiceId().isPresent()))
       throw new IllegalStateException("Inconsistent original invoice");
     JsonNode coverage = json.readValue(current.currentRevision().sourceCoverageJson());
     var complete = coverage == null ? null : coverage.get("complete");

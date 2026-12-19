@@ -5805,6 +5805,52 @@
       ]
     },
     {
+      "id": "US-S2-F14-001",
+      "feature": "S2-F14",
+      "title": "Allocate a room to the next eligible ranked applicant",
+      "persona": "Accommodation Staff",
+      "wbs": [
+        "2.05"
+      ],
+      "spec_path": "specs/014-s2-allocation-residency/spec.md",
+      "status": "ready",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 Match a ranked applicant to a room"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Confirm immediate allocation"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.1 Immediate room allocation"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| RES-Q04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| RES-Q05 |"
+        },
+        {
+          "path": "backend/docs/ba/HUST_Dormitory_Management_Project_Charter_v0.4.md",
+          "locator": "#### 6.3.2 Application review and room allocation"
+        },
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.05,"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| Allocate a room to a student |"
+        }
+      ],
+      "notes": "Registered with the ACs the PO accepted in round 8 (backend/docs/reviews/sprint2/18-approval-record-s2-f14.md) that the checker admits. 001-01 to 001-05 and 001-12 wait for B's application.contract interfaces; 001-06 and 001-07 wait for BA confirmation of BR-RM-05, BR-RM-53 and BR-RM-56, which are draft."
+    },
+    {
       "id": "US-S2-F14-004",
       "feature": "S2-F14",
       "title": "Request, withdraw and decide a pre-arrival cancellation",
@@ -5916,52 +5962,6 @@
           "locator": "2,2.08,"
         }
       ]
-    },
-    {
-      "id": "US-S2-F14-001",
-      "feature": "S2-F14",
-      "title": "Allocate a room to the next eligible ranked applicant",
-      "persona": "Accommodation Staff",
-      "wbs": [
-        "2.05"
-      ],
-      "spec_path": "specs/014-s2-allocation-residency/spec.md",
-      "status": "ready",
-      "source_refs": [
-        {
-          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
-          "locator": "### 2.1 Match a ranked applicant to a room"
-        },
-        {
-          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
-          "locator": "### 2.2 Confirm immediate allocation"
-        },
-        {
-          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
-          "locator": "### 5.1 Immediate room allocation"
-        },
-        {
-          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
-          "locator": "| RES-Q04 |"
-        },
-        {
-          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
-          "locator": "| RES-Q05 |"
-        },
-        {
-          "path": "backend/docs/ba/HUST_Dormitory_Management_Project_Charter_v0.4.md",
-          "locator": "#### 6.3.2 Application review and room allocation"
-        },
-        {
-          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
-          "locator": "2,2.05,"
-        },
-        {
-          "path": "backend/docs/ba/access-control-matrix.md",
-          "locator": "| Allocate a room to a student |"
-        }
-      ],
-      "notes": "Registered with the ACs the PO accepted in round 8 (backend/docs/reviews/sprint2/18-approval-record-s2-f14.md) that the checker admits. 001-01 to 001-05 and 001-12 wait for B's application.contract interfaces; 001-06 and 001-07 wait for BA confirmation of BR-RM-05, BR-RM-53 and BR-RM-56, which are draft."
     },
     {
       "id": "US-S2-F17-002",
@@ -20738,192 +20738,6 @@
       "notes": "Each cited Auth rule is asserted by a tagged test: an Inactive account (TC-S2-F12-006-04) and an account without a role (TC-S2-F12-006-11) get no session."
     },
     {
-      "id": "AC-S2-F14-004-01",
-      "story_id": "US-S2-F14-004",
-      "kind": "functional",
-      "given_when_then": "Given a student's own Allocated assignment with no Pending request, when the student submits a cancellation request with a nonblank reason, then one Pending request is recorded and the assignment and its reservation are unchanged. A blank reason, or a second request while one is Pending, is refused and the existing records are unchanged.",
-      "status": "implemented",
-      "basis": "DECISION",
-      "br_ids": [],
-      "approval_ref": "backend/docs/reviews/sprint2/05-approval-record-s2-f14.md#po-1-accepted-acceptance-criteria",
-      "design_findings": [],
-      "source_refs": [
-        {
-          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
-          "locator": "**Student cancellation before check-in**"
-        },
-        {
-          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
-          "locator": "### 5.2 Student request to cancel before arrival"
-        },
-        {
-          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
-          "locator": "| A student submits a second cancellation request, or one with a blank reason. |"
-        }
-      ],
-      "notes": "BA decision of RES §5.2 on student cancellation requests. RES assigns its section 5 decisions no BR ID."
-    },
-    {
-      "id": "AC-S2-F14-004-02",
-      "story_id": "US-S2-F14-004",
-      "kind": "security",
-      "given_when_then": "Given another student's assignment, when a student submits or withdraws a request against it, then the response does not reveal that the assignment exists. Given the student's own CheckedIn, Cancelled or CheckedOut assignment, the request is refused; a resident who wants to leave uses checkout.",
-      "status": "implemented",
-      "basis": "BR",
-      "br_ids": [
-        "BR-AUTH-04"
-      ],
-      "approval_ref": "backend/docs/reviews/sprint2/05-approval-record-s2-f14.md#po-1-accepted-acceptance-criteria",
-      "design_findings": [],
-      "source_refs": [
-        {
-          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
-          "locator": "**Student cancellation before check-in**"
-        },
-        {
-          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
-          "locator": "### 5.2 Student request to cancel before arrival"
-        },
-        {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
-          "locator": "| BR-AUTH-04 |"
-        }
-      ]
-    },
-    {
-      "id": "AC-S2-F14-004-03",
-      "story_id": "US-S2-F14-004",
-      "kind": "functional",
-      "given_when_then": "Given a Pending request, when the student withdraws it, then it becomes Withdrawn and is preserved, the assignment is unchanged and any later decision on it is refused.",
-      "status": "in_progress",
-      "basis": "DECISION",
-      "br_ids": [],
-      "approval_ref": "backend/docs/reviews/sprint2/05-approval-record-s2-f14.md#po-1-accepted-acceptance-criteria",
-      "design_findings": [],
-      "source_refs": [
-        {
-          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
-          "locator": "**Student cancellation before check-in**"
-        },
-        {
-          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
-          "locator": "### 5.2 Student request to cancel before arrival"
-        }
-      ],
-      "notes": "BA decision of RES §5.2: a student may withdraw a Pending request. RES assigns its section 5 decisions no BR ID. Slice S1 proves the withdrawal: Withdrawn, preserved, assignment unchanged, a second withdrawal refused. \"Any later decision on it is refused\" needs the staff decision command of AC-S2-F14-004-04 (slice S4), so the AC stays in_progress until that slice proves it."
-    },
-    {
-      "id": "AC-S2-F14-008-01",
-      "story_id": "US-S2-F14-008",
-      "kind": "security",
-      "given_when_then": "Given a signed-in student with an upcoming Allocated assignment and a past one, when they request their assignments, then both are returned with status, room, stay dates and any cancellation request outcome, also when the room has since become Inactive. The upcoming one is marked upcoming and adds no physical occupancy before check-in. No other student's data appears.",
-      "status": "implemented",
-      "basis": "BR",
-      "br_ids": [
-        "BR-AUTH-04",
-        "BR-RM-15",
-        "BR-RM-40"
-      ],
-      "approval_ref": "backend/docs/reviews/sprint2/05-approval-record-s2-f14.md#po-1-accepted-acceptance-criteria",
-      "design_findings": [],
-      "source_refs": [
-        {
-          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
-          "locator": "### 1.2 Actors and access"
-        },
-        {
-          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
-          "locator": "| A future allocation is viewed before its start. |"
-        },
-        {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
-          "locator": "| BR-AUTH-04 |"
-        },
-        {
-          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
-          "locator": "| BR-RM-15 |"
-        },
-        {
-          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
-          "locator": "| BR-RM-40 |"
-        }
-      ],
-      "notes": "\"Adds no physical occupancy before check-in\" is proven in S1 by reads that change no row and by S1 writing no assignment; occupancy still reads its synthetic source, so the occupancy proof comes with slice S7 (specs/014-s2-allocation-residency/analysis-report.md L3)."
-    },
-    {
-      "id": "AC-S2-F14-008-02",
-      "story_id": "US-S2-F14-008",
-      "kind": "security",
-      "given_when_then": "Given student S2's assignment identifier, when student S1 requests it, then the response reveals nothing about it, as if it did not exist.",
-      "status": "implemented",
-      "basis": "BR",
-      "br_ids": [
-        "BR-AUTH-04"
-      ],
-      "approval_ref": "backend/docs/reviews/sprint2/05-approval-record-s2-f14.md#po-1-accepted-acceptance-criteria",
-      "design_findings": [],
-      "source_refs": [
-        {
-          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
-          "locator": "### 1.2 Actors and access"
-        },
-        {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
-          "locator": "| BR-AUTH-04 |"
-        }
-      ]
-    },
-    {
-      "id": "AC-S2-F14-009-03",
-      "story_id": "US-S2-F14-009",
-      "kind": "audit",
-      "given_when_then": "Given any successful 2.05 write (allocation, skip record, check-in, transfer, cancellation request, withdrawal or decision, staff cancellation, checkout, correction, clearance change), when it commits, then one audit entry in the same transaction records actor, action, affected records, old and new values, reason when given, and effective and recorded times. A refused write changes no business record and leaves only its REJECTED audit entry.",
-      "status": "in_progress",
-      "basis": "DECISION",
-      "br_ids": [],
-      "approval_ref": "backend/docs/reviews/sprint2/05-approval-record-s2-f14.md#po-1-accepted-acceptance-criteria",
-      "design_findings": [
-        "DR-10"
-      ],
-      "source_refs": [
-        {
-          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
-          "locator": "### 2.4 Review the trail of sensitive changes"
-        },
-        {
-          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
-          "locator": "**Student cancellation before check-in**"
-        },
-        {
-          "path": "backend/docs/design/erd-v1.md",
-          "locator": "## 1 Conventions"
-        }
-      ],
-      "notes": "Audit trail of NOT §2.4 and the ERD §1 convention. No BR covers 2.05 audit: BR-AUTH-205 and BR-RM-38 cover account and room operations only. Proven for the two S1 writes only (submit and withdraw a cancellation request); later slices add the other writes ([DEC6] Q-BA-3). A refused write is a 409 business-rule refusal; 400, 401, 403 and 404 write no audit row (backend/docs/reviews/sprint2/17-approval-record-s2-f14.md, Q7-BA-2). The effective time waits for AuditContext (Q7-A-1, task T043)."
-    },
-    {
-      "id": "AC-S2-F17-001-02",
-      "story_id": "US-S2-F17-001",
-      "kind": "concurrency",
-      "given_when_then": "Given an outcome that 2.08 reads more than once, because of a retry, a restart or two concurrent readers, when the notices are created, then exactly one notice exists for that event and recipient, and its read state is kept.",
-      "status": "in_progress",
-      "basis": "DECISION",
-      "br_ids": [],
-      "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
-      "design_findings": [],
-      "notes": "One notice per event and recipient (ON CONFLICT DO NOTHING under the locked feed position) and the single-run scheduling are delivered. Real producer feeds are open (OPEN-03).",
-      "source_refs": [
-        {
-          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
-          "locator": "1. Resolve the owner from the recorded source event. Create one logical notice per event and recipient."
-        },
-        {
-          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
-          "locator": "| The same invoice-issued event is delivered twice. |"
-        }
-      ]
-    },
-    {
       "id": "AC-S2-F14-001-08",
       "story_id": "US-S2-F14-001",
       "kind": "concurrency",
@@ -21060,6 +20874,142 @@
       "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1). Cites only locked sources until the S2-F14 decision records are locked (17-approval-record-s2-f14.md Q7-BA-1); spec.md also cites 01-approval-record-s2-f05.md ### BA-1.."
     },
     {
+      "id": "AC-S2-F14-004-01",
+      "story_id": "US-S2-F14-004",
+      "kind": "functional",
+      "given_when_then": "Given a student's own Allocated assignment with no Pending request, when the student submits a cancellation request with a nonblank reason, then one Pending request is recorded and the assignment and its reservation are unchanged. A blank reason, or a second request while one is Pending, is refused and the existing records are unchanged.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/05-approval-record-s2-f14.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Student cancellation before check-in**"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.2 Student request to cancel before arrival"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| A student submits a second cancellation request, or one with a blank reason. |"
+        }
+      ],
+      "notes": "BA decision of RES §5.2 on student cancellation requests. RES assigns its section 5 decisions no BR ID."
+    },
+    {
+      "id": "AC-S2-F14-004-02",
+      "story_id": "US-S2-F14-004",
+      "kind": "security",
+      "given_when_then": "Given another student's assignment, when a student submits or withdraws a request against it, then the response does not reveal that the assignment exists. Given the student's own CheckedIn, Cancelled or CheckedOut assignment, the request is refused; a resident who wants to leave uses checkout.",
+      "status": "implemented",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-04"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint2/05-approval-record-s2-f14.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Student cancellation before check-in**"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.2 Student request to cancel before arrival"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F14-004-03",
+      "story_id": "US-S2-F14-004",
+      "kind": "functional",
+      "given_when_then": "Given a Pending request, when the student withdraws it, then it becomes Withdrawn and is preserved, the assignment is unchanged and any later decision on it is refused.",
+      "status": "in_progress",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/05-approval-record-s2-f14.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Student cancellation before check-in**"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.2 Student request to cancel before arrival"
+        }
+      ],
+      "notes": "BA decision of RES §5.2: a student may withdraw a Pending request. RES assigns its section 5 decisions no BR ID. Slice S1 proves the withdrawal: Withdrawn, preserved, assignment unchanged, a second withdrawal refused. \"Any later decision on it is refused\" needs the staff decision command of AC-S2-F14-004-04 (slice S4), so the AC stays in_progress until that slice proves it."
+    },
+    {
+      "id": "AC-S2-F14-008-01",
+      "story_id": "US-S2-F14-008",
+      "kind": "security",
+      "given_when_then": "Given a signed-in student with an upcoming Allocated assignment and a past one, when they request their assignments, then both are returned with status, room, stay dates and any cancellation request outcome, also when the room has since become Inactive. The upcoming one is marked upcoming and adds no physical occupancy before check-in. No other student's data appears.",
+      "status": "implemented",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-04",
+        "BR-RM-15",
+        "BR-RM-40"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint2/05-approval-record-s2-f14.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.2 Actors and access"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| A future allocation is viewed before its start. |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-15 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-40 |"
+        }
+      ],
+      "notes": "\"Adds no physical occupancy before check-in\" is proven in S1 by reads that change no row and by S1 writing no assignment; occupancy still reads its synthetic source, so the occupancy proof comes with slice S7 (specs/014-s2-allocation-residency/analysis-report.md L3)."
+    },
+    {
+      "id": "AC-S2-F14-008-02",
+      "story_id": "US-S2-F14-008",
+      "kind": "security",
+      "given_when_then": "Given student S2's assignment identifier, when student S1 requests it, then the response reveals nothing about it, as if it did not exist.",
+      "status": "implemented",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-04"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint2/05-approval-record-s2-f14.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.2 Actors and access"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        }
+      ]
+    },
+    {
       "id": "AC-S2-F14-009-01",
       "story_id": "US-S2-F14-009",
       "kind": "security",
@@ -21147,6 +21097,56 @@
         }
       ],
       "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1)."
+    },
+    {
+      "id": "AC-S2-F14-009-03",
+      "story_id": "US-S2-F14-009",
+      "kind": "audit",
+      "given_when_then": "Given any successful 2.05 write (allocation, skip record, check-in, transfer, cancellation request, withdrawal or decision, staff cancellation, checkout, correction, clearance change), when it commits, then one audit entry in the same transaction records actor, action, affected records, old and new values, reason when given, and effective and recorded times. A refused write changes no business record and leaves only its REJECTED audit entry.",
+      "status": "in_progress",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/05-approval-record-s2-f14.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [
+        "DR-10"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Review the trail of sensitive changes"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Student cancellation before check-in**"
+        },
+        {
+          "path": "backend/docs/design/erd-v1.md",
+          "locator": "## 1 Conventions"
+        }
+      ],
+      "notes": "Audit trail of NOT §2.4 and the ERD §1 convention. No BR covers 2.05 audit: BR-AUTH-205 and BR-RM-38 cover account and room operations only. Proven for the two S1 writes only (submit and withdraw a cancellation request); later slices add the other writes ([DEC6] Q-BA-3). A refused write is a 409 business-rule refusal; 400, 401, 403 and 404 write no audit row (backend/docs/reviews/sprint2/17-approval-record-s2-f14.md, Q7-BA-2). The effective time waits for AuditContext (Q7-A-1, task T043)."
+    },
+    {
+      "id": "AC-S2-F17-001-02",
+      "story_id": "US-S2-F17-001",
+      "kind": "concurrency",
+      "given_when_then": "Given an outcome that 2.08 reads more than once, because of a retry, a restart or two concurrent readers, when the notices are created, then exactly one notice exists for that event and recipient, and its read state is kept.",
+      "status": "in_progress",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "notes": "One notice per event and recipient (ON CONFLICT DO NOTHING under the locked feed position) and the single-run scheduling are delivered. Real producer feeds are open (OPEN-03).",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "1. Resolve the owner from the recorded source event. Create one logical notice per event and recipient."
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| The same invoice-issued event is delivered twice. |"
+        }
+      ]
     },
     {
       "id": "AC-S2-F17-001-01",
@@ -27006,6 +27006,372 @@
       "br_ids": []
     },
     {
+      "id": "CODE-S2-F17-001",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/api/NoticeController.java",
+      "symbol": "NoticeController#list",
+      "ac_ids": [
+        "AC-S2-F17-002-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-002",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/api/NoticeController.java",
+      "symbol": "NoticeController#markRead",
+      "ac_ids": [
+        "AC-S2-F17-002-02",
+        "AC-S2-F17-002-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-003",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/api/NoticeController.java",
+      "symbol": "NoticeController#open",
+      "ac_ids": [
+        "AC-S2-F17-002-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-004",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/notice/ManageNoticeHandler.java",
+      "symbol": "ManageNoticeHandler#poll",
+      "ac_ids": [
+        "AC-S2-F17-001-01",
+        "AC-S2-F17-001-02",
+        "AC-S2-F17-001-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-005",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/notice/ManageNoticeHandler.java",
+      "symbol": "ManageNoticeHandler#poll",
+      "ac_ids": [
+        "AC-S2-F17-001-03",
+        "AC-S2-F17-001-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-006",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/notice/ManageNoticeHandler.java",
+      "symbol": "ManageNoticeHandler#markRead",
+      "ac_ids": [
+        "AC-S2-F17-002-02",
+        "AC-S2-F17-002-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-007",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/notice/ManageNoticeHandler.java",
+      "symbol": "ManageNoticeHandler#open",
+      "ac_ids": [
+        "AC-S2-F17-002-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-008",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/notice/ReadNoticeHandler.java",
+      "symbol": "ReadNoticeHandler#inbox",
+      "ac_ids": [
+        "AC-S2-F17-002-01",
+        "AC-S2-F17-002-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-009",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/notice/StudentCaller.java",
+      "symbol": "StudentCaller#require",
+      "ac_ids": [
+        "AC-S2-F17-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-010",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/domain/Notice.java",
+      "symbol": "Notice",
+      "ac_ids": [
+        "AC-S2-F17-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-011",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/domain/NoticeKind.java",
+      "symbol": "NoticeKind",
+      "ac_ids": [
+        "AC-S2-F17-001-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-012",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/infrastructure/persistence/adapter/NoticeReadRepositoryAdapter.java",
+      "symbol": "NoticeReadRepositoryAdapter#inbox",
+      "ac_ids": [
+        "AC-S2-F17-002-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-013",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/infrastructure/persistence/adapter/NoticeReadRepositoryAdapter.java",
+      "symbol": "NoticeReadRepositoryAdapter#unreadCount",
+      "ac_ids": [
+        "AC-S2-F17-002-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-014",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/infrastructure/persistence/adapter/NoticeReadRepositoryAdapter.java",
+      "symbol": "NoticeReadRepositoryAdapter#find",
+      "ac_ids": [
+        "AC-S2-F17-002-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-015",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/infrastructure/persistence/adapter/NoticeWriteRepositoryAdapter.java",
+      "symbol": "NoticeWriteRepositoryAdapter#lockPosition",
+      "ac_ids": [
+        "AC-S2-F17-001-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-016",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/infrastructure/persistence/adapter/NoticeWriteRepositoryAdapter.java",
+      "symbol": "NoticeWriteRepositoryAdapter#createIfAbsent",
+      "ac_ids": [
+        "AC-S2-F17-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-017",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/infrastructure/persistence/adapter/NoticeWriteRepositoryAdapter.java",
+      "symbol": "NoticeWriteRepositoryAdapter#markRead",
+      "ac_ids": [
+        "AC-S2-F17-002-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-018",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/audit/AuditContext.java",
+      "symbol": "AuditContext",
+      "ac_ids": [
+        "AC-S2-F17-008-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-019",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/audit/AuditEntry.java",
+      "symbol": "AuditEntry#withContext",
+      "ac_ids": [
+        "AC-S2-F17-008-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-020",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/audit/AuditQuery.java",
+      "symbol": "AuditQuery#search",
+      "ac_ids": [
+        "AC-S2-F17-008-01",
+        "AC-S2-F17-008-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-021",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/audithistory/ReadAuditHistoryHandler.java",
+      "symbol": "ReadAuditHistoryHandler#search",
+      "ac_ids": [
+        "AC-S2-F17-008-01",
+        "AC-S2-F17-008-02",
+        "AC-S2-F17-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-022",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/audithistory/ReadAuditHistoryHandler.java",
+      "symbol": "ReadAuditHistoryHandler#search",
+      "ac_ids": [
+        "AC-S2-F17-008-04",
+        "AC-S2-F17-008-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-023",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/audithistory/ReadAuditHistoryHandler.java",
+      "symbol": "ReadAuditHistoryHandler#read",
+      "ac_ids": [
+        "AC-S2-F17-008-01",
+        "AC-S2-F17-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-024",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/audithistory/ReadAuditHistoryHandler.java",
+      "symbol": "ReadAuditHistoryHandler#items",
+      "ac_ids": [
+        "AC-S2-F17-008-02",
+        "AC-S2-F17-008-04",
+        "AC-S2-F17-008-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-025",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/audithistory/AuditValues.java",
+      "symbol": "AuditValues#withoutProtected",
+      "ac_ids": [
+        "AC-S2-F17-008-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-026",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/api/AuditHistoryController.java",
+      "symbol": "AuditHistoryController#search",
+      "ac_ids": [
+        "AC-S2-F17-008-01",
+        "AC-S2-F17-008-03",
+        "AC-S2-F17-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-038",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/audit/AuditSearch.java",
+      "symbol": "AuditSearch#olderThan",
+      "ac_ids": [
+        "AC-S2-F17-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-029",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/debtreport/ReadDebtReportHandler.java",
+      "symbol": "ReadDebtReportHandler#report",
+      "ac_ids": [
+        "AC-S2-F17-006-01",
+        "AC-S2-F17-006-02",
+        "AC-S2-F17-006-03",
+        "AC-S2-F17-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-030",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/domain/DebtReportLine.java",
+      "symbol": "DebtReportLine#overdueOn",
+      "ac_ids": [
+        "AC-S2-F17-006-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-031",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/debtreport/DebtReportQuery.java",
+      "symbol": "DebtReportQuery#statuses",
+      "ac_ids": [
+        "AC-S2-F17-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-032",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/api/DebtReportController.java",
+      "symbol": "DebtReportController#report",
+      "ac_ids": [
+        "AC-S2-F17-006-01",
+        "AC-S2-F17-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-033",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/debtreport/ManageDebtReportExportHandler.java",
+      "symbol": "ManageDebtReportExportHandler#export",
+      "ac_ids": [
+        "AC-S2-F17-007-01",
+        "AC-S2-F17-007-02",
+        "AC-S2-F17-007-03",
+        "AC-S2-F17-007-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-034",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/domain/DebtReportFingerprint.java",
+      "symbol": "DebtReportFingerprint#of",
+      "ac_ids": [
+        "AC-S2-F17-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-035",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/domain/CsvWriter.java",
+      "symbol": "CsvWriter#write",
+      "ac_ids": [
+        "AC-S2-F17-007-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-036",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/api/DebtReportController.java",
+      "symbol": "DebtReportController#csv",
+      "ac_ids": [
+        "AC-S2-F17-007-01",
+        "AC-S2-F17-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-037",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/debtreport/ReadDebtReportHandler.java",
+      "symbol": "ReadDebtReportHandler#report",
+      "ac_ids": [
+        "AC-S2-F17-006-05",
+        "AC-S2-F17-006-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-027",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/notice/ManageNoticeHandler.java",
+      "symbol": "ManageNoticeHandler#fromFinance",
+      "ac_ids": [
+        "AC-S2-F17-001-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-028",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeFeedJobs.java",
+      "symbol": "NoticeFeedJobs#pollFinance",
+      "ac_ids": [
+        "AC-S2-F17-001-01"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "CODE-S2-F15-146",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageBillingIssueHandler.java",
       "symbol": "ManageBillingIssueHandler#issue",
@@ -28561,6 +28927,15 @@
       "br_ids": []
     },
     {
+      "id": "CODE-S2-F15-700",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/meter/ReadOriginalMeterAssignmentHandler.java",
+      "symbol": "ReadOriginalMeterAssignmentHandler#revision",
+      "ac_ids": [
+        "AC-S2-F15-002-01"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "CODE-S2-F15-295",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/UnissuedUtilityCorrectionTargetReadRepositoryAdapter.java",
       "symbol": "UnissuedUtilityCorrectionTargetReadRepositoryAdapter#targets",
@@ -28587,372 +28962,6 @@
       "symbol": "InvoiceLineBasisDecoder#decode",
       "ac_ids": [
         "AC-S2-F15-008-03"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "CODE-S2-F17-001",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/api/NoticeController.java",
-      "symbol": "NoticeController#list",
-      "ac_ids": [
-        "AC-S2-F17-002-01"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "CODE-S2-F17-002",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/api/NoticeController.java",
-      "symbol": "NoticeController#markRead",
-      "ac_ids": [
-        "AC-S2-F17-002-02",
-        "AC-S2-F17-002-03"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "CODE-S2-F17-003",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/api/NoticeController.java",
-      "symbol": "NoticeController#open",
-      "ac_ids": [
-        "AC-S2-F17-002-04"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "CODE-S2-F17-004",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/notice/ManageNoticeHandler.java",
-      "symbol": "ManageNoticeHandler#poll",
-      "ac_ids": [
-        "AC-S2-F17-001-01",
-        "AC-S2-F17-001-02",
-        "AC-S2-F17-001-06"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "CODE-S2-F17-005",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/notice/ManageNoticeHandler.java",
-      "symbol": "ManageNoticeHandler#poll",
-      "ac_ids": [
-        "AC-S2-F17-001-03",
-        "AC-S2-F17-001-04"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "CODE-S2-F17-006",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/notice/ManageNoticeHandler.java",
-      "symbol": "ManageNoticeHandler#markRead",
-      "ac_ids": [
-        "AC-S2-F17-002-02",
-        "AC-S2-F17-002-03"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "CODE-S2-F17-007",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/notice/ManageNoticeHandler.java",
-      "symbol": "ManageNoticeHandler#open",
-      "ac_ids": [
-        "AC-S2-F17-002-04"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "CODE-S2-F17-008",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/notice/ReadNoticeHandler.java",
-      "symbol": "ReadNoticeHandler#inbox",
-      "ac_ids": [
-        "AC-S2-F17-002-01",
-        "AC-S2-F17-002-03"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "CODE-S2-F17-009",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/notice/StudentCaller.java",
-      "symbol": "StudentCaller#require",
-      "ac_ids": [
-        "AC-S2-F17-010-01"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "CODE-S2-F17-010",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/domain/Notice.java",
-      "symbol": "Notice",
-      "ac_ids": [
-        "AC-S2-F17-001-05"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "CODE-S2-F17-011",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/domain/NoticeKind.java",
-      "symbol": "NoticeKind",
-      "ac_ids": [
-        "AC-S2-F17-001-01"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "CODE-S2-F17-012",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/infrastructure/persistence/adapter/NoticeReadRepositoryAdapter.java",
-      "symbol": "NoticeReadRepositoryAdapter#inbox",
-      "ac_ids": [
-        "AC-S2-F17-002-01"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "CODE-S2-F17-013",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/infrastructure/persistence/adapter/NoticeReadRepositoryAdapter.java",
-      "symbol": "NoticeReadRepositoryAdapter#unreadCount",
-      "ac_ids": [
-        "AC-S2-F17-002-01"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "CODE-S2-F17-014",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/infrastructure/persistence/adapter/NoticeReadRepositoryAdapter.java",
-      "symbol": "NoticeReadRepositoryAdapter#find",
-      "ac_ids": [
-        "AC-S2-F17-002-03"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "CODE-S2-F17-015",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/infrastructure/persistence/adapter/NoticeWriteRepositoryAdapter.java",
-      "symbol": "NoticeWriteRepositoryAdapter#lockPosition",
-      "ac_ids": [
-        "AC-S2-F17-001-06"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "CODE-S2-F17-016",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/infrastructure/persistence/adapter/NoticeWriteRepositoryAdapter.java",
-      "symbol": "NoticeWriteRepositoryAdapter#createIfAbsent",
-      "ac_ids": [
-        "AC-S2-F17-001-02"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "CODE-S2-F17-017",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/infrastructure/persistence/adapter/NoticeWriteRepositoryAdapter.java",
-      "symbol": "NoticeWriteRepositoryAdapter#markRead",
-      "ac_ids": [
-        "AC-S2-F17-002-02"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "CODE-S2-F17-018",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/audit/AuditContext.java",
-      "symbol": "AuditContext",
-      "ac_ids": [
-        "AC-S2-F17-008-02"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "CODE-S2-F17-019",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/audit/AuditEntry.java",
-      "symbol": "AuditEntry#withContext",
-      "ac_ids": [
-        "AC-S2-F17-008-02"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "CODE-S2-F17-020",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/audit/AuditQuery.java",
-      "symbol": "AuditQuery#search",
-      "ac_ids": [
-        "AC-S2-F17-008-01",
-        "AC-S2-F17-008-02"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "CODE-S2-F17-021",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/audithistory/ReadAuditHistoryHandler.java",
-      "symbol": "ReadAuditHistoryHandler#search",
-      "ac_ids": [
-        "AC-S2-F17-008-01",
-        "AC-S2-F17-008-02",
-        "AC-S2-F17-008-03"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "CODE-S2-F17-022",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/audithistory/ReadAuditHistoryHandler.java",
-      "symbol": "ReadAuditHistoryHandler#search",
-      "ac_ids": [
-        "AC-S2-F17-008-04",
-        "AC-S2-F17-008-05"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "CODE-S2-F17-023",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/audithistory/ReadAuditHistoryHandler.java",
-      "symbol": "ReadAuditHistoryHandler#read",
-      "ac_ids": [
-        "AC-S2-F17-008-01",
-        "AC-S2-F17-008-04"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "CODE-S2-F17-024",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/audithistory/ReadAuditHistoryHandler.java",
-      "symbol": "ReadAuditHistoryHandler#items",
-      "ac_ids": [
-        "AC-S2-F17-008-02",
-        "AC-S2-F17-008-04",
-        "AC-S2-F17-008-05"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "CODE-S2-F17-025",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/audithistory/AuditValues.java",
-      "symbol": "AuditValues#withoutProtected",
-      "ac_ids": [
-        "AC-S2-F17-008-05"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "CODE-S2-F17-026",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/api/AuditHistoryController.java",
-      "symbol": "AuditHistoryController#search",
-      "ac_ids": [
-        "AC-S2-F17-008-01",
-        "AC-S2-F17-008-03",
-        "AC-S2-F17-008-04"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "CODE-S2-F17-038",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/audit/AuditSearch.java",
-      "symbol": "AuditSearch#olderThan",
-      "ac_ids": [
-        "AC-S2-F17-008-01"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "CODE-S2-F17-029",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/debtreport/ReadDebtReportHandler.java",
-      "symbol": "ReadDebtReportHandler#report",
-      "ac_ids": [
-        "AC-S2-F17-006-01",
-        "AC-S2-F17-006-02",
-        "AC-S2-F17-006-03",
-        "AC-S2-F17-006-04"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "CODE-S2-F17-030",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/domain/DebtReportLine.java",
-      "symbol": "DebtReportLine#overdueOn",
-      "ac_ids": [
-        "AC-S2-F17-006-03"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "CODE-S2-F17-031",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/debtreport/DebtReportQuery.java",
-      "symbol": "DebtReportQuery#statuses",
-      "ac_ids": [
-        "AC-S2-F17-006-04"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "CODE-S2-F17-032",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/api/DebtReportController.java",
-      "symbol": "DebtReportController#report",
-      "ac_ids": [
-        "AC-S2-F17-006-01",
-        "AC-S2-F17-006-04"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "CODE-S2-F17-033",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/debtreport/ManageDebtReportExportHandler.java",
-      "symbol": "ManageDebtReportExportHandler#export",
-      "ac_ids": [
-        "AC-S2-F17-007-01",
-        "AC-S2-F17-007-02",
-        "AC-S2-F17-007-03",
-        "AC-S2-F17-007-04"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "CODE-S2-F17-034",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/domain/DebtReportFingerprint.java",
-      "symbol": "DebtReportFingerprint#of",
-      "ac_ids": [
-        "AC-S2-F17-007-02"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "CODE-S2-F17-035",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/domain/CsvWriter.java",
-      "symbol": "CsvWriter#write",
-      "ac_ids": [
-        "AC-S2-F17-007-01"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "CODE-S2-F17-036",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/api/DebtReportController.java",
-      "symbol": "DebtReportController#csv",
-      "ac_ids": [
-        "AC-S2-F17-007-01",
-        "AC-S2-F17-007-02"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "CODE-S2-F17-037",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/debtreport/ReadDebtReportHandler.java",
-      "symbol": "ReadDebtReportHandler#report",
-      "ac_ids": [
-        "AC-S2-F17-006-05",
-        "AC-S2-F17-006-06"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "CODE-S2-F17-027",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/notice/ManageNoticeHandler.java",
-      "symbol": "ManageNoticeHandler#fromFinance",
-      "ac_ids": [
-        "AC-S2-F17-001-01"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "CODE-S2-F17-028",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeFeedJobs.java",
-      "symbol": "NoticeFeedJobs#pollFinance",
-      "ac_ids": [
-        "AC-S2-F17-001-01"
       ],
       "br_ids": []
     }
@@ -38599,6 +38608,644 @@
       ]
     },
     {
+      "id": "TC-S2-F17-001-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/scheduling/SingleRunJobsIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.scheduling.SingleRunJobsIT",
+      "method": "aSecondRunOfTheSameJobIsSkippedWhileTheFirstRuns",
+      "ac_ids": [
+        "AC-S2-F17-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-010-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/authorization/OperationPermissionsTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.authorization.OperationPermissionsTest",
+      "method": "theNotificationOperationsGoToFinanceStaffOrAccommodationStaffOnly",
+      "ac_ids": [
+        "AC-S2-F17-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-002-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/NoticeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.NoticeApiIT",
+      "method": "aStudentListsOnlyOwnNoticesNewestFirstWithTheUnreadCount",
+      "ac_ids": [
+        "AC-S2-F17-002-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-002-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/NoticeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.NoticeApiIT",
+      "method": "markingReadIsIdempotentAndLowersTheUnreadCount",
+      "ac_ids": [
+        "AC-S2-F17-002-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-002-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/NoticeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.NoticeApiIT",
+      "method": "anotherStudentsNoticeIsAnsweredLikeAMissingOneAndStaffAreRefused",
+      "ac_ids": [
+        "AC-S2-F17-002-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-002-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/NoticeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.NoticeApiIT",
+      "method": "openingGivesOnlyTheLinkTargetAndADeactivatedAccountIsSignedOut",
+      "ac_ids": [
+        "AC-S2-F17-002-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-001-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeConcurrencyIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.NoticeConcurrencyIT",
+      "method": "anOutcomeReadAgainStillGivesOneNotice",
+      "ac_ids": [
+        "AC-S2-F17-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-001-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeConcurrencyIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.NoticeConcurrencyIT",
+      "method": "twoPollersStartedTogetherCreateOneNotice",
+      "ac_ids": [
+        "AC-S2-F17-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-001-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeConcurrencyIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.NoticeConcurrencyIT",
+      "method": "outcomesCommittedWhileStoppedAreAllNotifiedOnceAfterRestart",
+      "ac_ids": [
+        "AC-S2-F17-001-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-001-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeCreationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.NoticeCreationIT",
+      "method": "everyKindOfBAndDGivesOneNoticeForItsOwnerOnly",
+      "ac_ids": [
+        "AC-S2-F17-001-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-001-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeCreationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.NoticeCreationIT",
+      "method": "aNoticeKeepsTheRecordedTimeOfItsOutcome",
+      "ac_ids": [
+        "AC-S2-F17-001-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-001-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeCreationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.NoticeCreationIT",
+      "method": "aCorrectionIsANewNoticeAndTheEarlierOneStays",
+      "ac_ids": [
+        "AC-S2-F17-001-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-001-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/domain/NoticeContentTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.domain.NoticeContentTest",
+      "method": "aNoticeHasNoFieldForAnAmountAReasonOrFreeText",
+      "ac_ids": [
+        "AC-S2-F17-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-001-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/domain/NoticeContentTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.domain.NoticeContentTest",
+      "method": "theOwningTeamFollowsTheSource",
+      "ac_ids": [
+        "AC-S2-F17-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditSearchIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.audit.AuditSearchIT",
+      "method": "eachFilterAloneAndCombinedFindsTheRightRowsNewestFirst",
+      "ac_ids": [
+        "AC-S2-F17-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditSearchIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.audit.AuditSearchIT",
+      "method": "aCorrectionPointsToItsOriginalAndCarriesItsContext",
+      "ac_ids": [
+        "AC-S2-F17-008-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditSearchIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.audit.AuditSearchIT",
+      "method": "rowsWrittenWithoutContextAreNotInAnyDomainAndTheCriteriaAreChecked",
+      "ac_ids": [
+        "AC-S2-F17-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-001-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/StaffAccountsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.StaffAccountsIT",
+      "method": "everyAdministratorOperationRefusesAnonymousWith401AndOtherRolesWith403",
+      "ac_ids": [
+        "AC-S2-F12-001-01",
+        "AC-S2-F12-002-01",
+        "AC-S2-F12-012-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-25",
+        "BR-AUTH-30",
+        "BR-AUTH-36",
+        "BR-AUTH-41",
+        "BR-AUTH-202"
+      ]
+    },
+    {
+      "id": "TC-S2-F12-002-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/StaffAccountsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.StaffAccountsIT",
+      "method": "aRoleChangeEndsTheOldSessionAndTheNextSignInCarriesTheNewRoles",
+      "ac_ids": [
+        "AC-S2-F12-002-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-31",
+        "BR-AUTH-32",
+        "BR-AUTH-33",
+        "BR-AUTH-35",
+        "BR-AUTH-48",
+        "BR-AUTH-54"
+      ]
+    },
+    {
+      "id": "TC-S2-F12-002-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/StaffAccountsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.StaffAccountsIT",
+      "method": "theOnlyActiveAdministratorKeepsTheRoleButMayChangeItsOtherRoles",
+      "ac_ids": [
+        "AC-S2-F12-002-04"
+      ],
+      "br_ids": [
+        "BR-AUTH-63",
+        "BR-AUTH-65",
+        "BR-AUTH-66"
+      ]
+    },
+    {
+      "id": "TC-S2-F12-002-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/StaffAccountsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.StaffAccountsIT",
+      "method": "aRoleRemovalRacingTheOtherAdministratorsDeactivationLeavesOneActiveAdministrator",
+      "ac_ids": [
+        "AC-S2-F12-002-04"
+      ],
+      "br_ids": [
+        "BR-AUTH-63",
+        "BR-AUTH-67"
+      ]
+    },
+    {
+      "id": "TC-S2-F12-006-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/google/GoogleIdentityIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.google.GoogleIdentityIT",
+      "method": "aLinkedIdentityStaysUnchangedThroughEveryAdministrativeOperation",
+      "ac_ids": [
+        "AC-S2-F12-006-01",
+        "AC-S2-F12-006-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-154",
+        "BR-AUTH-155"
+      ]
+    },
+    {
+      "id": "TC-S2-F12-006-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/google/GoogleIdentityIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.google.GoogleIdentityIT",
+      "method": "aFailedGoogleSignInOfALinkedIdentityOpensNoSessionAndLeavesPasswordSignIn",
+      "ac_ids": [
+        "AC-S2-F12-006-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-76",
+        "BR-AUTH-180"
+      ]
+    },
+    {
+      "id": "TC-S2-F12-006-11",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/google/GoogleIdentityIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.google.GoogleIdentityIT",
+      "method": "aLinkedIdentityOfAnAccountWithoutARoleOpensNoSession",
+      "ac_ids": [
+        "AC-S2-F12-006-04"
+      ],
+      "br_ids": [
+        "BR-AUTH-56"
+      ]
+    },
+    {
+      "id": "TC-S2-F12-012-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/authorization/OperationPermissionsTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.authorization.OperationPermissionsTest",
+      "method": "anAdministratorWhoIsAlsoAccommodationStaffHoldsTheUnionAndNothingMore",
+      "ac_ids": [
+        "AC-S2-F12-012-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "TC-S2-F17-008-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/AuditHistoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.AuditHistoryIT",
+      "method": "financeStaffFindEntriesByRecordTypeActorAndTimeNewestFirst",
+      "ac_ids": [
+        "AC-S2-F17-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/AuditHistoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.AuditHistoryIT",
+      "method": "financePagesFollowTheCursorWithoutSkippingOrRepeating",
+      "ac_ids": [
+        "AC-S2-F17-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/AuditHistoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.AuditHistoryIT",
+      "method": "anEntryShowsItsContextAndItsCorrectionsBothWays",
+      "ac_ids": [
+        "AC-S2-F17-008-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/AuditHistoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.AuditHistoryIT",
+      "method": "financeStaffSeeFinancialEntriesOnlyAndOthersAreRefused",
+      "ac_ids": [
+        "AC-S2-F17-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/AuditHistoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.AuditHistoryIT",
+      "method": "credentialsReceiptsAndProfileFilesNeverLeave",
+      "ac_ids": [
+        "AC-S2-F17-008-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/AuditHistoryScopeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.AuditHistoryScopeIT",
+      "method": "accommodationStaffSeeOnlyEntriesTheScopeCheckAccepts",
+      "ac_ids": [
+        "AC-S2-F17-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/AuditHistoryScopeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.AuditHistoryScopeIT",
+      "method": "followingTheCursorReturnsEveryInScopeEntryOnceInOrder",
+      "ac_ids": [
+        "AC-S2-F17-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-11",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/AuditHistoryScopeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.AuditHistoryScopeIT",
+      "method": "aPageStopsAfterFiveChunksAndTheCursorGoesOnFromThere",
+      "ac_ids": [
+        "AC-S2-F17-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-12",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/AuditHistoryScopeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.AuditHistoryScopeIT",
+      "method": "linksNameOnlyEntriesTheScopeCheckAccepts",
+      "ac_ids": [
+        "AC-S2-F17-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-13",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/AuditHistoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.AuditHistoryIT",
+      "method": "aNewerEntryRecordedBetweenTwoPagesNeitherRepeatsNorSkipsOne",
+      "ac_ids": [
+        "AC-S2-F17-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-14",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditSearchIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.audit.AuditSearchIT",
+      "method": "aKeysetBoundaryReturnsOnlyTheRowsAfterItInTheSearchOrder",
+      "ac_ids": [
+        "AC-S2-F17-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-006-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/DebtReportIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.DebtReportIT",
+      "method": "theReportHasOneRowPerIssuedInvoiceWithItsColumnsAndIsLabelled",
+      "ac_ids": [
+        "AC-S2-F17-006-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-006-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/DebtReportIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.DebtReportIT",
+      "method": "onlyPostingsAtOrBeforeTheReferenceCountAndALaterReversalIsIgnored",
+      "ac_ids": [
+        "AC-S2-F17-006-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-006-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/DebtReportIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.DebtReportIT",
+      "method": "theStudentTotalCountsOnlyPositiveOutstandingAndOverdueUsesTheDueDate",
+      "ac_ids": [
+        "AC-S2-F17-006-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-006-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/DebtReportIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.DebtReportIT",
+      "method": "filtersByStudentMonthAndStatusDefaultToOutstanding",
+      "ac_ids": [
+        "AC-S2-F17-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-006-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/DebtReportIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.DebtReportIT",
+      "method": "theTotalsEqualTheRowSumsAndEachRowEqualsTheBalance",
+      "ac_ids": [
+        "AC-S2-F17-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-006-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/DebtReportIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.DebtReportIT",
+      "method": "anIncompleteOrUnreconciledResultIsFlaggedWithoutAFinalTotal",
+      "ac_ids": [
+        "AC-S2-F17-006-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-006-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/debtreport/DebtReportPostedBalanceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.debtreport.DebtReportPostedBalanceIT",
+      "method": "theReviewExampleOnCsLedgerReconcilesAndAPastReferenceStaysStable",
+      "ac_ids": [
+        "AC-S2-F17-006-01",
+        "AC-S2-F17-006-02",
+        "AC-S2-F17-006-03",
+        "AC-S2-F17-006-04",
+        "AC-S2-F17-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-006-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/debtreport/DebtReportPostedBalanceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.debtreport.DebtReportPostedBalanceIT",
+      "method": "anIncompleteBalanceOfCsLedgerIsFlaggedWithoutAFinalTotal",
+      "ac_ids": [
+        "AC-S2-F17-006-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-007-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/DebtReportExportIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.DebtReportExportIT",
+      "method": "theCsvHoldsTheViewedRowsAndColumnsWithTheReferenceOnEachRow",
+      "ac_ids": [
+        "AC-S2-F17-007-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-007-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/DebtReportExportIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.DebtReportExportIT",
+      "method": "aChangedResultOrALostGrantIsRefusedAtExport",
+      "ac_ids": [
+        "AC-S2-F17-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-007-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/DebtReportExportIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.DebtReportExportIT",
+      "method": "aFlaggedResultIsNotExported",
+      "ac_ids": [
+        "AC-S2-F17-007-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-007-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/DebtReportExportIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.DebtReportExportIT",
+      "method": "oneAuditEntryRecordsExporterReferenceFiltersAndCountsWithoutAmounts",
+      "ac_ids": [
+        "AC-S2-F17-007-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-007-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/domain/CsvWriterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.domain.CsvWriterTest",
+      "method": "theCsvStartsWithTheBomAndAHeaderAndKeepsVietnameseNames",
+      "ac_ids": [
+        "AC-S2-F17-007-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-007-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/domain/CsvWriterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.domain.CsvWriterTest",
+      "method": "formulaCellsAreNeutralizedAndSpecialCharactersQuoted",
+      "ac_ids": [
+        "AC-S2-F17-007-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-007-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/domain/CsvWriterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.domain.CsvWriterTest",
+      "method": "everyRowCarriesTheReferenceItWasGivenAndRowsEndWithCrLf",
+      "ac_ids": [
+        "AC-S2-F17-007-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-007-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/domain/DebtReportFingerprintTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.domain.DebtReportFingerprintTest",
+      "method": "theSameInputsGiveTheSameSha256",
+      "ac_ids": [
+        "AC-S2-F17-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-007-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/domain/DebtReportFingerprintTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.domain.DebtReportFingerprintTest",
+      "method": "aChangeOfReferenceFilterSourceRowOrFlagChangesIt",
+      "ac_ids": [
+        "AC-S2-F17-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-006-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/DebtReportIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.DebtReportIT",
+      "method": "amountsBeyondALongKeepTheirExactValueInRowsAndTotals",
+      "ac_ids": [
+        "AC-S2-F17-006-01",
+        "AC-S2-F17-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-007-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/DebtReportExportIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.DebtReportExportIT",
+      "method": "theExportEntryIsFoundByTheFinancialAuditHistorySearch",
+      "ac_ids": [
+        "AC-S2-F17-007-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-007-11",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/DebtReportExportIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.DebtReportExportIT",
+      "method": "anAmountBeyondALongIsExportedExactly",
+      "ac_ids": [
+        "AC-S2-F17-007-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-001-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/FinanceNoticeCreationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.FinanceNoticeCreationIT",
+      "method": "everyFinanceKindGivesOneNoticeForItsOwnerOnly",
+      "ac_ids": [
+        "AC-S2-F17-001-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-001-11",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/FinanceNoticeCreationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.FinanceNoticeCreationIT",
+      "method": "aFinanceNoticeKeepsThePostingTimeOfItsOutcome",
+      "ac_ids": [
+        "AC-S2-F17-001-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-001-12",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/FinanceNoticeCreationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.FinanceNoticeCreationIT",
+      "method": "aCorrectedFinancePostingIsANewNoticeAndTheEarlierOneStays",
+      "ac_ids": [
+        "AC-S2-F17-001-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-010-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/NotificationAuthorizationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.NotificationAuthorizationIT",
+      "method": "onlyTheGrantedRoleUsesEachWaveOneEndpoint",
+      "ac_ids": [
+        "AC-S2-F17-010-01"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "TC-S2-F15-006-800",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/MonthlyChargeBasisTest.java",
       "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.MonthlyChargeBasisTest",
@@ -40412,16 +41059,6 @@
       ]
     },
     {
-      "id": "TC-S2-F17-001-01",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/scheduling/SingleRunJobsIT.java",
-      "class_name": "vn.edu.hust.dmhust.platform.scheduling.SingleRunJobsIT",
-      "method": "aSecondRunOfTheSameJobIsSkippedWhileTheFirstRuns",
-      "ac_ids": [
-        "AC-S2-F17-001-02"
-      ],
-      "br_ids": []
-    },
-    {
       "id": "TC-S2-F15-003-500",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceTariffAmendmentRouteTest.java",
       "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceTariffAmendmentRouteTest",
@@ -40587,6 +41224,88 @@
       "method": "runtimeOpenApiDeclaresTheOfferedAmendmentBodyAndHistoricalRestriction",
       "ac_ids": [
         "AC-S2-F15-003-01",
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-700",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadMonthResultHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.ReadMonthResultHandlerTest",
+      "method": "reopenedPreviewPreservesItsOriginalInvoiceWithoutClaimingSourceCompleteness",
+      "ac_ids": [
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-614",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/meter/ManageMeterAssignmentResourceHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.meter.ManageMeterAssignmentResourceHandlerTest",
+      "method": "missingRoomIsNotFoundBeforeAnyAssignmentAndRollsBack",
+      "ac_ids": [
+        "AC-S2-F15-002-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-615",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceMeterReplacementHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceMeterReplacementHttpIT",
+      "method": "missingAssignmentRoomReturnsNotFoundWithoutRequestOrAssignmentEffects",
+      "ac_ids": [
+        "AC-S2-F15-002-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-700",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceMeterReplacementHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceMeterReplacementHttpIT",
+      "method": "acceptedObservationAfterBoundaryRejectsWith409AndRollsBackTheClaim",
+      "ac_ids": [
+        "AC-S2-F15-002-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-701",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/meter/ManageMeterReplacementResourceHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.meter.ManageMeterReplacementResourceHandlerTest",
+      "method": "repositorySourceRejectionsAre409ButUnknownTranslatedFailuresStayInternal",
+      "ac_ids": [
+        "AC-S2-F15-002-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-003-100",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/tariff/ManageTariffHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.tariff.ManageTariffHandlerTest",
+      "method": "futureAmendmentMustWaitForActualSourceGuardThenRecheckRevisionAndFreshMonth",
+      "ac_ids": [
+        "AC-S2-F15-003-01",
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-003-101",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ManageTariffHandlerIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ManageTariffHandlerIT",
+      "method": "amendmentWaitsForSourceGuardAndRejectsMonthThatBecameEffectiveWhileWaiting",
+      "ac_ids": [
+        "AC-S2-F15-003-01",
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-003-700",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/tariff/ManageTariffResourceHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.tariff.ManageTariffResourceHandlerTest",
+      "method": "translatedEvidenceRejectionIsConflictWhileUnknownFailurePropagates",
+      "ac_ids": [
         "AC-S2-F15-003-02"
       ],
       "br_ids": []
@@ -40776,634 +41495,6 @@
       "ac_ids": [
         "AC-S2-F15-005-03",
         "AC-S2-F15-008-03"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F17-010-01",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/authorization/OperationPermissionsTest.java",
-      "class_name": "vn.edu.hust.dmhust.modules.identity.application.authorization.OperationPermissionsTest",
-      "method": "theNotificationOperationsGoToFinanceStaffOrAccommodationStaffOnly",
-      "ac_ids": [
-        "AC-S2-F17-010-01"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F17-002-01",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/NoticeApiIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.notification.api.NoticeApiIT",
-      "method": "aStudentListsOnlyOwnNoticesNewestFirstWithTheUnreadCount",
-      "ac_ids": [
-        "AC-S2-F17-002-01"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F17-002-02",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/NoticeApiIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.notification.api.NoticeApiIT",
-      "method": "markingReadIsIdempotentAndLowersTheUnreadCount",
-      "ac_ids": [
-        "AC-S2-F17-002-02"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F17-002-03",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/NoticeApiIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.notification.api.NoticeApiIT",
-      "method": "anotherStudentsNoticeIsAnsweredLikeAMissingOneAndStaffAreRefused",
-      "ac_ids": [
-        "AC-S2-F17-002-03"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F17-002-04",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/NoticeApiIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.notification.api.NoticeApiIT",
-      "method": "openingGivesOnlyTheLinkTargetAndADeactivatedAccountIsSignedOut",
-      "ac_ids": [
-        "AC-S2-F17-002-04"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F17-001-02",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeConcurrencyIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.NoticeConcurrencyIT",
-      "method": "anOutcomeReadAgainStillGivesOneNotice",
-      "ac_ids": [
-        "AC-S2-F17-001-02"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F17-001-03",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeConcurrencyIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.NoticeConcurrencyIT",
-      "method": "twoPollersStartedTogetherCreateOneNotice",
-      "ac_ids": [
-        "AC-S2-F17-001-02"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F17-001-04",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeConcurrencyIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.NoticeConcurrencyIT",
-      "method": "outcomesCommittedWhileStoppedAreAllNotifiedOnceAfterRestart",
-      "ac_ids": [
-        "AC-S2-F17-001-06"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F17-001-05",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeCreationIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.NoticeCreationIT",
-      "method": "everyKindOfBAndDGivesOneNoticeForItsOwnerOnly",
-      "ac_ids": [
-        "AC-S2-F17-001-01"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F17-001-06",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeCreationIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.NoticeCreationIT",
-      "method": "aNoticeKeepsTheRecordedTimeOfItsOutcome",
-      "ac_ids": [
-        "AC-S2-F17-001-03"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F17-001-07",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeCreationIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.NoticeCreationIT",
-      "method": "aCorrectionIsANewNoticeAndTheEarlierOneStays",
-      "ac_ids": [
-        "AC-S2-F17-001-04"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F17-001-08",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/domain/NoticeContentTest.java",
-      "class_name": "vn.edu.hust.dmhust.modules.notification.domain.NoticeContentTest",
-      "method": "aNoticeHasNoFieldForAnAmountAReasonOrFreeText",
-      "ac_ids": [
-        "AC-S2-F17-001-05"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F17-001-09",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/domain/NoticeContentTest.java",
-      "class_name": "vn.edu.hust.dmhust.modules.notification.domain.NoticeContentTest",
-      "method": "theOwningTeamFollowsTheSource",
-      "ac_ids": [
-        "AC-S2-F17-001-05"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F17-008-01",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditSearchIT.java",
-      "class_name": "vn.edu.hust.dmhust.platform.audit.AuditSearchIT",
-      "method": "eachFilterAloneAndCombinedFindsTheRightRowsNewestFirst",
-      "ac_ids": [
-        "AC-S2-F17-008-01"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F17-008-02",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditSearchIT.java",
-      "class_name": "vn.edu.hust.dmhust.platform.audit.AuditSearchIT",
-      "method": "aCorrectionPointsToItsOriginalAndCarriesItsContext",
-      "ac_ids": [
-        "AC-S2-F17-008-02"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F17-008-03",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditSearchIT.java",
-      "class_name": "vn.edu.hust.dmhust.platform.audit.AuditSearchIT",
-      "method": "rowsWrittenWithoutContextAreNotInAnyDomainAndTheCriteriaAreChecked",
-      "ac_ids": [
-        "AC-S2-F17-008-01"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F12-001-08",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/StaffAccountsIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.StaffAccountsIT",
-      "method": "everyAdministratorOperationRefusesAnonymousWith401AndOtherRolesWith403",
-      "ac_ids": [
-        "AC-S2-F12-001-01",
-        "AC-S2-F12-002-01",
-        "AC-S2-F12-012-01"
-      ],
-      "br_ids": [
-        "BR-AUTH-25",
-        "BR-AUTH-30",
-        "BR-AUTH-36",
-        "BR-AUTH-41",
-        "BR-AUTH-202"
-      ]
-    },
-    {
-      "id": "TC-S2-F12-002-04",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/StaffAccountsIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.StaffAccountsIT",
-      "method": "aRoleChangeEndsTheOldSessionAndTheNextSignInCarriesTheNewRoles",
-      "ac_ids": [
-        "AC-S2-F12-002-01"
-      ],
-      "br_ids": [
-        "BR-AUTH-31",
-        "BR-AUTH-32",
-        "BR-AUTH-33",
-        "BR-AUTH-35",
-        "BR-AUTH-48",
-        "BR-AUTH-54"
-      ]
-    },
-    {
-      "id": "TC-S2-F12-002-05",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/StaffAccountsIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.StaffAccountsIT",
-      "method": "theOnlyActiveAdministratorKeepsTheRoleButMayChangeItsOtherRoles",
-      "ac_ids": [
-        "AC-S2-F12-002-04"
-      ],
-      "br_ids": [
-        "BR-AUTH-63",
-        "BR-AUTH-65",
-        "BR-AUTH-66"
-      ]
-    },
-    {
-      "id": "TC-S2-F12-002-06",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/StaffAccountsIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.StaffAccountsIT",
-      "method": "aRoleRemovalRacingTheOtherAdministratorsDeactivationLeavesOneActiveAdministrator",
-      "ac_ids": [
-        "AC-S2-F12-002-04"
-      ],
-      "br_ids": [
-        "BR-AUTH-63",
-        "BR-AUTH-67"
-      ]
-    },
-    {
-      "id": "TC-S2-F12-006-09",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/google/GoogleIdentityIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.identity.application.google.GoogleIdentityIT",
-      "method": "aLinkedIdentityStaysUnchangedThroughEveryAdministrativeOperation",
-      "ac_ids": [
-        "AC-S2-F12-006-01",
-        "AC-S2-F12-006-02"
-      ],
-      "br_ids": [
-        "BR-AUTH-154",
-        "BR-AUTH-155"
-      ]
-    },
-    {
-      "id": "TC-S2-F12-006-10",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/google/GoogleIdentityIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.identity.application.google.GoogleIdentityIT",
-      "method": "aFailedGoogleSignInOfALinkedIdentityOpensNoSessionAndLeavesPasswordSignIn",
-      "ac_ids": [
-        "AC-S2-F12-006-03"
-      ],
-      "br_ids": [
-        "BR-AUTH-76",
-        "BR-AUTH-180"
-      ]
-    },
-    {
-      "id": "TC-S2-F12-006-11",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/google/GoogleIdentityIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.identity.application.google.GoogleIdentityIT",
-      "method": "aLinkedIdentityOfAnAccountWithoutARoleOpensNoSession",
-      "ac_ids": [
-        "AC-S2-F12-006-04"
-      ],
-      "br_ids": [
-        "BR-AUTH-56"
-      ]
-    },
-    {
-      "id": "TC-S2-F12-012-04",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/authorization/OperationPermissionsTest.java",
-      "class_name": "vn.edu.hust.dmhust.modules.identity.application.authorization.OperationPermissionsTest",
-      "method": "anAdministratorWhoIsAlsoAccommodationStaffHoldsTheUnionAndNothingMore",
-      "ac_ids": [
-        "AC-S2-F12-012-01"
-      ],
-      "br_ids": [
-        "BR-AUTH-49"
-      ]
-    },
-    {
-      "id": "TC-S2-F17-008-04",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/AuditHistoryIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.notification.api.AuditHistoryIT",
-      "method": "financeStaffFindEntriesByRecordTypeActorAndTimeNewestFirst",
-      "ac_ids": [
-        "AC-S2-F17-008-01"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F17-008-05",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/AuditHistoryIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.notification.api.AuditHistoryIT",
-      "method": "financePagesFollowTheCursorWithoutSkippingOrRepeating",
-      "ac_ids": [
-        "AC-S2-F17-008-01"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F17-008-06",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/AuditHistoryIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.notification.api.AuditHistoryIT",
-      "method": "anEntryShowsItsContextAndItsCorrectionsBothWays",
-      "ac_ids": [
-        "AC-S2-F17-008-02"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F17-008-07",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/AuditHistoryIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.notification.api.AuditHistoryIT",
-      "method": "financeStaffSeeFinancialEntriesOnlyAndOthersAreRefused",
-      "ac_ids": [
-        "AC-S2-F17-008-03"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F17-008-08",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/AuditHistoryIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.notification.api.AuditHistoryIT",
-      "method": "credentialsReceiptsAndProfileFilesNeverLeave",
-      "ac_ids": [
-        "AC-S2-F17-008-05"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F17-008-09",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/AuditHistoryScopeIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.notification.api.AuditHistoryScopeIT",
-      "method": "accommodationStaffSeeOnlyEntriesTheScopeCheckAccepts",
-      "ac_ids": [
-        "AC-S2-F17-008-04"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F17-008-10",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/AuditHistoryScopeIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.notification.api.AuditHistoryScopeIT",
-      "method": "followingTheCursorReturnsEveryInScopeEntryOnceInOrder",
-      "ac_ids": [
-        "AC-S2-F17-008-04"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F17-008-11",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/AuditHistoryScopeIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.notification.api.AuditHistoryScopeIT",
-      "method": "aPageStopsAfterFiveChunksAndTheCursorGoesOnFromThere",
-      "ac_ids": [
-        "AC-S2-F17-008-04"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F17-008-12",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/AuditHistoryScopeIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.notification.api.AuditHistoryScopeIT",
-      "method": "linksNameOnlyEntriesTheScopeCheckAccepts",
-      "ac_ids": [
-        "AC-S2-F17-008-04"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F17-008-13",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/AuditHistoryIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.notification.api.AuditHistoryIT",
-      "method": "aNewerEntryRecordedBetweenTwoPagesNeitherRepeatsNorSkipsOne",
-      "ac_ids": [
-        "AC-S2-F17-008-01"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F17-008-14",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditSearchIT.java",
-      "class_name": "vn.edu.hust.dmhust.platform.audit.AuditSearchIT",
-      "method": "aKeysetBoundaryReturnsOnlyTheRowsAfterItInTheSearchOrder",
-      "ac_ids": [
-        "AC-S2-F17-008-01"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F17-006-01",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/DebtReportIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.notification.api.DebtReportIT",
-      "method": "theReportHasOneRowPerIssuedInvoiceWithItsColumnsAndIsLabelled",
-      "ac_ids": [
-        "AC-S2-F17-006-01"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F17-006-02",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/DebtReportIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.notification.api.DebtReportIT",
-      "method": "onlyPostingsAtOrBeforeTheReferenceCountAndALaterReversalIsIgnored",
-      "ac_ids": [
-        "AC-S2-F17-006-02"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F17-006-03",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/DebtReportIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.notification.api.DebtReportIT",
-      "method": "theStudentTotalCountsOnlyPositiveOutstandingAndOverdueUsesTheDueDate",
-      "ac_ids": [
-        "AC-S2-F17-006-03"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F17-006-04",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/DebtReportIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.notification.api.DebtReportIT",
-      "method": "filtersByStudentMonthAndStatusDefaultToOutstanding",
-      "ac_ids": [
-        "AC-S2-F17-006-04"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F17-006-05",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/DebtReportIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.notification.api.DebtReportIT",
-      "method": "theTotalsEqualTheRowSumsAndEachRowEqualsTheBalance",
-      "ac_ids": [
-        "AC-S2-F17-006-05"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F17-006-06",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/DebtReportIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.notification.api.DebtReportIT",
-      "method": "anIncompleteOrUnreconciledResultIsFlaggedWithoutAFinalTotal",
-      "ac_ids": [
-        "AC-S2-F17-006-06"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F17-006-07",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/debtreport/DebtReportPostedBalanceIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.notification.application.debtreport.DebtReportPostedBalanceIT",
-      "method": "theReviewExampleOnCsLedgerReconcilesAndAPastReferenceStaysStable",
-      "ac_ids": [
-        "AC-S2-F17-006-01",
-        "AC-S2-F17-006-02",
-        "AC-S2-F17-006-03",
-        "AC-S2-F17-006-04",
-        "AC-S2-F17-006-05"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F17-006-08",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/debtreport/DebtReportPostedBalanceIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.notification.application.debtreport.DebtReportPostedBalanceIT",
-      "method": "anIncompleteBalanceOfCsLedgerIsFlaggedWithoutAFinalTotal",
-      "ac_ids": [
-        "AC-S2-F17-006-06"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F17-007-01",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/DebtReportExportIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.notification.api.DebtReportExportIT",
-      "method": "theCsvHoldsTheViewedRowsAndColumnsWithTheReferenceOnEachRow",
-      "ac_ids": [
-        "AC-S2-F17-007-01"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F17-007-02",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/DebtReportExportIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.notification.api.DebtReportExportIT",
-      "method": "aChangedResultOrALostGrantIsRefusedAtExport",
-      "ac_ids": [
-        "AC-S2-F17-007-02"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F17-007-03",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/DebtReportExportIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.notification.api.DebtReportExportIT",
-      "method": "aFlaggedResultIsNotExported",
-      "ac_ids": [
-        "AC-S2-F17-007-03"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F17-007-04",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/DebtReportExportIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.notification.api.DebtReportExportIT",
-      "method": "oneAuditEntryRecordsExporterReferenceFiltersAndCountsWithoutAmounts",
-      "ac_ids": [
-        "AC-S2-F17-007-04"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F17-007-05",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/domain/CsvWriterTest.java",
-      "class_name": "vn.edu.hust.dmhust.modules.notification.domain.CsvWriterTest",
-      "method": "theCsvStartsWithTheBomAndAHeaderAndKeepsVietnameseNames",
-      "ac_ids": [
-        "AC-S2-F17-007-01"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F17-007-06",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/domain/CsvWriterTest.java",
-      "class_name": "vn.edu.hust.dmhust.modules.notification.domain.CsvWriterTest",
-      "method": "formulaCellsAreNeutralizedAndSpecialCharactersQuoted",
-      "ac_ids": [
-        "AC-S2-F17-007-01"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F17-007-07",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/domain/CsvWriterTest.java",
-      "class_name": "vn.edu.hust.dmhust.modules.notification.domain.CsvWriterTest",
-      "method": "everyRowCarriesTheReferenceItWasGivenAndRowsEndWithCrLf",
-      "ac_ids": [
-        "AC-S2-F17-007-01"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F17-007-08",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/domain/DebtReportFingerprintTest.java",
-      "class_name": "vn.edu.hust.dmhust.modules.notification.domain.DebtReportFingerprintTest",
-      "method": "theSameInputsGiveTheSameSha256",
-      "ac_ids": [
-        "AC-S2-F17-007-02"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F17-007-09",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/domain/DebtReportFingerprintTest.java",
-      "class_name": "vn.edu.hust.dmhust.modules.notification.domain.DebtReportFingerprintTest",
-      "method": "aChangeOfReferenceFilterSourceRowOrFlagChangesIt",
-      "ac_ids": [
-        "AC-S2-F17-007-02"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F17-006-09",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/DebtReportIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.notification.api.DebtReportIT",
-      "method": "amountsBeyondALongKeepTheirExactValueInRowsAndTotals",
-      "ac_ids": [
-        "AC-S2-F17-006-01",
-        "AC-S2-F17-006-05"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F17-007-10",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/DebtReportExportIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.notification.api.DebtReportExportIT",
-      "method": "theExportEntryIsFoundByTheFinancialAuditHistorySearch",
-      "ac_ids": [
-        "AC-S2-F17-007-04"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F17-007-11",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/DebtReportExportIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.notification.api.DebtReportExportIT",
-      "method": "anAmountBeyondALongIsExportedExactly",
-      "ac_ids": [
-        "AC-S2-F17-007-01"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F17-001-10",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/FinanceNoticeCreationIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.FinanceNoticeCreationIT",
-      "method": "everyFinanceKindGivesOneNoticeForItsOwnerOnly",
-      "ac_ids": [
-        "AC-S2-F17-001-01"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F17-001-11",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/FinanceNoticeCreationIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.FinanceNoticeCreationIT",
-      "method": "aFinanceNoticeKeepsThePostingTimeOfItsOutcome",
-      "ac_ids": [
-        "AC-S2-F17-001-03"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F17-001-12",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/FinanceNoticeCreationIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.FinanceNoticeCreationIT",
-      "method": "aCorrectedFinancePostingIsANewNoticeAndTheEarlierOneStays",
-      "ac_ids": [
-        "AC-S2-F17-001-04"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F17-010-02",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/NotificationAuthorizationIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.notification.api.NotificationAuthorizationIT",
-      "method": "onlyTheGrantedRoleUsesEachWaveOneEndpoint",
-      "ac_ids": [
-        "AC-S2-F17-010-01"
       ],
       "br_ids": []
     },
@@ -44021,56 +44112,6 @@
       "br_ids": []
     },
     {
-      "id": "DB-S2-F15-202",
-      "path": "backend/src/main/resources/db/changelog/finance/010-finance-ledger-outcome.xml",
-      "changeset": "finance-create-finance_financial_reference",
-      "kind": "liquibase-changeset",
-      "ac_ids": [
-        "AC-S2-F15-008-03"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "DB-S2-F15-203",
-      "path": "backend/src/main/resources/db/changelog/finance/010-finance-ledger-outcome.xml",
-      "changeset": "finance-pk-finance_financial_reference",
-      "kind": "liquibase-changeset",
-      "ac_ids": [
-        "AC-S2-F15-008-03"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "DB-S2-F15-204",
-      "path": "backend/src/main/resources/db/changelog/finance/018-finance-financial-reference.xml",
-      "changeset": "finance-check-financial-reference-finite",
-      "kind": "liquibase-changeset",
-      "ac_ids": [
-        "AC-S2-F15-008-03"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "DB-S2-F15-205",
-      "path": "backend/src/main/resources/db/changelog/finance/010-finance-ledger-outcome.xml",
-      "changeset": "finance-immutable-finance_financial_reference",
-      "kind": "liquibase-changeset",
-      "ac_ids": [
-        "AC-S2-F15-008-03"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "DB-S2-F15-206",
-      "path": "backend/src/main/resources/db/changelog/finance/018-finance-financial-reference.xml",
-      "changeset": "finance-validate-financial-reference-finite",
-      "kind": "liquibase-changeset",
-      "ac_ids": [
-        "AC-S2-F15-008-03"
-      ],
-      "br_ids": []
-    },
-    {
       "id": "DB-S2-F17-001",
       "path": "backend/src/main/resources/db/changelog/platform/006-audit-event-domain.xml",
       "changeset": "platform-006-audit-event-domain",
@@ -44147,6 +44188,56 @@
       "kind": "liquibase-changeset",
       "ac_ids": [
         "AC-S2-F17-001-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-202",
+      "path": "backend/src/main/resources/db/changelog/finance/010-finance-ledger-outcome.xml",
+      "changeset": "finance-create-finance_financial_reference",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-203",
+      "path": "backend/src/main/resources/db/changelog/finance/010-finance-ledger-outcome.xml",
+      "changeset": "finance-pk-finance_financial_reference",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-204",
+      "path": "backend/src/main/resources/db/changelog/finance/018-finance-financial-reference.xml",
+      "changeset": "finance-check-financial-reference-finite",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-205",
+      "path": "backend/src/main/resources/db/changelog/finance/010-finance-ledger-outcome.xml",
+      "changeset": "finance-immutable-finance_financial_reference",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-206",
+      "path": "backend/src/main/resources/db/changelog/finance/018-finance-financial-reference.xml",
+      "changeset": "finance-validate-financial-reference-finite",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F15-008-03"
       ],
       "br_ids": []
     }

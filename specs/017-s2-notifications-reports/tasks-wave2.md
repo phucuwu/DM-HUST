@@ -55,6 +55,23 @@ This revision changes no task's scope. It records what has changed on `main` sin
 
   Until an answer arrives, each such value is a named setting with no production default invented by the agent; tests set it explicitly. Sourced values stay as written: attempts at 0, 5 and 30 minutes (P-04), delivery every minute and reminders hourly from 08:00 to 23:00 Vietnam time ([DEC19] AR-6).
 
+## Revision 2026-12-19 (answers recorded)
+
+The question sheet was answered and recorded in `backend/docs/reviews/sprint2/19-approval-record-s2-f17.md`. This revision changes no task's scope; it replaces the open values of the 2026-12-18 revision with the answers.
+
+- **G6 N2: PASS** (Q-1). T103 is done; the N2 changesets T110 to T112 may be written. Data model §1.3 to §1.6 and http-api §1 (preference) and §4 are no longer marked PROPOSED.
+- **Values now sourced.** Each stays a named setting whose default is the answer, and the tests set it explicitly:
+  - T118 lease of a claimed delivery: **5 minutes** (Q-2);
+  - T136 cleanup: **daily at 12:00 Vietnam time**; T135 batch: **300 notices** (Q-3);
+  - daily sending limit: **100 emails** (Q-5); a limit refusal **counts as a failed attempt** (Q-7, option A; T118, T125);
+  - no email address or an Inactive account: **`SUPPRESSED`**, no attempt, no queue entry (Q-8; T118);
+  - a `FAILED` entry is deleted with its notice at 12 months (Q-9; T135);
+  - a staff retry makes **one attempt**, with no further automatic attempts if it fails (Q-10; T125, T126);
+  - the reminder texts **may name the due date**, still no amount (Q-11; T114, T115).
+- **Transport.** Personal Gmail SMTP through the existing `DMS_MAIL_*` settings (Q-4). No value goes into the repository.
+- **Review of T104.** A reviews the `platform.mail` PR (Q-6), in place of the lead for that PR.
+- **US-004 (⏳C).** C announced (c) and (d) of `PostedBalanceQuery` v1 for 2026-12-20 (Q-12). T130 to T132 still wait for them on `main`.
+
 ## Format: `[ID] [P?] [Story] Description`
 
 - **[P]**: can run in parallel (different files, no dependency on an unfinished task).
@@ -73,7 +90,7 @@ This revision changes no task's scope. It records what has changed on `main` sin
 - [ ] T102 [P] Before any new endpoint exists, extend the HTTP conformance checks (lesson of PR #60):
   - add `"/api/me/notification-preference"` and `"/api/notice-failures"` to the exclusion lists of `test/…/modules/identity/infrastructure/web/ContractConformanceIT.java` (`OTHER_FEATURE_PREFIXES`) and `test/…/modules/student/infrastructure/web/StudentContractConformanceIT.java` (`HOUSING_PREFIXES`);
   - add the four operations of http-api §1 and §4 to `IMPLEMENTED_OPERATIONS` of `test/…/platform/web/OpenApiContentIT.java` in the task that adds each endpoint (T117, T128).
-- [ ] T103 Ask the architect for the G6 verdict of group N2: the tables of data model §1.3 and §1.4, the indexes of data model §6, and the drop-and-add of `ck_notice_kind` adding `REMINDER_BEFORE_DUE` and `REMINDER_FIRST_OVERDUE`. Send the question sheet [wave2-questions.md](wave2-questions.md) §1. Record the answer verbatim in the next free numbered record under `backend/docs/reviews/sprint2/` (check every remote branch first), then add the verdict row to `backend/docs/reviews/sprint2/04-design-gate.md`. **Stop the schema tasks until it is PASS.**
+- [x] T103 Ask the architect for the G6 verdict of group N2: the tables of data model §1.3 and §1.4, the indexes of data model §6, and the drop-and-add of `ck_notice_kind` adding `REMINDER_BEFORE_DUE` and `REMINDER_FIRST_OVERDUE`. Send the question sheet [wave2-questions.md](wave2-questions.md) §1. Record the answer verbatim in the next free numbered record under `backend/docs/reviews/sprint2/` (check every remote branch first), then add the verdict row to `backend/docs/reviews/sprint2/04-design-gate.md`. **Stop the schema tasks until it is PASS.**
 
 ---
 

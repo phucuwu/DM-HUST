@@ -145,6 +145,23 @@ Real future source-admission producer must share source guards through issuance;
 that integration/race is not proven by C-only replacement concurrency tests.
 
 
+## F15-TAR-02 - confirmed future amendment source-guard gap, 2026-12-14
+
+Locator: `ManageTariffHandler#amendFuture` previously read tariffs and protected
+basis without the source meter lock used by schedule/read/admitted-source paths.
+Competing rule: BIL section2.2 future-month ordinary changes; constitution V and
+existing Finance source-admission guard protocol. Severity: high for source
+stability/concurrent boundary handling. Counterexample: amendment starts before
+Vietnam midnight, waits while a complete source snapshot is held, and must be
+rechecked after January becomes effective; the old path did not wait at all.
+Actual unit RED demonstrated successful amendment rather than expected rejection.
+Fix: existing meter guard + reread + fresh clock + retained fresh-time origin.
+Test: `ManageTariffHandlerTest#futureAmendmentMustWaitForActualSourceGuardThenRecheckRevisionAndFreshMonth`;
+real lock-wait test in `ManageTariffHandlerIT`. GO for this C-owned repair;
+external real source producer integration and HTTP activation remain gated.
+No approval/consumer signature or production source producer is inferred.
+
+
 F15-REP-02 (confirmed implementation defect): actual image-smoke job151473997358
 at0a6c86a4 failed Spring startup because the new final repository cannot be
 subclassed by the existing application CGLIB mode. Correct the owned adapter,

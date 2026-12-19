@@ -232,7 +232,7 @@ public class FinanceMeterController {
               var r = row.revision();
               var a = r.assignment();
               return new AssignmentResponse(
-                  row.id(), a.meterId(), a.roomId(), a.from(), a.to(), Long.toString(r.revision()));
+                  row.id(), a.meterId(), a.roomId(), a.from(), a.to(), r.id().toString());
             })
             .toList();
     return ApiResponse.ok(
