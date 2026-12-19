@@ -1,0 +1,76 @@
+{
+  "date": "2026-12-13",
+  "baseline": "037768670c64d2c71bd9ca32fa5aeb9873a5a122",
+  "source_hashes": {
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceTariffController.java": "a320e60422e9f6f4153cc403faaf99e86bef5750c33be51c34e4fe5ded6d5aba",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/config/FinanceTariffReadApiConfiguration.java": "bdad17f637c28e961b8c73028abf6b168e47d45ad3c11b793598b6575214c57c",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/tariff/ReadTariffDirectoryHandler.java": "f3f278d9d5eb948c488e2af94a9f17b5149fa7b4ea7bad5dfeca7d577c9a9a4f",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/TariffReadRepository.java": "f372b2a2c070b0d2782617672f6ea07a4a9536f0ad65507225e933ccfe87f0db",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/TariffReadRepositoryAdapter.java": "d8a435c52691c951a623fced68ac9d921fffa0870a090e49d292332d4e7e5ee0",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceTariffReadHttpIT.java": "03b4bab35de2f4d213514a19aa2cbf975f08c14784ff8cd2b3e64c400f0250d1"
+  },
+  "reports": [
+    {
+      "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.architecture.ArchitectureRulesTest.xml",
+      "sha256": "0b07527252a1b204d9b563a6bd3990102c4b441ede7caa27e6a59b36139a7ecd",
+      "tests": "29",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.modules.finance.application.authorization.FinanceActorGuardTest.xml",
+      "sha256": "218217bad4908f0ec9074133820a257586c99e60bddb757faf0aac868c74dc98",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.modules.finance.application.FinanceReadHandlersTest.xml",
+      "sha256": "4b36c1e2c407288d08de56e19a92809b5fcd6a2db43f3ef55f71f5938a4e1718",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "path": "backend/target/failsafe-reports/TEST-vn.edu.hust.dmhust.modules.finance.api.FinanceTariffReadHttpIT.xml",
+      "sha256": "2e80c23b015156ae765f8891f90ef9ef87b522c1d12cf0e5bf09fcf7ddd8bb5e",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "path": "backend/target/failsafe-reports/TEST-vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.MeterAssignmentRepositoryIT.xml",
+      "sha256": "4fe623cf96b92b1a7595cb0d8c501766365ed7f9b6635448e9825f7c4f88d1a8",
+      "tests": "9",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "path": "backend/target/failsafe-reports/TEST-vn.edu.hust.dmhust.platform.web.OpenApiContentIT.xml",
+      "sha256": "011475a6af05062f7bc480f8077a30c41eca917f0db144bbe4d39d6c754546ca",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    }
+  ],
+  "red": {
+    "tests": 4,
+    "failures": 3,
+    "errors": 1,
+    "reason": "Missing offered routes; initial OpenAPI assertion dereferenced absent path"
+  },
+  "local": {
+    "unit_architecture": 36,
+    "postgres": 17,
+    "spotbugs": 0,
+    "build": "SUCCESS"
+  },
+  "ci": "Pending new candidate SHA; no whole-AC status promotion.",
+  "gate": "F15-TR-01: proposed cancellation representation requires real lead/consumer review before activation. Off by default; no approved contract change, no frontend edits, no other-owner fake."
+}

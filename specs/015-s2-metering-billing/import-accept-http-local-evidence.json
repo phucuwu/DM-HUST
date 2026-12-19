@@ -1,0 +1,107 @@
+{
+  "date": "2026-12-14",
+  "existing_task_refs": [
+    "T040",
+    "T041",
+    "T042",
+    "T045",
+    "T048",
+    "T049",
+    "T050",
+    "T053"
+  ],
+  "behavioral_red": {
+    "log": ".tmp-f15-import-accept-red.log",
+    "tests": 6,
+    "failures": 2,
+    "errors": 0
+  },
+  "local_final": {
+    "log": ".tmp-f15-import-accept-final.log",
+    "tests": 39,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "spotbugs": 0,
+    "reports": [
+      {
+        "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.modules.finance.application.metering.ManageImportResourceHandlerTest.xml",
+        "sha256": "a2454d8a440a381554a9334330ef9fab45ac0ffe02a508f052926571fe5d4501",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "methods": [
+          "freshMutationDenialAfterBodyIoRollsBackBeforeParsingOrAnyEffect",
+          "deniedPreflightDoesNotOpenOrParseTheBody",
+          "acceptanceRechecksTheSameActorAfterIoBeforeParsing",
+          "acceptanceUsesItsOwnPermissionBeforeOpeningTheBody",
+          "emptyAndMalformedUtf8BodiesFailBeforeTheWriteTransaction",
+          "oversizedStreamStopsAtOneOverflowByteBeforeAnyTransactionOrParsing"
+        ]
+      },
+      {
+        "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.modules.finance.application.authorization.FinanceActorGuardTest.xml",
+        "sha256": "5a6bef2e9d5190e1c969269a78463c911d56deb4e116985c734ccc115474fa28",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "methods": [
+          "revokedRoleOrInactiveAccountCannotEnterAfterTheAccountLock",
+          "callerMustHoldWriteTransactionAndChooseOnlyFinanceMutation",
+          "activeFinanceMemberCanEnterAnyFinanceMutationWithoutBuildingScope",
+          "readGuardAllowsActiveFinanceMemberWithoutRowLockAndRejectsRevokedRoleOrMutations"
+        ]
+      },
+      {
+        "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.architecture.ArchitectureRulesTest.xml",
+        "sha256": "91712f68e8354e565f4edbc3013db80d995afb92278b3a2956c5f90fd01cfe11",
+        "tests": 29,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "methods": [
+          "productionInfrastructureNeverUsesApiOrPlatformWeb",
+          "domainUsingContractFails",
+          "productionModulesAreFreeOfCycles",
+          "aSoftDeletableEntityWithoutTheFilterFails",
+          "productionNonIdentityModulesNeverUseSecurityContextHolder",
+          "productionModulesMeetOnlyThroughTheirApi",
+          "productionWebExposesNoEntity",
+          "productionSoftDeletableRepositoriesCannotHardDelete",
+          "aCycleBetweenModulesFailsAndIsNamed",
+          "productionHousingNeverUsesAccommodation",
+          "usingAnotherModulesInternalPackageFails",
+          "platformUsingAModuleFails",
+          "housingUsingAccommodationFails",
+          "productionModulesUseClockOrBusinessCalendarOverSystemNow",
+          "productionAccommodationNeverUsesOccupancy",
+          "nonIdentityModuleUsingSecurityContextHolderFails",
+          "aRepositoryThatCanHardDeleteFails",
+          "infrastructureUsingApiOrPlatformWebFails",
+          "productionDomainNeverUsesContracts",
+          "theCorrectTestFixturePassesBothSoftDeleteRules",
+          "writeRepositoryUsingApplicationOrReadProjectionFails",
+          "productionDomainIsFreeOfFrameworks",
+          "aFrameworkTypeInTheDomainFails",
+          "productionSoftDeletableEntitiesCarryTheFilter",
+          "theProductionScanSeesProductionClassesOnly",
+          "productionWriteRepositoriesNeverUseApplicationOrReadProjections",
+          "productionPlatformNeverUsesModules",
+          "anEntityInAWebSignatureFails",
+          "nondeterministicNowInModuleFails"
+        ]
+      }
+    ]
+  },
+  "source_sha256": {
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceMeterImportController.java": "31a89dca6f858a0f5231e88fc3b0251624a16f8e2dd25c0cf9d2df260dd3fd6f",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/metering/ManageImportResourceHandler.java": "fea921d112369d4ca6126a79e56025875bddf54a7259466cef8a299170527068",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceImportAcceptHttpIT.java": "16e3ac5e44171e5e7e81a9c542c14ccd187b85ae4870095a71436c9fb8023062",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceImportCreateHttpIT.java": "3a003a39a2af26b9f4540c8b30d2a85642e2353ba80ed510d2b02f5c0a72c1fd",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/metering/ManageImportResourceHandlerTest.java": "a2d8333c7e22aa906bdac601c62051f98c232a4803e4a5b0f6d8697aa3581aee"
+  },
+  "postgres_http": "NOT TESTED locally: Docker absent; five new real PostgreSQL HTTP methods compiled, actual new-SHA CI required.",
+  "lifecycle": "No whole original AC approval or production activation claimed; task component remains pending new-SHA CI."
+}

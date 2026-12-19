@@ -1,0 +1,42 @@
+{
+  "behavioral_red": "1 assertion failure: expected rejection, old command succeeded without waiting",
+  "local_junit": [
+    {
+      "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.modules.finance.application.tariff.ManageTariffHandlerTest.xml",
+      "sha256": "1d549b4f048f425b66bd4c99976a7e800b6bc589dbb7532d01075ca0f837526d",
+      "counts": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.modules.finance.domain.UtilityTariffTest.xml",
+      "sha256": "8eace131f2b964a79b360a79d83a4affe4f2152cabdc1876ad2a50e411b1e6c1",
+      "counts": {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.architecture.ArchitectureRulesTest.xml",
+      "sha256": "db3fa76c87a8688f4ecdc8850d9cbea4ae663a2f6a523d055fac5d187eff69d0",
+      "counts": {
+        "tests": 29,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    }
+  ],
+  "spotbugs": "0 bugs / 0 errors",
+  "postgresql": "New real lock-wait integration compiled; NOT TESTED locally without Docker",
+  "source_hashes": {
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/tariff/ManageTariffHandler.java": "1716c4a1709f6e97eaa7eca1406d1cd5717382f76e576ddc1eef0bca44251171",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/tariff/ManageTariffHandlerTest.java": "7878cb4eeb01c8a8dc285b07c72ab4a7d763c6ef77d123ccedc74e18581cf5fe",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ManageTariffHandlerIT.java": "2195d2fe8d74d07be440dade617f7543cb8c774e2384df0aa39f04a11c15eb9b"
+  }
+}

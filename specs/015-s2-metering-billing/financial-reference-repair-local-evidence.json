@@ -1,0 +1,90 @@
+{
+  "date": "2026-12-14",
+  "finding": "F15-REF-03",
+  "failed_head": "6e6d14de1f9df145c332a7bca2c06774ca6473c2",
+  "failed_backend_job": 151429815298,
+  "failed_log_sha256": "8e61593c3dc0706dab5c791b0031d5fb374fc8b8a05139e93e24b4f1fc358fb3",
+  "cause": "Finance010 already creates table; first duplicate018 CREATE failed, 138 setup errors. Finance010 is unchanged; corrected un-applied018 only adds/validates finite times.",
+  "local_final": {
+    "log": ".tmp-f15-reference-repair-unit.log",
+    "tests": 34,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "spotbugs": 0,
+    "reports": [
+      {
+        "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.architecture.ArchitectureRulesTest.xml",
+        "sha256": "653bd6e7bad5ac814d43fc234ebf686e8f9b486585d3a8bf6056f46f67a16e97",
+        "tests": 29,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "methods": [
+          "productionInfrastructureNeverUsesApiOrPlatformWeb",
+          "domainUsingContractFails",
+          "productionModulesAreFreeOfCycles",
+          "aSoftDeletableEntityWithoutTheFilterFails",
+          "productionNonIdentityModulesNeverUseSecurityContextHolder",
+          "productionModulesMeetOnlyThroughTheirApi",
+          "productionWebExposesNoEntity",
+          "productionSoftDeletableRepositoriesCannotHardDelete",
+          "aCycleBetweenModulesFailsAndIsNamed",
+          "productionHousingNeverUsesAccommodation",
+          "usingAnotherModulesInternalPackageFails",
+          "platformUsingAModuleFails",
+          "housingUsingAccommodationFails",
+          "productionModulesUseClockOrBusinessCalendarOverSystemNow",
+          "productionAccommodationNeverUsesOccupancy",
+          "nonIdentityModuleUsingSecurityContextHolderFails",
+          "aRepositoryThatCanHardDeleteFails",
+          "infrastructureUsingApiOrPlatformWebFails",
+          "productionDomainNeverUsesContracts",
+          "theCorrectTestFixturePassesBothSoftDeleteRules",
+          "writeRepositoryUsingApplicationOrReadProjectionFails",
+          "productionDomainIsFreeOfFrameworks",
+          "aFrameworkTypeInTheDomainFails",
+          "productionSoftDeletableEntitiesCarryTheFilter",
+          "theProductionScanSeesProductionClassesOnly",
+          "productionWriteRepositoriesNeverUseApplicationOrReadProjections",
+          "productionPlatformNeverUsesModules",
+          "anEntityInAWebSignatureFails",
+          "nondeterministicNowInModuleFails"
+        ]
+      },
+      {
+        "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.modules.finance.domain.FinancialReadReferenceTest.xml",
+        "sha256": "b55e335ef1490c95dcd4dc74408a655b361781a34f49484ef792f08b1ce82151",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "methods": [
+          "zeroIsARealEmptyLedgerCutAndValuesRemainExact",
+          "rejectsUnrepresentableOrFutureCutsWithoutRoundingOrGuessingScope"
+        ]
+      },
+      {
+        "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.modules.finance.application.billing.ManageFinancialReferenceHandlerTest.xml",
+        "sha256": "f4ac1e4772407b29c90a589e8ad7cfb01f95e1aa5b1a88e11430ee5d2d775d1e",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "methods": [
+          "changedActorAfterIoRollsBackBeforeParsingOrCapturing",
+          "forbiddenCallerCannotOpenTheReferenceBodyOrCaptureACut",
+          "internalReferenceResolutionAlsoAuthorizesBeforeScopeParsing"
+        ]
+      }
+    ]
+  },
+  "source_sha256": {
+    "backend/src/main/resources/db/changelog/finance/010-finance-ledger-outcome.xml": "9d5ef53d491b93995b7ff3366246ceaed353d672cc71cb0dcd2d20e1b333f67a",
+    "backend/src/main/resources/db/changelog/finance/018-finance-financial-reference.xml": "f4540a636df35a6a3c0dfee341c2426bb06f8a4e5ccf01ea4d44d1a76353b1e3",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBalanceReferenceController.java": "21f53bf5e48ebc1aa0db1eeba5671b9493de0f1a717773279f3b9b0c652a3e8c",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/FinancialReferenceSchemaIT.java": "57defdb5aa664078e5bd3139b1e324aedb24bdd06aa0e711a3b78369802fb2df"
+  },
+  "postgres": "NOT TESTED locally (Docker absent): all six HTTP and three schema/upgrade methods compile; corrected-head actual CI required.",
+  "original_evidence": "financial-reference-http-local-evidence.json remains historical initial source snapshot; this repair manifest supersedes changed source hashes, not original AC approval."
+}

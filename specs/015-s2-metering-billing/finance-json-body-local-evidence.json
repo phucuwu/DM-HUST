@@ -1,0 +1,64 @@
+{
+  "date": "2026-12-14",
+  "baseline": "037768670c64d2c71bd9ca32fa5aeb9873a5a122",
+  "review": "https://github.com/phucuwu/DM-HUST/pull/94#discussion_r4904007343",
+  "source_hashes": {
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/input/FinanceJsonBody.java": "9b5273f036ee60df8335538f8d100179b8016a87cd6c1431691525cbd005d7a3",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/metering/ManageImportResourceHandler.java": "1a6a0098a580ca820ebd4b408454878af2f0c1361fa7a9c06ad61b2c3fc724a1",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/meter/ManageMeterCatalogHandler.java": "30fb73ddcb5bc679a8c9d4690c3a340cd66ce981421420156ed909703862088c",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceMeterImportController.java": "9ad2b0931f5535da1589badef076657c2c640aad0018ea161a42d098808944c2",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceMeterController.java": "a5d4ae82cb93f016dc1a45eac1c171e9213c3dd7fab28985c4e20d53e3828edd",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceImportCreateHttpIT.java": "c2b9ca41fcce1a8aed41db2d8b3aede7739e936898fde45bb5ec6750b1259245",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceMeterCreateHttpIT.java": "9ae2a468c73a00ef1bb9b9aa4dccc57ea85462459a063665e96b71bf178055bc",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/metering/ManageImportResourceHandlerTest.java": "2f55126d5508331d9f026630136117c7aa15afbd6f1e371e5cecc60cef1e786f",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/meter/ManageMeterCatalogBodyTest.java": "530952edf78d054010ceb84727f7dab625f3e3e0c3918919122c22d1905d0e65"
+  },
+  "reports": [
+    {
+      "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.architecture.ArchitectureRulesTest.xml",
+      "sha256": "0b62bcd59ddd90a9a639d89ede3fb7f67e1789623f6c7f91107db11ead3ef345",
+      "tests": "29",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.modules.finance.application.authorization.FinanceActorGuardTest.xml",
+      "sha256": "9be0e329e1bc87f16656dce1a2fa87c143baef13a6fc1f0112ccbda7664ec9d5",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.modules.finance.application.metering.ManageImportResourceHandlerTest.xml",
+      "sha256": "ddf89b62e7146bae293a32d8359ad5b5e7fcd0ffab324499788c791167ba8ec3",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.modules.finance.application.meter.ManageMeterCatalogBodyTest.xml",
+      "sha256": "f43d8254b2a6aa807117377af5e0b4e5af67917d7298cde07dc693a62cd63f6b",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    }
+  ],
+  "red": {
+    "unit_tests": 4,
+    "failures": 4,
+    "errors": 0,
+    "scope": "New stream admission path before implementation, not a PostgreSQL result"
+  },
+  "local": {
+    "unit_architecture": 39,
+    "spotbugs": 0,
+    "build": "SUCCESS",
+    "http_postgres": "NOT TESTED: local Docker/CLI unavailable; setup failed before assertions"
+  },
+  "ci": "Pending new-SHA actual full backend/HTTP/PostgreSQL and unchanged global gates; original AC statuses unchanged.",
+  "scope": "Existing exact mutation preflight, 5MiB actual-byte UTF-8 cap including chunked, no IO write transaction, fresh locked role/identity before parsing/persistence. Both import paths and catalog; no source/role/shared perimeter change."
+}
