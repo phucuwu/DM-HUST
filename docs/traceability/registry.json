@@ -27652,6 +27652,15 @@
         "AC-S2-F15-003-02"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-700",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/meter/ReadOriginalMeterAssignmentHandler.java",
+      "symbol": "ReadOriginalMeterAssignmentHandler#revision",
+      "ac_ids": [
+        "AC-S2-F15-002-01"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -39239,6 +39248,16 @@
       "ac_ids": [
         "AC-S2-F15-003-01",
         "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-700",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadMonthResultHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.ReadMonthResultHandlerTest",
+      "method": "reopenedPreviewPreservesItsOriginalInvoiceWithoutClaimingSourceCompleteness",
+      "ac_ids": [
+        "AC-S2-F15-006-04"
       ],
       "br_ids": []
     }

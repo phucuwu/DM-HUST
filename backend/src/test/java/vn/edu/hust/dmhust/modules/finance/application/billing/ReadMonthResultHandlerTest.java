@@ -107,7 +107,27 @@ class ReadMonthResultHandlerTest {
     when(results.find(id))
         .thenReturn(
             Optional.of(
-                current(id, "PREVIEW", "{\"complete\":true}", Optional.of(UUID.randomUUID()))));
+                current(id, "NO_CHARGE", "{\"complete\":true}", Optional.of(UUID.randomUUID()))));
     assertThatIllegalStateException().isThrownBy(() -> reader.detail(() -> id));
+  }
+
+  @Test
+  @Tag("AC-S2-F15-006-04")
+  @Tag("AC-S2-F15-007-01")
+  void reopenedPreviewPreservesItsOriginalInvoiceWithoutClaimingSourceCompleteness() {
+    var id = UUID.randomUUID();
+    var original = UUID.randomUUID();
+    when(results.find(id))
+        .thenReturn(
+            Optional.of(
+                current(
+                    id,
+                    "PREVIEW",
+                    "{\"complete\":false,\"reasons\":[\"REVISION_MISMATCH\"]}",
+                    Optional.of(original))));
+    var detail = reader.detail(() -> id);
+    assertThat(detail.complete()).isFalse();
+    assertThat(detail.current().state()).isEqualTo("PREVIEW");
+    assertThat(detail.current().originalInvoiceId()).contains(original);
   }
 }

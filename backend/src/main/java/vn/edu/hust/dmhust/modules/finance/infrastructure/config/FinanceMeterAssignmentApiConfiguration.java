@@ -14,6 +14,12 @@ import vn.edu.hust.dmhust.modules.finance.domain.repository.write.*;
 @ConditionalOnProperty(name = "dms.finance.assignment-api.enabled", havingValue = "true")
 public class FinanceMeterAssignmentApiConfiguration {
   @Bean
+  ReadOriginalMeterAssignmentHandler readOriginalMeterAssignmentHandler(
+      FinanceActorGuard actors, MeterAssignmentReadRepository assignments) {
+    return new ReadOriginalMeterAssignmentHandler(actors, assignments);
+  }
+
+  @Bean
   ManageMeterAssignmentResourceHandler manageMeterAssignmentResourceHandler(
       PlatformTransactionManager manager,
       Clock clock,

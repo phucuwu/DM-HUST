@@ -90,9 +90,16 @@ public final class FinanceMeterAssignmentController {
           ManageMeterAssignmentHandler.Outcome>
       assign;
   private final ObjectReader json;
+  private final vn.edu.hust.dmhust.modules.finance.application.meter
+          .ReadOriginalMeterAssignmentHandler
+      original;
 
   public FinanceMeterAssignmentController(
-      ManageMeterAssignmentResourceHandler handler, ObjectMapper mapper) {
+      ManageMeterAssignmentResourceHandler handler,
+      ObjectMapper mapper,
+      vn.edu.hust.dmhust.modules.finance.application.meter.ReadOriginalMeterAssignmentHandler
+          original) {
+    this.original = original;
     assign = handler::assignDraftStream;
     json =
         mapper
@@ -127,7 +134,12 @@ public final class FinanceMeterAssignmentController {
     var a = result.assignment();
     return ApiResponse.ok(
         new FinanceMeterController.AssignmentResponse(
-            result.assignmentId(), a.meterId(), a.roomId(), a.from(), a.to(), "1"));
+            result.assignmentId(),
+            a.meterId(),
+            a.roomId(),
+            a.from(),
+            a.to(),
+            original.revision(result.assignmentId()).toString()));
   }
 
   private ManageMeterAssignmentResourceHandler.Draft parse(String meterId, String body) {

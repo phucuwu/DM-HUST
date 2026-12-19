@@ -29,6 +29,7 @@ import vn.edu.hust.dmhust.support.*;
 @SpringBootTest(
     properties = {
       "dms.finance.meter-replacement-api.enabled=true",
+      "dms.finance.meter-read-api.enabled=true",
       "dms.finance.assignment-api.enabled=true",
       "dms.docs.public=true",
       "spring.liquibase.change-log=classpath:finance-read-http-test.xml"
@@ -107,12 +108,25 @@ class FinanceMeterReplacementHttpIT {
           finance.accountId(),
           AT);
     });
-    source =
-        new Source(
-            assignment,
-            next,
-            proof,
-            assignmentReads.find(assignment).orElseThrow().revision().id().toString());
+    try {
+      var response =
+          mvc.perform(get("/api/finance/meters/" + old + "/assignments").cookie(finance.cookie()))
+              .andReturn()
+              .getResponse();
+      assertThat(response.getStatus()).as(response.getContentAsString()).isEqualTo(200);
+      var revision =
+          json.readTree(response.getContentAsString())
+              .get("data")
+              .get("items")
+              .get(0)
+              .get("revision")
+              .asText();
+      assertThat(UUID.fromString(revision))
+          .isEqualTo(assignmentReads.find(assignment).orElseThrow().revision().id());
+      source = new Source(assignment, next, proof, revision);
+    } catch (Exception failure) {
+      throw new AssertionError("Cannot read the offered assignment revision", failure);
+    }
   }
 
   private String body(UUID requestId) {
