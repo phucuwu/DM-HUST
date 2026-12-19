@@ -21367,7 +21367,7 @@
           "locator": "| Read own notices and manage own business-email preference |"
         }
       ],
-      "notes": "The six 2.08 operations are in the catalog with their grants; only the student inbox endpoints exist so far. The audit-history, debt-report and failure-queue endpoints come later."
+      "notes": "Every wave-1 endpoint (student inbox, read, open; financial and accommodation audit history; debt report and CSV) admits only its granted role, refuses others with 403 and anonymous callers with 401, and answers a notice that is not the student's as missing (NotificationAuthorizationIT, T044). Stays in_progress: the business-email preference and the failure-queue operations of the AC come with wave 2."
     },
     {
       "id": "AC-S2-F17-008-01",
@@ -37638,6 +37638,16 @@
       "method": "aCorrectedFinancePostingIsANewNoticeAndTheEarlierOneStays",
       "ac_ids": [
         "AC-S2-F17-001-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-010-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/NotificationAuthorizationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.NotificationAuthorizationIT",
+      "method": "onlyTheGrantedRoleUsesEachWaveOneEndpoint",
+      "ac_ids": [
+        "AC-S2-F17-010-01"
       ],
       "br_ids": []
     }
