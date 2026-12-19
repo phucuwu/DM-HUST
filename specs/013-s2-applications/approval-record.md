@@ -331,3 +331,15 @@ The questions, as drafted and sent to the user on 2026-12-09 (option A was the p
 | PO-F13-08 | "Duyệt" (A) | AC-S2-F13-008-07 accepted (Q8). |
 | AR-F13-09 | "Duyệt" (A) | **G6 OPEN** for `application-007` (`review_deadline`) and `application-008` (`cancelled_at`, `cancelled_by`). |
 | AR-F13-10 | "Duyệt" (A) | 14 AR-4 is superseded: no EXCLUDE constraint on applications and no cross-intake overlap check. `uq_application_active_per_intake` remains the guard. |
+
+---
+
+# Frontend lead freezes the S3 student DTOs, 2026-12-19
+
+**Type:** the user's message, copied exactly: "Duyệt, ghi đóng băng". It answers B's agent, which proposed the shapes in [contracts/http-api.md](contracts/http-api.md) "Student DTOs (S3)" (commit `951687e1`) and asked for approval, naming two choices: `allocated` is a boolean without `allocatedAt`, and only the total `score` is returned, not the points per category.
+
+**Approver as stated:** the frontend lead (the user also acts as Developer B).
+
+| Item | Answer | Effect |
+| --- | --- | --- |
+| S3 student DTOs | "Duyệt" | `SubmitApplicationRequest`, `EditApplicationRequest`, `WithdrawApplicationRequest`, `OwnApplication` and `OwnApplicationPage` are frozen as written (constitution §VI). A field change after this needs the frontend lead again. Satisfies the DTO item of tasks T027 and closes analysis S3-L1. |

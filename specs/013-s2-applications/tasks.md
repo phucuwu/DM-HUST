@@ -206,7 +206,7 @@ S2 tests are partial evidence only. Those ACs change status when their handler t
   - D's `TransactionKeyLock` is on `main` (`platform.persistence.lock`, namespace `student-residency`). **Checked 2026-12-17: on `main`.**
   - **Merge gate, not a start gate:** D's `AssignmentOverlapProbe` implementation is on `main` before the S3 PR merges. Contract r2 §6 allows no production fake, so the submission handler has no bean to run with until then. Code and tests can be written before it, with a test-scope double.
   - OPEN-02: A's `ProfileEvidence` (C-02) is now on `main` (`student.contract.ProfileEvidence`). Ask the lead whether 002-08 moves into S3 or stays with S4. Until then 002-08 stays out of scope.
-  - Frontend lead: the student DTOs (`OwnApplication`, `OwnApplicationPage`, the submit and edit bodies) are frozen before the endpoints ship (constitution §VI). Record the freeze in [approval-record.md](approval-record.md).
+  - Frontend lead: the student DTOs (`OwnApplication`, `OwnApplicationPage`, the submit and edit bodies) are frozen before the endpoints ship (constitution §VI). Record the freeze in [approval-record.md](approval-record.md). **Done 2026-12-19:** frozen as in http-api "Student DTOs (S3)".
 - [ ] T028 Create branch `feat/s2-applications-s3` from `main`. Stage only `application` module files, `specs/013-s2-applications/**` and B's rows in `docs/traceability/registry.json`.
 - [ ] T029 Apply the US-S2-F13-002 and 003 part of [registry-delta.json](registry-delta.json) to `docs/traceability/registry.json`, with each AC's `approval_ref` from the spec. Run `trace.py validate --source-prefix backend/docs/ --strict`. Never run `trace.py lock`.
 

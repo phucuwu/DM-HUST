@@ -74,7 +74,7 @@ Every in-scope requirement has at least one task, and no task is unmapped. There
 | S3-M1 | Stale text | MEDIUM | http-api "Error codes" `APPLICATION_STAY_OVERLAP`; plan "Transactions and locks" row Submit | AR-F13-10 dropped the cross-intake overlap check, but http-api still lists the code and the plan row still names the check | **Fixed** 2026-12-17: code removed from http-api, plan row corrected; T034 does not add the code |
 | S3-M2 | Scope question | MEDIUM | spec OPEN-02; 002-08 | A's `ProfileEvidence` (C-02) is now on `main`, so 002-08 may no longer be blocked | Lead decides whether 002-08 joins S3 or S4 (T027) |
 | S3-M3 | Partial AC | MEDIUM | 003-01; 004-03 | 003-01 needs the queue position (S5) and 004-03 the allocated marker (S5). S3 proves only part of each | Tag only the parts proved; keep both ACs open until S5 (T041, T043, T049) |
-| S3-L1 | Contract | LOW | http-api status DRAFT | The student DTOs are not frozen with the frontend lead | Shapes proposed in http-api "Student DTOs (S3)" 2026-12-17; the frontend lead freezes them (T027) |
+| S3-L1 | Contract | LOW | http-api status DRAFT | The student DTOs are not frozen with the frontend lead | **Fixed** 2026-12-19: frozen by the frontend lead ([approval-record.md](approval-record.md)) |
 | S3-L2 | Lock order | LOW | plan row Edit | Edit takes `intake` FOR SHARE, but a published intake cannot change (Q8-B-2), so the share lock guards nothing | Keep it as planned; harmless and in the global order. Remove only with the lead's agreement |
 
 ## 2 Coverage of slice S3

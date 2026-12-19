@@ -45,7 +45,7 @@ IntakeDraft: `name` (required), `opensAt`, `closesAt`, `stayStart`, `stayEnd`, `
 | POST `/api/me/applications/{applicationId}/withdraw` | `{revision, reason?}` → OwnApplication | 200 | 004-04, 004-05 |
 | POST `/api/me/applications/{applicationId}/appeals` | `{reason}` → OwnApplication | 201 | 008-01, 008-03 |
 
-Student operations require classification STUDENT and act only on the caller's own records (AC-S2-F13-009-02). The shapes below are proposed for the frontend lead's freeze (S3, tasks T027).
+Student operations require classification STUDENT and act only on the caller's own records (AC-S2-F13-009-02). The shapes below are **frozen** by the frontend lead on 2026-12-19 ([../approval-record.md](../approval-record.md), last section).
 
 ### Student DTOs (S3)
 
