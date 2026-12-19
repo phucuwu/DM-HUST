@@ -50,6 +50,9 @@ class StudentContractConformanceIT extends StudentApiIT {
           "/api/me/intakes",
           // S2-F13 slice S3: specs/013-s2-applications/contracts/http-api.md
           "/api/me/applications",
+          // S2-F13 slice S4
+          "/api/applications",
+          "/api/appeals",
           "/api/staff-building-access",
           // S2-F17: specs/017-s2-notifications-reports/contracts/http-api.md
           "/api/me/notices",

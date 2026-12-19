@@ -6203,6 +6203,36 @@
           "locator": "### 2.5 Retain notices, financial records and accommodation audit history"
         }
       ]
+    },
+    {
+      "id": "US-S2-F13-005",
+      "feature": "S2-F13",
+      "title": "Review an application",
+      "persona": "Accommodation Staff",
+      "wbs": [
+        "2.04"
+      ],
+      "spec_path": "specs/013-s2-applications/spec.md",
+      "status": "ready",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.04,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Review eligibility and profile evidence"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| Review and process accommodation applications |"
+        },
+        {
+          "path": "backend/docs/ba/HUST_Dormitory_Management_Project_Charter_v0.4.md",
+          "locator": "#### 6.3.2 Application review and room allocation"
+        }
+      ]
     }
   ],
   "acceptance_criteria": [
@@ -22348,6 +22378,133 @@
           "locator": "| An accommodation audit entry supports a financial record with a longer retention period. |"
         }
       ]
+    },
+    {
+      "id": "AC-S2-F13-005-02",
+      "story_id": "US-S2-F13-005",
+      "kind": "negative",
+      "given_when_then": "Given an application whose student is not STUDYING at review time (other or blank status), when staff approves it, then approval is refused; staff may reject it with a reason.",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "specs/013-s2-applications/approval-record.md PO-F13-01 (\"A\", relayed 2026-12-08)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Review eligibility and profile evidence"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "## 5 Review scenarios"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F13-005-06",
+      "story_id": "US-S2-F13-005",
+      "kind": "temporal",
+      "given_when_then": "Given applications submitted before the closing instant, when staff reviews them after closure and before the review deadline, then the review is accepted under the same rules. From the review deadline, ordinary reviews of that intake are refused.",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "specs/013-s2-applications/approval-record.md PO-F13-06 (\"Duyệt\", relayed 2026-12-09)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Review eligibility and profile evidence"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F13-005-07",
+      "story_id": "US-S2-F13-005",
+      "kind": "concurrency",
+      "given_when_then": "Given staff who loaded an application revision, when the student edits or withdraws it before the decision commits, then the decision is refused as stale and nothing is recorded.",
+      "status": "ready",
+      "basis": "TECHNICAL",
+      "br_ids": [],
+      "approval_ref": "specs/013-s2-applications/approval-record.md PO-F13-01 (\"A\", relayed 2026-12-08)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Submit, view, edit or withdraw an application"
+        },
+        {
+          "path": "backend/docs/design/erd-v1.md",
+          "locator": "### 11.1 Sprint 1 operations"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F13-005-08",
+      "story_id": "US-S2-F13-005",
+      "kind": "temporal",
+      "given_when_then": "Given an intake whose review deadline is reached, when the deadline passes, then every Submitted and UnderReview application of it is rejected automatically, recorded at the deadline with the reason \"Quá hạn xét duyệt\" and the system as actor. The rejection can be appealed like any other (008-01), counting from the date of the deadline. Approved, Rejected and Withdrawn applications are unchanged.",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "specs/013-s2-applications/approval-record.md PO-F13-06 (\"Duyệt\", relayed 2026-12-09)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.5 Submit and review a formal appeal"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F13-008-03",
+      "story_id": "US-S2-F13-008",
+      "kind": "positive",
+      "given_when_then": "Given a pending appeal, when it is filed, then the application stays Rejected and out of the queue, and the rejected application and appeal are preserved.",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "specs/013-s2-applications/approval-record.md PO-F13-01 (\"A\", relayed 2026-12-08)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.5 Submit and review a formal appeal"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F13-008-04",
+      "story_id": "US-S2-F13-008",
+      "kind": "positive",
+      "given_when_then": "Given a pending appeal, when any Accommodation Staff member, including the original reviewer, upholds or dismisses it, then the decision is recorded with reviewer and time and is final. A second decision on the same appeal is refused.",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "specs/013-s2-applications/approval-record.md PO-F13-01 (\"A\", relayed 2026-12-08)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.5 Submit and review a formal appeal"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F13-008-07",
+      "story_id": "US-S2-F13-008",
+      "kind": "negative",
+      "given_when_then": "Given a pending appeal whose student is not STUDYING at decision time (other or blank status), when staff upholds it, then the decision is refused and nothing changes; staff may dismiss the appeal.",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "specs/013-s2-applications/approval-record.md PO-F13-08 (\"Duyệt\", relayed 2026-12-09)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.5 Submit and review a formal appeal"
+        }
+      ]
     }
   ],
   "code_links": [
@@ -29860,6 +30017,221 @@
       "ac_ids": [
         "AC-S2-F17-003-01",
         "AC-S2-F17-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-042",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/domain/Application.java",
+      "symbol": "Application#decide",
+      "ac_ids": [
+        "AC-S2-F13-005-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-043",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/domain/Application.java",
+      "symbol": "Application#applyUpheldAppeal",
+      "ac_ids": [
+        "AC-S2-F13-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-044",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/domain/ReviewDecision.java",
+      "symbol": "ReviewDecision#approve",
+      "ac_ids": [
+        "AC-S2-F13-005-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-045",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/domain/ReviewDecision.java",
+      "symbol": "ReviewDecision#reject",
+      "ac_ids": [
+        "AC-S2-F13-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-046",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/domain/ReviewDecision.java",
+      "symbol": "ReviewDecision#rejectAtDeadline",
+      "ac_ids": [
+        "AC-S2-F13-005-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-047",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/domain/Appeal.java",
+      "symbol": "Appeal#file",
+      "ac_ids": [
+        "AC-S2-F13-008-01",
+        "AC-S2-F13-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-048",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/domain/Appeal.java",
+      "symbol": "Appeal#uphold",
+      "ac_ids": [
+        "AC-S2-F13-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-049",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/domain/Appeal.java",
+      "symbol": "Appeal#dismiss",
+      "ac_ids": [
+        "AC-S2-F13-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-050",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/infrastructure/persistence/adapter/ApplicationWriteRepositoryAdapter.java",
+      "symbol": "ApplicationWriteRepositoryAdapter#appealExists",
+      "ac_ids": [
+        "AC-S2-F13-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-051",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/infrastructure/persistence/adapter/ApplicationWriteRepositoryAdapter.java",
+      "symbol": "ApplicationWriteRepositoryAdapter#overdueForUpdate",
+      "ac_ids": [
+        "AC-S2-F13-005-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-052",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/infrastructure/persistence/adapter/StaffApplicationReadRepositoryAdapter.java",
+      "symbol": "StaffApplicationReadRepositoryAdapter#applications",
+      "ac_ids": [
+        "AC-S2-F13-005-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-053",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/infrastructure/persistence/adapter/StaffApplicationReadRepositoryAdapter.java",
+      "symbol": "StaffApplicationReadRepositoryAdapter#appeals",
+      "ac_ids": [
+        "AC-S2-F13-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-054",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/application/review/ManageReviewHandler.java",
+      "symbol": "ManageReviewHandler#approve",
+      "ac_ids": [
+        "AC-S2-F13-005-02",
+        "AC-S2-F13-005-06",
+        "AC-S2-F13-005-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-055",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/application/review/ManageReviewHandler.java",
+      "symbol": "ManageReviewHandler#reject",
+      "ac_ids": [
+        "AC-S2-F13-005-02",
+        "AC-S2-F13-005-06",
+        "AC-S2-F13-005-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-056",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/application/review/ManageReviewHandler.java",
+      "symbol": "ManageReviewHandler#rejectOverdue",
+      "ac_ids": [
+        "AC-S2-F13-005-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-057",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/application/review/ManageReviewHandler.java",
+      "symbol": "ManageReviewHandler#studying",
+      "ac_ids": [
+        "AC-S2-F13-005-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-058",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/application/review/ReadStaffApplicationHandler.java",
+      "symbol": "ReadStaffApplicationHandler#applications",
+      "ac_ids": [
+        "AC-S2-F13-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-059",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/application/review/ReadStaffApplicationHandler.java",
+      "symbol": "ReadStaffApplicationHandler#application",
+      "ac_ids": [
+        "AC-S2-F13-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-060",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/application/review/ReadStaffApplicationHandler.java",
+      "symbol": "ReadStaffApplicationHandler#appeals",
+      "ac_ids": [
+        "AC-S2-F13-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-061",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/application/review/ReviewDeadlineJob.java",
+      "symbol": "ReviewDeadlineJob#run",
+      "ac_ids": [
+        "AC-S2-F13-005-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-062",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/application/appeal/ManageAppealHandler.java",
+      "symbol": "ManageAppealHandler#file",
+      "ac_ids": [
+        "AC-S2-F13-008-01",
+        "AC-S2-F13-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-063",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/application/appeal/ManageAppealHandler.java",
+      "symbol": "ManageAppealHandler#uphold",
+      "ac_ids": [
+        "AC-S2-F13-008-04",
+        "AC-S2-F13-008-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-064",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/application/appeal/ManageAppealHandler.java",
+      "symbol": "ManageAppealHandler#dismiss",
+      "ac_ids": [
+        "AC-S2-F13-009-02",
+        "AC-S2-F13-009-03"
       ],
       "br_ids": []
     }
@@ -42739,6 +43111,287 @@
         "AC-S2-F17-001-01",
         "AC-S2-F17-004-01",
         "AC-S2-F17-004-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-008-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/domain/ReviewDecisionTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.domain.ReviewDecisionTest",
+      "method": "aRejectionNeedsAReasonAndOpensTheAppealPeriod",
+      "ac_ids": [
+        "AC-S2-F13-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-005-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/domain/ReviewDecisionTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.domain.ReviewDecisionTest",
+      "method": "aDecisionOnAnotherStatusOrAStaleRevisionIsRefused",
+      "ac_ids": [
+        "AC-S2-F13-005-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-005-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/domain/ReviewDecisionTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.domain.ReviewDecisionTest",
+      "method": "theAutomaticRejectionHasNoReviewerAndCountsFromTheDeadline",
+      "ac_ids": [
+        "AC-S2-F13-005-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-008-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/domain/AppealTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.domain.AppealTest",
+      "method": "anAppealIsAcceptedUntilMidnightStartingTheEighthDay",
+      "ac_ids": [
+        "AC-S2-F13-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-008-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/domain/AppealTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.domain.AppealTest",
+      "method": "anAppealIsDecidedOnceAndADismissalNeedsANote",
+      "ac_ids": [
+        "AC-S2-F13-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-005-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/ApplicationReviewIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.ApplicationReviewIT",
+      "method": "aStudentNotStudyingIsNotApprovedButMayBeRejected",
+      "ac_ids": [
+        "AC-S2-F13-005-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-005-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/ApplicationReviewIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.ApplicationReviewIT",
+      "method": "reviewIsAcceptedAfterClosureUntilTheReviewDeadline",
+      "ac_ids": [
+        "AC-S2-F13-005-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-005-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/ApplicationReviewIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.ApplicationReviewIT",
+      "method": "aDecisionOnARevisionTheStudentHasChangedIsRefused",
+      "ac_ids": [
+        "AC-S2-F13-005-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-005-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/ApplicationReviewRaceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.ApplicationReviewRaceIT",
+      "method": "exactlyOneOfAnEditAndAnApprovalOfTheSameRevisionCommits",
+      "ac_ids": [
+        "AC-S2-F13-005-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-005-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/application/ReviewDeadlineJobIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.application.ReviewDeadlineJobIT",
+      "method": "unreviewedApplicationsAreRejectedAtTheDeadlineAndOthersAreKept",
+      "ac_ids": [
+        "AC-S2-F13-005-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-005-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/application/ReviewDeadlineJobIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.application.ReviewDeadlineJobIT",
+      "method": "theAutomaticRejectionCanBeAppealed",
+      "ac_ids": [
+        "AC-S2-F13-005-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-008-11",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/AppealFileIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.AppealFileIT",
+      "method": "anAppealIsRecordedEvenAfterClosureAndTheRejectionStays",
+      "ac_ids": [
+        "AC-S2-F13-008-01",
+        "AC-S2-F13-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-008-12",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/AppealFileIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.AppealFileIT",
+      "method": "anAppealAtTheEndOfThePeriodIsRefused",
+      "ac_ids": [
+        "AC-S2-F13-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-008-13",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/AppealFileIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.AppealFileIT",
+      "method": "aBlankReasonOrASecondAppealIsRefused",
+      "ac_ids": [
+        "AC-S2-F13-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-008-14",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/AppealDecisionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.AppealDecisionIT",
+      "method": "anyStaffMemberUpholdsOnceAndTheHistoryIsKept",
+      "ac_ids": [
+        "AC-S2-F13-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-008-15",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/AppealDecisionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.AppealDecisionIT",
+      "method": "theOriginalReviewerMayDismissWithANote",
+      "ac_ids": [
+        "AC-S2-F13-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-008-16",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/AppealDecisionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.AppealDecisionIT",
+      "method": "aStudentNotStudyingIsNotUpheldButMayBeDismissed",
+      "ac_ids": [
+        "AC-S2-F13-008-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-008-17",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/AppealDecisionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.AppealDecisionIT",
+      "method": "theAppealListFiltersByStatusOldestFirst",
+      "ac_ids": [
+        "AC-S2-F13-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-009-13",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/ReviewAuthorizationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.ReviewAuthorizationIT",
+      "method": "studentsAndOtherStaffRolesAreRefusedEveryStaffRoute",
+      "ac_ids": [
+        "AC-S2-F13-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-009-14",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/ReviewAuthorizationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.ReviewAuthorizationIT",
+      "method": "staffAreRefusedTheAppealRouteAndNoSessionGives401",
+      "ac_ids": [
+        "AC-S2-F13-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-009-15",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/ReviewAuthorizationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.ReviewAuthorizationIT",
+      "method": "anUnsafeMethodWithoutCsrfIsRefused",
+      "ac_ids": [
+        "AC-S2-F13-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-009-16",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/ReviewAuditIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.ReviewAuditIT",
+      "method": "decisionsAndAppealsAreAuditedWithActorAndValues",
+      "ac_ids": [
+        "AC-S2-F13-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-009-17",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/ReviewAuditIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.ReviewAuditIT",
+      "method": "theAutomaticRejectionIsAuditedWithoutAnAccount",
+      "ac_ids": [
+        "AC-S2-F13-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-009-18",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/ReviewAuditIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.ReviewAuditIT",
+      "method": "aRefusedDecisionWritesNoBusinessRow",
+      "ac_ids": [
+        "AC-S2-F13-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-005-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/ApplicationReviewRaceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.ApplicationReviewRaceIT",
+      "method": "anApprovalAndARejectionOfTheSameRevisionGiveOneDecision",
+      "ac_ids": [
+        "AC-S2-F13-005-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-005-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/ApplicationReviewRaceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.ApplicationReviewRaceIT",
+      "method": "theDeadlineRejectionAndAWithdrawalTogetherLeaveOneOutcome",
+      "ac_ids": [
+        "AC-S2-F13-005-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-008-18",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/AppealRaceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.AppealRaceIT",
+      "method": "twoStaffDecidingOneAppealTogetherGiveOneDecision",
+      "ac_ids": [
+        "AC-S2-F13-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-008-19",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/AppealRaceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.AppealRaceIT",
+      "method": "twoAppealsFiledTogetherAgainstOneRejectionGiveOne",
+      "ac_ids": [
+        "AC-S2-F13-008-01"
       ],
       "br_ids": []
     }
