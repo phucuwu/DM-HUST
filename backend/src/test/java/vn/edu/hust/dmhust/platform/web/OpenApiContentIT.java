@@ -93,6 +93,8 @@ class OpenApiContentIT extends PostgresIT {
           "GET /api/me/notices",
           "POST /api/me/notices/{noticeId}/read",
           "POST /api/me/notices/{noticeId}/open",
+          "GET /api/me/notification-preference",
+          "PUT /api/me/notification-preference",
           // S2-F17 US-008 (T042)
           "GET /api/audit-history",
           // S2-F17 US-006 and US-007 (T029, T034)
