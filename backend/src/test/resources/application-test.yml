@@ -23,3 +23,7 @@ dms:
   notification:
     polling:
       enabled: false
+    # The debt report is off by default until C's finance tables are in the master changelog;
+    # tests use a double of PostedBalanceQuery (S2-F17 T025).
+    debt-report:
+      enabled: true

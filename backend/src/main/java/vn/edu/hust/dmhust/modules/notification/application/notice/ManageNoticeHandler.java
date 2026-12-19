@@ -12,6 +12,7 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
+import vn.edu.hust.dmhust.modules.finance.contract.FinancialOutcomeFeed;
 import vn.edu.hust.dmhust.modules.identity.contract.AccountStatusQuery;
 import vn.edu.hust.dmhust.modules.notification.application.port.read.NoticeReadRepository;
 import vn.edu.hust.dmhust.modules.notification.contract.AccommodationOutcomeFeed;
@@ -42,6 +43,7 @@ public class ManageNoticeHandler {
   private final NoticeReadRepository reads;
   private final ObjectProvider<ApplicationOutcomeFeed> applicationFeed;
   private final ObjectProvider<AccommodationOutcomeFeed> accommodationFeed;
+  private final ObjectProvider<FinancialOutcomeFeed> financialFeed;
   private final AccountStatusQuery accounts;
   private final StudentCaller caller;
   private final Clock clock;
@@ -52,6 +54,7 @@ public class ManageNoticeHandler {
       NoticeReadRepository reads,
       ObjectProvider<ApplicationOutcomeFeed> applicationFeed,
       ObjectProvider<AccommodationOutcomeFeed> accommodationFeed,
+      ObjectProvider<FinancialOutcomeFeed> financialFeed,
       AccountStatusQuery accounts,
       StudentCaller caller,
       Clock clock,
@@ -60,6 +63,7 @@ public class ManageNoticeHandler {
     this.reads = reads;
     this.applicationFeed = applicationFeed;
     this.accommodationFeed = accommodationFeed;
+    this.financialFeed = financialFeed;
     this.accounts = accounts;
     this.caller = caller;
     this.clock = clock;
@@ -131,8 +135,34 @@ public class ManageNoticeHandler {
       case RESIDENCY ->
           Optional.ofNullable(accommodationFeed.getIfAvailable())
               .map(feed -> feed.readAfter(position, limit));
-      case FINANCE, REMINDER -> Optional.empty();
+      case FINANCE ->
+          Optional.ofNullable(financialFeed.getIfAvailable())
+              .map(feed -> fromFinance(feed.readAfter(position, limit)));
+      case REMINDER -> Optional.empty();
     };
+  }
+
+  /**
+   * C's page in 2.08's terms (S2-F17 T024). The two event records carry the same fields; C's {@code
+   * eventId} is its outcome UUID as text.
+   */
+  // TRACE: US-S2-F17-001 AC-S2-F17-001-01
+  private static OutcomePage fromFinance(
+      vn.edu.hust.dmhust.modules.finance.contract.OutcomePage page) {
+    List<OutcomeEvent> events =
+        page.events().stream()
+            .map(event ->
+                new OutcomeEvent(
+                    event.position(),
+                    event.eventId(),
+                    event.kind(),
+                    event.studentAccountId(),
+                    event.recordType(),
+                    event.recordRef(),
+                    event.recordedAt(),
+                    event.correctsEventId()))
+            .toList();
+    return new OutcomePage(events, page.highestPosition());
   }
 
   private static Optional<Notice> toNotice(NoticeSource source, OutcomeEvent event, Instant now) {

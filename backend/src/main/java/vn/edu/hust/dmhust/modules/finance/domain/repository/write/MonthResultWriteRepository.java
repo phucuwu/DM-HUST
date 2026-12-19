@@ -5,6 +5,22 @@ import java.util.*;
 
 /** Month-result preview and reopen persistence under caller-held student billing guards. */
 public interface MonthResultWriteRepository {
+  record Preview(
+      UUID studentAccountId,
+      LocalDate billingMonth,
+      String basisJson,
+      String sourceCoverageJson,
+      UUID sourceCorrectionId) {
+    public Preview {
+      Objects.requireNonNull(studentAccountId);
+      Objects.requireNonNull(billingMonth);
+      if (billingMonth.getDayOfMonth() != 1
+          || Objects.requireNonNull(basisJson).isBlank()
+          || Objects.requireNonNull(sourceCoverageJson).isBlank())
+        throw new IllegalArgumentException("Invalid prepared preview");
+    }
+  }
+
   record SavedPreview(
       UUID resultId,
       UUID studentAccountId,
@@ -51,6 +67,9 @@ public interface MonthResultWriteRepository {
       UUID sourceCorrectionId,
       UUID actor,
       Instant recordedAt);
+
+  /** Mutate all selected rows before taking the single final publication fence. */
+  List<SavedPreview> savePreviews(List<Preview> previews, UUID actor, Instant recordedAt);
 
   ReopenedResult reopen(
       UUID resultId,
