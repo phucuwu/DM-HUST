@@ -1,10 +1,12 @@
 package vn.edu.hust.dmhust.modules.accommodation.application;
 
+import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
 import vn.edu.hust.dmhust.modules.accommodation.domain.CancellationRequest;
 import vn.edu.hust.dmhust.modules.accommodation.domain.CancellationRequestStatus;
+import vn.edu.hust.dmhust.platform.audit.AuditContext;
 import vn.edu.hust.dmhust.platform.audit.AuditEntry;
 import vn.edu.hust.dmhust.platform.audit.AuditedOperations;
 
@@ -18,6 +20,12 @@ import vn.edu.hust.dmhust.platform.audit.AuditedOperations;
  *       exists;
  *   <li>a refused withdrawal targets the request.
  * </ul>
+ *
+ * <p>Every row carries the business context of 2.08's audit-history review (platform {@link
+ * AuditContext}, PR #125): domain {@code RESIDENCY}, the role the actor used, and the effective
+ * time. A student's own request takes effect when it is recorded, so the effective time is the
+ * recording instant: the request's own time on a success, the refusal's time on a rejection (tasks
+ * T018, T043).
  */
 public final class AccommodationAudit {
 
@@ -27,7 +35,19 @@ public final class AccommodationAudit {
   public static final String TARGET_REQUEST = "CANCELLATION_REQUEST";
   public static final String TARGET_ASSIGNMENT = "ROOM_ASSIGNMENT";
 
+  /** The domain of every 2.05 audit row ({@link AuditContext#DOMAINS}). */
+  public static final String DOMAIN = "RESIDENCY";
+
+  /** The role a student acts in, as the {@code role} table names it. */
+  public static final String ROLE_STUDENT = "STUDENT";
+
   private AccommodationAudit() {}
+
+  /** The context of a student's own write, effective when recorded. */
+  // TRACE: US-S2-F14-009 AC-S2-F14-009-03
+  static AuditContext studentContext(Instant effectiveAt) {
+    return new AuditContext(DOMAIN, ROLE_STUDENT, effectiveAt, null);
+  }
 
   public static AuditEntry submitted(UUID student, CancellationRequest request) {
     Map<String, Object> values = new LinkedHashMap<>();
@@ -35,28 +55,30 @@ public final class AccommodationAudit {
     values.put("status", request.status().name());
     values.put("reason", request.reason());
     return AuditEntry.byUser(
-        student,
-        CANCELLATION_REQUEST_SUBMITTED,
-        TARGET_REQUEST,
-        request.id().toString(),
-        null,
-        values);
+            student,
+            CANCELLATION_REQUEST_SUBMITTED,
+            TARGET_REQUEST,
+            request.id().toString(),
+            null,
+            values)
+        .withContext(studentContext(request.submittedAt()));
   }
 
   public static AuditedOperations.Rejection submitRefused(
-      UUID student, UUID assignmentId, String reason, String code) {
+      UUID student, UUID assignmentId, String reason, String code, Instant refusedAt) {
     Map<String, Object> values = new LinkedHashMap<>();
     values.put("assignmentId", assignmentId.toString());
     values.put("status", CancellationRequestStatus.PENDING.name());
     values.put("reason", reason);
     return new AuditedOperations.Rejection(
         AuditEntry.byUser(
-            student,
-            CANCELLATION_REQUEST_SUBMITTED,
-            TARGET_ASSIGNMENT,
-            assignmentId.toString(),
-            null,
-            values),
+                student,
+                CANCELLATION_REQUEST_SUBMITTED,
+                TARGET_ASSIGNMENT,
+                assignmentId.toString(),
+                null,
+                values)
+            .withContext(studentContext(refusedAt)),
         code);
   }
 
@@ -65,24 +87,26 @@ public final class AccommodationAudit {
     values.put("assignmentId", withdrawn.assignmentId().toString());
     values.put("status", withdrawn.status().name());
     return AuditEntry.byUser(
-        student,
-        CANCELLATION_REQUEST_WITHDRAWN,
-        TARGET_REQUEST,
-        withdrawn.id().toString(),
-        Map.of("status", CancellationRequestStatus.PENDING.name()),
-        values);
-  }
-
-  public static AuditedOperations.Rejection withdrawRefused(
-      UUID student, UUID requestId, String code) {
-    return new AuditedOperations.Rejection(
-        AuditEntry.byUser(
             student,
             CANCELLATION_REQUEST_WITHDRAWN,
             TARGET_REQUEST,
-            requestId.toString(),
-            null,
-            Map.of("status", CancellationRequestStatus.WITHDRAWN.name())),
+            withdrawn.id().toString(),
+            Map.of("status", CancellationRequestStatus.PENDING.name()),
+            values)
+        .withContext(studentContext(withdrawn.withdrawnAt()));
+  }
+
+  public static AuditedOperations.Rejection withdrawRefused(
+      UUID student, UUID requestId, String code, Instant refusedAt) {
+    return new AuditedOperations.Rejection(
+        AuditEntry.byUser(
+                student,
+                CANCELLATION_REQUEST_WITHDRAWN,
+                TARGET_REQUEST,
+                requestId.toString(),
+                null,
+                Map.of("status", CancellationRequestStatus.WITHDRAWN.name()))
+            .withContext(studentContext(refusedAt)),
         code);
   }
 }
