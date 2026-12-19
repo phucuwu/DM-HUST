@@ -194,6 +194,36 @@ class FinanceMeterReplacementHttpIT {
         .getResponse();
   }
 
+  @Autowired ReadingWriteRepository readingWrites;
+
+  @Test
+  @Tag("AC-S2-F15-002-06")
+  void acceptedObservationAfterBoundaryRejectsWith409AndRollsBackTheClaim() throws Exception {
+    var original = assignmentReads.find(source.assignmentId()).orElseThrow();
+    var oldMeter = original.revision().assignment().meterId();
+    tx.executeWithoutResult(s ->
+        readingWrites.insertAll(
+            List.of(
+                new ReadingWriteRepository.AcceptedReading(
+                    new MeterReadingPolicy.Reading(
+                        oldMeter, AT.plusSeconds(1), new java.math.BigDecimal("21"), "m3"),
+                    source.proof(),
+                    finance.accountId(),
+                    AT.plusSeconds(1)))));
+    clock.set(AT.plusSeconds(2));
+    long requests = jdbc.queryForObject("SELECT count(*) FROM finance_request", Long.class);
+    long readings = jdbc.queryForObject("SELECT count(*) FROM finance_reading", Long.class);
+    var response = replace(body(UUID.randomUUID()));
+    assertThat(response.getStatus()).as(response.getContentAsString()).isEqualTo(409);
+    assertThat(json.readTree(response.getContentAsString()).toString())
+        .contains("METER_SOURCE_CONFLICT");
+    assertThat(assignmentReads.find(source.assignmentId()).orElseThrow()).isEqualTo(original);
+    assertThat(jdbc.queryForObject("SELECT count(*) FROM finance_request", Long.class))
+        .isEqualTo(requests);
+    assertThat(jdbc.queryForObject("SELECT count(*) FROM finance_reading", Long.class))
+        .isEqualTo(readings);
+  }
+
   @Test
   @Tag("AC-S2-F15-002-01")
   @Tag("AC-S2-F15-006-05")

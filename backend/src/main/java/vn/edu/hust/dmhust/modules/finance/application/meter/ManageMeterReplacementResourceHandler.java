@@ -78,12 +78,16 @@ public final class ManageMeterReplacementResourceHandler {
       if (translated.getCause() instanceof IllegalArgumentException cause
           && "IDEMPOTENCY_CONFLICT".equals(cause.getMessage()))
         throw conflict("IDEMPOTENCY_CONFLICT");
+      if (translated.getCause() instanceof IllegalArgumentException cause
+          && "Stale assignment, unsupported boundary or replacement evidence"
+              .equals(cause.getMessage())) throw conflict("METER_SOURCE_CONFLICT");
       throw translated;
     } catch (IllegalArgumentException invalid) {
       var message = invalid.getMessage();
       if ("IDEMPOTENCY_CONFLICT".equals(message)) throw conflict("IDEMPOTENCY_CONFLICT");
       if ("Unknown meter assignment".equals(message)) throw DomainException.notFound();
       if ("Stale meter assignment revision".equals(message)
+          || "Stale assignment, unsupported boundary or replacement evidence".equals(message)
           || "Replacement observations conflict with actual reading history".equals(message))
         throw conflict("METER_SOURCE_CONFLICT");
       throw DomainException.validation(
