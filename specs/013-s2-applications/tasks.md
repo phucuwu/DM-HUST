@@ -172,7 +172,7 @@ S2 tests are partial evidence only. Those ACs change status when their handler t
 - [x] T025 Run `./mvnw spotless:apply`, then `./mvnw verify`. Paste the counts into the PR, together with:
   - `git diff --name-only origin/main -- backend/src/main/resources/db/changelog/`, which must list only `application/**`;
   - the G6 record that allowed it.
-- [ ] T026 Update [plan.md](plan.md) "Delivery slices" and the spec's "Gate status" with what S0 to S2 delivered. Change no AC status that S3 to S5 still need to prove.
+- [x] T026 Update [plan.md](plan.md) "Delivery slices" and the spec's "Gate status" with what S0 to S2 delivered. Change no AC status that S3 to S5 still need to prove. **Done** with T051.
 
 ## Dependencies
 
@@ -200,35 +200,35 @@ S2 tests are partial evidence only. Those ACs change status when their handler t
 
 ## Phase 6: Entry gate
 
-- [ ] T027 Confirm each entry criterion below and record the evidence in the PR. If any is missing, stop and report it.
+- [x] T027 Confirm each entry criterion below and record the evidence in the PR. If any is missing, stop and report it. **Done:** #131 (probe) merged before #139.
   - G5 for S3: a human reviewer accepts this revision of `tasks.md` and the S3 part of [analysis-report.md](analysis-report.md) (Q8-LD-3: S3 gets its G5 through its own tasks and analysis PR). **Done 2026-12-19** ([approval-record.md](approval-record.md), "G5 for slice S3 accepted").
   - #122 (r2 agreement) and #123 (`application.contract` interfaces) are merged. #122 merged 2026-12-19.
   - D's `TransactionKeyLock` is on `main` (`platform.persistence.lock`, namespace `student-residency`). **Checked 2026-12-17: on `main`.**
   - **Merge gate, not a start gate:** D's `AssignmentOverlapProbe` implementation is on `main` before the S3 PR merges. Contract r2 §6 allows no production fake, so the submission handler has no bean to run with until then. Code and tests can be written before it, with a test-scope double.
   - OPEN-02: A's `ProfileEvidence` (C-02) is now on `main` (`student.contract.ProfileEvidence`). Ask the lead whether 002-08 moves into S3 or stays with S4. Until then 002-08 stays out of scope.
   - Frontend lead: the student DTOs (`OwnApplication`, `OwnApplicationPage`, the submit and edit bodies) are frozen before the endpoints ship (constitution §VI). Record the freeze in [approval-record.md](approval-record.md). **Done 2026-12-19:** frozen as in http-api "Student DTOs (S3)".
-- [ ] T028 Create branch `feat/s2-applications-s3` from `main`. Stage only `application` module files, `specs/013-s2-applications/**` and B's rows in `docs/traceability/registry.json`.
-- [ ] T029 Apply the US-S2-F13-002 and 003 part of [registry-delta.json](registry-delta.json) to `docs/traceability/registry.json`, with each AC's `approval_ref` from the spec. Run `trace.py validate --source-prefix backend/docs/ --strict`. Never run `trace.py lock`.
+- [x] T028 Create branch `feat/s2-applications-s3` from `main`. Stage only `application` module files, `specs/013-s2-applications/**` and B's rows in `docs/traceability/registry.json`. **Done** (stacked on #131, then main merged in).
+- [x] T029 Apply the US-S2-F13-002 and 003 part of [registry-delta.json](registry-delta.json) to `docs/traceability/registry.json`, with each AC's `approval_ref` from the spec. Run `trace.py validate --source-prefix backend/docs/ --strict`. Never run `trace.py lock`. **Done** in #139.
 
 ## Phase 7: Persistence and domain
 
 ### Tests first
 
-- [ ] T030 [P] [US2] Write `test/…/modules/application/domain/ApplicationTest.java` (unit, no Spring):
+- [x] T030 [P] [US2] Write `test/…/modules/application/domain/ApplicationTest.java` (unit, no Spring):
   - a new application is SUBMITTED, with `submittedAt == applicationTime` and revision 1;
   - `stayStart > stayEnd` is refused (`VALIDATION_FAILED`), and dates outside the intake give `STAY_OUTSIDE_INTAKE` (002-04);
   - an edit keeps `submittedAt`, sets `applicationTime` to the edit time and increments the revision (004-01);
   - an edit of APPROVED goes to UNDER_REVIEW (004-02);
   - withdrawal of SUBMITTED, UNDER_REVIEW or unallocated APPROVED gives WITHDRAWN with an optional reason (004-04); withdrawal of REJECTED or WITHDRAWN gives `APPLICATION_STATE_CONFLICT`;
   - an edit or withdrawal with `allocatedAt` set gives `APPLICATION_ALLOCATED` (domain part of 004-03 and 004-05).
-- [ ] T031 [P] Extend `ApplicationSchemaIT` only if T032 needs a mapping the schema test does not yet prove. Do not change any changeset.
+- [x] T031 [P] Extend `ApplicationSchemaIT` only if T032 needs a mapping the schema test does not yet prove. Do not change any changeset. **Not needed:** JDBC adapters, no new mapping.
 
 ### Implementation
 
-- [ ] T032 [P] Create `ApplicationEntity` and `ApplicationRevisionEntity` with their Spring Data repositories in `infrastructure/persistence/{entity,jpa}`, mapped to the existing tables. `ddl-auto: validate` must pass. The reference comes from `application_reference_seq` as `APP-{yyyy}-{000000}`.
-- [ ] T033 Create `domain/Application.java` with the rules of T030, reusing `ApplicationState` and `StayRange`. Add `// TRACE:` comments with the AC IDs.
-- [ ] T034 [P] Add `AppealStatus` (PENDING, UPHELD, DISMISSED) to `domain/`, and the S3 codes to `ApplicationError`: `INTAKE_NOT_OPEN`, `STUDENT_NOT_ELIGIBLE`, `STAY_OUTSIDE_INTAKE`, `APPLICATION_ACTIVE_EXISTS`, `ASSIGNMENT_STAY_OVERLAP`, `APPEAL_PENDING`, `APPLICATION_REVISION_CHANGED` (`APPLICATION_STATE_CONFLICT` and `APPLICATION_ALLOCATED` are already there). `APPLICATION_STAY_OVERLAP` is not used: AR-F13-10 dropped the cross-intake check.
-- [ ] T035 Create the ports and adapters: `application/port/read/ApplicationReadRepository` with `OwnApplicationRow`; `domain/repository/write/ApplicationWriteRepository` (insert, lock FOR UPDATE by id, update, insert revision, "active application of the student in the intake", "pending appeal of the student in the intake"). Read handlers never depend on a write repository.
+- [x] T032 [P] Create `ApplicationEntity` and `ApplicationRevisionEntity` with their Spring Data repositories in `infrastructure/persistence/{entity,jpa}`, mapped to the existing tables. `ddl-auto: validate` must pass. The reference comes from `application_reference_seq` as `APP-{yyyy}-{000000}`. **Changed:** done with JDBC adapters (`ApplicationWriteRepositoryAdapter`, `ApplicationReadRepositoryAdapter`), as in housing; no JPA entity.
+- [x] T033 Create `domain/Application.java` with the rules of T030, reusing `ApplicationState` and `StayRange`. Add `// TRACE:` comments with the AC IDs.
+- [x] T034 [P] Add `AppealStatus` (PENDING, UPHELD, DISMISSED) to `domain/`, and the S3 codes to `ApplicationError`: `INTAKE_NOT_OPEN`, `STUDENT_NOT_ELIGIBLE`, `STAY_OUTSIDE_INTAKE`, `APPLICATION_ACTIVE_EXISTS`, `ASSIGNMENT_STAY_OVERLAP`, `APPEAL_PENDING`, `APPLICATION_REVISION_CHANGED` (`APPLICATION_STATE_CONFLICT` and `APPLICATION_ALLOCATED` are already there). `APPLICATION_STAY_OVERLAP` is not used: AR-F13-10 dropped the cross-intake check.
+- [x] T035 Create the ports and adapters: `application/port/read/ApplicationReadRepository` with `OwnApplicationRow`; `domain/repository/write/ApplicationWriteRepository` (insert, lock FOR UPDATE by id, update, insert revision, "active application of the student in the intake", "pending appeal of the student in the intake"). Read handlers never depend on a write repository.
 
 **Checkpoint:** `ApplicationTest` and `ApplicationSchemaIT` pass.
 
@@ -236,66 +236,66 @@ S2 tests are partial evidence only. Those ACs change status when their handler t
 
 ### Tests first
 
-- [ ] T036 [US2] Write `test/…/modules/application/api/ApplicationSubmitIT.java` (HTTP, PostgreSQL), tagged `AC-S2-F13-002-01` to `-05` and `-002-09`. Each refusal checks that no application, revision or audit row is written. Cases:
+- [x] T036 [US2] Write `test/…/modules/application/api/ApplicationSubmitIT.java` (HTTP, PostgreSQL), tagged `AC-S2-F13-002-01` to `-05` and `-002-09`. Each refusal checks that no application, revision or audit row is written. Cases:
   - a valid submission gives 201 with reference, `submittedAt`, claims and preferences; no `room_assignment` row exists (002-01);
   - Inactive account, profile not approved, and each of ON_LEAVE, GRADUATED, WITHDRAWN and blank enrollment give `STUDENT_NOT_ELIGIBLE` with the failed gate in `details` (002-02);
   - unpublished, cancelled, not yet open, at exactly `closesAt` and after give `INTAKE_NOT_OPEN`; one instant before `closesAt` is accepted, using a fixed `Clock` (002-03, and the submission side of 001-03);
   - dates equal to, inside and one day outside the intake's stay range (002-04);
   - a second active application in the intake gives `APPLICATION_ACTIVE_EXISTS`; after withdrawal or rejection a new one is accepted (002-05);
   - a pending appeal in the intake gives `APPEAL_PENDING` (002-09; the appeal row is inserted by the test, appeals are filed in S4).
-- [ ] T037 [US2] Write `test/…/modules/application/api/ApplicationSubmitRaceIT.java`, tagged `AC-S2-F13-002-07`: two threads behind a latch submit for the same student and intake; exactly one 201 and one `APPLICATION_ACTIVE_EXISTS` (or `CONCURRENT_RETRY`), and one row.
-- [ ] T038 [US2] Write the probe wiring test with a test-scope `AssignmentOverlapProbe` double: when the double answers `true`, the submission gives `ASSIGNMENT_STAY_OVERLAP` and writes nothing. Do not tag 002-06; it stays `blocked` until it runs against D's implementation.
+- [x] T037 [US2] Write `test/…/modules/application/api/ApplicationSubmitRaceIT.java`, tagged `AC-S2-F13-002-07`: two threads behind a latch submit for the same student and intake; exactly one 201 and one `APPLICATION_ACTIVE_EXISTS` (or `CONCURRENT_RETRY`), and one row.
+- [x] T038 [US2] Write the probe wiring test with a test-scope `AssignmentOverlapProbe` double: when the double answers `true`, the submission gives `ASSIGNMENT_STAY_OVERLAP` and writes nothing. Do not tag 002-06; it stays `blocked` until it runs against D's implementation. **Changed:** #131 was on `main` first, so the test (`ApplicationSubmitIT`) runs against D's real probe; still untagged.
 
 ### Implementation
 
-- [ ] T039 [US2] Create `application/application/ManageApplicationHandler.submit` in a `TransactionTemplate`, with the locks of plan "Transactions and locks" row Submit, in this order:
+- [x] T039 [US2] Create `application/application/ManageApplicationHandler.submit` in a `TransactionTemplate`, with the locks of plan "Transactions and locks" row Submit, in this order:
   1. `StudentEligibility.readLocked(accountId)`; refuse unless `eligibleForAccommodation()`;
   2. read the intake (published intakes do not change, Q8-B-2); check the window against the `Clock` and the stay range;
   3. `TransactionKeyLock.lock("student-residency", accountId)`;
   4. fresh queries after the lock: no active application in the intake, no pending appeal in the intake, `AssignmentOverlapProbe.hasOverlappingAssignment` is `false`;
   5. insert the application and revision 1, and audit through `AuditRecorder`.
-- [ ] T040 [US2] Create `api/MeApplicationController` `POST /api/me/applications` with request and response DTOs under `api/request` and `api/response`, as frozen in T027. Requires classification STUDENT. Add the route to `support/OpenApiContractSupport`.
+- [x] T040 [US2] Create `api/MeApplicationController` `POST /api/me/applications` with request and response DTOs under `api/request` and `api/response`, as frozen in T027. Requires classification STUDENT. Add the route to `support/OpenApiContractSupport`.
 
 **Checkpoint:** T036 to T038 pass.
 
 ## Phase 9: Own reads (US-S2-F13-003)
 
-- [ ] T041 [US3] Write `test/…/modules/application/api/ApplicationReadIT.java`, tagged `AC-S2-F13-003-02`, and `AC-S2-F13-003-01` only for the fields S3 has:
+- [x] T041 [US3] Write `test/…/modules/application/api/ApplicationReadIT.java`, tagged `AC-S2-F13-003-02`, and `AC-S2-F13-003-01` only for the fields S3 has:
   - the list and detail show reference, intake, status, dates, preferences, claims, `submittedAt`, `applicationTime` and `revision`; score, decision and appeal are empty until S4;
   - `queuePosition` is `null` and `positionMayChange` is `true` until S5. 003-01 stays partly proven; note it in the PR;
   - another student's id gives the same 404 as a missing id; no response holds another applicant's identity, evidence or score;
   - paginated envelope: `page` from 0, `size` 20, maximum 100, newest `submittedAt` first, then `reference`.
-- [ ] T042 [US3] Create `application/application/ReadApplicationHandler` and `GET /api/me/applications`, `GET /api/me/applications/{applicationId}` on `MeApplicationController`, filtered by the caller's account id in the query, not after it.
+- [x] T042 [US3] Create `application/application/ReadApplicationHandler` and `GET /api/me/applications`, `GET /api/me/applications/{applicationId}` on `MeApplicationController`, filtered by the caller's account id in the query, not after it.
 
 ## Phase 10: Edit, withdraw, reapply (US-S2-F13-004)
 
 ### Tests first
 
-- [ ] T043 [US4] Write `test/…/modules/application/api/ApplicationEditIT.java`, tagged `AC-S2-F13-004-01` and `-004-02`:
+- [x] T043 [US4] Write `test/…/modules/application/api/ApplicationEditIT.java`, tagged `AC-S2-F13-004-01` and `-004-02`:
   - an edit before `closesAt` passes the submission checks, excluding itself from the duplicate check; `applicationTime` changes, `submittedAt` stays and a revision row is added;
   - an edit of an APPROVED application gives UNDER_REVIEW (004-02; the approval is set by the test, reviews come in S4);
   - a stale `revision` gives `APPLICATION_REVISION_CHANGED` and changes nothing;
   - an edit at or after `closesAt` gives `INTAKE_NOT_OPEN` and changes nothing (closure part of 004-03; do not tag 004-03 yet).
-- [ ] T044 [US4] Write `test/…/modules/application/api/ApplicationWithdrawIT.java`, tagged `AC-S2-F13-004-04` and `-004-06`:
+- [x] T044 [US4] Write `test/…/modules/application/api/ApplicationWithdrawIT.java`, tagged `AC-S2-F13-004-04` and `-004-06`:
   - withdrawal with and without a reason, also after `closesAt` and after approval; history is kept;
   - a withdrawn or rejected application cannot be withdrawn again (`APPLICATION_STATE_CONFLICT`);
   - after withdrawal, a new submission to the same open intake gets its own reference and time and inherits nothing (004-06).
 
 ### Implementation
 
-- [ ] T045 [US4] Add `edit` and `withdraw` to `ManageApplicationHandler`, with the locks of plan rows Edit (`readLocked` → `intake` FOR SHARE → `application` FOR UPDATE → per-student key) and Withdraw (`application` FOR UPDATE only). Check ownership after the lock and answer 404 for a foreign id. Audit each success.
-- [ ] T046 [US4] Add `PATCH /api/me/applications/{applicationId}` and `POST /api/me/applications/{applicationId}/withdraw` to `MeApplicationController` and to the OpenAPI contract test.
+- [x] T045 [US4] Add `edit` and `withdraw` to `ManageApplicationHandler`, with the locks of plan rows Edit (`readLocked` → `intake` FOR SHARE → `application` FOR UPDATE → per-student key) and Withdraw (`application` FOR UPDATE only). Check ownership after the lock and answer 404 for a foreign id. Audit each success.
+- [x] T046 [US4] Add `PATCH /api/me/applications/{applicationId}` and `POST /api/me/applications/{applicationId}/withdraw` to `MeApplicationController` and to the OpenAPI contract test.
 
 ## Phase 11: Authorization and audit (US-S2-F13-009)
 
-- [ ] T047 [US9] Extend the authorization tests with every `/api/me/applications` endpoint, tagged `AC-S2-F13-009-02`: staff accounts get 403, no session gives 401, unsafe methods without `X-XSRF-TOKEN` give 403.
-- [ ] T048 [US9] Write `test/…/modules/application/application/ApplicationAuditIT.java`, tagged `AC-S2-F13-009-03`: one audit entry per successful submit, edit and withdraw with actor, time, target and old and new values; a refused command writes no business row.
+- [x] T047 [US9] Extend the authorization tests with every `/api/me/applications` endpoint, tagged `AC-S2-F13-009-02`: staff accounts get 403, no session gives 401, unsafe methods without `X-XSRF-TOKEN` give 403.
+- [x] T048 [US9] Write `test/…/modules/application/application/ApplicationAuditIT.java`, tagged `AC-S2-F13-009-03`: one audit entry per successful submit, edit and withdraw with actor, time, target and old and new values; a refused command writes no business row. **Done** as `api/ApplicationAuditIT.java`.
 
 ## Phase 12: Close-out
 
-- [ ] T049 Update `docs/traceability/registry.json` with the S3 tests in the same PR, and change to `ready` only the ACs whose every clause S3 proves. Run `trace.py validate --source-prefix backend/docs/ --strict`.
-- [ ] T050 Run `./mvnw spotless:apply`, then `./mvnw verify`. Paste the counts into the PR, together with `git diff --name-only origin/main -- backend/src/main/resources/db/changelog/`, which must be empty.
-- [ ] T051 Update [plan.md](plan.md) "Delivery slices" and the spec's "Gate status" (G3, G5, G7 to G9) with what S0 to S3 delivered. This also closes T026.
+- [x] T049 Update `docs/traceability/registry.json` with the S3 tests in the same PR, and change to `ready` only the ACs whose every clause S3 proves. Run `trace.py validate --source-prefix backend/docs/ --strict`. **Done:** US-002 and 003 added; 003-01 is linked but its queue position waits for S5.
+- [x] T050 Run `./mvnw spotless:apply`, then `./mvnw verify`. Paste the counts into the PR, together with `git diff --name-only origin/main -- backend/src/main/resources/db/changelog/`, which must be empty. **Done:** 630 unit + 795 IT, SpotBugs 0 (#139).
+- [x] T051 Update [plan.md](plan.md) "Delivery slices" and the spec's "Gate status" (G3, G5, G7 to G9) with what S0 to S3 delivered. This also closes T026. **Done** in this PR.
 
 ## Dependencies (S3)
 

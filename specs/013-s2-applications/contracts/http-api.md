@@ -102,7 +102,7 @@ It never contains another applicant's data, a reviewer's identity, evidence refe
 | `INTAKE_WINDOW_OVERLAP` | 409 | Publishing an intake that opens at or before the allocation close of a published, not cancelled intake (001-06) |
 | `INTAKE_VERSION_CHANGED` | 409 | Stale intake `version` |
 | `INTAKE_NOT_OPEN` | 409 | Unpublished, not yet open, or at/after `closesAt` for submissions and edits (001-03, 002-03, 004-03) |
-| `STUDENT_NOT_ELIGIBLE` | 409 | Account Inactive, profile not approved, or not STUDYING; `details` names the failed gate (002-02) |
+| `STUDENT_NOT_ELIGIBLE` | 409 | Account Inactive or not STUDYING; `details` names the failed gate (002-02). A profile that is not approved is refused before this, by the pre-approval filter: 403 `PROFILE_NOT_APPROVED` (S1-F02). Nothing is written in either case. |
 | `STAY_OUTSIDE_INTAKE` | 409 | Dates outside the intake's stay range (002-04) |
 | `APPLICATION_ACTIVE_EXISTS` | 409 | Another active application in the same intake (002-05) |
 | `ASSIGNMENT_STAY_OVERLAP` | 409 | Overlap with an Allocated or CheckedIn assignment (002-06) |
