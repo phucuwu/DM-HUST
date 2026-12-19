@@ -15,4 +15,8 @@ public interface IntakeJpaRepository extends JpaRepository<IntakeEntity, UUID> {
   @Lock(LockModeType.PESSIMISTIC_WRITE)
   @Query("select i from IntakeEntity i where i.id = :id")
   Optional<IntakeEntity> findForUpdate(@Param("id") UUID id);
+
+  @Lock(LockModeType.PESSIMISTIC_READ)
+  @Query("select i from IntakeEntity i where i.id = :id")
+  Optional<IntakeEntity> findForShare(@Param("id") UUID id);
 }
