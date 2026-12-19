@@ -11,6 +11,37 @@ import vn.edu.hust.dmhust.modules.finance.domain.BillingIssueRecord;
 
 /** Synthetic retained v1 facts exercise decoding, not an actual admitted source producer. */
 class InvoiceLineBasisDecoderTest {
+  @Test
+  @Tag("AC-S2-F15-005-03")
+  @Tag("AC-S2-F15-008-03")
+  void integralQuotaCannotReceiveAnExtraUnitButFractionalRentMayReceiveAnAllocatedUnit()
+      throws Exception {
+    var integral = calculation();
+    integral.put("unitRateVnd", "30");
+    integral.put("exactAmountVnd", Map.of("numerator", "1", "denominator", "1"));
+    integral.put("roundingAdjustmentVnd", "1");
+    unavailable(
+        line(
+            BillingIssueRecord.Kind.RENT,
+            BigDecimal.ONE,
+            BigInteger.TWO,
+            basis(integral, BillingIssueRecord.Kind.RENT),
+            references()));
+
+    // Total rent is rounded before apportionment: per-line HALF_UP is not the allocation rule.
+    var fractional = calculation();
+    fractional.put("roundingAdjustmentVnd", "1");
+    assertThat(
+            decoder.decode(
+                line(
+                    BillingIssueRecord.Kind.RENT,
+                    BigDecimal.ONE,
+                    BigInteger.ONE,
+                    basis(fractional, BillingIssueRecord.Kind.RENT),
+                    references())))
+        .isInstanceOf(InvoiceLineBasisDecoder.Available.class);
+  }
+
   private static final String RULE = "S2-F15-VND-HALFUP-LR-UUID-BYTE-V1";
   private final ObjectMapper json = new ObjectMapper();
   private final InvoiceLineBasisDecoder decoder = new InvoiceLineBasisDecoder(json);
