@@ -55,7 +55,7 @@ Shows US-S2-F13-002.
 
 ##### AC-S2-F18-001-04 (negative)
 
-**Given** a submission refused by the backend, **When** the response carries `INTAKE_NOT_OPEN`, `APPEAL_PENDING`, a duplicate or overlap code from the contract, or `VALIDATION_FAILED` details, **Then** the page shows the matching message in the selected language and keeps the input.
+**Given** a submission refused by the backend, **When** the response carries `INTAKE_NOT_OPEN`, `STUDENT_NOT_ELIGIBLE`, `STAY_OUTSIDE_INTAKE`, `APPLICATION_ACTIVE_EXISTS`, `ASSIGNMENT_STAY_OVERLAP`, `APPEAL_PENDING` or `VALIDATION_FAILED` details, **Then** the page shows the matching message in the selected language and keeps the input.
 
 ### US-S2-F18-002 Follow my applications (P1)
 
