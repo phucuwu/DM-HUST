@@ -7,13 +7,17 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Primary;
+import vn.edu.hust.dmhust.modules.finance.contract.PostedBalanceQuery;
 import vn.edu.hust.dmhust.modules.notification.contract.AccommodationAuditScope;
 import vn.edu.hust.dmhust.modules.notification.contract.AccommodationOutcomeFeed;
 import vn.edu.hust.dmhust.modules.notification.contract.ApplicationOutcomeFeed;
 
 /**
  * Test-scope doubles of B's and D's feeds (S2-F17 T010). Until B and D deliver, the cross-owner
- * checks of these contracts are NOT RUN.
+ * checks of these contracts are NOT RUN. C's {@code PostedBalanceQuery} is doubled here too (T025)
+ * because the Finance tables are not yet in the master changelog; {@code DebtReportPostedBalanceIT}
+ * runs the debt report against C's real implementation.
  */
 @TestConfiguration
 public class NotificationTestConfig {
@@ -58,5 +62,14 @@ public class NotificationTestConfig {
         return false;
       }
     };
+  }
+
+  /** C's 2.06 posted balances (T025). */
+  public static final FakePostedBalanceQuery BALANCES = new FakePostedBalanceQuery();
+
+  @Bean
+  @Primary
+  PostedBalanceQuery fakePostedBalanceQuery() {
+    return BALANCES;
   }
 }

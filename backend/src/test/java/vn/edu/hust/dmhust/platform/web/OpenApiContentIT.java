@@ -95,6 +95,9 @@ class OpenApiContentIT extends PostgresIT {
           "POST /api/me/notices/{noticeId}/open",
           // S2-F17 US-008 (T042)
           "GET /api/audit-history",
+          // S2-F17 US-006 and US-007 (T029, T034)
+          "GET /api/finance/debt-report",
+          "GET /api/finance/debt-report.csv",
           "GET /api/me/student-profile/history",
           "GET /api/me/student-profile/correction-requests",
           "POST /api/me/student-profile/correction-requests",

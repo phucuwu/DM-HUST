@@ -6021,6 +6021,52 @@
           "locator": "| NOT-Q04 |"
         }
       ]
+    },
+    {
+      "id": "US-S2-F17-006",
+      "feature": "S2-F17",
+      "title": "Reconcile outstanding debt at a reference time",
+      "persona": "Finance Staff",
+      "wbs": [
+        "2.08"
+      ],
+      "spec_path": "specs/017-s2-notifications-reports/spec.md",
+      "status": "ready",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Generate, reconcile and export a debt report"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| NOT-Q03 |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| View/export dormitory-wide debt reports as CSV |"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F17-007",
+      "feature": "S2-F17",
+      "title": "Export the reconciled report as CSV",
+      "persona": "Finance Staff",
+      "wbs": [
+        "2.08"
+      ],
+      "spec_path": "specs/017-s2-notifications-reports/spec.md",
+      "status": "ready",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "6. For CSV, recheck finance export authority and scope."
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| NOT-Q03 |"
+        }
+      ]
     }
   ],
   "acceptance_criteria": [
@@ -21423,6 +21469,215 @@
           "locator": "Keep credentials, copies of raw receipts and supporting profile files out of the audit view."
         }
       ]
+    },
+    {
+      "id": "AC-S2-F17-006-01",
+      "story_id": "US-S2-F17-006",
+      "kind": "positive",
+      "given_when_then": "Given a Finance Staff member and a report reference, which defaults to now, when they request the report, then it has one row per invoice issued at or before the reference, with invoice reference, student ID and name, billing month, due date, original charges, net adjustments, adjusted charges, net confirmed receipts, outstanding and separate credit, and is labelled with the reference, its coverage and the filters applied.",
+      "status": "in_progress",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "3. Show one detail row per invoice with an invoice reference, permitted student ID/name, billing month, due date, original charges, net adjustments, adjusted charges, net confirmed receipts, outstanding and separate credit."
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "5. Label the report with the reference, coverage and applied filters."
+        }
+      ],
+      "notes": "Rows, amounts, reference, coverage and filters are delivered and tested. Rows carry the student's account id, not the Student ID and name: the label source (student.contract.StudentLabels, C-04) is outside the notification module's approved dependencies (T003 boundary rule, G2), which needs the architect's decision."
+    },
+    {
+      "id": "AC-S2-F17-006-02",
+      "story_id": "US-S2-F17-006",
+      "kind": "boundary",
+      "given_when_then": "Given charges, adjustments and receipt postings around the reference, when the report is computed, then only those posted at or before the reference count. A receipt posted later still belongs to the invoice's original billing month. Pending, rejected and withdrawn claims count for nothing. A report at an earlier reference ignores a later reversal.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "Use events posted at or before the reference. Link billing periods to the invoice's original month, even when a receipt is posted later. Exclude Pending, rejected and withdrawn claims from posted amounts."
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "**Review example.**"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| A verified posting is later reversed. |"
+        }
+      ],
+      "notes": "Proved on the balance double and on C's real PostedBalanceQuery. Claims that are not confirmed are never ledger postings, so the report, which reads posted balances only, cannot count them; 2.07 claims are not on main yet."
+    },
+    {
+      "id": "AC-S2-F17-006-03",
+      "story_id": "US-S2-F17-006",
+      "kind": "positive",
+      "given_when_then": "Given a student with one invoice outstanding and another in credit, when the report is computed, then the student's total is the sum of their positive outstanding amounts only, the credit is shown separately, and the outstanding and overdue totals use the 2.06 due-date boundary.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "A student's total is the sum of that student's visible positive outstanding amounts."
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| A debt report includes two invoices for a student, one outstanding and one in credit. |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F17-006-04",
+      "story_id": "US-S2-F17-006",
+      "kind": "positive",
+      "given_when_then": "Given the report, when Finance Staff filter by student, billing month or balance status, then only matching rows are shown and summed. Without a status filter, only positive outstanding invoices are shown; settled invoices and credits can be included for reconciliation.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "Default to positive outstanding invoices and allow settled invoices and credits to be included for reconciliation."
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| NOT-Q03 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F17-006-05",
+      "story_id": "US-S2-F17-006",
+      "kind": "positive",
+      "given_when_then": "Given any report, when it is computed, then the totals equal the sum of the detail rows under the same scope, filters and reference, and each invoice's outstanding and credit equal the 2.06 balance at that reference.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "4. Sum the detail rows under the same scope, filters and reference. Reconcile to the 2.06 balances."
+        },
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "debt totals reconcile"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F17-006-06",
+      "story_id": "US-S2-F17-006",
+      "kind": "negative",
+      "given_when_then": "Given a balance that is incomplete or fails reconciliation, when the report is computed, then the affected result is flagged, no final reconciled total is given for it, and its CSV is withheld. A zero total appears only when the complete set confirms zero.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "If a needed balance is incomplete or fails reconciliation, flag the affected result and withhold a final reconciled total and CSV for that result."
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| Report inputs are incomplete. |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F17-007-01",
+      "story_id": "US-S2-F17-007",
+      "kind": "positive",
+      "given_when_then": "Given a report the Finance Staff member viewed, when they export it, then the CSV holds exactly the detail rows and columns of that report, each row carrying the report reference.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "Export the same detail rows, columns and reference that the reviewer saw, including the report reference on each row."
+        }
+      ],
+      "notes": "The CSV holds the report's own columns; the Student ID and name follow when AC-S2-F17-006-01 adds them."
+    },
+    {
+      "id": "AC-S2-F17-007-02",
+      "story_id": "US-S2-F17-007",
+      "kind": "security",
+      "given_when_then": "Given a report viewed earlier, when its viewer exports it, then the export authority and scope are checked again. A viewer who lost the grant is refused. If the permitted result changed since it was viewed, the export is refused with a request to refresh the report, and nothing is exported.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "Ask for a refreshed report if the permitted result changed before export."
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| Staff loses report scope after opening a report. |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| BA decision: BR-S2-NOT-02 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F17-007-03",
+      "story_id": "US-S2-F17-007",
+      "kind": "negative",
+      "given_when_then": "Given a report with a flagged incomplete or unreconciled result, when its CSV is requested, then that result is not exported.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "If a needed balance is incomplete or fails reconciliation, flag the affected result and withhold a final reconciled total and CSV for that result."
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F17-007-04",
+      "story_id": "US-S2-F17-007",
+      "kind": "positive",
+      "given_when_then": "Given a successful export, when it completes, then one audit entry records the exporter, the reference, the filters and the row counts, without the exported amounts.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "Record the exporter, reference, permitted filters and counts for audit."
+        }
+      ]
     }
   ],
   "code_links": [
@@ -27005,6 +27260,96 @@
       "symbol": "AuditSearch#olderThan",
       "ac_ids": [
         "AC-S2-F17-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-029",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/debtreport/ReadDebtReportHandler.java",
+      "symbol": "ReadDebtReportHandler#report",
+      "ac_ids": [
+        "AC-S2-F17-006-01",
+        "AC-S2-F17-006-02",
+        "AC-S2-F17-006-03",
+        "AC-S2-F17-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-030",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/domain/DebtReportLine.java",
+      "symbol": "DebtReportLine#overdueOn",
+      "ac_ids": [
+        "AC-S2-F17-006-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-031",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/debtreport/DebtReportQuery.java",
+      "symbol": "DebtReportQuery#statuses",
+      "ac_ids": [
+        "AC-S2-F17-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-032",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/api/DebtReportController.java",
+      "symbol": "DebtReportController#report",
+      "ac_ids": [
+        "AC-S2-F17-006-01",
+        "AC-S2-F17-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-033",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/debtreport/ManageDebtReportExportHandler.java",
+      "symbol": "ManageDebtReportExportHandler#export",
+      "ac_ids": [
+        "AC-S2-F17-007-01",
+        "AC-S2-F17-007-02",
+        "AC-S2-F17-007-03",
+        "AC-S2-F17-007-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-034",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/domain/DebtReportFingerprint.java",
+      "symbol": "DebtReportFingerprint#of",
+      "ac_ids": [
+        "AC-S2-F17-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-035",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/domain/CsvWriter.java",
+      "symbol": "CsvWriter#write",
+      "ac_ids": [
+        "AC-S2-F17-007-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-036",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/api/DebtReportController.java",
+      "symbol": "DebtReportController#csv",
+      "ac_ids": [
+        "AC-S2-F17-007-01",
+        "AC-S2-F17-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-037",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/debtreport/ReadDebtReportHandler.java",
+      "symbol": "ReadDebtReportHandler#report",
+      "ac_ids": [
+        "AC-S2-F17-006-05",
+        "AC-S2-F17-006-06"
       ],
       "br_ids": []
     }
@@ -37040,6 +37385,211 @@
       "method": "aKeysetBoundaryReturnsOnlyTheRowsAfterItInTheSearchOrder",
       "ac_ids": [
         "AC-S2-F17-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-006-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/DebtReportIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.DebtReportIT",
+      "method": "theReportHasOneRowPerIssuedInvoiceWithItsColumnsAndIsLabelled",
+      "ac_ids": [
+        "AC-S2-F17-006-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-006-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/DebtReportIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.DebtReportIT",
+      "method": "onlyPostingsAtOrBeforeTheReferenceCountAndALaterReversalIsIgnored",
+      "ac_ids": [
+        "AC-S2-F17-006-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-006-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/DebtReportIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.DebtReportIT",
+      "method": "theStudentTotalCountsOnlyPositiveOutstandingAndOverdueUsesTheDueDate",
+      "ac_ids": [
+        "AC-S2-F17-006-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-006-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/DebtReportIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.DebtReportIT",
+      "method": "filtersByStudentMonthAndStatusDefaultToOutstanding",
+      "ac_ids": [
+        "AC-S2-F17-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-006-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/DebtReportIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.DebtReportIT",
+      "method": "theTotalsEqualTheRowSumsAndEachRowEqualsTheBalance",
+      "ac_ids": [
+        "AC-S2-F17-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-006-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/DebtReportIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.DebtReportIT",
+      "method": "anIncompleteOrUnreconciledResultIsFlaggedWithoutAFinalTotal",
+      "ac_ids": [
+        "AC-S2-F17-006-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-006-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/debtreport/DebtReportPostedBalanceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.debtreport.DebtReportPostedBalanceIT",
+      "method": "theReviewExampleOnCsLedgerReconcilesAndAPastReferenceStaysStable",
+      "ac_ids": [
+        "AC-S2-F17-006-01",
+        "AC-S2-F17-006-02",
+        "AC-S2-F17-006-03",
+        "AC-S2-F17-006-04",
+        "AC-S2-F17-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-006-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/debtreport/DebtReportPostedBalanceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.debtreport.DebtReportPostedBalanceIT",
+      "method": "anIncompleteBalanceOfCsLedgerIsFlaggedWithoutAFinalTotal",
+      "ac_ids": [
+        "AC-S2-F17-006-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-007-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/DebtReportExportIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.DebtReportExportIT",
+      "method": "theCsvHoldsTheViewedRowsAndColumnsWithTheReferenceOnEachRow",
+      "ac_ids": [
+        "AC-S2-F17-007-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-007-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/DebtReportExportIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.DebtReportExportIT",
+      "method": "aChangedResultOrALostGrantIsRefusedAtExport",
+      "ac_ids": [
+        "AC-S2-F17-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-007-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/DebtReportExportIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.DebtReportExportIT",
+      "method": "aFlaggedResultIsNotExported",
+      "ac_ids": [
+        "AC-S2-F17-007-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-007-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/DebtReportExportIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.DebtReportExportIT",
+      "method": "oneAuditEntryRecordsExporterReferenceFiltersAndCountsWithoutAmounts",
+      "ac_ids": [
+        "AC-S2-F17-007-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-007-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/domain/CsvWriterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.domain.CsvWriterTest",
+      "method": "theCsvStartsWithTheBomAndAHeaderAndKeepsVietnameseNames",
+      "ac_ids": [
+        "AC-S2-F17-007-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-007-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/domain/CsvWriterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.domain.CsvWriterTest",
+      "method": "formulaCellsAreNeutralizedAndSpecialCharactersQuoted",
+      "ac_ids": [
+        "AC-S2-F17-007-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-007-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/domain/CsvWriterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.domain.CsvWriterTest",
+      "method": "everyRowCarriesTheReferenceItWasGivenAndRowsEndWithCrLf",
+      "ac_ids": [
+        "AC-S2-F17-007-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-007-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/domain/DebtReportFingerprintTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.domain.DebtReportFingerprintTest",
+      "method": "theSameInputsGiveTheSameSha256",
+      "ac_ids": [
+        "AC-S2-F17-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-007-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/domain/DebtReportFingerprintTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.domain.DebtReportFingerprintTest",
+      "method": "aChangeOfReferenceFilterSourceRowOrFlagChangesIt",
+      "ac_ids": [
+        "AC-S2-F17-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-006-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/DebtReportIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.DebtReportIT",
+      "method": "amountsBeyondALongKeepTheirExactValueInRowsAndTotals",
+      "ac_ids": [
+        "AC-S2-F17-006-01",
+        "AC-S2-F17-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-007-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/DebtReportExportIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.DebtReportExportIT",
+      "method": "theExportEntryIsFoundByTheFinancialAuditHistorySearch",
+      "ac_ids": [
+        "AC-S2-F17-007-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-007-11",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/DebtReportExportIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.DebtReportExportIT",
+      "method": "anAmountBeyondALongIsExportedExactly",
+      "ac_ids": [
+        "AC-S2-F17-007-01"
       ],
       "br_ids": []
     }
