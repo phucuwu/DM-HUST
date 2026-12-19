@@ -33,7 +33,8 @@ Same stack and shared client as S1-F06 to S1-F11: React, TypeScript strict, Vite
 5. **Points**: the approve and uphold dialog shows a 0/1 choice only for a claimed category; an unclaimed one is fixed at 0.
 6. **Times**: instants are shown in Vietnam time with the existing formatter; stay dates as dates.
 7. **Notices**: "Nộp hồ sơ không bảo đảm có chỗ ở" on the form; "Vị trí có thể thay đổi" next to a position (hidden while `queuePosition` is null).
-8. **Mocks**: in-memory intakes, applications, reviews and appeals with the contract's error codes, so every form is testable without the backend.
+8. **Evidence and counts**: approve and uphold send no `evidenceRefs` until S4-H1 (analysis U4). The review list shows status tabs without counts and the total of the current tab; an approval refused with `STUDENT_NOT_STUDYING` shows that message (U5).
+9. **Mocks**: in-memory intakes, applications, reviews and appeals with the contract's error codes, so every form is testable without the backend.
 
 ## Structure
 
