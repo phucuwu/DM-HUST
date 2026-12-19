@@ -1646,4 +1646,20 @@ reported as backend acceptance. Fresh SHA verification remains required.
 
 C-owned replacement HTTP candidate now connects retained evidence to the real atomic command. Files: FinanceMeterReplacementController, ManageMeterReplacementResourceHandler, FinanceMeterReplacementApiConfiguration, their unit/HTTP tests and contracts/meter-replacement-http-candidate.md. Local two unit cases pass with zero failures/errors/skips; format, test compilation, SpotBugs and strict trace pass. Actual HEAD eb165d3b passed all four CI checks, including backend run49278627412/job151617283062. PR109 is Ready for Review. Original whole-task/AC promotion still requires the remaining workflow and reviews. F15-REP-01 consumer/lead review gates production activation; protected source correction and whole original tasks remain open. No original AC lifecycle promotion.
 
+
+### T039/T047: assignment authorization entrypoint
+
+C-owned ManageMeterAssignmentResourceHandler wraps the real command with preflight before bounded body IO and fresh locked FINANCE_METER_MANAGE authorization in the caller write transaction. Tests deny before reading and revoke before parsing with rollback. This entrypoint is not wired into a public route yet: expected meter revision, retained evidence validation and HTTP/OpenAPI integration remain required. Original tasks/AC lifecycle remain open. Registry CODE284/285 and TC002-896/803 identify the exact component.
+
+
+Assignment source-admission component: ManageMeterAssignmentHandler.assignVerified checks expected meter revision and utility after the actual meter lock, then retained replacement evidence purpose/time using a fresh injected clock. Original replay returns before revalidating changed sources; the expected revision is included in its distinct request digest. Existing internal assign behavior/replay format remains compatible. Unit assertions cover stale-revision rejection before write and original verified replay without source access. HTTP wiring and PostgreSQL source-admission races remain unfinished; no full task/AC completion is inferred.
+
+
+Assignment POST component: FinanceMeterAssignmentController and FinanceMeterAssignmentApiConfiguration connect the offered route through verified source admission, deriving utility server-side. Cookie/CSRF create/replay/overlap PostgreSQL HTTP assertions and a repository-translated conflict unit regression are added. Contract: contracts/meter-assignment-http-candidate.md. Local compilation/unit/SpotBugs and exact new-SHA CI are required before component completion; full original tasks and AC statuses remain unchanged.
+
+
+## PR110 missing-room review correction
+
+The authorized assignment HTTP entry now resolves the target through the published housing RoomDirectoryQuery after fresh Finance authorization and before the assignment command/request claim. Unknown room IDs return safe404 NOT_FOUND; arbitrary database failures are not reclassified. Inactive rooms retain their directory identity under the existing contract; no new room-state policy is invented. The housing lifecycle forbids room hard deletion. A unit regression first failed because no safe rejection occurred, then passed with rollback/no-command assertions. The real cookie/PostgreSQL HTTP regression checks404 with no request, assignment or revision effects. Registry links are updated with the actual methods; original AC/approval/activation states remain unchanged. Exact-head CI remains required before Ready/merge.
+
 PR109 review correction: a stale source at the replacement boundary now maps the known repository rejection to METER_SOURCE_CONFLICT (409), including Spring's translated exception. Unknown repository errors still propagate. Unit and authenticated HTTP regression cases check the response and rolled-back claim. Fresh CI on the correction commit remains required before merge.

@@ -27474,6 +27474,69 @@
         "AC-S2-F15-002-06"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-284",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/meter/ManageMeterAssignmentResourceHandler.java",
+      "symbol": "ManageMeterAssignmentResourceHandler#assignStream",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-285",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/meter/ManageMeterAssignmentResourceHandler.java",
+      "symbol": "ManageMeterAssignmentResourceHandler#assignStream",
+      "ac_ids": [
+        "AC-S2-F15-002-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-286",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/meter/ManageMeterAssignmentHandler.java",
+      "symbol": "ManageMeterAssignmentHandler#assignVerified",
+      "ac_ids": [
+        "AC-S2-F15-002-01",
+        "AC-S2-F15-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-287",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceMeterAssignmentController.java",
+      "symbol": "FinanceMeterAssignmentController#create",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-288",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceMeterAssignmentController.java",
+      "symbol": "FinanceMeterAssignmentController#create",
+      "ac_ids": [
+        "AC-S2-F15-002-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-289",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/meter/ManageMeterAssignmentResourceHandler.java",
+      "symbol": "ManageMeterAssignmentResourceHandler#assignDraftStream",
+      "ac_ids": [
+        "AC-S2-F15-002-01"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -38746,6 +38809,138 @@
       "method": "storageFailureRollsBackReplacementAndSameHttpRequestCanRetry",
       "ac_ids": [
         "AC-S2-F15-002-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-896",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/meter/ManageMeterAssignmentResourceHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.meter.ManageMeterAssignmentResourceHandlerTest",
+      "method": "deniedAssignmentNeverReadsTheBody",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-002-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-03"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-002-803",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/meter/ManageMeterAssignmentResourceHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.meter.ManageMeterAssignmentResourceHandlerTest",
+      "method": "revokedActorRollsBackBeforeParsingOrAssigning",
+      "ac_ids": [
+        "AC-S2-F15-001-03",
+        "AC-S2-F15-002-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-002-804",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/meter/ManageMeterAssignmentHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.meter.ManageMeterAssignmentHandlerTest",
+      "method": "verifiedAssignmentRejectsStaleMeterBeforeWriting",
+      "ac_ids": [
+        "AC-S2-F15-002-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-805",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/meter/ManageMeterAssignmentHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.meter.ManageMeterAssignmentHandlerTest",
+      "method": "verifiedReplayDoesNotRequireCurrentMeterOrEvidenceAfterOriginalCommit",
+      "ac_ids": [
+        "AC-S2-F15-002-01",
+        "AC-S2-F15-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-806",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/meter/ManageMeterAssignmentResourceHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.meter.ManageMeterAssignmentResourceHandlerTest",
+      "method": "verifiedEntrypointPassesRevisionAndRealSourcePortsInsideAuthorizedTransaction",
+      "ac_ids": [
+        "AC-S2-F15-002-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-807",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/meter/ManageMeterAssignmentHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.meter.ManageMeterAssignmentHandlerTest",
+      "method": "corruptRetainedAssignmentEvidenceCannotWriteAssignmentOrCompleteRequest",
+      "ac_ids": [
+        "AC-S2-F15-002-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-808",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceMeterReplacementHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceMeterReplacementHttpIT",
+      "method": "assignmentHttpDerivesUtilityAndReplaysOriginalWithoutOverlappingEffects",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-002-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-03"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-002-809",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/meter/ManageMeterAssignmentResourceHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.meter.ManageMeterAssignmentResourceHandlerTest",
+      "method": "repositoryTranslatedOverlapIsAConflictAfterTransactionRollback",
+      "ac_ids": [
+        "AC-S2-F15-002-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-813",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceMeterReplacementHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceMeterReplacementHttpIT",
+      "method": "concurrentAssignmentHttpRequestsWithSameIdentityCreateExactlyOneAssignment",
+      "ac_ids": [
+        "AC-S2-F15-002-01",
+        "AC-S2-F15-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-814",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceMeterReplacementHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceMeterReplacementHttpIT",
+      "method": "assignmentHistoryFailureRollsBackRequestAndParentThenIdenticalHttpRequestRetries",
+      "ac_ids": [
+        "AC-S2-F15-002-01",
+        "AC-S2-F15-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-614",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/meter/ManageMeterAssignmentResourceHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.meter.ManageMeterAssignmentResourceHandlerTest",
+      "method": "missingRoomIsNotFoundBeforeAnyAssignmentAndRollsBack",
+      "ac_ids": [
+        "AC-S2-F15-002-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-615",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceMeterReplacementHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceMeterReplacementHttpIT",
+      "method": "missingAssignmentRoomReturnsNotFoundWithoutRequestOrAssignmentEffects",
+      "ac_ids": [
+        "AC-S2-F15-002-01"
       ],
       "br_ids": []
     },
