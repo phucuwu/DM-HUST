@@ -370,3 +370,16 @@ The questions, as drafted and sent to the user on 2026-12-09 (option A was the p
 | Item | Answer | Effect |
 | --- | --- | --- |
 | G5, slice S3 | "Duyệt" | G5 PASS for S3. The G5 item of T027 is met. S3-M2 (002-08) is still open for the lead. |
+
+---
+
+# G5 for slice S4 accepted and S4 staff DTOs frozen, 2026-12-20
+
+**Type:** the user's message, copied exactly: "Duyệt cả hai". It answers B's agent, which asked whether the user accepts G5 for S4 ([tasks.md](tasks.md) T052 to T074 and the S4 part of [analysis-report.md](analysis-report.md), PR #141) and freezes the staff DTOs and `REVIEW_CLOSED` of [contracts/http-api.md](contracts/http-api.md) "Staff DTOs (S4)".
+
+**Approver as stated:** the user, as reviewer (Q8-LD-3) and frontend lead.
+
+| Item | Answer | Effect |
+| --- | --- | --- |
+| G5, slice S4 | "Duyệt" | G5 PASS for S4. The G5 item of T052 is met. S4-H1 (lead), S4-H2 (A) and S4-H3 (architect) stay open. |
+| S4 staff DTOs | "Duyệt" | `ApplicationSummary`, `StaffApplication`, `Appeal`, their pages and the request bodies `ApproveRequest`, `RejectRequest`, `FileAppealRequest`, `UpholdRequest`, `DismissRequest` are frozen as written (constitution §VI), with `REVIEW_CLOSED` (409). Closes S4-M1 and S4-M2. |
