@@ -43,4 +43,13 @@ class NoticeContentTest {
     assertThat(OwningTeam.of(NoticeSource.FINANCE)).isEqualTo(OwningTeam.FINANCE);
     assertThat(OwningTeam.of(NoticeSource.REMINDER)).isEqualTo(OwningTeam.FINANCE);
   }
+
+  @Test
+  void theReminderKindsComeFromTheReminderSourceAndBelongToFinanceStaff() {
+    assertThat(Arrays.stream(NoticeKind.values()).filter(k -> k.source() == NoticeSource.REMINDER))
+        .containsExactly(NoticeKind.REMINDER_BEFORE_DUE, NoticeKind.REMINDER_FIRST_OVERDUE);
+    assertThat(OwningTeam.of(NoticeKind.REMINDER_BEFORE_DUE.source()))
+        .isEqualTo(OwningTeam.FINANCE);
+    assertThat(NoticeKind.of(NoticeSource.FINANCE, "REMINDER_BEFORE_DUE")).isEmpty();
+  }
 }

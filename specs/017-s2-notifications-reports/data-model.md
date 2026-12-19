@@ -158,6 +158,6 @@ No 2.08 transaction takes another module's lock (R-13; gap G-2 for the constitut
 | --- | --- | --- | --- |
 | N1 (wave 1) | create `notification_feed_position`; create `notice`; its unique key; its three indexes | `db/changelog/notification/`, a new `includeAll` entry, last in the master changelog after every producer folder (`application/`, `accommodation/`, `finance/`) | G6 N1 |
 | P1 (wave 1) | four columns on `audit_event`, one changeset each; the domain CHECK; the index | `db/changelog/platform/` | G6 P1, lead review |
-| N2 (wave 2, G6 PASS, record 19) | create `notice_delivery`, its constraints and indexes; create `business_email_preference`; drop and re-add `ck_notice_kind` with `REMINDER_BEFORE_DUE` and `REMINDER_FIRST_OVERDUE` added (a new changeset pair; the applied `002-notice.xml` is never edited) | `db/changelog/notification/` | G6 N2 (not recorded yet) |
+| N2 (wave 2, G6 PASS, record 19) | create `notice_delivery`, its constraints and indexes; create `business_email_preference`; drop and re-add `ck_notice_kind` with `REMINDER_BEFORE_DUE` and `REMINDER_FIRST_OVERDUE` added (a new changeset pair; the applied `002-notice.xml` is never edited) | `db/changelog/notification/` | G6 N2 PASS (record 19 Q-1) |
 
 Each group is tested from an empty database and from the current head; `ddl-auto: validate` must pass. Test data is synthetic.
