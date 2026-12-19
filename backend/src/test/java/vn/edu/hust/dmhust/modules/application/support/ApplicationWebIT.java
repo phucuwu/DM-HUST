@@ -194,4 +194,137 @@ public abstract class ApplicationWebIT extends IntakeWebIT {
         application,
         Timestamp.from(NOW.minusSeconds(1_800)));
   }
+
+  // Staff review and appeals (slice S4) ----------------------------------------------------------
+
+  protected static long revision(Response r) {
+    return r.data().get("revision").asLong();
+  }
+
+  protected Response staffRead(UUID application) {
+    return asStaff(HttpMethod.GET, "/api/applications/" + application, null);
+  }
+
+  protected Response approve(UUID application, long revision, int disability, int hardship) {
+    return approve(
+        HousingPrincipals.ACCOMMODATION_STAFF.auth(), application, revision, disability, hardship);
+  }
+
+  protected Response approve(
+      RequestPostProcessor staff, UUID application, long revision, int disability, int hardship) {
+    return call(
+        HttpMethod.POST,
+        "/api/applications/" + application + "/approve",
+        "{\"revision\":"
+            + revision
+            + ",\"disabilityPoint\":"
+            + disability
+            + ",\"hardshipPoint\":"
+            + hardship
+            + "}",
+        staff);
+  }
+
+  protected Response reject(UUID application, long revision, String reason) {
+    return asStaff(
+        HttpMethod.POST,
+        "/api/applications/" + application + "/reject",
+        "{\"revision\":"
+            + revision
+            + (reason == null ? "" : ",\"reason\":\"" + reason + "\"")
+            + "}");
+  }
+
+  protected Response fileAppeal(Student student, UUID application, String reason) {
+    return call(
+        HttpMethod.POST,
+        "/api/me/applications/" + application + "/appeals",
+        "{\"reason\":\"" + reason + "\"}",
+        student.auth());
+  }
+
+  protected Response uphold(RequestPostProcessor staff, UUID appeal, int disability, int hardship) {
+    return call(
+        HttpMethod.POST,
+        "/api/appeals/" + appeal + "/uphold",
+        "{\"decisionNote\":\"Đủ căn cứ\",\"disabilityPoint\":"
+            + disability
+            + ",\"hardshipPoint\":"
+            + hardship
+            + "}",
+        staff);
+  }
+
+  protected Response dismiss(RequestPostProcessor staff, UUID appeal, String note) {
+    return call(
+        HttpMethod.POST,
+        "/api/appeals/" + appeal + "/dismiss",
+        note == null ? "{}" : "{\"decisionNote\":\"" + note + "\"}",
+        staff);
+  }
+
+  /**
+   * A rejected application of a new eligible student with a pending appeal, filed through the API.
+   */
+  protected record Appealed(Student student, UUID application, UUID appeal) {}
+
+  protected Appealed appealed(UUID intake) {
+    Student student = eligibleStudent();
+    Response s = submitted(student, intake);
+    UUID application = s.id();
+    if (reject(application, revision(s), "Thiếu giấy tờ").status() != 200) {
+      throw new IllegalStateException("not rejected");
+    }
+    if (fileAppeal(student, application, "Tôi có giấy tờ").status() != 201) {
+      throw new IllegalStateException("appeal not filed");
+    }
+    UUID appeal =
+        jdbc.queryForObject(
+            "SELECT id FROM application_appeal WHERE application_id = ?", UUID.class, application);
+    return new Appealed(student, application, appeal);
+  }
+
+  /** Another Active Accommodation Staff account. */
+  protected RequestPostProcessor otherStaff() {
+    UUID id = UUID.randomUUID();
+    jdbc.update(
+        "INSERT INTO user_account (id, login_email, classification, full_name, password_hash,"
+            + " must_change_password, created_at, updated_at, version)"
+            + " VALUES (?, ?, 'STAFF', 'Other staff', 'fixture-not-a-hash', false, now(), now(), 0)",
+        id,
+        "staff-" + id + "@example.test");
+    return new HousingPrincipals.Principal(
+            "otherStaff", id, java.util.List.of("ACCOMMODATION_STAFF"))
+        .auth();
+  }
+
+  /**
+   * Moves an intake's window so that it closed at {@code closesAt}: review deadline a week later,
+   * allocation close two weeks after that.
+   */
+  protected void closeWindow(UUID intake, Instant closesAt, Instant reviewDeadline) {
+    Instant opensAt = closesAt.minusSeconds(20 * 86_400);
+    jdbc.update(
+        "UPDATE intake SET opens_at = ?, closes_at = ?, review_deadline = ?,"
+            + " allocation_closes_at = ?, published_at = ? WHERE id = ?",
+        Timestamp.from(opensAt),
+        Timestamp.from(closesAt),
+        Timestamp.from(reviewDeadline),
+        Timestamp.from(reviewDeadline.plusSeconds(14 * 86_400)),
+        Timestamp.from(opensAt.minusSeconds(86_400)),
+        intake);
+  }
+
+  protected void setEnrollment(UUID student, String enrollment) {
+    jdbc.update(
+        "UPDATE student SET enrollment_status = ? WHERE account_id = ?", enrollment, student);
+  }
+
+  protected String status(UUID application) {
+    return scalar("SELECT status FROM accommodation_application WHERE id = ?", application);
+  }
+
+  protected long reviews(UUID application) {
+    return count("SELECT count(*) FROM application_review WHERE application_id = ?", application);
+  }
 }

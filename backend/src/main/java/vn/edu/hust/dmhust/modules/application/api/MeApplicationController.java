@@ -13,9 +13,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import vn.edu.hust.dmhust.modules.application.api.request.EditApplicationRequest;
+import vn.edu.hust.dmhust.modules.application.api.request.FileAppealRequest;
 import vn.edu.hust.dmhust.modules.application.api.request.SubmitApplicationRequest;
 import vn.edu.hust.dmhust.modules.application.api.request.WithdrawApplicationRequest;
 import vn.edu.hust.dmhust.modules.application.api.response.OwnApplicationResponse;
+import vn.edu.hust.dmhust.modules.application.application.appeal.ManageAppealHandler;
 import vn.edu.hust.dmhust.modules.application.application.application.ManageApplicationHandler;
 import vn.edu.hust.dmhust.modules.application.application.application.ReadApplicationHandler;
 import vn.edu.hust.dmhust.platform.web.ApiResponse;
@@ -29,11 +31,15 @@ public class MeApplicationController {
 
   private final ManageApplicationHandler applications;
   private final ReadApplicationHandler readApplications;
+  private final ManageAppealHandler appeals;
 
   public MeApplicationController(
-      ManageApplicationHandler applications, ReadApplicationHandler readApplications) {
+      ManageApplicationHandler applications,
+      ReadApplicationHandler readApplications,
+      ManageAppealHandler appeals) {
     this.applications = applications;
     this.readApplications = readApplications;
+    this.appeals = appeals;
   }
 
   @Operation(operationId = "submitApplication", summary = "Apply to an open intake")
@@ -77,5 +83,13 @@ public class MeApplicationController {
     return ApiResponse.ok(
         OwnApplicationResponse.from(
             applications.withdraw(applicationId, body.revision(), body.reason())));
+  }
+
+  @Operation(operationId = "fileAppeal", summary = "Appeal the rejection of my application")
+  @PostMapping("/{applicationId}/appeals")
+  @ResponseStatus(HttpStatus.CREATED)
+  public ApiResponse<OwnApplicationResponse> appeal(
+      @PathVariable UUID applicationId, @Valid @RequestBody FileAppealRequest body) {
+    return ApiResponse.ok(OwnApplicationResponse.from(appeals.file(applicationId, body.reason())));
   }
 }

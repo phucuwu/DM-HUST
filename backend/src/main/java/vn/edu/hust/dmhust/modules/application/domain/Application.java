@@ -153,6 +153,23 @@ public final class Application {
     revision++;
   }
 
+  /**
+   * A staff decision on a Submitted or UnderReview application. The revision grows, so a student
+   * command based on the reviewed content is refused afterwards (005-07, 004-07).
+   */
+  // TRACE: US-S2-F13-005 AC-S2-F13-005-07
+  public void decide(ReviewResult result) {
+    state = state.review(result);
+    revision++;
+  }
+
+  /** An upheld appeal approves the Rejected application (008-04, 008-06 record part). */
+  // TRACE: US-S2-F13-008 AC-S2-F13-008-04
+  public void applyUpheldAppeal() {
+    state = state.upholdAppeal();
+    revision++;
+  }
+
   public UUID id() {
     return id;
   }
