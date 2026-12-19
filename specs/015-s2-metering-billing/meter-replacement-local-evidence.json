@@ -1,0 +1,77 @@
+{
+  "basis": "T044/T052 component; BIL section2.1; existing T190/T191/T192/T195/T205",
+  "behavioral_red": {
+    "tests": 2,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 0
+  },
+  "local_reports": [
+    {
+      "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.modules.finance.application.meter.ManageMeterReplacementHandlerTest.xml",
+      "sha256": "df2b2d2eccd3532af7bfea18128a71712baac17e5201210fc21c5848051028c4",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.modules.finance.domain.MeterReplacementPolicyTest.xml",
+      "sha256": "59d34972f67bf32a797c945b0298454cdfa672b038d52b9eac07d19bbae1531b",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.modules.finance.application.metering.ReplacementEvidenceDecoderTest.xml",
+      "sha256": "bcd7adc50854b3b0b207707f013d7f9aa9ae2cdbe3c28d8dd907b3207a95cd0b",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.modules.finance.domain.ReadingBatchPolicyTest.xml",
+      "sha256": "8e43e06fcef1a1902a549ca5fc63b63ad6760b26ca2ff01edcaca9c782cd1967",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.architecture.ArchitectureRulesTest.xml",
+      "sha256": "f4a353377be973109b5d25091bb8ad0ce5f02f16c08526c9716ddf02e5544632",
+      "tests": 29,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "sources": [
+    {
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/meter/ManageMeterReplacementHandler.java",
+      "sha256": "fff8287a8334f8a6a2d6d72937dab99a2ec634521d8813fb9d969dbfc3a711b7"
+    },
+    {
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/MeterReplacementReadRepository.java",
+      "sha256": "66da150c62f559322b20bda026a7d6c88cf4537337bbd1d3c6ba08f67b06fc91"
+    },
+    {
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/MeterReplacementReadRepositoryAdapter.java",
+      "sha256": "b79a447b817e6101c98f59b7ab13f3dd3f9891ed54978a7885be4271325a3478"
+    },
+    {
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/meter/ManageMeterReplacementHandlerTest.java",
+      "sha256": "4d3aa0779e1b56c62f3a6b598be01ba348fabe695fe7f91e6bbd0bf841da873f"
+    },
+    {
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/MeterReplacementCommandIT.java",
+      "sha256": "88e08aaac99af890f9fc7d8fc57b17fc934c34d569a87376a4948e655c0b202d"
+    }
+  ],
+  "spotbugs": "0 bugs/0 errors on final production source",
+  "postgresql": "NOT TESTED locally: Docker absent; seven real integration methods compiled for actual CI execution",
+  "full_ac_status": "unchanged; HTTP/linked correction/producer integration not claimed",
+  "test_compile": "PASS after final seven PostgreSQL test methods; not execution evidence"
+}

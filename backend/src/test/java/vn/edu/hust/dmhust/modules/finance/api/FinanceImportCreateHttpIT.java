@@ -454,7 +454,11 @@ class FinanceImportCreateHttpIT {
   void chunkedBodiesAreNotReadForDeniedCallersAndStopAtTheByteLimitForFinance() throws Exception {
     int limit = 5242880;
     var denied = sessions.staff("f15-stage-stream-denied", RoleCode.ACCOMMODATION_STAFF);
-    for (var path : List.of(PATH, PATH + "/" + UUID.randomUUID() + "/resubmissions")) {
+    for (var path :
+        List.of(
+            PATH,
+            PATH + "/" + UUID.randomUUID() + "/resubmissions",
+            PATH + "/" + UUID.randomUUID() + "/accept")) {
       var bytes = new AtomicInteger();
       assertThat(streamingPost(path, denied, bytes, limit + 64).getStatus()).isEqualTo(403);
       assertThat(bytes.get()).as("Denied caller body must remain unread").isZero();

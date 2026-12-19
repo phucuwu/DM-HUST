@@ -22,4 +22,5 @@
     <include file="db/changelog/finance/015-finance-balance-query-support.xml"/>
     <include file="db/changelog/finance/016-finance-evidence-history.xml"/>
     <include file="db/changelog/finance/017-finance-meter-register-limit.xml"/>
+    <include file="db/changelog/finance/018-finance-financial-reference.xml"/>
 </databaseChangeLog>

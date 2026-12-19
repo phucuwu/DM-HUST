@@ -78,6 +78,54 @@ PR94 at03776867 passed all4 checks, but its material review4904007343 prevents r
 Fetched actual origin/main5ad6701a includes merged earlier Finance slices and S2-F14/Google work. No new accommodation/housing published producer contract changed in that diff; existing Finance source ports remain offers, not real D roster/residency or housing adapter delivery. No other-owner files or source-lock were edited. This refresh does not close the outstanding producer admission, consumer review or C protected source-change workflows.
 
 
+## Verified security and tariff components; new reading pair pending
+
+Actual #94/0e094aa7 and #96/e0fce6db passed all4 checks with no conflict and moved Ready for Review after source/log verification. finance-http-ci-evidence-20261214.json records suite counts, exact-source manifests and raw-XML retrieval limits. FinanceActorGuard(T202), private evidence(T220), staging(T224), tariff reads(T225) and bounded JSON(T226) now have bounded component proof, not whole original AC approval. One unchanged accommodation skip is reported for lead awareness; no Finance skip or bypass.
+
+The offered reading collection/history pair now has a complete retained-origin projection, exact value/time/version and reason/previous-source metadata.38 local unit/architecture methods and SpotBugs0 passed; five actual PostgreSQL HTTP tests require new-SHA CI. Default disabled and consumer/schema activation remain gated. Source correction writes/protected replacement, admitted full-room charge calculation and other unfinished C routes remain open. Actual Identity producer is available and consumed; it is not a blanket A blocker. Real D full-room/residency/housing source stability and A/F16 downstream integration remain their own dependencies, not inferred delivery.
+
+
 ## Main integration topology repair, 2026-12-14
 
 Closed/merged feature-parent PRs had not established main delivery: main5ad6701a has no Finance API tree and does not contain the known assignment/evidence/import-read heads. #94 is now the main-targeted integration root, with #96/#97 kept as focused children. Current main merged normally; only registry needed conflict resolution, preserving upstream records plus owned C deltas. Against main, product changes remain exclusively owned Finance/feature015/registry files; no frontend/source-lock delta. See pr-integration-topology.md for exact observations, closed component review map and future retarget protocol. Prior green heads and Ready states are historical; all changed integration heads need fresh CI before readiness. No source approval or missing producer is inferred.
+
+
+## Main-integrated CI proof, 2026-12-14
+
+#94/ce87799d, #96/07251155 and #97/d24d74a6 passed all4 checks with no conflict and are Ready for Review on the repaired main-targeted topology. New reading PostgreSQL HTTP5 and reader2 passed in actual job151383551696; reading-read-ci-evidence-20261214.json records the exact-source manifests, totals and raw-XML availability limit. One unchanged accommodation skip is reported, no Finance skip. The first reading job failed Maven download before tests; same-SHA retry succeeded without changing workflow.
+
+Initial utility-tariff creation HTTP is the next independent C candidate, using existing real assignment/request/meter guards and injected Vietnam clock. Future/historical amendment orchestration, protected replacement/corrections, complete guarded source calculation and other C endpoints remain separate unfinished work; none is marked complete from this new POST. git grep on current main confirms ResidencyFactsPort/EffectiveHousingFactsPort only occur in Finance interfaces/consumer, with no actual housing/accommodation implementation. Identity is already available and verified, not a blanket A dependency. Production/consumer/schema activation and original AC lifecycles remain unchanged.
+
+
+## Initial tariff creation candidate
+
+The offered initial tariff POST now wraps the existing actual schedule command with bounded preflight/IO/fresh write authorization, strict exact DTO fields, declared409 classifications, actual assignment revision and existing calendar protection.35 local unit/architecture tests and SpotBugs0 passed; six real PostgreSQL HTTP cases compile and require new-SHA CI, including opposite Finance actors/natural uniqueness, atomic storage rollback/retry and a deterministic Vietnam month boundary. The earlier read TC ID is retained with its actual combined GET+POST OpenAPI assertion. No amendment/historical correction route or unavailable source success is published. Global audit/notice/report delivery and protected source orchestration are still separate work/dependencies, not inferred from append-only tariff actor/history data.
+
+
+## Existing-task reference foundation and result-read CI - 2026-12-14
+
+PR101/038b2973 passed all4 actual checks with no conflict/finding and moved Ready for Review. This is only the offered persisted result detail/history pair from T139, not a real admitted source calculator or runtime issue endpoint. Exact backend suite log retrieval remains in progress; no downloaded per-method XML claim.
+
+The existing planned T026 financial-reference relation and T139 POST are now implemented as a default-off candidate using actual C publication cut, immutable scope/time row and atomic request replay. Six real PostgreSQL HTTP methods and three schema/upgrade methods compile;34 unit/architecture tests and final SpotBugs0 pass. Context binding/shared-lock reconciliation remain explicit activation proposals, not fabricated consumer acceptance. Actual new-SHA CI is still required. Reference creation performs no financial posting or other-owner write and no consumer-side reference insertion. Retention/disposal and shared migration master activation remain separately reviewed; no new complete AC is claimed.
+
+This removes a concrete C-owned schema/API prerequisite for later invoice/adjustment reads, but those routes, protected replacement/correction and admitted full-room computation remain unfinished C work. Missing D/housing real stable facts and A/F16 consumer integration remain separate genuine dependencies, not a reason to stop the remaining independent C implementation.
+
+F15-REF-03 corrects the prior schema inventory: Finance010 already owns the reference table/PK/check/trigger. Initial018 duplicated it and failed CI before applying. Current018 only strengthens finite-time validation, with existing-row preservation and invalid-legacy failure tests; actual new-SHA CI remains pending.
+
+
+## Same-cut adjustment history candidate - 2026-12-14
+
+The offered invoice adjustment-history GET now reuses the canonical posted-balance CTE basis, current/fixed retained reference, exact safe DTO and all offered sorts/page bounds. This is independent C delivery from T098-T108/T139, not source correction/recomputation or a fake invoice endpoint.37 local unit/architecture cases and SpotBugs0/format/trace pass; five PostgreSQL HTTP methods require exact-head CI, including an actual held publication versus reference capture and corrupt-source/head failure. Existing source query contracts remain compatible; implicit GET reference metadata/standalone boundary is an explicit activation proposal. Invoice detail/list with complete typed calculation/source provenance remains C work, not an A/D/F16-only excuse. Parent schema duplicate defect F15-REF-03 is repaired in1010a7a9; its actual new-SHA CI is tracked separately.
+
+Actual result-read #101/038b2973 all4 PASS now has downloaded HTTP4/unit4 suite/source proof in result-read-ci-evidence-20261214.json. This supersedes the earlier pending-log statement, not source-consumer approval or full T139 completion.
+
+F15-REF-04: corrected1010a7a9 CI proves all schema3 cases pass, but four HTTP cases exposed misuse of mutation-only authorization for the existing reference READ grant. Explicit Finance-owned metadata preflight/capture now reuses fresh read/status/role and locked account checks, leaves all mutation/read allowlists and shared permission catalog unchanged, and uses requireRead for resolution. Two actual guard regressions first fail, then40 local unit/architecture methods and SpotBugs pass. Missing-source HTTP now proves same-request recovery after source restoration. Current corrected-SHA CI and activation review remain separate; no fake zero cut/permission or original AC promotion.
+
+
+## 2026-12-14 replacement component
+
+F15-REP-01 (OPEN, C/lead/API consumers): ReplacementCreate requires accepted opening
+reading before a brand-new meter can have an effective assignment. See
+`meter-replacement-command.md` for counterexample and proposed request migration.
+The internal atomic command is independent C work; public HTTP remains unpublished.
+Protected charges are held for linked correction, never silently rewritten.

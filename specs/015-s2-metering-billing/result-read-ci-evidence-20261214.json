@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-14",
+  "head_sha": "038b297313515a33f4fbc3c91442fc28b68e09e3",
+  "run_id": 49220641749,
+  "successful_backend_job": 151422686918,
+  "log_sha256": "1581a8b47b8c435c7d744fe765e91e5dc3fbc0dd4b147278f5168ddfa7fee860",
+  "total": {
+    "tests": 1240,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+  },
+  "selected_suites": [
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.ReadMonthResultHandlerTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadMonthResultHandlerTest.java",
+      "source_sha256": "519a6375e1c9a43369ebb1c771dd4f4947455067a0fbd836a041dd379bc71b2a",
+      "source_method_manifest": [
+        "permissionPrecedesScopeParsingAndLookup",
+        "unknownResultIsNotFabricatedAsNoCharge",
+        "historyAlsoDeniesBeforeParsing",
+        "completenessIsAnExplicitStoredFactNotAStateGuessOrDefault"
+      ]
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceBillingResultReadHttpIT",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingResultReadHttpIT.java",
+      "source_sha256": "2f8351e54493f2c87e3bfacb8a700d7a8c86c4d659669de2b3501343fe28e340",
+      "source_method_manifest": [
+        "database",
+        "setup",
+        "storedPreviewNoChargeAndIssuedHaveExactFieldsWithoutInventedCompleteness",
+        "immutableHistoryHasStablePagesNullOriginsAndDeepPageTotals",
+        "cookieAndCurrentFinanceOperationPrecedeMalformedScopeAndPagination",
+        "missingCompletenessOrInvoiceFailsSecurelyAndOpenApiContainsOnlyTheOfferedGets"
+      ]
+    }
+  ],
+  "limits": "Actual downloaded Maven suite summaries/exact-head source manifests, not raw XML (workflow no-upload). All4 checks PASS; one unchanged accommodation skip unrelated, no Finance skip or gate bypass. Component proof only, not whole task/AC or activation approval."
+}

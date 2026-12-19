@@ -128,7 +128,12 @@ class FinanceMeterAssignmentReadHttpIT {
     assertThat(item.get("roomId").asText()).isEqualTo(room.toString());
     assertThat(Instant.parse(item.get("effectiveFrom").asText())).isEqualTo(FIRST);
     assertThat(Instant.parse(item.get("effectiveTo").asText())).isEqualTo(CUT);
-    assertThat(item.get("revision").asText()).isEqualTo("1");
+    assertThat(UUID.fromString(item.get("revision").asText()))
+        .isEqualTo(
+            jdbc.queryForObject(
+                "SELECT current_revision FROM finance_meter_assignment WHERE id=?",
+                UUID.class,
+                UUID.fromString(item.get("id").asText())));
     for (String query :
         List.of("?page=1&size=1", "?size=1&sort=effectiveFrom,desc", "?size=1&sort=id,asc")) {
       var row = data(path(meter) + query).get("items").get(0);

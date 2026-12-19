@@ -220,6 +220,64 @@ public class FinanceMeterImportController {
             found.total() / found.size() + (found.total() % found.size() == 0 ? 0 : 1)));
   }
 
+  @Schema(
+      name = "FinanceImportAcceptInput",
+      additionalProperties = Schema.AdditionalPropertiesValue.FALSE)
+  public record AcceptInput(
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED, format = "uuid") UUID requestId,
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED, minLength = 1, maxLength = 128)
+          String expectedRevision) {}
+
+  @Operation(operationId = "postImport4", summary = "Accept the entire validated source atomically")
+  @io.swagger.v3.oas.annotations.parameters.RequestBody(
+      required = true,
+      content = @Content(schema = @Schema(implementation = AcceptInput.class)))
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "200",
+      description = "Accepted complete import",
+      content =
+          @Content(
+              mediaType = "application/json",
+              schema = @Schema(implementation = SummaryEnvelope.class)))
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "409",
+      description = "REVISION_CONFLICT or IDEMPOTENCY_CONFLICT")
+  @PostMapping(
+      value = "/{importId}/accept",
+      consumes = "application/json",
+      produces = "application/json")
+  // TRACE: US-S2-F15-001
+  // TRACE: AC-S2-F15-001-01 AC-S2-F15-001-03 BR-AUTH-03 BR-AUTH-04 BR-AUTH-49
+  // TRACE: US-S2-F15-002 AC-S2-F15-002-02 AC-S2-F15-002-03 AC-S2-F15-002-07
+  public ApiResponse<Summary> accept(@PathVariable String importId, HttpServletRequest request) {
+    return ApiResponse.ok(
+        summaryOf(
+            writes.acceptStream(
+                request::getInputStream,
+                text -> {
+                  try {
+                    JsonNode body = json.readValue(text);
+                    if (body == null
+                        || !body.isObject()
+                        || !new HashSet<>(body.propertyNames())
+                            .equals(Set.of("requestId", "expectedRevision"))) throw invalid("body");
+                    String revision = text(body, "expectedRevision");
+                    if (!revision.matches("0|[1-9][0-9]{0,18}")) throw invalid("expectedRevision");
+                    long number;
+                    try {
+                      number = Long.parseLong(revision);
+                    } catch (NumberFormatException malformed) {
+                      throw invalid("expectedRevision");
+                    }
+                    if (number == Long.MAX_VALUE) throw invalid("expectedRevision");
+                    return new ManageImportResourceHandler.Accept(
+                        uuid(text(body, "requestId"), "requestId"), uuid(importId), number);
+                  } catch (JacksonException malformed) {
+                    throw invalid("body");
+                  }
+                })));
+  }
+
   @Schema(name = "FinanceImportReadingInput")
   public record ReadingInput(
       @Schema(requiredMode = Schema.RequiredMode.REQUIRED, format = "uuid") UUID meterId,
