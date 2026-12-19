@@ -1627,9 +1627,7 @@ admission time, not stale request-claim time. Existing request replay is preserv
 A behavioral unit RED (amendment wrongly succeeded across Vietnam midnight)
 preceded the fix;36 focused unit/domain/architecture methods pass and SpotBugs0.
 A real PostgreSQL lock-wait/midnight/rejected-request rollback test is added to
-`ManageTariffHandlerIT`; later PR105 HEAD `1da7195f` passed all four CI checks,
-including backend run `49268284591`. Method-level JUnit XML is still required
-before original AC lifecycle promotion.
+`ManageTariffHandlerIT`; runtime execution still requires this SHA CI.
 No new endpoint, source-lock, global lock tier, protected-period correction or
 external producer is introduced. Original whole tasks/AC lifecycle remain unchanged.
 
@@ -1641,12 +1639,39 @@ reproduces that exact failure locally (1 actual test error); adapter now follows
 the existing nonfinal Spring repository construction pattern. No proxy mode,
 shared configuration, CI gate or exclusion is changed. Initial docker-unavailable
 job independently failed downloading Maven before tests; neither failure is
-reported as backend acceptance. Later fresh SHA check results are recorded below.
+reported as backend acceptance. Fresh SHA verification remains required.
 
-Exact later PR104 HEAD `28015f95` passed all four checks (backend job
-`151581491488`, run `49268195368`) after its synthetic student account and
-20-character student ID fixture repairs. Stacked PR105 HEAD `1da7195f`
-(backend job `151581847669`, run `49268284591`) and PR106 HEAD `b351cb57`
+
+### T206/T098-T108 execution update - 2026-12-14: fresh adjustment admission
+
+`ManageAdjustmentHandler#apply` now captures the current-charge as-of time AFTER
+student/invoice guards, rejects clock regression, and requests publication at
+that fresh time. Request replay identity/time remains original. Before this,
+waiting behind a correction posted after the initial request time could omit it
+from the historical view; the existing writer CAS correctly refused the stale
+baseline rather than overposting. This repair enables the valid serialized path,
+not a claim that the old CAS silently corrupted debt. Behavioral local unit RED1
+preceded the fix. Real PG test coordinates two corrected targets100->80->70,
+requires deltas-20 then-10, and preserves original100/due date. No F16 receipt fake,
+HTTP trusted-total input, source recomputation or whole-T206 completion is claimed.
+
+### T056/T057/T059/T060 execution update - 2026-12-14: future tariff HTTP candidate
+
+The C-owned future amendment command now has an authenticated, bounded
+`POST /api/finance/utility-tariffs/{tariffId}/amendments` candidate for
+`SUPERSEDE_FUTURE` and `CANCEL_FUTURE`. It requires retained correction evidence,
+fresh Finance authorization, exact revision and request replay. The facade
+test was RED before the new method existed; local focused unit/SpotBugs and
+test compilation pass. The PostgreSQL cookie/CSRF, atomic correction-history,
+replay and runtime OpenAPI test needs exact new-SHA CI evidence. See
+`contracts/tariff-future-amendment-http-candidate.md` for the explicit
+`CORRECT_EFFECTIVE` exclusion and consumer review dependency. Original whole
+tasks and AC lifecycle remain unchecked; protected-period correction still
+requires source recomputation and linked charge adjustments.
+
+PR108 review correction: Spring-translated rejection for missing, wrong-purpose or later correction evidence maps to EVIDENCE_CONFLICT (409). Unknown translated repository errors still propagate. Unit regression passed; fresh CI on the correction commit remains required before merge.
+
+PR106 HEAD `b351cb57`
 (backend job `151581886224`, run `49268364128`) also passed all four checks.
 These are CI check results; original T044/T052, protected source correction,
 consumer approval and production activation remain open. No AC is promoted

@@ -24,6 +24,15 @@ public final class ManageTariffResourceHandler {
       LocalDate effectiveMonth,
       BigDecimal unitPrice) {}
 
+  public record Amend(
+      UUID requestId,
+      long expectedRevision,
+      UUID sourceCorrectionId,
+      boolean cancel,
+      BigDecimal unitPrice,
+      UUID evidenceReference,
+      String reason) {}
+
   private final TransactionTemplate transaction;
   private final FinanceActorGuard actors;
   private final ManageTariffHandler commands;
@@ -75,6 +84,62 @@ public final class ManageTariffResourceHandler {
         throw conflict("TARIFF_CONFLICT");
       throw DomainException.validation(
           List.of(new ValidationError("tariff", "INVALID", "Invalid tariff schedule values.")));
+    }
+  }
+
+  // TRACE: US-S2-F15-001 AC-S2-F15-001-01 AC-S2-F15-001-03 BR-AUTH-03 BR-AUTH-04
+  // TRACE: US-S2-F15-003 AC-S2-F15-003-01 AC-S2-F15-003-02
+  public ManageTariffHandler.Outcome amendStream(
+      String tariffId, FinanceJsonBody.Body source, Function<String, Amend> parser) {
+    var admitted = actors.requirePreflight(Operation.FINANCE_TARIFF_MANAGE);
+    var text = FinanceJsonBody.read(source);
+    try {
+      return transaction.execute(s -> {
+        var actor = actors.requireMutation(Operation.FINANCE_TARIFF_MANAGE);
+        if (!admitted.equals(actor))
+          throw new AccessDeniedException("Tariff actor changed during IO");
+        UUID id;
+        try {
+          id = UUID.fromString(tariffId);
+          if (!tariffId.matches(
+              "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"))
+            throw new IllegalArgumentException();
+        } catch (IllegalArgumentException invalid) {
+          throw DomainException.validation(
+              List.of(new ValidationError("tariffId", "INVALID", "Invalid tariffId.")));
+        }
+        var v = Objects.requireNonNull(parser.apply(text));
+        return commands.amendFuture(
+            actor,
+            v.requestId(),
+            id,
+            v.expectedRevision(),
+            v.sourceCorrectionId(),
+            v.cancel(),
+            v.unitPrice(),
+            v.evidenceReference(),
+            v.reason());
+      });
+    } catch (DuplicateKeyException duplicate) {
+      throw conflict("TARIFF_CONFLICT");
+    } catch (InvalidDataAccessApiUsageException translated) {
+      if (translated.getCause() instanceof IllegalArgumentException cause
+          && "IDEMPOTENCY_CONFLICT".equals(cause.getMessage()))
+        throw conflict("IDEMPOTENCY_CONFLICT");
+      if (translated.getCause() instanceof IllegalArgumentException cause
+          && "Missing, wrong-purpose or later correction evidence".equals(cause.getMessage()))
+        throw conflict("EVIDENCE_CONFLICT");
+      throw translated;
+    } catch (IllegalArgumentException invalid) {
+      var message = invalid.getMessage();
+      if ("IDEMPOTENCY_CONFLICT".equals(message)) throw conflict("IDEMPOTENCY_CONFLICT");
+      if ("Unknown tariff".equals(message)) throw DomainException.notFound();
+      if ("Tariff is stale, protected or amendment action is invalid".equals(message))
+        throw conflict("TARIFF_CONFLICT");
+      if ("Missing, wrong-purpose or later correction evidence".equals(message))
+        throw conflict("EVIDENCE_CONFLICT");
+      throw DomainException.validation(
+          List.of(new ValidationError("tariff", "INVALID", "Invalid tariff amendment values.")));
     }
   }
 

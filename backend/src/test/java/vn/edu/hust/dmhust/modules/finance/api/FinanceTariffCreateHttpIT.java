@@ -367,4 +367,165 @@ class FinanceTariffCreateHttpIT {
     assertThat(count("finance_tariff")).isEqualTo(tariffs + 1);
     assertThat(count("finance_tariff_revision")).isEqualTo(history + 1);
   }
+
+  @Test
+  @Tag("AC-S2-F15-001-01")
+  @Tag("AC-S2-F15-003-02")
+  @Tag("BR-AUTH-03")
+  void futureAmendmentRequiresFinanceAndCorrectionEvidenceAndReplaysOriginal() throws Exception {
+    var original =
+        created(postBody(body(UUID.randomUUID(), source, "2027-03-01", "2"), finance, true));
+    var tariffId = original.get("id").asText();
+    var proof = UUID.randomUUID();
+    tx.executeWithoutResult(s ->
+        evidence.store(
+            FinanceEvidence.create(
+                proof,
+                FinanceEvidence.Kind.CORRECTION,
+                "text/plain",
+                "Synthetic future tariff correction".getBytes(StandardCharsets.UTF_8),
+                finance.accountId(),
+                clock.instant())));
+    var requestId = UUID.randomUUID();
+    var payload =
+        json.writeValueAsString(
+            Map.of(
+                "requestId",
+                requestId,
+                "expectedRevision",
+                "1",
+                "sourceCorrectionId",
+                UUID.randomUUID(),
+                "action",
+                "SUPERSEDE_FUTURE",
+                "unitPrice",
+                "3.5",
+                "evidenceReference",
+                proof,
+                "reason",
+                "Correct future schedule"));
+    String route = PATH + "/" + tariffId + "/amendments";
+    var denied =
+        mvc.perform(
+                post(route)
+                    .cookie(new Cookie("XSRF-TOKEN", "tariff-anonymous"))
+                    .header("X-XSRF-TOKEN", "tariff-anonymous")
+                    .contentType("application/json")
+                    .content(payload))
+            .andReturn()
+            .getResponse();
+    assertThat(denied.getStatus()).isEqualTo(401);
+    var noCsrf =
+        mvc.perform(
+                post(route)
+                    .cookie(finance.cookie())
+                    .contentType("application/json")
+                    .content(payload))
+            .andReturn()
+            .getResponse();
+    assertThat(noCsrf.getStatus()).isEqualTo(403);
+    var first =
+        mvc.perform(
+                post(route)
+                    .cookie(finance.cookie())
+                    .cookie(new Cookie("XSRF-TOKEN", "tariff-amend"))
+                    .header("X-XSRF-TOKEN", "tariff-amend")
+                    .contentType("application/json")
+                    .content(payload))
+            .andReturn()
+            .getResponse();
+    var amended = created(first);
+    assertThat(amended.get("id").asText()).isEqualTo(tariffId);
+    assertThat(amended.get("revision").asText()).isEqualTo("2");
+    assertThat(amended.get("unitPrice").asText()).isEqualTo("3.5");
+    var replay =
+        mvc.perform(
+                post(route)
+                    .cookie(finance.cookie())
+                    .cookie(new Cookie("XSRF-TOKEN", "tariff-amend"))
+                    .header("X-XSRF-TOKEN", "tariff-amend")
+                    .contentType("application/json")
+                    .content(payload))
+            .andReturn()
+            .getResponse();
+    assertThat(created(replay)).isEqualTo(amended);
+    assertThat(count("finance_source_correction")).isEqualTo(1);
+    var api = mvc.perform(get("/v3/api-docs").cookie(finance.cookie())).andReturn().getResponse();
+    assertThat(
+            json.readTree(api.getContentAsString())
+                .get("paths")
+                .get(route.replace(tariffId, "{tariffId}"))
+                .get("post"))
+        .isNotNull();
+  }
+
+  @Test
+  @Tag("AC-S2-F15-003-01")
+  @Tag("AC-S2-F15-003-02")
+  void futureCancellationRequiresExplicitNullAndRejectsChangedReplayOrUnsupportedAction()
+      throws Exception {
+    var original =
+        created(postBody(body(UUID.randomUUID(), source, "2027-04-01", "2"), finance, true));
+    var tariffId = original.get("id").asText();
+    var proof = UUID.randomUUID();
+    tx.executeWithoutResult(s ->
+        evidence.store(
+            FinanceEvidence.create(
+                proof,
+                FinanceEvidence.Kind.CORRECTION,
+                "text/plain",
+                "Synthetic cancellation".getBytes(StandardCharsets.UTF_8),
+                finance.accountId(),
+                clock.instant())));
+    var payload = new LinkedHashMap<String, Object>();
+    payload.put("requestId", UUID.randomUUID());
+    payload.put("expectedRevision", "1");
+    payload.put("sourceCorrectionId", UUID.randomUUID());
+    payload.put("action", "CANCEL_FUTURE");
+    payload.put("unitPrice", null);
+    payload.put("evidenceReference", proof);
+    payload.put("reason", "Cancel unused future schedule");
+    var route = PATH + "/" + tariffId + "/amendments";
+    var request =
+        post(route)
+            .cookie(finance.cookie())
+            .cookie(new Cookie("XSRF-TOKEN", "tariff-cancel"))
+            .header("X-XSRF-TOKEN", "tariff-cancel")
+            .contentType("application/json")
+            .content(json.writeValueAsString(payload));
+    var cancelled = created(mvc.perform(request).andReturn().getResponse());
+    assertThat(cancelled.get("cancelled").asBoolean()).isTrue();
+    assertThat(cancelled.get("unitPrice").isNull()).isTrue();
+    assertThat(cancelled.get("revision").asText()).isEqualTo("2");
+    assertThat(created(mvc.perform(request).andReturn().getResponse())).isEqualTo(cancelled);
+    var changed =
+        json.writeValueAsString(payload)
+            .replace("Cancel unused future schedule", "Different reason");
+    assertThat(
+            mvc.perform(
+                    post(route)
+                        .cookie(finance.cookie())
+                        .cookie(new Cookie("XSRF-TOKEN", "tariff-cancel"))
+                        .header("X-XSRF-TOKEN", "tariff-cancel")
+                        .contentType("application/json")
+                        .content(changed))
+                .andReturn()
+                .getResponse()
+                .getStatus())
+        .isEqualTo(409);
+    var unsupported =
+        json.writeValueAsString(payload).replace("CANCEL_FUTURE", "CORRECT_EFFECTIVE");
+    assertThat(
+            mvc.perform(
+                    post(route)
+                        .cookie(finance.cookie())
+                        .cookie(new Cookie("XSRF-TOKEN", "tariff-cancel"))
+                        .header("X-XSRF-TOKEN", "tariff-cancel")
+                        .contentType("application/json")
+                        .content(unsupported))
+                .andReturn()
+                .getResponse()
+                .getStatus())
+        .isEqualTo(400);
+  }
 }
