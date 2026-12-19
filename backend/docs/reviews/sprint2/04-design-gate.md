@@ -34,7 +34,7 @@
 | S2-F15 (owner C) | — | **NOT RECORDED** | **NOT RECORDED** | — | Analysis on branch `feat/s2-metering-billing` |
 | S2-F16 (owner C) | — | **NOT RECORDED** | **NOT RECORDED** | — | No spec yet |
 | **S2-F17** (2.08, owner A) | Wave 1: W1-A notices, W1-B debt report and CSV, W1-C audit history | **OPEN** | **OPEN** for groups N1 (`notification_feed_position`, `notice`) and P1 (four columns on `audit_event`) | `13-approval-record-s2-f17.md` AR-2, AR-3, AR-4, AR-5, AR-6, AR-8 | Each platform addition comes as its own PR reviewed by the lead (L-8) |
-| S2-F17 | Wave 2: email and preference, retries and failure queues, reminders, cleanup | **OPEN** (design direction) | Pending for group N2 (`notice_delivery`, `business_email_preference`) | `13-approval-record-s2-f17.md` AR-7 | G6 for N2 before its first changeset; mail through `platform.mail` (L-7) |
+| S2-F17 | Wave 2: email and preference, retries and failure queues, reminders, cleanup | **OPEN** (design direction) | **OPEN** for group N2 (`notice_delivery`, `business_email_preference`, their indexes, and the drop-and-add of `ck_notice_kind` with the two reminder kinds) | `13-approval-record-s2-f17.md` AR-7; `19-approval-record-s2-f17.md` Q-1 | Mail through `platform.mail` (L-7), its PR reviewed by A (record 19 Q-6) |
 | Platform (lead deliveries, `07-approval-record-s2-f12.md` L-2) | Changeset `platform/003-btree-gist-extension.xml`, branch `chore/s2-lead-deliveries` | — | **OPEN** | `09-approval-record-s2-f12.md` AR-2; the lead's option A (L-5) | Requested by D (2.05); merges with `chore/s2-lead-deliveries` |
 
 ## 3 Change log
@@ -50,3 +50,4 @@
 | 2026-12-07 | S2-F13 rows: G2 and G6 recorded | `14-approval-record-s2-f13.md` |
 | 2026-12-09 | S2-F13: G6 OPEN for the revision 4 `intake` columns; AR-4 superseded, copied from the answers | `specs/013-s2-applications/approval-record.md` AR-F13-09, AR-F13-10 |
 | 2026-12-09 | S2-F14 rows: G2 and G6 verdicts copied by D from the architect's answer | `05-approval-record-s2-f14.md` AR-1; D copies its row per this file's section 2 and `15-approval-record-s2-f14.md` Q-LD-7 |
+| 2026-12-19 | S2-F17 wave 2: G6 OPEN for group N2, copied from the architect's answer "PASS" | `19-approval-record-s2-f17.md` Q-1 |
