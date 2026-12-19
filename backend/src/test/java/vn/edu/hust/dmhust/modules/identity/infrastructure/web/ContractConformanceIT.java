@@ -57,7 +57,9 @@ class ContractConformanceIT extends PostgresIT {
           // S2-F17: specs/017-s2-notifications-reports/contracts/http-api.md
           "/api/me/notices",
           "/api/audit-history",
-          "/api/finance/debt-report");
+          "/api/finance/debt-report",
+          "/api/me/notification-preference",
+          "/api/notice-failures");
 
   @Autowired MockMvc mvc;
   @Autowired ObjectMapper json;

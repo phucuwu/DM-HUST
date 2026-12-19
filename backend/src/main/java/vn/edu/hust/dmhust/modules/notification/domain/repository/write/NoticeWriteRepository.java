@@ -15,8 +15,21 @@ public interface NoticeWriteRepository {
    */
   long lockPosition(NoticeSource source, Instant now);
 
-  /** Inserts the notices that do not exist yet for their source event and recipient. */
-  int createIfAbsent(List<Notice> notices);
+  /**
+   * Inserts the notices that do not exist yet for their source event and recipient.
+   *
+   * @return the ids of the notices inserted; a notice that already existed is not listed
+   */
+  List<UUID> createIfAbsent(List<Notice> notices);
+
+  /**
+   * Creates the email delivery of each notice that has none yet (S2-F17 T112): {@code SUPPRESSED}
+   * when the recipient has switched business emails off, else {@code PENDING} with no attempt, due
+   * at {@code now}. An Inactive account or a missing address is decided at send time.
+   *
+   * @return the number of deliveries created
+   */
+  int createDeliveries(List<UUID> noticeIds, Instant now);
 
   void advancePosition(NoticeSource source, long position, Instant now);
 
