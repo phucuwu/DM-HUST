@@ -128,16 +128,25 @@ class ApplicationSubmitIT extends ApplicationWebIT {
     assertThat(second.status()).isEqualTo(409);
     assertThat(second.errorCode()).isEqualTo("APPLICATION_ACTIVE_EXISTS");
 
+    setStatus(first, "UNDER_REVIEW");
+    assertThat(submit(student, submitJson(intake)).errorCode())
+        .as("an application under review still counts")
+        .isEqualTo("APPLICATION_ACTIVE_EXISTS");
+
     setStatus(first, "APPROVED");
     assertThat(submit(student, submitJson(intake)).errorCode())
         .as("an unallocated approval still counts")
         .isEqualTo("APPLICATION_ACTIVE_EXISTS");
 
     setStatus(first, "REJECTED");
+    Response afterRejection = submit(student, submitJson(intake));
+    assertThat(afterRejection.status()).as("a rejection does not count").isEqualTo(201);
+
+    setStatus(afterRejection.id(), "WITHDRAWN");
     assertThat(submit(student, submitJson(intake)).status())
-        .as("a rejection does not count")
+        .as("a withdrawal does not count")
         .isEqualTo(201);
-    assertThat(applications(student.id())).isEqualTo(2);
+    assertThat(applications(student.id())).isEqualTo(3);
   }
 
   @Test
