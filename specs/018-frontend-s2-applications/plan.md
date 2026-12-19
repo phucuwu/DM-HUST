@@ -11,10 +11,18 @@ Same stack and shared client as S1-F06 to S1-F11: React, TypeScript strict, Vite
 | Item | Result |
 | --- | --- |
 | I, VI, X | BLOCKED until OPEN-FE-1: the routes are frozen but the contract file is headed "draft". Only routes listed in the spec are called. |
+| II, IV, V | Not applicable: no schema, module or stored data on the client. Rules on dates and revisions stay in the backend; the client only shows them (decisions 3 and 6). |
 | III | PASS planned. Mutations through the shared client (CSRF). Menus follow `Me.roles`; the backend decides. Students see only their own records (the DTO has no other data). |
+| VII | PASS planned. One Vitest test per AC, named with the AC ID; loading, empty and error states on every page. No code before G4 and G5. |
+| VIII | PASS planned. Only the S2-F13 routes listed in the spec; the queue (S5) waits for OPEN-FE-2. |
 | IX | S2-F18 goes into the registry after G4. G8 NOT TESTED (Principle X). |
+| G1, G3 | G1 as for S2-F13. G3 is run when S2-F18 enters the registry. |
+| G2, G6 | Not applicable to the frontend. |
 | G4 | Pending: the spec needs the frontend lead's approval. |
 | G5 | This plan, [tasks.md](./tasks.md) and [analysis.md](./analysis.md). |
+| G7 | `npm ci`, `npm run lint`, `npm run build`, `npm test` in `frontend/`, per PR. |
+| G8 | NOT TESTED (Principle X). |
+| G9 | Review by the frontend lead and the repository owner. |
 
 ## Design decisions
 
