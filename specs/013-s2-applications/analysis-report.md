@@ -57,3 +57,43 @@ Every in-scope requirement has at least one task, and no task is unmapped. There
 2. The architect gives G2 and G6 (C1, M5, M6).
 3. `chore/s2-lead-deliveries` merges (H1).
 4. A human confirms the M1 to M4 text fixes; an agent applies them in one revision.
+
+---
+
+# S2-F13 analysis report, slice S3 (gate G5)
+
+**Run:** 2026-12-17 by an AI agent for B on branch `docs/s2-f13-s3-tasks`, against `origin/main`. **Inputs:** [spec.md](spec.md), [plan.md](plan.md), [tasks.md](tasks.md) T027 to T051, [data-model.md](data-model.md), [contracts/http-api.md](contracts/http-api.md), contract r2 (agreed, Q8-LD-1 and Q8-D-1).
+
+**This report is evidence for G5, not an approval.** A human reviewer accepts it (Q8-LD-3).
+
+## 1 Findings
+
+| ID | Category | Severity | Location | Finding | Proposed resolution |
+| --- | --- | --- | --- | --- | --- |
+| S3-H1 | Dependency | HIGH | contract r2 §6; plan S3 | The submission needs an `AssignmentOverlapProbe` bean, and no production fake is allowed. Until D's implementation is on `main`, the S3 PR cannot merge | Merge gate in T027; code and tests proceed with a test-scope double (T038) |
+| S3-M1 | Stale text | MEDIUM | http-api "Error codes" `APPLICATION_STAY_OVERLAP`; plan "Transactions and locks" row Submit | AR-F13-10 dropped the cross-intake overlap check, but http-api still lists the code and the plan row still names the check | **Fixed** 2026-12-17: code removed from http-api, plan row corrected; T034 does not add the code |
+| S3-M2 | Scope question | MEDIUM | spec OPEN-02; 002-08 | A's `ProfileEvidence` (C-02) is now on `main`, so 002-08 may no longer be blocked | Lead decides whether 002-08 joins S3 or S4 (T027) |
+| S3-M3 | Partial AC | MEDIUM | 003-01; 004-03 | 003-01 needs the queue position (S5) and 004-03 the allocated marker (S5). S3 proves only part of each | Tag only the parts proved; keep both ACs open until S5 (T041, T043, T049) |
+| S3-L1 | Contract | LOW | http-api status DRAFT | The student DTOs are not frozen with the frontend lead | **Fixed** 2026-12-19: frozen by the frontend lead ([approval-record.md](approval-record.md)) |
+| S3-L2 | Lock order | LOW | plan row Edit | Edit takes `intake` FOR SHARE, but a published intake cannot change (Q8-B-2), so the share lock guards nothing | Keep it as planned; harmless and in the global order. Remove only with the lead's agreement |
+
+## 2 Coverage of slice S3
+
+| Requirement | Tasks | Note |
+| --- | --- | --- |
+| 002-01, valid submission | T036, T039, T040 | — |
+| 002-02, ineligible students | T036, T039 | Through `StudentEligibility.readLocked` |
+| 002-03, window | T036, T039 | Also the submission side of 001-03 |
+| 002-04, stay range | T030, T036 | — |
+| 002-05, one active application | T036, T039 | Partial unique index as backstop (T005) |
+| 002-06, assignment overlap | T038 | Stays `blocked` until D's probe |
+| 002-07, concurrent submissions | T037 | — |
+| 002-09, pending appeal | T036, T039 | Appeal row inserted by the test |
+| 003-01, own applications | T041, T042 | Without queue position (S5) |
+| 003-02, hide others | T041, T042 | — |
+| 004-01, 004-02, edit | T030, T043, T045 | — |
+| 004-03, refuse edit | T043 | Closure part only |
+| 004-04, 004-06, withdraw and reapply | T030, T044, T045 | — |
+| 009-02, 009-03 for applications | T047, T048 | — |
+
+Every in-scope AC has at least one task; no task is unmapped. There are 25 S3 tasks; none is done.

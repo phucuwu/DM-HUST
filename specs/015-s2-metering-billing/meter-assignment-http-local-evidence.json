@@ -1,0 +1,71 @@
+{
+  "date": "2026-12-13",
+  "baseline": "bf845a65",
+  "source_hashes": {
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceMeterController.java": "a189495be4e4d1e55a07814d4492787bec1f2ebbb059e1a09c58a0e1d8941ba8",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/config/FinanceMeterReadApiConfiguration.java": "e90a2a96a8715d6691d2a329203f8d7db9229eed54c725aaad0acc99f727bf05",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/meter/ReadMeterAssignmentHandler.java": "67bb3d733f08d8a4a4046ad50a697c3ceee93cb98ff4d45ca4469d28fb6ace20",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/MeterAssignmentReadRepository.java": "c2beb3733d58516d765377cdcb22c72a051130d0c592e96e5eafa14ca146ffa3",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/MeterAssignmentReadRepositoryAdapter.java": "34a646a8bdf034bb46f564d69cf3cab420a877df45ef4c34d300c0003faf5148",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceMeterAssignmentReadHttpIT.java": "56fb54b180604b5b154cc2fb02283cbe2e28ccc2250a5bf2c2aec50d8f584dec",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceMeterCreateHttpIT.java": "1f88cf233b092b1091c5fba11c39d3e0607a9d1330cf24388b490c8048622264",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceMeterReadHttpIT.java": "9ee21451dc2ee3a62336f97b4c1feb2a1693d890d60031601f57569cad7f6d59",
+    "backend/src/test/resources/finance-read-http-test.xml": "33d480e82e60d17f458a0ef7069fdc90881dc0cfa4189e0a521d45e60625cc08",
+    "backend/src/test/resources/finance-meter-http-test.xml": "88c59fd453b044613a7296a3ee90c989fec36f48d4672dd3f22535e0e69ec62a"
+  },
+  "reviewed_projection_files": [
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/port/read/MeterAssignmentReadRepository.java",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/MeterAssignmentReadRepositoryAdapter.java"
+  ],
+  "projection_note": "Only the unused unreviewed remainingForReplacement method is excluded from the staged source. Worktree tests included that extra method; the reviewed directory implementation is identical. Clean committed CI remains required.",
+  "reports": [
+    {
+      "path": "backend/target/failsafe-reports/TEST-vn.edu.hust.dmhust.modules.finance.api.FinanceMeterAssignmentReadHttpIT.xml",
+      "sha256": "4cd89a37e60821813f18b0c0e17ad642476e98a86e461e5df67180a3858894c4",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "path": "backend/target/failsafe-reports/TEST-vn.edu.hust.dmhust.modules.finance.api.FinanceMeterCreateHttpIT.xml",
+      "sha256": "f88a8df9cf29808b21162c1b397e260c0e79e92df6d16aa3cae5502d7775beff",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "path": "backend/target/failsafe-reports/TEST-vn.edu.hust.dmhust.modules.finance.api.FinanceMeterReadHttpIT.xml",
+      "sha256": "908070a0a6333d70627838917ad52f05a0554d3702d2eb71cdac3209e3bcdac3",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "path": "backend/target/failsafe-reports/TEST-vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.MeterAssignmentRepositoryIT.xml",
+      "sha256": "fe513e1df58f35afb28d5a56e34c9f67910e0f38687d0be31709f84415dd1652",
+      "tests": "9",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    }
+  ],
+  "behavioral_red": {
+    "scope": "Offered assignment GET absent",
+    "tests": 3,
+    "failures": 3,
+    "errors": 0
+  },
+  "local": {
+    "comprehensive_unit_architecture": 36,
+    "comprehensive_postgres": 22,
+    "final_assignment_and_openapi_postgres": 7,
+    "final_build": "SUCCESS",
+    "spotbugs": 0
+  },
+  "ci": "Pending candidate SHA; bf845a65 parent PASS4/4 backend49085047339 job150989467160",
+  "runtime_gate": "Default-disabled catalog; lead/consumer review and Finance production migration activation remain required",
+  "scope": "C directory and Unicode regression; no replacement write or producer fake"
+}

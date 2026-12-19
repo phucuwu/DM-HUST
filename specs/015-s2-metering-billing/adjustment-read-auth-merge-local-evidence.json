@@ -1,0 +1,117 @@
+{
+  "date": "2026-12-14",
+  "merge_parent": "e3bbef14e8b42c878eba13f820cf8a2f54e2a33e",
+  "resolution": "Retain child standalone/implicit capture and shared create helper, apply parent narrow read-scoped metadata guards to BOTH entrypoints and locked capture; preserve all new registry IDs and both append-only doc deltas.",
+  "local_final": {
+    "log": ".tmp-f15-adjustment-auth-merge.log",
+    "tests": 45,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "spotbugs": 0,
+    "reports": [
+      {
+        "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.architecture.ArchitectureRulesTest.xml",
+        "sha256": "e46826e041f5e0fc1c445538c775c9ed58d4c61f4a4fe06e5270047ce2ea6ae2",
+        "tests": 29,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "methods": [
+          "productionInfrastructureNeverUsesApiOrPlatformWeb",
+          "domainUsingContractFails",
+          "productionModulesAreFreeOfCycles",
+          "aSoftDeletableEntityWithoutTheFilterFails",
+          "productionNonIdentityModulesNeverUseSecurityContextHolder",
+          "productionModulesMeetOnlyThroughTheirApi",
+          "productionWebExposesNoEntity",
+          "productionSoftDeletableRepositoriesCannotHardDelete",
+          "aCycleBetweenModulesFailsAndIsNamed",
+          "productionHousingNeverUsesAccommodation",
+          "usingAnotherModulesInternalPackageFails",
+          "platformUsingAModuleFails",
+          "housingUsingAccommodationFails",
+          "productionModulesUseClockOrBusinessCalendarOverSystemNow",
+          "productionAccommodationNeverUsesOccupancy",
+          "nonIdentityModuleUsingSecurityContextHolderFails",
+          "aRepositoryThatCanHardDeleteFails",
+          "infrastructureUsingApiOrPlatformWebFails",
+          "productionDomainNeverUsesContracts",
+          "theCorrectTestFixturePassesBothSoftDeleteRules",
+          "writeRepositoryUsingApplicationOrReadProjectionFails",
+          "productionDomainIsFreeOfFrameworks",
+          "aFrameworkTypeInTheDomainFails",
+          "productionSoftDeletableEntitiesCarryTheFilter",
+          "theProductionScanSeesProductionClassesOnly",
+          "productionWriteRepositoriesNeverUseApplicationOrReadProjections",
+          "productionPlatformNeverUsesModules",
+          "anEntityInAWebSignatureFails",
+          "nondeterministicNowInModuleFails"
+        ]
+      },
+      {
+        "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.modules.finance.application.authorization.FinanceActorGuardTest.xml",
+        "sha256": "0c222c6f663a76fdb2fa9cc13ddbe3802e4e96166a725c7dde8c48104f7afc53",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "methods": [
+          "revokedRoleOrInactiveAccountCannotEnterAfterTheAccountLock",
+          "callerMustHoldWriteTransactionAndChooseOnlyFinanceMutation",
+          "referenceMetadataUsesTheExistingReadGrantWithoutGrantingFinancialMutation",
+          "referenceCaptureRequiresAWriteTransactionAndFreshActiveFinanceAfterTheLock",
+          "activeFinanceMemberCanEnterAnyFinanceMutationWithoutBuildingScope",
+          "readGuardAllowsActiveFinanceMemberWithoutRowLockAndRejectsRevokedRoleOrMutations"
+        ]
+      },
+      {
+        "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.modules.finance.application.billing.ManageFinancialReferenceHandlerTest.xml",
+        "sha256": "cff371da8d1a18a24a28c57bb55b87319e0c197cab97c9928b60ba35abf0ecb1",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "methods": [
+          "changedActorAfterIoRollsBackBeforeParsingOrCapturing",
+          "forbiddenCallerCannotOpenTheReferenceBodyOrCaptureACut",
+          "internalReferenceResolutionAlsoAuthorizesBeforeScopeParsing",
+          "referenceAcquisitionCannotJoinAnExternalOrLastTierTransaction"
+        ]
+      },
+      {
+        "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.modules.finance.application.billing.ReadInvoiceAdjustmentHandlerTest.xml",
+        "sha256": "d03916814f2e987d6dc1c7699d9cec20f8ed0601ea4ef84901c17be8b60483d8",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "methods": [
+          "unknownAtTheRequestedCutIsNotAnEmptyHistoryForAKnownInvoice",
+          "suppliedReferenceCannotBeRecapturedOrMixedWithAForeignInvoice",
+          "implicitReadRetainsAndReturnsTheActualReferenceExactlyOnce",
+          "deniedCallerCannotParseOrAllocateAReference"
+        ]
+      },
+      {
+        "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.modules.finance.domain.FinancialReadReferenceTest.xml",
+        "sha256": "eddd50139d215bb104531a44ee97cca91970a011433c0e024537fb1acea46cd4",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "methods": [
+          "zeroIsARealEmptyLedgerCutAndValuesRemainExact",
+          "rejectsUnrepresentableOrFutureCutsWithoutRoundingOrGuessingScope"
+        ]
+      }
+    ]
+  },
+  "source_sha256": {
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageFinancialReferenceHandler.java": "e0d2df607a74646c6fd04c4574ada72f01a4fec33b463560eaca57eafca9cbda",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/authorization/FinanceActorGuard.java": "dc87de9f56a9bc12dcb38aa25edde01832637323217449a8bc750d9793c87476",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadFinancialReferenceHandler.java": "ff7f322896d72ab18cdec7e190d42afccf8cb0c4b1bbade3e198ecb3b5bcf2f3",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageFinancialReferenceHandlerTest.java": "ddc17fa09bd098f3e0ad5e5ac098896a80c82c6c113ea8c026509e4f954f3a60"
+  },
+  "limits": "All new HTTP cases compile, no local Docker/PostgreSQL claim. Parent and child exact-head CI and actual activation/consumer review remain required; no original AC implementation/approval promotion."
+}

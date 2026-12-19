@@ -6,7 +6,8 @@ package vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter;
 final class PostedBalanceSql {
   private PostedBalanceSql() {}
 
-  static String query() {
+  // TRACE: US-S2-F15-008 AC-S2-F15-008-03
+  static String basis() {
     return """
     WITH head AS (
       SELECT ledger_revision AS committed_revision FROM finance_publication_fence WHERE id=1
@@ -77,13 +78,20 @@ final class PostedBalanceSql {
         COALESCE(BOOL_OR(row_missing),FALSE) AS totals_missing,
         COALESCE(BOOL_OR(row_inconsistent),FALSE) OR (SELECT broken FROM integrity) AS totals_inconsistent
       FROM filtered
-    ), page AS (
-      SELECT * FROM filtered WHERE /*AFTER*/
-      ORDER BY billing_month,student_account_id,id LIMIT :limit
     )
-    SELECT h.committed_revision,t.*,/*CURSOR*/ AS cursor_valid,p.*
-    FROM head h CROSS JOIN totals t LEFT JOIN page p ON TRUE
-    ORDER BY p.billing_month,p.student_account_id,p.id
     """;
+  }
+
+  static String query() {
+    return basis()
+        + """
+        , page AS (
+          SELECT * FROM filtered WHERE /*AFTER*/
+          ORDER BY billing_month,student_account_id,id LIMIT :limit
+        )
+        SELECT h.committed_revision,t.*,/*CURSOR*/ AS cursor_valid,p.*
+        FROM head h CROSS JOIN totals t LEFT JOIN page p ON TRUE
+        ORDER BY p.billing_month,p.student_account_id,p.id
+        """;
   }
 }

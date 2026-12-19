@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-17",
+  "baseline": "ad972b4e",
+  "scope": "Future-only tariff amendment HTTP candidate; original AC lifecycle unchanged",
+  "source_hashes": {
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceTariffController.java": "e18620e53b89e493363fdb8520f1be58bf890e91b1f887112721017b1ba5ec4d",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/tariff/ManageTariffHandler.java": "7153d7d976ea5623f7bd62f69fcb3872687a1541c3da73274f9bf52ed970c03d",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/tariff/ManageTariffResourceHandler.java": "553bea7cd8320ed93edd992b25ef3ac9e6753970cc07a6098e5db1e1a8fd6d55",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceTariffAmendmentRouteTest.java": "07eed1e3583991807d3e674dd8909e637f6218bac1ad5055f83d55ff2549ed2c",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceTariffAmendmentHttpIT.java": "6a001ce72adcfb290993a3f2dca5d777220e9a838bfaade7dc9e7d453b958c51"
+  },
+  "unit_report": {
+    "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.modules.finance.api.FinanceTariffAmendmentRouteTest.xml",
+    "sha256": "67e653f098dafac8d2ea58545985fea363830e5dadca79e935ed0e61d2b8f13b",
+    "tests": 7,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "behavioral_red": {
+    "tests": 3,
+    "failures": 3,
+    "errors": 0,
+    "reason": "Offered amendment POST absent (404)"
+  },
+  "postgres_http": {
+    "authored_methods": 7,
+    "runtime": "Not verified locally: Docker engine unavailable"
+  },
+  "ci": "Pending exact feature head; parent integration PR116 is separate",
+  "activation": "Existing tariff API default-off; consumer/schema activation remains external"
+}
