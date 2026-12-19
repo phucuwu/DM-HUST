@@ -16,12 +16,12 @@ The OpenAPI schema is exported and linted as for every module. The frontend buil
 | `GET /api/me/notices?page&size` | Own notices, newest first | `items[]` (`id`, `kind`, `recordType`, `recordRef`, `createdAt`, `read`), `unreadCount`, page fields | 002-01 |
 | `POST /api/me/notices/{id}/read` | Mark Read; idempotent | `204`; `404` for a notice not the caller's | 002-02, 002-03 |
 | `POST /api/me/notices/{id}/open` | Mark Read and get the link target | `200` `{recordType, recordRef}`; `404` as above. The record is then read through its own producer endpoint, which rechecks access (research R-04) | 002-04 |
-| `GET /api/me/notification-preference` | Own business-email preference (wave 2, PROPOSED) | `{businessEmails: boolean}` | 003-03 |
-| `PUT /api/me/notification-preference` | Change it (wave 2, PROPOSED) | `200` with the new value | 003-02, 003-03 |
+| `GET /api/me/notification-preference` | Own business-email preference (wave 2) | `{businessEmails: boolean}` | 003-03 |
+| `PUT /api/me/notification-preference` | Change it (wave 2) | `200` with the new value | 003-02, 003-03 |
 
 Only a signed-in Student, for their own data (role plus ownership, [DEC17] L-1).
 
-**Wave 2 preference, PROPOSED (awaiting G6 N2 for its table, data model §1.4):**
+**Wave 2 preference (its table passed G6 N2, record 19; data model §1.4):**
 
 - there is no path parameter: the account is always the caller's own, so no other student's preference can be named (003-03);
 - `GET` with no stored row answers `{"businessEmails": true}`, the default (003-01);
@@ -53,7 +53,7 @@ Only a signed-in Student, for their own data (role plus ownership, [DEC17] L-1).
 - **Links:** `correctsId` and `correctedBy[]` name only entries the caller may see; a link to an out-of-scope entry is left out (`correctsId` is `null`).
 - **Not yet built:** `gaps[]` comes with T043 (008-06) and is not in the response until then. There is no read-by-id route yet, so the `404` above applies once one is added.
 
-## 4 Failure queues (wave 2, PROPOSED, awaiting G6 N2)
+## 4 Failure queues (wave 2; G6 N2 PASS, record 19)
 
 | Method and path | Purpose | Result | AC |
 | --- | --- | --- | --- |

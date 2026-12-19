@@ -30,6 +30,7 @@ import vn.edu.hust.dmhust.support.*;
 @SpringBootTest(
     properties = {
       "dms.finance.tariff-read-api.enabled=true",
+      "dms.finance.meter-read-api.enabled=true",
       "dms.docs.public=true",
       "spring.liquibase.change-log=classpath:finance-read-http-test.xml"
     })
@@ -101,11 +102,29 @@ class FinanceTariffCreateHttpIT {
           finance.accountId(),
           at);
     });
-    return new Source(
-        id,
-        jdbc.queryForObject(
-                "SELECT current_revision FROM finance_meter_assignment WHERE id=?", UUID.class, id)
-            .toString());
+    try {
+      var response =
+          mvc.perform(get("/api/finance/meters/" + meter + "/assignments").cookie(finance.cookie()))
+              .andReturn()
+              .getResponse();
+      assertThat(response.getStatus()).as(response.getContentAsString()).isEqualTo(200);
+      var revision =
+          json.readTree(response.getContentAsString())
+              .get("data")
+              .get("items")
+              .get(0)
+              .get("revision")
+              .asText();
+      assertThat(UUID.fromString(revision))
+          .isEqualTo(
+              jdbc.queryForObject(
+                  "SELECT current_revision FROM finance_meter_assignment WHERE id=?",
+                  UUID.class,
+                  id));
+      return new Source(id, revision);
+    } catch (Exception failure) {
+      throw new AssertionError("Cannot read the offered assignment revision", failure);
+    }
   }
 
   private String body(UUID request, Source s, String month, String price) throws Exception {

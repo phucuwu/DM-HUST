@@ -1,5 +1,7 @@
 # S2-F17 wave 2: questions for the architect, the lead, operations, the PO and C
 
+> **Answered.** The answers are recorded in `backend/docs/reviews/sprint2/19-approval-record-s2-f17.md` (2026-12-19). This file keeps the questions as asked.
+
 **Purpose.** Wave 2 of 2.08 (US-S2-F17-003, 004, 005, 009) cannot write its first changeset before the architect's G6 verdict for group N2 ([DEC19] AR-7), and several values in [tasks-wave2.md](tasks-wave2.md) have no source yet. This sheet asks for them. Nothing in it is an approval; an AI agent never answers it.
 
 **How to answer.** Write the answer on the `==>` line under each question. Answers are recorded verbatim in the next free numbered record under `backend/docs/reviews/sprint2/`, with the role that answered. Until a question is answered, the code uses no invented value: the tests set it explicitly.

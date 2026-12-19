@@ -11,6 +11,7 @@ import vn.edu.hust.dmhust.modules.finance.application.input.FinanceJsonBody;
 import vn.edu.hust.dmhust.modules.finance.application.port.read.*;
 import vn.edu.hust.dmhust.modules.finance.domain.MeterAssignmentPolicy.Assignment;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.MeterWriteRepository;
+import vn.edu.hust.dmhust.modules.housing.contract.RoomDirectoryQuery;
 import vn.edu.hust.dmhust.modules.identity.contract.Operation;
 import vn.edu.hust.dmhust.platform.error.*;
 
@@ -41,6 +42,10 @@ public final class ManageMeterAssignmentResourceHandler {
   private final TransactionTemplate transaction;
   private final FinanceActorGuard actors;
   private final Assign assign;
+  private RoomDirectoryQuery rooms =
+      ids -> {
+        throw new IllegalStateException("Room directory required for HTTP assignment");
+      };
   private final Function<UUID, Optional<vn.edu.hust.dmhust.modules.finance.domain.Meter>> findMeter;
 
   public ManageMeterAssignmentResourceHandler(
@@ -79,6 +84,18 @@ public final class ManageMeterAssignmentResourceHandler {
                 actor, request, assignment, evidence, revision, meters, reads, evidenceReads);
   }
 
+  public ManageMeterAssignmentResourceHandler(
+      PlatformTransactionManager manager,
+      FinanceActorGuard actors,
+      ManageMeterAssignmentHandler commands,
+      MeterWriteRepository meters,
+      MeterReadRepository reads,
+      EvidenceReadRepository evidenceReads,
+      RoomDirectoryQuery rooms) {
+    this(manager, actors, commands, meters, reads, evidenceReads);
+    this.rooms = Objects.requireNonNull(rooms);
+  }
+
   // TRACE: US-S2-F15-001 AC-S2-F15-001-01 AC-S2-F15-001-03 BR-AUTH-03 BR-AUTH-04
   // TRACE: US-S2-F15-002 AC-S2-F15-002-01
   public ManageMeterAssignmentHandler.Outcome assignDraftStream(
@@ -87,6 +104,8 @@ public final class ManageMeterAssignmentResourceHandler {
         body,
         text -> {
           var value = Objects.requireNonNull(parser.apply(text));
+          if (!rooms.labels(Set.of(value.roomId())).containsKey(value.roomId()))
+            throw DomainException.notFound();
           var meter =
               findMeter
                   .apply(value.meterId())

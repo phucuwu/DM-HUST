@@ -119,7 +119,14 @@ public final class ManageTariffResourceHandler {
     } catch (DuplicateKeyException duplicate) {
       throw conflict("TARIFF_CONFLICT");
     } catch (InvalidDataAccessApiUsageException translated) {
-      if (translated.getCause() instanceof IllegalArgumentException cause)
+      if (translated.getCause() instanceof IllegalArgumentException cause
+          && ("IDEMPOTENCY_CONFLICT".equals(cause.getMessage())
+              || "Unknown tariff".equals(cause.getMessage())
+              || "Stale tariff revision".equals(cause.getMessage())
+              || "Stale tariff or unmatched retained correction origin".equals(cause.getMessage())
+              || "Tariff is stale, protected or amendment action is invalid"
+                  .equals(cause.getMessage())
+              || "Missing, wrong-purpose or later correction evidence".equals(cause.getMessage())))
         throw amendmentFailure(cause);
       throw translated;
     } catch (IllegalArgumentException invalid) {
@@ -136,6 +143,8 @@ public final class ManageTariffResourceHandler {
       return conflict("REVISION_CONFLICT");
     if ("Tariff is stale, protected or amendment action is invalid".equals(message))
       return conflict("TARIFF_CONFLICT");
+    if ("Missing, wrong-purpose or later correction evidence".equals(message))
+      return conflict("EVIDENCE_CONFLICT");
     return DomainException.validation(
         List.of(
             new ValidationError("tariff", "INVALID", "Invalid future tariff amendment values.")));
