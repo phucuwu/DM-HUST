@@ -38947,6 +38947,16 @@
       "br_ids": []
     },
     {
+      "id": "TC-S2-F15-002-614",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/meter/ManageMeterAssignmentResourceHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.meter.ManageMeterAssignmentResourceHandlerTest",
+      "method": "missingRoomIsNotFoundBeforeAnyAssignmentAndRollsBack",
+      "ac_ids": [
+        "AC-S2-F15-002-01"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "TC-S2-F15-007-981",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/BillingIssueWriteRepositoryIT.java",
       "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.BillingIssueWriteRepositoryIT",
@@ -38958,6 +38968,16 @@
       "br_ids": [
         "BR-RT-03"
       ]
+    },
+    {
+      "id": "TC-S2-F15-002-615",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceMeterReplacementHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceMeterReplacementHttpIT",
+      "method": "missingAssignmentRoomReturnsNotFoundWithoutRequestOrAssignmentEffects",
+      "ac_ids": [
+        "AC-S2-F15-002-01"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
