@@ -187,6 +187,7 @@ public final class InvoiceLineBasisDecoder {
         || !rule.equals(RULE)
         || !rule.equals(line.roundingRuleVersion())
         || adjustment.compareTo(BigInteger.ONE) > 0
+        || (numerator.remainder(denominator).signum() == 0 && adjustment.signum() != 0)
         || !numerator.divide(denominator).add(adjustment).equals(line.roundedAmount()))
       throw inconsistent();
     var unit =
