@@ -105,6 +105,52 @@ class AuditSearchIT extends PostgresIT {
         .isInstanceOf(IllegalArgumentException.class);
   }
 
+  @Test
+  @Tag("AC-S2-F17-008-01")
+  void aKeysetBoundaryReturnsOnlyTheRowsAfterItInTheSearchOrder() {
+    String invoice = "INV-" + UUID.randomUUID();
+    for (int i = 0; i < 5; i++) {
+      record(UUID.randomUUID(), "CHARGE_ADJUSTED", "INVOICE", invoice, "FINANCE", null);
+    }
+    List<AuditSearchView> all =
+        query.search(search("FINANCE", "INVOICE", invoice, null, null)).getContent();
+    AuditSearchView second = all.get(1);
+
+    Page<AuditSearchView> after =
+        query.search(
+            search("FINANCE", "INVOICE", invoice, null, null)
+                .olderThan(second.occurredAt(), second.id()));
+    record(UUID.randomUUID(), "CHARGE_ADJUSTED", "INVOICE", invoice, "FINANCE", null);
+    Page<AuditSearchView> afterANewerRow =
+        query.search(
+            search("FINANCE", "INVOICE", invoice, null, null)
+                .olderThan(second.occurredAt(), second.id()));
+
+    assertThat(all).hasSize(5);
+    assertThat(after.getContent())
+        .extracting(AuditSearchView::id)
+        .containsExactlyElementsOf(all.subList(2, 5).stream().map(AuditSearchView::id).toList());
+    assertThat(after.getTotalElements()).isEqualTo(3);
+    assertThat(afterANewerRow.getContent())
+        .extracting(AuditSearchView::id)
+        .containsExactlyElementsOf(all.subList(2, 5).stream().map(AuditSearchView::id).toList());
+    assertThatThrownBy(() ->
+            new AuditSearch(
+                Set.of("FINANCE"),
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                UUID.randomUUID(),
+                0,
+                20))
+        .isInstanceOf(IllegalArgumentException.class);
+  }
+
   private static AuditSearch search(
       String domain, String targetType, String targetId, String eventType, UUID actor) {
     return new AuditSearch(

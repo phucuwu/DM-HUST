@@ -122,4 +122,38 @@ class FinanceActorGuardTest {
     assertThatThrownBy(() -> guard.requireRead(Operation.FINANCE_INVOICE_READ))
         .isInstanceOf(AccessDeniedException.class);
   }
+
+  @Test
+  @Tag("AC-S2-F15-001-01")
+  @Tag("AC-S2-F15-001-03")
+  @Tag("BR-AUTH-03")
+  @Tag("BR-AUTH-04")
+  @Tag("BR-AUTH-49")
+  void referenceMetadataUsesTheExistingReadGrantWithoutGrantingFinancialMutation() {
+    caller(true, true);
+    assertThatIllegalArgumentException()
+        .isThrownBy(() -> guard.requireMutation(Operation.FINANCE_INVOICE_READ));
+    assertThat(guard.requireReferencePreflight()).isEqualTo(actor);
+    assertThat(guard.requireReferenceCapture()).isEqualTo(actor);
+    verify(permissions, times(2)).require(Operation.FINANCE_INVOICE_READ);
+    verify(accounts).lockForShare(actor);
+    verify(permissions, never()).require(Operation.FINANCE_BILLING_ISSUE);
+  }
+
+  @Test
+  @Tag("AC-S2-F15-001-01")
+  @Tag("AC-S2-F15-001-03")
+  @Tag("BR-AUTH-03")
+  @Tag("BR-AUTH-04")
+  @Tag("BR-AUTH-49")
+  void referenceCaptureRequiresAWriteTransactionAndFreshActiveFinanceAfterTheLock() {
+    assertThatIllegalStateException().isThrownBy(guard::requireReferenceCapture);
+    caller(true, false);
+    assertThatThrownBy(guard::requireReferenceCapture).isInstanceOf(AccessDeniedException.class);
+    caller(false, true);
+    assertThatThrownBy(guard::requireReferenceCapture).isInstanceOf(AccessDeniedException.class);
+    caller(true, true);
+    TransactionSynchronizationManager.setCurrentTransactionReadOnly(true);
+    assertThatIllegalStateException().isThrownBy(guard::requireReferenceCapture);
+  }
 }

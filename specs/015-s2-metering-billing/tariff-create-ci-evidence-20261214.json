@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-14",
+  "head_sha": "bfe120306e51e5ce0bb78a573636bafcf86fa8e0",
+  "run_id": 49213524498,
+  "successful_backend_job": 151399984904,
+  "log_sha256": "9bf9baa31d0137cd5b2f600c036bdaf71bfb31b6e181573d50caf94bbb98d11a",
+  "total": {
+    "tests": 1225,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+  },
+  "selected_suites": [
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.tariff.ManageTariffResourceHandlerTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/tariff/ManageTariffResourceHandlerTest.java",
+      "source_sha256": "094dc34d392d3a6576dd8ab5af951db0987c99874bb0a8e449151cc57219864f",
+      "source_method_manifest": [
+        "deniedTariffOperationNeverOpensTheBodyOrClaimsARequest",
+        "freshRevocationAfterBoundedIoRollsBackBeforeParsingOrScheduling"
+      ]
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceTariffCreateHttpIT",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceTariffCreateHttpIT.java",
+      "source_sha256": "539440ba15346cd2a63c083c582ad2afaeeecc6a7ed15e74ef650bdabf5c9571",
+      "source_method_manifest": [
+        "database",
+        "setup",
+        "exactInitialScheduleReplaysItsOriginalIdentityAndIsReadableWithoutASecondReviewer",
+        "cookieCsrfAndActiveFinancePermissionPrecedeBodyValidation",
+        "actualAssignmentRevisionAndCalendarConflictsDoNotLeaveRequestEffects",
+        "vietnamMonthBoundaryIsEvaluatedByTheInjectedClockOnADistinctUnpricedAssignment",
+        "concurrentSameRequestReplaysOnceAndNaturalDuplicateConflictsAtomically",
+        "realStorageFailureRollsBackRequestParentAndHistoryThenTheSameRequestCanRetry"
+      ]
+    }
+  ],
+  "limits": "Actual downloaded Maven suite summaries with exact-head source manifests, not raw JUnit XML (workflow has no upload). All4 checks passed; unchanged accommodation skip is unrelated and not bypassed. No original AC lifecycle/activation approval inferred."
+}

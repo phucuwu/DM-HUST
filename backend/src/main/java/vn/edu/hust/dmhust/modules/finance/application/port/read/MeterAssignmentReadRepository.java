@@ -18,6 +18,8 @@ public interface MeterAssignmentReadRepository {
 
   Optional<MeterPage> forMeter(UUID meterId, int page, int size);
 
+  Optional<MeterPage> forMeter(UUID meterId, int page, int size, String sort);
+
   record Revision(
       UUID id,
       long revision,

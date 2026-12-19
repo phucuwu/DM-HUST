@@ -63,7 +63,7 @@ Shared files touched only through the lead: `identity.contract.Operation` and `R
 | Command | Locks, in order | Checks after locking |
 | --- | --- | --- |
 | Publish intake | `intake` FOR UPDATE | Unpublished; required fields; `version` |
-| Submit | `readLocked` (C-01) → per-student key | Intake published and open; eligibility (C-01, under the share locks); dates inside intake; no active application in intake; no overlapping active application; no overlapping assignment (`AssignmentOverlapProbe`, implemented by D); no pending appeal for the intake |
+| Submit | `readLocked` (C-01) → per-student key | Intake published and open; eligibility (C-01, under the share locks); dates inside intake; no active application in intake (the cross-intake overlap check is dropped, AR-F13-10); no overlapping assignment (`AssignmentOverlapProbe`, implemented by D); no pending appeal for the intake |
 | Edit | `readLocked` (C-01) → `intake` FOR SHARE → `application` FOR UPDATE → per-student key | Own; window open; not allocated; `revision`; same checks as submit excluding itself |
 | Withdraw | `application` FOR UPDATE | Own; active; not allocated; `revision` |
 | Approve / reject | approve: `readLocked` (C-01) → `application` FOR UPDATE; reject: `application` FOR UPDATE | Status SUBMITTED or UNDER_REVIEW; `revision`; STUDYING for approval (C-01) |

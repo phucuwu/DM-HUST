@@ -1,0 +1,59 @@
+{
+  "date": "2026-12-13",
+  "baseline": "832468354ae0f358b48fd018bb7bd8fe9cbe21cf",
+  "source_hashes": {
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/metering/ManageImportResourceHandler.java": "f6e84d6d9c103b3482a52234657b533abf83fbaa5a03734eb20f882de8bba40c",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceMeterImportController.java": "f64d6e27bffa75864c2acae5d3607c3b17c51d3470885ed588b85d143eb1b44c",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/config/FinanceImportReadApiConfiguration.java": "49f891f7aff280648ef0c9d2731c57a34b518211095849452a02a5490f744403",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceImportCreateHttpIT.java": "e91adc3ad301f1683b6cf1d11cc798b55b5de51133a0d59111d98f0c7d5ea86c"
+  },
+  "reports": [
+    {
+      "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.architecture.ArchitectureRulesTest.xml",
+      "sha256": "d955141c8ce77d4bb0cef2ba7aa36da95ab557d79012e93e9b8dba3ae5adc3a4",
+      "tests": "29",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.modules.finance.application.authorization.FinanceActorGuardTest.xml",
+      "sha256": "978b5ecc298ad85662cc907f6de24829decd54506cca33714a3fb71e1dd4fdd8",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.modules.finance.application.FinanceReadHandlersTest.xml",
+      "sha256": "c2a3738142bbaa1c83e9980d8c2c60d909007ec6b3b39283ae4dd9c380077886",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "path": "backend/target/failsafe-reports/TEST-vn.edu.hust.dmhust.modules.finance.api.FinanceImportCreateHttpIT.xml",
+      "sha256": "1cd75b5ea951c569c574fc1211e4ad85c9b95e7aee4ee4018379bfaa7f3b01b4",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    }
+  ],
+  "red": {
+    "tests": 4,
+    "failures": 4,
+    "errors": 0,
+    "reason": "POST/resubmission absent before implementation"
+  },
+  "final_local": {
+    "unit_architecture": 36,
+    "postgres_http": 7,
+    "spotbugs": 0,
+    "build": "SUCCESS"
+  },
+  "supporting": "Earlier expanded invocation passed existing GET4, actual import processor8 and default OpenAPI4, then failed DTO mutability SpotBugs. DTO defensively copied; final verification passed all selected tests and SpotBugs0. Reports above are actual final selected run, not a full-backend claim.",
+  "ci": "Pending new SHA. Parent83246835 actual4/4 PASS, PR93 Ready. No whole AC or activation inferred.",
+  "limits": "Staging/resubmission only. Real PostgreSQL and Identity; synthetic housing/meter/source fixture, no D/F16 fake. Acceptance/protected correction and missing producer integration remain separate."
+}
