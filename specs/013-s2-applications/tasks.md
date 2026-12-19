@@ -323,57 +323,57 @@ S2 tests are partial evidence only. Those ACs change status when their handler t
 
 ## Phase 13: Entry gate (S4)
 
-- [ ] T052 Confirm each entry criterion below and record the evidence in the PR. If any is missing, stop and report it.
+- [X] T052 Confirm each entry criterion below and record the evidence in the PR. If any is missing, stop and report it. **Done 2026-12-20:** G5 and the DTO freeze recorded in [approval-record.md](approval-record.md); #140 and #141 merged; `ProfileEvidence` is on `main` but S4-H1 is still open, so `evidence_refs` is stored only as staff send it and 005-01, 005-03, 005-05 stay untagged; S4-H3 (architect) is still open: the uphold uses the plan order and the PR asks the architect.
   - G5 for S4: a human reviewer accepts this part of `tasks.md` and the S4 part of [analysis-report.md](analysis-report.md).
   - #140 (S3 close-out) is merged.
   - OPEN-02: A's `ProfileEvidence` (C-02) is on `main`. The lead confirms which of 002-08, 005-01, 005-03, 005-05 and 008-05 (record part) leave `blocked` (S4-H1). Until then S4 records `evidence_refs` as an empty list and those ACs stay untagged.
   - Architect: the uphold lock order (`readLocked` before `application` FOR UPDATE, plan "Decide appeal") replaces the table of 14 AR-6 (S4-H3).
   - Frontend lead: the staff DTOs and the appeal request of [contracts/http-api.md](contracts/http-api.md) "Staff DTOs (S4)" are frozen before the endpoints ship (constitution §VI).
-- [ ] T053 Create branch `feat/s2-applications-s4` from `main`. Stage only `application` module files, `specs/013-s2-applications/**` and B's rows in `docs/traceability/registry.json`.
-- [ ] T054 Add US-S2-F13-005 and 008 and their linked ACs to `docs/traceability/registry.json` with each AC's `approval_ref`. Run `trace.py validate --source-prefix backend/docs/ --strict`. Never run `trace.py lock`.
+- [X] T053 Create branch `feat/s2-applications-s4` from `main`. Stage only `application` module files, `specs/013-s2-applications/**` and B's rows in `docs/traceability/registry.json`.
+- [X] T054 Add US-S2-F13-005 and 008 and their linked ACs to `docs/traceability/registry.json` with each AC's `approval_ref`. Run `trace.py validate --source-prefix backend/docs/ --strict`. Never run `trace.py lock`. **Done:** US-S2-F13-005 added; 005-02, 005-06, 005-07, 005-08, 008-03, 008-04, 008-07 added (`ready`, PO-F13-01, 06 or 08).
 
 ## Phase 14: Domain
 
 ### Tests first
 
-- [ ] T055 [P] [US5] Write `test/…/domain/ReviewDecisionTest.java` (unit):
+- [X] T055 [P] [US5] Write `test/…/domain/ReviewDecisionTest.java` (unit):
   - approval needs status SUBMITTED or UNDER_REVIEW, gives APPROVED, score = `disabilityPoint + hardshipPoint` (0 to 2); a point for a category the application does not claim is refused (400);
   - rejection needs a nonblank reason (at most 1000 characters) and sets `appealOpenUntil` with `AppealDeadline` (008-01);
   - any other status gives `APPLICATION_STATE_CONFLICT`; a stale `revision` gives `APPLICATION_REVISION_CHANGED` (005-07);
   - the automatic rejection has no reviewer, the reason "Quá hạn xét duyệt", `decidedAt` = review deadline (005-08).
-- [ ] T056 [P] [US8] Write `test/…/domain/AppealTest.java` (unit): one appeal per rejection; refused at or after `appealOpenUntil` (`APPEAL_WINDOW_CLOSED`, with the 24 Nov 07:00 → 2 Dec 00:00 example); blank reason refused; a decided appeal cannot be decided again (`APPEAL_DECIDED`); uphold after the intake's allocation closing instant still corrects the record (008-06 record part).
+- [X] T056 [P] [US8] Write `test/…/domain/AppealTest.java` (unit): one appeal per rejection; refused at or after `appealOpenUntil` (`APPEAL_WINDOW_CLOSED`, with the 24 Nov 07:00 → 2 Dec 00:00 example); blank reason refused; a decided appeal cannot be decided again (`APPEAL_DECIDED`); uphold after the intake's allocation closing instant still corrects the record (008-06 record part).
 
 ### Implementation
 
-- [ ] T057 Create `domain/ReviewDecision.java` and `domain/Appeal.java` with the rules of T055 and T056; extend `Application` with `approve`, `reject`, `rejectAtDeadline` and `applyUpheldAppeal`. Add `// TRACE:` comments.
-- [ ] T058 [P] Add the S4 codes to `ApplicationError`: `STUDENT_NOT_STUDYING`, `REVIEW_CLOSED` (005-06, new, see http-api), `APPEAL_WINDOW_CLOSED`, `APPEAL_EXISTS`, `APPEAL_DECIDED`.
-- [ ] T059 Extend `ApplicationWriteRepository` and its JDBC adapter: insert a review row; latest review of an application; lock an appeal FOR UPDATE; insert and update an appeal; "unreviewed applications of intakes whose review deadline has passed", locked FOR UPDATE SKIP LOCKED in batches. Read ports for staff live in `application/port/read` (read handlers never depend on a write repository).
+- [X] T057 Create `domain/ReviewDecision.java` and `domain/Appeal.java` with the rules of T055 and T056; extend `Application` with `approve`, `reject`, `rejectAtDeadline` and `applyUpheldAppeal`. Add `// TRACE:` comments. **Done with other names:** `Application.decide(ReviewResult)` and `applyUpheldAppeal()`; `ReviewDecision.approve`, `reject` and `rejectAtDeadline`. Every decision raises the revision (data-model.md), so a student command on the reviewed content is refused.
+- [X] T058 [P] Add the S4 codes to `ApplicationError`: `STUDENT_NOT_STUDYING`, `REVIEW_CLOSED` (005-06, new, see http-api), `APPEAL_WINDOW_CLOSED`, `APPEAL_EXISTS`, `APPEAL_DECIDED`.
+- [X] T059 Extend `ApplicationWriteRepository` and its JDBC adapter: insert a review row; latest review of an application; lock an appeal FOR UPDATE; insert and update an appeal; "unreviewed applications of intakes whose review deadline has passed", locked FOR UPDATE SKIP LOCKED in batches. Read ports for staff live in `application/port/read` (read handlers never depend on a write repository). Reviews are ordered by `application_revision`, so decisions taken at the same instant stay in order.
 
 ## Phase 15: Staff review (US-S2-F13-005)
 
 ### Tests first
 
-- [ ] T060 [US5] Write `test/…/api/ApplicationReviewIT.java`, tagged `AC-S2-F13-005-02`, `-005-06`, `-005-07` and `AC-S2-F13-004-07` only if its claim part is split out (else untagged):
+- [X] T060 [US5] Write `test/…/api/ApplicationReviewIT.java`, tagged `AC-S2-F13-005-02`, `-005-06`, `-005-07` and `AC-S2-F13-004-07` only if its claim part is split out (else untagged):
   - approve with points gives APPROVED with the score; reject with a reason gives REJECTED with `appealOpenUntil`; the student's `OwnApplication.decision` shows the result (003-01 decision part);
   - approval of a non-STUDYING student gives `STUDENT_NOT_STUDYING`; rejecting the same application is accepted (005-02);
   - a review after `closesAt` and before `reviewDeadline` is accepted; at and after `reviewDeadline` it gives `REVIEW_CLOSED` (005-06);
   - a decision with the `revision` the student has since edited or withdrawn gives `APPLICATION_REVISION_CHANGED` and writes nothing (005-07);
   - a decision on APPROVED, REJECTED or WITHDRAWN gives `APPLICATION_STATE_CONFLICT`.
-- [ ] T061 [US5] Write `test/…/api/ApplicationReviewRaceIT.java`: a student edit and a staff approval of the same revision run together; exactly one commits (005-07, 004-07 review side).
-- [ ] T062 [US5] Write `test/…/application/ReviewDeadlineJobIT.java`, tagged `AC-S2-F13-005-08`: at the deadline every SUBMITTED and UNDER_REVIEW application of the intake becomes REJECTED with the reason, no reviewer, `decidedAt` = deadline and `appealOpenUntil` from the deadline's date; APPROVED, REJECTED and WITHDRAWN are unchanged; a second run changes nothing; other intakes are untouched.
-- [ ] T063 [US5] Write `test/…/api/StaffApplicationReadIT.java` for `GET /api/applications` and `GET /api/applications/{id}`: filters `intakeId`, `status`; default sort `submittedAt,asc` then `reference`; the detail shows revisions, reviews (with reviewer) and the appeal.
+- [X] T061 [US5] Write `test/…/api/ApplicationReviewRaceIT.java`: a student edit and a staff approval of the same revision run together; exactly one commits (005-07, 004-07 review side).
+- [X] T062 [US5] Write `test/…/application/ReviewDeadlineJobIT.java`, tagged `AC-S2-F13-005-08`: at the deadline every SUBMITTED and UNDER_REVIEW application of the intake becomes REJECTED with the reason, no reviewer, `decidedAt` = deadline and `appealOpenUntil` from the deadline's date; APPROVED, REJECTED and WITHDRAWN are unchanged; a second run changes nothing; other intakes are untouched.
+- [X] T063 [US5] Write `test/…/api/StaffApplicationReadIT.java` for `GET /api/applications` and `GET /api/applications/{id}`: filters `intakeId`, `status`; default sort `submittedAt,asc` then `reference`; the detail shows revisions, reviews (with reviewer) and the appeal.
 
 ### Implementation
 
-- [ ] T064 [US5] Create `application/review/ManageReviewHandler` (`approve`: `readLocked` → `application` FOR UPDATE; `reject`: `application` FOR UPDATE; plan "Approve / reject"), `ReadStaffApplicationHandler`, and `api/ApplicationReviewController` with the routes of http-api. Operation `ACCOMMODATION_APPLICATION_REVIEW`. Audit each decision.
-- [ ] T065 [US5] Create `application/review/ReviewDeadlineJob`: `@Scheduled(fixedDelay)` through `SingleRunJobs`, batches in their own transactions, the `Clock` for "now", audit through `AuditEntry.withoutAccount`.
+- [X] T064 [US5] Create `application/review/ManageReviewHandler` (`approve`: `readLocked` → `application` FOR UPDATE; `reject`: `application` FOR UPDATE; plan "Approve / reject"), `ReadStaffApplicationHandler`, and `api/ApplicationReviewController` with the routes of http-api. Operation `ACCOMMODATION_APPLICATION_REVIEW`. Audit each decision.
+- [X] T065 [US5] Create `application/review/ReviewDeadlineJob`: `@Scheduled(fixedDelay)` through `SingleRunJobs`, batches in their own transactions, the `Clock` for "now", audit through `AuditEntry.withoutAccount`.
 
 ## Phase 16: Appeals (US-S2-F13-008)
 
 ### Tests first
 
-- [ ] T066 [US8] Write `test/…/api/AppealFileIT.java`, tagged `AC-S2-F13-008-01` and `-008-03`: the student appeals with a reason before `appealOpenUntil`, even after `closesAt` → 201, one PENDING appeal, the application stays REJECTED and out of the queue; at `appealOpenUntil` → `APPEAL_WINDOW_CLOSED`; blank reason → 400; second appeal → `APPEAL_EXISTS`; another student's application → 404; an appeal against the automatic rejection works the same way (005-08).
-- [ ] T067 [US8] Write `test/…/api/AppealDecisionIT.java`, tagged `AC-S2-F13-008-04` and `-008-07`:
+- [X] T066 [US8] Write `test/…/api/AppealFileIT.java`, tagged `AC-S2-F13-008-01` and `-008-03`: the student appeals with a reason before `appealOpenUntil`, even after `closesAt` → 201, one PENDING appeal, the application stays REJECTED and out of the queue; at `appealOpenUntil` → `APPEAL_WINDOW_CLOSED`; blank reason → 400; second appeal → `APPEAL_EXISTS`; another student's application → 404; an appeal against the automatic rejection works the same way (005-08).
+- [X] T067 [US8] Write `test/…/api/AppealDecisionIT.java`, tagged `AC-S2-F13-008-04` and `-008-07`:
   - any Accommodation Staff member, including the original reviewer, upholds or dismisses; the decision records reviewer and time; a second decision gives `APPEAL_DECIDED` (008-04);
   - uphold writes a new review row with `via_appeal_id`, keeps the rejection and the appeal, and makes the application APPROVED (008-05 record part, untagged);
   - uphold after `allocationClosesAt` corrects the record and reopens nothing (008-06 record part, untagged; the queue part is proven in S5);
@@ -382,19 +382,19 @@ S2 tests are partial evidence only. Those ACs change status when their handler t
 
 ### Implementation
 
-- [ ] T068 [US8] Add `POST /api/me/applications/{id}/appeals` to `MeApplicationController` and `ManageAppealHandler.file` (`application` FOR UPDATE; plan "File appeal").
-- [ ] T069 [US8] Create `ManageAppealHandler.uphold` and `dismiss` (plan "Decide appeal": on uphold `readLocked` first, S4-H3), `ReadAppealHandler`, and `api/AppealController`. Operation `ACCOMMODATION_APPEAL_REVIEW`. Audit each decision.
+- [X] T068 [US8] Add `POST /api/me/applications/{id}/appeals` to `MeApplicationController` and `ManageAppealHandler.file` (`application` FOR UPDATE; plan "File appeal").
+- [X] T069 [US8] Create `ManageAppealHandler.uphold` and `dismiss` (plan "Decide appeal": on uphold `readLocked` first, S4-H3), `ReadAppealHandler`, and `api/AppealController`. Operation `ACCOMMODATION_APPEAL_REVIEW`. Audit each decision. `ReadAppealHandler` is part of `ReadStaffApplicationHandler`.
 
 ## Phase 17: Authorization and audit (US-S2-F13-009)
 
-- [ ] T070 [US9] Write `test/…/api/ReviewAuthorizationIT.java`, tagged `AC-S2-F13-009-02`: every staff route refuses students and other staff roles (403), no session gives 401, unsafe methods without CSRF give 403; the appeal route refuses staff.
-- [ ] T071 [US9] Write `test/…/api/ReviewAuditIT.java`, tagged `AC-S2-F13-009-03`: one audit entry per approve, reject, automatic rejection, appeal filed, upheld and dismissed, with actor (none for the system), time, target and old and new values; a refused command writes no business row.
+- [X] T070 [US9] Write `test/…/api/ReviewAuthorizationIT.java`, tagged `AC-S2-F13-009-02`: every staff route refuses students and other staff roles (403), no session gives 401, unsafe methods without CSRF give 403; the appeal route refuses staff.
+- [X] T071 [US9] Write `test/…/api/ReviewAuditIT.java`, tagged `AC-S2-F13-009-03`: one audit entry per approve, reject, automatic rejection, appeal filed, upheld and dismissed, with actor (none for the system), time, target and old and new values; a refused command writes no business row.
 
 ## Phase 18: Close-out (S4)
 
-- [ ] T072 Update the registry with the S4 tests in the same PR; change to `ready` only ACs whose every clause S4 proves. Run `trace.py validate --source-prefix backend/docs/ --strict`.
-- [ ] T073 Add the staff routes to `OpenApiContentIT` and to the exclusion lists of the older contract conformance tests. Run `./mvnw spotless:apply`, then `./mvnw verify`; paste the counts and an empty `git diff --name-only origin/main -- backend/src/main/resources/db/changelog/` into the PR.
-- [ ] T074 Update [plan.md](plan.md) "Delivery slices" and the spec's "Gate status" with what S4 delivered.
+- [X] T072 Update the registry with the S4 tests in the same PR; change to `ready` only ACs whose every clause S4 proves. Run `trace.py validate --source-prefix backend/docs/ --strict`. **Done:** 008-06 and 004-07 stay untagged (queue and claim parts come with S5).
+- [X] T073 Add the staff routes to `OpenApiContentIT` and to the exclusion lists of the older contract conformance tests. Run `./mvnw spotless:apply`, then `./mvnw verify`; paste the counts and an empty `git diff --name-only origin/main -- backend/src/main/resources/db/changelog/` into the PR.
+- [X] T074 Update [plan.md](plan.md) "Delivery slices" and the spec's "Gate status" with what S4 delivered.
 
 ## Dependencies (S4)
 

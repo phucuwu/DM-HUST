@@ -1,8 +1,12 @@
 package vn.edu.hust.dmhust.modules.application.domain.repository.write;
 
+import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import vn.edu.hust.dmhust.modules.application.domain.Appeal;
 import vn.edu.hust.dmhust.modules.application.domain.Application;
+import vn.edu.hust.dmhust.modules.application.domain.ReviewDecision;
 
 /** Application writes. Every check query runs after the caller holds its locks. */
 public interface ApplicationWriteRepository {
@@ -30,6 +34,41 @@ public interface ApplicationWriteRepository {
 
   /** Updates the application; with {@code newRevisionRow}, also adds a revision row (004-01). */
   void save(Application application, UUID changedBy, boolean newRevisionRow);
+
+  /**
+   * The review deadline of an intake, read without a lock: it cannot change once the intake is
+   * published (001-02).
+   */
+  Optional<Instant> reviewDeadline(UUID intakeId);
+
+  /** Inserts a review decision (S4). */
+  void createReview(ReviewDecision review);
+
+  /** The latest review decision of an application: the one on the highest revision. */
+  Optional<ReviewDecision> latestReview(UUID applicationId);
+
+  /** Whether an appeal exists against the rejection {@code reviewId} (008-01). */
+  boolean appealExists(UUID reviewId);
+
+  /** {@code SELECT ... FOR UPDATE} of an appeal. */
+  Optional<Appeal> findAppealForUpdate(UUID appealId);
+
+  /** The application an appeal belongs to, read without a lock to plan the lock order. */
+  Optional<UUID> appealApplication(UUID appealId);
+
+  void createAppeal(Appeal appeal);
+
+  /** Stores an appeal's decision. */
+  void saveAppeal(Appeal appeal);
+
+  /**
+   * Up to {@code limit} Submitted or UnderReview applications of intakes whose review deadline is
+   * at or before {@code now}, locked {@code FOR UPDATE SKIP LOCKED} (005-08).
+   */
+  List<Overdue> overdueForUpdate(Instant now, int limit);
+
+  /** An application past its intake's review deadline. */
+  record Overdue(Application application, Instant reviewDeadline) {}
 
   /** Who owns an application and in which intake it is. */
   record Owner(UUID studentAccountId, UUID intakeId) {}
