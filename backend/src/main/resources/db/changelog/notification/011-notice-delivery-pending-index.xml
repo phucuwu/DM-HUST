@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TRACE: US-S2-F17-005 AC-S2-F17-005-01
+  S2-F17 group N2 (G6 PASS, 19-approval-record-s2-f17.md Q-1; data model §1.3, §1.4 and §6).
+  The delivery job's due rows.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="notification-011-notice-delivery-pending-index" author="dms-notification">
+    <sql>CREATE INDEX ix_notice_delivery_pending ON notice_delivery (next_attempt_at)
+      WHERE status = 'PENDING'</sql>
+    <rollback>
+      <dropIndex tableName="notice_delivery" indexName="ix_notice_delivery_pending"/>
+    </rollback>
+  </changeSet>
+
+</databaseChangeLog>

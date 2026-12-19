@@ -72,12 +72,14 @@ public class ManageNoticeHandler {
 
   /**
    * Reads one batch of {@code source}'s outcomes after the stored position, inserts their notices
-   * and advances the position, in one transaction.
+   * with the email delivery of each new one (S2-F17 T112), and advances the position, in one
+   * transaction.
    *
    * @return the number of events read; a full batch means more may be waiting
    */
   // TRACE: US-S2-F17-001 AC-S2-F17-001-01 AC-S2-F17-001-02 AC-S2-F17-001-06
   // TRACE: US-S2-F17-001 AC-S2-F17-001-03 AC-S2-F17-001-04
+  // TRACE: US-S2-F17-003 AC-S2-F17-003-01 AC-S2-F17-003-02
   public int poll(NoticeSource source, int limit) {
     Integer read =
         transaction.execute(status -> {
@@ -91,7 +93,8 @@ public class ManageNoticeHandler {
           for (OutcomeEvent event : page.get().events()) {
             toNotice(source, event, now).ifPresent(batch::add);
           }
-          notices.createIfAbsent(batch);
+          List<UUID> created = notices.createIfAbsent(batch);
+          notices.createDeliveries(created, now);
           notices.advancePosition(source, page.get().highestPosition(), now);
           return page.get().events().size();
         });
