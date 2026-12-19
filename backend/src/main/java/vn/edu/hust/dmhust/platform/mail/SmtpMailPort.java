@@ -45,6 +45,10 @@ import vn.edu.hust.dmhust.platform.mail.MailDeliveryException.Failure;
  *   <li>any other {@link MailSendException}, which lists only per-message failures, and any other
  *       {@link MailException}: {@link Failure#REJECTED}.
  * </ul>
+ *
+ * <p>One {@link MailSendException} is not a failure: "Failed to close server connection after
+ * message sending" means the server accepted the message and only closing the connection failed, so
+ * the send returns normally and the caller does not record or retry a delivered mail.
  */
 // TRACE: US-S2-F12-003 AC-S2-F12-003-02
 @Component
@@ -52,10 +56,13 @@ public final class SmtpMailPort implements MailPort {
 
   private static final String TIMEOUT_MS = "10000";
   private static final int MAX_CAUSE_DEPTH = 16;
+  private static final String CLOSE_FAILED_AFTER_SENDING =
+      "Failed to close server connection after message sending";
 
   private final JavaMailSender sender;
   private final String from;
 
+  // TRACE: US-S2-F12-003 AC-S2-F12-003-02
   @Autowired
   public SmtpMailPort(
       @Value("${DMS_MAIL_HOST:}") String host,
@@ -120,9 +127,26 @@ public final class SmtpMailPort implements MailPort {
     try {
       sender.send(message);
     } catch (MailException failure) {
+      if (acceptedBeforeCloseFailed(failure)) {
+        // The server accepted the message; only closing the connection failed. Reporting a
+        // failure would make the caller record an undelivered mail or send it again.
+        return;
+      }
       // The cause is dropped on purpose: JavaMail's messages quote the recipient address.
       throw new MailDeliveryException(classify(failure));
     }
+  }
+
+  /**
+   * Spring's {@code JavaMailSenderImpl} throws this {@link MailSendException}, with no failed
+   * message, when the message was sent and only closing the connection (QUIT) failed or timed out.
+   */
+  static boolean acceptedBeforeCloseFailed(MailException failure) {
+    if (!(failure instanceof MailSendException send) || !send.getFailedMessages().isEmpty()) {
+      return false;
+    }
+    String message = send.getMessage();
+    return message != null && message.startsWith(CLOSE_FAILED_AFTER_SENDING);
   }
 
   static Failure classify(MailException failure) {

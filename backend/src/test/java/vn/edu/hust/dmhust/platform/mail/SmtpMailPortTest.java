@@ -80,6 +80,34 @@ class SmtpMailPortTest {
   }
 
   @Test
+  @Tag("AC-S2-F12-003-02")
+  void aMessageAcceptedBeforeTheConnectionFailedToCloseIsDelivered() {
+    SmtpMailPort port = port();
+    doThrow(
+            new MailSendException(
+                "Failed to close server connection after message sending",
+                new MessagingException("QUIT", new SocketTimeoutException("timed out"))))
+        .when(sender)
+        .send(any(MimeMessage.class));
+
+    port.send(new OutgoingMail(TO, "subject", "body"));
+
+    verify(sender).send(any(MimeMessage.class));
+  }
+
+  @Test
+  void aCloseFailureAfterRefusedMessagesIsStillAFailure() {
+    MailSendException afterFailures =
+        new MailSendException(
+            "Failed to close server connection after message failures",
+            new MessagingException("QUIT"),
+            Map.of(new Object(), new MessagingException("550 rejected")));
+
+    assertThat(SmtpMailPort.acceptedBeforeCloseFailed(afterFailures)).isFalse();
+    assertThat(classify(afterFailures)).isEqualTo(Failure.CONNECT);
+  }
+
+  @Test
   void eachSpringMailFailureHasAShortFailureClass() {
     assertThat(classify(new MailAuthenticationException("535 bad credentials")))
         .isEqualTo(Failure.AUTH);
