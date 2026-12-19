@@ -17,13 +17,14 @@ COPY backend/src/ src/
 RUN ./mvnw -B -DskipTests -Dspotless.check.skip=true package \
     && cp target/dms-backend-*.jar /build/app.jar
 
-# Build the proxy with a patched x/net: the released caddy:2-alpine binary still embeds
-# golang.org/x/net v0.60.0 (CVE-2026-78661, fixed in v0.62.0), which Trivy rejects in CI.
+# Build the proxy with a patched x/net: the released caddy:2-alpine binary still embeds an older
+# golang.org/x/net, which Trivy rejects in CI (CVE-2026-78661, fixed in v0.62.0; CVE-2026-97044
+# and CVE-2026-97047, fixed in v0.64.0).
 FROM caddy:2.11.9-builder-alpine AS proxy
 WORKDIR /src
 RUN git clone --depth 1 --branch v2.11.9 https://github.com/caddyserver/caddy.git caddy \
     && cd caddy \
-    && go get golang.org/x/net@v0.62.0 \
+    && go get golang.org/x/net@v0.64.0 \
     && go get github.com/klauspost/compress@v1.20.2 \
     && CGO_ENABLED=0 go build -o /usr/bin/caddy ./cmd/caddy
 
@@ -31,9 +32,14 @@ FROM eclipse-temurin:21-jre
 LABEL org.opencontainers.image.source="https://github.com/phucuwu/DM-HUST"
 # Take Ubuntu security fixes the base image has not picked up yet (CI's Trivy gate fails on
 # fixable HIGH and CRITICAL CVEs, such as CVE-2026-136270 in glibc 2.43-2ubuntu2.7).
+# The Ubuntu base ships Canonical's pebble service manager outside any package, so apt cannot
+# update it. This image never runs it (ENTRYPOINT is entrypoint.sh), and its Go stdlib v1.27.3
+# carries fixable HIGH CVEs (CVE-2026-97044, 97047, 97048, 97049, 97053; fixed in Go 1.27.5).
 RUN apt-get update \
     && apt-get upgrade -y --no-install-recommends \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* \
+    && rm -f /usr/bin/pebble \
+    && rm -rf /var/lib/pebble
 WORKDIR /app
 COPY --from=backend /build/app.jar /app/app.jar
 COPY --from=frontend /build/dist/ /app/site/

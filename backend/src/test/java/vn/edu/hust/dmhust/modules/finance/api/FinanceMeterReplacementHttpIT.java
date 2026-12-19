@@ -1,0 +1,264 @@
+package vn.edu.hust.dmhust.modules.finance.api;
+
+import static org.assertj.core.api.Assertions.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+
+import jakarta.servlet.http.Cookie;
+import java.nio.charset.StandardCharsets;
+import java.time.*;
+import java.util.*;
+import org.junit.jupiter.api.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.*;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.support.TransactionTemplate;
+import tools.jackson.databind.*;
+import vn.edu.hust.dmhust.modules.finance.application.port.read.MeterAssignmentReadRepository;
+import vn.edu.hust.dmhust.modules.finance.domain.*;
+import vn.edu.hust.dmhust.modules.finance.domain.repository.write.*;
+import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
+import vn.edu.hust.dmhust.modules.identity.application.session.ManageSessionHandler;
+import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
+import vn.edu.hust.dmhust.modules.identity.infrastructure.security.DmsJwtCodec;
+import vn.edu.hust.dmhust.support.*;
+
+@SpringBootTest(
+    properties = {
+      "dms.finance.meter-replacement-api.enabled=true",
+      "dms.docs.public=true",
+      "spring.liquibase.change-log=classpath:finance-read-http-test.xml"
+    })
+@ActiveProfiles("test")
+@AutoConfigureMockMvc
+@Import(MutableClockConfig.class)
+class FinanceMeterReplacementHttpIT {
+  private static final String URL = SharedPostgres.freshDatabase();
+  private static final Instant AT = Instant.parse("2027-01-15T00:00:00Z");
+
+  @DynamicPropertySource
+  static void database(DynamicPropertyRegistry r) {
+    r.add("DB_URL", () -> URL);
+    r.add("DB_USERNAME", SharedPostgres.CONTAINER::getUsername);
+    r.add("DB_PASSWORD", SharedPostgres.CONTAINER::getPassword);
+  }
+
+  @Autowired MockMvc mvc;
+  @Autowired JdbcTemplate jdbc;
+  @Autowired ObjectMapper json;
+  @Autowired ManageSessionHandler signIn;
+  @Autowired DmsJwtCodec codec;
+  @Autowired TransactionTemplate tx;
+  @Autowired MutableClock clock;
+  @Autowired MeterWriteRepository meters;
+  @Autowired MeterAssignmentWriteRepository assignments;
+  @Autowired MeterAssignmentReadRepository assignmentReads;
+  @Autowired EvidenceWriteRepository evidence;
+
+  private record Source(UUID assignmentId, UUID nextMeterId, UUID proof, String revision) {}
+
+  private TestSessions.Session finance;
+  private Source source;
+
+  @BeforeEach
+  void setup() {
+    clock.set(AT);
+    finance =
+        new TestSessions(jdbc, signIn, codec)
+            .staff("f15-replacement-http-" + UUID.randomUUID(), RoleCode.FINANCE_STAFF);
+    var h = new HousingFixtures(jdbc);
+    var start = LocalDate.of(2026, 1, 1);
+    var room =
+        h.room(
+            h.building(1),
+            "1",
+            h.roomType("replacement-" + UUID.randomUUID(), 1, 100, "ACTIVE", start),
+            start);
+    UUID old = UUID.randomUUID(), next = UUID.randomUUID(), assignment = UUID.randomUUID();
+    UUID proof = UUID.randomUUID();
+    byte[] bytes =
+        ("""
+        {"version":"v1","oldMeterId":"%s","newMeterId":"%s","effectiveBoundary":"%s",
+        "observations":[{"meterId":"%s","observedAt":"%s","registerValue":"20","unit":"m3"},
+        {"meterId":"%s","observedAt":"%s","registerValue":"3","unit":"m3"}],"reason":"Replacement"}
+        """)
+            .formatted(old, next, AT, old, AT, next, AT)
+            .getBytes(StandardCharsets.UTF_8);
+    tx.executeWithoutResult(s -> {
+      meters.insert(Meter.create(old, Meter.Utility.WATER, "m3", old.toString(), null));
+      meters.insert(Meter.create(next, Meter.Utility.WATER, "m3", next.toString(), null));
+      evidence.store(
+          FinanceEvidence.create(
+              proof,
+              FinanceEvidence.Kind.REPLACEMENT,
+              "application/json",
+              bytes,
+              finance.accountId(),
+              AT));
+      assignments.insert(
+          assignment,
+          new MeterAssignmentPolicy.Assignment(
+              old, room, Meter.Utility.WATER, AT.minusSeconds(100), AT.plusSeconds(100)),
+          proof,
+          finance.accountId(),
+          AT);
+    });
+    source =
+        new Source(
+            assignment,
+            next,
+            proof,
+            assignmentReads.find(assignment).orElseThrow().revision().id().toString());
+  }
+
+  private String body(UUID requestId) {
+    return json.writeValueAsString(
+        Map.of(
+            "requestId",
+            requestId,
+            "assignmentId",
+            source.assignmentId(),
+            "expectedRevision",
+            source.revision(),
+            "newMeterId",
+            source.nextMeterId(),
+            "boundary",
+            AT.toString(),
+            "evidenceReference",
+            source.proof(),
+            "reason",
+            "Replacement"));
+  }
+
+  private org.springframework.mock.web.MockHttpServletResponse replace(String payload)
+      throws Exception {
+    return mvc.perform(
+            post("/api/finance/meter-replacements")
+                .cookie(finance.cookie())
+                .cookie(new Cookie("XSRF-TOKEN", "replacement-csrf"))
+                .header("X-XSRF-TOKEN", "replacement-csrf")
+                .contentType("application/json")
+                .content(payload))
+        .andReturn()
+        .getResponse();
+  }
+
+  @Autowired ReadingWriteRepository readingWrites;
+
+  @Test
+  @Tag("AC-S2-F15-002-06")
+  void acceptedObservationAfterBoundaryRejectsWith409AndRollsBackTheClaim() throws Exception {
+    var original = assignmentReads.find(source.assignmentId()).orElseThrow();
+    var oldMeter = original.revision().assignment().meterId();
+    tx.executeWithoutResult(s ->
+        readingWrites.insertAll(
+            List.of(
+                new ReadingWriteRepository.AcceptedReading(
+                    new MeterReadingPolicy.Reading(
+                        oldMeter, AT.plusSeconds(1), new java.math.BigDecimal("21"), "m3"),
+                    source.proof(),
+                    finance.accountId(),
+                    AT.plusSeconds(1)))));
+    clock.set(AT.plusSeconds(2));
+    long requests = jdbc.queryForObject("SELECT count(*) FROM finance_request", Long.class);
+    long readings = jdbc.queryForObject("SELECT count(*) FROM finance_reading", Long.class);
+    var response = replace(body(UUID.randomUUID()));
+    assertThat(response.getStatus()).as(response.getContentAsString()).isEqualTo(409);
+    assertThat(json.readTree(response.getContentAsString()).toString())
+        .contains("METER_SOURCE_CONFLICT");
+    assertThat(assignmentReads.find(source.assignmentId()).orElseThrow()).isEqualTo(original);
+    assertThat(jdbc.queryForObject("SELECT count(*) FROM finance_request", Long.class))
+        .isEqualTo(requests);
+    assertThat(jdbc.queryForObject("SELECT count(*) FROM finance_reading", Long.class))
+        .isEqualTo(readings);
+  }
+
+  @Test
+  @Tag("AC-S2-F15-002-06")
+  void storageFailureRollsBackReplacementAndSameHttpRequestCanRetry() throws Exception {
+    var payload = body(UUID.randomUUID());
+    var original = assignmentReads.find(source.assignmentId());
+    long requests = jdbc.queryForObject("SELECT count(*) FROM finance_request", Long.class);
+    long readings = jdbc.queryForObject("SELECT count(*) FROM finance_reading", Long.class);
+    jdbc.execute(
+        "CREATE FUNCTION f15_http_replacement_fail() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'synthetic replacement failure'; END $$");
+    jdbc.execute(
+        "CREATE TRIGGER f15_http_replacement_fail BEFORE INSERT ON finance_reading FOR EACH ROW EXECUTE FUNCTION f15_http_replacement_fail()");
+    try {
+      var failed = replace(payload);
+      assertThat(failed.getStatus()).isEqualTo(500);
+      assertThat(failed.getContentAsString())
+          .doesNotContain("synthetic replacement failure", "INSERT INTO");
+      assertThat(assignmentReads.find(source.assignmentId())).isEqualTo(original);
+      assertThat(jdbc.queryForObject("SELECT count(*) FROM finance_request", Long.class))
+          .isEqualTo(requests);
+      assertThat(jdbc.queryForObject("SELECT count(*) FROM finance_reading", Long.class))
+          .isEqualTo(readings);
+    } finally {
+      jdbc.execute("DROP TRIGGER f15_http_replacement_fail ON finance_reading");
+      jdbc.execute("DROP FUNCTION f15_http_replacement_fail()");
+    }
+    assertThat(replace(payload).getStatus()).isEqualTo(201);
+    assertThat(jdbc.queryForObject("SELECT count(*) FROM finance_reading", Long.class))
+        .isEqualTo(readings + 2);
+  }
+
+  @Test
+  @Tag("AC-S2-F15-001-01")
+  @Tag("AC-S2-F15-001-03")
+  @Tag("AC-S2-F15-002-06")
+  @Tag("BR-AUTH-03")
+  void cookieCsrfAtomicReplacementAndReplayExposeServerCreatedBoundaryReadings() throws Exception {
+    var path = "/api/finance/meter-replacements";
+    var payload = body(UUID.randomUUID());
+    assertThat(
+            mvc.perform(
+                    post(path)
+                        .cookie(new Cookie("XSRF-TOKEN", "replacement-anonymous"))
+                        .header("X-XSRF-TOKEN", "replacement-anonymous")
+                        .contentType("application/json")
+                        .content(payload))
+                .andReturn()
+                .getResponse()
+                .getStatus())
+        .isEqualTo(401);
+    assertThat(
+            mvc.perform(
+                    post(path)
+                        .cookie(finance.cookie())
+                        .contentType("application/json")
+                        .content(payload))
+                .andReturn()
+                .getResponse()
+                .getStatus())
+        .isEqualTo(403);
+    var request =
+        post(path)
+            .cookie(finance.cookie())
+            .cookie(new Cookie("XSRF-TOKEN", "replacement-csrf"))
+            .header("X-XSRF-TOKEN", "replacement-csrf")
+            .contentType("application/json")
+            .content(payload);
+    var first = mvc.perform(request).andReturn().getResponse();
+    assertThat(first.getStatus()).as(first.getContentAsString()).isEqualTo(201);
+    JsonNode response = json.readTree(first.getContentAsString()).get("data");
+    assertThat(response.size()).isEqualTo(9);
+    assertThat(response.get("closedAssignmentId").asText())
+        .isEqualTo(source.assignmentId().toString());
+    assertThat(response.get("newMeterId").asText()).isEqualTo(source.nextMeterId().toString());
+    assertThat(jdbc.queryForObject("SELECT count(*) FROM finance_reading", Integer.class))
+        .isEqualTo(2);
+    var replay = mvc.perform(request).andReturn().getResponse();
+    assertThat(replay.getStatus()).isEqualTo(201);
+    assertThat(json.readTree(replay.getContentAsString()).get("data")).isEqualTo(response);
+    assertThat(jdbc.queryForObject("SELECT count(*) FROM finance_reading", Integer.class))
+        .isEqualTo(2);
+    var api = mvc.perform(get("/v3/api-docs")).andReturn().getResponse();
+    assertThat(api.getStatus()).isEqualTo(200);
+    assertThat(json.readTree(api.getContentAsString()).get("paths").get(path).get("post"))
+        .isNotNull();
+  }
+}
