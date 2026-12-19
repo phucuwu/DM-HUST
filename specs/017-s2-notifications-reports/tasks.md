@@ -297,24 +297,24 @@ The labels keep the spec's numbers so that tasks map one-to-one to AC IDs.
 
 ## Phase 9: User Story 10 and polish
 
-- [ ] T044 [US10] Write `test/…/modules/notification/api/NotificationAuthorizationIT.java`, tagged `@Tag("AC-S2-F17-010-01")`. Call every wave-1 endpoint as Student, Accommodation Staff, Finance Staff, Housing Manager, Maintenance Staff, System Administrator and anonymous. Only the granted role succeeds; the others get 401, 403 or, for record-level access, 404. Endpoints whose phase waits for C (⏳C) join the test when they exist.
-- [ ] T045 [P] Run the architecture rules: `./mvnw test -Dtest=ArchitectureRulesTest,ResourceNamingRulesTest,ModuleLayersTest`. Every handler is named `Manage*` or `Read*`; no `Read*Handler` depends on a write repository; `platform` imports no module.
-- [ ] T046 Run `./mvnw spotless:apply` and `./mvnw verify` from `backend/` (Docker). Fix every failure, including SpotBugs findings, without exclusions. Then check that the diff adds only changesets of groups N1 and P1:
+- [x] T044 [US10] Write `test/…/modules/notification/api/NotificationAuthorizationIT.java`, tagged `@Tag("AC-S2-F17-010-01")`. Call every wave-1 endpoint as Student, Accommodation Staff, Finance Staff, Housing Manager, Maintenance Staff, System Administrator and anonymous. Only the granted role succeeds; the others get 401, 403 or, for record-level access, 404. Endpoints whose phase waits for C (⏳C) join the test when they exist.
+- [x] T045 [P] Run the architecture rules: `./mvnw test -Dtest=ArchitectureRulesTest,ResourceNamingRulesTest,ModuleLayersTest`. Every handler is named `Manage*` or `Read*`; no `Read*Handler` depends on a write repository; `platform` imports no module.
+- [x] T046 Run `./mvnw spotless:apply` and `./mvnw verify` from `backend/` (Docker). Fix every failure, including SpotBugs findings, without exclusions. Then check that the diff adds only changesets of groups N1 and P1:
 
   ```
   git diff --name-only origin/main...HEAD -- backend/src/main/resources/db/changelog
   ```
 
   must list only `notification/001` to `006`, the platform `audit-event` changesets of T035, the master changelog and the changelog README. Paste the output into the PR.
-- [ ] T047 Traceability, in the same PR as the code (AGENTS.md rule 6). The checker accepts S2 IDs (PR #45 is merged). Once the authorized person has locked the source records 11 to 13:
+- [x] T047 Traceability, in the same PR as the code (AGENTS.md rule 6). The checker accepts S2 IDs (PR #45 is merged). Once the authorized person has locked the source records 11 to 13:
   1. register US-S2-F17-001, 002, 006, 007, 008 and 010 with their ACs (`approval_ref` to record 12, `### PO-1 accepted acceptance criteria`);
   2. register BR-S2-NOT-01 and 02 as `draft` (record 11 L-6);
   3. add `code_links` and `test_links`;
   4. run `python3 tools/traceability/traceability/trace.py validate --source-prefix backend/docs/ --strict` from the repository root.
 
   If the lock is not recorded, leave the registry unchanged and state in the PR that traceability is NOT TESTED. An agent never runs `trace.py lock`.
-- [ ] T048 Mark an AC `implemented` in `specs/017-s2-notifications-reports/spec.md` only after a real CI run records its tests as passed (constitution §IX). The ⏳C and ⏳X-5 ACs stay `ready`, and 008-04 stays `blocked`, until their dependencies arrive.
-- [ ] T049 In the PR description:
+- [x] T048 Mark an AC `implemented` in `specs/017-s2-notifications-reports/spec.md` only after a real CI run records its tests as passed (constitution §IX). The ⏳C and ⏳X-5 ACs stay `ready`, and 008-04 stays `blocked`, until their dependencies arrive.
+- [x] T049 In the PR description:
   - list the platform PRs (T007, T035 to T038) for the lead's review;
   - state which producers are real and which are test doubles (NOT RUN);
   - tell B and D the interfaces they implement (`notification/contract/`), with a link to [contracts/producer-contracts.md](contracts/producer-contracts.md).

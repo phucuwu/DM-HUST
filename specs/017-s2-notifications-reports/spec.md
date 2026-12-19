@@ -1,6 +1,6 @@
 # S2-F17 — Application and invoice notifications with debt reports (backend)
 
-**Feature branch** `docs/s2-f17-spec` · **Created** 2026-12-06 · **Revised** 2026-12-06 (revision 4) · **Feature directory** `specs/017-s2-notifications-reports/` · **Status** ACCEPTED by the PO: 39 ACs `ready`, 2 `blocked`
+**Feature branch** `docs/s2-f17-spec` · **Created** 2026-12-06 · **Revised** 2026-12-19 (revision 5) · **Feature directory** `specs/017-s2-notifications-reports/` · **Status** ACCEPTED by the PO; wave 1 delivered: 16 ACs `implemented` (tests passed in CI on PRs #119, #125 to #127 and #132), 23 `ready`, 2 `blocked`
 
 **Input**: WBS 2.08, "Implement application and invoice notifications with debt reports", as refined by the Notifications and Debt Reports BSP v0.2. This assignment covers the backend only.
 
@@ -162,7 +162,7 @@ A student sees their notices, newest first, and opens the record a notice points
 - **Independent test:** Two students with notices; each lists only their own. Open a notice whose record was since withdrawn from the student's access: a generic result.
 - **Sources:** [NOT] `### 2.2 Create, read and recover notices` · [MATRIX] `| Read own notices and manage own business-email preference |`
 
-#### AC-S2-F17-002-01 · List own notices, newest first · `ready`
+#### AC-S2-F17-002-01 · List own notices, newest first · `implemented`
 
 Given a signed-in student, when they list their notices, then they get only their own notices, newest first, each with its time, reference, summary and Unread or Read state, and the count of Unread notices.
 
@@ -171,7 +171,7 @@ Given a signed-in student, when they list their notices, then they get only thei
 - **Depends on:** OPEN-01
 - **Sources:** [NOT] `2. Make the in-app notice available Unread with time, reference and summary.`
 
-#### AC-S2-F17-002-02 · Record Read when the student opens or marks a notice · `ready`
+#### AC-S2-F17-002-02 · Record Read when the student opens or marks a notice · `implemented`
 
 Given an Unread notice of the student, when the student opens it or marks it read, then it becomes Read, and doing it again changes nothing. Read state is independent of email delivery and of the source record.
 
@@ -179,7 +179,7 @@ Given an Unread notice of the student, when the student opens it or marks it rea
 - **Approval:** [DEC18] `### PO-1 accepted acceptance criteria`
 - **Sources:** [NOT] `Record Read when the student opens or marks it read. Track email delivery separately, honoring the business-email preference.`
 
-#### AC-S2-F17-002-03 · Hide other students' notices · `ready`
+#### AC-S2-F17-002-03 · Hide other students' notices · `implemented`
 
 Given a notice of student X, when student Y or any staff member reads or marks it, then the answer is the same as for a notice that does not exist, and nothing changes.
 
@@ -357,7 +357,7 @@ Given a Finance Staff member and a report reference, which defaults to now, when
 - **Depends on:** OPEN-01, OPEN-03
 - **Sources:** [NOT] `3. Show one detail row per invoice with an invoice reference, permitted student ID/name, billing month, due date, original charges, net adjustments, adjusted charges, net confirmed receipts, outstanding and separate credit.` · [NOT] `5. Label the report with the reference, coverage and applied filters.`
 
-#### AC-S2-F17-006-02 · Count only postings made at or before the reference · `ready`
+#### AC-S2-F17-006-02 · Count only postings made at or before the reference · `implemented`
 
 Given charges, adjustments and receipt postings around the reference, when the report is computed, then only those posted at or before the reference count. A receipt posted later still belongs to the invoice's original billing month. Pending, rejected and withdrawn claims count for nothing. A report at an earlier reference ignores a later reversal.
 
@@ -366,7 +366,7 @@ Given charges, adjustments and receipt postings around the reference, when the r
 - **Depends on:** OPEN-03
 - **Sources:** [NOT] `Use events posted at or before the reference. Link billing periods to the invoice's original month, even when a receipt is posted later. Exclude Pending, rejected and withdrawn claims from posted amounts.` · [NOT] `**Review example.**` · [NOT] `| A verified posting is later reversed. |`
 
-#### AC-S2-F17-006-03 · Keep credit apart from positive outstanding · `ready`
+#### AC-S2-F17-006-03 · Keep credit apart from positive outstanding · `implemented`
 
 Given a student with one invoice outstanding and another in credit, when the report is computed, then the student's total is the sum of their positive outstanding amounts only, the credit is shown separately, and the outstanding and overdue totals use the 2.06 due-date boundary.
 
@@ -375,7 +375,7 @@ Given a student with one invoice outstanding and another in credit, when the rep
 - **Depends on:** OPEN-03
 - **Sources:** [NOT] `A student's total is the sum of that student's visible positive outstanding amounts.` · [NOT] `| A debt report includes two invoices for a student, one outstanding and one in credit. |`
 
-#### AC-S2-F17-006-04 · Filter by student, billing month and balance status · `ready`
+#### AC-S2-F17-006-04 · Filter by student, billing month and balance status · `implemented`
 
 Given the report, when Finance Staff filter by student, billing month or balance status, then only matching rows are shown and summed. Without a status filter, only positive outstanding invoices are shown; settled invoices and credits can be included for reconciliation.
 
@@ -383,7 +383,7 @@ Given the report, when Finance Staff filter by student, billing month or balance
 - **Approval:** [DEC18] `### PO-1 accepted acceptance criteria`
 - **Sources:** [NOT] `Default to positive outstanding invoices and allow settled invoices and credits to be included for reconciliation.` · [NOT] `| NOT-Q03 |`
 
-#### AC-S2-F17-006-05 · Reconcile the totals to 2.06 · `ready`
+#### AC-S2-F17-006-05 · Reconcile the totals to 2.06 · `implemented`
 
 Given any report, when it is computed, then the totals equal the sum of the detail rows under the same scope, filters and reference, and each invoice's outstanding and credit equal the 2.06 balance at that reference.
 
@@ -392,7 +392,7 @@ Given any report, when it is computed, then the totals equal the sum of the deta
 - **Depends on:** OPEN-03
 - **Sources:** [NOT] `4. Sum the detail rows under the same scope, filters and reference. Reconcile to the 2.06 balances.` · [WBS] `debt totals reconcile`
 
-#### AC-S2-F17-006-06 · Flag an incomplete balance and withhold its total · `ready`
+#### AC-S2-F17-006-06 · Flag an incomplete balance and withhold its total · `implemented`
 
 Given a balance that is incomplete or fails reconciliation, when the report is computed, then the affected result is flagged, no final reconciled total is given for it, and its CSV is withheld. A zero total appears only when the complete set confirms zero.
 
@@ -411,7 +411,7 @@ Finance Staff download exactly what they reviewed, and the export leaves a trace
 - **Independent test:** View a report, export it: same rows and columns, reference on each row, one audit entry. Post a receipt in between: the export asks for a refreshed report.
 - **Sources:** [NOT] `6. For CSV, recheck finance export authority and scope.` · [NOT] `| NOT-Q03 |`
 
-#### AC-S2-F17-007-01 · Export the same rows, columns and reference · `ready`
+#### AC-S2-F17-007-01 · Export the same rows, columns and reference · `implemented`
 
 Given a report the Finance Staff member viewed, when they export it, then the CSV holds exactly the detail rows and columns of that report, each row carrying the report reference.
 
@@ -420,7 +420,7 @@ Given a report the Finance Staff member viewed, when they export it, then the CS
 - **Depends on:** OPEN-01
 - **Sources:** [NOT] `Export the same detail rows, columns and reference that the reviewer saw, including the report reference on each row.`
 
-#### AC-S2-F17-007-02 · Reauthorize at export and refuse a stale result · `ready`
+#### AC-S2-F17-007-02 · Reauthorize at export and refuse a stale result · `implemented`
 
 Given a report viewed earlier, when its viewer exports it, then the export authority and scope are checked again. A viewer who lost the grant is refused. If the permitted result changed since it was viewed, the export is refused with a request to refresh the report, and nothing is exported.
 
@@ -430,7 +430,7 @@ Given a report viewed earlier, when its viewer exports it, then the export autho
 - **Depends on:** OPEN-01
 - **Sources:** [NOT] `Ask for a refreshed report if the permitted result changed before export.` · [NOT] `| Staff loses report scope after opening a report. |`
 
-#### AC-S2-F17-007-03 · Withhold the CSV of an incomplete result · `ready`
+#### AC-S2-F17-007-03 · Withhold the CSV of an incomplete result · `implemented`
 
 Given a report with a flagged incomplete or unreconciled result, when its CSV is requested, then that result is not exported.
 
@@ -438,7 +438,7 @@ Given a report with a flagged incomplete or unreconciled result, when its CSV is
 - **Approval:** [DEC18] `### PO-1 accepted acceptance criteria`
 - **Sources:** [NOT] `If a needed balance is incomplete or fails reconciliation, flag the affected result and withhold a final reconciled total and CSV for that result.`
 
-#### AC-S2-F17-007-04 · Audit every export · `ready`
+#### AC-S2-F17-007-04 · Audit every export · `implemented`
 
 Given a successful export, when it completes, then one audit entry records the exporter, the reference, the filters and the row counts, without the exported amounts.
 
@@ -457,7 +457,7 @@ Authorized staff investigate a decision, discrepancy or correction by reading it
 - **Independent test:** A Finance Staff member finds a reversed posting by invoice reference and sees the original and the correction. An Accommodation Staff member sees an allocation entry in their building and nothing of another building.
 - **Sources:** [NOT] `### 2.4 Review the trail of sensitive changes` · [NOT] `| NOT-Q04 |`
 
-#### AC-S2-F17-008-01 · Find audit entries by record, type, actor and time · `ready`
+#### AC-S2-F17-008-01 · Find audit entries by record, type, actor and time · `implemented`
 
 Given an authorized staff member, when they search audit history by record reference, event type, actor and time range, then they get the matching entries they may see, newest first.
 
@@ -466,7 +466,7 @@ Given an authorized staff member, when they search audit history by record refer
 - **Depends on:** OPEN-01
 - **Sources:** [NOT] `2. Find events by authorized record reference, event type, actor and time range.`
 
-#### AC-S2-F17-008-02 · Show each entry with its originals and corrections · `ready`
+#### AC-S2-F17-008-02 · Show each entry with its originals and corrections · `implemented`
 
 Given an audit entry, when it is shown, then it gives the operation, the actor and their role, the recorded time, the effective time where there is one, the source record, the changed business values and any reason required by the source process. An original entry and its correcting entries are both shown and linked.
 
@@ -474,7 +474,7 @@ Given an audit entry, when it is shown, then it gives the operation, the actor a
 - **Approval:** [DEC18] `### PO-1 accepted acceptance criteria`
 - **Sources:** [NOT] `Show the operation, actor and role, recorded time, effective time where applicable, source record, changed business values and any reason required by the originating process.` · [NOT] `3. Preserve original and linked correcting entries.`
 
-#### AC-S2-F17-008-03 · Give Finance Staff the financial history across the dormitory · `ready`
+#### AC-S2-F17-008-03 · Give Finance Staff the financial history across the dormitory · `implemented`
 
 Given an Active Finance Staff member, when they review audit history, then they see every financial entry of the dormitory, and no accommodation or account entry.
 
@@ -492,7 +492,7 @@ Given an Accommodation Staff member, when they review accommodation audit histor
 - **Blocked by:** OPEN-11 (also depends on OPEN-01, OPEN-03)
 - **Sources:** [MATRIX] `| Review accommodation audit history within source-process scope |` · [DEC3] `| L-9 |` · [ALLOC] `#### AC-S2-F14-009-06 · Answer 2.08's scope check for accommodation audit entries`
 
-#### AC-S2-F17-008-05 · Keep credentials, receipts and profile files out of the audit view · `ready`
+#### AC-S2-F17-008-05 · Keep credentials, receipts and profile files out of the audit view · `implemented`
 
 Given any audit entry, when it is shown, then it contains no credential, no copy of a raw receipt and no supporting profile file. Evidence is reached only through its authorized source record.
 
