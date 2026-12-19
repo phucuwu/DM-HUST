@@ -78,7 +78,9 @@ public final class OperationPermissions {
             STUDENT_PROFILE_READ,
             // S2-F12 slice S8 (AC-S2-F12-009-01; [DEC12] L-1): profile review moved here from
             // Housing Manager.
-            STUDENT_PROFILE_REVIEW));
+            STUDENT_PROFILE_REVIEW,
+            ACCOMMODATION_AUDIT_READ,
+            ACCOMMODATION_NOTICE_FAILURE_MANAGE));
     GRANTS.put(
         RoleCode.FINANCE_STAFF,
         EnumSet.of(
@@ -102,7 +104,10 @@ public final class OperationPermissions {
             FINANCE_INVOICE_READ,
             FINANCE_EVIDENCE_READ,
             FINANCE_EVIDENCE_MANAGE,
-            FINANCE_AUDIT_READ));
+            FINANCE_AUDIT_READ,
+            FINANCE_DEBT_REPORT_READ,
+            FINANCE_DEBT_REPORT_EXPORT,
+            FINANCE_NOTICE_FAILURE_MANAGE));
     GRANTS.put(
         RoleCode.MAINTENANCE_STAFF,
         EnumSet.of(BUILDING_ROOM_DIRECTORY_READ, STUDENT_SEARCH, STUDENT_PROFILE_READ));

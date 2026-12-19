@@ -31,7 +31,8 @@ final class FinanceSchemaFixtureSupport {
           "014-finance-import-acceptance.xml",
           "015-finance-balance-query-support.xml",
           "016-finance-evidence-history.xml",
-          "017-finance-meter-register-limit.xml");
+          "017-finance-meter-register-limit.xml",
+          "018-finance-financial-reference.xml");
 
   private FinanceSchemaFixtureSupport() {}
 

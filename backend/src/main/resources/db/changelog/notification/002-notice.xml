@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TRACE: US-S2-F17-001
+  S2-F17 group N1 (G6 PASS, 13-approval-record-s2-f17.md AR-3). One notice per source event and recipient. No foreign key to user_account: identity's table.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="notification-002-notice" author="dms-notification">
+    <createTable tableName="notice">
+      <column name="id" type="uuid">
+        <constraints primaryKey="true" primaryKeyName="pk_notice"/>
+      </column>
+      <column name="recipient_account_id" type="uuid">
+        <constraints nullable="false"/>
+      </column>
+      <column name="source" type="varchar(20)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="source_event_id" type="varchar(100)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="kind" type="varchar(50)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="record_type" type="varchar(40)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="record_ref" type="varchar(100)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="corrects_event_id" type="varchar(100)"/>
+      <column name="owning_team" type="varchar(20)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="outcome_recorded_at" type="timestamptz">
+        <constraints nullable="false"/>
+      </column>
+      <column name="created_at" type="timestamptz">
+        <constraints nullable="false"/>
+      </column>
+      <column name="read_at" type="timestamptz"/>
+    </createTable>
+    <sql>ALTER TABLE notice ADD CONSTRAINT ck_notice_source
+      CHECK (source IN ('APPLICATION', 'RESIDENCY', 'FINANCE', 'REMINDER'));
+      ALTER TABLE notice ADD CONSTRAINT ck_notice_kind
+      CHECK (kind IN ('APPLICATION_APPROVED', 'APPLICATION_REJECTED', 'APPEAL_DECIDED',
+        'ROOM_ALLOCATED', 'ROOM_TRANSFERRED', 'ASSIGNMENT_CANCELLED', 'CANCELLATION_REQUEST_DECIDED'));
+      ALTER TABLE notice ADD CONSTRAINT ck_notice_owning_team
+      CHECK (owning_team IN ('ACCOMMODATION', 'FINANCE'))</sql>
+    <rollback>
+      <dropTable tableName="notice"/>
+    </rollback>
+  </changeSet>
+
+</databaseChangeLog>

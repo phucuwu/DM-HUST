@@ -5,6 +5,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSHeader;
@@ -110,8 +111,16 @@ class GoogleIdentityIT extends PostgresIT {
 
   @Test
   @Tag("AC-S2-F12-006-01")
+  @Tag("BR-AUTH-177")
   void theOwnerLinksAnIdentityByIssuerAndSubjectAndNoAccountIsCreated() throws Exception {
     Session owner = sessions.staff("google-owner", RoleCode.FINANCE_STAFF);
+    // BR-AUTH-177: only a signed-in owner starts a link.
+    assertThat(
+            mvc.perform(post("/api/me/google-identity/link-requests").with(csrf()))
+                .andReturn()
+                .getResponse()
+                .getStatus())
+        .isEqualTo(401);
     String otherEmail = emailOf(sessions.staff("google-email", RoleCode.FINANCE_STAFF).accountId());
     long accounts = count("SELECT count(*) FROM user_account");
     String subject = subject();
@@ -147,6 +156,9 @@ class GoogleIdentityIT extends PostgresIT {
 
   @Test
   @Tag("AC-S2-F12-006-02")
+  @Tag("BR-AUTH-72")
+  @Tag("BR-AUTH-178")
+  @Tag("BR-AUTH-179")
   void aSecondLinkOrAnIdentityLinkedElsewhereIsRefusedAndNothingCanRemoveALink() throws Exception {
     Session first = sessions.staff("google-first", RoleCode.FINANCE_STAFF);
     String subject = subject();
@@ -189,6 +201,8 @@ class GoogleIdentityIT extends PostgresIT {
 
   @Test
   @Tag("AC-S2-F12-006-03")
+  @Tag("BR-AUTH-76")
+  @Tag("BR-AUTH-180")
   void everyGoogleFailureLeavesTheAccountAndItsSessionsUnchanged() throws Exception {
     Session owner = sessions.staff("google-failures", RoleCode.FINANCE_STAFF);
     long sessionsBefore = openSessions(owner.accountId());
@@ -323,6 +337,7 @@ class GoogleIdentityIT extends PostgresIT {
 
   @Test
   @Tag("AC-S2-F12-006-04")
+  @Tag("BR-AUTH-27")
   void aLinkedIdentitySignsInOnlyAnEligibleAccountAndNoAccountIsMatchedByEmail() throws Exception {
     Session owner = sessions.staff("google-signin", RoleCode.FINANCE_STAFF);
     String subject = subject();
@@ -399,6 +414,148 @@ class GoogleIdentityIT extends PostgresIT {
         account);
     Started expired = startSignIn();
     assertThat(reason(callback(expired, valid(expired, subject)))).isEqualTo("NOT_ELIGIBLE");
+  }
+
+  @Test
+  @Tag("AC-S2-F12-006-01")
+  @Tag("AC-S2-F12-006-02")
+  @Tag("BR-AUTH-154")
+  @Tag("BR-AUTH-155")
+  void aLinkedIdentityStaysUnchangedThroughEveryAdministrativeOperation() throws Exception {
+    Session owner = sessions.staff("google-kept", RoleCode.FINANCE_STAFF);
+    Session admin = sessions.staff("google-kept-admin", RoleCode.SYSTEM_ADMINISTRATOR);
+    String subject = subject();
+    Started link = startLink(owner);
+    assertThat(outcome(callback(link, valid(link, subject)))).isEqualTo("linked");
+    String before = linkOf(owner.accountId());
+
+    assertThat(
+            adminWrite(
+                    put("/api/staff-accounts/" + owner.accountId() + "/roles"),
+                    admin,
+                    "{\"roles\":[\"ACCOMMODATION_STAFF\"],\"reason\":\"Moved\"}")
+                .getStatus())
+        .isEqualTo(200);
+    assertThat(
+            adminWrite(
+                    post("/api/accounts/" + owner.accountId() + "/deactivate"),
+                    admin,
+                    "{\"reason\":\"Leaves\"}")
+                .getStatus())
+        .isEqualTo(200);
+    assertThat(
+            adminWrite(
+                    post("/api/accounts/" + owner.accountId() + "/reactivate"),
+                    admin,
+                    "{\"reason\":\"Returns\"}")
+                .getStatus())
+        .isEqualTo(200);
+    // No administrator operation removes or replaces a link (BR-AUTH-155).
+    for (MockHttpServletRequestBuilder removal :
+        List.of(
+            delete("/api/accounts/" + owner.accountId() + "/google-identity"),
+            post("/api/accounts/" + owner.accountId() + "/google-identity"),
+            delete("/api/staff-accounts/" + owner.accountId() + "/google-identity"))) {
+      assertThat(adminWrite(removal, admin, "{}").getStatus()).isIn(404, 405);
+    }
+
+    assertThat(linkOf(owner.accountId())).isEqualTo(before);
+    Started signIn = startSignIn();
+    assertThat(outcome(callback(signIn, valid(signIn, subject)))).isEqualTo("signed-in");
+  }
+
+  @Test
+  @Tag("AC-S2-F12-006-03")
+  @Tag("BR-AUTH-76")
+  @Tag("BR-AUTH-180")
+  void aFailedGoogleSignInOfALinkedIdentityOpensNoSessionAndLeavesPasswordSignIn()
+      throws Exception {
+    Session owner = sessions.staff("google-failed-sign-in", RoleCode.FINANCE_STAFF);
+    String subject = subject();
+    Started link = startLink(owner);
+    assertThat(outcome(callback(link, valid(link, subject)))).isEqualTo("linked");
+    String linked = linkOf(owner.accountId());
+    long sessionsBefore = openSessions(owner.accountId());
+
+    Started forged = startSignIn();
+    MockHttpServletResponse forgedDone =
+        callback(forged, token(forged.nonce(), subject, CLIENT_ID, ISSUER, 300, OTHER_KEY, null));
+    Started audience = startSignIn();
+    MockHttpServletResponse audienceDone =
+        callback(
+            audience, token(audience.nonce(), subject, "someone-else", ISSUER, 300, KEY, null));
+    Started expired = startSignIn();
+    MockHttpServletResponse expiredDone =
+        callback(expired, token(expired.nonce(), subject, CLIENT_ID, ISSUER, -120, KEY, null));
+    Started cancelled = startSignIn();
+    MockHttpServletResponse cancelledDone =
+        returnFromGoogle(cancelled, "&error=access_denied", cancelled.binding());
+    Started unavailable = startSignIn();
+    TOKEN_STATUS.set(503);
+    MockHttpServletResponse unavailableDone;
+    try {
+      unavailableDone = callback(unavailable, valid(unavailable, subject));
+    } finally {
+      TOKEN_STATUS.set(200);
+    }
+
+    for (MockHttpServletResponse failed :
+        List.of(forgedDone, audienceDone, expiredDone, cancelledDone, unavailableDone)) {
+      assertThat(outcome(failed)).isEqualTo("failed");
+      assertThat(cookie(failed, "access_token")).isNull();
+    }
+    assertThat(openSessions(owner.accountId())).isEqualTo(sessionsBefore);
+    assertThat(linkOf(owner.accountId())).isEqualTo(linked);
+    // BR-AUTH-180: the existing session and password sign-in still work.
+    assertThat(
+            mvc.perform(get("/api/me").cookie(owner.cookie()))
+                .andReturn()
+                .getResponse()
+                .getStatus())
+        .isEqualTo(200);
+    assertThat(signIn.signIn(emailOf(owner.accountId()), TestSessions.PASSWORD)).isNotNull();
+  }
+
+  @Test
+  @Tag("AC-S2-F12-006-04")
+  @Tag("BR-AUTH-56")
+  void aLinkedIdentityOfAnAccountWithoutARoleOpensNoSession() throws Exception {
+    String email = IdentityFixtures.email("google-no-role");
+    UUID account = fixtures.staff(email, TestSessions.PASSWORD, false, RoleCode.FINANCE_STAFF);
+    String subject = subject();
+    jdbc.update(
+        "INSERT INTO google_identity (account_id, issuer, subject, linked_at) VALUES (?, ?, ?, now())",
+        account,
+        ISSUER,
+        subject);
+    jdbc.update("DELETE FROM account_role WHERE account_id = ?", account);
+
+    Started started = startSignIn();
+    MockHttpServletResponse refused = callback(started, valid(started, subject));
+
+    assertThat(reason(refused)).isEqualTo("NOT_ELIGIBLE");
+    assertThat(cookie(refused, "access_token")).isNull();
+    assertThat(openSessions(account)).isZero();
+  }
+
+  private MockHttpServletResponse adminWrite(
+      MockHttpServletRequestBuilder request, Session admin, String body) throws Exception {
+    return mvc.perform(
+            request
+                .with(csrf())
+                .cookie(admin.cookie())
+                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                .content(body))
+        .andReturn()
+        .getResponse();
+  }
+
+  private String linkOf(UUID account) {
+    return jdbc.queryForObject(
+        "SELECT issuer || ' ' || subject || ' ' || linked_at::text FROM google_identity"
+            + " WHERE account_id = ?",
+        String.class,
+        account);
   }
 
   /** One started authorization: the state and nonce sent to Google and the binding cookie. */

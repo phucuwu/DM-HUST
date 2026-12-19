@@ -1,0 +1,74 @@
+{
+  "date": "2026-12-13",
+  "baseline": "a3818517",
+  "source_hashes": {
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceEvidenceController.java": "cbb812379bcb2203f16ad9b778dc845d3abf149eaf4c9f20b5fefd41b3aabd97",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/config/FinanceEvidenceApiConfiguration.java": "4ca54b2f6434ecaf539f2d315fc5d90690e110a0f5dee5bf30c963acee783f71",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/authorization/FinanceActorGuard.java": "455f9cbdffd87dcd50f42c12d775fd9624cca6659d0647d2016dbf63cb785282",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/evidence/ReadEvidenceHandler.java": "36680b8189b4f08fe57c18a049148d2c6283d2c092d56d1baec1ce40ae1f632c",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/evidence/ReadFinanceEvidenceHandler.java": "2fe1b4c37f1797ad8acc0622e582f54509c6d82d713d67a88ff9ba5683199694",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/evidence/ManageEvidenceResourceHandler.java": "9907d2527c15a93581f74d52ccaf3b7558b9f56752e436e20751216be152c488",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceEvidenceHttpIT.java": "862bf136429013a2402b6d448397343cf5a154c00626b6078d010284214703c4",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/evidence/ManageEvidenceResourceHandlerTest.java": "c3518a77e77ddb102a0afa39b1381e87f60ccc236c744c251f73525f653e08ee"
+  },
+  "reports": [
+    {
+      "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.modules.finance.application.evidence.ManageEvidenceResourceHandlerTest.xml",
+      "sha256": "0f5e3773e6358adbddbd9a8133ecd68d354dd3047cee7b3b654a66788cbf3008",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.modules.finance.application.evidence.EvidenceHandlersTest.xml",
+      "sha256": "3dcda3023ffe0d4e6c0d0bfe5f40c11e82507fdc218413d6fe8ed19dce8f885d",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "path": "backend/target/failsafe-reports/TEST-vn.edu.hust.dmhust.modules.finance.api.FinanceEvidenceHttpIT.xml",
+      "sha256": "23edcfa4b37fe7ce29a92ea691c2e0de716ddd21c4dc98fe3a4ee376e862f979",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "path": "backend/target/failsafe-reports/TEST-vn.edu.hust.dmhust.modules.finance.infrastructure.FinanceActorGuardIT.xml",
+      "sha256": "7eacc7d3ab4012018e46f5f276941b36770016a83dd9159869f232778e869cd2",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "path": "backend/target/failsafe-reports/TEST-vn.edu.hust.dmhust.platform.web.OpenApiContentIT.xml",
+      "sha256": "47e411dba96c4901e66920379c24b145b8f543eb4b316ec3fab3199cc2e84ec9",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    }
+  ],
+  "behavioral_red": {
+    "tests": 6,
+    "failures": 5,
+    "errors": 1,
+    "reason": "Offered routes absent; OpenAPI missing-path test initially errored and was improved to explicit assertion"
+  },
+  "local": {
+    "unit_architecture": 42,
+    "initial_postgres": 12,
+    "final_actual_http": 8,
+    "spotbugs": 0,
+    "build": "SUCCESS",
+    "release_actual_http": 8,
+    "release": "SUCCESS with CSRF header OpenAPI assertion"
+  },
+  "ci": "Pending this candidate SHA; synchronized parent checks are being rerun after Maven download setup failures",
+  "scope": "Private artifact storage/integrity only; not accepted readings, invoice readiness or A profile-evidence storage",
+  "runtime_gate": "Default disabled pending actual lead/consumer HTTP review and Finance schema activation; no approval inferred"
+}

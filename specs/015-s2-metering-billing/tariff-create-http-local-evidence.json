@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-14",
+  "baseline": "d24d74a669840327ebee94677a6988cc22916869",
+  "source_hashes": {
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/tariff/ManageTariffResourceHandler.java": "81ca0409244ec6a3c4b8fec3dced6ebab4589b68ec31d19a2208235ca9acf862",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceTariffController.java": "84dff4348a05dc02d0d2f0933ad9744b13bcde5b73d9b489244b20f05c1ff231",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/config/FinanceTariffReadApiConfiguration.java": "c7ffb2d1c4dcf9fedbf380e20a91efb12ec538cbe62ea99243398064e8241a54",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/tariff/ManageTariffResourceHandlerTest.java": "1247532d95547509dd57e9d1e125a96e01891c827bbb62fcaef42d944ff0d437",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceTariffCreateHttpIT.java": "b63e11a7c02077befaf59e59eda8349c9ed7ab13860d190fc71997b1edfaf6a6",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceTariffReadHttpIT.java": "2ac867bc21f06af44042d8ef6b146cee6e3a027d99b9a4433c66afd8ca89eca4"
+  },
+  "reports": [
+    {
+      "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.modules.finance.application.tariff.ManageTariffResourceHandlerTest.xml",
+      "sha256": "485992b237f0f97b017c6aa3a5863cedbb967a888288b8cbe8c53ba5875da8b8",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.modules.finance.application.authorization.FinanceActorGuardTest.xml",
+      "sha256": "e090bfbb312e4d44d0991b0eb6dbc0f9ab5da99cd7721db6a4b0e1375929bb0c",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.architecture.ArchitectureRulesTest.xml",
+      "sha256": "29c7ce5008ecc03eda3539740a00da2147afaf6b00ba462429122000a4d558b3",
+      "tests": "29",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    }
+  ],
+  "red": {
+    "unit_tests": 2,
+    "failures": 2,
+    "errors": 0,
+    "scope": "Permission-before-IO and fresh role denial before implementation"
+  },
+  "local": {
+    "unit_architecture": 35,
+    "spotbugs": 0,
+    "build": "SUCCESS",
+    "postgres_http": "NOT TESTED locally: Docker absent. Six real new HTTP methods compile for unchanged CI; existing read/OpenAPI method evolved with the same TC ID."
+  },
+  "ci": "Pending new SHA. Parent97 main-integrated all4 PASS includes prior reading SQL/HTTP, not this new tariff POST.",
+  "scope": "Initial assignment-scoped tariff scheduling only, existing real C/Identity command and clock, no rent override, historical correction or missing producer/audit-consumer completion claimed. Default-disabled consumer/schema activation still gated."
+}

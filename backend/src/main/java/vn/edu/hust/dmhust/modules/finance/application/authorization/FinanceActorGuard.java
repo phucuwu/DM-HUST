@@ -68,10 +68,37 @@ public class FinanceActorGuard {
     return actor;
   }
 
+  /** Snapshot admission before bounded upload IO; it never authorizes a write by itself. */
+  // TRACE: US-S2-F15-001
+  // TRACE: AC-S2-F15-001-01 AC-S2-F15-001-03 BR-AUTH-03 BR-AUTH-04 BR-AUTH-49
+  public UUID requirePreflight(Operation operation) {
+    if (!MUTATIONS.contains(Objects.requireNonNull(operation)))
+      throw new IllegalArgumentException("Not a Finance mutation operation");
+    permissions.require(operation);
+    var current =
+        identity
+            .current()
+            .orElseThrow(() -> new AuthenticationCredentialsNotFoundException("Sign in required"));
+    var actor = current.accountId();
+    var status =
+        accounts
+            .find(actor)
+            .orElseThrow(() -> new AccessDeniedException("Finance actor no longer exists"));
+    if (!status.active()
+        || status.classification() != Classification.STAFF
+        || !roles.holds(actor, RoleCode.FINANCE_STAFF))
+      throw new AccessDeniedException("Finance role or active account required");
+    return actor;
+  }
+
   // TRACE: US-S2-F15-001 AC-S2-F15-001-01 AC-S2-F15-001-03 BR-AUTH-03 BR-AUTH-04 BR-AUTH-49
   public UUID requireMutation(Operation operation) {
     if (!MUTATIONS.contains(Objects.requireNonNull(operation)))
       throw new IllegalArgumentException("Not a Finance mutation operation");
+    return requireLocked(operation);
+  }
+
+  private UUID requireLocked(Operation operation) {
     if (!TransactionSynchronizationManager.isActualTransactionActive()
         || TransactionSynchronizationManager.isCurrentTransactionReadOnly())
       throw new IllegalStateException("Finance mutation needs a caller write transaction");
@@ -90,5 +117,19 @@ public class FinanceActorGuard {
         || !roles.holds(actor, RoleCode.FINANCE_STAFF))
       throw new AccessDeniedException("Finance role or active account required");
     return actor;
+  }
+
+  /** Admission for the already-offered read-scoped metadata command, never a fee mutation grant. */
+  // TRACE: US-S2-F15-001
+  // TRACE: AC-S2-F15-001-01 AC-S2-F15-001-03 BR-AUTH-03 BR-AUTH-04 BR-AUTH-49
+  public UUID requireReferencePreflight() {
+    return requireRead(Operation.FINANCE_INVOICE_READ);
+  }
+
+  /** Same fresh account/role lock protocol, scoped only to technical reference capture. */
+  // TRACE: US-S2-F15-001
+  // TRACE: AC-S2-F15-001-01 AC-S2-F15-001-03 BR-AUTH-03 BR-AUTH-04 BR-AUTH-49
+  public UUID requireReferenceCapture() {
+    return requireLocked(Operation.FINANCE_INVOICE_READ);
   }
 }

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TRACE: US-S2-F17-001
+  S2-F17 group N1 (G6 PASS, 13-approval-record-s2-f17.md AR-3). One logical notice per event and recipient (AC-S2-F17-001-02).
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="notification-003-notice-unique-event" author="dms-notification">
+    <addUniqueConstraint tableName="notice" constraintName="ux_notice_source_event_recipient"
+        columnNames="source, source_event_id, recipient_account_id"/>
+  </changeSet>
+
+</databaseChangeLog>

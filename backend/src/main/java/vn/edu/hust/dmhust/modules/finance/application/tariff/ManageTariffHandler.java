@@ -202,8 +202,32 @@ public final class ManageTariffHandler {
           throw new IllegalStateException("Invalid original tariff amendment response");
         return original;
       }
-      var current =
+      var initial =
           tariffs.find(tariffId).orElseThrow(() -> new IllegalArgumentException("Unknown tariff"));
+      var initialAssignment =
+          assignments
+              .find(initial.assignmentId())
+              .orElseThrow(() -> new IllegalStateException("Missing tariff assignment"));
+      var meter = initialAssignment.revision().assignment().meterId();
+      if (!lockMeters.apply(Set.of(meter)).equals(Set.of(meter)))
+        throw new IllegalStateException("Missing tariff source meter");
+      var current =
+          tariffs
+              .find(tariffId)
+              .orElseThrow(() -> new IllegalStateException("Tariff disappeared during admission"));
+      var assignment =
+          assignments
+              .find(current.assignmentId())
+              .orElseThrow(() -> new IllegalStateException("Missing locked tariff assignment"));
+      if (!initial.assignmentId().equals(current.assignmentId())
+          || !assignment.revision().assignment().meterId().equals(meter)
+          || assignment.revision().assignment().utility() != current.utility())
+        throw new IllegalStateException("Tariff source identity changed during admission");
+      var admittedAt = now();
+      if (admittedAt.isBefore(at))
+        throw new IllegalStateException("Clock regressed during admission");
+      if (current.revision() != expectedRevision)
+        throw new IllegalArgumentException("Stale tariff revision");
       var used = protectedBasis.hasRecordedResultFrom(current.effectiveMonth());
       var next = policy.amendFuture(current, expectedRevision, replacementPrice, cancel, used);
       var origin =
@@ -216,7 +240,7 @@ public final class ManageTariffHandler {
               evidenceReference,
               reason,
               actor,
-              at);
+              admittedAt);
       insertOrigin.accept(origin);
       amendTariff.apply(tariffId, current, next, origin);
       var outcome = new Outcome(tariffId, next);

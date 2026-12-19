@@ -1,0 +1,57 @@
+{
+  "source_sha": "b32b6d7087ef725cf1707435b9b2fd16396e0e0c",
+  "job_id": "151454307856",
+  "url": "https://github.com/phucuwu/DM-HUST/actions/jobs/151454307856",
+  "log_sha256": "b31e2464d404f3e73f822ddcc9dda53465fe43e724966a7b589280a82b77a2b0",
+  "suite_totals": [
+    1266,
+    0,
+    0,
+    1
+  ],
+  "selected_suites": [
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.ReadInvoiceAdjustmentHandlerTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.ManageFinancialReferenceHandlerTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.authorization.FinanceActorGuardTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceAdjustmentReadHttpIT",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.FinanceActorGuardIT",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.FinancialReferenceSchemaIT",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "limitation": "Downloaded actual successful CI Maven class summaries; workflow does not upload raw JUnit XML. Existing unrelated skip preserved. No AC lifecycle/approval promotion."
+}

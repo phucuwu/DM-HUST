@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TRACE: US-S2-F17-001
+  S2-F17 group N1 (G6 PASS, 13-approval-record-s2-f17.md AR-3). The Unread count.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="notification-005-notice-unread-index" author="dms-notification">
+    <sql>CREATE INDEX ix_notice_unread ON notice (recipient_account_id) WHERE read_at IS NULL</sql>
+    <rollback>
+      <dropIndex tableName="notice" indexName="ix_notice_unread"/>
+    </rollback>
+  </changeSet>
+
+</databaseChangeLog>
