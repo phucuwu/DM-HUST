@@ -88,6 +88,32 @@ It never contains another applicant's data, a reviewer's identity, evidence refe
 
 **OwnApplicationPage**: the paginated envelope of `OwnApplication`, newest `submittedAt` first, then `reference`.
 
+### Staff DTOs (S4) — PROPOSED, not frozen
+
+Proposed 2026-12-19 for the frontend lead (tasks.md T052). Paging, envelope and errors as elsewhere.
+
+**ApplicationSummary** (items of `ApplicationSummaryPage`): `id`, `reference`, `intakeId`, `intakeName`, `studentAccountId`, `studentId`, `studentName`, `status`, `allocated`, `stayStart`, `stayEnd`, `claimsDisability`, `claimsHardship`, `submittedAt`, `applicationTime`, `revision`.
+
+**StaffApplication**: every `ApplicationSummary` field, plus `preferences`, `withdrawnAt`, `withdrawalReason`, and:
+
+| Field | Type | Content |
+| --- | --- | --- |
+| `revisions` | list | `revision`, `changedAt`, `stayStart`, `stayEnd`, `preferences`, `claimsDisability`, `claimsHardship`; oldest first |
+| `reviews` | list | `id`, `revision`, `result`, `reason`, `disabilityPoint`, `hardshipPoint`, `score`, `evidenceRefs`, `decidedBy` (null for the automatic rejection), `decidedAt`, `appealOpenUntil`, `viaAppealId`; oldest first |
+| `appeal` | `Appeal` or null | The latest appeal |
+
+**Appeal** (also the items of `AppealPage`): `id`, `applicationId`, `reference`, `studentName`, `rejectionReviewId`, `reason`, `filedAt`, `status`, `decisionNote`, `decidedBy`, `decidedAt`.
+
+**Request bodies**
+
+| Body | Fields |
+| --- | --- |
+| ApproveRequest | `revision` (required), `disabilityPoint`, `hardshipPoint` (0 or 1, required; 1 only for a claimed category, else 400), `evidenceRefs` (list of `{fileId, version}`, optional, see analysis S4-H1) |
+| RejectRequest | `revision` (required), `reason` (required, nonblank, at most 1000) |
+| FileAppealRequest (student) | `reason` (required, nonblank, at most 2000) → `OwnApplication` |
+| UpholdRequest | `decisionNote` (optional, at most 1000), `disabilityPoint`, `hardshipPoint`, `evidenceRefs` as in ApproveRequest |
+| DismissRequest | `decisionNote` (required, nonblank, at most 1000) |
+
 ## Error codes (proposed)
 
 | Code | HTTP | When |
@@ -115,3 +141,4 @@ It never contains another applicant's data, a reviewer's identity, evidence refe
 | `APPEAL_EXISTS` | 409 | Second appeal against one rejection (008-01) |
 | `APPEAL_DECIDED` | 409 | Second decision on an appeal (008-04) |
 | `STUDENT_NOT_STUDYING` | 409 | Approval of a non-STUDYING student (005-02) |
+| `REVIEW_CLOSED` | 409 | An ordinary review at or after the intake's `reviewDeadline` (005-06); proposed with S4 |

@@ -97,3 +97,47 @@ Every in-scope requirement has at least one task, and no task is unmapped. There
 | 009-02, 009-03 for applications | T047, T048 | — |
 
 Every in-scope AC has at least one task; no task is unmapped. There are 25 S3 tasks; none is done.
+
+---
+
+# S2-F13 analysis report, slice S4 (gate G5)
+
+**Run:** 2026-12-19 by an AI agent for B on branch `docs/s2-f13-s4-tasks`, against `origin/main` after #139. **Inputs:** [spec.md](spec.md) US-005 and US-008, [plan.md](plan.md) "Transactions and locks", [tasks.md](tasks.md) T052 to T074, [data-model.md](data-model.md), [contracts/http-api.md](contracts/http-api.md), `student.contract.ProfileEvidence` on `main`.
+
+**This report is evidence for G5, not an approval.** A human reviewer accepts it.
+
+## 1 Findings
+
+| ID | Category | Severity | Location | Summary | Recommendation |
+| --- | --- | --- | --- | --- | --- |
+| S4-H1 | Dependency | HIGH | spec OPEN-02; 002-08, 005-01, 005-03, 005-05, 008-05 | A's `ProfileEvidence` (C-02) is on `main`, but the spec still lists these ACs as `blocked` on OPEN-02. `evidence_refs` has no agreed shape (data-model) | Lead decides which leave `blocked`. Proposed shape: a list of `{fileId, version}` taken from `ProfileEvidence.asOf(student, min(now, closesAt))`; a ref not in that list is refused (005-05). Until decided, S4 stores `[]` and leaves these ACs untagged (T052) |
+| S4-H2 | Dependency | HIGH | 005-04 | Returning an Approved application to UnderReview when the student changes evidence needs a notice from the student module. C-02 has reads only | Keep 005-04 `blocked`. Ask A for a change notice in C-02 (event or a "changed since" read); new OPEN item |
+| S4-H3 | Lock order | HIGH | plan row "Decide appeal"; 14 AR-6 | Uphold takes `readLocked` before `application` FOR UPDATE, which changes the table the architect accepted | Architect confirms before T069 (T052) |
+| S4-M1 | Contract | MEDIUM | http-api staff routes | `StaffApplication`, `ApplicationSummaryPage`, `AppealPage`, `Appeal` and the request bodies have no field list | Proposed in http-api "Staff DTOs (S4)"; frontend lead freezes them (T052) |
+| S4-M2 | Contract | MEDIUM | 005-06; http-api error codes | No code exists for a review at or after `reviewDeadline` | Add `REVIEW_CLOSED` (409); frozen with S4-M1 |
+| S4-M3 | Partial AC | MEDIUM | 008-05, 008-06, 004-07 | Their queue or claim parts need S5 | Tag only after S5; S4 tests the record parts untagged (T061, T067) |
+| S4-M4 | Rule gap | MEDIUM | 005-03 | The spec does not say whether a point of 1 needs at least one evidence ref | Ask the lead together with S4-H1; S4 refuses only a point for an unclaimed category |
+| S4-L1 | Operations | LOW | spec OPEN-05; 009-01 | `ACCOMMODATION_APPLICATION_REVIEW` and `ACCOMMODATION_APPEAL_REVIEW` are already granted to Accommodation Staff on `main` (`OperationPermissions`) | Ask the lead whether OPEN-05 is closed, then 009-01 can leave `blocked` |
+| S4-L2 | Job | LOW | 005-08 | The automatic rejection runs on a schedule, so it lands shortly after the deadline, recorded at the deadline | Accept; `decidedAt` is the deadline, the job runs with `fixedDelay` through `SingleRunJobs` (T065) |
+
+## 2 Coverage of slice S4
+
+| Requirement | Tasks | Note |
+| --- | --- | --- |
+| 005-01, recorded decision | T055, T060, T063, T064 | Without evidence refs until S4-H1 |
+| 005-02, STUDYING at approval | T060, T064 | Through `StudentEligibility.readLocked` |
+| 005-03, points | T055, T060 | Partly; evidence part waits for S4-H1 |
+| 005-04, re-review on evidence change | — | `blocked` (S4-H2) |
+| 005-05, pre-closure evidence | — | Waits for S4-H1 |
+| 005-06, review until deadline | T060 | — |
+| 005-07, stale review | T060, T061 | — |
+| 005-08, automatic rejection | T055, T062, T065 | — |
+| 008-01, file an appeal | T056, T066, T068 | — |
+| 008-02, appeal files | — | `blocked` (OPEN-07, needs G6) |
+| 008-03, rejection stays | T066 | — |
+| 008-04, final decision | T056, T067, T069 | — |
+| 008-05, 008-06, upheld appeal | T067 | Record part only; queue part in S5 |
+| 008-07, STUDYING at uphold | T067, T069 | — |
+| 009-02, 009-03 for review and appeals | T070, T071 | — |
+
+Every S4 AC that is not `blocked` has at least one task. 23 tasks; none is done. No schema change.
