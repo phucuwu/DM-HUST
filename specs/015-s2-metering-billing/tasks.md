@@ -1624,6 +1624,20 @@ adjustment-read-ci-evidence-20261214.json. This resolves their implementation
 regressions, not pending human API activation/consumer review.
 
 
+### T056/T057/T059/T060 execution update - 2026-12-14: future amendment source guard
+
+C-owned `ManageTariffHandler#amendFuture` now acquires the existing actual source
+meter guard, rereads actual tariff/assignment identity, and checks the future
+month after the wait with the injected Clock. Origin recordedAt uses fresh
+admission time, not stale request-claim time. Existing request replay is preserved.
+A behavioral unit RED (amendment wrongly succeeded across Vietnam midnight)
+preceded the fix;36 focused unit/domain/architecture methods pass and SpotBugs0.
+A real PostgreSQL lock-wait/midnight/rejected-request rollback test is added to
+`ManageTariffHandlerIT`; runtime execution still requires this SHA CI.
+No new endpoint, source-lock, global lock tier, protected-period correction or
+external producer is introduced. Original whole tasks/AC lifecycle remain unchanged.
+
+
 T044/T052 component CI repair: initial PR104/0a6c86a4 image startup exposed the
 new repository's final class incompatibility with existing CGLIB translation.
 `MeterReplacementReadRepositoryAdapterTest#repositoryCanUseTheActualApplicationClassProxyMode`
@@ -1663,3 +1677,5 @@ PR116 review corrections: reopened PREVIEW month results retain the original inv
 The authorized assignment HTTP entry now resolves the target through the published housing RoomDirectoryQuery after fresh Finance authorization and before the assignment command/request claim. Unknown room IDs return safe404 NOT_FOUND; arbitrary database failures are not reclassified. Inactive rooms retain their directory identity under the existing contract; no new room-state policy is invented. The housing lifecycle forbids room hard deletion. A unit regression first failed because no safe rejection occurred, then passed with rollback/no-command assertions. The real cookie/PostgreSQL HTTP regression checks404 with no request, assignment or revision effects. Registry links are updated with the actual methods; original AC/approval/activation states remain unchanged. Exact-head CI remains required before Ready/merge.
 
 PR109 review correction: a stale source at the replacement boundary now maps the known repository rejection to METER_SOURCE_CONFLICT (409), including Spring's translated exception. Unknown repository errors still propagate. Unit and authenticated HTTP regression cases check the response and rolled-back claim. Fresh CI on the correction commit remains required before merge.
+
+PR116 integration preserves PR108 evidence handling in the newer future-amendment endpoint: the known missing/wrong-purpose/later-created correction evidence returns 409 EVIDENCE_CONFLICT, while unknown Spring-translated repository failures propagate. The regression is linked to AC-S2-F15-003-02; original AC status remains unchanged.
