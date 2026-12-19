@@ -114,6 +114,12 @@ Frozen by the frontend lead on 2026-12-20 ([approval-record.md](../approval-reco
 | UpholdRequest | `decisionNote` (optional, at most 1000), `disabilityPoint`, `hardshipPoint`, `evidenceRefs` as in ApproveRequest |
 | DismissRequest | `decisionNote` (required, nonblank, at most 1000) |
 
+### Queue DTOs (S5)
+
+**Proposed, not frozen** (analysis S5-M1). The frontend lead freezes this before the endpoint ships (T075).
+
+**QueueEntry** (items of `QueueEntryPage`, in the fixed order of contract r2 §2; the endpoint accepts no `sort`): `position` (1-based in the whole queue), `applicationId`, `reference`, `revision`, `intakeId`, `score` (0 to 2), `applicationTime`, `stayStart`, `stayEnd`, `preferences`, `allocationClosesAt`, `blocked` (`NOT_STUDYING`, `ACCOUNT_INACTIVE` or null). No student name, code or profile data (contract §2 "Privacy"); staff open the application for that.
+
 ## Error codes (proposed)
 
 | Code | HTTP | When |

@@ -141,3 +141,41 @@ Every in-scope AC has at least one task; no task is unmapped. There are 25 S3 ta
 | 009-02, 009-03 for review and appeals | T070, T071 | — |
 
 Every S4 AC that is not `blocked` has at least one task. 23 tasks; none is done. No schema change.
+
+---
+
+# S2-F13 analysis report, slice S5 (gate G5)
+
+**Scope:** tasks T075 to T095 in [tasks.md](tasks.md), checked against spec.md, plan.md, data-model.md, contracts/allocation-queue.md r2, contracts/http-api.md, contracts/notification-producer.md r1 and constitution 2.4.0. Written 2026-12-20.
+
+## 1 Findings
+
+| ID | Category | Severity | Location | Summary | Recommendation |
+| --- | --- | --- | --- | --- | --- |
+| S5-H1 | Schema | HIGH | data-model `queue_calculation`; 006-02, 006-05 | A history row has no intake. An `INITIAL_RANKING` row with no approved candidate has empty `entries`, so the job cannot tell whether an intake's first ranking was already recorded | Architect: add nullable `intake_id uuid` (FK `intake`) and a unique partial index on `(intake_id) WHERE trigger = 'INITIAL_RANKING'` in a new changeset. Alternative: use the `INTAKE_RANKED` audit row as the marker (rejected here: audit is not domain state) |
+| S5-H2 | Dependency | HIGH | spec OPEN-04; 004-03, 004-05, 004-07, 006-07, 007-01 to 007-04 | OPEN-04 says it waits for B's interfaces and `TransactionKeyLock` on `main`. Both are on `main` | Lead closes OPEN-04 at T075; otherwise S5 ships the claim with tests and leaves these ACs untagged |
+| S5-M1 | Contract | MEDIUM | http-api GET `/api/allocation-queue` | `QueueEntryPage` has no field list | Proposed `QueueEntry`: `position`, `applicationId`, `reference`, `revision`, `intakeId`, `score`, `applicationTime`, `stayStart`, `stayEnd`, `preferences`, `allocationClosesAt`, `blocked` (`NOT_STUDYING`, `ACCOUNT_INACTIVE` or null). No student name or code (contract §2 privacy). Frontend lead freezes it at T075 |
+| S5-M2 | Rule | MEDIUM | 006-02; contract §2 Members | Membership is derived, not stored. It stays correct only while nothing returns a timely application to review after closing. 005-04 (evidence re-review) would break that | Accept for S5. When 005-04 leaves `blocked`, revisit: re-review after closing would need a stored marker |
+| S5-M3 | Latency | MEDIUM | 006-02, notification-producer `INTAKE_RANKED` | The queue lists an intake as soon as the condition holds (derived), but the history row and `INTAKE_RANKED` come from a job, up to a minute later, always with actor SYSTEM. r1 also allows the staff member whose review completes it | Accept: taking `intake` after `application` in the review transaction would break the global lock order. Tell A (2.08) the actor is always SYSTEM |
+| S5-L1 | Audit | LOW | notification-producer `APPLICATION_CLAIMED` | The claim's audit row is written in D's transaction, with D's actor | Needs the actor from D's call; take it from the security context in the caller's transaction |
+
+## 2 Coverage of slice S5
+
+| Requirement | Tasks | Note |
+| --- | --- | --- |
+| 003-01, position | T081, T086 | — |
+| 004-03, 004-05, refused after allocation | T087, T090 | Tag only if OPEN-04 closes |
+| 004-07, claim side | T088 | Tag only if OPEN-04 closes |
+| 006-01, order | T078, T079, T082 | — |
+| 006-02, first ranking | T079, T080, T085 | History part waits for S5-H1 |
+| 006-03, membership | T079, T082 | — |
+| 006-04, no reordering | T079, T084 | — |
+| 006-05, reproduction | T078, T080, T085 | Waits for S5-H1 |
+| 006-06, expiry | T079, T082 | — |
+| 006-07, no requeue | T087 | `blocked` until OPEN-04 closes |
+| 007-01 to 007-04, claim | T087 to T090 | `blocked` until OPEN-04 closes |
+| 008-06, queue part | T091 | — |
+| 009-02, 009-03, queue endpoint | T092 | — |
+
+21 tasks; none is done. One possible schema change (S5-H1), which needs the architect.
+
