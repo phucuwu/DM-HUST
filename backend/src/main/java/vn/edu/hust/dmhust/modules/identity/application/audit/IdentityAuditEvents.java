@@ -54,7 +54,8 @@ public class IdentityAuditEvents {
         entry.targetId(),
         clean(entry.oldValues()),
         clean(entry.newValues()),
-        entry.reason());
+        entry.reason(),
+        entry.context());
   }
 
   private static Map<String, Object> clean(Map<String, Object> values) {

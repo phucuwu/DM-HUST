@@ -53,6 +53,7 @@ class ProfileReviewIT extends PostgresIT {
   @Test
   @Tag("AC-S1-F02-013-05")
   @Tag("AC-S2-F12-009-01")
+  @Tag("BR-AUTH-195")
   void anApprovalTakesEffectOnTheStudentsNextRequestWithoutSigningInAgain() throws Exception {
     Session student = sessions.student("approve-me");
     long version = submitted(student);

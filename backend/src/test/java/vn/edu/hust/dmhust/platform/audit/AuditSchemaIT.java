@@ -37,6 +37,11 @@ class AuditSchemaIT extends PostgresIT {
     EXPECTED.put("reason", "text - YES");
     EXPECTED.put("old_values", "jsonb - YES");
     EXPECTED.put("new_values", "jsonb - YES");
+    // S2-F17 group P1 (13-approval-record-s2-f17.md AR-4): business context, nullable
+    EXPECTED.put("domain", "character varying 20 YES");
+    EXPECTED.put("actor_role", "character varying 40 YES");
+    EXPECTED.put("effective_at", "timestamp with time zone - YES");
+    EXPECTED.put("corrects_event_id", "uuid - YES");
   }
 
   @Autowired JdbcTemplate jdbc;
@@ -79,10 +84,11 @@ class AuditSchemaIT extends PostgresIT {
                 + " AND indexname <> 'pk_audit_event'",
             String.class);
     assertThat(definitions)
-        .hasSize(3)
+        .hasSize(4)
         .anyMatch(d -> d.endsWith("(target_type, target_id, occurred_at)"))
         .anyMatch(d -> d.endsWith("(target_type, target_id, event_type, outcome, occurred_at)"))
-        .anyMatch(d -> d.endsWith("(actor_account_id, occurred_at)"));
+        .anyMatch(d -> d.endsWith("(actor_account_id, occurred_at)"))
+        .anyMatch(d -> d.endsWith("(domain, occurred_at DESC)"));
   }
 
   @Test
@@ -94,7 +100,10 @@ class AuditSchemaIT extends PostgresIT {
                     + " AND contype = 'c' ORDER BY conname",
                 String.class))
         .containsExactly(
-            "ck_audit_event_actor_account", "ck_audit_event_actor_type", "ck_audit_event_outcome");
+            "ck_audit_event_actor_account",
+            "ck_audit_event_actor_type",
+            "ck_audit_event_domain",
+            "ck_audit_event_outcome");
 
     try (Connection c = SharedPostgres.connect(SharedPostgres.CONTAINER.getJdbcUrl());
         Statement s = c.createStatement()) {
