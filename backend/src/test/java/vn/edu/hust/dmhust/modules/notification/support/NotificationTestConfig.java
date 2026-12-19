@@ -1,7 +1,13 @@
 package vn.edu.hust.dmhust.modules.notification.support;
 
+import java.util.Collection;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
+import vn.edu.hust.dmhust.modules.notification.contract.AccommodationAuditScope;
 import vn.edu.hust.dmhust.modules.notification.contract.AccommodationOutcomeFeed;
 import vn.edu.hust.dmhust.modules.notification.contract.ApplicationOutcomeFeed;
 
@@ -26,5 +32,31 @@ public class NotificationTestConfig {
   @Bean
   AccommodationOutcomeFeed fakeAccommodationOutcomeFeed() {
     return RESIDENCY::readAfter;
+  }
+
+  /** Audit entry ids that D's scope check accepts, as {@code staffAccountId:auditEventId}. */
+  public static final Set<String> RESIDENCY_IN_SCOPE = ConcurrentHashMap.newKeySet();
+
+  /** D's 2.05 scope check (S2-F17 T040); B's APPLICATION check has no double: NOT RUN. */
+  @Bean
+  AccommodationAuditScope fakeResidencyAuditScope() {
+    return new AccommodationAuditScope() {
+      @Override
+      public String domain() {
+        return "RESIDENCY";
+      }
+
+      @Override
+      public Set<UUID> inScope(UUID staffAccountId, Collection<UUID> auditEventIds) {
+        return auditEventIds.stream()
+            .filter(id -> RESIDENCY_IN_SCOPE.contains(staffAccountId + ":" + id))
+            .collect(Collectors.toSet());
+      }
+
+      @Override
+      public boolean recordInScope(UUID staffAccountId, String recordType, String recordRef) {
+        return false;
+      }
+    };
   }
 }

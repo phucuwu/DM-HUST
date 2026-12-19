@@ -271,19 +271,21 @@ The labels keep the spec's numbers so that tasks map one-to-one to AC IDs.
 
 ### Notification part
 
-- [ ] T039 [P] [US8] Write `test/…/modules/notification/api/AuditHistoryIT.java` (audit rows written through `AuditRecorder` with `domain = FINANCE`, plus a reversal linked by `corrects_event_id`):
+- [x] T039 [P] [US8] Write `test/…/modules/notification/api/AuditHistoryIT.java` (audit rows written through `AuditRecorder` with `domain = FINANCE`, plus a reversal linked by `corrects_event_id`):
   - `@Tag("AC-S2-F17-008-01")`: search by record, type, actor and time, newest first;
   - `@Tag("AC-S2-F17-008-02")`: an item shows operation, actor, role, recorded and effective time, record, changes and reason; the original lists its correction in `correctedBy` and the correction its `correctsId`;
   - `@Tag("AC-S2-F17-008-03")`: Finance Staff see every FINANCE entry and no APPLICATION, RESIDENCY or account entry;
   - `@Tag("AC-S2-F17-008-05")`: values under keys `password`, `passwordHash`, `temporaryPassword`, `secret`, `receiptFile`, `evidenceFile` or `fileContent` are never returned.
-- [ ] T040 [P] [US8] Write `test/…/modules/notification/api/AuditHistoryScopeIT.java`, tagged `@Tag("AC-S2-F17-008-04")`, with `FakeAccommodationAuditScope` as domain `RESIDENCY`. Accommodation Staff see only the entries the double allows; another entry's id gives 404, and no FINANCE entry is shown. Over-fetching fills a page when most candidates are out of scope, within five rounds. AC 008-04 stays `blocked` until OPEN-11 settles 2.04's rule, and its `APPLICATION` half is reported NOT RUN.
-- [ ] T041 [US8] Create `notification/application/audithistory/ReadAuditHistoryHandler.java` (`@Transactional(readOnly = true)`):
+- [x] T040 [P] [US8] Write `test/…/modules/notification/api/AuditHistoryScopeIT.java`, tagged `@Tag("AC-S2-F17-008-04")`, with `FakeAccommodationAuditScope` as domain `RESIDENCY`. Accommodation Staff see only the entries the double allows; another entry's id gives 404, and no FINANCE entry is shown. Over-fetching fills a page when most candidates are out of scope, within five rounds. AC 008-04 stays `blocked` until OPEN-11 settles 2.04's rule, and its `APPLICATION` half is reported NOT RUN.
+- [x] T041 [US8] Create `notification/application/audithistory/ReadAuditHistoryHandler.java` (`@Transactional(readOnly = true)`):
   - `domain = FINANCE` requires `FINANCE_AUDIT_READ` and searches `FINANCE`;
   - `domain = ACCOMMODATION` requires `ACCOMMODATION_AUDIT_READ`, searches `APPLICATION` and `RESIDENCY`, and filters each page through every `AccommodationAuditScope` bean of the entry's domain (no bean means not in scope), over-fetching at most five rounds;
   - strip the forbidden value keys of T039;
   - add `correctedBy` with a second search by `corrects_event_id`;
   - add `// TRACE:` for 008-01 to 008-05.
-- [ ] T042 [US8] Create `notification/api/AuditHistoryController.java`, `GET /api/audit-history` (http-api §3). Run T039 and T040 until they pass.
+- [x] T042 [US8] Create `notification/api/AuditHistoryController.java`, `GET /api/audit-history` (http-api §3). Run T039 and T040 until they pass.
+
+  Done with cursor paging instead of page numbers (http-api §3 updated): the Codex review of PR #60 found that a page filled early made the next page skip entries, and that `correctedBy` and `correctsId` named out-of-scope entries. §3 has no read-by-id route, so T040's "another entry's id gives 404" is not tested yet; `gaps[]` waits for T043.
 - [ ] T043 [US8] ⏳X-5 Implement the gap marking of AC 008-06 (P-08):
   - a declaration map in `notification/application/audithistory/AuditDeclarations.java`, from each outcome kind to the audit event type its owner declared in the record 11 X-5 lists;
   - for a searched record that has a notice with such a kind but no audit entry of the declared type, return a `gaps[]` item;
