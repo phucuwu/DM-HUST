@@ -19,3 +19,11 @@ DMS_RATE_LIMIT_KEY: 9b2sKa7ZA9GztR22b0xcmRijZORNRSsEHyP/TPyG6Tc=
 dms:
   registration:
     rate-limit: 100000
+  # Tests poll the notification feeds directly (S2-F17 T018).
+  notification:
+    polling:
+      enabled: false
+    # The debt report is off by default until C's finance tables are in the master changelog;
+    # tests use a double of PostedBalanceQuery (S2-F17 T025).
+    debt-report:
+      enabled: true

@@ -9,7 +9,7 @@
 - [contracts/producer-contracts.md](contracts/producer-contracts.md);
 - [quickstart.md](quickstart.md) "Wave 1".
 
-**Scope:** wave 1 only ([DEC17] L-4). The ACs are those of the user stories below; wave 2 (US-003, 004, 005, 009) gets its own revision of this file.
+**Scope:** wave 1 only ([DEC17] L-4). The ACs are those of the user stories below; wave 2 (US-003, 004, 005, 009) has its own file, [tasks-wave2.md](tasks-wave2.md), with IDs T101 to T141 so that they never clash with T001 to T049 here.
 
 | Label | User story | Spec priority |
 | --- | --- | --- |
@@ -45,10 +45,10 @@ The labels keep the spec's numbers so that tasks map one-to-one to AC IDs.
 
 ## Phase 1: Setup
 
-- [ ] T001 Create branch `feat/s2-f17-wave1` from `main` after PR #57 (`docs/s2-f17-spec`) is merged; otherwise from `docs/s2-f17-spec`. Check with `git branch --show-current` before every commit. Stage named paths only.
-- [ ] T002 Create the module skeleton with a `package-info.java` in each of `notification/`, `notification/api/`, `notification/contract/`, `notification/application/`, `notification/domain/` and `notification/infrastructure/`. The javadoc of `notification/package-info.java` reads: "WBS 2.08 (S2-F17): reads outcomes recorded by 2.04 to 2.07 and never changes them."
-- [ ] T003 [P] Add the boundary rule to `test/…/architecture/ArchitectureRulesTest.java`: classes in `..modules.notification..` depend only on `..modules.notification..`, `..modules.finance.contract..`, `..modules.identity.contract..`, `..platform..` and the JDK and Spring packages already allowed for other modules. Add a second rule: no class outside `notification` depends on `..modules.notification..` except on `..modules.notification.contract..`.
-- [ ] T004 [P] Add `<includeAll path="notification/" relativeToChangelogFile="true" errorIfMissingOrEmpty="true"/>` as the **last** `includeAll` of `changelog/db.changelog-master.xml`, after every producer folder (data model §6). Document the folder in `changelog/README.md`.
+- [x] T001 Create branch `feat/s2-f17-wave1` from `main` after PR #57 (`docs/s2-f17-spec`) is merged; otherwise from `docs/s2-f17-spec`. Check with `git branch --show-current` before every commit. Stage named paths only.
+- [x] T002 Create the module skeleton with a `package-info.java` in each of `notification/`, `notification/api/`, `notification/contract/`, `notification/application/`, `notification/domain/` and `notification/infrastructure/`. The javadoc of `notification/package-info.java` reads: "WBS 2.08 (S2-F17): reads outcomes recorded by 2.04 to 2.07 and never changes them."
+- [x] T003 [P] Add the boundary rule (done as its own class `test/…/architecture/NotificationModuleBoundaryTest.java`, the pattern of `StudentModuleBoundaryTest`) to `test/…/architecture/ArchitectureRulesTest.java`: classes in `..modules.notification..` depend only on `..modules.notification..`, `..modules.finance.contract..`, `..modules.identity.contract..`, `..platform..` and the JDK and Spring packages already allowed for other modules. Add a second rule: no class outside `notification` depends on `..modules.notification..` except on `..modules.notification.contract..`.
+- [x] T004 [P] Add `<includeAll path="notification/" relativeToChangelogFile="true" errorIfMissingOrEmpty="true"/>` as the **last** `includeAll` of `changelog/db.changelog-master.xml`, after every producer folder (data model §6). Document the folder in `changelog/README.md`.
 
 ---
 
@@ -58,23 +58,23 @@ The labels keep the spec's numbers so that tasks map one-to-one to AC IDs.
 
 **⚠️ No user story task may start before this phase is complete.**
 
-- [ ] T005 Add the five operations of record 11 L-1 to `main/…/modules/identity/contract/Operation.java`: `FINANCE_DEBT_REPORT_READ`, `FINANCE_DEBT_REPORT_EXPORT`, `FINANCE_NOTICE_FAILURE_MANAGE`, `ACCOMMODATION_AUDIT_READ`, `ACCOMMODATION_NOTICE_FAILURE_MANAGE`. Also add `FINANCE_AUDIT_READ` if the lead's catalog branch `chore/s2-lead-deliveries` is not merged by then, and rebase onto it once it is.
+- [x] T005 Add the five operations of record 11 L-1 to `main/…/modules/identity/contract/Operation.java`: `FINANCE_DEBT_REPORT_READ`, `FINANCE_DEBT_REPORT_EXPORT`, `FINANCE_NOTICE_FAILURE_MANAGE`, `ACCOMMODATION_AUDIT_READ`, `ACCOMMODATION_NOTICE_FAILURE_MANAGE`. Also add `FINANCE_AUDIT_READ` if the lead's catalog branch `chore/s2-lead-deliveries` is not merged by then, and rebase onto it once it is.
   - Grant them in `main/…/modules/identity/application/authorization/OperationPermissions.java`: the three `FINANCE_*` to Finance Staff, the two `ACCOMMODATION_*` to Accommodation Staff.
   - The two `*_NOTICE_FAILURE_MANAGE` operations are used only in wave 2; declaring them now keeps one catalog change.
-- [ ] T006 [P] Extend `test/…/modules/identity/application/authorization/OperationPermissionsTest.java`: each new operation is granted to exactly its role, and System Administrator receives none of them (AC-S1-F02-005-03 stays true).
-- [ ] T007 **Platform PR `feat/platform-scheduling`** (record 13 L-8: its own PR, the lead reviews it before `notification` uses it). Create `main/…/platform/scheduling/SingleRunJobs.java`, a `@Component`:
+- [x] T006 [P] Extend `test/…/modules/identity/application/authorization/OperationPermissionsTest.java`: each new operation is granted to exactly its role, and System Administrator receives none of them (AC-S1-F02-005-03 stays true).
+- [x] T007 **Platform PR `feat/platform-scheduling`** (record 13 L-8: its own PR, the lead reviews it before `notification` uses it). Create `main/…/platform/scheduling/SingleRunJobs.java`, a `@Component`:
   - `boolean runOnce(String jobKey, Runnable job)` opens a transaction, calls `SELECT pg_try_advisory_xact_lock(hashtext(:jobKey))`, runs `job` only when the lock is taken, and returns whether it ran (research R-08);
   - enable scheduling once in `main/…/platform/scheduling/SchedulingConfig.java` (`@EnableScheduling`). Jobs use `fixedDelay`, never `fixedRate`;
   - the platform imports no module.
-- [ ] T008 [P] Write `test/…/platform/scheduling/SingleRunJobsIT.java` (extends `support/PostgresIT`): two threads call `runOnce` with the same key while the first job blocks on a latch, and only one job runs; with different keys both run. Release the latch within 2 s (see `support/LockWaits`).
-- [ ] T009 [P] Create the contract types in `notification/contract/`, exactly as [contracts/producer-contracts.md](contracts/producer-contracts.md) §2:
+- [x] T008 [P] Write `test/…/platform/scheduling/SingleRunJobsIT.java` (extends `support/PostgresIT`): two threads call `runOnce` with the same key while the first job blocks on a latch, and only one job runs; with different keys both run. Release the latch within 2 s (see `support/LockWaits`).
+- [x] T009 [P] Create the contract types in `notification/contract/`, exactly as [contracts/producer-contracts.md](contracts/producer-contracts.md) §2:
   - `OutcomeEvent` (record: `long position`, `String eventId`, `String kind`, `UUID studentAccountId`, `String recordType`, `String recordRef`, `Instant recordedAt`, `Optional<String> correctsEventId`);
   - `OutcomePage` (record: `List<OutcomeEvent> events`, `long highestPosition`);
   - `ApplicationOutcomeFeed` and `AccommodationOutcomeFeed`, each with `OutcomePage readAfter(long position, int limit)`;
   - `AccommodationAuditScope`, with `String domain()`, `Set<UUID> inScope(UUID staffAccountId, Collection<UUID> auditEventIds)` and `boolean recordInScope(UUID staffAccountId, String recordType, String recordRef)`.
 
   Copy the contract's rules into the javadoc: snapshot read, no lock, ascending positions, written in the producer's transaction.
-- [ ] T010 [P] Create test-scope doubles in `test/…/modules/notification/support/`. They are `@TestConfiguration` beans, never in `main/`:
+- [x] T010 [P] Create test-scope doubles in `test/…/modules/notification/support/`. They are `@TestConfiguration` beans, never in `main/`:
   - `FakeApplicationOutcomeFeed` and `FakeAccommodationOutcomeFeed`: an in-memory, append-only list with gapless positions, `publish(kind, student, recordType, recordRef)` and `publishCorrection(...)`;
   - `FakeAccommodationAuditScope`: domain and allowed ids set by the test.
 
@@ -90,18 +90,18 @@ The labels keep the spec's numbers so that tasks map one-to-one to AC IDs.
 
 ### Tests for User Story 1 (write first; they must fail)
 
-- [ ] T011 [P] [US1] Write `test/…/modules/notification/application/notice/NoticeCreationIT.java` (extends `PostgresIT`, uses the doubles of T010). Each method is tagged with its AC:
+- [x] T011 [P] [US1] Write `test/…/modules/notification/application/notice/NoticeCreationIT.java` (extends `PostgresIT`, uses the doubles of T010). Each method is tagged with its AC:
   - (a) `@Tag("AC-S2-F17-001-01")`: one outcome of each B and D kind (`APPLICATION_APPROVED`, `APPLICATION_REJECTED`, `APPEAL_DECIDED`, `ROOM_ALLOCATED`, `ROOM_TRANSFERRED`, `ASSIGNMENT_CANCELLED`, `CANCELLATION_REQUEST_DECIDED`) gives one notice for its student and none for another student. A kind outside the list gives none;
   - (b) `@Tag("AC-S2-F17-001-03")`: the notice keeps the event's `recordedAt` as `outcome_recorded_at`, and the double's data is unchanged after polling;
   - (c) `@Tag("AC-S2-F17-001-04")`: a correction event gives a second notice with `corrects_event_id` set, and the first stays.
-- [ ] T012 [P] [US1] Write `test/…/modules/notification/application/notice/NoticeConcurrencyIT.java`:
+- [x] T012 [P] [US1] Write `test/…/modules/notification/application/notice/NoticeConcurrencyIT.java`:
   - (a) `@Tag("AC-S2-F17-001-02")`: the same event polled three times, and two pollers started together through `support/Race.run`, 20 repetitions, give one notice;
   - (b) `@Tag("AC-S2-F17-001-06")`: 50 events published while no poll runs, then a poll interrupted after its first batch (limit 20) and run again twice, give 50 notices in position order, none twice. Assert no `40P01`.
-- [ ] T013 [P] [US1] Write `test/…/modules/notification/domain/NoticeContentTest.java` with `@Tag("AC-S2-F17-001-05")`: a notice built from an event holds only `kind`, `recordType`, `recordRef` and times. The `Notice` domain type has no field for an amount, a reason or free text (checked by reflection on its record components).
+- [x] T013 [P] [US1] Write `test/…/modules/notification/domain/NoticeContentTest.java` with `@Tag("AC-S2-F17-001-05")`: a notice built from an event holds only `kind`, `recordType`, `recordRef` and times. The `Notice` domain type has no field for an amount, a reason or free text (checked by reflection on its record components).
 
 ### Implementation for User Story 1
 
-- [ ] T014 [US1] Write the group N1 changesets in `changelog/notification/` (G6 N1 PASS), one change each, with rollbacks, author `dms-notification`:
+- [x] T014 [US1] Write the group N1 changesets in `changelog/notification/` (G6 N1 PASS), one change each, with rollbacks, author `dms-notification`:
   - `001-notification-feed-position.xml`: table `notification_feed_position` with `source` varchar(20) PK, CHECK in (`APPLICATION`, `RESIDENCY`, `FINANCE`); `last_position` bigint NOT NULL; `updated_at` timestamptz NOT NULL;
   - `002-notice.xml`: table `notice` with:
     - `id` uuid PK;
@@ -121,28 +121,28 @@ The labels keep the spec's numbers so that tasks map one-to-one to AC IDs.
   - `006-notice-created-index.xml`: `(created_at)`.
 
   The `kind` CHECK lists B's and D's kinds only. C's kinds (T024) and wave 2's reminder kinds are added later by a drop-and-add pair of changesets each time (analysis H1: follow the schema the G6 verdict approved).
-- [ ] T015 [P] [US1] Create the domain types in `notification/domain/`, pure Java with no Spring or JPA:
+- [x] T015 [P] [US1] Create the domain types in `notification/domain/`, pure Java with no Spring or JPA:
   - `NoticeSource` enum (`APPLICATION`, `RESIDENCY`, `FINANCE`, `REMINDER`);
   - `OwningTeam` enum (`ACCOMMODATION`, `FINANCE`), with `static OwningTeam of(NoticeSource)`: APPLICATION and RESIDENCY give ACCOMMODATION, FINANCE and REMINDER give FINANCE;
   - `NoticeKind` enum with the seven B and D kinds of T011 (a);
   - record `Notice(UUID id, UUID recipientAccountId, NoticeSource source, String sourceEventId, NoticeKind kind, String recordType, String recordRef, Optional<String> correctsEventId, OwningTeam owningTeam, Instant outcomeRecordedAt, Instant createdAt, Optional<Instant> readAt)`.
-- [ ] T016 [US1] Create `notification/domain/repository/write/NoticeWriteRepository.java`:
+- [x] T016 [US1] Create `notification/domain/repository/write/NoticeWriteRepository.java`:
   - `long lockPosition(NoticeSource source)`: inserts the row with 0 when missing, then `SELECT … FOR UPDATE`;
-  - `int insertIfAbsent(List<Notice> notices)`: `INSERT … ON CONFLICT (source, source_event_id, recipient_account_id) DO NOTHING`, returns the inserted count;
+  - `int createIfAbsent(List<Notice> notices)`: `INSERT … ON CONFLICT (source, source_event_id, recipient_account_id) DO NOTHING`, returns the inserted count;
   - `void advancePosition(NoticeSource source, long position, Instant now)`;
   - `boolean markRead(UUID noticeId, UUID recipient, Instant now)`: sets `read_at` only when null and the recipient matches; returns whether a row matched the recipient.
 
   Implement it in `notification/infrastructure/persistence/adapter/NoticeWriteRepositoryAdapter.java` with `NamedParameterJdbcOperations` (the interface, as `AccountReadRepositoryAdapter` does, so no SpotBugs exclusion is needed).
-- [ ] T017 [US1] Create `notification/application/notice/ManageNoticeHandler.java` (`@Service`), method `int poll(NoticeSource source)`. In one `TransactionTemplate` transaction:
+- [x] T017 [US1] Create `notification/application/notice/ManageNoticeHandler.java` (`@Service`), method `int poll(NoticeSource source)`. In one `TransactionTemplate` transaction:
   1. `lockPosition`;
   2. read the feed after that position with `readAfter(position, 200)`; the feed comes from an `ObjectProvider`, and an absent feed polls nothing;
   3. map the events with a known kind to `Notice` (unknown kinds are skipped and logged at WARN with the event id only);
-  4. `insertIfAbsent`;
+  4. `createIfAbsent`;
   5. `advancePosition` to the highest position read.
 
   The transaction takes no lock of another module (constitution 2.4.0 §V). Add `// TRACE: US-S2-F17-001 AC-S2-F17-001-01 AC-S2-F17-001-02 AC-S2-F17-001-06`.
-- [ ] T018 [US1] Create `notification/application/notice/NoticeFeedJobs.java` (`@Component`): one `@Scheduled(fixedDelay = 30_000)` method per source that calls `SingleRunJobs.runOnce("notification.poll." + source, () -> handler.poll(source))`, looping while a batch was full (P-01). Disable it under the `test` profile with a property `dms.notification.polling.enabled=false`; tests call `poll` directly.
-- [ ] T019 [US1] Run T011 to T013 until they pass: `./mvnw test-compile failsafe:integration-test failsafe:verify -Dit.test=NoticeCreationIT,NoticeConcurrencyIT` and `./mvnw test -Dtest=NoticeContentTest`.
+- [x] T018 [US1] Create `notification/application/notice/NoticeFeedJobs.java` (`@Component`): one `@Scheduled(fixedDelay = 30_000)` method per source that calls `SingleRunJobs.runOnce("notification.poll." + source, () -> handler.poll(source))`, looping while a batch was full (P-01). Disable it under the `test` profile with a property `dms.notification.polling.enabled=false`; tests call `poll` directly.
+- [x] T019 [US1] Run T011 to T013 until they pass: `./mvnw test-compile failsafe:integration-test failsafe:verify -Dit.test=NoticeCreationIT,NoticeConcurrencyIT` and `./mvnw test -Dtest=NoticeContentTest`.
 
 **Checkpoint:** B's and D's outcomes become notices. The finance part of AC 001-01 waits for T024.
 
@@ -154,20 +154,20 @@ The labels keep the spec's numbers so that tasks map one-to-one to AC IDs.
 
 **Independent test:** [quickstart.md](quickstart.md) scenario 7.
 
-- [ ] T020 [P] [US2] Write `test/…/modules/notification/api/NoticeApiIT.java` (extends `PostgresIT` with `@AutoConfigureMockMvc`; sessions from `support/TestSessions`; notices created through the doubles and `poll`):
+- [x] T020 [P] [US2] Write `test/…/modules/notification/api/NoticeApiIT.java` (extends `PostgresIT` with `@AutoConfigureMockMvc`; sessions from `support/TestSessions`; notices created through the doubles and `poll`):
   - `@Tag("AC-S2-F17-002-01")`: `GET /api/me/notices` lists only the caller's notices, newest first, with `unreadCount`;
   - `@Tag("AC-S2-F17-002-02")`: `POST …/{id}/read` gives 204 and sets Read; repeating it changes nothing;
   - `@Tag("AC-S2-F17-002-03")`: another student's id, and a staff caller, give 404 on read and open, with nothing changed;
   - `@Tag("AC-S2-F17-002-04")`: `POST …/{id}/open` gives `{recordType, recordRef}` and marks Read. After the account is deactivated, its session is revoked and `open` answers 401 (analysis M1); the handler's Active check stays as defense in depth.
-- [ ] T021 [US2] Create `notification/application/port/read/NoticeReadRepository.java` with its `NoticeRow` record (own file), implemented in `notification/infrastructure/persistence/adapter/NoticeReadRepositoryAdapter.java`:
+- [x] T021 [US2] Create `notification/application/port/read/NoticeReadRepository.java` with its `NoticeRow` record (own file), implemented in `notification/infrastructure/persistence/adapter/NoticeReadRepositoryAdapter.java`:
   - `List<NoticeRow> inbox(UUID recipient, int page, int size)`: ordered by `created_at DESC, id`;
   - `long unreadCount(UUID recipient)`;
   - `Optional<NoticeRow> find(UUID id, UUID recipient)`: empty unless the notice is the recipient's.
-- [ ] T022 [US2] Create `notification/application/notice/ReadNoticeHandler.java` (`@Transactional(readOnly = true)`), and add `markRead` and `open` to `ManageNoticeHandler`. Rules:
+- [x] T022 [US2] Create `notification/application/notice/ReadNoticeHandler.java` (`@Transactional(readOnly = true)`), and add `markRead` and `open` to `ManageNoticeHandler`. Rules:
   - the caller comes from `identity.contract.IdentityQueries.current()` and must be a Student (classification), else 404 for record access;
   - `open` also checks `AccountStatusQuery.find(caller).active()`;
   - add `// TRACE:` markers for 002-01 to 002-04.
-- [ ] T023 [US2] Create `notification/api/NoticeController.java` with the three endpoints of http-api §1, and the response DTOs in `notification/api/response/`. Run T020 until it passes; check that `OpenApiContentIT` passes and the exported schema lists the new paths.
+- [x] T023 [US2] Create `notification/api/NoticeController.java` with the three endpoints of http-api §1, and the response DTOs in `notification/api/response/`. Run T020 until it passes; check that `OpenApiContentIT` passes and the exported schema lists the new paths.
 
 **Checkpoint:** students read their notices.
 
@@ -175,12 +175,14 @@ The labels keep the spec's numbers so that tasks map one-to-one to AC IDs.
 
 ## Phase 5: Finance outcomes for User Story 1 ⏳C
 
-- [ ] T024 [US1] ⏳C After C's `finance.contract` is on `main`:
+- [x] T024 [US1] ⏳C After C's `finance.contract` is on `main`:
   - add `FINANCE` polling of `FinancialOutcomeFeed` v1 to `ManageNoticeHandler` and `NoticeFeedJobs`;
   - add C's kind names to `NoticeKind` (invoice issued, posted adjustment changing the amount owed, payment claim confirmed or rejected, confirmed posting corrected);
   - extend `NoticeCreationIT` (a) with a test-scope double of C's feed, tagged `AC-S2-F17-001-01`.
 
   If C's names differ from the HTTP or notice codes agreed in the spec, use C's and note it in the PR.
+
+  Done: C's kinds are `INVOICE_ISSUED`, `CHARGE_ADJUSTED` (C's name in code; the S2-F15 handoff proposed `INVOICE_ADJUSTED`), `PAYMENT_CLAIM_CONFIRMED`, `PAYMENT_CLAIM_REJECTED`, `PAYMENT_POSTING_CORRECTED`, added to the `kind` CHECK by `notification/007-notice-kind-check-drop.xml` and `008-notice-kind-check-add.xml`. Instead of a double, `FinanceNoticeCreationIT` drives C's real publication writer and `FinancialOutcomeFeedAdapter` on a database built from the master plus C's `finance/` changesets: those are not in the production master yet (S2-F15 T027), so the `FINANCE` poll job stays off until `dms.notification.polling.finance-enabled=true`.
 
 ---
 
@@ -190,23 +192,23 @@ The labels keep the spec's numbers so that tasks map one-to-one to AC IDs.
 
 **Independent test:** [quickstart.md](quickstart.md) scenarios 8 to 10.
 
-- [ ] T025 [P] [US6] ⏳C Create a test-scope double of C's `PostedBalanceQuery` in `test/…/modules/notification/support/FakePostedBalanceQuery.java`. It loads synthetic invoices with charges, adjustments and receipt postings with posting times, and returns completeness per Q24.
-- [ ] T026 [P] [US6] ⏳C Write `test/…/modules/notification/api/DebtReportIT.java` as Finance Staff:
+- [x] T025 [P] [US6] ⏳C Create a test-scope double of C's `PostedBalanceQuery` in `test/…/modules/notification/support/FakePostedBalanceQuery.java`. It loads synthetic invoices with charges, adjustments and receipt postings with posting times, and returns completeness per Q24.
+- [x] T026 [P] [US6] ⏳C Write `test/…/modules/notification/api/DebtReportIT.java` as Finance Staff:
   - `@Tag("AC-S2-F17-006-01")`: one row per invoice issued at or before the reference, with the columns of http-api §2, labelled with reference, coverage and filters;
   - `@Tag("AC-S2-F17-006-02")`: the BSP review example (1,000,000 + 50,000 − 400,000 = 650,000 VND; the Pending 200,000 VND claim ignored); a later-posted receipt stays in the original billing month; a report at an earlier reference ignores a later reversal;
   - `@Tag("AC-S2-F17-006-03")`: one student with one outstanding invoice and one in credit; the student total counts only the positive amount, the credit is separate, and the overdue total uses the due date;
   - `@Tag("AC-S2-F17-006-04")`: filters by student, billing month and status; the default is `OUTSTANDING`;
   - `@Tag("AC-S2-F17-006-05")`: the totals equal the row sums and the double's balances;
   - `@Tag("AC-S2-F17-006-06")`: an `AVAILABLE_INCOMPLETE` result is flagged and gets no final total; a complete empty set gives zero.
-- [ ] T027 [P] [US6] Write `test/…/modules/notification/application/debtreport/DebtReportFingerprintTest.java`: the same inputs give the same SHA-256; any change of reference, filter, source revision or row changes it.
-- [ ] T028 [US6] ⏳C Create `notification/application/debtreport/ReadDebtReportHandler.java` (`@Transactional(readOnly = true)`):
+- [x] T027 [P] [US6] Write `test/…/modules/notification/application/debtreport/DebtReportFingerprintTest.java`: the same inputs give the same SHA-256; any change of reference, filter, source revision or row changes it.
+- [x] T028 [US6] ⏳C Create `notification/application/debtreport/ReadDebtReportHandler.java` (`@Transactional(readOnly = true)`):
   - require `FINANCE_DEBT_REPORT_READ` through `Permissions.require`;
   - read `PostedBalanceQuery` at the reference (default `clock.instant()`), then build the rows, the student totals and the totals (outstanding, overdue under the 2.06 boundary, credit separately);
   - flag incomplete or unreconciled results;
   - compute `resultFingerprint` in `notification/domain/DebtReportFingerprint.java`, pure Java.
 
   Amounts are whole VND as `long`. Add `// TRACE:` markers for 006-01 to 006-06.
-- [ ] T029 [US6] ⏳C Create `notification/api/DebtReportController.java`, `GET /api/finance/debt-report`, with DTOs in `notification/api/response/`. Run T026 and T027 until they pass.
+- [x] T029 [US6] ⏳C Create `notification/api/DebtReportController.java`, `GET /api/finance/debt-report`, with DTOs in `notification/api/response/`. Run T026 and T027 until they pass. Done: C's real `PostedBalanceQuery` is also exercised by `application/debtreport/DebtReportPostedBalanceIT.java` on a fresh database with the Finance changelogs (they are not in the master yet); T027's test is `domain/DebtReportFingerprintTest.java`. Rows carry the student's account id; the Student ID and name wait for an architect decision on `student.contract.StudentLabels` (AC 006-01 stays in progress).
 
 ---
 
@@ -216,26 +218,26 @@ The labels keep the spec's numbers so that tasks map one-to-one to AC IDs.
 
 **Independent test:** [quickstart.md](quickstart.md) scenarios 10 to 12.
 
-- [ ] T030 [P] [US7] Write `test/…/modules/notification/domain/CsvWriterTest.java`:
+- [x] T030 [P] [US7] Write `test/…/modules/notification/domain/CsvWriterTest.java`:
   - a UTF-8 BOM and a header row;
   - every cell starting with `=`, `+`, `-` or `@` is prefixed with `'`;
   - quotes and commas are escaped;
   - Vietnamese names keep their diacritics;
   - the reference is on every row.
-- [ ] T031 [P] [US7] ⏳C Write `test/…/modules/notification/api/DebtReportExportIT.java`:
+- [x] T031 [P] [US7] ⏳C Write `test/…/modules/notification/api/DebtReportExportIT.java`:
   - `@Tag("AC-S2-F17-007-01")`: the CSV rows equal the report rows for the same reference, filters and fingerprint;
   - `@Tag("AC-S2-F17-007-02")`: a receipt posted with a posting time before the reference after viewing gives `409 REPORT_CHANGED` and no body; a Finance Staff account deactivated after viewing gets 401 or 403;
   - `@Tag("AC-S2-F17-007-03")`: a flagged result gives `409 REPORT_INCOMPLETE`;
   - `@Tag("AC-S2-F17-007-04")`: one audit entry with exporter, reference, filters and row counts, and no amount (P-07).
-- [ ] T032 [US7] Create `notification/domain/CsvWriter.java` (pure Java) for T030.
-- [ ] T033 [US7] ⏳C Add `export` to a new `notification/application/debtreport/ManageDebtReportExportHandler.java`:
+- [x] T032 [US7] Create `notification/domain/CsvWriter.java` (pure Java) for T030.
+- [x] T033 [US7] ⏳C Add `export` to a new `notification/application/debtreport/ManageDebtReportExportHandler.java`:
   - require `FINANCE_DEBT_REPORT_EXPORT`;
   - recompute through `ReadDebtReportHandler`; a different fingerprint gives `REPORT_CHANGED`, a flag `REPORT_INCOMPLETE`;
   - stream the CSV;
   - record the audit entry through `platform.audit.AuditRecorder`, event `DEBT_REPORT_EXPORTED`, with the counts and filters in `new_values`.
 
   Add the two codes to the notification error code enum, mapped to 409. Add `// TRACE:` for 007-01 to 007-04.
-- [ ] T034 [US7] ⏳C Add `GET /api/finance/debt-report.csv` to `DebtReportController`. Run T030 and T031 until they pass.
+- [x] T034 [US7] ⏳C Add `GET /api/finance/debt-report.csv` to `DebtReportController`. Run T030 and T031 until they pass.
 
 ---
 
@@ -247,23 +249,23 @@ The labels keep the spec's numbers so that tasks map one-to-one to AC IDs.
 
 ### Platform part (PR `feat/platform-audit-search`, record 13 L-8)
 
-- [ ] T035 Write the group P1 changesets in `changelog/platform/` (G6 P1 PASS), one change each, with rollbacks, author `dms-platform`:
-  - `004-audit-event-domain.xml`: column `domain` varchar(20) NULL;
-  - `005-audit-event-domain-check.xml`: CHECK `domain IS NULL OR domain IN ('APPLICATION','RESIDENCY','FINANCE')`;
-  - `006-audit-event-actor-role.xml`: `actor_role` varchar(40) NULL;
-  - `007-audit-event-effective-at.xml`: `effective_at` timestamptz NULL;
-  - `008-audit-event-corrects.xml`: `corrects_event_id` uuid NULL;
-  - `009-audit-event-domain-index.xml`: index `(domain, occurred_at DESC)`.
+- [x] T035 Write the group P1 changesets in `changelog/platform/` (G6 P1 PASS), one change each, with rollbacks, author `dms-platform`:
+  - `006-audit-event-domain.xml`: column `domain` varchar(20) NULL;
+  - `007-audit-event-domain-check.xml`: CHECK `domain IS NULL OR domain IN ('APPLICATION','RESIDENCY','FINANCE')`;
+  - `008-audit-event-actor-role.xml`: `actor_role` varchar(40) NULL;
+  - `009-audit-event-effective-at.xml`: `effective_at` timestamptz NULL;
+  - `010-audit-event-corrects.xml`: `corrects_event_id` uuid NULL;
+  - `011-audit-event-domain-index.xml`: index `(domain, occurred_at DESC)`.
 
-  Before writing, check the next free numbers in `changelog/platform/` on `main` and on the lead's branch (`003-btree-gist-extension.xml` exists there), and renumber if needed. No existing row is rewritten.
-- [ ] T036 Extend `main/…/platform/audit/AuditEntry.java` and `AuditEventEntity.java` with the four optional fields. Branch `feat/s2-f12-credentials` also changes these two files (analysis M2): build on whichever merges first, and rebase. Add a builder method `AuditEntry.inDomain(String domain, String actorRole, Instant effectiveAt, UUID correctsEventId)`, or an equivalent that keeps every existing call compiling unchanged. The domain values stay strings: platform imports no module.
-- [ ] T037 Add `Page<AuditSearchView> search(AuditSearch criteria)` to `main/…/platform/audit/AuditQuery.java`:
+  Before writing, check the next free numbers in `changelog/platform/` on `main` and on the lead's branch (`003-btree-gist-extension.xml` exists there), and renumber if needed. Done: S2-F12 took `004` and `005` (rate limit), so the group is `006` to `011`. No existing row is rewritten.
+- [x] T036 Extend `main/…/platform/audit/AuditEntry.java` and `AuditEventEntity.java` with the four optional fields. Branch `feat/s2-f12-credentials` also changes these two files (analysis M2): build on whichever merges first, and rebase. Add a builder method `AuditEntry.inDomain(String domain, String actorRole, Instant effectiveAt, UUID correctsEventId)`, or an equivalent that keeps every existing call compiling unchanged. The domain values stay strings: platform imports no module.
+- [x] T037 Add `Page<AuditSearchView> search(AuditSearch criteria)` to `main/…/platform/audit/AuditQuery.java`:
   - filters `domains` (set), `targetType`, `targetId`, `eventType`, `actorAccountId`, `from`, `to`, plus `page` and `size`;
   - newest first; SUCCESS rows only;
   - `AuditSearchView` adds `id`, `domain`, `actorAccountId`, `actorRole`, `effectiveAt`, `targetType`, `targetId`, `reason`, `correctsEventId`.
 
   `forTarget` stays unchanged.
-- [ ] T038 [P] Write `test/…/platform/audit/AuditSearchIT.java`:
+- [x] T038 [P] Write `test/…/platform/audit/AuditSearchIT.java`:
   - each filter, alone and combined;
   - newest first;
   - rows written without the new fields still found, with nulls;
@@ -271,19 +273,21 @@ The labels keep the spec's numbers so that tasks map one-to-one to AC IDs.
 
 ### Notification part
 
-- [ ] T039 [P] [US8] Write `test/…/modules/notification/api/AuditHistoryIT.java` (audit rows written through `AuditRecorder` with `domain = FINANCE`, plus a reversal linked by `corrects_event_id`):
+- [x] T039 [P] [US8] Write `test/…/modules/notification/api/AuditHistoryIT.java` (audit rows written through `AuditRecorder` with `domain = FINANCE`, plus a reversal linked by `corrects_event_id`):
   - `@Tag("AC-S2-F17-008-01")`: search by record, type, actor and time, newest first;
   - `@Tag("AC-S2-F17-008-02")`: an item shows operation, actor, role, recorded and effective time, record, changes and reason; the original lists its correction in `correctedBy` and the correction its `correctsId`;
   - `@Tag("AC-S2-F17-008-03")`: Finance Staff see every FINANCE entry and no APPLICATION, RESIDENCY or account entry;
   - `@Tag("AC-S2-F17-008-05")`: values under keys `password`, `passwordHash`, `temporaryPassword`, `secret`, `receiptFile`, `evidenceFile` or `fileContent` are never returned.
-- [ ] T040 [P] [US8] Write `test/…/modules/notification/api/AuditHistoryScopeIT.java`, tagged `@Tag("AC-S2-F17-008-04")`, with `FakeAccommodationAuditScope` as domain `RESIDENCY`. Accommodation Staff see only the entries the double allows; another entry's id gives 404, and no FINANCE entry is shown. Over-fetching fills a page when most candidates are out of scope, within five rounds. AC 008-04 stays `blocked` until OPEN-11 settles 2.04's rule, and its `APPLICATION` half is reported NOT RUN.
-- [ ] T041 [US8] Create `notification/application/audithistory/ReadAuditHistoryHandler.java` (`@Transactional(readOnly = true)`):
+- [x] T040 [P] [US8] Write `test/…/modules/notification/api/AuditHistoryScopeIT.java`, tagged `@Tag("AC-S2-F17-008-04")`, with `FakeAccommodationAuditScope` as domain `RESIDENCY`. Accommodation Staff see only the entries the double allows; another entry's id gives 404, and no FINANCE entry is shown. Over-fetching fills a page when most candidates are out of scope, within five rounds. AC 008-04 stays `blocked` until OPEN-11 settles 2.04's rule, and its `APPLICATION` half is reported NOT RUN.
+- [x] T041 [US8] Create `notification/application/audithistory/ReadAuditHistoryHandler.java` (`@Transactional(readOnly = true)`):
   - `domain = FINANCE` requires `FINANCE_AUDIT_READ` and searches `FINANCE`;
   - `domain = ACCOMMODATION` requires `ACCOMMODATION_AUDIT_READ`, searches `APPLICATION` and `RESIDENCY`, and filters each page through every `AccommodationAuditScope` bean of the entry's domain (no bean means not in scope), over-fetching at most five rounds;
   - strip the forbidden value keys of T039;
   - add `correctedBy` with a second search by `corrects_event_id`;
   - add `// TRACE:` for 008-01 to 008-05.
-- [ ] T042 [US8] Create `notification/api/AuditHistoryController.java`, `GET /api/audit-history` (http-api §3). Run T039 and T040 until they pass.
+- [x] T042 [US8] Create `notification/api/AuditHistoryController.java`, `GET /api/audit-history` (http-api §3). Run T039 and T040 until they pass.
+
+  Done with cursor paging instead of page numbers (http-api §3 updated): the Codex review of PR #60 found that a page filled early made the next page skip entries, and that `correctedBy` and `correctsId` named out-of-scope entries. §3 has no read-by-id route, so T040's "another entry's id gives 404" is not tested yet; `gaps[]` waits for T043.
 - [ ] T043 [US8] ⏳X-5 Implement the gap marking of AC 008-06 (P-08):
   - a declaration map in `notification/application/audithistory/AuditDeclarations.java`, from each outcome kind to the audit event type its owner declared in the record 11 X-5 lists;
   - for a searched record that has a notice with such a kind but no audit entry of the declared type, return a `gaps[]` item;
@@ -293,24 +297,24 @@ The labels keep the spec's numbers so that tasks map one-to-one to AC IDs.
 
 ## Phase 9: User Story 10 and polish
 
-- [ ] T044 [US10] Write `test/…/modules/notification/api/NotificationAuthorizationIT.java`, tagged `@Tag("AC-S2-F17-010-01")`. Call every wave-1 endpoint as Student, Accommodation Staff, Finance Staff, Housing Manager, Maintenance Staff, System Administrator and anonymous. Only the granted role succeeds; the others get 401, 403 or, for record-level access, 404. Endpoints whose phase waits for C (⏳C) join the test when they exist.
-- [ ] T045 [P] Run the architecture rules: `./mvnw test -Dtest=ArchitectureRulesTest,ResourceNamingRulesTest,ModuleLayersTest`. Every handler is named `Manage*` or `Read*`; no `Read*Handler` depends on a write repository; `platform` imports no module.
-- [ ] T046 Run `./mvnw spotless:apply` and `./mvnw verify` from `backend/` (Docker). Fix every failure, including SpotBugs findings, without exclusions. Then check that the diff adds only changesets of groups N1 and P1:
+- [x] T044 [US10] Write `test/…/modules/notification/api/NotificationAuthorizationIT.java`, tagged `@Tag("AC-S2-F17-010-01")`. Call every wave-1 endpoint as Student, Accommodation Staff, Finance Staff, Housing Manager, Maintenance Staff, System Administrator and anonymous. Only the granted role succeeds; the others get 401, 403 or, for record-level access, 404. Endpoints whose phase waits for C (⏳C) join the test when they exist.
+- [x] T045 [P] Run the architecture rules: `./mvnw test -Dtest=ArchitectureRulesTest,ResourceNamingRulesTest,ModuleLayersTest`. Every handler is named `Manage*` or `Read*`; no `Read*Handler` depends on a write repository; `platform` imports no module.
+- [x] T046 Run `./mvnw spotless:apply` and `./mvnw verify` from `backend/` (Docker). Fix every failure, including SpotBugs findings, without exclusions. Then check that the diff adds only changesets of groups N1 and P1:
 
   ```
   git diff --name-only origin/main...HEAD -- backend/src/main/resources/db/changelog
   ```
 
   must list only `notification/001` to `006`, the platform `audit-event` changesets of T035, the master changelog and the changelog README. Paste the output into the PR.
-- [ ] T047 Traceability, in the same PR as the code (AGENTS.md rule 6). The checker accepts S2 IDs (PR #45 is merged). Once the authorized person has locked the source records 11 to 13:
+- [x] T047 Traceability, in the same PR as the code (AGENTS.md rule 6). The checker accepts S2 IDs (PR #45 is merged). Once the authorized person has locked the source records 11 to 13:
   1. register US-S2-F17-001, 002, 006, 007, 008 and 010 with their ACs (`approval_ref` to record 12, `### PO-1 accepted acceptance criteria`);
   2. register BR-S2-NOT-01 and 02 as `draft` (record 11 L-6);
   3. add `code_links` and `test_links`;
   4. run `python3 tools/traceability/traceability/trace.py validate --source-prefix backend/docs/ --strict` from the repository root.
 
   If the lock is not recorded, leave the registry unchanged and state in the PR that traceability is NOT TESTED. An agent never runs `trace.py lock`.
-- [ ] T048 Mark an AC `implemented` in `specs/017-s2-notifications-reports/spec.md` only after a real CI run records its tests as passed (constitution §IX). The ⏳C and ⏳X-5 ACs stay `ready`, and 008-04 stays `blocked`, until their dependencies arrive.
-- [ ] T049 In the PR description:
+- [x] T048 Mark an AC `implemented` in `specs/017-s2-notifications-reports/spec.md` only after a real CI run records its tests as passed (constitution §IX). The ⏳C and ⏳X-5 ACs stay `ready`, and 008-04 stays `blocked`, until their dependencies arrive.
+- [x] T049 In the PR description:
   - list the platform PRs (T007, T035 to T038) for the lead's review;
   - state which producers are real and which are test doubles (NOT RUN);
   - tell B and D the interfaces they implement (`notification/contract/`), with a link to [contracts/producer-contracts.md](contracts/producer-contracts.md).
