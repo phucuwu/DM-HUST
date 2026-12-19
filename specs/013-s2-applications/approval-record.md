@@ -334,6 +334,21 @@ The questions, as drafted and sent to the user on 2026-12-09 (option A was the p
 
 ---
 
+# B confirms B-2, B-3 and B-6, and cites the source for Q8-B-2, 2026-12-17
+
+**Type:** the user's (B's) message, copied exactly: "Đồng ý cả ba". It answers B's agent, which asked whether B agrees with the three positions relayed in `backend/docs/reviews/sprint2/01-approval-record-s2-f05.md` (B-2, B-3, B-6). The round 8 answers (Q8-B-1, Q8-B-2, Q8-LD-1, Q8-D-1) are recorded by D in `backend/docs/reviews/sprint2/18-approval-record-s2-f14.md` (branch `docs/s2-f14-round8-record`, not yet on `main`).
+
+**Approver as stated:** B (Developer B, owner of `allocation-queue.md`).
+
+| Item | Answer | Effect |
+| --- | --- | --- |
+| B-2 | "Đồng ý" | B's own position: the claim reads the `Clock` after locking the application, so `claim` takes no `Instant now`. D rechecks the cutoff after its last room lock. Contract r2 §3 already says this. |
+| B-3 | "Đồng ý" | B's own position: the per-student key is the platform advisory transaction lock on a namespace and the student UUID, after `room` in the L-2 order. Contract r2 §5. |
+| B-6 | "Đồng ý" | B's own position: the claim refuses an Inactive account (`ACCOUNT_INACTIVE`, with BA-5). B's references to D's data-model finding use DR-02. |
+| Q8-B-2 source | — | `allocationClosesAt` cannot change after publish: spec.md US-S2-F13-001 Postconditions; AC-S2-F13-001-02; `contracts/http-api.md` `409 INTAKE_PUBLISHED`; `Intake.edit` calls `requireDraft()` (`modules/application/domain/Intake.java`). Intake cancellation is allowed only before `opens_at`, when no claim can run. |
+
+---
+
 # Frontend lead freezes the S3 student DTOs, 2026-12-19
 
 **Type:** the user's message, copied exactly: "Duyệt, ghi đóng băng". It answers B's agent, which proposed the shapes in [contracts/http-api.md](contracts/http-api.md) "Student DTOs (S3)" (commit `951687e1`) and asked for approval, naming two choices: `allocated` is a boolean without `allocatedAt`, and only the total `score` is returned, not the points per category.
