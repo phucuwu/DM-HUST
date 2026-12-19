@@ -34,7 +34,7 @@ The architect runs it before the first changeset of each group in [data-model.md
 | Group | Re-check against | Status |
 | --- | --- | --- |
 | S1: `cancellation_request` | RES `### 5.2`; [DEC2]; ERD v1 §1 conventions; existing `profile_correction_request` precedent | **DONE**: GO ([DEC5] AR-1 (1)) |
-| S3: `room_assignment` extension, `residency_stay`, `residency_event`, `allocation_skip`, the outcome tables, the exclusion constraint | RES `### 1.4`, `### 2.1` to `### 2.4`; [DEC2] AR-2, BA-1, BA-2; [DEC3] L-10, L-11; ERD v1 §7, §8, §11 (superseded parts listed in R-11 of the lead handoff); DM-11 | NOT DONE |
+| S3: `room_assignment` extension, `residency_stay`, `residency_event`, `allocation_skip`, the outcome tables, the exclusion constraint | RES `### 1.4`, `### 2.1` to `### 2.4`; [DEC2] AR-2, BA-1, BA-2; [DEC3] L-10, L-11; ERD v1 §7, §8, §11 (superseded parts listed in R-11 of the lead handoff); DM-11; the proposals DM-12 to DM-17 | **SUBMITTED** 2026-12-17: draft changesets and their PostgreSQL tests in [schema-draft/](schema-draft/README.md), as the lead chose ([DEC9] Q8-LD-2). No verdict yet |
 | S5: `clearance`, `clearance_review_item`, `finance_feed_checkpoint` | RES `**Checkout and financial clearance**`; [DEC2] BA-4; [DEC3] BA-8, BA-9; [DEC4] C-6; C's handoff | NOT DONE |
 | S6: the `REVERSED` status | [DEC3] BA-10; [DEC5] DM-10; DR-38; DM-11 | NOT DONE |
 
@@ -51,3 +51,4 @@ This table is filled only from a recorded human decision.
 [DEC4]: ../../backend/docs/reviews/sprint2/03-approval-record-s2-f14.md
 [DEC5]: ../../backend/docs/reviews/sprint2/05-approval-record-s2-f14.md
 [DEC6]: ../../backend/docs/reviews/sprint2/15-approval-record-s2-f14.md
+[DEC9]: ../../backend/docs/reviews/sprint2/18-approval-record-s2-f14.md
