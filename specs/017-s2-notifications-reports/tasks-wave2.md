@@ -21,7 +21,7 @@
 
 **Gates:**
 - G2 for the design direction of wave 2: PASS (`backend/docs/reviews/sprint2/13-approval-record-s2-f17.md` AR-7).
-- **G6 for group N2 is not recorded yet.** It covers `notice_delivery`, `business_email_preference`, and the change of the `notice.kind` CHECK for the reminder kinds. No changeset of this file may be written before it (T103).
+- **G6 for group N2: PASS** (`backend/docs/reviews/sprint2/19-approval-record-s2-f17.md` Q-1). It covers `notice_delivery`, `business_email_preference`, and the change of the `notice.kind` CHECK for the reminder kinds (T103).
 
 **Tests are required.** Constitution §VII and §VIII require executable tests per AC, and §V requires a real concurrent PostgreSQL test. Test tasks come before implementation, and each must fail first.
 
@@ -43,7 +43,7 @@ This revision changes no task's scope. It records what has changed on `main` sin
 - **Base.** Wave 1 is on `main` again through the re-apply PRs (scheduling #100, notices #119); "PR #60" below means that wave 1 base. T101 branches from `main`.
 - **PR #50 is merged:** `SmtpCredentialMail` is on `main`, so the ⏳#50 marks on T104 and T105 are cleared. The mail port has **not** moved to `platform.mail` yet ([DEC19] L-7), so T104 is still needed.
 - **Settings.** T104's `SmtpMailPort` reads the existing `DMS_MAIL_HOST`, `DMS_MAIL_PORT`, `DMS_MAIL_USERNAME`, `DMS_MAIL_PASSWORD` and `DMS_MAIL_FROM` settings that `SmtpCredentialMail` reads (research R-16), not a new `dms.mail.from` property.
-- **G6 N2 is still not recorded.** T103's question sheet is [wave2-questions.md](wave2-questions.md) §1. Data model §1.3 to §1.6 and http-api §1 (preference) and §4 are marked PROPOSED until then.
+- **G6 N2 was not yet recorded at this revision** (it is now: see the 2026-12-19 revision). T103's question sheet is [wave2-questions.md](wave2-questions.md) §1. Data model §1.3 to §1.6 and http-api §1 (preference) and §4 are marked PROPOSED until then.
 - **Unsourced values are questions, not decisions** (research "Wave 2 open questions"):
   - T118's lease length: WQ-04;
   - T136's cleanup hour and T135's batch size: WQ-05;
@@ -177,7 +177,7 @@ The question sheet was answered and recorded in `backend/docs/reviews/sprint2/19
 - [ ] T116 [US3] Create `notification/application/preference/ManagePreferenceHandler.java` and `ReadPreferenceHandler.java`, with `PreferenceWriteRepository` in `notification/domain/repository/write/`, `PreferenceReadRepository` in `notification/application/port/read/`, and their adapters. The caller is `StudentCaller.require()`. A missing row means enabled. The upsert updates `version` and `updated_at`.
 - [ ] T117 [US3] Create `notification/api/NotificationPreferenceController.java` with `GET` and `PUT /api/me/notification-preference`. The body is `{"businessEmails": boolean}`; a missing or non-boolean value gives `400 VALIDATION_FAILED`. Add both operations to `OpenApiContentIT`, each with an `@Operation` summary.
 - [ ] T118 [US3] Create `notification/application/delivery/ManageDeliveryHandler.java`, method `int deliverDue(int limit)`:
-  1. in a short transaction, claim up to `limit` `PENDING` rows with `next_attempt_at <= now`, `FOR UPDATE SKIP LOCKED`, and lease them by setting `next_attempt_at = now + 10 minutes`;
+  1. in a short transaction, claim up to `limit` `PENDING` rows with `next_attempt_at <= now`, `FOR UPDATE SKIP LOCKED`, and lease them by setting `next_attempt_at = now + 5 minutes` (record 19 Q-2);
   2. outside any transaction, for each row, read the address with `AccountDirectory.emailsOf` and the status with `AccountStatusQuery.findAll`;
      - an Inactive account becomes `SUPPRESSED`, with no attempt (P-02);
      - otherwise send through `MailPort`;
@@ -261,7 +261,7 @@ The question sheet was answered and recorded in `backend/docs/reviews/sprint2/19
   - `@Tag("AC-S2-F17-009-01")`: notices created 12 months minus one day and plus one day before the Vietnam date of the run; only the older is deleted, with its delivery rows;
   - `@Tag("AC-S2-F17-009-02")`: the audit rows, the feed positions and the producer doubles' data are unchanged, compared by count before and after.
 - [ ] T135 [US9] Add `int removeOlderThan(Instant cutoff, int batch)` to `NoticeWriteRepository` and its adapter: `DELETE … WHERE id IN (SELECT id FROM notice WHERE created_at < :cutoff ORDER BY created_at LIMIT :batch)`. Add `cleanup()` to `ManageNoticeHandler`: the cutoff is the start of the Vietnam day 12 calendar months before today, deleted in batches of 1000 until none is left. Add `// TRACE: US-S2-F17-009 AC-S2-F17-009-01`.
-- [ ] T136 [US9] Create `notification/application/notice/NoticeCleanupJobs.java`: `@Scheduled(cron = "0 0 3 * * *", zone = "Asia/Ho_Chi_Minh")` through `SingleRunJobs`; disabled by the test property. Run T134 until it passes.
+- [ ] T136 [US9] Create `notification/application/notice/NoticeCleanupJobs.java`: `@Scheduled(cron = "0 0 12 * * *", zone = "Asia/Ho_Chi_Minh")` (record 19 Q-3: daily at 12:00, batches of 300) through `SingleRunJobs`; disabled by the test property. Run T134 until it passes.
 
 ---
 
