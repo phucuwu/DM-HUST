@@ -201,8 +201,8 @@ S2 tests are partial evidence only. Those ACs change status when their handler t
 ## Phase 6: Entry gate
 
 - [ ] T027 Confirm each entry criterion below and record the evidence in the PR. If any is missing, stop and report it.
-  - G5 for S3: a human reviewer accepts this revision of `tasks.md` and the S3 part of [analysis-report.md](analysis-report.md) (Q8-LD-3: S3 gets its G5 through its own tasks and analysis PR).
-  - #122 (r2 agreement) and #123 (`application.contract` interfaces) are merged.
+  - G5 for S3: a human reviewer accepts this revision of `tasks.md` and the S3 part of [analysis-report.md](analysis-report.md) (Q8-LD-3: S3 gets its G5 through its own tasks and analysis PR). **Done 2026-12-19** ([approval-record.md](approval-record.md), "G5 for slice S3 accepted").
+  - #122 (r2 agreement) and #123 (`application.contract` interfaces) are merged. #122 merged 2026-12-19.
   - D's `TransactionKeyLock` is on `main` (`platform.persistence.lock`, namespace `student-residency`). **Checked 2026-12-17: on `main`.**
   - **Merge gate, not a start gate:** D's `AssignmentOverlapProbe` implementation is on `main` before the S3 PR merges. Contract r2 §6 allows no production fake, so the submission handler has no bean to run with until then. Code and tests can be written before it, with a test-scope double.
   - OPEN-02: A's `ProfileEvidence` (C-02) is now on `main` (`student.contract.ProfileEvidence`). Ask the lead whether 002-08 moves into S3 or stays with S4. Until then 002-08 stays out of scope.
