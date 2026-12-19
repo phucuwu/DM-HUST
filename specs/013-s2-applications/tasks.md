@@ -453,7 +453,7 @@ S2 tests are partial evidence only. Those ACs change status when their handler t
 - [ ] T083 [US6] Create `application/allocationqueue/ReadAllocationQueueHandler.java` implementing `AllocationQueue` (`rankedCandidates(at)`) and the paged staff read (`ACCOMMODATION_APPLICATION_REVIEW`); `@Transactional(readOnly = true)`.
 - [ ] T084 [US6] Create `api/AllocationQueueController.java`: GET `/api/allocation-queue` with `PageQuery`, no `@Sortable` (the order is fixed), responses `QueueEntryResponse` per file. Add the route to `OpenApiContentIT` and the conformance exclusions as for S4.
 - [ ] T085 [US6] Add the history writer: a new changeset `010-queue-calculation-intake.xml` (only if T075 accepts S5-H1), `QueueCalculation` in the write repository, and the writes of T080. The first ranking is written by a job `application/allocationqueue/InitialRankingJob.java` (`SingleRunJobs`, `fixedDelay` as `ReviewDeadlineJob`, off in tests), which also writes `INTAKE_RANKED` with actor SYSTEM. Recalculation rows are written in the approving or upholding transaction after the decision.
-- [ ] T086 [US3] Fill `queuePosition` in `OwnApplicationResponse` from the queue read (003-01).
+- [ ] T086 [US3] Fill `queuePosition` in `backend/src/main/java/vn/edu/hust/dmhust/modules/application/api/response/OwnApplicationResponse.java` from the queue read (003-01).
 
 ## Phase 21: Claim (US-S2-F13-007)
 
@@ -471,15 +471,15 @@ S2 tests are partial evidence only. Those ACs change status when their handler t
 ### Implementation
 
 - [ ] T089 [US7] Create `application/allocationqueue/ClaimAllocationHandler.java` implementing `AllocationClaim` as contract r2 §3: fail at once without an active transaction (`TransactionSynchronizationManager.isActualTransactionActive()`), `findForUpdate`, read the injected `Clock` after the lock, `StudentEligibility.read` (never `readLocked`), then `Application.claim(now)`; no transaction of its own. Add `APPLICATION_NOT_APPROVED`, `APPLICATION_ALREADY_ALLOCATED`, `ALLOCATION_CLOSED` and `ACCOUNT_INACTIVE` to `ApplicationError` if missing.
-- [ ] T090 [US7] Add `Application.claim(Instant now)` (state check, `allocatedAt`, revision++) with a unit test in `ApplicationTest`. Write the `APPLICATION_CLAIMED` audit row in the caller's transaction (notification-producer r1).
+- [ ] T090 [US7] Add `Application.claim(Instant now)` in `backend/src/main/java/vn/edu/hust/dmhust/modules/application/domain/Application.java` (state check, `allocatedAt`, revision++) with a unit test in `backend/src/test/java/vn/edu/hust/dmhust/modules/application/domain/ApplicationTest.java`. Write the `APPLICATION_CLAIMED` audit row in the caller's transaction (notification-producer r1).
 
 ## Phase 22: Upheld appeal and the queue (US-S2-F13-008)
 
-- [ ] T091 [US8] Extend `AppealDecisionIT`: an appeal upheld while allocation is open puts the application in the queue at its recalculated position; upheld after `allocationClosesAt`, the record is corrected and the application is not listed (008-06).
+- [ ] T091 [US8] Extend `backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/AppealDecisionIT.java`: an appeal upheld while allocation is open puts the application in the queue at its recalculated position; upheld after `allocationClosesAt`, the record is corrected and the application is not listed (008-06).
 
 ## Phase 23: Authorization (US-S2-F13-009)
 
-- [ ] T092 [P] [US9] Extend `ReviewAuthorizationIT`: the queue endpoint needs `ACCOMMODATION_APPLICATION_REVIEW` (403 otherwise) and returns no profile data (009-02, 009-03).
+- [ ] T092 [P] [US9] Extend `backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/ReviewAuthorizationIT.java`: the queue endpoint needs `ACCOMMODATION_APPLICATION_REVIEW` (403 otherwise) and returns no profile data (009-02, 009-03).
 
 ## Phase 24: Close-out (S5)
 
@@ -519,7 +519,7 @@ A's interfaces are on `main` (`notification.contract.ApplicationOutcomeFeed`, `A
 
 ## Phase 26: Audit context (US-S2-F13-009)
 
-- [ ] T098 [P] [US9] Extend `ReviewAuditIT` and the S3 audit tests: every 2.04 audit row has domain `APPLICATION` and the role the actor used (`ACCOMMODATION_STAFF`, `STUDENT`, or `SYSTEM` for the job); `APPEAL_UPHELD` has `corrects_event_id` = the `APPLICATION_REJECTED` row it overturns (r1 §2).
+- [ ] T098 [P] [US9] Extend `backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/ReviewAuditIT.java` and the S3 audit tests: every 2.04 audit row has domain `APPLICATION` and the role the actor used (`ACCOMMODATION_STAFF`, `STUDENT`, or `SYSTEM` for the job); `APPEAL_UPHELD` has `corrects_event_id` = the `APPLICATION_REJECTED` row it overturns (r1 §2).
 - [ ] T099 [US9] Add `application/ApplicationAudit.java`, as 2.05's `AccommodationAudit`, and write every 2.04 audit row through it with `AuditContext("APPLICATION", role, null, corrects)`.
 
 ## Phase 27: Audit scope (US-S2-F13-009)
@@ -534,7 +534,7 @@ A's interfaces are on `main` (`notification.contract.ApplicationOutcomeFeed`, `A
   - a refused or rolled-back command writes none;
   - `readAfter` returns events above a position, ascending, at most `limit`, and `highestPosition` as the contract says;
   - positions are gapless under concurrent decisions (two threads, many rounds).
-- [ ] T103 [US9] Add the outcome table in a new changeset (only after S6-H1), the writer in `ApplicationWriteRepository`, and the calls in `ManageReviewHandler` and `ManageAppealHandler` as the last write of each transaction.
+- [ ] T103 [US9] Add the outcome table in a new changeset (only after S6-H1), the writer in `backend/src/main/java/vn/edu/hust/dmhust/modules/application/domain/repository/write/ApplicationWriteRepository.java` and its adapter, and the calls in `ManageReviewHandler` and `ManageAppealHandler` as the last write of each transaction.
 - [ ] T104 [US9] Implement `infrastructure/notification/ApplicationOutcomeFeedAdapter.java` (`ApplicationOutcomeFeed`): a snapshot read, no lock.
 
 ## Phase 29: Close-out (S6)
