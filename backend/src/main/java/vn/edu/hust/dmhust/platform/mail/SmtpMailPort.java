@@ -1,0 +1,159 @@
+package vn.edu.hust.dmhust.platform.mail;
+
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
+import java.net.SocketTimeoutException;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Properties;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.mail.MailAuthenticationException;
+import org.springframework.mail.MailException;
+import org.springframework.mail.MailParseException;
+import org.springframework.mail.MailPreparationException;
+import org.springframework.mail.MailSendException;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.JavaMailSenderImpl;
+import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.stereotype.Component;
+import vn.edu.hust.dmhust.platform.mail.MailDeliveryException.Failure;
+
+/**
+ * {@link MailPort} over SMTP (S2-F17 T104; moved from the identity module's credential mail of
+ * 09-approval-record-s2-f12.md L-1). Settings come from the environment: {@code DMS_MAIL_HOST},
+ * {@code DMS_MAIL_PORT} (default 587, STARTTLS), {@code DMS_MAIL_USERNAME}, {@code
+ * DMS_MAIL_PASSWORD} and {@code DMS_MAIL_FROM}, the sender. Without a host or a sender every send
+ * fails with {@link Failure#NOT_CONFIGURED}; nothing pretends to deliver.
+ *
+ * <p>STARTTLS is required, so nothing is sent in plaintext; the server's identity is checked; the
+ * connect, read and write timeouts are 10 seconds; the client authenticates only when a username is
+ * set.
+ *
+ * <p>Failure classes, from Spring's {@link MailException}:
+ *
+ * <ul>
+ *   <li>{@link MailAuthenticationException}: {@link Failure#AUTH};
+ *   <li>{@link MailParseException}, {@link MailPreparationException}, or a message that cannot be
+ *       built: {@link Failure#INVALID};
+ *   <li>{@link MailSendException} with a socket timeout anywhere in its causes: {@link
+ *       Failure#TIMEOUT};
+ *   <li>any other {@link MailSendException} with a cause: {@link Failure#CONNECT}. Spring gives a
+ *       cause only when the connection to the server failed or broke ("Mail server connection
+ *       failed", or closing it failed); a missing STARTTLS lands here;
+ *   <li>any other {@link MailSendException}, which lists only per-message failures, and any other
+ *       {@link MailException}: {@link Failure#REJECTED}.
+ * </ul>
+ */
+// TRACE: US-S2-F12-003 AC-S2-F12-003-02
+@Component
+public final class SmtpMailPort implements MailPort {
+
+  private static final String TIMEOUT_MS = "10000";
+  private static final int MAX_CAUSE_DEPTH = 16;
+
+  private final JavaMailSender sender;
+  private final String from;
+
+  @Autowired
+  public SmtpMailPort(
+      @Value("${DMS_MAIL_HOST:}") String host,
+      @Value("${DMS_MAIL_PORT:587}") int port,
+      @Value("${DMS_MAIL_USERNAME:}") String username,
+      @Value("${DMS_MAIL_PASSWORD:}") String password,
+      @Value("${DMS_MAIL_FROM:}") String from) {
+    this(configure(host, port, username, password), from);
+  }
+
+  /** For tests: sends through {@code sender}, which may be {@code null} (not configured). */
+  SmtpMailPort(JavaMailSender sender, String from) {
+    this.sender = sender;
+    this.from = from == null ? "" : from.strip();
+  }
+
+  private static JavaMailSenderImpl configure(
+      String host, int port, String username, String password) {
+    if (host == null || host.isBlank()) {
+      return null;
+    }
+    JavaMailSenderImpl configured = new JavaMailSenderImpl();
+    configured.setHost(host.strip());
+    configured.setPort(port);
+    configured.setDefaultEncoding(StandardCharsets.UTF_8.name());
+    Properties properties = configured.getJavaMailProperties();
+    properties.put("mail.smtp.starttls.enable", "true");
+    // Fail closed: never send a message (it may hold a temporary password) before TLS. Without
+    // "required" JavaMail continues in plaintext when the server, or an on-path attacker, omits
+    // STARTTLS.
+    properties.put("mail.smtp.starttls.required", "true");
+    properties.put("mail.smtp.ssl.checkserveridentity", "true");
+    properties.put("mail.smtp.connectiontimeout", TIMEOUT_MS);
+    properties.put("mail.smtp.timeout", TIMEOUT_MS);
+    properties.put("mail.smtp.writetimeout", TIMEOUT_MS);
+    if (username != null && !username.isBlank()) {
+      configured.setUsername(username.strip());
+      configured.setPassword(password);
+      properties.put("mail.smtp.auth", "true");
+    }
+    return configured;
+  }
+
+  // TRACE: US-S2-F12-003 AC-S2-F12-003-02
+  @Override
+  public void send(OutgoingMail mail) {
+    if (sender == null || from.isEmpty()) {
+      throw new MailDeliveryException(Failure.NOT_CONFIGURED);
+    }
+    MimeMessage message;
+    try {
+      message = sender.createMimeMessage();
+      MimeMessageHelper helper =
+          new MimeMessageHelper(message, false, StandardCharsets.UTF_8.name());
+      helper.setFrom(from);
+      helper.setTo(mail.to());
+      helper.setSubject(mail.subject());
+      helper.setText(mail.body(), false);
+    } catch (MessagingException malformed) {
+      throw new MailDeliveryException(Failure.INVALID);
+    }
+    try {
+      sender.send(message);
+    } catch (MailException failure) {
+      // The cause is dropped on purpose: JavaMail's messages quote the recipient address.
+      throw new MailDeliveryException(classify(failure));
+    }
+  }
+
+  static Failure classify(MailException failure) {
+    if (failure instanceof MailAuthenticationException) {
+      return Failure.AUTH;
+    }
+    if (failure instanceof MailParseException || failure instanceof MailPreparationException) {
+      return Failure.INVALID;
+    }
+    if (failure instanceof MailSendException send) {
+      List<Throwable> roots = new ArrayList<>();
+      if (send.getCause() != null) {
+        roots.add(send.getCause());
+      }
+      roots.addAll(List.of(send.getMessageExceptions()));
+      if (roots.stream().anyMatch(SmtpMailPort::timedOut)) {
+        return Failure.TIMEOUT;
+      }
+      return send.getCause() != null ? Failure.CONNECT : Failure.REJECTED;
+    }
+    return Failure.REJECTED;
+  }
+
+  private static boolean timedOut(Throwable root) {
+    Throwable current = root;
+    for (int depth = 0; current != null && depth < MAX_CAUSE_DEPTH; depth++) {
+      if (current instanceof SocketTimeoutException) {
+        return true;
+      }
+      current = current.getCause();
+    }
+    return false;
+  }
+}

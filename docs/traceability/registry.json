@@ -30243,6 +30243,24 @@
         "AC-S2-F13-002-07"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-085",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/mail/SmtpMailPort.java",
+      "symbol": "SmtpMailPort#SmtpMailPort",
+      "ac_ids": [
+        "AC-S2-F12-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-086",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/mail/SmtpMailPort.java",
+      "symbol": "SmtpMailPort#send",
+      "ac_ids": [
+        "AC-S2-F12-003-02"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -35450,8 +35468,8 @@
     },
     {
       "id": "TC-S2-F12-003-07",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/mail/SmtpCredentialMailTest.java",
-      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.mail.SmtpCredentialMailTest",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/mail/SmtpMailPortTest.java",
+      "class_name": "vn.edu.hust.dmhust.platform.mail.SmtpMailPortTest",
       "method": "tlsIsRequiredAndTheServerIdentityIsChecked",
       "ac_ids": [
         "AC-S2-F12-003-02"
@@ -43401,6 +43419,36 @@
       "method": "twoAppealsFiledTogetherAgainstOneRejectionGiveOne",
       "ac_ids": [
         "AC-S2-F13-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-003-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/mail/SmtpMailPortTest.java",
+      "class_name": "vn.edu.hust.dmhust.platform.mail.SmtpMailPortTest",
+      "method": "aMessageHasTheSenderTheRecipientTheSubjectAndAUtf8Body",
+      "ac_ids": [
+        "AC-S2-F12-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-003-11",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/mail/SmtpMailPortTest.java",
+      "class_name": "vn.edu.hust.dmhust.platform.mail.SmtpMailPortTest",
+      "method": "aMailExceptionBecomesADeliveryFailureThatNamesNoAddress",
+      "ac_ids": [
+        "AC-S2-F12-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-003-12",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/mail/SmtpMailPortTest.java",
+      "class_name": "vn.edu.hust.dmhust.platform.mail.SmtpMailPortTest",
+      "method": "withoutAHostOrASenderNothingIsSentAndTheSendFails",
+      "ac_ids": [
+        "AC-S2-F12-003-02"
       ],
       "br_ids": []
     }
