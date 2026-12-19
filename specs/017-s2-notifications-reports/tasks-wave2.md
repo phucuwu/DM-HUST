@@ -31,9 +31,29 @@
 | --- | --- | --- | --- |
 | G6 verdict for group N2 | Architect | Every changeset (T110, T111, T112) | Nothing schema-related; the pure tasks (T107, T108, T121, T133) can run |
 | SMTP provider, sender address, secret holder, daily limit (OPEN-02; record 11 L-2) | Lead, operations | Real email in a deployed environment | Tests use a test-scope mail double; the adapter is unit-tested with a mocked `JavaMailSender` |
-| PR #50 (`feat/s2-f12-credentials`), which brings `spring-boot-starter-mail` and `SmtpCredentialMail` | A (S2-F12 slice S4) | T104 | T104 waits for #50 to merge, marked ⏳#50 |
+| PR #50 (`feat/s2-f12-credentials`), which brings `spring-boot-starter-mail` and `SmtpCredentialMail` | A (S2-F12 slice S4) | T104 | Delivered: merged; `SmtpCredentialMail` is on `main` (revision 2026-12-18) |
+| Answers WQ-02 to WQ-09 ([wave2-questions.md](wave2-questions.md)) | Lead, operations, architect, PO | The values named in the revision note | Named settings with no invented default; tests set them |
 | C's `PostedBalanceQuery` v1 (c) and (d): invoices with a positive posted balance due on a Vietnam date, under the 2.06 due-date boundary | C (record 11 X-3) | US4 (W2-C) | Those tasks wait, marked ⏳C |
 | 2.04's scope rule (OPEN-11) | B | AC 005-03 stays `blocked` | Implement with `AccommodationAuditScope.recordInScope`; prove the RESIDENCY half with D's double; report the APPLICATION half NOT RUN |
+
+## Revision 2026-12-18 (state of `main` and open values)
+
+This revision changes no task's scope. It records what has changed on `main` since the tasks were written, and which values are still questions.
+
+- **Base.** Wave 1 is on `main` again through the re-apply PRs (scheduling #100, notices #119); "PR #60" below means that wave 1 base. T101 branches from `main`.
+- **PR #50 is merged:** `SmtpCredentialMail` is on `main`, so the ⏳#50 marks on T104 and T105 are cleared. The mail port has **not** moved to `platform.mail` yet ([DEC19] L-7), so T104 is still needed.
+- **Settings.** T104's `SmtpMailPort` reads the existing `DMS_MAIL_HOST`, `DMS_MAIL_PORT`, `DMS_MAIL_USERNAME`, `DMS_MAIL_PASSWORD` and `DMS_MAIL_FROM` settings that `SmtpCredentialMail` reads (research R-16), not a new `dms.mail.from` property.
+- **G6 N2 is still not recorded.** T103's question sheet is [wave2-questions.md](wave2-questions.md) §1. Data model §1.3 to §1.6 and http-api §1 (preference) and §4 are marked PROPOSED until then.
+- **Unsourced values are questions, not decisions** (research "Wave 2 open questions"):
+  - T118's lease length: WQ-04;
+  - T136's cleanup hour and T135's batch size: WQ-05;
+  - the daily sending limit and what a limit refusal does (T118, T125): WQ-03;
+  - no address or an Inactive account (T118): WQ-06;
+  - a `FAILED` entry reaching 12 months (T135): WQ-07;
+  - a failed staff retry (T125, T126): WQ-08;
+  - the reminder text (T114, T115): WQ-09.
+
+  Until an answer arrives, each such value is a named setting with no production default invented by the agent; tests set it explicitly. Sourced values stay as written: attempts at 0, 5 and 30 minutes (P-04), delivery every minute and reminders hourly from 08:00 to 23:00 Vietnam time ([DEC19] AR-6).
 
 ## Format: `[ID] [P?] [Story] Description`
 
@@ -53,7 +73,7 @@
 - [ ] T102 [P] Before any new endpoint exists, extend the HTTP conformance checks (lesson of PR #60):
   - add `"/api/me/notification-preference"` and `"/api/notice-failures"` to the exclusion lists of `test/…/modules/identity/infrastructure/web/ContractConformanceIT.java` (`OTHER_FEATURE_PREFIXES`) and `test/…/modules/student/infrastructure/web/StudentContractConformanceIT.java` (`HOUSING_PREFIXES`);
   - add the four operations of http-api §1 and §4 to `IMPLEMENTED_OPERATIONS` of `test/…/platform/web/OpenApiContentIT.java` in the task that adds each endpoint (T117, T128).
-- [ ] T103 Ask the architect for the G6 verdict of group N2: the tables of data model §1.3 and §1.4, the indexes of data model §6, and the drop-and-add of `ck_notice_kind` adding `REMINDER_BEFORE_DUE` and `REMINDER_FIRST_OVERDUE`. Send a question sheet in the style of `ask-s2-f17-architect.md`. Record the answer verbatim in the next free numbered record under `backend/docs/reviews/sprint2/` (check every remote branch first), then add the verdict row to `backend/docs/reviews/sprint2/04-design-gate.md`. **Stop the schema tasks until it is PASS.**
+- [ ] T103 Ask the architect for the G6 verdict of group N2: the tables of data model §1.3 and §1.4, the indexes of data model §6, and the drop-and-add of `ck_notice_kind` adding `REMINDER_BEFORE_DUE` and `REMINDER_FIRST_OVERDUE`. Send the question sheet [wave2-questions.md](wave2-questions.md) §1. Record the answer verbatim in the next free numbered record under `backend/docs/reviews/sprint2/` (check every remote branch first), then add the verdict row to `backend/docs/reviews/sprint2/04-design-gate.md`. **Stop the schema tasks until it is PASS.**
 
 ---
 
@@ -63,13 +83,13 @@
 
 **⚠️ No user story task may start before this phase is complete.**
 
-- [ ] T104 ⏳#50 **Platform PR `feat/platform-mail`** (record 13 L-7 and L-8: its own PR, reviewed by the lead).
+- [ ] T104 **Platform PR `feat/platform-mail`** (record 13 L-7 and L-8: its own PR, reviewed by the lead).
   - Create `main/…/platform/mail/MailPort.java`, an interface with `void send(OutgoingMail mail)`, and the record `main/…/platform/mail/OutgoingMail.java` with `String to`, `String subject`, `String body`.
   - Create `main/…/platform/mail/MailDeliveryException.java`, a `RuntimeException` that carries a short class of failure (for example `CONNECT`, `REJECTED`, `TIMEOUT`) and never the address.
-  - Create `main/…/platform/mail/SmtpMailPort.java`, implementing `MailPort` with Spring's `JavaMailSender` and the sender of property `dms.mail.from`.
+  - Create `main/…/platform/mail/SmtpMailPort.java`, implementing `MailPort` with Spring's `JavaMailSender`, configured from the existing `DMS_MAIL_*` settings (host, port, username, password, and `DMS_MAIL_FROM` as the sender), as `SmtpCredentialMail` is today.
   - Move `modules/identity/infrastructure/mail/SmtpCredentialMail.java` onto `MailPort`: it builds the subject and body and calls `send`.
   - The platform imports no module.
-- [ ] T105 [P] ⏳#50 Write `test/…/platform/mail/SmtpMailPortTest.java` with a mocked `JavaMailSender`:
+- [ ] T105 [P] Write `test/…/platform/mail/SmtpMailPortTest.java` with a mocked `JavaMailSender`:
   - a message has the configured sender, the recipient, the subject and a UTF-8 body;
   - a `MailException` becomes a `MailDeliveryException` whose message contains no address.
 
@@ -259,7 +279,7 @@
   - T101 first.
   - T102 and T103 run in parallel. **T103's PASS gates T110 and T111.**
 - **Phase 2:**
-  - T104 → T105 (⏳#50); T104 merges as its own PR before T118 uses `MailPort`.
+  - T104 → T105; T104 merges as its own PR before T118 uses `MailPort`.
   - T106 to T109 can run in parallel now.
   - T110 and T111 come after T103; then T112.
 - **Phase 3 (US3):** after Phase 2. T113 to T115 run in parallel; then T116 → T117 and T118 → T119 → T120.
@@ -302,8 +322,8 @@ T129 ReminderOccurrence and its test
 ### First increment: US9 and US3
 
 1. Phase 1, with the G6 N2 sheet sent at once (T103).
-2. The pure tasks of the parallel example, while waiting for G6 and #50.
-3. Phase 2 once G6 N2 is PASS and #50 is merged.
+2. The pure tasks of the parallel example, while waiting for G6 N2.
+3. Phase 2 once G6 N2 is PASS and the `platform.mail` PR (T104) is reviewed by the lead.
 4. **US9 (cleanup):** the smallest slice, with no external dependency.
 5. **US3 (email and preference)**, then **US5 (retries and queues)** on its delivery job.
 6. **Stop and validate:** quickstart scenarios 18, 20 to 23.

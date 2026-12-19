@@ -16,10 +16,18 @@ The OpenAPI schema is exported and linted as for every module. The frontend buil
 | `GET /api/me/notices?page&size` | Own notices, newest first | `items[]` (`id`, `kind`, `recordType`, `recordRef`, `createdAt`, `read`), `unreadCount`, page fields | 002-01 |
 | `POST /api/me/notices/{id}/read` | Mark Read; idempotent | `204`; `404` for a notice not the caller's | 002-02, 002-03 |
 | `POST /api/me/notices/{id}/open` | Mark Read and get the link target | `200` `{recordType, recordRef}`; `404` as above. The record is then read through its own producer endpoint, which rechecks access (research R-04) | 002-04 |
-| `GET /api/me/notification-preference` | Own business-email preference (wave 2) | `{businessEmails: boolean}` | 003-03 |
-| `PUT /api/me/notification-preference` | Change it (wave 2) | `200` with the new value | 003-02, 003-03 |
+| `GET /api/me/notification-preference` | Own business-email preference (wave 2, PROPOSED) | `{businessEmails: boolean}` | 003-03 |
+| `PUT /api/me/notification-preference` | Change it (wave 2, PROPOSED) | `200` with the new value | 003-02, 003-03 |
 
 Only a signed-in Student, for their own data (role plus ownership, [DEC17] L-1).
+
+**Wave 2 preference, PROPOSED (awaiting G6 N2 for its table, data model §1.4):**
+
+- there is no path parameter: the account is always the caller's own, so no other student's preference can be named (003-03);
+- `GET` with no stored row answers `{"businessEmails": true}`, the default (003-01);
+- `PUT` body `{"businessEmails": boolean}`; a missing or non-boolean value is `400 VALIDATION_FAILED`; repeating the same value is idempotent and answers `200`;
+- any role other than Student is `403`; anonymous is `401` (010-01);
+- 2.03 credential and recovery emails ignore this preference (003-03).
 
 ## 2 Finance Staff: debt report (wave 1)
 
@@ -42,7 +50,7 @@ Only a signed-in Student, for their own data (role plus ownership, [DEC17] L-1).
 - **`ACCOMMODATION`:** needs `ACCOMMODATION_AUDIT_READ`; only entries the source's scope check accepts.
 - **Both:** an entry out of scope is never returned, and its id answers `404`. Credentials, receipt files and profile files are never in `changes` (008-05).
 
-## 4 Failure queues (wave 2)
+## 4 Failure queues (wave 2, PROPOSED, awaiting G6 N2)
 
 | Method and path | Purpose | Result | AC |
 | --- | --- | --- | --- |
@@ -50,6 +58,15 @@ Only a signed-in Student, for their own data (role plus ownership, [DEC17] L-1).
 | `POST /api/notice-failures/{id}/retry` | One more attempt of the same delivery | `200` with the new status; `404` when out of the caller's scope | 005-04 |
 
 `team = FINANCE` needs `FINANCE_NOTICE_FAILURE_MANAGE`. `team = ACCOMMODATION` needs `ACCOMMODATION_NOTICE_FAILURE_MANAGE` and the scope check (P-06). The email address is never returned.
+
+Proposed details (the entries are `FAILED` delivery rows, data model §1.5):
+
+- `team` is required, one of `FINANCE` and `ACCOMMODATION`; another value is `400 VALIDATION_FAILED`; a team whose operation the caller lacks is `403`;
+- the list is ordered by `failedAt` descending, then `id`, with the shared page fields;
+- `{id}` is the delivery id. An id that does not exist, belongs to another team, or is out of the caller's scope answers `404 NOT_FOUND` (existence hiding);
+- `POST …/retry` answers `200 {"id", "status"}`. Only a `FAILED` delivery is re-queued (`PENDING`, sent by the next delivery run); a delivery of the caller's team that is no longer `FAILED` is left unchanged and its current status is returned (tasks-wave2 T126). Two concurrent retries of one entry send at most one email (005-04);
+- the operations already exist in the catalog (`FINANCE_NOTICE_FAILURE_MANAGE`, `ACCOMMODATION_NOTICE_FAILURE_MANAGE`, OPEN-01 delivered);
+- AC 005-03 stays `blocked` on OPEN-11; until then the accommodation scope is proven against a test double only.
 
 ## 5 Error codes added
 
