@@ -3,6 +3,7 @@ package vn.edu.hust.dmhust.modules.notification.infrastructure.persistence.adapt
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -10,6 +11,8 @@ import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcOperations;
 import org.springframework.jdbc.core.namedparam.SqlParameterSource;
 import org.springframework.stereotype.Repository;
+import vn.edu.hust.dmhust.modules.notification.domain.DeliveryChannel;
+import vn.edu.hust.dmhust.modules.notification.domain.DeliveryStatus;
 import vn.edu.hust.dmhust.modules.notification.domain.Notice;
 import vn.edu.hust.dmhust.modules.notification.domain.NoticeSource;
 import vn.edu.hust.dmhust.modules.notification.domain.repository.write.NoticeWriteRepository;
@@ -23,7 +26,24 @@ public class NoticeWriteRepositoryAdapter implements NoticeWriteRepository {
           + " record_ref, corrects_event_id, owning_team, outcome_recorded_at, created_at, read_at)"
           + " VALUES (:id, :recipient, :source, :eventId, :kind, :recordType, :recordRef,"
           + " :corrects, :team, :recordedAt, :createdAt, NULL)"
-          + " ON CONFLICT (source, source_event_id, recipient_account_id) DO NOTHING";
+          + " ON CONFLICT (source, source_event_id, recipient_account_id) DO NOTHING"
+          + " RETURNING id";
+
+  /**
+   * One email delivery per notice. No preference row means enabled (data model §1.4); an opt-out
+   * creates the row as {@code SUPPRESSED}, never attempted (AC-S2-F17-005-05).
+   */
+  private static final String DELIVERY =
+      "INSERT INTO notice_delivery (id, notice_id, channel, status, attempts, next_attempt_at,"
+          + " last_error_class, sent_at, updated_at, version)"
+          + " SELECT :id, n.id, :channel,"
+          + " CASE WHEN p.emails_enabled IS FALSE THEN :suppressed ELSE :pending END, 0,"
+          + " CASE WHEN p.emails_enabled IS FALSE THEN NULL ELSE :now END,"
+          + " NULL, NULL, :now, 0"
+          + " FROM notice n"
+          + " LEFT JOIN business_email_preference p ON p.account_id = n.recipient_account_id"
+          + " WHERE n.id = :noticeId"
+          + " ON CONFLICT (notice_id, channel) DO NOTHING";
 
   private final NamedParameterJdbcOperations jdbc;
 
@@ -49,31 +69,49 @@ public class NoticeWriteRepositoryAdapter implements NoticeWriteRepository {
 
   // TRACE: US-S2-F17-001 AC-S2-F17-001-02
   @Override
-  public int createIfAbsent(List<Notice> notices) {
-    if (notices.isEmpty()) {
+  public List<UUID> createIfAbsent(List<Notice> notices) {
+    List<UUID> inserted = new ArrayList<>();
+    for (Notice n : notices) {
+      MapSqlParameterSource row =
+          new MapSqlParameterSource()
+              .addValue("id", n.id())
+              .addValue("recipient", n.recipientAccountId())
+              .addValue("source", n.source().name())
+              .addValue("eventId", n.sourceEventId())
+              .addValue("kind", n.kind().name())
+              .addValue("recordType", n.recordType())
+              .addValue("recordRef", n.recordRef())
+              .addValue("corrects", n.correctsEventId().orElse(null))
+              .addValue("team", n.owningTeam().name())
+              .addValue("recordedAt", ts(n.outcomeRecordedAt()))
+              .addValue("createdAt", ts(n.createdAt()));
+      inserted.addAll(jdbc.queryForList(INSERT, row, UUID.class));
+    }
+    return inserted;
+  }
+
+  // TRACE: US-S2-F17-003 AC-S2-F17-003-01 AC-S2-F17-003-02 US-S2-F17-005 AC-S2-F17-005-05
+  @Override
+  public int createDeliveries(List<UUID> noticeIds, Instant now) {
+    if (noticeIds.isEmpty()) {
       return 0;
     }
     SqlParameterSource[] rows =
-        notices.stream()
-            .map(n ->
+        noticeIds.stream()
+            .map(noticeId ->
                 new MapSqlParameterSource()
-                    .addValue("id", n.id())
-                    .addValue("recipient", n.recipientAccountId())
-                    .addValue("source", n.source().name())
-                    .addValue("eventId", n.sourceEventId())
-                    .addValue("kind", n.kind().name())
-                    .addValue("recordType", n.recordType())
-                    .addValue("recordRef", n.recordRef())
-                    .addValue("corrects", n.correctsEventId().orElse(null))
-                    .addValue("team", n.owningTeam().name())
-                    .addValue("recordedAt", ts(n.outcomeRecordedAt()))
-                    .addValue("createdAt", ts(n.createdAt())))
+                    .addValue("id", UUID.randomUUID())
+                    .addValue("noticeId", noticeId)
+                    .addValue("channel", DeliveryChannel.EMAIL.name())
+                    .addValue("suppressed", DeliveryStatus.SUPPRESSED.name())
+                    .addValue("pending", DeliveryStatus.PENDING.name())
+                    .addValue("now", ts(now)))
             .toArray(SqlParameterSource[]::new);
-    int inserted = 0;
-    for (int count : jdbc.batchUpdate(INSERT, rows)) {
-      inserted += Math.max(count, 0);
+    int created = 0;
+    for (int count : jdbc.batchUpdate(DELIVERY, rows)) {
+      created += Math.max(count, 0);
     }
-    return inserted;
+    return created;
   }
 
   @Override

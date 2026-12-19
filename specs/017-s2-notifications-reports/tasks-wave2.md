@@ -87,9 +87,11 @@ The question sheet was answered and recorded in `backend/docs/reviews/sprint2/19
 ## Phase 1: Setup and entry gate
 
 - [ ] T101 Create branch `feat/s2-f17-wave2` from `main` once PR #60 is merged; otherwise from `feat/s2-f17-wave1`. Check with `git branch --show-current` before every commit. Stage named paths only.
-- [ ] T102 [P] Before any new endpoint exists, extend the HTTP conformance checks (lesson of PR #60):
+- [x] T102 [P] Before any new endpoint exists, extend the HTTP conformance checks (lesson of PR #60):
   - add `"/api/me/notification-preference"` and `"/api/notice-failures"` to the exclusion lists of `test/…/modules/identity/infrastructure/web/ContractConformanceIT.java` (`OTHER_FEATURE_PREFIXES`) and `test/…/modules/student/infrastructure/web/StudentContractConformanceIT.java` (`HOUSING_PREFIXES`);
   - add the four operations of http-api §1 and §4 to `IMPLEMENTED_OPERATIONS` of `test/…/platform/web/OpenApiContentIT.java` in the task that adds each endpoint (T117, T128).
+
+  Done for the two exclusion lists (branch `feat/s2-f17-wave2-foundation`); the `OpenApiContentIT` part stays with T117 and T128.
 - [x] T103 Ask the architect for the G6 verdict of group N2: the tables of data model §1.3 and §1.4, the indexes of data model §6, and the drop-and-add of `ck_notice_kind` adding `REMINDER_BEFORE_DUE` and `REMINDER_FIRST_OVERDUE`. Send the question sheet [wave2-questions.md](wave2-questions.md) §1. Record the answer verbatim in the next free numbered record under `backend/docs/reviews/sprint2/` (check every remote branch first), then add the verdict row to `backend/docs/reviews/sprint2/04-design-gate.md`. **Stop the schema tasks until it is PASS.**
 
 ---
@@ -115,14 +117,14 @@ The question sheet was answered and recorded in `backend/docs/reviews/sprint2/19
   - it records every `OutgoingMail`;
   - `failNext(int n)` makes the next `n` sends throw `MailDeliveryException("CONNECT")`;
   - `reset()` clears it.
-- [ ] T107 [P] Add to `notification/domain/`, pure Java:
+- [x] T107 [P] Add to `notification/domain/`, pure Java:
   - `DeliveryStatus` enum (`PENDING`, `SENT`, `SUPPRESSED`, `FAILED`);
   - `DeliveryChannel` enum (`EMAIL`);
   - `RetrySchedule`, with `static Optional<Duration> after(int failedAttempts)`: the next attempt comes 5 minutes after the first failure and 30 minutes after the second; after the third there is none (proposal P-04).
-- [ ] T108 [P] Write `test/…/modules/notification/domain/RetryScheduleTest.java`, tagged `@Tag("AC-S2-F17-005-01")`: `after(1)` is 5 minutes, `after(2)` is 30 minutes, `after(3)` is empty.
-- [ ] T109 [P] Add `REMINDER_BEFORE_DUE` and `REMINDER_FIRST_OVERDUE` to `notification/domain/NoticeKind.java`, each with source `NoticeSource.REMINDER`.
-- [ ] T110 After T103 is PASS, write the group N2 changesets in `changelog/notification/`. Each changeset holds one change, has a rollback, and has author `dms-notification`. Continue the numbering after wave 1's `006`, and after `T024`'s pair if it came first.
-  - `007-notice-delivery.xml`: table `notice_delivery` with:
+- [x] T108 [P] Write `test/…/modules/notification/domain/RetryScheduleTest.java`, tagged `@Tag("AC-S2-F17-005-01")`: `after(1)` is 5 minutes, `after(2)` is 30 minutes, `after(3)` is empty.
+- [x] T109 [P] Add `REMINDER_BEFORE_DUE` and `REMINDER_FIRST_OVERDUE` to `notification/domain/NoticeKind.java`, each with source `NoticeSource.REMINDER`.
+- [x] T110 After T103 is PASS, write the group N2 changesets in `changelog/notification/`. Each changeset holds one change, has a rollback, and has author `dms-notification`. Continue the numbering after wave 1's `006` and `T024`'s pair (`007`, `008`, already on `main`), so group N2 starts at `009`.
+  - `009-notice-delivery.xml`: table `notice_delivery` with:
     - `id` uuid PK;
     - `notice_id` uuid NOT NULL FK `notice(id)` ON DELETE CASCADE;
     - `channel` varchar(10) NOT NULL, CHECK in (`EMAIL`);
@@ -133,20 +135,20 @@ The question sheet was answered and recorded in `backend/docs/reviews/sprint2/19
     - `sent_at` timestamptz NULL;
     - `updated_at` timestamptz NOT NULL;
     - `version` bigint NOT NULL;
-  - `008-notice-delivery-unique.xml`: `UNIQUE (notice_id, channel)`;
-  - `009-notice-delivery-pending-index.xml`: partial `(next_attempt_at) WHERE status = 'PENDING'`;
-  - `010-notice-delivery-failed-index.xml`: partial `(status, notice_id) WHERE status = 'FAILED'`;
-  - `011-business-email-preference.xml`: table `business_email_preference` with `account_id` uuid PK, **no foreign key** (identity's table); `emails_enabled` boolean NOT NULL; `updated_at` timestamptz NOT NULL; `version` bigint NOT NULL.
-- [ ] T111 After T103 is PASS, write the drop-and-add pair for the `notice.kind` CHECK, as two changesets in `changelog/notification/`:
-  - `012-notice-kind-check-drop.xml`: drop `ck_notice_kind`;
-  - `013-notice-kind-check-reminders.xml`: add `ck_notice_kind` with the seven kinds of wave 1, the two reminder kinds, and C's kinds if T024 has added them.
+  - `010-notice-delivery-unique.xml`: `UNIQUE (notice_id, channel)`;
+  - `011-notice-delivery-pending-index.xml`: partial `(next_attempt_at) WHERE status = 'PENDING'`;
+  - `012-notice-delivery-failed-index.xml`: partial `(status, notice_id) WHERE status = 'FAILED'`;
+  - `013-business-email-preference.xml`: table `business_email_preference` with `account_id` uuid PK, **no foreign key** (identity's table); `emails_enabled` boolean NOT NULL; `updated_at` timestamptz NOT NULL; `version` bigint NOT NULL.
+- [x] T111 After T103 is PASS, write the drop-and-add pair for the `notice.kind` CHECK, as two changesets in `changelog/notification/`:
+  - `014-notice-kind-check-drop.xml`: drop `ck_notice_kind`;
+  - `015-notice-kind-check-reminders.xml`: add `ck_notice_kind` with the seven kinds of wave 1, C's five kinds of T024, and the two reminder kinds.
 
-  The domain enum `NoticeKind` and the CHECK must list the same values; `NoticeContentTest` asserts it against `pg_constraint`.
-- [ ] T112 Extend `notification/domain/repository/write/NoticeWriteRepository.java` and its adapter (`NamedParameterJdbcOperations`; no `insert*`, `add*` or `set*` method names, which SpotBugs reads as mutators):
+  The domain enum `NoticeKind` and the CHECK must list the same values; `NoticeDeliveryRowsIT` asserts it against `pg_constraint` (a database test, since `NoticeContentTest` has no database), and `NoticeContentTest` asserts the reminder kinds' source.
+- [x] T112 Extend `notification/domain/repository/write/NoticeWriteRepository.java` and its adapter (`NamedParameterJdbcOperations`; no `insert*`, `add*` or `set*` method names, which SpotBugs reads as mutators):
   - `int createDeliveries(List<UUID> noticeIds, Instant now)`: for each new notice, one `EMAIL` row, `SUPPRESSED` when `business_email_preference.emails_enabled` is false for the recipient, else `PENDING` with `attempts = 0` and `next_attempt_at = now`, using `ON CONFLICT (notice_id, channel) DO NOTHING`;
   - `ManageNoticeHandler.poll` calls it in the same transaction, for the notices it created.
 
-  `createIfAbsent` returns the ids it inserted, through `RETURNING id`.
+  `createIfAbsent` returns the ids it inserted, through `RETURNING id`. `test/…/modules/notification/application/notice/NoticeDeliveryRowsIT.java` proves the rows: `PENDING` by default, `SUPPRESSED` after an opt-out, none for an event read again, and deleted with their notice.
 
 **Checkpoint:** `./mvnw test -Dtest=RetryScheduleTest,NoticeContentTest,ArchitectureRulesTest,NotificationModuleBoundaryTest` passes, and wave 1's integration tests still pass with delivery rows created.
 
@@ -232,7 +234,7 @@ The question sheet was answered and recorded in `backend/docs/reviews/sprint2/19
 
 **Independent test:** [quickstart.md](quickstart.md) scenario 19.
 
-- [ ] T129 [P] [US4] Write `test/…/modules/notification/domain/ReminderOccurrenceTest.java`, tagged `@Tag("AC-S2-F17-004-01")` and `@Tag("AC-S2-F17-004-02")`, with `notification/domain/ReminderOccurrence.java` as pure Java:
+- [x] T129 [P] [US4] Write `test/…/modules/notification/domain/ReminderOccurrenceTest.java`, tagged `@Tag("AC-S2-F17-004-01")` and `@Tag("AC-S2-F17-004-02")`, with `notification/domain/ReminderOccurrence.java` as pure Java:
   - for the Vietnam date D, the due dates that call for a reminder are D + 3 days and D − 1 day;
   - the test covers month and year ends;
   - 23:30 and 00:30 Vietnam time fall on the right dates, from UTC instants.
@@ -278,7 +280,7 @@ The question sheet was answered and recorded in `backend/docs/reviews/sprint2/19
   git diff --name-only origin/main...HEAD -- backend/src/main/resources/db/changelog
   ```
 
-  must list only `notification/007` to `013`. If the local run cannot finish, read the CI JUnit artifact.
+  must list only `notification/009` to `015`. If the local run cannot finish, read the CI JUnit artifact.
 - [ ] T140 Traceability, in the same PR as the code: register US-S2-F17-003, 004, 005 and 009 with their ACs once the source records 11 to 13 are locked (wave 1 T047). An agent never runs `trace.py lock`. Mark an AC `implemented` only after a real CI run records its tests as passed.
 - [ ] T141 In the PR description:
   - list `feat/platform-mail` (T104) for the lead's review;
