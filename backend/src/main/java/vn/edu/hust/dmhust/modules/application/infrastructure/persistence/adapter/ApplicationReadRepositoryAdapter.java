@@ -29,7 +29,7 @@ public class ApplicationReadRepositoryAdapter implements ApplicationReadReposito
           + " FROM accommodation_application a"
           + " JOIN intake i ON i.id = a.intake_id"
           + " LEFT JOIN LATERAL (SELECT * FROM application_review r WHERE r.application_id = a.id"
-          + " ORDER BY r.decided_at DESC, r.id DESC LIMIT 1) r ON true"
+          + " ORDER BY r.application_revision DESC, r.decided_at DESC LIMIT 1) r ON true"
           + " LEFT JOIN LATERAL (SELECT * FROM application_appeal p WHERE p.application_id = a.id"
           + " ORDER BY p.filed_at DESC, p.id DESC LIMIT 1) p ON true"
           + " WHERE a.student_account_id = ?";

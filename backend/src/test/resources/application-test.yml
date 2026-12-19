@@ -19,6 +19,10 @@ DMS_RATE_LIMIT_KEY: 9b2sKa7ZA9GztR22b0xcmRijZORNRSsEHyP/TPyG6Tc=
 dms:
   registration:
     rate-limit: 100000
+  # Tests run the review-deadline rejection directly (S2-F13 T062).
+  application:
+    review-deadline:
+      enabled: false
   # Tests poll the notification feeds directly (S2-F17 T018).
   notification:
     polling:

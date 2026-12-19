@@ -144,6 +144,15 @@ class OpenApiContentIT extends PostgresIT {
           "GET /api/me/applications/{applicationId}",
           "PATCH /api/me/applications/{applicationId}",
           "POST /api/me/applications/{applicationId}/withdraw",
+          // S2-F13 S4: staff review and appeals
+          "POST /api/me/applications/{applicationId}/appeals",
+          "GET /api/applications",
+          "GET /api/applications/{applicationId}",
+          "POST /api/applications/{applicationId}/approve",
+          "POST /api/applications/{applicationId}/reject",
+          "GET /api/appeals",
+          "POST /api/appeals/{appealId}/uphold",
+          "POST /api/appeals/{appealId}/dismiss",
           // S2-F14 S1 (T034): S-1 to S-4 of specs/014-s2-allocation-residency/contracts/http-api.md
           "GET /api/me/room-assignments",
           "GET /api/me/room-assignments/{assignmentId}",
@@ -167,7 +176,7 @@ class OpenApiContentIT extends PostgresIT {
   @Test
   @Tag("AC-S1-F01-003-06")
   void anAuthenticatedCallToAnyApiPathIs404InTheEnvelope() throws Exception {
-    for (String path : List.of("/api/anything", "/api/applications", "/api/fixtures/items")) {
+    for (String path : List.of("/api/anything", "/api/no-such-resource", "/api/fixtures/items")) {
       MockHttpServletResponse response =
           mvc.perform(get(path).with(FixtureSecurity.testUser())).andReturn().getResponse();
       assertThat(response.getStatus()).as(path).isEqualTo(404);
