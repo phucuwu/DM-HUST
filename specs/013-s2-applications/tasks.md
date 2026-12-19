@@ -531,6 +531,7 @@ A's interfaces are on `main` (`notification.contract.ApplicationOutcomeFeed`, `A
 
 - [ ] T102 [P] [US9] Write `test/…/application/ApplicationOutcomeFeedIT.java`:
   - an approval, a rejection, the automatic rejection and an appeal decision each write one event in their own transaction, with `recordedAt` = the decision time (009-04);
+  - the kinds are exactly those of the producer contract (`specs/017-s2-notifications-reports/contracts/producer-contracts.md`, [DEC17] X-1): `APPLICATION_APPROVED`, `APPLICATION_REJECTED` (also for the automatic rejection) and `APPEAL_DECIDED` (uphold or dismiss); `studentAccountId` is the owner, `recordType` and `recordRef` point at the application or appeal, and no event carries a reason or score;
   - a refused or rolled-back command writes none;
   - `readAfter` returns events above a position, ascending, at most `limit`, and `highestPosition` as the contract says;
   - positions are gapless under concurrent decisions (two threads, many rounds).
