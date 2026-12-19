@@ -175,12 +175,14 @@ The labels keep the spec's numbers so that tasks map one-to-one to AC IDs.
 
 ## Phase 5: Finance outcomes for User Story 1 ⏳C
 
-- [ ] T024 [US1] ⏳C After C's `finance.contract` is on `main`:
+- [x] T024 [US1] ⏳C After C's `finance.contract` is on `main`:
   - add `FINANCE` polling of `FinancialOutcomeFeed` v1 to `ManageNoticeHandler` and `NoticeFeedJobs`;
   - add C's kind names to `NoticeKind` (invoice issued, posted adjustment changing the amount owed, payment claim confirmed or rejected, confirmed posting corrected);
   - extend `NoticeCreationIT` (a) with a test-scope double of C's feed, tagged `AC-S2-F17-001-01`.
 
   If C's names differ from the HTTP or notice codes agreed in the spec, use C's and note it in the PR.
+
+  Done: C's kinds are `INVOICE_ISSUED`, `CHARGE_ADJUSTED` (C's name in code; the S2-F15 handoff proposed `INVOICE_ADJUSTED`), `PAYMENT_CLAIM_CONFIRMED`, `PAYMENT_CLAIM_REJECTED`, `PAYMENT_POSTING_CORRECTED`, added to the `kind` CHECK by `notification/007-notice-kind-check-drop.xml` and `008-notice-kind-check-add.xml`. Instead of a double, `FinanceNoticeCreationIT` drives C's real publication writer and `FinancialOutcomeFeedAdapter` on a database built from the master plus C's `finance/` changesets: those are not in the production master yet (S2-F15 T027), so the `FINANCE` poll job stays off until `dms.notification.polling.finance-enabled=true`.
 
 ---
 

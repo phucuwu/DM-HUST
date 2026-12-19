@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TRACE: US-S2-F17-001 AC-S2-F17-001-01
+  S2-F17 T024, first of a drop-and-add pair (tasks.md T014 note, analysis H1): drops the B and D only
+  CHECK of notice.kind so 008 can add it again with C's FinancialOutcomeFeed v1 kinds. 002 is applied
+  and stays unchanged.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="notification-007-notice-kind-check-drop" author="dms-notification">
+    <sql>ALTER TABLE notice DROP CONSTRAINT ck_notice_kind</sql>
+    <rollback>
+      <sql>ALTER TABLE notice ADD CONSTRAINT ck_notice_kind
+      CHECK (kind IN ('APPLICATION_APPROVED', 'APPLICATION_REJECTED', 'APPEAL_DECIDED',
+        'ROOM_ALLOCATED', 'ROOM_TRANSFERRED', 'ASSIGNMENT_CANCELLED', 'CANCELLATION_REQUEST_DECIDED'))</sql>
+    </rollback>
+  </changeSet>
+
+</databaseChangeLog>

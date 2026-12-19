@@ -21172,7 +21172,7 @@
           "locator": "| NOT-Q01 |"
         }
       ],
-      "notes": "Notice creation from the producer feeds is delivered (wave 1); the feeds of B (2.04) and D (2.05) are test doubles until they deliver them (OPEN-03), so the cross-owner checks are not run."
+      "notes": "Notice creation from the producer feeds is delivered (wave 1). C's FinancialOutcomeFeed v1 is consumed (T024): FinanceNoticeCreationIT writes outcomes with C's publication writer and reads them through C's feed adapter on a database built from the master plus C's finance changesets, so that cross-owner check runs. Open: C's finance changesets are not in the production master yet (S2-F15 T027), so the FINANCE poll job is off by default (dms.notification.polling.finance-enabled); on main C's commands publish only CHARGE_ADJUSTED to the notice stream. The feeds of B (2.04) and D (2.05) are test doubles until they deliver them (OPEN-03), so their cross-owner checks are not run."
     },
     {
       "id": "AC-S2-F17-001-03",
@@ -21198,7 +21198,7 @@
           "locator": "Publication, delivery attempt and read state leave the source outcome unchanged."
         }
       ],
-      "notes": "2.08 reads the producer feeds and takes no lock of another module; real producer feeds are open (OPEN-03)."
+      "notes": "2.08 reads the producer feeds and takes no lock of another module. Against C's real feed the notice keeps C's posting time (T024); the feeds of B and D are still doubles (OPEN-03)."
     },
     {
       "id": "AC-S2-F17-001-04",
@@ -21220,7 +21220,7 @@
           "locator": "| A verified posting is later reversed. |"
         }
       ],
-      "notes": "A correction is a new event and so a new notice; real producer feeds are open (OPEN-03)."
+      "notes": "A correction is a new event and so a new notice; shown against C's real feed with its corrects link (T024). The feeds of B and D are still doubles (OPEN-03)."
     },
     {
       "id": "AC-S2-F17-001-05",
@@ -27350,6 +27350,24 @@
       "ac_ids": [
         "AC-S2-F17-006-05",
         "AC-S2-F17-006-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-027",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/notice/ManageNoticeHandler.java",
+      "symbol": "ManageNoticeHandler#fromFinance",
+      "ac_ids": [
+        "AC-S2-F17-001-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-028",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeFeedJobs.java",
+      "symbol": "NoticeFeedJobs#pollFinance",
+      "ac_ids": [
+        "AC-S2-F17-001-01"
       ],
       "br_ids": []
     }
@@ -37592,6 +37610,36 @@
         "AC-S2-F17-007-01"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-001-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/FinanceNoticeCreationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.FinanceNoticeCreationIT",
+      "method": "everyFinanceKindGivesOneNoticeForItsOwnerOnly",
+      "ac_ids": [
+        "AC-S2-F17-001-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-001-11",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/FinanceNoticeCreationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.FinanceNoticeCreationIT",
+      "method": "aFinanceNoticeKeepsThePostingTimeOfItsOutcome",
+      "ac_ids": [
+        "AC-S2-F17-001-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-001-12",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/FinanceNoticeCreationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.FinanceNoticeCreationIT",
+      "method": "aCorrectedFinancePostingIsANewNoticeAndTheEarlierOneStays",
+      "ac_ids": [
+        "AC-S2-F17-001-04"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
@@ -40252,6 +40300,26 @@
       "kind": "liquibase-changeset",
       "ac_ids": [
         "AC-S2-F17-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F17-007",
+      "path": "backend/src/main/resources/db/changelog/notification/007-notice-kind-check-drop.xml",
+      "changeset": "notification-007-notice-kind-check-drop",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F17-001-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F17-008",
+      "path": "backend/src/main/resources/db/changelog/notification/008-notice-kind-check-add.xml",
+      "changeset": "notification-008-notice-kind-check-add",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F17-001-01"
       ],
       "br_ids": []
     }

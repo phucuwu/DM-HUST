@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TRACE: US-S2-F17-001 AC-S2-F17-001-01
+  S2-F17 T024, second of the drop-and-add pair: the kinds of B (2.04), D (2.05) and C (2.06, 2.07).
+  C's names come from its FinancialOutcomeFeed v1 (S2-F15 external-handoff §8); C publishes a posted
+  adjustment as CHARGE_ADJUSTED.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="notification-008-notice-kind-check-add" author="dms-notification">
+    <sql>ALTER TABLE notice ADD CONSTRAINT ck_notice_kind
+      CHECK (kind IN ('APPLICATION_APPROVED', 'APPLICATION_REJECTED', 'APPEAL_DECIDED',
+        'ROOM_ALLOCATED', 'ROOM_TRANSFERRED', 'ASSIGNMENT_CANCELLED', 'CANCELLATION_REQUEST_DECIDED',
+        'INVOICE_ISSUED', 'CHARGE_ADJUSTED', 'PAYMENT_CLAIM_CONFIRMED', 'PAYMENT_CLAIM_REJECTED',
+        'PAYMENT_POSTING_CORRECTED'))</sql>
+    <rollback>
+      <sql>ALTER TABLE notice DROP CONSTRAINT ck_notice_kind</sql>
+    </rollback>
+  </changeSet>
+
+</databaseChangeLog>
