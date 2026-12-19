@@ -16,10 +16,18 @@ The OpenAPI schema is exported and linted as for every module. The frontend buil
 | `GET /api/me/notices?page&size` | Own notices, newest first | `items[]` (`id`, `kind`, `recordType`, `recordRef`, `createdAt`, `read`), `unreadCount`, page fields | 002-01 |
 | `POST /api/me/notices/{id}/read` | Mark Read; idempotent | `204`; `404` for a notice not the caller's | 002-02, 002-03 |
 | `POST /api/me/notices/{id}/open` | Mark Read and get the link target | `200` `{recordType, recordRef}`; `404` as above. The record is then read through its own producer endpoint, which rechecks access (research R-04) | 002-04 |
-| `GET /api/me/notification-preference` | Own business-email preference (wave 2) | `{businessEmails: boolean}` | 003-03 |
-| `PUT /api/me/notification-preference` | Change it (wave 2) | `200` with the new value | 003-02, 003-03 |
+| `GET /api/me/notification-preference` | Own business-email preference (wave 2, PROPOSED) | `{businessEmails: boolean}` | 003-03 |
+| `PUT /api/me/notification-preference` | Change it (wave 2, PROPOSED) | `200` with the new value | 003-02, 003-03 |
 
 Only a signed-in Student, for their own data (role plus ownership, [DEC17] L-1).
+
+**Wave 2 preference, PROPOSED (awaiting G6 N2 for its table, data model §1.4):**
+
+- there is no path parameter: the account is always the caller's own, so no other student's preference can be named (003-03);
+- `GET` with no stored row answers `{"businessEmails": true}`, the default (003-01);
+- `PUT` body `{"businessEmails": boolean}`; a missing or non-boolean value is `400 VALIDATION_FAILED`; repeating the same value is idempotent and answers `200`;
+- any role other than Student is `403`; anonymous is `401` (010-01);
+- 2.03 credential and recovery emails ignore this preference (003-03).
 
 ## 2 Finance Staff: debt report (wave 1)
 
@@ -36,13 +44,16 @@ Only a signed-in Student, for their own data (role plus ownership, [DEC17] L-1).
 
 | Method and path | Purpose | Result | AC |
 | --- | --- | --- | --- |
-| `GET /api/audit-history?domain&recordType&recordRef&eventType&actorId&from&to&page&size` | Search. `domain` is `FINANCE` or `ACCOMMODATION` | `items[]` (`id`, `domain`, `eventType`, `actorId`, `actorRole`, `recordedAt`, `effectiveAt`, `recordType`, `recordRef`, `changes`, `reason`, `correctsId`, `correctedBy[]`), `gaps[]`, page fields | 008-01 to 008-06 |
+| `GET /api/audit-history?domain&recordType&recordRef&eventType&actorId&from&to&cursor&size` | Search, newest first. `domain` is `FINANCE` or `ACCOMMODATION` | `items[]` (`id`, `domain`, `eventType`, `actorId`, `actorRole`, `recordedAt`, `effectiveAt`, `recordType`, `recordRef`, `changes` (`before`, `after`), `reason`, `correctsId`, `correctedBy[]`), `gaps[]`, `size`, `hasMore`, `nextCursor` | 008-01 to 008-06 |
 
 - **`FINANCE`:** needs `FINANCE_AUDIT_READ`, across the dormitory.
 - **`ACCOMMODATION`:** needs `ACCOMMODATION_AUDIT_READ`; only entries the source's scope check accepts.
 - **Both:** an entry out of scope is never returned, and its id answers `404`. Credentials, receipt files and profile files are never in `changes` (008-05).
+- **Paging (cursor, not page number):** the scope check filters after reading, so there is no exact total. `cursor` is the opaque `nextCursor` of the previous page (absent for the first page). It names the last entry read, in scope or not, and the next page goes on with the entries after it in the newest-first order, so an entry recorded between two requests neither repeats nor hides one (it shows on a new first page). `size` is 1 to 100, default 20. A page reads at most five chunks of candidates; it may then hold fewer than `size` items, even none, while `nextCursor` is set. `nextCursor` is `null` and `hasMore` is `false` once every matching entry has been read. A malformed cursor or size answers `400 VALIDATION_FAILED`.
+- **Links:** `correctsId` and `correctedBy[]` name only entries the caller may see; a link to an out-of-scope entry is left out (`correctsId` is `null`).
+- **Not yet built:** `gaps[]` comes with T043 (008-06) and is not in the response until then. There is no read-by-id route yet, so the `404` above applies once one is added.
 
-## 4 Failure queues (wave 2)
+## 4 Failure queues (wave 2, PROPOSED, awaiting G6 N2)
 
 | Method and path | Purpose | Result | AC |
 | --- | --- | --- | --- |
@@ -50,6 +61,15 @@ Only a signed-in Student, for their own data (role plus ownership, [DEC17] L-1).
 | `POST /api/notice-failures/{id}/retry` | One more attempt of the same delivery | `200` with the new status; `404` when out of the caller's scope | 005-04 |
 
 `team = FINANCE` needs `FINANCE_NOTICE_FAILURE_MANAGE`. `team = ACCOMMODATION` needs `ACCOMMODATION_NOTICE_FAILURE_MANAGE` and the scope check (P-06). The email address is never returned.
+
+Proposed details (the entries are `FAILED` delivery rows, data model §1.5):
+
+- `team` is required, one of `FINANCE` and `ACCOMMODATION`; another value is `400 VALIDATION_FAILED`; a team whose operation the caller lacks is `403`;
+- the list is ordered by `failedAt` descending, then `id`, with the shared page fields;
+- `{id}` is the delivery id. An id that does not exist, belongs to another team, or is out of the caller's scope answers `404 NOT_FOUND` (existence hiding);
+- `POST …/retry` answers `200 {"id", "status"}`. Only a `FAILED` delivery is re-queued (`PENDING`, sent by the next delivery run); a delivery of the caller's team that is no longer `FAILED` is left unchanged and its current status is returned (tasks-wave2 T126). Two concurrent retries of one entry send at most one email (005-04);
+- the operations already exist in the catalog (`FINANCE_NOTICE_FAILURE_MANAGE`, `ACCOMMODATION_NOTICE_FAILURE_MANAGE`, OPEN-01 delivered);
+- AC 005-03 stays `blocked` on OPEN-11; until then the accommodation scope is proven against a test double only.
 
 ## 5 Error codes added
 

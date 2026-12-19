@@ -53,7 +53,11 @@ class ContractConformanceIT extends PostgresIT {
           "/api/me/room-assignments",
           "/api/me/cancellation-requests",
           // S2-F12 slice S7: specs/012-s2-account-administration/contracts/http-api.md
-          "/api/staff-building-access");
+          "/api/staff-building-access",
+          // S2-F17: specs/017-s2-notifications-reports/contracts/http-api.md
+          "/api/me/notices",
+          "/api/audit-history",
+          "/api/finance/debt-report");
 
   @Autowired MockMvc mvc;
   @Autowired ObjectMapper json;

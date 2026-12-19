@@ -175,7 +175,7 @@ class OperationPermissionsTest {
         EnumSet.allOf(Operation.class).stream()
             .filter(operation -> operation.name().startsWith("FINANCE_"))
             .toList();
-    assertThat(finance).hasSize(15);
+    assertThat(finance).hasSize(18);
     for (Operation operation : finance) {
       assertThat(holders(operation)).as(operation.name()).containsExactly(RoleCode.FINANCE_STAFF);
     }
@@ -183,12 +183,19 @@ class OperationPermissionsTest {
 
   @Test
   @Tag("AC-S2-F12-012-01")
+  @Tag("BR-AUTH-25")
+  @Tag("BR-AUTH-30")
+  @Tag("BR-AUTH-36")
+  @Tag("BR-AUTH-41")
   void onlyASystemAdministratorAdministersStaffAccounts() {
     for (Operation operation :
         List.of(
             Operation.STAFF_ACCOUNT_CREATE,
             Operation.STAFF_ROLE_CHANGE,
-            Operation.STAFF_DIRECTORY_READ)) {
+            Operation.STAFF_DIRECTORY_READ,
+            Operation.ACCOUNT_DEACTIVATE,
+            Operation.ACCOUNT_REACTIVATE,
+            Operation.PASSWORD_RESET)) {
       assertThat(holders(operation))
           .as(operation.name())
           .containsExactly(RoleCode.SYSTEM_ADMINISTRATOR);
@@ -211,6 +218,29 @@ class OperationPermissionsTest {
         .doesNotContain(Operation.STUDENT_PROFILE_REVIEW, Operation.STAFF_BUILDING_ASSIGN);
   }
 
+  @Test
+  @Tag("AC-S2-F12-012-01")
+  @Tag("BR-AUTH-49")
+  void anAdministratorWhoIsAlsoAccommodationStaffHoldsTheUnionAndNothingMore() {
+    Set<Operation> both =
+        OperationPermissions.union(
+            List.of(RoleCode.SYSTEM_ADMINISTRATOR, RoleCode.ACCOMMODATION_STAFF));
+    Set<Operation> expected = EnumSet.noneOf(Operation.class);
+    expected.addAll(OperationPermissions.of(RoleCode.SYSTEM_ADMINISTRATOR));
+    expected.addAll(OperationPermissions.of(RoleCode.ACCOMMODATION_STAFF));
+
+    assertThat(both).isEqualTo(expected);
+    assertThat(both)
+        .contains(
+            Operation.STAFF_ACCOUNT_CREATE,
+            Operation.STUDENT_PROFILE_REVIEW,
+            Operation.STAFF_BUILDING_ASSIGN)
+        .doesNotContain(Operation.ROOM_CREATE, Operation.FINANCE_AUDIT_READ);
+    assertThat(OperationPermissions.union(List.of(RoleCode.SYSTEM_ADMINISTRATOR)))
+        .isEqualTo(OperationPermissions.of(RoleCode.SYSTEM_ADMINISTRATOR))
+        .doesNotContain(Operation.STUDENT_PROFILE_REVIEW, Operation.STAFF_BUILDING_ASSIGN);
+  }
+
   /**
    * {@code Operation} names the operations, and {@code OperationPermissions} grants them. An
    * operation added to the first and forgotten in the second would be silently unusable; this test
@@ -221,6 +251,26 @@ class OperationPermissionsTest {
   void everyOperationIsGrantedToAtLeastOneRole() {
     for (Operation operation : Operation.values()) {
       assertThat(holders(operation)).as(operation + " is granted to no role").isNotEmpty();
+    }
+  }
+
+  @Test
+  @Tag("AC-S2-F17-010-01")
+  void theNotificationOperationsGoToFinanceStaffOrAccommodationStaffOnly() {
+    for (Operation operation :
+        List.of(
+            Operation.FINANCE_AUDIT_READ,
+            Operation.FINANCE_DEBT_REPORT_READ,
+            Operation.FINANCE_DEBT_REPORT_EXPORT,
+            Operation.FINANCE_NOTICE_FAILURE_MANAGE)) {
+      assertThat(holders(operation)).as(operation.name()).containsExactly(RoleCode.FINANCE_STAFF);
+    }
+    for (Operation operation :
+        List.of(
+            Operation.ACCOMMODATION_AUDIT_READ, Operation.ACCOMMODATION_NOTICE_FAILURE_MANAGE)) {
+      assertThat(holders(operation))
+          .as(operation.name())
+          .containsExactly(RoleCode.ACCOMMODATION_STAFF);
     }
   }
 

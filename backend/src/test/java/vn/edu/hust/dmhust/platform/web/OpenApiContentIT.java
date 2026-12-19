@@ -89,6 +89,15 @@ class OpenApiContentIT extends PostgresIT {
           "PUT /api/staff-building-access/{accountId}",
           // S1-F03 (specs/003-student-accounts/contracts/student-api.yaml, SD-07)
           "GET /api/me/home",
+          // S2-F17 US-002 (T023)
+          "GET /api/me/notices",
+          "POST /api/me/notices/{noticeId}/read",
+          "POST /api/me/notices/{noticeId}/open",
+          // S2-F17 US-008 (T042)
+          "GET /api/audit-history",
+          // S2-F17 US-006 and US-007 (T029, T034)
+          "GET /api/finance/debt-report",
+          "GET /api/finance/debt-report.csv",
           "GET /api/me/student-profile/history",
           "GET /api/me/student-profile/correction-requests",
           "POST /api/me/student-profile/correction-requests",
