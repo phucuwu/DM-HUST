@@ -1,11 +1,12 @@
 package vn.edu.hust.dmhust.platform.mail;
 
 import jakarta.mail.MessagingException;
+import jakarta.mail.internet.AddressException;
+import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
 import java.io.IOException;
 import java.net.SocketTimeoutException;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
 import java.util.regex.Pattern;
@@ -83,7 +84,24 @@ public final class SmtpMailPort implements MailPort {
   /** For tests: sends through {@code sender}, which may be {@code null} (not configured). */
   SmtpMailPort(JavaMailSender sender, String from) {
     this.sender = sender;
-    this.from = from == null ? "" : from.strip();
+    this.from = validSender(from);
+  }
+
+  /**
+   * The sender address, or "" when it is missing or not one valid address: a malformed {@code
+   * DMS_MAIL_FROM} is a configuration error (NOT_CONFIGURED), not a fault of each message.
+   */
+  private static String validSender(String from) {
+    String candidate = from == null ? "" : from.strip();
+    if (candidate.isEmpty()) {
+      return "";
+    }
+    try {
+      new InternetAddress(candidate, true).validate();
+      return candidate;
+    } catch (AddressException malformed) {
+      return "";
+    }
   }
 
   private static JavaMailSenderImpl configure(
@@ -164,19 +182,24 @@ public final class SmtpMailPort implements MailPort {
       return Failure.INVALID;
     }
     if (failure instanceof MailSendException send) {
-      List<Throwable> roots = new ArrayList<>();
+      List<Throwable> perMessage = List.of(send.getMessageExceptions());
+      if (!perMessage.isEmpty()) {
+        // A failed message decides the class, whatever happened to the connection afterwards
+        // ("Failed to close server connection after message failures" carries the QUIT failure as
+        // its cause and the real refusal per message).
+        if (perMessage.stream().anyMatch(SmtpMailPort::timedOut)) {
+          return Failure.TIMEOUT;
+        }
+        if (perMessage.stream().anyMatch(SmtpMailPort::temporaryReply)) {
+          return Failure.TEMPORARY;
+        }
+        if (perMessage.stream().anyMatch(SmtpMailPort::connectionBroke)) {
+          return Failure.CONNECT;
+        }
+        return Failure.REJECTED;
+      }
       if (send.getCause() != null) {
-        roots.add(send.getCause());
-      }
-      roots.addAll(List.of(send.getMessageExceptions()));
-      if (roots.stream().anyMatch(SmtpMailPort::timedOut)) {
-        return Failure.TIMEOUT;
-      }
-      if (send.getCause() != null || roots.stream().anyMatch(SmtpMailPort::connectionBroke)) {
-        return Failure.CONNECT;
-      }
-      if (roots.stream().anyMatch(SmtpMailPort::temporaryReply)) {
-        return Failure.TEMPORARY;
+        return timedOut(send.getCause()) ? Failure.TIMEOUT : Failure.CONNECT;
       }
       return Failure.REJECTED;
     }

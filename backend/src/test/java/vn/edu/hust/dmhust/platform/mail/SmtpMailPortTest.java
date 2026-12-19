@@ -97,7 +97,8 @@ class SmtpMailPortTest {
   }
 
   @Test
-  void aCloseFailureAfterRefusedMessagesIsStillAFailure() {
+  @Tag("AC-S2-F12-003-02")
+  void aRefusalFollowedByACloseFailureIsStillARefusal() {
     MailSendException afterFailures =
         new MailSendException(
             "Failed to close server connection after message failures",
@@ -105,7 +106,14 @@ class SmtpMailPortTest {
             Map.of(new Object(), new MessagingException("550 rejected")));
 
     assertThat(SmtpMailPort.acceptedBeforeCloseFailed(afterFailures)).isFalse();
-    assertThat(classify(afterFailures)).isEqualTo(Failure.CONNECT);
+    assertThat(classify(afterFailures)).isEqualTo(Failure.REJECTED);
+
+    MailSendException timedOutQuitAfterRefusal =
+        new MailSendException(
+            "Failed to close server connection after message failures",
+            new MessagingException("QUIT", new SocketTimeoutException("timed out")),
+            Map.of(new Object(), new MessagingException("550 5.1.1 Recipient address rejected")));
+    assertThat(classify(timedOutQuitAfterRefusal)).isEqualTo(Failure.REJECTED);
   }
 
   @Test
@@ -137,6 +145,18 @@ class SmtpMailPortTest {
                         new Object(),
                         new MessagingException("550 5.1.1 Recipient address rejected")))))
         .isEqualTo(Failure.REJECTED);
+  }
+
+  @Test
+  @Tag("AC-S2-F12-003-02")
+  void aMalformedSenderIsNotConfiguredAndNothingIsSent() {
+    SmtpMailPort port = new SmtpMailPort(sender, "DMS sender@example.test");
+
+    assertThatThrownBy(() -> port.send(new OutgoingMail(TO, "subject", "body")))
+        .isInstanceOfSatisfying(
+            MailDeliveryException.class,
+            failure -> assertThat(failure.failure()).isEqualTo(Failure.NOT_CONFIGURED));
+    verify(sender, never()).send(any(MimeMessage.class));
   }
 
   @Test
