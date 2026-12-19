@@ -129,6 +129,53 @@ class FinanceMeterReplacementHttpIT {
     }
   }
 
+  @Test
+  @Tag("AC-S2-F15-002-01")
+  void missingAssignmentRoomReturnsNotFoundWithoutRequestOrAssignmentEffects() throws Exception {
+    UUID request = UUID.randomUUID();
+    var body = new LinkedHashMap<String, Object>();
+    body.put("requestId", request);
+    body.put("roomId", UUID.randomUUID());
+    body.put("effectiveFrom", AT.plusSeconds(100).toString());
+    body.put("effectiveTo", null);
+    body.put("evidenceReference", source.proof());
+    body.put("expectedRevision", "0");
+    String path = "/api/finance/meters/" + source.nextMeterId() + "/assignments";
+    var response =
+        mvc.perform(
+                post(path)
+                    .cookie(finance.cookie())
+                    .cookie(new Cookie("XSRF-TOKEN", "missing-room"))
+                    .header("X-XSRF-TOKEN", "missing-room")
+                    .contentType("application/json")
+                    .content(json.writeValueAsString(body)))
+            .andReturn()
+            .getResponse();
+    assertThat(response.getStatus()).as(response.getContentAsString()).isEqualTo(404);
+    assertThat(response.getContentAsString())
+        .contains("NOT_FOUND")
+        .doesNotContain("fk_finance", "SQL");
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT count(*) FROM finance_request WHERE actor_id=? AND request_id=?",
+                Long.class,
+                finance.accountId(),
+                request))
+        .isZero();
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT count(*) FROM finance_meter_assignment WHERE meter_id=?",
+                Long.class,
+                source.nextMeterId()))
+        .isZero();
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT count(*) FROM finance_meter_assignment_revision WHERE meter_id=?",
+                Long.class,
+                source.nextMeterId()))
+        .isZero();
+  }
+
   private String body(UUID requestId) {
     return json.writeValueAsString(
         Map.of(
@@ -159,6 +206,36 @@ class FinanceMeterReplacementHttpIT {
                 .content(payload))
         .andReturn()
         .getResponse();
+  }
+
+  @Autowired ReadingWriteRepository readingWrites;
+
+  @Test
+  @Tag("AC-S2-F15-002-06")
+  void acceptedObservationAfterBoundaryRejectsWith409AndRollsBackTheClaim() throws Exception {
+    var original = assignmentReads.find(source.assignmentId()).orElseThrow();
+    var oldMeter = original.revision().assignment().meterId();
+    tx.executeWithoutResult(s ->
+        readingWrites.insertAll(
+            List.of(
+                new ReadingWriteRepository.AcceptedReading(
+                    new MeterReadingPolicy.Reading(
+                        oldMeter, AT.plusSeconds(1), new java.math.BigDecimal("21"), "m3"),
+                    source.proof(),
+                    finance.accountId(),
+                    AT.plusSeconds(1)))));
+    clock.set(AT.plusSeconds(2));
+    long requests = jdbc.queryForObject("SELECT count(*) FROM finance_request", Long.class);
+    long readings = jdbc.queryForObject("SELECT count(*) FROM finance_reading", Long.class);
+    var response = replace(body(UUID.randomUUID()));
+    assertThat(response.getStatus()).as(response.getContentAsString()).isEqualTo(409);
+    assertThat(json.readTree(response.getContentAsString()).toString())
+        .contains("METER_SOURCE_CONFLICT");
+    assertThat(assignmentReads.find(source.assignmentId()).orElseThrow()).isEqualTo(original);
+    assertThat(jdbc.queryForObject("SELECT count(*) FROM finance_request", Long.class))
+        .isEqualTo(requests);
+    assertThat(jdbc.queryForObject("SELECT count(*) FROM finance_reading", Long.class))
+        .isEqualTo(readings);
   }
 
   @Test

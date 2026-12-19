@@ -39260,6 +39260,46 @@
         "AC-S2-F15-006-04"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-614",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/meter/ManageMeterAssignmentResourceHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.meter.ManageMeterAssignmentResourceHandlerTest",
+      "method": "missingRoomIsNotFoundBeforeAnyAssignmentAndRollsBack",
+      "ac_ids": [
+        "AC-S2-F15-002-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-615",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceMeterReplacementHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceMeterReplacementHttpIT",
+      "method": "missingAssignmentRoomReturnsNotFoundWithoutRequestOrAssignmentEffects",
+      "ac_ids": [
+        "AC-S2-F15-002-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-700",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceMeterReplacementHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceMeterReplacementHttpIT",
+      "method": "acceptedObservationAfterBoundaryRejectsWith409AndRollsBackTheClaim",
+      "ac_ids": [
+        "AC-S2-F15-002-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-701",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/meter/ManageMeterReplacementResourceHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.meter.ManageMeterReplacementResourceHandlerTest",
+      "method": "repositorySourceRejectionsAre409ButUnknownTranslatedFailuresStayInternal",
+      "ac_ids": [
+        "AC-S2-F15-002-06"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [

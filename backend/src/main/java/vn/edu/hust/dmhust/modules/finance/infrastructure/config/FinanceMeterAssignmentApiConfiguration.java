@@ -29,6 +29,7 @@ public class FinanceMeterAssignmentApiConfiguration {
       MeterWriteRepository meters,
       MeterReadRepository reads,
       EvidenceReadRepository evidence,
+      vn.edu.hust.dmhust.modules.housing.contract.RoomDirectoryQuery rooms,
       ObjectMapper json) {
     return new ManageMeterAssignmentResourceHandler(
         manager,
@@ -36,6 +37,7 @@ public class FinanceMeterAssignmentApiConfiguration {
         new ManageMeterAssignmentHandler(manager, clock, requests, assignments, json),
         meters,
         reads,
-        evidence);
+        evidence,
+        rooms);
   }
 }

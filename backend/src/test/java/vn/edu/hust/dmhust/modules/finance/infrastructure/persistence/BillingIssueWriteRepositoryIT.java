@@ -58,6 +58,24 @@ class BillingIssueWriteRepositoryIT {
             null,
             "synthetic-reading",
             "synthetic-tariff");
+    var secondUtilityLine =
+        new BillingIssueRecord.Line(
+            UUID.randomUUID(),
+            l.roomId(),
+            l.roomTypeId(),
+            l.serviceMonth(),
+            BillingIssueRecord.Kind.WATER,
+            l.nights(),
+            l.monthDays(),
+            BigDecimal.ZERO,
+            "{\"numerator\":0}",
+            BigInteger.ZERO,
+            l.roundingRuleVersion(),
+            l.assignmentRevision(),
+            l.basisRefsJson(),
+            null,
+            "synthetic-reading-2",
+            "synthetic-tariff-2");
     var invoice =
         new BillingIssueRecord(
             base.invoiceId(),
@@ -67,7 +85,7 @@ class BillingIssueWriteRepositoryIT {
             base.billingMonth(),
             base.dueDate(),
             base.originalTotal(),
-            List.of(utilityLine));
+            List.of(utilityLine, secondUtilityLine));
     f.tx.executeWithoutResult(s -> {
       guards(f);
       new BillingIssueWriteRepositoryAdapter(f.named, f.publication)
