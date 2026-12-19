@@ -115,6 +115,53 @@ class FinanceMeterReplacementHttpIT {
             assignmentReads.find(assignment).orElseThrow().revision().id().toString());
   }
 
+  @Test
+  @Tag("AC-S2-F15-002-01")
+  void missingAssignmentRoomReturnsNotFoundWithoutRequestOrAssignmentEffects() throws Exception {
+    UUID request = UUID.randomUUID();
+    var body = new LinkedHashMap<String, Object>();
+    body.put("requestId", request);
+    body.put("roomId", UUID.randomUUID());
+    body.put("effectiveFrom", AT.plusSeconds(100).toString());
+    body.put("effectiveTo", null);
+    body.put("evidenceReference", source.proof());
+    body.put("expectedRevision", "0");
+    String path = "/api/finance/meters/" + source.nextMeterId() + "/assignments";
+    var response =
+        mvc.perform(
+                post(path)
+                    .cookie(finance.cookie())
+                    .cookie(new Cookie("XSRF-TOKEN", "missing-room"))
+                    .header("X-XSRF-TOKEN", "missing-room")
+                    .contentType("application/json")
+                    .content(json.writeValueAsString(body)))
+            .andReturn()
+            .getResponse();
+    assertThat(response.getStatus()).as(response.getContentAsString()).isEqualTo(404);
+    assertThat(response.getContentAsString())
+        .contains("NOT_FOUND")
+        .doesNotContain("fk_finance", "SQL");
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT count(*) FROM finance_request WHERE actor_id=? AND request_id=?",
+                Long.class,
+                finance.accountId(),
+                request))
+        .isZero();
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT count(*) FROM finance_meter_assignment WHERE meter_id=?",
+                Long.class,
+                source.nextMeterId()))
+        .isZero();
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT count(*) FROM finance_meter_assignment_revision WHERE meter_id=?",
+                Long.class,
+                source.nextMeterId()))
+        .isZero();
+  }
+
   private String body(UUID requestId) {
     return json.writeValueAsString(
         Map.of(

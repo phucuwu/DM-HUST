@@ -1642,3 +1642,8 @@ Assignment source-admission component: ManageMeterAssignmentHandler.assignVerifi
 
 
 Assignment POST component: FinanceMeterAssignmentController and FinanceMeterAssignmentApiConfiguration connect the offered route through verified source admission, deriving utility server-side. Cookie/CSRF create/replay/overlap PostgreSQL HTTP assertions and a repository-translated conflict unit regression are added. Contract: contracts/meter-assignment-http-candidate.md. Local compilation/unit/SpotBugs and exact new-SHA CI are required before component completion; full original tasks and AC statuses remain unchanged.
+
+
+## PR110 missing-room review correction
+
+The authorized assignment HTTP entry now resolves the target through the published housing RoomDirectoryQuery after fresh Finance authorization and before the assignment command/request claim. Unknown room IDs return safe404 NOT_FOUND; arbitrary database failures are not reclassified. Inactive rooms retain their directory identity under the existing contract; no new room-state policy is invented. The housing lifecycle forbids room hard deletion. A unit regression first failed because no safe rejection occurred, then passed with rollback/no-command assertions. The real cookie/PostgreSQL HTTP regression checks404 with no request, assignment or revision effects. Registry links are updated with the actual methods; original AC/approval/activation states remain unchanged. Exact-head CI remains required before Ready/merge.
