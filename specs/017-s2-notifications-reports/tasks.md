@@ -190,23 +190,23 @@ The labels keep the spec's numbers so that tasks map one-to-one to AC IDs.
 
 **Independent test:** [quickstart.md](quickstart.md) scenarios 8 to 10.
 
-- [ ] T025 [P] [US6] ⏳C Create a test-scope double of C's `PostedBalanceQuery` in `test/…/modules/notification/support/FakePostedBalanceQuery.java`. It loads synthetic invoices with charges, adjustments and receipt postings with posting times, and returns completeness per Q24.
-- [ ] T026 [P] [US6] ⏳C Write `test/…/modules/notification/api/DebtReportIT.java` as Finance Staff:
+- [x] T025 [P] [US6] ⏳C Create a test-scope double of C's `PostedBalanceQuery` in `test/…/modules/notification/support/FakePostedBalanceQuery.java`. It loads synthetic invoices with charges, adjustments and receipt postings with posting times, and returns completeness per Q24.
+- [x] T026 [P] [US6] ⏳C Write `test/…/modules/notification/api/DebtReportIT.java` as Finance Staff:
   - `@Tag("AC-S2-F17-006-01")`: one row per invoice issued at or before the reference, with the columns of http-api §2, labelled with reference, coverage and filters;
   - `@Tag("AC-S2-F17-006-02")`: the BSP review example (1,000,000 + 50,000 − 400,000 = 650,000 VND; the Pending 200,000 VND claim ignored); a later-posted receipt stays in the original billing month; a report at an earlier reference ignores a later reversal;
   - `@Tag("AC-S2-F17-006-03")`: one student with one outstanding invoice and one in credit; the student total counts only the positive amount, the credit is separate, and the overdue total uses the due date;
   - `@Tag("AC-S2-F17-006-04")`: filters by student, billing month and status; the default is `OUTSTANDING`;
   - `@Tag("AC-S2-F17-006-05")`: the totals equal the row sums and the double's balances;
   - `@Tag("AC-S2-F17-006-06")`: an `AVAILABLE_INCOMPLETE` result is flagged and gets no final total; a complete empty set gives zero.
-- [ ] T027 [P] [US6] Write `test/…/modules/notification/application/debtreport/DebtReportFingerprintTest.java`: the same inputs give the same SHA-256; any change of reference, filter, source revision or row changes it.
-- [ ] T028 [US6] ⏳C Create `notification/application/debtreport/ReadDebtReportHandler.java` (`@Transactional(readOnly = true)`):
+- [x] T027 [P] [US6] Write `test/…/modules/notification/application/debtreport/DebtReportFingerprintTest.java`: the same inputs give the same SHA-256; any change of reference, filter, source revision or row changes it.
+- [x] T028 [US6] ⏳C Create `notification/application/debtreport/ReadDebtReportHandler.java` (`@Transactional(readOnly = true)`):
   - require `FINANCE_DEBT_REPORT_READ` through `Permissions.require`;
   - read `PostedBalanceQuery` at the reference (default `clock.instant()`), then build the rows, the student totals and the totals (outstanding, overdue under the 2.06 boundary, credit separately);
   - flag incomplete or unreconciled results;
   - compute `resultFingerprint` in `notification/domain/DebtReportFingerprint.java`, pure Java.
 
   Amounts are whole VND as `long`. Add `// TRACE:` markers for 006-01 to 006-06.
-- [ ] T029 [US6] ⏳C Create `notification/api/DebtReportController.java`, `GET /api/finance/debt-report`, with DTOs in `notification/api/response/`. Run T026 and T027 until they pass.
+- [x] T029 [US6] ⏳C Create `notification/api/DebtReportController.java`, `GET /api/finance/debt-report`, with DTOs in `notification/api/response/`. Run T026 and T027 until they pass. Done: C's real `PostedBalanceQuery` is also exercised by `application/debtreport/DebtReportPostedBalanceIT.java` on a fresh database with the Finance changelogs (they are not in the master yet); T027's test is `domain/DebtReportFingerprintTest.java`. Rows carry the student's account id; the Student ID and name wait for an architect decision on `student.contract.StudentLabels` (AC 006-01 stays in progress).
 
 ---
 
@@ -216,26 +216,26 @@ The labels keep the spec's numbers so that tasks map one-to-one to AC IDs.
 
 **Independent test:** [quickstart.md](quickstart.md) scenarios 10 to 12.
 
-- [ ] T030 [P] [US7] Write `test/…/modules/notification/domain/CsvWriterTest.java`:
+- [x] T030 [P] [US7] Write `test/…/modules/notification/domain/CsvWriterTest.java`:
   - a UTF-8 BOM and a header row;
   - every cell starting with `=`, `+`, `-` or `@` is prefixed with `'`;
   - quotes and commas are escaped;
   - Vietnamese names keep their diacritics;
   - the reference is on every row.
-- [ ] T031 [P] [US7] ⏳C Write `test/…/modules/notification/api/DebtReportExportIT.java`:
+- [x] T031 [P] [US7] ⏳C Write `test/…/modules/notification/api/DebtReportExportIT.java`:
   - `@Tag("AC-S2-F17-007-01")`: the CSV rows equal the report rows for the same reference, filters and fingerprint;
   - `@Tag("AC-S2-F17-007-02")`: a receipt posted with a posting time before the reference after viewing gives `409 REPORT_CHANGED` and no body; a Finance Staff account deactivated after viewing gets 401 or 403;
   - `@Tag("AC-S2-F17-007-03")`: a flagged result gives `409 REPORT_INCOMPLETE`;
   - `@Tag("AC-S2-F17-007-04")`: one audit entry with exporter, reference, filters and row counts, and no amount (P-07).
-- [ ] T032 [US7] Create `notification/domain/CsvWriter.java` (pure Java) for T030.
-- [ ] T033 [US7] ⏳C Add `export` to a new `notification/application/debtreport/ManageDebtReportExportHandler.java`:
+- [x] T032 [US7] Create `notification/domain/CsvWriter.java` (pure Java) for T030.
+- [x] T033 [US7] ⏳C Add `export` to a new `notification/application/debtreport/ManageDebtReportExportHandler.java`:
   - require `FINANCE_DEBT_REPORT_EXPORT`;
   - recompute through `ReadDebtReportHandler`; a different fingerprint gives `REPORT_CHANGED`, a flag `REPORT_INCOMPLETE`;
   - stream the CSV;
   - record the audit entry through `platform.audit.AuditRecorder`, event `DEBT_REPORT_EXPORTED`, with the counts and filters in `new_values`.
 
   Add the two codes to the notification error code enum, mapped to 409. Add `// TRACE:` for 007-01 to 007-04.
-- [ ] T034 [US7] ⏳C Add `GET /api/finance/debt-report.csv` to `DebtReportController`. Run T030 and T031 until they pass.
+- [x] T034 [US7] ⏳C Add `GET /api/finance/debt-report.csv` to `DebtReportController`. Run T030 and T031 until they pass.
 
 ---
 
