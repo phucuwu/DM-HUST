@@ -33,6 +33,11 @@ public class IntakeWriteRepositoryAdapter implements IntakeWriteRepository {
         .map(entity -> new Versioned<>(entity.toDomain(), entity.getVersion()));
   }
 
+  @Override
+  public Optional<Intake> findForShare(UUID id) {
+    return repository.findForShare(id).map(IntakeEntity::toDomain);
+  }
+
   // TRACE: US-S2-F13-001 AC-S2-F13-001-06
   @Override
   public void lockPublications() {

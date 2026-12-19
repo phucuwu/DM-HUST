@@ -1,0 +1,197 @@
+package vn.edu.hust.dmhust.modules.application.support;
+
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
+
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.Set;
+import java.util.UUID;
+import org.springframework.http.HttpMethod;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
+import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
+import vn.edu.hust.dmhust.modules.housing.support.HousingPrincipals;
+import vn.edu.hust.dmhust.modules.identity.contract.Classification;
+import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
+import vn.edu.hust.dmhust.modules.identity.contract.RoleCode;
+import vn.edu.hust.dmhust.modules.identity.infrastructure.security.DmsAuthentication;
+
+/**
+ * Base of the application HTTP tests (S2-F13 slice S3). Intakes are written straight to the
+ * database around the fixed clock {@link #NOW}, so the window can be placed exactly; the intake
+ * commands are proven by the S1 tests. Each student is a new account with its own eligibility.
+ */
+public abstract class ApplicationWebIT extends IntakeWebIT {
+
+  /** The stay range of every fixture intake. */
+  protected static final LocalDate STAY_START = LocalDate.of(2027, 1, 1);
+
+  protected static final LocalDate STAY_END = LocalDate.of(2027, 6, 30);
+
+  /** A student test caller. */
+  protected record Student(UUID id, RequestPostProcessor auth) {}
+
+  /** An Active student with an approved profile and enrollment STUDYING. */
+  protected Student eligibleStudent() {
+    return student("STUDYING", "APPROVED", true);
+  }
+
+  /**
+   * A student account with the given enrollment ({@code null} for blank), profile status and
+   * account state.
+   */
+  protected Student student(String enrollment, String profileStatus, boolean active) {
+    UUID id = UUID.randomUUID();
+    jdbc.update(
+        "INSERT INTO user_account (id, login_email, classification, password_hash,"
+            + " must_change_password, is_active, deactivated_at, created_at, updated_at, version)"
+            + " VALUES (?, ?, 'STUDENT', 'fixture-not-a-hash', false, ?, ?, now(), now(), 0)",
+        id,
+        "applicant-" + id + "@example.test",
+        active,
+        active ? null : Timestamp.from(NOW.minusSeconds(3600)));
+    boolean reviewed = !profileStatus.equals("PENDING");
+    jdbc.update(
+        "INSERT INTO student (account_id, student_id, full_name, enrollment_status,"
+            + " profile_status, submitted_at, reviewed_at, reviewed_by, reviewed_by_role,"
+            + " rejection_reason, created_at, updated_at)"
+            + " VALUES (?, ?, 'Fixture Applicant', ?, ?, now(), ?, ?, ?, ?, now(), now())",
+        id,
+        HousingFixtures.unique("A"),
+        enrollment,
+        profileStatus,
+        reviewed ? Timestamp.from(NOW.minusSeconds(7200)) : null,
+        reviewed ? HousingPrincipals.HOUSING_MANAGER.accountId() : null,
+        reviewed ? "HOUSING_MANAGER" : null,
+        profileStatus.equals("REJECTED") ? "Fixture rejection" : null);
+    RequestPostProcessor auth =
+        authentication(
+            new DmsAuthentication(
+                new CurrentAccount(
+                    id,
+                    UUID.randomUUID(),
+                    Classification.STUDENT,
+                    Set.of(RoleCode.STUDENT),
+                    false)));
+    return new Student(id, auth);
+  }
+
+  /** A published intake open from a day before {@link #NOW} to ten days after. */
+  protected UUID openIntake() {
+    return intake(NOW.minusSeconds(86_400), NOW.plusSeconds(10 * 86_400), true, false);
+  }
+
+  /** An intake with the given window; review and allocation close follow the window. */
+  protected UUID intake(Instant opensAt, Instant closesAt, boolean published, boolean cancelled) {
+    UUID id = UUID.randomUUID();
+    Instant reviewDeadline = closesAt.plusSeconds(7 * 86_400);
+    jdbc.update(
+        "INSERT INTO intake (id, name, opens_at, closes_at, stay_start, stay_end,"
+            + " review_deadline, allocation_closes_at, eligibility_text, ranking_policy,"
+            + " published_at, published_by, cancelled_at, cancelled_by, created_at, created_by,"
+            + " version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Sinh viên đang học', 'S2-APP-V1', ?, ?,"
+            + " ?, ?, now(), ?, 0)",
+        id,
+        HousingFixtures.unique("Đợt"),
+        Timestamp.from(opensAt),
+        Timestamp.from(closesAt),
+        STAY_START,
+        STAY_END,
+        Timestamp.from(reviewDeadline),
+        Timestamp.from(reviewDeadline.plusSeconds(14 * 86_400)),
+        published ? Timestamp.from(opensAt.minusSeconds(86_400)) : null,
+        published ? HousingPrincipals.ACCOMMODATION_STAFF.accountId() : null,
+        cancelled ? Timestamp.from(opensAt.minusSeconds(3_600)) : null,
+        cancelled ? HousingPrincipals.ACCOMMODATION_STAFF.accountId() : null,
+        HousingPrincipals.ACCOMMODATION_STAFF.accountId());
+    return id;
+  }
+
+  protected static String submitJson(UUID intake, LocalDate start, LocalDate end) {
+    return "{\"intakeId\":\""
+        + intake
+        + "\",\"stayStart\":\""
+        + start
+        + "\",\"stayEnd\":\""
+        + end
+        + "\",\"preferences\":\"Gần thư viện\",\"claimsDisability\":false,"
+        + "\"claimsHardship\":true,\"declarationAccepted\":true}";
+  }
+
+  protected static String submitJson(UUID intake) {
+    return submitJson(intake, STAY_START, STAY_END);
+  }
+
+  protected static String editJson(long revision, LocalDate start, LocalDate end) {
+    return "{\"revision\":"
+        + revision
+        + ",\"stayStart\":\""
+        + start
+        + "\",\"stayEnd\":\""
+        + end
+        + "\",\"preferences\":\"Tầng thấp\",\"claimsDisability\":true,\"claimsHardship\":false}";
+  }
+
+  protected Response submit(Student student, String body) {
+    return call(HttpMethod.POST, "/api/me/applications", body, student.auth());
+  }
+
+  /** A submitted application of {@code student} in {@code intake}. */
+  protected Response submitted(Student student, UUID intake) {
+    Response r = submit(student, submitJson(intake));
+    if (r.status() != 201) {
+      throw new IllegalStateException("application not submitted: " + r);
+    }
+    return r;
+  }
+
+  protected Response edit(Student student, UUID id, String body) {
+    return call(HttpMethod.PATCH, "/api/me/applications/" + id, body, student.auth());
+  }
+
+  protected Response withdraw(Student student, UUID id, long revision, String reason) {
+    String body =
+        "{\"revision\":"
+            + revision
+            + (reason == null ? "" : ",\"reason\":\"" + reason + "\"")
+            + "}";
+    return call(HttpMethod.POST, "/api/me/applications/" + id + "/withdraw", body, student.auth());
+  }
+
+  protected Response read(Student student, UUID id) {
+    return call(HttpMethod.GET, "/api/me/applications/" + id, null, student.auth());
+  }
+
+  protected long applications(UUID student) {
+    return count(
+        "SELECT count(*) FROM accommodation_application WHERE student_account_id = ?", student);
+  }
+
+  /** Sets a status straight in the database, as S4's reviews will. */
+  protected void setStatus(UUID application, String status) {
+    jdbc.update(
+        "UPDATE accommodation_application SET status = ? WHERE id = ?", status, application);
+  }
+
+  /** A rejection review and a pending appeal against it (002-09; appeals are filed in S4). */
+  protected void pendingAppeal(UUID application) {
+    setStatus(application, "REJECTED");
+    UUID review = UUID.randomUUID();
+    jdbc.update(
+        "INSERT INTO application_review (id, application_id, application_revision, decision,"
+            + " reason, disability_point, hardship_point, decided_by, decided_at,"
+            + " appeal_open_until) VALUES (?, ?, 1, 'REJECTED', 'Thiếu giấy tờ', 0, 0, ?, ?, ?)",
+        review,
+        application,
+        HousingPrincipals.ACCOMMODATION_STAFF.accountId(),
+        Timestamp.from(NOW.minusSeconds(3_600)),
+        Timestamp.from(NOW.plusSeconds(7 * 86_400)));
+    jdbc.update(
+        "INSERT INTO application_appeal (id, rejection_review_id, application_id, reason,"
+            + " filed_at, status) VALUES (?, ?, ?, 'Tôi có giấy tờ', ?, 'PENDING')",
+        UUID.randomUUID(),
+        review,
+        application,
+        Timestamp.from(NOW.minusSeconds(1_800)));
+  }
+}
