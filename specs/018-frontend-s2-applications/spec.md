@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-20
 
-**Status**: Draft. Waiting for the frontend lead's approval (G1) and for OPEN-FE-1.
+**Status**: Approved by the frontend lead (G4), 2026-12-20, the user's message "3. Duyệt". Waiting for OPEN-FE-1.
 
 **Input**: WBS 2.04 on the frontend (2.04 is "Fullstack"): students apply to an intake and follow their application; Accommodation Staff manage intakes, review applications and decide appeals.
 
