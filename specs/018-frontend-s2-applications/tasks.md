@@ -6,7 +6,7 @@ Tests first, named with the AC ID. **Gate**: Phase 1 and later only after T001 t
 
 - [x] T001 Frontend lead approves the spec (G4); record it in `specs/018-frontend-s2-applications/spec.md` Status
 - [ ] T002 Lead marks the S1 to S4 routes of `specs/013-s2-applications/contracts/http-api.md` `AGREED` (OPEN-FE-1)
-- [ ] T003 Frontend lead chooses the wireframes (OPEN-FE-3); record the choice in `specs/018-frontend-s2-applications/plan.md` Design decisions
+- [x] T003 Frontend lead chooses the wireframes (OPEN-FE-3); record the choice in `specs/018-frontend-s2-applications/plan.md` Design decisions
 - [ ] T004 Add S2-F18, its 7 stories and 20 ACs to `docs/traceability/registry.json`; `trace.py validate --source-prefix backend/docs/ --strict`
 
 ## Phase 1: Foundation

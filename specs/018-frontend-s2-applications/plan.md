@@ -35,6 +35,7 @@ Same stack and shared client as S1-F06 to S1-F11: React, TypeScript strict, Vite
 7. **Notices**: "Nộp hồ sơ không bảo đảm có chỗ ở" on the form; "Vị trí có thể thay đổi" next to a position (hidden while `queuePosition` is null).
 8. **Evidence and counts**: approve and uphold send no `evidenceRefs` until S4-H1 (analysis U4). The review list shows status tabs without counts and the total of the current tab; an approval refused with `STUDENT_NOT_STUDYING` shows that message (U5).
 9. **Mocks**: in-memory intakes, applications, reviews and appeals with the contract's error codes, so every form is testable without the backend.
+10. **Wireframes** (OPEN-FE-3, 2026-12-20, the frontend lead's message "A và B"): staff review is option A, a list page then a detail page; the student's application is option B, the result first. A record of the choice, not of a review.
 
 ## Structure
 
