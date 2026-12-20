@@ -383,3 +383,18 @@ The questions, as drafted and sent to the user on 2026-12-09 (option A was the p
 | --- | --- | --- |
 | G5, slice S4 | "Duyệt" | G5 PASS for S4. The G5 item of T052 is met. S4-H1 (lead), S4-H2 (A) and S4-H3 (architect) stay open. |
 | S4 staff DTOs | "Duyệt" | `ApplicationSummary`, `StaffApplication`, `Appeal`, their pages and the request bodies `ApproveRequest`, `RejectRequest`, `FileAppealRequest`, `UpholdRequest`, `DismissRequest` are frozen as written (constitution §VI), with `REVIEW_CLOSED` (409). Closes S4-M1 and S4-M2. |
+
+---
+
+# G5 for slices S5 and S6 accepted and queue DTOs frozen, 2026-12-20
+
+**Type:** the user's message, copied exactly: "2. Duyệt". It answers B's agent, which listed as item 2: G5 for S5 and S6 ([tasks.md](tasks.md) T075 to T104 and the S5 and S6 parts of [analysis-report.md](analysis-report.md), PR #143) and the freeze of `QueueEntry`.
+
+**Approver as stated:** the user, as reviewer (Q8-LD-3) and frontend lead.
+
+| Item | Answer | Effect |
+| --- | --- | --- |
+| G5, slices S5 and S6 | "Duyệt" | G5 PASS for S5 and S6. The G5 items of T075 and T096 are met. |
+| Queue DTOs | "Duyệt" | `QueueEntry` and `QueueEntryPage` of [contracts/http-api.md](contracts/http-api.md) "Queue DTOs (S5)" are frozen as written (constitution §VI). Closes S5-M1. |
+
+Still open: S5-H1 and S6-H1 (architect), OPEN-04 / S5-H2 (lead), S6-H2 (A). T075 and T096 stay open until they are answered.
