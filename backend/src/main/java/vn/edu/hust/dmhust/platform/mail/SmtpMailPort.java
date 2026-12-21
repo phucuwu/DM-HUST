@@ -64,6 +64,8 @@ public final class SmtpMailPort implements MailPort {
   private static final String TIMEOUT_MS = "10000";
   private static final int MAX_CAUSE_DEPTH = 16;
   private static final Pattern TEMPORARY_REPLY = Pattern.compile("\\s*4\\d\\d[\\s-]");
+  // Angus Mail: "Got bad greeting from SMTP host: <host>, port: <port>, response: 421 …".
+  private static final Pattern TEMPORARY_GREETING = Pattern.compile("response:\\s*4\\d\\d[\\s-]");
   private static final String CONNECTION_FAILED = "Mail server connection failed";
   private static final String CLOSE_FAILED_AFTER_SENDING =
       "Failed to close server connection after message sending";
@@ -239,7 +241,9 @@ public final class SmtpMailPort implements MailPort {
     Throwable current = root;
     for (int depth = 0; current != null && depth < MAX_CAUSE_DEPTH; depth++) {
       String message = current.getMessage();
-      if (message != null && TEMPORARY_REPLY.matcher(message).lookingAt()) {
+      if (message != null
+          && (TEMPORARY_REPLY.matcher(message).lookingAt()
+              || TEMPORARY_GREETING.matcher(message).find())) {
         return true;
       }
       current = current.getCause();

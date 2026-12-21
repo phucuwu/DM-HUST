@@ -187,7 +187,11 @@ class SmtpMailPortTest {
         .isEqualTo(Failure.TEMPORARY);
     assertThat(classify(new MailAuthenticationException(new MessagingException("535 5.7.8 bad"))))
         .isEqualTo(Failure.AUTH);
-    MessagingException busy = new MessagingException("421 4.7.0 Try again later");
+    // The text Angus Mail 2.0.5 throws for a 421 greeting.
+    MessagingException busy =
+        new MessagingException(
+            "Got bad greeting from SMTP host: smtp.example.test, port: 587, response: 421 4.7.0"
+                + " Try again later");
     assertThat(
             classify(
                 new MailSendException(
