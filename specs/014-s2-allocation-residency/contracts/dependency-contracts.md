@@ -73,7 +73,7 @@ The existing `modulesAreFreeOfCycles` rule stays as it is.
 | Failure | Exception → D refuses with `ALLOCATION_HELD`; nothing written | `DomainException` codes mapped to D codes (R-14); D's transaction rolls back | Exception → B's transaction fails; D writes nothing |
 | Permission scope | D calls it after `ROOM_ALLOCATE` and the room scope pass; no profile data returned | Same | No caller identity; returns a boolean only |
 | Cross-owner tests | Queue order and blocked entry ([APPC] §7 row 9) | [APPC] §7 rows 1 to 7: claim and failure codes; claim at the closing instant; two concurrent claims; rollback after a claim; no transaction; edit racing claim | Overlap at the 30 June / 1 July boundary; CheckedIn beyond the expected end; Cancelled ignored; B's submit racing D's allocation on the shared key |
-| Status | Text agreed ([DEC9] Q8-LD-1, Q8-D-1). No Java interface on `main`: B merges an interface-only PR first, with no production fake ([DEC9] Q8-B-1) | Same | Same; D implements it once the interface is on `main` |
+| Status | Text agreed ([DEC9] Q8-LD-1, Q8-D-1). Interface on `main` (PR #123, 2026-12-18, [DEC9] Q8-B-1); B's implementation not yet | Same | Interface on `main` (PR #123); D's implementation `AssignmentOverlapProbeAdapter` on `main` (PR #131, T050) |
 
 ### C ↔ D
 

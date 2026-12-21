@@ -1,7 +1,7 @@
 # S2-F14 backend HTTP API handoff (v1)
 
-**Producer** D (accommodation module) · **Consumers** frontend (screens are out of this assignment), and nothing else in the backend · **Date** 2026-12-05, updated 2026-12-13
-**Status:** the student endpoints S-1 to S-4 are **FROZEN as v1** by [DEC5] L-14 ("A", relayed 2026-12-06, no name). The relay does not show whether the lead, the frontend lead or both gave that answer. The staff endpoints are BLOCKED shapes, not frozen: before code, each one's DTOs are frozen with the lead and the frontend lead (`backend/docs/architecture.md`: "freeze each endpoint's DTOs with the frontend before shipping it"). Operation names wait for the catalog change ([DEC2] L-4). S-1 to S-4 are implemented on `main` (PR #77 and #79, merged 2026-12-11); no staff endpoint is.
+**Producer** D (accommodation module) · **Consumers** frontend (screens are out of this assignment), and nothing else in the backend · **Date** 2026-12-05, updated 2026-12-21
+**Status:** the student endpoints S-1 to S-4 are **FROZEN as v1** by [DEC5] L-14 ("A", relayed 2026-12-06, no name). The relay does not show whether the lead, the frontend lead or both gave that answer. The staff endpoints are BLOCKED shapes, not frozen: before code, each one's DTOs are frozen with the lead and the frontend lead (`backend/docs/architecture.md`: "freeze each endpoint's DTOs with the frontend before shipping it"). Operation names wait for the catalog change ([DEC2] L-4). S-1 to S-4 are implemented on `main` (PR #77 and #79, merged 2026-12-11); no staff endpoint is. The S3 shapes T-1 and T-2 are PROPOSED for the frontend lead's review ([DEC9] Q8-FE-1), in section 4.
 **Machine-readable form:** [accommodation-api.yaml](accommodation-api.yaml) (OpenAPI 3.0.3; `x-status: FROZEN` on S-1 to S-4, `BLOCKED` elsewhere). `AccommodationContractConformanceIT` reads it and compares the live operations, parameters, status codes and required success fields of S-1 to S-4 with it, as `OccupancyContractConformanceIT` does for occupancy; `BLOCKED` operations are left out.
 
 This handoff is for the backend contract only. It contains no client code.
@@ -12,6 +12,7 @@ This handoff is for the backend contract only. It contains no client code.
 | --- | --- |
 | **FROZEN** | Serves `ready` ACs that need no blocked command; frozen as v1 ([DEC5] L-14). Changes follow section 5 |
 | **BLOCKED** | Serves a `blocked` AC, or needs a blocked producer such as building scope (OPEN-02). The shape is shown so that producers can agree their contracts; it is not proposed for freeze yet and is not exposed before its slice ships |
+| **PROPOSED** | A BLOCKED endpoint whose full shape is sent for the frontend lead's review. It stays `x-status: BLOCKED` in the YAML, with an `x-review` note, and is not exposed until its slice ships. The review freezes it |
 
 ## 2 Common rules (all endpoints)
 
@@ -154,12 +155,12 @@ All identifiers in examples are synthetic.
 
 ## 4 Staff endpoints (Accommodation Staff)
 
-Every staff endpoint needs the operation below and the record's building in the caller's current building scope, read per request from A's contract (C-04). Until A delivers that contract (OPEN-02), **every staff endpoint is BLOCKED**, including those that serve draft ACs.
+Every staff endpoint needs the operation below and the record's building in the caller's current building scope, read per request from A's contract (C-04). That contract, `housing.contract.AccommodationScope`, is on `main` (PR #82; its use confirmed in [DEC9] Q8-A-2). Every staff endpoint stays BLOCKED until its slice ships; T-1 and T-2 are PROPOSED (S3 subsection below).
 
 | # | Method and path | Operation (proposed, L-4) | Request → response | Success | ACs | Blocked by |
 | --- | --- | --- | --- | --- | --- | --- |
-| T-1 | GET `/api/allocation-candidates?roomId=` | `ROOM_ALLOCATE` | → candidates in B's order, each with D's room-specific result (qualifies, or a skip reason code) | 200 | 001-01, 001-02 | OPEN-01, OPEN-02, OPEN-13 |
-| T-2 | POST `/api/room-assignments` | `ROOM_ALLOCATE` | `{roomId, applicationId, applicationRevision}` → `RoomAssignment` | 201 | 001-01 to 001-12 | OPEN-01, OPEN-02, OPEN-13 |
+| T-1 | GET `/api/allocation-candidates?roomId=` | `ROOM_ALLOCATE` | → candidates in B's order, each with D's room-specific result (qualifies, or a skip reason code) | 200 | 001-01, 001-02 | PROPOSED (below): the review (Q8-FE-1), G6 and G5 of S3; B's implementations of C-01 and C-02 |
+| T-2 | POST `/api/room-assignments` | `ROOM_ALLOCATE` | `{roomId, applicationId, applicationRevision}` → `RoomAssignment` | 201 | 001-01 to 001-12 | PROPOSED (below): as T-1 |
 | T-3 | GET `/api/room-assignments` | `ASSIGNMENT_READ` | `roomId`, `buildingId`, `status`, `studentAccountId`; sort `startDate`, `createdAt` → page of `RoomAssignment` | 200 | 009-02 | OPEN-02, OPEN-04 |
 | T-4 | GET `/api/room-assignments/{id}` | `ASSIGNMENT_READ` | → `RoomAssignment` with residency events and requests | 200 | 009-02, 007-01 | OPEN-02, OPEN-04 |
 | T-5 | POST `/api/room-assignments/{id}/check-in` | `CHECK_IN_RECORD` | `{effectiveAt?}` → `{assignment, alreadyCompleted}`; continuation when the student holds a CheckedIn stay | 200 | 002-01 to 002-08 | OPEN-02 |
@@ -183,8 +184,119 @@ Notes:
 - **T-2.** D asks B's claim inside its own transaction and refuses with D codes (research R-14). The response never includes a candidate's profile data.
 - **T-5.** A repeat with identical facts returns `200` with `alreadyCompleted: true` and writes nothing (002-02).
 - **T-18, T-19.** Staff resolve a review item with T-19, which [DEC5] G-1 decided (AC 006-08). The lead still chooses its operation (OPEN-24). Resolving an item twice gives `409 CLEARANCE_REVIEW_ITEM_RESOLVED`.
-- **Display fields.** The staff DTO's student fields (Student ID, name) need A's student read contract, which is not yet agreed (with C-03; G-2 is unanswered in [DEC5]).
+- **Display fields.** The staff DTO's student fields (Student ID, full name) come from `student.contract.StudentLabels` (S2-F12 C-04, on `main`), agreed for staff views and limited to labels. Earlier text said they waited for A's contract (G-2 in [DEC5]); that contract is now delivered.
 - **Audit history.** 2.05 serves no audit-history endpoint. 2.08 (A) serves it and calls D's scope check (C-15, [DEC3] L-9).
+
+### S3 shapes for the frontend lead's review (T-1, T-2)
+
+**Status: PROPOSED, 2026-12-21.** [DEC9] Q8-FE-1 asks D to send the S3 shapes to the frontend lead now that r2 is approved; the DTOs are frozen at that review. Until then T-1 and T-2 stay `x-status: BLOCKED` in [accommodation-api.yaml](accommodation-api.yaml), which now holds their full schemas and an `x-review` note. They are not exposed before S3 ships (section 5). The questions put to the frontend lead with this text are Q11-FE-1 to Q11-FE-3 (round 11).
+
+What is on `main` for these two endpoints: B's interfaces `AllocationQueue` and `AllocationClaim` (PR #123), but not B's implementations; A's `AccommodationScope` (PR #82); `StudentLabels` (S2-F12 C-04), for the Student ID and full name only; the operation `ROOM_ALLOCATE` (PR #69).
+
+#### T-1 GET `/api/allocation-candidates?roomId=` (`listAllocationCandidates`)
+
+The ranked queue of B, in B's order, each candidate evaluated for one room. The list is an unlocked snapshot. It helps staff pick a candidate; T-2 checks everything again under lock (AC-S2-F14-001-02, 001-10).
+
+- **Checks:** `ROOM_ALLOCATE`; `roomId` a UUID (`400 VALIDATION_FAILED`); the room exists and its building is in the caller's scope, otherwise `404 NOT_FOUND`; the room is Available with an Active effective type, otherwise `409 ROOM_NOT_ALLOCATABLE` (001-06, Q11-FE-2).
+- **Query:** `roomId` (required), `page`, `size`. No `sort`: the order is B's (score desc, application time asc, reference asc) and nobody can change it (APP-Q03).
+- **Response `200`:** `AllocationCandidatePage`, the common page with these extra fields:
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `room` | `RoomLabel` | The room evaluated (the v1 type) |
+| `evaluatedAt` | instant | Server time of the snapshot |
+| `firstQualifyingApplicationId` | uuid or null | The first candidate in the whole queue, not only this page, whose `result` is `QUALIFIES`. Null when none does. Only this candidate can be allocated R (001-02) |
+| `items` | `AllocationCandidate[]` | One page of the queue |
+
+`AllocationCandidate`:
+
+| Field | Type | Source | Meaning |
+| --- | --- | --- | --- |
+| `applicationId` | uuid | B | Sent back in T-2 |
+| `applicationRevision` | int64 | B | Sent back in T-2; a change gives `409 APPLICATION_REVISION_CHANGED` |
+| `reference` | string | B | The application reference |
+| `position` | int | B | 1-based position in the whole queue |
+| `score` | int, 0 to 2 | B | Priority score |
+| `applicationTime` | instant | B | |
+| `stayStart`, `stayEnd` | date | B | Inclusive business dates of the requested stay |
+| `preferences` | string or null | B | Advisory free text; it never blocks an allocation (001-03) |
+| `allocationClosesAt` | instant | B | The intake's cutoff; T-2 is refused at or after it (001-04) |
+| `student` | `StudentLabel` | `StudentLabels` | `{accountId, studentId, fullName}`; `studentId` and `fullName` are null when the label is Unknown. No other profile data (Q11-FE-1) |
+| `result` | `QUALIFIES` or `SKIPPED` | D | For this room, at `evaluatedAt` |
+| `skipReason` | enum or null | D | Set exactly when `SKIPPED`: `NOT_STUDYING`, `ACCOUNT_INACTIVE`, `OVERLAPPING_ASSIGNMENT`, `NO_CAPACITY_FOR_STAY`. The closed list of [DEC3] BA-12, the same codes as `allocation_skip.reason_code`. When several apply, the first in this order is shown |
+
+There is no gender field and no field for a staff-entered reason (001-03, [DEC3] BA-12).
+
+#### T-2 POST `/api/room-assignments` (`allocateRoom`)
+
+- **Body:** `{roomId, applicationId, applicationRevision}`, all required, no other field. The stay dates come from the application, not from the request.
+- **Checks, after the locks of plan.md "Lock order per command", row Allocate:** `ROOM_ALLOCATE` and the room in the caller's scope (else `404 NOT_FOUND`); B's claim; the room Available with an Active effective type; queue order and skips; capacity in every interval of the stay; no overlapping assignment of the student; the cutoff, with the clock read after the locks.
+- **Success `201`:** `RoomAssignment`, and a `Location` header `/api/room-assignments/{id}`. The same transaction writes the assignment, the `allocation_skip` rows of the higher-ranked candidates skipped for this room, a `residency_event` `ALLOCATED`, the audit entry and one outcome record (001-01, 001-02).
+- **Failure:** nothing is written except the REJECTED audit entry (001-10). The codes are those of the staff error table below; B's `APPLICATION_NOT_FOUND` becomes `404 NOT_FOUND` and B's `ACCOUNT_INACTIVE` becomes `STUDENT_ACCOUNT_INACTIVE` (research R-14). `CANDIDATE_OUT_OF_ORDER` names no other candidate: staff read T-1 again.
+- **Repeat:** the endpoint is not idempotent. A second confirmation of the same application is refused with `APPLICATION_ALREADY_ALLOCATED` or `APPLICATION_REVISION_CHANGED` (001-05).
+
+`RoomAssignment` (the staff DTO; T-3 and T-4 will return it as well):
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `id` | uuid | |
+| `version` | int64 | Shown to staff; commands do not send it (section 2) |
+| `status` | enum | `ALLOCATED`, `CHECKED_IN`, `CHECKED_OUT`, `CANCELLED` (`REVERSED` with v1.1 and S6) |
+| `room` | `RoomLabel` | |
+| `student` | `StudentLabel` | As in T-1 |
+| `applicationId` | uuid or null | Set on a row created by allocation; null on a transfer or continuation row and on legacy rows |
+| `previousAssignmentId` | uuid or null | Set on a transfer or continuation row (S4) |
+| `startDate`, `expectedEndDate` | date, date or null | Inclusive business dates |
+| `reservedFrom`, `reservedUntil` | instant, instant or null | The reservation interval `[effective_start_at, reserved_until)` (data-model section 1) |
+| `checkedInAt`, `checkedOutAt`, `cancelledAt` | instant or null | Current effective instants |
+| `endReason` | enum or null | `DEPARTURE`, `TRANSFER`, `CONTINUATION`; set exactly when `CHECKED_OUT` |
+| `cancellationKind` | enum or null | `STUDENT_REQUEST`, `STAFF`; set exactly when `CANCELLED` |
+| `skips` | array | The candidates skipped for this allocation, in queue order: `{applicationId, queuePosition, reasonCode}`. Empty for other rows |
+| `createdAt` | instant | Recording time |
+
+#### Example: T-2 success
+
+```http
+POST /api/room-assignments
+X-XSRF-TOKEN: …
+
+{"roomId": "3f1c…", "applicationId": "9a20…", "applicationRevision": 4}
+```
+
+```json
+{
+  "success": true,
+  "data": {
+    "id": "b7e1…",
+    "version": 0,
+    "status": "ALLOCATED",
+    "room": {"roomId": "3f1c…", "buildingId": "11aa…", "buildingCode": "B1", "floor": "3", "roomNumber": "305"},
+    "student": {"accountId": "c0de…", "studentId": "20210001", "fullName": "Nguyễn Văn A"},
+    "applicationId": "9a20…",
+    "previousAssignmentId": null,
+    "startDate": "2027-02-01",
+    "expectedEndDate": "2027-06-30",
+    "reservedFrom": "2027-01-31T17:00:00Z",
+    "reservedUntil": "2027-06-30T17:00:00Z",
+    "checkedInAt": null,
+    "checkedOutAt": null,
+    "cancelledAt": null,
+    "endReason": null,
+    "cancellationKind": null,
+    "skips": [{"applicationId": "77b3…", "queuePosition": 1, "reasonCode": "NO_CAPACITY_FOR_STAY"}],
+    "createdAt": "2027-01-10T02:15:00Z"
+  },
+  "message": null
+}
+```
+
+#### Open points for the review
+
+| ID | Question | D's proposal |
+| --- | --- | --- |
+| Q11-FE-1 | Does T-1 show each candidate's Student ID and full name? The queue is shared across buildings, so a staff member sees candidates who may end up in other buildings | Yes, labels only, through `StudentLabels`, which was agreed for staff views |
+| Q11-FE-2 | A room that is not allocatable: `409 ROOM_NOT_ALLOCATABLE` for the whole T-1 list, or `200` with a flag on `room`? | `409`: the room picker shows only allocatable rooms, and nothing on the list could be allocated |
+| Q11-FE-3 | T-1 paged with the common page, plus `firstQualifyingApplicationId` for the whole queue? | Yes: the queue can be long, and the first qualifying candidate may be on a later page |
 
 ### Staff error codes (proposed; shapes for review, not freeze)
 
@@ -224,6 +336,7 @@ Notes:
 | v1 (clarified) | S-1, S-2 `upcoming` wording; `PROFILE_NOT_APPROVED` and `CONCURRENT_RETRY` listed. No shape change; v1 keeps its number | D's default at [DEC6] Q-LD-5, pending the lead's confirmation | [DEC6] Q-FE-1, Q-FE-2 "A", signed "Frontend lead" | 2026-12-09 |
 | v1 (corrected before release) | `room.buildingName` → `buildingCode`; `room.floor` integer → string. Nothing had shipped and no client used S-1 or S-2 | [DEC7] Q-R6-1 "A", relayed 2026-12-10, no name | The same answer; the relay does not show who gave it | 2026-12-10 |
 | v1 (wording after release) | Status lines say S-1 to S-4 are implemented and that `AccommodationContractConformanceIT` reads the YAML; the `CONCURRENT_RETRY` row and the contention rule say S-3 and S-4 are answered without a retry. No shape change; v1 keeps its number | [DEC8] Q7-LD-5 "A", relayed 2026-12-13, no name | [DEC8] Q7-FE-1 "A": the corrected v1 was reviewed. This wording was not put to the frontend lead separately | 2026-12-13 |
+| S3 (proposed) | T-1 and T-2 shapes, `RoomAssignment`, `AllocationCandidate`; Q11-FE-1 to Q11-FE-3 | — | Review asked ([DEC9] Q8-FE-1), 2026-12-21; not frozen | — |
 | v1.1 | `REVERSED` in `OwnRoomAssignment.status` (DR-40) | — | — | — |
 
 [DEC5]: ../../../backend/docs/reviews/sprint2/05-approval-record-s2-f14.md
