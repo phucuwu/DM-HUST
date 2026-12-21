@@ -159,6 +159,24 @@ class SmtpMailPortTest {
     verify(sender, never()).send(any(MimeMessage.class));
   }
 
+  // Built as Spring's JavaMailSenderImpl builds them: a connect failure is also every message's.
+  private static final MessagingException CONNECT_REFUSED =
+      new MessagingException("connect", new ConnectException("refused"));
+  private static final MessagingException CONNECT_TIMED_OUT =
+      new MessagingException("read", new SocketTimeoutException("timed out"));
+
+  @Test
+  @Tag("AC-S2-F12-003-02")
+  void aRefusedStarttlsAtConnectIsAConnectionFailure() {
+    MessagingException noStarttls =
+        new MessagingException("STARTTLS is required but host does not support STARTTLS");
+    assertThat(
+            classify(
+                new MailSendException(
+                    "Mail server connection failed", noStarttls, Map.of(new Object(), noStarttls))))
+        .isEqualTo(Failure.CONNECT);
+  }
+
   @Test
   void eachSpringMailFailureHasAShortFailureClass() {
     assertThat(classify(new MailAuthenticationException("535 bad credentials")))
@@ -167,13 +185,15 @@ class SmtpMailPortTest {
             classify(
                 new MailSendException(
                     "Mail server connection failed",
-                    new MessagingException("connect", new ConnectException("refused")))))
+                    CONNECT_REFUSED,
+                    Map.of(new Object(), CONNECT_REFUSED))))
         .isEqualTo(Failure.CONNECT);
     assertThat(
             classify(
                 new MailSendException(
                     "Mail server connection failed",
-                    new MessagingException("read", new SocketTimeoutException("timed out")))))
+                    CONNECT_TIMED_OUT,
+                    Map.of(new Object(), CONNECT_TIMED_OUT))))
         .isEqualTo(Failure.TIMEOUT);
     assertThat(
             classify(

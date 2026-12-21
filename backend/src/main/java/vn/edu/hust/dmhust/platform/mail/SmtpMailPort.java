@@ -64,6 +64,7 @@ public final class SmtpMailPort implements MailPort {
   private static final String TIMEOUT_MS = "10000";
   private static final int MAX_CAUSE_DEPTH = 16;
   private static final Pattern TEMPORARY_REPLY = Pattern.compile("\\s*4\\d\\d[\\s-]");
+  private static final String CONNECTION_FAILED = "Mail server connection failed";
   private static final String CLOSE_FAILED_AFTER_SENDING =
       "Failed to close server connection after message sending";
 
@@ -182,6 +183,13 @@ public final class SmtpMailPort implements MailPort {
       return Failure.INVALID;
     }
     if (failure instanceof MailSendException send) {
+      String springMessage = send.getMessage();
+      if (springMessage != null && springMessage.startsWith(CONNECTION_FAILED)) {
+        // Spring fills the failed-message map with the connect exception too, so the connect phase
+        // (including a refused STARTTLS) is recognised first.
+        Throwable cause = send.getCause();
+        return cause != null && timedOut(cause) ? Failure.TIMEOUT : Failure.CONNECT;
+      }
       List<Throwable> perMessage = List.of(send.getMessageExceptions());
       if (!perMessage.isEmpty()) {
         // A failed message decides the class, whatever happened to the connection afterwards

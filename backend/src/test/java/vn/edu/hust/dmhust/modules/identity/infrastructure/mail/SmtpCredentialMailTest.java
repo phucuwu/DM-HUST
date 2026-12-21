@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import vn.edu.hust.dmhust.modules.identity.application.account.port.CredentialMail;
 import vn.edu.hust.dmhust.platform.mail.MailDeliveryException;
+import vn.edu.hust.dmhust.platform.mail.MailDeliveryException.Failure;
 import vn.edu.hust.dmhust.platform.mail.OutgoingMail;
 import vn.edu.hust.dmhust.platform.mail.SmtpMailPort;
 import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
@@ -55,7 +56,11 @@ class SmtpCredentialMailTest {
       assertThatThrownBy(() ->
               mail.sendTemporaryPassword(
                   "owner@example.test", "Temp-Secret-123", NOW.plusSeconds(3600)))
-          .isInstanceOf(CredentialMail.CredentialMailException.class);
+          .isInstanceOf(CredentialMail.CredentialMailException.class)
+          .cause()
+          .isInstanceOfSatisfying(
+              MailDeliveryException.class,
+              failure -> assertThat(failure.failure()).isEqualTo(Failure.CONNECT));
       fake.join(TimeUnit.SECONDS.toMillis(5));
     }
 

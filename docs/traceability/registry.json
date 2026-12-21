@@ -43491,6 +43491,16 @@
         "AC-S2-F12-003-02"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-003-17",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/mail/SmtpMailPortTest.java",
+      "class_name": "vn.edu.hust.dmhust.platform.mail.SmtpMailPortTest",
+      "method": "aRefusedStarttlsAtConnectIsAConnectionFailure",
+      "ac_ids": [
+        "AC-S2-F12-003-02"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
