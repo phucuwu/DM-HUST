@@ -7,9 +7,20 @@ import vn.edu.hust.dmhust.platform.error.DomainException;
  * codes are added with the slice that first returns them.
  */
 public enum ApplicationError {
+  INTAKE_NOT_OPEN("The intake is not open for applications."),
+  STUDENT_NOT_ELIGIBLE("The student cannot apply for accommodation."),
+  STAY_OUTSIDE_INTAKE("The requested dates are outside the intake's stay dates."),
+  APPLICATION_ACTIVE_EXISTS("The student already has an active application in this intake."),
+  ASSIGNMENT_STAY_OVERLAP("The requested dates overlap the student's room assignment."),
+  APPEAL_PENDING("An appeal for this intake is still pending."),
+  APPLICATION_REVISION_CHANGED("The application changed; reload it and try again."),
   APPLICATION_STATE_CONFLICT("The application's status does not allow this action."),
   APPLICATION_ALLOCATED("The application has been allocated, so it can no longer change."),
   APPEAL_WINDOW_CLOSED("The appeal period for this rejection has ended."),
+  APPEAL_EXISTS("This rejection has already been appealed."),
+  APPEAL_DECIDED("The appeal has already been decided."),
+  STUDENT_NOT_STUDYING("The student's enrollment status is not STUDYING."),
+  REVIEW_CLOSED("The review deadline of this intake has passed."),
   INTAKE_INCOMPLETE("The intake is missing information required to publish it."),
   INTAKE_PUBLISHED("A published intake cannot be changed."),
   INTAKE_NOT_PUBLISHED("Only a published intake can be cancelled."),

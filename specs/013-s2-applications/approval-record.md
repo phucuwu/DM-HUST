@@ -331,3 +331,70 @@ The questions, as drafted and sent to the user on 2026-12-09 (option A was the p
 | PO-F13-08 | "Duyệt" (A) | AC-S2-F13-008-07 accepted (Q8). |
 | AR-F13-09 | "Duyệt" (A) | **G6 OPEN** for `application-007` (`review_deadline`) and `application-008` (`cancelled_at`, `cancelled_by`). |
 | AR-F13-10 | "Duyệt" (A) | 14 AR-4 is superseded: no EXCLUDE constraint on applications and no cross-intake overlap check. `uq_application_active_per_intake` remains the guard. |
+
+---
+
+# B confirms B-2, B-3 and B-6, and cites the source for Q8-B-2, 2026-12-17
+
+**Type:** the user's (B's) message, copied exactly: "Đồng ý cả ba". It answers B's agent, which asked whether B agrees with the three positions relayed in `backend/docs/reviews/sprint2/01-approval-record-s2-f05.md` (B-2, B-3, B-6). The round 8 answers (Q8-B-1, Q8-B-2, Q8-LD-1, Q8-D-1) are recorded by D in `backend/docs/reviews/sprint2/18-approval-record-s2-f14.md` (branch `docs/s2-f14-round8-record`, not yet on `main`).
+
+**Approver as stated:** B (Developer B, owner of `allocation-queue.md`).
+
+| Item | Answer | Effect |
+| --- | --- | --- |
+| B-2 | "Đồng ý" | B's own position: the claim reads the `Clock` after locking the application, so `claim` takes no `Instant now`. D rechecks the cutoff after its last room lock. Contract r2 §3 already says this. |
+| B-3 | "Đồng ý" | B's own position: the per-student key is the platform advisory transaction lock on a namespace and the student UUID, after `room` in the L-2 order. Contract r2 §5. |
+| B-6 | "Đồng ý" | B's own position: the claim refuses an Inactive account (`ACCOUNT_INACTIVE`, with BA-5). B's references to D's data-model finding use DR-02. |
+| Q8-B-2 source | — | `allocationClosesAt` cannot change after publish: spec.md US-S2-F13-001 Postconditions; AC-S2-F13-001-02; `contracts/http-api.md` `409 INTAKE_PUBLISHED`; `Intake.edit` calls `requireDraft()` (`modules/application/domain/Intake.java`). Intake cancellation is allowed only before `opens_at`, when no claim can run. |
+
+---
+
+# Frontend lead freezes the S3 student DTOs, 2026-12-19
+
+**Type:** the user's message, copied exactly: "Duyệt, ghi đóng băng". It answers B's agent, which proposed the shapes in [contracts/http-api.md](contracts/http-api.md) "Student DTOs (S3)" (commit `951687e1`) and asked for approval, naming two choices: `allocated` is a boolean without `allocatedAt`, and only the total `score` is returned, not the points per category.
+
+**Approver as stated:** the frontend lead (the user also acts as Developer B).
+
+| Item | Answer | Effect |
+| --- | --- | --- |
+| S3 student DTOs | "Duyệt" | `SubmitApplicationRequest`, `EditApplicationRequest`, `WithdrawApplicationRequest`, `OwnApplication` and `OwnApplicationPage` are frozen as written (constitution §VI). A field change after this needs the frontend lead again. Satisfies the DTO item of tasks T027 and closes analysis S3-L1. |
+
+---
+
+# G5 for slice S3 accepted, 2026-12-19
+
+**Type:** the user's message, copied exactly: "Duyệt G5 cho S3, làm tiếp đi". It answers B's agent, which asked whether the reviewer accepts G5 for S3: [tasks.md](tasks.md) T027 to T051 and the S3 part of [analysis-report.md](analysis-report.md) (PR #124). The lead and the BA had asked B to review and merge B's own PRs.
+
+**Approver as stated:** the user, as reviewer of PR #124 (Q8-LD-3).
+
+| Item | Answer | Effect |
+| --- | --- | --- |
+| G5, slice S3 | "Duyệt" | G5 PASS for S3. The G5 item of T027 is met. S3-M2 (002-08) is still open for the lead. |
+
+---
+
+# G5 for slice S4 accepted and S4 staff DTOs frozen, 2026-12-20
+
+**Type:** the user's message, copied exactly: "Duyệt cả hai". It answers B's agent, which asked whether the user accepts G5 for S4 ([tasks.md](tasks.md) T052 to T074 and the S4 part of [analysis-report.md](analysis-report.md), PR #141) and freezes the staff DTOs and `REVIEW_CLOSED` of [contracts/http-api.md](contracts/http-api.md) "Staff DTOs (S4)".
+
+**Approver as stated:** the user, as reviewer (Q8-LD-3) and frontend lead.
+
+| Item | Answer | Effect |
+| --- | --- | --- |
+| G5, slice S4 | "Duyệt" | G5 PASS for S4. The G5 item of T052 is met. S4-H1 (lead), S4-H2 (A) and S4-H3 (architect) stay open. |
+| S4 staff DTOs | "Duyệt" | `ApplicationSummary`, `StaffApplication`, `Appeal`, their pages and the request bodies `ApproveRequest`, `RejectRequest`, `FileAppealRequest`, `UpholdRequest`, `DismissRequest` are frozen as written (constitution §VI), with `REVIEW_CLOSED` (409). Closes S4-M1 and S4-M2. |
+
+---
+
+# G5 for slices S5 and S6 accepted and queue DTOs frozen, 2026-12-20
+
+**Type:** the user's message, copied exactly: "2. Duyệt". It answers B's agent, which listed as item 2: G5 for S5 and S6 ([tasks.md](tasks.md) T075 to T104 and the S5 and S6 parts of [analysis-report.md](analysis-report.md), PR #143) and the freeze of `QueueEntry`.
+
+**Approver as stated:** the user, as reviewer (Q8-LD-3) and frontend lead.
+
+| Item | Answer | Effect |
+| --- | --- | --- |
+| G5, slices S5 and S6 | "Duyệt" | G5 PASS for S5 and S6. The G5 items of T075 and T096 are met. |
+| Queue DTOs | "Duyệt" | `QueueEntry` and `QueueEntryPage` of [contracts/http-api.md](contracts/http-api.md) "Queue DTOs (S5)" are frozen as written (constitution §VI). Closes S5-M1. |
+
+Still open: S5-H1 and S6-H1 (architect), OPEN-04 / S5-H2 (lead), S6-H2 (A). T075 and T096 stay open until they are answered.

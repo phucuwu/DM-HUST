@@ -45,7 +45,80 @@ IntakeDraft: `name` (required), `opensAt`, `closesAt`, `stayStart`, `stayEnd`, `
 | POST `/api/me/applications/{applicationId}/withdraw` | `{revision, reason?}` → OwnApplication | 200 | 004-04, 004-05 |
 | POST `/api/me/applications/{applicationId}/appeals` | `{reason}` → OwnApplication | 201 | 008-01, 008-03 |
 
-Student operations require classification STUDENT and act only on the caller's own records (AC-S2-F13-009-02). `OwnApplication` contains the reference, intake, status, dates, preferences, claims, `submittedAt`, `applicationTime`, `revision`, latest decision (result, reason, score), appeal (status, outcome, `appealOpenUntil`) and `queuePosition` with `positionMayChange: true`. It never contains another applicant's data or evidence.
+Student operations require classification STUDENT and act only on the caller's own records (AC-S2-F13-009-02). The shapes below are **frozen** by the frontend lead on 2026-12-19 ([../approval-record.md](../approval-record.md), last section).
+
+### Student DTOs (S3)
+
+**SubmitApplicationRequest**
+
+| Field | Type | Rule |
+| --- | --- | --- |
+| `intakeId` | uuid | Required |
+| `stayStart`, `stayEnd` | date | Required; `stayStart <= stayEnd`, else 400 |
+| `preferences` | string | Optional, at most 500 characters, advisory |
+| `claimsDisability`, `claimsHardship` | boolean | Required |
+| `declarationAccepted` | boolean | Must be `true`, else 400 `VALIDATION_FAILED` |
+
+**EditApplicationRequest**: `revision` (long, required) plus `stayStart`, `stayEnd`, `preferences`, `claimsDisability`, `claimsHardship` with the rules above. The body replaces all editable fields; the declaration is not asked again.
+
+**WithdrawApplicationRequest**: `revision` (long, required), `reason` (string, optional, at most 500 characters).
+
+**OwnApplication**
+
+| Field | Type | Note |
+| --- | --- | --- |
+| `id` | uuid | |
+| `reference` | string | `APP-{yyyy}-{000000}` |
+| `intakeId`, `intakeName` | uuid, string | |
+| `status` | string | `SUBMITTED`, `UNDER_REVIEW`, `APPROVED`, `REJECTED`, `WITHDRAWN` |
+| `allocated` | boolean | `true` once 2.05 has allocated it; edits and withdrawal are then refused |
+| `stayStart`, `stayEnd` | date | |
+| `preferences` | string or null | |
+| `claimsDisability`, `claimsHardship` | boolean | |
+| `submittedAt` | instant | Never changes |
+| `applicationTime` | instant | `submittedAt`, then the latest edit time |
+| `revision` | long | Send it back with edit and withdraw |
+| `withdrawnAt`, `withdrawalReason` | instant or null, string or null | |
+| `decision` | object or null | Latest review: `result` (`APPROVED`, `REJECTED`), `reason` (rejection only), `score` (0 to 2, approval only), `decidedAt`, `appealOpenUntil` (rejection only) |
+| `appeal` | object or null | `status` (`PENDING`, `UPHELD`, `DISMISSED`), `filedAt`, `decisionNote`, `decidedAt` |
+| `queuePosition` | integer or null | 1-based; `null` when not in the queue, and always `null` until S5 |
+| `positionMayChange` | boolean | Always `true` |
+
+It never contains another applicant's data, a reviewer's identity, evidence references or the points per category.
+
+**OwnApplicationPage**: the paginated envelope of `OwnApplication`, newest `submittedAt` first, then `reference`.
+
+### Staff DTOs (S4)
+
+Frozen by the frontend lead on 2026-12-20 ([approval-record.md](../approval-record.md)). Paging, envelope and errors as elsewhere.
+
+**ApplicationSummary** (items of `ApplicationSummaryPage`): `id`, `reference`, `intakeId`, `intakeName`, `studentAccountId`, `studentId`, `studentName`, `status`, `allocated`, `stayStart`, `stayEnd`, `claimsDisability`, `claimsHardship`, `submittedAt`, `applicationTime`, `revision`.
+
+**StaffApplication**: every `ApplicationSummary` field, plus `preferences`, `withdrawnAt`, `withdrawalReason`, and:
+
+| Field | Type | Content |
+| --- | --- | --- |
+| `revisions` | list | `revision`, `changedAt`, `stayStart`, `stayEnd`, `preferences`, `claimsDisability`, `claimsHardship`; oldest first |
+| `reviews` | list | `id`, `revision`, `result`, `reason`, `disabilityPoint`, `hardshipPoint`, `score`, `evidenceRefs`, `decidedBy` (null for the automatic rejection), `decidedAt`, `appealOpenUntil`, `viaAppealId`; oldest first |
+| `appeal` | `Appeal` or null | The latest appeal |
+
+**Appeal** (also the items of `AppealPage`): `id`, `applicationId`, `reference`, `studentName`, `rejectionReviewId`, `reason`, `filedAt`, `status`, `decisionNote`, `decidedBy`, `decidedAt`.
+
+**Request bodies**
+
+| Body | Fields |
+| --- | --- |
+| ApproveRequest | `revision` (required), `disabilityPoint`, `hardshipPoint` (0 or 1, required; 1 only for a claimed category, else 400), `evidenceRefs` (list of `{fileId, version}`, optional, see analysis S4-H1) |
+| RejectRequest | `revision` (required), `reason` (required, nonblank, at most 1000) |
+| FileAppealRequest (student) | `reason` (required, nonblank, at most 2000) → `OwnApplication` |
+| UpholdRequest | `decisionNote` (optional, at most 1000), `disabilityPoint`, `hardshipPoint`, `evidenceRefs` as in ApproveRequest |
+| DismissRequest | `decisionNote` (required, nonblank, at most 1000) |
+
+### Queue DTOs (S5)
+
+**Proposed, not frozen** (analysis S5-M1). The frontend lead freezes this before the endpoint ships (T075).
+
+**QueueEntry** (items of `QueueEntryPage`, in the fixed order of contract r2 §2; the endpoint accepts no `sort`): `position` (1-based in the whole queue), `applicationId`, `reference`, `revision`, `intakeId`, `score` (0 to 2), `applicationTime`, `stayStart`, `stayEnd`, `preferences`, `allocationClosesAt`, `blocked` (`NOT_STUDYING`, `ACCOUNT_INACTIVE` or null). No student name, code or profile data (contract §2 "Privacy"); staff open the application for that.
 
 ## Error codes (proposed)
 
@@ -61,10 +134,9 @@ Student operations require classification STUDENT and act only on the caller's o
 | `INTAKE_WINDOW_OVERLAP` | 409 | Publishing an intake that opens at or before the allocation close of a published, not cancelled intake (001-06) |
 | `INTAKE_VERSION_CHANGED` | 409 | Stale intake `version` |
 | `INTAKE_NOT_OPEN` | 409 | Unpublished, not yet open, or at/after `closesAt` for submissions and edits (001-03, 002-03, 004-03) |
-| `STUDENT_NOT_ELIGIBLE` | 409 | Account Inactive, profile not approved, or not STUDYING; `details` names the failed gate (002-02) |
+| `STUDENT_NOT_ELIGIBLE` | 409 | Account Inactive or not STUDYING; `details` names the failed gate (002-02). A profile that is not approved is refused before this, by the pre-approval filter: 403 `PROFILE_NOT_APPROVED` (S1-F02). Nothing is written in either case. |
 | `STAY_OUTSIDE_INTAKE` | 409 | Dates outside the intake's stay range (002-04) |
 | `APPLICATION_ACTIVE_EXISTS` | 409 | Another active application in the same intake (002-05) |
-| `APPLICATION_STAY_OVERLAP` | 409 | Overlap with an active application in another intake (002-05) |
 | `ASSIGNMENT_STAY_OVERLAP` | 409 | Overlap with an Allocated or CheckedIn assignment (002-06) |
 | `EVIDENCE_REQUIRED` | 409 | A claim without supporting profile files (002-08, blocked) |
 | `APPEAL_PENDING` | 409 | New application while an appeal for the intake is pending (002-09) |
@@ -75,3 +147,4 @@ Student operations require classification STUDENT and act only on the caller's o
 | `APPEAL_EXISTS` | 409 | Second appeal against one rejection (008-01) |
 | `APPEAL_DECIDED` | 409 | Second decision on an appeal (008-04) |
 | `STUDENT_NOT_STUDYING` | 409 | Approval of a non-STUDYING student (005-02) |
+| `REVIEW_CLOSED` | 409 | An ordinary review at or after the intake's `reviewDeadline` (005-06); frozen with S4 |

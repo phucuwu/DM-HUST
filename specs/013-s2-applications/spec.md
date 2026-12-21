@@ -578,7 +578,7 @@ No Sprint 1 ID, status or wording changes. New operations must keep System Admin
 | OPEN-01 | Student eligibility contract (C-01). Resolved: agreed (`backend/docs/reviews/sprint2/07-approval-record-s2-f12.md` X-1) and implemented on `main` (#47) | — | — |
 | OPEN-02 | Profile evidence files and versions (C-02). Shape agreed (07 X-2); waits for A's code on `main` | A | 002-08, 005-01, 005-03, 005-04, 005-05, 008-05 |
 | OPEN-03 | Assignment overlap probe (C-03). Shape and semantics agreed in contract r2 §6 (B-1, B-4); waits for D's implementation | D | 002-06 |
-| OPEN-04 | Claim contract (C-04). Lock order decided (L-2); D owns the transaction; per-student key decided (B-3). The lock helper is D's `platform.persistence.lock.TransactionKeyLock` (C-14, design accepted at L-15 in `05-approval-record-s2-f14.md`). Waits for D's and the lead's agreement to the r2 text and for the helper on `main` | D + lead | 004-03, 004-05, 004-07, 006-07, 007-01 to 007-04 |
+| OPEN-04 | Claim contract (C-04). Lock order decided (L-2); D owns the transaction; per-student key decided (B-3). The lock helper is D's `platform.persistence.lock.TransactionKeyLock` (C-14, design accepted at L-15 in `05-approval-record-s2-f14.md`). The r2 text is agreed (Q8-LD-1, Q8-D-1, 2026-12-16; `18-approval-record-s2-f14.md`). Waits for B's interface PR and the helper on `main` | B; D | 004-03, 004-05, 004-07, 006-07, 007-01 to 007-04 |
 | OPEN-05 | New operations in the permission catalog (C-05). Decided as one change (L-4); not delivered | Lead + A + PO | 009-01 |
 | OPEN-06 | Module placement. Resolved: module `application`, changelog before `accommodation/` (L-10) | — | — |
 | OPEN-07 | Appeal file storage and limits. Decided: PostgreSQL, immutable versions, PDF/JPEG/PNG, at most 5 MB each (07 X-2). The appeal-file table still needs the architect's G6 | Architect | 008-02 |
@@ -634,11 +634,11 @@ An AI cannot approve these. Record approver, role and date for each.
 | --- | --- |
 | G1 Source inventory | PASS: Sprint 2 sources registered and locked on `main` (#43) |
 | G2 Design gate | OPEN for slices S0 to S2; OPEN as design direction for S3 to S6 (`backend/docs/reviews/sprint2/14-approval-record-s2-f13.md` AR-1) |
-| G3 Registry validates | NOT TESTED for this feature: the delta is applied with the code; main registry passes unchanged |
+| G3 Registry validates | PASS for S0 to S4: US-001 to 006, 008, 009 and their linked ACs are in the registry; `trace.py validate --strict` passes (#139, S4 PR) |
 | G4 Spec accepted | PASS for all 55 ACs: PO-F13-01 (2026-12-08), PO-F13-06 and PO-F13-08 (2026-12-09). 37 are `ready`; the others are `blocked` on other members' work |
-| G5 Plan, checklist, tasks, analyze | Slices S0 to S2: [tasks.md](tasks.md) and [analysis-report.md](analysis-report.md); not reviewed |
+| G5 Plan, checklist, tasks, analyze | PASS for S3 (2026-12-19) and S4 (2026-12-20), [approval-record.md](approval-record.md); S0 to S2 tasks done; S5 and S6 tasks and analysis written 2026-12-20, waiting for G5 |
 | G6 Schema re-check | OPEN for the six tables of [data-model.md](data-model.md) (14 AR-2); appeal files pending |
-| G7 to G9 | NOT TESTED: no code |
+| G7 to G9 | S1 to S3 code on `main` with tests (#63, #66, #73, #74, #139); S4 review and appeals on `main` (#142); 003-01 queue position, 004-03, 004-05, 008-05 and 008-06 queue parts wait for S5 |
 
 ## Source keys
 

@@ -24,14 +24,18 @@ A new backend module `application` holds intakes, applications, reviews, appeals
 | III Security and least privilege | PASS by design: operation check first, own-record filter, 404 for foreign records, CSRF unchanged, no profile data in the queue contract |
 | IV Modular monolith | PASS by design: module `application` (L-10), contracts only across modules, consumer-declared probe (L-7), layout per `architecture.md` |
 | V Data integrity and temporality | PASS by design: append-only changesets, one change each, Hibernate validate; instants UTC, dates in business zone |
-| VI HTTP and contracts | OPEN: DTOs and codes are drafts until the lead and frontend lead freeze them |
+| VI HTTP and contracts | PASS for S1 to S4: student and staff DTOs frozen by the frontend lead (2026-12-19, 2026-12-20, [approval-record.md](approval-record.md)). OPEN for the S5 queue DTOs (T075) and for the contract header until the lead marks the routes agreed |
 | VII Quality | Required tests listed below; concurrency proofs for 002-07, 004-07, 007-03 |
 | VIII Scope control | PASS: no frontend, no room logic, no notification delivery |
 | IX Traceability | PASS for the checker: Sprint 2 IDs accepted on `main` (#45). The delta is applied with the code (tasks T003) |
 | X Frontend | Not in scope; HTTP handoff only |
 | G1 Sources | PASS: Sprint 2 sources registered and locked on `main` (#43) |
-| G4 Spec accepted | BLOCKED (Q1) |
+| G2 Design gate | OPEN for S0 to S2, design direction for S3 to S6 (14 AR-1) |
+| G3 Registry validates | PASS for S0 to S4 (`trace.py validate --strict`) |
+| G4 Spec accepted | PASS for all 55 ACs (PO-F13-01, PO-F13-06, PO-F13-08); see the gate table in [spec.md](spec.md) |
+| G5 Plan, checklist, tasks, analyze | PASS for S3 and S4; S5 and S6 waiting |
 | G6 Schema re-check | OPEN for the six tables (14 AR-2); the EXCLUDE constraint waits for the `btree_gist` changeset (14 AR-4) |
+| G7 to G9 | S1 to S4 on `main` with `./mvnw verify` green in CI and a human review per PR; S5 and S6 not started |
 
 ## Project Structure
 
@@ -63,7 +67,7 @@ Shared files touched only through the lead: `identity.contract.Operation` and `R
 | Command | Locks, in order | Checks after locking |
 | --- | --- | --- |
 | Publish intake | `intake` FOR UPDATE | Unpublished; required fields; `version` |
-| Submit | `readLocked` (C-01) → per-student key | Intake published and open; eligibility (C-01, under the share locks); dates inside intake; no active application in intake; no overlapping active application; no overlapping assignment (`AssignmentOverlapProbe`, implemented by D); no pending appeal for the intake |
+| Submit | `readLocked` (C-01) → per-student key | Intake published and open; eligibility (C-01, under the share locks); dates inside intake; no active application in intake (the cross-intake overlap check is dropped, AR-F13-10); no overlapping assignment (`AssignmentOverlapProbe`, implemented by D); no pending appeal for the intake |
 | Edit | `readLocked` (C-01) → `intake` FOR SHARE → `application` FOR UPDATE → per-student key | Own; window open; not allocated; `revision`; same checks as submit excluding itself |
 | Withdraw | `application` FOR UPDATE | Own; active; not allocated; `revision` |
 | Approve / reject | approve: `readLocked` (C-01) → `application` FOR UPDATE; reject: `application` FOR UPDATE | Status SUBMITTED or UNDER_REVIEW; `revision`; STUDYING for approval (C-01) |
@@ -80,8 +84,8 @@ The per-student key is a platform advisory transaction lock on a namespace and t
 | S0 | Changesets, entities, operations in the catalog | Q1; L-4 catalog change by the lead and A; architect's G6 | Yes, after the architect approves the model |
 | S1 | Intake: create, edit, publish, fixed policy, window, student list (US-001) | S0 | Yes |
 | S2 | Domain rules without other modules: queue order, appeal deadline, stay range, state machine (unit tests) | S0 | Yes |
-| S3 | Submission, edit, withdraw, own reads (US-002 to US-004) | S1, **C-01 implemented by A**, C-03 by D for 002-06 | **No.** Submission cannot run without an eligibility bean, and no production fake is allowed. 002-06 can follow later only if D's contract arrives after S3 |
-| S4 | Review and appeal decisions (US-005, US-008) | S3; C-02 for evidence ACs | Partly: decisions with points entered by staff; evidence references wait for A |
+| S3 | Submission, edit, withdraw, own reads (US-002 to US-004). **Merged 2026-12-19 (#139)** | S1, **C-01 implemented by A**, C-03 by D for 002-06 | **No.** Submission cannot run without an eligibility bean, and no production fake is allowed. 002-06 can follow later only if D's contract arrives after S3 |
+| S4 | Review and appeal decisions (US-005, US-008). **Coded 2026-12-20 (`feat/s2-applications-s4`)** | S3; C-02 for evidence ACs | Partly: decisions with points entered by staff; evidence references wait for A |
 | S5 | Queue read, claim and probe interfaces (US-006, US-007) | S3, S4; D and the lead agree contract r2 | Interfaces can merge with S0; the implementation follows S4 |
 | S6 | Outcomes for 2.08 (009-04) | Pull cursor feed (L-8); shapes agreed with A (2.08) | No |
 

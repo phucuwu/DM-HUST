@@ -12,6 +12,12 @@ public interface RoomAssignmentReadRepository {
   /** Whether a checked-in or current allocated assignment blocks making the room inactive. */
   boolean blocksInactive(UUID roomId, LocalDate today);
 
+  /**
+   * Whether an ALLOCATED or CHECKED_IN assignment of the student shares a day with {@code [start,
+   * endInclusive]} (contract C-13).
+   */
+  boolean overlapsStay(UUID studentAccountId, LocalDate start, LocalDate endInclusive);
+
   /** The assignment when it belongs to {@code studentAccountId}; empty otherwise. */
   Optional<OwnAssignmentRow> findOwn(UUID assignmentId, UUID studentAccountId);
 

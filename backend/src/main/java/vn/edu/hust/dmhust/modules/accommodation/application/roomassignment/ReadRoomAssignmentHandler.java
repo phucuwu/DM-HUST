@@ -6,6 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
@@ -59,6 +60,32 @@ public class ReadRoomAssignmentHandler {
 
   public boolean hasBlockingReservation(UUID roomId, LocalDate today) {
     return assignments.blocksInactive(roomId, today);
+  }
+
+  /**
+   * B's overlap probe (contract C-13, {@code
+   * specs/013-s2-applications/contracts/allocation-queue.md} r2 §6). Counts ALLOCATED and
+   * CHECKED_IN assignments only. A CHECKED_IN one counts through its expected end date and no
+   * further, as the reservation interval of AC-S2-F14-001-11 does; an unknown expected end overlaps
+   * every later day. The days of both ranges are inclusive, so a stay starting the day after the
+   * expected end does not overlap. It joins the caller's transaction and takes no lock: B holds the
+   * per-student key (C-14), which every 2.05 write of that student also takes, so the answer cannot
+   * change before B commits.
+   *
+   * <p>Until S3 adds the reservation interval columns, the days come from {@code start_date} and
+   * {@code expected_end_date}. Comparing business dates is the same as comparing the business-zone
+   * instants of r2 §6, because both ranges are whole days in one zone.
+   */
+  // TRACE: US-S2-F14-001 AC-S2-F14-001-11 BR-RM-40
+  public boolean hasOverlappingAssignment(
+      UUID studentAccountId, LocalDate start, LocalDate endInclusive) {
+    Objects.requireNonNull(studentAccountId, "studentAccountId");
+    Objects.requireNonNull(start, "start");
+    Objects.requireNonNull(endInclusive, "endInclusive");
+    if (endInclusive.isBefore(start)) {
+      throw new IllegalArgumentException("endInclusive is before start");
+    }
+    return assignments.overlapsStay(studentAccountId, start, endInclusive);
   }
 
   /** One page of the caller's own assignments; without a sort key, newest start date first. */
