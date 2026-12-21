@@ -177,7 +177,8 @@ public final class SmtpMailPort implements MailPort {
 
   static Failure classify(MailException failure) {
     if (failure instanceof MailAuthenticationException) {
-      return Failure.AUTH;
+      // "454 4.7.0 Too many login attempts, try again later" is temporary, not bad credentials.
+      return temporaryReply(failure.getCause()) ? Failure.TEMPORARY : Failure.AUTH;
     }
     if (failure instanceof MailParseException || failure instanceof MailPreparationException) {
       return Failure.INVALID;
@@ -188,7 +189,11 @@ public final class SmtpMailPort implements MailPort {
         // Spring fills the failed-message map with the connect exception too, so the connect phase
         // (including a refused STARTTLS) is recognised first.
         Throwable cause = send.getCause();
-        return cause != null && timedOut(cause) ? Failure.TIMEOUT : Failure.CONNECT;
+        if (cause != null && timedOut(cause)) {
+          return Failure.TIMEOUT;
+        }
+        // A "421" greeting or a 4xx answer to STARTTLS: the server asks to try again later.
+        return temporaryReply(cause) ? Failure.TEMPORARY : Failure.CONNECT;
       }
       List<Throwable> perMessage = List.of(send.getMessageExceptions());
       if (!perMessage.isEmpty()) {

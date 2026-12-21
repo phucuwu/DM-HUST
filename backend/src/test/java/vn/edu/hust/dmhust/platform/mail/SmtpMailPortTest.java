@@ -178,6 +178,24 @@ class SmtpMailPortTest {
   }
 
   @Test
+  @Tag("AC-S2-F12-003-02")
+  void aTemporaryRefusalAtLoginOrConnectIsTemporary() {
+    assertThat(
+            classify(
+                new MailAuthenticationException(
+                    new MessagingException("454 4.7.0 Too many login attempts, try again later"))))
+        .isEqualTo(Failure.TEMPORARY);
+    assertThat(classify(new MailAuthenticationException(new MessagingException("535 5.7.8 bad"))))
+        .isEqualTo(Failure.AUTH);
+    MessagingException busy = new MessagingException("421 4.7.0 Try again later");
+    assertThat(
+            classify(
+                new MailSendException(
+                    "Mail server connection failed", busy, Map.of(new Object(), busy))))
+        .isEqualTo(Failure.TEMPORARY);
+  }
+
+  @Test
   void eachSpringMailFailureHasAShortFailureClass() {
     assertThat(classify(new MailAuthenticationException("535 bad credentials")))
         .isEqualTo(Failure.AUTH);
