@@ -316,7 +316,7 @@ Production code lives under `backend/src/main/java/vn/edu/hust/dmhust/`, tests u
 | Slice | ACs | Blocked by (producer) | Unblocks when |
 | --- | --- | --- | --- |
 | S2 catalog and scope | 009-01, 009-02, 003-04 | None left for 009-01 and 009-02: both `ready` ([DEC9] Q8-BA-1); operations on `main` (PR #69); A's `AccommodationScope` on `main` (PR #82), its use confirmed ([DEC9] Q8-A-2). 003-04 (transfer authority) was not in Q8-BA-1: its blocker OPEN-02 is delivered, and it waits for the PO's acceptance with S4 | D adds no code of its own; the two ACs are proved by the staff endpoints of S3 onwards |
-| S3 allocation | 001-01 to 001-12 | B (r2 text approved by the lead and D, [DEC9] Q8-LD-1, Q8-D-1; interfaces on `main` since PR #123, 2026-12-18, so 001-01 to 001-05 and 001-12 are `ready` in spec revision 12; B's implementations pending); architect (G6 of the S3 schema in a schema-only PR, Q8-LD-2); frontend lead (S3 HTTP shapes, Q8-FE-1); lead (G5 of the S3 tasks, Q8-LD-3). PO acceptance done (Q8-BA-1); A's eligibility and scope delivered | G6 passed, the HTTP shapes frozen and the S3 tasks reviewed; end-to-end proof once B's implementations are on `main` |
+| S3 allocation | 001-01 to 001-12 | B (r2 text approved by the lead and D, [DEC9] Q8-LD-1, Q8-D-1; interfaces on `main` since PR #123, 2026-12-18, so 001-01 to 001-05 and 001-12 are `ready` in spec revision 12; B's implementations pending); architect (G6 of the S3 schema in a schema-only PR, Q8-LD-2); frontend lead (S3 HTTP shapes, Q8-FE-1); lead (G5 of the S3 tasks, Q8-LD-3). PO acceptance done (Q8-BA-1); A's eligibility and scope delivered | G6 passed, the HTTP shapes frozen and the S3 tasks reviewed; end-to-end proof once B's implementations are on `main`. Tasks: Phase 8 (T051 to T076), draft for G5 |
 | S4 arrival, moves, departure, cancellations | 002-*, 003-*, 004-04, 004-05, 005-*, 006-01, 006-02, 006-06, 009-05 | S3; C (billing guard port, OPEN-15: on `main` since PR #62, not agreed; finance schema not in the master, FC-1; `student` tier lock first, FC-2); PO acceptance | S3 merged; FC-1 and FC-2 resolved; C's revision agreed |
 | S5 clearance | 006-03 to 006-05, 006-07, 006-08 | C (readiness query C-10, OPEN-03, FC-3; the feed is on `main` since PR #62); lead (OPEN-24 operation); G6 | C's readiness query delivered and agreed |
 | S6 corrections and reversals | 007-*, 008-04 | C (OPEN-15; `REVERSED` segments in C-09, FC-5); G6; frontend lead review of HTTP v1.1 | All recorded |
@@ -443,3 +443,96 @@ B's interface-only PR (#123) declares `application.contract.AssignmentOverlapPro
   - Tests: `AssignmentOverlapProbeIT`, 7 methods, TC-S2-F14-001-01 to 001-07, tagged `AC-S2-F14-001-11`, the D AC that D chose for the "Probe" row of r2 §7. They cover the 30 June end and 1 July start case, a CheckedIn resident past the expected end, Cancelled and CheckedOut rows, another student's row, an uncommitted row of the caller's transaction, and a reversed range. Changing `>=` to `>` in the query makes 2 of them fail.
   - Not here: B's submission wiring and its AC-S2-F13-002-06, which B proves against this implementation once both are on `main` (r2 §7, "Probe" row). The real cross-feature race of B's submit against D's allocation (r2 §7, AC 001-09) comes with S3.
   - Registry: CODE-S2-F14-007, CODE-S2-F14-008. AC 001-11 moves from `ready` to `in_progress`.
+
+## Phase 8: S3, allocation (user story 1), draft for G5, 2026-12-21
+
+**Status: DRAFT for the lead's G5 review** ([DEC9] Q8-LD-3: "S3 gets its G5 through its own tasks and analysis PR"). Nothing here starts before T051 passes. The analysis is in [analysis-report.md](analysis-report.md) section 6.
+
+**ACs:** AC-S2-F14-001-01 to 001-12, plus 009-01 and 009-02 for the two staff endpoints (S2 row of the blocked slices table). 001-06 and 001-07 are `blocked` on BR-RM-05, BR-RM-53 and BR-RM-56 (Q9-BA-1). The allocation cannot ship without the room and capacity checks they describe, so S3 merges only after the BA confirms those BRs (analysis S3-H2).
+
+**Decisions used:** [DEC9] (r2, G6 path, DTO review); [DEC10] D's defaults on Q10-AR-1 to 7, Q11-FE-0 to 3 and Q11-LD-1 and 2, each **pending** its addressee. A default that the addressee changes changes the tasks below in a new revision.
+
+### Entry gate
+
+- [ ] T051 Confirm the S3 entry criteria, each by a numbered record or a merged PR:
+  - G6 GO for the S3 group from the architect (Q10-AR-1; PR #121);
+  - the T-1 and T-2 DTOs frozen by the frontend lead (Q11-FE-0);
+  - this phase and analysis section 6 reviewed by the lead (G5);
+  - B's implementations of `AllocationQueue` and `AllocationClaim` on `main` (needed for T065 and for the merge; tests before then use test-scope doubles, research R-16);
+  - the BA's confirmation of BR-RM-05, BR-RM-53 and BR-RM-56 (Q9-BA-1), needed for the merge.
+
+  Already met: L-10 (`application/` before `accommodation/` in the master) and L-11 (`platform/003-btree-gist-extension.xml`), both checked on `main` at `82cfd3d1`; `ROOM_ALLOCATE` granted to `ACCOMMODATION_STAFF` (`OperationPermissions`); `AccommodationScope` (PR #82); `StudentLabels` (S2-F12 C-04); C-13 (PR #131).
+
+### Schema (after G6)
+
+- [ ] T052 Move the drafts `schema-draft/s3/004` to `014` into `backend/src/main/resources/db/changelog/accommodation/`, with the changes the G6 answer asks for, numbered in merge order. Pass `DMS_BUSINESS_TIMEZONE` to the changelog parameter `dms.businessTimezone` through `spring.liquibase.parameters` (schema-draft README, "Business zone"). Delete `schema-draft/s3/` in the same PR.
+- [ ] T053 [P] Write `test/…/modules/accommodation/infrastructure/persistence/AccommodationMigrationIT.java` from `schema-draft/verification/S3SchemaDraftIT.java`, now against the master: the 11 methods of the README table, plus one run with a non-default business zone. Tag `AC-S2-F14-001-09` (exclusion constraint) and `AC-S2-F14-001-07` (intervals).
+- [ ] T054 Update the direct inserts that break once the columns are `NOT NULL` (README, "Effect on existing tests"): `AccommodationFixtures#assignment`, `RoomAssignmentSchemaIT`, and `housing/…/HousingFixtures#assignment` (housing; changed under [DEC4] L-13, the lead reviews). The 38 affected tests stay green, with unchanged assertions.
+- [ ] T055 Switch `RoomAssignmentReadRepository#overlapsStay` (C-13, T050) to the reservation interval columns. `AssignmentOverlapProbeIT` stays green with unchanged assertions.
+
+### Housing contract C-06 (D writes in housing, lead reviews, [DEC5] L-17)
+
+- [ ] T056 [P] Write `test/…/modules/housing/application/RoomCapacityLockIT.java`, extending `PostgresIT`: lock order (buildings `FOR SHARE`, types `FOR SHARE`, rooms `FOR UPDATE`, ascending id); the facts over `[from, until)` (status, building, type segments, capacity segments); an allocation racing a change to UnderMaintenance (DR-07); an allocation racing a capacity revision; two rooms of one building locked concurrently without waiting.
+- [ ] T057 Create `main/…/modules/housing/contract/RoomCapacityLock.java` (`RoomCapacityFacts lock(Set<UUID> roomIds, Instant from, Instant until)`, `MANDATORY`) and its housing implementation, as dependency-contracts.md C-06. No callback into accommodation.
+
+### Domain (tests first)
+
+- [ ] T058 [P] [US1] Write `test/…/modules/accommodation/domain/ReservationIntervalTest.java`: 00:00 business time on `start_date`; the end at 00:00 after `expected_end_date`; an open-ended interval; half-open touching intervals do not overlap; a CHECKED_IN row counts until 00:00 on E + 1 (001-07, 001-11).
+- [ ] T059 [P] [US1] Write `test/…/modules/accommodation/domain/AllocationRulesTest.java`:
+  - capacity checked in every interval where reservations or capacity change (001-07);
+  - the skip reason of a higher-ranked candidate, first in the order `NOT_STUDYING`, `ACCOUNT_INACTIVE`, `OVERLAPPING_ASSIGNMENT`, `NO_CAPACITY_FOR_STAY` (001-02);
+  - a qualifying higher-ranked candidate refuses the allocation with `CANDIDATE_OUT_OF_ORDER` (001-02);
+  - preferences and missing gender never block (001-03).
+- [ ] T060 [US1] Create in `main/…/modules/accommodation/domain/`: `ReservationInterval`, `SkipReason`, `AllocationRules`, the allocation transition of `RoomAssignment`, and the new codes in `AccommodationError` (http-api.md staff error table).
+
+### Persistence
+
+- [ ] T061 [US1] Make `RoomAssignmentEntity` writable (`created`, `apply`, `toDomain`; [DEC6] Q-LD-8). Add the entities and write repositories for `residency_event`, `allocation_skip` and `assignment_outcome`. Add the outcome sequence writer with the upsert of DM-16, called last in the transaction.
+
+### Tests for user story 1 (write first; they fail before T068 to T070)
+
+- [ ] T062 [P] [US1] Write `test/…/modules/accommodation/application/AllocateRoomIT.java`, extending `PostgresIT`, through the handler, with a test-scope `AllocationQueue` and `AllocationClaim` until B's are on `main`, and a fixed `Clock`. One method per case, each tagged with its AC:
+  - (a) success writes one ALLOCATED assignment, its skips, one `residency_event`, one audit entry and one outcome (001-01);
+  - (b) a lower-ranked candidate is allocated after skips are recorded, and a qualifying higher-ranked one refuses it with nothing written (001-02);
+  - (c) a preference for another room and a missing gender do not block (001-03);
+  - (d) the cutoff: one second before it succeeds; exactly at it, and after a lock wait that crosses it, is refused (001-04);
+  - (e) not STUDYING, revision changed and already allocated are each refused (001-05);
+  - (f) a room that is not Available, or whose effective type is not Active, is refused (001-06);
+  - (g) capacity is checked in every interval of the stay (001-07);
+  - (h) a resident's row counts only until E + 1 (001-11);
+  - (i) an Inactive account is refused, and after reactivation the allocation succeeds (001-12);
+  - (j) every refusal leaves only the REJECTED audit (001-10).
+- [ ] T063 [P] [US1] Write `AllocationLastUnitRaceIT`: two allocations for the last unit, 20 repetitions; exactly one commits; an independent count never exceeds capacity (001-08).
+- [ ] T064 [P] [US1] Write `StudentOverlapRaceIT`: two allocations for one student over overlapping stays, at most one commits (001-09).
+- [ ] T065 [US1] Write the cross-owner rows of r2 §7 against B's real implementations: `AllocationRollbackIT` (a failure after the claim leaves the application unallocated with the same revision, row 5); B's submit racing D's allocation on the shared key (001-09). Reported NOT RUN until B's implementations are on `main`.
+- [ ] T066 [P] [US1] Write `AllocationVsDeactivationRaceIT` (DR-39) and `AllocationVsRoomStatusRaceIT` (DR-07).
+- [ ] T067 [P] [US1] Write `test/…/modules/accommodation/application/AllocationCandidateReadIT.java`:
+  - B's order kept;
+  - the skip reasons of T059;
+  - `firstQualifyingApplicationId` taken over the whole queue when the candidate is on a later page;
+  - labels only, through `StudentLabels`;
+  - no row locked and nothing written (001-02, 001-03).
+
+### Implementation for user story 1
+
+- [ ] T068 [US1] Add `allocate` to `ManageRoomAssignmentHandler`. It follows plan.md "Lock order per command", row Allocate: eligibility rows; `AccommodationScope.lockedOf`; B's claim; `RoomCapacityLock`; the per-student key. Then it runs fresh checks, reads the clock after the locks, and writes everything in one `TransactionTemplate` transaction through `AuditedOperations`. B's codes are mapped as research R-14 says. The audit context is domain `RESIDENCY`, actor role `ACCOMMODATION_STAFF`, effective at recording; confirm this with A in the PR (analysis S3-L1).
+- [ ] T069 [US1] Create `ReadAllocationCandidateHandler` (T-1): B's unlocked queue, D's evaluation per candidate for one room, labels through `StudentLabels`, the common page and `firstQualifyingApplicationId`.
+- [ ] T070 [US1] Create the controllers and records:
+  - `api/AllocationCandidateController` (T-1) and `api/RoomAssignmentController` (T-2, POST only in S3);
+  - `api/request/AllocateRoomBody`;
+  - `api/response/AllocationCandidateResponse`, `AllocationCandidatePageResponse`, `RoomAssignmentResponse`, `StudentLabelResponse`, `AllocationSkipResponse`.
+
+  The fields are exactly those of http-api.md, as frozen in T051.
+
+### HTTP, contract and regression
+
+- [ ] T071 [P] Write `AllocationCandidateApiIT` and `AllocateRoomApiIT`:
+  - 401; 403 for System Administrator, Housing Manager, Finance, Maintenance and Student (009-01);
+  - 404 for a room outside the caller's scope, the same as for a missing room (009-02);
+  - `CSRF_INVALID`; 400 for an unknown field and a malformed id;
+  - each 409 code once; 201 with `Location`.
+- [ ] T072 Set `x-status: FROZEN` on T-1 and T-2 in `accommodation-api.yaml`, with the freeze in http-api.md section 6. Add both operation ids to `OpenApiContentIT.IMPLEMENTED_OPERATIONS`. `AccommodationContractConformanceIT` then checks them.
+- [ ] T073 Add ArchUnit rules: accommodation reaches application, student and housing only through their `contract` packages; no class outside housing depends on `RoomCapacityLock`'s implementation.
+- [ ] T074 Regression: `RoomReservationProbeIT`, the housing Inactive-guard tests, S1's ITs and `MigrationIT` stay green.
+- [ ] T075 Registry: code, test and db links for 001-01 to 001-12, 009-01 and 009-02, with the exact symbols, methods and changesets. 001-06 and 001-07 are linked only once the BA's confirmation makes them `ready`. Never run `trace.py lock`.
+- [ ] T076 Full check: `./mvnw spotless:apply`, `./mvnw -B clean verify` with Docker running; `trace.py validate --strict`, `evidence` with these reports only, and `impact --file` per changed file; an empty frontend diff. The PR description follows P07 and lists COMPLETE, PARTIAL, BLOCKED or NOT TESTED per AC. It stays draft until T051 is fully met. Do not merge.
