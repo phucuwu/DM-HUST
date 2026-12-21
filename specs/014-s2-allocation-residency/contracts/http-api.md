@@ -336,10 +336,12 @@ X-XSRF-TOKEN: …
 | v1 (clarified) | S-1, S-2 `upcoming` wording; `PROFILE_NOT_APPROVED` and `CONCURRENT_RETRY` listed. No shape change; v1 keeps its number | D's default at [DEC6] Q-LD-5, pending the lead's confirmation | [DEC6] Q-FE-1, Q-FE-2 "A", signed "Frontend lead" | 2026-12-09 |
 | v1 (corrected before release) | `room.buildingName` → `buildingCode`; `room.floor` integer → string. Nothing had shipped and no client used S-1 or S-2 | [DEC7] Q-R6-1 "A", relayed 2026-12-10, no name | The same answer; the relay does not show who gave it | 2026-12-10 |
 | v1 (wording after release) | Status lines say S-1 to S-4 are implemented and that `AccommodationContractConformanceIT` reads the YAML; the `CONCURRENT_RETRY` row and the contention rule say S-3 and S-4 are answered without a retry. No shape change; v1 keeps its number | [DEC8] Q7-LD-5 "A", relayed 2026-12-13, no name | [DEC8] Q7-FE-1 "A": the corrected v1 was reviewed. This wording was not put to the frontend lead separately | 2026-12-13 |
-| S3 (proposed) | T-1 and T-2 shapes, `RoomAssignment`, `AllocationCandidate`; Q11-FE-1 to Q11-FE-3 | — | Review asked ([DEC9] Q8-FE-1), 2026-12-21; not frozen | — |
+| S3 (proposed) | T-1 and T-2 shapes, `RoomAssignment`, `AllocationCandidate`; Q11-FE-1 to Q11-FE-3 | — | Review asked ([DEC9] Q8-FE-1), 2026-12-21. D's default "A" on Q11-FE-0 to 3 ([DEC10]), pending the frontend lead; not frozen | — |
 | v1.1 | `REVERSED` in `OwnRoomAssignment.status` (DR-40) | — | — | — |
 
 [DEC5]: ../../../backend/docs/reviews/sprint2/05-approval-record-s2-f14.md
 [DEC6]: ../../../backend/docs/reviews/sprint2/15-approval-record-s2-f14.md
 [DEC7]: ../../../backend/docs/reviews/sprint2/16-approval-record-s2-f14.md
 [DEC8]: ../../../backend/docs/reviews/sprint2/17-approval-record-s2-f14.md
+[DEC9]: ../../../backend/docs/reviews/sprint2/18-approval-record-s2-f14.md
+[DEC10]: ../../../backend/docs/reviews/sprint2/20-approval-record-s2-f14.md
