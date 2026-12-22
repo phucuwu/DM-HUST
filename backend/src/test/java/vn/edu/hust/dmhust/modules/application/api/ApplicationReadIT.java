@@ -12,8 +12,8 @@ import vn.edu.hust.dmhust.modules.application.support.ApplicationWebIT;
 import vn.edu.hust.dmhust.modules.housing.support.HousingPrincipals;
 
 /**
- * S2-F13 T041: a student reads their own applications (US-S2-F13-003). The queue position comes
- * with slice S5, so 003-01 is proven here without it.
+ * S2-F13 T041 and T081: a student reads their own applications (US-S2-F13-003), with the queue
+ * position while the application is in the shared queue.
  */
 class ApplicationReadIT extends ApplicationWebIT {
 
@@ -64,6 +64,42 @@ class ApplicationReadIT extends ApplicationWebIT {
     assertThat(one.get("decision").get("appealOpenUntil").isNull()).isFalse();
     assertThat(one.get("appeal").get("status").asText()).isEqualTo("PENDING");
     assertThat(one.toString()).doesNotContain("decidedBy", "evidence", "disabilityPoint");
+  }
+
+  @Test
+  @Tag("AC-S2-F13-003-01")
+  void theQueuePositionIsShownOnlyWhileTheApplicationIsInTheQueue() {
+    UUID intake = openIntake();
+    Student student = eligibleStudent();
+    Response mine = submitted(student, intake);
+    approve(mine.id(), revision(mine), 0, 1);
+    Response waiting = submitted(eligibleStudent(), intake);
+    closeWindow(intake, NOW.minusSeconds(86_400), NOW.plusSeconds(6 * 86_400));
+
+    assertThat(read(student, mine.id()).data().get("queuePosition").isNull()).isTrue();
+
+    reject(waiting.id(), revision(waiting), "Thiếu giấy tờ");
+    JsonNode inQueue = read(student, mine.id()).data();
+    int position = inQueue.get("queuePosition").asInt();
+    assertThat(position).isPositive();
+    Response queue = asStaff(HttpMethod.GET, "/api/allocation-queue?size=100", null);
+    queue
+        .data()
+        .get("items")
+        .forEach(e -> {
+          if (e.get("applicationId").asText().equals(mine.id().toString())) {
+            assertThat(e.get("position").asInt()).isEqualTo(position);
+          }
+        });
+    JsonNode listed =
+        call(HttpMethod.GET, "/api/me/applications", null, student.auth()).data().get("items");
+    assertThat(listed.get(0).get("queuePosition").asInt()).isEqualTo(position);
+
+    jdbc.update(
+        "UPDATE accommodation_application SET allocated_at = ? WHERE id = ?",
+        Timestamp.from(NOW.minusSeconds(60)),
+        mine.id());
+    assertThat(read(student, mine.id()).data().get("queuePosition").isNull()).isTrue();
   }
 
   @Test

@@ -18034,7 +18034,7 @@
       "story_id": "US-S2-F13-006",
       "kind": "positive",
       "given_when_then": "Given approved, unallocated candidates from every intake whose allocation is open, when the queue is read, then it is one list ordered by total score descending, then application time ascending, then reference ascending.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "specs/013-s2-applications/approval-record.md PO-F13-01 (\"A\", relayed 2026-12-08)",
@@ -18047,6 +18047,61 @@
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
           "locator": "| APP-Q02 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F13-006-02",
+      "story_id": "US-S2-F13-006",
+      "kind": "positive",
+      "given_when_then": "Given an intake whose window has closed, when any timely application of it has no result and its review deadline has not been reached, then no initial ranking is produced. The first ranking is produced as soon as every timely application has a result, or at the review deadline, whichever comes first.",
+      "status": "in_progress",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "specs/013-s2-applications/approval-record.md PO-F13-06 (\"Duyệt\", relayed 2026-12-09)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Rank and maintain the allocation queue"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F13-006-03",
+      "story_id": "US-S2-F13-006",
+      "kind": "positive",
+      "given_when_then": "Given queue members, when one is withdrawn, edited back to UnderReview or allocated, then it leaves the queue at once; others keep their relative order.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "specs/013-s2-applications/approval-record.md PO-F13-01 (\"A\", relayed 2026-12-08)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Rank and maintain the allocation queue"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F13-006-04",
+      "story_id": "US-S2-F13-006",
+      "kind": "negative",
+      "given_when_then": "Given the queue, when any caller tries to move a candidate or set a position, then no such operation exists or the request is refused; positions change only through review, appeal and the ordering rule.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "specs/013-s2-applications/approval-record.md PO-F13-01 (\"A\", relayed 2026-12-08)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Rank and maintain the allocation queue"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "| APP-Q03 |"
         }
       ]
     },
@@ -18068,6 +18123,27 @@
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
           "locator": "### 2.4 Rank and maintain the allocation queue"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F13-006-06",
+      "story_id": "US-S2-F13-006",
+      "kind": "positive",
+      "given_when_then": "Given a candidate in the shared queue, when the allocation closing instant of their intake is reached, then they leave the queue and cannot be allocated.",
+      "status": "in_progress",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "specs/013-s2-applications/approval-record.md PO-F13-01 (\"A\", relayed 2026-12-08)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Rank and maintain the allocation queue"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| RES-Q05 |"
         }
       ]
     },
@@ -22005,7 +22081,7 @@
       "story_id": "US-S2-F13-003",
       "kind": "positive",
       "given_when_then": "Given a signed-in student, when they read their applications, then each shows its reference, intake, status, requested dates, score and review reasons when decided, appeal outcome when any, and current queue position when it is in the queue, with an indication that the position may change.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "specs/013-s2-applications/approval-record.md PO-F13-01 (\"A\", relayed 2026-12-08)",
@@ -30241,6 +30317,59 @@
       "symbol": "ManageApplicationHandler#submit",
       "ac_ids": [
         "AC-S2-F13-002-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-066",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/infrastructure/persistence/adapter/AllocationQueueReadRepositoryAdapter.java",
+      "symbol": "AllocationQueueReadRepositoryAdapter#candidates",
+      "ac_ids": [
+        "AC-S2-F13-006-01",
+        "AC-S2-F13-006-02",
+        "AC-S2-F13-006-03",
+        "AC-S2-F13-006-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-067",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/application/allocationqueue/ReadAllocationQueueHandler.java",
+      "symbol": "ReadAllocationQueueHandler#rankedCandidates",
+      "ac_ids": [
+        "AC-S2-F13-006-01",
+        "AC-S2-F13-006-02",
+        "AC-S2-F13-006-03",
+        "AC-S2-F13-006-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-068",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/application/allocationqueue/ReadAllocationQueueHandler.java",
+      "symbol": "ReadAllocationQueueHandler#page",
+      "ac_ids": [
+        "AC-S2-F13-006-01",
+        "AC-S2-F13-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-069",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/api/AllocationQueueController.java",
+      "symbol": "AllocationQueueController#queue",
+      "ac_ids": [
+        "AC-S2-F13-006-01",
+        "AC-S2-F13-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-070",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/api/response/QueueEntryResponse.java",
+      "symbol": "QueueEntryResponse#from",
+      "ac_ids": [
+        "AC-S2-F13-006-01"
       ],
       "br_ids": []
     }
@@ -43401,6 +43530,96 @@
       "method": "twoAppealsFiledTogetherAgainstOneRejectionGiveOne",
       "ac_ids": [
         "AC-S2-F13-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-006-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/AllocationQueueIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.AllocationQueueIT",
+      "method": "oneListOrderedByScoreThenTimeThenReference",
+      "ac_ids": [
+        "AC-S2-F13-006-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-006-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/AllocationQueueIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.AllocationQueueIT",
+      "method": "anIntakeIsRankedOnlyWhenEveryTimelyApplicationHasAResult",
+      "ac_ids": [
+        "AC-S2-F13-006-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-006-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/AllocationQueueIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.AllocationQueueIT",
+      "method": "anIntakeIsRankedAtItsReviewDeadlineEvenWithUnreviewedApplications",
+      "ac_ids": [
+        "AC-S2-F13-006-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-006-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/AllocationQueueIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.AllocationQueueIT",
+      "method": "onlyApprovedUnallocatedApplicationsAreListedAndTheOthersKeepTheirOrder",
+      "ac_ids": [
+        "AC-S2-F13-006-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-006-11",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/AllocationQueueIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.AllocationQueueIT",
+      "method": "candidatesLeaveExactlyAtTheirIntakesAllocationClose",
+      "ac_ids": [
+        "AC-S2-F13-006-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-006-12",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/AllocationQueueIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.AllocationQueueIT",
+      "method": "aCandidateNoLongerStudyingOrInactiveKeepsTheirPositionAsBlocked",
+      "ac_ids": [
+        "AC-S2-F13-006-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-006-13",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/AllocationQueueIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.AllocationQueueIT",
+      "method": "noRouteChangesAPositionAndTheOrderCannotBeChanged",
+      "ac_ids": [
+        "AC-S2-F13-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-006-14",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/AllocationQueueIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.AllocationQueueIT",
+      "method": "anEntryCarriesNoProfileData",
+      "ac_ids": [
+        "AC-S2-F13-006-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-003-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/ApplicationReadIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.ApplicationReadIT",
+      "method": "theQueuePositionIsShownOnlyWhileTheApplicationIsInTheQueue",
+      "ac_ids": [
+        "AC-S2-F13-003-01"
       ],
       "br_ids": []
     }

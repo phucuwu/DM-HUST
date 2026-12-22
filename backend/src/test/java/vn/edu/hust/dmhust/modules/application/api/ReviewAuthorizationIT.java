@@ -13,7 +13,7 @@ import vn.edu.hust.dmhust.modules.application.support.ApplicationWebIT;
 import vn.edu.hust.dmhust.modules.housing.support.HousingPrincipals;
 import vn.edu.hust.dmhust.modules.housing.support.HousingPrincipals.Principal;
 
-/** S2-F13 T070: who may call the review and appeal routes. */
+/** S2-F13 T070 and T092: who may call the review, appeal and queue routes. */
 class ReviewAuthorizationIT extends ApplicationWebIT {
 
   private record Route(HttpMethod method, String path, String body) {}
@@ -31,6 +31,7 @@ class ReviewAuthorizationIT extends ApplicationWebIT {
             "/api/applications/" + application + "/reject",
             "{\"revision\":1,\"reason\":\"Thiếu\"}"),
         new Route(HttpMethod.GET, "/api/appeals", null),
+        new Route(HttpMethod.GET, "/api/allocation-queue", null),
         new Route(
             HttpMethod.POST,
             "/api/appeals/" + appeal + "/uphold",
