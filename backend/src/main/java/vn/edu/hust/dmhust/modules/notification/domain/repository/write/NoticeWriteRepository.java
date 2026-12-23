@@ -39,4 +39,12 @@ public interface NoticeWriteRepository {
    * @return whether the notice is the recipient's
    */
   boolean markRead(UUID noticeId, UUID recipientAccountId, Instant now);
+
+  /**
+   * Deletes up to {@code batch} of the oldest notices created before {@code cutoff}; their delivery
+   * rows go with them (ON DELETE CASCADE).
+   *
+   * @return the number of notices deleted
+   */
+  int purgeCreatedBefore(Instant cutoff, int batch);
 }

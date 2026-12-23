@@ -143,6 +143,11 @@ public class FakePostedBalanceQuery implements PostedBalanceQuery {
     invoices.get(invoice).problems.add(problem);
   }
 
+  /** Clears every source problem of the invoice: its facts are complete again. */
+  public synchronized void markComplete(UUID invoice) {
+    invoices.get(invoice).problems.clear();
+  }
+
   /** Makes the totals disagree with the rows (an unreconciled source). */
   public synchronized void skewTotals(boolean skew) {
     this.skewTotals = skew;
@@ -176,8 +181,36 @@ public class FakePostedBalanceQuery implements PostedBalanceQuery {
   @Override
   public synchronized BalancePage readReportAt(
       BalanceReference reference, BalanceFilter filter, Optional<InvoiceKey> after, int limit) {
+    return read(reference, filter, after, limit, Optional.empty());
+  }
+
+  /**
+   * C's (c): invoices due on {@code date} that are OUTSTANDING, plus incomplete ones, as {@code
+   * PostedBalanceQueryAdapter#dueOn} reads them (S2-F17 T130). A Pending payment claim is not a
+   * posting, so it never changes these rows.
+   */
+  @Override
+  public synchronized BalancePage dueOn(
+      LocalDate date, BalanceReference reference, Optional<InvoiceKey> after, int limit) {
+    return read(reference, BalanceFilter.outstanding(), after, limit, Optional.of(date));
+  }
+
+  /** C's (d): the first overdue day of an invoice is the day after its due date (2.06). */
+  @Override
+  public synchronized BalancePage firstOverdueOn(
+      LocalDate date, BalanceReference reference, Optional<InvoiceKey> after, int limit) {
+    return dueOn(date.minusDays(1), reference, after, limit);
+  }
+
+  private BalancePage read(
+      BalanceReference reference,
+      BalanceFilter filter,
+      Optional<InvoiceKey> after,
+      int limit,
+      Optional<LocalDate> due) {
     List<BalanceRow> all =
         invoices.values().stream()
+            .filter(i -> due.map(d -> d.equals(i.due)).orElse(true))
             .filter(i -> !i.issuedAt.isAfter(reference.asOf()))
             .filter(i -> i.issuedRevision <= reference.ledgerRevision())
             .filter(i -> filter.studentIds().map(s -> s.contains(i.student)).orElse(true))
@@ -204,18 +237,6 @@ public class FakePostedBalanceQuery implements PostedBalanceQuery {
         reasons,
         reference,
         more ? Optional.of(rows.get(rows.size() - 1).key()) : Optional.empty());
-  }
-
-  @Override
-  public BalancePage dueOn(
-      LocalDate date, BalanceReference reference, Optional<InvoiceKey> after, int limit) {
-    throw new UnsupportedOperationException("Not used by the debt report");
-  }
-
-  @Override
-  public BalancePage firstOverdueOn(
-      LocalDate date, BalanceReference reference, Optional<InvoiceKey> after, int limit) {
-    throw new UnsupportedOperationException("Not used by the debt report");
   }
 
   private static boolean matches(BalanceRow row, BalanceFilter.Status status) {
