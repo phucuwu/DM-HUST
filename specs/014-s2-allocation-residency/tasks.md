@@ -536,3 +536,57 @@ B's interface-only PR (#123) declares `application.contract.AssignmentOverlapPro
 - [ ] T074 Regression: `RoomReservationProbeIT`, the housing Inactive-guard tests, S1's ITs and `MigrationIT` stay green.
 - [ ] T075 Registry: code, test and db links for 001-01 to 001-12, 009-01 and 009-02, with the exact symbols, methods and changesets. 001-06 and 001-07 are linked only once the BA's confirmation makes them `ready`. Never run `trace.py lock`.
 - [ ] T076 Full check: `./mvnw spotless:apply`, `./mvnw -B clean verify` with Docker running; `trace.py validate --strict`, `evidence` with these reports only, and `impact --file` per changed file; an empty frontend diff. The PR description follows P07 and lists COMPLETE, PARTIAL, BLOCKED or NOT TESTED per AC. It stays draft until T051 is fully met. Do not merge.
+
+---
+
+## Phase 9: 2.08 handoffs ahead of S7 (009-06, then 009-04), draft for G5, 2026-12-23
+
+A declared both 2.08 contracts on `main` in PR #119: `notification.contract.AccommodationAuditScope` (C-15), which 2.08's audit history (`ReadAuditHistoryHandler`) and failure queues (`NoticeFailureAccess`) already call, and `notification.contract.AccommodationOutcomeFeed` (C-11), which `ManageNoticeHandler#poll` reads through an `ObjectProvider` and skips while no bean exists. `notification` does not depend on `accommodation`, so D implementing both interfaces adds the edge `accommodation → notification.contract` and no cycle.
+
+- **009-06 needs no S3 schema.** S1 already writes RESIDENCY audit entries (`AccommodationAudit`: targets `CANCELLATION_REQUEST` and `ROOM_ASSIGNMENT`), so the scope check can ship ahead of S3, the way C-13 did (Phase "Contract C-13 ahead of S3"). It is a read: it takes no lock and joins no D transaction.
+- **009-04 ships with S3.** `assignment_outcome` has a foreign key to `residency_stay` (PR #121, `s3/014-assignment-outcome.xml`), and T061 already writes the ALLOCATED outcome. This phase adds only the feed's read side; S4 to S6 add their own outcome writes.
+
+Both ACs are `blocked` and have no `approval_ref`. **No code task of this phase starts before T077 is met** (constitution §IX, G4 and G5).
+
+**Design of the scope check (proposal P-11, "at least one affected room"):**
+
+1. `inScope(staff, ids)`: read each id's target through the platform lookup of OPEN-25 (domain `RESIDENCY` only); map `CANCELLATION_REQUEST` → its assignment → room and `ROOM_ASSIGNMENT` → room through D's own read repository; map rooms to buildings through `housing.contract.RoomDirectoryQuery#labels`; keep the ids with at least one room in `AccommodationScope#of(staff)`. One query per step for the whole batch, not one per id.
+2. `recordInScope(staff, recordType, recordRef)`: the same mapping for one record reference, with the record types of Q13-A-3.
+3. Anything unknown answers "not in scope", with no exception and no detail: an id of another domain, an unknown id, an unknown record type, a reference that is not a UUID, or a staff account with an empty scope (no Accommodation Staff role).
+4. A target type added by a later slice (stay, event, clearance) extends the mapping in that slice's PR, with its own test. A transfer's entry affects both rooms; that case comes with S4.
+
+### Entry gate
+
+- [ ] T077 Entry gate for this phase. All of the following, each with a recorded human answer from the question sheet of 2026-12-23, filed as the next S2-F14 approval record:
+  - the PO accepts 009-06 (Q13-PO-1) and 009-04 (Q13-PO-2), which gives each AC its `approval_ref`;
+  - A confirms that PR #119 closes C-11 and C-15 (Q13-A-1) and answers the kind mapping (Q13-A-2) and the record references (Q13-A-3);
+  - the lead accepts the platform lookup (Q13-LD-1, OPEN-25) and this phase's G5 and delivery order (Q13-LD-2).
+  If 009-06 is accepted and 009-04 is not, T078 to T084 go ahead alone. Record the outcome here.
+
+### 009-06, tests first
+
+- [ ] T078 [P] [US9] `test/…/modules/accommodation/infrastructure/notification/AccommodationAuditScopeIT` (real PostgreSQL, fixtures of T013, audit rows written by the real S1 handlers). TC-S2-F14-009-02 onwards, method-level tags `AC-S2-F14-009-06` and `BR-AUTH-04`:
+  - (a) staff of building A; a submitted request on a room of A → its entry is in scope; the same for a room of B → not in scope;
+  - (b) a refused submit (target `ROOM_ASSIGNMENT`) is in scope by the assignment's room;
+  - (c) a withdrawal entry is in scope by the request's assignment's room;
+  - (d) a mixed batch of A, B, unknown and APPLICATION-domain ids returns exactly the A ids;
+  - (e) a staff account without the Accommodation Staff role, and one with no building, get an empty set;
+  - (f) after the staff member's buildings change, the next call answers with the new scope (009-02's "next request" rule);
+  - (g) `domain()` is `RESIDENCY`.
+  Mutation check: answering "in scope" for every id must fail (a), (d) and (e).
+- [ ] T079 [P] [US9] Same class: `recordInScope` for `ROOM_ASSIGNMENT` and `CANCELLATION_REQUEST` in and out of scope; an unknown record type, a reference that is not a UUID and an unknown UUID each answer `false` without an exception.
+- [ ] T080 [US9] Consumer test through 2.08's real audit-history endpoint (A's `ReadAuditHistoryHandler`, called over HTTP, A's files unchanged): Accommodation Staff of building A see D's entry for a room of A and not the entry for B, and the response reveals nothing about the B entry. Tag `AC-S2-F14-009-06`. If A prefers to own this test in its module, A says so in Q13-A-1 and the task moves to A.
+
+### 009-06, implementation
+
+- [ ] T081 Platform lookup of OPEN-25, as the lead answers Q13-LD-1: `AuditQuery#targetsOf(String domain, Collection<UUID> ids)` → `Map<UUID, AuditTarget>` (target type, target id), one query, ids of other domains left out; with its own platform test. The lead reviews it as the owner of `platform.audit`; no change to `audit_event`.
+- [ ] T082 [US9] D's read side: `ReadRoomAssignmentHandler` (or a focused read handler) answers the room ids of a set of assignment ids and of request ids, through `RoomAssignmentReadRepository` and `CancellationRequestReadRepository`, one query each.
+- [ ] T083 [US9] `accommodation.infrastructure.notification.AccommodationAuditScopeAdapter implements AccommodationAuditScope` with the design above; `// TRACE: US-S2-F14-009 AC-S2-F14-009-06 BR-AUTH-04` on both methods. Takes no lock, opens no transaction of its own.
+- [ ] T084 [US9] ArchUnit: accommodation reaches `notification` only through `notification.contract`; `notification` still does not depend on `accommodation`. Registry: CODE and TC links for 009-06, which moves to `in_progress`, then `implemented` only on the CI JUnit evidence of the merging PR. Full check as in T076, in a PR of its own from `main`.
+
+### 009-04, with S3 (after T061)
+
+- [ ] T085 [P] [US9] `AccommodationOutcomeFeedIT` (real PostgreSQL), tag `AC-S2-F14-009-04`: `readAfter(position, limit)` returns at most `limit` events above `position`, ascending; `highestPosition` lets a consumer advance past outcome types that are not sent to 2.08 (Q13-A-2); a rolled-back allocation leaves no event; each event carries the kind, student, record type and reference of Q13-A-2 and Q13-A-3 and no reason or personal data; a read while another transaction holds the outcome-sequence lock returns at once (snapshot, no lock).
+- [ ] T086 [US9] Race test: two allocations commit in the opposite order of the reads of a polling consumer; the consumer never skips a committed event (DM-3, the commit-order sequence of DM-16).
+- [ ] T087 [US9] `accommodation.infrastructure.notification.AccommodationOutcomeFeedAdapter implements AccommodationOutcomeFeed`, reading `assignment_outcome` through a focused read repository and mapping `outcome_type` to 2.08's kinds as Q13-A-2 decides; `// TRACE: US-S2-F14-009 AC-S2-F14-009-04`.
+- [ ] T088 [US9] Consumer test: `ManageNoticeHandler#poll(RESIDENCY, …)` on a committed allocation creates one ROOM_ALLOCATED notice for the student, and a second poll creates none (event id deduplication). Registry: CODE and TC links for 009-04, `in_progress` until S4 to S6 write their outcomes; `implemented` only once every outcome the AC lists is written and proved.
