@@ -116,6 +116,33 @@ public class DeliveryWriteRepositoryAdapter implements DeliveryWriteRepository {
     return sent == null ? 0 : sent;
   }
 
+  // TRACE: US-S2-F17-005 AC-S2-F17-005-04
+  @Override
+  public Optional<DeliveryStatus> requeueIfFailed(UUID deliveryId, Instant now) {
+    MapSqlParameterSource params =
+        new MapSqlParameterSource()
+            .addValue("id", deliveryId)
+            .addValue("now", ts(now))
+            .addValue("failed", DeliveryStatus.FAILED.name())
+            .addValue("pending", DeliveryStatus.PENDING.name());
+    List<String> locked =
+        jdbc.queryForList(
+            "SELECT status FROM notice_delivery WHERE id = :id FOR UPDATE", params, String.class);
+    if (locked.isEmpty()) {
+      return Optional.empty();
+    }
+    DeliveryStatus status = DeliveryStatus.valueOf(locked.get(0));
+    if (status != DeliveryStatus.FAILED) {
+      return Optional.of(status);
+    }
+    jdbc.update(
+        "UPDATE notice_delivery SET status = :pending, next_attempt_at = :now,"
+            + " updated_at = :now, version = version + 1"
+            + " WHERE id = :id AND status = :failed",
+        params);
+    return Optional.of(DeliveryStatus.PENDING);
+  }
+
   private static MapSqlParameterSource own(ClaimedDelivery delivery, Instant now) {
     return new MapSqlParameterSource()
         .addValue("id", delivery.deliveryId())

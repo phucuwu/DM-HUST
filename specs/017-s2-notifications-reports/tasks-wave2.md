@@ -200,11 +200,11 @@ The question sheet was answered and recorded in `backend/docs/reviews/sprint2/19
 
 ### Tests (write first)
 
-- [ ] T121 [P] [US5] Write `test/…/modules/notification/application/delivery/DeliveryRetryIT.java`, using `support/MutableClock` and `RecordingMailPort.failNext`:
+- [x] T121 [P] [US5] Write `test/…/modules/notification/application/delivery/DeliveryRetryIT.java`, using `support/MutableClock` and `RecordingMailPort.failNext`:
   - `@Tag("AC-S2-F17-005-01")`: a failing delivery is attempted at 0, then again only after 5 minutes, then only after 30 more minutes; a success at the second attempt ends it as `SENT`;
   - `@Tag("AC-S2-F17-005-02")`: after the third failure the row is `FAILED`, and it appears once in the FINANCE queue for an invoice notice and once in the ACCOMMODATION queue for an allocation notice;
   - `@Tag("AC-S2-F17-005-04")`: two staff retries started together through `support/Race.run` send at most one email; success removes the entry from the queue; no new notice is created.
-- [ ] T122 [P] [US5] Write `test/…/modules/notification/api/NoticeFailureApiIT.java`, tagged `@Tag("AC-S2-F17-005-03")`:
+- [x] T122 [P] [US5] Write `test/…/modules/notification/api/NoticeFailureApiIT.java`, tagged `@Tag("AC-S2-F17-005-03")`:
   - Finance Staff list and retry only FINANCE entries;
   - Accommodation Staff see an ACCOMMODATION entry only when `FakeAccommodationAuditScope.recordInScope` accepts it, and an out-of-scope id gives 404;
   - no response contains an email address.
@@ -213,23 +213,26 @@ The question sheet was answered and recorded in `backend/docs/reviews/sprint2/19
 
 ### Implementation
 
-- [ ] T123 [US5] Extend `FakeAccommodationAuditScope` in `test/…/modules/notification/support/NotificationTestConfig.java` with a settable `recordInScope` set.
-- [ ] T124 [US5] Create `notification/application/port/read/DeliveryReadRepository.java`, with `FailureRow (deliveryId, noticeKind, recordType, recordRef, source, attempts, lastErrorClass, failedAt)`, and its adapter: `failures(OwningTeam team, int page, int size)` and `failure(UUID deliveryId)`.
-- [ ] T125 [US5] Add the failure path to `ManageDeliveryHandler`:
+- [x] T123 [US5] Extend `FakeAccommodationAuditScope` in `test/…/modules/notification/support/NotificationTestConfig.java` with a settable `recordInScope` set.
+- [x] T124 [US5] Create `notification/application/port/read/DeliveryReadRepository.java`, with `FailureRow (deliveryId, noticeKind, recordType, recordRef, source, attempts, lastErrorClass, failedAt)`, and its adapter: `failures(OwningTeam team, int page, int size)` and `failure(UUID deliveryId)`.
+- [x] T125 [US5] Add the failure path to `ManageDeliveryHandler`:
   - a failure increments `attempts` and records `last_error_class` (the `MailDeliveryException` class only);
   - while `RetrySchedule.after(attempts)` is present, it sets `next_attempt_at`;
   - otherwise it sets `status = FAILED`.
 
   Written with T118 (`ManageDeliveryHandler#record`, `DeliveryWriteRepository#markFailed`), since a failed send must be recorded somehow; T121 still has to prove the spacing and the `FAILED` transition.
-- [ ] T126 [US5] Add `retry(UUID deliveryId)` to `ManageDeliveryHandler`:
+- [x] T126 [US5] Add `retry(UUID deliveryId)` to `ManageDeliveryHandler`:
   - lock the row `FOR UPDATE`; only `FAILED` becomes `PENDING` with `next_attempt_at = now`, and any other status is left as it is and answered with its current status;
   - the delivery job then sends it, and its result follows T125, with one more attempt allowed.
 
   Authorization by team:
   - **FINANCE** needs `FINANCE_NOTICE_FAILURE_MANAGE`;
   - **ACCOMMODATION** needs `ACCOMMODATION_NOTICE_FAILURE_MANAGE` plus `AccommodationAuditScope.recordInScope` of the notice's source domain (P-06). No scope bean means not in scope. An out-of-scope id answers 404.
-- [ ] T127 [US5] Create `notification/application/delivery/ReadDeliveryHandler.java` for the queue list, applying the same authorization and scope rules.
-- [ ] T128 [US5] Create `notification/api/NoticeFailureController.java` with `GET /api/notice-failures?team&page&size` and `POST /api/notice-failures/{deliveryId}/retry` (http-api §4). Add both to `OpenApiContentIT`, each with a summary. Run T121 and T122 until they pass.
+- [x] T127 [US5] Create `notification/application/delivery/ReadDeliveryHandler.java` for the queue list, applying the same authorization and scope rules.
+- [x] T128 [US5] Create `notification/api/NoticeFailureController.java` with `GET /api/notice-failures?team&page&size` and `POST /api/notice-failures/{deliveryId}/retry` (http-api §4). Add both to `OpenApiContentIT`, each with a summary. Run T121 and T122 until they pass.
+
+
+**As built (W2-B).** The retry and the queue list live in `notification/application/failure/` as `ManageNoticeFailureHandler#retry` and `ReadNoticeFailureHandler#failures`, named after the resource `NoticeFailureController` serves; `NoticeFailureAccess` holds the authorization and scope rules both apply. `DeliveryReadRepository` has `failures(team, offset, limit)`, `countFailures(team)` and `find(deliveryId)` (any status, so a retry of an entry no longer `FAILED` answers its current status). `DeliveryWriteRepository#requeueIfFailed` takes the row lock. An ACCOMMODATION listing filters by the scope check before paging, so its totals count only the caller's entries.
 
 ---
 
@@ -272,7 +275,7 @@ The question sheet was answered and recorded in `backend/docs/reviews/sprint2/19
 
 ## Phase 7: Authorization and polish
 
-- [ ] T137 [US10] Extend `test/…/modules/notification/api/NotificationAuthorizationIT.java` (wave 1) with:
+- [x] T137 [US10] Extend `test/…/modules/notification/api/NotificationAuthorizationIT.java` (wave 1) with:
   - the preference endpoints, Student only;
   - `GET /api/notice-failures?team=FINANCE`, Finance Staff only;
   - `GET /api/notice-failures?team=ACCOMMODATION`, Accommodation Staff only.

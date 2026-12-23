@@ -22261,7 +22261,7 @@
       "story_id": "US-S2-F17-005",
       "kind": "positive",
       "given_when_then": "Given a delivery whose three attempts failed, when the last attempt fails, then one failure entry appears in the owning team's queue: Accommodation Staff for 2.04 and 2.05 outcomes, Finance Staff for 2.06 and 2.07 outcomes and reminders.",
-      "status": "ready",
+      "status": "in_progress",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
@@ -22275,7 +22275,8 @@
           "path": "backend/docs/ba/access-control-matrix.md",
           "locator": "| Handle failed business-notice delivery for the owning team's records |"
         }
-      ]
+      ],
+      "notes": "W2-B (T121 to T128): failure queues GET /api/notice-failures and POST /api/notice-failures/{deliveryId}/retry; DeliveryRetryIT, NoticeFailureApiIT. Not implemented until CI records the tests as passed."
     },
     {
       "id": "AC-S2-F17-005-03",
@@ -22307,7 +22308,7 @@
       "story_id": "US-S2-F17-005",
       "kind": "concurrency",
       "given_when_then": "Given a failure entry, when an authorized staff member retries it, then DMS attempts the same delivery of the same logical notice. Two concurrent retries send at most one email, and success clears the entry.",
-      "status": "ready",
+      "status": "in_progress",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
@@ -22317,7 +22318,8 @@
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
           "locator": "A retry targets the same logical notice and failed delivery."
         }
-      ]
+      ],
+      "notes": "W2-B (T121 to T128): failure queues GET /api/notice-failures and POST /api/notice-failures/{deliveryId}/retry; DeliveryRetryIT, NoticeFailureApiIT. Not implemented until CI records the tests as passed."
     },
     {
       "id": "AC-S2-F17-005-05",
@@ -30441,6 +30443,100 @@
       "ac_ids": [
         "AC-S2-F17-001-05",
         "AC-S2-F17-003-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-085",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/failure/NoticeFailureAccess.java",
+      "symbol": "NoticeFailureAccess#mayHandle",
+      "ac_ids": [
+        "AC-S2-F17-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-086",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/failure/NoticeFailureAccess.java",
+      "symbol": "NoticeFailureAccess#require",
+      "ac_ids": [
+        "AC-S2-F17-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-087",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/failure/ReadNoticeFailureHandler.java",
+      "symbol": "ReadNoticeFailureHandler#failures",
+      "ac_ids": [
+        "AC-S2-F17-005-02",
+        "AC-S2-F17-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-088",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/failure/ManageNoticeFailureHandler.java",
+      "symbol": "ManageNoticeFailureHandler#retry",
+      "ac_ids": [
+        "AC-S2-F17-005-03",
+        "AC-S2-F17-005-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-089",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/infrastructure/persistence/adapter/DeliveryReadRepositoryAdapter.java",
+      "symbol": "DeliveryReadRepositoryAdapter#failures",
+      "ac_ids": [
+        "AC-S2-F17-005-02",
+        "AC-S2-F17-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-090",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/infrastructure/persistence/adapter/DeliveryReadRepositoryAdapter.java",
+      "symbol": "DeliveryReadRepositoryAdapter#countFailures",
+      "ac_ids": [
+        "AC-S2-F17-005-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-091",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/infrastructure/persistence/adapter/DeliveryReadRepositoryAdapter.java",
+      "symbol": "DeliveryReadRepositoryAdapter#find",
+      "ac_ids": [
+        "AC-S2-F17-005-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-092",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/infrastructure/persistence/adapter/DeliveryWriteRepositoryAdapter.java",
+      "symbol": "DeliveryWriteRepositoryAdapter#requeueIfFailed",
+      "ac_ids": [
+        "AC-S2-F17-005-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-093",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/api/NoticeFailureController.java",
+      "symbol": "NoticeFailureController#list",
+      "ac_ids": [
+        "AC-S2-F17-005-02",
+        "AC-S2-F17-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-094",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/api/NoticeFailureController.java",
+      "symbol": "NoticeFailureController#retry",
+      "ac_ids": [
+        "AC-S2-F17-005-04"
       ],
       "br_ids": []
     }
@@ -43902,6 +43998,97 @@
       "method": "onlyAReminderNamesTheDueDate",
       "ac_ids": [
         "AC-S2-F17-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-005-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/delivery/DeliveryRetryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.delivery.DeliveryRetryIT",
+      "method": "aFailedAttemptIsRetriedOnlyAfterFiveMinutesAndASuccessEndsIt",
+      "ac_ids": [
+        "AC-S2-F17-005-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-005-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/delivery/DeliveryRetryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.delivery.DeliveryRetryIT",
+      "method": "threeFailedAttemptsAtZeroFiveAndThirtyFiveMinutesPutTheDeliveryInItsTeamsQueue",
+      "ac_ids": [
+        "AC-S2-F17-005-01",
+        "AC-S2-F17-005-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-005-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/delivery/DeliveryRetryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.delivery.DeliveryRetryIT",
+      "method": "twoConcurrentRetriesSendOneEmailOfTheSameNoticeAndClearTheEntry",
+      "ac_ids": [
+        "AC-S2-F17-005-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-005-11",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/delivery/DeliveryRetryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.delivery.DeliveryRetryIT",
+      "method": "aFailedStaffRetryMakesOneAttemptAndReturnsToTheQueue",
+      "ac_ids": [
+        "AC-S2-F17-005-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-005-12",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/NoticeFailureApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.NoticeFailureApiIT",
+      "method": "financeStaffListAndRetryOnlyFinanceEntries",
+      "ac_ids": [
+        "AC-S2-F17-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-005-13",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/NoticeFailureApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.NoticeFailureApiIT",
+      "method": "accommodationStaffSeeAnEntryOnlyWhenTheScopeCheckAcceptsIt",
+      "ac_ids": [
+        "AC-S2-F17-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-005-14",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/NoticeFailureApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.NoticeFailureApiIT",
+      "method": "noResponseCarriesAnEmailAddress",
+      "ac_ids": [
+        "AC-S2-F17-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-005-15",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/NoticeFailureApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.NoticeFailureApiIT",
+      "method": "studentsAndUnknownTeamsAreRefused",
+      "ac_ids": [
+        "AC-S2-F17-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-010-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/NotificationAuthorizationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.NotificationAuthorizationIT",
+      "method": "onlyTheGrantedRoleUsesEachWaveTwoEndpoint",
+      "ac_ids": [
+        "AC-S2-F17-010-01"
       ],
       "br_ids": []
     }
