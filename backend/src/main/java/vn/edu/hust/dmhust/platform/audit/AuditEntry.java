@@ -40,7 +40,8 @@ public record AuditEntry(
     oldValues = copy(oldValues);
     newValues = copy(newValues);
     reason = reason == null || reason.isBlank() ? null : reason.strip();
-    if (reason != null && reason.length() > MAX_REASON) {
+    // Code points, as the handlers that accept a reason count them (Codex, PR #155).
+    if (reason != null && reason.codePointCount(0, reason.length()) > MAX_REASON) {
       throw new IllegalArgumentException("reason is longer than " + MAX_REASON);
     }
     context = context == null ? AuditContext.NONE : context;

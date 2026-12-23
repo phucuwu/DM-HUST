@@ -44225,6 +44225,26 @@
         "AC-S2-F12-012-02"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-012-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditEntryReasonTest.java",
+      "class_name": "vn.edu.hust.dmhust.platform.audit.AuditEntryReasonTest",
+      "method": "fiveHundredCodePointsWithASupplementaryCharacterAreAccepted",
+      "ac_ids": [
+        "AC-S2-F12-012-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-012-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditEntryReasonTest.java",
+      "class_name": "vn.edu.hust.dmhust.platform.audit.AuditEntryReasonTest",
+      "method": "fiveHundredAndOneCodePointsAreRefused",
+      "ac_ids": [
+        "AC-S2-F12-012-02"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
