@@ -98,6 +98,66 @@ class NotificationAuthorizationIT extends NotificationIT {
     }
   }
 
+  @Test
+  @Tag("AC-S2-F17-010-01")
+  void onlyTheGrantedRoleUsesEachWaveTwoEndpoint() throws Exception {
+    Map<String, Session> callers = new LinkedHashMap<>();
+    callers.put("STUDENT", fx.approved("authz2-student"));
+    for (RoleCode role :
+        new RoleCode[] {
+          RoleCode.ACCOMMODATION_STAFF,
+          RoleCode.FINANCE_STAFF,
+          RoleCode.HOUSING_MANAGER,
+          RoleCode.MAINTENANCE_STAFF,
+          RoleCode.SYSTEM_ADMINISTRATOR
+        }) {
+      callers.put(role.name(), fx.staff(role));
+    }
+    String preference = "/api/me/notification-preference";
+
+    expect("GET preference", s -> get(preference, s), callers, "STUDENT", 200);
+    expect(
+        "PUT preference",
+        s -> put(preference, s, Map.of("businessEmails", true)),
+        callers,
+        "STUDENT",
+        200);
+    expect(
+        "GET finance failure queue",
+        s -> get("/api/notice-failures?team=FINANCE", s),
+        callers,
+        "FINANCE_STAFF",
+        200);
+    expect(
+        "GET accommodation failure queue",
+        s -> get("/api/notice-failures?team=ACCOMMODATION", s),
+        callers,
+        "ACCOMMODATION_STAFF",
+        200);
+
+    for (String anonymous :
+        new String[] {
+          preference, "/api/notice-failures?team=FINANCE", "/api/notice-failures?team=ACCOMMODATION"
+        }) {
+      assertThat(
+              mvc.perform(MockMvcRequestBuilders.get(anonymous))
+                  .andReturn()
+                  .getResponse()
+                  .getStatus())
+          .as("GET %s anonymous", anonymous)
+          .isEqualTo(401);
+    }
+    assertThat(
+            mvc.perform(
+                    MockMvcRequestBuilders.post(
+                        "/api/notice-failures/" + UUID.randomUUID() + "/retry"))
+                .andReturn()
+                .getResponse()
+                .getStatus())
+        .as("POST retry anonymous")
+        .isIn(401, 403);
+  }
+
   private static void expect(
       String endpoint, Call call, Map<String, Session> callers, String granted, int grantedStatus)
       throws Exception {
