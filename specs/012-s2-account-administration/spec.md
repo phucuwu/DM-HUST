@@ -1,6 +1,6 @@
 # S2-F12 — Account, profile and user administration, with shared rate limiting (backend)
 
-**Feature branch** `docs/s2-f12-spec` · **Created** 2026-12-06 · **Revised** 2026-12-06 (revision 5) · **Feature directory** `specs/012-s2-account-administration/`
+**Feature branch** `docs/s2-f12-spec` · **Created** 2026-12-06 · **Revised** 2026-12-24 (revision 6: AC labels synced with `docs/traceability/registry.json`) · **Feature directory** `specs/012-s2-account-administration/` · **Status** per the registry on 2026-12-24: 49 ACs `implemented`, 1 `in_progress` (012-02), and 2 `ready` (009-02, 009-03, not yet in the registry)
 
 **Input**: WBS 2.03, "Implement student accounts, profiles and admin user management", as refined by the Account, Profile and User Administration BSP v0.2; and S2-PLAT-RL, the shared platform rate-limiting task the BA added to Sprint 2. This assignment covers the backend only.
 
@@ -91,7 +91,7 @@ A System Administrator gives a new staff member access. The staff member receive
 - **Independent test:** Create an account with Finance Staff; the response shows the password once and an email reaches the address. Sign in with it after 59 minutes (only password change allowed), then try again after 60 minutes (refused).
 - **Sources:** [ACC] `### 2.1 Create staff account` · [AUTH4] `## 4 PR-AUTH-03: Staff account provisioning (planned for Sprint 2)` · [MATRIX] `| Create/administer staff accounts and assign staff roles |` · [WBS] `2,2.03,`
 
-#### AC-S2-F12-001-01 · Create an Active staff account · `ready`
+#### AC-S2-F12-001-01 · Create an Active staff account · `implemented`
 
 Given a System Administrator, a full name, an email that no account uses (compared ignoring letter case, Inactive accounts included) and one or more staff roles without the Student role, when the administrator creates the account, then an Active Staff account exists with exactly those roles and a system-generated temporary password. The password is returned once in the response and never again, and the creation is audited without the password.
 
@@ -99,7 +99,7 @@ Given a System Administrator, a full name, an email that no account uses (compar
 - **Approval:** [DEC12] `### PO-1 accepted acceptance criteria`
 - **Sources:** [ACC] `### 2.1 Create staff account` · [AUTH4] `| BR-AUTH-202 |` · [AUTH4] `| BR-AUTH-204 |` · [MATRIX] `| Create/administer staff accounts and assign staff roles |`
 
-#### AC-S2-F12-001-02 · Refuse an invalid or duplicate staff account · `ready`
+#### AC-S2-F12-001-02 · Refuse an invalid or duplicate staff account · `implemented`
 
 Given an email already used by any account, including an Inactive one or one that differs only in letter case, or a missing full name or email, or no staff role, or the Student role among the roles, when the administrator creates the account, then it is refused, no account is created and no email is sent.
 
@@ -107,7 +107,7 @@ Given an email already used by any account, including an Inactive one or one tha
 - **Approval:** [DEC12] `### PO-1 accepted acceptance criteria`
 - **Sources:** [ACC] `Duplicate email, missing role or Student role: reject without creating an account.` · [AUTH4] `| BR-AUTH-144 |` · [ACC] `- Creating a Student through the staff-account flow is refused.`
 
-#### AC-S2-F12-001-03 · Email the initial temporary password · `ready`
+#### AC-S2-F12-001-03 · Email the initial temporary password · `implemented`
 
 Given a staff account whose creation has committed, then DMS sends its temporary password to the account's registered email address. A failed delivery does not undo the creation. It is recorded without the password, and the owner recovers through US-S2-F12-004.
 
@@ -116,7 +116,7 @@ Given a staff account whose creation has committed, then DMS sends its temporary
 - **Basis note:** BA decision BR-S2-ACC-01 (account BSP §5.2). The BR-S2- ID is not registered (OPEN-10).
 - **Sources:** [ACC] `BR-S2-ACC-01; §5.2` · [ACC] `### 5.2 Confirmed initial-password delivery` · [ACC] `If the temporary-password email fails or the password expires, the account owner requests a replacement email directly from DMS under §2.5.`
 
-#### AC-S2-F12-001-04 · Expire a temporary password one hour after issuance · `ready`
+#### AC-S2-F12-001-04 · Expire a temporary password one hour after issuance · `implemented`
 
 Given a temporary password issued at instant T by staff creation, administrator reset or replacement, when the owner signs in with it before T + 1 hour, then a session is created that may only change the password or sign out. At exactly T + 1 hour or later the sign-in is refused, no session is created and the account is unchanged. The time of email delivery never moves T.
 
@@ -137,7 +137,7 @@ A System Administrator changes a staff member's roles when duties change. Old se
 - **Independent test:** Remove Finance Staff from an account with two open sessions; both are refused on their next request, and a new sign-in works with the new roles.
 - **Sources:** [ACC] `### 2.2 Assign or revoke staff roles` · [AUTH4] `## 7 PR-AUTH-06: Role assignment and revocation (planned for Sprint 2)` · [MATRIX] `| Create/administer staff accounts and assign staff roles |`
 
-#### AC-S2-F12-002-01 · Apply an actual role change and end the target's sessions · `ready`
+#### AC-S2-F12-002-01 · Apply an actual role change and end the target's sessions · `implemented`
 
 Given a Staff account, an intended set of one or more staff roles that differs from its current set, and a nonblank reason, when a System Administrator applies it, then the account holds exactly the intended roles. Every session of the account is invalidated in the same transaction, and each of those sessions is refused as unauthenticated on its next request. The audit records the previous roles, the new roles, the actor, the time and the reason.
 
@@ -145,7 +145,7 @@ Given a Staff account, an intended set of one or more staff roles that differs f
 - **Approval:** [DEC12] `### PO-1 accepted acceptance criteria`
 - **Sources:** [ACC] `### 2.2 Assign or revoke staff roles` · [AUTH4] `| BR-AUTH-31 |` · [AUTH4] `| BR-AUTH-35 |`
 
-#### AC-S2-F12-002-02 · Refuse a role change without a reason · `ready`
+#### AC-S2-F12-002-02 · Refuse a role change without a reason · `implemented`
 
 Given a missing or blank reason, when a System Administrator applies a role change, then it is refused before anything changes; roles and sessions stay as they were.
 
@@ -154,7 +154,7 @@ Given a missing or blank reason, when a System Administrator applies a role chan
 - **Basis note:** BA decision BR-S2-ACC-05 (account BSP §5.6), not registered (OPEN-10).
 - **Sources:** [ACC] `BR-S2-ACC-05; §5.6` · [ACC] `### 5.6 Confirmed mandatory administrator reasons`
 
-#### AC-S2-F12-002-03 · Refuse an invalid role set · `ready`
+#### AC-S2-F12-002-03 · Refuse an invalid role set · `implemented`
 
 Given a Student account as target, an empty role set, a set that contains the Student role, a duplicated role or a role that does not exist, when a System Administrator applies it, then it is refused and the account is unchanged.
 
@@ -162,7 +162,7 @@ Given a Student account as target, an empty role set, a set that contains the St
 - **Approval:** [DEC12] `### PO-1 accepted acceptance criteria`
 - **Sources:** [AUTH4] `| BR-AUTH-61 |` · [ACC] `Student/staff mixture or removing the last Active System Administrator: reject.`
 
-#### AC-S2-F12-002-04 · Keep at least one Active System Administrator · `ready`
+#### AC-S2-F12-002-04 · Keep at least one Active System Administrator · `implemented`
 
 Given the only Active System Administrator, when its System Administrator role is removed, also by itself, then the change is refused. Given two Active System Administrators, when both lose the role at the same moment, or one loses it while the other is deactivated, then at most one change commits and one Active System Administrator remains. Proven by a concurrent test. An administrator may change their own roles when these constraints hold.
 
@@ -170,7 +170,7 @@ Given the only Active System Administrator, when its System Administrator role i
 - **Approval:** [DEC12] `### PO-1 accepted acceptance criteria`
 - **Sources:** [AUTH4] `| BR-AUTH-65 |` · [AUTH4] `| BR-AUTH-67 |` · [ACC] `- Removing the only Active System Administrator's administrator role is refused.`
 
-#### AC-S2-F12-002-05 · Change nothing for an unchanged role set · `ready`
+#### AC-S2-F12-002-05 · Change nothing for an unchanged role set · `implemented`
 
 Given an intended role set equal to the current set, when a System Administrator applies it, then nothing changes, no session is invalidated and no role change is recorded.
 
@@ -190,7 +190,7 @@ The Sprint 1 administrator operations gain a mandatory reason. An administrator 
 - **Independent test:** Deactivate an account that holds a reset link and a replacement confirmation link; neither link works, also after reactivation.
 - **Sources:** [ACC] `### 2.3 Deactivate, reactivate or reset credentials` · [MATRIX] `| Deactivate/reactivate accounts or reset another account's password |` · [ACC] `| ACC-Q01 |`
 
-#### AC-S2-F12-003-01 · Require a reason for deactivation, reactivation and administrator reset · `ready`
+#### AC-S2-F12-003-01 · Require a reason for deactivation, reactivation and administrator reset · `implemented`
 
 Given any Student or Staff account, when a System Administrator deactivates it, reactivates it or resets its password with a missing or blank reason, then the operation is refused before anything changes. With a nonblank reason, it proceeds under its Sprint 1 rules, and its audit entry records the reason.
 
@@ -199,7 +199,7 @@ Given any Student or Staff account, when a System Administrator deactivates it, 
 - **Basis note:** BA decision BR-S2-ACC-05 (account BSP §5.6) and ACC-Q01 ("required reasons on student account actions"). It adds a reason to operations whose other rules are registered under Sprint 1.
 - **Sources:** [ACC] `BR-S2-ACC-05; §5.6` · [ACC] `### 2.3 Deactivate, reactivate or reset credentials` · [ACC] `| ACC-Q01 |`
 
-#### AC-S2-F12-003-02 · Email an administrator-reset temporary password · `ready`
+#### AC-S2-F12-003-02 · Email an administrator-reset temporary password · `implemented`
 
 Given an administrator reset of another account, when it commits, then:
 
@@ -216,7 +216,7 @@ A failed delivery leaves the reset in place and is recorded without the password
 - **Basis note:** BA decisions BR-S2-ACC-02 and BR-S2-ACC-03 (account BSP §5.3 and §5.4) on top of Auth BR-AUTH-192.
 - **Sources:** [ACC] `BR-S2-ACC-02; §5.3` · [ACC] `### 5.3 Confirmed reset-password delivery` · [AUTH4] `| BR-AUTH-192 |`
 
-#### AC-S2-F12-003-03 · End every outstanding account-action link on deactivation · `ready`
+#### AC-S2-F12-003-03 · End every outstanding account-action link on deactivation · `implemented`
 
 Given an account with outstanding reset links and replacement confirmation links, when it is deactivated, then in the same transaction every one of those links stops working, and the record that each was issued is kept. After reactivation none of them works again, even before its original expiry.
 
@@ -225,7 +225,7 @@ Given an account with outstanding reset links and replacement confirmation links
 - **Basis note:** BA decision of account BSP §5.21, which extends BR-AUTH-26 (deactivation invalidates sessions) to account-action links. No BR ID covers links.
 - **Sources:** [ACC] `### 5.21 Confirmed link invalidation on deactivation` · [ACC] `- Issue several account-action links, deactivate the account and verify that none can complete an action.`
 
-#### AC-S2-F12-003-04 · Never complete a link action on a deactivated account · `ready`
+#### AC-S2-F12-003-04 · Never complete a link action on a deactivated account · `implemented`
 
 Given a valid reset link or confirmation link, when it is completed at the same moment as the account is deactivated, then one of two orders occurs:
 
@@ -251,7 +251,7 @@ An owner whose temporary-password email failed, or whose temporary password expi
 - **Independent test:** An expired temporary password; a request sends a confirmation link; the old password still has its old validity; confirmation emails a new password; the old one no longer works.
 - **Sources:** [ACC] `### 2.5 Request a replacement temporary-password email` · [ACC] `| ACC-Q05 |` · [RL] `## First consumer's confirmed policy`
 
-#### AC-S2-F12-004-01 · Answer every replacement request the same way · `ready`
+#### AC-S2-F12-004-01 · Answer every replacement request the same way · `implemented`
 
 Given any submitted email, when a replacement is requested, then the response status and body are identical whether the email is unknown, belongs to an Inactive account, belongs to an account with no pending temporary-password flow, or is eligible.
 
@@ -264,7 +264,7 @@ Given any submitted email, when a replacement is requested, then the response st
 - **Basis note:** BA decision ACC-Q05 (account BSP §2.5 and §5.25). No BR ID exists.
 - **Sources:** [ACC] `### 2.5 Request a replacement temporary-password email` · [ACC] `| ACC-Q05 |` · [ACC] `For unknown, Inactive or ineligible accounts, send no replacement-flow email and use the common acknowledgement.`
 
-#### AC-S2-F12-004-02 · Issue the replacement only after inbox confirmation · `ready`
+#### AC-S2-F12-004-02 · Issue the replacement only after inbox confirmation · `implemented`
 
 Given a current, unexpired and unused confirmation link, when the owner confirms, then DMS first rechecks that the account is Active and the flow is still pending. It then consumes the link, issues a new temporary password, invalidates the previous one at that instant, emails the new one and starts its one-hour validity; the forced change remains. Two simultaneous confirmations of one link issue one password.
 
@@ -273,7 +273,7 @@ Given a current, unexpired and unused confirmation link, when the owner confirms
 - **Basis note:** BA decisions BR-S2-ACC-04 (account BSP §5.5) and ACC-Q05. Not registered (OPEN-10).
 - **Sources:** [ACC] `BR-S2-ACC-04; §5.5` · [ACC] `4. After confirmation, recheck account eligibility and the pending credential flow, then issue and email the replacement temporary password.`
 
-#### AC-S2-F12-004-03 · Enforce the 30-second replacement cooldown · `ready`
+#### AC-S2-F12-004-03 · Enforce the 30-second replacement cooldown · `implemented`
 
 Given an initial staff email or administrator-reset email sent at T, or an accepted replacement request at T, when another replacement request for the same account arrives before T + 30 seconds, then it is denied with no email, no link and no credential change. At exactly T + 30 seconds it is accepted if otherwise eligible. Of two simultaneous requests, at most one is accepted.
 
@@ -282,7 +282,7 @@ Given an initial staff email or administrator-reset email sent at T, or an accep
 - **Basis note:** BA decision BR-S2-ACC-06 (account BSP §5.7), not registered.
 - **Sources:** [ACC] `BR-S2-ACC-06; §5.7` · [ACC] `### 5.7 Confirmed request entry and rate limit`
 
-#### AC-S2-F12-004-04 · Cap accepted replacement requests at five per rolling 24 hours · `ready`
+#### AC-S2-F12-004-04 · Cap accepted replacement requests at five per rolling 24 hours · `implemented`
 
 Given five accepted replacement requests for an account within the preceding 24 hours, when another arrives after the cooldown, then it is denied with no side effect. Once the oldest counted request is exactly 24 hours old, it no longer counts.
 
@@ -296,7 +296,7 @@ Given five accepted replacement requests for an account within the preceding 24 
 - **Basis note:** BA decisions BR-S2-ACC-07 and account BSP §5.8 and §5.9, not registered.
 - **Sources:** [ACC] `BR-S2-ACC-07; section 5.8` · [ACC] `### 5.9 Confirmed counting of failed deliveries`
 
-#### AC-S2-F12-004-05 · Refuse a confirmation that would restore an ended flow · `ready`
+#### AC-S2-F12-004-05 · Refuse a confirmation that would restore an ended flow · `implemented`
 
 Given a confirmation link that has expired or was already used, or whose account was deactivated, or whose pending flow ended through a completed Forgot password or a password change, when it is confirmed, then it is refused and no credential changes.
 
@@ -305,7 +305,7 @@ Given a confirmation link that has expired or was already used, or whose account
 - **Basis note:** BA decisions of account BSP §5.21 and §5.22 with ACC-Q05. The link lasts one hour, and a newer link or a new temporary password ends it ([DEC12] K-2, P-03).
 - **Sources:** [ACC] `A completed Forgot password or deactivation prevents an outstanding confirmation from restoring a superseded temporary-password flow.` · [ACC] `### 5.22 Confirmed recovery with a pending temporary password`
 
-#### AC-S2-F12-004-06 · Protect both stages per source address · `ready`
+#### AC-S2-F12-004-06 · Protect both stages per source address · `implemented`
 
 Given requests or confirmations from one source address beyond the configured per-address threshold, when another arrives, then it is denied with HTTP 429 and a retry time, and no email, link or credential change happens, whatever the account.
 
@@ -326,7 +326,7 @@ An owner who cannot sign in requests a reset link and chooses a new password. Th
 - **Independent test:** Request twice 31 seconds apart; only the second link works; completing it signs out two open sessions; the link fails on reuse.
 - **Sources:** [ACC] `### 2.8 Recover a forgotten password by emailed reset link` · [ACC] `| ACC-Q06 |` · [AUTH4] `| BR-AUTH-194 |`
 
-#### AC-S2-F12-005-01 · Send a reset link only to an eligible account, with one public answer · `ready`
+#### AC-S2-F12-005-01 · Send a reset link only to an eligible account, with one public answer · `implemented`
 
 Given any submitted email, when Forgot password is requested, then the response status and body are the same for eligible, unknown and Inactive accounts. Only an Active account that passes both limits gets a link. The link is valid for one hour from issuance. Issuing it immediately invalidates every earlier reset link of the account, even if its delivery fails. Unknown and Inactive accounts get no email and no link.
 
@@ -335,7 +335,7 @@ Given any submitted email, when Forgot password is requested, then the response 
 - **Basis note:** BA decisions of account BSP §5.16, §5.18 and §5.20; they expand the scope deferred by BR-AUTH-194.
 - **Sources:** [ACC] `### 5.20 Confirmed recovery eligibility and public response` · [ACC] `### 5.18 Confirmed reset-link lifecycle` · [ACC] `### 5.16 Confirmed self-service Forgot password scope`
 
-#### AC-S2-F12-005-02 · Apply the reset-link cooldown and cap, independently of replacements · `ready`
+#### AC-S2-F12-005-02 · Apply the reset-link cooldown and cap, independently of replacements · `implemented`
 
 Given an accepted Forgot password request at T, when another arrives before T + 30 seconds, then it is denied. Five accepted requests within the preceding rolling 24 hours deny further ones until the oldest is exactly 24 hours old.
 
@@ -348,7 +348,7 @@ Given an accepted Forgot password request at T, when another arrives before T + 
 - **Basis note:** BA decision of account BSP §5.17. No BR ID exists.
 - **Sources:** [ACC] `### 5.17 Confirmed separate recovery rate limits` · [ACC] `- Exhausting the five-request allowance or starting a cooldown for Forgot password does not consume or delay the temporary-password replacement policy, and vice versa.`
 
-#### AC-S2-F12-005-03 · Complete a reset atomically · `ready`
+#### AC-S2-F12-005-03 · Complete a reset atomically · `implemented`
 
 Given a current, unexpired and unused link and a new password that meets the password policy, when it is submitted, then in one transaction:
 
@@ -363,7 +363,7 @@ The owner is not signed in. Two simultaneous submissions of one link change the 
 - **Basis note:** BA decisions of account BSP §5.18, §5.19 and §5.22. The password policy is Auth BR-AUTH-187.
 - **Sources:** [ACC] `5. DMS validates that the link is current, unexpired and unused before applying the new password.` · [ACC] `### 5.19 Confirmed sessions after successful self-service reset` · [AUTH4] `| BR-AUTH-187 |`
 
-#### AC-S2-F12-005-04 · Refuse an unusable link without changing anything · `ready`
+#### AC-S2-F12-005-04 · Refuse an unusable link without changing anything · `implemented`
 
 Given a link that is expired, unknown, superseded, invalidated by deactivation or already used, or a new password that fails the policy, when it is submitted, then it is refused. The password, the temporary-password state, the sessions and every other link stay unchanged. Checking a link without submitting a password changes nothing.
 
@@ -372,7 +372,7 @@ Given a link that is expired, unknown, superseded, invalidated by deactivation o
 - **Basis note:** BA decisions of account BSP §5.18 and §5.21.
 - **Sources:** [ACC] `Expired, invalid, superseded, deactivation-invalidated or already-used link: refuse password change` · [ACC] `Merely opening the link does not consume it or change the password.`
 
-#### AC-S2-F12-005-05 · Leave no forced change after a reset that superseded a temporary password · `ready`
+#### AC-S2-F12-005-05 · Leave no forced change after a reset that superseded a temporary password · `implemented`
 
 Given a reset completed while a temporary password was pending, when the owner signs in with the new password, then no password change is required, and the superseded temporary password no longer signs in.
 
@@ -393,7 +393,7 @@ A signed-in owner links their own Google identity and can then sign in with Goog
 - **Independent test:** Link from a session; sign out; sign in with Google; deactivate the account; Google sign-in is refused and the identity cannot be linked elsewhere.
 - **Sources:** [ACC] `### 2.4 Link personal Google identity` · [AUTH4] `## 12 PR-AUTH-12: Linking a personal Google account (planned for Sprint 2)`
 
-#### AC-S2-F12-006-01 · Link a Google identity from the owner's session · `ready`
+#### AC-S2-F12-006-01 · Link a Google identity from the owner's session · `implemented`
 
 Given a signed-in account with no linked identity, when the owner completes a Google authentication bound to that linking request, and DMS validates its issuer, audience, signature, expiry and request integrity, then the identity, by issuer and subject, is linked to the account. The Google email plays no part. The link is audited, and no account is created.
 
@@ -401,7 +401,7 @@ Given a signed-in account with no linked identity, when the owner completes a Go
 - **Approval:** [DEC12] `### PO-1 accepted acceptance criteria`
 - **Sources:** [ACC] `### 2.4 Link personal Google identity` · [AUTH4] `| BR-AUTH-177 |` · [AUTH4] `### 12.1 Main flow`
 
-#### AC-S2-F12-006-02 · Refuse a conflicting link and offer no removal · `ready`
+#### AC-S2-F12-006-02 · Refuse a conflicting link and offer no removal · `implemented`
 
 Given an account that already has a linked identity, or a Google identity already linked to any account including an Inactive one, when linking is attempted, then it is refused, and both stay unchanged. No operation removes or replaces a link.
 
@@ -409,7 +409,7 @@ Given an account that already has a linked identity, or a Google identity alread
 - **Approval:** [DEC12] `### PO-1 accepted acceptance criteria`
 - **Sources:** [AUTH4] `| BR-AUTH-178 |` · [AUTH4] `| BR-AUTH-179 |` · [ACC] `- A Google identity linked to an Inactive account cannot be linked to another account.`
 
-#### AC-S2-F12-006-03 · Leave the account unchanged when Google fails · `ready`
+#### AC-S2-F12-006-03 · Leave the account unchanged when Google fails · `implemented`
 
 Given a Google error, a cancelled authentication, or a result that fails validation or is not bound to the request, when linking or Google sign-in completes, then the account is unchanged and no session is created. Password sign-in and existing sessions are unaffected.
 
@@ -417,7 +417,7 @@ Given a Google error, a cancelled authentication, or a result that fails validat
 - **Approval:** [DEC12] `### PO-1 accepted acceptance criteria`
 - **Sources:** [ACC] `Google failure: leave the account unchanged.` · [AUTH4] `| BR-AUTH-180 |`
 
-#### AC-S2-F12-006-04 · Sign in with a linked identity under the same eligibility · `ready`
+#### AC-S2-F12-006-04 · Sign in with a linked identity under the same eligibility · `implemented`
 
 Given a valid Google result for a linked identity, when it is used to sign in, then a DMS session is created only if the account is Active and holds a role. The temporary-password and profile gates of password sign-in apply. An unlinked identity is refused: no account is matched by email and none is created.
 
@@ -437,7 +437,7 @@ A System Administrator finds a staff account by any displayed column before open
 - **Independent test:** Filter "nguyen" and Active with Housing Manager or Finance Staff; "Nguyễn" accounts that are Active and hold either role are returned.
 - **Sources:** [ACC] `### 2.6 Browse and filter the staff administration directory` · [MATRIX] `| Browse the staff administration directory |`
 
-#### AC-S2-F12-007-01 · List staff accounts for administrators only · `ready`
+#### AC-S2-F12-007-01 · List staff accounts for administrators only · `implemented`
 
 Given a System Administrator, when they open the staff directory, then it lists Staff accounts with full name, email, roles and account status, paginated in a stable order. Student accounts never appear. Any caller without the System Administrator role, including Accommodation Staff, is refused.
 
@@ -446,7 +446,7 @@ Given a System Administrator, when they open the staff directory, then it lists 
 - **Basis note:** BA decisions of account BSP §2.6 and §5.10; the matrix grants the directory to System Administrator only. No BR ID exists.
 - **Sources:** [ACC] `### 2.6 Browse and filter the staff administration directory` · [MATRIX] `| Browse the staff administration directory |`
 
-#### AC-S2-F12-007-02 · Filter every displayed column except ID · `ready`
+#### AC-S2-F12-007-02 · Filter every displayed column except ID · `implemented`
 
 Given filters on full name, email, roles and status:
 
@@ -473,7 +473,7 @@ An Accommodation Staff member manages which buildings another Accommodation Staf
 - **Independent test:** Remove Building B from a colleague who has an open session; their next request about a Building B record is treated as outside scope.
 - **Sources:** [ACC] `### 2.7 Assign or remove Accommodation Staff building access` · [ROLES] `## Building-assignment authority and record scope` · [MATRIX] `| Assign/remove another Accommodation Staff member's building access |`
 
-#### AC-S2-F12-008-01 · Show the operational staff selector · `ready`
+#### AC-S2-F12-008-01 · Show the operational staff selector · `implemented`
 
 Given an Accommodation Staff member, when they open building-access management, then it lists the accounts that hold the Accommodation Staff role. Each row shows name, email, account status and assigned buildings, each filterable except ID, and nothing from the administrator directory. A caller without the Accommodation Staff role, including a System Administrator, is refused.
 
@@ -482,7 +482,7 @@ Given an Accommodation Staff member, when they open building-access management, 
 - **Basis note:** BA decisions of account BSP §2.7, §5.15 and §5.23.
 - **Sources:** [ACC] `### 5.15 Confirmed building-assignment screen` · [ACC] `### 5.23 Adopted facilities/accommodation split` · [MATRIX] `| Assign/remove another Accommodation Staff member's building access |`
 
-#### AC-S2-F12-008-02 · Change another staff member's buildings with a reason · `ready`
+#### AC-S2-F12-008-02 · Change another staff member's buildings with a reason · `implemented`
 
 Given another account that holds the Accommodation Staff role, existing buildings to add or remove, and a nonblank reason, when an Accommodation Staff member applies the change, then the target's assignments change at once. The buildings may lie outside the actor's own buildings. The target's roles are unchanged and its sessions stay valid. The audit records the actor, the time, the previous and new assignments, and the reason.
 
@@ -491,7 +491,7 @@ Given another account that holds the Accommodation Staff role, existing building
 - **Basis note:** BA decisions of account BSP §5.13, §5.14 and §5.24.
 - **Sources:** [ACC] `### 5.24 Building assignments for other staff only` · [ACC] `Building assignments immediately reflect the Accommodation Staff's permitted changes and the audit includes the mandatory reason.`
 
-#### AC-S2-F12-008-03 · Refuse self-changes and invalid requests · `ready`
+#### AC-S2-F12-008-03 · Refuse self-changes and invalid requests · `implemented`
 
 Given a change to the actor's own assignments, a missing or blank reason, a target that does not hold the Accommodation Staff role, or a building that does not exist, when it is applied, then it is refused and nothing changes.
 
@@ -500,7 +500,7 @@ Given a change to the actor's own assignments, a missing or blank reason, a targ
 - **Basis note:** BA decisions of account BSP §5.13 and §5.24.
 - **Sources:** [ACC] `reject changes to the actor's own assignments` · [ACC] `Missing target role or invalid building: reject.` · [ACC] `### 5.13 Confirmed building-change reasons and immediate effect`
 
-#### AC-S2-F12-008-04 · Enforce a scope change on the next request · `ready`
+#### AC-S2-F12-008-04 · Enforce a scope change on the next request · `implemented`
 
 Given a staff member with an open session whose Building B was removed, when they make their next request after the change commits, then the published building scope no longer contains B, so every scoped operation treats B's records as outside their scope. The session is not invalidated. The scope carries a revision that changes with every change.
 
@@ -509,7 +509,7 @@ Given a staff member with an open session whose Building B was removed, when the
 - **Basis note:** BA decision of account BSP §5.14. The scope revision is requested by C and D (contract C-03).
 - **Sources:** [ACC] `### 5.14 Confirmed session behavior for building-scope changes` · [ACC] `Removed building access must not remain usable through stale authorization data.`
 
-#### AC-S2-F12-008-05 · Grant no record access through assignment authority · `ready`
+#### AC-S2-F12-008-05 · Grant no record access through assignment authority · `implemented`
 
 Given an actor assigned only to Building A, when they assign another staff member to Building B, then the actor's own scope is still Building A only.
 
@@ -518,7 +518,7 @@ Given an actor assigned only to Building A, when they assign another staff membe
 - **Basis note:** BA decision of account BSP §5.24 and the role decision.
 - **Sources:** [ACC] `Assignment authority does not itself grant operational access to student or residency records outside the actor's assigned buildings.`
 
-#### AC-S2-F12-008-06 · Lose no concurrent change to one staff member's buildings · `ready`
+#### AC-S2-F12-008-06 · Lose no concurrent change to one staff member's buildings · `implemented`
 
 Given two changes to the same target's buildings at the same time, when both are applied, then each applies to the state the other left, or one is refused as stale. No change is lost, and the previous assignments in each audit entry match the state it replaced.
 
@@ -527,7 +527,7 @@ Given two changes to the same target's buildings at the same time, when both are
 - **Basis note:** Lost-update protection under constitution §V for the audited previous and new assignments that account BSP §2.7 step 5 requires.
 - **Sources:** [ACC] `### 2.7 Assign or remove Accommodation Staff building access`
 
-#### AC-S2-F12-008-07 · End building assignments when the Accommodation Staff role is removed · `ready`
+#### AC-S2-F12-008-07 · End building assignments when the Accommodation Staff role is removed · `implemented`
 
 Given an account with building assignments, when a System Administrator removes its Accommodation Staff role, then from that commit its assignments give no scope and stay in history as ended. When the role is granted again later, the account starts with no building until an Accommodation Staff member assigns one with a reason.
 
@@ -548,7 +548,7 @@ Profile review moves to Accommodation Staff without changing its states or gate.
 - **Independent test:** A Housing Manager who holds no other role is refused profile approval, and an Accommodation Staff member approves. 2.04 reads an approved STUDYING student as eligible and an ON_LEAVE one as not.
 - **Sources:** [ACC] `| ACC-Q01 |` · [ROLES] `## Superseded responsibility assignments` · [S2] `| 2.03 accounts/profiles |`
 
-#### AC-S2-F12-009-01 · Review profiles as Accommodation Staff · `ready`
+#### AC-S2-F12-009-01 · Review profiles as Accommodation Staff · `implemented`
 
 Given a PENDING profile, when an Accommodation Staff member approves it, or rejects it with a reason, then the outcome equals Sprint 1 profile review: the same states, version check, reasons, audit and pre-approval gate. A caller without the Accommodation Staff role, including a Housing Manager with no other role, is refused.
 
@@ -581,7 +581,7 @@ Given an eligibility read that takes locks inside the caller's transaction, when
 - **Basis note:** Requested by 2.05 (finding DR-39, decided in D's round-4 record on branch `docs/s2-f05-spec`). The `student` tier it needs is in the constitution's §V lock order since amendment 2.3.0 (OPEN-13, resolved by [DEC13] O-1).
 - **Sources:** [ACC] `| ACC-Q01 |` · [S2] `| 2.03 accounts/profiles |`
 
-#### AC-S2-F12-009-04 · Share minimal student labels with authorized consumers · `ready`
+#### AC-S2-F12-009-04 · Share minimal student labels with authorized consumers · `implemented`
 
 Given a set of account ids, when an authorized module asks for student labels, then it receives the Student ID and full name of each known student account, an explicit "unknown" for every other id, and no other profile field.
 
@@ -602,7 +602,7 @@ Students keep evidence for priority claims on their profile. 2.04 reads the vers
 - **Independent test:** Upload a file, replace it, and read "as of" an instant between the two uploads; the first version is returned.
 - **Sources:** [APP] `- **2.03 to 2.04:** account status, approved profile, current enrollment status and scoped access to supporting files.` · [RECON] `| Profile evidence and applications |`
 
-#### AC-S2-F12-010-01 · Add, replace and remove own supporting files · `ready`
+#### AC-S2-F12-010-01 · Add, replace and remove own supporting files · `implemented`
 
 Given a signed-in student, when they add, replace or remove a supporting file on their own profile, then every file version is kept with its upload instant and never altered, and a removed file stays in the history. No student can touch another student's files.
 
@@ -611,7 +611,7 @@ Given a signed-in student, when they add, replace or remove a supporting file on
 - **Basis note:** 2.04 handoff in APP §2.2 and the reconciliation report. Files are kept in the database as immutable versions; PDF, JPEG or PNG, at most 5 MB each ([DEC12] L-3).
 - **Sources:** [APP] `2. Student enters dates, preferences, declarations and priority claims. Supporting images/files are saved on the student profile.` · [RECON] `| Profile evidence and applications |`
 
-#### AC-S2-F12-010-02 · Give 2.04 the files as of an instant · `ready`
+#### AC-S2-F12-010-02 · Give 2.04 the files as of an instant · `implemented`
 
 Given a student and an instant, when 2.04 asks for the supporting files as of that instant, then it receives exactly the versions current at that instant, with their references and upload instants. A later decision can therefore be reproduced.
 
@@ -620,7 +620,7 @@ Given a student and an instant, when 2.04 asks for the supporting files as of th
 - **Basis note:** Requested by B (C-02); APP requires evidence used in decisions to be preserved.
 - **Sources:** [APP] `6. After application closure, students may still change their profile evidence, but normal intake review uses evidence saved before closure.` · [APP] `| BR-S2-APP-01 |`
 
-#### AC-S2-F12-010-03 · Restrict file reads to the owner and reviewing staff · `ready`
+#### AC-S2-F12-010-03 · Restrict file reads to the owner and reviewing staff · `implemented`
 
 Given a supporting file, when the owner reads it, or Accommodation Staff read it while reviewing an application within their scope, then it is returned. For any other caller the response is the same as for a file that does not exist.
 
@@ -641,7 +641,7 @@ A reusable platform module decides whether an attempt under a named policy is al
 - **Independent test:** 20 parallel attempts against a cap of five allow exactly five; at 30.000 seconds after the last counted event an attempt is allowed.
 - **Sources:** [RL] `## Proposed completion criteria for technical refinement` · [S2] `## Added platform task`
 
-#### AC-S2-F12-011-01 · Decide each attempt atomically per policy and key · `ready`
+#### AC-S2-F12-011-01 · Decide each attempt atomically per policy and key · `implemented`
 
 Given a policy and a key, when several attempts for the same key arrive at once, then no more are allowed than the policy permits. Each caller gets "allowed", or "denied" with the time after which a retry can succeed. This holds for every application instance of the intended deployment.
 
@@ -650,7 +650,7 @@ Given a policy and a key, when several attempts for the same key arrive at once,
 - **Basis note:** S2-PLAT-RL completion criteria 3 and 4, which the BA confirmed as sprint scope.
 - **Sources:** [RL] `3. Enforce the cooldown atomically so parallel requests and multiple browser tabs cannot bypass it.` · [RL] `4. Give callers an allowed/denied result and retry timing.`
 
-#### AC-S2-F12-011-02 · Measure windows exactly with the injected clock · `ready`
+#### AC-S2-F12-011-02 · Measure windows exactly with the injected clock · `implemented`
 
 Given a fixed clock:
 
@@ -663,7 +663,7 @@ Given a fixed clock:
 - **Basis note:** S2-PLAT-RL criterion 2 and its confirmed policy.
 - **Sources:** [RL] `2. Support policy-specific keys and configurable time limits, with an injectable time source for deterministic verification.` · [RL] `Events exactly 24 hours old no longer consume allowance; midnight does not reset the counter.`
 
-#### AC-S2-F12-011-03 · Keep policies and keys isolated · `ready`
+#### AC-S2-F12-011-03 · Keep policies and keys isolated · `implemented`
 
 Given attempts under one policy or key, when they are allowed or denied, then they never consume allowance or start a cooldown for another policy or key.
 
@@ -672,7 +672,7 @@ Given attempts under one policy or key, when they are allowed or denied, then th
 - **Basis note:** S2-PLAT-RL criterion 7 and account BSP §5.17.
 - **Sources:** [RL] `7. Verify policy isolation` · [ACC] `### 5.17 Confirmed separate recovery rate limits`
 
-#### AC-S2-F12-011-04 · Count only what the consumer accepts · `ready`
+#### AC-S2-F12-011-04 · Count only what the consumer accepts · `implemented`
 
 Given a consumer that records an accepted attempt in the same transaction as its own decision, when that transaction rolls back or the attempt is denied, then nothing is counted. A consumer can record an event that starts the cooldown without consuming allowance, as an initial staff email does.
 
@@ -681,7 +681,7 @@ Given a consumer that records an accepted attempt in the same transaction as its
 - **Basis note:** S2-PLAT-RL criterion 5 and its confirmed policy.
 - **Sources:** [RL] `5. Integrate initial-request timing and accepted replacements for the email flow.` · [RL] `Only replacements count: initial staff-account emails and initial administrator-reset emails are excluded from this allowance, but still start the 30-second cooldown.`
 
-#### AC-S2-F12-011-05 · Fail closed when limit state is unavailable · `ready`
+#### AC-S2-F12-011-05 · Fail closed when limit state is unavailable · `implemented`
 
 Given limit state that cannot be read or written, when an attempt is decided, then it is denied with no business side effect, and the failure is logged without personal data.
 
@@ -690,7 +690,7 @@ Given limit state that cannot be read or written, when an attempt is decided, th
 - **Basis note:** S2-PLAT-RL lists store failure behavior as a technical decision; fail closed was accepted ([DEC12] K-2, P-04).
 - **Sources:** [RL] `- Failure behavior when the limiting store is unavailable.`
 
-#### AC-S2-F12-011-06 · Keep the platform independent and the keys private · `ready`
+#### AC-S2-F12-011-06 · Keep the platform independent and the keys private · `implemented`
 
 Given the platform module, then it depends on no business module. Its stored keys and logs contain no password, link secret or plain email address; keys derived from an email are one-way digests.
 
@@ -711,7 +711,7 @@ Each operation is granted only to its role. Every write is audited, and no secre
 - **Independent test:** Call each new staff operation as each role and as anonymous; check 401 and 403, and that no audit row or log contains a password or a link secret.
 - **Sources:** [MATRIX] `## Reconciled operation grants` · [ROLES] `## Decision`
 
-#### AC-S2-F12-012-01 · Grant each operation only to its role · `ready`
+#### AC-S2-F12-012-01 · Grant each operation only to its role · `implemented`
 
 Given each operation of this feature, when it is called, then only these callers may perform it:
 
@@ -727,7 +727,7 @@ Any other caller is refused: unauthenticated with 401, lacking the operation wit
 - **Unblocked:** OPEN-01 delivered: the operation catalog in #69 and the review grant in #84 (slice S8)
 - **Sources:** [MATRIX] `| Create/administer staff accounts and assign staff roles |` · [ROLES] `This role alone grants no dormitory operational authority.`
 
-#### AC-S2-F12-012-02 · Audit every write without secrets · `ready`
+#### AC-S2-F12-012-02 · Audit every write without secrets · `in_progress`
 
 Given any successful write of this feature, when it commits, then one audit entry in the same transaction records the actor, the time, the target, the previous and new values and, where required, the reason. A refused write leaves only its REJECTED entry. No audit entry, log line or response contains a password, a temporary password or a link secret, except the one-time display of a temporary password to the administrator.
 

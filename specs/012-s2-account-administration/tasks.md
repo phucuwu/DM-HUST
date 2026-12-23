@@ -203,7 +203,7 @@ A waiter that times out fails with SQL state `55P03`, or with `409 CONCURRENT_RE
 
   **Status 2026-12-06:** not done. Neither condition is met yet: `chore/trace-s2-ids` is not merged, and the source lock (07 K-1) is not recorded. The registry is unchanged; `trace.py validate --strict` passes on this branch, and the S2 tags are ignored by `evidence` until the registry lists them.
 - [x] T021 Update `specs/012-s2-account-administration/contracts/student-eligibility.md` section 9: add a row "r1 implemented" with the commit. Mark AC-S2-F12-009-02 and 009-03 `implemented` in `specs/012-s2-account-administration/spec.md` only after a real CI run records T009 to T013 as passed (constitution §IX); until then they stay `ready`.
-- [ ] T022 In the PR description, tell B and D that C-01 r1 is merged:
+- [x] T022 In the PR description, tell B and D that C-01 r1 is merged:
   - the bean is `ReadStudentEligibilityHandler`;
   - the lock order is `user_account`, then `student`, before any later tier;
   - `readLocked` must be called first in their transactions;
@@ -212,6 +212,8 @@ A waiter that times out fails with SQL state `55P03`, or with `409 CONCURRENT_RE
   Point them to `specs/012-s2-account-administration/contracts/student-eligibility.md` section 4.
 
   **Status 2026-12-06:** the PR text is drafted; this task is done when the user opens the PR.
+
+  **Done on main (checked 2026-12-24):** the description of PR #47 (slice S1, merged 2026-12-06) has a "For B and D" section with the bean, the lock order, `readLocked` first, `readAllLocked` once, and the pointer to contract section 4.
 
 ---
 
