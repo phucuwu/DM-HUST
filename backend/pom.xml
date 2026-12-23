@@ -28,6 +28,9 @@
     <bouncycastle.version>1.86</bouncycastle.version>
     <!-- Compatible patch override for Trivy HIGH/CRITICAL CVEs. -->
     <postgresql.version>42.7.15</postgresql.version>
+    <!-- Compatible patch override for Trivy CRITICAL CVE-2026-118028 (RewriteValve), fixed in
+         11.0.29; Spring Boot 4.1.3 manages 11.0.27. Drop when the Boot BOM reaches 11.0.29. -->
+    <tomcat.version>11.0.29</tomcat.version>
     <dms.it.excludedGroups>performance</dms.it.excludedGroups>
     <spotless.version>3.12.0</spotless.version>
     <google-java-format.version>2.0.0</google-java-format.version>
