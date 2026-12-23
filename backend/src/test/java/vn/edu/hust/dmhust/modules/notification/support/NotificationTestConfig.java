@@ -42,6 +42,12 @@ public class NotificationTestConfig {
   /** Audit entry ids that D's scope check accepts, as {@code staffAccountId:auditEventId}. */
   public static final Set<String> RESIDENCY_IN_SCOPE = ConcurrentHashMap.newKeySet();
 
+  /**
+   * Records that D's scope check accepts for failure-queue entries (T123), as {@code
+   * staffAccountId:recordType:recordRef}.
+   */
+  public static final Set<String> RESIDENCY_RECORDS_IN_SCOPE = ConcurrentHashMap.newKeySet();
+
   /** D's 2.05 scope check (S2-F17 T040); B's APPLICATION check has no double: NOT RUN. */
   @Bean
   AccommodationAuditScope fakeResidencyAuditScope() {
@@ -60,7 +66,8 @@ public class NotificationTestConfig {
 
       @Override
       public boolean recordInScope(UUID staffAccountId, String recordType, String recordRef) {
-        return false;
+        return RESIDENCY_RECORDS_IN_SCOPE.contains(
+            staffAccountId + ":" + recordType + ":" + recordRef);
       }
     };
   }

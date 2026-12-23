@@ -3,7 +3,9 @@ package vn.edu.hust.dmhust.modules.notification.domain.repository.write;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import vn.edu.hust.dmhust.modules.notification.domain.ClaimedDelivery;
+import vn.edu.hust.dmhust.modules.notification.domain.DeliveryStatus;
 
 /**
  * Writes of email deliveries (S2-F17 T118); participates in the caller's transaction. Each result
@@ -34,4 +36,13 @@ public interface DeliveryWriteRepository {
 
   /** The number of deliveries sent in {@code [from, to)}, for the daily sending limit. */
   int sentBetween(Instant from, Instant to);
+
+  /**
+   * Locks the delivery ({@code FOR UPDATE}); a {@code FAILED} one becomes {@code PENDING}, due at
+   * {@code now}, so the next delivery run makes one more attempt. Any other status is left as it
+   * is.
+   *
+   * @return the status after the call; empty for a missing id
+   */
+  Optional<DeliveryStatus> requeueIfFailed(UUID deliveryId, Instant now);
 }
