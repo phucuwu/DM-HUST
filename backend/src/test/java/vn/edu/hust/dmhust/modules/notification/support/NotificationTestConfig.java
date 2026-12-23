@@ -12,6 +12,7 @@ import vn.edu.hust.dmhust.modules.finance.contract.PostedBalanceQuery;
 import vn.edu.hust.dmhust.modules.notification.contract.AccommodationAuditScope;
 import vn.edu.hust.dmhust.modules.notification.contract.AccommodationOutcomeFeed;
 import vn.edu.hust.dmhust.modules.notification.contract.ApplicationOutcomeFeed;
+import vn.edu.hust.dmhust.platform.mail.MailPort;
 
 /**
  * Test-scope doubles of B's and D's feeds (S2-F17 T010). Until B and D deliver, the cross-owner
@@ -62,6 +63,15 @@ public class NotificationTestConfig {
         return false;
       }
     };
+  }
+
+  /** Every email the notification tests send (T106); tests reset it. */
+  public static final RecordingMailPort MAIL = new RecordingMailPort();
+
+  @Bean
+  @Primary
+  MailPort recordingMailPort() {
+    return MAIL;
   }
 
   /** C's 2.06 posted balances (T025). */

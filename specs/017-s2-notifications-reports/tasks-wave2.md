@@ -113,9 +113,9 @@ The question sheet was answered and recorded in `backend/docs/reviews/sprint2/19
   - a `MailException` becomes a `MailDeliveryException` whose message contains no address.
 
   No test mail server is added; that would be a new dependency needing a CVE review (OPEN-02).
-- [ ] T106 [P] Create the test-scope `test/…/modules/notification/support/RecordingMailPort.java`, a `@Primary` bean in `NotificationTestConfig`:
+- [x] T106 [P] Create the test-scope `test/…/modules/notification/support/RecordingMailPort.java`, a `@Primary` bean in `NotificationTestConfig`:
   - it records every `OutgoingMail`;
-  - `failNext(int n)` makes the next `n` sends throw `MailDeliveryException("CONNECT")`;
+  - `failNext(int n)` makes the next `n` sends throw `MailDeliveryException(Failure.CONNECT)`;
   - `reset()` clears it.
 - [x] T107 [P] Add to `notification/domain/`, pure Java:
   - `DeliveryStatus` enum (`PENDING`, `SENT`, `SUPPRESSED`, `FAILED`);
@@ -162,30 +162,33 @@ The question sheet was answered and recorded in `backend/docs/reviews/sprint2/19
 
 ### Tests (write first; they must fail)
 
-- [ ] T113 [P] [US3] Write `test/…/modules/notification/api/NoticeEmailIT.java` (extends `NotificationIT`, uses `RecordingMailPort` and the feed doubles):
+- [x] T113 [P] [US3] Write `test/…/modules/notification/api/NoticeEmailIT.java` (extends `NotificationIT`, uses `RecordingMailPort` and the feed doubles):
   - `@Tag("AC-S2-F17-003-01")`: with no preference row, a notice gives one email to the account's address after one delivery run, with the limited text; the delivery row is `SENT`;
   - `@Tag("AC-S2-F17-003-02")`:
     1. after `PUT /api/me/notification-preference {"businessEmails":false}`, the next notice gives no email, its delivery is `SUPPRESSED`, and the in-app notice is listed;
     2. after opting back in, only later notices are emailed (P-05);
   - `@Tag("AC-S2-F17-003-03")`: a student reads and changes only their own preference; a staff caller gets 403;
-  - `@Tag("AC-S2-F17-005-05")`: a suppressed delivery is never attempted and never appears in a failure queue.
-- [ ] T114 [P] [US3] Write `test/…/modules/notification/infrastructure/mail/NoticeEmailTemplatesTest.java`, tagged `@Tag("AC-S2-F17-001-05")`. Every kind has a Vietnamese subject and body naming the action, the reference and the next step ("Mở DMS để xem chi tiết"). No template contains an amount, a reason or a placeholder for one.
+  - `@Tag("AC-S2-F17-005-05")`: a suppressed delivery is never attempted and never appears in a failure queue; an Inactive account or an account without an address is `SUPPRESSED` with no attempt (record 19 Q-8).
+
+  Done: `NoticeEmailIT` also emails a reminder notice written as US-004 will write it; `test/…/modules/notification/application/delivery/DeliveryDailyLimitIT.java` proves the 5-minute lease and the daily limit (record 19 Q-2, Q-5, Q-7).
+- [x] T114 [P] [US3] Write `test/…/modules/notification/infrastructure/mail/NoticeEmailTemplatesTest.java`, tagged `@Tag("AC-S2-F17-001-05")`. Every kind has a Vietnamese subject and body naming the action, the reference and the next step ("Mở DMS để xem chi tiết"). No template contains an amount, a reason or a placeholder for one.
 
 ### Implementation
 
-- [ ] T115 [P] [US3] Create `notification/infrastructure/mail/NoticeEmailTemplates.java`, a map from `NoticeKind` to subject and body, with the record reference as the only variable.
-- [ ] T116 [US3] Create `notification/application/preference/ManagePreferenceHandler.java` and `ReadPreferenceHandler.java`, with `PreferenceWriteRepository` in `notification/domain/repository/write/`, `PreferenceReadRepository` in `notification/application/port/read/`, and their adapters. The caller is `StudentCaller.require()`. A missing row means enabled. The upsert updates `version` and `updated_at`.
-- [ ] T117 [US3] Create `notification/api/NotificationPreferenceController.java` with `GET` and `PUT /api/me/notification-preference`. The body is `{"businessEmails": boolean}`; a missing or non-boolean value gives `400 VALIDATION_FAILED`. Add both operations to `OpenApiContentIT`, each with an `@Operation` summary.
-- [ ] T118 [US3] Create `notification/application/delivery/ManageDeliveryHandler.java`, method `int deliverDue(int limit)`:
+- [x] T115 [P] [US3] Create `notification/infrastructure/mail/NoticeEmailTemplates.java`, a map from `NoticeKind` to subject and body, with the record reference as the only variable. The two reminder kinds may also name the due date (record 19 Q-11). It implements the application port `notification/application/delivery/port/NoticeEmailText.java`, since application code may not use infrastructure.
+- [x] T116 [US3] Create `notification/application/preference/ManagePreferenceHandler.java` and `ReadPreferenceHandler.java`, with `PreferenceWriteRepository` in `notification/domain/repository/write/`, `PreferenceReadRepository` in `notification/application/port/read/`, and their adapters. The caller is `StudentCaller.require()`. A missing row means enabled. The upsert updates `version` and `updated_at`.
+- [x] T117 [US3] Create `notification/api/NotificationPreferenceController.java` with `GET` and `PUT /api/me/notification-preference`. The body is `{"businessEmails": boolean}`; a missing or non-boolean value gives `400 VALIDATION_FAILED`. Add both operations to `OpenApiContentIT`, each with an `@Operation` summary.
+- [x] T118 [US3] Create `notification/application/delivery/ManageDeliveryHandler.java`, method `int deliverDue(int limit)`:
   1. in a short transaction, claim up to `limit` `PENDING` rows with `next_attempt_at <= now`, `FOR UPDATE SKIP LOCKED`, and lease them by setting `next_attempt_at = now + 5 minutes` (record 19 Q-2);
   2. outside any transaction, for each row, read the address with `AccountDirectory.emailsOf` and the status with `AccountStatusQuery.findAll`;
-     - an Inactive account becomes `SUPPRESSED`, with no attempt (P-02);
+     - an Inactive account, an unknown account or one without an address becomes `SUPPRESSED`, with no attempt (P-02; record 19 Q-8);
+     - once `dms.notification.delivery.daily-limit` (100, record 19 Q-5) deliveries were sent on the current Vietnam date, the send is refused as a failed attempt of class `DAILY_LIMIT` (Q-7);
      - otherwise send through `MailPort`;
   3. record each result in its own short transaction: `SENT` with `sent_at`, or a failure per T125.
 
   Add `// TRACE: US-S2-F17-003 AC-S2-F17-003-01` and `AC-S2-F17-005-01`.
-- [ ] T119 [US3] Create `notification/application/delivery/DeliveryJobs.java`: `@Scheduled(fixedDelay = 60_000)` through `SingleRunJobs.runOnce("notification.deliver", …)`. Disable it under the property `dms.notification.polling.enabled=false`, as `NoticeFeedJobs` is; tests call `deliverDue` directly.
-- [ ] T120 [US3] Run T113 to T114 until they pass.
+- [x] T119 [US3] Create `notification/application/delivery/DeliveryJobs.java`: `@Scheduled(fixedDelay = 60_000)` through `SingleRunJobs.runOnce("notification.deliver", …)`. Disable it under the property `dms.notification.polling.enabled=false`, as `NoticeFeedJobs` is; tests call `deliverDue` directly.
+- [x] T120 [US3] Run T113 to T114 until they pass.
 
 ---
 
@@ -216,6 +219,8 @@ The question sheet was answered and recorded in `backend/docs/reviews/sprint2/19
   - a failure increments `attempts` and records `last_error_class` (the `MailDeliveryException` class only);
   - while `RetrySchedule.after(attempts)` is present, it sets `next_attempt_at`;
   - otherwise it sets `status = FAILED`.
+
+  Written with T118 (`ManageDeliveryHandler#record`, `DeliveryWriteRepository#markFailed`), since a failed send must be recorded somehow; T121 still has to prove the spacing and the `FAILED` transition.
 - [ ] T126 [US5] Add `retry(UUID deliveryId)` to `ManageDeliveryHandler`:
   - lock the row `FOR UPDATE`; only `FAILED` becomes `PENDING` with `next_attempt_at = now`, and any other status is left as it is and answered with its current status;
   - the delivery job then sends it, and its result follows T125, with one more attempt allowed.
