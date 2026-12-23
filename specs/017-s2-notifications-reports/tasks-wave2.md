@@ -86,7 +86,7 @@ The question sheet was answered and recorded in `backend/docs/reviews/sprint2/19
 
 ## Phase 1: Setup and entry gate
 
-- [ ] T101 Create branch `feat/s2-f17-wave2` from `main` once PR #60 is merged; otherwise from `feat/s2-f17-wave1`. Check with `git branch --show-current` before every commit. Stage named paths only.
+- [x] T101 Create branch `feat/s2-f17-wave2` from `main` once PR #60 is merged; otherwise from `feat/s2-f17-wave1`. Check with `git branch --show-current` before every commit. Stage named paths only.
 - [x] T102 [P] Before any new endpoint exists, extend the HTTP conformance checks (lesson of PR #60):
   - add `"/api/me/notification-preference"` and `"/api/notice-failures"` to the exclusion lists of `test/…/modules/identity/infrastructure/web/ContractConformanceIT.java` (`OTHER_FEATURE_PREFIXES`) and `test/…/modules/student/infrastructure/web/StudentContractConformanceIT.java` (`HOUSING_PREFIXES`);
   - add the four operations of http-api §1 and §4 to `IMPLEMENTED_OPERATIONS` of `test/…/platform/web/OpenApiContentIT.java` in the task that adds each endpoint (T117, T128).
@@ -288,20 +288,38 @@ A Pending payment claim is not a posting in C's ledger, so the double models it 
   - `GET /api/notice-failures?team=ACCOMMODATION`, Accommodation Staff only.
 
   Every other role gets 403, anonymous 401. Tag `@Tag("AC-S2-F17-010-01")`.
-- [ ] T138 [P] Run `./mvnw test-compile failsafe:integration-test failsafe:verify -Dit.test='*ConformanceIT,OpenApiContentIT,MigrationIT,SchemaValidationIT'` (Docker running) before every push, and the architecture rules with `./mvnw test -Dtest=ArchitectureRulesTest,NotificationModuleBoundaryTest,ResourceNamingRulesTest,ModuleLayersTest`.
-- [ ] T139 Run `./mvnw spotless:apply` and `./mvnw verify` from `backend/`. Fix every failure and SpotBugs finding without exclusions. Then check that the changeset diff holds only group N2:
+- [x] T138 [P] Run `./mvnw test-compile failsafe:integration-test failsafe:verify -Dit.test='*ConformanceIT,OpenApiContentIT,MigrationIT,SchemaValidationIT'` (Docker running) before every push, and the architecture rules with `./mvnw test -Dtest=ArchitectureRulesTest,NotificationModuleBoundaryTest,ResourceNamingRulesTest,ModuleLayersTest`.
+- [x] T139 Run `./mvnw spotless:apply` and `./mvnw verify` from `backend/`. Fix every failure and SpotBugs finding without exclusions. Then check that the changeset diff holds only group N2:
 
   ```
   git diff --name-only origin/main...HEAD -- backend/src/main/resources/db/changelog
   ```
 
   must list only `notification/009` to `015`. If the local run cannot finish, read the CI JUnit artifact.
-- [ ] T140 Traceability, in the same PR as the code: register US-S2-F17-003, 004, 005 and 009 with their ACs once the source records 11 to 13 are locked (wave 1 T047). An agent never runs `trace.py lock`. Mark an AC `implemented` only after a real CI run records its tests as passed.
-- [ ] T141 In the PR description:
+- [x] T140 Traceability, in the same PR as the code: register US-S2-F17-003, 004, 005 and 009 with their ACs once the source records 11 to 13 are locked (wave 1 T047). An agent never runs `trace.py lock`. Mark an AC `implemented` only after a real CI run records its tests as passed.
+- [x] T141 In the PR description:
   - list `feat/platform-mail` (T104) for the lead's review;
   - state that real email needs OPEN-02's SMTP details, and that tests use `RecordingMailPort`;
   - say which tasks wait for C (⏳C);
   - say that AC 005-03 stays `blocked` on OPEN-11.
+
+
+**Wave 2 closed (2026-12-23).** Wave 2 shipped as one PR per slice:
+- `platform.mail`, #137;
+- W2-D cleanup, #149;
+- W2-A email, #150;
+- W2-B failure queues, #152;
+- W2-C reminders, #153;
+- a Tomcat CVE patch, #151, that unblocked the image scan.
+
+Each PR had a green CI run, including the full `verify`, and a clean Codex review on the merged head. No changeset was added after group N2.
+
+The ACs move as follows:
+- **`implemented`:** 005-01, 005-02, 005-04, 009-01, 009-02 and 010-01. 003-01 to 003-03 and 005-05 were already `implemented` with W2-A.
+- **`in_progress`:**
+  - 004-01 to 004-04 wait for the run against C's real adapter, and `ReminderJobs` is off until C's `finance/` changesets are in the production master changelog;
+  - 001-05's in-app half is rendered by the frontend.
+- **`blocked`:** 005-03 and 008-04 on OPEN-11.
 
 ---
 
