@@ -22172,7 +22172,7 @@
           "locator": "Send payment reminders three days before the invoice due date and on the first overdue day, using Vietnam calendar dates."
         }
       ],
-      "notes": "Wave 2 foundation (T109, T111, T129): ReminderOccurrence gives the due date of the three-days-before reminder by Vietnam date, and the notice.kind CHECK accepts REMINDER_BEFORE_DUE. The reminder step waits for C's PostedBalanceQuery (c) and (d) (T130 to T132, record 19 Q-12)."
+      "notes": "Wave 2 foundation (T109, T111, T129): ReminderOccurrence gives the due date of the three-days-before reminder by Vietnam date, and the notice.kind CHECK accepts REMINDER_BEFORE_DUE. The reminder step waits for C's PostedBalanceQuery (c) and (d) (T130 to T132, record 19 Q-12). W2-C (T130 to T133): ManageReminderHandler reads C's PostedBalanceQuery (c) dueOn and (d) firstOverdueOn; ReminderIT runs against the FakePostedBalanceQuery double (the cross-owner run against C's adapter is NOT RUN). ReminderJobs is off unless dms.notification.reminders.enabled=true until C's finance changesets are in the production master changelog."
     },
     {
       "id": "AC-S2-F17-004-02",
@@ -22194,14 +22194,14 @@
           "locator": "| NOT-Q01 |"
         }
       ],
-      "notes": "Wave 2 foundation (T109, T111, T129): ReminderOccurrence gives the due date of the first-overdue reminder by Vietnam date, and the notice.kind CHECK accepts REMINDER_FIRST_OVERDUE. The reminder step waits for C's PostedBalanceQuery (c) and (d) (T130 to T132, record 19 Q-12)."
+      "notes": "Wave 2 foundation (T109, T111, T129): ReminderOccurrence gives the due date of the first-overdue reminder by Vietnam date, and the notice.kind CHECK accepts REMINDER_FIRST_OVERDUE. The reminder step waits for C's PostedBalanceQuery (c) and (d) (T130 to T132, record 19 Q-12). W2-C (T130 to T133): ManageReminderHandler reads C's PostedBalanceQuery (c) dueOn and (d) firstOverdueOn; ReminderIT runs against the FakePostedBalanceQuery double (the cross-owner run against C's adapter is NOT RUN). ReminderJobs is off unless dms.notification.reminders.enabled=true until C's finance changesets are in the production master changelog."
     },
     {
       "id": "AC-S2-F17-004-03",
       "story_id": "US-S2-F17-004",
       "kind": "negative",
       "given_when_then": "Given a reminder occurrence, when DMS checks the invoice, then it reminds only if the posted outstanding balance is positive at that moment. A Pending payment claim does not count: an invoice with a Pending claim and a positive posted balance is reminded. A zero balance or a credit gives no reminder. When the balance is incomplete or unavailable, DMS sends nothing on those facts and checks again later the same day.",
-      "status": "ready",
+      "status": "in_progress",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
@@ -22215,14 +22215,15 @@
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
           "locator": "| A payment claim is still Pending on the first overdue day. |"
         }
-      ]
+      ],
+      "notes": "W2-C (T130 to T133): ManageReminderHandler reads C's PostedBalanceQuery (c) dueOn and (d) firstOverdueOn; ReminderIT runs against the FakePostedBalanceQuery double (the cross-owner run against C's adapter is NOT RUN). ReminderJobs is off unless dms.notification.reminders.enabled=true until C's finance changesets are in the production master changelog."
     },
     {
       "id": "AC-S2-F17-004-04",
       "story_id": "US-S2-F17-004",
       "kind": "concurrency",
       "given_when_then": "Given a reminder occurrence identified by its invoice and occurrence, when the reminder step runs more than once, or two instances run at the same time, then exactly one reminder notice exists for that occurrence.",
-      "status": "ready",
+      "status": "in_progress",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
@@ -22232,7 +22233,8 @@
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
           "locator": "Identify each due-date reminder by its invoice and reminder occurrence. Retries and page loads reuse the logical notice."
         }
-      ]
+      ],
+      "notes": "W2-C (T130 to T133): ManageReminderHandler reads C's PostedBalanceQuery (c) dueOn and (d) firstOverdueOn; ReminderIT runs against the FakePostedBalanceQuery double (the cross-owner run against C's adapter is NOT RUN). ReminderJobs is off unless dms.notification.reminders.enabled=true until C's finance changesets are in the production master changelog."
     },
     {
       "id": "AC-S2-F17-005-01",
@@ -30537,6 +30539,39 @@
       "symbol": "NoticeFailureController#retry",
       "ac_ids": [
         "AC-S2-F17-005-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-100",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/reminder/ManageReminderHandler.java",
+      "symbol": "ManageReminderHandler#remind",
+      "ac_ids": [
+        "AC-S2-F17-004-01",
+        "AC-S2-F17-004-02",
+        "AC-S2-F17-004-03",
+        "AC-S2-F17-004-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-101",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/reminder/ManageReminderHandler.java",
+      "symbol": "ManageReminderHandler#record",
+      "ac_ids": [
+        "AC-S2-F17-004-03",
+        "AC-S2-F17-004-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-102",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/reminder/ReminderJobs.java",
+      "symbol": "ReminderJobs#remind",
+      "ac_ids": [
+        "AC-S2-F17-004-01",
+        "AC-S2-F17-004-02",
+        "AC-S2-F17-004-04"
       ],
       "br_ids": []
     }
@@ -44089,6 +44124,57 @@
       "method": "onlyTheGrantedRoleUsesEachWaveTwoEndpoint",
       "ac_ids": [
         "AC-S2-F17-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-004-20",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/reminder/ReminderIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.reminder.ReminderIT",
+      "method": "onlyThreeDaysBeforeAndTheFirstOverdueDayGetAReminder",
+      "ac_ids": [
+        "AC-S2-F17-004-01",
+        "AC-S2-F17-004-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-004-21",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/reminder/ReminderIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.reminder.ReminderIT",
+      "method": "onlyAPositivePostedBalanceGetsAReminderAndAPendingClaimChangesNothing",
+      "ac_ids": [
+        "AC-S2-F17-004-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-004-22",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/reminder/ReminderIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.reminder.ReminderIT",
+      "method": "incompleteFactsGetNothingThenOneReminderOnceCompleteTheSameDayAndNoneLater",
+      "ac_ids": [
+        "AC-S2-F17-004-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-004-23",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/reminder/ReminderIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.reminder.ReminderIT",
+      "method": "repeatedAndConcurrentRunsGiveOneNoticePerOccurrence",
+      "ac_ids": [
+        "AC-S2-F17-004-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-004-24",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/reminder/ReminderJobsTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.reminder.ReminderJobsTest",
+      "method": "remindsOnTheVietnamDateUnderTheJobLock",
+      "ac_ids": [
+        "AC-S2-F17-004-01"
       ],
       "br_ids": []
     }
