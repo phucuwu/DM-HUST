@@ -102,13 +102,13 @@ The question sheet was answered and recorded in `backend/docs/reviews/sprint2/19
 
 **⚠️ No user story task may start before this phase is complete.**
 
-- [ ] T104 **Platform PR `feat/platform-mail`** (record 13 L-7 and L-8: its own PR, reviewed by the lead).
+- [x] T104 **Platform PR `feat/platform-mail`** (record 13 L-7 and L-8: its own PR, reviewed by the lead).
   - Create `main/…/platform/mail/MailPort.java`, an interface with `void send(OutgoingMail mail)`, and the record `main/…/platform/mail/OutgoingMail.java` with `String to`, `String subject`, `String body`.
   - Create `main/…/platform/mail/MailDeliveryException.java`, a `RuntimeException` that carries a short class of failure (for example `CONNECT`, `REJECTED`, `TIMEOUT`) and never the address.
   - Create `main/…/platform/mail/SmtpMailPort.java`, implementing `MailPort` with Spring's `JavaMailSender`, configured from the existing `DMS_MAIL_*` settings (host, port, username, password, and `DMS_MAIL_FROM` as the sender), as `SmtpCredentialMail` is today.
   - Move `modules/identity/infrastructure/mail/SmtpCredentialMail.java` onto `MailPort`: it builds the subject and body and calls `send`.
   - The platform imports no module.
-- [ ] T105 [P] Write `test/…/platform/mail/SmtpMailPortTest.java` with a mocked `JavaMailSender`:
+- [x] T105 [P] Write `test/…/platform/mail/SmtpMailPortTest.java` with a mocked `JavaMailSender`:
   - a message has the configured sender, the recipient, the subject and a UTF-8 body;
   - a `MailException` becomes a `MailDeliveryException` whose message contains no address.
 

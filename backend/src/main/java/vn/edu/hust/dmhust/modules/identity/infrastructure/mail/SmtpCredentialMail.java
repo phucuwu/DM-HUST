@@ -2,63 +2,31 @@ package vn.edu.hust.dmhust.modules.identity.infrastructure.mail;
 
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;
-import java.util.Properties;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.MailException;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.stereotype.Component;
 import vn.edu.hust.dmhust.modules.identity.application.account.port.CredentialMail;
+import vn.edu.hust.dmhust.platform.mail.MailDeliveryException;
+import vn.edu.hust.dmhust.platform.mail.MailPort;
+import vn.edu.hust.dmhust.platform.mail.OutgoingMail;
 import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
 
 /**
- * {@link CredentialMail} over SMTP (09-approval-record-s2-f12.md L-1). Settings come from the
- * environment: {@code DMS_MAIL_HOST}, {@code DMS_MAIL_PORT} (default 587, STARTTLS), {@code
- * DMS_MAIL_USERNAME}, {@code DMS_MAIL_PASSWORD} and {@code DMS_MAIL_FROM}. Without a host or a
- * sender every send fails, and the caller records the failure; nothing pretends to deliver.
+ * {@link CredentialMail} over the platform {@link MailPort} (09-approval-record-s2-f12.md L-1;
+ * S2-F17 T104). It builds each subject and body and hands them to the port, which sends over SMTP
+ * with STARTTLS required ({@code platform.mail.SmtpMailPort}). Without a mail server every send
+ * fails, and the caller records the failure; nothing pretends to deliver.
  */
 // TRACE: US-S2-F12-003 AC-S2-F12-003-02
 @Component
 public final class SmtpCredentialMail implements CredentialMail {
 
   private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm dd/MM/yyyy");
-  private static final String TIMEOUT_MS = "10000";
 
-  private final JavaMailSenderImpl sender;
-  private final String from;
+  private final MailPort mail;
   private final BusinessCalendar calendar;
 
-  public SmtpCredentialMail(
-      @Value("${DMS_MAIL_HOST:}") String host,
-      @Value("${DMS_MAIL_PORT:587}") int port,
-      @Value("${DMS_MAIL_USERNAME:}") String username,
-      @Value("${DMS_MAIL_PASSWORD:}") String password,
-      @Value("${DMS_MAIL_FROM:}") String from,
-      BusinessCalendar calendar) {
-    this.from = from == null ? "" : from.strip();
+  public SmtpCredentialMail(MailPort mail, BusinessCalendar calendar) {
+    this.mail = mail;
     this.calendar = calendar;
-    if (host == null || host.isBlank()) {
-      this.sender = null;
-      return;
-    }
-    JavaMailSenderImpl configured = new JavaMailSenderImpl();
-    configured.setHost(host.strip());
-    configured.setPort(port);
-    Properties properties = configured.getJavaMailProperties();
-    properties.put("mail.smtp.starttls.enable", "true");
-    // Fail closed: never send a temporary password before TLS. Without "required" JavaMail
-    // continues in plaintext when the server, or an on-path attacker, omits STARTTLS.
-    properties.put("mail.smtp.starttls.required", "true");
-    properties.put("mail.smtp.ssl.checkserveridentity", "true");
-    properties.put("mail.smtp.connectiontimeout", TIMEOUT_MS);
-    properties.put("mail.smtp.timeout", TIMEOUT_MS);
-    properties.put("mail.smtp.writetimeout", TIMEOUT_MS);
-    if (username != null && !username.isBlank()) {
-      configured.setUsername(username.strip());
-      configured.setPassword(password);
-      properties.put("mail.smtp.auth", "true");
-    }
-    this.sender = configured;
   }
 
   @Override
@@ -122,18 +90,20 @@ public final class SmtpCredentialMail implements CredentialMail {
   }
 
   private void send(String email, String subject, String text) {
-    if (sender == null || from.isEmpty()) {
-      throw new CredentialMailException("Mail transport is not configured", null);
-    }
-    SimpleMailMessage message = new SimpleMailMessage();
-    message.setFrom(from);
-    message.setTo(email);
-    message.setSubject(subject);
-    message.setText(text);
+    OutgoingMail message;
     try {
-      sender.send(message);
-    } catch (MailException failure) {
-      throw new CredentialMailException("The mail server did not accept the message", failure);
+      message = new OutgoingMail(email, subject, text);
+    } catch (IllegalArgumentException noAddress) {
+      throw new CredentialMailException("The account has no email address", noAddress);
+    }
+    try {
+      mail.send(message);
+    } catch (MailDeliveryException failure) {
+      throw new CredentialMailException(
+          failure.failure() == MailDeliveryException.Failure.NOT_CONFIGURED
+              ? "Mail transport is not configured"
+              : "The mail server did not accept the message",
+          failure);
     }
   }
 }
