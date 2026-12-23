@@ -27,6 +27,11 @@ dms:
   notification:
     polling:
       enabled: false
+    # Email deliveries (S2-F17 T118; record 19 Q-2, Q-5): the lease as decided, and a daily limit
+    # no test run reaches; DeliveryDailyLimitIT sets its own limit.
+    delivery:
+      lease: PT5M
+      daily-limit: 100000
     # The debt report is off by default until C's finance tables are in the master changelog;
     # tests use a double of PostedBalanceQuery (S2-F17 T025).
     debt-report:

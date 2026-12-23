@@ -21480,7 +21480,7 @@
           "locator": "Keep message text limited to action, reference and next step, with details accessible through the authorized source record."
         }
       ],
-      "notes": "Notice text comes from fixed per-kind templates; real producer feeds are open (OPEN-03)."
+      "notes": "Email half implemented (T114, T115): NoticeEmailTemplates gives every kind a Vietnamese subject and body naming the action, the record reference and 'Mở DMS để xem chi tiết', with no amount, reason or placeholder; only the two reminder kinds may name the due date (record 19 Q-11) (NoticeEmailTemplatesTest). The notice row holds no free text (NoticeContentTest). The in-app text is rendered by the frontend and not checked here; real producer feeds are open (OPEN-03)."
     },
     {
       "id": "AC-S2-F17-001-06",
@@ -21582,7 +21582,7 @@
       "story_id": "US-S2-F17-010",
       "kind": "security",
       "given_when_then": "Given the 2.08 operations, when each role calls them, then: - only the student reads their notices and changes their business-email preference; - only Finance Staff view and export the debt report and review financial audit history; - only Accommodation Staff review accommodation audit history, within scope; - Accommodation Staff and Finance Staff handle the failure queue of their own team only. Every other caller is refused, and refusals of record-level access hide existence.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
@@ -21609,7 +21609,7 @@
           "locator": "| Read own notices and manage own business-email preference |"
         }
       ],
-      "notes": "Every wave-1 endpoint (student inbox, read, open; financial and accommodation audit history; debt report and CSV) admits only its granted role, refuses others with 403 and anonymous callers with 401, and answers a notice that is not the student's as missing (NotificationAuthorizationIT, T044). Stays in_progress: the business-email preference and the failure-queue operations of the AC come with wave 2."
+      "notes": "Every 2.08 operation admits only its granted role, refuses others with 403 and anonymous callers with 401, and hides existence on record-level refusals: wave 1 endpoints (T044) and the wave 2 preference and failure-queue endpoints (T137, #152, CI green) (NotificationAuthorizationIT, NoticeFailureApiIT). The record-level accommodation scope behind 'within scope' is tracked by AC-S2-F17-008-04 and AC-S2-F17-005-03, both blocked on OPEN-11."
     },
     {
       "id": "AC-S2-F17-008-01",
@@ -22171,7 +22171,7 @@
       "story_id": "US-S2-F17-003",
       "kind": "positive",
       "given_when_then": "Given a student whose business-email preference is enabled, which is the default, when a notice or reminder is created for them, then one email with the same limited text is sent to the account's email address, and its delivery is tracked separately from the in-app notice.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
@@ -22186,14 +22186,14 @@
           "locator": "Each reminder produces an in-app notice and, when enabled, an email."
         }
       ],
-      "notes": "Wave 2 foundation (S2-F17 T110, T112): each new notice gets one EMAIL delivery row, PENDING and due at once, in the poll transaction (NoticeDeliveryRowsIT). Sending through platform.mail (T104, T118) and the email text (T114, T115) are open; the SMTP transport is Gmail through DMS_MAIL_* (record 19 Q-4)."
+      "notes": "Implemented (S2-F17 T113 to T120): each new notice gets one EMAIL delivery row in the poll transaction; the delivery job (ManageDeliveryHandler#deliverDue, every minute) sends it through platform.mail with the fixed per-kind text and records SENT separately from the in-app notice (NoticeEmailIT, NoticeDeliveryRowsIT). A reminder notice takes the same path (NoticeEmailIT writes one as US-004 will). Tests send to RecordingMailPort; the deployed transport is Gmail SMTP through DMS_MAIL_* (record 19 Q-4), not exercised by a test."
     },
     {
       "id": "AC-S2-F17-003-02",
       "story_id": "US-S2-F17-003",
       "kind": "positive",
       "given_when_then": "Given a student who has opted out of business emails, when a notice or reminder is created for them, then no email is sent and the in-app notice is created as usual. Opting back in applies to later notices only.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
@@ -22208,14 +22208,14 @@
           "locator": "| A student opts out of business emails before an eligible reminder. |"
         }
       ],
-      "notes": "Wave 2 foundation (T110, T112): with business_email_preference.emails_enabled false the delivery row is created SUPPRESSED and the in-app notice as usual (NoticeDeliveryRowsIT). The preference endpoints (T116, T117) and the opt-in case (P-05) are open."
+      "notes": "Implemented (T113 to T118): after PUT /api/me/notification-preference {businessEmails:false} later notices and reminders get a SUPPRESSED delivery and no email, and stay in the inbox; opting back in emails only later notices (P-05) (NoticeEmailIT, NoticeDeliveryRowsIT)."
     },
     {
       "id": "AC-S2-F17-003-03",
       "story_id": "US-S2-F17-003",
       "kind": "security",
       "given_when_then": "Given a signed-in student, when they read or change their business-email preference, then only their own preference is read or changed. Nobody else can change it. Credential and recovery emails of 2.03 are sent whatever the preference.",
-      "status": "ready",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
@@ -22229,7 +22229,8 @@
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
           "locator": "Credential and recovery emails follow the required 2.03 workflows."
         }
-      ]
+      ],
+      "notes": "Implemented (T116, T117): GET and PUT /api/me/notification-preference act only on the caller's own row (no path parameter); staff get 403 and no row; a missing or non-boolean value is 400 VALIDATION_FAILED; a 2.03 password-reset email is sent to an opted-out student (NoticeEmailIT)."
     },
     {
       "id": "AC-S2-F17-004-01",
@@ -22247,7 +22248,7 @@
           "locator": "Send payment reminders three days before the invoice due date and on the first overdue day, using Vietnam calendar dates."
         }
       ],
-      "notes": "Wave 2 foundation (T109, T111, T129): ReminderOccurrence gives the due date of the three-days-before reminder by Vietnam date, and the notice.kind CHECK accepts REMINDER_BEFORE_DUE. The reminder step waits for C's PostedBalanceQuery (c) and (d) (T130 to T132, record 19 Q-12)."
+      "notes": "Wave 2 foundation (T109, T111, T129): ReminderOccurrence gives the due date of the three-days-before reminder by Vietnam date, and the notice.kind CHECK accepts REMINDER_BEFORE_DUE. The reminder step waits for C's PostedBalanceQuery (c) and (d) (T130 to T132, record 19 Q-12). W2-C (T130 to T133): ManageReminderHandler reads C's PostedBalanceQuery (c) dueOn and (d) firstOverdueOn; ReminderIT runs against the FakePostedBalanceQuery double (the cross-owner run against C's adapter is NOT RUN). ReminderJobs is off unless dms.notification.reminders.enabled=true until C's finance changesets are in the production master changelog."
     },
     {
       "id": "AC-S2-F17-004-02",
@@ -22269,14 +22270,14 @@
           "locator": "| NOT-Q01 |"
         }
       ],
-      "notes": "Wave 2 foundation (T109, T111, T129): ReminderOccurrence gives the due date of the first-overdue reminder by Vietnam date, and the notice.kind CHECK accepts REMINDER_FIRST_OVERDUE. The reminder step waits for C's PostedBalanceQuery (c) and (d) (T130 to T132, record 19 Q-12)."
+      "notes": "Wave 2 foundation (T109, T111, T129): ReminderOccurrence gives the due date of the first-overdue reminder by Vietnam date, and the notice.kind CHECK accepts REMINDER_FIRST_OVERDUE. The reminder step waits for C's PostedBalanceQuery (c) and (d) (T130 to T132, record 19 Q-12). W2-C (T130 to T133): ManageReminderHandler reads C's PostedBalanceQuery (c) dueOn and (d) firstOverdueOn; ReminderIT runs against the FakePostedBalanceQuery double (the cross-owner run against C's adapter is NOT RUN). ReminderJobs is off unless dms.notification.reminders.enabled=true until C's finance changesets are in the production master changelog."
     },
     {
       "id": "AC-S2-F17-004-03",
       "story_id": "US-S2-F17-004",
       "kind": "negative",
       "given_when_then": "Given a reminder occurrence, when DMS checks the invoice, then it reminds only if the posted outstanding balance is positive at that moment. A Pending payment claim does not count: an invoice with a Pending claim and a positive posted balance is reminded. A zero balance or a credit gives no reminder. When the balance is incomplete or unavailable, DMS sends nothing on those facts and checks again later the same day.",
-      "status": "ready",
+      "status": "in_progress",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
@@ -22290,14 +22291,15 @@
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
           "locator": "| A payment claim is still Pending on the first overdue day. |"
         }
-      ]
+      ],
+      "notes": "W2-C (T130 to T133): ManageReminderHandler reads C's PostedBalanceQuery (c) dueOn and (d) firstOverdueOn; ReminderIT runs against the FakePostedBalanceQuery double (the cross-owner run against C's adapter is NOT RUN). ReminderJobs is off unless dms.notification.reminders.enabled=true until C's finance changesets are in the production master changelog."
     },
     {
       "id": "AC-S2-F17-004-04",
       "story_id": "US-S2-F17-004",
       "kind": "concurrency",
       "given_when_then": "Given a reminder occurrence identified by its invoice and occurrence, when the reminder step runs more than once, or two instances run at the same time, then exactly one reminder notice exists for that occurrence.",
-      "status": "ready",
+      "status": "in_progress",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
@@ -22307,14 +22309,15 @@
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
           "locator": "Identify each due-date reminder by its invoice and reminder occurrence. Retries and page loads reuse the logical notice."
         }
-      ]
+      ],
+      "notes": "W2-C (T130 to T133): ManageReminderHandler reads C's PostedBalanceQuery (c) dueOn and (d) firstOverdueOn; ReminderIT runs against the FakePostedBalanceQuery double (the cross-owner run against C's adapter is NOT RUN). ReminderJobs is off unless dms.notification.reminders.enabled=true until C's finance changesets are in the production master changelog."
     },
     {
       "id": "AC-S2-F17-005-01",
       "story_id": "US-S2-F17-005",
       "kind": "boundary",
       "given_when_then": "Given an email delivery that fails, when DMS retries it, then it makes at most three attempts in total, and a successful attempt ends the retries. The in-app notice is available throughout.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
@@ -22329,14 +22332,14 @@
           "locator": "| An enabled channel exhausts three delivery attempts. |"
         }
       ],
-      "notes": "Wave 2 foundation (T107, T108): RetrySchedule allows three attempts, 5 and 30 minutes apart (P-04). The delivery job and its failure path (T118, T125) are open."
+      "notes": "Delivered in wave 2: RetrySchedule (P-04) and ManageDeliveryHandler's failure path make at most three attempts, at 0, 5 and 35 minutes, and a success ends them (DeliveryRetryIT, RetryScheduleTest, DeliveryDailyLimitIT; PRs #150 and #152, CI green). The in-app notice is created before any attempt and is not touched by them."
     },
     {
       "id": "AC-S2-F17-005-02",
       "story_id": "US-S2-F17-005",
       "kind": "positive",
       "given_when_then": "Given a delivery whose three attempts failed, when the last attempt fails, then one failure entry appears in the owning team's queue: Accommodation Staff for 2.04 and 2.05 outcomes, Finance Staff for 2.06 and 2.07 outcomes and reminders.",
-      "status": "ready",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
@@ -22350,7 +22353,8 @@
           "path": "backend/docs/ba/access-control-matrix.md",
           "locator": "| Handle failed business-notice delivery for the owning team's records |"
         }
-      ]
+      ],
+      "notes": "Delivered in W2-B (#152, CI green): after the third failed attempt the delivery is FAILED and listed once in its owning team's queue, FINANCE for an invoice reminder and ACCOMMODATION for an allocation (DeliveryRetryIT)."
     },
     {
       "id": "AC-S2-F17-005-03",
@@ -22382,7 +22386,7 @@
       "story_id": "US-S2-F17-005",
       "kind": "concurrency",
       "given_when_then": "Given a failure entry, when an authorized staff member retries it, then DMS attempts the same delivery of the same logical notice. Two concurrent retries send at most one email, and success clears the entry.",
-      "status": "ready",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
@@ -22392,14 +22396,15 @@
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
           "locator": "A retry targets the same logical notice and failed delivery."
         }
-      ]
+      ],
+      "notes": "Delivered in W2-B (#152, CI green): a staff retry requeues the same delivery of the same notice under a row lock; two concurrent retries send one email, success clears the entry, and a failed retry makes one attempt (record 19 Q-10) (DeliveryRetryIT)."
     },
     {
       "id": "AC-S2-F17-005-05",
       "story_id": "US-S2-F17-005",
       "kind": "negative",
       "given_when_then": "Given a student who opted out, when a notice is created, then no delivery is attempted and no failure entry appears.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
@@ -22410,14 +22415,14 @@
           "locator": "An email suppressed by preference follows the selected preference."
         }
       ],
-      "notes": "Wave 2 foundation (T112): an opted-out recipient's delivery is created SUPPRESSED with no next attempt, so the delivery job never picks it (NoticeDeliveryRowsIT). The job itself (T118) and the failure queues (T124 to T128) are open."
+      "notes": "Implemented (T112, T118): an opted-out recipient's delivery is created SUPPRESSED with no next attempt, so the delivery job never attempts it and it never becomes FAILED; an Inactive account or one without an address is SUPPRESSED at send time with no attempt (record 19 Q-8) (NoticeEmailIT, NoticeDeliveryRowsIT). The failure-queue endpoints (T124 to T128) read only FAILED rows."
     },
     {
       "id": "AC-S2-F17-009-01",
       "story_id": "US-S2-F17-009",
       "kind": "boundary",
       "given_when_then": "Given a notice, when 12 months have passed since its creation, then the notice and its delivery records are deleted. A younger notice is kept. The source record is not touched.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
@@ -22432,14 +22437,14 @@
           "locator": "| An in-app notice reaches 12 months of age. |"
         }
       ],
-      "notes": "Wave 2 foundation (T110): notice_delivery rows are deleted with their notice (ON DELETE CASCADE; NoticeDeliveryRowsIT). The cleanup itself (T134 to T136) is open."
+      "notes": "Delivered in W2-D (#149, CI green): ManageNoticeHandler#cleanup deletes notices created before the start of the Vietnam day 12 months back, with their delivery rows by the cascade; NoticeCleanupJobs runs daily at 12:00 Vietnam time in batches of 300 (record 19 Q-3) (NoticeCleanupIT, NoticeCleanupJobsTest, NoticeDeliveryRowsIT)."
     },
     {
       "id": "AC-S2-F17-009-02",
       "story_id": "US-S2-F17-009",
       "kind": "negative",
       "given_when_then": "Given financial records and accommodation or financial audit history, when any 2.08 cleanup runs, then none of them is deleted or changed. Their own retention (at least 10 years and five years) is enforced by a separate archival process.",
-      "status": "ready",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
@@ -22453,7 +22458,8 @@
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
           "locator": "| An accommodation audit entry supports a financial record with a longer retention period. |"
         }
-      ]
+      ],
+      "notes": "Delivered in W2-D (#149, CI green): the cleanup deletes only notice rows and their deliveries; audit rows, feed positions and producer data are unchanged (NoticeCleanupIT). Financial records live in C's tables, which 2.08 never writes."
     },
     {
       "id": "AC-S2-F13-005-02",
@@ -30372,6 +30378,331 @@
         "AC-S2-F13-006-01"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-085",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/mail/SmtpMailPort.java",
+      "symbol": "SmtpMailPort#SmtpMailPort",
+      "ac_ids": [
+        "AC-S2-F12-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-086",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/mail/SmtpMailPort.java",
+      "symbol": "SmtpMailPort#send",
+      "ac_ids": [
+        "AC-S2-F12-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-056",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/notice/ManageNoticeHandler.java",
+      "symbol": "ManageNoticeHandler#cleanup",
+      "ac_ids": [
+        "AC-S2-F17-009-01",
+        "AC-S2-F17-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-057",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/notice/ManageNoticeHandler.java",
+      "symbol": "ManageNoticeHandler#cleanupBatch",
+      "ac_ids": [
+        "AC-S2-F17-009-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-058",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/infrastructure/persistence/adapter/NoticeWriteRepositoryAdapter.java",
+      "symbol": "NoticeWriteRepositoryAdapter#purgeCreatedBefore",
+      "ac_ids": [
+        "AC-S2-F17-009-01",
+        "AC-S2-F17-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-059",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeCleanupJobs.java",
+      "symbol": "NoticeCleanupJobs#cleanup",
+      "ac_ids": [
+        "AC-S2-F17-009-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-070",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/api/NotificationPreferenceController.java",
+      "symbol": "NotificationPreferenceController#get",
+      "ac_ids": [
+        "AC-S2-F17-003-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-071",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/api/NotificationPreferenceController.java",
+      "symbol": "NotificationPreferenceController#change",
+      "ac_ids": [
+        "AC-S2-F17-003-02",
+        "AC-S2-F17-003-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-072",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/preference/ReadPreferenceHandler.java",
+      "symbol": "ReadPreferenceHandler#businessEmails",
+      "ac_ids": [
+        "AC-S2-F17-003-01",
+        "AC-S2-F17-003-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-073",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/preference/ManagePreferenceHandler.java",
+      "symbol": "ManagePreferenceHandler#change",
+      "ac_ids": [
+        "AC-S2-F17-003-02",
+        "AC-S2-F17-003-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-074",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/infrastructure/persistence/adapter/PreferenceReadRepositoryAdapter.java",
+      "symbol": "PreferenceReadRepositoryAdapter#emailsEnabled",
+      "ac_ids": [
+        "AC-S2-F17-003-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-075",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/infrastructure/persistence/adapter/PreferenceWriteRepositoryAdapter.java",
+      "symbol": "PreferenceWriteRepositoryAdapter#upsert",
+      "ac_ids": [
+        "AC-S2-F17-003-02",
+        "AC-S2-F17-003-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-076",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/delivery/ManageDeliveryHandler.java",
+      "symbol": "ManageDeliveryHandler#deliverDue",
+      "ac_ids": [
+        "AC-S2-F17-003-01",
+        "AC-S2-F17-005-01",
+        "AC-S2-F17-005-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-077",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/delivery/ManageDeliveryHandler.java",
+      "symbol": "ManageDeliveryHandler#record",
+      "ac_ids": [
+        "AC-S2-F17-005-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-078",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/delivery/DeliveryJobs.java",
+      "symbol": "DeliveryJobs#deliver",
+      "ac_ids": [
+        "AC-S2-F17-003-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-079",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/infrastructure/persistence/adapter/DeliveryWriteRepositoryAdapter.java",
+      "symbol": "DeliveryWriteRepositoryAdapter#claimDue",
+      "ac_ids": [
+        "AC-S2-F17-003-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-080",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/infrastructure/persistence/adapter/DeliveryWriteRepositoryAdapter.java",
+      "symbol": "DeliveryWriteRepositoryAdapter#markSent",
+      "ac_ids": [
+        "AC-S2-F17-003-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-081",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/infrastructure/persistence/adapter/DeliveryWriteRepositoryAdapter.java",
+      "symbol": "DeliveryWriteRepositoryAdapter#markSuppressed",
+      "ac_ids": [
+        "AC-S2-F17-005-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-082",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/infrastructure/persistence/adapter/DeliveryWriteRepositoryAdapter.java",
+      "symbol": "DeliveryWriteRepositoryAdapter#markFailed",
+      "ac_ids": [
+        "AC-S2-F17-005-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-083",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/infrastructure/persistence/adapter/DeliveryWriteRepositoryAdapter.java",
+      "symbol": "DeliveryWriteRepositoryAdapter#sentBetween",
+      "ac_ids": [
+        "AC-S2-F17-003-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-084",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/infrastructure/mail/NoticeEmailTemplates.java",
+      "symbol": "NoticeEmailTemplates#render",
+      "ac_ids": [
+        "AC-S2-F17-001-05",
+        "AC-S2-F17-003-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-085",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/failure/NoticeFailureAccess.java",
+      "symbol": "NoticeFailureAccess#mayHandle",
+      "ac_ids": [
+        "AC-S2-F17-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-086",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/failure/NoticeFailureAccess.java",
+      "symbol": "NoticeFailureAccess#require",
+      "ac_ids": [
+        "AC-S2-F17-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-087",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/failure/ReadNoticeFailureHandler.java",
+      "symbol": "ReadNoticeFailureHandler#failures",
+      "ac_ids": [
+        "AC-S2-F17-005-02",
+        "AC-S2-F17-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-088",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/failure/ManageNoticeFailureHandler.java",
+      "symbol": "ManageNoticeFailureHandler#retry",
+      "ac_ids": [
+        "AC-S2-F17-005-03",
+        "AC-S2-F17-005-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-089",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/infrastructure/persistence/adapter/DeliveryReadRepositoryAdapter.java",
+      "symbol": "DeliveryReadRepositoryAdapter#failures",
+      "ac_ids": [
+        "AC-S2-F17-005-02",
+        "AC-S2-F17-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-090",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/infrastructure/persistence/adapter/DeliveryReadRepositoryAdapter.java",
+      "symbol": "DeliveryReadRepositoryAdapter#countFailures",
+      "ac_ids": [
+        "AC-S2-F17-005-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-091",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/infrastructure/persistence/adapter/DeliveryReadRepositoryAdapter.java",
+      "symbol": "DeliveryReadRepositoryAdapter#find",
+      "ac_ids": [
+        "AC-S2-F17-005-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-092",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/infrastructure/persistence/adapter/DeliveryWriteRepositoryAdapter.java",
+      "symbol": "DeliveryWriteRepositoryAdapter#requeueIfFailed",
+      "ac_ids": [
+        "AC-S2-F17-005-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-093",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/api/NoticeFailureController.java",
+      "symbol": "NoticeFailureController#list",
+      "ac_ids": [
+        "AC-S2-F17-005-02",
+        "AC-S2-F17-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-094",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/api/NoticeFailureController.java",
+      "symbol": "NoticeFailureController#retry",
+      "ac_ids": [
+        "AC-S2-F17-005-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-100",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/reminder/ManageReminderHandler.java",
+      "symbol": "ManageReminderHandler#remind",
+      "ac_ids": [
+        "AC-S2-F17-004-01",
+        "AC-S2-F17-004-02",
+        "AC-S2-F17-004-03",
+        "AC-S2-F17-004-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-101",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/reminder/ManageReminderHandler.java",
+      "symbol": "ManageReminderHandler#record",
+      "ac_ids": [
+        "AC-S2-F17-004-03",
+        "AC-S2-F17-004-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-102",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/reminder/ReminderJobs.java",
+      "symbol": "ReminderJobs#remind",
+      "ac_ids": [
+        "AC-S2-F17-004-01",
+        "AC-S2-F17-004-02",
+        "AC-S2-F17-004-04"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -35579,8 +35910,8 @@
     },
     {
       "id": "TC-S2-F12-003-07",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/mail/SmtpCredentialMailTest.java",
-      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.mail.SmtpCredentialMailTest",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/mail/SmtpMailPortTest.java",
+      "class_name": "vn.edu.hust.dmhust.platform.mail.SmtpMailPortTest",
       "method": "tlsIsRequiredAndTheServerIdentityIsChecked",
       "ac_ids": [
         "AC-S2-F12-003-02"
@@ -43620,6 +43951,449 @@
       "method": "theQueuePositionIsShownOnlyWhileTheApplicationIsInTheQueue",
       "ac_ids": [
         "AC-S2-F13-003-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-003-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/mail/SmtpMailPortTest.java",
+      "class_name": "vn.edu.hust.dmhust.platform.mail.SmtpMailPortTest",
+      "method": "aMessageHasTheSenderTheRecipientTheSubjectAndAUtf8Body",
+      "ac_ids": [
+        "AC-S2-F12-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-003-11",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/mail/SmtpMailPortTest.java",
+      "class_name": "vn.edu.hust.dmhust.platform.mail.SmtpMailPortTest",
+      "method": "aMailExceptionBecomesADeliveryFailureThatNamesNoAddress",
+      "ac_ids": [
+        "AC-S2-F12-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-003-12",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/mail/SmtpMailPortTest.java",
+      "class_name": "vn.edu.hust.dmhust.platform.mail.SmtpMailPortTest",
+      "method": "withoutAHostOrASenderNothingIsSentAndTheSendFails",
+      "ac_ids": [
+        "AC-S2-F12-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-003-13",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/mail/SmtpMailPortTest.java",
+      "class_name": "vn.edu.hust.dmhust.platform.mail.SmtpMailPortTest",
+      "method": "aMessageAcceptedBeforeTheConnectionFailedToCloseIsDelivered",
+      "ac_ids": [
+        "AC-S2-F12-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-003-14",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/mail/SmtpMailPortTest.java",
+      "class_name": "vn.edu.hust.dmhust.platform.mail.SmtpMailPortTest",
+      "method": "aTransientFailureAfterConnectingIsNotARefusal",
+      "ac_ids": [
+        "AC-S2-F12-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-003-15",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/mail/SmtpMailPortTest.java",
+      "class_name": "vn.edu.hust.dmhust.platform.mail.SmtpMailPortTest",
+      "method": "aRefusalFollowedByACloseFailureIsStillARefusal",
+      "ac_ids": [
+        "AC-S2-F12-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-003-16",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/mail/SmtpMailPortTest.java",
+      "class_name": "vn.edu.hust.dmhust.platform.mail.SmtpMailPortTest",
+      "method": "aMalformedSenderIsNotConfiguredAndNothingIsSent",
+      "ac_ids": [
+        "AC-S2-F12-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-003-17",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/mail/SmtpMailPortTest.java",
+      "class_name": "vn.edu.hust.dmhust.platform.mail.SmtpMailPortTest",
+      "method": "aRefusedStarttlsAtConnectIsAConnectionFailure",
+      "ac_ids": [
+        "AC-S2-F12-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-003-18",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/mail/SmtpMailPortTest.java",
+      "class_name": "vn.edu.hust.dmhust.platform.mail.SmtpMailPortTest",
+      "method": "aTemporaryRefusalAtLoginOrConnectIsTemporary",
+      "ac_ids": [
+        "AC-S2-F12-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-009-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeCleanupIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.NoticeCleanupIT",
+      "method": "onlyNoticesOlderThanTwelveMonthsGoAndTheirDeliveriesWithThem",
+      "ac_ids": [
+        "AC-S2-F17-009-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-009-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeCleanupIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.NoticeCleanupIT",
+      "method": "aRunDeletesInBatchesUntilNoneIsLeft",
+      "ac_ids": [
+        "AC-S2-F17-009-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-009-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeCleanupIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.NoticeCleanupIT",
+      "method": "cleanupLeavesAuditHistoryFeedPositionsAndProducerDataUntouched",
+      "ac_ids": [
+        "AC-S2-F17-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-009-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeCleanupJobsTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.NoticeCleanupJobsTest",
+      "method": "runsBatchesOnTheVietnamDateUntilOneIsShort",
+      "ac_ids": [
+        "AC-S2-F17-009-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-009-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeCleanupJobsTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.NoticeCleanupJobsTest",
+      "method": "stopsWhenAnotherInstanceHoldsTheLock",
+      "ac_ids": [
+        "AC-S2-F17-009-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-003-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/NoticeEmailIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.NoticeEmailIT",
+      "method": "withNoPreferenceANoticeGivesOneEmailWithTheLimitedText",
+      "ac_ids": [
+        "AC-S2-F17-003-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-003-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/NoticeEmailIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.NoticeEmailIT",
+      "method": "afterAnOptOutTheNextNoticeIsListedButNotEmailed",
+      "ac_ids": [
+        "AC-S2-F17-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-003-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/NoticeEmailIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.NoticeEmailIT",
+      "method": "optingBackInEmailsOnlyLaterNotices",
+      "ac_ids": [
+        "AC-S2-F17-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-003-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/NoticeEmailIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.NoticeEmailIT",
+      "method": "aStudentReadsAndChangesOnlyTheirOwnPreference",
+      "ac_ids": [
+        "AC-S2-F17-003-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-003-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/NoticeEmailIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.NoticeEmailIT",
+      "method": "staffAreRefusedAndAMissingOrNonBooleanValueIsInvalid",
+      "ac_ids": [
+        "AC-S2-F17-003-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-003-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/NoticeEmailIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.NoticeEmailIT",
+      "method": "aRecoveryEmailIsSentWhateverThePreference",
+      "ac_ids": [
+        "AC-S2-F17-003-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-003-11",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/NoticeEmailIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.NoticeEmailIT",
+      "method": "aReminderIsEmailedWhileEnabledAndSuppressedAfterAnOptOut",
+      "ac_ids": [
+        "AC-S2-F17-003-01",
+        "AC-S2-F17-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-005-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/NoticeEmailIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.NoticeEmailIT",
+      "method": "aSuppressedDeliveryIsNeverAttemptedAndNeverAFailure",
+      "ac_ids": [
+        "AC-S2-F17-005-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-005-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/NoticeEmailIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.NoticeEmailIT",
+      "method": "anInactiveAccountOrAMissingAddressIsSuppressedWithoutAnAttempt",
+      "ac_ids": [
+        "AC-S2-F17-005-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-005-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/delivery/DeliveryDailyLimitIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.delivery.DeliveryDailyLimitIT",
+      "method": "aSendBeyondTheDailyLimitIsAFailedAttemptAndTheNextVietnamDaySendsIt",
+      "ac_ids": [
+        "AC-S2-F17-005-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-005-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/delivery/DeliveryDailyLimitIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.delivery.DeliveryDailyLimitIT",
+      "method": "aClaimedDeliveryIsLeasedForFiveMinutes",
+      "ac_ids": [
+        "AC-S2-F17-005-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-001-14",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/infrastructure/mail/NoticeEmailTemplatesTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.infrastructure.mail.NoticeEmailTemplatesTest",
+      "method": "everyKindHasAVietnameseSubjectAndBodyWithTheReferenceAndTheNextStep",
+      "ac_ids": [
+        "AC-S2-F17-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-001-15",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/infrastructure/mail/NoticeEmailTemplatesTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.infrastructure.mail.NoticeEmailTemplatesTest",
+      "method": "eachKindNamesItsOwnAction",
+      "ac_ids": [
+        "AC-S2-F17-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-001-16",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/infrastructure/mail/NoticeEmailTemplatesTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.infrastructure.mail.NoticeEmailTemplatesTest",
+      "method": "noTextHoldsAnAmountAReasonOrAPlaceholder",
+      "ac_ids": [
+        "AC-S2-F17-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-001-17",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/infrastructure/mail/NoticeEmailTemplatesTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.infrastructure.mail.NoticeEmailTemplatesTest",
+      "method": "theRecordReferenceIsTheOnlyVariableOfANonReminderText",
+      "ac_ids": [
+        "AC-S2-F17-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-001-18",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/infrastructure/mail/NoticeEmailTemplatesTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.infrastructure.mail.NoticeEmailTemplatesTest",
+      "method": "onlyAReminderNamesTheDueDate",
+      "ac_ids": [
+        "AC-S2-F17-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-005-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/delivery/DeliveryRetryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.delivery.DeliveryRetryIT",
+      "method": "aFailedAttemptIsRetriedOnlyAfterFiveMinutesAndASuccessEndsIt",
+      "ac_ids": [
+        "AC-S2-F17-005-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-005-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/delivery/DeliveryRetryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.delivery.DeliveryRetryIT",
+      "method": "threeFailedAttemptsAtZeroFiveAndThirtyFiveMinutesPutTheDeliveryInItsTeamsQueue",
+      "ac_ids": [
+        "AC-S2-F17-005-01",
+        "AC-S2-F17-005-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-005-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/delivery/DeliveryRetryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.delivery.DeliveryRetryIT",
+      "method": "twoConcurrentRetriesSendOneEmailOfTheSameNoticeAndClearTheEntry",
+      "ac_ids": [
+        "AC-S2-F17-005-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-005-11",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/delivery/DeliveryRetryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.delivery.DeliveryRetryIT",
+      "method": "aFailedStaffRetryMakesOneAttemptAndReturnsToTheQueue",
+      "ac_ids": [
+        "AC-S2-F17-005-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-005-12",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/NoticeFailureApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.NoticeFailureApiIT",
+      "method": "financeStaffListAndRetryOnlyFinanceEntries",
+      "ac_ids": [
+        "AC-S2-F17-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-005-13",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/NoticeFailureApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.NoticeFailureApiIT",
+      "method": "accommodationStaffSeeAnEntryOnlyWhenTheScopeCheckAcceptsIt",
+      "ac_ids": [
+        "AC-S2-F17-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-005-14",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/NoticeFailureApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.NoticeFailureApiIT",
+      "method": "noResponseCarriesAnEmailAddress",
+      "ac_ids": [
+        "AC-S2-F17-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-005-15",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/NoticeFailureApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.NoticeFailureApiIT",
+      "method": "studentsAndUnknownTeamsAreRefused",
+      "ac_ids": [
+        "AC-S2-F17-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-010-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/NotificationAuthorizationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.NotificationAuthorizationIT",
+      "method": "onlyTheGrantedRoleUsesEachWaveTwoEndpoint",
+      "ac_ids": [
+        "AC-S2-F17-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-004-20",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/reminder/ReminderIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.reminder.ReminderIT",
+      "method": "onlyThreeDaysBeforeAndTheFirstOverdueDayGetAReminder",
+      "ac_ids": [
+        "AC-S2-F17-004-01",
+        "AC-S2-F17-004-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-004-21",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/reminder/ReminderIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.reminder.ReminderIT",
+      "method": "onlyAPositivePostedBalanceGetsAReminderAndAPendingClaimChangesNothing",
+      "ac_ids": [
+        "AC-S2-F17-004-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-004-22",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/reminder/ReminderIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.reminder.ReminderIT",
+      "method": "incompleteFactsGetNothingThenOneReminderOnceCompleteTheSameDayAndNoneLater",
+      "ac_ids": [
+        "AC-S2-F17-004-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-004-23",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/reminder/ReminderIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.reminder.ReminderIT",
+      "method": "repeatedAndConcurrentRunsGiveOneNoticePerOccurrence",
+      "ac_ids": [
+        "AC-S2-F17-004-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-004-24",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/reminder/ReminderJobsTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.reminder.ReminderJobsTest",
+      "method": "remindsOnTheVietnamDateUnderTheJobLock",
+      "ac_ids": [
+        "AC-S2-F17-004-01"
       ],
       "br_ids": []
     }
