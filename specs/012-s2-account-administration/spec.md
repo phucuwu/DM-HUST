@@ -1,6 +1,6 @@
 # S2-F12 — Account, profile and user administration, with shared rate limiting (backend)
 
-**Feature branch** `docs/s2-f12-spec` · **Created** 2026-12-06 · **Revised** 2026-12-24 (revision 6: AC labels synced with `docs/traceability/registry.json`) · **Feature directory** `specs/012-s2-account-administration/` · **Status** per the registry on 2026-12-24: 49 ACs `implemented`, 1 `in_progress` (012-02), and 2 `ready` (009-02, 009-03, not yet in the registry)
+**Feature branch** `docs/s2-f12-spec` · **Created** 2026-12-06 · **Revised** 2026-12-24 (revision 6: AC labels synced with `docs/traceability/registry.json`) · **Feature directory** `specs/012-s2-account-administration/` · **Status** per the registry on 2026-12-24: 51 ACs `implemented`, 1 `in_progress` (012-02)
 
 **Input**: WBS 2.03, "Implement student accounts, profiles and admin user management", as refined by the Account, Profile and User Administration BSP v0.2; and S2-PLAT-RL, the shared platform rate-limiting task the BA added to Sprint 2. This assignment covers the backend only.
 
@@ -557,7 +557,7 @@ Given a PENDING profile, when an Accommodation Staff member approves it, or reje
 - **Unblocked:** OPEN-01 delivered: the operation catalog in #69 and the review grant in #84 (slice S8)
 - **Sources:** [ROLES] `- Student profile approval moves from Housing Manager to Accommodation Staff.` · [MATRIX] `| Approve or reject a student profile |` · [ACC] `| ACC-Q01 |`
 
-#### AC-S2-F12-009-02 · Publish student eligibility to other modules · `ready`
+#### AC-S2-F12-009-02 · Publish student eligibility to other modules · `implemented`
 
 Given an account, when another module asks for its eligibility, then it receives:
 
@@ -572,7 +572,7 @@ The facts are read in the caller's transaction, and nothing else of the profile 
 - **Basis note:** BA decision ACC-Q01: the approved 2.04 handoff for Active account status, approved profile and STUDYING enrollment. B (C-01) and D (C-03) request it.
 - **Sources:** [ACC] `| ACC-Q01 |` · [APP] `- **2.03 to 2.04:** account status, approved profile, current enrollment status and scoped access to supporting files.`
 
-#### AC-S2-F12-009-03 · Serialize eligibility reads with deactivation and enrollment changes · `ready`
+#### AC-S2-F12-009-03 · Serialize eligibility reads with deactivation and enrollment changes · `implemented`
 
 Given an eligibility read that takes locks inside the caller's transaction, when the account is deactivated or the enrollment status changes concurrently, then one of the two waits for the other. The caller therefore never commits on facts that a committed deactivation or enrollment change had already overturned. Proven by a concurrent test.
 

@@ -194,7 +194,7 @@ A waiter that times out fails with SQL state `55P03`, or with `409 CONCURRENT_RE
   ```
 
   `verify` runs with `ddl-auto: validate`, so its success is the second half of the condition. Paste both empty outputs and the `verify` result into the PR description. If either command prints a file, stop: S1 then needs a G6 verdict.
-- [ ] T020 Traceability. The checker change (OPEN-10, delegated to A by 07 L-2) is delivered on branch `chore/trace-s2-ids`. If it is merged (T002 step 1), and the authorized person has reviewed and locked the source records in `docs/traceability/source-lock.json` (PO, `07-approval-record-s2-f12.md` K-1), then in the same PR:
+- [x] T020 Traceability. The checker change (OPEN-10, delegated to A by 07 L-2) is delivered on branch `chore/trace-s2-ids`. If it is merged (T002 step 1), and the authorized person has reviewed and locked the source records in `docs/traceability/source-lock.json` (PO, `07-approval-record-s2-f12.md` K-1), then in the same PR:
   1. apply the S2-F12 entries of `specs/012-s2-account-administration/registry-delta.json` for US-S2-F12-009, AC-S2-F12-009-02 and AC-S2-F12-009-03 to `docs/traceability/registry.json`;
   2. add `code_links` (`StudentEligibility`, `ReadStudentEligibilityHandler`, `AccountStatusQuery`, `ReadAccountStatusHandler`) and `test_links` (T009 to T013);
   3. run `python3 tools/traceability/traceability/trace.py validate --source-prefix backend/docs/ --strict` and `matrix --source-prefix backend/docs/ --out docs/traceability --check` from the repository root.
@@ -202,6 +202,8 @@ A waiter that times out fails with SQL state `55P03`, or with `409 CONCURRENT_RE
   If either condition is not met, do not edit `trace.py`. Leave the registry unchanged, and state in the PR that traceability for these ACs is NOT TESTED until it is. An agent never runs `trace.py lock`.
 
   **Status 2026-12-06:** not done. Neither condition is met yet: `chore/trace-s2-ids` is not merged, and the source lock (07 K-1) is not recorded. The registry is unchanged; `trace.py validate --strict` passes on this branch, and the S2 tags are ignored by `evidence` until the registry lists them.
+  **Done 2026-12-24:** the registry now lists AC-S2-F12-009-02 and 009-03 (record 18 Q8-A-1), status `implemented`, with the code links of the TRACE markers in `ReadStudentEligibilityHandler`, `ReadAccountStatusHandler` and their adapters and the test links of `ReadStudentEligibilityHandlerTest`, `StudentEligibilityFactsIT`, `StudentEligibilityLockIT`, `StudentEligibilityEnrollmentRaceIT` and `AccountStatusQueryIT`; `trace.py validate --strict` passes. No `trace.py lock` was run.
+
 - [x] T021 Update `specs/012-s2-account-administration/contracts/student-eligibility.md` section 9: add a row "r1 implemented" with the commit. Mark AC-S2-F12-009-02 and 009-03 `implemented` in `specs/012-s2-account-administration/spec.md` only after a real CI run records T009 to T013 as passed (constitution §IX); until then they stay `ready`.
 - [x] T022 In the PR description, tell B and D that C-01 r1 is merged:
   - the bean is `ReadStudentEligibilityHandler`;
