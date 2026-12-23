@@ -54,7 +54,7 @@ import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
  * transaction of {@code SingleRunJobs}, and the claim must commit before any email is sent.
  */
 @Service
-public class ManageDeliveryHandler {
+public final class ManageDeliveryHandler {
 
   /** The failure class of a send refused by the daily sending limit. */
   public static final String DAILY_LIMIT = "DAILY_LIMIT";
