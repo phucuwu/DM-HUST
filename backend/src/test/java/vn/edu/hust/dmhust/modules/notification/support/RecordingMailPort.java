@@ -15,6 +15,7 @@ public class RecordingMailPort implements MailPort {
 
   private final List<OutgoingMail> sent = new ArrayList<>();
   private int failures;
+  private Runnable afterSend = () -> {};
 
   @Override
   public synchronized void send(OutgoingMail mail) {
@@ -23,6 +24,12 @@ public class RecordingMailPort implements MailPort {
       throw new MailDeliveryException(Failure.CONNECT);
     }
     sent.add(mail);
+    afterSend.run();
+  }
+
+  /** Runs {@code hook} after every accepted send, for example to move a test clock. */
+  public synchronized void afterEachSend(Runnable hook) {
+    afterSend = hook;
   }
 
   /** Makes the next {@code n} sends throw {@link MailDeliveryException} of class CONNECT. */
@@ -43,5 +50,6 @@ public class RecordingMailPort implements MailPort {
   public synchronized void reset() {
     sent.clear();
     failures = 0;
+    afterSend = () -> {};
   }
 }

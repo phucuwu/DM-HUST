@@ -125,10 +125,17 @@ public final class ManageDeliveryHandler {
         claimed.stream().map(ClaimedDelivery::recipientAccountId).collect(Collectors.toSet());
     Map<UUID, AccountStatus> statuses = accounts.findAll(recipients);
     Map<UUID, String> addresses = directory.emailsOf(recipients);
-    int remaining = dailyLimit - sentOn(calendar.dateOf(claimedAt));
+    LocalDate day = calendar.dateOf(claimedAt);
+    int remaining = dailyLimit - sentOn(day);
     for (ClaimedDelivery delivery : claimed) {
       AccountStatus status = statuses.get(delivery.recipientAccountId());
       String address = addresses.get(delivery.recipientAccountId());
+      // A batch that crosses Vietnam midnight takes the new day's allowance (Codex, PR #150).
+      LocalDate today = calendar.dateOf(clock.instant());
+      if (!today.equals(day)) {
+        day = today;
+        remaining = dailyLimit - sentOn(day);
+      }
       if (status == null || !status.active() || address == null || address.isBlank()) {
         record(delivery, Outcome.SUPPRESSED, null);
       } else if (remaining <= 0) {

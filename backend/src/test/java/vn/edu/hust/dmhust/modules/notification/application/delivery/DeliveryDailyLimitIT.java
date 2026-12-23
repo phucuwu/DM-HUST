@@ -84,6 +84,39 @@ class DeliveryDailyLimitIT extends NotificationIT {
     assertThat(rows(student, "SENT")).hasSize(3);
   }
 
+  /**
+   * Codex review of PR #150 (P2): a batch that crosses Vietnam midnight kept the old day's
+   * allowance, so deliveries after midnight were refused although the new day had room.
+   */
+  @Test
+  @Tag("AC-S2-F17-005-01")
+  void aBatchCrossingVietnamMidnightUsesTheNewDaysAllowance() throws Exception {
+    // 23:00 Vietnam time on 2031-05-06: one email already sent that day (limit 2 in tests).
+    clock.set(Instant.parse("2031-05-06T16:00:00Z"));
+    Session student = fx.approved("lim-midnight");
+    String address = emailOf(student.accountId());
+    NotificationTestConfig.APPLICATIONS.publish(
+        "APPLICATION_APPROVED", student.accountId(), "APPLICATION", "APP-MID-0");
+    pollAll();
+    assertThat(deliveries.deliverDue(10)).isEqualTo(1);
+    for (int i = 1; i <= 3; i++) {
+      NotificationTestConfig.APPLICATIONS.publish(
+          "APPLICATION_APPROVED", student.accountId(), "APPLICATION", "APP-MID-" + i);
+    }
+    pollAll();
+    // 23:59:59; the first send of the batch ends after midnight.
+    clock.set(Instant.parse("2031-05-06T16:59:59Z"));
+    NotificationTestConfig.MAIL.afterEachSend(
+        () -> clock.set(Instant.parse("2031-05-06T17:00:30Z")));
+
+    assertThat(deliveries.deliverDue(10)).isEqualTo(3);
+
+    assertThat(NotificationTestConfig.MAIL.sentTo(address)).hasSize(3);
+    List<Map<String, Object>> refused = rows(student, "PENDING");
+    assertThat(refused).hasSize(1);
+    assertThat(refused.get(0).get("last_error_class")).isEqualTo("DAILY_LIMIT");
+  }
+
   @Test
   @Tag("AC-S2-F17-005-01")
   void aClaimedDeliveryIsLeasedForFiveMinutes() throws Exception {
