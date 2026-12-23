@@ -19,15 +19,22 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
-import org.springframework.mail.javamail.JavaMailSenderImpl;
-import org.springframework.test.util.ReflectionTestUtils;
 import vn.edu.hust.dmhust.modules.identity.application.account.port.CredentialMail;
+import vn.edu.hust.dmhust.platform.mail.MailDeliveryException;
+import vn.edu.hust.dmhust.platform.mail.MailDeliveryException.Failure;
+import vn.edu.hust.dmhust.platform.mail.OutgoingMail;
+import vn.edu.hust.dmhust.platform.mail.SmtpMailPort;
 import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
 
-/** The SMTP adapter never sends a temporary password before TLS (AC-S2-F12-003-02). */
+/**
+ * Credential mail builds its messages and sends them through the platform mail port, which never
+ * sends a temporary password before TLS (AC-S2-F12-003-02).
+ */
 class SmtpCredentialMailTest {
 
   private static final Instant NOW = Instant.parse("2026-12-10T02:00:00Z");
+  private static final BusinessCalendar CALENDAR =
+      new BusinessCalendar(Clock.fixed(NOW, ZoneOffset.UTC));
 
   @Test
   @Tag("AC-S2-F12-003-02")
@@ -38,17 +45,22 @@ class SmtpCredentialMailTest {
           Thread.ofPlatform().daemon().start(() -> serveWithoutStarttls(server, commands));
       SmtpCredentialMail mail =
           new SmtpCredentialMail(
-              server.getInetAddress().getHostAddress(),
-              server.getLocalPort(),
-              "sender@example.test",
-              "synthetic-app-password",
-              "DMS <sender@example.test>",
-              new BusinessCalendar(Clock.fixed(NOW, ZoneOffset.UTC)));
+              new SmtpMailPort(
+                  server.getInetAddress().getHostAddress(),
+                  server.getLocalPort(),
+                  "sender@example.test",
+                  "synthetic-app-password",
+                  "DMS <sender@example.test>"),
+              CALENDAR);
 
       assertThatThrownBy(() ->
               mail.sendTemporaryPassword(
                   "owner@example.test", "Temp-Secret-123", NOW.plusSeconds(3600)))
-          .isInstanceOf(CredentialMail.CredentialMailException.class);
+          .isInstanceOf(CredentialMail.CredentialMailException.class)
+          .cause()
+          .isInstanceOfSatisfying(
+              MailDeliveryException.class,
+              failure -> assertThat(failure.failure()).isEqualTo(Failure.CONNECT));
       fake.join(TimeUnit.SECONDS.toMillis(5));
     }
 
@@ -64,24 +76,40 @@ class SmtpCredentialMailTest {
   }
 
   @Test
-  @Tag("AC-S2-F12-003-02")
-  void tlsIsRequiredAndTheServerIdentityIsChecked() {
+  void eachMessageGoesThroughThePlatformMailPort() {
+    List<OutgoingMail> sent = new CopyOnWriteArrayList<>();
+    SmtpCredentialMail mail = new SmtpCredentialMail(sent::add, CALENDAR);
+
+    mail.sendTemporaryPassword("owner@example.test", "Temp-Secret-123", NOW.plusSeconds(3600));
+
+    assertThat(sent)
+        .singleElement()
+        .satisfies(message -> {
+          assertThat(message.to()).isEqualTo("owner@example.test");
+          assertThat(message.subject()).isEqualTo("DMS - Mật khẩu tạm thời / Temporary password");
+          assertThat(message.body()).contains("Temp-Secret-123").contains("10:00 10/12/2026");
+        });
+  }
+
+  @Test
+  void aDeliveryFailureBecomesACredentialMailFailureWithoutTheAddress() {
     SmtpCredentialMail mail =
         new SmtpCredentialMail(
-            "smtp.example.test",
-            587,
-            "sender@example.test",
-            "synthetic-app-password",
-            "DMS <sender@example.test>",
-            new BusinessCalendar(Clock.fixed(NOW, ZoneOffset.UTC)));
+            message -> {
+              throw new MailDeliveryException(MailDeliveryException.Failure.CONNECT);
+            },
+            CALENDAR);
 
-    JavaMailSenderImpl sender = (JavaMailSenderImpl) ReflectionTestUtils.getField(mail, "sender");
-
-    assertThat(sender).isNotNull();
-    assertThat(sender.getJavaMailProperties())
-        .containsEntry("mail.smtp.starttls.enable", "true")
-        .containsEntry("mail.smtp.starttls.required", "true")
-        .containsEntry("mail.smtp.ssl.checkserveridentity", "true");
+    assertThatThrownBy(
+            () -> mail.sendPasswordResetLink("owner@example.test", "https://x.test/r", NOW))
+        .isInstanceOf(CredentialMail.CredentialMailException.class)
+        .hasMessageNotContaining("owner@example.test")
+        .hasCauseInstanceOf(MailDeliveryException.class);
+    assertThatThrownBy(() ->
+            new SmtpCredentialMail(new SmtpMailPort("", 587, "", "", ""), CALENDAR)
+                .sendReplacementConfirmation("owner@example.test", "https://x.test/c", NOW))
+        .isInstanceOf(CredentialMail.CredentialMailException.class)
+        .hasMessage("Mail transport is not configured");
   }
 
   /** Speaks just enough ESMTP to advertise AUTH but not STARTTLS, and records every command. */
