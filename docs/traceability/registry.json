@@ -17975,7 +17975,7 @@
       ],
       "approval_ref": "backend/docs/reviews/sprint2/06-approval-record-s2-f12.md#po-1-accepted-acceptance-criteria",
       "design_findings": [],
-      "notes": "Covered so far for the slice S4 writes (administrator reset, deactivation, reactivation); later slices add their writes.",
+      "notes": "Every audited write records its entry in the business transaction (AuditRecorder is MANDATORY) with its actor, target and values, and the reason where required; a profile rejection's reason is in the reason column too (C-11). No audit row, log line or response carries a password, temporary password or link secret outside the one-time administrator display. Evidence covers slices S2 to S10: recovery (RecoveryAuditIT), account actions (AccountActionReasonIT, AdminResetEmailIT, LastAdministratorIT), staff accounts and roles (StaffAccountsIT), building access (StaffBuildingAccessIT), Google linking (GoogleIdentityIT), evidence files (ProfileEvidenceIT), profile review (ProfileReviewIT). Stays in_progress until the readings of 'a refused write leaves only its REJECTED entry', of sign-in as a write, and of a role change's two entries are decided (ask sheet AU-1 to AU-3); today only declared rejections (LAST_ADMINISTRATOR) leave a REJECTED entry.",
       "source_refs": [
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
@@ -30574,6 +30574,15 @@
         "AC-S2-F17-004-04"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-087",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/ProfileAudit.java",
+      "symbol": "ProfileAudit#reviewed",
+      "ac_ids": [
+        "AC-S2-F12-012-02"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -31860,7 +31869,8 @@
       "class_name": "vn.edu.hust.dmhust.modules.identity.application.LastAdministratorIT",
       "method": "theOnlyActiveAdministratorCannotBeDeactivatedEvenByItself",
       "ac_ids": [
-        "AC-S1-F02-008-01"
+        "AC-S1-F02-008-01",
+        "AC-S2-F12-012-02"
       ],
       "br_ids": [
         "BR-AUTH-63",
@@ -36764,7 +36774,8 @@
       "method": "anAdministratorCreatesAnActiveStaffAccountWithAOneTimeTemporaryPassword",
       "ac_ids": [
         "AC-S2-F12-001-01",
-        "AC-S2-F12-001-03"
+        "AC-S2-F12-001-03",
+        "AC-S2-F12-012-02"
       ],
       "br_ids": [
         "BR-AUTH-43",
@@ -36811,7 +36822,8 @@
       "ac_ids": [
         "AC-S2-F12-002-02",
         "AC-S2-F12-002-03",
-        "AC-S2-F12-002-05"
+        "AC-S2-F12-002-05",
+        "AC-S2-F12-012-02"
       ],
       "br_ids": [
         "BR-AUTH-31",
@@ -36886,7 +36898,8 @@
       "method": "aChangeAppliesAtOnceOutsideTheActorsBuildingsKeepsRolesAndSessionsAndIsAudited",
       "ac_ids": [
         "AC-S2-F12-008-02",
-        "AC-S2-F12-008-05"
+        "AC-S2-F12-008-05",
+        "AC-S2-F12-012-02"
       ],
       "br_ids": []
     },
@@ -36926,7 +36939,8 @@
       "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.StaffBuildingAccessIT",
       "method": "twoConcurrentChangesToOneTargetLoseNothingAndAuditTheStateEachReplaced",
       "ac_ids": [
-        "AC-S2-F12-008-06"
+        "AC-S2-F12-008-06",
+        "AC-S2-F12-012-02"
       ],
       "br_ids": []
     },
@@ -37007,7 +37021,8 @@
       "class_name": "vn.edu.hust.dmhust.modules.student.application.ProfileEvidenceIT",
       "method": "addReplaceAndRemoveKeepEveryVersionWithItsUploadInstant",
       "ac_ids": [
-        "AC-S2-F12-010-01"
+        "AC-S2-F12-010-01",
+        "AC-S2-F12-012-02"
       ],
       "br_ids": []
     },
@@ -39724,7 +39739,8 @@
       "class_name": "vn.edu.hust.dmhust.modules.identity.application.google.GoogleIdentityIT",
       "method": "theOwnerLinksAnIdentityByIssuerAndSubjectAndNoAccountIsCreated",
       "ac_ids": [
-        "AC-S2-F12-006-01"
+        "AC-S2-F12-006-01",
+        "AC-S2-F12-012-02"
       ],
       "br_ids": [
         "BR-AUTH-177"
@@ -40411,7 +40427,8 @@
       "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.StaffAccountsIT",
       "method": "aRoleChangeEndsTheOldSessionAndTheNextSignInCarriesTheNewRoles",
       "ac_ids": [
-        "AC-S2-F12-002-01"
+        "AC-S2-F12-002-01",
+        "AC-S2-F12-012-02"
       ],
       "br_ids": [
         "BR-AUTH-31",
@@ -40428,7 +40445,8 @@
       "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.StaffAccountsIT",
       "method": "theOnlyActiveAdministratorKeepsTheRoleButMayChangeItsOtherRoles",
       "ac_ids": [
-        "AC-S2-F12-002-04"
+        "AC-S2-F12-002-04",
+        "AC-S2-F12-012-02"
       ],
       "br_ids": [
         "BR-AUTH-63",
@@ -44175,6 +44193,36 @@
       "method": "remindsOnTheVietnamDateUnderTheJobLock",
       "ac_ids": [
         "AC-S2-F17-004-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-012-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/RecoveryAuditIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.RecoveryAuditIT",
+      "method": "aPasswordResetIsAuditedAtEachStepWithoutItsLinkOrNewPassword",
+      "ac_ids": [
+        "AC-S2-F12-012-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-012-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/RecoveryAuditIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.RecoveryAuditIT",
+      "method": "aTemporaryPasswordReplacementIsAuditedWithoutItsLinkOrPasswords",
+      "ac_ids": [
+        "AC-S2-F12-012-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-012-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/ProfileReviewIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.ProfileReviewIT",
+      "method": "aReviewIsAuditedWithItsActorStatusesAndTheRejectionReason",
+      "ac_ids": [
+        "AC-S2-F12-012-02"
       ],
       "br_ids": []
     }
