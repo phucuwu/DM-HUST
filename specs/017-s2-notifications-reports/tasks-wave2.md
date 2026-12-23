@@ -86,7 +86,7 @@ The question sheet was answered and recorded in `backend/docs/reviews/sprint2/19
 
 ## Phase 1: Setup and entry gate
 
-- [ ] T101 Create branch `feat/s2-f17-wave2` from `main` once PR #60 is merged; otherwise from `feat/s2-f17-wave1`. Check with `git branch --show-current` before every commit. Stage named paths only.
+- [x] T101 Create branch `feat/s2-f17-wave2` from `main` once PR #60 is merged; otherwise from `feat/s2-f17-wave1`. Check with `git branch --show-current` before every commit. Stage named paths only.
 - [x] T102 [P] Before any new endpoint exists, extend the HTTP conformance checks (lesson of PR #60):
   - add `"/api/me/notification-preference"` and `"/api/notice-failures"` to the exclusion lists of `test/…/modules/identity/infrastructure/web/ContractConformanceIT.java` (`OTHER_FEATURE_PREFIXES`) and `test/…/modules/student/infrastructure/web/StudentContractConformanceIT.java` (`HOUSING_PREFIXES`);
   - add the four operations of http-api §1 and §4 to `IMPLEMENTED_OPERATIONS` of `test/…/platform/web/OpenApiContentIT.java` in the task that adds each endpoint (T117, T128).
@@ -102,20 +102,20 @@ The question sheet was answered and recorded in `backend/docs/reviews/sprint2/19
 
 **⚠️ No user story task may start before this phase is complete.**
 
-- [ ] T104 **Platform PR `feat/platform-mail`** (record 13 L-7 and L-8: its own PR, reviewed by the lead).
+- [x] T104 **Platform PR `feat/platform-mail`** (record 13 L-7 and L-8: its own PR, reviewed by the lead).
   - Create `main/…/platform/mail/MailPort.java`, an interface with `void send(OutgoingMail mail)`, and the record `main/…/platform/mail/OutgoingMail.java` with `String to`, `String subject`, `String body`.
   - Create `main/…/platform/mail/MailDeliveryException.java`, a `RuntimeException` that carries a short class of failure (for example `CONNECT`, `REJECTED`, `TIMEOUT`) and never the address.
   - Create `main/…/platform/mail/SmtpMailPort.java`, implementing `MailPort` with Spring's `JavaMailSender`, configured from the existing `DMS_MAIL_*` settings (host, port, username, password, and `DMS_MAIL_FROM` as the sender), as `SmtpCredentialMail` is today.
   - Move `modules/identity/infrastructure/mail/SmtpCredentialMail.java` onto `MailPort`: it builds the subject and body and calls `send`.
   - The platform imports no module.
-- [ ] T105 [P] Write `test/…/platform/mail/SmtpMailPortTest.java` with a mocked `JavaMailSender`:
+- [x] T105 [P] Write `test/…/platform/mail/SmtpMailPortTest.java` with a mocked `JavaMailSender`:
   - a message has the configured sender, the recipient, the subject and a UTF-8 body;
   - a `MailException` becomes a `MailDeliveryException` whose message contains no address.
 
   No test mail server is added; that would be a new dependency needing a CVE review (OPEN-02).
-- [ ] T106 [P] Create the test-scope `test/…/modules/notification/support/RecordingMailPort.java`, a `@Primary` bean in `NotificationTestConfig`:
+- [x] T106 [P] Create the test-scope `test/…/modules/notification/support/RecordingMailPort.java`, a `@Primary` bean in `NotificationTestConfig`:
   - it records every `OutgoingMail`;
-  - `failNext(int n)` makes the next `n` sends throw `MailDeliveryException("CONNECT")`;
+  - `failNext(int n)` makes the next `n` sends throw `MailDeliveryException(Failure.CONNECT)`;
   - `reset()` clears it.
 - [x] T107 [P] Add to `notification/domain/`, pure Java:
   - `DeliveryStatus` enum (`PENDING`, `SENT`, `SUPPRESSED`, `FAILED`);
@@ -162,30 +162,33 @@ The question sheet was answered and recorded in `backend/docs/reviews/sprint2/19
 
 ### Tests (write first; they must fail)
 
-- [ ] T113 [P] [US3] Write `test/…/modules/notification/api/NoticeEmailIT.java` (extends `NotificationIT`, uses `RecordingMailPort` and the feed doubles):
+- [x] T113 [P] [US3] Write `test/…/modules/notification/api/NoticeEmailIT.java` (extends `NotificationIT`, uses `RecordingMailPort` and the feed doubles):
   - `@Tag("AC-S2-F17-003-01")`: with no preference row, a notice gives one email to the account's address after one delivery run, with the limited text; the delivery row is `SENT`;
   - `@Tag("AC-S2-F17-003-02")`:
     1. after `PUT /api/me/notification-preference {"businessEmails":false}`, the next notice gives no email, its delivery is `SUPPRESSED`, and the in-app notice is listed;
     2. after opting back in, only later notices are emailed (P-05);
   - `@Tag("AC-S2-F17-003-03")`: a student reads and changes only their own preference; a staff caller gets 403;
-  - `@Tag("AC-S2-F17-005-05")`: a suppressed delivery is never attempted and never appears in a failure queue.
-- [ ] T114 [P] [US3] Write `test/…/modules/notification/infrastructure/mail/NoticeEmailTemplatesTest.java`, tagged `@Tag("AC-S2-F17-001-05")`. Every kind has a Vietnamese subject and body naming the action, the reference and the next step ("Mở DMS để xem chi tiết"). No template contains an amount, a reason or a placeholder for one.
+  - `@Tag("AC-S2-F17-005-05")`: a suppressed delivery is never attempted and never appears in a failure queue; an Inactive account or an account without an address is `SUPPRESSED` with no attempt (record 19 Q-8).
+
+  Done: `NoticeEmailIT` also emails a reminder notice written as US-004 will write it; `test/…/modules/notification/application/delivery/DeliveryDailyLimitIT.java` proves the 5-minute lease and the daily limit (record 19 Q-2, Q-5, Q-7).
+- [x] T114 [P] [US3] Write `test/…/modules/notification/infrastructure/mail/NoticeEmailTemplatesTest.java`, tagged `@Tag("AC-S2-F17-001-05")`. Every kind has a Vietnamese subject and body naming the action, the reference and the next step ("Mở DMS để xem chi tiết"). No template contains an amount, a reason or a placeholder for one.
 
 ### Implementation
 
-- [ ] T115 [P] [US3] Create `notification/infrastructure/mail/NoticeEmailTemplates.java`, a map from `NoticeKind` to subject and body, with the record reference as the only variable.
-- [ ] T116 [US3] Create `notification/application/preference/ManagePreferenceHandler.java` and `ReadPreferenceHandler.java`, with `PreferenceWriteRepository` in `notification/domain/repository/write/`, `PreferenceReadRepository` in `notification/application/port/read/`, and their adapters. The caller is `StudentCaller.require()`. A missing row means enabled. The upsert updates `version` and `updated_at`.
-- [ ] T117 [US3] Create `notification/api/NotificationPreferenceController.java` with `GET` and `PUT /api/me/notification-preference`. The body is `{"businessEmails": boolean}`; a missing or non-boolean value gives `400 VALIDATION_FAILED`. Add both operations to `OpenApiContentIT`, each with an `@Operation` summary.
-- [ ] T118 [US3] Create `notification/application/delivery/ManageDeliveryHandler.java`, method `int deliverDue(int limit)`:
+- [x] T115 [P] [US3] Create `notification/infrastructure/mail/NoticeEmailTemplates.java`, a map from `NoticeKind` to subject and body, with the record reference as the only variable. The two reminder kinds may also name the due date (record 19 Q-11). It implements the application port `notification/application/delivery/port/NoticeEmailText.java`, since application code may not use infrastructure.
+- [x] T116 [US3] Create `notification/application/preference/ManagePreferenceHandler.java` and `ReadPreferenceHandler.java`, with `PreferenceWriteRepository` in `notification/domain/repository/write/`, `PreferenceReadRepository` in `notification/application/port/read/`, and their adapters. The caller is `StudentCaller.require()`. A missing row means enabled. The upsert updates `version` and `updated_at`.
+- [x] T117 [US3] Create `notification/api/NotificationPreferenceController.java` with `GET` and `PUT /api/me/notification-preference`. The body is `{"businessEmails": boolean}`; a missing or non-boolean value gives `400 VALIDATION_FAILED`. Add both operations to `OpenApiContentIT`, each with an `@Operation` summary.
+- [x] T118 [US3] Create `notification/application/delivery/ManageDeliveryHandler.java`, method `int deliverDue(int limit)`:
   1. in a short transaction, claim up to `limit` `PENDING` rows with `next_attempt_at <= now`, `FOR UPDATE SKIP LOCKED`, and lease them by setting `next_attempt_at = now + 5 minutes` (record 19 Q-2);
   2. outside any transaction, for each row, read the address with `AccountDirectory.emailsOf` and the status with `AccountStatusQuery.findAll`;
-     - an Inactive account becomes `SUPPRESSED`, with no attempt (P-02);
+     - an Inactive account, an unknown account or one without an address becomes `SUPPRESSED`, with no attempt (P-02; record 19 Q-8);
+     - once `dms.notification.delivery.daily-limit` (100, record 19 Q-5) deliveries were sent on the current Vietnam date, the send is refused as a failed attempt of class `DAILY_LIMIT` (Q-7);
      - otherwise send through `MailPort`;
   3. record each result in its own short transaction: `SENT` with `sent_at`, or a failure per T125.
 
   Add `// TRACE: US-S2-F17-003 AC-S2-F17-003-01` and `AC-S2-F17-005-01`.
-- [ ] T119 [US3] Create `notification/application/delivery/DeliveryJobs.java`: `@Scheduled(fixedDelay = 60_000)` through `SingleRunJobs.runOnce("notification.deliver", …)`. Disable it under the property `dms.notification.polling.enabled=false`, as `NoticeFeedJobs` is; tests call `deliverDue` directly.
-- [ ] T120 [US3] Run T113 to T114 until they pass.
+- [x] T119 [US3] Create `notification/application/delivery/DeliveryJobs.java`: `@Scheduled(fixedDelay = 60_000)` through `SingleRunJobs.runOnce("notification.deliver", …)`. Disable it under the property `dms.notification.polling.enabled=false`, as `NoticeFeedJobs` is; tests call `deliverDue` directly.
+- [x] T120 [US3] Run T113 to T114 until they pass.
 
 ---
 
@@ -197,11 +200,11 @@ The question sheet was answered and recorded in `backend/docs/reviews/sprint2/19
 
 ### Tests (write first)
 
-- [ ] T121 [P] [US5] Write `test/…/modules/notification/application/delivery/DeliveryRetryIT.java`, using `support/MutableClock` and `RecordingMailPort.failNext`:
+- [x] T121 [P] [US5] Write `test/…/modules/notification/application/delivery/DeliveryRetryIT.java`, using `support/MutableClock` and `RecordingMailPort.failNext`:
   - `@Tag("AC-S2-F17-005-01")`: a failing delivery is attempted at 0, then again only after 5 minutes, then only after 30 more minutes; a success at the second attempt ends it as `SENT`;
   - `@Tag("AC-S2-F17-005-02")`: after the third failure the row is `FAILED`, and it appears once in the FINANCE queue for an invoice notice and once in the ACCOMMODATION queue for an allocation notice;
   - `@Tag("AC-S2-F17-005-04")`: two staff retries started together through `support/Race.run` send at most one email; success removes the entry from the queue; no new notice is created.
-- [ ] T122 [P] [US5] Write `test/…/modules/notification/api/NoticeFailureApiIT.java`, tagged `@Tag("AC-S2-F17-005-03")`:
+- [x] T122 [P] [US5] Write `test/…/modules/notification/api/NoticeFailureApiIT.java`, tagged `@Tag("AC-S2-F17-005-03")`:
   - Finance Staff list and retry only FINANCE entries;
   - Accommodation Staff see an ACCOMMODATION entry only when `FakeAccommodationAuditScope.recordInScope` accepts it, and an out-of-scope id gives 404;
   - no response contains an email address.
@@ -210,21 +213,26 @@ The question sheet was answered and recorded in `backend/docs/reviews/sprint2/19
 
 ### Implementation
 
-- [ ] T123 [US5] Extend `FakeAccommodationAuditScope` in `test/…/modules/notification/support/NotificationTestConfig.java` with a settable `recordInScope` set.
-- [ ] T124 [US5] Create `notification/application/port/read/DeliveryReadRepository.java`, with `FailureRow (deliveryId, noticeKind, recordType, recordRef, source, attempts, lastErrorClass, failedAt)`, and its adapter: `failures(OwningTeam team, int page, int size)` and `failure(UUID deliveryId)`.
-- [ ] T125 [US5] Add the failure path to `ManageDeliveryHandler`:
+- [x] T123 [US5] Extend `FakeAccommodationAuditScope` in `test/…/modules/notification/support/NotificationTestConfig.java` with a settable `recordInScope` set.
+- [x] T124 [US5] Create `notification/application/port/read/DeliveryReadRepository.java`, with `FailureRow (deliveryId, noticeKind, recordType, recordRef, source, attempts, lastErrorClass, failedAt)`, and its adapter: `failures(OwningTeam team, int page, int size)` and `failure(UUID deliveryId)`.
+- [x] T125 [US5] Add the failure path to `ManageDeliveryHandler`:
   - a failure increments `attempts` and records `last_error_class` (the `MailDeliveryException` class only);
   - while `RetrySchedule.after(attempts)` is present, it sets `next_attempt_at`;
   - otherwise it sets `status = FAILED`.
-- [ ] T126 [US5] Add `retry(UUID deliveryId)` to `ManageDeliveryHandler`:
+
+  Written with T118 (`ManageDeliveryHandler#record`, `DeliveryWriteRepository#markFailed`), since a failed send must be recorded somehow; T121 still has to prove the spacing and the `FAILED` transition.
+- [x] T126 [US5] Add `retry(UUID deliveryId)` to `ManageDeliveryHandler`:
   - lock the row `FOR UPDATE`; only `FAILED` becomes `PENDING` with `next_attempt_at = now`, and any other status is left as it is and answered with its current status;
   - the delivery job then sends it, and its result follows T125, with one more attempt allowed.
 
   Authorization by team:
   - **FINANCE** needs `FINANCE_NOTICE_FAILURE_MANAGE`;
   - **ACCOMMODATION** needs `ACCOMMODATION_NOTICE_FAILURE_MANAGE` plus `AccommodationAuditScope.recordInScope` of the notice's source domain (P-06). No scope bean means not in scope. An out-of-scope id answers 404.
-- [ ] T127 [US5] Create `notification/application/delivery/ReadDeliveryHandler.java` for the queue list, applying the same authorization and scope rules.
-- [ ] T128 [US5] Create `notification/api/NoticeFailureController.java` with `GET /api/notice-failures?team&page&size` and `POST /api/notice-failures/{deliveryId}/retry` (http-api §4). Add both to `OpenApiContentIT`, each with a summary. Run T121 and T122 until they pass.
+- [x] T127 [US5] Create `notification/application/delivery/ReadDeliveryHandler.java` for the queue list, applying the same authorization and scope rules.
+- [x] T128 [US5] Create `notification/api/NoticeFailureController.java` with `GET /api/notice-failures?team&page&size` and `POST /api/notice-failures/{deliveryId}/retry` (http-api §4). Add both to `OpenApiContentIT`, each with a summary. Run T121 and T122 until they pass.
+
+
+**As built (W2-B).** The retry and the queue list live in `notification/application/failure/` as `ManageNoticeFailureHandler#retry` and `ReadNoticeFailureHandler#failures`, named after the resource `NoticeFailureController` serves; `NoticeFailureAccess` holds the authorization and scope rules both apply. `DeliveryReadRepository` has `failures(team, offset, limit)`, `countFailures(team)` and `find(deliveryId)` (any status, so a retry of an entry no longer `FAILED` answers its current status). `DeliveryWriteRepository#requeueIfFailed` takes the row lock. An ACCOMMODATION listing filters by the scope check before paging, so its totals count only the caller's entries.
 
 ---
 
@@ -238,16 +246,23 @@ The question sheet was answered and recorded in `backend/docs/reviews/sprint2/19
   - for the Vietnam date D, the due dates that call for a reminder are D + 3 days and D − 1 day;
   - the test covers month and year ends;
   - 23:30 and 00:30 Vietnam time fall on the right dates, from UTC instants.
-- [ ] T130 [P] [US4] ⏳C Extend `test/…/modules/notification/support/FakePostedBalanceQuery.java` (wave 1 T025) with the reminder facts of (c) and (d): due date, posted balance, Pending claims, and completeness.
-- [ ] T131 [P] [US4] ⏳C Write `test/…/modules/notification/application/reminder/ReminderIT.java`:
+- [x] T130 [P] [US4] ⏳C Extend `test/…/modules/notification/support/FakePostedBalanceQuery.java` (wave 1 T025) with the reminder facts of (c) and (d): due date, posted balance, Pending claims, and completeness.
+- [x] T131 [P] [US4] ⏳C Write `test/…/modules/notification/application/reminder/ReminderIT.java`:
   - `@Tag("AC-S2-F17-004-01")` and `@Tag("AC-S2-F17-004-02")`: invoices due in 2, 3 and 4 days and 1 and 2 days ago get reminders only at 3 days and 1 day ago;
   - `@Tag("AC-S2-F17-004-03")`: a zero balance or a credit gets none; a Pending claim with a positive posted balance gets one; an incomplete fact gets none at 08:00 and one at 09:00 once it is complete, and never on a later day (P-03);
   - `@Tag("AC-S2-F17-004-04")`: two runs, and two concurrent runs through `Race.run`, give one notice per occurrence.
-- [ ] T132 [US4] ⏳C Create `notification/application/reminder/ManageReminderHandler.java`, method `int remind(LocalDate vietnamDate)`:
+- [x] T132 [US4] ⏳C Create `notification/application/reminder/ManageReminderHandler.java`, method `int remind(LocalDate vietnamDate)`:
   - ask C's port for the invoices of both occurrences;
   - skip incomplete facts;
   - create `REMINDER` notices with event id `<invoiceId>:BEFORE_DUE` or `<invoiceId>:FIRST_OVERDUE`, record type `INVOICE`, owning team `FINANCE`, through `createIfAbsent` and `createDeliveries`.
-- [ ] T133 [US4] Create `notification/application/reminder/ReminderJobs.java`: `@Scheduled(cron = "0 0 8-23 * * *", zone = "Asia/Ho_Chi_Minh")` through `SingleRunJobs`, calling `remind` with today's Vietnam date from the injected `Clock`. Disabled by the same test property. Run T129 and T131 until they pass.
+- [x] T133 [US4] Create `notification/application/reminder/ReminderJobs.java`: `@Scheduled(cron = "0 0 8-23 * * *", zone = "Asia/Ho_Chi_Minh")` through `SingleRunJobs`, calling `remind` with today's Vietnam date from the injected `Clock`. Disabled by the same test property. Run T129 and T131 until they pass.
+
+
+**As built (W2-C).** C's (c) and (d) are on `main` as `PostedBalanceQuery#dueOn` and `#firstOverdueOn`. Both return the invoices due on the date with a positive posted balance, and also the incomplete ones. `ManageReminderHandler#remind` asks `dueOn(today + 3)` and `firstOverdueOn(today)`, so C applies the 2.06 due-date boundary. It skips incomplete rows, which the next hourly run of the same day checks again (P-03).
+
+A Pending payment claim is not a posting in C's ledger, so the double models it as no receipt. `FakePostedBalanceQuery` reads (c) and (d) the way C's adapter does, and gains `markComplete`.
+
+`ReminderJobs` stays off unless `dms.notification.reminders.enabled=true` (default false). C's `finance/` changesets are not yet in the production master changelog, the same reason the finance feed and the debt report are off. The run of `ReminderIT` against C's real adapter is NOT RUN.
 
 ---
 
@@ -257,36 +272,54 @@ The question sheet was answered and recorded in `backend/docs/reviews/sprint2/19
 
 **Independent test:** [quickstart.md](quickstart.md) scenario 23.
 
-- [ ] T134 [P] [US9] Write `test/…/modules/notification/application/notice/NoticeCleanupIT.java`, using `MutableClock`:
+- [x] T134 [P] [US9] Write `test/…/modules/notification/application/notice/NoticeCleanupIT.java`, using `MutableClock`:
   - `@Tag("AC-S2-F17-009-01")`: notices created 12 months minus one day and plus one day before the Vietnam date of the run; only the older is deleted, with its delivery rows;
   - `@Tag("AC-S2-F17-009-02")`: the audit rows, the feed positions and the producer doubles' data are unchanged, compared by count before and after.
-- [ ] T135 [US9] Add `int removeOlderThan(Instant cutoff, int batch)` to `NoticeWriteRepository` and its adapter: `DELETE … WHERE id IN (SELECT id FROM notice WHERE created_at < :cutoff ORDER BY created_at LIMIT :batch)`. Add `cleanup()` to `ManageNoticeHandler`: the cutoff is the start of the Vietnam day 12 calendar months before today, deleted in batches of 1000 until none is left. Add `// TRACE: US-S2-F17-009 AC-S2-F17-009-01`.
-- [ ] T136 [US9] Create `notification/application/notice/NoticeCleanupJobs.java`: `@Scheduled(cron = "0 0 12 * * *", zone = "Asia/Ho_Chi_Minh")` (record 19 Q-3: daily at 12:00, batches of 300) through `SingleRunJobs`; disabled by the test property. Run T134 until it passes.
+- [x] T135 [US9] Add `int purgeCreatedBefore(Instant cutoff, int batch)` to `NoticeWriteRepository` and its adapter: `DELETE … WHERE id IN (SELECT id FROM notice WHERE created_at < :cutoff ORDER BY created_at LIMIT :batch)`. (Named `purge…`, not `remove…`: SpotBugs reads `remove*` as a mutator.) Add `cleanupBatch(LocalDate, int batch)` and `cleanup(LocalDate, int batch)` to `ManageNoticeHandler`: the cutoff is the start of the Vietnam day 12 calendar months before the given Vietnam date; `cleanup` deletes batch after batch, each in its own transaction, until a batch is short. Add `// TRACE: US-S2-F17-009 AC-S2-F17-009-01`. The `FAILED` deliveries go with their notice by the cascade (record 19 Q-9).
+- [x] T136 [US9] Create `notification/application/notice/NoticeCleanupJobs.java`: `@Scheduled(cron = "${dms.notification.cleanup.cron:0 0 12 * * *}", zone = "Asia/Ho_Chi_Minh")` and batches of `${dms.notification.cleanup.batch:300}` (record 19 Q-3: daily at 12:00, batches of 300). Each batch runs under `SingleRunJobs.runOnce("notification.cleanup", …)`, so the advisory lock is held one batch at a time; disabled by the test property. `NoticeCleanupIT` (T134) calls the handler directly with the date; `NoticeCleanupJobsTest` checks the Vietnam date and the batch loop.
 
 ---
 
 ## Phase 7: Authorization and polish
 
-- [ ] T137 [US10] Extend `test/…/modules/notification/api/NotificationAuthorizationIT.java` (wave 1) with:
+- [x] T137 [US10] Extend `test/…/modules/notification/api/NotificationAuthorizationIT.java` (wave 1) with:
   - the preference endpoints, Student only;
   - `GET /api/notice-failures?team=FINANCE`, Finance Staff only;
   - `GET /api/notice-failures?team=ACCOMMODATION`, Accommodation Staff only.
 
   Every other role gets 403, anonymous 401. Tag `@Tag("AC-S2-F17-010-01")`.
-- [ ] T138 [P] Run `./mvnw test-compile failsafe:integration-test failsafe:verify -Dit.test='*ConformanceIT,OpenApiContentIT,MigrationIT,SchemaValidationIT'` (Docker running) before every push, and the architecture rules with `./mvnw test -Dtest=ArchitectureRulesTest,NotificationModuleBoundaryTest,ResourceNamingRulesTest,ModuleLayersTest`.
-- [ ] T139 Run `./mvnw spotless:apply` and `./mvnw verify` from `backend/`. Fix every failure and SpotBugs finding without exclusions. Then check that the changeset diff holds only group N2:
+- [x] T138 [P] Run `./mvnw test-compile failsafe:integration-test failsafe:verify -Dit.test='*ConformanceIT,OpenApiContentIT,MigrationIT,SchemaValidationIT'` (Docker running) before every push, and the architecture rules with `./mvnw test -Dtest=ArchitectureRulesTest,NotificationModuleBoundaryTest,ResourceNamingRulesTest,ModuleLayersTest`.
+- [x] T139 Run `./mvnw spotless:apply` and `./mvnw verify` from `backend/`. Fix every failure and SpotBugs finding without exclusions. Then check that the changeset diff holds only group N2:
 
   ```
   git diff --name-only origin/main...HEAD -- backend/src/main/resources/db/changelog
   ```
 
   must list only `notification/009` to `015`. If the local run cannot finish, read the CI JUnit artifact.
-- [ ] T140 Traceability, in the same PR as the code: register US-S2-F17-003, 004, 005 and 009 with their ACs once the source records 11 to 13 are locked (wave 1 T047). An agent never runs `trace.py lock`. Mark an AC `implemented` only after a real CI run records its tests as passed.
-- [ ] T141 In the PR description:
+- [x] T140 Traceability, in the same PR as the code: register US-S2-F17-003, 004, 005 and 009 with their ACs once the source records 11 to 13 are locked (wave 1 T047). An agent never runs `trace.py lock`. Mark an AC `implemented` only after a real CI run records its tests as passed.
+- [x] T141 In the PR description:
   - list `feat/platform-mail` (T104) for the lead's review;
   - state that real email needs OPEN-02's SMTP details, and that tests use `RecordingMailPort`;
   - say which tasks wait for C (⏳C);
   - say that AC 005-03 stays `blocked` on OPEN-11.
+
+
+**Wave 2 closed (2026-12-23).** Wave 2 shipped as one PR per slice:
+- `platform.mail`, #137;
+- W2-D cleanup, #149;
+- W2-A email, #150;
+- W2-B failure queues, #152;
+- W2-C reminders, #153;
+- a Tomcat CVE patch, #151, that unblocked the image scan.
+
+Each PR had a green CI run, including the full `verify`, and a clean Codex review on the merged head. No changeset was added after group N2.
+
+The ACs move as follows:
+- **`implemented`:** 005-01, 005-02, 005-04, 009-01, 009-02 and 010-01. 003-01 to 003-03 and 005-05 were already `implemented` with W2-A.
+- **`in_progress`:**
+  - 004-01 to 004-04 wait for the run against C's real adapter, and `ReminderJobs` is off until C's `finance/` changesets are in the production master changelog;
+  - 001-05's in-app half is rendered by the frontend.
+- **`blocked`:** 005-03 and 008-04 on OPEN-11.
 
 ---
 

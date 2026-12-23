@@ -4,7 +4,7 @@
 
 | ID | Category | Severity | Location | Summary | Action |
 | --- | --- | --- | --- | --- | --- |
-| C1 | Constitution | HIGH | Principle X; all routes | The contract file is headed "draft"; Principle X needs `AGREED` | OPEN-FE-1: the lead marks the S1 to S4 routes `AGREED` (T002) |
+| C1 | Constitution | HIGH | Principle X; all routes | The contract file is headed "draft"; Principle X needs `AGREED` | OPEN-FE-1: the lead marks the S1 to S4 routes `AGREED` (T002). **Resolved 2026-12-22** |
 | U1 | Underspecification | MEDIUM | AC-S2-F18-005-01 | The IntakeDraft has eight optional fields; the spec does not say which are shown in the list | Plan: list shows name, status, opens, closes and allocation close; the form has every field |
 | U2 | Underspecification | MEDIUM | AC-S2-F18-006-01 | The staff list has no search by student | Not in the contract; record as a request to B if the reviewers need it, do not invent a filter |
 | U3 | Underspecification | LOW | AC-S2-F18-001-02 | The contract allows only one active application per intake; the page could hide "Apply" when one exists | Plan: show "Đã nộp" with a link when `GET /api/me/applications` has an active one in that intake; the backend still answers `APPLICATION_ACTIVE_EXISTS` |
