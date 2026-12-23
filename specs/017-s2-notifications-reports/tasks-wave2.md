@@ -246,16 +246,23 @@ The question sheet was answered and recorded in `backend/docs/reviews/sprint2/19
   - for the Vietnam date D, the due dates that call for a reminder are D + 3 days and D − 1 day;
   - the test covers month and year ends;
   - 23:30 and 00:30 Vietnam time fall on the right dates, from UTC instants.
-- [ ] T130 [P] [US4] ⏳C Extend `test/…/modules/notification/support/FakePostedBalanceQuery.java` (wave 1 T025) with the reminder facts of (c) and (d): due date, posted balance, Pending claims, and completeness.
-- [ ] T131 [P] [US4] ⏳C Write `test/…/modules/notification/application/reminder/ReminderIT.java`:
+- [x] T130 [P] [US4] ⏳C Extend `test/…/modules/notification/support/FakePostedBalanceQuery.java` (wave 1 T025) with the reminder facts of (c) and (d): due date, posted balance, Pending claims, and completeness.
+- [x] T131 [P] [US4] ⏳C Write `test/…/modules/notification/application/reminder/ReminderIT.java`:
   - `@Tag("AC-S2-F17-004-01")` and `@Tag("AC-S2-F17-004-02")`: invoices due in 2, 3 and 4 days and 1 and 2 days ago get reminders only at 3 days and 1 day ago;
   - `@Tag("AC-S2-F17-004-03")`: a zero balance or a credit gets none; a Pending claim with a positive posted balance gets one; an incomplete fact gets none at 08:00 and one at 09:00 once it is complete, and never on a later day (P-03);
   - `@Tag("AC-S2-F17-004-04")`: two runs, and two concurrent runs through `Race.run`, give one notice per occurrence.
-- [ ] T132 [US4] ⏳C Create `notification/application/reminder/ManageReminderHandler.java`, method `int remind(LocalDate vietnamDate)`:
+- [x] T132 [US4] ⏳C Create `notification/application/reminder/ManageReminderHandler.java`, method `int remind(LocalDate vietnamDate)`:
   - ask C's port for the invoices of both occurrences;
   - skip incomplete facts;
   - create `REMINDER` notices with event id `<invoiceId>:BEFORE_DUE` or `<invoiceId>:FIRST_OVERDUE`, record type `INVOICE`, owning team `FINANCE`, through `createIfAbsent` and `createDeliveries`.
-- [ ] T133 [US4] Create `notification/application/reminder/ReminderJobs.java`: `@Scheduled(cron = "0 0 8-23 * * *", zone = "Asia/Ho_Chi_Minh")` through `SingleRunJobs`, calling `remind` with today's Vietnam date from the injected `Clock`. Disabled by the same test property. Run T129 and T131 until they pass.
+- [x] T133 [US4] Create `notification/application/reminder/ReminderJobs.java`: `@Scheduled(cron = "0 0 8-23 * * *", zone = "Asia/Ho_Chi_Minh")` through `SingleRunJobs`, calling `remind` with today's Vietnam date from the injected `Clock`. Disabled by the same test property. Run T129 and T131 until they pass.
+
+
+**As built (W2-C).** C's (c) and (d) are on `main` as `PostedBalanceQuery#dueOn` and `#firstOverdueOn`. Both return the invoices due on the date with a positive posted balance, and also the incomplete ones. `ManageReminderHandler#remind` asks `dueOn(today + 3)` and `firstOverdueOn(today)`, so C applies the 2.06 due-date boundary. It skips incomplete rows, which the next hourly run of the same day checks again (P-03).
+
+A Pending payment claim is not a posting in C's ledger, so the double models it as no receipt. `FakePostedBalanceQuery` reads (c) and (d) the way C's adapter does, and gains `markComplete`.
+
+`ReminderJobs` stays off unless `dms.notification.reminders.enabled=true` (default false). C's `finance/` changesets are not yet in the production master changelog, the same reason the finance feed and the debt report are off. The run of `ReminderIT` against C's real adapter is NOT RUN.
 
 ---
 
