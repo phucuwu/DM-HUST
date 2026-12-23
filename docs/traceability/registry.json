@@ -22172,7 +22172,7 @@
           "locator": "Send payment reminders three days before the invoice due date and on the first overdue day, using Vietnam calendar dates."
         }
       ],
-      "notes": "Wave 2 foundation (T109, T111, T129): ReminderOccurrence gives the due date of the three-days-before reminder by Vietnam date, and the notice.kind CHECK accepts REMINDER_BEFORE_DUE. The reminder step waits for C's PostedBalanceQuery (c) and (d) (T130 to T132, record 19 Q-12). W2-C (T130 to T133): ManageReminderHandler reads C's PostedBalanceQuery (c) dueOn and (d) firstOverdueOn; ReminderIT runs against the FakePostedBalanceQuery double (the cross-owner run against C's adapter is NOT RUN). ReminderJobs is off unless dms.notification.reminders.enabled=true until C's finance changesets are in the production master changelog."
+      "notes": "Wave 2 foundation (T109, T111, T129): ReminderOccurrence gives the due date of the three-days-before reminder by Vietnam date, and the notice.kind CHECK accepts REMINDER_BEFORE_DUE. The reminder step waits for C's PostedBalanceQuery (c) and (d) (T130 to T132, record 19 Q-12). W2-C (T130 to T133): ManageReminderHandler reads C's PostedBalanceQuery (c) dueOn and (d) firstOverdueOn; ReminderIT runs against the FakePostedBalanceQuery double; ReminderPostedBalanceIT runs the cross-owner check against C's real PostedBalanceQueryAdapter over C's ledger. ReminderJobs is off unless dms.notification.reminders.enabled=true until C's finance changesets are in the production master changelog."
     },
     {
       "id": "AC-S2-F17-004-02",
@@ -22194,7 +22194,7 @@
           "locator": "| NOT-Q01 |"
         }
       ],
-      "notes": "Wave 2 foundation (T109, T111, T129): ReminderOccurrence gives the due date of the first-overdue reminder by Vietnam date, and the notice.kind CHECK accepts REMINDER_FIRST_OVERDUE. The reminder step waits for C's PostedBalanceQuery (c) and (d) (T130 to T132, record 19 Q-12). W2-C (T130 to T133): ManageReminderHandler reads C's PostedBalanceQuery (c) dueOn and (d) firstOverdueOn; ReminderIT runs against the FakePostedBalanceQuery double (the cross-owner run against C's adapter is NOT RUN). ReminderJobs is off unless dms.notification.reminders.enabled=true until C's finance changesets are in the production master changelog."
+      "notes": "Wave 2 foundation (T109, T111, T129): ReminderOccurrence gives the due date of the first-overdue reminder by Vietnam date, and the notice.kind CHECK accepts REMINDER_FIRST_OVERDUE. The reminder step waits for C's PostedBalanceQuery (c) and (d) (T130 to T132, record 19 Q-12). W2-C (T130 to T133): ManageReminderHandler reads C's PostedBalanceQuery (c) dueOn and (d) firstOverdueOn; ReminderIT runs against the FakePostedBalanceQuery double; ReminderPostedBalanceIT runs the cross-owner check against C's real PostedBalanceQueryAdapter over C's ledger. ReminderJobs is off unless dms.notification.reminders.enabled=true until C's finance changesets are in the production master changelog."
     },
     {
       "id": "AC-S2-F17-004-03",
@@ -22216,7 +22216,7 @@
           "locator": "| A payment claim is still Pending on the first overdue day. |"
         }
       ],
-      "notes": "W2-C (T130 to T133): ManageReminderHandler reads C's PostedBalanceQuery (c) dueOn and (d) firstOverdueOn; ReminderIT runs against the FakePostedBalanceQuery double (the cross-owner run against C's adapter is NOT RUN). ReminderJobs is off unless dms.notification.reminders.enabled=true until C's finance changesets are in the production master changelog."
+      "notes": "W2-C (T130 to T133): ManageReminderHandler reads C's PostedBalanceQuery (c) dueOn and (d) firstOverdueOn; ReminderIT runs against the FakePostedBalanceQuery double; ReminderPostedBalanceIT runs the cross-owner check against C's real PostedBalanceQueryAdapter over C's ledger. ReminderJobs is off unless dms.notification.reminders.enabled=true until C's finance changesets are in the production master changelog."
     },
     {
       "id": "AC-S2-F17-004-04",
@@ -22234,7 +22234,7 @@
           "locator": "Identify each due-date reminder by its invoice and reminder occurrence. Retries and page loads reuse the logical notice."
         }
       ],
-      "notes": "W2-C (T130 to T133): ManageReminderHandler reads C's PostedBalanceQuery (c) dueOn and (d) firstOverdueOn; ReminderIT runs against the FakePostedBalanceQuery double (the cross-owner run against C's adapter is NOT RUN). ReminderJobs is off unless dms.notification.reminders.enabled=true until C's finance changesets are in the production master changelog."
+      "notes": "W2-C (T130 to T133): ManageReminderHandler reads C's PostedBalanceQuery (c) dueOn and (d) firstOverdueOn; ReminderIT runs against the FakePostedBalanceQuery double; ReminderPostedBalanceIT runs the cross-owner check against C's real PostedBalanceQueryAdapter over C's ledger. ReminderJobs is off unless dms.notification.reminders.enabled=true until C's finance changesets are in the production master changelog."
     },
     {
       "id": "AC-S2-F17-005-01",
@@ -44243,6 +44243,37 @@
       "method": "fiveHundredAndOneCodePointsAreRefused",
       "ac_ids": [
         "AC-S2-F12-012-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-004-25",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/reminder/ReminderPostedBalanceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.reminder.ReminderPostedBalanceIT",
+      "method": "onlyThreeDaysBeforeAndTheFirstOverdueDayGetAReminderOnCsLedger",
+      "ac_ids": [
+        "AC-S2-F17-004-01",
+        "AC-S2-F17-004-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-004-26",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/reminder/ReminderPostedBalanceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.reminder.ReminderPostedBalanceIT",
+      "method": "onlyAPositivePostedBalanceOnCsLedgerGetsAReminder",
+      "ac_ids": [
+        "AC-S2-F17-004-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-004-27",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/reminder/ReminderPostedBalanceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.reminder.ReminderPostedBalanceIT",
+      "method": "twoRunsOnCsLedgerGiveOneNoticePerOccurrence",
+      "ac_ids": [
+        "AC-S2-F17-004-04"
       ],
       "br_ids": []
     }
