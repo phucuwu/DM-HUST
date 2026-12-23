@@ -386,8 +386,8 @@ The architect's verdict on r7 is G2 GO and G6 GO for `cancellation_request` ([DE
 | Allocation, arrival, moves, departure, cancellations, corrections and reversals (the `draft` ACs of S3, S4 and S6) | **GO for design.** Code needs the PO's per-AC acceptance (G4) and the G6 re-check of each schema group | OPEN-01 (B's r2); OPEN-02 (scope); OPEN-04 delivery; OPEN-13 and DR-39 delivery (A); L-10 and L-11 delivery; DM-11 fixed in S3 |
 | Clearance (006-02 to 006-05, 006-07, 006-08) | **BLOCKED** | OPEN-03 (C's handoff); OPEN-24 |
 | Residency facts for billing (007-02) | **BLOCKED** | OPEN-15 delivery: C's guard port with the no-row-lock term |
-| Scope and permissions (003-04, 009-01, 009-02) | **BLOCKED** | OPEN-02; OPEN-04 delivery |
-| Outcome feed and audit scope check (009-04, 009-06) | **BLOCKED** | OPEN-23 (D drafts, A reviews) |
+| Scope and permissions (003-04, 009-01, 009-02) | **GO** for 009-01 and 009-02 (`ready`, [DEC9] Q8-BA-1); 003-04 waits for the PO with S4 | OPEN-02 and OPEN-04 delivered (PRs #82, #69); status on 2026-12-23, spec revision 13 |
+| Outcome feed and audit scope check (009-04, 009-06) | **BLOCKED** | OPEN-23 partly delivered (A's PR #119); OPEN-25; the PO's acceptance (Q13-PO-1, Q13-PO-2). Tasks in Phase 9 of `tasks.md` |
 | Current-room provider (008-03) | **BLOCKED** | OPEN-11 (A's delivery) |
 | Registry application | **BLOCKED** | OPEN-12 delivery; human lock of [DEC2] to [DEC5] |
 
