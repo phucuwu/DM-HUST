@@ -125,6 +125,7 @@ class StaffBuildingAccessIT extends CredentialsIT {
   @Test
   @Tag("AC-S2-F12-008-02")
   @Tag("AC-S2-F12-008-05")
+  @Tag("AC-S2-F12-012-02")
   void aChangeAppliesAtOnceOutsideTheActorsBuildingsKeepsRolesAndSessionsAndIsAudited()
       throws Exception {
     Session target = sessions.staff("access-target", RoleCode.ACCOMMODATION_STAFF);
@@ -290,6 +291,7 @@ class StaffBuildingAccessIT extends CredentialsIT {
 
   @Test
   @Tag("AC-S2-F12-008-06")
+  @Tag("AC-S2-F12-012-02")
   void twoConcurrentChangesToOneTargetLoseNothingAndAuditTheStateEachReplaced() throws Exception {
     Session second = sessions.staff("access-second", RoleCode.ACCOMMODATION_STAFF);
     for (int run = 0; run < 5; run++) {

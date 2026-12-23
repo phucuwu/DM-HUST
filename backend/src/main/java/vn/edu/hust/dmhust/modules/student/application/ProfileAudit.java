@@ -75,19 +75,26 @@ public class ProfileAudit {
     record(student, PHONE_UPDATED, student, old, now, ActorRole.STUDENT);
   }
 
+  // TRACE: US-S2-F12-012 AC-S2-F12-012-02
   public void reviewed(UUID reviewer, UUID student, ProfileStatus decision, String reason) {
     Map<String, Object> now = new LinkedHashMap<>();
     now.put("profileStatus", decision.name());
     if (reason != null) {
       now.put("rejectionReason", reason);
     }
-    record(
-        reviewer,
-        decision == ProfileStatus.APPROVED ? APPROVED : REJECTED,
-        student,
-        Map.of("profileStatus", ProfileStatus.PENDING.name()),
-        now,
-        REVIEWER);
+    Map<String, Object> values = new LinkedHashMap<>(now);
+    values.put(ACTOR_ROLE, REVIEWER.name());
+    AuditEntry entry =
+        AuditEntry.byUser(
+            reviewer,
+            decision == ProfileStatus.APPROVED ? APPROVED : REJECTED,
+            TARGET,
+            student.toString(),
+            Map.of("profileStatus", ProfileStatus.PENDING.name()),
+            values);
+    // C-11: a rejection's reason also goes to the audit reason column; the history keeps reading
+    // it from the values.
+    recorder.record(reason == null ? entry : entry.withReason(reason));
   }
 
   /**
