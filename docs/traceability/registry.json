@@ -22511,6 +22511,50 @@
           "locator": "### 2.5 Submit and review a formal appeal"
         }
       ]
+    },
+    {
+      "id": "AC-S2-F12-009-02",
+      "story_id": "US-S2-F12-009",
+      "kind": "positive",
+      "given_when_then": "Given an account, when another module asks for its eligibility, then it receives:",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/06-approval-record-s2-f12.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "| ACC-Q01 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "- **2.03 to 2.04:** account status, approved profile, current enrollment status and scoped access to supporting files."
+        }
+      ],
+      "notes": "BA decision ACC-Q01: the approved 2.04 handoff for Active account status, approved profile and STUDYING enrollment. B (C-01) and D (C-03) request it. Registered 2026-12-24 (T020; record 18 Q8-A-1): delivered in slice S1 (PR #47) and re-merged; its tests have run green in every CI run since."
+    },
+    {
+      "id": "AC-S2-F12-009-03",
+      "story_id": "US-S2-F12-009",
+      "kind": "concurrency",
+      "given_when_then": "Given an eligibility read that takes locks inside the caller's transaction, when the account is deactivated or the enrollment status changes concurrently, then one of the two waits for the other. The caller therefore never commits on facts that a committed deactivation or enrollment change had already overturned. Proven by a concurrent test.",
+      "status": "implemented",
+      "basis": "TECHNICAL",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/06-approval-record-s2-f12.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "| ACC-Q01 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Business_Process_Specifications.md",
+          "locator": "| 2.03 accounts/profiles |"
+        }
+      ],
+      "notes": "Requested by 2.05 (finding DR-39, decided in D's round-4 record on branch `docs/s2-f05-spec`). The constitution's §V lock order must gain the `student` tier first (OPEN-13). Registered 2026-12-24 (T020; record 18 Q8-A-1): delivered in slice S1 (PR #47) and re-merged; its tests have run green in every CI run since."
     }
   ],
   "code_links": [
@@ -30581,6 +30625,105 @@
       "symbol": "ProfileAudit#reviewed",
       "ac_ids": [
         "AC-S2-F12-012-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-098",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/account/ReadAccountStatusHandler.java",
+      "symbol": "ReadAccountStatusHandler#lockForShare",
+      "ac_ids": [
+        "AC-S2-F12-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-088",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/account/ReadAccountStatusHandler.java",
+      "symbol": "ReadAccountStatusHandler#lockAllForShare",
+      "ac_ids": [
+        "AC-S2-F12-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-089",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/adapter/AccountReadRepositoryAdapter.java",
+      "symbol": "AccountReadRepositoryAdapter#statusForShare",
+      "ac_ids": [
+        "AC-S2-F12-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-090",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/adapter/AccountReadRepositoryAdapter.java",
+      "symbol": "AccountReadRepositoryAdapter#statusesForShare",
+      "ac_ids": [
+        "AC-S2-F12-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-091",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/eligibility/ReadStudentEligibilityHandler.java",
+      "symbol": "ReadStudentEligibilityHandler#read",
+      "ac_ids": [
+        "AC-S2-F12-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-092",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/eligibility/ReadStudentEligibilityHandler.java",
+      "symbol": "ReadStudentEligibilityHandler#readAll",
+      "ac_ids": [
+        "AC-S2-F12-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-093",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/eligibility/ReadStudentEligibilityHandler.java",
+      "symbol": "ReadStudentEligibilityHandler#readLocked",
+      "ac_ids": [
+        "AC-S2-F12-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-094",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/eligibility/ReadStudentEligibilityHandler.java",
+      "symbol": "ReadStudentEligibilityHandler#readAllLocked",
+      "ac_ids": [
+        "AC-S2-F12-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-095",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/persistence/adapter/StudentProfileReadRepositoryAdapter.java",
+      "symbol": "StudentProfileReadRepositoryAdapter#findAll",
+      "ac_ids": [
+        "AC-S2-F12-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-096",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/persistence/adapter/StudentProfileReadRepositoryAdapter.java",
+      "symbol": "StudentProfileReadRepositoryAdapter#findForShare",
+      "ac_ids": [
+        "AC-S2-F12-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-097",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/persistence/adapter/StudentProfileReadRepositoryAdapter.java",
+      "symbol": "StudentProfileReadRepositoryAdapter#findAllForShare",
+      "ac_ids": [
+        "AC-S2-F12-009-03"
       ],
       "br_ids": []
     }
@@ -44274,6 +44417,286 @@
       "method": "twoRunsOnCsLedgerGiveOneNoticePerOccurrence",
       "ac_ids": [
         "AC-S2-F17-004-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-009-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/AccountStatusQueryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.AccountStatusQueryIT",
+      "method": "findGivesTheClassificationAndStatusAndNothingForAnUnknownId",
+      "ac_ids": [
+        "AC-S2-F12-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-009-11",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/AccountStatusQueryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.AccountStatusQueryIT",
+      "method": "theLockedReadsRefuseToRunOutsideATransaction",
+      "ac_ids": [
+        "AC-S2-F12-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-009-12",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/AccountStatusQueryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.AccountStatusQueryIT",
+      "method": "aHeldShareLockMakesAConcurrentDeactivationWaitUntilTheHolderCommits",
+      "ac_ids": [
+        "AC-S2-F12-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-009-13",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/AccountStatusQueryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.AccountStatusQueryIT",
+      "method": "lockAllForShareReturnsTheExistingIdsAndChecksItsInput",
+      "ac_ids": [
+        "AC-S2-F12-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-009-14",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/eligibility/ReadStudentEligibilityHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.eligibility.ReadStudentEligibilityHandlerTest",
+      "method": "anUnknownAccountAndAStaffAccountGiveTheSameNotAStudentFacts",
+      "ac_ids": [
+        "AC-S2-F12-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-009-15",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/eligibility/ReadStudentEligibilityHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.eligibility.ReadStudentEligibilityHandlerTest",
+      "method": "aStudentWithoutAProfileIsNotApprovedAndHasNoEnrollment",
+      "ac_ids": [
+        "AC-S2-F12-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-009-16",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/eligibility/ReadStudentEligibilityHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.eligibility.ReadStudentEligibilityHandlerTest",
+      "method": "aPendingOrRejectedProfileIsNotApproved",
+      "ac_ids": [
+        "AC-S2-F12-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-009-17",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/eligibility/ReadStudentEligibilityHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.eligibility.ReadStudentEligibilityHandlerTest",
+      "method": "onlyAnApprovedStudyingProfileOfAnActiveStudentIsEligible",
+      "ac_ids": [
+        "AC-S2-F12-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-009-18",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/eligibility/ReadStudentEligibilityHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.eligibility.ReadStudentEligibilityHandlerTest",
+      "method": "everyOtherEnrollmentAndABlankOneAreNotEligible",
+      "ac_ids": [
+        "AC-S2-F12-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-009-19",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/eligibility/ReadStudentEligibilityHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.eligibility.ReadStudentEligibilityHandlerTest",
+      "method": "anInactiveAccountIsNotEligibleWhateverItsProfile",
+      "ac_ids": [
+        "AC-S2-F12-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-009-20",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/eligibility/ReadStudentEligibilityHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.eligibility.ReadStudentEligibilityHandlerTest",
+      "method": "readAllGivesOneEntryPerDistinctIdAndCapsTheInput",
+      "ac_ids": [
+        "AC-S2-F12-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-009-21",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/eligibility/ReadStudentEligibilityHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.eligibility.ReadStudentEligibilityHandlerTest",
+      "method": "theLockedReadsTakeTheAccountTierBeforeTheStudentTier",
+      "ac_ids": [
+        "AC-S2-F12-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-009-22",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/eligibility/StudentEligibilityEnrollmentRaceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.eligibility.StudentEligibilityEnrollmentRaceIT",
+      "method": "aCorrectionWaitsForAHeldLockedReadWhichSawStudying",
+      "ac_ids": [
+        "AC-S2-F12-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-009-23",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/eligibility/StudentEligibilityEnrollmentRaceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.eligibility.StudentEligibilityEnrollmentRaceIT",
+      "method": "aLockedReadWaitsForAHeldCorrectionAndSeesOnLeave",
+      "ac_ids": [
+        "AC-S2-F12-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-009-24",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/eligibility/StudentEligibilityEnrollmentRaceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.eligibility.StudentEligibilityEnrollmentRaceIT",
+      "method": "aCorrectionAndALockedReadStartedTogetherEndInOneSerialOrder",
+      "ac_ids": [
+        "AC-S2-F12-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-009-25",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/eligibility/StudentEligibilityFactsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.eligibility.StudentEligibilityFactsIT",
+      "method": "anActiveStudentWithAnApprovedStudyingProfileIsEligible",
+      "ac_ids": [
+        "AC-S2-F12-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-009-26",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/eligibility/StudentEligibilityFactsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.eligibility.StudentEligibilityFactsIT",
+      "method": "everyOtherEnrollmentAndABlankOneAreNotEligible",
+      "ac_ids": [
+        "AC-S2-F12-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-009-27",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/eligibility/StudentEligibilityFactsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.eligibility.StudentEligibilityFactsIT",
+      "method": "aProfileNotSubmittedPendingOrRejectedIsNotApproved",
+      "ac_ids": [
+        "AC-S2-F12-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-009-28",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/eligibility/StudentEligibilityFactsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.eligibility.StudentEligibilityFactsIT",
+      "method": "anInactiveStudentIsNotEligible",
+      "ac_ids": [
+        "AC-S2-F12-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-009-29",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/eligibility/StudentEligibilityFactsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.eligibility.StudentEligibilityFactsIT",
+      "method": "aStaffAccountAndAnUnknownIdGiveIdenticalNotAStudentFacts",
+      "ac_ids": [
+        "AC-S2-F12-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-009-30",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/eligibility/StudentEligibilityFactsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.eligibility.StudentEligibilityFactsIT",
+      "method": "readAllGivesOneEntryPerDistinctIdAndRefusesMoreThanAThousand",
+      "ac_ids": [
+        "AC-S2-F12-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-009-31",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/eligibility/StudentEligibilityFactsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.eligibility.StudentEligibilityFactsIT",
+      "method": "theFactsCarryNothingBeyondTheFourFactsAndTheId",
+      "ac_ids": [
+        "AC-S2-F12-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-009-32",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/eligibility/StudentEligibilityLockIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.eligibility.StudentEligibilityLockIT",
+      "method": "theLockedReadsRefuseToRunOutsideATransaction",
+      "ac_ids": [
+        "AC-S2-F12-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-009-33",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/eligibility/StudentEligibilityLockIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.eligibility.StudentEligibilityLockIT",
+      "method": "aDeactivationWaitsForAHeldLockedReadAndThenRevokesTheSessions",
+      "ac_ids": [
+        "AC-S2-F12-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-009-34",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/eligibility/StudentEligibilityLockIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.eligibility.StudentEligibilityLockIT",
+      "method": "aLockedReadWaitsForAHeldDeactivationAndSeesTheAccountInactive",
+      "ac_ids": [
+        "AC-S2-F12-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-009-35",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/eligibility/StudentEligibilityLockIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.eligibility.StudentEligibilityLockIT",
+      "method": "aLockedReadAndADeactivationStartedTogetherEndInOneSerialOrder",
+      "ac_ids": [
+        "AC-S2-F12-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-009-36",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/eligibility/StudentEligibilityLockIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.eligibility.StudentEligibilityLockIT",
+      "method": "readAllLockedHoldsEveryAccountRowBeforeItWaitsOnAStudentRow",
+      "ac_ids": [
+        "AC-S2-F12-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-009-37",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/eligibility/StudentEligibilityLockIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.eligibility.StudentEligibilityLockIT",
+      "method": "readAllLockedGivesOneEntryPerDistinctIdAndRefusesMoreThanAThousand",
+      "ac_ids": [
+        "AC-S2-F12-009-03"
       ],
       "br_ids": []
     }
