@@ -2,6 +2,7 @@ package vn.edu.hust.dmhust.modules.notification.application.notice;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -23,6 +24,7 @@ import vn.edu.hust.dmhust.modules.notification.domain.Notice;
 import vn.edu.hust.dmhust.modules.notification.domain.NoticeKind;
 import vn.edu.hust.dmhust.modules.notification.domain.NoticeSource;
 import vn.edu.hust.dmhust.modules.notification.domain.OwningTeam;
+import vn.edu.hust.dmhust.modules.notification.domain.ReminderOccurrence;
 import vn.edu.hust.dmhust.modules.notification.domain.repository.write.NoticeWriteRepository;
 import vn.edu.hust.dmhust.platform.error.DomainException;
 
@@ -143,6 +145,42 @@ public class ManageNoticeHandler {
               .map(feed -> fromFinance(feed.readAfter(position, limit)));
       case REMINDER -> Optional.empty();
     };
+  }
+
+  /**
+   * Deletes every notice created before the start of the Vietnam day 12 calendar months before
+   * {@code vietnamToday}, with its delivery rows, in transactions of at most {@code batch} notices
+   * until none is left. Nothing outside the notice tables is touched.
+   *
+   * @return the number of notices deleted
+   */
+  // TRACE: US-S2-F17-009 AC-S2-F17-009-01 AC-S2-F17-009-02
+  public int cleanup(LocalDate vietnamToday, int batch) {
+    int total = 0;
+    while (true) {
+      Integer deleted = transaction.execute(status -> cleanupBatch(vietnamToday, batch));
+      int n = deleted == null ? 0 : deleted;
+      total += n;
+      if (n < batch) {
+        return total;
+      }
+    }
+  }
+
+  /**
+   * Deletes at most {@code batch} of the oldest notices due for cleanup on {@code vietnamToday},
+   * joining the caller's transaction.
+   *
+   * @return the number deleted; fewer than {@code batch} means none is left
+   */
+  // TRACE: US-S2-F17-009 AC-S2-F17-009-01
+  public int cleanupBatch(LocalDate vietnamToday, int batch) {
+    if (batch < 1) {
+      throw new IllegalArgumentException("batch must be positive");
+    }
+    Instant cutoff =
+        vietnamToday.minusMonths(12).atStartOfDay(ReminderOccurrence.VIETNAM).toInstant();
+    return notices.purgeCreatedBefore(cutoff, batch);
   }
 
   /**

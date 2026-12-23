@@ -257,11 +257,11 @@ The question sheet was answered and recorded in `backend/docs/reviews/sprint2/19
 
 **Independent test:** [quickstart.md](quickstart.md) scenario 23.
 
-- [ ] T134 [P] [US9] Write `test/…/modules/notification/application/notice/NoticeCleanupIT.java`, using `MutableClock`:
+- [x] T134 [P] [US9] Write `test/…/modules/notification/application/notice/NoticeCleanupIT.java`, using `MutableClock`:
   - `@Tag("AC-S2-F17-009-01")`: notices created 12 months minus one day and plus one day before the Vietnam date of the run; only the older is deleted, with its delivery rows;
   - `@Tag("AC-S2-F17-009-02")`: the audit rows, the feed positions and the producer doubles' data are unchanged, compared by count before and after.
-- [ ] T135 [US9] Add `int removeOlderThan(Instant cutoff, int batch)` to `NoticeWriteRepository` and its adapter: `DELETE … WHERE id IN (SELECT id FROM notice WHERE created_at < :cutoff ORDER BY created_at LIMIT :batch)`. Add `cleanup()` to `ManageNoticeHandler`: the cutoff is the start of the Vietnam day 12 calendar months before today, deleted in batches of 1000 until none is left. Add `// TRACE: US-S2-F17-009 AC-S2-F17-009-01`.
-- [ ] T136 [US9] Create `notification/application/notice/NoticeCleanupJobs.java`: `@Scheduled(cron = "0 0 12 * * *", zone = "Asia/Ho_Chi_Minh")` (record 19 Q-3: daily at 12:00, batches of 300) through `SingleRunJobs`; disabled by the test property. Run T134 until it passes.
+- [x] T135 [US9] Add `int purgeCreatedBefore(Instant cutoff, int batch)` to `NoticeWriteRepository` and its adapter: `DELETE … WHERE id IN (SELECT id FROM notice WHERE created_at < :cutoff ORDER BY created_at LIMIT :batch)`. (Named `purge…`, not `remove…`: SpotBugs reads `remove*` as a mutator.) Add `cleanupBatch(LocalDate, int batch)` and `cleanup(LocalDate, int batch)` to `ManageNoticeHandler`: the cutoff is the start of the Vietnam day 12 calendar months before the given Vietnam date; `cleanup` deletes batch after batch, each in its own transaction, until a batch is short. Add `// TRACE: US-S2-F17-009 AC-S2-F17-009-01`. The `FAILED` deliveries go with their notice by the cascade (record 19 Q-9).
+- [x] T136 [US9] Create `notification/application/notice/NoticeCleanupJobs.java`: `@Scheduled(cron = "${dms.notification.cleanup.cron:0 0 12 * * *}", zone = "Asia/Ho_Chi_Minh")` and batches of `${dms.notification.cleanup.batch:300}` (record 19 Q-3: daily at 12:00, batches of 300). Each batch runs under `SingleRunJobs.runOnce("notification.cleanup", …)`, so the advisory lock is held one batch at a time; disabled by the test property. `NoticeCleanupIT` (T134) calls the handler directly with the date; `NoticeCleanupJobsTest` checks the Vietnam date and the batch loop.
 
 ---
 

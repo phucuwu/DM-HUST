@@ -22356,14 +22356,14 @@
           "locator": "| An in-app notice reaches 12 months of age. |"
         }
       ],
-      "notes": "Wave 2 foundation (T110): notice_delivery rows are deleted with their notice (ON DELETE CASCADE; NoticeDeliveryRowsIT). The cleanup itself (T134 to T136) is open."
+      "notes": "notice_delivery rows are deleted with their notice (ON DELETE CASCADE; NoticeDeliveryRowsIT). Cleanup (T134 to T136): ManageNoticeHandler#cleanup deletes notices created before the start of the Vietnam day 12 months back, in batches; NoticeCleanupJobs runs daily at 12:00 Vietnam time in batches of 300 (record 19 Q-3). Status stays in_progress until CI records the tests as passed."
     },
     {
       "id": "AC-S2-F17-009-02",
       "story_id": "US-S2-F17-009",
       "kind": "negative",
       "given_when_then": "Given financial records and accommodation or financial audit history, when any 2.08 cleanup runs, then none of them is deleted or changed. Their own retention (at least 10 years and five years) is enforced by a separate archival process.",
-      "status": "ready",
+      "status": "in_progress",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
@@ -22377,7 +22377,8 @@
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
           "locator": "| An accommodation audit entry supports a financial record with a longer retention period. |"
         }
-      ]
+      ],
+      "notes": "Cleanup deletes only notice rows (and their deliveries); NoticeCleanupIT compares audit rows, feed positions and the producer doubles before and after."
     },
     {
       "id": "AC-S2-F13-005-02",
@@ -30259,6 +30260,44 @@
       "symbol": "SmtpMailPort#send",
       "ac_ids": [
         "AC-S2-F12-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-056",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/notice/ManageNoticeHandler.java",
+      "symbol": "ManageNoticeHandler#cleanup",
+      "ac_ids": [
+        "AC-S2-F17-009-01",
+        "AC-S2-F17-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-057",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/notice/ManageNoticeHandler.java",
+      "symbol": "ManageNoticeHandler#cleanupBatch",
+      "ac_ids": [
+        "AC-S2-F17-009-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-058",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/infrastructure/persistence/adapter/NoticeWriteRepositoryAdapter.java",
+      "symbol": "NoticeWriteRepositoryAdapter#purgeCreatedBefore",
+      "ac_ids": [
+        "AC-S2-F17-009-01",
+        "AC-S2-F17-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-059",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeCleanupJobs.java",
+      "symbol": "NoticeCleanupJobs#cleanup",
+      "ac_ids": [
+        "AC-S2-F17-009-01"
       ],
       "br_ids": []
     }
@@ -43509,6 +43548,56 @@
       "method": "aTemporaryRefusalAtLoginOrConnectIsTemporary",
       "ac_ids": [
         "AC-S2-F12-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-009-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeCleanupIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.NoticeCleanupIT",
+      "method": "onlyNoticesOlderThanTwelveMonthsGoAndTheirDeliveriesWithThem",
+      "ac_ids": [
+        "AC-S2-F17-009-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-009-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeCleanupIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.NoticeCleanupIT",
+      "method": "aRunDeletesInBatchesUntilNoneIsLeft",
+      "ac_ids": [
+        "AC-S2-F17-009-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-009-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeCleanupIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.NoticeCleanupIT",
+      "method": "cleanupLeavesAuditHistoryFeedPositionsAndProducerDataUntouched",
+      "ac_ids": [
+        "AC-S2-F17-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-009-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeCleanupJobsTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.NoticeCleanupJobsTest",
+      "method": "runsBatchesOnTheVietnamDateUntilOneIsShort",
+      "ac_ids": [
+        "AC-S2-F17-009-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-009-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeCleanupJobsTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.NoticeCleanupJobsTest",
+      "method": "stopsWhenAnotherInstanceHoldsTheLock",
+      "ac_ids": [
+        "AC-S2-F17-009-01"
       ],
       "br_ids": []
     }
