@@ -9,6 +9,15 @@ does not return. Do not invent catalog agreement, truncate reasons or substitute
 a Finance correction UUID. A platform capability is delivered; this is the
 remaining concrete contract integration work, not a blanket missing-A claim.
 
+2026-12-24 source-correction inventory:
+[remaining delivery sequence](contracts/reading-correction-delivery-sequence.md)
+identifies the missing committed correction command and complete generated-result
+discovery. An empty issued-invoice target set does not prove an unprotected
+reading: PREVIEW/NO_CHARGE can still depend on it. Existing meter replacement HTTP
+is delivered; protected correction/recalculation and the reading correction POST
+remain open. Independent internal admission/discovery components can proceed,
+but end-to-end correction still requires complete stable source facts.
+
 ## Independent continuation from current upstream — 2026-12-17
 
 The current user requests continued independent C implementation, commit/push and draft PR publication; Ready for review requires successful exact-head CI and no conflicts. Current upstream936b159e supersedes the stale localf7d8cdcb implementation inventory. Main59a54cbe is integrated on PR116; no source-lock, original BA or approval lifecycle is changed. Older local candidates are retained separately and are not shipped over newer producer/API delivery.
