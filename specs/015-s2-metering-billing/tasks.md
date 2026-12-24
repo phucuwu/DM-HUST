@@ -1,5 +1,8 @@
 # Tasks: S2-F15 backend metering, billing and debt
 
+Latest dependency inventory: [2026-12-24 audit](dependency-status-20261224.md).
+See T240–T245 at the end for the refreshed C work and remaining D/F16 handoffs.
+
 ## Independent continuation from current upstream — 2026-12-17
 
 The current user requests continued independent C implementation, commit/push and draft PR publication; Ready for review requires successful exact-head CI and no conflicts. Current upstream936b159e supersedes the stale localf7d8cdcb implementation inventory. Main59a54cbe is integrated on PR116; no source-lock, original BA or approval lifecycle is changed. Older local candidates are retained separately and are not shipped over newer producer/API delivery.
@@ -1681,3 +1684,17 @@ PR109 review correction: a stale source at the replacement boundary now maps the
 PR116 integration preserves PR108 evidence handling in the newer future-amendment endpoint: the known missing/wrong-purpose/later-created correction evidence returns 409 EVIDENCE_CONFLICT, while unknown Spring-translated repository failures propagate. The regression is linked to AC-S2-F15-003-02; original AC status remains unchanged.
 
 PR116 CI correction at a3eb75b5: the real PostgreSQL tariff amendment test still expected 400 for wrong-purpose correction evidence, while the reviewed contract and handler now correctly return 409 EVIDENCE_CONFLICT. The existing no-effects assertions remain; the test now checks the 409 code. Fresh exact-head CI is required.
+# Dependency refresh — 2026-12-24
+
+Current upstream audit: [dependency-status-20261224.md](dependency-status-20261224.md),
+against fetched main `c81aafdf`. A notice/report/reminder consumers and real C-adapter
+reminder regression are delivered. D residency/housing billing facts and F16
+receipt integration remain open. Original AC approvals and whole-task checkboxes
+are not promoted by this source audit.
+
+- [x] T240 [S2-F15:T240] [WBS 2.06][TECHNICAL] Refresh the A/D/F16 dependency inventory against main and inspect actual contracts, implementations and tests. Evidence: dependency-status-20261224.md; PR159/99c84e6f supplies the real reminder adapter regression. This task closes the inventory update only.
+- [ ] T241 [S2-F15:T241] [WBS 2.06][TECHNICAL] Audit approved Finance mutation event obligations and integrate the available platform AuditContext/AuditRecorder into the applicable commands. Verify atomic success emission, rollback/no false success, authorized actor, safe reason and consumer retrieval. Depends on the actual event catalog/source mapping; do not invent event names, grants or approvals. A infrastructure is available; C emission is not delivered.
+- [ ] T242 [S2-F15:T242] [WBS 2.06][TECHNICAL] Reconcile T027/T140–T142 activation with lead: enumerate Finance prefix ordering before notification, fresh/populated upgrade and consumer property prerequisites. Reuse real notice/report/reminder integration tests, including ReminderPostedBalanceIT. Keep schema activation pending coordinated review and passing CI.
+- [ ] T243 [S2-F15:T243] [WBS 2.06][TECHNICAL] Close the D/housing source handoff with concrete producer revisions for ResidencyFactsPort, EffectiveHousingFactsPort, full-room contributors, FC-5 locks/heldPlace and FC-6 rent history ownership. Then implement MonthlyChargeAdmission and real prepare/issue/full-room races for T063–T097/T214/T216. BLOCKED on actual upstream facts; RoomDirectoryQuery and AssignmentOverlapProbe do not satisfy this handoff.
+- [ ] T244 [S2-F15:T244] [WBS 2.06][TECHNICAL] Integrate actual D clearance/readiness consumers and F16 receipt/claim/reversal writers when delivered; prove publication-cut consistency and real correction/payment/clearance races for T098–T138. BLOCKED on those consumers/producers; A reminder completion is not proof of F16 delivery.
+- [ ] T245 [S2-F15:T245] [WBS 2.06][TECHNICAL] Integrate PR135/PR136 retained-line decoder and retained-rollover correction from their stacked feature branches into main through a reviewable PR. Verify their dependencies, registry union and current CI. Prior merges into feature bases did not deliver these commits to main; do not reimplement them.
