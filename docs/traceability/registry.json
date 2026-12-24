@@ -30756,6 +30756,46 @@
         "AC-S2-F15-008-03"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-850",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceInvoiceController.java",
+      "symbol": "FinanceInvoiceController#invoice",
+      "ac_ids": [
+        "AC-S2-F15-008-03",
+        "AC-S2-F15-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-851",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceInvoiceController.java",
+      "symbol": "FinanceInvoiceController#invoicePage",
+      "ac_ids": [
+        "AC-S2-F15-008-03",
+        "AC-S2-F15-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-852",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadInvoiceHandler.java",
+      "symbol": "ReadInvoiceHandler#read",
+      "ac_ids": [
+        "AC-S2-F15-008-03",
+        "AC-S2-F15-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-853",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/InvoiceSnapshotReadRepositoryAdapter.java",
+      "symbol": "InvoiceSnapshotReadRepositoryAdapter#read",
+      "ac_ids": [
+        "AC-S2-F15-008-03",
+        "AC-S2-F15-008-04"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -44981,6 +45021,98 @@
       "ac_ids": [
         "AC-S2-F15-002-08",
         "AC-S2-F15-002-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-850",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadInvoiceHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.ReadInvoiceHandlerTest",
+      "method": "authorizationPrecedesParsingAndAnyReferenceAcquisition",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-008-851",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadInvoiceHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.ReadInvoiceHandlerTest",
+      "method": "mutuallyExclusiveReferenceSelectorsRejectBeforeCaptureOrRead",
+      "ac_ids": [
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-852",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadInvoiceHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.ReadInvoiceHandlerTest",
+      "method": "absentDetailUsesNotFoundWhileEmptyCollectionRetainsItsExactReference",
+      "ac_ids": [
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-853",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceInvoiceReadHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceInvoiceReadHttpIT",
+      "method": "originalProvenanceAndAllPageSortsRepeatAtOneRetainedCut",
+      "ac_ids": [
+        "AC-S2-F15-008-03",
+        "AC-S2-F15-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-854",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceInvoiceReadHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceInvoiceReadHttpIT",
+      "method": "currentAuthorizationPrecedesQueryParsingAndReferenceScope",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-008-855",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceInvoiceReadHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceInvoiceReadHttpIT",
+      "method": "invalidFiltersAreRejectedAndMissingHistoryNeverBecomesZeroDebt",
+      "ac_ids": [
+        "AC-S2-F15-008-03",
+        "AC-S2-F15-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-856",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceInvoiceReadHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceInvoiceReadHttpIT",
+      "method": "unsupportedPrivateRetainedBasisFailsSafelyAndOpenApiPublishesBothReadRoutes",
+      "ac_ids": [
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-857",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceInvoiceReadHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceInvoiceReadHttpIT",
+      "method": "collectionOrdersAndCountsUseTheSameRetainedSetAcrossPages",
+      "ac_ids": [
+        "AC-S2-F15-008-03"
       ],
       "br_ids": []
     }

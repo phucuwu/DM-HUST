@@ -1,5 +1,9 @@
 # Tasks: S2-F15 backend metering, billing and debt
 
+## Independent invoice reads — 2026-12-24
+
+- [ ] T246 [S2-F15:T246] [US-S2-F15-008][AC-S2-F15-008-03][AC-S2-F15-008-04][TECHNICAL] Deliver the offered invoice detail/list GETs with original typed retained calculations, exact posted balances at one FinancialReference, all offered filters/sorts and stable SQL page/count. Finance authorization precedes parsing; default activation follows the existing reference/adjustment-read candidate. Owned InvoiceSnapshotReadRepository/adapter, ReadInvoiceHandler, FinanceInvoiceController, unit/real PostgreSQL HTTP tests and contracts/invoice-read-http-candidate.md are implemented; exact new-commit CI is required before component completion. No external source producer, original issuance workflow or production activation is inferred.
+
 ## Independent continuation from current upstream — 2026-12-17
 
 - [ ] T232 [S2-F15:T232] [US-S2-F15-002][AC-S2-F15-002-06][AC-S2-F15-002-08] Preserve actual retained rollover proofs when loading reading-correction context. Resolve target and touched successor current-revision evidence, validate immutable identities/bytes/hash/size/closing facts, retain proofs even when a replacement edge must be refused, exclude unrelated latest proofs, and fail with typed generic unavailable for corrupt/unknown retained context. Ordinary import behavior remains unchanged. Behavioral RED3 cases (2 failures) preceded implementation; six focused unit cases and actual PostgreSQL increasing-register/full-cycle regression are required. No schema, correction command/API, source producer or original AC promotion.
