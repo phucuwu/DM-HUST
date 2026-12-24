@@ -1,5 +1,14 @@
 # Tasks: S2-F15 backend metering, billing and debt
 
+2026-12-24 T241 preparation: [audit emission handoff](contracts/audit-emission-handoff.md)
+maps existing command transaction/replay boundaries to source-linked audit rows.
+Emission remains open: record11 X-5 requests C's event-type catalog but supplies
+no actual Finance names; Finance reasons allow1000 code points while AuditEntry
+allows500; `correctsEventId` requires an audit UUID that the current void recorder
+does not return. Do not invent catalog agreement, truncate reasons or substitute
+a Finance correction UUID. A platform capability is delivered; this is the
+remaining concrete contract integration work, not a blanket missing-A claim.
+
 ## Independent continuation from current upstream — 2026-12-17
 
 The current user requests continued independent C implementation, commit/push and draft PR publication; Ready for review requires successful exact-head CI and no conflicts. Current upstream936b159e supersedes the stale localf7d8cdcb implementation inventory. Main59a54cbe is integrated on PR116; no source-lock, original BA or approval lifecycle is changed. Older local candidates are retained separately and are not shipped over newer producer/API delivery.
