@@ -1,5 +1,17 @@
 # Tasks: S2-F15 backend metering, billing and debt
 
+- [ ] T247 [S2-F15:T247] [US-S2-F15-002][AC-S2-F15-002-08][AC-S2-F15-002-06] Deliver the internal actual-source correction validator ReadReadingCorrectionSourceHandler over current reading, CORRECTION evidence, retained snapshot and touched-interval policy. Local six behavioral unit tests pass with no failures/errors/skips; all tests compile, SpotBugs0 and strict trace pass. New-SHA CI remains required. This bounded task does not deliver source writes, full-room financial admission, generated-result correction or the public correction endpoint.
+
+2026-12-24 correction source component: ReadReadingCorrectionSourceHandler
+assembles the existing current-reading/evidence/snapshot repositories with the
+actual interval policy under the caller's source-guarded write transaction.
+Contract: contracts/reading-correction-source-validation.md. Stale identity,
+wrong-purpose/future/unverified evidence and retained-context failures cannot
+produce successful partial consumption. This removes a C-owned validation
+assembly gap, not financial admission or the correction POST: complete D facts,
+unissued result scope, atomic correction/adjustment orchestration and HTTP remain
+separate open work. Local tests and new-SHA CI must be recorded before completion.
+
 ## Independent continuation from current upstream — 2026-12-17
 
 - [ ] T232 [S2-F15:T232] [US-S2-F15-002][AC-S2-F15-002-06][AC-S2-F15-002-08] Preserve actual retained rollover proofs when loading reading-correction context. Resolve target and touched successor current-revision evidence, validate immutable identities/bytes/hash/size/closing facts, retain proofs even when a replacement edge must be refused, exclude unrelated latest proofs, and fail with typed generic unavailable for corrupt/unknown retained context. Ordinary import behavior remains unchanged. Behavioral RED3 cases (2 failures) preceded implementation; six focused unit cases and actual PostgreSQL increasing-register/full-cycle regression are required. No schema, correction command/API, source producer or original AC promotion.
