@@ -33,7 +33,7 @@ The labels keep the spec's numbers so that tasks map one-to-one to AC IDs.
 | C's `finance.contract` with `FinancialOutcomeFeed` v1 and `PostedBalanceQuery` v1, extended with (b) | C (announced for 2026-12-07, record 11 X-3) | The finance part of US1; all of US6 and US7 | Do not create `finance.contract` yourself. Those tasks wait, marked ⏳C |
 | B's and D's feed and scope implementations | B, D | Their cross-owner proofs | 2.08's own tests use test-scope doubles of the interfaces 2.08 declares; cross-owner checks are reported NOT RUN |
 | 2.04's scope rule (OPEN-11) | B | AC 008-04 stays `blocked` | Implement the generic scope filter; prove it with D's double only |
-| Event-type lists of B, C, D (record 11 X-5) | B, C, D | The gap marking of AC 008-06 | T043 waits, marked ⏳X-5 |
+| Event-type lists of B, C, D (record 11 X-5) | B, C, D | The gap marking of AC 008-06 | Delegated to A (record 22 X-6); derived in `contracts/audit-event-catalog.md`; T043 done |
 
 ## Format: `[ID] [P?] [Story] Description`
 
@@ -288,10 +288,12 @@ The labels keep the spec's numbers so that tasks map one-to-one to AC IDs.
 - [x] T042 [US8] Create `notification/api/AuditHistoryController.java`, `GET /api/audit-history` (http-api §3). Run T039 and T040 until they pass.
 
   Done with cursor paging instead of page numbers (http-api §3 updated): the Codex review of PR #60 found that a page filled early made the next page skip entries, and that `correctedBy` and `correctsId` named out-of-scope entries. §3 has no read-by-id route, so T040's "another entry's id gives 404" is not tested yet; `gaps[]` waits for T043.
-- [ ] T043 [US8] ⏳X-5 Implement the gap marking of AC 008-06 (P-08):
+- [x] T043 [US8] Implement the gap marking of AC 008-06 (P-08). X-5 is answered by the X-6 delegation (record 22): A derived the lists from `main` at c81aafdf in [contracts/audit-event-catalog.md](contracts/audit-event-catalog.md):
   - a declaration map in `notification/application/audithistory/AuditDeclarations.java`, from each outcome kind to the audit event type its owner declared in the record 11 X-5 lists;
   - for a searched record that has a notice with such a kind but no audit entry of the declared type, return a `gaps[]` item;
   - test it in `AuditHistoryIT` with `@Tag("AC-S2-F17-008-06")`.
+
+  As built: `AuditDeclarations` declares only the 2.04 kinds (`APPLICATION_APPROVED`, `APPLICATION_REJECTED`, `APPEAL_DECIDED` → `APPEAL_UPHELD` or `APPEAL_DISMISSED`); no 2.05 or 2.06 outcome has an audit entry on `main`, so those make no gap (catalog §4). Outcomes are read from the notices through `RecordOutcomeReadRepository`. Gaps are filled only when the search names `recordType` and `recordRef`, only in the outcome's domain, and for `ACCOMMODATION` only when the source's `recordInScope` accepts the record (http-api §3). AC 008-06 stays `in_progress`: B's entries carry no domain and B's feed is not built (catalog §5 G-1 to G-3).
 
 ---
 

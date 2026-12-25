@@ -48,7 +48,7 @@ public class NotificationTestConfig {
    */
   public static final Set<String> RESIDENCY_RECORDS_IN_SCOPE = ConcurrentHashMap.newKeySet();
 
-  /** D's 2.05 scope check (S2-F17 T040); B's APPLICATION check has no double: NOT RUN. */
+  /** D's 2.05 scope check (S2-F17 T040). */
   @Bean
   AccommodationAuditScope fakeResidencyAuditScope() {
     return new AccommodationAuditScope() {
@@ -67,6 +67,35 @@ public class NotificationTestConfig {
       @Override
       public boolean recordInScope(UUID staffAccountId, String recordType, String recordRef) {
         return RESIDENCY_RECORDS_IN_SCOPE.contains(
+            staffAccountId + ":" + recordType + ":" + recordRef);
+      }
+    };
+  }
+
+  /**
+   * Records that the APPLICATION double accepts, as {@code staffAccountId:recordType:recordRef}
+   * (T043). Empty by default, so every APPLICATION entry and record stays out of scope unless a
+   * test adds it; B's real rule ("all", S2-F13 notification-producer §1) is not modelled: NOT RUN.
+   */
+  public static final Set<String> APPLICATION_RECORDS_IN_SCOPE = ConcurrentHashMap.newKeySet();
+
+  /** A test-scope 2.04 scope check that accepts only the records a test names (T043). */
+  @Bean
+  AccommodationAuditScope fakeApplicationAuditScope() {
+    return new AccommodationAuditScope() {
+      @Override
+      public String domain() {
+        return "APPLICATION";
+      }
+
+      @Override
+      public Set<UUID> inScope(UUID staffAccountId, Collection<UUID> auditEventIds) {
+        return Set.of();
+      }
+
+      @Override
+      public boolean recordInScope(UUID staffAccountId, String recordType, String recordRef) {
+        return APPLICATION_RECORDS_IN_SCOPE.contains(
             staffAccountId + ":" + recordType + ":" + recordRef);
       }
     };
