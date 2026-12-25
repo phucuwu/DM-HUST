@@ -1,6 +1,6 @@
 # S2-F17 — Application and invoice notifications with debt reports (backend)
 
-**Feature branch** `docs/s2-f17-spec` · **Created** 2026-12-06 · **Revised** 2026-12-24 (revision 6: AC labels synced with `docs/traceability/registry.json`) · **Feature directory** `specs/017-s2-notifications-reports/` · **Status** ACCEPTED by the PO; per the registry on 2026-12-24: 26 ACs `implemented`, 12 `in_progress`, 2 `blocked`, and 1 `ready` (008-06, not yet in the registry). Wave 1's 16 ACs passed in CI on PRs #119, #125 to #127 and #132
+**Feature branch** `docs/s2-f17-spec` · **Created** 2026-12-06 · **Revised** 2026-12-24 (revision 6: AC labels synced with `docs/traceability/registry.json`) · **Feature directory** `specs/017-s2-notifications-reports/` · **Status** ACCEPTED by the PO; per the registry on 2026-12-24: 26 ACs `implemented`, 13 `in_progress` (008-06 since T043, 2026-12-25) and 2 `blocked`. Wave 1's 16 ACs passed in CI on PRs #119, #125 to #127 and #132
 
 **Input**: WBS 2.08, "Implement application and invoice notifications with debt reports", as refined by the Notifications and Debt Reports BSP v0.2. This assignment covers the backend only.
 
@@ -500,7 +500,7 @@ Given any audit entry, when it is shown, then it contains no credential, no copy
 - **Approval:** [DEC18] `### PO-1 accepted acceptance criteria`
 - **Sources:** [NOT] `Keep credentials, copies of raw receipts and supporting profile files out of the audit view.`
 
-#### AC-S2-F17-008-06 · Show a gap instead of hiding it · `ready`
+#### AC-S2-F17-008-06 · Show a gap instead of hiding it · `in_progress`
 
 Given a record whose expected history entry is unavailable, when its history is reviewed, then the review marks the gap instead of showing an apparently complete history.
 

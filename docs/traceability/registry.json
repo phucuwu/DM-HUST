@@ -21637,6 +21637,24 @@
       ]
     },
     {
+      "id": "AC-S2-F17-008-06",
+      "story_id": "US-S2-F17-008",
+      "kind": "negative",
+      "given_when_then": "Given a record whose expected history entry is unavailable, when its history is reviewed, then the review marks the gap instead of showing an apparently complete history.",
+      "status": "in_progress",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
+      "design_findings": [],
+      "notes": "Proposal P-08 (T043). The event types are A's derivation from main at c81aafdf under the X-6 delegation (record 22, on branch docs/s2-f12-f17-answers-1225 until PR #166 merges): specs/017-s2-notifications-reports/contracts/audit-event-catalog.md. Only the three 2.04 outcome kinds are declared; 2.05 and 2.06 outcomes have no audit entry on main and make no gap. Kept in_progress until B's feed and domain-tagged entries exist (catalog section 5).",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "5. If an expected history entry is unavailable, identify the gap in review."
+        }
+      ]
+    },
+    {
       "id": "AC-S2-F17-006-01",
       "story_id": "US-S2-F17-006",
       "kind": "positive",
@@ -30616,6 +30634,42 @@
         "AC-S2-F17-004-01",
         "AC-S2-F17-004-02",
         "AC-S2-F17-004-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-103",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/audithistory/ReadAuditHistoryHandler.java",
+      "symbol": "ReadAuditHistoryHandler#search",
+      "ac_ids": [
+        "AC-S2-F17-008-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-104",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/audithistory/ReadAuditHistoryHandler.java",
+      "symbol": "ReadAuditHistoryHandler#gaps",
+      "ac_ids": [
+        "AC-S2-F17-008-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-105",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/audithistory/AuditDeclarations.java",
+      "symbol": "AuditDeclarations#documenting",
+      "ac_ids": [
+        "AC-S2-F17-008-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-106",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/infrastructure/persistence/adapter/RecordOutcomeReadRepositoryAdapter.java",
+      "symbol": "RecordOutcomeReadRepositoryAdapter#outcomes",
+      "ac_ids": [
+        "AC-S2-F17-008-06"
       ],
       "br_ids": []
     },
@@ -40768,6 +40822,66 @@
       "method": "aKeysetBoundaryReturnsOnlyTheRowsAfterItInTheSearchOrder",
       "ac_ids": [
         "AC-S2-F17-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-15",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/AuditHistoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.AuditHistoryIT",
+      "method": "anOutcomeWithoutItsDeclaredEntryIsMarkedAsAGapUntilTheEntryExists",
+      "ac_ids": [
+        "AC-S2-F17-008-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-16",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/AuditHistoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.AuditHistoryIT",
+      "method": "anAppealDecisionIsDocumentedByEitherDeclaredType",
+      "ac_ids": [
+        "AC-S2-F17-008-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-17",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/AuditHistoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.AuditHistoryIT",
+      "method": "anEntryOutsideTheReviewedDomainDoesNotCloseTheGap",
+      "ac_ids": [
+        "AC-S2-F17-008-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-18",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/AuditHistoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.AuditHistoryIT",
+      "method": "aRecordOutOfTheCallersScopeShowsNoGap",
+      "ac_ids": [
+        "AC-S2-F17-008-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-19",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/AuditHistoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.AuditHistoryIT",
+      "method": "onlyASearchForOneRecordAndAMatchingEventTypeShowsGaps",
+      "ac_ids": [
+        "AC-S2-F17-008-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-20",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/AuditHistoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.AuditHistoryIT",
+      "method": "outcomesWithoutADeclaredEventTypeMarkNoGap",
+      "ac_ids": [
+        "AC-S2-F17-008-06"
       ],
       "br_ids": []
     },
