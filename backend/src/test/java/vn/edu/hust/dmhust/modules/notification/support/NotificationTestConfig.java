@@ -5,9 +5,11 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
+import org.springframework.beans.factory.support.BeanDefinitionRegistryPostProcessor;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
+import vn.edu.hust.dmhust.modules.accommodation.infrastructure.notification.ResidencyAuditScopeAdapter;
 import vn.edu.hust.dmhust.modules.finance.contract.PostedBalanceQuery;
 import vn.edu.hust.dmhust.modules.notification.contract.AccommodationAuditScope;
 import vn.edu.hust.dmhust.modules.notification.contract.AccommodationOutcomeFeed;
@@ -47,6 +49,25 @@ public class NotificationTestConfig {
    * staffAccountId:recordType:recordRef}.
    */
   public static final Set<String> RESIDENCY_RECORDS_IN_SCOPE = ConcurrentHashMap.newKeySet();
+
+  /**
+   * Takes D's real RESIDENCY check out of this context, so {@link #fakeResidencyAuditScope} is the
+   * only bean of that domain: 2.08 keys its scope checks by domain, and a second RESIDENCY bean
+   * would fail the context. {@code @Primary} would not help, because 2.08 injects every bean of the
+   * type. The real check is tested on its own in {@code ResidencyAuditScopeIT}.
+   */
+  @Bean
+  static BeanDefinitionRegistryPostProcessor withoutRealResidencyAuditScope() {
+    return registry -> {
+      for (String name : registry.getBeanDefinitionNames()) {
+        if (ResidencyAuditScopeAdapter.class
+            .getName()
+            .equals(registry.getBeanDefinition(name).getBeanClassName())) {
+          registry.removeBeanDefinition(name);
+        }
+      }
+    };
+  }
 
   /** D's 2.05 scope check (S2-F17 T040). */
   @Bean

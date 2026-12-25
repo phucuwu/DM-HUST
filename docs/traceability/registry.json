@@ -21607,7 +21607,7 @@
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
       "design_findings": [],
-      "notes": "The 2.08 side filters through every AccommodationAuditScope bean and is tested with a test double of D's RESIDENCY check (AuditHistoryScopeIT). B's APPLICATION check and D's real check are not delivered: NOT RUN.",
+      "notes": "The 2.08 side filters through every AccommodationAuditScope bean and is tested with a test double of D's RESIDENCY check (AuditHistoryScopeIT). D's real RESIDENCY check is now implemented (ResidencyAuditScopeAdapter, delegated to A by record 22 D-2) and tested on PostgreSQL in ResidencyAuditScopeIT. B's APPLICATION check is not delivered: NOT RUN.",
       "source_refs": [
         {
           "path": "backend/docs/ba/access-control-matrix.md",
@@ -22318,7 +22318,7 @@
           "locator": "Historical record access and notice links recheck current permissions; owning-team queues preserve the source process's scope."
         }
       ],
-      "notes": "Wave 2: not started. The accommodation half needs 2.04's scope rule (OPEN-11).",
+      "notes": "Wave 2: not started. The accommodation half needs 2.04's scope rule (OPEN-11). D's real RESIDENCY check of a record (recordInScope) is now implemented (ResidencyAuditScopeAdapter, delegated to A by record 22 D-2) and tested on PostgreSQL in ResidencyAuditScopeIT; B's APPLICATION check is not delivered.",
       "blocked_by": [
         "OPEN-11"
       ]
@@ -30778,6 +30778,71 @@
       "symbol": "StudentProfileReadRepositoryAdapter#findAllForShare",
       "ac_ids": [
         "AC-S2-F12-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-110",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/audit/AuditQuery.java",
+      "symbol": "AuditQuery#targetsOf",
+      "ac_ids": [
+        "AC-S2-F17-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-111",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/auditscope/ReadAuditScopeHandler.java",
+      "symbol": "ReadAuditScopeHandler#inScope",
+      "ac_ids": [
+        "AC-S2-F17-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-112",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/auditscope/ReadAuditScopeHandler.java",
+      "symbol": "ReadAuditScopeHandler#recordInScope",
+      "ac_ids": [
+        "AC-S2-F17-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-113",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/notification/ResidencyAuditScopeAdapter.java",
+      "symbol": "ResidencyAuditScopeAdapter#inScope",
+      "ac_ids": [
+        "AC-S2-F17-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-107",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/notification/ResidencyAuditScopeAdapter.java",
+      "symbol": "ResidencyAuditScopeAdapter#recordInScope",
+      "ac_ids": [
+        "AC-S2-F17-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-108",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/persistence/adapter/RoomAssignmentReadRepositoryAdapter.java",
+      "symbol": "RoomAssignmentReadRepositoryAdapter#roomsOf",
+      "ac_ids": [
+        "AC-S2-F17-008-04",
+        "AC-S2-F17-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-109",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/persistence/adapter/CancellationRequestReadRepositoryAdapter.java",
+      "symbol": "CancellationRequestReadRepositoryAdapter#roomsOf",
+      "ac_ids": [
+        "AC-S2-F17-008-04",
+        "AC-S2-F17-005-03"
       ],
       "br_ids": []
     }
@@ -44821,6 +44886,77 @@
       "method": "aThousandCodePointReasonIsKeptWholeAndOneMoreIsRefused",
       "ac_ids": [
         "AC-S2-F12-012-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-21",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/notification/ResidencyAuditScopeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.notification.ResidencyAuditScopeIT",
+      "method": "staffOfTheAssignmentsBuildingSeeEveryEntryOfTheAssignmentAndItsRequest",
+      "ac_ids": [
+        "AC-S2-F17-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-22",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/notification/ResidencyAuditScopeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.notification.ResidencyAuditScopeIT",
+      "method": "staffWithoutThatBuildingSeeNone",
+      "ac_ids": [
+        "AC-S2-F17-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-23",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/notification/ResidencyAuditScopeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.notification.ResidencyAuditScopeIT",
+      "method": "anUnknownEntryIsAnsweredLikeAnOutOfScopeOne",
+      "ac_ids": [
+        "AC-S2-F17-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-24",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/notification/ResidencyAuditScopeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.notification.ResidencyAuditScopeIT",
+      "method": "entriesOfAnotherDomainAreNeverReturned",
+      "ac_ids": [
+        "AC-S2-F17-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-25",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/notification/ResidencyAuditScopeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.notification.ResidencyAuditScopeIT",
+      "method": "aBuildingChangeAppliesOnTheNextCall",
+      "ac_ids": [
+        "AC-S2-F17-008-04",
+        "AC-S2-F17-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-005-16",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/notification/ResidencyAuditScopeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.notification.ResidencyAuditScopeIT",
+      "method": "aRecordIsInScopeOnlyForStaffOfItsBuilding",
+      "ac_ids": [
+        "AC-S2-F17-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-005-17",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/notification/ResidencyAuditScopeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.notification.ResidencyAuditScopeIT",
+      "method": "anUnknownRecordIsAnsweredLikeAnOutOfScopeOne",
+      "ac_ids": [
+        "AC-S2-F17-005-03"
       ],
       "br_ids": []
     }
