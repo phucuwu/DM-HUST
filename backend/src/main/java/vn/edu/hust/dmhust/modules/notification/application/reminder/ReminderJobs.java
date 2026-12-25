@@ -13,10 +13,10 @@ import vn.edu.hust.dmhust.platform.scheduling.SingleRunJobs;
  * time; a later run of the same day picks up facts that were incomplete (P-03). Disabled with
  * {@code dms.notification.polling.enabled=false}.
  *
- * <p>Off unless {@code dms.notification.reminders.enabled=true} (default false): C's {@code
- * finance/} changesets are not yet in the production master changelog (S2-F15 T027), so its posted
- * balances have no table to read in a deployed database, as for the finance feed and the debt
- * report. Turn it on when they are.
+ * <p>Off unless {@code dms.notification.reminders.enabled=true} (default false), so a database
+ * without C's posted-balance tables is never read, as for the finance feed and the debt report.
+ * {@code application.yml} turns it on now that C's {@code finance/} changesets are in the master
+ * changelog (record 22 C-3).
  */
 @Component
 @ConditionalOnProperty(

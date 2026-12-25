@@ -19,8 +19,9 @@ import vn.edu.hust.dmhust.platform.mail.MailPort;
 /**
  * Test-scope doubles of B's and D's feeds (S2-F17 T010). Until B and D deliver, the cross-owner
  * checks of these contracts are NOT RUN. C's {@code PostedBalanceQuery} is doubled here too (T025)
- * because the Finance tables are not yet in the master changelog; {@code DebtReportPostedBalanceIT}
- * runs the debt report against C's real implementation.
+ * so that the HTTP tests choose the balances; the Finance tables are in the master changelog
+ * (record 22 C-3), and {@code DebtReportPostedBalanceIT} and {@code ReminderPostedBalanceIT} run
+ * against C's real implementation.
  */
 @TestConfiguration
 public class NotificationTestConfig {
