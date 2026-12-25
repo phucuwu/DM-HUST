@@ -17967,7 +17967,7 @@
       "story_id": "US-S2-F12-012",
       "kind": "security",
       "given_when_then": "Given any successful write of this feature, when it commits, then one audit entry in the same transaction records the actor, the time, the target, the previous and new values and, where required, the reason. A refused write leaves only its REJECTED entry. No audit entry, log line or response contains a password, a temporary password or a link secret, except the one-time display of a temporary password to the administrator.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-35",
@@ -17975,7 +17975,7 @@
       ],
       "approval_ref": "backend/docs/reviews/sprint2/06-approval-record-s2-f12.md#po-1-accepted-acceptance-criteria",
       "design_findings": [],
-      "notes": "Every audited write records its entry in the business transaction (AuditRecorder is MANDATORY) with its actor, target and values, and the reason where required; a profile rejection's reason is in the reason column too (C-11). No audit row, log line or response carries a password, temporary password or link secret outside the one-time administrator display. Evidence covers slices S2 to S10: recovery (RecoveryAuditIT), account actions (AccountActionReasonIT, AdminResetEmailIT, LastAdministratorIT), staff accounts and roles (StaffAccountsIT), building access (StaffBuildingAccessIT), Google linking (GoogleIdentityIT), evidence files (ProfileEvidenceIT), profile review (ProfileReviewIT). Stays in_progress until the readings of 'a refused write leaves only its REJECTED entry', of sign-in as a write, and of a role change's two entries are decided (ask sheet AU-1 to AU-3); today only declared rejections (LAST_ADMINISTRATOR) leave a REJECTED entry.",
+      "notes": "Every audited write records its entry in the business transaction (AuditRecorder is MANDATORY) with its actor, target and values, and the reason where required; a profile rejection's reason is in the reason column too (C-11). No audit row, log line or response carries a password, temporary password or link secret outside the one-time administrator display. Evidence covers slices S2 to S10: recovery (RecoveryAuditIT), account actions (AccountActionReasonIT, AdminResetEmailIT, LastAdministratorIT), staff accounts and roles (StaffAccountsIT), building access (StaffBuildingAccessIT), Google linking (GoogleIdentityIT), evidence files (ProfileEvidenceIT), profile review (ProfileReviewIT). The wording was read by record 21 (AU-1 to AU-3, 2026-12-25): only declared rejections such as LAST_ADMINISTRATOR leave a REJECTED entry, sign-in is not a write of this feature, and a role change may write one entry per changed record; the code and tests on main (PR #155) meet that reading.",
       "source_refs": [
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
