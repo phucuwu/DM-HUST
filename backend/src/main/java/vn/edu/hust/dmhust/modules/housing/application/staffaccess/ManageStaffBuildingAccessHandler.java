@@ -39,6 +39,9 @@ import vn.edu.hust.dmhust.platform.error.ValidationError;
 @Service
 public class ManageStaffBuildingAccessHandler implements RoleRemovalParticipant {
 
+  /** The change's reason: 1 to 500 characters (http-api S7), below the audit's own limit. */
+  private static final int MAX_REASON = 500;
+
   public static final String CHANGED_EVENT = "STAFF_BUILDINGS_CHANGED";
   public static final String ENDED_EVENT = "STAFF_BUILDINGS_ENDED";
   static final String TARGET = "STAFF_BUILDING_ACCESS";
@@ -195,7 +198,7 @@ public class ManageStaffBuildingAccessHandler implements RoleRemovalParticipant 
       return null;
     }
     String trimmed = reason.strip();
-    if (trimmed.length() > AuditEntry.MAX_REASON) {
+    if (trimmed.length() > MAX_REASON) {
       details.add(new ValidationError("reason", "TOO_LONG", "Is too long."));
     }
     return trimmed;
