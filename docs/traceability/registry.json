@@ -44959,6 +44959,26 @@
         "AC-S2-F17-005-03"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-050",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/FinanceMasterActivationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.FinanceMasterActivationIT",
+      "method": "freshMasterAppliesEveryFinanceChangesetBetweenAccommodationAndNotification",
+      "ac_ids": [
+        "AC-S2-F15-002-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-051",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/FinanceMasterActivationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.FinanceMasterActivationIT",
+      "method": "upgradingAPreFinanceProductionDatabaseAddsOnlyFinanceAndStartsWithTheConsumersOn",
+      "ac_ids": [
+        "AC-S2-F15-002-01"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [

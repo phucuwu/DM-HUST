@@ -13,12 +13,7 @@ class MeterSchemaIT {
   @Test
   @Tag("AC-S2-F15-002-01")
   void upgradingAnInvalidLegacyLimitFailsWithoutInventingOrDeletingItsValue() throws Exception {
-    String url = vn.edu.hust.dmhust.support.SharedPostgres.freshDatabase();
-    FinanceSchemaFixtureSupport.migrate(url, "db/changelog/db.changelog-master.xml");
-    for (String file : FinanceSchemaFixtureSupport.FILES) {
-      if (file.startsWith("017-")) break;
-      FinanceSchemaFixtureSupport.migrate(url, "db/changelog/finance/" + file);
-    }
+    String url = FinanceSchemaFixtureSupport.upgradeFrom("017-finance-meter-register-limit.xml");
     try (var c = FinanceSchemaFixtureSupport.connect(url);
         var s = c.createStatement()) {
       s.executeUpdate(
@@ -89,9 +84,23 @@ class MeterSchemaIT {
         assertThat(rows.getInt(1)).isZero();
       }
     }
-    for (String file : FinanceSchemaFixtureSupport.FILES) {
-      if (getClass().getClassLoader().getResource("db/changelog/finance/" + file) != null)
-        FinanceSchemaFixtureSupport.migrate(url, "db/changelog/finance/" + file);
+    String recorded = "SELECT count(*) FROM databasechangelog";
+    int applied;
+    try (Connection c = FinanceSchemaFixtureSupport.connect(url);
+        var s = c.createStatement();
+        var rows = s.executeQuery(recorded)) {
+      rows.next();
+      applied = rows.getInt(1);
+    }
+    // The master records each Finance changeset under its own file name, so applying the files
+    // one by one afterwards finds every changeset already applied and records nothing new.
+    for (String file : FinanceSchemaFixtureSupport.FILES)
+      FinanceSchemaFixtureSupport.migrate(url, "db/changelog/finance/" + file);
+    try (Connection c = FinanceSchemaFixtureSupport.connect(url);
+        var s = c.createStatement();
+        var rows = s.executeQuery(recorded)) {
+      rows.next();
+      assertThat(rows.getInt(1)).isEqualTo(applied);
     }
     try (Connection c = FinanceSchemaFixtureSupport.connect(url);
         var s = c.createStatement();
