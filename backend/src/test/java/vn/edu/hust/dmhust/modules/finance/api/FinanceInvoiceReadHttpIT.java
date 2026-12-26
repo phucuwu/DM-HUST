@@ -43,13 +43,15 @@ import vn.edu.hust.dmhust.support.*;
       "dms.finance.reference-api.enabled=true",
       "dms.finance.adjustment-read-api.enabled=true",
       "dms.docs.public=true",
-      "spring.liquibase.change-log=classpath:finance-read-http-test.xml"
+      "spring.liquibase.change-log=classpath:db/changelog/db.changelog-master.xml"
     })
 @ActiveProfiles("test")
 @AutoConfigureMockMvc
 @Import(MutableClockConfig.class)
 class FinanceInvoiceReadHttpIT {
-  private static final String URL = SharedPostgres.freshDatabase(), PATH = "/api/finance/invoices/";
+  private static final String URL = SharedPostgres.freshDatabase(),
+      PATH = "/api/finance/invoices/",
+      COLLECTION = "/api/finance/invoices";
   private static final LocalDate MONTH = LocalDate.of(2026, 12, 1);
 
   @DynamicPropertySource
@@ -291,7 +293,7 @@ class FinanceInvoiceReadHttpIT {
     for (var sort : List.of("issuedAt,asc", "issuedAt,desc", "id,asc", "id,desc")) {
       var first =
           data(
-              PATH
+              COLLECTION
                   + "?studentAccountId="
                   + student
                   + "&billingMonth="
@@ -304,7 +306,7 @@ class FinanceInvoiceReadHttpIT {
       assertThat(first.get("items").get(0)).isEqualTo(detail);
       var last =
           data(
-              PATH
+              COLLECTION
                   + "?studentAccountId="
                   + student
                   + "&page=2147483647&size=100&sort="
@@ -314,7 +316,7 @@ class FinanceInvoiceReadHttpIT {
       assertThat(last.get("items").isEmpty()).isTrue();
       assertThat(last.get("totalElements").asLong()).isOne();
     }
-    var old = data(PATH + "?studentAccountId=" + student + "&asOf=" + base.minusSeconds(1));
+    var old = data(COLLECTION + "?studentAccountId=" + student + "&asOf=" + base.minusSeconds(1));
     assertThat(old.get("items").isEmpty()).isTrue();
     var hidden =
         read(
@@ -363,7 +365,7 @@ class FinanceInvoiceReadHttpIT {
             "studentAccountId=bad",
             "asOf=2099-01-01T00:00:00Z",
             "asOf=" + base + "&referenceId=" + UUID.randomUUID()))
-      assertThat(read(PATH + "?" + query, finance).getStatus()).as(query).isEqualTo(400);
+      assertThat(read(COLLECTION + "?" + query, finance).getStatus()).as(query).isEqualTo(400);
     assertThat(read(PATH + UUID.randomUUID(), finance).getStatus()).isEqualTo(404);
     jdbc.execute("ALTER TABLE finance_ledger_event DISABLE TRIGGER USER");
     try {
@@ -421,7 +423,7 @@ class FinanceInvoiceReadHttpIT {
   void collectionOrdersAndCountsUseTheSameRetainedSetAcrossPages() throws Exception {
     setup();
     setup();
-    var first = data(PATH + "?billingMonth=" + MONTH + "&size=100");
+    var first = data(COLLECTION + "?billingMonth=" + MONTH + "&size=100");
     var ref = first.get("financialReference").get("referenceId").asText();
     for (var sort : List.of("issuedAt,asc", "issuedAt,desc", "id,asc", "id,desc")) {
       String order =
@@ -438,13 +440,20 @@ class FinanceInvoiceReadHttpIT {
               UUID.class,
               MONTH);
       var page =
-          data(PATH + "?billingMonth=" + MONTH + "&size=100&sort=" + sort + "&referenceId=" + ref);
+          data(
+              COLLECTION
+                  + "?billingMonth="
+                  + MONTH
+                  + "&size=100&sort="
+                  + sort
+                  + "&referenceId="
+                  + ref);
       var actual = new ArrayList<UUID>();
       for (var row : page.get("items")) actual.add(UUID.fromString(row.get("id").asText()));
       assertThat(actual).containsExactlyElementsOf(expected);
       var last =
           data(
-              PATH
+              COLLECTION
                   + "?billingMonth="
                   + MONTH
                   + "&size=1&page="

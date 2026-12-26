@@ -44,7 +44,7 @@ import vn.edu.hust.dmhust.support.*;
       "dms.finance.reference-api.enabled=true",
       "dms.finance.adjustment-read-api.enabled=true",
       "dms.docs.public=true",
-      "spring.liquibase.change-log=classpath:finance-read-http-test.xml"
+      "spring.liquibase.change-log=classpath:db/changelog/db.changelog-master.xml"
     })
 @ActiveProfiles("test")
 @AutoConfigureMockMvc
@@ -425,6 +425,7 @@ class FinanceAdjustmentReadHttpIT {
     var path = doc.get("paths").get(PATH + "{invoiceId}/adjustments");
     assertThat(path.has("get")).isTrue();
     assertThat(path.has("post")).isFalse();
-    assertThat(doc.get("paths").has(PATH + "{invoiceId}")).isFalse();
+    assertThat(doc.get("paths").has(PATH + "{invoiceId}")).isTrue();
+    assertThat(doc.get("paths").has("/api/finance/invoices")).isTrue();
   }
 }

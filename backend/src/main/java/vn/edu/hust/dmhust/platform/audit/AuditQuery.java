@@ -3,12 +3,14 @@ package vn.edu.hust.dmhust.platform.audit;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.TypedQuery;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -41,6 +43,9 @@ public class AuditQuery {
       return values == null ? null : Collections.unmodifiableMap(new LinkedHashMap<>(values));
     }
   }
+
+  /** The record an audit row names: its {@code target_type} and {@code target_id}. */
+  public record AuditTarget(String targetType, String targetId) {}
 
   private final EntityManager entityManager;
 
@@ -179,6 +184,32 @@ public class AuditQuery {
                 criteria)
             .getSingleResult();
     return new PageImpl<>(views, request, total == null ? 0 : total);
+  }
+
+  /**
+   * The target of each row of {@code domain} among {@code ids}, whatever its outcome, so a source
+   * process can answer a scope check for its own entries (S2-F17 contract N-05). Ids of another
+   * domain, or of no row, are absent. An empty collection answers an empty map without a query.
+   */
+  // TRACE: US-S2-F17-008 AC-S2-F17-008-04
+  @Transactional(readOnly = true)
+  public Map<UUID, AuditTarget> targetsOf(String domain, Collection<UUID> ids) {
+    if (ids.isEmpty()) {
+      return Map.of();
+    }
+    Map<UUID, AuditTarget> targets = new LinkedHashMap<>();
+    for (Object[] row :
+        entityManager
+            .createQuery(
+                "SELECT e.id, e.targetType, e.targetId FROM AuditEventEntity e"
+                    + " WHERE e.domain = :domain AND e.id IN :ids",
+                Object[].class)
+            .setParameter("domain", domain)
+            .setParameter("ids", Set.copyOf(ids))
+            .getResultList()) {
+      targets.put((UUID) row[0], new AuditTarget((String) row[1], (String) row[2]));
+    }
+    return Collections.unmodifiableMap(targets);
   }
 
   private static <T> TypedQuery<T> bind(TypedQuery<T> query, AuditSearch criteria) {
