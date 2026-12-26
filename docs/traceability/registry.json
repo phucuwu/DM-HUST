@@ -29173,8 +29173,7 @@
       "symbol": "ReadRoomAssignmentHandler#listOwn",
       "ac_ids": [
         "AC-S2-F14-008-01",
-        "AC-S2-F14-008-02",
-        "AC-S2-F14-008-04"
+        "AC-S2-F14-008-02"
       ],
       "br_ids": [
         "BR-AUTH-04",
@@ -29188,8 +29187,7 @@
       "symbol": "ReadRoomAssignmentHandler#readOwn",
       "ac_ids": [
         "AC-S2-F14-008-01",
-        "AC-S2-F14-008-02",
-        "AC-S2-F14-008-04"
+        "AC-S2-F14-008-02"
       ],
       "br_ids": [
         "BR-AUTH-04",
@@ -33097,6 +33095,24 @@
       "symbol": "ResidencyEventReadRepositoryAdapter#historyOf",
       "ac_ids": [
         "AC-S2-F14-007-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-092",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/roomassignment/ReadRoomAssignmentHandler.java",
+      "symbol": "ReadRoomAssignmentHandler#listOwn",
+      "ac_ids": [
+        "AC-S2-F14-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-093",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/roomassignment/ReadRoomAssignmentHandler.java",
+      "symbol": "ReadRoomAssignmentHandler#readOwn",
+      "ac_ids": [
+        "AC-S2-F14-008-04"
       ],
       "br_ids": []
     }
