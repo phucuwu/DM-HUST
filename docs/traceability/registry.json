@@ -50001,6 +50001,42 @@
         }
       ],
       "notes": "Document-level source inventory only; derived Sprint 2 implementation ACs and executable coverage are not established."
+    },
+    {
+      "id": "SRC-S2-F17-REC11",
+      "status": "approved",
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint2/11-approval-record-s2-f17.md",
+          "locator": "# Approval record: S2-F17 question sheet, 2026-12-06"
+        }
+      ],
+      "notes": "S2-F17 decision record 11, cited by the S2-F17 registry entries through approval_ref. Listed here so the source lock covers it (record 22 K-2: A reviews records 11 to 13; the human who holds that authority runs trace.py lock). Document-level source inventory only.",
+      "approval_ref": "backend/docs/reviews/sprint2/11-approval-record-s2-f17.md#effect"
+    },
+    {
+      "id": "SRC-S2-F17-REC12",
+      "status": "approved",
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md",
+          "locator": "# Approval record: S2-F17 architect's and PO's answers, 2026-12-06"
+        }
+      ],
+      "notes": "S2-F17 decision record 12, cited by the S2-F17 registry entries through approval_ref. Listed here so the source lock covers it (record 22 K-2: A reviews records 11 to 13; the human who holds that authority runs trace.py lock). Document-level source inventory only.",
+      "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#effect"
+    },
+    {
+      "id": "SRC-S2-F17-REC13",
+      "status": "approved",
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint2/13-approval-record-s2-f17.md",
+          "locator": "# Approval record: S2-F17 design gate and platform questions, 2026-12-06"
+        }
+      ],
+      "notes": "S2-F17 decision record 13, cited by the S2-F17 registry entries through approval_ref. Listed here so the source lock covers it (record 22 K-2: A reviews records 11 to 13; the human who holds that authority runs trace.py lock). Document-level source inventory only.",
+      "approval_ref": "backend/docs/reviews/sprint2/13-approval-record-s2-f17.md#effect"
     }
   ]
 }
