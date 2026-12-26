@@ -3,7 +3,36 @@
 Latest dependency inventory: [2026-12-24 audit](dependency-status-20261224.md).
 See T240–T245 at the end for the refreshed C work and remaining D/F16 handoffs.
 
+- [ ] T247 [S2-F15:T247] [US-S2-F15-002][AC-S2-F15-002-08][AC-S2-F15-002-06] Deliver the internal actual-source correction validator ReadReadingCorrectionSourceHandler over current reading, CORRECTION evidence, retained snapshot and touched-interval policy. Local six behavioral unit tests pass with no failures/errors/skips; all tests compile, SpotBugs0 and strict trace pass. New-SHA CI remains required. This bounded task does not deliver source writes, full-room financial admission, generated-result correction or the public correction endpoint.
+
+2026-12-24 correction source component: ReadReadingCorrectionSourceHandler
+assembles the existing current-reading/evidence/snapshot repositories with the
+actual interval policy under the caller's source-guarded write transaction.
+Contract: contracts/reading-correction-source-validation.md. Stale identity,
+wrong-purpose/future/unverified evidence and retained-context failures cannot
+produce successful partial consumption. This removes a C-owned validation
+assembly gap, not financial admission or the correction POST: complete D facts,
+unissued result scope, atomic correction/adjustment orchestration and HTTP remain
+separate open work. Local tests and new-SHA CI must be recorded before completion.
+
+## T245 retained component delivery to main — 2026-12-24
+
+The main delivery branch integrates existing PR135/PR136 history over main
+`c81aafdf`: prerequisite unissued correction-scope refusal (`ecb6c679`), strict
+invoice-line basis decoder (`f0820ea9`, integral-quota repair `321bd7e8`), and
+verified rollover correction context (`fc283346`). The registry merge preserves
+all current main records and adds the 25 missing component links; strict trace
+passes. This integration does not provide D/housing facts, a successful correction
+workflow or production activation. Local and new-commit CI results are recorded
+below; T245 is complete only when this delivery reaches main.
+
 ## Independent continuation from current upstream — 2026-12-17
+
+- [ ] T232 [S2-F15:T232] [US-S2-F15-002][AC-S2-F15-002-06][AC-S2-F15-002-08] Preserve actual retained rollover proofs when loading reading-correction context. Resolve target and touched successor current-revision evidence, validate immutable identities/bytes/hash/size/closing facts, retain proofs even when a replacement edge must be refused, exclude unrelated latest proofs, and fail with typed generic unavailable for corrupt/unknown retained context. Ordinary import behavior remains unchanged. Behavioral RED3 cases (2 failures) preceded implementation; six focused unit cases and actual PostgreSQL increasing-register/full-cycle regression are required. No schema, correction command/API, source producer or original AC promotion.
+
+- [ ] T231 [S2-F15:T231] [US-S2-F15-005][US-S2-F15-008][AC-S2-F15-005-03][AC-S2-F15-008-03] Supply an independent strict retained invoice-line basis decoder for the offered exact calculation/source-reference fields. Technical v1 envelopes bind retained room/type/month/kind and exact quantities, nights, month length, rational amount and rounding adjustment; references are closed typed records. Legacy, unknown, malformed or inconsistent formats return typed unavailable, never guessed rates/night denominators or private raw JSON. Preserve immutable original lines and require real producer adoption separately. Unit behavioral RED precedes implementation; register real code/tests and leave whole invoice HTTP/calculation/AC delivery pending. No schema, source producer, route, permission or activation change.
+
+- [ ] T230 [S2-F15:T230] [US-S2-F15-007][AC-S2-F15-007-01][AC-S2-F15-007-02][BR-RT-03] Supply independent typed refusal for PREVIEW/NO_CHARGE utility correction candidates when persisted basis does not establish complete room dependency scope. One committed SQL snapshot verifies current result/revision identity within a half-open month interval, ordered and bounded251. Existing candidates are UNKNOWN_PERSISTED_SCOPE, overflow is TARGET_LIMIT_EXCEEDED, never inferred unaffected/default-zero. Empty room scope never expands globally. Unit RED4 preceded implementation, then GREEN4; two PostgreSQL fixtures require exact-head runner verification. This separate read capability is not wired as a successful correction/recalculation workflow and does not close original ACs or producer admission. Owned port/adapter/test/contract links are included in this PR; no schema/source-lock/foreign module edits.
 
 The current user requests continued independent C implementation, commit/push and draft PR publication; Ready for review requires successful exact-head CI and no conflicts. Current upstream936b159e supersedes the stale localf7d8cdcb implementation inventory. Main59a54cbe is integrated on PR116; no source-lock, original BA or approval lifecycle is changed. Older local candidates are retained separately and are not shipped over newer producer/API delivery.
 
