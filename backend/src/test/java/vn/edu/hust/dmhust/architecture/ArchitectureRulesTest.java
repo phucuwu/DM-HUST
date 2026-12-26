@@ -8,6 +8,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.Dependency;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
@@ -372,6 +373,44 @@ class ArchitectureRulesTest {
   @Test
   void productionAccommodationNeverUsesOccupancy() {
     accommodationNeverUsesOccupancy(PRODUCTION).check(production);
+  }
+
+  /**
+   * S2-F14 T073 (C-06): other modules see housing's room lock only as its contract; the
+   * implementation and its lock queries stay inside housing.
+   */
+  @Test
+  void onlyHousingUsesTheRoomLockImplementation() {
+    noClasses()
+        .that()
+        .resideOutsideOfPackage(PRODUCTION + ".modules.housing..")
+        .should()
+        .dependOnClassesThat()
+        .haveSimpleNameStartingWith("RoomCapacityRead")
+        .orShould()
+        .dependOnClassesThat()
+        .haveSimpleName("ReadRoomCapacityHandler")
+        .check(production);
+  }
+
+  /** S2-F14 T073: accommodation reaches application, student and housing by contract only. */
+  @Test
+  void accommodationReachesItsProducersOnlyThroughTheirContracts() {
+    noClasses()
+        .that()
+        .resideInAPackage(PRODUCTION + ".modules.accommodation..")
+        .should()
+        .dependOnClassesThat(
+            JavaClass.Predicates.resideInAnyPackage(
+                    PRODUCTION + ".modules.application..",
+                    PRODUCTION + ".modules.student..",
+                    PRODUCTION + ".modules.housing..")
+                .and(
+                    DescribedPredicate.not(
+                        JavaClass.Predicates.resideInAPackage(
+                            PRODUCTION + ".modules.*.contract..")))
+                .as("application, student or housing internals"))
+        .check(production);
   }
 
   // Issue #15 stricter boundary guards ------------------------------------------------------------

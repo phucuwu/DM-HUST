@@ -63,7 +63,11 @@ class StudentContractConformanceIT extends StudentApiIT {
 
   /** S2-F14: specs/014-s2-allocation-residency/contracts/accommodation-api.yaml. */
   private static final List<String> ACCOMMODATION_PREFIXES =
-      List.of("/api/me/room-assignments", "/api/me/cancellation-requests");
+      List.of(
+          "/api/me/room-assignments",
+          "/api/me/cancellation-requests",
+          "/api/allocation-candidates",
+          "/api/room-assignments");
 
   private static final Pattern RAISED =
       Pattern.compile("DomainException\\.(?:conflict|forbidden)\\(\\s*\"([A-Z_]+)\"");

@@ -15,12 +15,17 @@ import vn.edu.hust.dmhust.modules.accommodation.support.AccommodationWebIT;
 import vn.edu.hust.dmhust.support.OpenApiContractSupport;
 
 /**
- * S2-F14 T033: the live OpenAPI document of S-1 to S-4 matches {@code
+ * S2-F14 T033, T072: the live OpenAPI document of S-1 to S-4, T-1 and T-2 matches {@code
  * specs/014-s2-allocation-residency/contracts/accommodation-api.yaml}. Operations marked {@code
  * x-status: BLOCKED} are not implemented and are ignored.
  */
 @TestPropertySource(properties = "dms.docs.public=true")
 class AccommodationContractConformanceIT extends AccommodationWebIT {
+
+  private static final Set<String> CREATING =
+      Set.of(
+          "POST /api/me/room-assignments/{assignmentId}/cancellation-requests",
+          "POST /api/room-assignments");
 
   private JsonNode contract;
   private JsonNode live;
@@ -30,13 +35,15 @@ class AccommodationContractConformanceIT extends AccommodationWebIT {
     Path path =
         OpenApiContractSupport.repoPath(
             "specs", "014-s2-allocation-residency", "contracts", "accommodation-api.yaml");
-    contract = frozenOnly(OpenApiContractSupport.loadYaml(json, path));
+    contract = implementedOnly(OpenApiContractSupport.loadYaml(json, path));
     live =
         OpenApiContractSupport.retainPaths(
             OpenApiContractSupport.fetchApiDocs(mvc, json),
             p ->
                 p.startsWith("/api/me/room-assignments")
-                    || p.startsWith("/api/me/cancellation-requests"));
+                    || p.startsWith("/api/me/cancellation-requests")
+                    || p.startsWith("/api/allocation-candidates")
+                    || p.startsWith("/api/room-assignments"));
   }
 
   @Test
@@ -64,7 +71,7 @@ class AccommodationContractConformanceIT extends AccommodationWebIT {
     OpenApiContractSupport.eachOperation(
         contract,
         (key, op) -> {
-          String status = key.startsWith("POST /api/me/room-assignments") ? "201" : "200";
+          String status = CREATING.contains(key) ? "201" : "200";
           JsonNode schema = OpenApiContractSupport.responseDataSchema(contract, key, status);
           expected.put(key, OpenApiContractSupport.requiredProperties(contract, schema));
           JsonNode liveSchema = OpenApiContractSupport.responseDataSchema(live, key, status);
@@ -74,7 +81,7 @@ class AccommodationContractConformanceIT extends AccommodationWebIT {
   }
 
   /** The contract without the operations marked {@code x-status: BLOCKED}. */
-  private static JsonNode frozenOnly(JsonNode doc) {
+  private static JsonNode implementedOnly(JsonNode doc) {
     ObjectNode copy = (ObjectNode) doc.deepCopy();
     ObjectNode paths = (ObjectNode) copy.get("paths");
     for (String path : paths.propertyNames().stream().toList()) {

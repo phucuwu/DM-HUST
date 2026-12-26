@@ -1,11 +1,11 @@
 openapi: 3.0.3
 x-status: MIXED
-x-approval: S-1 to S-4 frozen as v1 by backend/docs/reviews/sprint2/05-approval-record-s2-f14.md L-14 (relayed 2026-12-06, no name; http-api.md section 6); wording clarified and two existing error codes listed by backend/docs/reviews/sprint2/15-approval-record-s2-f14.md Q-FE-1, Q-FE-2 (2026-12-09), no shape change; RoomLabel corrected before release by backend/docs/reviews/sprint2/16-approval-record-s2-f14.md Q-R6-1 (buildingCode, floor as string); status wording updated by backend/docs/reviews/sprint2/17-approval-record-s2-f14.md Q7-LD-5 (2026-12-13), no shape change. Operations marked x-status BLOCKED are shapes for producer agreement only and are not exposed.
+x-approval: S-1 to S-4 frozen as v1 by backend/docs/reviews/sprint2/05-approval-record-s2-f14.md L-14 (relayed 2026-12-06, no name; http-api.md section 6); wording clarified and two existing error codes listed by backend/docs/reviews/sprint2/15-approval-record-s2-f14.md Q-FE-1, Q-FE-2 (2026-12-09), no shape change; RoomLabel corrected before release by backend/docs/reviews/sprint2/16-approval-record-s2-f14.md Q-R6-1 (buildingCode, floor as string); status wording updated by backend/docs/reviews/sprint2/17-approval-record-s2-f14.md Q7-LD-5 (2026-12-13), no shape change. Operations marked x-status PROPOSED (T-1, T-2) are implemented for S3 but not frozen; operations marked x-status BLOCKED are shapes for producer agreement only and are not exposed.
 info:
   title: S2-F14 room allocation and residency (backend)
   version: 'v1'
   description: >-
-    Contract for D's accommodation endpoints: S-1 to S-4 frozen as v1 and implemented, staff operations BLOCKED drafts. Common rules, examples and error tables are in http-api.md.
+    Contract for D's accommodation endpoints: S-1 to S-4 frozen as v1 and implemented, T-1 and T-2 proposed and implemented for S3, other staff operations BLOCKED drafts. Common rules, examples and error tables are in http-api.md.
     Unsafe methods need the X-XSRF-TOKEN header matching the XSRF-TOKEN cookie; the session is the existing
     access_token cookie. Instants are UTC ISO-8601 with microsecond precision; dates are business dates.
 paths:
@@ -129,9 +129,9 @@ paths:
   /api/allocation-candidates:
     get:
       operationId: listAllocationCandidates
-      x-status: BLOCKED
-      x-review: PROPOSED 2026-12-21 for the frontend lead's review (http-api.md section 4, S3 subsection; 18-approval-record-s2-f14.md Q8-FE-1); open points Q11-FE-1 to Q11-FE-3
-      x-blocked-by: [S3 review, G6, G5, B implementations of C-01 and C-02]
+      x-status: PROPOSED
+      x-review: Implemented as proposed under D's default on Q11-FE-0 to Q11-FE-3 (backend/docs/reviews/sprint2/23-approval-record-s2-f14.md); not frozen, the frontend lead's review is pending
+      x-merge-blocked-by: [frontend lead review, G6, G5, B implementations of C-01 and C-02]
       x-operation: ROOM_ALLOCATE
       x-acs: [AC-S2-F14-001-02, AC-S2-F14-001-03]
       parameters:
@@ -164,9 +164,9 @@ paths:
         '200': {description: Page of RoomAssignment in scope}
     post:
       operationId: allocateRoom
-      x-status: BLOCKED
-      x-review: PROPOSED 2026-12-21 for the frontend lead's review (http-api.md section 4, S3 subsection; 18-approval-record-s2-f14.md Q8-FE-1)
-      x-blocked-by: [S3 review, G6, G5, B implementations of C-01 and C-02]
+      x-status: PROPOSED
+      x-review: Implemented as proposed under D's default on Q11-FE-0 to Q11-FE-3 (backend/docs/reviews/sprint2/23-approval-record-s2-f14.md); not frozen, the frontend lead's review is pending
+      x-merge-blocked-by: [frontend lead review, G6, G5, B implementations of C-01 and C-02]
       x-operation: ROOM_ALLOCATE
       x-acs: [AC-S2-F14-001-01, AC-S2-F14-001-02, AC-S2-F14-001-03, AC-S2-F14-001-04, AC-S2-F14-001-05, AC-S2-F14-001-06, AC-S2-F14-001-07, AC-S2-F14-001-08, AC-S2-F14-001-09, AC-S2-F14-001-10, AC-S2-F14-001-11, AC-S2-F14-001-12]
       parameters:
@@ -479,7 +479,7 @@ components:
           items: {$ref: '#/components/schemas/OwnCancellationRequest'}
     StudentLabel:
       type: object
-      x-status: BLOCKED
+      x-status: PROPOSED
       required: [accountId, studentId, fullName]
       description: From student.contract.StudentLabels (S2-F12 C-04); studentId and fullName are null for an Unknown label
       properties:
@@ -488,7 +488,7 @@ components:
         fullName: {type: string, nullable: true}
     AllocationCandidate:
       type: object
-      x-status: BLOCKED
+      x-status: PROPOSED
       required: [applicationId, applicationRevision, reference, position, score, applicationTime, stayStart, stayEnd, preferences, allocationClosesAt, student, result, skipReason]
       properties:
         applicationId: {type: string, format: uuid}
@@ -510,7 +510,7 @@ components:
           description: Set exactly when result is SKIPPED; the first that applies in this order
     AllocationCandidatePage:
       type: object
-      x-status: BLOCKED
+      x-status: PROPOSED
       required: [room, evaluatedAt, firstQualifyingApplicationId, items, page, size, totalElements, totalPages]
       properties:
         room: {$ref: '#/components/schemas/RoomLabel'}
@@ -525,7 +525,7 @@ components:
         totalPages: {type: integer}
     AllocationSkip:
       type: object
-      x-status: BLOCKED
+      x-status: PROPOSED
       required: [applicationId, queuePosition, reasonCode]
       properties:
         applicationId: {type: string, format: uuid}
@@ -533,7 +533,7 @@ components:
         reasonCode: {type: string, enum: [NOT_STUDYING, ACCOUNT_INACTIVE, OVERLAPPING_ASSIGNMENT, NO_CAPACITY_FOR_STAY]}
     RoomAssignment:
       type: object
-      x-status: BLOCKED
+      x-status: PROPOSED
       description: Staff view of an assignment (T-2; T-3 and T-4 later)
       required: [id, version, status, room, student, applicationId, previousAssignmentId, startDate, expectedEndDate, reservedFrom, reservedUntil, checkedInAt, checkedOutAt, cancelledAt, endReason, cancellationKind, skips, createdAt]
       properties:

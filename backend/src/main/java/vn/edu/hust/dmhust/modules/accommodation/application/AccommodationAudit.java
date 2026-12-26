@@ -2,10 +2,13 @@ package vn.edu.hust.dmhust.modules.accommodation.application;
 
 import java.time.Instant;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import vn.edu.hust.dmhust.modules.accommodation.domain.AllocationSkip;
 import vn.edu.hust.dmhust.modules.accommodation.domain.CancellationRequest;
 import vn.edu.hust.dmhust.modules.accommodation.domain.CancellationRequestStatus;
+import vn.edu.hust.dmhust.modules.accommodation.domain.RoomAssignment;
 import vn.edu.hust.dmhust.platform.audit.AuditContext;
 import vn.edu.hust.dmhust.platform.audit.AuditEntry;
 import vn.edu.hust.dmhust.platform.audit.AuditedOperations;
@@ -18,7 +21,8 @@ import vn.edu.hust.dmhust.platform.audit.AuditedOperations;
  *   <li>a success targets the request ({@code CANCELLATION_REQUEST});
  *   <li>a refused submit targets the assignment ({@code ROOM_ASSIGNMENT}), because no request
  *       exists;
- *   <li>a refused withdrawal targets the request.
+ *   <li>a refused withdrawal targets the request;
+ *   <li>an allocation targets its assignment, and a refused one the room ({@code ROOM}).
  * </ul>
  *
  * <p>Every row carries the business context of 2.08's audit-history review (platform {@link
@@ -32,14 +36,22 @@ public final class AccommodationAudit {
   public static final String CANCELLATION_REQUEST_SUBMITTED = "CANCELLATION_REQUEST_SUBMITTED";
   public static final String CANCELLATION_REQUEST_WITHDRAWN = "CANCELLATION_REQUEST_WITHDRAWN";
 
+  public static final String ROOM_ALLOCATED = "ROOM_ALLOCATED";
+
   public static final String TARGET_REQUEST = "CANCELLATION_REQUEST";
   public static final String TARGET_ASSIGNMENT = "ROOM_ASSIGNMENT";
+
+  /** The target of a refused allocation: no assignment exists. */
+  public static final String TARGET_ROOM = "ROOM";
 
   /** The domain of every 2.05 audit row ({@link AuditContext#DOMAINS}). */
   public static final String DOMAIN = "RESIDENCY";
 
   /** The role a student acts in, as the {@code role} table names it. */
   public static final String ROLE_STUDENT = "STUDENT";
+
+  /** The role staff commands need (S2-F12 operations), as the {@code role} table names it. */
+  public static final String ROLE_STAFF = "ACCOMMODATION_STAFF";
 
   private AccommodationAudit() {}
 
@@ -108,5 +120,45 @@ public final class AccommodationAudit {
                 Map.of("status", CancellationRequestStatus.WITHDRAWN.name()))
             .withContext(studentContext(refusedAt)),
         code);
+  }
+
+  /** An allocation, effective when recorded; the skips are references and codes only. */
+  // TRACE: US-S2-F14-001 AC-S2-F14-001-01 AC-S2-F14-001-02
+  public static AuditEntry allocated(
+      UUID staff, RoomAssignment assignment, List<AllocationSkip> skips, Instant at) {
+    Map<String, Object> values = new LinkedHashMap<>();
+    values.put("status", assignment.status().name());
+    values.put("roomId", assignment.roomId().toString());
+    values.put("applicationId", assignment.applicationId().toString());
+    values.put("startDate", assignment.startDate().toString());
+    values.put("expectedEndDate", assignment.expectedEndDate().toString());
+    values.put(
+        "skips",
+        skips.stream()
+            .map(s ->
+                Map.of("applicationId", s.applicationId().toString(), "reason", s.reason().name()))
+            .toList());
+    return AuditEntry.byUser(
+            staff, ROOM_ALLOCATED, TARGET_ASSIGNMENT, assignment.id().toString(), null, values)
+        .withContext(staffContext(at));
+  }
+
+  // TRACE: US-S2-F14-001 AC-S2-F14-001-10
+  public static AuditedOperations.Rejection allocationRefused(
+      UUID staff, UUID roomId, UUID applicationId, String code, Instant refusedAt) {
+    return new AuditedOperations.Rejection(
+        AuditEntry.byUser(
+                staff,
+                ROOM_ALLOCATED,
+                TARGET_ROOM,
+                roomId.toString(),
+                null,
+                Map.of("applicationId", applicationId.toString()))
+            .withContext(staffContext(refusedAt)),
+        code);
+  }
+
+  private static AuditContext staffContext(Instant effectiveAt) {
+    return new AuditContext(DOMAIN, ROLE_STAFF, effectiveAt, null);
   }
 }
