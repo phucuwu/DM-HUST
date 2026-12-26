@@ -365,6 +365,7 @@ US8:  T027 OwnRoomAssignmentReadIT  |  T028 MeRoomAssignmentApiIT
 [DEC9]: ../../backend/docs/reviews/sprint2/18-approval-record-s2-f14.md
 [DEC10]: ../../backend/docs/reviews/sprint2/20-approval-record-s2-f14.md
 [DEC12]: ../../backend/docs/reviews/sprint2/23-approval-record-s2-f14.md
+[DEC13]: ../../backend/docs/reviews/sprint2/24-approval-record-s2-f14.md
 [DEC11]: ../../backend/docs/reviews/sprint2/22-approval-record-s2-f17.md
 
 ---
@@ -619,3 +620,24 @@ Both ACs are `blocked` and have no `approval_ref`. **No remaining code task of t
 - [ ] T086 [US9] Race test: two allocations commit in the opposite order of the reads of a polling consumer; the consumer never skips a committed event (DM-3, the commit-order sequence of DM-16).
 - [ ] T087 [US9] `accommodation.infrastructure.notification.AccommodationOutcomeFeedAdapter implements AccommodationOutcomeFeed`, reading `assignment_outcome` through a focused read repository and mapping `outcome_type` to 2.08's kinds as Q13-A-2 decides; `// TRACE: US-S2-F14-009 AC-S2-F14-009-04`.
 - [ ] T088 [US9] Consumer test: `ManageNoticeHandler#poll(RESIDENCY, …)` on a committed allocation creates one ROOM_ALLOCATED notice for the student, and a second poll creates none (event id deduplication). Registry: CODE and TC links for 009-04, `in_progress` until S4 to S6 write their outcomes; `implemented` only once every outcome the AC lists is written and proved.
+
+---
+
+## Phase 10: S4, arrival, moves, departure and cancellations, 2026-12-27
+
+**Status: implemented on the draft branch `feat/s2-f14-s4-residency`, stacked on S3.** A ticked task means that its code and tests exist there. It does not mean that a gate passed: T089 is open, and nothing here merges before it.
+
+**ACs:** 002-01 to 002-08, 003-01 to 003-05, 004-04, 004-05, 005-01 to 005-03, 006-01, 006-02 (opening only), 006-06, 007-03 (derived from the same presence rules) and 009-05; 009-01 to 009-03 for the new endpoints.
+
+- [ ] T089 Entry gate, each by a numbered record or a merged PR: S3 merged; the PO's acceptance of the S4 ACs (Q12-BA-1); G6 for `accommodation-015` and `016` (Q14-AR-1, Q14-AR-2); the frontend lead's review of T-3 to T-14 (Q14-FE-1 to 3); this phase reviewed by the lead (G5); the BA's answers to Q14-BA-1 to 5 ([DEC13]).
+- [X] T090 Schema `accommodation-015` and `016`, with fresh, upgrade, constraint and rollback cases in `AccommodationMigrationIT`.
+- [X] T091 Housing contract `BuildingRoomsQuery` for the scoped lists, in its own commit (Q14-LD-1), with `RoomDirectoryQueryIT`.
+- [X] T092 Domain: `RoomAssignment` transitions, `ResidencyStay`, `Clearance`, `CancellationRequest#decide`; `RoomAssignmentTest`.
+- [X] T093 Check-in, repeat and continuation (002-*, 007-03): `ManageResidencyHandler#checkIn`; `CheckInIT`.
+- [X] T094 Transfer and checkout (003-*, 006-01, 006-02, 006-06, 009-05): `TransferAndCheckoutIT`.
+- [X] T095 Staff cancellation and decisions (004-04, 004-05, 005-*): `ManageAssignmentCancellationHandler`; `AssignmentCancellationIT`.
+- [X] T096 Races on a real PostgreSQL (002-02, 002-03, 003-05, 004-04, 009-02): `ResidencyRaceIT`.
+- [X] T097 Endpoints T-3 to T-14 and their contract: `ResidencyApiIT`, `AccommodationContractConformanceIT`, `OpenApiContentIT`.
+- [X] T098 Audit of a move visible to staff of both buildings (extends A's scope check, Q14-A-1): `TransferAndCheckoutIT`.
+- [X] T099 Registry: the S4 ACs with their spec status, and their code, test and db links.
+- [ ] T100 004-05 through B's real `AllocationQueue`: NOT RUN, B's implementation is not on `main`.
