@@ -1,5 +1,16 @@
 # Tasks: S2-F15 backend metering, billing and debt
 
+## Independent invoice reads — 2026-12-24
+
+2026-12-27 PR164 CI repair: collection requests now use the offered exact
+`/api/finance/invoices` path; the resource-detail prefix retains its slash.
+The adjustment-history OpenAPI regression now recognizes the newly delivered
+invoice read paths. Invoice HTTP tests use the real production migration master
+introduced by PR169. These changes preserve strict routing and test the actual
+activated schema; they do not relax status/error assertions. Fresh commit CI
+must verify the repaired PostgreSQL HTTP cases before Ready for review.
+
+- [ ] T246 [S2-F15:T246] [US-S2-F15-008][AC-S2-F15-008-03][AC-S2-F15-008-04][TECHNICAL] Deliver the offered invoice detail/list GETs with original typed retained calculations, exact posted balances at one FinancialReference, all offered filters/sorts and stable SQL page/count. Finance authorization precedes parsing; default activation follows the existing reference/adjustment-read candidate. Owned InvoiceSnapshotReadRepository/adapter, ReadInvoiceHandler, FinanceInvoiceController, unit/real PostgreSQL HTTP tests and contracts/invoice-read-http-candidate.md are implemented; exact new-commit CI is required before component completion. No external source producer, original issuance workflow or production activation is inferred.
 - [ ] T247 [S2-F15:T247] [US-S2-F15-002][AC-S2-F15-002-08][AC-S2-F15-002-06] Deliver the internal actual-source correction validator ReadReadingCorrectionSourceHandler over current reading, CORRECTION evidence, retained snapshot and touched-interval policy. Local six behavioral unit tests pass with no failures/errors/skips; all tests compile, SpotBugs0 and strict trace pass. New-SHA CI remains required. This bounded task does not deliver source writes, full-room financial admission, generated-result correction or the public correction endpoint.
 
 2026-12-24 correction source component: ReadReadingCorrectionSourceHandler
