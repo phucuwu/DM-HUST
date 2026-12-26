@@ -134,7 +134,8 @@ class OwnRoomAssignmentReadIT extends AccommodationIT {
   }
 
   private boolean upcoming(String status, LocalDate expectedEnd) {
-    UUID id = fixtures.assignment(fixtures.room(), student, status, START, expectedEnd);
-    return asStudent(student, () -> handler.readOwn(id)).upcoming();
+    UUID owner = fixtures.student(); // one student's reservations never overlap
+    UUID id = fixtures.assignment(fixtures.room(), owner, status, START, expectedEnd);
+    return asStudent(owner, () -> handler.readOwn(id)).upcoming();
   }
 }

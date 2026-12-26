@@ -1,16 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  DRAFT for the architect's G6 re-check of S3 ([DEC9] Q8-LD-2). Not included by the master
-  changelog; the number is provisional.
+  TRACE: US-S2-F14-001
+  G6 for the S3 group: D's default, pending the architect
+  (backend/docs/reviews/sprint2/23-approval-record-s2-f14.md).
+  Append only: never edit this file once applied; add a new changeset.
 
   The state checks of data-model.md §2, one CHECK per changeset, added after every backfill so a
   legacy row that cannot satisfy one stops the migration.
 
-  Proposal DM-12 (schema-draft/s3/README.md): data-model.md §2 writes the departure and
+  Proposal DM-12 (schema-draft/README.md): data-model.md §2 writes the departure and
   cancellation checks as one equality over two columns, (status = 'CHECKED_OUT') =
   (checked_out_at IS NOT NULL AND end_reason IS NOT NULL). That form accepts a CHECKED_IN row
   with a leftover end_reason, for example after a reversed checkout, although §2 says each column
-  is "set exactly when" the status holds. This draft checks each column on its own.
+  is "set exactly when" the status holds. This file checks each column on its own.
 
   REVERSED is listed in the arrival check from the start (DM-11): a reversed transfer keeps its
   arrival instant. The status CHECK itself (ck_room_assignment_status, accommodation-001) gains

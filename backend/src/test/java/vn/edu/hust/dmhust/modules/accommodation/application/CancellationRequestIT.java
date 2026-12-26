@@ -95,14 +95,16 @@ class CancellationRequestIT extends AccommodationIT {
   @Tag("AC-S2-F14-009-03")
   @Tag("BR-AUTH-04")
   void ownAssignmentsPastAllocationAreRefusedAndAudited() {
+    int year = 2023; // one stay per year: a student's reservations never overlap
     for (String status : List.of("CHECKED_IN", "CANCELLED", "CHECKED_OUT")) {
+      year++;
       UUID own =
           fixtures.assignment(
               fixtures.room(),
               student,
               status,
-              LocalDate.of(2026, 9, 1),
-              LocalDate.of(2027, 6, 30));
+              LocalDate.of(year, 1, 5),
+              LocalDate.of(year, 6, 30));
 
       assertConflict(() -> submit(own, "too late"), "ASSIGNMENT_STATE_CONFLICT");
 
@@ -203,7 +205,12 @@ class CancellationRequestIT extends AccommodationIT {
   void anInvalidReasonIsA400BeforeAnyLookup() {
     UUID other = fixtures.allocated(fixtures.student());
     UUID checkedIn =
-        fixtures.assignment(fixtures.room(), student, "CHECKED_IN", LocalDate.of(2026, 9, 1), null);
+        fixtures.assignment(
+            fixtures.room(),
+            student,
+            "CHECKED_IN",
+            LocalDate.of(2026, 9, 1),
+            LocalDate.of(2027, 1, 9));
     long auditBefore = fixtures.auditRowsBy(SUBMITTED, student);
 
     assertValidation(() -> submit(other, "  "));
