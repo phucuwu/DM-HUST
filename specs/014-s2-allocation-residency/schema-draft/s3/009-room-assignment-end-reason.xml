@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  DRAFT for the architect's G6 re-check of S3 ([DEC9] Q8-LD-2). Not included by the master
+  changelog; the number is provisional.
+
+  Why a row ended (data-model.md §2; RES **Transfer** and ### 2.4; [DEC2] BA-2):
+  - end_reason: DEPARTURE, TRANSFER or CONTINUATION, set exactly when CHECKED_OUT;
+  - cancellation_kind: STUDENT_REQUEST or STAFF, set exactly when CANCELLED.
+  Legacy terminal rows get DEPARTURE and STAFF: Sprint 1 had no student request and no move.
+  The "set exactly when" CHECKs come in 010, after the backfill.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="accommodation-009-end-reason-column" author="dms-accommodation">
+    <sql>
+      ALTER TABLE room_assignment ADD COLUMN end_reason varchar(20)
+        CONSTRAINT ck_room_assignment_end_reason
+          CHECK (end_reason IN ('DEPARTURE', 'TRANSFER', 'CONTINUATION'));
+    </sql>
+    <rollback>ALTER TABLE room_assignment DROP COLUMN end_reason;</rollback>
+  </changeSet>
+
+  <changeSet id="accommodation-009-cancellation-kind-column" author="dms-accommodation">
+    <sql>
+      ALTER TABLE room_assignment ADD COLUMN cancellation_kind varchar(20)
+        CONSTRAINT ck_room_assignment_cancellation_kind
+          CHECK (cancellation_kind IN ('STUDENT_REQUEST', 'STAFF'));
+    </sql>
+    <rollback>ALTER TABLE room_assignment DROP COLUMN cancellation_kind;</rollback>
+  </changeSet>
+
+  <changeSet id="accommodation-009-legacy-end-reason" author="dms-accommodation">
+    <sql>
+      UPDATE room_assignment SET end_reason = 'DEPARTURE'
+       WHERE status = 'CHECKED_OUT' AND end_reason IS NULL;
+    </sql>
+    <rollback>UPDATE room_assignment SET end_reason = NULL;</rollback>
+  </changeSet>
+
+  <changeSet id="accommodation-009-legacy-cancellation-kind" author="dms-accommodation">
+    <sql>
+      UPDATE room_assignment SET cancellation_kind = 'STAFF'
+       WHERE status = 'CANCELLED' AND cancellation_kind IS NULL;
+    </sql>
+    <rollback>UPDATE room_assignment SET cancellation_kind = NULL;</rollback>
+  </changeSet>
+
+</databaseChangeLog>

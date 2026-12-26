@@ -10,8 +10,17 @@ import liquibase.database.jvm.JdbcConnection;
 import liquibase.resource.ClassLoaderResourceAccessor;
 import vn.edu.hust.dmhust.support.SharedPostgres;
 
-/** Real PostgreSQL prefix tests; does not modify or substitute the production master. */
+/**
+ * Real PostgreSQL Finance schemas. Since record 22 C-3 the production master includes {@code
+ * finance/}, so {@link #database()} is the master alone; {@link #upgradeFrom(String)} rebuilds an
+ * existing pre-Finance production database explicitly, for the upgrade tests.
+ */
 final class FinanceSchemaFixtureSupport {
+  static final String MASTER = "db/changelog/db.changelog-master.xml";
+
+  /** The production master before Finance was activated (test resource). */
+  static final String PRE_FINANCE_MASTER = "db/changelog/pre-finance-master.xml";
+
   static final List<String> FILES =
       List.of(
           "000-finance-write-support.xml",
@@ -36,14 +45,25 @@ final class FinanceSchemaFixtureSupport {
 
   private FinanceSchemaFixtureSupport() {}
 
+  /** A fresh database migrated by the production master, which includes Finance. */
   static String database() throws Exception {
     String url = SharedPostgres.freshDatabase();
-    migrate(url, "db/changelog/db.changelog-master.xml");
+    migrate(url, MASTER);
+    return url;
+  }
+
+  /**
+   * A fresh database in an older state: the pre-Finance production master, then the Finance
+   * changesets before {@code firstMissing}. The caller applies {@code firstMissing} as the upgrade.
+   */
+  static String upgradeFrom(String firstMissing) throws Exception {
+    if (!FILES.contains(firstMissing))
+      throw new IllegalArgumentException("Not a Finance changelog: " + firstMissing);
+    String url = SharedPostgres.freshDatabase();
+    migrate(url, PRE_FINANCE_MASTER);
     for (String name : FILES) {
-      String path = "db/changelog/finance/" + name;
-      // RED starts with no Finance table. Tests assert the schema, not a missing-file exception.
-      if (FinanceSchemaFixtureSupport.class.getClassLoader().getResource(path) != null)
-        migrate(url, path);
+      if (name.equals(firstMissing)) break;
+      migrate(url, "db/changelog/finance/" + name);
     }
     return url;
   }
