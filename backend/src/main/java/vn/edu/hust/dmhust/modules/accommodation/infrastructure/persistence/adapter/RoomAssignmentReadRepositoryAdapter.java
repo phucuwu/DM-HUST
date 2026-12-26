@@ -4,6 +4,8 @@ import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -12,6 +14,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.jdbc.core.RowCallbackHandler;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcOperations;
@@ -88,6 +91,25 @@ public class RoomAssignmentReadRepositoryAdapter implements RoomAssignmentReadRe
     List<OwnAssignmentRow> rows =
         jdbc.query(OWN + orderBy(page.getSort()) + " LIMIT :limit OFFSET :offset", params, ROW);
     return new PageImpl<>(rows, page, total == null ? 0 : total);
+  }
+
+  // TRACE: US-S2-F17-008 US-S2-F17-005 AC-S2-F17-008-04 AC-S2-F17-005-03
+  @Override
+  public Map<UUID, UUID> roomsOf(Collection<UUID> assignmentIds) {
+    return rooms("SELECT id, room_id FROM room_assignment WHERE id IN (:ids)", assignmentIds);
+  }
+
+  private Map<UUID, UUID> rooms(String sql, Collection<UUID> ids) {
+    if (ids.isEmpty()) {
+      return Map.of();
+    }
+    Map<UUID, UUID> rooms = new HashMap<>();
+    jdbc.query(
+        sql,
+        new MapSqlParameterSource("ids", ids),
+        (RowCallbackHandler)
+            r -> rooms.put(r.getObject("id", UUID.class), r.getObject("room_id", UUID.class)));
+    return Map.copyOf(rooms);
   }
 
   /** {@code ORDER BY} from whitelisted keys only, always ending with the unique id. */

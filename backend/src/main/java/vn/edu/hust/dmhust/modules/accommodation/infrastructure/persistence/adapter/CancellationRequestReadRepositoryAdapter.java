@@ -3,9 +3,12 @@ package vn.edu.hust.dmhust.modules.accommodation.infrastructure.persistence.adap
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.jdbc.core.RowCallbackHandler;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcOperations;
@@ -72,6 +75,28 @@ public class CancellationRequestReadRepositoryAdapter implements CancellationReq
         COLUMNS + " WHERE c.assignment_id IN (:assignments) ORDER BY c.submitted_at DESC, c.id ASC",
         new MapSqlParameterSource("assignments", assignmentIds),
         ROW);
+  }
+
+  // TRACE: US-S2-F17-008 US-S2-F17-005 AC-S2-F17-008-04 AC-S2-F17-005-03
+  @Override
+  public Map<UUID, UUID> roomsOf(Collection<UUID> requestIds) {
+    return rooms(
+        "SELECT c.id, a.room_id FROM cancellation_request c"
+            + " JOIN room_assignment a ON a.id = c.assignment_id WHERE c.id IN (:ids)",
+        requestIds);
+  }
+
+  private Map<UUID, UUID> rooms(String sql, Collection<UUID> ids) {
+    if (ids.isEmpty()) {
+      return Map.of();
+    }
+    Map<UUID, UUID> rooms = new HashMap<>();
+    jdbc.query(
+        sql,
+        new MapSqlParameterSource("ids", ids),
+        (RowCallbackHandler)
+            r -> rooms.put(r.getObject("id", UUID.class), r.getObject("room_id", UUID.class)));
+    return Map.copyOf(rooms);
   }
 
   private static Instant instant(Timestamp value) {
