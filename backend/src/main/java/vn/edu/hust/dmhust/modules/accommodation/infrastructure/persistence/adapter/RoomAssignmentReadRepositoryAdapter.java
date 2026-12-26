@@ -1,5 +1,7 @@
 package vn.edu.hust.dmhust.modules.accommodation.infrastructure.persistence.adapter;
 
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -22,6 +24,8 @@ import org.springframework.stereotype.Repository;
 import vn.edu.hust.dmhust.modules.accommodation.application.port.read.OwnAssignmentRow;
 import vn.edu.hust.dmhust.modules.accommodation.application.port.read.RoomAssignmentReadRepository;
 import vn.edu.hust.dmhust.modules.accommodation.domain.AssignmentStatus;
+import vn.edu.hust.dmhust.modules.accommodation.domain.ReservationInterval;
+import vn.edu.hust.dmhust.modules.accommodation.domain.RoomReservation;
 import vn.edu.hust.dmhust.modules.accommodation.infrastructure.persistence.jpa.RoomAssignmentJpaRepository;
 
 @Repository
@@ -62,8 +66,50 @@ public class RoomAssignmentReadRepositoryAdapter implements RoomAssignmentReadRe
   }
 
   @Override
-  public boolean overlapsStay(UUID studentAccountId, LocalDate start, LocalDate endInclusive) {
-    return jpa.overlapsStay(studentAccountId, start, endInclusive);
+  public boolean overlapsStay(UUID studentAccountId, Instant from, Instant until) {
+    return jpa.overlapsStay(studentAccountId, from, until);
+  }
+
+  // TRACE: US-S2-F14-001 AC-S2-F14-001-07 AC-S2-F14-001-11
+  @Override
+  public List<RoomReservation> reservationsOf(UUID roomId, Instant from) {
+    return jdbc.query(
+        "SELECT student_account_id, status, effective_start_at, reserved_until"
+            + " FROM room_assignment WHERE room_id = :room"
+            + " AND (status = 'CHECKED_IN' OR (status = 'ALLOCATED'"
+            + " AND (reserved_until IS NULL OR reserved_until > :from)))",
+        new MapSqlParameterSource("room", roomId).addValue("from", Timestamp.from(from)),
+        (r, n) ->
+            new RoomReservation(
+                r.getObject("student_account_id", UUID.class),
+                AssignmentStatus.valueOf(r.getString("status")),
+                interval(r)));
+  }
+
+  // TRACE: US-S2-F14-001 AC-S2-F14-001-02 AC-S2-F14-001-09
+  @Override
+  public Map<UUID, List<ReservationInterval>> reservedBy(Collection<UUID> studentAccountIds) {
+    Map<UUID, List<ReservationInterval>> reserved = new HashMap<>();
+    if (studentAccountIds.isEmpty()) {
+      return reserved;
+    }
+    jdbc.query(
+        "SELECT student_account_id, effective_start_at, reserved_until FROM room_assignment"
+            + " WHERE student_account_id IN (:students)"
+            + " AND status NOT IN ('CANCELLED', 'REVERSED')",
+        new MapSqlParameterSource("students", studentAccountIds),
+        (RowCallbackHandler)
+            r ->
+                reserved
+                    .computeIfAbsent(
+                        r.getObject("student_account_id", UUID.class), id -> new ArrayList<>())
+                    .add(interval(r)));
+    return reserved;
+  }
+
+  private static ReservationInterval interval(ResultSet r) throws SQLException {
+    return new ReservationInterval(
+        instant(r.getTimestamp("effective_start_at")), instant(r.getTimestamp("reserved_until")));
   }
 
   @Override

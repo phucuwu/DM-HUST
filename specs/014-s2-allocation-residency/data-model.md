@@ -87,7 +87,7 @@ An **overstay** is residence after `reserved_until`. While it lasts, the residen
 | `reserved_until` | timestamptz, null only for legacy open-ended rows | `reserved_until >= effective_start_at` | [DEC2] BA-1; DR-19 |
 | `stay_id` | uuid FK `residency_stay(id)` | Null exactly while the assignment is ALLOCATED or CANCELLED (no arrival yet) | [DEC2] BA-2 (2); DR-24 |
 | `application_id` | uuid, FK to B's `accommodation_application(id)` (DM-1) | Origin rows only; `UNIQUE` | DR-11 |
-| `previous_assignment_id` | uuid FK `room_assignment(id)` | Set on transfer and continuation rows; `UNIQUE` (one successor) | DR-11 |
+| `previous_assignment_id` | uuid FK `room_assignment(id)` | Set on transfer and continuation rows; One successor: unique among the rows that are not `REVERSED` (`accommodation-017`) | DR-11 |
 | `end_reason` | varchar(20) | `DEPARTURE`, `TRANSFER` or `CONTINUATION`; set exactly when status is CHECKED_OUT | RES `**Transfer**`; [DEC2] BA-2 |
 | `cancellation_kind` | varchar(20) | `STUDENT_REQUEST` or `STAFF`; set exactly when status is CANCELLED | RES `### 2.4` |
 
@@ -95,7 +95,7 @@ Existing columns keep their meaning: `start_date` and `expected_end_date` (from 
 
 Constraints added (each its own changeset):
 
-- `CHECK (application_id IS NULL OR previous_assignment_id IS NULL)`. A 2.05-created row has exactly one of them; the handler enforces "exactly one" because legacy rows have neither.
+- `CHECK (application_id IS NULL OR previous_assignment_id IS NULL OR status IN ('CHECKED_IN','CHECKED_OUT'))`. An allocated row has an application only and a transfer row a predecessor only. A continuation row has both once it has arrived (002-07), which the first form of this check forbade; `accommodation-015` relaxes it (Q14-AR-1, pending the architect). Legacy rows have neither.
 - `CHECK ((stay_id IS NULL) = (status IN ('ALLOCATED','CANCELLED')))`.
 - `CHECK ((status IN ('CHECKED_IN','CHECKED_OUT','REVERSED')) = (checked_in_at IS NOT NULL))` (a REVERSED row keeps its arrival instant; DM-11), `CHECK ((status = 'CHECKED_OUT') = (checked_out_at IS NOT NULL AND end_reason IS NOT NULL))`, `CHECK ((status = 'CANCELLED') = (cancelled_at IS NOT NULL AND cancellation_kind IS NOT NULL))`.
 - **Exclusion constraint** ([DEC2] AR-2 (2)): `EXCLUDE USING gist (student_account_id WITH =, tstzrange(effective_start_at, reserved_until, '[)') WITH &&) WHERE (status NOT IN ('CANCELLED','REVERSED'))`. `REVERSED` is listed from the start, so S6 does not replace the constraint (DM-11). Needs `btree_gist` (DM-2). It is the second guard; the shared per-student key is the first (C-14).
@@ -279,9 +279,10 @@ All changesets go in `db/changelog/accommodation/` (`<NNN>-<name>.xml`, id `acco
 | Group | Changesets, one change each | Needs |
 | --- | --- | --- |
 | S1 (student requests) | create `cancellation_request` with PK, FKs and CHECKs; partial unique index on PENDING | Met: G4 for 004-01 to 004-03 ([DEC5] PO-1) and G6 for this table ([DEC5] AR-1 (1)) |
-| S3 (allocation and residency) | add, backfill and constrain `effective_start_at`; the same for `reserved_until`; create `residency_stay`; add `stay_id` and its FK; add `application_id`, its FK and `UNIQUE`; add `previous_assignment_id` and `UNIQUE`; add `end_reason`; add `cancellation_kind`; backfill legacy terminal rows; one changeset per CHECK in section 2; the exclusion constraint; create `residency_event` and its indexes; create `allocation_skip`; create `assignment_outcome_sequence`; insert its single row; create `assignment_outcome`. Drafted for the G6 re-check in [schema-draft/s3/](schema-draft/README.md) (34 changesets); the draft proposes to drop the seed row (DM-16) | G6; `btree_gist` in `platform/` (lead, L-11, on `main`); `application/` before `accommodation/` in the master (lead, L-10, on `main`) |
-| S5 (clearance) | create `clearance` and its partial unique index; create `clearance_review_item`; create `finance_feed_checkpoint` | OPEN-03 |
-| S6 (reversals) | replace the CHECK on the status values to allow `REVERSED` (drop and add, two changesets); the exclusion constraint and the `checked_in_at` CHECK already allow it (DM-11) | DM-10 decided ([DEC5]); G6 re-check |
+| S3 (allocation and residency) | add, backfill and constrain `effective_start_at`; the same for `reserved_until`; create `residency_stay`; add `stay_id` and its FK; add `application_id`, its FK and `UNIQUE`; add `previous_assignment_id` and `UNIQUE`; add `end_reason`; add `cancellation_kind`; backfill legacy terminal rows; one changeset per CHECK in section 2; the exclusion constraint; create `residency_event` and its indexes; create `allocation_skip`; create `assignment_outcome_sequence`; create `assignment_outcome`. Written as `accommodation-004` to `014` (34 changesets) on the draft S3 branch, without a seed row (DM-16); see [schema-draft/README.md](schema-draft/README.md) | G6; `btree_gist` in `platform/` (lead, L-11, on `main`); `application/` before `accommodation/` in the master (lead, L-10, on `main`) |
+| S4 (continuation, clearance) | replace the origin CHECK (`accommodation-015`, drop and add); create `clearance` with its partial unique index and an index on the departure event (`accommodation-016`), moved here from S5 because a checkout opens it. On the draft S4 branch | S3; G6: D's defaults Q14-AR-1 and Q14-AR-2 ([24-approval-record](../../backend/docs/reviews/sprint2/24-approval-record-s2-f14.md)), pending the architect |
+| S5 (clearance) | create `clearance_review_item`; create `finance_feed_checkpoint` | OPEN-03 |
+| S6 (reversals) | replace the CHECK on the status values to allow `REVERSED` (drop and add); replace the `UNIQUE` on `previous_assignment_id` with a unique index over the rows that are not `REVERSED` (drop and add). Written as `accommodation-017` on the draft S6 branch. The exclusion constraint and the `checked_in_at` CHECK already allow `REVERSED` (DM-11) | DM-10 decided ([DEC5]); G6: D's default Q15-AR-1 ([25-approval-record](../../backend/docs/reviews/sprint2/25-approval-record-s2-f14.md)), pending the architect |
 
 **Two paths, both tested.**
 

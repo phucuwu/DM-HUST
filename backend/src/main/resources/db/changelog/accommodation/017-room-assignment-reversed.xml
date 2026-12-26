@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TRACE: US-S2-F14-007 AC-S2-F14-007-06 US-S2-F14-008 AC-S2-F14-008-04
+  G6 for the S6 group: D's default, pending the architect
+  (backend/docs/reviews/sprint2/25-approval-record-s2-f14.md).
+  Append only: never edit this file once applied; add a new changeset.
+
+  REVERSED is the status of the assignment that a reversed transfer had created (DM-10). The arrival
+  check of accommodation-010 and the exclusion constraint of accommodation-011 allow it already
+  (DM-11). A REVERSED row still names the assignment it followed, so "one successor each" now holds
+  for the other rows only: after the reversal the resident may be moved again.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="accommodation-017-drop-status-check" author="dms-accommodation">
+    <sql>ALTER TABLE room_assignment DROP CONSTRAINT ck_room_assignment_status;</sql>
+    <rollback>
+      ALTER TABLE room_assignment ADD CONSTRAINT ck_room_assignment_status
+        CHECK (status IN ('ALLOCATED', 'CHECKED_IN', 'CHECKED_OUT', 'CANCELLED'));
+    </rollback>
+  </changeSet>
+
+  <changeSet id="accommodation-017-status-check" author="dms-accommodation">
+    <sql>
+      ALTER TABLE room_assignment ADD CONSTRAINT ck_room_assignment_status
+        CHECK (status IN ('ALLOCATED', 'CHECKED_IN', 'CHECKED_OUT', 'CANCELLED', 'REVERSED'));
+    </sql>
+    <rollback>ALTER TABLE room_assignment DROP CONSTRAINT ck_room_assignment_status;</rollback>
+  </changeSet>
+
+  <changeSet id="accommodation-017-drop-previous-unique" author="dms-accommodation">
+    <sql>ALTER TABLE room_assignment DROP CONSTRAINT uq_room_assignment_previous;</sql>
+    <rollback>
+      ALTER TABLE room_assignment ADD CONSTRAINT uq_room_assignment_previous
+        UNIQUE (previous_assignment_id);
+    </rollback>
+  </changeSet>
+
+  <changeSet id="accommodation-017-previous-unique-index" author="dms-accommodation">
+    <sql>
+      CREATE UNIQUE INDEX ux_room_assignment_previous
+        ON room_assignment (previous_assignment_id) WHERE status &lt;&gt; 'REVERSED';
+    </sql>
+    <rollback>DROP INDEX ux_room_assignment_previous;</rollback>
+  </changeSet>
+
+</databaseChangeLog>

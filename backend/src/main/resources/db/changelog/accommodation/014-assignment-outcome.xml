@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TRACE: US-S2-F14-001 AC-S2-F14-001-01
+  G6 for the S3 group: D's default, pending the architect
+  (backend/docs/reviews/sprint2/23-approval-record-s2-f14.md).
+  Append only: never edit this file once applied; add a new changeset.
+
+  The cursor-based outcome feed for 2.06, 2.08 and occupancy ([DEC2] L-8; AC-S2-F14-009-04;
+  data-model.md §3).
+  - assignment_outcome_sequence: one row. A command locks it last, increments it and inserts its
+    outcome rows, so sequence numbers are gapless and in commit order (DM-3). A database
+    sequence is not used: two transactions can commit in the opposite order of their numbers.
+    Proposal DM-16 (schema-draft/README.md): no changeset inserts the row. MigrationIT
+    (defaultMigrationsCreateNoSampleRows, AC-S1-F01-007-05) allows rows only in `role` after the
+    default migrations, and that gate stays as it is. The writer creates, locks and increments
+    the row in one statement instead:
+      INSERT INTO assignment_outcome_sequence (id, last_sequence) VALUES (1, :n)
+      ON CONFLICT (id) DO UPDATE
+        SET last_sequence = assignment_outcome_sequence.last_sequence + :n
+      RETURNING last_sequence
+    The row stays locked until commit, and a second first writer waits on the first one's
+    insert, then takes the update branch.
+  - assignment_outcome: an approved cancellation request writes one CANCELLATION_DECIDED row
+    (DR-30); CANCELLED is written only for a staff cancellation.
+
+  Proposal DM-15 (schema-draft/README.md): corrects_event_id. 2.08's OutcomeEvent (notification.contract,
+  PR #119) carries correctsEventId, which data-model.md §3 has no column for.
+  The architect has not answered it.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="accommodation-014-outcome-sequence" author="dms-accommodation">
+    <sql>
+      CREATE TABLE assignment_outcome_sequence (
+        id smallint NOT NULL,
+        last_sequence bigint NOT NULL,
+        CONSTRAINT pk_assignment_outcome_sequence PRIMARY KEY (id),
+        CONSTRAINT ck_assignment_outcome_sequence_single CHECK (id = 1),
+        CONSTRAINT ck_assignment_outcome_sequence_last CHECK (last_sequence &gt;= 0)
+      );
+    </sql>
+    <rollback>DROP TABLE assignment_outcome_sequence;</rollback>
+  </changeSet>
+
+  <changeSet id="accommodation-014-assignment-outcome" author="dms-accommodation">
+    <sql>
+      CREATE TABLE assignment_outcome (
+        sequence bigint NOT NULL,
+        event_id uuid NOT NULL,
+        outcome_type varchar(30) NOT NULL,
+        assignment_id uuid NOT NULL,
+        stay_id uuid,
+        student_account_id uuid NOT NULL,
+        room_id uuid NOT NULL,
+        cancellation_request_id uuid,
+        decision varchar(10),
+        stay_revision bigint,
+        corrects_event_id uuid,
+        effective_at timestamptz NOT NULL,
+        recorded_at timestamptz NOT NULL,
+        CONSTRAINT pk_assignment_outcome PRIMARY KEY (sequence),
+        CONSTRAINT uq_assignment_outcome_event UNIQUE (event_id),
+        CONSTRAINT fk_assignment_outcome_assignment
+          FOREIGN KEY (assignment_id) REFERENCES room_assignment (id),
+        CONSTRAINT fk_assignment_outcome_stay FOREIGN KEY (stay_id) REFERENCES residency_stay (id),
+        CONSTRAINT fk_assignment_outcome_request
+          FOREIGN KEY (cancellation_request_id) REFERENCES cancellation_request (id),
+        CONSTRAINT fk_assignment_outcome_corrects
+          FOREIGN KEY (corrects_event_id) REFERENCES assignment_outcome (event_id),
+        CONSTRAINT ck_assignment_outcome_sequence CHECK (sequence &gt;= 1),
+        CONSTRAINT ck_assignment_outcome_type CHECK (outcome_type IN (
+          'ALLOCATED', 'CANCELLATION_DECIDED', 'CANCELLED', 'CHECKED_IN', 'TRANSFERRED',
+          'CONTINUED', 'CHECKED_OUT', 'CORRECTED', 'REVERSED')),
+        CONSTRAINT ck_assignment_outcome_request
+          CHECK ((outcome_type = 'CANCELLATION_DECIDED') = (cancellation_request_id IS NOT NULL)),
+        CONSTRAINT ck_assignment_outcome_decision
+          CHECK ((outcome_type = 'CANCELLATION_DECIDED') = (decision IS NOT NULL)),
+        CONSTRAINT ck_assignment_outcome_decision_value
+          CHECK (decision IN ('APPROVED', 'REJECTED')),
+        CONSTRAINT ck_assignment_outcome_stay_revision
+          CHECK ((stay_id IS NULL) = (stay_revision IS NULL)),
+        CONSTRAINT ck_assignment_outcome_corrects
+          CHECK (corrects_event_id IS NULL OR outcome_type IN ('CORRECTED', 'REVERSED'))
+      );
+    </sql>
+    <rollback>DROP TABLE assignment_outcome;</rollback>
+  </changeSet>
+
+</databaseChangeLog>
