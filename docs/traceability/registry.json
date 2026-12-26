@@ -29173,7 +29173,8 @@
       "symbol": "ReadRoomAssignmentHandler#listOwn",
       "ac_ids": [
         "AC-S2-F14-008-01",
-        "AC-S2-F14-008-02"
+        "AC-S2-F14-008-02",
+        "AC-S2-F14-008-04"
       ],
       "br_ids": [
         "BR-AUTH-04",
@@ -29187,7 +29188,8 @@
       "symbol": "ReadRoomAssignmentHandler#readOwn",
       "ac_ids": [
         "AC-S2-F14-008-01",
-        "AC-S2-F14-008-02"
+        "AC-S2-F14-008-02",
+        "AC-S2-F14-008-04"
       ],
       "br_ids": [
         "BR-AUTH-04",
