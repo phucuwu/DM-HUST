@@ -135,12 +135,12 @@ This is D's read-only review of what C merged in PR #62 (`main` @ `bbd8141`), ag
 | | C-06 `RoomCapacityLock` | C-17 `RoomDirectoryQuery` (new) | C-12 `RoomReservationProbe` |
 | --- | --- | --- | --- |
 | Direction | housing → accommodation | housing → accommodation | accommodation implements → housing |
-| Signature (proposed) | `RoomCapacityFacts lock(Set<UUID> roomIds, Instant from, Instant until)` | `Map<UUID, RoomLabel> labels(Set<UUID> roomIds)` | Existing: `boolean hasBlockingReservation(UUID roomId, LocalDate today)` |
-| Transaction and locks | `MANDATORY`. Takes buildings `FOR SHARE`, then room types associated over the interval `FOR SHARE`, then rooms `FOR UPDATE`, each tier in ascending id; then reads the facts. No callback | Read-only, no lock; joins the caller's transaction | Called by housing after `building FOR SHARE` and `room FOR UPDATE`; joins that transaction |
+| Signature (proposed) | `RoomCapacityFacts lock(Set<UUID> roomIds, Instant from, Instant until)`; and `read(…)` with the same arguments and facts but no lock, added while writing S3 for the T-1 list and for the wider intervals of higher-ranked candidates | `Map<UUID, RoomLabel> labels(Set<UUID> roomIds)` | Existing: `boolean hasBlockingReservation(UUID roomId, LocalDate today)` |
+| Transaction and locks | `MANDATORY`. Takes buildings `FOR SHARE`, then room types associated over the interval `FOR SHARE`, then rooms `FOR UPDATE`, each tier in ascending id; then reads the facts. No callback. A type that joins the interval while the room lock is awaited cannot be locked in order any more, so the call fails as contention (`409 CONCURRENT_RETRY`) | Read-only, no lock; joins the caller's transaction | Called by housing after `building FOR SHARE` and `room FOR UPDATE`; joins that transaction |
 | Output | Per room: status, building id, type segments with status, capacity segments over `[from, until)` | Building id and code, floor (string), room number, room status ([DEC7] Q-R6-1); also for Inactive rooms | Unchanged semantics: every CheckedIn row blocks; an Allocated row blocks while its expected end is null or not before today |
 | Failure | Unknown room → D refuses `ROOM_NOT_ALLOCATABLE` or `NOT_FOUND` | Missing label → `NOT_FOUND` for that record | — |
 | Tests | Allocation racing a status change to UnderMaintenance (DR-07); allocation racing a capacity revision; two allocations in different rooms of one building proceed concurrently | Inactive room label still returned (008-01) | 009-05: command-written rows give the Sprint 1 results |
-| Status | Design accepted ([DEC5] L-17, AR-1); D writes it in S3 and the lead reviews the code | Design accepted ([DEC5] L-15); D writes it in S1 | Implemented (S1-F04) |
+| Status | Design accepted ([DEC5] L-17, AR-1); written on the draft S3 branch (`housing.contract.RoomCapacityLock`, 2026-12-26); the lead still reviews the code and the added `read` ([DEC12] Q12-LD-2) | Design accepted ([DEC5] L-15); D writes it in S1 | Implemented (S1-F04) |
 
 ### Platform (written by D or B under [DEC4] L-13, reviewed by the lead)
 
@@ -178,3 +178,4 @@ Rows are filled only from a recorded human decision. For B's, C's and A's contra
 [DEC5]: ../../../backend/docs/reviews/sprint2/05-approval-record-s2-f14.md
 [DEC7]: ../../../backend/docs/reviews/sprint2/16-approval-record-s2-f14.md
 [DEC9]: ../../../backend/docs/reviews/sprint2/18-approval-record-s2-f14.md
+[DEC12]: ../../../backend/docs/reviews/sprint2/23-approval-record-s2-f14.md

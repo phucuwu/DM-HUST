@@ -189,7 +189,7 @@ Notes:
 
 ### S3 shapes for the frontend lead's review (T-1, T-2)
 
-**Status: PROPOSED, 2026-12-21.** [DEC9] Q8-FE-1 asks D to send the S3 shapes to the frontend lead now that r2 is approved; the DTOs are frozen at that review. Until then T-1 and T-2 stay `x-status: BLOCKED` in [accommodation-api.yaml](accommodation-api.yaml), which now holds their full schemas and an `x-review` note. They are not exposed before S3 ships (section 5). The questions put to the frontend lead with this text are Q11-FE-1 to Q11-FE-3 (round 11).
+**Status: PROPOSED, 2026-12-21; implemented as proposed on the draft S3 branch, 2026-12-26 ([DEC12]).** Not frozen: the frontend lead has not answered. The rest of this paragraph is as sent for the review. [DEC9] Q8-FE-1 asks D to send the S3 shapes to the frontend lead now that r2 is approved; the DTOs are frozen at that review. Until then T-1 and T-2 stay `x-status: PROPOSED` in [accommodation-api.yaml](accommodation-api.yaml), which now holds their full schemas and an `x-review` note. They are not exposed before S3 ships (section 5). The questions put to the frontend lead with this text are Q11-FE-1 to Q11-FE-3 (round 11).
 
 What is on `main` for these two endpoints: B's interfaces `AllocationQueue` and `AllocationClaim` (PR #123), but not B's implementations; A's `AccommodationScope` (PR #82); `StudentLabels` (S2-F12 C-04), for the Student ID and full name only; the operation `ROOM_ALLOCATE` (PR #69).
 
@@ -337,6 +337,7 @@ X-XSRF-TOKEN: …
 | v1 (corrected before release) | `room.buildingName` → `buildingCode`; `room.floor` integer → string. Nothing had shipped and no client used S-1 or S-2 | [DEC7] Q-R6-1 "A", relayed 2026-12-10, no name | The same answer; the relay does not show who gave it | 2026-12-10 |
 | v1 (wording after release) | Status lines say S-1 to S-4 are implemented and that `AccommodationContractConformanceIT` reads the YAML; the `CONCURRENT_RETRY` row and the contention rule say S-3 and S-4 are answered without a retry. No shape change; v1 keeps its number | [DEC8] Q7-LD-5 "A", relayed 2026-12-13, no name | [DEC8] Q7-FE-1 "A": the corrected v1 was reviewed. This wording was not put to the frontend lead separately | 2026-12-13 |
 | S3 (proposed) | T-1 and T-2 shapes, `RoomAssignment`, `AllocationCandidate`; Q11-FE-1 to Q11-FE-3 | — | Review asked ([DEC9] Q8-FE-1), 2026-12-21. D's default "A" on Q11-FE-0 to 3 ([DEC10]), pending the frontend lead; not frozen | — |
+| S3 (implemented as proposed) | T-1 and T-2 on the draft S3 branch, checked by `AccommodationContractConformanceIT`. No shape change against the row above | — | Still D's default ([DEC12]), pending the frontend lead; not frozen | 2026-12-26 |
 | v1.1 | `REVERSED` in `OwnRoomAssignment.status` (DR-40) | — | — | — |
 
 [DEC5]: ../../../backend/docs/reviews/sprint2/05-approval-record-s2-f14.md
@@ -345,3 +346,4 @@ X-XSRF-TOKEN: …
 [DEC8]: ../../../backend/docs/reviews/sprint2/17-approval-record-s2-f14.md
 [DEC9]: ../../../backend/docs/reviews/sprint2/18-approval-record-s2-f14.md
 [DEC10]: ../../../backend/docs/reviews/sprint2/20-approval-record-s2-f14.md
+[DEC12]: ../../../backend/docs/reviews/sprint2/23-approval-record-s2-f14.md
