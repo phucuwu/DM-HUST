@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TRACE: US-S2-F14-006 AC-S2-F14-006-02
+  G6 for the S4 group: D's default, pending the architect
+  (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md).
+  Append only: never edit this file once applied; add a new changeset.
+
+  clearance: the administrative clearance of a stay, opened PENDING by its final checkout
+  (data-model.md §3). It holds no balance or invoice data. finance_reference_id and
+  finance_revision are written by the evaluation of S5; VOID by a reversed checkout (S6).
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="accommodation-016-clearance" author="dms-accommodation">
+    <sql>
+      CREATE TABLE clearance (
+        id uuid NOT NULL,
+        stay_id uuid NOT NULL,
+        departure_event_id uuid NOT NULL,
+        status varchar(10) NOT NULL,
+        opened_at timestamptz NOT NULL,
+        finance_reference_id uuid,
+        finance_revision varchar(128),
+        finalized_at timestamptz,
+        voided_at timestamptz,
+        void_reason varchar(1000),
+        created_at timestamptz NOT NULL,
+        created_by uuid,
+        updated_at timestamptz NOT NULL,
+        updated_by uuid,
+        version bigint NOT NULL DEFAULT 0,
+        CONSTRAINT pk_clearance PRIMARY KEY (id),
+        CONSTRAINT fk_clearance_stay FOREIGN KEY (stay_id) REFERENCES residency_stay (id),
+        CONSTRAINT fk_clearance_departure_event
+          FOREIGN KEY (departure_event_id) REFERENCES residency_event (id),
+        CONSTRAINT fk_clearance_created_by FOREIGN KEY (created_by) REFERENCES user_account (id),
+        CONSTRAINT fk_clearance_updated_by FOREIGN KEY (updated_by) REFERENCES user_account (id),
+        CONSTRAINT ck_clearance_status CHECK (status IN ('PENDING', 'FINAL', 'VOID')),
+        CONSTRAINT ck_clearance_finalized
+          CHECK (status = 'VOID' OR (status = 'FINAL') = (finalized_at IS NOT NULL)),
+        CONSTRAINT ck_clearance_voided CHECK ((status = 'VOID') = (voided_at IS NOT NULL)),
+        CONSTRAINT ck_clearance_void_reason CHECK (
+          (status = 'VOID') = (void_reason IS NOT NULL)
+          AND (void_reason IS NULL OR length(btrim(void_reason)) &gt; 0)),
+        CONSTRAINT ck_clearance_finance_reference
+          CHECK ((finance_reference_id IS NULL) = (finance_revision IS NULL))
+      );
+    </sql>
+    <rollback>DROP TABLE clearance;</rollback>
+  </changeSet>
+
+  <changeSet id="accommodation-016-clearance-stay-index" author="dms-accommodation">
+    <sql>CREATE UNIQUE INDEX ux_clearance_stay ON clearance (stay_id) WHERE status &lt;&gt; 'VOID';</sql>
+    <rollback>DROP INDEX ux_clearance_stay;</rollback>
+  </changeSet>
+
+  <changeSet id="accommodation-016-clearance-departure-index" author="dms-accommodation">
+    <sql>CREATE INDEX ix_clearance_departure_event ON clearance (departure_event_id);</sql>
+    <rollback>DROP INDEX ix_clearance_departure_event;</rollback>
+  </changeSet>
+
+</databaseChangeLog>

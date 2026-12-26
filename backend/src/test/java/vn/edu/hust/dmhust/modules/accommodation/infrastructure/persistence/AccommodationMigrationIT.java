@@ -32,11 +32,13 @@ import vn.edu.hust.dmhust.support.SharedPostgres;
  * S2-F14 T053: the S3 changesets accommodation-004 to accommodation-014 in the master changelog, on
  * a fresh PostgreSQL 17 database per test. An upgrade starts from the changesets before them (the
  * Sprint 1 state of {@code room_assignment}) with legacy rows, then runs the rest of the master.
+ * The S4 changesets accommodation-015 and 016 are tested at the end.
  */
 class AccommodationMigrationIT {
 
   private static final String MASTER = "db/changelog/db.changelog-master.xml";
   private static final Pattern S3_ID = Pattern.compile("accommodation-(\\d{3})-.*");
+  private static final Pattern S4_ID = Pattern.compile("accommodation-01[56]-.*");
   private static final ZoneId ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
   private static final String[] NEW_TABLES = {
     "residency_stay",
@@ -370,7 +372,129 @@ class AccommodationMigrationIT {
     assertThat(count("assignment_outcome")).isEqualTo(1);
   }
 
+  // --- S4: accommodation-015 and accommodation-016 --------------------------------------------
+
+  @Test
+  @Tag("AC-S2-F14-002-07")
+  void onlyAnArrivedAssignmentHasBothAnApplicationAndAPredecessor() throws Exception {
+    updateAll();
+    UUID student = fixtures.student();
+    Instant from = Instant.parse("2027-01-09T17:00:00Z");
+    Instant change = Instant.parse("2027-02-01T00:00:00Z");
+    UUID previous = allocated(fixtures.room(), student, from, change);
+    UUID next = allocated(fixtures.room(), student, change, null);
+    jdbc.update(
+        "UPDATE room_assignment SET application_id = ? WHERE id = ?", application(student), next);
+    String link = "UPDATE room_assignment SET previous_assignment_id = ? WHERE id = ?";
+
+    assertThat(sqlState(() -> jdbc.update(link, previous, next))).isEqualTo("23514");
+    jdbc.update(
+        "UPDATE room_assignment SET status = 'CHECKED_IN', stay_id = ?, checked_in_at = ?"
+            + " WHERE id = ?",
+        stay(student, from),
+        Timestamp.from(change),
+        next);
+    assertThat(jdbc.update(link, previous, next)).isEqualTo(1);
+  }
+
+  @Test
+  @Tag("AC-S2-F14-006-02")
+  void aStayHasOneClearanceThatIsNotVoid() throws Exception {
+    updateAll();
+    UUID student = fixtures.student();
+    Instant at = Instant.parse("2027-02-01T03:00:00Z");
+    UUID row = allocated(fixtures.room(), student, at.minusSeconds(86_400), null);
+    UUID stay = stay(student, at);
+    UUID departure = UUID.randomUUID();
+    event(departure, row, "ALLOCATED", at, student, null);
+    UUID first = clearance(stay, departure, "PENDING");
+
+    assertThat(sqlState(() -> clearance(stay, departure, "PENDING"))).isEqualTo("23505");
+    assertThat(sqlState(() -> clearance(stay(student, at), departure, "FINAL")))
+        .as("final without its instant")
+        .isEqualTo("23514");
+    assertThat(
+            sqlState(() -> jdbc.update("UPDATE clearance SET status = 'VOID' WHERE id = ?", first)))
+        .as("void without its instant and reason")
+        .isEqualTo("23514");
+    assertThat(
+            sqlState(() ->
+                jdbc.update(
+                    "UPDATE clearance SET finance_reference_id = ? WHERE id = ?",
+                    UUID.randomUUID(),
+                    first)))
+        .as("a finance reference without its revision")
+        .isEqualTo("23514");
+    jdbc.update(
+        "UPDATE clearance SET status = 'VOID', voided_at = now(), void_reason = 'Reversed'"
+            + " WHERE id = ?",
+        first);
+    clearance(stay, departure, "PENDING");
+    assertThat(count("clearance")).isEqualTo(2);
+  }
+
+  @Test
+  void theS4ChangesetsRollBackToTheS3Schema() throws Exception {
+    upgrade();
+    String before = originCheck();
+    int s4 = (int) ids(master(null)).stream().filter(S4_ID.asMatchPredicate()).count();
+    assertThat(s4).isEqualTo(5);
+    try {
+      master(null).update(s4, new Contexts(), new LabelExpression());
+      connection.setAutoCommit(true);
+      assertThat(originCheck()).isNotEqualTo(before);
+      assertThat(count("clearance")).isZero();
+
+      master(null).rollback(s4, (String) null);
+    } finally {
+      connection.setAutoCommit(true);
+    }
+
+    assertThat(originCheck()).isEqualTo(before);
+    assertThat(jdbc.queryForObject("SELECT to_regclass('clearance') IS NULL", Boolean.class))
+        .isTrue();
+  }
+
   // --- Helpers ---------------------------------------------------------------------------------
+
+  private String originCheck() {
+    return jdbc.queryForObject(
+        "SELECT pg_get_constraintdef(oid) FROM pg_constraint"
+            + " WHERE conname = 'ck_room_assignment_origin'",
+        String.class);
+  }
+
+  private UUID clearance(UUID stay, UUID departure, String status) {
+    UUID id = UUID.randomUUID();
+    jdbc.update(
+        "INSERT INTO clearance (id, stay_id, departure_event_id, status, opened_at, created_at,"
+            + " updated_at) VALUES (?, ?, ?, ?, now(), now(), now())",
+        id,
+        stay,
+        departure,
+        status);
+    return id;
+  }
+
+  private UUID application(UUID student) {
+    UUID intake = UUID.randomUUID();
+    jdbc.update(
+        "INSERT INTO intake (id, name, allocation_closes_at, created_at, created_by)"
+            + " VALUES (?, 'Fixture intake', now(), now(), ?)",
+        intake,
+        student);
+    UUID id = UUID.randomUUID();
+    jdbc.update(
+        "INSERT INTO accommodation_application (id, reference, intake_id, student_account_id,"
+            + " status, stay_start, stay_end, claims_disability, claims_hardship,"
+            + " declaration_accepted, submitted_at, application_time, revision)"
+            + " VALUES (?, 'A-FIXTURE', ?, ?, 'APPROVED', '2027-02-01', '2027-06-30', false,"
+            + " false, true, now(), now(), 1)",
+        id,
+        intake,
+        student);
+    return id;
+  }
 
   /** The production master; {@code zone} null leaves the changelog's own default zone. */
   private Liquibase master(String zone) throws Exception {
