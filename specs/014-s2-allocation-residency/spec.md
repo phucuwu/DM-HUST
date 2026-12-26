@@ -667,7 +667,7 @@ Given a committed allocation, cancellation decision, staff cancellation, transfe
 
 - **Basis:** DECISION · **BR:** none · **Kind:** integration
 - **Basis note:** Handoffs in RES, BIL and the Sprint 2 overview, delivered through the cursor feed of relayed decision [DEC2] L-8. BR-S2-NOT-01 applies to the last sentence and is cited by locator; it joins the BR list once OPEN-12 is delivered and its owner registers it.
-- **Blocked by:** OPEN-23 (A's review of D's kind mapping and record references, Q13-A-1 to Q13-A-3) and the PO's acceptance (Q13-PO-2). A declared `notification.contract.AccommodationOutcomeFeed` on `main` (PR #119, 2026-12-17). D delegated its implementation to A ([DEC11] D-2, 2026-12-25); none exists on `main` on 2026-12-26. The feed's rows are written by each slice's command, so the feed ships with the S3 schema (`assignment_outcome`, drafted in PR #121 for G6) and reports only the outcomes the merged slices write.
+- **Blocked by:** OPEN-23 (A's review of D's kind mapping and record references, Q13-A-1 to Q13-A-3) and the PO's acceptance (Q13-PO-2). A declared `notification.contract.AccommodationOutcomeFeed` on `main` (PR #119, 2026-12-17). D delegated its implementation to A ([DEC11] D-2, 2026-12-25); none exists on `main` on 2026-12-26. The feed's rows are written by each slice's command, so the feed ships with the S3 schema (`assignment_outcome`, drafted in PR #121, G6 pending) and reports only the outcomes the merged slices write.
 - **Design findings:** DR-14, DR-21, DR-30
 - **Sources:** [RES] `## 4 Cross-process handoffs` · [NOT] `| Room allocated, transferred or cancelled, or cancellation request decided |` · [BIL] `## 4 Cross-process handoffs` · [S2] `## Shared handoffs` · [DEC2] `### L-8.` · [NOT] `| BA decision: BR-S2-NOT-01 |`
 
@@ -886,7 +886,7 @@ UI-only expectations. Their source requirements stay as written; nothing here is
 | G3 Registry validates | PASS (structural): the S1 and S2 entries are applied without the lock ([DEC8] Q7-LD-2) and `trace.py validate --strict` passes. The human lock of the S2-F14 records is still open (Q-BA-2, T038) |
 | G4 Spec accepted | PARTIAL: 18 ACs accepted ([DEC5] PO-1, [DEC9] Q8-BA-1), covering S1 and S3 except 001-06 and 001-07 (Q9-BA-1). 009-04 and 009-06 wait for Q13-PO-1 and Q13-PO-2 |
 | G5 Plan, checklist, tasks, analyze | PASS for S1 ([DEC9] Q8-LD-3, T001). S3 (Phase 8, PR #147) and the 2.08 handoffs (Phase 9, PR #156) wait for the lead's review (Q11-LD-2, Q13-LD-2). The 009-06 code of Phase 9 merged ahead of that review, in PR #168 |
-| G6 Schema re-check | PASS for `cancellation_request` ([DEC5] AR-1 (1)). S3's 34 draft changesets wait for the architect in PR #121 (Q10-AR-1 to Q10-AR-7); S4 to S6 are not drafted |
+| G6 Schema re-check | PASS for `cancellation_request` ([DEC5] AR-1 (1)). S3's 34 draft changesets are on `main` as drafts outside the changelog (PR #121, merged 2026-12-23). The merge records no G6 verdict: the architect's answer (Q10-AR-1 to Q10-AR-7) is still needed; S4 to S6 are not drafted |
 | G7 to G9 | S1 and C-13 are on `main` with green CI (PRs #79, #95, #131); per-AC status is in the registry: 004-01, 004-02, 008-01, 008-02 `implemented`; 001-11, 004-03, 009-03 `in_progress`. The scope check of 009-06 is on `main` too (PR #168, by A); the AC stays `blocked` until the PO accepts it. Nothing else has code |
 
 ## Source keys

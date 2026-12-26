@@ -456,7 +456,7 @@ B's interface-only PR (#123) declares `application.contract.AssignmentOverlapPro
 ### Entry gate
 
 - [ ] T051 Confirm the S3 entry criteria, each by a numbered record or a merged PR:
-  - G6 GO for the S3 group from the architect (Q10-AR-1; PR #121);
+  - G6 GO for the S3 group from the architect (Q10-AR-1). PR #121 merged the drafts on 2026-12-23, but no G6 verdict is recorded;
   - the T-1 and T-2 DTOs frozen by the frontend lead (Q11-FE-0);
   - this phase and analysis section 6 reviewed by the lead (G5);
   - B's implementations of `AllocationQueue` and `AllocationClaim` on `main` (needed for T065 and for the merge; tests before then use test-scope doubles, research R-16);
