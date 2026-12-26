@@ -15,8 +15,12 @@ import org.springframework.dao.CannotAcquireLockException;
 import org.springframework.stereotype.Service;
 import vn.edu.hust.dmhust.modules.accommodation.application.AccommodationAudit;
 import vn.edu.hust.dmhust.modules.accommodation.application.authorization.AccommodationActor;
+import vn.edu.hust.dmhust.modules.accommodation.application.roomassignment.StaffAssignmentResult;
+import vn.edu.hust.dmhust.modules.accommodation.application.roomassignment.StudentLabel;
 import vn.edu.hust.dmhust.modules.accommodation.domain.AccommodationError;
 import vn.edu.hust.dmhust.modules.accommodation.domain.AllocationSkip;
+import vn.edu.hust.dmhust.modules.accommodation.domain.AssignmentOutcome;
+import vn.edu.hust.dmhust.modules.accommodation.domain.OutcomeType;
 import vn.edu.hust.dmhust.modules.accommodation.domain.ReservationInterval;
 import vn.edu.hust.dmhust.modules.accommodation.domain.ResidencyEvent;
 import vn.edu.hust.dmhust.modules.accommodation.domain.RoomAssignment;
@@ -120,7 +124,7 @@ public class ManageRoomAssignmentHandler {
   // TRACE: US-S2-F14-001 AC-S2-F14-001-06 AC-S2-F14-001-07 AC-S2-F14-001-08 AC-S2-F14-001-09
   // TRACE: US-S2-F14-001 AC-S2-F14-001-10 AC-S2-F14-001-11 AC-S2-F14-001-12 BR-RM-01 BR-RM-40
   // TRACE: US-S2-F14-009 AC-S2-F14-009-01 AC-S2-F14-009-02 BR-AUTH-04 BR-AUTH-49
-  public AllocatedRoomResult allocate(UUID roomId, UUID applicationId, long applicationRevision) {
+  public StaffAssignmentResult allocate(UUID roomId, UUID applicationId, long applicationRevision) {
     UUID staff = actor.require(Operation.ROOM_ALLOCATE);
     RoomLabel room = directory.labels(Set.of(roomId)).get(roomId);
     if (room == null || !scopes.of(staff).includes(room.buildingId())) {
@@ -136,7 +140,7 @@ public class ManageRoomAssignmentHandler {
                 : Optional.empty());
   }
 
-  private AllocatedRoomResult allocateLocked(
+  private StaffAssignmentResult allocateLocked(
       UUID staff, RoomLabel room, UUID applicationId, long applicationRevision) {
     UUID roomId = room.roomId();
     Instant started = now();
@@ -185,8 +189,8 @@ public class ManageRoomAssignmentHandler {
     StudentLabel student =
         StudentLabel.of(
             labels.of(List.of(claimed.studentAccountId())).get(claimed.studentAccountId()));
-    outcomes.create(event, assignment);
-    return new AllocatedRoomResult(assignment, version, now, room, student, skips);
+    outcomes.create(AssignmentOutcome.of(OutcomeType.ALLOCATED, event, assignment));
+    return new StaffAssignmentResult(assignment, version, now, room, student, skips);
   }
 
   /** Locks the room and its types over the stay and today, whose type decides allocatability. */

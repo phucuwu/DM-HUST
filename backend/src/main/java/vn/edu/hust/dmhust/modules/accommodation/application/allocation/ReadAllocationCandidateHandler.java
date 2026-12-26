@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import vn.edu.hust.dmhust.modules.accommodation.application.allocation.AllocationCandidatesResult.Candidate;
 import vn.edu.hust.dmhust.modules.accommodation.application.authorization.AccommodationActor;
+import vn.edu.hust.dmhust.modules.accommodation.application.roomassignment.StudentLabel;
 import vn.edu.hust.dmhust.modules.accommodation.domain.AccommodationError;
 import vn.edu.hust.dmhust.modules.accommodation.domain.SkipReason;
 import vn.edu.hust.dmhust.modules.application.contract.AllocationQueue.RankedCandidate;

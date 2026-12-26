@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import vn.edu.hust.dmhust.modules.accommodation.application.roomassignment.StudentLabel;
 import vn.edu.hust.dmhust.modules.accommodation.domain.SkipReason;
 import vn.edu.hust.dmhust.modules.application.contract.AllocationQueue.RankedCandidate;
 import vn.edu.hust.dmhust.modules.housing.contract.RoomDirectoryQuery.RoomLabel;

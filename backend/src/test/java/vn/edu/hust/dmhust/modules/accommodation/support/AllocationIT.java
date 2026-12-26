@@ -17,8 +17,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.transaction.PlatformTransactionManager;
-import vn.edu.hust.dmhust.modules.accommodation.application.allocation.AllocatedRoomResult;
 import vn.edu.hust.dmhust.modules.accommodation.application.allocation.ManageRoomAssignmentHandler;
+import vn.edu.hust.dmhust.modules.accommodation.application.roomassignment.StaffAssignmentResult;
 import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures.Type;
 import vn.edu.hust.dmhust.modules.identity.contract.Classification;
 import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
@@ -164,11 +164,11 @@ public abstract class AllocationIT extends AccommodationWebIT {
     return apply(studying(), 0, FEB_1, JUN_30);
   }
 
-  protected AllocatedRoomResult allocate(UUID roomId, Applied application) {
+  protected StaffAssignmentResult allocate(UUID roomId, Applied application) {
     return allocateAs(staff, roomId, application);
   }
 
-  protected AllocatedRoomResult allocateAs(UUID account, UUID roomId, Applied application) {
+  protected StaffAssignmentResult allocateAs(UUID account, UUID roomId, Applied application) {
     return asStaff(
         account, () -> allocations.allocate(roomId, application.id(), application.revision()));
   }

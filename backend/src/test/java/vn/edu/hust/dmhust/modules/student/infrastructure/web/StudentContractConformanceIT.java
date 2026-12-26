@@ -67,7 +67,12 @@ class StudentContractConformanceIT extends StudentApiIT {
           "/api/me/room-assignments",
           "/api/me/cancellation-requests",
           "/api/allocation-candidates",
-          "/api/room-assignments");
+          "/api/room-assignments",
+          "/api/cancellation-requests",
+          "/api/no-show-review",
+          "/api/overstay-conflicts",
+          "/api/enrollment-review",
+          "/api/residency-events");
 
   private static final Pattern RAISED =
       Pattern.compile("DomainException\\.(?:conflict|forbidden)\\(\\s*\"([A-Z_]+)\"");

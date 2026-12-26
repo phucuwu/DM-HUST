@@ -10,7 +10,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataAccessResourceFailureException;
-import vn.edu.hust.dmhust.modules.accommodation.application.allocation.AllocatedRoomResult;
+import vn.edu.hust.dmhust.modules.accommodation.application.roomassignment.StaffAssignmentResult;
 import vn.edu.hust.dmhust.modules.accommodation.support.AllocationIT;
 import vn.edu.hust.dmhust.platform.error.DomainException;
 
@@ -32,7 +32,7 @@ class AllocateRoomIT extends AllocationIT {
         jdbc.queryForObject(
             "SELECT COALESCE(max(sequence), 0) FROM assignment_outcome", Long.class);
 
-    AllocatedRoomResult result = allocate(room, candidate);
+    StaffAssignmentResult result = allocate(room, candidate);
 
     UUID id = result.assignment().id();
     Map<String, Object> row = fixtures.assignmentRow(id);
@@ -98,7 +98,7 @@ class AllocateRoomIT extends AllocationIT {
     assertRefused(room, last, "CANDIDATE_OUT_OF_ORDER");
 
     allocate(room, qualifies);
-    AllocatedRoomResult result = allocate(room, last);
+    StaffAssignmentResult result = allocate(room, last);
 
     assertThat(skipsOf(result.assignment().id()))
         .extracting(

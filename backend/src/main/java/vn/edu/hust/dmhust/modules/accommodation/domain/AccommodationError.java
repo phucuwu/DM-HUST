@@ -9,9 +9,8 @@ import vn.edu.hust.dmhust.platform.error.DomainException;
  */
 public enum AccommodationError {
   CANCELLATION_REQUEST_PENDING("A cancellation request for this assignment is already pending."),
-  ASSIGNMENT_STATE_CONFLICT(
-      "Only an allocated assignment, before check-in, can have a cancellation request."),
-  CANCELLATION_REQUEST_STATE_CONFLICT("Only a pending cancellation request can be withdrawn."),
+  ASSIGNMENT_STATE_CONFLICT("The assignment's current status does not allow this action."),
+  CANCELLATION_REQUEST_STATE_CONFLICT("The cancellation request is no longer pending."),
 
   // Allocation (contracts/http-api.md, "Staff error codes").
   CANDIDATE_OUT_OF_ORDER("A candidate ranked higher qualifies for this room."),
@@ -24,7 +23,20 @@ public enum AccommodationError {
   ALLOCATION_HELD("The facts needed to allocate are unavailable. Try again later."),
   ROOM_NOT_ALLOCATABLE("The room is not Available, or its current room type is not Active."),
   ROOM_CAPACITY_EXCEEDED("The room has no free bed for the whole stay."),
-  STUDENT_ASSIGNMENT_OVERLAP("The student already has an assignment that overlaps this stay.");
+  STUDENT_ASSIGNMENT_OVERLAP("The student already has an assignment that overlaps this stay."),
+
+  // Arrival, move, departure and cancellation (contracts/http-api.md, "Staff error codes").
+  CHECK_IN_PENDING_CANCELLATION("The student's cancellation request must be decided first."),
+  CHECK_IN_TIME_CONFLICT("Check-in is already recorded at another time. Correct it instead."),
+  ARRIVAL_OUTSIDE_RESERVATION("The arrival is outside the reservation of this assignment."),
+  ROOM_UNAVAILABLE_FOR_ARRIVAL("The room is not Available."),
+  OVERSTAY_CONFLICT("A resident past their expected end still holds the bed."),
+  TRANSFER_TARGET_INVALID("The resident is already in this room."),
+  REVISED_END_INVALID(
+      "The end of the stay must not be before the move or after the current expected end."),
+  CHECKOUT_REASON_REQUIRED("A departure before the expected end date needs a reason."),
+  EFFECTIVE_TIME_IN_FUTURE("The effective time is in the future."),
+  EFFECTIVE_TIME_OUT_OF_ORDER("The effective time is before the event it follows.");
 
   private final String message;
 

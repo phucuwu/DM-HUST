@@ -1,8 +1,11 @@
 package vn.edu.hust.dmhust.modules.accommodation.infrastructure.persistence.jpa;
 
+import jakarta.persistence.LockModeType;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Optional;
 import java.util.UUID;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 import org.springframework.data.repository.query.Param;
@@ -12,6 +15,12 @@ import vn.edu.hust.dmhust.modules.accommodation.infrastructure.persistence.entit
 public interface RoomAssignmentJpaRepository extends Repository<RoomAssignmentEntity, UUID> {
 
   RoomAssignmentEntity saveAndFlush(RoomAssignmentEntity entity);
+
+  Optional<RoomAssignmentEntity> findById(UUID id);
+
+  @Lock(LockModeType.PESSIMISTIC_WRITE)
+  @Query("select a from RoomAssignmentEntity a where a.id = :id")
+  Optional<RoomAssignmentEntity> findForUpdate(@Param("id") UUID id);
 
   /**
    * The Inactive guard (research R5; ERD v1 §8 revision 3.1): a CHECKED_IN row, whatever its dates,

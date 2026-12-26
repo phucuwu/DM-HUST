@@ -8,7 +8,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import vn.edu.hust.dmhust.modules.accommodation.application.allocation.AllocatedRoomResult;
+import vn.edu.hust.dmhust.modules.accommodation.application.roomassignment.StaffAssignmentResult;
 import vn.edu.hust.dmhust.modules.accommodation.support.AllocationIT;
 import vn.edu.hust.dmhust.modules.identity.contract.AccountLifecycle;
 import vn.edu.hust.dmhust.platform.error.DomainException;
@@ -112,7 +112,7 @@ class AllocationRaceIT extends AllocationIT {
 
       List<Object> answers = race(room(1), first, room(1), second);
 
-      assertThat(answers.stream().filter(AllocatedRoomResult.class::isInstance))
+      assertThat(answers.stream().filter(StaffAssignmentResult.class::isInstance))
           .as("repetition %d: %s", i, answers)
           .hasSize(1);
       assertThat(answers.stream().filter(String.class::isInstance).toList())
@@ -162,7 +162,7 @@ class AllocationRaceIT extends AllocationIT {
 
       // Allocated and then deactivated, or refused after the deactivation: never in between.
       Object answer = answers.element();
-      if (answer instanceof AllocatedRoomResult allocated) {
+      if (answer instanceof StaffAssignmentResult allocated) {
         assertThat(
                 jdbc.queryForObject(
                     "SELECT u.deactivated_at IS NOT NULL FROM user_account u WHERE u.id = ?",

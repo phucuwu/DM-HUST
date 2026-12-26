@@ -4,7 +4,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
-import vn.edu.hust.dmhust.modules.accommodation.application.allocation.AllocatedRoomResult;
+import vn.edu.hust.dmhust.modules.accommodation.application.roomassignment.StaffAssignmentResult;
 
 /** {@code RoomAssignment} of http-api.md: the staff view of an assignment. */
 public record RoomAssignmentResponse(
@@ -31,8 +31,7 @@ public record RoomAssignmentResponse(
     skips = List.copyOf(skips);
   }
 
-  /** A new allocation: nothing has arrived, ended or been cancelled yet. */
-  public static RoomAssignmentResponse from(AllocatedRoomResult result) {
+  public static RoomAssignmentResponse from(StaffAssignmentResult result) {
     var row = result.assignment();
     return new RoomAssignmentResponse(
         row.id(),
@@ -41,16 +40,16 @@ public record RoomAssignmentResponse(
         RoomLabelResponse.from(result.room()),
         StudentLabelResponse.from(result.student()),
         row.applicationId(),
-        null,
+        row.previousAssignmentId(),
         row.startDate(),
         row.expectedEndDate(),
         row.reservation().from(),
         row.reservation().until(),
-        null,
-        null,
-        null,
-        null,
-        null,
+        row.checkedInAt(),
+        row.checkedOutAt(),
+        row.cancelledAt(),
+        row.endReason() == null ? null : row.endReason().name(),
+        row.cancellationKind() == null ? null : row.cancellationKind().name(),
         result.skips().stream().map(AllocationSkipResponse::from).toList(),
         result.createdAt());
   }

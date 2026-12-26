@@ -11,12 +11,14 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
 import vn.edu.hust.dmhust.modules.accommodation.domain.AssignmentStatus;
+import vn.edu.hust.dmhust.modules.accommodation.domain.CancellationKind;
+import vn.edu.hust.dmhust.modules.accommodation.domain.EndReason;
+import vn.edu.hust.dmhust.modules.accommodation.domain.ReservationInterval;
 import vn.edu.hust.dmhust.modules.accommodation.domain.RoomAssignment;
 
 /**
- * A row of {@code room_assignment} (changesets accommodation-001 and accommodation-004 to 011). S3
- * only inserts rows; the stay, end and cancellation columns are mapped with the slice that writes
- * them.
+ * A row of {@code room_assignment} (changesets accommodation-001, accommodation-004 to 011 and
+ * accommodation-015).
  */
 @Entity
 @Table(name = "room_assignment")
@@ -49,14 +51,28 @@ public class RoomAssignmentEntity {
   @Column(name = "application_id", updatable = false)
   private UUID applicationId;
 
+  @Column(name = "previous_assignment_id")
+  private UUID previousAssignmentId;
+
+  @Column(name = "stay_id")
+  private UUID stayId;
+
   @Column(name = "checked_in_at")
   private Instant checkedInAt;
 
   @Column(name = "checked_out_at")
   private Instant checkedOutAt;
 
+  @Enumerated(EnumType.STRING)
+  @Column(name = "end_reason", length = 20)
+  private EndReason endReason;
+
   @Column(name = "cancelled_at")
   private Instant cancelledAt;
+
+  @Enumerated(EnumType.STRING)
+  @Column(name = "cancellation_kind", length = 20)
+  private CancellationKind cancellationKind;
 
   @Column(name = "created_at", nullable = false)
   private Instant createdAt;
@@ -82,16 +98,50 @@ public class RoomAssignmentEntity {
     entity.roomId = assignment.roomId();
     entity.studentAccountId = assignment.studentAccountId();
     entity.applicationId = assignment.applicationId();
-    entity.status = assignment.status();
     entity.startDate = assignment.startDate();
-    entity.expectedEndDate = assignment.expectedEndDate();
-    entity.effectiveStartAt = assignment.reservation().from();
-    entity.reservedUntil = assignment.reservation().until();
     entity.createdAt = now;
     entity.createdBy = actor;
-    entity.updatedAt = now;
-    entity.updatedBy = actor;
+    entity.apply(assignment, actor, now);
     return entity;
+  }
+
+  /** Copies the mutable state of {@code assignment}, whose identity must match this row. */
+  public void apply(RoomAssignment assignment, UUID actor, Instant now) {
+    if (!id.equals(assignment.id())) {
+      throw new IllegalArgumentException("assignment id does not match the row");
+    }
+    previousAssignmentId = assignment.previousAssignmentId();
+    stayId = assignment.stayId();
+    status = assignment.status();
+    expectedEndDate = assignment.expectedEndDate();
+    effectiveStartAt = assignment.reservation().from();
+    reservedUntil = assignment.reservation().until();
+    checkedInAt = assignment.checkedInAt();
+    checkedOutAt = assignment.checkedOutAt();
+    endReason = assignment.endReason();
+    cancelledAt = assignment.cancelledAt();
+    cancellationKind = assignment.cancellationKind();
+    updatedAt = now;
+    updatedBy = actor;
+  }
+
+  public RoomAssignment toDomain() {
+    return new RoomAssignment(
+        id,
+        roomId,
+        studentAccountId,
+        applicationId,
+        previousAssignmentId,
+        stayId,
+        status,
+        startDate,
+        expectedEndDate,
+        new ReservationInterval(effectiveStartAt, reservedUntil),
+        checkedInAt,
+        checkedOutAt,
+        endReason,
+        cancelledAt,
+        cancellationKind);
   }
 
   public UUID getId() {

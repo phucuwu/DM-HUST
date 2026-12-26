@@ -4,6 +4,7 @@ import jakarta.persistence.PersistenceException;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Repository;
@@ -39,6 +40,25 @@ public class RoomAssignmentWriteRepositoryAdapter implements RoomAssignmentWrite
   public long create(RoomAssignment assignment, UUID actor, Instant now) {
     try {
       return jpa.saveAndFlush(RoomAssignmentEntity.created(assignment, actor, now)).getVersion();
+    } catch (DataIntegrityViolationException | PersistenceException failure) {
+      throw translate(failure);
+    }
+  }
+
+  @Override
+  public Optional<RoomAssignment> lockById(UUID id) {
+    return jpa.findForUpdate(id).map(RoomAssignmentEntity::toDomain);
+  }
+
+  // TRACE: US-S2-F14-003 AC-S2-F14-003-01 AC-S2-F14-003-02
+  @Override
+  public void update(RoomAssignment assignment, UUID actor, Instant now) {
+    RoomAssignmentEntity entity =
+        jpa.findById(assignment.id())
+            .orElseThrow(() -> new IllegalStateException("assignment vanished"));
+    entity.apply(assignment, actor, now);
+    try {
+      jpa.saveAndFlush(entity);
     } catch (DataIntegrityViolationException | PersistenceException failure) {
       throw translate(failure);
     }

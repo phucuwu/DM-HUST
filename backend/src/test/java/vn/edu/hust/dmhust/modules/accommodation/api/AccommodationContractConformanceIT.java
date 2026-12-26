@@ -25,7 +25,10 @@ class AccommodationContractConformanceIT extends AccommodationWebIT {
   private static final Set<String> CREATING =
       Set.of(
           "POST /api/me/room-assignments/{assignmentId}/cancellation-requests",
-          "POST /api/room-assignments");
+          "POST /api/room-assignments",
+          "POST /api/room-assignments/{assignmentId}/transfer",
+          "POST /api/residency-events/{eventId}/corrections",
+          "POST /api/residency-events/{eventId}/reversal");
 
   private JsonNode contract;
   private JsonNode live;
@@ -43,7 +46,12 @@ class AccommodationContractConformanceIT extends AccommodationWebIT {
                 p.startsWith("/api/me/room-assignments")
                     || p.startsWith("/api/me/cancellation-requests")
                     || p.startsWith("/api/allocation-candidates")
-                    || p.startsWith("/api/room-assignments"));
+                    || p.startsWith("/api/room-assignments")
+                    || p.startsWith("/api/cancellation-requests")
+                    || p.startsWith("/api/no-show-review")
+                    || p.startsWith("/api/overstay-conflicts")
+                    || p.startsWith("/api/enrollment-review")
+                    || p.startsWith("/api/residency-events"));
   }
 
   @Test

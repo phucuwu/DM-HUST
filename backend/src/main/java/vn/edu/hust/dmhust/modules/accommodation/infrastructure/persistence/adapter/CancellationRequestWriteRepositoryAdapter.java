@@ -60,6 +60,6 @@ public class CancellationRequestWriteRepositoryAdapter
     CancellationRequestEntity entity =
         jpa.findById(request.id()).orElseThrow(() -> new IllegalStateException("request vanished"));
     entity.apply(request);
-    return entity.toDomain();
+    return jpa.saveAndFlush(entity).toDomain();
   }
 }

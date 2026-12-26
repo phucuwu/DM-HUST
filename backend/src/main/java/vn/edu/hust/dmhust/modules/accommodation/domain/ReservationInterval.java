@@ -26,10 +26,22 @@ public record ReservationInterval(Instant from, Instant until) {
   public static ReservationInterval ofStay(
       LocalDate start, LocalDate endInclusive, ZoneId businessZone) {
     return new ReservationInterval(
-        start.atStartOfDay(businessZone).toInstant(),
-        endInclusive == null
-            ? null
-            : endInclusive.plusDays(1).atStartOfDay(businessZone).toInstant());
+        start.atStartOfDay(businessZone).toInstant(), endOf(endInclusive, businessZone));
+  }
+
+  /** 00:00 business time after the last day of a stay; null for an open end. */
+  static Instant endOf(LocalDate endInclusive, ZoneId businessZone) {
+    return endInclusive == null
+        ? null
+        : endInclusive.plusDays(1).atStartOfDay(businessZone).toInstant();
+  }
+
+  /** The interval ended at {@code at} when that is before its end, and never before its start. */
+  ReservationInterval endingBy(Instant at) {
+    if (until != null && !at.isBefore(until)) {
+      return this;
+    }
+    return new ReservationInterval(from, at.isBefore(from) ? from : at);
   }
 
   public boolean contains(Instant instant) {
