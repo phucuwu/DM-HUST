@@ -1,6 +1,6 @@
 # S2-F14 — Room allocation and residency lifecycle (backend)
 
-**Feature branch** `docs/s2-f05-spec` · **Created** 2026-12-01 · **Revised** 2026-12-16 (revision 11) · **Feature directory** `specs/014-s2-allocation-residency/`
+**Feature branch** `docs/s2-f05-spec` · **Created** 2026-12-01 · **Revised** 2026-12-26 (revision 14) · **Feature directory** `specs/014-s2-allocation-residency/`
 
 **Input**: WBS 2.05, "Implement room approval, bed allocation and residency changes", as refined by the Allocation and Residency BSP v0.2. This assignment covers the backend only.
 
@@ -22,7 +22,8 @@ Eight records are distinct, and all eight exist.
 | **Round-5 answers** (questions by role before S1: Q-BA-1 to Q-BA-3, Q-LD-1 to Q-LD-8, Q-A-1, Q-A-2, Q-B-1, Q-FE-1, Q-FE-2) | RELAYED by the user on 2026-12-09. Q-B-1 is signed "B (2.04)"; Q-FE-1 and Q-FE-2 "Frontend lead"; the others carry no name. Q-LD-4 to Q-LD-8, Q-A-1 and Q-A-2 were not answered: D applies the agent's recommendation as its default, pending the addressee. No AC changes status | [DEC6] `## Effect` |
 | **Round-6 answer** (Q-R6-1, the room label of HTTP v1) | RELAYED by the user on 2026-12-10; addressed to the lead and the frontend lead; no name given. No AC changes status | [DEC7] `## Effect` |
 | **Round-8 answers** (P00 continuation for S2 and S3: Q8-BA-1, Q8-LD-1 to Q8-LD-3, Q8-A-1 to Q8-A-3, Q8-B-1, Q8-B-2, Q8-FE-1, Q8-D-1) | RELAYED by the user on 2026-12-16; every answer "A" or "a"; no name given. The PO accepts the fourteen ACs of S2 and S3 (Q8-BA-1); the lead and D agree to the text of B's r2 (Q8-LD-1, Q8-D-1) | [DEC9] `## Effect` |
-| **Approval of this implementation specification** (US/AC wording, scope, contracts) | **Partial.** Six ACs are `ready` by the PO's per-AC acceptance ([DEC5] PO-1 (1)): 004-01, 004-02, 004-03, 008-01, 008-02 and 009-03. The other ten ACs that were `draft` in revision 8 are reviewed with their slices ([DEC5] PO-1 (2)). The ACs unblocked or added in revision 9 have no acceptance yet, except those of S2 and S3. In revision 11 the PO accepts 001-01 to 001-12, 009-01 and 009-02 ([DEC9] Q8-BA-1). Six of them become `ready`: 001-08 to 001-11, 009-01 and 009-02. 001-01 to 001-05 and 001-12 stay `blocked` until B's interfaces are on `main`; 001-06 and 001-07 until the BA confirms BR-RM-05, BR-RM-53 and BR-RM-56. Revision 11 has 58 ACs: 12 `ready`, 25 `draft`, 21 `blocked`. | [DEC5] `### PO-1 accepted acceptance criteria`; [DEC9] `## PO acceptance of the S2 and S3 acceptance criteria` |
+| **Rounds 9 to 11** (Q9-*, Q10-*, Q11-*) | D answered its own question (Q9-D-1 "A") and, for every other question, told the agent on 2026-12-21 to apply the recommendation. Those are D's **defaults, pending** the BA, lead, architect, frontend lead, A and C. No AC changes status and no gate passes | [DEC10] `## D's defaults, pending the addressee` |
+| **Approval of this implementation specification** (US/AC wording, scope, contracts) | **Partial.** Six ACs are `ready` by the PO's per-AC acceptance ([DEC5] PO-1 (1)): 004-01, 004-02, 004-03, 008-01, 008-02 and 009-03. The other ten ACs that were `draft` in revision 8 are reviewed with their slices ([DEC5] PO-1 (2)). The ACs unblocked or added in revision 9 have no acceptance yet, except those of S2 and S3. In revision 11 the PO accepts 001-01 to 001-12, 009-01 and 009-02 ([DEC9] Q8-BA-1). Six of them become `ready`: 001-08 to 001-11, 009-01 and 009-02. 001-01 to 001-05 and 001-12 stayed `blocked` until B's interfaces were on `main`; they are `ready` in revision 12, since PR #123 merged them on 2026-12-18, with the same approval ([DEC9] Q8-BA-1 needs no other round). 001-06 and 001-07 stay `blocked` until the BA confirms BR-RM-05, BR-RM-53 and BR-RM-56. Revision 12 has 58 ACs: 18 `ready` (spec status; `docs/traceability/registry.json` tracks the delivered ones as `in_progress` or `implemented`), 25 `draft`, 15 `blocked`. Revision 13 changes no status: it records that A declared the 2.08 contracts on `main` (PR #119) and names what 009-04 and 009-06 still wait for (OPEN-23, OPEN-25, the PO's acceptance in Q13-PO-1 and Q13-PO-2). Revision 14 changes no status either: it records that D delegated both 2.08 interfaces to A ([DEC11] D-2), that A's scope check for 009-06 is on `main` (PR #168), and that the finance schema is in the master changelog (PR #169). | [DEC5] `### PO-1 accepted acceptance criteria`; [DEC9] `## PO acceptance of the S2 and S3 acceptance criteria` |
 
 Neither BA approval of the process nor the relayed answers to questions make an AC `ready`. Under constitution §IX an AC becomes `ready` only with an `approval_ref` to a recorded human decision on this specification; for the six ACs above that decision is [DEC5] PO-1 (1), and for the six of S2 and S3 it is [DEC9] Q8-BA-1.
 
@@ -75,51 +76,51 @@ Accommodation Staff places approved applicants in suitable rooms in queue order.
 - **Independent test:** One Available room, one Active type of capacity 2, three ranked approved applicants. Allocate twice, then try a third time. The first two succeed in queue order and the third is refused for capacity.
 - **Sources:** [RES] `### 2.1 Match a ranked applicant to a room` · [RES] `### 2.2 Confirm immediate allocation` · [RES] `### 5.1 Immediate room allocation` · [RES] `| RES-Q04 |` · [RES] `| RES-Q05 |` · [CHARTER] `#### 6.3.2 Application review and room allocation` · [WBS] `2,2.05,` · [MATRIX] `| Allocate a room to a student |`
 
-#### AC-S2-F14-001-01 · Allocate immediately and reserve one unit · `blocked`
+#### AC-S2-F14-001-01 · Allocate immediately and reserve one unit · `ready`
 
 Given an in-scope Accommodation Staff member, an intake whose allocation closing instant has not passed, the latest approved and unallocated application of a STUDYING student, and a room that satisfies AC-S2-F14-001-06 and 001-07 for the requested stay, when staff confirms the allocation, then in one transaction exactly one Allocated assignment is created for the requested stay. It reserves one capacity unit and references the application, room and stay dates. The application is locked against student edits and leaves the unallocated queue, and one outcome record and one audit entry are written. There is no offer, acceptance step or expiry.
 
 - **Basis:** BR · **BR:** BR-RM-40 · **Kind:** functional
-- **Blocked by:** OPEN-01: B's `application.contract` interfaces are not on `main` ([DEC9] Q8-B-1). Accepted by the PO as worded ([DEC9] Q8-BA-1); `ready` when they merge
+- **Approval:** [DEC9] `## PO acceptance of the S2 and S3 acceptance criteria`. `ready` since B's `application.contract` interfaces merged to `main` (PR #123, 2026-12-18), the condition of Q8-BA-1
 - **Design findings:** DR-07, DR-08
 - **Sources:** [RES] `### 2.2 Confirm immediate allocation` · [RES] `### 5.1 Immediate room allocation` · [RES] `| RES-Q04 |` · [DEC] `| Q-06 |` · [ROOM] `| BR-RM-40 |` · [APP] `### 2.4 Rank and maintain the allocation queue` · [WBS] `2,2.05,`
 
-#### AC-S2-F14-001-02 · Follow queue order per room and record eligibility skips · `blocked`
+#### AC-S2-F14-001-02 · Follow queue order per room and record eligibility skips · `ready`
 
 Given candidates A then B in queue order and a room R, when staff allocates R to B, then the allocation succeeds only if A does not qualify for R for a reason the server determines from a closed list: no capacity in R over A's stay, A is not STUDYING, A's account is Inactive, or A holds an overlapping assignment. The server records that reason as a skip of A for R, and A keeps their queue position. When A qualifies for R, the allocation to B is refused and nothing changes; staff cannot enter a reason of their own to skip A. A candidate with no suitable room stays queued until the allocation closing instant.
 
 - **Basis:** DECISION · **BR:** none · **Kind:** functional
 - **Basis note:** BA decision RES-Q05: the ranked queue is followed per suitable room and eligibility skips are recorded; relayed answer [DEC3] BA-12 makes skip reasons system-determined from a closed list. RES assigns its section 5 decisions no BR ID, and no Room or Auth BR covers queue order.
-- **Blocked by:** OPEN-01: B's `application.contract` interfaces are not on `main` ([DEC9] Q8-B-1). Accepted by the PO as worded ([DEC9] Q8-BA-1); `ready` when they merge
+- **Approval:** [DEC9] `## PO acceptance of the S2 and S3 acceptance criteria`. `ready` since B's `application.contract` interfaces merged to `main` (PR #123, 2026-12-18), the condition of Q8-BA-1
 - **Design findings:** DR-29
 - **Sources:** [RES] `### 2.1 Match a ranked applicant to a room` · [RES] `| RES-Q05 |` · [APP] `### 2.4 Rank and maintain the allocation queue` · [DEC3] `## BA-12.`
 
-#### AC-S2-F14-001-03 · Treat preferences as advisory and apply no gender restriction · `blocked`
+#### AC-S2-F14-001-03 · Treat preferences as advisory and apply no gender restriction · `ready`
 
 Given the highest-ranked qualifying candidate, who prefers another room or has no recorded gender, when staff allocates a suitable in-scope room, then the allocation is accepted. Neither the preference nor missing gender data blocks it.
 
 - **Basis:** DECISION · **BR:** none · **Kind:** functional
 - **Basis note:** BA decision RES-Q05: preferences are advisory and Sprint 2 applies no gender restriction. RES assigns its section 5 decisions no BR ID.
-- **Blocked by:** OPEN-01: B's `application.contract` interfaces are not on `main` ([DEC9] Q8-B-1). Accepted by the PO as worded ([DEC9] Q8-BA-1); `ready` when they merge
+- **Approval:** [DEC9] `## PO acceptance of the S2 and S3 acceptance criteria`. `ready` since B's `application.contract` interfaces merged to `main` (PR #123, 2026-12-18), the condition of Q8-BA-1
 - **Sources:** [RES] `### 2.1 Match a ranked applicant to a room` · [RES] `| RES-Q05 |` · [RES] `| The highest-ranked eligible candidate prefers a different room or has no recorded gender. |`
 
-#### AC-S2-F14-001-04 · Refuse confirmation at or after the published allocation cutoff · `blocked`
+#### AC-S2-F14-001-04 · Refuse confirmation at or after the published allocation cutoff · `ready`
 
 Given an intake whose allocation closing instant is T, when staff confirms an otherwise valid allocation one second before T, then it can succeed. At T or later it is refused and nothing changes. Assignments created before T keep their own check-in intervals after T. T is compared with the server clock read after the application and room locks are held, so a lock wait cannot carry a confirmation past T.
 
 - **Basis:** DECISION · **BR:** none · **Kind:** temporal
 - **Basis note:** BA decision RES-Q05: confirmation is rejected at or after the published closing instant. RES assigns its section 5 decisions no BR ID. Reading the clock after the locks comes from design finding DR-23 ([DEC2] B-2).
-- **Blocked by:** OPEN-01: B's `application.contract` interfaces are not on `main` ([DEC9] Q8-B-1). Accepted by the PO as worded ([DEC9] Q8-BA-1); `ready` when they merge
+- **Approval:** [DEC9] `## PO acceptance of the S2 and S3 acceptance criteria`. `ready` since B's `application.contract` interfaces merged to `main` (PR #123, 2026-12-18), the condition of Q8-BA-1
 - **Design findings:** DR-23
 - **Sources:** [RES] `### 2.1 Match a ranked applicant to a room` · [RES] `| RES-Q05 |` · [RES] `| Allocation confirmation reaches the published cutoff exactly. |` · [APP] `### 1.4 Definitions and dates`
 
-#### AC-S2-F14-001-05 · Recheck enrollment and application currency before allocating · `blocked`
+#### AC-S2-F14-001-05 · Recheck enrollment and application currency before allocating · `ready`
 
 Given a candidate whose enrollment status is not STUDYING, or whose application has since been edited back to review, withdrawn or allocated, when staff confirms an allocation, then it is refused, no assignment or queue change is made and the application is preserved for the 2.04 rules. Two confirmations of the same application never produce two assignments.
 
 - **Basis:** DECISION · **BR:** none · **Kind:** negative
 - **Basis note:** RES §2.2 confirmation step and its review scenario for a candidate who stops STUDYING. No BR covers enrollment or application currency at allocation.
-- **Blocked by:** OPEN-01: B's `application.contract` interfaces are not on `main` ([DEC9] Q8-B-1). Accepted by the PO as worded ([DEC9] Q8-BA-1); `ready` when they merge
+- **Approval:** [DEC9] `## PO acceptance of the S2 and S3 acceptance criteria`. `ready` since B's `application.contract` interfaces merged to `main` (PR #123, 2026-12-18), the condition of Q8-BA-1
 - **Design findings:** DR-11, DR-39
 - **Sources:** [RES] `### 2.2 Confirm immediate allocation` · [RES] `| A candidate stops STUDYING before staff allocates. |` · [APP] `### 2.4 Rank and maintain the allocation queue`
 
@@ -178,13 +179,13 @@ Given a CheckedIn resident X in room R with expected end date E and no recorded 
 - **Design findings:** DR-04, DR-19
 - **Sources:** [RES] `### 1.4 Assignment states and dates` · [RES] `### 2.3 Record check-in or a transfer` · [DEC] `| S4-9 |` · [ROOM] `| BR-RM-40 |` · [DEC2] `### BA-1.` · [APP] `Current residents may apply for a non-overlapping future stay.`
 
-#### AC-S2-F14-001-12 · Refuse allocation while the student's account is Inactive · `blocked`
+#### AC-S2-F14-001-12 · Refuse allocation while the student's account is Inactive · `ready`
 
 Given the latest approved, unallocated application of a STUDYING student whose account is Inactive, when staff confirms an allocation, then it is refused and nothing changes; the application keeps its queue position. After the account is reactivated, and before the allocation closing instant, the allocation can succeed.
 
 - **Basis:** DECISION · **BR:** none · **Kind:** negative
 - **Basis note:** Relayed BA answer [DEC2] BA-5. No BR applies: BR-AUTH-27 stops an Inactive account from starting a session and says nothing about allocation.
-- **Blocked by:** OPEN-01: B's `application.contract` interfaces are not on `main` ([DEC9] Q8-B-1). Accepted by the PO as worded ([DEC9] Q8-BA-1); `ready` when they merge
+- **Approval:** [DEC9] `## PO acceptance of the S2 and S3 acceptance criteria`. `ready` since B's `application.contract` interfaces merged to `main` (PR #123, 2026-12-18), the condition of Q8-BA-1
 - **Design findings:** DR-27, DR-39
 - **Sources:** [RES] `### 2.2 Confirm immediate allocation` · [DEC2] `### BA-5.` · [APP] `### 2.2 Submit, view, edit or withdraw an application`
 
@@ -666,7 +667,7 @@ Given a committed allocation, cancellation decision, staff cancellation, transfe
 
 - **Basis:** DECISION · **BR:** none · **Kind:** integration
 - **Basis note:** Handoffs in RES, BIL and the Sprint 2 overview, delivered through the cursor feed of relayed decision [DEC2] L-8. BR-S2-NOT-01 applies to the last sentence and is cited by locator; it joins the BR list once OPEN-12 is delivered and its owner registers it.
-- **Blocked by:** OPEN-23
+- **Blocked by:** OPEN-23 (A's review of D's kind mapping and record references, Q13-A-1 to Q13-A-3) and the PO's acceptance (Q13-PO-2). A declared `notification.contract.AccommodationOutcomeFeed` on `main` (PR #119, 2026-12-17). D delegated its implementation to A ([DEC11] D-2, 2026-12-25); none exists on `main` on 2026-12-26. The feed's rows are written by each slice's command, so the feed ships with the S3 schema (`assignment_outcome`, drafted in PR #121, G6 pending) and reports only the outcomes the merged slices write.
 - **Design findings:** DR-14, DR-21, DR-30
 - **Sources:** [RES] `## 4 Cross-process handoffs` · [NOT] `| Room allocated, transferred or cancelled, or cancellation request decided |` · [BIL] `## 4 Cross-process handoffs` · [S2] `## Shared handoffs` · [DEC2] `### L-8.` · [NOT] `| BA decision: BR-S2-NOT-01 |`
 
@@ -684,7 +685,7 @@ Given an audit entry written by a 2.05 command and an Accommodation Staff member
 
 - **Basis:** BR · **BR:** BR-AUTH-04 · **Kind:** security
 - **Basis note:** Relayed answer [DEC3] L-9: 2.08 serves the accommodation audit review, and B and D each supply a scope check that 2.08 declares. NOT §2.4 makes accommodation audit history follow source-process permissions. "At least one affected room" is proposal P-11.
-- **Blocked by:** OPEN-02, OPEN-23
+- **Blocked by:** the PO's acceptance only (Q13-PO-1). The code is on `main`: D delegated it to A ([DEC11] D-2), and PR #168 (2026-12-25) delivers `ResidencyAuditScopeAdapter`, `ReadAuditScopeHandler` and the platform lookup of OPEN-25, under proposal P-11. Its registry links name AC-S2-F17-008-04 and AC-S2-F17-005-03, not this AC. OPEN-02 is delivered (`housing.contract.AccommodationScope`, PR #82), and A declared `notification.contract.AccommodationAuditScope` on `main` (PR #119), which 2.08's audit history and failure queues already call. It needs no S3 schema.
 - **Design findings:** DR-34
 - **Sources:** [MATRIX] `| Review accommodation audit history within source-process scope |` · [NOT] `### 2.4 Review the trail of sensitive changes` · [DEC3] `## L-9.` · [AUTH4] `| BR-AUTH-04 |`
 
@@ -742,8 +743,8 @@ Producer and consumer use the assignment's owner letters ([DEC3] L-1): A 2.03 ac
 
 | ID | Contract | Producer → consumer | Existing | Proposed | Approval needed |
 | --- | --- | --- | --- | --- | --- |
-| C-01 | Candidates in queue order, application revision, allocation closing instant | B → D | none | `AllocationQueue` in [APPC] r1 | B + D + lead (OPEN-01): r2 text approved by the lead and D ([DEC9] Q8-LD-1, Q8-D-1); interfaces not on `main` yet ([DEC9] Q8-B-1) |
-| C-02 | Claim the application in the allocating transaction | B → D | none | `AllocationClaim` in [APPC] r1; D asks for the clock read after the lock and an Inactive-account refusal ([DEC2] B-2, B-6) | B + D + lead (OPEN-01): r2 text approved by the lead and D ([DEC9] Q8-LD-1, Q8-D-1); interfaces not on `main` yet ([DEC9] Q8-B-1) |
+| C-01 | Candidates in queue order, application revision, allocation closing instant | B → D | none | `AllocationQueue` in [APPC] r1 | B + D + lead (OPEN-01): r2 text approved by the lead and D ([DEC9] Q8-LD-1, Q8-D-1); interfaces on `main` (PR #123, 2026-12-18, [DEC9] Q8-B-1); B's implementation not on `main` |
+| C-02 | Claim the application in the allocating transaction | B → D | none | `AllocationClaim` in [APPC] r1; D asks for the clock read after the lock and an Inactive-account refusal ([DEC2] B-2, B-6) | B + D + lead (OPEN-01): r2 text approved by the lead and D ([DEC9] Q8-LD-1, Q8-D-1); interfaces on `main` (PR #123, 2026-12-18, [DEC9] Q8-B-1); B's implementation not on `main` |
 | C-03 | Student eligibility: Active account, approved profile, enrollment | A → B, D | none | `StudentEligibility`, shared with B, read with locks: `user_account` then `student` `FOR SHARE` ([DEC5] DR-39) | A (OPEN-13) |
 | C-04 | Accommodation Staff building scope with a scope revision | A → D | synthetic only | `AccommodationScope`, read per request | A + lead (OPEN-02) |
 | C-05 | Operation grants | lead and A → all | `identity.contract.Operation` has ROOM_ALLOCATE, CHECK_IN_RECORD, CHECK_OUT_RECORD | seven added operations in one change with B's and C's ([DEC2] L-4) | lead + A + PO (OPEN-04) |
@@ -752,11 +753,11 @@ Producer and consumer use the assignment's owner letters ([DEC3] L-1): A 2.03 ac
 | C-08 | HTTP `StudentHome.room` | A → frontend | [F03C] `StudentHome`, AGREED enum `[UNASSIGNED]` | extend (OPEN-11; decided by [DEC5] A-3) | A + frontend lead |
 | C-09 | Residency facts for billing, with a billing guard or revisions | D implements `finance.contract.ResidencyFactsPort` → C | interface on `main` (PR #62), declared by C, not implemented; `FinanceBillingGuard` on `main` with its adapter | C's p06 v1 offer; replaces D's earlier `ResidencyHistory` for 2.06 ([DEC2] L-7). D's writes that change billing facts take C's billing guard ([DEC5] C-1) | C + D + lead (OPEN-15, decided); C publishes the guard port |
 | C-10 | Financial readiness for clearance and its change signal | C → D (`finance.contract`) | `FinanceReadinessChangeFeed` on `main` (PR #62); no readiness query | C's `FinancialReadinessQuery` v1 offer; changes reach D through C's cursor feed, read by a scheduled D job ([DEC4] C-6) | C + D + lead (OPEN-03); agreed in substance ([DEC5] C-2 to C-4, C-6), C's handoff pending |
-| C-11 | Outcome feed for notices, audit history and occupancy | D → 2.08 (A) and occupancy | none | cursor-based feed with event ids ([DEC2] L-8) | A (OPEN-23) + lead: D drafts the shape, A reviews it ([DEC5] A-4); D reads it for occupancy itself ([DEC4] L-13) |
+| C-11 | Outcome feed for notices, audit history and occupancy | D → 2.08 (A) and occupancy | none | cursor-based feed with event ids ([DEC2] L-8); declared on `main` as `notification.contract.AccommodationOutcomeFeed` (PR #119); implementation delegated to A ([DEC11] D-2), not delivered | A (OPEN-23) + lead: D drafts the shape, A reviews it ([DEC5] A-4); D reads it for occupancy itself ([DEC4] L-13) |
 | C-12 | Inactive guard semantics | D → housing | `RoomReservationProbe`, implemented in S1-F04 | unchanged: a CheckedIn row blocks whatever its dates (residence interval) | housing owner |
-| C-13 | Overlap of a student's assignments with an application | D implements → B | none | `AssignmentOverlapProbe` in `application.contract`, replacing [APPC] §6 ([DEC2] L-7) | B + D + lead (OPEN-01): r2 text approved by the lead and D ([DEC9] Q8-LD-1, Q8-D-1); interfaces not on `main` yet ([DEC9] Q8-B-1) |
+| C-13 | Overlap of a student's assignments with an application | D implements → B | none | `AssignmentOverlapProbe` in `application.contract`, replacing [APPC] §6 ([DEC2] L-7) | B + D + lead (OPEN-01): r2 text approved by the lead and D ([DEC9] Q8-LD-1, Q8-D-1); interfaces on `main` (PR #123, 2026-12-18, [DEC9] Q8-B-1); D's implementation on `main` (PR #131, T050) |
 | C-14 | Shared per-student lock | platform → B, D | none | advisory transaction lock on a namespace and the student id, after `room` ([DEC2] B-3, AR-2, L-2) | the first of B and D to need it ([DEC4] L-13); design accepted ([DEC5] L-15) |
-| C-15 | Scope check for accommodation audit entries | D implements → 2.08 (A) declares it in its own `contract` package ([DEC2] L-7) | none | answers whether a 2.05 audit entry is in a staff member's scope ([DEC3] L-9; proposal P-11) | A + D + lead (OPEN-23): D drafts, A reviews ([DEC5] A-4) |
+| C-15 | Scope check for accommodation audit entries | D implements → 2.08 (A) declares it in its own `contract` package ([DEC2] L-7) | none | answers whether a 2.05 audit entry is in a staff member's scope ([DEC3] L-9; proposal P-11); declared on `main` as `notification.contract.AccommodationAuditScope` (PR #119); implemented on `main` by A for D ([DEC11] D-2, PR #168) | A + D + lead (OPEN-23): D drafts, A reviews ([DEC5] A-4) |
 | C-17 | Room labels for reads, also of Inactive rooms (008-01) | housing → D | none | `housing.contract.RoomDirectoryQuery`, written by D ([DEC4] L-13; plan research R-18) | design accepted ([DEC5] L-15) |
 | C-18 | Residency counts for occupancy | D → occupancy (`accommodation.contract`) | none | `ResidencyOccupancyQuery`, a sketch that also needs a housing inventory contract, which D writes ([DEC5] L-17, plan G-5) | lead review |
 | C-16 | Scheduler for polling consumers | platform → D, later 2.08 | none: no `@Scheduled` or `@EnableScheduling` in the backend | added by D as its first consumer ([DEC4] L-13, C-6) | design accepted ([DEC5] L-17) |
@@ -799,7 +800,7 @@ No Sprint 1 ID, status or wording is changed by this specification. Superseding 
 
 | ID | Question | Owner | Status | Blocks (AC suffixes) |
 | --- | --- | --- | --- | --- |
-| OPEN-01 | 2.04 contract: queue, claim with edit lock, overlap probe direction. [APPC] r1 exists; B-1 (invert §6), B-4 and B-5 unanswered; D's positions on B-2, B-3 and B-6 relayed. | B + D + lead | AGREED IN TEXT: the lead approves r2 (`specs/013-s2-applications/contracts/allocation-queue.md`, PR #63) with Q8-B-2 ([DEC9] Q8-LD-1), and D agrees ([DEC9] Q8-D-1). `allocationClosesAt` does not change after publication, so the claim does not lock `intake` ([DEC9] Q8-B-2). Delivery pending: B merges an interface-only PR first ([DEC9] Q8-B-1) | 001-01 to 001-05, 001-12, 004-05 |
+| OPEN-01 | 2.04 contract: queue, claim with edit lock, overlap probe direction. [APPC] r1 exists; B-1 (invert §6), B-4 and B-5 unanswered; D's positions on B-2, B-3 and B-6 relayed. | B + D + lead | AGREED IN TEXT: the lead approves r2 (`specs/013-s2-applications/contracts/allocation-queue.md`, PR #63) with Q8-B-2 ([DEC9] Q8-LD-1), and D agrees ([DEC9] Q8-D-1). `allocationClosesAt` does not change after publication, so the claim does not lock `intake` ([DEC9] Q8-B-2). Interfaces delivered: PR #123, 2026-12-18 ([DEC9] Q8-B-1); D's C-13 on `main` (PR #131). Pending: B's implementations of C-01 and C-02, needed before S3 code can be proved end to end | 001-01 to 001-05, 001-12, 004-05 |
 | OPEN-02 | Production Accommodation Staff building assignments with a scope revision (2.03 §2.7). | A | DELIVERED on `main` by PR #82 (2026-12-12): `housing.contract.AccommodationScope` with `of` and `lockedOf`, agreed at `backend/docs/reviews/sprint2/07-approval-record-s2-f12.md` X-3. The ACs keep their status until the PO accepts them | 003-04, 009-02 |
 | OPEN-03 | 2.06 readiness for clearance, its change signal and the stay identity. | C + D + lead | OPEN: agreed in substance ([DEC4] C-6; [DEC5] C-2 to C-4 and C-6); open until C publishes its handoff with the feed to D and the BA-9 categories. On 2026-12-16 the feed is on `main` (PR #62, `FinanceReadinessChangeFeed`), but C's readiness query (C-10) is still not (contracts/dependency-contracts.md §3.1, FC-3). The stay identity is decided ([DEC5] C-2), so 002-08 no longer waits | 006-02 to 006-05, 006-07, 006-08 |
 | OPEN-04 | Permission catalog: seven added operations. | lead + A + PO | DECIDED as one change ([DEC2] L-4); DELIVERED on `main` by PR #69 (2026-12-10, re-applying #61). The ACs keep their status | 006-05, 009-01 |
@@ -813,7 +814,7 @@ No Sprint 1 ID, status or wording is changed by this specification. Superseding 
 | OPEN-12 | Sprint 2 ID patterns in `trace.py`; afterwards the owner of BR-S2-NOT-01 registers it so 009-04 can list it. | Lead (2.08 owner for the registration) | Checker patch DELIVERED on `main` (PR #45); the BR-S2-NOT-01 registration is pending | registry application; BR link of 009-04 |
 | OPEN-13 | Student eligibility contract (Active account, approved profile, enrollment). | A | DELIVERED on `main` by PR #47: `student.contract.StudentEligibility` (A's C-01 r1.1) with the locked read of [DEC5] DR-39, agreed at `backend/docs/reviews/sprint2/07-approval-record-s2-f12.md` X-1. The ACs keep their status until the PO accepts them | 001-05, 001-12, 002-06 |
 | OPEN-14 | Owners for the housing, occupancy and platform changes that 2.05 needs. | — | RESOLVED: the feature that needs a change makes it under lead review. D does the room lock, the occupancy switch and the scheduler; the first of B and D adds the per-student key ([DEC3] L-1, [DEC4] L-13) | — |
-| OPEN-15 | Billing consistency: residency writes take C's billing guard, or C records fact revisions per invoice (DR-21). | C + D + lead | DECIDED: billing guard ([DEC5] C-1). The guard port is DELIVERED on `main` (PR #62, `finance.contract.FinanceBillingGuard`) but not agreed. It is not usable at runtime until the finance changesets are in the master (FC-1), and it needs a `student` tier lock first (FC-2). `ResidencyFactsPort` is declared, and its keys and status values are still to be agreed (FC-5) | 007-02 |
+| OPEN-15 | Billing consistency: residency writes take C's billing guard, or C records fact revisions per invoice (DR-21). | C + D + lead | DECIDED: billing guard ([DEC5] C-1). The guard port is DELIVERED on `main` (PR #62, `finance.contract.FinanceBillingGuard`) but not agreed. The finance changesets are in the master since PR #169 (2026-12-25), so FC-1 is resolved; it still needs a `student` tier lock first (FC-2). `ResidencyFactsPort` is declared, and its keys and status values are still to be agreed (FC-5) | 007-02 |
 | OPEN-16 | Who finalizes clearance (DR-32). | — | RESOLVED: automatically; staff only read ([DEC3] BA-8) | — |
 | OPEN-17 | How a finance change reaches D for the clearance recheck (DR-31). | — | RESOLVED: C's cursor feed opened to D and read by a scheduled D job ([DEC4] C-6); C's delivery is tracked under OPEN-03 | — |
 | OPEN-18 | Which clearance fields Accommodation Staff may see (DR-35). | — | RESOLVED: state, blocking categories and reference time; no amounts or invoice ids ([DEC3] BA-9) | — |
@@ -821,10 +822,11 @@ No Sprint 1 ID, status or wording is changed by this specification. Superseding 
 | OPEN-20 | Which revised end a transfer may set (DR-36). | — | RESOLVED: shortening only ([DEC3] BA-11) | — |
 | OPEN-21 | Whether a mistaken cancellation, transfer or continuation can be reversed (DR-33). | — | RESOLVED: yes, with a reason, under the capacity and overlap rule ([DEC3] BA-10); 007-05 to 007-07 added | — |
 | OPEN-22 | Who serves the accommodation audit-history review (DR-34). | — | RESOLVED: 2.08 (A) serves it; D supplies a scope check ([DEC3] L-9); 009-06 added | — |
-| OPEN-23 | 2.08's contracts with D: the outcome feed's shape for notices and audit history (C-11) and the audit scope check (C-15), declared by A in 2.08's `contract` package. [DEC2] A-4 is unanswered. | A + D + lead | OPEN: D drafts both interfaces and A places them in 2.08's `contract` package and reviews them ([DEC5] A-4) | 009-04, 009-06 |
+| OPEN-23 | 2.08's contracts with D: the outcome feed's shape for notices and audit history (C-11) and the audit scope check (C-15), declared by A in 2.08's `contract` package. [DEC2] A-4 is unanswered. | A + D + lead | PARTLY DELIVERED: A declared both interfaces in 2.08's `contract` package on `main` (PR #119, merged 2026-12-17; `AccommodationOutcomeFeed`, `AccommodationAuditScope`, `OutcomeEvent`, `OutcomePage`). D delegated both implementations to A ([DEC11] D-2, 2026-12-25). C-15 is implemented on `main` (PR #168); C-11 is not. Open, for C-11 only: the mapping of D's outcome types to 2.08's four RESIDENCY kinds (Q13-A-2, refining [DEC6] Q-A-2) and the record references of the events (Q13-A-3; the scope check on `main` accepts `ASSIGNMENT`, `ROOM_ASSIGNMENT` and `CANCELLATION_REQUEST`) | 009-04 |
 | OPEN-24 | Operation for resolving a clearance review item (006-08): a new operation in the L-4 catalog change, or an existing one. [DEC5] G-1 chose the staff action but left this choice to the lead. | Lead (with A and the PO for the catalog) | OPEN; urgent, because the L-4 change is due on 2026-12-06 | 006-08 |
+| OPEN-25 | `AccommodationAuditScope#inScope` receives audit entry ids only, and `platform.audit` had no read by id (`AuditQuery` read by target or by search criteria). D needs each entry's target to find the rooms it affects. | Lead (owner of `platform.audit`) | RESOLVED: `AuditQuery#targetsOf(String domain, Collection<UUID> ids)`, as D proposed, is on `main` (PR #168, 2026-12-25). It returns the target type and id of each entry of that domain; an id of another domain or an unknown id is left out. Q13-LD-1 needs no answer | — |
 
-**Lead actions already decided, not yet delivered (promised for 2026-12-06, [DEC5] L-18):** constitution §V lock order ([DEC2] L-2), Sprint 2 gate file ([DEC2] L-6), checker patterns (OPEN-12), catalog change (OPEN-04), master changelog with `application/` before `accommodation/` ([DEC3] L-10), a `platform/` changeset creating `btree_gist` ([DEC2] AR-2, [DEC3] L-11), one lock-timeout and retry policy with one contention error code ([DEC3] L-12); review of D's changes in housing, occupancy and platform ([DEC4] L-13).
+**Lead actions decided in [DEC5] L-18, all on `main` when checked on 2026-12-23:** constitution §V lock order ([DEC2] L-2), Sprint 2 gate file ([DEC2] L-6), checker patterns (OPEN-12), catalog change (OPEN-04), master changelog with `application/` before `accommodation/` ([DEC3] L-10), a `platform/` changeset creating `btree_gist` ([DEC2] AR-2, [DEC3] L-11), one lock-timeout and retry policy with one contention error code ([DEC3] L-12); review of D's changes in housing, occupancy and platform ([DEC4] L-13). Where each one is: lock order in constitution §V (2.3.0 and 2.4.0, with `assignment_outcome_sequence` last); gate file `backend/docs/reviews/sprint2/04-design-gate.md` with the S2-F14 rows; checker patterns in `trace.py` (PR #45); catalog operations such as `ROOM_ALLOCATE` and `CHECK_IN_RECORD` in `identity.contract.Operation` (PR #69); master changelog with `application/` before `accommodation/`; `platform/003-btree-gist-extension.xml`; `lock_timeout=5000` with `409 CONCURRENT_RETRY` (PR #69). The review of D's housing code (L-13) is done per PR.
 
 Design findings DR-01 to DR-40 (with the data-model points DM-1 to DM-11), their re-evaluation, the design gate and the implementation delta are in [design-review.md](design-review.md); section 4f applies the round-4 answers. The round-2 answers, the questions still open and the reconciliation proposals for other owners' files are in [lead-handoff.md](lead-handoff.md).
 
@@ -833,10 +835,10 @@ Design findings DR-01 to DR-40 (with the data-model points DM-1 to DM-11), their
 An AI cannot approve these. Record approver, role and date for each.
 
 - [ ] **Q1** PO: per-AC acceptance. Done for six ACs, relayed 2026-12-06 with no name ([DEC5] PO-1 (1)). The ten ACs that were `draft` in revision 8 are reviewed with their slices ([DEC5] PO-1 (2)). S2 and S3 accepted: 001-01 to 001-12, 009-01 and 009-02 ([DEC9] Q8-BA-1). Still to accept: the ACs of S4 to S7, including 006-08 and 008-04.
-- [ ] **Q2** B + lead: OPEN-01, contracts C-01, C-02, C-13. B-1, B-4 and B-5 answered ([DEC5]). r2 text approved by the lead and D ([DEC9] Q8-LD-1, Q8-D-1); B's interface-only PR pending ([DEC9] Q8-B-1).
+- [ ] **Q2** B + lead: OPEN-01, contracts C-01, C-02, C-13. B-1, B-4 and B-5 answered ([DEC5]). r2 text approved by the lead and D ([DEC9] Q8-LD-1, Q8-D-1); B's interface-only PR merged (#123, 2026-12-18); B's implementations pending.
 - [ ] **Q3** A: OPEN-02, OPEN-11, OPEN-13, OPEN-23 and contracts C-03, C-04, C-07, C-08, C-11, C-15. A-3 and A-4 answered ([DEC5]). OPEN-02 and OPEN-13 delivered; A confirms that C-01 r1.1 is final and how D uses the scope ([DEC9] Q8-A-1, Q8-A-2). A-5 and G-2 unanswered.
 - [ ] **Q4** C: OPEN-03, OPEN-15 and contracts C-09, C-10. C-1 to C-4 and C-6 answered ([DEC5]); C-5, the delivery date and C's handoff pending.
-- [ ] **Q5** Lead: deliver OPEN-04, OPEN-12, the lock order, the gate file, the changelog order, the `btree_gist` changeset and the timeout policy, promised for 2026-12-06 ([DEC5] L-18); decide OPEN-24. On 2026-12-10, OPEN-04, the changelog order, `btree_gist` and the timeout policy are on `main` by PR #69 (2026-12-10, re-applying #61); OPEN-24 is still open. D's designs in housing and platform are accepted ([DEC5] L-15, L-17).
+- [X] **Q5** Lead: deliver OPEN-04, OPEN-12, the lock order, the gate file, the changelog order, the `btree_gist` changeset and the timeout policy, promised for 2026-12-06 ([DEC5] L-18); decide OPEN-24. On 2026-12-10, OPEN-04, the changelog order, `btree_gist` and the timeout policy are on `main` by PR #69 (2026-12-10, re-applying #61); OPEN-24 is still open. D's designs in housing and platform are accepted ([DEC5] L-15, L-17). On 2026-12-23 every delivery of this item is on `main`; OPEN-24 stays open as its own row, so the item is ticked.
 - [x] **Q6** Architect: G2 for the design review, data model and plan contracts, and G6 for `cancellation_request`, relayed 2026-12-06 ([DEC5] AR-1); no name given. The per-group G6 re-checks for S3 to S6 remain.
 - [x] **Q7** BA: OPEN-06, OPEN-07, OPEN-10 and the new questions BA-1 to BA-7, relayed 2026-12-05 ([DEC2]); record approved by the PO, signed 2026-12-05 ([DEC4]); no name given.
 - [x] **Q8** PO: OPEN-09, relayed 2026-12-05 ([DEC2] PO-2); record approved by the PO, signed 2026-12-05 ([DEC4]); no name given.
@@ -881,11 +883,11 @@ UI-only expectations. Their source requirements stay as written; nothing here is
 | --- | --- |
 | G1 Source inventory | PASS on `main` (PR #43, [RECON]). [DEC2] to [DEC5] are new source paths awaiting a human lock; the PO reviewed [DEC2] to [DEC4] ([DEC5] K-1) |
 | G2 Design gate | PASS, relayed ([DEC5] AR-1 (2)): [design-review.md](design-review.md) r7, `data-model.md` and the plan's contracts. D copies the row into `backend/docs/reviews/sprint2/04-design-gate.md` ([DEC6] Q-LD-7) |
-| G3 Registry validates | NOT TESTED for this feature: the delta is not applied. Blocked by the lock of [DEC2] to [DEC6] ([DEC6] Q-BA-2) |
-| G4 Spec accepted | PARTIAL: six ACs `ready` ([DEC5] PO-1), which are all the ACs slice S1 claims |
-| G5 Plan, checklist, tasks, analyze | IN PROGRESS: the plan's freeze items for S1 are decided ([DEC5] L-14 to L-16, AR-1); no `tasks.md` or analyze report yet |
-| G6 Schema re-check | PASS for `cancellation_request` ([DEC5] AR-1 (1)); the per-group re-checks for S3 to S6 are pending |
-| G7 to G9 | NOT TESTED: no code |
+| G3 Registry validates | PASS (structural): the S1 and S2 entries are applied without the lock ([DEC8] Q7-LD-2) and `trace.py validate --strict` passes. The human lock of the S2-F14 records is still open (Q-BA-2, T038) |
+| G4 Spec accepted | PARTIAL: 18 ACs accepted ([DEC5] PO-1, [DEC9] Q8-BA-1), covering S1 and S3 except 001-06 and 001-07 (Q9-BA-1). 009-04 and 009-06 wait for Q13-PO-1 and Q13-PO-2 |
+| G5 Plan, checklist, tasks, analyze | PASS for S1 ([DEC9] Q8-LD-3, T001). S3 (Phase 8, PR #147) and the 2.08 handoffs (Phase 9, PR #156) wait for the lead's review (Q11-LD-2, Q13-LD-2). The 009-06 code of Phase 9 merged ahead of that review, in PR #168 |
+| G6 Schema re-check | PASS for `cancellation_request` ([DEC5] AR-1 (1)). S3's 34 draft changesets are on `main` as drafts outside the changelog (PR #121, merged 2026-12-23). The merge records no G6 verdict: the architect's answer (Q10-AR-1 to Q10-AR-7) is still needed; S4 to S6 are not drafted |
+| G7 to G9 | S1 and C-13 are on `main` with green CI (PRs #79, #95, #131); per-AC status is in the registry: 004-01, 004-02, 008-01, 008-02 `implemented`; 001-11, 004-03, 009-03 `in_progress`. The scope check of 009-06 is on `main` too (PR #168, by A); the AC stays `blocked` until the PO accepts it. Nothing else has code |
 
 ## Source keys
 
@@ -946,5 +948,7 @@ UI-only expectations. Their source requirements stay as written; nothing here is
 [DEC7]: ../../backend/docs/reviews/sprint2/16-approval-record-s2-f14.md
 [DEC8]: ../../backend/docs/reviews/sprint2/17-approval-record-s2-f14.md
 [DEC9]: ../../backend/docs/reviews/sprint2/18-approval-record-s2-f14.md
+[DEC10]: ../../backend/docs/reviews/sprint2/20-approval-record-s2-f14.md
+[DEC11]: ../../backend/docs/reviews/sprint2/22-approval-record-s2-f17.md
 [RECON]: ../../backend/docs/reviews/sprint2/00-source-reconciliation.md
 [APPC]: ../013-s2-applications/contracts/allocation-queue.md
