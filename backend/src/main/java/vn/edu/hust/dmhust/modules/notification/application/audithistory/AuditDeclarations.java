@@ -1,0 +1,53 @@
+package vn.edu.hust.dmhust.modules.notification.application.audithistory;
+
+import java.util.EnumMap;
+import java.util.Map;
+import java.util.Set;
+import java.util.SortedSet;
+import java.util.TreeSet;
+import vn.edu.hust.dmhust.modules.notification.domain.NoticeKind;
+
+/**
+ * Which audit event types document each producer outcome kind, for the gap marking of AC
+ * S2-F17-008-06 (proposal P-08). B, C and D delegated the list to A, derived from the code on
+ * {@code main} (record 22 X-6); the derivation is {@code
+ * specs/017-s2-notifications-reports/contracts/audit-event-catalog.md}.
+ *
+ * <p>Only kinds whose owner writes a documenting audit entry are declared. A kind without a
+ * declaration (every 2.05 and 2.06 kind at commit c81aafdf, and the two reminder kinds) has no
+ * expected entry, so it never makes a gap; it joins this map when its owner records one.
+ */
+final class AuditDeclarations {
+
+  private static final Map<NoticeKind, SortedSet<String>> DECLARED =
+      new EnumMap<>(NoticeKind.class);
+
+  static {
+    // 2.04 (B): ManageReviewHandler and ManageAppealHandler; S2-F13 notification-producer §2
+    DECLARED.put(NoticeKind.APPLICATION_APPROVED, sorted("APPLICATION_APPROVED"));
+    DECLARED.put(NoticeKind.APPLICATION_REJECTED, sorted("APPLICATION_REJECTED"));
+    DECLARED.put(NoticeKind.APPEAL_DECIDED, sorted("APPEAL_UPHELD", "APPEAL_DISMISSED"));
+  }
+
+  private AuditDeclarations() {}
+
+  /** The event types any one of which documents {@code kind}; empty when none is declared. */
+  // TRACE: US-S2-F17-008 AC-S2-F17-008-06
+  static SortedSet<String> documenting(NoticeKind kind) {
+    SortedSet<String> types = DECLARED.get(kind);
+    return types == null ? new TreeSet<>() : new TreeSet<>(types);
+  }
+
+  /** The declared kinds of the notice sources named {@code sources}, by name. */
+  static Set<String> declaredKinds(Set<String> sources) {
+    Set<String> kinds = new TreeSet<>();
+    DECLARED.keySet().stream()
+        .filter(kind -> sources.contains(kind.source().name()))
+        .forEach(kind -> kinds.add(kind.name()));
+    return kinds;
+  }
+
+  private static SortedSet<String> sorted(String... types) {
+    return new TreeSet<>(Set.of(types));
+  }
+}

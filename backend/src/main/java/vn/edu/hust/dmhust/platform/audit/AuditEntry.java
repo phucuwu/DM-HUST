@@ -10,8 +10,9 @@ import java.util.UUID;
  * What one audited action did (data-model.md). {@code actorAccountId} is present exactly when the
  * actor is a {@link ActorType#USER}. The values must never contain a password, hash, token or other
  * secret. {@code reason} is the operator's reason when the operation requires one (S2-F12 contract
- * C-11, research R-16): at most 500 characters, blank as none. {@code context} is the business
- * context of S2-F17 (record 11 X-5); {@link AuditContext#NONE} when absent.
+ * C-11, research R-16): at most 1000 code points (raised from 500 for Finance's reasons, PR #160),
+ * blank as none. {@code context} is the business context of S2-F17 (record 11 X-5); {@link
+ * AuditContext#NONE} when absent.
  */
 // TRACE: US-S1-F01-005 AC-S1-F01-005-01 AC-S1-F01-005-03
 public record AuditEntry(
@@ -26,7 +27,7 @@ public record AuditEntry(
     AuditContext context) {
 
   /** The longest reason an entry carries. */
-  public static final int MAX_REASON = 500;
+  public static final int MAX_REASON = 1000;
 
   public AuditEntry {
     Objects.requireNonNull(actorType, "actorType");

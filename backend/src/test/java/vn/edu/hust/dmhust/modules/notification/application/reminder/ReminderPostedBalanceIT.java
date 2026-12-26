@@ -10,8 +10,6 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.ZoneOffset;
-import java.util.Arrays;
-import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 import liquibase.Contexts;
@@ -22,8 +20,6 @@ import liquibase.resource.ClassLoaderResourceAccessor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
-import org.springframework.core.io.Resource;
-import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
@@ -43,10 +39,11 @@ import vn.edu.hust.dmhust.support.SharedPostgres;
 /**
  * The cross-owner check of S2-F17 T131: {@link ManageReminderHandler} reads C's real {@code
  * PostedBalanceQuery} v1 ({@code PostedBalanceQueryAdapter}) over C's ledger on real PostgreSQL,
- * not the {@code FakePostedBalanceQuery} double of {@code ReminderIT}. The Finance tables are not
- * yet in the master changelog, so, like {@code DebtReportPostedBalanceIT}, this applies the master
- * and then each Finance changelog to a fresh database and seeds synthetic invoices and postings
- * with C's own publication writer. The handler and its notice writer are wired by hand.
+ * not the {@code FakePostedBalanceQuery} double of {@code ReminderIT}. The production master
+ * changelog includes C's Finance changesets (record 22 C-3), so, like {@code
+ * DebtReportPostedBalanceIT}, this applies the master alone to a fresh database and seeds synthetic
+ * invoices and postings with C's own publication writer. The handler and its notice writer are
+ * wired by hand.
  *
  * <p>A Pending payment claim cannot be modelled here: C's Finance changesets on main have no
  * payment-claim table and C exposes no claim writer, so a claim that is not yet confirmed or posted
@@ -83,13 +80,6 @@ class ReminderPostedBalanceIT {
   void freshFinanceDatabase() throws Exception {
     String url = SharedPostgres.freshDatabase();
     migrate(url, "db/changelog/db.changelog-master.xml");
-    Resource[] finance =
-        new PathMatchingResourcePatternResolver()
-            .getResources("classpath*:db/changelog/finance/*.xml");
-    Arrays.sort(finance, Comparator.comparing(Resource::getFilename));
-    for (Resource file : finance) {
-      migrate(url, "db/changelog/finance/" + file.getFilename());
-    }
     var ds =
         new DriverManagerDataSource(
             url, SharedPostgres.CONTAINER.getUsername(), SharedPostgres.CONTAINER.getPassword());

@@ -1,6 +1,6 @@
 # S2-F12 — Account, profile and user administration, with shared rate limiting (backend)
 
-**Feature branch** `docs/s2-f12-spec` · **Created** 2026-12-06 · **Revised** 2026-12-24 (revision 6: AC labels synced with `docs/traceability/registry.json`) · **Feature directory** `specs/012-s2-account-administration/` · **Status** per the registry on 2026-12-24: 51 ACs `implemented`, 1 `in_progress` (012-02)
+**Feature branch** `docs/s2-f12-spec` · **Created** 2026-12-06 · **Revised** 2026-12-24 (revision 6: AC labels synced with `docs/traceability/registry.json`) · **Feature directory** `specs/012-s2-account-administration/` · **Status** per the registry on 2026-12-24: all 52 ACs `implemented` (012-02 after record 21)
 
 **Input**: WBS 2.03, "Implement student accounts, profiles and admin user management", as refined by the Account, Profile and User Administration BSP v0.2; and S2-PLAT-RL, the shared platform rate-limiting task the BA added to Sprint 2. This assignment covers the backend only.
 
@@ -727,7 +727,7 @@ Any other caller is refused: unauthenticated with 401, lacking the operation wit
 - **Unblocked:** OPEN-01 delivered: the operation catalog in #69 and the review grant in #84 (slice S8)
 - **Sources:** [MATRIX] `| Create/administer staff accounts and assign staff roles |` · [ROLES] `This role alone grants no dormitory operational authority.`
 
-#### AC-S2-F12-012-02 · Audit every write without secrets · `in_progress`
+#### AC-S2-F12-012-02 · Audit every write without secrets · `implemented`
 
 Given any successful write of this feature, when it commits, then one audit entry in the same transaction records the actor, the time, the target, the previous and new values and, where required, the reason. A refused write leaves only its REJECTED entry. No audit entry, log line or response contains a password, a temporary password or a link secret, except the one-time display of a temporary password to the administrator.
 
