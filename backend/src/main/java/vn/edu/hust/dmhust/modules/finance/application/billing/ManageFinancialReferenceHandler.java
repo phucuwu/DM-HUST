@@ -79,6 +79,13 @@ public final class ManageFinancialReferenceHandler {
         () -> new Create(UUID.randomUUID(), clock.instant().truncatedTo(ChronoUnit.MICROS)));
   }
 
+  // TRACE: US-S2-F15-008 AC-S2-F15-008-03
+  public FinancialReadReference captureForRead(Instant asOf) {
+    requireStandalone();
+    var admitted = actors.requireReferencePreflight();
+    return create(admitted, () -> new Create(UUID.randomUUID(), Objects.requireNonNull(asOf)));
+  }
+
   private static void requireStandalone() {
     if (org.springframework.transaction.support.TransactionSynchronizationManager
         .isActualTransactionActive())
