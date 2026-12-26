@@ -30875,6 +30875,16 @@
         "AC-S2-F15-008-03"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-800",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/metering/ReadReadingCorrectionSourceHandler.java",
+      "symbol": "ReadReadingCorrectionSourceHandler#read",
+      "ac_ids": [
+        "AC-S2-F15-002-08",
+        "AC-S2-F15-002-06"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -45261,6 +45271,67 @@
       "ac_ids": [
         "AC-S2-F15-002-08",
         "AC-S2-F15-002-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-500",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/metering/ReadReadingCorrectionSourceHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.ReadReadingCorrectionSourceHandlerTest",
+      "method": "noTransactionAndReadOnlyTransactionsNeverReadSources",
+      "ac_ids": [
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-501",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/metering/ReadReadingCorrectionSourceHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.ReadReadingCorrectionSourceHandlerTest",
+      "method": "staleSourceFailsBeforeEvidenceOrSnapshotAccess",
+      "ac_ids": [
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-502",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/metering/ReadReadingCorrectionSourceHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.ReadReadingCorrectionSourceHandlerTest",
+      "method": "missingIdentityChangesAndRegressedClockRefuseBeforeEvidence",
+      "ac_ids": [
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-503",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/metering/ReadReadingCorrectionSourceHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.ReadReadingCorrectionSourceHandlerTest",
+      "method": "wrongPurposeAndLaterEvidenceCannotAdmitIntervals",
+      "ac_ids": [
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-504",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/metering/ReadReadingCorrectionSourceHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.ReadReadingCorrectionSourceHandlerTest",
+      "method": "actualPolicyCalculatesBothTouchedIntervalsWithoutWritingOrFinancialAdmission",
+      "ac_ids": [
+        "AC-S2-F15-002-08",
+        "AC-S2-F15-002-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-505",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/metering/ReadReadingCorrectionSourceHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.ReadReadingCorrectionSourceHandlerTest",
+      "method": "metadataWithoutVerifiedContentAndInvalidNeighborYieldNoPartialConsumption",
+      "ac_ids": [
+        "AC-S2-F15-002-08"
       ],
       "br_ids": []
     }

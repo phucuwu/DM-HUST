@@ -1,5 +1,17 @@
 # Tasks: S2-F15 backend metering, billing and debt
 
+- [ ] T247 [S2-F15:T247] [US-S2-F15-002][AC-S2-F15-002-08][AC-S2-F15-002-06] Deliver the internal actual-source correction validator ReadReadingCorrectionSourceHandler over current reading, CORRECTION evidence, retained snapshot and touched-interval policy. Local six behavioral unit tests pass with no failures/errors/skips; all tests compile, SpotBugs0 and strict trace pass. New-SHA CI remains required. This bounded task does not deliver source writes, full-room financial admission, generated-result correction or the public correction endpoint.
+
+2026-12-24 correction source component: ReadReadingCorrectionSourceHandler
+assembles the existing current-reading/evidence/snapshot repositories with the
+actual interval policy under the caller's source-guarded write transaction.
+Contract: contracts/reading-correction-source-validation.md. Stale identity,
+wrong-purpose/future/unverified evidence and retained-context failures cannot
+produce successful partial consumption. This removes a C-owned validation
+assembly gap, not financial admission or the correction POST: complete D facts,
+unissued result scope, atomic correction/adjustment orchestration and HTTP remain
+separate open work. Local tests and new-SHA CI must be recorded before completion.
+
 ## T245 retained component delivery to main — 2026-12-24
 
 The main delivery branch integrates existing PR135/PR136 history over main
