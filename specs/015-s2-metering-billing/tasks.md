@@ -4,6 +4,24 @@ Latest dependency inventory: [2026-12-24 audit](dependency-status-20261224.md).
 See T240–T245 at the end for the refreshed C work and remaining D/F16 handoffs.
 
 
+2026-12-24 T241 preparation: [audit emission handoff](contracts/audit-emission-handoff.md)
+maps existing command transaction/replay boundaries to source-linked audit rows.
+Emission remains open: record11 X-5 requests C's event-type catalog but supplies
+no actual Finance names; Finance reasons allow1000 code points while AuditEntry
+allows500; `correctsEventId` requires an audit UUID that the current void recorder
+does not return. Do not invent catalog agreement, truncate reasons or substitute
+a Finance correction UUID. A platform capability is delivered; this is the
+remaining concrete contract integration work, not a blanket missing-A claim.
+
+2026-12-24 source-correction inventory:
+[remaining delivery sequence](contracts/reading-correction-delivery-sequence.md)
+identifies the missing committed correction command and complete generated-result
+discovery. An empty issued-invoice target set does not prove an unprotected
+reading: PREVIEW/NO_CHARGE can still depend on it. Existing meter replacement HTTP
+is delivered; protected correction/recalculation and the reading correction POST
+remain open. Independent internal admission/discovery components can proceed,
+but end-to-end correction still requires complete stable source facts.
+
 ## Independent invoice reads — 2026-12-24
 
 2026-12-27 PR164 CI repair: collection requests now use the offered exact
@@ -15,6 +33,7 @@ activated schema; they do not relax status/error assertions. Fresh commit CI
 must verify the repaired PostgreSQL HTTP cases before Ready for review.
 
 - [ ] T246 [S2-F15:T246] [US-S2-F15-008][AC-S2-F15-008-03][AC-S2-F15-008-04][TECHNICAL] Deliver the offered invoice detail/list GETs with original typed retained calculations, exact posted balances at one FinancialReference, all offered filters/sorts and stable SQL page/count. Finance authorization precedes parsing; default activation follows the existing reference/adjustment-read candidate. Owned InvoiceSnapshotReadRepository/adapter, ReadInvoiceHandler, FinanceInvoiceController, unit/real PostgreSQL HTTP tests and contracts/invoice-read-http-candidate.md are implemented; exact new-commit CI is required before component completion. No external source producer, original issuance workflow or production activation is inferred.
+
 - [ ] T247 [S2-F15:T247] [US-S2-F15-002][AC-S2-F15-002-08][AC-S2-F15-002-06] Deliver the internal actual-source correction validator ReadReadingCorrectionSourceHandler over current reading, CORRECTION evidence, retained snapshot and touched-interval policy. Local six behavioral unit tests pass with no failures/errors/skips; all tests compile, SpotBugs0 and strict trace pass. New-SHA CI remains required. This bounded task does not deliver source writes, full-room financial admission, generated-result correction or the public correction endpoint.
 
 2026-12-24 correction source component: ReadReadingCorrectionSourceHandler
