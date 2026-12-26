@@ -1,5 +1,11 @@
 # F15 dependency audit — 2026-12-24
 
+Update 2026-12-27 at main `3d1d109a`: PR169 completed schema activation and
+enabled the three Finance notification consumers, with fresh and upgrade
+coverage in `FinanceMasterActivationIT`. PR170 closed F17 reminder acceptance
+criteria. PR165 raised the audit reason limit to 1000 code points. The original
+baseline below records the state before these changes.
+
 Baseline: fetched `origin/main` at `c81aafdf`. This is a source and integration
 audit, not a new test run, consumer approval or production activation.
 
