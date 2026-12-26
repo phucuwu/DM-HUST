@@ -1,6 +1,6 @@
 # S2-F14 — Room allocation and residency lifecycle (backend)
 
-**Feature branch** `docs/s2-f05-spec` · **Created** 2026-12-01 · **Revised** 2026-12-27 (revision 16) · **Feature directory** `specs/014-s2-allocation-residency/`
+**Feature branch** `docs/s2-f05-spec` · **Created** 2026-12-01 · **Revised** 2026-12-27 (revision 17) · **Feature directory** `specs/014-s2-allocation-residency/`
 
 **Input**: WBS 2.05, "Implement room approval, bed allocation and residency changes", as refined by the Allocation and Residency BSP v0.2. This assignment covers the backend only.
 
@@ -25,6 +25,7 @@ The records below are distinct.
 | **Rounds 9 to 11** (Q9-*, Q10-*, Q11-*) | D answered its own question (Q9-D-1 "A") and, for every other question, told the agent on 2026-12-21 to apply the recommendation. Those are D's **defaults, pending** the BA, lead, architect, frontend lead, A and C. No AC changes status and no gate passes | [DEC10] `## D's defaults, pending the addressee` |
 | **Consolidated sheet** (rounds 9 to 12) | RELAYED by the user on 2026-12-26. Q9-BA-1, Q12-BA-2 and Q12-BA-3 are answered "A", with no name or date. Every other question is blank: D works on the recommendation, **pending** the addressee. S3 is implemented on a draft branch. No AC becomes `ready` and no gate passes | [DEC12] |
 | **Slice S4 on D's defaults** | INSTRUCTION of the user, member D, on 2026-12-26, to carry out the parts of S4 to S7 that wait for nobody. S4 is implemented on a draft branch, on D's defaults Q14-*, each **pending** its addressee. The S4 ACs stay `draft` or `blocked`; no gate passes | [DEC13] |
+| **Slice S6 on D's defaults** | INSTRUCTION of the user, member D, on 2026-12-27. S6 is implemented on a draft branch, on D's defaults Q15-*, each **pending** its addressee. The S6 ACs stay `draft` or `blocked`; no gate passes | [DEC14] |
 | **Approval of this implementation specification** (US/AC wording, scope, contracts) | **Partial.** Six ACs are `ready` by the PO's per-AC acceptance ([DEC5] PO-1 (1)): 004-01, 004-02, 004-03, 008-01, 008-02 and 009-03. The other ten ACs that were `draft` in revision 8 are reviewed with their slices ([DEC5] PO-1 (2)). The ACs unblocked or added in revision 9 have no acceptance yet, except those of S2 and S3. In revision 11 the PO accepts 001-01 to 001-12, 009-01 and 009-02 ([DEC9] Q8-BA-1). Six of them become `ready`: 001-08 to 001-11, 009-01 and 009-02. 001-01 to 001-05 and 001-12 stayed `blocked` until B's interfaces were on `main`; they are `ready` in revision 12, since PR #123 merged them on 2026-12-18, with the same approval ([DEC9] Q8-BA-1 needs no other round). 001-06 and 001-07 stay `blocked` until the BA confirms BR-RM-05, BR-RM-53 and BR-RM-56. Revision 12 has 58 ACs: 18 `ready` (spec status; `docs/traceability/registry.json` tracks the delivered ones as `in_progress` or `implemented`), 25 `draft`, 15 `blocked`. Revision 13 changes no status: it records that A declared the 2.08 contracts on `main` (PR #119) and names what 009-04 and 009-06 still wait for (OPEN-23, OPEN-25, the PO's acceptance in Q13-PO-1 and Q13-PO-2). Revision 14 changes no status either: it records that D delegated both 2.08 interfaces to A ([DEC11] D-2), that A's scope check for 009-06 is on `main` (PR #168), and that the finance schema is in the master changelog (PR #169). | [DEC5] `### PO-1 accepted acceptance criteria`; [DEC9] `## PO acceptance of the S2 and S3 acceptance criteria` |
 
 Neither BA approval of the process nor the relayed answers to questions make an AC `ready`. Under constitution §IX an AC becomes `ready` only with an `approval_ref` to a recorded human decision on this specification; for the six ACs above that decision is [DEC5] PO-1 (1), and for the six of S2 and S3 it is [DEC9] Q8-BA-1.
@@ -953,6 +954,7 @@ UI-only expectations. Their source requirements stay as written; nothing here is
 [DEC10]: ../../backend/docs/reviews/sprint2/20-approval-record-s2-f14.md
 [DEC12]: ../../backend/docs/reviews/sprint2/23-approval-record-s2-f14.md
 [DEC13]: ../../backend/docs/reviews/sprint2/24-approval-record-s2-f14.md
+[DEC14]: ../../backend/docs/reviews/sprint2/25-approval-record-s2-f14.md
 [DEC11]: ../../backend/docs/reviews/sprint2/22-approval-record-s2-f17.md
 [RECON]: ../../backend/docs/reviews/sprint2/00-source-reconciliation.md
 [APPC]: ../013-s2-applications/contracts/allocation-queue.md

@@ -87,7 +87,7 @@ An **overstay** is residence after `reserved_until`. While it lasts, the residen
 | `reserved_until` | timestamptz, null only for legacy open-ended rows | `reserved_until >= effective_start_at` | [DEC2] BA-1; DR-19 |
 | `stay_id` | uuid FK `residency_stay(id)` | Null exactly while the assignment is ALLOCATED or CANCELLED (no arrival yet) | [DEC2] BA-2 (2); DR-24 |
 | `application_id` | uuid, FK to B's `accommodation_application(id)` (DM-1) | Origin rows only; `UNIQUE` | DR-11 |
-| `previous_assignment_id` | uuid FK `room_assignment(id)` | Set on transfer and continuation rows; `UNIQUE` (one successor) | DR-11 |
+| `previous_assignment_id` | uuid FK `room_assignment(id)` | Set on transfer and continuation rows; One successor: unique among the rows that are not `REVERSED` (`accommodation-017`) | DR-11 |
 | `end_reason` | varchar(20) | `DEPARTURE`, `TRANSFER` or `CONTINUATION`; set exactly when status is CHECKED_OUT | RES `**Transfer**`; [DEC2] BA-2 |
 | `cancellation_kind` | varchar(20) | `STUDENT_REQUEST` or `STAFF`; set exactly when status is CANCELLED | RES `### 2.4` |
 
@@ -282,7 +282,7 @@ All changesets go in `db/changelog/accommodation/` (`<NNN>-<name>.xml`, id `acco
 | S3 (allocation and residency) | add, backfill and constrain `effective_start_at`; the same for `reserved_until`; create `residency_stay`; add `stay_id` and its FK; add `application_id`, its FK and `UNIQUE`; add `previous_assignment_id` and `UNIQUE`; add `end_reason`; add `cancellation_kind`; backfill legacy terminal rows; one changeset per CHECK in section 2; the exclusion constraint; create `residency_event` and its indexes; create `allocation_skip`; create `assignment_outcome_sequence`; create `assignment_outcome`. Written as `accommodation-004` to `014` (34 changesets) on the draft S3 branch, without a seed row (DM-16); see [schema-draft/README.md](schema-draft/README.md) | G6; `btree_gist` in `platform/` (lead, L-11, on `main`); `application/` before `accommodation/` in the master (lead, L-10, on `main`) |
 | S4 (continuation, clearance) | replace the origin CHECK (`accommodation-015`, drop and add); create `clearance` with its partial unique index and an index on the departure event (`accommodation-016`), moved here from S5 because a checkout opens it. On the draft S4 branch | S3; G6: D's defaults Q14-AR-1 and Q14-AR-2 ([24-approval-record](../../backend/docs/reviews/sprint2/24-approval-record-s2-f14.md)), pending the architect |
 | S5 (clearance) | create `clearance_review_item`; create `finance_feed_checkpoint` | OPEN-03 |
-| S6 (reversals) | replace the CHECK on the status values to allow `REVERSED` (drop and add, two changesets); the exclusion constraint and the `checked_in_at` CHECK already allow it (DM-11) | DM-10 decided ([DEC5]); G6 re-check |
+| S6 (reversals) | replace the CHECK on the status values to allow `REVERSED` (drop and add); replace the `UNIQUE` on `previous_assignment_id` with a unique index over the rows that are not `REVERSED` (drop and add). Written as `accommodation-017` on the draft S6 branch. The exclusion constraint and the `checked_in_at` CHECK already allow `REVERSED` (DM-11) | DM-10 decided ([DEC5]); G6: D's default Q15-AR-1 ([25-approval-record](../../backend/docs/reviews/sprint2/25-approval-record-s2-f14.md)), pending the architect |
 
 **Two paths, both tested.**
 

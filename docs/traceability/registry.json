@@ -23670,6 +23670,213 @@
         "OPEN-23"
       ],
       "notes": "Registered with its spec status; no approval is recorded for it. A's scope check is extended to moves; the consumer tests (T078 to T080) are not written yet."
+    },
+    {
+      "id": "AC-S2-F14-007-01",
+      "story_id": "US-S2-F14-007",
+      "kind": "audit",
+      "given_when_then": "Given a recorded check-in, transfer or checkout in scope, when staff corrects its effective time with a nonblank reason, then the original and corrected values, reason, actor and time are preserved and the effective history uses the corrected value. A correction that would exceed capacity in any interval, or overlap another assignment of the student, is refused with no change.",
+      "status": "draft",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-01"
+      ],
+      "approval_ref": null,
+      "design_findings": [
+        "DR-07",
+        "DR-10"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Record check-in or a transfer"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| RES-Q02 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-01 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-11 |"
+        }
+      ],
+      "notes": "Registered with its spec status; no approval is recorded for it. S6 code and tests are linked on a draft PR (backend/docs/reviews/sprint2/25-approval-record-s2-f14.md)."
+    },
+    {
+      "id": "AC-S2-F14-007-02",
+      "story_id": "US-S2-F14-007",
+      "kind": "integration",
+      "given_when_then": "Given a committed correction or reversal of a residency event, when it commits, then exactly one outcome record identifies the corrected residency fact and its new revision for 2.06. 2.05 changes no charge and does not decide whether issued charges are affected; 2.06 does.",
+      "status": "blocked",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [
+        "DR-14",
+        "DR-21"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Record check-in or a transfer"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "## 4 Cross-process handoffs"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "## 4 Cross-process handoffs"
+        }
+      ],
+      "blocked_by": [
+        "OPEN-15"
+      ],
+      "notes": "Registered with its spec status; no approval is recorded for it. S6 code and tests are linked on a draft PR (backend/docs/reviews/sprint2/25-approval-record-s2-f14.md). D's outcome is written and tested; C's reader waits for C-09 (OPEN-15)."
+    },
+    {
+      "id": "AC-S2-F14-007-04",
+      "story_id": "US-S2-F14-007",
+      "kind": "audit",
+      "given_when_then": "Given a check-in or checkout in scope that was recorded by mistake (wrong student, or the student never arrived or never left), when staff reverse it with a nonblank reason, then the assignment returns to its previous state, the history keeps the original event and the reversal with actor, reason and times, and one outcome record is written. A reversal that would exceed capacity in any interval or overlap another assignment of the student, for example because the released unit was allocated again, is refused with no change; staff then use a transfer or a cancellation. A reversal of an event that a later residency event of the same stay depends on is refused; the later event is reversed first (DR-38). A clearance opened by a reversed checkout is closed as void and kept in history.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [
+        "DR-10",
+        "DR-25",
+        "DR-38"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Check-in**"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| RES-Q02 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-11 |"
+        }
+      ],
+      "notes": "Registered with its spec status; no approval is recorded for it. S6 code and tests are linked on a draft PR (backend/docs/reviews/sprint2/25-approval-record-s2-f14.md)."
+    },
+    {
+      "id": "AC-S2-F14-007-05",
+      "story_id": "US-S2-F14-007",
+      "kind": "audit",
+      "given_when_then": "Given an assignment in scope that was Cancelled by mistake, through an approved student request or a staff cancellation, when staff reverse the cancellation with a nonblank reason, then the assignment returns to Allocated with its original reservation interval and the application stays allocated. The history keeps the cancellation, the request with its recorded decision, and the reversal with actor, reason and times, and one outcome record is written. A reversal that would exceed capacity in any interval of the restored reservation, or overlap another assignment of the student, is refused with no change.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [
+        "DR-10",
+        "DR-33",
+        "DR-38"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| RES-Q02 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Student cancellation before check-in**"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-11 |"
+        }
+      ],
+      "notes": "Registered with its spec status; no approval is recorded for it. S6 code and tests are linked on a draft PR (backend/docs/reviews/sprint2/25-approval-record-s2-f14.md)."
+    },
+    {
+      "id": "AC-S2-F14-007-06",
+      "story_id": "US-S2-F14-007",
+      "kind": "audit",
+      "given_when_then": "Given a transfer in scope from R1 to R2 at t that was recorded by mistake, when staff with scope over both rooms reverse it with a nonblank reason, then in one transaction the R1 assignment returns to CheckedIn with its previous expected end, the R2 assignment created by the transfer stops being effective and is kept in history as reversed, and one outcome record is written. The reversal is refused with no change when the R1 assignment would exceed capacity in any interval from t, or when a later residency event of the stay depends on the transfer (DR-38).",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [
+        "DR-10",
+        "DR-24",
+        "DR-33",
+        "DR-38",
+        "DM-11"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Transfer**"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| RES-Q02 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-01 |"
+        }
+      ],
+      "notes": "Registered with its spec status; no approval is recorded for it. S6 code and tests are linked on a draft PR (backend/docs/reviews/sprint2/25-approval-record-s2-f14.md)."
+    },
+    {
+      "id": "AC-S2-F14-007-07",
+      "story_id": "US-S2-F14-007",
+      "kind": "audit",
+      "given_when_then": "Given a continuation check-in in scope at t that ended assignment P and checked in the next assignment N (AC-S2-F14-002-07) by mistake, when staff reverse it with a nonblank reason, then in one transaction P returns to CheckedIn with its previous expected end, N returns to Allocated, the two assignments no longer share a stay (AC-S2-F14-002-08), the history keeps both records, and one outcome record is written. The reversal is refused with no change when restoring P would exceed capacity in any interval or overlap another assignment of the student, or when a later residency event depends on the continuation (DR-38).",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [
+        "DR-19",
+        "DR-24",
+        "DR-33",
+        "DR-38"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| RES-Q02 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-11 |"
+        }
+      ],
+      "notes": "Registered with its spec status; no approval is recorded for it. S6 code and tests are linked on a draft PR (backend/docs/reviews/sprint2/25-approval-record-s2-f14.md)."
+    },
+    {
+      "id": "AC-S2-F14-008-04",
+      "story_id": "US-S2-F14-008",
+      "kind": "functional",
+      "given_when_then": "Given a student whose transfer from R1 to R2 was reversed (AC-S2-F14-007-06), when the student lists their assignments, then the R2 assignment is still returned with a reversed status and is never marked upcoming or treated as current, and the R1 assignment is returned as CheckedIn again. No other student's data appears.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [
+        "DR-38",
+        "DR-40"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.2 Actors and access"
+        }
+      ],
+      "notes": "Registered with its spec status; no approval is recorded for it. S6 code and tests are linked on a draft PR (backend/docs/reviews/sprint2/25-approval-record-s2-f14.md)."
     }
   ],
   "code_links": [
@@ -32725,6 +32932,169 @@
       "symbol": "StaffRequestReadRepositoryAdapter#page",
       "ac_ids": [
         "AC-S2-F14-004-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-076",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/AccommodationAudit.java",
+      "symbol": "AccommodationAudit#eventAmended",
+      "ac_ids": [
+        "AC-S2-F14-007-01",
+        "AC-S2-F14-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-077",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/residency/ManageResidencyEventHandler.java",
+      "symbol": "ManageResidencyEventHandler#correct",
+      "ac_ids": [
+        "AC-S2-F14-007-01",
+        "AC-S2-F14-007-02"
+      ],
+      "br_ids": [
+        "BR-RM-01"
+      ]
+    },
+    {
+      "id": "CODE-S2-F14-078",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/residency/ManageResidencyEventHandler.java",
+      "symbol": "ManageResidencyEventHandler#correct",
+      "ac_ids": [
+        "AC-S2-F14-009-01",
+        "AC-S2-F14-009-02",
+        "AC-S2-F14-009-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F14-079",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/residency/ManageResidencyEventHandler.java",
+      "symbol": "ManageResidencyEventHandler#reverse",
+      "ac_ids": [
+        "AC-S2-F14-007-02",
+        "AC-S2-F14-007-04",
+        "AC-S2-F14-007-05",
+        "AC-S2-F14-007-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-080",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/residency/ManageResidencyEventHandler.java",
+      "symbol": "ManageResidencyEventHandler#reverse",
+      "ac_ids": [
+        "AC-S2-F14-007-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-081",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/residency/ManageResidencyEventHandler.java",
+      "symbol": "ManageResidencyEventHandler#reverse",
+      "ac_ids": [
+        "AC-S2-F14-009-01",
+        "AC-S2-F14-009-02",
+        "AC-S2-F14-009-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F14-082",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/domain/AssignmentOutcome.java",
+      "symbol": "AssignmentOutcome#amending",
+      "ac_ids": [
+        "AC-S2-F14-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-083",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/domain/ResidencyEvent.java",
+      "symbol": "ResidencyEvent#about",
+      "ac_ids": [
+        "AC-S2-F14-007-01",
+        "AC-S2-F14-007-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-084",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/domain/ResidencyStay.java",
+      "symbol": "ResidencyStay#openedFrom",
+      "ac_ids": [
+        "AC-S2-F14-007-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-085",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/domain/RoomAssignment.java",
+      "symbol": "RoomAssignment#arrivedAt",
+      "ac_ids": [
+        "AC-S2-F14-007-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-086",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/domain/RoomAssignment.java",
+      "symbol": "RoomAssignment#departedAt",
+      "ac_ids": [
+        "AC-S2-F14-007-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-087",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/domain/RoomAssignment.java",
+      "symbol": "RoomAssignment#undoArrival",
+      "ac_ids": [
+        "AC-S2-F14-007-04",
+        "AC-S2-F14-007-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-088",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/domain/RoomAssignment.java",
+      "symbol": "RoomAssignment#undoCancellation",
+      "ac_ids": [
+        "AC-S2-F14-007-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-089",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/persistence/adapter/ClearanceWriteRepositoryAdapter.java",
+      "symbol": "ClearanceWriteRepositoryAdapter#lockCurrentOf",
+      "ac_ids": [
+        "AC-S2-F14-007-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-090",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/persistence/adapter/ResidencyEventReadRepositoryAdapter.java",
+      "symbol": "ResidencyEventReadRepositoryAdapter#isReversed",
+      "ac_ids": [
+        "AC-S2-F14-007-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-091",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/persistence/adapter/ResidencyEventReadRepositoryAdapter.java",
+      "symbol": "ResidencyEventReadRepositoryAdapter#historyOf",
+      "ac_ids": [
+        "AC-S2-F14-007-01"
       ],
       "br_ids": []
     }
@@ -48322,6 +48692,256 @@
         "AC-S2-F14-009-02"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-007-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/api/ResidencyApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.api.ResidencyApiIT",
+      "method": "anEventIsCorrectedThenReversed",
+      "ac_ids": [
+        "AC-S2-F14-007-01",
+        "AC-S2-F14-007-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-007-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/ResidencyCorrectionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.ResidencyCorrectionIT",
+      "method": "aCorrectedDepartureKeepsBothValuesAndGivesOneOutcome",
+      "ac_ids": [
+        "AC-S2-F14-007-01",
+        "AC-S2-F14-007-02",
+        "AC-S2-F14-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-007-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/ResidencyCorrectionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.ResidencyCorrectionIT",
+      "method": "aLaterDepartureMustNotOverlapTheNextResident",
+      "ac_ids": [
+        "AC-S2-F14-007-01"
+      ],
+      "br_ids": [
+        "BR-RM-01"
+      ]
+    },
+    {
+      "id": "TC-S2-F14-007-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/ResidencyCorrectionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.ResidencyCorrectionIT",
+      "method": "anArrivalIsCorrectedWithinItsReservationAndItsStay",
+      "ac_ids": [
+        "AC-S2-F14-007-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-007-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/ResidencyCorrectionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.ResidencyCorrectionIT",
+      "method": "aCorrectedMoveChangesBothSidesWhicheverSideIsNamed",
+      "ac_ids": [
+        "AC-S2-F14-007-01",
+        "AC-S2-F14-003-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-007-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/ResidencyCorrectionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.ResidencyCorrectionIT",
+      "method": "anEarlierMoveMustFitTheRoomItEnters",
+      "ac_ids": [
+        "AC-S2-F14-007-01"
+      ],
+      "br_ids": [
+        "BR-RM-01"
+      ]
+    },
+    {
+      "id": "TC-S2-F14-007-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/ResidencyCorrectionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.ResidencyCorrectionIT",
+      "method": "onlyStandingEventsCanBeAmended",
+      "ac_ids": [
+        "AC-S2-F14-007-01",
+        "AC-S2-F14-007-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-007-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/ResidencyCorrectionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.ResidencyCorrectionIT",
+      "method": "aReversedArrivalLeavesAnAllocatedAssignmentThatCanArriveAgain",
+      "ac_ids": [
+        "AC-S2-F14-007-04",
+        "AC-S2-F14-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-007-11",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/ResidencyCorrectionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.ResidencyCorrectionIT",
+      "method": "aReversedDepartureReopensTheStayAndVoidsItsClearance",
+      "ac_ids": [
+        "AC-S2-F14-007-04",
+        "AC-S2-F14-006-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-007-12",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/ResidencyCorrectionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.ResidencyCorrectionIT",
+      "method": "aDepartureWhoseBedWasGivenAwayStays",
+      "ac_ids": [
+        "AC-S2-F14-007-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-007-13",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/ResidencyCorrectionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.ResidencyCorrectionIT",
+      "method": "aResidentPutBackPastTheirEndCountsUntilTheyLeave",
+      "ac_ids": [
+        "AC-S2-F14-007-04",
+        "AC-S2-F14-007-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-007-14",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/ResidencyCorrectionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.ResidencyCorrectionIT",
+      "method": "aReversedCancellationRestoresTheReservationAndKeepsTheDecision",
+      "ac_ids": [
+        "AC-S2-F14-007-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-007-15",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/ResidencyCorrectionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.ResidencyCorrectionIT",
+      "method": "aCancelledReservationWhoseBedOrTimeIsTakenStaysCancelled",
+      "ac_ids": [
+        "AC-S2-F14-007-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-007-16",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/ResidencyCorrectionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.ResidencyCorrectionIT",
+      "method": "aReversedTransferPutsTheResidentBackAndIsShownAsReversed",
+      "ac_ids": [
+        "AC-S2-F14-007-06",
+        "AC-S2-F14-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-007-17",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/ResidencyCorrectionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.ResidencyCorrectionIT",
+      "method": "aTransferWhoseFormerBedIsTakenStays",
+      "ac_ids": [
+        "AC-S2-F14-007-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-007-18",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/ResidencyCorrectionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.ResidencyCorrectionIT",
+      "method": "laterEventsAreReversedFirst",
+      "ac_ids": [
+        "AC-S2-F14-007-04",
+        "AC-S2-F14-007-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-007-19",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/ResidencyCorrectionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.ResidencyCorrectionIT",
+      "method": "aContinuationIsCorrectedAndReversed",
+      "ac_ids": [
+        "AC-S2-F14-007-07",
+        "AC-S2-F14-007-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-009-13",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/ResidencyCorrectionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.ResidencyCorrectionIT",
+      "method": "anEventIsHiddenUnlessEveryRoomItIsAboutIsInScope",
+      "ac_ids": [
+        "AC-S2-F14-009-02",
+        "AC-S2-F14-007-06"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "TC-S2-F14-007-20",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/ResidencyRaceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.ResidencyRaceIT",
+      "method": "twoReversalsOfOneDepartureGiveOne",
+      "ac_ids": [
+        "AC-S2-F14-007-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-007-21",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/ResidencyRaceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.ResidencyRaceIT",
+      "method": "aReversedCancellationAndAMoveShareOneLastBed",
+      "ac_ids": [
+        "AC-S2-F14-007-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-007-22",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/domain/RoomAssignmentTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.domain.RoomAssignmentTest",
+      "method": "undoingAChangeRestoresTheStateBeforeIt",
+      "ac_ids": [
+        "AC-S2-F14-007-04",
+        "AC-S2-F14-007-05",
+        "AC-S2-F14-007-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-007-23",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/domain/RoomAssignmentTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.domain.RoomAssignmentTest",
+      "method": "aCorrectedDepartureNeverReservesPastThePlannedEnd",
+      "ac_ids": [
+        "AC-S2-F14-007-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-007-24",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/persistence/AccommodationMigrationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.persistence.AccommodationMigrationIT",
+      "method": "aReversedAssignmentHoldsNoTimeAndLeavesRoomForAnotherSuccessor",
+      "ac_ids": [
+        "AC-S2-F14-007-06"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
@@ -51365,6 +51985,50 @@
       "kind": "liquibase-changeset",
       "ac_ids": [
         "AC-S2-F14-006-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F14-027",
+      "path": "backend/src/main/resources/db/changelog/accommodation/017-room-assignment-reversed.xml",
+      "changeset": "accommodation-017-drop-status-check",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F14-007-06",
+        "AC-S2-F14-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F14-028",
+      "path": "backend/src/main/resources/db/changelog/accommodation/017-room-assignment-reversed.xml",
+      "changeset": "accommodation-017-status-check",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F14-007-06",
+        "AC-S2-F14-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F14-029",
+      "path": "backend/src/main/resources/db/changelog/accommodation/017-room-assignment-reversed.xml",
+      "changeset": "accommodation-017-drop-previous-unique",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F14-007-06",
+        "AC-S2-F14-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F14-030",
+      "path": "backend/src/main/resources/db/changelog/accommodation/017-room-assignment-reversed.xml",
+      "changeset": "accommodation-017-previous-unique-index",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F14-007-06",
+        "AC-S2-F14-008-04"
       ],
       "br_ids": []
     }

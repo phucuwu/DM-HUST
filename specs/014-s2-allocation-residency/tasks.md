@@ -366,6 +366,7 @@ US8:  T027 OwnRoomAssignmentReadIT  |  T028 MeRoomAssignmentApiIT
 [DEC10]: ../../backend/docs/reviews/sprint2/20-approval-record-s2-f14.md
 [DEC12]: ../../backend/docs/reviews/sprint2/23-approval-record-s2-f14.md
 [DEC13]: ../../backend/docs/reviews/sprint2/24-approval-record-s2-f14.md
+[DEC14]: ../../backend/docs/reviews/sprint2/25-approval-record-s2-f14.md
 [DEC11]: ../../backend/docs/reviews/sprint2/22-approval-record-s2-f17.md
 
 ---
@@ -641,3 +642,22 @@ Both ACs are `blocked` and have no `approval_ref`. **No remaining code task of t
 - [X] T098 Audit of a move visible to staff of both buildings (extends A's scope check, Q14-A-1): `TransferAndCheckoutIT`.
 - [X] T099 Registry: the S4 ACs with their spec status, and their code, test and db links.
 - [ ] T100 004-05 through B's real `AllocationQueue`: NOT RUN, B's implementation is not on `main`.
+
+---
+
+## Phase 11: S6, corrections and reversals, 2026-12-27
+
+**Status: implemented on the draft branch `feat/s2-f14-s6-corrections`, stacked on S4.** A ticked task means that its code and tests exist there; T101 is open, and nothing here merges before it.
+
+**ACs:** 007-01, 007-02 (D's side), 007-04 to 007-07 and 008-04; 009-01 to 009-03 for the two endpoints.
+
+- [ ] T101 Entry gate, each by a numbered record or a merged PR: S4 merged; the PO's acceptance of the S6 ACs; G6 for `accommodation-017` (Q15-AR-1); the frontend lead's review of T-15, T-16 and HTTP v1.1 (Q15-FE-1 to 3); this phase reviewed by the lead (G5); the BA's answers to Q15-BA-1 to 5 ([DEC14]).
+- [X] T102 Schema `accommodation-017`, with its constraint and rollback cases in `AccommodationMigrationIT`.
+- [X] T103 Domain: corrected times and undone changes of `RoomAssignment`, `ResidencyStay`, `Clearance`; `RoomAssignmentTest`.
+- [X] T104 Corrections (007-01, 007-02): `ManageResidencyEventHandler#correct`; `ResidencyCorrectionIT`.
+- [X] T105 Reversals of an arrival, departure, cancellation, transfer and continuation (007-04 to 007-07): `ManageResidencyEventHandler#reverse`; `ResidencyCorrectionIT`.
+- [X] T106 Races on a real PostgreSQL: two reversals of one event; a reversed cancellation against a move into the last bed: `ResidencyRaceIT`.
+- [X] T107 The student sees a reversed transfer as `REVERSED` (008-04): `ResidencyCorrectionIT`.
+- [X] T108 Endpoints T-15 and T-16 and their contract: `ResidencyApiIT`, `AccommodationContractConformanceIT`, `OpenApiContentIT`.
+- [X] T109 Registry: the S6 ACs with their spec status, and their code, test and db links.
+- [ ] T110 007-02 with C's reader of the outcome: NOT RUN, C-09 is not agreed (OPEN-15, FC-5).

@@ -1,8 +1,8 @@
 # S2-F14 backend HTTP API handoff (v1)
 
 **Producer** D (accommodation module) · **Consumers** frontend (screens are out of this assignment), and nothing else in the backend · **Date** 2026-12-05, updated 2026-12-27
-**Status:** the student endpoints S-1 to S-4 are **FROZEN as v1** by [DEC5] L-14 ("A", relayed 2026-12-06, no name). The relay does not show whether the lead, the frontend lead or both gave that answer. The staff endpoints are BLOCKED shapes, not frozen: before code, each one's DTOs are frozen with the lead and the frontend lead (`backend/docs/architecture.md`: "freeze each endpoint's DTOs with the frontend before shipping it"). Operation names wait for the catalog change ([DEC2] L-4). S-1 to S-4 are implemented on `main` (PR #77 and #79, merged 2026-12-11); no staff endpoint is. T-1 and T-2 (S3) and T-3 to T-14 (S4) are PROPOSED for the frontend lead's review ([DEC9] Q8-FE-1, [DEC13] Q14-FE-1) and implemented on draft branches only.
-**Machine-readable form:** [accommodation-api.yaml](accommodation-api.yaml) (OpenAPI 3.0.3; `x-status: FROZEN` on S-1 to S-4, `PROPOSED` on T-1 to T-14, `BLOCKED` elsewhere). `AccommodationContractConformanceIT` reads it and compares the live operations, parameters, status codes and required success fields of S-1 to S-4 with it, as `OccupancyContractConformanceIT` does for occupancy; `BLOCKED` operations are left out.
+**Status:** the student endpoints S-1 to S-4 are **FROZEN as v1** by [DEC5] L-14 ("A", relayed 2026-12-06, no name). The relay does not show whether the lead, the frontend lead or both gave that answer. The staff endpoints are BLOCKED shapes, not frozen: before code, each one's DTOs are frozen with the lead and the frontend lead (`backend/docs/architecture.md`: "freeze each endpoint's DTOs with the frontend before shipping it"). Operation names wait for the catalog change ([DEC2] L-4). S-1 to S-4 are implemented on `main` (PR #77 and #79, merged 2026-12-11); no staff endpoint is. T-1 and T-2 (S3), T-3 to T-14 (S4) and T-15 and T-16 (S6) are PROPOSED for the frontend lead's review ([DEC9] Q8-FE-1, [DEC13] Q14-FE-1, [DEC14] Q15-FE-1) and implemented on draft branches only.
+**Machine-readable form:** [accommodation-api.yaml](accommodation-api.yaml) (OpenAPI 3.0.3; `x-status: FROZEN` on S-1 to S-4, `PROPOSED` on T-1 to T-16, `BLOCKED` elsewhere). `AccommodationContractConformanceIT` reads it and compares the live operations, parameters, status codes and required success fields of S-1 to S-4 with it, as `OccupancyContractConformanceIT` does for occupancy; `BLOCKED` operations are left out.
 
 This handoff is for the backend contract only. It contains no client code.
 
@@ -53,7 +53,7 @@ Caller: an account classified STUDENT. A staff caller gets `403 FORBIDDEN`. No `
 | Field | Type | Notes |
 | --- | --- | --- |
 | `id` | uuid | |
-| `status` | `ALLOCATED`, `CHECKED_IN`, `CHECKED_OUT`, `CANCELLED` | v1 has no reversed value. [DEC5] DM-10 and G-4 add `REVERSED` (AC 008-04), which arrives in v1.1 with slice S6 after the frontend lead's review (DR-40). No such row exists before S6 ships |
+| `status` | `ALLOCATED`, `CHECKED_IN`, `CHECKED_OUT`, `CANCELLED` | v1 has no reversed value. [DEC5] DM-10 and G-4 add `REVERSED` (AC 008-04), which arrives in v1.1 with slice S6 after the frontend lead's review (DR-40). It is implemented on the draft S6 branch; no such row exists before S6 ships |
 | `room` | `{roomId, buildingId, buildingCode, floor, roomNumber}`; `floor` and `roomNumber` are strings, as in the housing room API ([DEC7] Q-R6-1) | Labels from `housing.contract.RoomDirectoryQuery` (research R-18), also for an Inactive room (008-01). No capacity, rent or other residents |
 | `startDate`, `expectedEndDate` | date, date or null | |
 | `upcoming` | boolean | `status = ALLOCATED` and `now` is before 00:00 business time (`Asia/Ho_Chi_Minh`) of the day after `expectedEndDate`; always `true` for an ALLOCATED row without `expectedEndDate`. For an ALLOCATED row this equals `now < reserved_until`, so the value does not change when S3 adds that column. Adds no physical occupancy (008-01). Wording clarified in v1, no shape change ([DEC6] Q-FE-1) |
@@ -155,7 +155,7 @@ All identifiers in examples are synthetic.
 
 ## 4 Staff endpoints (Accommodation Staff)
 
-Every staff endpoint needs the operation below and the record's building in the caller's current building scope, read per request from A's contract (C-04). That contract, `housing.contract.AccommodationScope`, is on `main` (PR #82; its use confirmed in [DEC9] Q8-A-2). T-1 and T-2 (S3 subsection below) and T-3 to T-14 (S4 subsection below) are PROPOSED; the others stay BLOCKED until their slice ships.
+Every staff endpoint needs the operation below and the record's building in the caller's current building scope, read per request from A's contract (C-04). That contract, `housing.contract.AccommodationScope`, is on `main` (PR #82; its use confirmed in [DEC9] Q8-A-2). T-1 and T-2, T-3 to T-14, and T-15 and T-16 (S3, S4 and S6 subsections below) are PROPOSED; the others stay BLOCKED until their slice ships.
 
 | # | Method and path | Operation (proposed, L-4) | Request → response | Success | ACs | Blocked by |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -173,8 +173,8 @@ Every staff endpoint needs the operation below and the record's building in the 
 | T-12 | GET `/api/no-show-review` | `NO_SHOW_LIST_READ` | sort `reservedUntil` (default asc) → page of `RoomAssignment` | 200 | 005-01 | PROPOSED (below): the review and the gates of S4 |
 | T-13 | GET `/api/overstay-conflicts` | `ASSIGNMENT_READ` | → page of conflicts | 200 | 007-03 | PROPOSED (below): the review and the gates of S4 |
 | T-14 | GET `/api/enrollment-review` | `ASSIGNMENT_READ` | → Allocated assignments whose student is no longer STUDYING | 200 | 002-06 | PROPOSED (below): the review and the gates of S4 |
-| T-15 | POST `/api/residency-events/{eventId}/corrections` | `RESIDENCY_CORRECT` | `{correctedEffectiveAt, reason}` → `ResidencyEvent` | 201 | 007-01, 007-02 | OPEN-02, OPEN-15 |
-| T-16 | POST `/api/residency-events/{eventId}/reversal` | `RESIDENCY_CORRECT` | `{reason}` → `ResidencyEvent` | 201 | 007-04 to 007-07 | OPEN-02 |
+| T-15 | POST `/api/residency-events/{eventId}/corrections` | `RESIDENCY_CORRECT` | `{correctedEffectiveAt, reason}` → `ResidencyEvent` | 201 | 007-01, 007-02 | PROPOSED (below): the review and the gates of S6 |
+| T-16 | POST `/api/residency-events/{eventId}/reversal` | `RESIDENCY_CORRECT` | `{reason}` → `ResidencyEvent` | 201 | 007-04 to 007-07 | PROPOSED (below): the review and the gates of S6 |
 | T-17 | GET `/api/clearances?status=` and `/api/clearances/{id}` | `CLEARANCE_READ` | → `Clearance` (state, blocking categories, reference time only, BA-9) | 200 | 006-05 | OPEN-02, OPEN-03, OPEN-04 |
 | T-18 | GET `/api/clearance-review-items` | `CLEARANCE_READ` | → page of review items | 200 | 006-07 | OPEN-02, OPEN-03 |
 | T-19 | POST `/api/clearance-review-items/{reviewItemId}/resolve` | open (OPEN-24) | `{note?}`, at most 1000 code points → the review item, resolved with actor, time and note | 200 | 006-08 | OPEN-02, OPEN-03, OPEN-24 |
@@ -314,6 +314,15 @@ The full schemas and the codes of each operation are in [accommodation-api.yaml]
 
 Q14-FE-1 (the shapes), Q14-FE-2 (two codes not proposed before) and Q14-FE-3 (`404` for a target room out of scope), with D's defaults, are in [DEC13].
 
+### S6 shapes for the frontend lead's review (T-15, T-16)
+
+- **`eventId`** comes from the `events` of T-4. For a transfer or continuation, either of its two events may be named; the answer names the arriving one in `targetEventId`.
+- **T-15** changes the effective time of a check-in, transfer, continuation or checkout. **T-16** undoes one of these, or a cancellation. Both answer `201` with the new `CORRECTED` or `REVERSED` event; `oldValues` and `newValues` hold `effectiveAt`, `status` and `reservedUntil`, and for a move also `previousAssignmentId`, `previousStatus` and `previousReservedUntil`. Read T-4 for the assignment's new state.
+- **Later events.** T-16 is refused while a later event of the stay stands; reverse the later one first. T-15 is not refused for that, but the new time must stay between the events around it.
+- **Scope.** A move needs scope over both rooms; otherwise it is `404 NOT_FOUND`.
+
+Q15-FE-1 to Q15-FE-3, with D's defaults, are in [DEC14].
+
 ### Staff error codes (proposed; shapes for review, not freeze)
 
 | Code | HTTP | Source |
@@ -333,6 +342,8 @@ Q14-FE-1 (the shapes), Q14-FE-2 (two codes not proposed before) and Q14-FE-3 (`4
 | `OVERSTAY_CONFLICT` | 409 | 007-03 |
 | `TRANSFER_TARGET_INVALID`, `REVISED_END_INVALID` | 409 | 003-02, 003-01 |
 | `REVERSAL_BLOCKED_BY_LATER_EVENT` | 409 | DR-38 |
+| `RESIDENCY_EVENT_NOT_CORRECTABLE` | 409 | The event is of a kind that T-15 or T-16 does not change, or was already reversed (Q15-FE-2) |
+| `CORRECTION_UNCHANGED` | 409 | T-15 states the time the event already has (Q15-FE-2) |
 | `EFFECTIVE_TIME_IN_FUTURE` | 409 | A-1 |
 | `EFFECTIVE_TIME_OUT_OF_ORDER` | 409 | The effective time is before the event it follows, for example a departure before the arrival (Q14-FE-2) |
 | `CHECKOUT_REASON_REQUIRED` | 409 | A departure before the expected end date without a reason (006-01, Q14-FE-2) |
@@ -357,7 +368,8 @@ Q14-FE-1 (the shapes), Q14-FE-2 (two codes not proposed before) and Q14-FE-3 (`4
 | S3 (proposed) | T-1 and T-2 shapes, `RoomAssignment`, `AllocationCandidate`; Q11-FE-1 to Q11-FE-3 | — | Review asked ([DEC9] Q8-FE-1), 2026-12-21. D's default "A" on Q11-FE-0 to 3 ([DEC10]), pending the frontend lead; not frozen | — |
 | S3 (implemented as proposed) | T-1 and T-2 on the draft S3 branch, checked by `AccommodationContractConformanceIT`. No shape change against the row above | — | Still D's default ([DEC12]), pending the frontend lead; not frozen | 2026-12-26 |
 | S4 (implemented as proposed) | T-3 to T-14 on the draft S4 branch, checked by `AccommodationContractConformanceIT`; Q14-FE-1 to Q14-FE-3 | — | D's default ([DEC13]), pending the frontend lead; not frozen | 2026-12-27 |
-| v1.1 | `REVERSED` in `OwnRoomAssignment.status` (DR-40) | — | — | — |
+| S6 (implemented as proposed) | T-15 and T-16 on the draft S6 branch; Q15-FE-1, Q15-FE-2 | — | D's default ([DEC14]), pending the frontend lead; not frozen | 2026-12-27 |
+| v1.1 (proposed) | `REVERSED` in `OwnRoomAssignment.status` (DR-40), on the draft S6 branch; Q15-FE-3 | — | D's default ([DEC14]), pending the frontend lead; not frozen | 2026-12-27 |
 
 [DEC5]: ../../../backend/docs/reviews/sprint2/05-approval-record-s2-f14.md
 [DEC6]: ../../../backend/docs/reviews/sprint2/15-approval-record-s2-f14.md
@@ -367,3 +379,4 @@ Q14-FE-1 (the shapes), Q14-FE-2 (two codes not proposed before) and Q14-FE-3 (`4
 [DEC10]: ../../../backend/docs/reviews/sprint2/20-approval-record-s2-f14.md
 [DEC12]: ../../../backend/docs/reviews/sprint2/23-approval-record-s2-f14.md
 [DEC13]: ../../../backend/docs/reviews/sprint2/24-approval-record-s2-f14.md
+[DEC14]: ../../../backend/docs/reviews/sprint2/25-approval-record-s2-f14.md

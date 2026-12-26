@@ -249,7 +249,7 @@ Merge rule: a slice merges only when every AC it claims is complete, with tests,
 | **S6** Corrections and reversals | 007-01 to 007-07, 008-04; HTTP v1.1 with `REVERSED` (DR-40) | OPEN-15 delivered; G6 re-check; the frontend lead reviews v1.1 | After S4 |
 | **S7** Consumers | 009-04 (read side), 009-06, 008-03, occupancy switch (C-18) with the housing inventory contract D writes ([DEC5] L-17), billing facts (C-09) | OPEN-23, OPEN-11, OPEN-15 | Each part independently |
 
-S4 is implemented on the draft branch `feat/s2-f14-s4-residency` (2026-12-27), on D's defaults ([record 24](../../backend/docs/reviews/sprint2/24-approval-record-s2-f14.md)). That meets none of its entry criteria.
+S4 is implemented on the draft branch `feat/s2-f14-s4-residency` (2026-12-27), on D's defaults ([record 24](../../backend/docs/reviews/sprint2/24-approval-record-s2-f14.md)). That meets none of its entry criteria. S6 is implemented the same way on `feat/s2-f14-s6-corrections` ([record 25](../../backend/docs/reviews/sprint2/25-approval-record-s2-f14.md)).
 
 009-01 (grants) and 009-02 (scope) are checked in every staff slice once S2 lands.
 
@@ -284,7 +284,7 @@ No code starts for a slice until its rows below are approved by a human and reco
 | Per-AC acceptance (PO-1) | PO | Every slice (G4) | Done for the six ACs of S1 ([DEC5] PO-1 (1)); the rest slice by slice ([DEC5] PO-1 (2)) |
 | Design review r7, data model, DR-07, DR-38, DR-39, DM-10 | Architect (G2/G6) | Schema and code of each area | G2 passed and G6 passed for `cancellation_request` ([DEC5] AR-1); DM-10 decided. G6 re-check of the S3 to S6 groups pending, with DM-11 |
 | HTTP v1 S-1 to S-4 | Lead and frontend lead (consumer review, `architecture.md`) | S1 | Frozen ([DEC5] L-14). The relayed answer does not show whether the frontend lead gave it |
-| HTTP v1.1: `REVERSED` in the student status (DR-40) | Lead and frontend lead | S6 | Open |
+| HTTP v1.1: `REVERSED` in the student status (DR-40) | Lead and frontend lead | S6 | Open; implemented on the draft S6 branch as D's default (Q15-FE-3) |
 | Staff HTTP shapes | Lead and frontend lead | S3 onwards | D sends the S3 part of `contracts/http-api.md` for the frontend lead's review; the DTOs freeze there ([DEC9] Q8-FE-1) |
 | C-06 `RoomCapacityLock`, C-17 `RoomDirectoryQuery` | Lead (housing change), architect | S1 (C-17), S3 (C-06) | Designs accepted ([DEC5] L-15, L-17, AR-1); code review at merge |
 | C-14 key, C-16 scheduler | Lead | S1, S5 | Designs accepted ([DEC5] L-15, L-17); code review at merge |
