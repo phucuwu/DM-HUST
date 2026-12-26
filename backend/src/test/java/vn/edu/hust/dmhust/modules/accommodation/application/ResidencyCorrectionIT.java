@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
+import vn.edu.hust.dmhust.modules.accommodation.application.auditscope.ReadAuditScopeHandler;
 import vn.edu.hust.dmhust.modules.accommodation.application.roomassignment.OwnRoomAssignmentResult;
 import vn.edu.hust.dmhust.modules.accommodation.application.roomassignment.ReadRoomAssignmentHandler;
 import vn.edu.hust.dmhust.modules.accommodation.domain.AssignmentStatus;
@@ -26,6 +27,7 @@ class ResidencyCorrectionIT extends ResidencyIT {
   private static final LocalDate MAR_1 = LocalDate.of(2027, 3, 1);
 
   @Autowired private ReadRoomAssignmentHandler ownReads;
+  @Autowired private ReadAuditScopeHandler auditScope;
 
   // --- Corrections -----------------------------------------------------------------------------
 
@@ -440,8 +442,20 @@ class ResidencyCorrectionIT extends ResidencyIT {
     assertHidden(() -> reverse(UUID.randomUUID()));
     UUID correction = asStaff(both, () -> events().correct(in, hanoi(MAR_1, 9), "Mistake")).id();
     assertHidden(() -> asStaff(staff, () -> events().reverse(correction, "Mistake")));
-    asStaff(both, () -> events().reverse(in, "Mistake"));
+    UUID reversal = asStaff(both, () -> events().reverse(in, "Mistake")).id();
+    // Its audit history belongs to both buildings, and to no third one.
+    for (UUID entry : List.of(auditEntry(CORRECTED, correction), auditEntry(REVERSED, reversal))) {
+      for (UUID one : List.of(staff, staffOf(elsewhere))) {
+        assertThat(auditScope.inScope(one, List.of(entry))).containsExactly(entry);
+      }
+      UUID third = staffOf(fixtures.housing().building(5));
+      assertThat(auditScope.inScope(third, List.of(entry))).isEmpty();
+    }
     assertThat(status(source)).isEqualTo("CHECKED_IN");
+  }
+
+  private UUID auditEntry(String type, UUID event) {
+    return (UUID) fixtures.auditRows(type, event, "SUCCESS").getFirst().get("id");
   }
 
   // --- Helpers ---------------------------------------------------------------------------------
