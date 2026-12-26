@@ -132,7 +132,11 @@ public class FinanceInvoiceController {
       String amountVnd,
       String sourceRevision,
       Calculation calculation,
-      List<SourceReference> sourceReferences) {}
+      List<SourceReference> sourceReferences) {
+    public InvoiceLine {
+      sourceReferences = List.copyOf(sourceReferences);
+    }
+  }
 
   public record KnownAmounts(
       String netAdjustmentsVnd, String netReceiptsVnd, String outstandingVnd, String creditVnd) {}
@@ -156,7 +160,12 @@ public class FinanceInvoiceController {
       List<InvoiceLine> lines,
       KnownAmounts knownAmounts,
       List<String> completenessReasons,
-      FinanceBalanceReferenceController.Reference financialReference) {}
+      FinanceBalanceReferenceController.Reference financialReference) {
+    public Invoice {
+      lines = List.copyOf(lines);
+      completenessReasons = List.copyOf(completenessReasons);
+    }
+  }
 
   @Schema(name = "FinanceInvoicePage")
   public record InvoicePage(
@@ -165,7 +174,11 @@ public class FinanceInvoiceController {
       int size,
       long totalElements,
       long totalPages,
-      FinanceBalanceReferenceController.Reference financialReference) {}
+      FinanceBalanceReferenceController.Reference financialReference) {
+    public InvoicePage {
+      items = List.copyOf(items);
+    }
+  }
 
   public record InvoiceEnvelope(boolean success, Invoice data, String message) {}
 
