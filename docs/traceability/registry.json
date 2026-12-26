@@ -44699,26 +44699,6 @@
         "AC-S2-F12-009-03"
       ],
       "br_ids": []
-    },
-    {
-      "id": "TC-S2-F15-002-001",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/FinanceActivationCandidateIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.FinanceActivationCandidateIT",
-      "method": "freshCandidateAppliesFinanceBeforeNotificationAndRerunsWithoutChanges",
-      "ac_ids": [
-        "AC-S2-F15-002-01"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F15-002-002",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/FinanceActivationCandidateIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.FinanceActivationCandidateIT",
-      "method": "upgradingExistingMasterPreservesItsChecksumsAndPopulatedFinanceOnRerun",
-      "ac_ids": [
-        "AC-S2-F15-002-01"
-      ],
-      "br_ids": []
     }
   ],
   "db_links": [
