@@ -199,6 +199,11 @@ class StaffBuildingAccessIT extends CredentialsIT {
         .isEqualTo(400);
     assertThat(change(actor, target, List.of(buildingB), List.of(), null).getStatus())
         .isEqualTo(400);
+    // The operator reason stays 1 to 500 characters (http-api S7) whatever the audit allows.
+    MockHttpServletResponse tooLong =
+        change(actor, target, List.of(buildingB), List.of(), "x".repeat(501));
+    assertThat(tooLong.getStatus()).isEqualTo(400);
+    assertThat(tooLong.getContentAsString()).contains("TOO_LONG");
     assertThat(change(actor, target, List.of(), List.of(), REASON).getStatus()).isEqualTo(400);
     assertThat(change(actor, target, List.of(UUID.randomUUID()), List.of(), REASON).getStatus())
         .isEqualTo(400);

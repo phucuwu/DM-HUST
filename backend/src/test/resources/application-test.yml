@@ -32,7 +32,7 @@ dms:
     delivery:
       lease: PT5M
       daily-limit: 100000
-    # The debt report is off by default until C's finance tables are in the master changelog;
-    # tests use a double of PostedBalanceQuery (S2-F17 T025).
+    # The debt report, on as in application.yml (record 22 C-3); the HTTP tests use a double of
+    # PostedBalanceQuery (S2-F17 T025).
     debt-report:
       enabled: true

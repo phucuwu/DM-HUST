@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Test-only: the production master changelog as it stood before Finance was activated (record 22
+     C-3), byte for byte in its includes. An existing production database was built from this: every
+     module but finance/, with notification/ already applied. Upgrade tests start from it so that
+     they still prove an upgrade from a pre-Finance database. Never packaged; never change it. -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <includeAll path="platform/" relativeToChangelogFile="true" errorIfMissingOrEmpty="false"/>
+  <includeAll path="identity/" relativeToChangelogFile="true" errorIfMissingOrEmpty="true"/>
+  <includeAll path="student/" relativeToChangelogFile="true" errorIfMissingOrEmpty="true"/>
+  <includeAll path="housing/" relativeToChangelogFile="true" errorIfMissingOrEmpty="true"/>
+  <includeAll path="application/" relativeToChangelogFile="true" errorIfMissingOrEmpty="false"/>
+  <includeAll path="accommodation/" relativeToChangelogFile="true" errorIfMissingOrEmpty="true"/>
+  <includeAll path="notification/" relativeToChangelogFile="true" errorIfMissingOrEmpty="true"/>
+
+</databaseChangeLog>

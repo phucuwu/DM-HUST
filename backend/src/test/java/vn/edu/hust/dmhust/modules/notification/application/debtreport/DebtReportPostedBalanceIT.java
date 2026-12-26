@@ -11,8 +11,6 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.ZoneOffset;
-import java.util.Arrays;
-import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 import liquibase.Contexts;
@@ -23,8 +21,6 @@ import liquibase.resource.ClassLoaderResourceAccessor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
-import org.springframework.core.io.Resource;
-import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
@@ -47,10 +43,10 @@ import vn.edu.hust.dmhust.support.SharedPostgres;
 
 /**
  * The cross-owner check of S2-F17 T025/T026: the debt report computed from C's real {@code
- * PostedBalanceQuery} v1 over C's ledger on real PostgreSQL. The Finance tables are not yet in the
- * master changelog, so, like C's own {@code PostedBalanceQueryIT}, this applies the master and then
- * each Finance changelog to a fresh database and seeds synthetic invoices and postings with C's own
- * writer. No HTTP: the HTTP behaviour is in {@code DebtReportIT} on the balance double.
+ * PostedBalanceQuery} v1 over C's ledger on real PostgreSQL. The production master changelog
+ * includes C's Finance changesets (record 22 C-3), so this applies the master alone to a fresh
+ * database and seeds synthetic invoices and postings with C's own writer. No HTTP: the HTTP
+ * behaviour is in {@code DebtReportIT} on the balance double.
  */
 class DebtReportPostedBalanceIT {
 
@@ -70,13 +66,6 @@ class DebtReportPostedBalanceIT {
   void freshFinanceDatabase() throws Exception {
     String url = SharedPostgres.freshDatabase();
     migrate(url, "db/changelog/db.changelog-master.xml");
-    Resource[] finance =
-        new PathMatchingResourcePatternResolver()
-            .getResources("classpath*:db/changelog/finance/*.xml");
-    Arrays.sort(finance, Comparator.comparing(Resource::getFilename));
-    for (Resource file : finance) {
-      migrate(url, "db/changelog/finance/" + file.getFilename());
-    }
     var ds =
         new DriverManagerDataSource(
             url, SharedPostgres.CONTAINER.getUsername(), SharedPostgres.CONTAINER.getPassword());
