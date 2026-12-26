@@ -82,6 +82,30 @@ Every task maps to a requirement, a contract item or a gate step; no task is unm
 
 Proposed G5 verdict after the fixes: **P0 and S1 ready for the lead's review.** The S1 PR stays draft until PR #59 is merged (T018) and A confirms Q-A-1.
 
+
+## 6 S3 analysis (2026-12-21, for G5)
+
+Read-only cross-check of spec revision 12, plan, data-model, the S3 schema draft (PR #121), http-api.md (S3 shapes), dependency-contracts.md and tasks.md Phase 8. Checked against `main` at `82cfd3d1`. `trace.py validate --strict` passes. Nothing here is decided by the analysis: every fix is a proposal for its owner.
+
+| ID | Severity | Finding | Affected | Proposed fix | Owner |
+| --- | --- | --- | --- | --- | --- |
+| S3-H1 | HIGH | B's `AllocationQueue` and `AllocationClaim` are interfaces only on `main` (PR #123). Plan §8 says a slice merges only when its producers are real, and r2 §7 rows 1 to 7 and 9 need B's code | 001-01 to 001-05, 001-09, 001-10, 001-12; T065 | Build T062 to T067 on test-scope doubles; keep T065 NOT RUN, and keep the PR in draft until B merges | B |
+| S3-H2 | HIGH | 001-06 and 001-07 are `blocked` on draft BRs (Q9-BA-1). An allocation cannot ship without its room and capacity checks, so S3 cannot claim the other ten ACs as complete without them | 001-06, 001-07; the S3 merge | Ask the BA to answer Q9-BA-1 before the S3 PR leaves draft; T075 links the two ACs only after that | BA |
+| S3-M1 | MEDIUM | `housing.contract.RoomCapacityLock` (C-06) is not on `main`. D writes it in housing ([DEC5] L-17), so the lead must review housing code inside an accommodation slice | T056, T057 | Keep C-06 in the same PR, but in its own commits, and name the lead as reviewer of those files | D, lead |
+| S3-M2 | MEDIUM | The T-1 and T-2 shapes are PROPOSED, not frozen; [DEC10] holds only D's default on Q11-FE-0 to 3 | T070, T072 | T051 waits for the frontend lead's answer | Frontend lead |
+| S3-M3 | MEDIUM | G6 for S3 is not given: [DEC10] Q10-AR-1 is D's default, pending the architect | T052 to T055 | T051 waits for the architect's answer | Architect |
+| S3-M4 | MEDIUM | The order of skip reasons when several apply is D's proposal; neither the spec nor BA-12 (`02-approval-record-s2-f14.md`) orders them | 001-02; T059 | Keep the order of http-api.md, and state it in the PR for the BA. Escalate only if a reviewer disagrees | D |
+| S3-L1 | LOW | The `AuditContext` of a staff allocation (actor role `ACCOMMODATION_STAFF`, effective at recording) is not yet confirmed by A; Q11-A-1 covers only S1's values | 009-03 for allocation writes; T068 | Ask A in the S3 PR, together with Q11-A-1 | A |
+| S3-L2 | LOW | In S3, CHECKED_IN rows can only be legacy rows, since check-in ships with S4. The overstay rule (007-03) belongs to S6 | 001-11 | T062 (h) uses fixture rows; no overstay test in S3 | — |
+| S3-L3 | LOW | AC 001-11 is `in_progress` since T050, and T055 changes its query | 001-11 | Rerun `AssignmentOverlapProbeIT` in T055, and keep the registry at `in_progress` until T075 | D |
+
+**Coverage.** Every S3 AC has at least one test task: 001-01 to 001-12 (T053, T058, T059, T062 to T067), 009-01 and 009-02 (T071). No task touches `frontend/`, another module's internals or `source-lock.json`. No orphan task: T052 to T057 and T061 serve the schema and contract needs of the ACs above.
+
+**Proposed G5 verdict:** the S3 tasks are ready for the lead's review. Code waits for T051. The S3 PR stays draft until S3-H1 and S3-H2 are resolved.
+
+
 [DEC5]: ../../backend/docs/reviews/sprint2/05-approval-record-s2-f14.md
 [DEC6]: ../../backend/docs/reviews/sprint2/15-approval-record-s2-f14.md
 [DEC7]: ../../backend/docs/reviews/sprint2/16-approval-record-s2-f14.md
+[DEC9]: ../../backend/docs/reviews/sprint2/18-approval-record-s2-f14.md
+[DEC10]: ../../backend/docs/reviews/sprint2/20-approval-record-s2-f14.md

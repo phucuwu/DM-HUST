@@ -2,10 +2,14 @@ package vn.edu.hust.dmhust.modules.accommodation.application;
 
 import java.time.Instant;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import vn.edu.hust.dmhust.modules.accommodation.domain.AllocationSkip;
 import vn.edu.hust.dmhust.modules.accommodation.domain.CancellationRequest;
 import vn.edu.hust.dmhust.modules.accommodation.domain.CancellationRequestStatus;
+import vn.edu.hust.dmhust.modules.accommodation.domain.RoomAssignment;
+import vn.edu.hust.dmhust.platform.audit.ActorType;
 import vn.edu.hust.dmhust.platform.audit.AuditContext;
 import vn.edu.hust.dmhust.platform.audit.AuditEntry;
 import vn.edu.hust.dmhust.platform.audit.AuditedOperations;
@@ -18,7 +22,12 @@ import vn.edu.hust.dmhust.platform.audit.AuditedOperations;
  *   <li>a success targets the request ({@code CANCELLATION_REQUEST});
  *   <li>a refused submit targets the assignment ({@code ROOM_ASSIGNMENT}), because no request
  *       exists;
- *   <li>a refused withdrawal targets the request.
+ *   <li>a refused withdrawal targets the request;
+ *   <li>an allocation targets its assignment, and a refused one the room ({@code ROOM});
+ *   <li>an arrival, a departure and a staff cancellation target the assignment, also when refused;
+ *   <li>a transfer or continuation targets its residency event ({@code RESIDENCY_EVENT}), and a
+ *       refused one the assignment;
+ *   <li>a decision targets the request.
  * </ul>
  *
  * <p>Every row carries the business context of 2.08's audit-history review (platform {@link
@@ -32,14 +41,36 @@ public final class AccommodationAudit {
   public static final String CANCELLATION_REQUEST_SUBMITTED = "CANCELLATION_REQUEST_SUBMITTED";
   public static final String CANCELLATION_REQUEST_WITHDRAWN = "CANCELLATION_REQUEST_WITHDRAWN";
 
+  public static final String ROOM_ALLOCATED = "ROOM_ALLOCATED";
+
+  public static final String CHECK_IN_RECORDED = "CHECK_IN_RECORDED";
+  public static final String STAY_CONTINUED = "STAY_CONTINUED";
+  public static final String ROOM_TRANSFERRED = "ROOM_TRANSFERRED";
+  public static final String CHECK_OUT_RECORDED = "CHECK_OUT_RECORDED";
+  public static final String ASSIGNMENT_CANCELLED = "ASSIGNMENT_CANCELLED";
+  public static final String CANCELLATION_REQUEST_APPROVED = "CANCELLATION_REQUEST_APPROVED";
+  public static final String CANCELLATION_REQUEST_REJECTED = "CANCELLATION_REQUEST_REJECTED";
+
   public static final String TARGET_REQUEST = "CANCELLATION_REQUEST";
   public static final String TARGET_ASSIGNMENT = "ROOM_ASSIGNMENT";
+
+  /** The target of a refused allocation: no assignment exists. */
+  public static final String TARGET_ROOM = "ROOM";
+
+  /**
+   * The target of a move: its arriving side's residency event, which leads to both rooms, so that
+   * staff of either building can review it (AC-S2-F14-009-06).
+   */
+  public static final String TARGET_EVENT = "RESIDENCY_EVENT";
 
   /** The domain of every 2.05 audit row ({@link AuditContext#DOMAINS}). */
   public static final String DOMAIN = "RESIDENCY";
 
   /** The role a student acts in, as the {@code role} table names it. */
   public static final String ROLE_STUDENT = "STUDENT";
+
+  /** The role staff commands need (S2-F12 operations), as the {@code role} table names it. */
+  public static final String ROLE_STAFF = "ACCOMMODATION_STAFF";
 
   private AccommodationAudit() {}
 
@@ -108,5 +139,156 @@ public final class AccommodationAudit {
                 Map.of("status", CancellationRequestStatus.WITHDRAWN.name()))
             .withContext(studentContext(refusedAt)),
         code);
+  }
+
+  /** An allocation, effective when recorded; the skips are references and codes only. */
+  // TRACE: US-S2-F14-001 AC-S2-F14-001-01 AC-S2-F14-001-02
+  public static AuditEntry allocated(
+      UUID staff, RoomAssignment assignment, List<AllocationSkip> skips, Instant at) {
+    Map<String, Object> values = new LinkedHashMap<>();
+    values.put("status", assignment.status().name());
+    values.put("roomId", assignment.roomId().toString());
+    values.put("applicationId", assignment.applicationId().toString());
+    values.put("startDate", assignment.startDate().toString());
+    values.put("expectedEndDate", assignment.expectedEndDate().toString());
+    values.put(
+        "skips",
+        skips.stream()
+            .map(s ->
+                Map.of("applicationId", s.applicationId().toString(), "reason", s.reason().name()))
+            .toList());
+    return AuditEntry.byUser(
+            staff, ROOM_ALLOCATED, TARGET_ASSIGNMENT, assignment.id().toString(), null, values)
+        .withContext(staffContext(at));
+  }
+
+  // TRACE: US-S2-F14-001 AC-S2-F14-001-10
+  public static AuditedOperations.Rejection allocationRefused(
+      UUID staff, UUID roomId, UUID applicationId, String code, Instant refusedAt) {
+    return new AuditedOperations.Rejection(
+        AuditEntry.byUser(
+                staff,
+                ROOM_ALLOCATED,
+                TARGET_ROOM,
+                roomId.toString(),
+                null,
+                Map.of("applicationId", applicationId.toString()))
+            .withContext(staffContext(refusedAt)),
+        code);
+  }
+
+  /** What an audit entry shows of an assignment: its state, its room and its effective times. */
+  public static Map<String, Object> values(RoomAssignment assignment) {
+    Map<String, Object> values = new LinkedHashMap<>();
+    values.put("assignmentId", assignment.id().toString());
+    values.put("roomId", assignment.roomId().toString());
+    values.put("status", assignment.status().name());
+    put(values, "expectedEndDate", assignment.expectedEndDate());
+    put(values, "reservedUntil", assignment.reservation().until());
+    put(values, "checkedInAt", assignment.checkedInAt());
+    put(values, "checkedOutAt", assignment.checkedOutAt());
+    put(values, "endReason", assignment.endReason());
+    put(values, "cancelledAt", assignment.cancelledAt());
+    put(values, "cancellationKind", assignment.cancellationKind());
+    put(values, "stayId", assignment.stayId());
+    return values;
+  }
+
+  private static void put(Map<String, Object> values, String key, Object value) {
+    if (value != null) {
+      values.put(key, value.toString());
+    }
+  }
+
+  /** A staff change of one assignment, effective at {@code at}. */
+  // TRACE: US-S2-F14-009 AC-S2-F14-009-03
+  public static AuditEntry assignmentChanged(
+      UUID staff,
+      String event,
+      UUID assignmentId,
+      Map<String, Object> oldValues,
+      Map<String, Object> newValues,
+      String reason,
+      Instant at) {
+    return byStaff(staff, event, TARGET_ASSIGNMENT, assignmentId, oldValues, newValues, reason, at);
+  }
+
+  /** A transfer or continuation: the ended side is the old value, the arriving side the new. */
+  // TRACE: US-S2-F14-009 AC-S2-F14-009-03
+  public static AuditEntry moved(
+      UUID staff,
+      String event,
+      UUID eventId,
+      RoomAssignment ended,
+      RoomAssignment arrived,
+      String reason) {
+    return byStaff(
+        staff,
+        event,
+        TARGET_EVENT,
+        eventId,
+        values(ended),
+        values(arrived),
+        reason,
+        arrived.checkedInAt());
+  }
+
+  /** A decided request; an approval also shows what became of the assignment. */
+  // TRACE: US-S2-F14-004 AC-S2-F14-004-04
+  public static AuditEntry decided(
+      UUID staff, CancellationRequest request, RoomAssignment assignment) {
+    Map<String, Object> values = values(assignment);
+    values.put("status", request.status().name());
+    values.put("assignmentStatus", assignment.status().name());
+    return byStaff(
+        staff,
+        request.status() == CancellationRequestStatus.APPROVED
+            ? CANCELLATION_REQUEST_APPROVED
+            : CANCELLATION_REQUEST_REJECTED,
+        TARGET_REQUEST,
+        request.id(),
+        Map.of("status", CancellationRequestStatus.PENDING.name()),
+        values,
+        request.decisionReason(),
+        request.decidedAt());
+  }
+
+  /** The REJECTED entry of a refused staff command, with what it asked for. */
+  // TRACE: US-S2-F14-009 AC-S2-F14-009-03
+  public static AuditedOperations.Rejection refused(
+      UUID staff,
+      String event,
+      String targetType,
+      UUID targetId,
+      Map<String, Object> attempt,
+      String code,
+      Instant refusedAt) {
+    return new AuditedOperations.Rejection(
+        byStaff(staff, event, targetType, targetId, null, attempt, null, refusedAt), code);
+  }
+
+  private static AuditEntry byStaff(
+      UUID staff,
+      String event,
+      String targetType,
+      UUID targetId,
+      Map<String, Object> oldValues,
+      Map<String, Object> newValues,
+      String reason,
+      Instant at) {
+    return new AuditEntry(
+        ActorType.USER,
+        staff,
+        event,
+        targetType,
+        targetId.toString(),
+        oldValues,
+        newValues,
+        reason,
+        staffContext(at));
+  }
+
+  private static AuditContext staffContext(Instant effectiveAt) {
+    return new AuditContext(DOMAIN, ROLE_STAFF, effectiveAt, null);
   }
 }

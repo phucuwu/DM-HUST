@@ -1,6 +1,7 @@
 package vn.edu.hust.dmhust.modules.accommodation.application.auditscope;
 
 import java.util.Collection;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.edu.hust.dmhust.modules.accommodation.application.AccommodationAudit;
 import vn.edu.hust.dmhust.modules.accommodation.application.port.read.CancellationRequestReadRepository;
+import vn.edu.hust.dmhust.modules.accommodation.application.port.read.ResidencyEventReadRepository;
 import vn.edu.hust.dmhust.modules.accommodation.application.port.read.RoomAssignmentReadRepository;
 import vn.edu.hust.dmhust.modules.housing.contract.AccommodationScope;
 import vn.edu.hust.dmhust.modules.housing.contract.RoomDirectoryQuery;
@@ -24,8 +26,9 @@ import vn.edu.hust.dmhust.platform.audit.AuditQuery.AuditTarget;
  * proposal P-11: in scope when a room the entry affects is in a building among the member's current
  * buildings (housing contract C-03, read once per call, without a lock).
  *
- * <p>An entry or record names a cancellation request or a room assignment; either leads to one room
- * through {@code room_assignment}, and the room to its building through housing's room directory
+ * <p>An entry or record names a cancellation request or a room assignment, which leads to one room
+ * through {@code room_assignment}, or the residency event of a move, which leads to both rooms (at
+ * least one in scope is enough). The room leads to its building through housing's room directory
  * (contract C-17). Anything else, an unknown id or a malformed reference is out of scope, so the
  * answer reveals nothing about it. Plain snapshot reads; no lock is taken.
  */
@@ -39,6 +42,7 @@ public class ReadAuditScopeHandler {
   private final AuditQuery audit;
   private final RoomAssignmentReadRepository assignments;
   private final CancellationRequestReadRepository requests;
+  private final ResidencyEventReadRepository events;
   private final RoomDirectoryQuery rooms;
   private final AccommodationScope scopes;
 
@@ -46,11 +50,13 @@ public class ReadAuditScopeHandler {
       AuditQuery audit,
       RoomAssignmentReadRepository assignments,
       CancellationRequestReadRepository requests,
+      ResidencyEventReadRepository events,
       RoomDirectoryQuery rooms,
       AccommodationScope scopes) {
     this.audit = audit;
     this.assignments = assignments;
     this.requests = requests;
+    this.events = events;
     this.rooms = rooms;
     this.scopes = scopes;
   }
@@ -71,12 +77,11 @@ public class ReadAuditScopeHandler {
     if (records.isEmpty()) {
       return Set.of();
     }
-    Map<Record, UUID> roomOf = roomsOf(records.values());
-    Set<UUID> inScopeRooms = roomsInScope(staffAccountId, roomOf.values());
+    Map<Record, Set<UUID>> roomsOf = roomsOf(records.values());
+    Set<UUID> inScopeRooms = roomsInScope(staffAccountId, all(roomsOf.values()));
     Set<UUID> allowed = new HashSet<>();
     records.forEach((entry, record) -> {
-      UUID room = roomOf.get(record);
-      if (room != null && inScopeRooms.contains(room)) {
+      if (roomsOf.getOrDefault(record, Set.of()).stream().anyMatch(inScopeRooms::contains)) {
         allowed.add(entry);
       }
     });
@@ -91,8 +96,8 @@ public class ReadAuditScopeHandler {
     if (record.isEmpty()) {
       return false;
     }
-    UUID room = roomsOf(Set.of(record.get())).get(record.get());
-    return room != null && roomsInScope(staffAccountId, Set.of(room)).contains(room);
+    Set<UUID> affected = roomsOf(Set.of(record.get())).getOrDefault(record.get(), Set.of());
+    return !roomsInScope(staffAccountId, affected).isEmpty();
   }
 
   /**
@@ -118,20 +123,29 @@ public class ReadAuditScopeHandler {
     return inScope;
   }
 
-  /** The room of each record that exists; a record of no room is absent. */
-  private Map<Record, UUID> roomsOf(Collection<Record> records) {
-    Set<UUID> assignmentIds = new HashSet<>();
-    Set<UUID> requestIds = new HashSet<>();
-    for (Record record : records) {
-      (record.kind() == Kind.ASSIGNMENT ? assignmentIds : requestIds).add(record.id());
+  private static Set<UUID> all(Collection<Set<UUID>> rooms) {
+    Set<UUID> all = new HashSet<>();
+    rooms.forEach(all::addAll);
+    return all;
+  }
+
+  /** The rooms of each record that exists: one, or both of a move. A record of none is absent. */
+  private Map<Record, Set<UUID>> roomsOf(Collection<Record> records) {
+    Map<Kind, Set<UUID>> ids = new EnumMap<>(Kind.class);
+    for (Kind kind : Kind.values()) {
+      ids.put(kind, new HashSet<>());
     }
-    Map<Record, UUID> rooms = new HashMap<>();
+    records.forEach(record -> ids.get(record.kind()).add(record.id()));
+    Map<Record, Set<UUID>> rooms = new HashMap<>();
     assignments
-        .roomsOf(assignmentIds)
-        .forEach((id, room) -> rooms.put(new Record(Kind.ASSIGNMENT, id), room));
+        .roomsOf(ids.get(Kind.ASSIGNMENT))
+        .forEach((id, room) -> rooms.put(new Record(Kind.ASSIGNMENT, id), Set.of(room)));
     requests
-        .roomsOf(requestIds)
-        .forEach((id, room) -> rooms.put(new Record(Kind.REQUEST, id), room));
+        .roomsOf(ids.get(Kind.REQUEST))
+        .forEach((id, room) -> rooms.put(new Record(Kind.REQUEST, id), Set.of(room)));
+    events
+        .roomsOf(ids.get(Kind.EVENT))
+        .forEach((id, sides) -> rooms.put(new Record(Kind.EVENT, id), sides));
     return rooms;
   }
 
@@ -144,6 +158,7 @@ public class ReadAuditScopeHandler {
         switch (type) {
           case NOTICE_ASSIGNMENT, AccommodationAudit.TARGET_ASSIGNMENT -> Kind.ASSIGNMENT;
           case AccommodationAudit.TARGET_REQUEST -> Kind.REQUEST;
+          case AccommodationAudit.TARGET_EVENT -> Kind.EVENT;
           default -> null;
         };
     if (kind == null) {
@@ -158,7 +173,8 @@ public class ReadAuditScopeHandler {
 
   private enum Kind {
     ASSIGNMENT,
-    REQUEST
+    REQUEST,
+    EVENT
   }
 
   private record Record(Kind kind, UUID id) {}

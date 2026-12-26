@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TRACE: US-S2-F14-001 AC-S2-F14-001-07 AC-S2-F14-001-11
+  G6 for the S3 group: D's default, pending the architect
+  (backend/docs/reviews/sprint2/23-approval-record-s2-f14.md).
+  Append only: never edit this file once applied; add a new changeset.
+
+  room_assignment.effective_start_at: start of the reservation interval
+  (specs/014-s2-allocation-residency/data-model.md §1, §2; [DEC2] AR-2 (1); DR-03).
+  Legacy rows: 00:00 business time on start_date (DM-4). The zone is the changelog parameter
+  dms.businessTimezone, set from DMS_BUSINESS_TIMEZONE by spring.liquibase.parameters
+  (application.yml); the value below is only the default. Use a region id: PostgreSQL reads an
+  offset such as +07:00 with the opposite sign.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <property name="dms.businessTimezone" value="Asia/Ho_Chi_Minh"/>
+
+  <changeSet id="accommodation-004-effective-start-column" author="dms-accommodation">
+    <sql>ALTER TABLE room_assignment ADD COLUMN effective_start_at timestamptz;</sql>
+    <rollback>ALTER TABLE room_assignment DROP COLUMN effective_start_at;</rollback>
+  </changeSet>
+
+  <changeSet id="accommodation-004-effective-start-backfill" author="dms-accommodation">
+    <sql>
+      UPDATE room_assignment
+         SET effective_start_at = start_date::timestamp AT TIME ZONE '${dms.businessTimezone}'
+       WHERE effective_start_at IS NULL;
+    </sql>
+    <rollback>UPDATE room_assignment SET effective_start_at = NULL;</rollback>
+  </changeSet>
+
+  <changeSet id="accommodation-004-effective-start-not-null" author="dms-accommodation">
+    <sql>ALTER TABLE room_assignment ALTER COLUMN effective_start_at SET NOT NULL;</sql>
+    <rollback>ALTER TABLE room_assignment ALTER COLUMN effective_start_at DROP NOT NULL;</rollback>
+  </changeSet>
+
+</databaseChangeLog>
