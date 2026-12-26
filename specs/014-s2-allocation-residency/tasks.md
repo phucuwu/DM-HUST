@@ -304,8 +304,10 @@ Production code lives under `backend/src/main/java/vn/edu/hust/dmhust/`, tests u
   The PR stays draft while T018 is disabled or Q-A-1 is unconfirmed. The PR names the frontend lead as reviewer of the corrected v1 ([DEC7]). Do not merge.
 
   **Open (2026-12-13):** PR #79 merged on 2026-12-11 before these conditions were met; [DEC8] Q7-LD-1 accepts that. T018 is still disabled (T043). The Phase 7 follow-up PR runs the scope checks and lists the items above, and it states that T018 is disabled.
+  **Update (2026-12-21):** T018 is enabled and T043 is on `main` (PR #131, which carried the commits of PR #130; #130 was closed as landed). Of the two draft conditions, only Q-A-1 remains: it waits for A's confirmation of the `AuditContext` values (T041). This task closes when A answers and the S1 items above are listed in the PR that records the answer.
 - [ ] T041 Send A the S1 audit event types and `AuditContext` values for Q-A-1, and update the corresponding row of [DEC6] only with A's recorded answer.
   - **Open (2026-12-13):** A's answer on the event types and targets is recorded in [DEC8] Q7-A-2, so no name changes. The `AuditContext` values wait for the replacement of PR #59 (T043). The [DEC6] row is left unchanged as the history of the question; [DEC8] holds the answer.
+  - **Asked (2026-12-21):** the values now on `main` (`AccommodationAudit`) are put to A as question Q11-A-1 (round 11; D's default "A" in [DEC10], pending A): domain `RESIDENCY`; actor role `STUDENT` (the `role` table name); `effective_at` = the recording instant (the request's `submittedAt` or `withdrawnAt` on a success, the refusal's time on a rejection), since a student's own request takes effect when recorded; `corrects_event_id` null. Still open until A's answer is recorded.
 
 ---
 
@@ -314,7 +316,7 @@ Production code lives under `backend/src/main/java/vn/edu/hust/dmhust/`, tests u
 | Slice | ACs | Blocked by (producer) | Unblocks when |
 | --- | --- | --- | --- |
 | S2 catalog and scope | 009-01, 009-02, 003-04 | None left for 009-01 and 009-02: both `ready` ([DEC9] Q8-BA-1); operations on `main` (PR #69); A's `AccommodationScope` on `main` (PR #82), its use confirmed ([DEC9] Q8-A-2). 003-04 (transfer authority) was not in Q8-BA-1: its blocker OPEN-02 is delivered, and it waits for the PO's acceptance with S4 | D adds no code of its own; the two ACs are proved by the staff endpoints of S3 onwards |
-| S3 allocation | 001-01 to 001-12 | B (r2 text approved by the lead and D, [DEC9] Q8-LD-1, Q8-D-1; interface-only PR not yet on `main`, Q8-B-1); architect (G6 of the S3 schema in a schema-only PR, Q8-LD-2); frontend lead (S3 HTTP shapes, Q8-FE-1); lead (G5 of the S3 tasks, Q8-LD-3). PO acceptance done (Q8-BA-1); A's eligibility and scope delivered | B's interfaces merged, G6 passed, the HTTP shapes frozen and the S3 tasks reviewed |
+| S3 allocation | 001-01 to 001-12 | B (r2 text approved by the lead and D, [DEC9] Q8-LD-1, Q8-D-1; interfaces on `main` since PR #123, 2026-12-18, so 001-01 to 001-05 and 001-12 are `ready` in spec revision 12; B's implementations pending); architect (G6 of the S3 schema in a schema-only PR, Q8-LD-2); frontend lead (S3 HTTP shapes, Q8-FE-1); lead (G5 of the S3 tasks, Q8-LD-3). PO acceptance done (Q8-BA-1); A's eligibility and scope delivered | G6 passed, the HTTP shapes frozen and the S3 tasks reviewed; end-to-end proof once B's implementations are on `main` |
 | S4 arrival, moves, departure, cancellations | 002-*, 003-*, 004-04, 004-05, 005-*, 006-01, 006-02, 006-06, 009-05 | S3; C (billing guard port, OPEN-15: on `main` since PR #62, not agreed; finance schema not in the master, FC-1; `student` tier lock first, FC-2); PO acceptance | S3 merged; FC-1 and FC-2 resolved; C's revision agreed |
 | S5 clearance | 006-03 to 006-05, 006-07, 006-08 | C (readiness query C-10, OPEN-03, FC-3; the feed is on `main` since PR #62); lead (OPEN-24 operation); G6 | C's readiness query delivered and agreed |
 | S6 corrections and reversals | 007-*, 008-04 | C (OPEN-15; `REVERSED` segments in C-09, FC-5); G6; frontend lead review of HTTP v1.1 | All recorded |
@@ -361,6 +363,7 @@ US8:  T027 OwnRoomAssignmentReadIT  |  T028 MeRoomAssignmentApiIT
 [DEC7]: ../../backend/docs/reviews/sprint2/16-approval-record-s2-f14.md
 [DEC8]: ../../backend/docs/reviews/sprint2/17-approval-record-s2-f14.md
 [DEC9]: ../../backend/docs/reviews/sprint2/18-approval-record-s2-f14.md
+[DEC10]: ../../backend/docs/reviews/sprint2/20-approval-record-s2-f14.md
 
 ---
 
@@ -394,6 +397,7 @@ Appended by `/speckit-converge` on 2026-12-13 (member guide P07), assessed on `m
   If the lead rejects one, change the code. Per T005, T016, T024, T031 (contradicts)
 - [ ] T049 LOW: get the lead's and the owners' acknowledgment (Q7-LD-6) of the S1 change to two tests outside the task list. `modules/identity/infrastructure/web/ContractConformanceIT` (`OTHER_FEATURE_PREFIXES`) and `modules/student/infrastructure/web/StudentContractConformanceIT` (`ACCOMMODATION_PREFIXES`) now skip `/api/me/room-assignments` and `/api/me/cancellation-requests`. Per member guide P06 "notify lead before touching another owner's files" (unrequested)
   - **Open (2026-12-13):** the lead answered [DEC8] Q7-LD-6 "A": the change stays. The relay does not show an acknowledgment from the owners of the two tests (identity and student modules). Still needed: theirs, in a numbered record or on the PR.
+  - **Asked (2026-12-21):** Q11-A-2; D's default "A" (keep the change) in [DEC10], pending A.
 
 **Evidence used by this assessment** (local, Docker, `main` at `ed78f2c`):
 
