@@ -317,10 +317,10 @@ Production code lives under `backend/src/main/java/vn/edu/hust/dmhust/`, tests u
 | --- | --- | --- | --- |
 | S2 catalog and scope | 009-01, 009-02, 003-04 | None left for 009-01 and 009-02: both `ready` ([DEC9] Q8-BA-1); operations on `main` (PR #69); A's `AccommodationScope` on `main` (PR #82), its use confirmed ([DEC9] Q8-A-2). 003-04 (transfer authority) was not in Q8-BA-1: its blocker OPEN-02 is delivered, and it waits for the PO's acceptance with S4 | D adds no code of its own; the two ACs are proved by the staff endpoints of S3 onwards |
 | S3 allocation | 001-01 to 001-12 | B (r2 text approved by the lead and D, [DEC9] Q8-LD-1, Q8-D-1; interfaces on `main` since PR #123, 2026-12-18, so 001-01 to 001-05 and 001-12 are `ready` in spec revision 12; B's implementations pending); architect (G6 of the S3 schema in a schema-only PR, Q8-LD-2); frontend lead (S3 HTTP shapes, Q8-FE-1); lead (G5 of the S3 tasks, Q8-LD-3). PO acceptance done (Q8-BA-1); A's eligibility and scope delivered | G6 passed, the HTTP shapes frozen and the S3 tasks reviewed; end-to-end proof once B's implementations are on `main`. Tasks: Phase 8 (T051 to T076), draft for G5 |
-| S4 arrival, moves, departure, cancellations | 002-*, 003-*, 004-04, 004-05, 005-*, 006-01, 006-02, 006-06, 009-05 | S3; C (billing guard port, OPEN-15: on `main` since PR #62, not agreed; finance schema not in the master, FC-1; `student` tier lock first, FC-2); PO acceptance | S3 merged; FC-1 and FC-2 resolved; C's revision agreed |
+| S4 arrival, moves, departure, cancellations | 002-*, 003-*, 004-04, 004-05, 005-*, 006-01, 006-02, 006-06, 009-05 | S3; C (billing guard port, OPEN-15: on `main` since PR #62, not agreed; finance schema in the master since PR #169, so FC-1 is resolved; `student` tier lock first, FC-2); PO acceptance | S3 merged; FC-2 resolved; C's revision agreed |
 | S5 clearance | 006-03 to 006-05, 006-07, 006-08 | C (readiness query C-10, OPEN-03, FC-3; the feed is on `main` since PR #62); lead (OPEN-24 operation); G6 | C's readiness query delivered and agreed |
 | S6 corrections and reversals | 007-*, 008-04 | C (OPEN-15; `REVERSED` segments in C-09, FC-5); G6; frontend lead review of HTTP v1.1 | All recorded |
-| S7 consumers | 009-04, 009-06, 008-03, occupancy switch | A (OPEN-23, 2.08 feed: mapping of outcome kinds, [DEC6] Q-A-2; OPEN-11 `StudentHome`); C (OPEN-15; C-09 map keys, status values and `heldPlace`, FC-5); lead (owner of `EffectiveHousingFactsPort`, FC-6) | Each part separately |
+| S7 consumers | 009-04, 009-06, 008-03, occupancy switch | PO (009-04 and 009-06; the code of 009-06 is on `main`, PR #168); A (OPEN-23, the 2.08 feed, delegated to A by [DEC11] D-2: mapping of outcome kinds, [DEC6] Q-A-2; OPEN-11 `StudentHome`); C (OPEN-15; C-09 map keys, status values and `heldPlace`, FC-5); lead (owner of `EffectiveHousingFactsPort`, FC-6) | Each part separately |
 
 Each slice gets its own revision of this file when its entry criteria are met. No production fake, stub endpoint or `501` placeholder is written for any of them (research R-16).
 
@@ -364,6 +364,7 @@ US8:  T027 OwnRoomAssignmentReadIT  |  T028 MeRoomAssignmentApiIT
 [DEC8]: ../../backend/docs/reviews/sprint2/17-approval-record-s2-f14.md
 [DEC9]: ../../backend/docs/reviews/sprint2/18-approval-record-s2-f14.md
 [DEC10]: ../../backend/docs/reviews/sprint2/20-approval-record-s2-f14.md
+[DEC11]: ../../backend/docs/reviews/sprint2/22-approval-record-s2-f17.md
 
 ---
 
@@ -546,7 +547,12 @@ A declared both 2.08 contracts on `main` in PR #119: `notification.contract.Acco
 - **009-06 needs no S3 schema.** S1 already writes RESIDENCY audit entries (`AccommodationAudit`: targets `CANCELLATION_REQUEST` and `ROOM_ASSIGNMENT`), so the scope check can ship ahead of S3, the way C-13 did (Phase "Contract C-13 ahead of S3"). It is a read: it takes no lock and joins no D transaction.
 - **009-04 ships with S3.** `assignment_outcome` has a foreign key to `residency_stay` (PR #121, `s3/014-assignment-outcome.xml`), and T061 already writes the ALLOCATED outcome. This phase adds only the feed's read side; S4 to S6 add their own outcome writes.
 
-Both ACs are `blocked` and have no `approval_ref`. **No code task of this phase starts before T077 is met** (constitution §IX, G4 and G5).
+**Update (2026-12-26).** D delegated the implementation of both interfaces to A ([DEC11] D-2, 2026-12-25), and A's scope check merged in PR #168 the same day, ahead of T077. What that leaves:
+
+- **009-06:** T081, T082 and T083 are done by A's code, T078 and T079 in part by `ResidencyAuditScopeIT`. D writes no second adapter: two `RESIDENCY` beans would break 2.08. T080, the gaps named under T078 and the registry links of T084 remain.
+- **009-04:** A implements the feed (T085 to T088) over D's `assignment_outcome`, so it still follows D's S3 schema and T061. D reviews it.
+
+Both ACs are `blocked` and have no `approval_ref`. **No remaining code task of this phase starts before T077 is met** (constitution §IX, G4 and G5).
 
 **Design of the scope check (proposal P-11, "at least one affected room"):**
 
@@ -562,6 +568,7 @@ Both ACs are `blocked` and have no `approval_ref`. **No code task of this phase 
   - A confirms that PR #119 closes C-11 and C-15 (Q13-A-1) and answers the kind mapping (Q13-A-2) and the record references (Q13-A-3);
   - the lead accepts the platform lookup (Q13-LD-1, OPEN-25) and this phase's G5 and delivery order (Q13-LD-2).
   If 009-06 is accepted and 009-04 is not, T078 to T084 go ahead alone. Record the outcome here.
+  - **Update (2026-12-26):** PR #168 delivers the platform lookup, so Q13-LD-1 needs no answer, and implements C-15 as A declared it, which settles that half of Q13-A-1. Still needed: Q13-PO-1, Q13-PO-2, Q13-A-2, Q13-A-3 (the feed's half) and Q13-LD-2 for the tasks that remain.
 
 ### 009-06, tests first
 
@@ -574,17 +581,19 @@ Both ACs are `blocked` and have no `approval_ref`. **No code task of this phase 
   - (f) after the staff member's buildings change, the next call answers with the new scope (009-02's "next request" rule);
   - (g) `domain()` is `RESIDENCY`.
   Mutation check: answering "in scope" for every id must fail (a), (d) and (e).
+  - **Partly done (PR #168, 2026-12-25):** A's `ResidencyAuditScopeIT` covers (a), (b), (c), (d), (f), (g) and the empty-scope half of (e), with entries written by the real S1 handler. Open: a staff account without the Accommodation Staff role in (e), the mutation check, and the tags `AC-S2-F14-009-06` and `BR-AUTH-04`.
 - [ ] T079 [P] [US9] Same class: `recordInScope` for `ROOM_ASSIGNMENT` and `CANCELLATION_REQUEST` in and out of scope; an unknown record type, a reference that is not a UUID and an unknown UUID each answer `false` without an exception.
+  - **Partly done (PR #168):** every case is in `ResidencyAuditScopeIT`, which also accepts the notice record type `ASSIGNMENT`. Open: the tag `AC-S2-F14-009-06`.
 - [ ] T080 [US9] Consumer test through 2.08's real audit-history endpoint (A's `ReadAuditHistoryHandler`, called over HTTP, A's files unchanged): Accommodation Staff of building A see D's entry for a room of A and not the entry for B, and the response reveals nothing about the B entry. Tag `AC-S2-F14-009-06`. If A prefers to own this test in its module, A says so in Q13-A-1 and the task moves to A.
 
 ### 009-06, implementation
 
-- [ ] T081 Platform lookup of OPEN-25, as the lead answers Q13-LD-1: `AuditQuery#targetsOf(String domain, Collection<UUID> ids)` → `Map<UUID, AuditTarget>` (target type, target id), one query, ids of other domains left out; with its own platform test. The lead reviews it as the owner of `platform.audit`; no change to `audit_event`.
-- [ ] T082 [US9] D's read side: `ReadRoomAssignmentHandler` (or a focused read handler) answers the room ids of a set of assignment ids and of request ids, through `RoomAssignmentReadRepository` and `CancellationRequestReadRepository`, one query each.
-- [ ] T083 [US9] `accommodation.infrastructure.notification.AccommodationAuditScopeAdapter implements AccommodationAuditScope` with the design above; `// TRACE: US-S2-F14-009 AC-S2-F14-009-06 BR-AUTH-04` on both methods. Takes no lock, opens no transaction of its own.
+- [X] T081 (done by A, PR #168) Platform lookup of OPEN-25, as the lead answers Q13-LD-1: `AuditQuery#targetsOf(String domain, Collection<UUID> ids)` → `Map<UUID, AuditTarget>` (target type, target id), one query, ids of other domains left out; with its own platform test. The lead reviews it as the owner of `platform.audit`; no change to `audit_event`.
+- [X] T082 [US9] (done by A, PR #168: `ReadAuditScopeHandler`, `roomsOf` on both read repositories) D's read side: `ReadRoomAssignmentHandler` (or a focused read handler) answers the room ids of a set of assignment ids and of request ids, through `RoomAssignmentReadRepository` and `CancellationRequestReadRepository`, one query each.
+- [X] T083 [US9] (done by A, PR #168, as `ResidencyAuditScopeAdapter`; its TRACE comments name the S2-F17 ACs, and T084 adds this one) `accommodation.infrastructure.notification.AccommodationAuditScopeAdapter implements AccommodationAuditScope` with the design above; `// TRACE: US-S2-F14-009 AC-S2-F14-009-06 BR-AUTH-04` on both methods. Takes no lock, opens no transaction of its own.
 - [ ] T084 [US9] ArchUnit: accommodation reaches `notification` only through `notification.contract`; `notification` still does not depend on `accommodation`. Registry: CODE and TC links for 009-06, which moves to `in_progress`, then `implemented` only on the CI JUnit evidence of the merging PR. Full check as in T076, in a PR of its own from `main`.
 
-### 009-04, with S3 (after T061)
+### 009-04, with S3 (after T061), implemented by A ([DEC11] D-2)
 
 - [ ] T085 [P] [US9] `AccommodationOutcomeFeedIT` (real PostgreSQL), tag `AC-S2-F14-009-04`: `readAfter(position, limit)` returns at most `limit` events above `position`, ascending; `highestPosition` lets a consumer advance past outcome types that are not sent to 2.08 (Q13-A-2); a rolled-back allocation leaves no event; each event carries the kind, student, record type and reference of Q13-A-2 and Q13-A-3 and no reason or personal data; a read while another transaction holds the outcome-sequence lock returns at once (snapshot, no lock).
 - [ ] T086 [US9] Race test: two allocations commit in the opposite order of the reads of a polling consumer; the consumer never skips a committed event (DM-3, the commit-order sequence of DM-16).

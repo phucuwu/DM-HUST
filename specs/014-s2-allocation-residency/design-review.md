@@ -387,7 +387,7 @@ The architect's verdict on r7 is G2 GO and G6 GO for `cancellation_request` ([DE
 | Clearance (006-02 to 006-05, 006-07, 006-08) | **BLOCKED** | OPEN-03 (C's handoff); OPEN-24 |
 | Residency facts for billing (007-02) | **BLOCKED** | OPEN-15 delivery: C's guard port with the no-row-lock term |
 | Scope and permissions (003-04, 009-01, 009-02) | **GO** for 009-01 and 009-02 (`ready`, [DEC9] Q8-BA-1); 003-04 waits for the PO with S4 | OPEN-02 and OPEN-04 delivered (PRs #82, #69); status on 2026-12-23, spec revision 13 |
-| Outcome feed and audit scope check (009-04, 009-06) | **BLOCKED** | OPEN-23 partly delivered (A's PR #119); OPEN-25; the PO's acceptance (Q13-PO-1, Q13-PO-2). Tasks in Phase 9 of `tasks.md` |
+| Outcome feed and audit scope check (009-04, 009-06) | **BLOCKED** | 009-06: the PO's acceptance (Q13-PO-1); its code is on `main` (A's PR #168) and OPEN-25 is resolved. 009-04: OPEN-23 (Q13-A-2, Q13-A-3), D's S3 schema and the PO's acceptance (Q13-PO-2). Tasks in Phase 9 of `tasks.md` |
 | Current-room provider (008-03) | **BLOCKED** | OPEN-11 (A's delivery) |
 | Registry application | **BLOCKED** | OPEN-12 delivery; human lock of [DEC2] to [DEC5] |
 
