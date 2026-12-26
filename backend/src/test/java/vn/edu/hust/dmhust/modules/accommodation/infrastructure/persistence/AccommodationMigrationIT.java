@@ -32,7 +32,7 @@ import vn.edu.hust.dmhust.support.SharedPostgres;
  * S2-F14 T053: the S3 changesets accommodation-004 to accommodation-014 in the master changelog, on
  * a fresh PostgreSQL 17 database per test. An upgrade starts from the changesets before them (the
  * Sprint 1 state of {@code room_assignment}) with legacy rows, then runs the rest of the master.
- * The S4 changesets accommodation-015 and 016 are tested at the end.
+ * The changesets of S4 (accommodation-015, 016) and S6 (017) are tested at the end.
  */
 class AccommodationMigrationIT {
 
@@ -453,6 +453,89 @@ class AccommodationMigrationIT {
     assertThat(originCheck()).isEqualTo(before);
     assertThat(jdbc.queryForObject("SELECT to_regclass('clearance') IS NULL", Boolean.class))
         .isTrue();
+  }
+
+  // --- S6: accommodation-017 -------------------------------------------------------------------
+
+  @Test
+  @Tag("AC-S2-F14-007-06")
+  void aReversedAssignmentHoldsNoTimeAndLeavesRoomForAnotherSuccessor() throws Exception {
+    updateAll();
+    UUID student = fixtures.student();
+    Instant from = Instant.parse("2027-01-09T17:00:00Z");
+    Instant move = Instant.parse("2027-02-01T00:00:00Z");
+    UUID source = allocated(fixtures.room(), student, from, move);
+    UUID stay = stay(student, from);
+    UUID mistaken = successor(student, source, stay, move);
+
+    assertThat(sqlState(() -> successor(fixtures.student(), source, stay, move)))
+        .as("one successor each")
+        .isEqualTo("23505");
+    jdbc.update("UPDATE room_assignment SET status = 'REVERSED' WHERE id = ?", mistaken);
+
+    successor(student, source, stay, move);
+    assertThat(count("room_assignment")).isEqualTo(3);
+    assertThat(
+            sqlState(() ->
+                jdbc.update("UPDATE room_assignment SET stay_id = NULL WHERE id = ?", mistaken)))
+        .as("it keeps its stay")
+        .isEqualTo("23514");
+  }
+
+  @Test
+  void theS6ChangesetsRollBackToTheS4Schema() throws Exception {
+    upgrade();
+    runS4();
+    String before = statusCheck();
+    try {
+      master(null).update(4, new Contexts(), new LabelExpression());
+      connection.setAutoCommit(true);
+      assertThat(statusCheck()).contains("REVERSED");
+
+      master(null).rollback(4, (String) null);
+    } finally {
+      connection.setAutoCommit(true);
+    }
+
+    assertThat(statusCheck()).isEqualTo(before).doesNotContain("REVERSED");
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT count(*) FROM pg_constraint WHERE conname = 'uq_room_assignment_previous'",
+                Long.class))
+        .isEqualTo(1);
+  }
+
+  private void runS4() throws Exception {
+    try {
+      master(null).update(5, new Contexts(), new LabelExpression());
+    } finally {
+      connection.setAutoCommit(true);
+    }
+  }
+
+  private String statusCheck() {
+    return jdbc.queryForObject(
+        "SELECT pg_get_constraintdef(oid) FROM pg_constraint"
+            + " WHERE conname = 'ck_room_assignment_status'",
+        String.class);
+  }
+
+  /** The CHECKED_IN side of a transfer from {@code previous}. */
+  private UUID successor(UUID student, UUID previous, UUID stay, Instant at) {
+    UUID id = UUID.randomUUID();
+    jdbc.update(
+        "INSERT INTO room_assignment (id, room_id, student_account_id, status, start_date,"
+            + " effective_start_at, previous_assignment_id, stay_id, checked_in_at, created_at,"
+            + " updated_at) VALUES (?, ?, ?, 'CHECKED_IN', ?, ?, ?, ?, ?, now(), now())",
+        id,
+        fixtures.room(),
+        student,
+        LocalDate.ofInstant(at, ZONE),
+        Timestamp.from(at),
+        previous,
+        stay,
+        Timestamp.from(at));
+    return id;
   }
 
   // --- Helpers ---------------------------------------------------------------------------------
