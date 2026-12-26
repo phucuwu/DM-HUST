@@ -1,6 +1,6 @@
 # S2-F17 — Application and invoice notifications with debt reports (backend)
 
-**Feature branch** `docs/s2-f17-spec` · **Created** 2026-12-06 · **Revised** 2026-12-19 (revision 5) · **Feature directory** `specs/017-s2-notifications-reports/` · **Status** ACCEPTED by the PO; wave 1 delivered: 16 ACs `implemented` (tests passed in CI on PRs #119, #125 to #127 and #132), 23 `ready`, 2 `blocked`
+**Feature branch** `docs/s2-f17-spec` · **Created** 2026-12-06 · **Revised** 2026-12-25 (revision 7: reminder ACs 004-01 to 004-04 closed after PR #169) · **Feature directory** `specs/017-s2-notifications-reports/` · **Status** ACCEPTED by the PO; per the registry on 2026-12-25: 30 ACs `implemented`, 9 `in_progress` (008-06 since T043, 2026-12-25) and 2 `blocked`. Wave 1's 16 ACs passed in CI on PRs #119, #125 to #127 and #132
 
 **Input**: WBS 2.08, "Implement application and invoice notifications with debt reports", as refined by the Notifications and Debt Reports BSP v0.2. This assignment covers the backend only.
 
@@ -90,7 +90,7 @@ When 2.04 to 2.07 record an outcome for a student's record, that student sees on
 - **Independent test:** Record an application rejection and an invoice issuance; read each producer's outcome twice. The owner has exactly one notice per outcome; another student has none.
 - **Sources:** [NOT] `### 2.1 Select events, recipients and content` · [NOT] `| NOT-Q01 |` · [WBS] `2,2.08,`
 
-#### AC-S2-F17-001-01 · Notify the owner of each in-scope outcome · `ready`
+#### AC-S2-F17-001-01 · Notify the owner of each in-scope outcome · `in_progress`
 
 Given a recorded outcome of one of these kinds, when 2.08 reads it from its producer, then one notice is created for the student who owns the related record, carrying the outcome, the reference and a link to the student's own record:
 
@@ -107,7 +107,7 @@ No other account receives the notice, and any other outcome creates none.
 - **Depends on:** OPEN-03
 - **Sources:** [NOT] `| Recorded outcome | Source | Content and destination |` · [NOT] `An approved cancellation request produces one student notice covering the decision and cancelled assignment.` · [NOT] `| NOT-Q01 |`
 
-#### AC-S2-F17-001-02 · Keep one logical notice per event and recipient · `ready`
+#### AC-S2-F17-001-02 · Keep one logical notice per event and recipient · `in_progress`
 
 Given an outcome that 2.08 reads more than once, because of a retry, a restart or two concurrent readers, when the notices are created, then exactly one notice exists for that event and recipient, and its read state is kept.
 
@@ -116,7 +116,7 @@ Given an outcome that 2.08 reads more than once, because of a retry, a restart o
 - **Depends on:** OPEN-03
 - **Sources:** [NOT] `1. Resolve the owner from the recorded source event. Create one logical notice per event and recipient.` · [NOT] `| The same invoice-issued event is delivered twice. |` · [DEC2] `| L-8 |`
 
-#### AC-S2-F17-001-03 · Never change or block the source outcome · `ready`
+#### AC-S2-F17-001-03 · Never change or block the source outcome · `in_progress`
 
 Given any notice creation, delivery attempt, failure or read, when it happens, then the source outcome, its recorded time and its effects are unchanged. A late notice or a failed delivery does not move the appeal period of 2.04, which starts when the rejection is visible in DMS. A producer command never waits for, or fails because of, 2.08.
 
@@ -125,7 +125,7 @@ Given any notice creation, delivery attempt, failure or read, when it happens, t
 - **Basis note:** BR-S2-NOT-01, cited by locator (OPEN-07).
 - **Sources:** [NOT] `| BA decision: BR-S2-NOT-01 |` · [NOT] `| An application rejection creates a notice late or its delivery fails. |` · [NOT] `Publication, delivery attempt and read state leave the source outcome unchanged.`
 
-#### AC-S2-F17-001-04 · Treat a correction as a new notice · `ready`
+#### AC-S2-F17-001-04 · Treat a correction as a new notice · `in_progress`
 
 Given an earlier outcome with a notice, when its producer records a correction, then a new notice links to the current record, and the earlier notice stays in the student's history until its retention ends.
 
@@ -134,7 +134,7 @@ Given an earlier outcome with a notice, when its producer records a correction, 
 - **Depends on:** OPEN-03
 - **Sources:** [NOT] `5. A later correction is a new source event.` · [NOT] `| A verified posting is later reversed. |`
 
-#### AC-S2-F17-001-05 · Limit notice text to action, reference and next step · `ready`
+#### AC-S2-F17-001-05 · Limit notice text to action, reference and next step · `in_progress`
 
 Given any notice, in-app or by email, when it is created, then its text names only the action, the record reference and the next step. Amounts, reasons, other students' data and any detail of the record are reachable only through the authorized source record.
 
@@ -142,7 +142,7 @@ Given any notice, in-app or by email, when it is created, then its text names on
 - **Approval:** [DEC18] `### PO-1 accepted acceptance criteria`
 - **Sources:** [NOT] `Keep message text limited to action, reference and next step, with details accessible through the authorized source record.`
 
-#### AC-S2-F17-001-06 · Miss no committed outcome · `ready`
+#### AC-S2-F17-001-06 · Miss no committed outcome · `in_progress`
 
 Given producers that keep committing outcomes while 2.08 is stopped, slow or restarted, when 2.08 resumes, then it creates a notice for every outcome committed in the meantime, in each producer's order, and none twice.
 
@@ -188,7 +188,7 @@ Given a notice of student X, when student Y or any staff member reads or marks i
 - **Basis note:** BR-S2-NOT-02, cited by locator (OPEN-07).
 - **Sources:** [NOT] `| BA decision: BR-S2-NOT-02 |` · [NOT] `### 1.2 Actors and access`
 
-#### AC-S2-F17-002-04 · Recheck access when a notice's link is opened · `ready`
+#### AC-S2-F17-002-04 · Recheck access when a notice's link is opened · `in_progress`
 
 Given a notice whose link points to a record, when the student opens the link, then DMS checks again that the account is Active and that the student may see that record now. If not, the student gets a generic result that discloses no detail of the record, and the notice itself is unchanged.
 
@@ -208,7 +208,7 @@ Students also get notices by email unless they switch business emails off; switc
 - **Independent test:** With the default preference a notice sends one email; after opting out, the next notice and reminder send none, and both stay in the inbox.
 - **Sources:** [NOT] `| NOT-Q02 |` · [NOT] `Business emails are enabled by default.`
 
-#### AC-S2-F17-003-01 · Email each notice while business emails are enabled · `ready`
+#### AC-S2-F17-003-01 · Email each notice while business emails are enabled · `implemented`
 
 Given a student whose business-email preference is enabled, which is the default, when a notice or reminder is created for them, then one email with the same limited text is sent to the account's email address, and its delivery is tracked separately from the in-app notice.
 
@@ -217,7 +217,7 @@ Given a student whose business-email preference is enabled, which is the default
 - **Depends on:** OPEN-02
 - **Sources:** [NOT] `Deliver student outcome notices in DMS and by email unless the student opts out of business emails.` · [NOT] `Each reminder produces an in-app notice and, when enabled, an email.`
 
-#### AC-S2-F17-003-02 · Stop business emails after an opt-out, and keep every in-app notice · `ready`
+#### AC-S2-F17-003-02 · Stop business emails after an opt-out, and keep every in-app notice · `implemented`
 
 Given a student who has opted out of business emails, when a notice or reminder is created for them, then no email is sent and the in-app notice is created as usual. Opting back in applies to later notices only.
 
@@ -226,7 +226,7 @@ Given a student who has opted out of business emails, when a notice or reminder 
 - **Basis note:** "Later notices only" is proposal P-05.
 - **Sources:** [NOT] `Students may opt out of these emails while retaining all in-app notices.` · [NOT] `| A student opts out of business emails before an eligible reminder. |`
 
-#### AC-S2-F17-003-03 · Let only the student change their own preference · `ready`
+#### AC-S2-F17-003-03 · Let only the student change their own preference · `implemented`
 
 Given a signed-in student, when they read or change their business-email preference, then only their own preference is read or changed. Nobody else can change it. Credential and recovery emails of 2.03 are sent whatever the preference.
 
@@ -245,7 +245,7 @@ Students with a positive posted balance on an invoice are reminded three days be
 - **Independent test:** Invoices due in 3 days, due yesterday and fully paid. Run the reminder step twice on the same Vietnam calendar day: one reminder each for the first two, none for the third.
 - **Sources:** [NOT] `Send payment reminders three days before the invoice due date and on the first overdue day, using Vietnam calendar dates.` · [NOT] `| NOT-Q01 |`
 
-#### AC-S2-F17-004-01 · Remind three days before the due date · `ready`
+#### AC-S2-F17-004-01 · Remind three days before the due date · `implemented`
 
 Given an issued invoice with a positive posted outstanding balance, when the Vietnam calendar date is three days before its due date, then the student gets one reminder for that invoice and occurrence. Two days or four days before gives none.
 
@@ -254,7 +254,7 @@ Given an issued invoice with a positive posted outstanding balance, when the Vie
 - **Depends on:** OPEN-03, OPEN-04
 - **Sources:** [NOT] `Send payment reminders three days before the invoice due date and on the first overdue day, using Vietnam calendar dates.`
 
-#### AC-S2-F17-004-02 · Remind on the first overdue day · `ready`
+#### AC-S2-F17-004-02 · Remind on the first overdue day · `implemented`
 
 Given an issued invoice with a positive posted outstanding balance, when the Vietnam calendar date is the first day after its due date under the 2.06 due-date boundary, then the student gets one reminder for that invoice and occurrence. Later overdue days give no further reminder.
 
@@ -263,7 +263,7 @@ Given an issued invoice with a positive posted outstanding balance, when the Vie
 - **Depends on:** OPEN-03, OPEN-04
 - **Sources:** [NOT] `Send payment reminders three days before the invoice due date and on the first overdue day, using Vietnam calendar dates.` · [NOT] `| NOT-Q01 |`
 
-#### AC-S2-F17-004-03 · Use only the posted balance to decide a reminder · `ready`
+#### AC-S2-F17-004-03 · Use only the posted balance to decide a reminder · `implemented`
 
 Given a reminder occurrence, when DMS checks the invoice, then it reminds only if the posted outstanding balance is positive at that moment. A Pending payment claim does not count: an invoice with a Pending claim and a positive posted balance is reminded. A zero balance or a credit gives no reminder. When the balance is incomplete or unavailable, DMS sends nothing on those facts and checks again later the same day.
 
@@ -273,7 +273,7 @@ Given a reminder occurrence, when DMS checks the invoice, then it reminds only i
 - **Depends on:** OPEN-03
 - **Sources:** [NOT] `Recheck for a positive posted outstanding balance. A Pending payment claim leaves that balance and reminder eligibility unchanged until Finance confirms receipt.` · [NOT] `| A payment claim is still Pending on the first overdue day. |`
 
-#### AC-S2-F17-004-04 · Send each reminder occurrence once · `ready`
+#### AC-S2-F17-004-04 · Send each reminder occurrence once · `implemented`
 
 Given a reminder occurrence identified by its invoice and occurrence, when the reminder step runs more than once, or two instances run at the same time, then exactly one reminder notice exists for that occurrence.
 
@@ -292,7 +292,7 @@ A delivery that keeps failing does not disappear: the team that owns the outcome
 - **Independent test:** A mail server that refuses: three attempts, then one entry in the Finance queue for an invoice notice; a Finance Staff retry after the fix sends the same notice once.
 - **Sources:** [NOT] `4. Track failures separately from the owning outcome and retain completed channel deliveries.` · [NOT] `| NOT-Q02 |`
 
-#### AC-S2-F17-005-01 · Make at most three attempts per failed delivery · `ready`
+#### AC-S2-F17-005-01 · Make at most three attempts per failed delivery · `implemented`
 
 Given an email delivery that fails, when DMS retries it, then it makes at most three attempts in total, and a successful attempt ends the retries. The in-app notice is available throughout.
 
@@ -302,7 +302,7 @@ Given an email delivery that fails, when DMS retries it, then it makes at most t
 - **Depends on:** OPEN-02, OPEN-04
 - **Sources:** [NOT] `Use up to three total delivery attempts for a failed delivery.` · [NOT] `| An enabled channel exhausts three delivery attempts. |`
 
-#### AC-S2-F17-005-02 · Queue an exhausted delivery for the owning team · `ready`
+#### AC-S2-F17-005-02 · Queue an exhausted delivery for the owning team · `implemented`
 
 Given a delivery whose three attempts failed, when the last attempt fails, then one failure entry appears in the owning team's queue: Accommodation Staff for 2.04 and 2.05 outcomes, Finance Staff for 2.06 and 2.07 outcomes and reminders.
 
@@ -321,7 +321,7 @@ Given failure entries, when staff list or retry them, then every Active Finance 
 - **Blocked by:** OPEN-11 (also depends on OPEN-01, OPEN-03)
 - **Sources:** [MATRIX] `| Handle failed business-notice delivery for the owning team's records |` · [MATRIX] `Historical record access and notice links recheck current permissions; owning-team queues preserve the source process's scope.`
 
-#### AC-S2-F17-005-04 · Retry the same delivery, never a new notice · `ready`
+#### AC-S2-F17-005-04 · Retry the same delivery, never a new notice · `implemented`
 
 Given a failure entry, when an authorized staff member retries it, then DMS attempts the same delivery of the same logical notice. Two concurrent retries send at most one email, and success clears the entry.
 
@@ -330,7 +330,7 @@ Given a failure entry, when an authorized staff member retries it, then DMS atte
 - **Depends on:** OPEN-02
 - **Sources:** [NOT] `A retry targets the same logical notice and failed delivery.`
 
-#### AC-S2-F17-005-05 · Treat a suppressed email as no failure · `ready`
+#### AC-S2-F17-005-05 · Treat a suppressed email as no failure · `implemented`
 
 Given a student who opted out, when a notice is created, then no delivery is attempted and no failure entry appears.
 
@@ -348,7 +348,7 @@ Finance Staff see each issued invoice's position at a chosen time, with totals t
 - **Independent test:** The BSP's review example (1,000,000 + 50,000 − 400,000 = 650,000 VND outstanding; a Pending 200,000 VND claim has no effect; a 20,000 VND credit on another invoice stays separate).
 - **Sources:** [NOT] `### 2.3 Generate, reconcile and export a debt report` · [NOT] `| NOT-Q03 |` · [MATRIX] `| View/export dormitory-wide debt reports as CSV |`
 
-#### AC-S2-F17-006-01 · Show one row per issued invoice at the reference · `ready`
+#### AC-S2-F17-006-01 · Show one row per issued invoice at the reference · `in_progress`
 
 Given a Finance Staff member and a report reference, which defaults to now, when they request the report, then it has one row per invoice issued at or before the reference, with invoice reference, student ID and name, billing month, due date, original charges, net adjustments, adjusted charges, net confirmed receipts, outstanding and separate credit, and is labelled with the reference, its coverage and the filters applied.
 
@@ -500,7 +500,7 @@ Given any audit entry, when it is shown, then it contains no credential, no copy
 - **Approval:** [DEC18] `### PO-1 accepted acceptance criteria`
 - **Sources:** [NOT] `Keep credentials, copies of raw receipts and supporting profile files out of the audit view.`
 
-#### AC-S2-F17-008-06 · Show a gap instead of hiding it · `ready`
+#### AC-S2-F17-008-06 · Show a gap instead of hiding it · `in_progress`
 
 Given a record whose expected history entry is unavailable, when its history is reviewed, then the review marks the gap instead of showing an apparently complete history.
 
@@ -519,7 +519,7 @@ Notices disappear after a year; the records they point to, and every financial a
 - **Independent test:** Notices created 12 months minus one day and 12 months plus one day ago: only the older is deleted; its source record and audit entries remain.
 - **Sources:** [NOT] `### 2.5 Retain notices, financial records and accommodation audit history`
 
-#### AC-S2-F17-009-01 · Delete notices 12 months after creation · `ready`
+#### AC-S2-F17-009-01 · Delete notices 12 months after creation · `implemented`
 
 Given a notice, when 12 months have passed since its creation, then the notice and its delivery records are deleted. A younger notice is kept. The source record is not touched.
 
@@ -528,7 +528,7 @@ Given a notice, when 12 months have passed since its creation, then the notice a
 - **Depends on:** OPEN-04
 - **Sources:** [NOT] `| In-app notices | Retain for 12 months after creation, then delete notice records.` · [NOT] `| An in-app notice reaches 12 months of age. |`
 
-#### AC-S2-F17-009-02 · Delete no financial record or audit history · `ready`
+#### AC-S2-F17-009-02 · Delete no financial record or audit history · `implemented`
 
 Given financial records and accommodation or financial audit history, when any 2.08 cleanup runs, then none of them is deleted or changed. Their own retention (at least 10 years and five years) is enforced by a separate archival process.
 
@@ -547,7 +547,7 @@ Each operation is open to its role only, with existence hidden from everyone els
 - **Independent test:** Call every 2.08 endpoint as each role: only the granted role succeeds.
 - **Sources:** [MATRIX] `## Reconciled operation grants`
 
-#### AC-S2-F17-010-01 · Grant each operation only to its role · `ready`
+#### AC-S2-F17-010-01 · Grant each operation only to its role · `implemented`
 
 Given the 2.08 operations, when each role calls them, then:
 

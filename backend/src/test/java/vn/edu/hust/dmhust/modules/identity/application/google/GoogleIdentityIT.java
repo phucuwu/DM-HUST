@@ -111,6 +111,7 @@ class GoogleIdentityIT extends PostgresIT {
 
   @Test
   @Tag("AC-S2-F12-006-01")
+  @Tag("AC-S2-F12-012-02")
   @Tag("BR-AUTH-177")
   void theOwnerLinksAnIdentityByIssuerAndSubjectAndNoAccountIsCreated() throws Exception {
     Session owner = sessions.staff("google-owner", RoleCode.FINANCE_STAFF);
@@ -145,6 +146,20 @@ class GoogleIdentityIT extends PostgresIT {
                     + owner.accountId()
                     + "'"))
         .isEqualTo(1);
+    // AC-S2-F12-012-02: the link is audited with its actor and new value, and no authorization
+    // code, state, nonce or browser binding reaches the audit row.
+    java.util.Map<String, Object> linked =
+        jdbc.queryForMap(
+            "SELECT actor_account_id, outcome, coalesce(old_values::text, '') AS old,"
+                + " new_values::text AS new FROM audit_event"
+                + " WHERE event_type = 'GOOGLE_IDENTITY_LINKED' AND target_id = ?",
+            owner.accountId().toString());
+    assertThat(linked.get("actor_account_id")).isEqualTo(owner.accountId());
+    assertThat(linked.get("outcome")).isEqualTo("SUCCESS");
+    assertThat((String) linked.get("new")).contains(ISSUER).contains("linkedAt");
+    for (String secret : new String[] {CODE, started.state(), started.nonce(), started.binding()}) {
+      assertThat(linked.get("old") + " " + linked.get("new")).doesNotContain(secret);
+    }
     assertThat(done.getHeader(HttpHeaders.LOCATION)).doesNotContain(CODE).doesNotContain("state");
     String status =
         mvc.perform(get("/api/me/google-identity").cookie(owner.cookie()))

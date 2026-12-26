@@ -1,6 +1,8 @@
 package vn.edu.hust.dmhust.modules.accommodation.application.port.read;
 
 import java.time.LocalDate;
+import java.util.Collection;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
@@ -26,4 +28,10 @@ public interface RoomAssignmentReadRepository {
    * {@code id}; any other key is refused with {@link IllegalArgumentException}.
    */
   Page<OwnAssignmentRow> pageOwn(UUID studentAccountId, Pageable page);
+
+  /**
+   * The room of each known assignment among {@code assignmentIds}; unknown ids are absent. An empty
+   * collection answers an empty map without a query.
+   */
+  Map<UUID, UUID> roomsOf(Collection<UUID> assignmentIds);
 }

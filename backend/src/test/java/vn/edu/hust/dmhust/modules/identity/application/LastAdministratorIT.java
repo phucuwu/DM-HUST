@@ -52,6 +52,7 @@ class LastAdministratorIT {
 
   @Test
   @Tag("AC-S1-F02-008-01")
+  @Tag("AC-S2-F12-012-02")
   @Tag("BR-AUTH-63")
   @Tag("BR-AUTH-64")
   void theOnlyActiveAdministratorCannotBeDeactivatedEvenByItself() {
@@ -86,6 +87,14 @@ class LastAdministratorIT {
                 Long.class,
                 admin.toString()))
         .isEqualTo(2);
+    // AC-S2-F12-012-02: each refusal leaves only its REJECTED entry, no SUCCESS one.
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT count(*) FROM audit_event WHERE event_type = 'ACCOUNT_DEACTIVATED'"
+                    + " AND outcome = 'SUCCESS' AND target_id = ?",
+                Long.class,
+                admin.toString()))
+        .isZero();
   }
 
   @Test
