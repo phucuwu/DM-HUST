@@ -13,6 +13,9 @@ public interface ClearanceWriteRepository {
   /** The row, locked {@code FOR UPDATE} until the transaction ends; empty when absent. */
   Optional<Clearance> lockById(UUID id);
 
+  /** The stay's clearance that is not VOID, locked as {@link #lockById} does; empty when none. */
+  Optional<Clearance> lockCurrentOf(UUID stayId);
+
   /** Stores the new state of an existing row. */
   void update(Clearance clearance, UUID actor, Instant now);
 }

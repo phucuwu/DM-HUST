@@ -5,5 +5,7 @@ public enum AssignmentStatus {
   ALLOCATED,
   CHECKED_IN,
   CHECKED_OUT,
-  CANCELLED
+  CANCELLED,
+  /** Created by a transfer that was reversed: it never took effect (DM-10). */
+  REVERSED
 }

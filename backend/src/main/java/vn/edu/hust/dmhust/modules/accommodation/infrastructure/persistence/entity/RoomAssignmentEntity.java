@@ -18,7 +18,7 @@ import vn.edu.hust.dmhust.modules.accommodation.domain.RoomAssignment;
 
 /**
  * A row of {@code room_assignment} (changesets accommodation-001, accommodation-004 to 011 and
- * accommodation-015).
+ * accommodation-015 and 017).
  */
 @Entity
 @Table(name = "room_assignment")

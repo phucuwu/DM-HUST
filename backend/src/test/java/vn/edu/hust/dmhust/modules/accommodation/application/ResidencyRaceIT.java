@@ -138,6 +138,43 @@ class ResidencyRaceIT extends ResidencyIT {
   }
 
   @Test
+  @Tag("AC-S2-F14-007-04")
+  void twoReversalsOfOneDepartureGiveOne() {
+    for (int i = 0; i < REPETITIONS; i++) {
+      clock.set(NOW);
+      UUID id = resident(room(1));
+      checkOut(id, null);
+      UUID departure = event(id, "CHECKED_OUT");
+
+      List<Object> answers = race(() -> reverse(departure), () -> reverse(departure));
+
+      assertThat(codes(answers))
+          .as("repetition %d", i)
+          .containsExactly("RESIDENCY_EVENT_NOT_CORRECTABLE");
+      assertThat(status(id)).isEqualTo("CHECKED_IN");
+    }
+  }
+
+  @Test
+  @Tag("AC-S2-F14-007-05")
+  @Tag("BR-RM-01")
+  void aReversedCancellationAndAMoveShareOneLastBed() {
+    for (int i = 0; i < REPETITIONS; i++) {
+      clock.set(NOW);
+      UUID last = room(1);
+      UUID cancelled = allocated(last);
+      cancel(cancelled);
+      UUID mover = resident(room(1));
+      UUID cancellation = event(cancelled, "CANCELLED");
+
+      List<Object> answers = race(() -> reverse(cancellation), () -> transfer(mover, last, null));
+
+      assertThat(codes(answers)).as("repetition %d", i).containsExactly("ROOM_CAPACITY_EXCEEDED");
+      assertThat(peak(last)).isEqualTo(1);
+    }
+  }
+
+  @Test
   @Tag("AC-S2-F14-004-04")
   void anApprovalAndAWithdrawalDecideTheRequestOnce() {
     for (int i = 0; i < REPETITIONS; i++) {

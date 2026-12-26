@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.jdbc.core.RowCallbackHandler;
@@ -27,6 +28,39 @@ public class ResidencyEventReadRepositoryAdapter implements ResidencyEventReadRe
       ResidencyEventJpaRepository jpa, NamedParameterJdbcOperations jdbc) {
     this.jpa = jpa;
     this.jdbc = jdbc;
+  }
+
+  @Override
+  public Optional<ResidencyEvent> find(UUID eventId) {
+    return jpa.findById(eventId).map(ResidencyEventEntity::toDomain);
+  }
+
+  // TRACE: US-S2-F14-007 AC-S2-F14-007-04
+  @Override
+  public boolean isReversed(UUID eventId) {
+    return exists(
+        "SELECT 1 FROM residency_event WHERE event_type = 'REVERSED' AND target_event_id = :event",
+        new MapSqlParameterSource("event", eventId));
+  }
+
+  // TRACE: US-S2-F14-007 AC-S2-F14-007-04 AC-S2-F14-007-06 AC-S2-F14-007-07
+  @Override
+  public boolean hasLaterEvent(ResidencyEvent event) {
+    if (event.stayId() == null) {
+      return false;
+    }
+    return exists(
+        "SELECT 1 FROM residency_event e WHERE e.stay_id = :stay AND e.stay_revision > :revision"
+            + " AND e.event_type NOT IN ('CORRECTED', 'REVERSED') AND NOT EXISTS (SELECT 1"
+            + " FROM residency_event r WHERE r.event_type = 'REVERSED'"
+            + " AND r.target_event_id IN (e.id, e.linked_event_id))",
+        new MapSqlParameterSource("stay", event.stayId())
+            .addValue("revision", event.stayRevision()));
+  }
+
+  private boolean exists(String query, MapSqlParameterSource params) {
+    return Boolean.TRUE.equals(
+        jdbc.queryForObject("SELECT EXISTS (" + query + ")", params, Boolean.class));
   }
 
   // TRACE: US-S2-F14-007 AC-S2-F14-007-01

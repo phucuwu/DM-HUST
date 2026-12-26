@@ -19,4 +19,10 @@ public interface ClearanceJpaRepository extends Repository<ClearanceEntity, UUID
   @Lock(LockModeType.PESSIMISTIC_WRITE)
   @Query("select e from ClearanceEntity e where e.id = :id")
   Optional<ClearanceEntity> findForUpdate(@Param("id") UUID id);
+
+  @Lock(LockModeType.PESSIMISTIC_WRITE)
+  @Query(
+      "select e from ClearanceEntity e where e.stayId = :stay and e.status <>"
+          + " vn.edu.hust.dmhust.modules.accommodation.domain.Clearance.Status.VOID")
+  Optional<ClearanceEntity> findCurrentForUpdate(@Param("stay") UUID stayId);
 }

@@ -36,4 +36,17 @@ public record Clearance(
   public static Clearance pending(UUID id, UUID stayId, UUID departureEventId, Instant openedAt) {
     return new Clearance(id, stayId, departureEventId, Status.PENDING, openedAt, null, null);
   }
+
+  /** VOID and kept in history: the departure it is about was reversed. */
+  // TRACE: US-S2-F14-007 AC-S2-F14-007-04
+  public Clearance voided(Instant at, String reason) {
+    return new Clearance(
+        id,
+        stayId,
+        departureEventId,
+        Status.VOID,
+        openedAt,
+        Objects.requireNonNull(at, "at"),
+        Objects.requireNonNull(reason, "reason"));
+  }
 }

@@ -32,7 +32,8 @@ public interface RoomAssignmentReadRepository {
 
   /**
    * The reservation intervals of these students that no new assignment may overlap: every row but a
-   * CANCELLED one, exactly what the exclusion constraint counts. A student without one is absent.
+   * CANCELLED or REVERSED one, exactly what the exclusion constraint counts. A student without one
+   * is absent.
    */
   Map<UUID, List<ReservationInterval>> reservedBy(Collection<UUID> studentAccountIds);
 

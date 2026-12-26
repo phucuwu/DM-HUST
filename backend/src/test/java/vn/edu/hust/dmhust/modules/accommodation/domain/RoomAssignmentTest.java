@@ -157,6 +157,41 @@ class RoomAssignmentTest {
     }
   }
 
+  @Test
+  @Tag("AC-S2-F14-007-04")
+  @Tag("AC-S2-F14-007-05")
+  @Tag("AC-S2-F14-007-06")
+  void undoingAChangeRestoresTheStateBeforeIt() {
+    RoomAssignment allocated = allocated();
+    RoomAssignment resident = allocated.checkIn(ARRIVAL, STAY, null);
+    Instant later = ARRIVAL.plusSeconds(3600);
+
+    assertThat(resident.undoArrival()).isEqualTo(allocated);
+    assertThat(resident.leave(later, EndReason.DEPARTURE).undoDeparture(ZONE)).isEqualTo(resident);
+    assertThat(
+            allocated.cancel(FROM.minusSeconds(60), CancellationKind.STAFF).undoCancellation(ZONE))
+        .isEqualTo(allocated);
+    RoomAssignment moved =
+        resident.moveTo(UUID.randomUUID(), UUID.randomUUID(), later, null, ZONE).undoMove();
+    assertThat(moved.status()).isEqualTo(AssignmentStatus.REVERSED);
+    assertThat(moved.stayId()).isEqualTo(STAY);
+    refused("ASSIGNMENT_STATE_CONFLICT", moved::undoMove);
+    refused("ASSIGNMENT_STATE_CONFLICT", allocated::undoArrival);
+    refused("ASSIGNMENT_STATE_CONFLICT", () -> resident.undoDeparture(ZONE));
+    refused("ASSIGNMENT_STATE_CONFLICT", () -> resident.undoCancellation(ZONE));
+  }
+
+  @Test
+  @Tag("AC-S2-F14-007-01")
+  void aCorrectedDepartureNeverReservesPastThePlannedEnd() {
+    RoomAssignment left = resident().leave(ARRIVAL.plusSeconds(60), EndReason.DEPARTURE);
+
+    assertThat(left.departedAt(UNTIL.plusSeconds(60), ZONE).reservation().until()).isEqualTo(UNTIL);
+    assertThat(left.departedAt(ARRIVAL, ZONE).reservation().until()).isEqualTo(ARRIVAL);
+    refused("EFFECTIVE_TIME_OUT_OF_ORDER", () -> left.departedAt(ARRIVAL.minusSeconds(1), ZONE));
+    refused("ARRIVAL_OUTSIDE_RESERVATION", () -> left.arrivedAt(UNTIL, ZONE));
+  }
+
   private static RoomAssignment allocated() {
     return RoomAssignment.allocate(
         UUID.randomUUID(),

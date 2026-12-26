@@ -13,10 +13,12 @@ import vn.edu.hust.dmhust.modules.accommodation.application.cancellationrequest.
 import vn.edu.hust.dmhust.modules.accommodation.application.cancellationrequest.ManageCancellationRequestHandler;
 import vn.edu.hust.dmhust.modules.accommodation.application.residency.CheckInResult;
 import vn.edu.hust.dmhust.modules.accommodation.application.residency.CheckoutResult;
+import vn.edu.hust.dmhust.modules.accommodation.application.residency.ManageResidencyEventHandler;
 import vn.edu.hust.dmhust.modules.accommodation.application.residency.ManageResidencyHandler;
 import vn.edu.hust.dmhust.modules.accommodation.application.residency.TransferResult;
 import vn.edu.hust.dmhust.modules.accommodation.application.roomassignment.ReadStaffAssignmentHandler;
 import vn.edu.hust.dmhust.modules.accommodation.application.roomassignment.StaffAssignmentResult;
+import vn.edu.hust.dmhust.modules.accommodation.domain.ResidencyEvent;
 import vn.edu.hust.dmhust.platform.error.DomainException;
 
 /** Base of the S4 and S6 tests: assignments made by the real allocation, then lived in. */
@@ -29,6 +31,7 @@ public abstract class ResidencyIT extends AllocationIT {
   protected static final Instant ARRIVAL = hanoi(FEB_1, 9);
 
   @Autowired protected ManageResidencyHandler residency;
+  @Autowired private ManageResidencyEventHandler eventHandler;
   @Autowired protected ManageAssignmentCancellationHandler cancellations;
   @Autowired protected ManageCancellationRequestHandler studentRequests;
   @Autowired protected ReadStaffAssignmentHandler staffReads;
@@ -64,6 +67,18 @@ public abstract class ResidencyIT extends AllocationIT {
 
   protected CheckoutResult checkOut(UUID assignment, Instant at) {
     return asStaff(staff, () -> residency.checkOut(assignment, at, "Leaves early"));
+  }
+
+  protected ManageResidencyEventHandler events() {
+    return eventHandler;
+  }
+
+  protected ResidencyEvent correct(UUID event, Instant at) {
+    return asStaff(staff, () -> eventHandler.correct(event, at, "Typed wrongly"));
+  }
+
+  protected ResidencyEvent reverse(UUID event) {
+    return asStaff(staff, () -> eventHandler.reverse(event, "Recorded by mistake"));
   }
 
   protected StaffAssignmentResult cancel(UUID assignment) {

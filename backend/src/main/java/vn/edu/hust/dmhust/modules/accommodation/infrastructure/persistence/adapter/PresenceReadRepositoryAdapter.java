@@ -54,7 +54,8 @@ public class PresenceReadRepositoryAdapter implements PresenceReadRepository {
   public boolean reservedElsewhere(
       UUID studentAccountId, ReservationInterval interval, Set<UUID> except) {
     return exists(
-        "status <> 'CANCELLED' AND tstzrange(effective_start_at, reserved_until, '[)')",
+        "status NOT IN ('CANCELLED', 'REVERSED')"
+            + " AND tstzrange(effective_start_at, reserved_until, '[)')",
         studentAccountId,
         interval,
         except);

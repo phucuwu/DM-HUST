@@ -176,6 +176,8 @@ class OpenApiContentIT extends PostgresIT {
           "GET /api/no-show-review",
           "GET /api/overstay-conflicts",
           "GET /api/enrollment-review",
+          "POST /api/residency-events/{eventId}/corrections",
+          "POST /api/residency-events/{eventId}/reversal",
           "POST /api/room-assignments");
 
   @Test

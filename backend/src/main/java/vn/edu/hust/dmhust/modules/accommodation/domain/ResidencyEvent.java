@@ -95,6 +95,38 @@ public record ResidencyEvent(
         null);
   }
 
+  /**
+   * The correction or reversal of {@code target}. {@code stay} is null when the target has none;
+   * otherwise it is already at this event's revision.
+   */
+  // TRACE: US-S2-F14-007 AC-S2-F14-007-01 AC-S2-F14-007-04
+  public static ResidencyEvent about(
+      UUID id,
+      ResidencyEvent target,
+      ResidencyStay stay,
+      Type type,
+      Instant at,
+      Instant recordedAt,
+      UUID actor,
+      String reason,
+      Map<String, String> oldValues,
+      Map<String, String> newValues) {
+    return new ResidencyEvent(
+        id,
+        target.assignmentId(),
+        stay == null ? null : stay.id(),
+        stay == null ? null : stay.revision(),
+        type,
+        at,
+        recordedAt,
+        actor,
+        reason,
+        target.id(),
+        null,
+        oldValues,
+        newValues);
+  }
+
   private static ResidencyEvent beforeArrival(
       UUID id,
       UUID assignmentId,

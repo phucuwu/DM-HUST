@@ -1,11 +1,11 @@
 openapi: 3.0.3
 x-status: MIXED
-x-approval: S-1 to S-4 frozen as v1 by backend/docs/reviews/sprint2/05-approval-record-s2-f14.md L-14 (relayed 2026-12-06, no name; http-api.md section 6); wording clarified and two existing error codes listed by backend/docs/reviews/sprint2/15-approval-record-s2-f14.md Q-FE-1, Q-FE-2 (2026-12-09), no shape change; RoomLabel corrected before release by backend/docs/reviews/sprint2/16-approval-record-s2-f14.md Q-R6-1 (buildingCode, floor as string); status wording updated by backend/docs/reviews/sprint2/17-approval-record-s2-f14.md Q7-LD-5 (2026-12-13), no shape change. Operations marked x-status PROPOSED (T-1, T-2 for S3; T-3 to T-14 for S4) are implemented on draft branches but not frozen; operations marked x-status BLOCKED are shapes for producer agreement only and are not exposed.
+x-approval: S-1 to S-4 frozen as v1 by backend/docs/reviews/sprint2/05-approval-record-s2-f14.md L-14 (relayed 2026-12-06, no name; http-api.md section 6); wording clarified and two existing error codes listed by backend/docs/reviews/sprint2/15-approval-record-s2-f14.md Q-FE-1, Q-FE-2 (2026-12-09), no shape change; RoomLabel corrected before release by backend/docs/reviews/sprint2/16-approval-record-s2-f14.md Q-R6-1 (buildingCode, floor as string); status wording updated by backend/docs/reviews/sprint2/17-approval-record-s2-f14.md Q7-LD-5 (2026-12-13), no shape change. Operations marked x-status PROPOSED (T-1, T-2 for S3; T-3 to T-14 for S4; T-15, T-16 for S6) are implemented on draft branches but not frozen; operations marked x-status BLOCKED are shapes for producer agreement only and are not exposed.
 info:
   title: S2-F14 room allocation and residency (backend)
   version: 'v1'
   description: >-
-    Contract for D's accommodation endpoints: S-1 to S-4 frozen as v1 and implemented, T-1 to T-14 proposed and implemented on the draft S3 and S4 branches, other staff operations BLOCKED drafts. Common rules, examples and error tables are in http-api.md.
+    Contract for D's accommodation endpoints: S-1 to S-4 frozen as v1 and implemented, T-1 to T-16 proposed and implemented on the draft S3, S4 and S6 branches, other staff operations BLOCKED drafts. Common rules, examples and error tables are in http-api.md.
     Unsafe methods need the X-XSRF-TOKEN header matching the XSRF-TOKEN cookie; the session is the existing
     access_token cookie. Instants are UTC ISO-8601 with microsecond precision; dates are business dates.
 paths:
@@ -165,7 +165,7 @@ paths:
       parameters:
         - {name: roomId, in: query, schema: {type: string, format: uuid}}
         - {name: buildingId, in: query, schema: {type: string, format: uuid}}
-        - {name: status, in: query, schema: {type: string, enum: [ALLOCATED, CHECKED_IN, CHECKED_OUT, CANCELLED]}}
+        - {name: status, in: query, schema: {type: string, enum: [ALLOCATED, CHECKED_IN, CHECKED_OUT, CANCELLED, REVERSED]}}
         - {name: studentAccountId, in: query, schema: {type: string, format: uuid}}
         - {$ref: '#/components/parameters/Page'}
         - {$ref: '#/components/parameters/Size'}
@@ -577,21 +577,78 @@ paths:
   /api/residency-events/{eventId}/corrections:
     post:
       operationId: correctResidencyEvent
-      x-status: BLOCKED
-      x-blocked-by: [OPEN-02, OPEN-15]
+      x-status: PROPOSED
+      x-review: Implemented as proposed on the draft S6 branch under D's defaults (backend/docs/reviews/sprint2/25-approval-record-s2-f14.md); not frozen, the frontend lead's review is pending
+      x-merge-blocked-by: [frontend lead review, G4, G5, G6]
       x-operation: RESIDENCY_CORRECT
-      parameters: [{name: eventId, in: path, required: true, schema: {type: string, format: uuid}}]
+      x-acs: [AC-S2-F14-007-01, AC-S2-F14-007-02]
+      parameters:
+        - {name: eventId, in: path, required: true, schema: {type: string, format: uuid}}
+        - {$ref: '#/components/parameters/CsrfHeader'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [correctedEffectiveAt, reason]
+              properties:
+                correctedEffectiveAt: {type: string, format: date-time}
+                reason: {$ref: '#/components/schemas/Reason'}
       responses:
-        '201': {description: ResidencyEvent}
+        '201':
+          description: The CORRECTED event with the values before and after
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - {$ref: '#/components/schemas/SuccessEnvelope'}
+                  - type: object
+                    properties:
+                      data: {$ref: '#/components/schemas/ResidencyEvent'}
+        '400': {$ref: '#/components/responses/ValidationFailed'}
+        '401': {$ref: '#/components/responses/AuthRequired'}
+        '403': {description: FORBIDDEN (no RESIDENCY_CORRECT) or CSRF_INVALID}
+        '404': {description: 'NOT_FOUND: no such record, or it is outside the caller''s buildings'}
+        '409': {description: 'RESIDENCY_EVENT_NOT_CORRECTABLE, CORRECTION_UNCHANGED, ROOM_CAPACITY_EXCEEDED, STUDENT_ASSIGNMENT_OVERLAP, ARRIVAL_OUTSIDE_RESERVATION, REVISED_END_INVALID, EFFECTIVE_TIME_IN_FUTURE, EFFECTIVE_TIME_OUT_OF_ORDER, CONCURRENT_RETRY'}
   /api/residency-events/{eventId}/reversal:
     post:
       operationId: reverseResidencyEvent
-      x-status: BLOCKED
-      x-blocked-by: [OPEN-02]
+      x-status: PROPOSED
+      x-review: Implemented as proposed on the draft S6 branch under D's defaults (backend/docs/reviews/sprint2/25-approval-record-s2-f14.md); not frozen, the frontend lead's review is pending
+      x-merge-blocked-by: [frontend lead review, G4, G5, G6]
       x-operation: RESIDENCY_CORRECT
-      parameters: [{name: eventId, in: path, required: true, schema: {type: string, format: uuid}}]
+      x-acs: [AC-S2-F14-007-02, AC-S2-F14-007-04, AC-S2-F14-007-05, AC-S2-F14-007-06, AC-S2-F14-007-07]
+      parameters:
+        - {name: eventId, in: path, required: true, schema: {type: string, format: uuid}}
+        - {$ref: '#/components/parameters/CsrfHeader'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [reason]
+              properties:
+                reason: {$ref: '#/components/schemas/Reason'}
       responses:
-        '201': {description: ResidencyEvent}
+        '201':
+          description: The REVERSED event with the values before and after
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - {$ref: '#/components/schemas/SuccessEnvelope'}
+                  - type: object
+                    properties:
+                      data: {$ref: '#/components/schemas/ResidencyEvent'}
+        '400': {$ref: '#/components/responses/ValidationFailed'}
+        '401': {$ref: '#/components/responses/AuthRequired'}
+        '403': {description: FORBIDDEN (no RESIDENCY_CORRECT) or CSRF_INVALID}
+        '404': {description: 'NOT_FOUND: no such record, or it is outside the caller''s buildings'}
+        '409': {description: 'RESIDENCY_EVENT_NOT_CORRECTABLE, REVERSAL_BLOCKED_BY_LATER_EVENT, ROOM_CAPACITY_EXCEEDED, STUDENT_ASSIGNMENT_OVERLAP, CONCURRENT_RETRY'}
   /api/clearances:
     get:
       operationId: listClearances
@@ -721,8 +778,8 @@ components:
         id: {type: string, format: uuid}
         status:
           type: string
-          enum: [ALLOCATED, CHECKED_IN, CHECKED_OUT, CANCELLED]
-          description: v1.1 with slice S6 adds REVERSED (DR-40), after the frontend lead's review.
+          enum: [ALLOCATED, CHECKED_IN, CHECKED_OUT, CANCELLED, REVERSED]
+          description: REVERSED is v1.1 (DR-40), proposed with S6 and pending the frontend lead's review; v1 has the other four.
         room: {$ref: '#/components/schemas/RoomLabel'}
         startDate: {type: string, format: date}
         expectedEndDate: {type: string, format: date, nullable: true}
@@ -796,7 +853,7 @@ components:
       properties:
         id: {type: string, format: uuid}
         version: {type: integer, format: int64}
-        status: {type: string, enum: [ALLOCATED, CHECKED_IN, CHECKED_OUT, CANCELLED], description: v1.1 with S6 adds REVERSED}
+        status: {type: string, enum: [ALLOCATED, CHECKED_IN, CHECKED_OUT, CANCELLED, REVERSED], description: REVERSED only for the assignment a reversed transfer had created (S6)}
         room: {$ref: '#/components/schemas/RoomLabel'}
         student: {$ref: '#/components/schemas/StudentLabel'}
         applicationId: {type: string, format: uuid, nullable: true}

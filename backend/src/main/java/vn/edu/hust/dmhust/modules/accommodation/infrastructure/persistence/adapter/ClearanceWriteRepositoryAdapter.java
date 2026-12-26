@@ -28,6 +28,12 @@ public class ClearanceWriteRepositoryAdapter implements ClearanceWriteRepository
     return jpa.findForUpdate(id).map(ClearanceEntity::toDomain);
   }
 
+  // TRACE: US-S2-F14-007 AC-S2-F14-007-04
+  @Override
+  public Optional<Clearance> lockCurrentOf(UUID stayId) {
+    return jpa.findCurrentForUpdate(stayId).map(ClearanceEntity::toDomain);
+  }
+
   @Override
   public void update(Clearance clearance, UUID actor, Instant now) {
     ClearanceEntity entity =

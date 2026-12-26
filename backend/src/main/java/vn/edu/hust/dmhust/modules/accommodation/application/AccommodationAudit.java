@@ -8,6 +8,7 @@ import java.util.UUID;
 import vn.edu.hust.dmhust.modules.accommodation.domain.AllocationSkip;
 import vn.edu.hust.dmhust.modules.accommodation.domain.CancellationRequest;
 import vn.edu.hust.dmhust.modules.accommodation.domain.CancellationRequestStatus;
+import vn.edu.hust.dmhust.modules.accommodation.domain.ResidencyEvent;
 import vn.edu.hust.dmhust.modules.accommodation.domain.RoomAssignment;
 import vn.edu.hust.dmhust.platform.audit.ActorType;
 import vn.edu.hust.dmhust.platform.audit.AuditContext;
@@ -27,7 +28,9 @@ import vn.edu.hust.dmhust.platform.audit.AuditedOperations;
  *   <li>an arrival, a departure and a staff cancellation target the assignment, also when refused;
  *   <li>a transfer or continuation targets its residency event ({@code RESIDENCY_EVENT}), and a
  *       refused one the assignment;
- *   <li>a decision targets the request.
+ *   <li>a decision targets the request;
+ *   <li>a correction or reversal targets the event it appends, and a refused one the event it was
+ *       about.
  * </ul>
  *
  * <p>Every row carries the business context of 2.08's audit-history review (platform {@link
@@ -50,6 +53,9 @@ public final class AccommodationAudit {
   public static final String ASSIGNMENT_CANCELLED = "ASSIGNMENT_CANCELLED";
   public static final String CANCELLATION_REQUEST_APPROVED = "CANCELLATION_REQUEST_APPROVED";
   public static final String CANCELLATION_REQUEST_REJECTED = "CANCELLATION_REQUEST_REJECTED";
+
+  public static final String RESIDENCY_EVENT_CORRECTED = "RESIDENCY_EVENT_CORRECTED";
+  public static final String RESIDENCY_EVENT_REVERSED = "RESIDENCY_EVENT_REVERSED";
 
   public static final String TARGET_REQUEST = "CANCELLATION_REQUEST";
   public static final String TARGET_ASSIGNMENT = "ROOM_ASSIGNMENT";
@@ -231,6 +237,23 @@ public final class AccommodationAudit {
         values(arrived),
         reason,
         arrived.checkedInAt());
+  }
+
+  /** A CORRECTED or REVERSED event, with the values it keeps from before and after. */
+  // TRACE: US-S2-F14-007 AC-S2-F14-007-01 US-S2-F14-009 AC-S2-F14-009-03
+  public static AuditEntry eventAmended(UUID staff, String name, ResidencyEvent event) {
+    Map<String, Object> values = new LinkedHashMap<>(event.newValues());
+    values.put("assignmentId", event.assignmentId().toString());
+    values.put("targetEventId", event.targetEventId().toString());
+    return byStaff(
+        staff,
+        name,
+        TARGET_EVENT,
+        event.id(),
+        new LinkedHashMap<>(event.oldValues()),
+        values,
+        event.reason(),
+        event.effectiveAt());
   }
 
   /** A decided request; an approval also shows what became of the assignment. */

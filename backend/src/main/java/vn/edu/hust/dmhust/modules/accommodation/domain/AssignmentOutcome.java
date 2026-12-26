@@ -56,6 +56,25 @@ public record AssignmentOutcome(
         event.recordedAt());
   }
 
+  /** The outcome of a correction or reversal; it names the outcome of the event it is about. */
+  // TRACE: US-S2-F14-007 AC-S2-F14-007-02
+  public static AssignmentOutcome amending(
+      OutcomeType type, ResidencyEvent event, RoomAssignment assignment) {
+    return new AssignmentOutcome(
+        event.id(),
+        type,
+        assignment.id(),
+        assignment.studentAccountId(),
+        assignment.roomId(),
+        event.stayId(),
+        event.stayRevision(),
+        null,
+        null,
+        Objects.requireNonNull(event.targetEventId(), "targetEventId"),
+        event.effectiveAt(),
+        event.recordedAt());
+  }
+
   /**
    * The one outcome of a decided cancellation request, approved or not (DR-30). {@code eventId} is
    * the cancellation's residency event, or a new id when the request was rejected.

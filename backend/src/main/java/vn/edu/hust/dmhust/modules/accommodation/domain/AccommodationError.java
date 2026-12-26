@@ -36,7 +36,13 @@ public enum AccommodationError {
       "The end of the stay must not be before the move or after the current expected end."),
   CHECKOUT_REASON_REQUIRED("A departure before the expected end date needs a reason."),
   EFFECTIVE_TIME_IN_FUTURE("The effective time is in the future."),
-  EFFECTIVE_TIME_OUT_OF_ORDER("The effective time is before the event it follows.");
+  EFFECTIVE_TIME_OUT_OF_ORDER("The effective time is before the event it follows."),
+
+  // Correction and reversal of a recorded event.
+  RESIDENCY_EVENT_NOT_CORRECTABLE("This event cannot be changed, or it was already reversed."),
+  CORRECTION_UNCHANGED("The event already has this effective time."),
+  REVERSAL_BLOCKED_BY_LATER_EVENT(
+      "A later event depends on this one. Reverse the later one first.");
 
   private final String message;
 

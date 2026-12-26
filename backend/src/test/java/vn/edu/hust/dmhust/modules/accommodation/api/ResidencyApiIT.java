@@ -19,6 +19,7 @@ class ResidencyApiIT extends ResidencyIT {
 
   private static final String ASSIGNMENTS = "/api/room-assignments";
   private static final String REQUESTS = "/api/cancellation-requests";
+  private static final String EVENTS = "/api/residency-events";
 
   private Session member;
 
@@ -156,6 +157,40 @@ class ResidencyApiIT extends ResidencyIT {
   }
 
   @Test
+  @Tag("AC-S2-F14-007-01")
+  @Tag("AC-S2-F14-007-04")
+  void anEventIsCorrectedThenReversed() throws Exception {
+    UUID id = resident(room);
+    on(hanoi(FEB_1, 12));
+    String event = EVENTS + "/" + event(id, "CHECKED_IN");
+
+    Response corrected =
+        post(
+            event + "/corrections",
+            Map.of("correctedEffectiveAt", hanoi(FEB_1, 8), "reason", "Typed wrongly"));
+    assertThat(corrected.status()).as("%s", corrected.body()).isEqualTo(201);
+    assertThat(corrected.data().get("type").asText()).isEqualTo("CORRECTED");
+    assertThat(corrected.data().get("oldValues").get("effectiveAt").asText())
+        .isEqualTo(ARRIVAL.toString());
+    Response reversed = post(event + "/reversal", Map.of("reason", "Wrong student"));
+    assertThat(reversed.status()).as("%s", reversed.body()).isEqualTo(201);
+    assertThat(reversed.data().get("type").asText()).isEqualTo("REVERSED");
+    Response again = post(event + "/reversal", Map.of("reason", "Wrong student"));
+    assertThat(again.status()).isEqualTo(409);
+    assertThat(again.errorCode()).isEqualTo("RESIDENCY_EVENT_NOT_CORRECTABLE");
+    JsonNode history = get(ASSIGNMENTS + "/" + id).data();
+    assertThat(history.get("assignment").get("status").asText()).isEqualTo("ALLOCATED");
+    assertThat(history.get("events").size()).isEqualTo(4);
+
+    String unknown = EVENTS + "/" + UUID.randomUUID();
+    assertThat(field(post(unknown + "/corrections", null))).isEqualTo("correctedEffectiveAt");
+    assertThat(field(post(unknown + "/corrections", Map.of("correctedEffectiveAt", ARRIVAL))))
+        .isEqualTo("reason");
+    assertThat(field(post(unknown + "/reversal", null))).isEqualTo("reason");
+    assertThat(post(unknown + "/reversal", Map.of("reason", "x")).status()).isEqualTo(404);
+  }
+
+  @Test
   @Tag("AC-S2-F14-005-01")
   @Tag("AC-S2-F14-005-02")
   @Tag("AC-S2-F14-007-03")
@@ -228,7 +263,9 @@ class ResidencyApiIT extends ResidencyIT {
             at(id, "checkout"),
             at(id, "cancel"),
             REQUESTS + "/" + request + "/approve",
-            REQUESTS + "/" + request + "/reject");
+            REQUESTS + "/" + request + "/reject",
+            EVENTS + "/" + event(id, "ALLOCATED") + "/corrections",
+            EVENTS + "/" + event(id, "ALLOCATED") + "/reversal");
     Map<String, Object> before = state();
     for (Session session :
         List.of(

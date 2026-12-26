@@ -28,6 +28,18 @@ public record ResidencyStay(
     return new ResidencyStay(id, studentAccountId, revision + events, openedAt, closedAt);
   }
 
+  /** The stay with its first arrival corrected. */
+  // TRACE: US-S2-F14-007 AC-S2-F14-007-01
+  public ResidencyStay openedFrom(Instant arrival) {
+    return new ResidencyStay(id, studentAccountId, revision, arrival, closedAt);
+  }
+
+  /** The stay open again: its final departure was reversed. */
+  // TRACE: US-S2-F14-007 AC-S2-F14-007-04
+  public ResidencyStay reopen() {
+    return new ResidencyStay(id, studentAccountId, revision, openedAt, null);
+  }
+
   /** The stay ended by the final departure. */
   // TRACE: US-S2-F14-006 AC-S2-F14-006-01
   public ResidencyStay close(Instant departure) {

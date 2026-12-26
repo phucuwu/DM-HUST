@@ -95,7 +95,8 @@ public class RoomAssignmentReadRepositoryAdapter implements RoomAssignmentReadRe
     }
     jdbc.query(
         "SELECT student_account_id, effective_start_at, reserved_until FROM room_assignment"
-            + " WHERE student_account_id IN (:students) AND status <> 'CANCELLED'",
+            + " WHERE student_account_id IN (:students)"
+            + " AND status NOT IN ('CANCELLED', 'REVERSED')",
         new MapSqlParameterSource("students", studentAccountIds),
         (RowCallbackHandler)
             r ->

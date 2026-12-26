@@ -173,6 +173,139 @@ public record RoomAssignment(
         Objects.requireNonNull(kind, "kind"));
   }
 
+  /** The reservation of the whole planned stay, whatever ended it early. */
+  public ReservationInterval planned(ZoneId businessZone) {
+    return new ReservationInterval(
+        reservation.from(), ReservationInterval.endOf(expectedEndDate, businessZone));
+  }
+
+  /** The arrival corrected to {@code at}: inside the planned stay and not after the departure. */
+  // TRACE: US-S2-F14-007 AC-S2-F14-007-01
+  public RoomAssignment arrivedAt(Instant at, ZoneId businessZone) {
+    if (!planned(businessZone).contains(at)) {
+      throw AccommodationError.ARRIVAL_OUTSIDE_RESERVATION.exception();
+    }
+    requireNotAfterDeparture(at);
+    return with(status, previousAssignmentId, stayId, reservation, at, checkedOutAt, endReason);
+  }
+
+  /** The arrival by transfer corrected to {@code at}, from when this room is reserved. */
+  // TRACE: US-S2-F14-007 AC-S2-F14-007-01
+  public RoomAssignment movedInAt(Instant at, ZoneId businessZone) {
+    if (expectedEndDate != null
+        && expectedEndDate.isBefore(LocalDate.ofInstant(at, businessZone))) {
+      throw AccommodationError.REVISED_END_INVALID.exception();
+    }
+    requireNotAfterDeparture(at);
+    return with(
+        status,
+        previousAssignmentId,
+        stayId,
+        new ReservationInterval(at, reservation.until()),
+        at,
+        checkedOutAt,
+        endReason);
+  }
+
+  /** The departure corrected to {@code at}, not before the arrival. */
+  // TRACE: US-S2-F14-007 AC-S2-F14-007-01
+  public RoomAssignment departedAt(Instant at, ZoneId businessZone) {
+    require(AssignmentStatus.CHECKED_OUT);
+    if (at.isBefore(checkedInAt)) {
+      throw AccommodationError.EFFECTIVE_TIME_OUT_OF_ORDER.exception();
+    }
+    return with(
+        status,
+        previousAssignmentId,
+        stayId,
+        planned(businessZone).endingBy(at),
+        checkedInAt,
+        at,
+        endReason);
+  }
+
+  /** ALLOCATED again, as if nobody had arrived. */
+  // TRACE: US-S2-F14-007 AC-S2-F14-007-04 AC-S2-F14-007-07
+  public RoomAssignment undoArrival() {
+    require(AssignmentStatus.CHECKED_IN);
+    return with(AssignmentStatus.ALLOCATED, null, null, reservation, null, null, null);
+  }
+
+  /** CHECKED_IN again until the planned end, as if the resident had not left. */
+  // TRACE: US-S2-F14-007 AC-S2-F14-007-04 AC-S2-F14-007-06 AC-S2-F14-007-07
+  public RoomAssignment undoDeparture(ZoneId businessZone) {
+    require(AssignmentStatus.CHECKED_OUT);
+    return with(
+        AssignmentStatus.CHECKED_IN,
+        previousAssignmentId,
+        stayId,
+        planned(businessZone),
+        checkedInAt,
+        null,
+        null);
+  }
+
+  /** ALLOCATED again for the whole planned stay, as if it had not been cancelled. */
+  // TRACE: US-S2-F14-007 AC-S2-F14-007-05
+  public RoomAssignment undoCancellation(ZoneId businessZone) {
+    require(AssignmentStatus.CANCELLED);
+    return with(
+        AssignmentStatus.ALLOCATED,
+        previousAssignmentId,
+        null,
+        planned(businessZone),
+        null,
+        null,
+        null);
+  }
+
+  /** REVERSED: the transfer that created this assignment did not happen. Terminal. */
+  // TRACE: US-S2-F14-007 AC-S2-F14-007-06
+  public RoomAssignment undoMove() {
+    require(AssignmentStatus.CHECKED_IN);
+    return with(
+        AssignmentStatus.REVERSED,
+        previousAssignmentId,
+        stayId,
+        reservation,
+        checkedInAt,
+        null,
+        null);
+  }
+
+  private void requireNotAfterDeparture(Instant at) {
+    if (checkedOutAt != null && at.isAfter(checkedOutAt)) {
+      throw AccommodationError.EFFECTIVE_TIME_OUT_OF_ORDER.exception();
+    }
+  }
+
+  /** This assignment in another state; none of the states it is used for is CANCELLED. */
+  private RoomAssignment with(
+      AssignmentStatus newStatus,
+      UUID newPrevious,
+      UUID newStay,
+      ReservationInterval newReservation,
+      Instant newCheckedIn,
+      Instant newCheckedOut,
+      EndReason newEndReason) {
+    return new RoomAssignment(
+        id,
+        roomId,
+        studentAccountId,
+        applicationId,
+        newPrevious,
+        newStay,
+        newStatus,
+        startDate,
+        expectedEndDate,
+        newReservation,
+        newCheckedIn,
+        newCheckedOut,
+        newEndReason,
+        null,
+        null);
+  }
+
   /** Whether leaving at {@code at} is before the last day of the planned stay. */
   public boolean endsEarly(Instant at, ZoneId businessZone) {
     return expectedEndDate != null
