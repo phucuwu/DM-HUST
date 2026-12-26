@@ -8,6 +8,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.util.UUID;
 import org.hibernate.annotations.Immutable;
+import org.springframework.data.domain.Persistable;
 import vn.edu.hust.dmhust.modules.accommodation.domain.AllocationSkip;
 import vn.edu.hust.dmhust.modules.accommodation.domain.SkipReason;
 
@@ -15,7 +16,7 @@ import vn.edu.hust.dmhust.modules.accommodation.domain.SkipReason;
 @Entity
 @Immutable
 @Table(name = "allocation_skip")
-public class AllocationSkipEntity {
+public class AllocationSkipEntity implements Persistable<UUID> {
 
   @Id private UUID id;
 
@@ -42,7 +43,14 @@ public class AllocationSkipEntity {
     this.reason = skip.reason();
   }
 
+  @Override
   public UUID getId() {
     return id;
+  }
+
+  /** Rows are only ever inserted, so saving one never reads or merges. */
+  @Override
+  public boolean isNew() {
+    return true;
   }
 }

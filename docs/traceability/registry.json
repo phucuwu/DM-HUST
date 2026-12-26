@@ -31200,7 +31200,7 @@
     {
       "id": "CODE-S2-F14-024",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/persistence/adapter/AssignmentOutcomeWriteRepositoryAdapter.java",
-      "symbol": "AssignmentOutcomeWriteRepositoryAdapter#append",
+      "symbol": "AssignmentOutcomeWriteRepositoryAdapter#create",
       "ac_ids": [
         "AC-S2-F14-001-01"
       ],

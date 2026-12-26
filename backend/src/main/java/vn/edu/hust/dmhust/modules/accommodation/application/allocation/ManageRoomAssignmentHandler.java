@@ -180,12 +180,12 @@ public class ManageRoomAssignmentHandler {
     long version = assignments.create(assignment, staff, now);
     assignments.recordSkips(assignment.id(), skips);
     ResidencyEvent event = ResidencyEvent.allocated(UUID.randomUUID(), assignment.id(), now, staff);
-    events.append(event);
+    events.create(event);
     audit.record(AccommodationAudit.allocated(staff, assignment, skips, now));
     StudentLabel student =
         StudentLabel.of(
             labels.of(List.of(claimed.studentAccountId())).get(claimed.studentAccountId()));
-    outcomes.append(event, assignment);
+    outcomes.create(event, assignment);
     return new AllocatedRoomResult(assignment, version, now, room, student, skips);
   }
 

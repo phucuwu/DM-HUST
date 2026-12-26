@@ -9,6 +9,7 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
 import org.hibernate.annotations.Immutable;
+import org.springframework.data.domain.Persistable;
 import vn.edu.hust.dmhust.modules.accommodation.domain.ResidencyEvent;
 
 /**
@@ -18,7 +19,7 @@ import vn.edu.hust.dmhust.modules.accommodation.domain.ResidencyEvent;
 @Entity
 @Immutable
 @Table(name = "residency_event")
-public class ResidencyEventEntity {
+public class ResidencyEventEntity implements Persistable<UUID> {
 
   @Id private UUID id;
 
@@ -49,7 +50,14 @@ public class ResidencyEventEntity {
     actorAccountId = event.actorAccountId();
   }
 
+  @Override
   public UUID getId() {
     return id;
+  }
+
+  /** Rows are only ever inserted, so saving one never reads or merges. */
+  @Override
+  public boolean isNew() {
+    return true;
   }
 }

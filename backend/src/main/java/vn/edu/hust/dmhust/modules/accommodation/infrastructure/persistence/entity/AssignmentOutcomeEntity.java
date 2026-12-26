@@ -9,6 +9,7 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
 import org.hibernate.annotations.Immutable;
+import org.springframework.data.domain.Persistable;
 import vn.edu.hust.dmhust.modules.accommodation.domain.ResidencyEvent;
 import vn.edu.hust.dmhust.modules.accommodation.domain.RoomAssignment;
 
@@ -20,7 +21,7 @@ import vn.edu.hust.dmhust.modules.accommodation.domain.RoomAssignment;
 @Entity
 @Immutable
 @Table(name = "assignment_outcome")
-public class AssignmentOutcomeEntity {
+public class AssignmentOutcomeEntity implements Persistable<Long> {
 
   @Id private long sequence;
 
@@ -59,7 +60,14 @@ public class AssignmentOutcomeEntity {
     recordedAt = event.recordedAt();
   }
 
-  public long getSequence() {
+  @Override
+  public Long getId() {
     return sequence;
+  }
+
+  /** Rows are only ever inserted, so saving one never reads or merges. */
+  @Override
+  public boolean isNew() {
+    return true;
   }
 }

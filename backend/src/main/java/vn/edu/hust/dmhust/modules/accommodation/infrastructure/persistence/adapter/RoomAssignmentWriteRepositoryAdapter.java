@@ -1,6 +1,5 @@
 package vn.edu.hust.dmhust.modules.accommodation.infrastructure.persistence.adapter;
 
-import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceException;
 import java.time.Instant;
 import java.util.List;
@@ -14,6 +13,8 @@ import vn.edu.hust.dmhust.modules.accommodation.domain.RoomAssignment;
 import vn.edu.hust.dmhust.modules.accommodation.domain.repository.write.RoomAssignmentWriteRepository;
 import vn.edu.hust.dmhust.modules.accommodation.infrastructure.persistence.entity.AllocationSkipEntity;
 import vn.edu.hust.dmhust.modules.accommodation.infrastructure.persistence.entity.RoomAssignmentEntity;
+import vn.edu.hust.dmhust.modules.accommodation.infrastructure.persistence.jpa.AllocationSkipJpaRepository;
+import vn.edu.hust.dmhust.modules.accommodation.infrastructure.persistence.jpa.RoomAssignmentJpaRepository;
 
 @Repository
 public class RoomAssignmentWriteRepositoryAdapter implements RoomAssignmentWriteRepository {
@@ -24,31 +25,32 @@ public class RoomAssignmentWriteRepositoryAdapter implements RoomAssignmentWrite
           "ex_room_assignment_student_overlap", AccommodationError.STUDENT_ASSIGNMENT_OVERLAP,
           "uq_room_assignment_application", AccommodationError.APPLICATION_ALREADY_ALLOCATED);
 
-  private final EntityManager entityManager;
+  private final RoomAssignmentJpaRepository jpa;
+  private final AllocationSkipJpaRepository skipRows;
 
-  public RoomAssignmentWriteRepositoryAdapter(EntityManager entityManager) {
-    this.entityManager = entityManager;
+  public RoomAssignmentWriteRepositoryAdapter(
+      RoomAssignmentJpaRepository jpa, AllocationSkipJpaRepository skipRows) {
+    this.jpa = jpa;
+    this.skipRows = skipRows;
   }
 
   // TRACE: US-S2-F14-001 AC-S2-F14-001-01 AC-S2-F14-001-09
   @Override
   public long create(RoomAssignment assignment, UUID actor, Instant now) {
-    RoomAssignmentEntity entity = RoomAssignmentEntity.created(assignment, actor, now);
     try {
-      entityManager.persist(entity);
-      entityManager.flush();
+      return jpa.saveAndFlush(RoomAssignmentEntity.created(assignment, actor, now)).getVersion();
     } catch (DataIntegrityViolationException | PersistenceException failure) {
       throw translate(failure);
     }
-    return entity.getVersion();
   }
 
   // TRACE: US-S2-F14-001 AC-S2-F14-001-02
   @Override
   public void recordSkips(UUID assignmentId, List<AllocationSkip> skips) {
-    skips.forEach(skip ->
-        entityManager.persist(new AllocationSkipEntity(UUID.randomUUID(), assignmentId, skip)));
-    entityManager.flush();
+    skipRows.saveAllAndFlush(
+        skips.stream()
+            .map(skip -> new AllocationSkipEntity(UUID.randomUUID(), assignmentId, skip))
+            .toList());
   }
 
   /**

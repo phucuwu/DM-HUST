@@ -11,5 +11,5 @@ public interface AssignmentOutcomeWriteRepository {
    * the transaction ends, the last tier of the global lock order, so call it after every other
    * write: sequence numbers are then gapless and in commit order.
    */
-  void append(ResidencyEvent event, RoomAssignment assignment);
+  void create(ResidencyEvent event, RoomAssignment assignment);
 }

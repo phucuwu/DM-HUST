@@ -8,11 +8,10 @@ import org.springframework.data.repository.Repository;
 import org.springframework.data.repository.query.Param;
 import vn.edu.hust.dmhust.modules.accommodation.infrastructure.persistence.entity.RoomAssignmentEntity;
 
-/**
- * Reads of {@code room_assignment}. It has no save or delete method: rows are inserted by the write
- * adapter and never deleted.
- */
+/** {@code room_assignment}. It has no delete method: rows are never deleted. */
 public interface RoomAssignmentJpaRepository extends Repository<RoomAssignmentEntity, UUID> {
+
+  RoomAssignmentEntity saveAndFlush(RoomAssignmentEntity entity);
 
   /**
    * The Inactive guard (research R5; ERD v1 §8 revision 3.1): a CHECKED_IN row, whatever its dates,
