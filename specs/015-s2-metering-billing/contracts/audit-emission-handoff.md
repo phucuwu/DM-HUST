@@ -1,6 +1,6 @@
 # Finance audit emission handoff
 
-Status: C preparation for T241, 2026-12-24, inspected main `c81aafdf`.
+Status: C preparation for T241, refreshed 2026-12-27 against main `3d1d109a`.
 This document specifies integration constraints and records the outstanding
 event-catalog handoff. It does not declare an event catalog approved or an audit
 producer implemented.
@@ -10,7 +10,9 @@ producer implemented.
 `backend/docs/reviews/sprint2/11-approval-record-s2-f17.md`, X-5, records that
 business owners write audit rows through `platform.audit` and provide their event
 type lists to A. C agreed to provide its list later; that agreement does not name
-the event types. No Finance event catalog was found on inspected main.
+the event types. Record 22 X-6 delegates the gap-marking catalog to A.
+The [catalog section for Finance](../../017-s2-notifications-reports/contracts/audit-event-catalog.md#23-finance-owner-c-206-and-207-module-finance-and-208)
+lists A's debt-report export and confirms that C emits no Finance audit rows yet.
 
 `spec.md`, AC-S2-F15-010-01, requires actor, source identity, recorded time,
 effective/service period where applicable, original/correcting values and the
@@ -50,11 +52,9 @@ review if included in its final coverage.
 - Record success in the same transaction as domain changes, request completion
   and publication. Audit persistence failure must roll back the entire change.
   Do not swallow it or write success asynchronously after commit.
-- `AuditEntry.MAX_REASON` is 500 code points; Finance amendment/correction reasons
-  currently permit 1000. Do not truncate, silently reject previously valid
-  Finance input, or expand the shared audit schema in a C-only change. Agree
-  whether the audit row references the immutable full owner reason or the
-  shared platform increases its limit through an append-only reviewed migration.
+- `AuditEntry.MAX_REASON` is now 1000 code points following PR165, which matches
+  the Finance amendment/correction limit. Verify the full reason is preserved
+  at that limit.
 - `AuditContext.correctsEventId` is an audit-event UUID, not a Finance correction
   origin UUID. Current recorder returns void. Do not pass a Finance UUID into
   that field. Agree how the original audit identity is retained/looked up before
