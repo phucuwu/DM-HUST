@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  DRAFT for the architect's G6 re-check of S3 ([DEC9] Q8-LD-2). Not included by the master
-  changelog; the number is provisional.
+  TRACE: US-S2-F14-001 AC-S2-F14-001-02
+  G6 for the S3 group: D's default, pending the architect
+  (backend/docs/reviews/sprint2/23-approval-record-s2-f14.md).
+  Append only: never edit this file once applied; add a new changeset.
 
   allocation_skip: why a higher-ranked candidate was passed over for a room (AC-S2-F14-001-02;
   data-model.md §3). Written in the allocating transaction; the reason is computed by the server

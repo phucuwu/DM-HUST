@@ -10,16 +10,15 @@ import jakarta.persistence.Version;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
-import org.hibernate.annotations.Immutable;
 import vn.edu.hust.dmhust.modules.accommodation.domain.AssignmentStatus;
+import vn.edu.hust.dmhust.modules.accommodation.domain.RoomAssignment;
 
 /**
- * A row of {@code room_assignment} (changeset accommodation-001-room-assignment). Read only in
- * Sprint 1: the mapping is {@link Immutable}, has no setters and no public constructor, and no use
- * case writes the table (Constitution IV exception, FND-33).
+ * A row of {@code room_assignment} (changesets accommodation-001 and accommodation-004 to 011). S3
+ * only inserts rows; the stay, end and cancellation columns are mapped with the slice that writes
+ * them.
  */
 @Entity
-@Immutable
 @Table(name = "room_assignment")
 public class RoomAssignmentEntity {
 
@@ -40,6 +39,15 @@ public class RoomAssignmentEntity {
 
   @Column(name = "expected_end_date")
   private LocalDate expectedEndDate;
+
+  @Column(name = "effective_start_at", nullable = false)
+  private Instant effectiveStartAt;
+
+  @Column(name = "reserved_until")
+  private Instant reservedUntil;
+
+  @Column(name = "application_id", updatable = false)
+  private UUID applicationId;
 
   @Column(name = "checked_in_at")
   private Instant checkedInAt;
@@ -68,8 +76,30 @@ public class RoomAssignmentEntity {
 
   protected RoomAssignmentEntity() {}
 
+  public static RoomAssignmentEntity created(RoomAssignment assignment, UUID actor, Instant now) {
+    RoomAssignmentEntity entity = new RoomAssignmentEntity();
+    entity.id = assignment.id();
+    entity.roomId = assignment.roomId();
+    entity.studentAccountId = assignment.studentAccountId();
+    entity.applicationId = assignment.applicationId();
+    entity.status = assignment.status();
+    entity.startDate = assignment.startDate();
+    entity.expectedEndDate = assignment.expectedEndDate();
+    entity.effectiveStartAt = assignment.reservation().from();
+    entity.reservedUntil = assignment.reservation().until();
+    entity.createdAt = now;
+    entity.createdBy = actor;
+    entity.updatedAt = now;
+    entity.updatedBy = actor;
+    return entity;
+  }
+
   public UUID getId() {
     return id;
+  }
+
+  public long getVersion() {
+    return version;
   }
 
   public UUID getRoomId() {

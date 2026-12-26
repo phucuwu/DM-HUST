@@ -20904,11 +20904,172 @@
       "notes": "Each cited Auth rule is asserted by a tagged test: an Inactive account (TC-S2-F12-006-04) and an account without a role (TC-S2-F12-006-11) get no session."
     },
     {
+      "id": "AC-S2-F14-001-01",
+      "story_id": "US-S2-F14-001",
+      "kind": "functional",
+      "given_when_then": "Given an in-scope Accommodation Staff member, an intake whose allocation closing instant has not passed, the latest approved and unallocated application of a STUDYING student, and a room that satisfies AC-S2-F14-001-06 and 001-07 for the requested stay, when staff confirms the allocation, then in one transaction exactly one Allocated assignment is created for the requested stay. It reserves one capacity unit and references the application, room and stay dates. The application is locked against student edits and leaves the unallocated queue, and one outcome record and one audit entry are written. There is no offer, acceptance step or expiry.",
+      "status": "in_progress",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-40"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint2/18-approval-record-s2-f14.md#po-acceptance-of-the-s2-and-s3-acceptance-criteria",
+      "design_findings": [
+        "DR-07",
+        "DR-08"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Confirm immediate allocation"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.1 Immediate room allocation"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| RES-Q04 |"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| Q-06 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-40 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Rank and maintain the allocation queue"
+        },
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.05,"
+        }
+      ],
+      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1); ready since PR #123 merged B's interfaces (2026-12-18). S3 code and tests are linked, on a draft PR; 2.04 is a test-scope double until its AllocationQueue and AllocationClaim implementations are on main (T065 NOT RUN), so the AC stays in_progress."
+    },
+    {
+      "id": "AC-S2-F14-001-02",
+      "story_id": "US-S2-F14-001",
+      "kind": "functional",
+      "given_when_then": "Given candidates A then B in queue order and a room R, when staff allocates R to B, then the allocation succeeds only if A does not qualify for R for a reason the server determines from a closed list: no capacity in R over A's stay, A is not STUDYING, A's account is Inactive, or A holds an overlapping assignment. The server records that reason as a skip of A for R, and A keeps their queue position. When A qualifies for R, the allocation to B is refused and nothing changes; staff cannot enter a reason of their own to skip A. A candidate with no suitable room stays queued until the allocation closing instant.",
+      "status": "in_progress",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/18-approval-record-s2-f14.md#po-acceptance-of-the-s2-and-s3-acceptance-criteria",
+      "design_findings": [
+        "DR-29"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 Match a ranked applicant to a room"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| RES-Q05 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Rank and maintain the allocation queue"
+        }
+      ],
+      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1); ready since PR #123 merged B's interfaces (2026-12-18). Cites only locked sources until the S2-F14 decision records are locked (17-approval-record-s2-f14.md Q7-BA-1); spec.md also cites 02-approval-record-s2-f14.md ## BA-12. S3 code and tests are linked, on a draft PR; 2.04 is a test-scope double until its AllocationQueue and AllocationClaim implementations are on main (T065 NOT RUN), so the AC stays in_progress."
+    },
+    {
+      "id": "AC-S2-F14-001-03",
+      "story_id": "US-S2-F14-001",
+      "kind": "functional",
+      "given_when_then": "Given the highest-ranked qualifying candidate, who prefers another room or has no recorded gender, when staff allocates a suitable in-scope room, then the allocation is accepted. Neither the preference nor missing gender data blocks it.",
+      "status": "in_progress",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/18-approval-record-s2-f14.md#po-acceptance-of-the-s2-and-s3-acceptance-criteria",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 Match a ranked applicant to a room"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| RES-Q05 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| The highest-ranked eligible candidate prefers a different room or has no recorded gender. |"
+        }
+      ],
+      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1); ready since PR #123 merged B's interfaces (2026-12-18). S3 code and tests are linked, on a draft PR; 2.04 is a test-scope double until its AllocationQueue and AllocationClaim implementations are on main (T065 NOT RUN), so the AC stays in_progress."
+    },
+    {
+      "id": "AC-S2-F14-001-04",
+      "story_id": "US-S2-F14-001",
+      "kind": "temporal",
+      "given_when_then": "Given an intake whose allocation closing instant is T, when staff confirms an otherwise valid allocation one second before T, then it can succeed. At T or later it is refused and nothing changes. Assignments created before T keep their own check-in intervals after T. T is compared with the server clock read after the application and room locks are held, so a lock wait cannot carry a confirmation past T.",
+      "status": "in_progress",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/18-approval-record-s2-f14.md#po-acceptance-of-the-s2-and-s3-acceptance-criteria",
+      "design_findings": [
+        "DR-23"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 Match a ranked applicant to a room"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| RES-Q05 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| Allocation confirmation reaches the published cutoff exactly. |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.4 Definitions and dates"
+        }
+      ],
+      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1); ready since PR #123 merged B's interfaces (2026-12-18). S3 code and tests are linked, on a draft PR; 2.04 is a test-scope double until its AllocationQueue and AllocationClaim implementations are on main (T065 NOT RUN), so the AC stays in_progress."
+    },
+    {
+      "id": "AC-S2-F14-001-05",
+      "story_id": "US-S2-F14-001",
+      "kind": "negative",
+      "given_when_then": "Given a candidate whose enrollment status is not STUDYING, or whose application has since been edited back to review, withdrawn or allocated, when staff confirms an allocation, then it is refused, no assignment or queue change is made and the application is preserved for the 2.04 rules. Two confirmations of the same application never produce two assignments.",
+      "status": "in_progress",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/18-approval-record-s2-f14.md#po-acceptance-of-the-s2-and-s3-acceptance-criteria",
+      "design_findings": [
+        "DR-11",
+        "DR-39"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Confirm immediate allocation"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| A candidate stops STUDYING before staff allocates. |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Rank and maintain the allocation queue"
+        }
+      ],
+      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1); ready since PR #123 merged B's interfaces (2026-12-18). S3 code and tests are linked, on a draft PR; 2.04 is a test-scope double until its AllocationQueue and AllocationClaim implementations are on main (T065 NOT RUN), so the AC stays in_progress."
+    },
+    {
       "id": "AC-S2-F14-001-08",
       "story_id": "US-S2-F14-001",
       "kind": "concurrency",
       "given_when_then": "Given two staff members confirming otherwise valid allocations for the last capacity unit over overlapping periods at the same time, when both commit, then exactly one succeeds and the other is refused after rechecking under the room lock. No interval then exceeds capacity and only one success outcome record exists. A real concurrent PostgreSQL test proves it.",
-      "status": "ready",
+      "status": "in_progress",
       "basis": "BR",
       "br_ids": [
         "BR-RM-01"
@@ -20940,14 +21101,14 @@
           "locator": "## Persistence and concurrency"
         }
       ],
-      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1)."
+      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1). S3 code and tests are linked, on a draft PR; 2.04 is a test-scope double until its AllocationQueue and AllocationClaim implementations are on main (T065 NOT RUN), so the AC stays in_progress."
     },
     {
       "id": "AC-S2-F14-001-09",
       "story_id": "US-S2-F14-001",
       "kind": "concurrency",
       "given_when_then": "Given a student who holds an Allocated or CheckedIn assignment whose reservation interval (AC-S2-F14-001-11) overlaps the requested stay, when staff confirms any allocation for that student, including concurrently with a transfer, a continuation or another allocation for the same student, then at most one of the overlapping assignments commits and the existing assignment is unchanged.",
-      "status": "ready",
+      "status": "in_progress",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint2/18-approval-record-s2-f14.md#po-acceptance-of-the-s2-and-s3-acceptance-criteria",
@@ -20975,14 +21136,14 @@
           "locator": "## 7 Constraints the diagrams cannot show"
         }
       ],
-      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1). Cites only locked sources until the S2-F14 decision records are locked (17-approval-record-s2-f14.md Q7-BA-1); spec.md also cites 01-approval-record-s2-f05.md ### AR-2., 03-approval-record-s2-f14.md | L-13 |."
+      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1). Cites only locked sources until the S2-F14 decision records are locked (17-approval-record-s2-f14.md Q7-BA-1); spec.md also cites 01-approval-record-s2-f05.md ### AR-2., 03-approval-record-s2-f14.md | L-13 |. S3 code and tests are linked, on a draft PR; 2.04 is a test-scope double until its AllocationQueue and AllocationClaim implementations are on main (T065 NOT RUN), so the AC stays in_progress."
     },
     {
       "id": "AC-S2-F14-001-10",
       "story_id": "US-S2-F14-001",
       "kind": "negative",
       "given_when_then": "Given any refused, stale or failed allocation attempt, when it ends, then there is no assignment, no capacity reservation, no queue or application change and no success outcome record. Only the REJECTED audit entry written after rollback remains.",
-      "status": "ready",
+      "status": "in_progress",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint2/18-approval-record-s2-f14.md#po-acceptance-of-the-s2-and-s3-acceptance-criteria",
@@ -20997,7 +21158,7 @@
           "locator": "## 1 Conventions"
         }
       ],
-      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1)."
+      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1). S3 code and tests are linked, on a draft PR; 2.04 is a test-scope double until its AllocationQueue and AllocationClaim implementations are on main (T065 NOT RUN), so the AC stays in_progress."
     },
     {
       "id": "AC-S2-F14-001-11",
@@ -21038,6 +21199,31 @@
         }
       ],
       "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1). Cites only locked sources until the S2-F14 decision records are locked (17-approval-record-s2-f14.md Q7-BA-1); spec.md also cites 01-approval-record-s2-f05.md ### BA-1.. In progress (2026-12-18): the reservation interval is applied first by D's AssignmentOverlapProbe (contract C-13, allocation-queue.md r2 §6 and the Probe row of §7, D AC chosen by D), on the Sprint 1 columns start_date and expected_end_date. The allocation capacity count of this AC comes with S3."
+    },
+    {
+      "id": "AC-S2-F14-001-12",
+      "story_id": "US-S2-F14-001",
+      "kind": "negative",
+      "given_when_then": "Given the latest approved, unallocated application of a STUDYING student whose account is Inactive, when staff confirms an allocation, then it is refused and nothing changes; the application keeps its queue position. After the account is reactivated, and before the allocation closing instant, the allocation can succeed.",
+      "status": "in_progress",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/18-approval-record-s2-f14.md#po-acceptance-of-the-s2-and-s3-acceptance-criteria",
+      "design_findings": [
+        "DR-27",
+        "DR-39"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Confirm immediate allocation"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Submit, view, edit or withdraw an application"
+        }
+      ],
+      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1); ready since PR #123 merged B's interfaces (2026-12-18). Cites only locked sources until the S2-F14 decision records are locked (17-approval-record-s2-f14.md Q7-BA-1); spec.md also cites 01-approval-record-s2-f05.md ### BA-5. S3 code and tests are linked, on a draft PR; 2.04 is a test-scope double until its AllocationQueue and AllocationClaim implementations are on main (T065 NOT RUN), so the AC stays in_progress."
     },
     {
       "id": "AC-S2-F14-004-01",
@@ -21180,7 +21366,7 @@
       "story_id": "US-S2-F14-009",
       "kind": "security",
       "given_when_then": "Given an account without the Accommodation Staff role (System Administrator, Housing Manager, Finance Staff or Maintenance Staff alone), when it calls any staff 2.05 command, then it is denied with 403. A Student reaches only its own cancellation request, withdrawal and assignment reads. An account holding Accommodation Staff, alone or with other roles, is permitted. An unauthenticated call gets 401 before any business check, and an unsafe call without a valid CSRF token gets 403 CSRF_INVALID.",
-      "status": "ready",
+      "status": "in_progress",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-04",
@@ -21220,14 +21406,14 @@
           "locator": "## HTTP and security"
         }
       ],
-      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1)."
+      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1). S3 proves it for T-1 and T-2; the other staff endpoints come with S4 to S6, so the AC stays in_progress."
     },
     {
       "id": "AC-S2-F14-009-02",
       "story_id": "US-S2-F14-009",
       "kind": "security",
       "given_when_then": "Given Accommodation Staff assigned only to building A, when they act on or read an assignment, room, request or clearance in building B, then the response reveals nothing about the B record and nothing changes. A change to their building assignments applies from the next request without signing them out.",
-      "status": "ready",
+      "status": "in_progress",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-04"
@@ -21262,7 +21448,7 @@
           "locator": "| BR-AUTH-04 |"
         }
       ],
-      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1)."
+      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1). S3 proves it for T-1 and T-2; the other staff endpoints come with S4 to S6, so the AC stays in_progress."
     },
     {
       "id": "AC-S2-F14-009-03",
@@ -30923,6 +31109,238 @@
       "ac_ids": [
         "AC-S2-F15-008-03",
         "AC-S2-F15-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-009",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/api/AllocationCandidateController.java",
+      "symbol": "AllocationCandidateController#list",
+      "ac_ids": [
+        "AC-S2-F14-001-02",
+        "AC-S2-F14-001-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-010",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/api/RoomAssignmentController.java",
+      "symbol": "RoomAssignmentController#allocate",
+      "ac_ids": [
+        "AC-S2-F14-001-01",
+        "AC-S2-F14-001-10"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-011",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/AccommodationAudit.java",
+      "symbol": "AccommodationAudit#allocated",
+      "ac_ids": [
+        "AC-S2-F14-001-01",
+        "AC-S2-F14-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-012",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/AccommodationAudit.java",
+      "symbol": "AccommodationAudit#allocationRefused",
+      "ac_ids": [
+        "AC-S2-F14-001-10"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-013",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/allocation/ApplicationAllocations.java",
+      "symbol": "ApplicationAllocations#claim",
+      "ac_ids": [
+        "AC-S2-F14-001-04",
+        "AC-S2-F14-001-05",
+        "AC-S2-F14-001-12"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-014",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/allocation/ManageRoomAssignmentHandler.java",
+      "symbol": "ManageRoomAssignmentHandler#allocate",
+      "ac_ids": [
+        "AC-S2-F14-001-01",
+        "AC-S2-F14-001-02",
+        "AC-S2-F14-001-04",
+        "AC-S2-F14-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-015",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/allocation/ManageRoomAssignmentHandler.java",
+      "symbol": "ManageRoomAssignmentHandler#allocate",
+      "ac_ids": [
+        "AC-S2-F14-001-08",
+        "AC-S2-F14-001-09"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-016",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/allocation/ManageRoomAssignmentHandler.java",
+      "symbol": "ManageRoomAssignmentHandler#allocate",
+      "ac_ids": [
+        "AC-S2-F14-001-10",
+        "AC-S2-F14-001-11",
+        "AC-S2-F14-001-12"
+      ],
+      "br_ids": [
+        "BR-RM-01",
+        "BR-RM-40"
+      ]
+    },
+    {
+      "id": "CODE-S2-F14-017",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/allocation/ManageRoomAssignmentHandler.java",
+      "symbol": "ManageRoomAssignmentHandler#allocate",
+      "ac_ids": [
+        "AC-S2-F14-009-01",
+        "AC-S2-F14-009-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F14-018",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/allocation/ReadAllocationCandidateHandler.java",
+      "symbol": "ReadAllocationCandidateHandler#candidates",
+      "ac_ids": [
+        "AC-S2-F14-001-02",
+        "AC-S2-F14-001-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-019",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/allocation/ReadAllocationCandidateHandler.java",
+      "symbol": "ReadAllocationCandidateHandler#candidates",
+      "ac_ids": [
+        "AC-S2-F14-009-01",
+        "AC-S2-F14-009-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "CODE-S2-F14-020",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/authorization/AccommodationActor.java",
+      "symbol": "AccommodationActor#require",
+      "ac_ids": [
+        "AC-S2-F14-009-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F14-021",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/domain/AllocationRules.java",
+      "symbol": "AllocationRules#skipReason",
+      "ac_ids": [
+        "AC-S2-F14-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-022",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/domain/AllocationRules.java",
+      "symbol": "AllocationRules#fits",
+      "ac_ids": [
+        "AC-S2-F14-001-11"
+      ],
+      "br_ids": [
+        "BR-RM-01",
+        "BR-RM-40"
+      ]
+    },
+    {
+      "id": "CODE-S2-F14-023",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/domain/RoomAssignment.java",
+      "symbol": "RoomAssignment#allocate",
+      "ac_ids": [
+        "AC-S2-F14-001-01"
+      ],
+      "br_ids": [
+        "BR-RM-40"
+      ]
+    },
+    {
+      "id": "CODE-S2-F14-024",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/persistence/adapter/AssignmentOutcomeWriteRepositoryAdapter.java",
+      "symbol": "AssignmentOutcomeWriteRepositoryAdapter#create",
+      "ac_ids": [
+        "AC-S2-F14-001-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-025",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/persistence/adapter/RoomAssignmentReadRepositoryAdapter.java",
+      "symbol": "RoomAssignmentReadRepositoryAdapter#reservationsOf",
+      "ac_ids": [
+        "AC-S2-F14-001-11"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-026",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/persistence/adapter/RoomAssignmentReadRepositoryAdapter.java",
+      "symbol": "RoomAssignmentReadRepositoryAdapter#reservedBy",
+      "ac_ids": [
+        "AC-S2-F14-001-02",
+        "AC-S2-F14-001-09"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-027",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/persistence/adapter/RoomAssignmentWriteRepositoryAdapter.java",
+      "symbol": "RoomAssignmentWriteRepositoryAdapter#create",
+      "ac_ids": [
+        "AC-S2-F14-001-01",
+        "AC-S2-F14-001-09"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-028",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/room/ReadRoomCapacityHandler.java",
+      "symbol": "ReadRoomCapacityHandler#lock",
+      "ac_ids": [
+        "AC-S2-F14-001-08"
+      ],
+      "br_ids": [
+        "BR-RM-01"
+      ]
+    },
+    {
+      "id": "CODE-S2-F14-029",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/room/ReadRoomCapacityHandler.java",
+      "symbol": "ReadRoomCapacityHandler#read",
+      "ac_ids": [
+        "AC-S2-F14-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-030",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/infrastructure/persistence/adapter/RoomCapacityReadRepositoryAdapter.java",
+      "symbol": "RoomCapacityReadRepositoryAdapter#lockRooms",
+      "ac_ids": [
+        "AC-S2-F14-001-08"
       ],
       "br_ids": []
     }
@@ -45466,6 +45884,382 @@
         "AC-S2-F15-008-03"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-001-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/api/AllocationApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.api.AllocationApiIT",
+      "method": "theQueueIsPagedInItsOwnOrderWithTheFirstWhoQualifies",
+      "ac_ids": [
+        "AC-S2-F14-001-02",
+        "AC-S2-F14-001-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-001-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/api/AllocationApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.api.AllocationApiIT",
+      "method": "anAllocationAnswers201WithTheAssignment",
+      "ac_ids": [
+        "AC-S2-F14-001-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-001-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/api/AllocationApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.api.AllocationApiIT",
+      "method": "aRefusalIsA409ThatNamesNoOtherCandidate",
+      "ac_ids": [
+        "AC-S2-F14-001-02",
+        "AC-S2-F14-001-10"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-001-11",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/api/AllocationApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.api.AllocationApiIT",
+      "method": "invalidRequestsAre400",
+      "ac_ids": [
+        "AC-S2-F14-001-10"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-009-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/api/AllocationApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.api.AllocationApiIT",
+      "method": "onlyAccommodationStaffMayListOrAllocate",
+      "ac_ids": [
+        "AC-S2-F14-009-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "TC-S2-F14-009-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/api/AllocationApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.api.AllocationApiIT",
+      "method": "aRoomOutsideTheCurrentScopeIsAnsweredLikeAMissingOne",
+      "ac_ids": [
+        "AC-S2-F14-009-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "TC-S2-F14-001-12",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/AllocateRoomIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.AllocateRoomIT",
+      "method": "anAllocationWritesTheAssignmentItsEventAuditAndOutcomeTogether",
+      "ac_ids": [
+        "AC-S2-F14-001-01",
+        "AC-S2-F14-009-02"
+      ],
+      "br_ids": [
+        "BR-RM-40"
+      ]
+    },
+    {
+      "id": "TC-S2-F14-001-13",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/AllocateRoomIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.AllocateRoomIT",
+      "method": "aLowerCandidateIsAllocatedOnlyWhenEveryHigherOneIsSkipped",
+      "ac_ids": [
+        "AC-S2-F14-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-001-14",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/AllocateRoomIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.AllocateRoomIT",
+      "method": "aPreferenceForAnotherRoomAndAMissingGenderNeverBlock",
+      "ac_ids": [
+        "AC-S2-F14-001-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-001-15",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/AllocateRoomIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.AllocateRoomIT",
+      "method": "theCutoffIsExclusive",
+      "ac_ids": [
+        "AC-S2-F14-001-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-001-16",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/AllocateRoomIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.AllocateRoomIT",
+      "method": "aLockWaitCannotCarryAnAllocationPastTheCutoff",
+      "ac_ids": [
+        "AC-S2-F14-001-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-001-17",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/AllocateRoomIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.AllocateRoomIT",
+      "method": "anIneligibleOrStaleApplicationIsRefusedAndKept",
+      "ac_ids": [
+        "AC-S2-F14-001-05",
+        "AC-S2-F14-001-10"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-001-18",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/AllocateRoomIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.AllocateRoomIT",
+      "method": "aResidentCountsUntilTheirExpectedEndAlsoForTheirOwnNextStay",
+      "ac_ids": [
+        "AC-S2-F14-001-11"
+      ],
+      "br_ids": [
+        "BR-RM-01",
+        "BR-RM-40"
+      ]
+    },
+    {
+      "id": "TC-S2-F14-001-19",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/AllocateRoomIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.AllocateRoomIT",
+      "method": "anOverlappingAssignmentOfTheStudentRefusesAnother",
+      "ac_ids": [
+        "AC-S2-F14-001-09"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-001-20",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/AllocateRoomIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.AllocateRoomIT",
+      "method": "anInactiveAccountIsRefusedUntilItIsReactivated",
+      "ac_ids": [
+        "AC-S2-F14-001-12"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-001-21",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/AllocateRoomIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.AllocateRoomIT",
+      "method": "anUnavailableProducerHoldsTheAllocation",
+      "ac_ids": [
+        "AC-S2-F14-001-10"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-001-22",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/AllocateRoomIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.AllocateRoomIT",
+      "method": "aFailureAfterTheClaimLeavesNothingBehind",
+      "ac_ids": [
+        "AC-S2-F14-001-10"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-009-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/AllocateRoomIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.AllocateRoomIT",
+      "method": "aRoomOutsideTheScopeAndAMissingRoomOrApplicationAreNotFoundWithoutATrace",
+      "ac_ids": [
+        "AC-S2-F14-009-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "TC-S2-F14-001-23",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/AllocationRaceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.AllocationRaceIT",
+      "method": "oneOfTwoAllocationsTakesTheLastBed",
+      "ac_ids": [
+        "AC-S2-F14-001-08"
+      ],
+      "br_ids": [
+        "BR-RM-01"
+      ]
+    },
+    {
+      "id": "TC-S2-F14-001-24",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/AllocationRaceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.AllocationRaceIT",
+      "method": "theSecondInLineLosesTheLastBedToTheFirstHeldUnderTheRoomLock",
+      "ac_ids": [
+        "AC-S2-F14-001-08"
+      ],
+      "br_ids": [
+        "BR-RM-01"
+      ]
+    },
+    {
+      "id": "TC-S2-F14-001-25",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/AllocationRaceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.AllocationRaceIT",
+      "method": "oneOfTwoOverlappingAllocationsOfAStudentCommits",
+      "ac_ids": [
+        "AC-S2-F14-001-09"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-001-26",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/AllocationRaceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.AllocationRaceIT",
+      "method": "anAllocationThatWaitsForADeactivationSeesTheInactiveAccount",
+      "ac_ids": [
+        "AC-S2-F14-001-12",
+        "AC-S2-F14-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-001-27",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/AllocationRaceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.AllocationRaceIT",
+      "method": "aRealDeactivationAndAnAllocationTakeOneSerialOrder",
+      "ac_ids": [
+        "AC-S2-F14-001-12"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-001-28",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/AllocationRaceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.AllocationRaceIT",
+      "method": "anAllocationThatWaitsForAnEnrollmentChangeSeesIt",
+      "ac_ids": [
+        "AC-S2-F14-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-009-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/AllocationRaceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.AllocationRaceIT",
+      "method": "aBuildingRemovedWhileTheAllocationWaitsHidesTheRoom",
+      "ac_ids": [
+        "AC-S2-F14-009-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "TC-S2-F14-001-29",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/allocation/ApplicationAllocationsTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.allocation.ApplicationAllocationsTest",
+      "method": "everyRefusalOfTheClaimHasItsOwnCode",
+      "ac_ids": [
+        "AC-S2-F14-001-05",
+        "AC-S2-F14-001-12"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-001-30",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/allocation/ApplicationAllocationsTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.allocation.ApplicationAllocationsTest",
+      "method": "aMissingOrUnreachableProducerHoldsTheAllocation",
+      "ac_ids": [
+        "AC-S2-F14-001-10"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-001-31",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/domain/AllocationRulesTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.domain.AllocationRulesTest",
+      "method": "theFirstReasonInTheClosedOrderIsTheReason",
+      "ac_ids": [
+        "AC-S2-F14-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-001-32",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/domain/AllocationRulesTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.domain.AllocationRulesTest",
+      "method": "aResidentCountsUntilTheExpectedEndUnlessTheyOverstay",
+      "ac_ids": [
+        "AC-S2-F14-001-11"
+      ],
+      "br_ids": [
+        "BR-RM-01"
+      ]
+    },
+    {
+      "id": "TC-S2-F14-001-33",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/domain/ReservationIntervalTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.domain.ReservationIntervalTest",
+      "method": "touchingIntervalsDoNotOverlapAndASharedDayDoes",
+      "ac_ids": [
+        "AC-S2-F14-001-11"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-001-34",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/persistence/AccommodationMigrationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.persistence.AccommodationMigrationIT",
+      "method": "overlappingLegacyReservationsOfOneStudentStopTheUpgrade",
+      "ac_ids": [
+        "AC-S2-F14-001-09"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-001-35",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/persistence/AccommodationMigrationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.persistence.AccommodationMigrationIT",
+      "method": "oneStudentsReservationsNeverOverlapButMayTouch",
+      "ac_ids": [
+        "AC-S2-F14-001-09"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-001-36",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/application/RoomCapacityLockIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.application.RoomCapacityLockIT",
+      "method": "theBuildingIsLockedBeforeTheTypeAndTheTypeBeforeTheRoom",
+      "ac_ids": [
+        "AC-S2-F14-001-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-001-37",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/application/RoomCapacityLockIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.application.RoomCapacityLockIT",
+      "method": "aNewTypeCommittedDuringTheWaitEndsTheTransaction",
+      "ac_ids": [
+        "AC-S2-F14-001-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-001-38",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/application/RoomCapacityLockIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.application.RoomCapacityLockIT",
+      "method": "roomsOfOneBuildingAndTypeAreLockedConcurrently",
+      "ac_ids": [
+        "AC-S2-F14-001-08"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
@@ -48269,6 +49063,196 @@
       "ac_ids": [
         "AC-S2-F17-004-01",
         "AC-S2-F17-004-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F14-003",
+      "path": "backend/src/main/resources/db/changelog/accommodation/004-room-assignment-effective-start.xml",
+      "changeset": "accommodation-004-effective-start-column",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F14-001-11"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F14-004",
+      "path": "backend/src/main/resources/db/changelog/accommodation/004-room-assignment-effective-start.xml",
+      "changeset": "accommodation-004-effective-start-backfill",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F14-001-11"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F14-005",
+      "path": "backend/src/main/resources/db/changelog/accommodation/004-room-assignment-effective-start.xml",
+      "changeset": "accommodation-004-effective-start-not-null",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F14-001-11"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F14-006",
+      "path": "backend/src/main/resources/db/changelog/accommodation/005-room-assignment-reserved-until.xml",
+      "changeset": "accommodation-005-reserved-until-column",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F14-001-11"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F14-007",
+      "path": "backend/src/main/resources/db/changelog/accommodation/005-room-assignment-reserved-until.xml",
+      "changeset": "accommodation-005-reserved-until-backfill",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F14-001-11"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F14-008",
+      "path": "backend/src/main/resources/db/changelog/accommodation/005-room-assignment-reserved-until.xml",
+      "changeset": "accommodation-005-reserved-until-check",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F14-001-11"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F14-009",
+      "path": "backend/src/main/resources/db/changelog/accommodation/008-room-assignment-origin.xml",
+      "changeset": "accommodation-008-application-column",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F14-001-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F14-010",
+      "path": "backend/src/main/resources/db/changelog/accommodation/008-room-assignment-origin.xml",
+      "changeset": "accommodation-008-previous-assignment-column",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F14-001-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F14-011",
+      "path": "backend/src/main/resources/db/changelog/accommodation/008-room-assignment-origin.xml",
+      "changeset": "accommodation-008-origin-check",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F14-001-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F14-012",
+      "path": "backend/src/main/resources/db/changelog/accommodation/011-room-assignment-overlap.xml",
+      "changeset": "accommodation-011-student-overlap-exclusion",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F14-001-09"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F14-013",
+      "path": "backend/src/main/resources/db/changelog/accommodation/011-room-assignment-overlap.xml",
+      "changeset": "accommodation-011-student-status-index",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F14-001-09"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F14-014",
+      "path": "backend/src/main/resources/db/changelog/accommodation/011-room-assignment-overlap.xml",
+      "changeset": "accommodation-011-stay-index",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F14-001-09"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F14-015",
+      "path": "backend/src/main/resources/db/changelog/accommodation/012-residency-event.xml",
+      "changeset": "accommodation-012-residency-event",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F14-001-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F14-016",
+      "path": "backend/src/main/resources/db/changelog/accommodation/012-residency-event.xml",
+      "changeset": "accommodation-012-residency-event-reversal-index",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F14-001-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F14-017",
+      "path": "backend/src/main/resources/db/changelog/accommodation/012-residency-event.xml",
+      "changeset": "accommodation-012-residency-event-stay-index",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F14-001-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F14-018",
+      "path": "backend/src/main/resources/db/changelog/accommodation/012-residency-event.xml",
+      "changeset": "accommodation-012-residency-event-assignment-index",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F14-001-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F14-019",
+      "path": "backend/src/main/resources/db/changelog/accommodation/013-allocation-skip.xml",
+      "changeset": "accommodation-013-allocation-skip",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F14-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F14-020",
+      "path": "backend/src/main/resources/db/changelog/accommodation/014-assignment-outcome.xml",
+      "changeset": "accommodation-014-outcome-sequence",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F14-001-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F14-021",
+      "path": "backend/src/main/resources/db/changelog/accommodation/014-assignment-outcome.xml",
+      "changeset": "accommodation-014-assignment-outcome",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F14-001-01"
       ],
       "br_ids": []
     }

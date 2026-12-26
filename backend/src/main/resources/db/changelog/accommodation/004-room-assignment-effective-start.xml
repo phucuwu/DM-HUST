@@ -1,14 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  DRAFT for the architect's G6 re-check of S3 ([DEC9] Q8-LD-2). Not included by the master
-  changelog: nothing here runs until G6 is GO and the S3 implementation PR moves the file to
-  db/changelog/accommodation/. The number is provisional and is assigned in merge order.
+  TRACE: US-S2-F14-001 AC-S2-F14-001-07 AC-S2-F14-001-11
+  G6 for the S3 group: D's default, pending the architect
+  (backend/docs/reviews/sprint2/23-approval-record-s2-f14.md).
+  Append only: never edit this file once applied; add a new changeset.
 
   room_assignment.effective_start_at: start of the reservation interval
   (specs/014-s2-allocation-residency/data-model.md §1, §2; [DEC2] AR-2 (1); DR-03).
   Legacy rows: 00:00 business time on start_date (DM-4). The zone is the changelog parameter
-  dms.businessTimezone; the S3 implementation PR passes it from DMS_BUSINESS_TIMEZONE through
-  spring.liquibase.parameters, and the value below is only the default.
+  dms.businessTimezone, set from DMS_BUSINESS_TIMEZONE by spring.liquibase.parameters
+  (application.yml); the value below is only the default. Use a region id: PostgreSQL reads an
+  offset such as +07:00 with the opposite sign.
 -->
 <databaseChangeLog
     xmlns="http://www.liquibase.org/xml/ns/dbchangelog"

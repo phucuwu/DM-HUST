@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  DRAFT for the architect's G6 re-check of S3 ([DEC9] Q8-LD-2). Not included by the master
-  changelog; the number is provisional.
+  TRACE: US-S2-F14-001 AC-S2-F14-001-09
+  G6 for the S3 group: D's default, pending the architect
+  (backend/docs/reviews/sprint2/23-approval-record-s2-f14.md).
+  Append only: never edit this file once applied; add a new changeset.
 
   The per-student exclusion constraint ([DEC2] AR-2 (2); BQ-11; data-model.md §2): no two
   reservation intervals of one student overlap, except CANCELLED and REVERSED rows. REVERSED is

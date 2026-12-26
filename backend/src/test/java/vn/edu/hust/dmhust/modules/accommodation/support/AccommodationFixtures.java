@@ -10,8 +10,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
 
 /**
- * Accommodation rows written straight to the database, for tests (S2-F14 T013). No Sprint 2 slice
- * before S3 writes {@code room_assignment}, so assignments are fixtures; requests are fixtures only
+ * Accommodation rows written straight to the database, for tests (S2-F14 T013). Assignments are
+ * fixtures where a test needs a state S3's allocation does not reach; requests are fixtures only
  * where a test needs a state the S1 commands cannot reach (APPROVED, REJECTED).
  */
 public final class AccommodationFixtures {
@@ -45,23 +45,7 @@ public final class AccommodationFixtures {
   /** An assignment; CHECKED_IN, CHECKED_OUT and CANCELLED rows get their instants set. */
   public UUID assignment(
       UUID roomId, UUID studentAccountId, String status, LocalDate start, LocalDate expectedEnd) {
-    UUID id = UUID.randomUUID();
-    Timestamp at = Timestamp.from(STATUS_AT);
-    boolean checkedIn = status.equals("CHECKED_IN") || status.equals("CHECKED_OUT");
-    jdbc.update(
-        "INSERT INTO room_assignment (id, room_id, student_account_id, status, start_date,"
-            + " expected_end_date, checked_in_at, checked_out_at, cancelled_at, created_at,"
-            + " updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, now(), now())",
-        id,
-        roomId,
-        studentAccountId,
-        status,
-        start,
-        expectedEnd,
-        checkedIn ? at : null,
-        status.equals("CHECKED_OUT") ? at : null,
-        status.equals("CANCELLED") ? at : null);
-    return id;
+    return housing.assignment(roomId, studentAccountId, status, start, expectedEnd, STATUS_AT);
   }
 
   /** An ALLOCATED assignment from 2027-01-10 to 2027-06-30 in a new room. */

@@ -3,8 +3,6 @@ package vn.edu.hust.dmhust.modules.accommodation.infrastructure.persistence;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Timestamp;
@@ -13,35 +11,32 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Stream;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import liquibase.Contexts;
 import liquibase.LabelExpression;
 import liquibase.Liquibase;
+import liquibase.changelog.ChangeSet;
 import liquibase.database.jvm.JdbcConnection;
 import liquibase.resource.ClassLoaderResourceAccessor;
-import liquibase.resource.DirectoryResourceAccessor;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.SingleConnectionDataSource;
 import vn.edu.hust.dmhust.modules.accommodation.support.AccommodationFixtures;
 import vn.edu.hust.dmhust.support.SharedPostgres;
 
 /**
- * Evidence for the architect's G6 re-check of the S3 draft changesets
- * (specs/014-s2-allocation-residency/schema-draft/s3). Not part of the build: copy it to
- * backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/persistence/ and
- * run {@code ./mvnw test-compile failsafe:integration-test failsafe:verify
- * -Dit.test=S3SchemaDraftIT} from backend/, with Docker running. Each test starts from a database
- * migrated by main's master changelog (the Sprint 1 state of room_assignment), then applies the
- * drafts as a second changelog, as they would run after main's changesets.
+ * S2-F14 T053: the S3 changesets accommodation-004 to accommodation-014 in the master changelog, on
+ * a fresh PostgreSQL 17 database per test. An upgrade starts from the changesets before them (the
+ * Sprint 1 state of {@code room_assignment}) with legacy rows, then runs the rest of the master.
  */
-class S3SchemaDraftIT {
+class AccommodationMigrationIT {
 
-  private static final Path DRAFTS =
-      Path.of("..", "specs", "014-s2-allocation-residency", "schema-draft", "s3");
+  private static final String MASTER = "db/changelog/db.changelog-master.xml";
+  private static final Pattern S3_ID = Pattern.compile("accommodation-(\\d{3})-.*");
   private static final ZoneId ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
   private static final String[] NEW_TABLES = {
     "residency_stay",
@@ -51,8 +46,6 @@ class S3SchemaDraftIT {
     "assignment_outcome"
   };
 
-  @TempDir Path tmp;
-
   private Connection connection;
   private JdbcTemplate jdbc;
   private AccommodationFixtures fixtures;
@@ -60,12 +53,12 @@ class S3SchemaDraftIT {
   @BeforeEach
   void sprint1Database() throws Exception {
     connection = SharedPostgres.connect(SharedPostgres.freshDatabase());
-    new Liquibase(
-            "db/changelog/db.changelog-master.xml",
-            new ClassLoaderResourceAccessor(),
-            new JdbcConnection(connection))
-        .update(new Contexts(), new LabelExpression());
-    connection.setAutoCommit(true);
+    try {
+      Liquibase master = master(null);
+      master.update(indexOfFirstS3(master), new Contexts(), new LabelExpression());
+    } finally {
+      connection.setAutoCommit(true);
+    }
     jdbc = new JdbcTemplate(new SingleConnectionDataSource(connection, true));
     fixtures = new AccommodationFixtures(jdbc);
   }
@@ -78,19 +71,17 @@ class S3SchemaDraftIT {
   // --- From Sprint 1 ---------------------------------------------------------------------------
 
   @Test
+  @Tag("AC-S2-F14-001-07")
   void upgradeBackfillsEveryKindOfLegacyRow() throws Exception {
-    UUID room = fixtures.room();
     LocalDate start = LocalDate.of(2027, 1, 10);
     LocalDate end = LocalDate.of(2027, 6, 30);
-    UUID openEnded = fixtures.assignment(room, fixtures.student(), "ALLOCATED", start, null);
-    UUID bounded = fixtures.assignment(room, fixtures.student(), "ALLOCATED", start, end);
-    UUID checkedIn =
-        fixtures.assignment(room, fixtures.student(), "CHECKED_IN", LocalDate.of(2026, 12, 1), end);
-    UUID checkedOut =
-        fixtures.assignment(room, fixtures.student(), "CHECKED_OUT", LocalDate.of(2026, 9, 1), end);
-    UUID cancelled = fixtures.assignment(room, fixtures.student(), "CANCELLED", start, end);
+    UUID openEnded = legacy(fixtures.student(), "ALLOCATED", start, null);
+    UUID bounded = legacy(fixtures.student(), "ALLOCATED", start, end);
+    UUID checkedIn = legacy(fixtures.student(), "CHECKED_IN", LocalDate.of(2026, 12, 1), end);
+    UUID checkedOut = legacy(fixtures.student(), "CHECKED_OUT", LocalDate.of(2026, 9, 1), end);
+    UUID cancelled = legacy(fixtures.student(), "CANCELLED", start, end);
 
-    applyDrafts();
+    upgrade();
 
     assertThat(instant(openEnded, "effective_start_at")).isEqualTo(midnight(start));
     assertThat(instant(openEnded, "reserved_until")).isNull();
@@ -116,7 +107,23 @@ class S3SchemaDraftIT {
     assertThat(column(checkedIn, "end_reason")).isNull();
     assertThat(column(bounded, "cancellation_kind")).isNull();
 
-    assertThat(draftIds()).hasSize(draftChangesetCount());
+    assertThat(s3Ids()).hasSize(s3ChangesetCount());
+  }
+
+  @Test
+  @Tag("AC-S2-F14-001-07")
+  void theBackfillUsesTheConfiguredBusinessZone() throws Exception {
+    LocalDate start = LocalDate.of(2027, 1, 10);
+    LocalDate end = LocalDate.of(2027, 6, 30);
+    UUID bounded = legacy(fixtures.student(), "ALLOCATED", start, end);
+
+    upgrade("Europe/Paris");
+
+    ZoneId paris = ZoneId.of("Europe/Paris");
+    assertThat(instant(bounded, "effective_start_at"))
+        .isEqualTo(start.atStartOfDay(paris).toInstant());
+    assertThat(instant(bounded, "reserved_until"))
+        .isEqualTo(end.plusDays(1).atStartOfDay(paris).toInstant());
   }
 
   @Test
@@ -130,9 +137,9 @@ class S3SchemaDraftIT {
         fixtures.student(),
         LocalDate.of(2026, 12, 1));
 
-    assertThatThrownBy(this::applyDrafts).hasStackTraceContaining("opened_at");
+    assertThatThrownBy(this::upgrade).hasStackTraceContaining("opened_at");
 
-    assertThat(draftIds())
+    assertThat(s3Ids())
         .contains("accommodation-007-stay-column")
         .doesNotContain("accommodation-007-legacy-stays");
     assertThat(count("residency_stay")).isZero();
@@ -140,47 +147,47 @@ class S3SchemaDraftIT {
   }
 
   @Test
+  @Tag("AC-S2-F14-001-09")
   void overlappingLegacyReservationsOfOneStudentStopTheUpgrade() throws Exception {
     UUID student = fixtures.student();
-    fixtures.assignment(
-        fixtures.room(),
-        student,
-        "ALLOCATED",
-        LocalDate.of(2027, 1, 10),
-        LocalDate.of(2027, 6, 30));
-    fixtures.assignment(
-        fixtures.room(), student, "ALLOCATED", LocalDate.of(2027, 3, 1), LocalDate.of(2027, 8, 31));
+    legacy(student, "ALLOCATED", LocalDate.of(2027, 1, 10), LocalDate.of(2027, 6, 30));
+    legacy(student, "ALLOCATED", LocalDate.of(2027, 3, 1), LocalDate.of(2027, 8, 31));
 
-    assertThatThrownBy(this::applyDrafts)
-        .hasStackTraceContaining("ex_room_assignment_student_overlap");
+    assertThatThrownBy(this::upgrade).hasStackTraceContaining("ex_room_assignment_student_overlap");
 
-    assertThat(draftIds()).doesNotContain("accommodation-011-student-overlap-exclusion");
+    assertThat(s3Ids()).doesNotContain("accommodation-011-student-overlap-exclusion");
   }
 
   // --- Fresh database --------------------------------------------------------------------------
 
   @Test
-  void freshDatabaseGetsEveryDraftOnceAndNoRows() throws Exception {
-    applyDrafts();
-    List<String> first = draftIds();
-    applyDrafts();
+  void freshDatabaseGetsEveryChangesetOnceAndNoRows() throws Exception {
+    updateAll();
+    List<String> first = s3Ids();
+    updateAll();
 
-    assertThat(first).hasSize(draftChangesetCount()).doesNotHaveDuplicates();
-    assertThat(draftIds()).isEqualTo(first);
+    assertThat(first).hasSize(s3ChangesetCount()).doesNotHaveDuplicates();
+    assertThat(s3Ids()).isEqualTo(first);
     // The gate of MigrationIT#defaultMigrationsCreateNoSampleRows (AC-S1-F01-007-05) holds:
-    // no draft inserts a row (DM-16).
+    // no S3 changeset inserts a row (DM-16).
     for (String table : NEW_TABLES) {
       assertThat(count(table)).as(table).isZero();
     }
   }
 
   @Test
-  void everyDraftRollsBackToTheSprint1Schema() throws Exception {
+  void everyS3ChangesetRollsBackToTheSprint1Schema() throws Exception {
     List<String> before = roomAssignmentColumns();
-    applyDrafts();
+    try {
+      Liquibase master = master(null);
+      master.update(s3ChangesetCount(), new Contexts(), new LabelExpression());
+      connection.setAutoCommit(true);
+      assertThat(s3Ids()).hasSize(s3ChangesetCount());
 
-    drafts().rollback(draftChangesetCount(), (String) null);
-    connection.setAutoCommit(true);
+      master(null).rollback(s3ChangesetCount(), (String) null);
+    } finally {
+      connection.setAutoCommit(true);
+    }
 
     assertThat(roomAssignmentColumns()).isEqualTo(before);
     for (String table : NEW_TABLES) {
@@ -193,8 +200,9 @@ class S3SchemaDraftIT {
   // --- Constraints -----------------------------------------------------------------------------
 
   @Test
+  @Tag("AC-S2-F14-001-09")
   void oneStudentsReservationsNeverOverlapButMayTouch() throws Exception {
-    applyDrafts();
+    upgrade();
     UUID student = fixtures.student();
     Instant jan = Instant.parse("2027-01-09T17:00:00Z");
     Instant feb = Instant.parse("2027-02-01T00:00:00Z");
@@ -218,7 +226,7 @@ class S3SchemaDraftIT {
 
   @Test
   void stateColumnsAreSetExactlyWhenTheirStatusHolds() throws Exception {
-    applyDrafts();
+    upgrade();
     Instant from = Instant.parse("2027-01-09T17:00:00Z");
     UUID student = fixtures.student();
     UUID row = allocated(fixtures.room(), student, from, from.plusSeconds(86_400));
@@ -251,7 +259,7 @@ class S3SchemaDraftIT {
 
   @Test
   void theTwoEventsOfAMoveReferenceEachOtherWithinOneTransaction() throws Exception {
-    applyDrafts();
+    upgrade();
     UUID student = fixtures.student();
     Instant at = Instant.parse("2027-02-01T03:00:00Z");
     UUID row = allocated(fixtures.room(), student, at.minusSeconds(86_400), null);
@@ -273,7 +281,7 @@ class S3SchemaDraftIT {
 
   @Test
   void eventRulesHold() throws Exception {
-    applyDrafts();
+    upgrade();
     UUID student = fixtures.student();
     Instant at = Instant.parse("2027-02-01T03:00:00Z");
     UUID row = allocated(fixtures.room(), student, at.minusSeconds(86_400), null);
@@ -312,7 +320,7 @@ class S3SchemaDraftIT {
 
   @Test
   void theOutcomeSequenceIsCreatedByItsFirstWriterAndCountsWithoutGaps() throws Exception {
-    applyDrafts();
+    upgrade();
     String next =
         "INSERT INTO assignment_outcome_sequence (id, last_sequence) VALUES (1, ?)"
             + " ON CONFLICT (id) DO UPDATE"
@@ -328,7 +336,7 @@ class S3SchemaDraftIT {
 
   @Test
   void aCancellationDecisionOutcomeNamesItsRequestAndDecision() throws Exception {
-    applyDrafts();
+    upgrade();
     UUID student = fixtures.student();
     UUID room = fixtures.room();
     Instant at = Instant.parse("2027-02-01T03:00:00Z");
@@ -364,53 +372,87 @@ class S3SchemaDraftIT {
 
   // --- Helpers ---------------------------------------------------------------------------------
 
-  private Liquibase drafts() throws Exception {
-    Path dir = tmp.resolve("draft");
-    Files.createDirectories(dir.resolve("s3"));
-    try (Stream<Path> files = Files.list(DRAFTS)) {
-      for (Path file : files.filter(f -> f.toString().endsWith(".xml")).toList()) {
-        Files.copy(
-            file,
-            dir.resolve("s3").resolve(file.getFileName()),
-            java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-      }
+  /** The production master; {@code zone} null leaves the changelog's own default zone. */
+  private Liquibase master(String zone) throws Exception {
+    Liquibase liquibase =
+        new Liquibase(MASTER, new ClassLoaderResourceAccessor(), new JdbcConnection(connection));
+    if (zone != null) {
+      liquibase.setChangeLogParameter("dms.businessTimezone", zone);
     }
-    Files.writeString(
-        dir.resolve("s3-master.xml"),
-        """
-        <?xml version="1.0" encoding="UTF-8"?>
-        <databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
-            xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-            xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
-          <includeAll path="s3/" relativeToChangelogFile="true" errorIfMissingOrEmpty="true"/>
-        </databaseChangeLog>
-        """);
-    return new Liquibase(
-        "s3-master.xml", new DirectoryResourceAccessor(dir), new JdbcConnection(connection));
+    return liquibase;
   }
 
-  private void applyDrafts() throws Exception {
+  private void upgrade() throws Exception {
+    upgrade(null);
+  }
+
+  private void upgrade(String zone) throws Exception {
     try {
-      drafts().update(new Contexts(), new LabelExpression());
+      // The S3 changesets are the next ones to run; the modules after them are not needed here.
+      long missing = s3ChangesetCount() - s3Ids().size();
+      if (missing > 0) {
+        master(zone).update((int) missing, new Contexts(), new LabelExpression());
+      }
     } finally {
       connection.setAutoCommit(true);
     }
   }
 
-  private int draftChangesetCount() throws Exception {
-    int n = 0;
-    try (Stream<Path> files = Files.list(DRAFTS)) {
-      for (Path file : files.filter(f -> f.toString().endsWith(".xml")).toList()) {
-        n += Files.readString(file).split("<changeSet ", -1).length - 1;
-      }
+  /** The whole master, as an application start runs it. */
+  private void updateAll() throws Exception {
+    try {
+      master(null).update(new Contexts(), new LabelExpression());
+    } finally {
+      connection.setAutoCommit(true);
     }
-    return n;
   }
 
-  private List<String> draftIds() {
-    return jdbc.queryForList(
-        "SELECT id FROM databasechangelog WHERE filename LIKE '%s3/%' ORDER BY orderexecuted",
-        String.class);
+  private static boolean isS3(String changesetId) {
+    Matcher id = S3_ID.matcher(changesetId);
+    return id.matches()
+        && Integer.parseInt(id.group(1)) >= 4
+        && Integer.parseInt(id.group(1)) <= 14;
+  }
+
+  private static List<String> ids(Liquibase master) throws Exception {
+    return master.getDatabaseChangeLog().getChangeSets().stream().map(ChangeSet::getId).toList();
+  }
+
+  private static int indexOfFirstS3(Liquibase master) throws Exception {
+    return ids(master).indexOf("accommodation-004-effective-start-column");
+  }
+
+  private int s3ChangesetCount() throws Exception {
+    return (int) ids(master(null)).stream().filter(AccommodationMigrationIT::isS3).count();
+  }
+
+  private List<String> s3Ids() {
+    return jdbc
+        .queryForList("SELECT id FROM databasechangelog ORDER BY orderexecuted", String.class)
+        .stream()
+        .filter(AccommodationMigrationIT::isS3)
+        .toList();
+  }
+
+  /** A Sprint 1 row, written before the S3 columns exist. */
+  private UUID legacy(UUID student, String status, LocalDate start, LocalDate expectedEnd) {
+    UUID id = UUID.randomUUID();
+    Timestamp at = Timestamp.from(AccommodationFixtures.STATUS_AT);
+    boolean arrived = status.equals("CHECKED_IN") || status.equals("CHECKED_OUT");
+    jdbc.update(
+        "INSERT INTO room_assignment (id, room_id, student_account_id, status, start_date,"
+            + " expected_end_date, checked_in_at, checked_out_at, cancelled_at, created_at,"
+            + " updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, now(), now())",
+        id,
+        fixtures.room(),
+        student,
+        status,
+        start,
+        expectedEnd,
+        arrived ? at : null,
+        status.equals("CHECKED_OUT") ? at : null,
+        status.equals("CANCELLED") ? at : null);
+    return id;
   }
 
   private List<String> roomAssignmentColumns() {

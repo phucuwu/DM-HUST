@@ -1,14 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  DRAFT for the architect's G6 re-check of S3 ([DEC9] Q8-LD-2). Not included by the master
-  changelog; the number is provisional.
+  TRACE: US-S2-F14-001 AC-S2-F14-001-01
+  G6 for the S3 group: D's default, pending the architect
+  (backend/docs/reviews/sprint2/23-approval-record-s2-f14.md).
+  Append only: never edit this file once applied; add a new changeset.
 
   The cursor-based outcome feed for 2.06, 2.08 and occupancy ([DEC2] L-8; AC-S2-F14-009-04;
   data-model.md §3).
   - assignment_outcome_sequence: one row. A command locks it last, increments it and inserts its
     outcome rows, so sequence numbers are gapless and in commit order (DM-3). A database
     sequence is not used: two transactions can commit in the opposite order of their numbers.
-    Proposal DM-16 (README): no changeset inserts the row. MigrationIT
+    Proposal DM-16 (schema-draft/README.md): no changeset inserts the row. MigrationIT
     (defaultMigrationsCreateNoSampleRows, AC-S1-F01-007-05) allows rows only in `role` after the
     default migrations, and that gate stays as it is. The writer creates, locks and increments
     the row in one statement instead:
@@ -21,9 +23,9 @@
   - assignment_outcome: an approved cancellation request writes one CANCELLATION_DECIDED row
     (DR-30); CANCELLED is written only for a staff cancellation.
 
-  Proposal DM-15 (README): corrects_event_id. 2.08's OutcomeEvent in open PR #119
-  (notification.contract) carries correctsEventId, which data-model.md §3 has no column for.
-  It is kept here for the architect to accept or drop together with A's review of #119.
+  Proposal DM-15 (schema-draft/README.md): corrects_event_id. 2.08's OutcomeEvent (notification.contract,
+  PR #119) carries correctsEventId, which data-model.md §3 has no column for.
+  The architect has not answered it.
 -->
 <databaseChangeLog
     xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
