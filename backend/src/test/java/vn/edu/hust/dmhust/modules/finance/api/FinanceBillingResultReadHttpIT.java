@@ -28,7 +28,7 @@ import vn.edu.hust.dmhust.support.*;
     properties = {
       "dms.finance.result-read-api.enabled=true",
       "dms.docs.public=true",
-      "spring.liquibase.change-log=classpath:finance-read-http-test.xml"
+      "spring.liquibase.change-log=classpath:db/changelog/db.changelog-master.xml"
     })
 @ActiveProfiles("test")
 @AutoConfigureMockMvc

@@ -1,6 +1,6 @@
 # S2-F17 — Application and invoice notifications with debt reports (backend)
 
-**Feature branch** `docs/s2-f17-spec` · **Created** 2026-12-06 · **Revised** 2026-12-24 (revision 6: AC labels synced with `docs/traceability/registry.json`) · **Feature directory** `specs/017-s2-notifications-reports/` · **Status** ACCEPTED by the PO; per the registry on 2026-12-24: 26 ACs `implemented`, 12 `in_progress`, 2 `blocked`, and 1 `ready` (008-06, not yet in the registry). Wave 1's 16 ACs passed in CI on PRs #119, #125 to #127 and #132
+**Feature branch** `docs/s2-f17-spec` · **Created** 2026-12-06 · **Revised** 2026-12-25 (revision 7: reminder ACs 004-01 to 004-04 closed after PR #169) · **Feature directory** `specs/017-s2-notifications-reports/` · **Status** ACCEPTED by the PO; per the registry on 2026-12-25: 30 ACs `implemented`, 9 `in_progress` (008-06 since T043, 2026-12-25) and 2 `blocked`. Wave 1's 16 ACs passed in CI on PRs #119, #125 to #127 and #132
 
 **Input**: WBS 2.08, "Implement application and invoice notifications with debt reports", as refined by the Notifications and Debt Reports BSP v0.2. This assignment covers the backend only.
 
@@ -245,7 +245,7 @@ Students with a positive posted balance on an invoice are reminded three days be
 - **Independent test:** Invoices due in 3 days, due yesterday and fully paid. Run the reminder step twice on the same Vietnam calendar day: one reminder each for the first two, none for the third.
 - **Sources:** [NOT] `Send payment reminders three days before the invoice due date and on the first overdue day, using Vietnam calendar dates.` · [NOT] `| NOT-Q01 |`
 
-#### AC-S2-F17-004-01 · Remind three days before the due date · `in_progress`
+#### AC-S2-F17-004-01 · Remind three days before the due date · `implemented`
 
 Given an issued invoice with a positive posted outstanding balance, when the Vietnam calendar date is three days before its due date, then the student gets one reminder for that invoice and occurrence. Two days or four days before gives none.
 
@@ -254,7 +254,7 @@ Given an issued invoice with a positive posted outstanding balance, when the Vie
 - **Depends on:** OPEN-03, OPEN-04
 - **Sources:** [NOT] `Send payment reminders three days before the invoice due date and on the first overdue day, using Vietnam calendar dates.`
 
-#### AC-S2-F17-004-02 · Remind on the first overdue day · `in_progress`
+#### AC-S2-F17-004-02 · Remind on the first overdue day · `implemented`
 
 Given an issued invoice with a positive posted outstanding balance, when the Vietnam calendar date is the first day after its due date under the 2.06 due-date boundary, then the student gets one reminder for that invoice and occurrence. Later overdue days give no further reminder.
 
@@ -263,7 +263,7 @@ Given an issued invoice with a positive posted outstanding balance, when the Vie
 - **Depends on:** OPEN-03, OPEN-04
 - **Sources:** [NOT] `Send payment reminders three days before the invoice due date and on the first overdue day, using Vietnam calendar dates.` · [NOT] `| NOT-Q01 |`
 
-#### AC-S2-F17-004-03 · Use only the posted balance to decide a reminder · `in_progress`
+#### AC-S2-F17-004-03 · Use only the posted balance to decide a reminder · `implemented`
 
 Given a reminder occurrence, when DMS checks the invoice, then it reminds only if the posted outstanding balance is positive at that moment. A Pending payment claim does not count: an invoice with a Pending claim and a positive posted balance is reminded. A zero balance or a credit gives no reminder. When the balance is incomplete or unavailable, DMS sends nothing on those facts and checks again later the same day.
 
@@ -273,7 +273,7 @@ Given a reminder occurrence, when DMS checks the invoice, then it reminds only i
 - **Depends on:** OPEN-03
 - **Sources:** [NOT] `Recheck for a positive posted outstanding balance. A Pending payment claim leaves that balance and reminder eligibility unchanged until Finance confirms receipt.` · [NOT] `| A payment claim is still Pending on the first overdue day. |`
 
-#### AC-S2-F17-004-04 · Send each reminder occurrence once · `in_progress`
+#### AC-S2-F17-004-04 · Send each reminder occurrence once · `implemented`
 
 Given a reminder occurrence identified by its invoice and occurrence, when the reminder step runs more than once, or two instances run at the same time, then exactly one reminder notice exists for that occurrence.
 
@@ -500,7 +500,7 @@ Given any audit entry, when it is shown, then it contains no credential, no copy
 - **Approval:** [DEC18] `### PO-1 accepted acceptance criteria`
 - **Sources:** [NOT] `Keep credentials, copies of raw receipts and supporting profile files out of the audit view.`
 
-#### AC-S2-F17-008-06 · Show a gap instead of hiding it · `ready`
+#### AC-S2-F17-008-06 · Show a gap instead of hiding it · `in_progress`
 
 Given a record whose expected history entry is unavailable, when its history is reviewed, then the review marks the gap instead of showing an apparently complete history.
 

@@ -35,6 +35,20 @@ class AuditEntryReasonTest {
         .isInstanceOf(IllegalArgumentException.class);
   }
 
+  /**
+   * Finance amendment and correction reasons are up to 1000 code points (PR #160); the shared audit
+   * keeps them whole. Each owner still enforces its own, possibly shorter, operator limit.
+   */
+  @Test
+  @Tag("AC-S2-F12-012-02")
+  void aThousandCodePointReasonIsKeptWholeAndOneMoreIsRefused() {
+    String thousand = "\u1ea0".repeat(1000);
+
+    assertThat(entry().withReason(thousand).reason()).isEqualTo(thousand);
+    assertThatThrownBy(() -> entry().withReason(thousand + "x"))
+        .isInstanceOf(IllegalArgumentException.class);
+  }
+
   private static AuditEntry entry() {
     return AuditEntry.byUser(
         UUID.randomUUID(), "PROFILE_REJECTED", "STUDENT_PROFILE", "target", Map.of(), Map.of());
