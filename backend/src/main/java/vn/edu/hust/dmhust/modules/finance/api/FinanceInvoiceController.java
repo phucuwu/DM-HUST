@@ -3,11 +3,14 @@ package vn.edu.hust.dmhust.modules.finance.api;
 import io.swagger.v3.oas.annotations.*;
 import io.swagger.v3.oas.annotations.media.*;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.*;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.web.bind.annotation.*;
 import vn.edu.hust.dmhust.modules.finance.application.billing.ReadInvoiceAdjustmentHandler;
+import vn.edu.hust.dmhust.modules.finance.application.billing.ReadInvoiceHandler;
 import vn.edu.hust.dmhust.modules.finance.application.port.read.AdjustmentAtReadRepository;
+import vn.edu.hust.dmhust.modules.finance.application.port.read.InvoiceSnapshotReadRepository;
 import vn.edu.hust.dmhust.platform.error.*;
 import vn.edu.hust.dmhust.platform.web.ApiResponse;
 
@@ -94,9 +97,263 @@ public class FinanceInvoiceController {
           String message) {}
 
   private final ReadInvoiceAdjustmentHandler reads;
+  private final ReadInvoiceHandler invoices;
 
-  public FinanceInvoiceController(ReadInvoiceAdjustmentHandler reads) {
+  public FinanceInvoiceController(ReadInvoiceAdjustmentHandler reads, ReadInvoiceHandler invoices) {
     this.reads = reads;
+    this.invoices = invoices;
+  }
+
+  public record Rational(String numerator, String denominator) {}
+
+  public record Calculation(
+      Instant periodStart,
+      Instant periodEnd,
+      String unit,
+      String quantity,
+      String unitRateVnd,
+      int residentBillableNights,
+      int actualMonthDays,
+      Integer roomBillableNights,
+      String roomConsumption,
+      String roundedRoomChargeVnd,
+      Rational exactAmountVnd,
+      String roundingAdjustmentVnd,
+      String roundingRuleVersion) {}
+
+  public record SourceReference(String kind, UUID resourceId, String revision) {}
+
+  public record InvoiceLine(
+      UUID id,
+      UUID roomId,
+      UUID roomTypeId,
+      LocalDate serviceMonth,
+      String kind,
+      String amountVnd,
+      String sourceRevision,
+      Calculation calculation,
+      List<SourceReference> sourceReferences) {
+    public InvoiceLine {
+      sourceReferences = List.copyOf(sourceReferences);
+    }
+  }
+
+  public record KnownAmounts(
+      String netAdjustmentsVnd, String netReceiptsVnd, String outstandingVnd, String creditVnd) {}
+
+  @Schema(name = "FinanceInvoice")
+  public record Invoice(
+      UUID id,
+      UUID studentAccountId,
+      LocalDate billingMonth,
+      String reference,
+      Instant issuedAt,
+      LocalDate dueDate,
+      String originalTotalVnd,
+      String netAdjustmentsVnd,
+      String netReceiptsVnd,
+      String outstandingVnd,
+      String creditVnd,
+      Instant asOf,
+      boolean complete,
+      String revision,
+      List<InvoiceLine> lines,
+      KnownAmounts knownAmounts,
+      List<String> completenessReasons,
+      FinanceBalanceReferenceController.Reference financialReference) {
+    public Invoice {
+      lines = List.copyOf(lines);
+      completenessReasons = List.copyOf(completenessReasons);
+    }
+  }
+
+  @Schema(name = "FinanceInvoicePage")
+  public record InvoicePage(
+      List<Invoice> items,
+      int page,
+      int size,
+      long totalElements,
+      long totalPages,
+      FinanceBalanceReferenceController.Reference financialReference) {
+    public InvoicePage {
+      items = List.copyOf(items);
+    }
+  }
+
+  public record InvoiceEnvelope(boolean success, Invoice data, String message) {}
+
+  public record InvoicePageEnvelope(boolean success, InvoicePage data, String message) {}
+
+  @Operation(
+      operationId = "readFinanceInvoice",
+      summary = "Read original invoice provenance and posted amounts at one financial cut")
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "200",
+      content = @Content(schema = @Schema(implementation = InvoiceEnvelope.class)))
+  @GetMapping(value = "/{invoiceId}", produces = "application/json")
+  // TRACE: US-S2-F15-008 AC-S2-F15-008-03 AC-S2-F15-008-04
+  public ApiResponse<Invoice> invoice(
+      @PathVariable String invoiceId,
+      @RequestParam(required = false) String referenceId,
+      @RequestParam(required = false) String asOf) {
+    var result =
+        invoices.read(() ->
+            query(uuid(invoiceId, "invoiceId"), null, null, "0", "1", "id,asc", referenceId, asOf));
+    return ApiResponse.ok(invoice(result.items().getFirst(), result.reference()));
+  }
+
+  @Operation(
+      operationId = "listFinanceInvoices",
+      summary = "Read a stable invoice page with retained financial reference")
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "200",
+      content = @Content(schema = @Schema(implementation = InvoicePageEnvelope.class)))
+  @GetMapping(produces = "application/json")
+  // TRACE: US-S2-F15-008 AC-S2-F15-008-03 AC-S2-F15-008-04
+  public ApiResponse<InvoicePage> invoicePage(
+      @RequestParam(defaultValue = "0") String page,
+      @RequestParam(defaultValue = "20") String size,
+      @RequestParam(defaultValue = "issuedAt,desc") String sort,
+      @RequestParam(required = false) String studentAccountId,
+      @RequestParam(required = false) String billingMonth,
+      @RequestParam(required = false) String referenceId,
+      @RequestParam(required = false) String asOf) {
+    var result =
+        invoices.read(
+            () -> query(null, studentAccountId, billingMonth, page, size, sort, referenceId, asOf));
+    return ApiResponse.ok(
+        new InvoicePage(
+            result.items().stream().map(i -> invoice(i, result.reference())).toList(),
+            result.page(),
+            result.size(),
+            result.total(),
+            result.total() / result.size() + (result.total() % result.size() == 0 ? 0 : 1),
+            reference(result.reference())));
+  }
+
+  private static ReadInvoiceHandler.Query query(
+      UUID id,
+      String student,
+      String month,
+      String page,
+      String size,
+      String sort,
+      String ref,
+      String asOf) {
+    InvoiceSnapshotReadRepository.Sort order =
+        switch (sort) {
+          case "issuedAt,asc" -> InvoiceSnapshotReadRepository.Sort.ISSUED_ASC;
+          case "issuedAt,desc" -> InvoiceSnapshotReadRepository.Sort.ISSUED_DESC;
+          case "id,asc" -> InvoiceSnapshotReadRepository.Sort.ID_ASC;
+          case "id,desc" -> InvoiceSnapshotReadRepository.Sort.ID_DESC;
+          default -> throw invalid("sort");
+        };
+    try {
+      return new ReadInvoiceHandler.Query(
+          id,
+          student == null ? null : uuid(student, "studentAccountId"),
+          month == null ? null : LocalDate.parse(month),
+          number(page, "page", 0, Integer.MAX_VALUE),
+          number(size, "size", 1, 100),
+          order,
+          ref == null ? null : uuid(ref, "referenceId"),
+          asOf == null ? null : Instant.parse(asOf));
+    } catch (java.time.DateTimeException bad) {
+      throw invalid("date");
+    }
+  }
+
+  private static FinanceBalanceReferenceController.Reference reference(
+      vn.edu.hust.dmhust.modules.finance.domain.FinancialReadReference r) {
+    return new FinanceBalanceReferenceController.Reference(
+        r.id(), r.asOf(), Long.toString(r.ledgerRevision()));
+  }
+
+  private static String value(Object amount) {
+    return amount == null ? null : amount.toString();
+  }
+
+  private static Invoice invoice(
+      ReadInvoiceHandler.Invoice item,
+      vn.edu.hust.dmhust.modules.finance.domain.FinancialReadReference ref) {
+    var source = item.original();
+    var b = source.balance();
+    var lines =
+        item.lines().stream()
+            .map(line -> {
+              var l = line.original();
+              var c = line.explanation().calculation();
+              var unit =
+                  switch (c.unit()) {
+                    case RESIDENT_NIGHT -> "resident-night";
+                    case KWH -> "kWh";
+                    case M3 -> "m3";
+                  };
+              var calc =
+                  new Calculation(
+                      c.periodStart(),
+                      c.periodEnd(),
+                      unit,
+                      c.quantity().toPlainString(),
+                      c.unitRateVnd().toPlainString(),
+                      c.residentBillableNights(),
+                      c.actualMonthDays(),
+                      c.roomBillableNights(),
+                      c.roomConsumption() == null ? null : c.roomConsumption().toPlainString(),
+                      value(c.roundedRoomChargeVnd()),
+                      new Rational(
+                          value(c.exactAmountVnd().numerator()),
+                          value(c.exactAmountVnd().denominator())),
+                      value(c.roundingAdjustmentVnd()),
+                      c.roundingRuleVersion());
+              return new InvoiceLine(
+                  l.id(),
+                  l.roomId(),
+                  l.roomTypeId(),
+                  l.serviceMonth(),
+                  l.kind().name(),
+                  value(l.roundedAmount()),
+                  source.basisRevision().toString(),
+                  calc,
+                  line.explanation().sourceReferences().stream()
+                      .map(s -> new SourceReference(s.kind().name(), s.resourceId(), s.revision()))
+                      .toList());
+            })
+            .toList();
+    var reasons =
+        b.completenessReasons().stream()
+            .map(r ->
+                switch (r) {
+                  case MISSING -> "HISTORY_UNAVAILABLE";
+                  case INCONSISTENT, REVISION_MISMATCH -> "SOURCE_CONFLICT";
+                  case UNAVAILABLE -> "SOURCE_UNAVAILABLE";
+                })
+            .sorted()
+            .distinct()
+            .toList();
+    return new Invoice(
+        b.invoiceId(),
+        b.studentAccountId(),
+        b.billingMonth(),
+        b.invoiceReference(),
+        source.issuedAt(),
+        b.dueDate(),
+        value(b.originalTotal()),
+        value(b.netAdjustments()),
+        value(b.netReceipts()),
+        value(b.positiveOutstanding()),
+        value(b.credit()),
+        ref.asOf(),
+        b.complete(),
+        Long.toString(ref.ledgerRevision()),
+        lines,
+        new KnownAmounts(
+            value(b.knownAmounts().netAdjustments()),
+            value(b.knownAmounts().netReceipts()),
+            b.complete() ? value(b.positiveOutstanding()) : null,
+            b.complete() ? value(b.credit()) : null),
+        reasons,
+        reference(ref));
   }
 
   @Operation(
