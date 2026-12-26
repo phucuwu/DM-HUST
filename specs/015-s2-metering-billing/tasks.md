@@ -11,6 +11,17 @@ activated schema; they do not relax status/error assertions. Fresh commit CI
 must verify the repaired PostgreSQL HTTP cases before Ready for review.
 
 - [ ] T246 [S2-F15:T246] [US-S2-F15-008][AC-S2-F15-008-03][AC-S2-F15-008-04][TECHNICAL] Deliver the offered invoice detail/list GETs with original typed retained calculations, exact posted balances at one FinancialReference, all offered filters/sorts and stable SQL page/count. Finance authorization precedes parsing; default activation follows the existing reference/adjustment-read candidate. Owned InvoiceSnapshotReadRepository/adapter, ReadInvoiceHandler, FinanceInvoiceController, unit/real PostgreSQL HTTP tests and contracts/invoice-read-http-candidate.md are implemented; exact new-commit CI is required before component completion. No external source producer, original issuance workflow or production activation is inferred.
+- [ ] T247 [S2-F15:T247] [US-S2-F15-002][AC-S2-F15-002-08][AC-S2-F15-002-06] Deliver the internal actual-source correction validator ReadReadingCorrectionSourceHandler over current reading, CORRECTION evidence, retained snapshot and touched-interval policy. Local six behavioral unit tests pass with no failures/errors/skips; all tests compile, SpotBugs0 and strict trace pass. New-SHA CI remains required. This bounded task does not deliver source writes, full-room financial admission, generated-result correction or the public correction endpoint.
+
+2026-12-24 correction source component: ReadReadingCorrectionSourceHandler
+assembles the existing current-reading/evidence/snapshot repositories with the
+actual interval policy under the caller's source-guarded write transaction.
+Contract: contracts/reading-correction-source-validation.md. Stale identity,
+wrong-purpose/future/unverified evidence and retained-context failures cannot
+produce successful partial consumption. This removes a C-owned validation
+assembly gap, not financial admission or the correction POST: complete D facts,
+unissued result scope, atomic correction/adjustment orchestration and HTTP remain
+separate open work. Local tests and new-SHA CI must be recorded before completion.
 
 ## T245 retained component delivery to main — 2026-12-24
 
