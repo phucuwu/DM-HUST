@@ -44,14 +44,15 @@ Only a signed-in Student, for their own data (role plus ownership, [DEC17] L-1).
 
 | Method and path | Purpose | Result | AC |
 | --- | --- | --- | --- |
-| `GET /api/audit-history?domain&recordType&recordRef&eventType&actorId&from&to&cursor&size` | Search, newest first. `domain` is `FINANCE` or `ACCOMMODATION` | `items[]` (`id`, `domain`, `eventType`, `actorId`, `actorRole`, `recordedAt`, `effectiveAt`, `recordType`, `recordRef`, `changes` (`before`, `after`), `reason`, `correctsId`, `correctedBy[]`), `gaps[]`, `size`, `hasMore`, `nextCursor` | 008-01 to 008-06 |
+| `GET /api/audit-history?domain&recordType&recordRef&eventType&actorId&from&to&cursor&size` | Search, newest first. `domain` is `FINANCE` or `ACCOMMODATION` | `items[]` (`id`, `domain`, `eventType`, `actorId`, `actorRole`, `recordedAt`, `effectiveAt`, `recordType`, `recordRef`, `changes` (`before`, `after`), `reason`, `correctsId`, `correctedBy[]`), `gaps[]` (`domain`, `outcomeKind`, `expectedEventTypes[]`, `recordType`, `recordRef`, `outcomeRecordedAt`), `size`, `hasMore`, `nextCursor` | 008-01 to 008-06 |
 
 - **`FINANCE`:** needs `FINANCE_AUDIT_READ`, across the dormitory.
 - **`ACCOMMODATION`:** needs `ACCOMMODATION_AUDIT_READ`; only entries the source's scope check accepts.
 - **Both:** an entry out of scope is never returned, and its id answers `404`. Credentials, receipt files and profile files are never in `changes` (008-05).
 - **Paging (cursor, not page number):** the scope check filters after reading, so there is no exact total. `cursor` is the opaque `nextCursor` of the previous page (absent for the first page). It names the last entry read, in scope or not, and the next page goes on with the entries after it in the newest-first order, so an entry recorded between two requests neither repeats nor hides one (it shows on a new first page). `size` is 1 to 100, default 20. A page reads at most five chunks of candidates; it may then hold fewer than `size` items, even none, while `nextCursor` is set. `nextCursor` is `null` and `hasMore` is `false` once every matching entry has been read. A malformed cursor or size answers `400 VALIDATION_FAILED`.
 - **Links:** `correctsId` and `correctedBy[]` name only entries the caller may see; a link to an out-of-scope entry is left out (`correctsId` is `null`).
-- **Not yet built:** `gaps[]` comes with T043 (008-06) and is not in the response until then. There is no read-by-id route yet, so the `404` above applies once one is added.
+- **Gaps (008-06, P-08; T043):** filled only when the search names one record, with both `recordType` and `recordRef`; otherwise `[]`. One item per outcome kind that 2.08 holds a notice of for that record, when none of the kind's declared event types ([audit-event-catalog.md](audit-event-catalog.md) §3) has an entry of the record in the outcome's domain. `expectedEventTypes[]` is sorted; `outcomeRecordedAt` is the earliest outcome of that kind. The actor and time filters do not narrow the gaps; an `eventType` filter keeps only the gaps that type would document. `ACCOMMODATION` gaps are shown only for a record the source's scope check (`recordInScope`) accepts, so a gap reveals nothing out of scope. Gaps describe the record, so every page of one search holds the same `gaps[]`. A kind with no declared event type never makes a gap (catalog §4).
+- **Not yet built:** there is no read-by-id route yet, so the `404` above applies once one is added.
 
 ## 4 Failure queues (wave 2; G6 N2 PASS, record 19)
 

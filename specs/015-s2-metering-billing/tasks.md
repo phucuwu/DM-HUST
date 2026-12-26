@@ -12,6 +12,17 @@ assembly gap, not financial admission or the correction POST: complete D facts,
 unissued result scope, atomic correction/adjustment orchestration and HTTP remain
 separate open work. Local tests and new-SHA CI must be recorded before completion.
 
+## T245 retained component delivery to main — 2026-12-24
+
+The main delivery branch integrates existing PR135/PR136 history over main
+`c81aafdf`: prerequisite unissued correction-scope refusal (`ecb6c679`), strict
+invoice-line basis decoder (`f0820ea9`, integral-quota repair `321bd7e8`), and
+verified rollover correction context (`fc283346`). The registry merge preserves
+all current main records and adds the 25 missing component links; strict trace
+passes. This integration does not provide D/housing facts, a successful correction
+workflow or production activation. Local and new-commit CI results are recorded
+below; T245 is complete only when this delivery reaches main.
+
 ## Independent continuation from current upstream — 2026-12-17
 
 - [ ] T232 [S2-F15:T232] [US-S2-F15-002][AC-S2-F15-002-06][AC-S2-F15-002-08] Preserve actual retained rollover proofs when loading reading-correction context. Resolve target and touched successor current-revision evidence, validate immutable identities/bytes/hash/size/closing facts, retain proofs even when a replacement edge must be refused, exclude unrelated latest proofs, and fail with typed generic unavailable for corrupt/unknown retained context. Ordinary import behavior remains unchanged. Behavioral RED3 cases (2 failures) preceded implementation; six focused unit cases and actual PostgreSQL increasing-register/full-cycle regression are required. No schema, correction command/API, source producer or original AC promotion.
