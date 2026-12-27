@@ -52,6 +52,8 @@ export const paths = {
   myApplication: (id: string) => `/ho-so-dang-ky/${id}`,
   intakeAdmin: '/quan-ly-dot',
   intakeAdminOne: (id: string) => `/quan-ly-dot/${id}`,
+  reviewList: '/xet-duyet',
+  reviewApplication: (id: string) => `/xet-duyet/${id}`,
   home: '/',
 } as const
 
@@ -72,6 +74,7 @@ const ROUTES: { path: string; roles: Rule; prefix?: boolean }[] = [
   { path: paths.intakes, roles: ['STUDENT'] },
   { path: paths.myApplications, roles: ['STUDENT'], prefix: true },
   { path: paths.intakeAdmin, roles: ACCOMMODATION_STAFF_ROLES, prefix: true },
+  { path: paths.reviewList, roles: ACCOMMODATION_STAFF_ROLES, prefix: true },
   { path: paths.review, roles: [PROFILE_REVIEWER] },
   { path: paths.corrections, roles: ['SYSTEM_ADMINISTRATOR'] },
   { path: paths.students, roles: STAFF_ROLES, prefix: true },
@@ -91,6 +94,7 @@ const NAV: (NavItem & { roles: Rule })[] = [
   { to: paths.review, get label() { return text.nav.review }, roles: [PROFILE_REVIEWER] },
   { to: paths.corrections, get label() { return text.nav.corrections }, roles: ['SYSTEM_ADMINISTRATOR'] },
   { to: paths.intakeAdmin, get label() { return applications.nav.intakeAdmin }, roles: ACCOMMODATION_STAFF_ROLES },
+  { to: paths.reviewList, get label() { return applications.nav.review }, roles: ACCOMMODATION_STAFF_ROLES },
   { to: paths.occupancy, get label() { return housing.nav.occupancy }, roles: DASHBOARD_ROLES },
   { to: paths.buildings, get label() { return housing.nav.buildings }, roles: DIRECTORY_ROLES },
   { to: paths.roomTypes, get label() { return housing.nav.roomTypes }, roles: ROOM_TYPE_READERS },

@@ -1,6 +1,6 @@
 import { http, HttpResponse, type HttpHandler } from 'msw'
-import type { ApplicationInput, Intake, IntakeDraft, Me } from '../api/types'
-import { applicationData, at, latestAppeal, toOwn, type MockApplication } from './applications'
+import type { ApplicationInput, ApplicationSummary, Intake, IntakeDraft, Me, StaffApplication } from '../api/types'
+import { applicationData, at, latestAppeal, review, toOwn, type MockApplication } from './applications'
 import { currentAccount, mockState } from './state'
 
 // Routes of specs/013-s2-applications/contracts/http-api.md. Mock only.
@@ -84,6 +84,48 @@ function publishRefusal(i: Intake) {
     (o) => o.status === 'PUBLISHED' && Date.parse(i.opensAt!) <= Date.parse(o.allocationClosesAt!) && Date.parse(o.opensAt!) <= Date.parse(i.allocationClosesAt!),
   )
   return overlaps ? fail(409, 'INTAKE_WINDOW_OVERLAP') : null
+}
+
+const toSummary = (a: MockApplication): ApplicationSummary => ({
+  id: a.id,
+  reference: a.reference,
+  intakeId: a.intakeId,
+  intakeName: a.intakeName,
+  studentAccountId: a.studentAccountId,
+  studentId: a.studentId,
+  studentName: a.studentName,
+  status: a.status,
+  allocated: a.allocated,
+  stayStart: a.stayStart,
+  stayEnd: a.stayEnd,
+  claimsDisability: a.claimsDisability,
+  claimsHardship: a.claimsHardship,
+  submittedAt: a.submittedAt,
+  applicationTime: a.applicationTime,
+  revision: a.revision,
+})
+
+const toStaff = (a: MockApplication): StaffApplication => ({
+  ...toSummary(a),
+  preferences: a.preferences,
+  withdrawnAt: a.withdrawnAt,
+  withdrawalReason: a.withdrawalReason,
+  revisions: a.revisions,
+  reviews: a.reviews,
+  appeal: latestAppeal(a.id),
+})
+
+function reviewRefusal(a: MockApplication, revision: number) {
+  if (a.revision !== revision) return fail(409, 'APPLICATION_REVISION_CHANGED')
+  if (a.status !== 'SUBMITTED' && a.status !== 'UNDER_REVIEW') return fail(409, 'APPLICATION_STATE_CONFLICT')
+  const intake = applicationData.intakes.find((i) => i.id === a.intakeId)!
+  return Date.now() >= Date.parse(intake.reviewDeadline!) ? fail(409, 'REVIEW_CLOSED') : null
+}
+
+// 0 or 1, and 1 only for a claimed category.
+function badPoints(a: MockApplication, p: { disabilityPoint: number; hardshipPoint: number }): string[] {
+  const bad = (point: number, claimed: boolean) => (point !== 0 && point !== 1) || (point === 1 && !claimed)
+  return [bad(p.disabilityPoint, a.claimsDisability) && 'disabilityPoint', bad(p.hardshipPoint, a.claimsHardship) && 'hardshipPoint'].filter((f) => f !== false)
 }
 
 export const applicationHandlers: HttpHandler[] = [
@@ -307,5 +349,55 @@ export const applicationHandlers: HttpHandler[] = [
     if (Date.now() >= Date.parse(i.opensAt!)) return fail(409, 'INTAKE_ALREADY_OPEN')
     Object.assign(i, { status: 'CANCELLED', cancelledAt: at(0), version: i.version + 1 })
     return ok(i)
+  }),
+
+  http.get('/api/applications', ({ request }) => {
+    const no = denied(request, isStaff)
+    if (no) return no
+    const url = new URL(request.url)
+    const status = url.searchParams.get('status')
+    const intakeId = url.searchParams.get('intakeId')
+    const list = applicationData.applications
+      .filter((a) => (!status || a.status === status) && (!intakeId || a.intakeId === intakeId))
+      .sort((a, b) => a.submittedAt.localeCompare(b.submittedAt) || a.reference.localeCompare(b.reference))
+    return ok(page(list.map(toSummary), url))
+  }),
+
+  http.get('/api/applications/:id', ({ request, params }) => {
+    const no = denied(request, isStaff)
+    if (no) return no
+    const a = applicationData.applications.find((x) => x.id === params.id)
+    return a ? ok(toStaff(a)) : fail(404, 'NOT_FOUND')
+  }),
+
+  http.post('/api/applications/:id/approve', async ({ request, params }) => {
+    const no = denied(request, isStaff)
+    if (no) return no
+    const a = applicationData.applications.find((x) => x.id === params.id)
+    if (!a) return fail(404, 'NOT_FOUND')
+    const body = (await request.json()) as { revision: number; disabilityPoint: number; hardshipPoint: number }
+    const fields = badPoints(a, body)
+    if (fields.length) return fail(400, 'VALIDATION_FAILED', fields)
+    const refused = reviewRefusal(a, body.revision)
+    if (refused) return refused
+    const { disabilityPoint, hardshipPoint } = body
+    a.reviews.push(review('APPROVED', { revision: a.revision, disabilityPoint, hardshipPoint, score: disabilityPoint + hardshipPoint }))
+    Object.assign(a, { status: 'APPROVED', revision: a.revision + 1 })
+    return ok(toStaff(a))
+  }),
+
+  http.post('/api/applications/:id/reject', async ({ request, params }) => {
+    const no = denied(request, isStaff)
+    if (no) return no
+    const a = applicationData.applications.find((x) => x.id === params.id)
+    if (!a) return fail(404, 'NOT_FOUND')
+    const body = (await request.json()) as { revision: number; reason: string }
+    const reason = body.reason?.trim() ?? ''
+    if (!reason || reason.length > 1000) return fail(400, 'VALIDATION_FAILED', ['reason'])
+    const refused = reviewRefusal(a, body.revision)
+    if (refused) return refused
+    a.reviews.push(review('REJECTED', { revision: a.revision, reason }))
+    Object.assign(a, { status: 'REJECTED', revision: a.revision + 1 })
+    return ok(toStaff(a))
   }),
 ]

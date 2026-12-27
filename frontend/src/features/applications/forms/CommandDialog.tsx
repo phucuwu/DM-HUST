@@ -10,9 +10,7 @@ interface Props {
   title: string
   detail?: ReactNode
   children?: ReactNode
-  textLabel: string
-  max: number
-  required?: boolean
+  text?: { label: string; max: number; required?: boolean }
   confirmLabel: string
   danger?: boolean
   // Checked before sending; the caller shows its own message.
@@ -24,8 +22,8 @@ interface Props {
   onClose: () => void
 }
 
-// A command with one text (reason or note). A refusal closes it; other errors keep the input.
-export function CommandDialog({ title, detail, children, textLabel, max, required, confirmLabel, danger, ready, send, onDone, onRefused, onClose }: Props) {
+// A command with at most one text (reason or note). A refusal closes it; other errors keep the input.
+export function CommandDialog({ title, detail, children, text, confirmLabel, danger, ready, send, onDone, onRefused, onClose }: Props) {
   const [value, setValue] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
@@ -34,7 +32,7 @@ export function CommandDialog({ title, detail, children, textLabel, max, require
   const confirm = async () => {
     if (busy) return
     const trimmed = value.trim()
-    const problem = required && !trimmed ? pages.common.required : trimmed.length > max ? pages.common.tooLong(max) : null
+    const problem = !text ? null : text.required && !trimmed ? pages.common.required : trimmed.length > text.max ? pages.common.tooLong(text.max) : null
     setError(problem)
     setNotice(null)
     const complete = ready?.() ?? true
@@ -75,7 +73,7 @@ export function CommandDialog({ title, detail, children, textLabel, max, require
       <div className="mt-4 grid gap-4 text-foreground">
         {notice && <Notice tone="danger">{notice}</Notice>}
         {children}
-        <TextArea label={textLabel} hint={pages.common.tooLong(max)} value={value} error={error} onChange={(e) => setValue(e.target.value)} />
+        {text && <TextArea label={text.label} hint={pages.common.tooLong(text.max)} value={value} error={error} onChange={(e) => setValue(e.target.value)} />}
       </div>
     </Dialog>
   )

@@ -16,9 +16,7 @@ export function AppealDialog({ application, ...events }: Props) {
     <CommandDialog
       title={applications.appealForm.title}
       detail={applications.appealForm.detail}
-      textLabel={applications.appealForm.reason}
-      max={2000}
-      required
+      text={{ label: applications.appealForm.reason, max: 2000, required: true }}
       confirmLabel={applications.appealForm.confirm}
       send={(reason) => fileAppeal(application.id, { reason: reason! })}
       {...events}

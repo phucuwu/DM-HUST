@@ -39,8 +39,8 @@ Tests first, named with the AC ID. **Gate**: Phase 1 and later only after T001 t
 
 ## Phase 6: US-006 Review (P1)
 
-- [ ] T018 [P] [US6] Tests AC-S2-F18-006-01 to 006-03 in `frontend/src/features/applications/staff/review.test.tsx`
-- [ ] T019 [US6] `frontend/src/features/applications/staff/ReviewListPage.tsx`, `frontend/src/features/applications/staff/ReviewDetailPage.tsx` and `frontend/src/features/applications/staff/DecisionDialog.tsx`
+- [x] T018 [P] [US6] Tests AC-S2-F18-006-01 to 006-03 in `frontend/src/features/applications/staff/review.test.tsx`
+- [x] T019 [US6] `frontend/src/features/applications/staff/ReviewListPage.tsx`, `frontend/src/features/applications/staff/ReviewDetailPage.tsx` and `frontend/src/features/applications/staff/DecisionDialog.tsx`
 
 ## Phase 7: US-004 Appeal (P2)
 

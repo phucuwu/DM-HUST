@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { request } from '../../api/client'
-import type { ApplicationInput, Intake, IntakeDraft, OwnApplication, Page, PublishedIntake } from '../../api/types'
+import type { ApplicationInput, ApplicationStatus, ApplicationSummary, Intake, IntakeDraft, OwnApplication, Page, PublishedIntake, StaffApplication } from '../../api/types'
 
 // Student routes of specs/013-s2-applications/contracts/http-api.md (AGREED).
 
@@ -8,6 +8,7 @@ export const applicationKeys = {
   intakes: ['applications', 'published-intakes'] as const,
   mine: ['applications', 'mine'] as const,
   staffIntakes: ['applications', 'staff-intakes'] as const,
+  review: ['applications', 'review'] as const,
 }
 
 export function usePublishedIntakes(page: number) {
@@ -45,10 +46,10 @@ export const fileAppeal = (id: string, body: { reason: string }) =>
 
 // Staff routes
 
-export function useIntakes(page: number) {
+export function useIntakes(page: number, size = 20) {
   return useQuery({
-    queryKey: [...applicationKeys.staffIntakes, 'list', page],
-    queryFn: () => request<Page<Intake>>('/api/intakes', { query: { page, size: 20 } }),
+    queryKey: [...applicationKeys.staffIntakes, 'list', page, size],
+    queryFn: () => request<Page<Intake>>('/api/intakes', { query: { page, size } }),
   })
 }
 
@@ -69,3 +70,29 @@ export const publishIntake = (id: string, version: number) =>
 
 export const cancelIntake = (id: string, version: number) =>
   request<Intake>(`/api/intakes/${id}/cancel`, { method: 'POST', body: { version } })
+
+export function useApplications(filter: { intakeId?: string; status?: ApplicationStatus }, page: number) {
+  return useQuery({
+    queryKey: [...applicationKeys.review, 'list', filter, page],
+    queryFn: () => request<Page<ApplicationSummary>>('/api/applications', { query: { ...filter, page, size: 20 } }),
+  })
+}
+
+export function useStaffApplication(id: string) {
+  return useQuery({
+    queryKey: [...applicationKeys.review, 'one', id],
+    queryFn: () => request<StaffApplication>(`/api/applications/${id}`),
+  })
+}
+
+// `evidenceRefs` is not sent until profile files can be listed (plan.md, U4).
+export interface Points {
+  disabilityPoint: number
+  hardshipPoint: number
+}
+
+export const approveApplication = (id: string, body: Points & { revision: number }) =>
+  request<StaffApplication>(`/api/applications/${id}/approve`, { method: 'POST', body })
+
+export const rejectApplication = (id: string, body: { revision: number; reason: string }) =>
+  request<StaffApplication>(`/api/applications/${id}/reject`, { method: 'POST', body })

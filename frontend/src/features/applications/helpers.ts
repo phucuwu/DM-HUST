@@ -2,6 +2,7 @@ import { ErrorCode, isApiError } from '../../api/errors'
 import type { ApplicationInput, OwnApplication, PublishedIntake } from '../../api/types'
 import { applications, messageFor, text } from '../../shared/messages'
 import { formatDate } from '../../shared/format'
+import type { Points } from './api'
 
 export const statusTone = {
   SUBMITTED: 'warning',
@@ -58,4 +59,13 @@ export function commandError(cause: unknown): { fields: Record<string, string>; 
     return { fields: Object.fromEntries(cause.details.map((d) => [d.field, text.form.fieldInvalid])), notice: null, code }
   }
   return { fields: {}, notice: messageFor(code), code }
+}
+
+export type ChosenPoints = Partial<Points>
+
+// A category that was not claimed always gets 0 (contract: 1 only for a claimed category).
+export function pointsOf(claims: Pick<ApplicationInput, 'claimsDisability' | 'claimsHardship'>, chosen: ChosenPoints): Points | null {
+  const disabilityPoint = claims.claimsDisability ? chosen.disabilityPoint : 0
+  const hardshipPoint = claims.claimsHardship ? chosen.hardshipPoint : 0
+  return disabilityPoint === undefined || hardshipPoint === undefined ? null : { disabilityPoint, hardshipPoint }
 }

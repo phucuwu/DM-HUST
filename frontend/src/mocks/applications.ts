@@ -95,13 +95,14 @@ function application({ who, submitted, ...seed }: Seed): MockApplication {
 }
 
 export function review(result: ApplicationReview['result'], fields: Partial<ApplicationReview> = {}): ApplicationReview {
-  const points = result === 'APPROVED' ? { disabilityPoint: 0, hardshipPoint: 0, score: 0 } : { disabilityPoint: null, hardshipPoint: null, score: null }
   return {
     id: crypto.randomUUID(),
     revision: 1,
     result,
     reason: null,
-    ...points,
+    disabilityPoint: 0,
+    hardshipPoint: 0,
+    score: 0,
     evidenceRefs: [],
     decidedBy: STAFF,
     decidedAt: at(0),
@@ -212,7 +213,7 @@ export function toOwn(a: MockApplication): OwnApplication {
     revision: a.revision,
     withdrawnAt: a.withdrawnAt,
     withdrawalReason: a.withdrawalReason,
-    decision: d && { result: d.result, reason: d.reason, score: d.score, decidedAt: d.decidedAt, appealOpenUntil: d.appealOpenUntil },
+    decision: d && { result: d.result, reason: d.reason, score: d.result === 'APPROVED' ? d.score : null, decidedAt: d.decidedAt, appealOpenUntil: d.appealOpenUntil },
     appeal: appeal && { status: appeal.status, filedAt: appeal.filedAt, decisionNote: appeal.decisionNote, decidedAt: appeal.decidedAt },
     queuePosition: a.queuePosition,
     positionMayChange: true,

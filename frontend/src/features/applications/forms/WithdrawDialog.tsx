@@ -16,8 +16,7 @@ export function WithdrawDialog({ application, ...events }: Props) {
     <CommandDialog
       title={applications.withdraw.title}
       detail={applications.withdraw.detail}
-      textLabel={applications.withdraw.reason}
-      max={500}
+      text={{ label: applications.withdraw.reason, max: 500 }}
       confirmLabel={applications.withdraw.confirm}
       danger
       send={(reason) => withdrawApplication(application.id, { revision: application.revision, reason })}
