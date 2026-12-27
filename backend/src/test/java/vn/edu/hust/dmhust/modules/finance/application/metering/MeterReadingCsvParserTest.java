@@ -106,11 +106,29 @@ class MeterReadingCsvParserTest {
 
   @Test
   @Tag("AC-S2-F15-002-02")
+  void onlyReadingImportsDiscardColumnsFromWiderEvidenceRecords() throws Exception {
+    // Rollover and replacement evidence use nine and eleven columns respectively.
+    for (int width : new int[] {9, 11}) {
+      String row = "value,".repeat(width - 1) + "\"meter, \"\"A\"\"\"";
+      var fields = MeterReadingCsvParser.records(row).getFirst();
+      assertThat(fields).hasSize(width).last().isEqualTo("meter, \"A\"");
+      assertThat(parse(HEADER + row).problems())
+          .containsExactly(new MeterReadingCsvParser.Problem(0, "_row", "COLUMN_COUNT"));
+    }
+  }
+
+  @Test
+  @Tag("AC-S2-F15-002-02")
   void fileErrorsTakePrecedenceOverExcessColumns() throws Exception {
     String wideHeader = HEADER.stripTrailing() + ",extra,more\n";
     assertThat(parse(wideHeader + ROW).problems())
         .containsExactly(new MeterReadingCsvParser.Problem(-1, "_file", "HEADER_INVALID"));
     for (String tail : new String[] {"\"open", "\"closed\"x", "x\"", "x\r"}) {
+      var result = parse(HEADER + ROW + "\n" + ROW + ",extra," + tail);
+      assertThat(result.problems())
+          .containsExactly(new MeterReadingCsvParser.Problem(-1, "_file", "CSV_SYNTAX"));
+      assertThat(result.diagnosticRows()).isEmpty();
+      assertThat(result.totalRows()).isZero();
       assertThat(parse(wideHeader + ROW + ",extra," + tail).problems())
           .containsExactly(new MeterReadingCsvParser.Problem(-1, "_file", "CSV_SYNTAX"));
     }
