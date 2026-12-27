@@ -261,6 +261,34 @@ public abstract class ApplicationWebIT extends IntakeWebIT {
 
   protected Response approve(
       RequestPostProcessor staff, UUID application, long revision, int disability, int hardship) {
+    return approve(
+        staff,
+        application,
+        revision,
+        disability,
+        hardship,
+        currentRefs(application, disability, hardship));
+  }
+
+  /** An approval with the given {@link #ref references}. */
+  protected Response approve(
+      UUID application, long revision, int disability, int hardship, String refs) {
+    return approve(
+        HousingPrincipals.ACCOMMODATION_STAFF.auth(),
+        application,
+        revision,
+        disability,
+        hardship,
+        refs);
+  }
+
+  private Response approve(
+      RequestPostProcessor staff,
+      UUID application,
+      long revision,
+      int disability,
+      int hardship,
+      String refs) {
     return call(
         HttpMethod.POST,
         "/api/applications/" + application + "/approve",
@@ -270,8 +298,31 @@ public abstract class ApplicationWebIT extends IntakeWebIT {
             + disability
             + ",\"hardshipPoint\":"
             + hardship
-            + "}",
+            + ",\"evidenceRefs\":["
+            + refs
+            + "]}",
         staff);
+  }
+
+  /** One element of {@code evidenceRefs}. */
+  protected static String ref(UUID file, int version) {
+    return "{\"fileId\":\"" + file + "\",\"version\":" + version + "}";
+  }
+
+  /** The student's current files of each category that gets a point. */
+  private String currentRefs(UUID application, int disability, int hardship) {
+    return String.join(
+        ",",
+        jdbc.query(
+            "SELECT f.id, f.version FROM profile_evidence_file f"
+                + " JOIN accommodation_application a ON a.student_account_id = f.account_id"
+                + " WHERE a.id = ? AND f.superseded_at IS NULL AND f.removed_at IS NULL"
+                + " AND ((? = 1 AND f.slot LIKE 'disability%')"
+                + " OR (? = 1 AND f.slot LIKE 'hardship%'))",
+            (rs, n) -> ref(rs.getObject(1, UUID.class), rs.getInt(2)),
+            application,
+            disability,
+            hardship));
   }
 
   protected Response reject(UUID application, long revision, String reason) {
@@ -293,6 +344,15 @@ public abstract class ApplicationWebIT extends IntakeWebIT {
   }
 
   protected Response uphold(RequestPostProcessor staff, UUID appeal, int disability, int hardship) {
+    UUID application =
+        jdbc.queryForObject(
+            "SELECT application_id FROM application_appeal WHERE id = ?", UUID.class, appeal);
+    return uphold(
+        staff, appeal, disability, hardship, currentRefs(application, disability, hardship));
+  }
+
+  protected Response uphold(
+      RequestPostProcessor staff, UUID appeal, int disability, int hardship, String refs) {
     return call(
         HttpMethod.POST,
         "/api/appeals/" + appeal + "/uphold",
@@ -300,7 +360,9 @@ public abstract class ApplicationWebIT extends IntakeWebIT {
             + disability
             + ",\"hardshipPoint\":"
             + hardship
-            + "}",
+            + ",\"evidenceRefs\":["
+            + refs
+            + "]}",
         staff);
   }
 

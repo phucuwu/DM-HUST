@@ -110,7 +110,7 @@ Frozen by the frontend lead on 2026-12-20 ([approval-record.md](../approval-reco
 
 | Body | Fields |
 | --- | --- |
-| ApproveRequest | `revision` (required), `disabilityPoint`, `hardshipPoint` (0 or 1, required; 1 only for a claimed category, else 400), `evidenceRefs` (list of `{fileId, version}`, optional, see analysis S4-H1) |
+| ApproveRequest | `revision` (required), `disabilityPoint`, `hardshipPoint` (0 or 1, required; 1 only for a claimed category, else 400), `evidenceRefs` (list of `{fileId, version}`, optional; see "Evidence routes (S7)") |
 | RejectRequest | `revision` (required), `reason` (required, nonblank, at most 1000) |
 | FileAppealRequest (student) | `reason` (required, nonblank, at most 2000) → `OwnApplication` |
 | UpholdRequest | `decisionNote` (optional, at most 1000), `disabilityPoint`, `hardshipPoint`, `evidenceRefs` as in ApproveRequest |
@@ -123,7 +123,8 @@ Agreed 2026-12-27 (S7-H1 to S7-H3, [approval-record.md](../approval-record.md));
 - The list holds the metadata of C-02 `EvidenceFile`: `fileId`, `slot`, `version`, `contentType`, `sizeBytes`, `sha256`, `uploadedAt`; ordered by `slot`.
 - A slot starting with `disability` supports the disability claim, one starting with `hardship` the hardship claim.
 - The cutoff is the one the decision uses (T112): for a review, now while the window is open and the closing instant after it; for an appeal, now.
-- A point of 1 needs at least one reference of that category in `evidenceRefs`.
+- A point of 1 needs at least one reference of that category in `evidenceRefs`; else 400 with the detail `EVIDENCE_REQUIRED` on `disabilityPoint` or `hardshipPoint`.
+- Every reference must be a version of this student current at the cutoff; else 400 with the detail `NOT_CURRENT` on `evidenceRefs`.
 - A file that is not this student's gives 404. The content is sent with its stored type and `nosniff`.
 
 ### Queue DTOs (S5)

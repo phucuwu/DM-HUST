@@ -12,6 +12,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import vn.edu.hust.dmhust.modules.application.application.ApplicationActor;
 import vn.edu.hust.dmhust.modules.application.application.ApplicationAudit;
+import vn.edu.hust.dmhust.modules.application.application.ApplicationEvidence;
 import vn.edu.hust.dmhust.modules.application.application.allocationqueue.ManageQueueCalculationHandler;
 import vn.edu.hust.dmhust.modules.application.application.port.read.StaffApplicationReadRepository;
 import vn.edu.hust.dmhust.modules.application.application.port.read.StaffApplicationRow;
@@ -43,6 +44,7 @@ public class ManageReviewHandler {
   private final ApplicationWriteRepository applications;
   private final StaffApplicationReadRepository reads;
   private final StudentEligibility eligibility;
+  private final ApplicationEvidence evidence;
   private final ManageQueueCalculationHandler calculations;
   private final AuditRecorder audit;
   private final TransactionTemplate transaction;
@@ -54,6 +56,7 @@ public class ManageReviewHandler {
       ApplicationWriteRepository applications,
       StaffApplicationReadRepository reads,
       StudentEligibility eligibility,
+      ApplicationEvidence evidence,
       ManageQueueCalculationHandler calculations,
       AuditRecorder audit,
       PlatformTransactionManager transactions,
@@ -63,6 +66,7 @@ public class ManageReviewHandler {
     this.applications = applications;
     this.reads = reads;
     this.eligibility = eligibility;
+    this.evidence = evidence;
     this.calculations = calculations;
     this.audit = audit;
     this.transaction = new TransactionTemplate(transactions);
@@ -70,6 +74,7 @@ public class ManageReviewHandler {
     this.calendar = calendar;
   }
 
+  // TRACE: US-S2-F13-005 AC-S2-F13-005-01 AC-S2-F13-005-03 AC-S2-F13-005-05
   // TRACE: US-S2-F13-005 AC-S2-F13-005-02 AC-S2-F13-005-06 AC-S2-F13-005-07
   // TRACE: US-S2-F13-009 AC-S2-F13-009-02 AC-S2-F13-009-03
   public StaffApplicationRow approve(UUID id, Long revision, Points points) {
@@ -78,6 +83,9 @@ public class ManageReviewHandler {
     return transaction.execute(status -> {
       var facts = eligibility.readLocked(owner.studentAccountId());
       Instant now = clock.instant();
+      Instant closesAt = applications.closesAt(owner.intakeId()).orElseThrow();
+      var files =
+          evidence.asOf(owner.studentAccountId(), ApplicationEvidence.reviewCutoff(closesAt, now));
       Application application = open(id, owner, revision, now);
       long seen = application.revision();
       String before = application.status().name();
@@ -86,6 +94,7 @@ public class ManageReviewHandler {
         throw ApplicationError.STUDENT_NOT_STUDYING.exception();
       }
       ReviewDecision review = ReviewDecision.approve(application, seen, points, by, now, null);
+      ApplicationEvidence.requireReferences(points, files);
       record(application, review, before, by, "APPLICATION_APPROVED");
       calculations.recordDecision(application, QueueTrigger.REVIEW_DECISION, now);
       applications.createOutcomes(List.of(ApplicationOutcome.reviewed(application, review)));
@@ -93,7 +102,7 @@ public class ManageReviewHandler {
     });
   }
 
-  // TRACE: US-S2-F13-005 AC-S2-F13-005-02 AC-S2-F13-005-06 AC-S2-F13-005-07
+  // TRACE: US-S2-F13-005 AC-S2-F13-005-01 AC-S2-F13-005-02 AC-S2-F13-005-06 AC-S2-F13-005-07
   // TRACE: US-S2-F13-009 AC-S2-F13-009-02 AC-S2-F13-009-03
   public StaffApplicationRow reject(UUID id, Long revision, String reason) {
     UUID by = actor.require(Operation.ACCOMMODATION_APPLICATION_REVIEW);

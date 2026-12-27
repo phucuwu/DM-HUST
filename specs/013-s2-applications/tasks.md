@@ -577,13 +577,13 @@ A's interfaces are on `main` (`notification.contract.ApplicationOutcomeFeed`, `A
 
 ## Phase 32: Evidence in decisions (US-S2-F13-005, US-S2-F13-008)
 
-- [ ] T110 [P] [US5] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/ReviewEvidenceIT.java`:
+- [X] T110 [P] [US5] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/ReviewEvidenceIT.java`:
   - the review keeps the file references and versions used, and still names them after the student replaces the files (005-01);
   - each supported category gives one point, an unsupported claim gives zero and does not reject by itself (005-03);
   - after the window closes only versions current at the closing instant are accepted; before it, versions current now (005-05);
   - a reference of another student, or not current at the cutoff, is refused and writes nothing.
-- [ ] T111 [P] [US8] Extend `AppealDecisionIT.java`: an uphold may use files saved after the window closed; the first decision and its references are kept, the position is recalculated and no allocation changes (008-05).
-- [ ] T112 [US5] Check references against `asOf(student, cutoff)` in `ManageReviewHandler.approve` (cutoff = the earlier of now and `closes_at`) and `ManageAppealHandler.uphold` (cutoff = now), after `readLocked`.
+- [X] T111 [P] [US8] Extend `AppealDecisionIT.java`: an uphold may use files saved after the window closed; the first decision and its references are kept, the position is recalculated and no allocation changes (008-05).
+- [X] T112 [US5] Check references against `asOf(student, cutoff)` in `ManageReviewHandler.approve` (cutoff = the earlier of now and `closes_at`) and `ManageAppealHandler.uphold` (cutoff = now), after `readLocked`.
 
 ## Phase 33: Staff read of the files (US-S2-F13-005)
 

@@ -180,6 +180,11 @@ public class ApplicationWriteRepositoryAdapter implements ApplicationWriteReposi
   }
 
   @Override
+  public Optional<Instant> closesAt(UUID intakeId) {
+    return intakeInstant("SELECT closes_at FROM intake WHERE id = ?", intakeId);
+  }
+
+  @Override
   public Optional<Instant> allocationClosesAt(UUID intakeId) {
     return intakeInstant("SELECT allocation_closes_at FROM intake WHERE id = ?", intakeId);
   }

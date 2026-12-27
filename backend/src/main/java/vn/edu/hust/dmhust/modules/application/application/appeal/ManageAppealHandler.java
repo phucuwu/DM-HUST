@@ -12,6 +12,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import vn.edu.hust.dmhust.modules.application.application.ApplicationActor;
 import vn.edu.hust.dmhust.modules.application.application.ApplicationAudit;
+import vn.edu.hust.dmhust.modules.application.application.ApplicationEvidence;
 import vn.edu.hust.dmhust.modules.application.application.allocationqueue.ManageQueueCalculationHandler;
 import vn.edu.hust.dmhust.modules.application.application.port.read.AppealRow;
 import vn.edu.hust.dmhust.modules.application.application.port.read.ApplicationReadRepository;
@@ -47,6 +48,7 @@ public class ManageAppealHandler {
   private final ApplicationReadRepository ownReads;
   private final StaffApplicationReadRepository staffReads;
   private final StudentEligibility eligibility;
+  private final ApplicationEvidence evidence;
   private final ManageQueueCalculationHandler calculations;
   private final AuditRecorder audit;
   private final AuditQuery auditHistory;
@@ -59,6 +61,7 @@ public class ManageAppealHandler {
       ApplicationReadRepository ownReads,
       StaffApplicationReadRepository staffReads,
       StudentEligibility eligibility,
+      ApplicationEvidence evidence,
       ManageQueueCalculationHandler calculations,
       AuditRecorder audit,
       AuditQuery auditHistory,
@@ -69,6 +72,7 @@ public class ManageAppealHandler {
     this.ownReads = ownReads;
     this.staffReads = staffReads;
     this.eligibility = eligibility;
+    this.evidence = evidence;
     this.calculations = calculations;
     this.audit = audit;
     this.auditHistory = auditHistory;
@@ -118,7 +122,7 @@ public class ManageAppealHandler {
    * Upholds a pending appeal: a new approval through the appeal, the rejection and the appeal kept.
    * The student must be STUDYING (008-07).
    */
-  // TRACE: US-S2-F13-008 AC-S2-F13-008-04 AC-S2-F13-008-07
+  // TRACE: US-S2-F13-008 AC-S2-F13-008-04 AC-S2-F13-008-05 AC-S2-F13-008-07
   // TRACE: US-S2-F13-009 AC-S2-F13-009-02 AC-S2-F13-009-03
   public AppealRow uphold(UUID appealId, String note, Points points) {
     UUID by = actor.require(Operation.ACCOMMODATION_APPEAL_REVIEW);
@@ -126,6 +130,8 @@ public class ManageAppealHandler {
     return transaction.execute(status -> {
       var facts = eligibility.readLocked(owner.studentAccountId());
       Instant now = clock.instant();
+      // An appeal may rely on files saved after the window closed (008-05).
+      var files = evidence.asOf(owner.studentAccountId(), now);
       Application application = applications.findForUpdate(owner.applicationId()).orElseThrow();
       Appeal appeal = applications.findAppealForUpdate(appealId).orElseThrow();
       appeal.uphold(note, by, now);
@@ -139,6 +145,7 @@ public class ManageAppealHandler {
       }
       ReviewDecision review =
           ReviewDecision.approve(application, seen, points, by, now, appeal.id());
+      ApplicationEvidence.requireReferences(points, files);
       applications.save(application, by, false);
       applications.createReview(review);
       applications.saveAppeal(appeal);

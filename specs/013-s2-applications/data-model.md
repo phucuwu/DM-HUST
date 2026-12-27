@@ -77,7 +77,7 @@ One row per decision, including decisions made through an appeal.
 | `decision` | varchar(10) | `APPROVED`, `REJECTED` |
 | `reason` | varchar(1000) | Required for `REJECTED` |
 | `disability_point`, `hardship_point` | smallint | 0 or 1 each; score is their sum |
-| `evidence_refs` | jsonb | File version references used; shape waits for OPEN-02 |
+| `evidence_refs` | jsonb | File version references used: `[{fileId, version}]` of `profile_evidence_file` (S7) |
 | `via_appeal_id` | uuid FK, nullable | Set when the decision results from an upheld appeal |
 | `decided_by`, `decided_at` | uuid, timestamptz | `decided_by` empty only for the automatic rejection at the review deadline, decided by the system (AC-S2-F13-005-08) |
 | `appeal_open_until` | timestamptz | For `REJECTED`: 00:00 `Asia/Ho_Chi_Minh` of the rejection date + 8 days (AC-S2-F13-008-01) |
