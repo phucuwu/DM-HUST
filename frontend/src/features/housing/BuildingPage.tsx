@@ -36,7 +36,7 @@ export function BuildingPage() {
     try {
       if (action === 'delete') {
         await deleteBuilding(building.data.id)
-        await queryClient.invalidateQueries({ queryKey: housingKeys.buildings })
+        await queryClient.invalidateQueries({ queryKey: housingKeys.buildings, refetchType: 'none' })
         navigate(paths.buildings, { replace: true, state: { notice: housing.deleted } })
         return
       }
