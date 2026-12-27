@@ -18,8 +18,8 @@ Same stack and shared client as S1-F06 to S1-F11: React, TypeScript strict, Vite
 | IX | S2-F18 goes into the registry after G4. G8 NOT TESTED (Principle X). |
 | G1, G3 | G1 as for S2-F13. G3 is run when S2-F18 enters the registry. |
 | G2, G6 | Not applicable to the frontend. |
-| G4 | Pending: the spec needs the frontend lead's approval. |
-| G5 | This plan, [tasks.md](./tasks.md) and [analysis.md](./analysis.md). |
+| G4 | PASS: the frontend lead approved the spec, 2026-12-20 (spec.md Status). |
+| G5 | Pending: a human reviewer accepts this plan, [tasks.md](./tasks.md) and [analysis.md](./analysis.md). |
 | G7 | `npm ci`, `npm run lint`, `npm run build`, `npm test` in `frontend/`, per PR. |
 | G8 | NOT TESTED (Principle X). |
 | G9 | Review by the frontend lead and the repository owner. |
