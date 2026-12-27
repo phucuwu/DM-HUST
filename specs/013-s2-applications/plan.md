@@ -89,6 +89,7 @@ The per-student key is a platform advisory transaction lock on a namespace and t
 | S5 | Queue read, claim and probe interfaces (US-006, US-007) | S3, S4; D and the lead agree contract r2 | Interfaces merged with S0. **Coded 2026-12-27** in three PRs: queue read (#194), claim, ranking history |
 | S6 | Outcomes for 2.08 (009-04). **Coded 2026-12-27** in two PRs: audit context and scope, outcome feed | Pull cursor feed (L-8); shapes agreed with A (2.08) | No |
 | S7 | Profile evidence: files behind claims and points, staff file routes (002-08, 005-01, 005-03, 005-05, 008-05). **Coded 2026-12-28 (`feat/s2-applications-s7-*`)** | S4; C-02 | Yes |
+| S8 | Review again after a profile file changes (005-04); files with an appeal (008-02) | S7; C-02 change notice; G6 of `application_appeal_file` | Yes |
 
 **Critical path:** the PO's acceptance (Q1) and the architect's G2 and G6. A's eligibility contract (C-01) is agreed and on `main` (#47), so S3 also needs D's `TransactionKeyLock` (C-14) and `AssignmentOverlapProbe` implementation.
 

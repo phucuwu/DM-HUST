@@ -236,3 +236,21 @@ Locks: `asOf` takes the student row `FOR SHARE`, which `readLocked` already hold
 | 009-02, access to the files | T113, T114 | Waits for S7-H3 |
 
 10 tasks; none is done. No schema change.
+
+
+---
+
+# S2-F13 analysis report, slice S8
+
+**Scope:** tasks T116 to T125, checked against spec.md (005-04, 008-02), BPS §2.3 steps 5 and 6, §2.5 step 3, C-02 and constitution 2.4.0. Written 2026-12-28, **before code**.
+
+| ID | Category | Severity | Location | Summary | Resolution |
+| --- | --- | --- | --- | --- | --- |
+| S8-M1 | Interpretation | MEDIUM | 005-04; BPS §2.3 step 5 | "Supporting profile files" and "the affected application": a profile may hold files of a category the application does not claim | Only a slot of a claimed category (S7-H1 prefixes) sends the application back |
+| S8-M2 | Interpretation | MEDIUM | 005-04 | A Submitted or UnderReview application is not named by the AC; it is reviewed later anyway, with the files current then | It does not change, and keeps its application time |
+| S8-M3 | Interpretation | MEDIUM | 008-02, 008-05; S7-H2 | Whether a file of an appeal can support a priority point | No: a point still needs a profile file. BPS §2.2 step 2 keeps supporting files on the profile. The appeal file informs the reviewer. **BA may confirm** |
+| S8-M4 | Platform | MEDIUM | `application.yml` | One request may hold 7 MB; 5 files of 5 MB need more | `max-request-size` 31 MB (5 files at the 6 MB file limit, and the text). Applies to every multipart route; the file limit does not change |
+| S8-L1 | Locks | LOW | 005-04 | The notice runs after `student` FOR UPDATE and then locks `application` | Same order as edit and approve; no `intake` lock, a published window does not change (001-02) |
+| S8-L2 | Contract | LOW | 005-04 | `student` may not call `application` | The interface is in `student.contract`; `application` implements it, as housing does for `RoleRemovalParticipant` |
+
+Both ACs are covered: 005-04 by T117 to T119, 008-02 by T120 to T123.

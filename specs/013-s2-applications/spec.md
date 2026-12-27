@@ -282,11 +282,11 @@ Given claimed categories, when staff decides whether profile files support each 
 - **Basis:** DECISION · **BR:** — · **Blocked by:** — · **Approval:** [F13R] `| PO-F13-01 |`
 - **Sources:** [APP] `### 2.3 Review eligibility and profile evidence` · [APP] `| APP-Q02 |` · [APP] `## 5 Review scenarios`
 
-#### AC-S2-F13-005-04 · Re-review after an evidence change before closure · `blocked`
+#### AC-S2-F13-005-04 · Re-review after an evidence change before closure · `ready`
 
 Given an Approved, unallocated application, when the student changes supporting profile files before the window closes, then the application returns to UnderReview, its previous evidence and decision are kept, and the latest-edit-time rule applies.
 
-- **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-02 · **Approval:** [F13R] `| PO-F13-01 |`
+- **Basis:** DECISION · **BR:** — · **Blocked by:** — · **Approval:** [F13R] `| PO-F13-01 |`
 - **Sources:** [APP] `### 2.3 Review eligibility and profile evidence` · [APP] `## 5 Review scenarios`
 
 #### AC-S2-F13-005-05 · Use only pre-closure evidence after closure · `ready`
@@ -423,11 +423,11 @@ Given a rejection made visible on date d in Vietnam time, when the student appea
 - **Basis:** DECISION · **BR:** — · **Blocked by:** — · **Approval:** [F13R] `| PO-F13-01 |`
 - **Sources:** [APP] `### 2.5 Submit and review a formal appeal` · [APP] `## 5 Review scenarios`
 
-#### AC-S2-F13-008-02 · Accept optional supporting files with an appeal · `blocked`
+#### AC-S2-F13-008-02 · Accept optional supporting files with an appeal · `ready`
 
 Given an appeal, when the student attaches supporting files, then they are stored with the appeal within the agreed limits; an appeal without files is also accepted.
 
-- **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-07 · **Approval:** [F13R] `| PO-F13-01 |`
+- **Basis:** DECISION · **BR:** — · **Blocked by:** — · **Approval:** [F13R] `| PO-F13-01 |`
 - **Sources:** [APP] `### 2.5 Submit and review a formal appeal`
 
 #### AC-S2-F13-008-03 · Keep the rejection in force while an appeal is pending · `ready`
@@ -576,12 +576,12 @@ No Sprint 1 ID, status or wording changes. New operations must keep System Admin
 | ID | Question | Owner | Blocks (AC suffixes) |
 | --- | --- | --- | --- |
 | OPEN-01 | Student eligibility contract (C-01). Resolved: agreed (`backend/docs/reviews/sprint2/07-approval-record-s2-f12.md` X-1) and implemented on `main` (#47) | — | — |
-| OPEN-02 | Profile evidence files and versions (C-02). On `main`, used by slice S7 (S7-H1 to S7-H3, [approval-record.md](approval-record.md)). Still open: a notice when a file changes (S4-H2) | A | 005-04 |
+| OPEN-02 | Profile evidence files and versions (C-02). On `main`, used by slice S7 (S7-H1 to S7-H3, [approval-record.md](approval-record.md)). The notice when a file changes (S4-H2) is built by B in slice S8, at A's request | — | — |
 | OPEN-03 | Assignment overlap probe (C-03). Shape and semantics agreed in contract r2 §6 (B-1, B-4). Closed: D's implementation is on `main` (#131) | — | — |
 | OPEN-04 | Claim contract (C-04). Closed 2026-12-22 by the lead (S5-H2, [approval-record.md](approval-record.md)): B's interfaces (PR #123) and `TransactionKeyLock` are on `main` | — | — |
 | OPEN-05 | New operations in the permission catalog (C-05). Decided as one change (L-4). Closed: the operations are in `OperationPermissions` on `main` | — | — |
 | OPEN-06 | Module placement. Resolved: module `application`, changelog before `accommodation/` (L-10) | — | — |
-| OPEN-07 | Appeal file storage and limits. Decided: PostgreSQL, immutable versions, PDF/JPEG/PNG, at most 5 MB each (07 X-2). The appeal-file table still needs the architect's G6 | Architect | 008-02 |
+| OPEN-07 | Appeal file storage and limits. Decided: PostgreSQL, immutable versions, PDF/JPEG/PNG, at most 5 MB each (07 X-2). The architect accepted the appeal-file table (G6) on 2026-12-28, with at most 5 files per appeal; built in slice S8 | — | — |
 | OPEN-08 | Shared queue (F13-BA-03) across intakes. Superseded by F13-BA-04 and F13-BA-05: only one intake runs at a time; F13-BA-08 "B" confirms that two intakes never allocate at the same time | — | — |
 | OPEN-09 | Outcome records for 2.08 (C-06). Closed 2026-12-22: A accepted [contracts/notification-producer.md](contracts/notification-producer.md) r1 (S6-H2, [approval-record.md](approval-record.md)) | — | — |
 | OPEN-10 | `trace.py` Sprint 2 IDs. Resolved: the checker accepts them on `main` (#45) | — | — |

@@ -23179,6 +23179,27 @@
       ]
     },
     {
+      "id": "AC-S2-F13-005-04",
+      "story_id": "US-S2-F13-005",
+      "kind": "positive",
+      "given_when_then": "Given an Approved, unallocated application, when the student changes supporting profile files before the window closes, then the application returns to UnderReview, its previous evidence and decision are kept, and the latest-edit-time rule applies.",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "specs/013-s2-applications/approval-record.md PO-F13-01 (\"A\", relayed 2026-12-08)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Review eligibility and profile evidence"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "## 5 Review scenarios"
+        }
+      ]
+    },
+    {
       "id": "AC-S2-F13-005-05",
       "story_id": "US-S2-F13-005",
       "kind": "negative",
@@ -23348,6 +23369,23 @@
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
           "locator": "## 4 Handoffs and remaining delivery refinement"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F13-008-02",
+      "story_id": "US-S2-F13-008",
+      "kind": "positive",
+      "given_when_then": "Given an appeal, when the student attaches supporting files, then they are stored with the appeal within the agreed limits; an appeal without files is also accepted.",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "specs/013-s2-applications/approval-record.md PO-F13-01 (\"A\", relayed 2026-12-08)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.5 Submit and review a formal appeal"
         }
       ]
     },

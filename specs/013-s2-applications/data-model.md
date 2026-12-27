@@ -97,7 +97,21 @@ The current score of an application is the points of its latest `APPROVED` revie
 | `decision_note` | varchar(1000) | |
 | `decided_by`, `decided_at` | uuid, timestamptz | Set once |
 
-Appeal files (`application_appeal_file`) wait for OPEN-07.
+### `application_appeal_file`
+
+Files sent with an appeal (AC-S2-F13-008-02). G6: the architect, 2026-12-28 ([approval-record.md](approval-record.md)). Stored in the transaction that files the appeal, then never changed.
+
+| Column | Type | Rule |
+| --- | --- | --- |
+| `id` | uuid PK | |
+| `appeal_id` | uuid FK not null, indexed | `application_appeal` |
+| `content` | bytea not null | |
+| `content_type` | varchar(30) not null | `application/pdf`, `image/jpeg`, `image/png` |
+| `size_bytes` | int not null | 1 to 5242880, the length of `content` |
+| `sha256` | char(64) not null | |
+| `uploaded_at` | timestamptz not null | The filing instant |
+
+At most 5 files per appeal, checked by the command.
 
 ### `queue_calculation`
 

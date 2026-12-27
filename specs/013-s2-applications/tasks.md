@@ -597,3 +597,38 @@ A's interfaces are on `main` (`notification.contract.ApplicationOutcomeFeed`, `A
 ## Dependencies (S7)
 
 - T106 blocks every S7 task. Phases 31 and 32 are independent; Phase 33 needs only S7-H3. T115 comes last.
+
+---
+
+# Tasks: S2-F13 slice S8 (2026-12-28)
+
+| Story | ACs that S8 proves |
+| --- | --- |
+| US-S2-F13-005 `[US5]` | 005-04 |
+| US-S2-F13-008 `[US8]` | 008-02 |
+
+## Phase 35: Entry gate (S8)
+
+- [X] T116 Record A's answer (S4-H2), the architect's G6 and the reviewer's word in [approval-record.md](approval-record.md); add 005-04 and 008-02 to `docs/traceability/registry.json` as `ready`.
+
+## Phase 36: Review again after a file changes (US-S2-F13-005)
+
+- [ ] T117 [P] [US5] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/EvidenceChangeIT.java`, through the profile routes: an upload, a replacement and a removal in a claimed category send an Approved, unallocated application of an open window back to UnderReview with a new application time and revision; the review and its references stay; an unclaimed category, another status, an allocated application and a closed window change nothing; a refused upload changes nothing.
+- [ ] T118 [US5] Add `student.contract.ProfileEvidenceChanged` and call it from `ManageProfileEvidenceHandler.upload` and `withdraw`.
+- [ ] T119 [US5] Implement it in `application` (`ReturnToReviewHandler`), with the `APPLICATION_RETURNED_TO_REVIEW` audit row of [contracts/notification-producer.md](contracts/notification-producer.md).
+
+## Phase 37: Files with an appeal (US-S2-F13-008)
+
+- [ ] T120 Changeset `backend/src/main/resources/db/changelog/application/012-appeal-file.xml`.
+- [ ] T121 [P] [US8] Write `AppealAttachmentIT.java`: with and without files; count, size, type and empty file refused with nothing stored; staff list and open them; other roles 403; a file of another appeal 404.
+- [ ] T122 [US8] Store the files in `ManageAppealHandler.file`; the multipart form of the student route.
+- [ ] T123 [US8] The two staff routes over a `ReadAppealFileHandler`.
+- [ ] T124 Raise `spring.servlet.multipart.max-request-size` to hold 5 files; the size of one file stays.
+
+## Phase 38: Close-out (S8)
+
+- [ ] T125 Registry, `spec.md`, `plan.md`; `trace.py validate --source-prefix backend/docs/ --strict`, `./mvnw spotless:apply` and `./mvnw verify`.
+
+## Dependencies (S8)
+
+- T116 blocks every S8 task. Phases 36 and 37 are independent, one PR each.

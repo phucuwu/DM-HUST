@@ -443,3 +443,16 @@ With G5 (2026-12-20), every entry criterion of T075 and T096 is now met.
 **Approver as stated:** the user, as reviewer (Q8-LD-3).
 
 **Effect:** the last criterion of T106 is now "the S5 and S6 PRs are open with green CI, and S7 is stacked on them". The S7 PRs merge after them. With the approvals of 2026-12-27, T106 passes.
+
+---
+
+# S4-H2 (C-02 change notice), G6 of the appeal files and slice S8, 2026-12-28
+
+**Type:** one message of the user, copied exactly: "Thanh bảo tôi làm luôn / Architect cũng duyệt luôn rồi. Làm nốt đi" (two lines). It answers two drafts of B's agent, one for A (Thanh) and one for the architect. The user relays both answers; the original messages are not in the repository. The reviewer of the PR may ask each approver to confirm on it.
+
+| Item | Approver | Effect |
+| --- | --- | --- |
+| S4-H2, change notice in the student module | A (relayed) | B builds it, as proposed: an interface in `student.contract`, called by `ManageProfileEvidenceHandler` for an upload and a removal, in the same transaction, after the student row is locked. `student` does not depend on `application`. |
+| Upload page for priority documents on the profile | A (relayed) | B builds it, in S2-F18. |
+| G6, `application_appeal_file` | Architect (relayed) | The table as proposed, in [data-model.md](data-model.md). At most 5 files per appeal. |
+| Slice S8 | User, as reviewer | "Làm nốt đi": code S8 now. The user had seen the proposal above, not yet the task list T116 to T125, which was written after the message and before the code. **The reviewer confirms G5 on the PR.** |

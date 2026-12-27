@@ -127,6 +127,19 @@ Agreed 2026-12-27 (S7-H1 to S7-H3, [approval-record.md](../approval-record.md));
 - Every reference must be a version of this student current at the cutoff; else 400 with the detail `NOT_CURRENT` on `evidenceRefs`.
 - A file that is not this student's gives 404. The content is sent with its stored type and `nosniff`.
 
+### Appeal files (S8)
+
+Written 2026-12-28 with slice S8; the frontend lead asked for it. No existing DTO or route changes.
+
+| Method and path | Who | Content |
+| --- | --- | --- |
+| `POST /api/me/applications/{id}/appeals`, `multipart/form-data` | Student | Parts `reason` (as in FileAppealRequest) and `files` (0 to 5) → 201 `OwnApplication`. The JSON form stays, without files |
+| `GET /api/appeals/{appealId}/files` | `ACCOMMODATION_APPEAL_REVIEW` | List of `fileId`, `contentType`, `sizeBytes`, `sha256`, `uploadedAt` |
+| `GET /api/appeals/{appealId}/files/{fileId}` | `ACCOMMODATION_APPEAL_REVIEW` | The file as an attachment, stored type, `nosniff`, `no-store`; 404 for a file of another appeal |
+
+- PDF, JPEG or PNG by content, 1 byte to 5 MB each. Else 400 on `files`: `TOO_MANY`, `REQUIRED`, `TOO_LARGE`, `UNSUPPORTED_TYPE`. A refused file stores nothing, not even the appeal.
+- An appeal file is read by the reviewer; it is not a profile file. A priority point still needs a profile file (S7-H2).
+
 ### Queue DTOs (S5)
 
 **Proposed, not frozen** (analysis S5-M1). The frontend lead freezes this before the endpoint ships (T075).
