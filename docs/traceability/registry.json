@@ -33115,6 +33115,81 @@
         "AC-S2-F14-008-04"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F05-036",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/persistence/adapter/RoomStayReadRepositoryAdapter.java",
+      "symbol": "RoomStayReadRepositoryAdapter#staysAt",
+      "ac_ids": [
+        "AC-S1-F05-001-01"
+      ],
+      "br_ids": [
+        "BR-RM-40",
+        "BR-RM-52",
+        "BR-RM-56"
+      ]
+    },
+    {
+      "id": "CODE-S1-F05-037",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/occupancy/infrastructure/persistence/adapter/LiveOccupancyReadRepositoryAdapter.java",
+      "symbol": "LiveOccupancyReadRepositoryAdapter#rooms",
+      "ac_ids": [
+        "AC-S1-F05-001-01"
+      ],
+      "br_ids": [
+        "BR-RM-40",
+        "BR-RM-52",
+        "BR-RM-56"
+      ]
+    },
+    {
+      "id": "CODE-S1-F05-038",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/occupancy/infrastructure/persistence/adapter/LiveOccupancyReadRepositoryAdapter.java",
+      "symbol": "LiveOccupancyReadRepositoryAdapter#rooms",
+      "ac_ids": [
+        "AC-S1-F05-001-06"
+      ],
+      "br_ids": [
+        "BR-RM-39",
+        "BR-RM-56",
+        "BR-RT-19"
+      ]
+    },
+    {
+      "id": "CODE-S1-F05-039",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/occupancy/infrastructure/persistence/adapter/LiveOccupancyReadRepositoryAdapter.java",
+      "symbol": "LiveOccupancyReadRepositoryAdapter#rooms",
+      "ac_ids": [
+        "AC-S1-F05-002-05"
+      ],
+      "br_ids": [
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S1-F05-040",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/occupancy/infrastructure/persistence/adapter/LiveOccupancyReadRepositoryAdapter.java",
+      "symbol": "LiveOccupancyReadRepositoryAdapter#rents",
+      "ac_ids": [
+        "AC-S1-F05-002-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S1-F05-041",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/occupancy/infrastructure/persistence/adapter/LiveOccupancyReadRepositoryAdapter.java",
+      "symbol": "LiveOccupancyReadRepositoryAdapter#capacities",
+      "ac_ids": [
+        "AC-S1-F05-002-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
     }
   ],
   "test_links": [
@@ -48960,6 +49035,121 @@
         "AC-S2-F14-007-06"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S1-F05-001-014",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/occupancy/api/LiveOccupancyIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.occupancy.api.LiveOccupancyIT",
+      "method": "aBedIsReservedFromTheStartAndOccupiedFromArrivalToDeparture",
+      "ac_ids": [
+        "AC-S1-F05-001-01"
+      ],
+      "br_ids": [
+        "BR-RM-40",
+        "BR-RM-52",
+        "BR-RM-56"
+      ]
+    },
+    {
+      "id": "TC-S1-F05-001-015",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/occupancy/api/LiveOccupancyIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.occupancy.api.LiveOccupancyIT",
+      "method": "aTransferMovesTheResidentAndItsReversalMovesThemBack",
+      "ac_ids": [
+        "AC-S1-F05-001-01"
+      ],
+      "br_ids": [
+        "BR-RM-40",
+        "BR-RM-52",
+        "BR-RM-56"
+      ]
+    },
+    {
+      "id": "TC-S1-F05-001-016",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/occupancy/api/LiveOccupancyIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.occupancy.api.LiveOccupancyIT",
+      "method": "afterTheLastDayAResidentKeepsTheBedAndANoShowDoesNot",
+      "ac_ids": [
+        "AC-S1-F05-001-05"
+      ],
+      "br_ids": [
+        "BR-RM-01",
+        "BR-RM-40"
+      ]
+    },
+    {
+      "id": "TC-S1-F05-001-017",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/occupancy/api/LiveOccupancyIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.occupancy.api.LiveOccupancyIT",
+      "method": "aTypeChangeGivesItsBedsFromItsDayOn",
+      "ac_ids": [
+        "AC-S1-F05-001-06"
+      ],
+      "br_ids": [
+        "BR-RM-01",
+        "BR-RM-39",
+        "BR-RM-43",
+        "BR-RM-56",
+        "BR-RT-11",
+        "BR-RT-19"
+      ]
+    },
+    {
+      "id": "TC-S1-F05-001-018",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/occupancy/api/LiveOccupancyIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.occupancy.api.LiveOccupancyIT",
+      "method": "buildingTotalsAreTheSumOfTheirRoomsAndReadingChangesNothing",
+      "ac_ids": [
+        "AC-S1-F05-001-08"
+      ],
+      "br_ids": [
+        "BR-RM-40",
+        "BR-RM-56"
+      ]
+    },
+    {
+      "id": "TC-S1-F05-001-019",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/occupancy/api/LiveOccupancyIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.occupancy.api.LiveOccupancyIT",
+      "method": "eachReaderSeesTheRealRoomsOfTheirCurrentBuildings",
+      "ac_ids": [
+        "AC-S1-F05-001-01",
+        "AC-S1-F05-002-05"
+      ],
+      "br_ids": [
+        "BR-AUTH-04",
+        "BR-AUTH-49",
+        "BR-RM-40",
+        "BR-RM-52",
+        "BR-RM-56"
+      ]
+    },
+    {
+      "id": "TC-S1-F05-002-007",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/occupancy/api/LiveOccupancyIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.occupancy.api.LiveOccupancyIT",
+      "method": "historiesAreReadFromHousingWithinTheScope",
+      "ac_ids": [
+        "AC-S1-F05-002-02",
+        "AC-S1-F05-002-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "TC-S1-F05-001-020",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/occupancy/infrastructure/persistence/adapter/OccupancySourceProfileTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.occupancy.infrastructure.persistence.adapter.OccupancySourceProfileTest",
+      "method": "realDataIsTheSourceUnlessTheFixtureIsAskedForAndTheFixtureNeverReplacesIt",
+      "ac_ids": [
+        "AC-S1-F05-001-09"
+      ],
+      "br_ids": [
+        "BR-RM-40",
+        "BR-RM-56"
+      ]
     }
   ],
   "db_links": [

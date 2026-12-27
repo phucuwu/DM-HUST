@@ -153,11 +153,15 @@ This is D's read-only review of what C merged in PR #62 (`main` @ `bbd8141`), ag
 
 ### Occupancy (switch made by D under [DEC4] L-13)
 
-| | C-18 `ResidencyOccupancyQuery` (sketch) |
+| | C-18: `ResidencyOccupancyQuery` and housing's `RoomInventoryQuery` |
 | --- | --- |
-| Direction | `accommodation.contract` → occupancy |
-| Shape | For an instant and a set of rooms: reserved count (reservation interval) and physical count (residence interval) per room |
-| Status | Isolated slice. It needs a housing read contract for the room inventory, capacity and rent history that the synthetic adapter reads today; D writes that contract ([DEC5] L-17, plan G-5), and it is not designed yet. It realizes AC-S1-F05-001-01 and 002-04; their status changes only in the delivering PR |
+| Direction | `accommodation.contract` → occupancy, and `housing.contract` → occupancy |
+| Residency | `staysAt(Set<UUID> roomIds, Instant at)` → per room, the assignments that have started and not ended: reserved from, last reserved day, arrival, departure, cancellation. No student is named. `REVERSED` rows never took effect and are left out |
+| Inventory | `RoomInventoryQuery` in housing ([DEC5] L-17, plan G-5): `rooms(selection, roomStatus, day)` with the type, status and beds in effect on the day; `rents(selection)` and `beds(selection)`, every past, present and scheduled value. The selection is the campus or a set of buildings, and optionally one building code. Rooms of a deleted building are left out |
+| Change from the sketch | The sketch returned two counts from the reservation and residence intervals. The contract returns dated facts instead, and occupancy counts them with its approved S1-F05 rules, which stay in one place. By those rules a resident who stays past the last day still takes a bed until the actual departure; the reservation interval alone would have freed it |
+| Consumer | `LiveOccupancyReadRepositoryAdapter` in occupancy. It is the source unless `dms.occupancy.synthetic=true`. With that property set outside a development profile there is no source (`UNAVAILABLE`), as before. The API field `source` gains the value `LIVE`, and `roomId` is set |
+| Tests | `RoomInventoryQueryIT`, `LiveOccupancyIT` (real 2.05 commands against a tally of the stored statuses), `OccupancySourceProfileTest` |
+| Status | Written by D on 2026-12-27, **not reviewed yet**: the lead reviews both contracts, and the frontend lead the new `source` value. It supplies the live source that AC-S1-F05-001-01, 001-06 and 001-09 were blocked on; their status is unchanged until they are accepted. AC-S1-F05-002-04 (the student's own room) is not part of it: it needs C-07 |
 
 ## 4 Agreement table
 
