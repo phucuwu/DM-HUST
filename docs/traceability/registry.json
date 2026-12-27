@@ -33115,6 +33115,28 @@
         "AC-S2-F14-008-04"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-094",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/notification/ResidencyAuditScopeAdapter.java",
+      "symbol": "ResidencyAuditScopeAdapter#inScope",
+      "ac_ids": [
+        "AC-S2-F14-009-06"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "CODE-S2-F14-095",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/notification/ResidencyAuditScopeAdapter.java",
+      "symbol": "ResidencyAuditScopeAdapter#recordInScope",
+      "ac_ids": [
+        "AC-S2-F14-009-06"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
     }
   ],
   "test_links": [
@@ -47165,9 +47187,12 @@
       "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.notification.ResidencyAuditScopeIT",
       "method": "staffOfTheAssignmentsBuildingSeeEveryEntryOfTheAssignmentAndItsRequest",
       "ac_ids": [
-        "AC-S2-F17-008-04"
+        "AC-S2-F17-008-04",
+        "AC-S2-F14-009-06"
       ],
-      "br_ids": []
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
     },
     {
       "id": "TC-S2-F17-008-22",
@@ -47175,9 +47200,12 @@
       "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.notification.ResidencyAuditScopeIT",
       "method": "staffWithoutThatBuildingSeeNone",
       "ac_ids": [
-        "AC-S2-F17-008-04"
+        "AC-S2-F17-008-04",
+        "AC-S2-F14-009-06"
       ],
-      "br_ids": []
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
     },
     {
       "id": "TC-S2-F17-008-23",
@@ -47185,9 +47213,12 @@
       "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.notification.ResidencyAuditScopeIT",
       "method": "anUnknownEntryIsAnsweredLikeAnOutOfScopeOne",
       "ac_ids": [
-        "AC-S2-F17-008-04"
+        "AC-S2-F17-008-04",
+        "AC-S2-F14-009-06"
       ],
-      "br_ids": []
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
     },
     {
       "id": "TC-S2-F17-008-24",
@@ -47195,9 +47226,12 @@
       "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.notification.ResidencyAuditScopeIT",
       "method": "entriesOfAnotherDomainAreNeverReturned",
       "ac_ids": [
-        "AC-S2-F17-008-04"
+        "AC-S2-F17-008-04",
+        "AC-S2-F14-009-06"
       ],
-      "br_ids": []
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
     },
     {
       "id": "TC-S2-F17-008-25",
@@ -47206,9 +47240,12 @@
       "method": "aBuildingChangeAppliesOnTheNextCall",
       "ac_ids": [
         "AC-S2-F17-008-04",
-        "AC-S2-F17-005-03"
+        "AC-S2-F17-005-03",
+        "AC-S2-F14-009-06"
       ],
-      "br_ids": []
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
     },
     {
       "id": "TC-S2-F17-005-16",
@@ -47216,9 +47253,12 @@
       "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.notification.ResidencyAuditScopeIT",
       "method": "aRecordIsInScopeOnlyForStaffOfItsBuilding",
       "ac_ids": [
-        "AC-S2-F17-005-03"
+        "AC-S2-F17-005-03",
+        "AC-S2-F14-009-06"
       ],
-      "br_ids": []
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
     },
     {
       "id": "TC-S2-F17-005-17",
@@ -47226,9 +47266,12 @@
       "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.notification.ResidencyAuditScopeIT",
       "method": "anUnknownRecordIsAnsweredLikeAnOutOfScopeOne",
       "ac_ids": [
-        "AC-S2-F17-005-03"
+        "AC-S2-F17-005-03",
+        "AC-S2-F14-009-06"
       ],
-      "br_ids": []
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
     },
     {
       "id": "TC-S2-F15-002-050",
@@ -48960,6 +49003,66 @@
         "AC-S2-F14-007-06"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-009-14",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/notification/ResidencyAuditScopeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.notification.ResidencyAuditScopeIT",
+      "method": "anAccountWithoutTheAccommodationStaffRoleSeesNone",
+      "ac_ids": [
+        "AC-S2-F14-009-06"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "TC-S2-F14-009-15",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/api/ResidencyAuditHistoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.api.ResidencyAuditHistoryIT",
+      "method": "staffSeeTheEntriesOfTheirBuildingAndNothingOfAnother",
+      "ac_ids": [
+        "AC-S2-F14-009-06"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "TC-S2-F14-009-16",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/api/ResidencyAuditHistoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.api.ResidencyAuditHistoryIT",
+      "method": "anOutOfScopeRecordIsAnsweredExactlyLikeAnUnknownOne",
+      "ac_ids": [
+        "AC-S2-F14-009-06"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "TC-S2-F14-009-17",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/api/ResidencyAuditHistoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.api.ResidencyAuditHistoryIT",
+      "method": "aMoveIsShownToStaffOfEitherBuildingOnly",
+      "ac_ids": [
+        "AC-S2-F14-009-06"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "TC-S2-F14-009-18",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/api/ResidencyAuditHistoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.api.ResidencyAuditHistoryIT",
+      "method": "aBuildingChangeAppliesToTheNextRequestOfTheSameSession",
+      "ac_ids": [
+        "AC-S2-F14-009-06"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
     }
   ],
   "db_links": [

@@ -592,6 +592,8 @@ Both ACs are `blocked` and have no `approval_ref`. **No remaining code task of t
   If 009-06 is accepted and 009-04 is not, T078 to T084 go ahead alone. Record the outcome here.
   - **Update (2026-12-26):** PR #168 delivers the platform lookup, so Q13-LD-1 needs no answer, and implements C-15 as A declared it, which settles that half of Q13-A-1. Still needed: Q13-PO-1, Q13-PO-2, Q13-A-2, Q13-A-3 (the feed's half) and Q13-LD-2 for the tasks that remain.
 
+  - **Update (2026-12-27):** D wrote the remaining tests of 009-06 (T078 to T080) and the links of T084 before this gate was met. They change no behaviour. The gate itself stays open: 009-06 stays `blocked`, without an `approval_ref`, until Q13-PO-1 is answered.
+
 ### 009-06, tests first
 
 - [ ] T078 [P] [US9] `test/…/modules/accommodation/infrastructure/notification/AccommodationAuditScopeIT` (real PostgreSQL, fixtures of T013, audit rows written by the real S1 handlers). TC-S2-F14-009-02 onwards, method-level tags `AC-S2-F14-009-06` and `BR-AUTH-04`:
@@ -604,9 +606,12 @@ Both ACs are `blocked` and have no `approval_ref`. **No remaining code task of t
   - (g) `domain()` is `RESIDENCY`.
   Mutation check: answering "in scope" for every id must fail (a), (d) and (e).
   - **Partly done (PR #168, 2026-12-25):** A's `ResidencyAuditScopeIT` covers (a), (b), (c), (d), (f), (g) and the empty-scope half of (e), with entries written by the real S1 handler. Open: a staff account without the Accommodation Staff role in (e), the mutation check, and the tags `AC-S2-F14-009-06` and `BR-AUTH-04`.
+  - **2026-12-27:** (e) is `anAccountWithoutTheAccommodationStaffRoleSeesNone` (a Finance Staff account, and a member whose role is removed); the tags are added. Still open: a green run and the mutation check.
 - [ ] T079 [P] [US9] Same class: `recordInScope` for `ROOM_ASSIGNMENT` and `CANCELLATION_REQUEST` in and out of scope; an unknown record type, a reference that is not a UUID and an unknown UUID each answer `false` without an exception.
   - **Partly done (PR #168):** every case is in `ResidencyAuditScopeIT`, which also accepts the notice record type `ASSIGNMENT`. Open: the tag `AC-S2-F14-009-06`.
+  - **2026-12-27:** the tag is added. Still open: a green run.
 - [ ] T080 [US9] Consumer test through 2.08's real audit-history endpoint (A's `ReadAuditHistoryHandler`, called over HTTP, A's files unchanged): Accommodation Staff of building A see D's entry for a room of A and not the entry for B, and the response reveals nothing about the B entry. Tag `AC-S2-F14-009-06`. If A prefers to own this test in its module, A says so in Q13-A-1 and the task moves to A.
+  - **2026-12-27:** written as `accommodation.api.ResidencyAuditHistoryIT`, on entries of the real 2.05 commands; it also covers a move between two buildings and a building change within one session. Still open: a green run.
 
 ### 009-06, implementation
 
@@ -614,6 +619,7 @@ Both ACs are `blocked` and have no `approval_ref`. **No remaining code task of t
 - [X] T082 [US9] (done by A, PR #168: `ReadAuditScopeHandler`, `roomsOf` on both read repositories) D's read side: `ReadRoomAssignmentHandler` (or a focused read handler) answers the room ids of a set of assignment ids and of request ids, through `RoomAssignmentReadRepository` and `CancellationRequestReadRepository`, one query each.
 - [X] T083 [US9] (done by A, PR #168, as `ResidencyAuditScopeAdapter`; its TRACE comments name the S2-F17 ACs, and T084 adds this one) `accommodation.infrastructure.notification.AccommodationAuditScopeAdapter implements AccommodationAuditScope` with the design above; `// TRACE: US-S2-F14-009 AC-S2-F14-009-06 BR-AUTH-04` on both methods. Takes no lock, opens no transaction of its own.
 - [ ] T084 [US9] ArchUnit: accommodation reaches `notification` only through `notification.contract`; `notification` still does not depend on `accommodation`. Registry: CODE and TC links for 009-06, which moves to `in_progress`, then `implemented` only on the CI JUnit evidence of the merging PR. Full check as in T076, in a PR of its own from `main`.
+  - **2026-12-27:** both ArchUnit rules already exist in `NotificationModuleBoundaryTest` (A), so none is added. The CODE and TC links are in the registry. The status stays `blocked`, not `in_progress`, until T077 is met.
 
 ### 009-04, with S3 (after T061), implemented by A ([DEC11] D-2)
 
