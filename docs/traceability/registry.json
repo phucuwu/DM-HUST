@@ -22634,6 +22634,27 @@
       ]
     },
     {
+      "id": "AC-S2-F13-002-08",
+      "story_id": "US-S2-F13-002",
+      "kind": "negative",
+      "given_when_then": "Given a student claiming disability/accessibility or financial hardship priority, when the student submits or edits, then each claimed category must reference at least one supporting file on the student's profile; otherwise the request is refused.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "specs/013-s2-applications/approval-record.md PO-F13-01 (\"A\", relayed 2026-12-08)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Submit, view, edit or withdraw an application"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "| APP-Q02 |"
+        }
+      ]
+    },
+    {
       "id": "AC-S2-F13-002-09",
       "story_id": "US-S2-F13-002",
       "kind": "negative",
@@ -22796,6 +22817,23 @@
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
           "locator": "## 4 Handoffs and remaining delivery refinement"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F13-005-01",
+      "story_id": "US-S2-F13-005",
+      "kind": "positive",
+      "given_when_then": "Given a Submitted or UnderReview application, when staff approves it or rejects it with a nonblank reason, then the result, reviewer, time, priority inputs and the evidence references used are recorded and the student can read the result. Rejection without a reason, or a decision on any other status, is refused.",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "specs/013-s2-applications/approval-record.md PO-F13-01 (\"A\", relayed 2026-12-08)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Review eligibility and profile evidence"
         }
       ]
     },
@@ -23116,6 +23154,52 @@
       ]
     },
     {
+      "id": "AC-S2-F13-005-03",
+      "story_id": "US-S2-F13-005",
+      "kind": "positive",
+      "given_when_then": "Given claimed categories, when staff decides whether profile files support each claim against the intake's qualifying-document rules, then each supported category scores one point (disability/accessibility, financial hardship) for a total of 0 to 2. An unsupported claim scores zero and does not by itself reject an otherwise eligible application.",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "specs/013-s2-applications/approval-record.md PO-F13-01 (\"A\", relayed 2026-12-08)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Review eligibility and profile evidence"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "| APP-Q02 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "## 5 Review scenarios"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F13-005-05",
+      "story_id": "US-S2-F13-005",
+      "kind": "negative",
+      "given_when_then": "Given an intake whose window has closed, when staff reviews one of its applications, then only profile files saved before the closing instant are used. Files changed later affect the intake only through an appeal.",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "specs/013-s2-applications/approval-record.md PO-F13-01 (\"A\", relayed 2026-12-08)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Review eligibility and profile evidence"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "## 5 Review scenarios"
+        }
+      ]
+    },
+    {
       "id": "AC-S2-F13-005-06",
       "story_id": "US-S2-F13-005",
       "kind": "temporal",
@@ -23298,6 +23382,27 @@
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
           "locator": "### 2.5 Submit and review a formal appeal"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F13-008-05",
+      "story_id": "US-S2-F13-008",
+      "kind": "positive",
+      "given_when_then": "Given an upheld appeal while allocation is open, when staff approves the application or corrects its priority inputs, then the original decision and appeal outcome are kept and the candidate's queue position is recalculated. No existing allocation changes.",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "specs/013-s2-applications/approval-record.md PO-F13-01 (\"A\", relayed 2026-12-08)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.5 Submit and review a formal appeal"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "## 5 Review scenarios"
         }
       ]
     },
@@ -32864,6 +32969,15 @@
         "BR-AUTH-04",
         "BR-AUTH-49"
       ]
+    },
+    {
+      "id": "CODE-S2-F13-099",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/application/ApplicationEvidence.java",
+      "symbol": "ApplicationEvidence#requireClaims",
+      "ac_ids": [
+        "AC-S2-F13-002-08"
+      ],
+      "br_ids": []
     },
     {
       "id": "CODE-S2-F12-085",
@@ -47025,6 +47139,36 @@
       "method": "anEditThatOverlapsTheAssignmentIsRefused",
       "ac_ids": [
         "AC-S2-F13-002-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-002-14",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/ApplicationSubmitIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.ApplicationSubmitIT",
+      "method": "aClaimWithoutACurrentFileOfItsCategoryIsRefused",
+      "ac_ids": [
+        "AC-S2-F13-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-002-15",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/ApplicationSubmitIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.ApplicationSubmitIT",
+      "method": "anApplicationWithoutAClaimNeedsNoFile",
+      "ac_ids": [
+        "AC-S2-F13-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-002-16",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/ApplicationEditIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.ApplicationEditIT",
+      "method": "anEditNeedsAFileForEachCategoryItClaims",
+      "ac_ids": [
+        "AC-S2-F13-002-08"
       ],
       "br_ids": []
     },

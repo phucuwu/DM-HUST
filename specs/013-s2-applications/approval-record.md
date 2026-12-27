@@ -433,3 +433,13 @@ With G5 (2026-12-20), every entry criterion of T075 and T096 is now met.
 | S7-H3 | Lead (relayed) and the user as frontend lead | The two staff evidence routes are agreed, as written in [contracts/http-api.md](contracts/http-api.md) "Evidence routes (S7)". |
 
 **Not met yet:** T106 also asks that the S5 and S6 PRs are merged. T106 stays open and no S7 code starts before that, or before the reviewer changes that criterion.
+
+---
+
+# T106 entry criterion of S7 changed, 2026-12-28
+
+**Type:** the user's message, copied exactly: "Code S7 luôn". It answers B's agent, which asked whether S7 may be coded on the stacked branches without waiting for the merge of the S5 and S6 PRs.
+
+**Approver as stated:** the user, as reviewer (Q8-LD-3).
+
+**Effect:** the last criterion of T106 is now "the S5 and S6 PRs are open with green CI, and S7 is stacked on them". The S7 PRs merge after them. With the approvals of 2026-12-27, T106 passes.

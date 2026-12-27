@@ -163,11 +163,11 @@ Given one student sending two valid submissions at the same time, when both are 
 - **Basis:** TECHNICAL (constitution §VII concurrency tests) · **BR:** — · **Blocked by:** — · **Approval:** [F13R] `| PO-F13-06 |`
 - **Sources:** [APP] `### 2.2 Submit, view, edit or withdraw an application` · [CONST] `### VII. Quality and Independent Challenge` · [F13R] `| F13-BA-08 |`
 
-#### AC-S2-F13-002-08 · Require profile evidence for each claimed priority category · `blocked`
+#### AC-S2-F13-002-08 · Require profile evidence for each claimed priority category · `ready`
 
 Given a student claiming disability/accessibility or financial hardship priority, when the student submits or edits, then each claimed category must reference at least one supporting file on the student's profile; otherwise the request is refused.
 
-- **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-02 · **Approval:** [F13R] `| PO-F13-01 |`
+- **Basis:** DECISION · **BR:** — · **Blocked by:** — · **Approval:** [F13R] `| PO-F13-01 |`
 - **Sources:** [APP] `### 2.2 Submit, view, edit or withdraw an application` · [APP] `| APP-Q02 |`
 
 #### AC-S2-F13-002-09 · Block a new application while an appeal for the intake is pending · `ready`
@@ -261,11 +261,11 @@ Accommodation Staff checks eligibility and profile evidence, awards priority poi
 - **Persona:** Accommodation Staff
 - **Sources:** [APP] `### 2.3 Review eligibility and profile evidence` · [MATRIX] `| Review and process accommodation applications |` · [CHARTER] `#### 6.3.2 Application review and room allocation`
 
-#### AC-S2-F13-005-01 · Approve or reject with a recorded decision · `blocked`
+#### AC-S2-F13-005-01 · Approve or reject with a recorded decision · `ready`
 
 Given a Submitted or UnderReview application, when staff approves it or rejects it with a nonblank reason, then the result, reviewer, time, priority inputs and the evidence references used are recorded and the student can read the result. Rejection without a reason, or a decision on any other status, is refused.
 
-- **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-02 (evidence references) · **Approval:** [F13R] `| PO-F13-01 |`
+- **Basis:** DECISION · **BR:** — · **Blocked by:** — · **Approval:** [F13R] `| PO-F13-01 |`
 - **Sources:** [APP] `### 2.3 Review eligibility and profile evidence` · [CHARTER] `#### 6.3.2 Application review and room allocation`
 
 #### AC-S2-F13-005-02 · Require STUDYING at review · `ready`
@@ -275,11 +275,11 @@ Given an application whose student is not STUDYING at review time (other or blan
 - **Basis:** DECISION · **BR:** — · **Blocked by:** — · **Approval:** [F13R] `| PO-F13-01 |`
 - **Sources:** [APP] `### 2.3 Review eligibility and profile evidence` · [APP] `## 5 Review scenarios`
 
-#### AC-S2-F13-005-03 · Award zero to two priority points · `blocked`
+#### AC-S2-F13-005-03 · Award zero to two priority points · `ready`
 
 Given claimed categories, when staff decides whether profile files support each claim against the intake's qualifying-document rules, then each supported category scores one point (disability/accessibility, financial hardship) for a total of 0 to 2. An unsupported claim scores zero and does not by itself reject an otherwise eligible application.
 
-- **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-02 · **Approval:** [F13R] `| PO-F13-01 |`
+- **Basis:** DECISION · **BR:** — · **Blocked by:** — · **Approval:** [F13R] `| PO-F13-01 |`
 - **Sources:** [APP] `### 2.3 Review eligibility and profile evidence` · [APP] `| APP-Q02 |` · [APP] `## 5 Review scenarios`
 
 #### AC-S2-F13-005-04 · Re-review after an evidence change before closure · `blocked`
@@ -289,11 +289,11 @@ Given an Approved, unallocated application, when the student changes supporting 
 - **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-02 · **Approval:** [F13R] `| PO-F13-01 |`
 - **Sources:** [APP] `### 2.3 Review eligibility and profile evidence` · [APP] `## 5 Review scenarios`
 
-#### AC-S2-F13-005-05 · Use only pre-closure evidence after closure · `blocked`
+#### AC-S2-F13-005-05 · Use only pre-closure evidence after closure · `ready`
 
 Given an intake whose window has closed, when staff reviews one of its applications, then only profile files saved before the closing instant are used. Files changed later affect the intake only through an appeal.
 
-- **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-02 · **Approval:** [F13R] `| PO-F13-01 |`
+- **Basis:** DECISION · **BR:** — · **Blocked by:** — · **Approval:** [F13R] `| PO-F13-01 |`
 - **Sources:** [APP] `### 2.3 Review eligibility and profile evidence` · [APP] `## 5 Review scenarios`
 
 #### AC-S2-F13-005-06 · Review timely applications until the review deadline · `ready`
@@ -444,11 +444,11 @@ Given a pending appeal, when any Accommodation Staff member, including the origi
 - **Basis:** DECISION · **BR:** — · **Blocked by:** — · **Approval:** [F13R] `| PO-F13-01 |`
 - **Sources:** [APP] `### 2.5 Submit and review a formal appeal` · [F13R] `| F13-BA-01 |`
 
-#### AC-S2-F13-008-05 · Apply a successful appeal without displacing allocations · `blocked`
+#### AC-S2-F13-008-05 · Apply a successful appeal without displacing allocations · `ready`
 
 Given an upheld appeal while allocation is open, when staff approves the application or corrects its priority inputs, then the original decision and appeal outcome are kept and the candidate's queue position is recalculated. No existing allocation changes.
 
-- **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-02 (corrected priority inputs) · **Approval:** [F13R] `| PO-F13-01 |`
+- **Basis:** DECISION · **BR:** — · **Blocked by:** — · **Approval:** [F13R] `| PO-F13-01 |`
 - **Sources:** [APP] `### 2.5 Submit and review a formal appeal` · [APP] `## 5 Review scenarios`
 
 #### AC-S2-F13-008-06 · Correct records only after allocation closes · `ready`
@@ -576,7 +576,7 @@ No Sprint 1 ID, status or wording changes. New operations must keep System Admin
 | ID | Question | Owner | Blocks (AC suffixes) |
 | --- | --- | --- | --- |
 | OPEN-01 | Student eligibility contract (C-01). Resolved: agreed (`backend/docs/reviews/sprint2/07-approval-record-s2-f12.md` X-1) and implemented on `main` (#47) | — | — |
-| OPEN-02 | Profile evidence files and versions (C-02). Shape agreed (07 X-2); waits for A's code on `main` | A | 002-08, 005-01, 005-03, 005-04, 005-05, 008-05 |
+| OPEN-02 | Profile evidence files and versions (C-02). On `main`, used by slice S7 (S7-H1 to S7-H3, [approval-record.md](approval-record.md)). Still open: a notice when a file changes (S4-H2) | A | 005-04 |
 | OPEN-03 | Assignment overlap probe (C-03). Shape and semantics agreed in contract r2 §6 (B-1, B-4). Closed: D's implementation is on `main` (#131) | — | — |
 | OPEN-04 | Claim contract (C-04). Closed 2026-12-22 by the lead (S5-H2, [approval-record.md](approval-record.md)): B's interfaces (PR #123) and `TransactionKeyLock` are on `main` | — | — |
 | OPEN-05 | New operations in the permission catalog (C-05). Decided as one change (L-4). Closed: the operations are in `OperationPermissions` on `main` | — | — |

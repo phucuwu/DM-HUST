@@ -2,6 +2,7 @@ package vn.edu.hust.dmhust.modules.application.support;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 
+import java.nio.charset.StandardCharsets;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -31,9 +32,57 @@ public abstract class ApplicationWebIT extends IntakeWebIT {
   /** A student test caller. */
   protected record Student(UUID id, RequestPostProcessor auth) {}
 
-  /** An Active student with an approved profile and enrollment STUDYING. */
+  /** As {@link #studentWithoutFiles()}, with a file for each priority category. */
   protected Student eligibleStudent() {
+    Student student = studentWithoutFiles();
+    addFile(student.id(), "disability", NOW.minusSeconds(90 * 86_400));
+    addFile(student.id(), "hardship", NOW.minusSeconds(90 * 86_400));
+    return student;
+  }
+
+  /** An Active student with an approved profile and enrollment STUDYING. */
+  protected Student studentWithoutFiles() {
     return student("STUDYING", "APPROVED", true);
+  }
+
+  /** The next version in {@code slot}; it replaces the current one, as an upload does. */
+  protected UUID addFile(UUID student, String slot, Instant uploadedAt) {
+    jdbc.update(
+        "UPDATE profile_evidence_file SET superseded_at = ? WHERE account_id = ? AND slot = ?"
+            + " AND superseded_at IS NULL AND removed_at IS NULL",
+        Timestamp.from(uploadedAt),
+        student,
+        slot);
+    long version =
+        1
+            + count(
+                "SELECT count(*) FROM profile_evidence_file WHERE account_id = ? AND slot = ?",
+                student,
+                slot);
+    byte[] content = ("%PDF-1.4 " + slot + version).getBytes(StandardCharsets.US_ASCII);
+    UUID id = UUID.randomUUID();
+    jdbc.update(
+        "INSERT INTO profile_evidence_file (id, account_id, slot, version, content, content_type,"
+            + " size_bytes, sha256, uploaded_at)"
+            + " VALUES (?, ?, ?, ?, ?, 'application/pdf', ?, repeat('0', 64), ?)",
+        id,
+        student,
+        slot,
+        version,
+        content,
+        content.length,
+        Timestamp.from(uploadedAt));
+    return id;
+  }
+
+  /** Removes the current file of {@code slot}. */
+  protected void removeFile(UUID student, String slot, Instant removedAt) {
+    jdbc.update(
+        "UPDATE profile_evidence_file SET removed_at = ? WHERE account_id = ? AND slot = ?"
+            + " AND superseded_at IS NULL AND removed_at IS NULL",
+        Timestamp.from(removedAt),
+        student,
+        slot);
   }
 
   /**

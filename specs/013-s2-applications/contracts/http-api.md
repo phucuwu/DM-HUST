@@ -150,7 +150,7 @@ Agreed 2026-12-27 (S7-H1 to S7-H3, [approval-record.md](../approval-record.md));
 | `STAY_OUTSIDE_INTAKE` | 409 | Dates outside the intake's stay range (002-04) |
 | `APPLICATION_ACTIVE_EXISTS` | 409 | Another active application in the same intake (002-05) |
 | `ASSIGNMENT_STAY_OVERLAP` | 409 | Overlap with an Allocated or CheckedIn assignment (002-06) |
-| `EVIDENCE_REQUIRED` | 409 | A claim without supporting profile files (002-08, S7) |
+| `EVIDENCE_REQUIRED` | 409 | Submit or edit claims a category without a current profile file for it (002-08) |
 | `APPEAL_PENDING` | 409 | New application while an appeal for the intake is pending (002-09) |
 | `APPLICATION_REVISION_CHANGED` | 409 | Stale `revision` (005-07 and every command) |
 | `APPLICATION_STATE_CONFLICT` | 409 | Command not allowed in the current status |

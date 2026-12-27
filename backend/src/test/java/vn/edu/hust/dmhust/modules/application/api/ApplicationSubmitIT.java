@@ -254,4 +254,37 @@ class ApplicationSubmitIT extends ApplicationWebIT {
     assertThat(submit(student, submitJson(UUID.randomUUID())).status()).isEqualTo(404);
     assertThat(applications(student.id())).isZero();
   }
+
+  @Test
+  @Tag("AC-S2-F13-002-08")
+  void aClaimWithoutACurrentFileOfItsCategoryIsRefused() {
+    UUID intake = openIntake();
+    Student student = studentWithoutFiles();
+    addFile(student.id(), "disability", NOW.minusSeconds(60));
+    addFile(student.id(), "income", NOW.minusSeconds(60));
+
+    Response r = submit(student, submitJson(intake));
+    assertThat(r.status()).isEqualTo(409);
+    assertThat(r.errorCode()).isEqualTo("EVIDENCE_REQUIRED");
+
+    addFile(student.id(), "hardship-household", NOW.minusSeconds(60));
+    removeFile(student.id(), "hardship-household", NOW.minusSeconds(30));
+    assertThat(submit(student, submitJson(intake)).errorCode())
+        .as("a removed file does not count")
+        .isEqualTo("EVIDENCE_REQUIRED");
+    assertThat(applications(student.id())).isZero();
+
+    addFile(student.id(), "hardship-household", NOW.minusSeconds(10));
+    assertThat(submit(student, submitJson(intake)).status()).isEqualTo(201);
+  }
+
+  @Test
+  @Tag("AC-S2-F13-002-08")
+  void anApplicationWithoutAClaimNeedsNoFile() {
+    Student student = studentWithoutFiles();
+    String body =
+        submitJson(openIntake()).replace("\"claimsHardship\":true", "\"claimsHardship\":false");
+
+    assertThat(submit(student, body).status()).isEqualTo(201);
+  }
 }

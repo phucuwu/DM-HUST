@@ -12,6 +12,7 @@ public enum ApplicationError {
   STAY_OUTSIDE_INTAKE("The requested dates are outside the intake's stay dates."),
   APPLICATION_ACTIVE_EXISTS("The student already has an active application in this intake."),
   ASSIGNMENT_STAY_OVERLAP("The requested dates overlap the student's room assignment."),
+  EVIDENCE_REQUIRED("A claimed priority category has no supporting file on the profile."),
   APPEAL_PENDING("An appeal for this intake is still pending."),
   APPLICATION_REVISION_CHANGED("The application changed; reload it and try again."),
   APPLICATION_STATE_CONFLICT("The application's status does not allow this action."),

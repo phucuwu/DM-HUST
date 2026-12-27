@@ -551,7 +551,7 @@ A's interfaces are on `main` (`notification.contract.ApplicationOutcomeFeed`, `A
 
 # Tasks, slice S7: profile evidence (002-08, 005-01, 005-03, 005-05, 008-05)
 
-**G5 PASS 2026-12-27**, with the recommended answers to S7-H1 to S7-H3 ([approval-record.md](approval-record.md)). No code before T106 passes: the S5 and S6 PRs are not merged yet.
+**G5 PASS 2026-12-27**, with the recommended answers to S7-H1 to S7-H3 ([approval-record.md](approval-record.md)). T106 passed 2026-12-28.
 
 | Story | ACs that S7 proves | Partly, or later |
 | --- | --- | --- |
@@ -563,17 +563,17 @@ A's interfaces are on `main` (`notification.contract.ApplicationOutcomeFeed`, `A
 
 ## Phase 30: Entry gate (S7)
 
-- [ ] T106 Confirm each entry criterion and record the evidence in the PR. If one is missing, stop and report it.
+- [X] T106 Confirm each entry criterion and record the evidence in the PR. If one is missing, stop and report it. **Done 2026-12-28** ([approval-record.md](approval-record.md)).
   - G5 for S7: a human reviewer accepts this part of `tasks.md` and the S7 part of [analysis-report.md](analysis-report.md).
   - Lead: the five ACs leave `blocked` (S4-H1) and the evidence rule for a point (S7-H2).
   - Lead and frontend lead: the category of a file (S7-H1) and the two staff evidence routes (S7-H3) are frozen in [contracts/http-api.md](contracts/http-api.md).
-  - The S5 and S6 PRs are merged.
-- [ ] T107 Add 002-08, 005-01, 005-03, 005-05 and 008-05 to `docs/traceability/registry.json` as `ready` with their `approval_ref`; run `trace.py validate --source-prefix backend/docs/ --strict`.
+  - ~~The S5 and S6 PRs are merged.~~ Changed 2026-12-28 by the reviewer: they are open with green CI and S7 is stacked on them (#194 to #199).
+- [X] T107 Add 002-08, 005-01, 005-03, 005-05 and 008-05 to `docs/traceability/registry.json` as `ready` with their `approval_ref`; run `trace.py validate --source-prefix backend/docs/ --strict`.
 
 ## Phase 31: Evidence at submission (US-S2-F13-002)
 
-- [ ] T108 [P] [US2] Extend `backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/ApplicationSubmitIT.java` and `ApplicationEditIT.java`: each claimed category needs a current file; a missing one gives the frozen error and writes nothing; a removed file does not count; no claim needs no file (002-08).
-- [ ] T109 [US2] Check `ProfileEvidence.asOf(student, now)` in `ManageApplicationHandler.submit` and `edit`, right after `readLocked`, so the student row stays the first lock.
+- [X] T108 [P] [US2] Extend `backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/ApplicationSubmitIT.java` and `ApplicationEditIT.java`: each claimed category needs a current file; a missing one gives the frozen error and writes nothing; a removed file does not count; no claim needs no file (002-08).
+- [X] T109 [US2] Check `ProfileEvidence.asOf(student, now)` in `ManageApplicationHandler.submit` and `edit`, right after `readLocked`, so the student row stays the first lock. As built: the files are read there and compared with the claims after the window and stay checks (`ApplicationEvidence`).
 
 ## Phase 32: Evidence in decisions (US-S2-F13-005, US-S2-F13-008)
 
