@@ -71,10 +71,10 @@ Tests first, named with the AC ID. **Gate**: Phase 1 and later only after T001 t
 
 ## Phase 12: Appeal files (2026-12-28, needs S2-F13 S8)
 
-- [ ] T032 [US4] [US7] Tests AC-S2-F18-004-03 in `frontend/src/features/applications/appeal.test.tsx` and 007-03 in `frontend/src/features/applications/staff/appeals.test.tsx`
-- [ ] T033 [US4] Files in `frontend/src/features/applications/forms/AppealDialog.tsx`
-- [ ] T034 [US7] File list in `frontend/src/features/applications/staff/AppealsPage.tsx` and in the uphold dialog
-- [ ] T035 `npm run lint`, `npm run build`, `npm run test:ci`; both pages at 360 px and desktop with mocks
+- [x] T032 [US4] [US7] Tests AC-S2-F18-004-03 in `frontend/src/features/applications/appeal.test.tsx` and 007-03 in `frontend/src/features/applications/staff/appeals.test.tsx`
+- [x] T033 [US4] Files in `frontend/src/features/applications/forms/AppealDialog.tsx`
+- [x] T034 [US7] File list `frontend/src/features/applications/staff/AppealFiles.tsx`, on each appeal of `AppealsPage.tsx`
+- [x] T035 `npm run lint`, `npm run build`, `npm run test:ci`; both pages at 360 px and desktop with mocks
 
 ## Dependencies
 

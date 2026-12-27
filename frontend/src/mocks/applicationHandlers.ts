@@ -328,14 +328,19 @@ export const applicationHandlers: HttpHandler[] = [
     if (no) return no
     const a = own(params.id)
     if (!a) return fail(404, 'NOT_FOUND')
-    const reason = ((await request.json()) as { reason: string }).reason?.trim() ?? ''
+    const form = request.headers.get('Content-Type')?.startsWith('multipart/') ? await request.formData() : null
+    const reason = String(form ? form.get('reason') : ((await request.json()) as { reason: string }).reason).trim()
+    const files = (form?.getAll('files') ?? []) as File[]
+    if (files.length > 5) return fail(400, 'VALIDATION_FAILED', ['files'])
     if (!reason || reason.length > 2000) return fail(400, 'VALIDATION_FAILED', ['reason'])
     const rejection = a.reviews[a.reviews.length - 1]
     if (a.status !== 'REJECTED') return fail(409, 'APPLICATION_STATE_CONFLICT')
     if (latestAppeal(a.id)?.rejectionReviewId === rejection.id) return fail(409, 'APPEAL_EXISTS')
     if (Date.now() >= Date.parse(rejection.appealOpenUntil!)) return fail(409, 'APPEAL_WINDOW_CLOSED')
+    const id = crypto.randomUUID()
+    applicationData.appealFiles[id] = files.map((f) => ({ ...evidence('appeal', 1, 0), contentType: f.type, sizeBytes: f.size }))
     applicationData.appeals.push({
-      id: crypto.randomUUID(),
+      id,
       applicationId: a.id,
       reference: a.reference,
       studentName: a.studentName,
@@ -500,6 +505,20 @@ export const applicationHandlers: HttpHandler[] = [
       .filter((a) => !status || a.status === status)
       .sort((a, b) => a.filedAt.localeCompare(b.filedAt) || a.id.localeCompare(b.id))
     return ok(page(list, url))
+  }),
+
+  http.get('/api/appeals/:id/files', ({ request, params }) => {
+    const no = denied(request, isStaff)
+    if (no) return no
+    return applicationData.appeals.some((x) => x.id === params.id) ? ok(applicationData.appealFiles[String(params.id)] ?? []) : fail(404, 'NOT_FOUND')
+  }),
+
+  http.get('/api/appeals/:id/files/:fileId', ({ request, params }) => {
+    const no = denied(request, isStaff)
+    if (no) return no
+    const file = applicationData.appealFiles[String(params.id)]?.find((f) => f.fileId === params.fileId)
+    if (!file) return fail(404, 'NOT_FOUND')
+    return new HttpResponse('mock file', { headers: { 'Content-Type': file.contentType, 'Content-Disposition': 'attachment' } })
   }),
 
   http.post('/api/appeals/:id/uphold', async ({ request, params }) => {

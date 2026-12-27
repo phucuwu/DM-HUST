@@ -354,6 +354,9 @@ export interface EvidenceFile extends EvidenceRef {
   uploadedAt: string
 }
 
+// A file sent with an appeal (http-api.md, "Appeal files (S8)").
+export type AppealFile = Pick<EvidenceFile, 'fileId' | 'contentType' | 'sizeBytes' | 'sha256' | 'uploadedAt'>
+
 export interface ApplicationReview {
   id: string
   revision: number

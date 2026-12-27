@@ -1,13 +1,14 @@
-import type { Appeal, ApplicationReview, EvidenceFile, Intake, OwnApplication, StaffApplication } from '../api/types'
+import type { Appeal, AppealFile, ApplicationReview, EvidenceFile, Intake, OwnApplication, StaffApplication } from '../api/types'
 
 // Intakes, applications and appeals of the mock backend (S2-F18). Mock only.
 
 export type MockApplication = Omit<StaffApplication, 'appeal'> & { queuePosition: number | null }
 
-export const applicationData: { intakes: Intake[]; applications: MockApplication[]; appeals: Appeal[]; files: Record<string, EvidenceFile[]>; nextReference: number } = {
+export const applicationData: { intakes: Intake[]; applications: MockApplication[]; appeals: Appeal[]; files: Record<string, EvidenceFile[]>; appealFiles: Record<string, AppealFile[]>; nextReference: number } = {
   intakes: [],
   applications: [],
   appeals: [],
+  appealFiles: {},
   files: {},
   nextReference: 1,
 }
@@ -184,6 +185,7 @@ export function resetApplications() {
     }),
     application({ id: APP_APPEALED, intakeId: INTAKE_CLOSED, status: 'REJECTED', who: OTHER, submitted: -55, claimsDisability: true, reviews: [appealed] }),
   ]
+  applicationData.appealFiles = { [APPEAL_PENDING_ID]: [evidence('appeal'), evidence('disability')] }
   applicationData.appeals = [
     {
       id: APPEAL_PENDING_ID,

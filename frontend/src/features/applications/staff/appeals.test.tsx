@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { APP_APPEALED, APP_REJECTED, APPEAL_PENDING_ID, applicationData, at } from '../../../mocks/applications'
 import { server } from '../../../mocks/server'
 import { signInAs } from '../../../mocks/state'
@@ -103,5 +103,31 @@ describe('US-S2-F18-007 decide appeals', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(message)
     expect(await screen.findByText('Không có khiếu nại nào.')).toBeInTheDocument()
     expect(screen.queryByText('server text')).not.toBeInTheDocument()
+  })
+
+  it('AC-S2-F18-007-03 lists and downloads the files of an appeal, or says there are none', async () => {
+    const names: string[] = []
+    URL.createObjectURL = vi.fn(() => 'blob:mock')
+    URL.revokeObjectURL = vi.fn()
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      names.push(this.download)
+    })
+    const first = open()
+    await first.user.click(await screen.findByRole('button', { name: 'Xem giấy tờ kèm theo' }))
+    const files = within(await screen.findByRole('group', { name: 'Giấy tờ kèm theo' }))
+    expect(files.getAllByRole('listitem')).toHaveLength(2)
+    await first.user.click(files.getByRole('button', { name: 'Tải về giấy tờ 2 (JPG)' }))
+    await waitFor(() => expect(names).toEqual(['APP-2026-000005-2.jpg']))
+    click.mockRestore()
+
+    server.use(http.get('/api/appeals/:id/files/:fileId', () => HttpResponse.error()))
+    await first.user.click(files.getByRole('button', { name: 'Tải về giấy tờ 1 (PDF)' }))
+    expect(await files.findByRole('alert')).toBeInTheDocument()
+    first.app.unmount()
+
+    applicationData.appealFiles = {}
+    const second = open()
+    await second.user.click(await screen.findByRole('button', { name: 'Xem giấy tờ kèm theo' }))
+    expect(await screen.findByText('Sinh viên không gửi giấy tờ kèm theo.')).toBeInTheDocument()
   })
 })

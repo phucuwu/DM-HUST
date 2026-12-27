@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { request, requestFile } from '../../api/client'
-import type { Appeal, AppealStatus, ApplicationInput, ApplicationStatus, ApplicationSummary, EvidenceFile, EvidenceRef, Intake, IntakeDraft, OwnApplication, Page, PublishedIntake, StaffApplication } from '../../api/types'
+import type { Appeal, AppealFile, AppealStatus, ApplicationInput, ApplicationStatus, ApplicationSummary, EvidenceFile, EvidenceRef, Intake, IntakeDraft, OwnApplication, Page, PublishedIntake, StaffApplication } from '../../api/types'
 
 // Student routes of specs/013-s2-applications/contracts/http-api.md (AGREED).
 
@@ -42,8 +42,16 @@ export const editApplication = (id: string, body: ApplicationInput & { revision:
 export const withdrawApplication = (id: string, body: { revision: number; reason: string | null }) =>
   request<OwnApplication>(`/api/me/applications/${id}/withdraw`, { method: 'POST', body })
 
-export const fileAppeal = (id: string, body: { reason: string }) =>
-  request<OwnApplication>(`/api/me/applications/${id}/appeals`, { method: 'POST', body })
+// With files the same route takes a multipart form (http-api.md, "Appeal files (S8)").
+export function fileAppeal(id: string, reason: string, files: File[]) {
+  let body: FormData | { reason: string } = { reason }
+  if (files.length) {
+    body = new FormData()
+    body.set('reason', reason)
+    for (const file of files) body.append('files', file)
+  }
+  return request<OwnApplication>(`/api/me/applications/${id}/appeals`, { method: 'POST', body })
+}
 
 // The student's own profile files (specs/012-s2-account-administration/contracts/http-api.md, N-12).
 export function useDocuments() {
@@ -138,6 +146,15 @@ export function useAppeals(status: AppealStatus | undefined, page: number) {
     queryFn: () => request<Page<Appeal>>('/api/appeals', { query: { status, page, size: 20 } }),
   })
 }
+
+export function useAppealFiles(id: string) {
+  return useQuery({
+    queryKey: [...applicationKeys.review, 'appeal-files', id],
+    queryFn: () => request<AppealFile[]>(`/api/appeals/${id}/files`),
+  })
+}
+
+export const downloadAppealFile = (id: string, fileId: string) => requestFile(`/api/appeals/${id}/files/${fileId}`)
 
 export const upholdAppeal = (id: string, body: Decision & { decisionNote: string | null }) =>
   request<Appeal>(`/api/appeals/${id}/uphold`, { method: 'POST', body })

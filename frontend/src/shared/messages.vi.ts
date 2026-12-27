@@ -622,6 +622,11 @@ export const applications = {
     note: 'Trả lời cho sinh viên',
     upheld: 'Đã chấp nhận khiếu nại.',
     dismissed: 'Đã bác khiếu nại.',
+    showFiles: 'Xem giấy tờ kèm theo',
+    files: 'Giấy tờ kèm theo',
+    noFiles: 'Sinh viên không gửi giấy tờ kèm theo.',
+    file: (type: string, n: number) => `Giấy tờ ${n} (${type})`,
+    downloadFile: (type: string, n: number) => `Tải về giấy tờ ${n} (${type})`,
   },
   intakeForm: {
     name: 'Tên đợt đăng ký',
@@ -666,6 +671,11 @@ export const applications = {
     title: 'Khiếu nại quyết định từ chối',
     detail: 'Mỗi quyết định chỉ được khiếu nại một lần.',
     reason: 'Lý do khiếu nại',
+    files: 'Giấy tờ kèm theo (không bắt buộc)',
+    filesHint: 'Tối đa 5 tệp PDF, JPG hoặc PNG, mỗi tệp tối đa 5 MB.',
+    addFile: 'Thêm giấy tờ',
+    removeFile: (name: string) => `Bỏ tệp ${name}`,
+    tooManyFiles: 'Chỉ được gửi tối đa 5 tệp.',
     confirm: 'Gửi khiếu nại',
   },
 }

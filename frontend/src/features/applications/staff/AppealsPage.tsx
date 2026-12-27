@@ -16,6 +16,7 @@ import { paths } from '../../auth/permissions'
 import { primary } from '../../housing/helpers'
 import { applicationKeys, useAppeals } from '../api'
 import { appealTone, card } from '../helpers'
+import { AppealFiles } from './AppealFiles'
 import { DismissDialog, UpholdDialog } from './AppealDecisionDialog'
 import { FilterTabs } from './FilterTabs'
 
@@ -78,6 +79,9 @@ export function AppealsPage() {
                     {a.decidedAt && <Field label={applications.mine.decidedAt} value={formatDateTime(a.decidedAt)} />}
                     {a.decisionNote && <Field label={applications.mine.note} value={a.decisionNote} />}
                   </dl>
+                  <div className="mt-4">
+                    <AppealFiles appeal={a} />
+                  </div>
                   {a.status === 'PENDING' && (
                     <div className="mt-4 flex flex-wrap gap-2">
                       <button type="button" className={primary} onClick={() => open('uphold', a)}>
