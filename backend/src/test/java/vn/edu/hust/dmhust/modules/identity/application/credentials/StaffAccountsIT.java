@@ -352,6 +352,25 @@ class StaffAccountsIT extends CredentialsIT {
   }
 
   @Test
+  @Tag("AC-S2-F12-007-02")
+  void emailSearchMatchesLiteralWildcardsAndPreservesOtherScripts() throws Exception {
+    String tag = UUID.randomUUID().toString().substring(0, 8);
+    UUID id = sessions.staff("literal-" + tag, RoleCode.FINANCE_STAFF).accountId();
+    for (String prefix : List.of("UPPER", "東京")) {
+      jdbc.update(
+          "UPDATE user_account SET login_email = ? WHERE id = ?",
+          prefix + "!%_-" + tag + "@example.test",
+          id);
+      String filter = URLEncoder.encode(prefix + "!%_-" + tag, StandardCharsets.UTF_8);
+      MockHttpServletResponse result = directory(admin, "email=" + filter);
+      assertThat(names(result)).hasSize(1);
+      assertThat(data(result).get("totalElements").asLong()).isOne();
+      assertThat(names(directory(admin, "email=" + prefix + "%25-" + tag))).isEmpty();
+      assertThat(names(directory(admin, "email=" + prefix + "___-" + tag))).isEmpty();
+    }
+  }
+
+  @Test
   @Tag("AC-S2-F12-001-01")
   void creatingAnAdministratorTakesTheAdministratorGuardBeforeTouchingTheActor() throws Exception {
     String email = "guard-" + UUID.randomUUID() + "@example.test";
