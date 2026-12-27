@@ -42836,6 +42836,16 @@
       "br_ids": []
     },
     {
+      "id": "TC-S2-F17-001-19",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeConcurrencyIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.NoticeConcurrencyIT",
+      "method": "largeBatchReturnsOnlyNewIdsInFirstOccurrenceOrder",
+      "ac_ids": [
+        "AC-S2-F17-001-02"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "TC-S2-F17-001-03",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeConcurrencyIT.java",
       "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.NoticeConcurrencyIT",
