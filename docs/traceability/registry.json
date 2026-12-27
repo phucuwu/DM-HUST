@@ -48673,6 +48673,130 @@
       "br_ids": []
     },
     {
+      "id": "TC-S2-F14-001-39",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/RealQueueAllocationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.RealQueueAllocationIT",
+      "method": "anAllocationClaimsTheCandidateAndRecordsTheSkipsOfTheRealQueue",
+      "ac_ids": [
+        "AC-S2-F14-001-01",
+        "AC-S2-F14-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-001-40",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/RealQueueAllocationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.RealQueueAllocationIT",
+      "method": "theRealClaimsRefusalsKeepTheirCodesAndChangeNothing",
+      "ac_ids": [
+        "AC-S2-F14-001-05",
+        "AC-S2-F14-001-10"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-001-41",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/RealQueueAllocationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.RealQueueAllocationIT",
+      "method": "anInactiveAccountIsRefusedKeepsItsPlaceAndIsAllocatedOnceReactivated",
+      "ac_ids": [
+        "AC-S2-F14-001-12"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-001-42",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/RealQueueAllocationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.RealQueueAllocationIT",
+      "method": "theRealCutoffIsExclusive",
+      "ac_ids": [
+        "AC-S2-F14-001-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-001-43",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/RealQueueAllocationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.RealQueueAllocationIT",
+      "method": "aWaitForTheApplicationCannotCarryAnAllocationPastTheCutoff",
+      "ac_ids": [
+        "AC-S2-F14-001-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-001-44",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/RealQueueAllocationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.RealQueueAllocationIT",
+      "method": "anApprovedApplicationOfAnUnrankedIntakeIsNotAllocated",
+      "ac_ids": [
+        "AC-S2-F14-001-02",
+        "AC-S2-F14-001-10"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-001-45",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/RealQueueAllocationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.RealQueueAllocationIT",
+      "method": "aFailureAfterTheRealClaimPutsTheApplicationBackInItsPlace",
+      "ac_ids": [
+        "AC-S2-F14-001-10"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-001-46",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/RealQueueAllocationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.RealQueueAllocationIT",
+      "method": "oneOfTwoAllocationsOfOneApplicationSucceeds",
+      "ac_ids": [
+        "AC-S2-F14-001-05",
+        "AC-S2-F14-001-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-001-47",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/RealQueueAllocationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.RealQueueAllocationIT",
+      "method": "aWithdrawalAndAnAllocationTakeOneSerialOrder",
+      "ac_ids": [
+        "AC-S2-F14-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-001-48",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/RealQueueAllocationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.RealQueueAllocationIT",
+      "method": "aSubmissionThatWaitedDuringAnAllocationSeesTheNewAssignment",
+      "ac_ids": [
+        "AC-S2-F14-001-09"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-001-49",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/RealQueueAllocationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.RealQueueAllocationIT",
+      "method": "aSubmissionAndAnAllocationOfOneStudentTakeOneSerialOrder",
+      "ac_ids": [
+        "AC-S2-F14-001-09"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-001-50",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/RealQueueAllocationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.RealQueueAllocationIT",
+      "method": "aStudentMayApplyForALaterStayAfterTheAllocation",
+      "ac_ids": [
+        "AC-S2-F14-001-09"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "TC-S2-F14-002-01",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/api/ResidencyApiIT.java",
       "class_name": "vn.edu.hust.dmhust.modules.accommodation.api.ResidencyApiIT",
