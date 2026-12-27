@@ -35,6 +35,10 @@ What CI runs, from the folder shown:
 
 Faster loops for one test or one file are in [`backend/AGENTS.md`](backend/AGENTS.md) and [`frontend/AGENTS.md`](frontend/AGENTS.md).
 
+## Performance benchmarks
+
+See the [benchmark guide](tools/benchmarks/README.md) for setup and comparisons. After installing the frontend and benchmark dependencies, run `node tools/benchmarks/run.mjs --quick` to check the setup. Omit `--quick` for 20 concurrent callers and 20,000 student records. The suite starts a disposable backend and PostgreSQL database, runs the production frontend in Chromium, and writes Markdown and JSON reports under `target/benchmarks/`.
+
 ## Contributing
 
 Work on a branch and open a pull request against `main`. CI (`.github/workflows/`) must pass. A change to requirements, backend code or backend tests also updates `docs/traceability/registry.json` in the same pull request; see [`AGENTS.md`](AGENTS.md) for the rules agents and people both follow.

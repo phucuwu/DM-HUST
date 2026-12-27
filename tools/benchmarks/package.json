@@ -1,0 +1,12 @@
+{
+  "name": "dms-benchmarks",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "bench": "node run.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "1.66.1"
+  }
+}
