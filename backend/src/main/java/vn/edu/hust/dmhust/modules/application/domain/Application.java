@@ -139,6 +139,22 @@ public final class Application {
     revision++;
   }
 
+  /**
+   * The student changed the profile file in {@code slot}. An Approved, unallocated application that
+   * claims its category goes back to review, with the change as its application time; any other
+   * application stays as it is (005-04).
+   *
+   * @return whether the application changed
+   */
+  // TRACE: US-S2-F13-005 AC-S2-F13-005-04
+  public boolean returnToReview(String slot, Instant now) {
+    if (!state.inQueue() || !details.claimSupportedBy(slot)) {
+      return false;
+    }
+    edit(details, now);
+    return true;
+  }
+
   /** A withdrawal before allocation, with an optional reason (004-04). */
   // TRACE: US-S2-F13-004 AC-S2-F13-004-04 AC-S2-F13-004-05
   public void withdraw(String reason, Instant now) {

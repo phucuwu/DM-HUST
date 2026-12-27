@@ -107,6 +107,20 @@ public class ApplicationWriteRepositoryAdapter implements ApplicationWriteReposi
             exceptId));
   }
 
+  // TRACE: US-S2-F13-005 AC-S2-F13-005-04
+  @Override
+  public List<UUID> approvedInOpenWindow(UUID studentAccountId, Instant at) {
+    return jdbc.query(
+        "SELECT a.id FROM accommodation_application a JOIN intake i ON i.id = a.intake_id"
+            + " WHERE a.student_account_id = ? AND a.status = 'APPROVED'"
+            + " AND a.allocated_at IS NULL AND i.cancelled_at IS NULL"
+            + " AND i.opens_at <= ? AND i.closes_at > ? ORDER BY a.id",
+        (rs, n) -> rs.getObject(1, UUID.class),
+        studentAccountId,
+        ts(at),
+        ts(at));
+  }
+
   // TRACE: US-S2-F13-002 AC-S2-F13-002-09
   @Override
   public boolean pendingAppealExists(UUID intakeId, UUID studentAccountId) {

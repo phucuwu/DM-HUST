@@ -23183,7 +23183,7 @@
       "story_id": "US-S2-F13-005",
       "kind": "positive",
       "given_when_then": "Given an Approved, unallocated application, when the student changes supporting profile files before the window closes, then the application returns to UnderReview, its previous evidence and decision are kept, and the latest-edit-time rule applies.",
-      "status": "ready",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "specs/013-s2-applications/approval-record.md PO-F13-01 (\"A\", relayed 2026-12-08)",
@@ -33121,6 +33121,33 @@
       "symbol": "ReadApplicationEvidenceHandler#content",
       "ac_ids": [
         "AC-S2-F13-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-106",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/application/application/ReturnToReviewHandler.java",
+      "symbol": "ReturnToReviewHandler#changed",
+      "ac_ids": [
+        "AC-S2-F13-005-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-107",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/domain/Application.java",
+      "symbol": "Application#returnToReview",
+      "ac_ids": [
+        "AC-S2-F13-005-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-108",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/infrastructure/persistence/adapter/ApplicationWriteRepositoryAdapter.java",
+      "symbol": "ApplicationWriteRepositoryAdapter#approvedInOpenWindow",
+      "ac_ids": [
+        "AC-S2-F13-005-04"
       ],
       "br_ids": []
     },
@@ -48176,6 +48203,56 @@
       "ac_ids": [
         "AC-S2-F13-005-05",
         "AC-S2-F13-008-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-005-23",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/EvidenceChangeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.EvidenceChangeIT",
+      "method": "aReplacedFileSendsTheApprovalBackToReviewAndKeepsTheDecision",
+      "ac_ids": [
+        "AC-S2-F13-005-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-005-24",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/EvidenceChangeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.EvidenceChangeIT",
+      "method": "aRemovedFileAndANewSlotOfAClaimedCategoryCountToo",
+      "ac_ids": [
+        "AC-S2-F13-005-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-005-25",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/EvidenceChangeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.EvidenceChangeIT",
+      "method": "aFileOfAnUnclaimedCategoryOrARefusedUploadChangesNothing",
+      "ac_ids": [
+        "AC-S2-F13-005-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-005-26",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/EvidenceChangeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.EvidenceChangeIT",
+      "method": "onlyAnApprovedUnallocatedApplicationOfAnOpenWindowGoesBack",
+      "ac_ids": [
+        "AC-S2-F13-005-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-005-27",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/EvidenceChangeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.EvidenceChangeIT",
+      "method": "anApprovalAndAFileChangeAtTheSameMomentNeverLeaveAStaleApproval",
+      "ac_ids": [
+        "AC-S2-F13-005-04"
       ],
       "br_ids": []
     },

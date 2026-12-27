@@ -27,6 +27,12 @@ public interface ApplicationWriteRepository {
    */
   boolean activeExists(UUID intakeId, UUID studentAccountId, UUID exceptId);
 
+  /**
+   * The student's Approved, unallocated applications whose intake is open at {@code at}, read
+   * without a lock (005-04).
+   */
+  List<UUID> approvedInOpenWindow(UUID studentAccountId, Instant at);
+
   /** Whether the student has a pending appeal in the intake (002-09). */
   boolean pendingAppealExists(UUID intakeId, UUID studentAccountId);
 

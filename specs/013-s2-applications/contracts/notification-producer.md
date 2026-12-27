@@ -30,7 +30,7 @@ Every row is written with `AuditRecorder` in the command's transaction, with `do
 | `APPLICATION_SUBMITTED` | A student submits | `APPLICATION` | `STUDENT` | — | null | null | 002-01 |
 | `APPLICATION_EDITED` | A student edits; an Approved application returns to UnderReview | `APPLICATION` | `STUDENT` | — | null | null | 004-01, 004-02 |
 | `APPLICATION_WITHDRAWN` | A student withdraws | `APPLICATION` | `STUDENT` | — | null | null | 004-04 |
-| `APPLICATION_RETURNED_TO_REVIEW` | A profile-file change sends an Approved application back to review | `APPLICATION` | `SYSTEM` | — | null | null | 005-04 (waits for OPEN-02) |
+| `APPLICATION_RETURNED_TO_REVIEW` | A profile-file change sends an Approved application back to review | `APPLICATION` | `SYSTEM` | — | null | null | 005-04 |
 | `APPLICATION_APPROVED` | Staff approves | `APPLICATION` | `ACCOMMODATION_STAFF` | `APPLICATION_APPROVED` | null | null | 005-01 |
 | `APPLICATION_REJECTED` | Staff rejects, or the review deadline passes with no review (reason "Quá hạn xét duyệt") | `APPLICATION` | `ACCOMMODATION_STAFF`, or `SYSTEM` for the automatic rejection | `APPLICATION_REJECTED` | null; for the automatic rejection, the review deadline | null | 005-01, 005-08 |
 | `APPEAL_FILED` | A student files an appeal | `APPEAL` | `STUDENT` | — | null | null | 008-01 |

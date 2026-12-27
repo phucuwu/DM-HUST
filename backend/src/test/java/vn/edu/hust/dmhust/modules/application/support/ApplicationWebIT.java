@@ -1,14 +1,19 @@
 package vn.edu.hust.dmhust.modules.application.support;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 
 import java.nio.charset.StandardCharsets;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.http.HttpMethod;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
 import vn.edu.hust.dmhust.modules.housing.support.HousingPrincipals;
@@ -73,6 +78,35 @@ public abstract class ApplicationWebIT extends IntakeWebIT {
         content.length,
         Timestamp.from(uploadedAt));
     return id;
+  }
+
+  /** Uploads a PDF to {@code slot} through the profile route of 2.03. */
+  protected Response upload(Student student, String slot) {
+    return upload(student, slot, "%PDF-1.4 new".getBytes(StandardCharsets.US_ASCII));
+  }
+
+  protected Response upload(Student student, String slot, byte[] content) {
+    return multipart(
+        "/api/me/profile/evidence-files",
+        student,
+        Map.of("slot", slot),
+        List.of(new MockMultipartFile("file", "giay-to.pdf", "application/pdf", content)));
+  }
+
+  /** A multipart request of {@code student}. */
+  protected Response multipart(
+      String path, Student student, Map<String, String> texts, List<MockMultipartFile> files) {
+    var request = MockMvcRequestBuilders.multipart(path);
+    files.forEach(request::file);
+    texts.forEach(request::param);
+    request.with(csrf()).with(student.auth());
+    try {
+      var response = mvc.perform(request).andReturn().getResponse();
+      return new Response(
+          response.getStatus(), json.readTree(response.getContentAsString(StandardCharsets.UTF_8)));
+    } catch (Exception e) {
+      throw new IllegalStateException("POST " + path, e);
+    }
   }
 
   /** Removes the current file of {@code slot}. */
