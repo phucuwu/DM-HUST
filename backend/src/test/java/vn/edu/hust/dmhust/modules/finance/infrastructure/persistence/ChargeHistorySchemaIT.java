@@ -245,6 +245,68 @@ class ChargeHistorySchemaIT {
     assertThat(next.readinessPosition()).isEqualTo(2);
   }
 
+  @Test
+  @Tag("AC-S2-F15-006-06")
+  @Tag("AC-S2-F15-009-03")
+  void publicationPreservesOrderAndRollsBackAcrossBatchBoundaries() throws Exception {
+    var f = fixture();
+    var write = publisher(f);
+    var when = java.time.Instant.parse("2026-12-01T00:00:00Z");
+    var postings = new ArrayList<Posting>();
+    var outcomes = new ArrayList<Outcome>();
+    var streams = List.of(Stream.INTERNAL, Stream.NOTICE, Stream.READINESS);
+    for (int i = 0; i < 101; i++) {
+      postings.add(
+          new Posting(
+              UUID.randomUUID(),
+              null,
+              Kind.NO_CHARGE_RESULT,
+              java.math.BigInteger.ZERO,
+              UUID.randomUUID(),
+              f.actor));
+      outcomes.add(signal(f, streams.get(i % streams.size())));
+    }
+    var last = outcomes.set(100, outcomes.getFirst());
+    refuses(
+        "23505",
+        () ->
+            f.tx.executeWithoutResult(s -> {
+              lockParents(f);
+              write.publish(postings, outcomes, when);
+            }));
+    assertThat(f.jdbc.queryForObject("SELECT count(*) FROM finance_ledger_event", Integer.class))
+        .isZero();
+    assertThat(f.jdbc.queryForObject("SELECT count(*) FROM finance_outcome", Integer.class))
+        .isZero();
+
+    outcomes.set(100, last);
+    var result =
+        f.tx.execute(s -> {
+          lockParents(f);
+          return write.publish(postings, outcomes, when);
+        });
+    assertThat(result).isEqualTo(new Published(1, when, 34, 33));
+    assertThat(
+            f.jdbc.queryForList(
+                "SELECT id FROM finance_ledger_event WHERE invoice_id IS NULL ORDER BY event_ordinal",
+                UUID.class))
+        .containsExactlyElementsOf(postings.stream().map(Posting::id).toList());
+    for (var stream : List.of(Stream.NOTICE, Stream.READINESS)) {
+      assertThat(
+              f.jdbc.queryForList(
+                  "SELECT event_id FROM finance_outcome WHERE stream=? ORDER BY position",
+                  UUID.class,
+                  stream.name()))
+          .containsExactlyElementsOf(
+              outcomes.stream().filter(o -> o.stream() == stream).map(Outcome::eventId).toList());
+    }
+    assertThat(
+            f.jdbc.queryForObject(
+                "SELECT count(*) FROM finance_outcome WHERE stream='INTERNAL' AND position IS NULL AND recipient IS NULL AND corrects_event_id IS NULL",
+                Integer.class))
+        .isEqualTo(34);
+  }
+
   private record Fixture(
       JdbcTemplate jdbc,
       UUID actor,
