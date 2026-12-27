@@ -14,6 +14,26 @@ const tables = () => screen.getAllByRole('table')
 const bodyRows = (table: HTMLElement) => within(table).getAllByRole('row').slice(1)
 
 describe('US-S1-F09-005 occupancy dashboard', () => {
+  it('AC-S1-F09-005-01 clamps a stale page, keeps totals visible and resets paging on filter changes', async () => {
+    const rooms = Array.from({ length: 51 }, (_, i) => ({ ...occupancy.rooms[0], roomNumber: `R${i}` }))
+    server.use(
+      http.get('/api/occupancy', () => HttpResponse.json({ success: true, data: { ...occupancy, rooms }, message: null })),
+    )
+    signInAs('ha.pt@ktx.hust.edu.vn')
+    const app = renderApp('/tinh-hinh-cho-o?page=99')
+    const user = userEvent.setup()
+    expect(await screen.findByText('R50')).toBeInTheDocument()
+    expect(bodyRows(tables()[1])).toHaveLength(1)
+    expect(bodyRows(tables()[0])).toHaveLength(3)
+    await user.click(screen.getByRole('button', { name: 'Trang trước' }))
+    expect(bodyRows(tables()[1])).toHaveLength(50)
+    expect(screen.queryByText('R50')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Trang sau' }))
+    await user.selectOptions(screen.getByLabelText('Trạng thái phòng'), 'Available')
+    expect(await screen.findByText('R0')).toBeInTheDocument()
+    expect(app.location()).toBe('/tinh-hinh-cho-o?roomStatus=Available')
+  })
+
   it('AC-S1-F09-005-01 shows building totals and rooms, null as a dash, with filters', async () => {
     const box = capture('GET', /^\/api\/occupancy$/)
     signInAs('ha.pt@ktx.hust.edu.vn')
