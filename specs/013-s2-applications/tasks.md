@@ -615,7 +615,7 @@ A's interfaces are on `main` (`notification.contract.ApplicationOutcomeFeed`, `A
 
 - [X] T117 [P] [US5] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/EvidenceChangeIT.java`, through the profile routes: an upload, a replacement and a removal in a claimed category send an Approved, unallocated application of an open window back to UnderReview with a new application time and revision; the review and its references stay; an unclaimed category, another status, an allocated application and a closed window change nothing; a refused upload changes nothing.
 - [X] T118 [US5] Add `student.contract.ProfileEvidenceChanged` and call it from `ManageProfileEvidenceHandler.upload` and `withdraw`.
-- [X] T119 [US5] Implement it in `application` (`ReturnToReviewHandler`), with the `APPLICATION_RETURNED_TO_REVIEW` audit row of [contracts/notification-producer.md](contracts/notification-producer.md).
+- [X] T119 [US5] Implement it in `application` (`ManageEvidenceChangeHandler`), with the `APPLICATION_RETURNED_TO_REVIEW` audit row of [contracts/notification-producer.md](contracts/notification-producer.md).
 
 ## Phase 37: Files with an appeal (US-S2-F13-008)
 
