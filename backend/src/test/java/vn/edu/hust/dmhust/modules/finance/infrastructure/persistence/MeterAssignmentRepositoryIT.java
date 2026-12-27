@@ -2,6 +2,7 @@ package vn.edu.hust.dmhust.modules.finance.infrastructure.persistence;
 
 import static org.assertj.core.api.Assertions.*;
 
+import java.math.BigDecimal;
 import java.time.*;
 import java.util.*;
 import java.util.concurrent.*;
@@ -12,6 +13,7 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.datasource.*;
 import org.springframework.transaction.support.TransactionTemplate;
 import vn.edu.hust.dmhust.modules.finance.domain.*;
+import vn.edu.hust.dmhust.modules.finance.domain.repository.write.ReadingWriteRepository.AcceptedReading;
 import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.*;
 import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
 import vn.edu.hust.dmhust.support.*;
@@ -586,6 +588,65 @@ class MeterAssignmentRepositoryIT {
         f.actor,
         boundary);
     return id;
+  }
+
+  @Test
+  @Tag("AC-S2-F15-002-03")
+  @Tag("AC-S2-F15-002-04")
+  void readingChunksRetainFirstEvidenceAndOrderAndRollBackLateConflict() throws Exception {
+    var f = fixture();
+    var write = new ReadingWriteRepositoryAdapter(new NamedParameterJdbcTemplate(f.jdbc));
+    var input = new ArrayList<AcceptedReading>();
+    for (int i = 0; i < 1001; i++) {
+      var reading =
+          new MeterReadingPolicy.Reading(
+              i % 2 == 0 ? f.first : f.second,
+              boundary.minusNanos((i / 2) * 1000L),
+              BigDecimal.valueOf(i),
+              "m3");
+      input.add(new AcceptedReading(reading, f.evidence, f.actor, boundary));
+    }
+    var conflict =
+        new AcceptedReading(
+            new MeterReadingPolicy.Reading(f.first, boundary, BigDecimal.ONE, "m3"),
+            f.evidence,
+            f.actor,
+            boundary);
+    input.add(conflict);
+    assertThatIllegalArgumentException()
+        .isThrownBy(() -> f.tx.execute(s -> write.insertAll(input)))
+        .withMessage("Conflicting accepted reading");
+    assertThat(f.jdbc.queryForObject("SELECT count(*) FROM finance_reading", Integer.class))
+        .isZero();
+    assertThat(
+            f.jdbc.queryForObject("SELECT count(*) FROM finance_reading_revision", Integer.class))
+        .isZero();
+
+    input.removeLast();
+    var duplicate =
+        new AcceptedReading(
+            new MeterReadingPolicy.Reading(f.first, boundary, new BigDecimal("0.00"), "m3"),
+            UUID.randomUUID(),
+            f.actor,
+            boundary.plusSeconds(1));
+    input.add(2, duplicate);
+    input.add(duplicate);
+    var ids = f.tx.execute(s -> write.insertAll(input));
+    var ordered =
+        f.jdbc.queryForList("SELECT id FROM finance_reading ORDER BY register_value", UUID.class);
+    assertThat(ordered).hasSize(1001);
+    var expected = new ArrayList<>(ordered);
+    expected.add(2, ordered.getFirst());
+    expected.add(ordered.getFirst());
+    assertThat(ids).containsExactlyElementsOf(expected);
+    assertThat(
+            f.jdbc.queryForObject(
+                "SELECT count(*) FROM finance_reading_revision WHERE evidence_reference=?",
+                Integer.class,
+                f.evidence))
+        .isEqualTo(1001);
+    var replay = f.tx.execute(s -> write.insertAll(input));
+    assertThat(replay).isEqualTo(ids);
   }
 
   @Test
