@@ -1,13 +1,16 @@
 package vn.edu.hust.dmhust.modules.notification.infrastructure.persistence.adapter;
 
+import java.sql.Types;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcOperations;
+import org.springframework.jdbc.core.namedparam.SqlParameterSource;
 import org.springframework.stereotype.Repository;
 import vn.edu.hust.dmhust.modules.notification.domain.ClaimedDelivery;
 import vn.edu.hust.dmhust.modules.notification.domain.DeliveryStatus;
@@ -32,6 +35,28 @@ public class DeliveryWriteRepositoryAdapter implements DeliveryWriteRepository {
 
   private static final String OWN_CLAIM =
       " WHERE id = :id AND version = :version AND status = :pending";
+
+  private static final String MARK_SENT =
+      "UPDATE notice_delivery SET status = :sent, attempts = attempts + 1,"
+          + " next_attempt_at = NULL, last_error_class = NULL, sent_at = :now,"
+          + " updated_at = :now, version = version + 1"
+          + OWN_CLAIM;
+
+  private static final String MARK_SUPPRESSED =
+      "UPDATE notice_delivery SET status = :suppressed, next_attempt_at = NULL,"
+          + " updated_at = :now, version = version + 1"
+          + OWN_CLAIM;
+
+  private static final String MARK_FAILED =
+      "UPDATE notice_delivery SET status = :status, attempts = attempts + 1,"
+          + " next_attempt_at = :next, last_error_class = :errorClass,"
+          + " updated_at = :now, version = version + 1"
+          + OWN_CLAIM;
+
+  private static final String RELEASE_CLAIMED =
+      "UPDATE notice_delivery SET next_attempt_at = :next,"
+          + " updated_at = :now, version = version + 1"
+          + OWN_CLAIM;
 
   private final NamedParameterJdbcOperations jdbc;
 
@@ -99,6 +124,86 @@ public class DeliveryWriteRepositoryAdapter implements DeliveryWriteRepository {
                     "next", nextAttemptAt.map(DeliveryWriteRepositoryAdapter::ts).orElse(null))
                 .addValue("errorClass", errorClass))
         == 1;
+  }
+
+  // TRACE: US-S2-F17-003 AC-S2-F17-003-01 US-S2-F17-005 AC-S2-F17-005-01 AC-S2-F17-005-05
+  @Override
+  public List<UUID> recordOutcomes(List<OutcomeUpdate> outcomes) {
+    if (outcomes.isEmpty()) {
+      return List.of();
+    }
+    List<OutcomeUpdate> sent = new ArrayList<>();
+    List<OutcomeUpdate> suppressed = new ArrayList<>();
+    List<OutcomeUpdate> failed = new ArrayList<>();
+    List<OutcomeUpdate> released = new ArrayList<>();
+    for (OutcomeUpdate outcome : outcomes) {
+      switch (outcome.kind()) {
+        case SENT -> sent.add(outcome);
+        case SUPPRESSED -> suppressed.add(outcome);
+        case FAILED -> failed.add(outcome);
+        case RELEASED -> released.add(outcome);
+      }
+    }
+    List<UUID> stale = new ArrayList<>();
+    runBatch(
+        MARK_SENT,
+        sent,
+        outcome ->
+            own(outcome.delivery(), outcome.now()).addValue("sent", DeliveryStatus.SENT.name()),
+        stale);
+    runBatch(
+        MARK_SUPPRESSED,
+        suppressed,
+        outcome ->
+            own(outcome.delivery(), outcome.now())
+                .addValue("suppressed", DeliveryStatus.SUPPRESSED.name()),
+        stale);
+    runBatch(
+        MARK_FAILED,
+        failed,
+        outcome -> {
+          DeliveryStatus status =
+              outcome.nextAttemptAt().isPresent() ? DeliveryStatus.PENDING : DeliveryStatus.FAILED;
+          return own(outcome.delivery(), outcome.now())
+              .addValue("status", status.name())
+              .addValue(
+                  "next",
+                  outcome.nextAttemptAt().map(DeliveryWriteRepositoryAdapter::ts).orElse(null),
+                  Types.TIMESTAMP_WITH_TIMEZONE)
+              .addValue("errorClass", outcome.errorClass(), Types.VARCHAR);
+        },
+        stale);
+    runBatch(
+        RELEASE_CLAIMED,
+        released,
+        outcome ->
+            own(outcome.delivery(), outcome.now())
+                .addValue(
+                    "next",
+                    outcome.nextAttemptAt().map(DeliveryWriteRepositoryAdapter::ts).orElse(null),
+                    Types.TIMESTAMP_WITH_TIMEZONE),
+        stale);
+    return stale;
+  }
+
+  private void runBatch(
+      String sql,
+      List<OutcomeUpdate> items,
+      java.util.function.Function<OutcomeUpdate, MapSqlParameterSource> mapper,
+      List<UUID> stale) {
+    if (items.isEmpty()) {
+      return;
+    }
+    SqlParameterSource[] batch = new SqlParameterSource[items.size()];
+    for (int i = 0; i < items.size(); i++) {
+      batch[i] = mapper.apply(items.get(i));
+    }
+    int[] counts = jdbc.batchUpdate(sql, batch);
+    for (int i = 0; i < counts.length; i++) {
+      if (counts[i] == 0) {
+        stale.add(items.get(i).delivery().deliveryId());
+      }
+    }
   }
 
   // TRACE: US-S2-F17-003 AC-S2-F17-003-01
