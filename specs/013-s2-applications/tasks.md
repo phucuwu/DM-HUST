@@ -444,7 +444,7 @@ S2 tests are partial evidence only. Those ACs change status when their handler t
   - candidates leave at `allocationClosesAt`, exactly at the instant (006-06);
   - a candidate no longer STUDYING or Inactive stays with `blocked` set (contract §2);
   - no route changes a position: PUT, PATCH and POST on `/api/allocation-queue` give 405 or 404 (006-04).
-- [ ] T080 [P] [US6] Write `test/…/application/QueueCalculationIT.java`: the first ranking writes one `INITIAL_RANKING` row with the intake, the policy and the ordered entries, once; an approval or an upheld appeal while allocation is open writes a `REVIEW_DECISION` or `APPEAL_UPHELD` row; recomputing any row's entries with `QueueOrder` gives the stored order (006-05); the `INTAKE_RANKED` audit row is written once (notification-producer r1).
+- [X] T080 [P] [US6] Write `test/…/application/QueueCalculationIT.java`: the first ranking writes one `INITIAL_RANKING` row with the intake, the policy and the ordered entries, once; an approval or an upheld appeal while allocation is open writes a `REVIEW_DECISION` or `APPEAL_UPHELD` row; recomputing any row's entries with `QueueOrder` gives the stored order (006-05); the `INTAKE_RANKED` audit row is written once (notification-producer r1).
 - [X] T081 [P] [US3] Extend `test/…/api/ApplicationReadIT.java`: `queuePosition` is the position in the shared queue while the application is in it, otherwise `null` (003-01).
 
 ### Implementation
@@ -452,7 +452,7 @@ S2 tests are partial evidence only. Those ACs change status when their handler t
 - [X] T082 [US6] Add the queue query to a read port `application/port/read/AllocationQueueReadRepository` and its adapter: one ordered query over `accommodation_application` joined to `intake` with the membership rule of contract r2 §2 and T079; it uses index `ix_application_queue` and takes no lock. Read `blocked` through `StudentEligibility.readAll`.
 - [X] T083 [US6] Create `application/allocationqueue/ReadAllocationQueueHandler.java` implementing `AllocationQueue` (`rankedCandidates(at)`) and the paged staff read (`ACCOMMODATION_APPLICATION_REVIEW`); `@Transactional(readOnly = true)`.
 - [X] T084 [US6] Create `api/AllocationQueueController.java`: GET `/api/allocation-queue` with `PageQuery`, no `@Sortable` (the order is fixed), responses `QueueEntryResponse` per file. Add the route to `OpenApiContentIT` and the conformance exclusions as for S4.
-- [ ] T085 [US6] Add the history writer: a new changeset `010-queue-calculation-intake.xml` (only if T075 accepts S5-H1), `QueueCalculation` in the write repository, and the writes of T080. The first ranking is written by a job `application/allocationqueue/InitialRankingJob.java` (`SingleRunJobs`, `fixedDelay` as `ReviewDeadlineJob`, off in tests), which also writes `INTAKE_RANKED` with actor SYSTEM. Recalculation rows are written in the approving or upholding transaction after the decision.
+- [X] T085 [US6] Add the history writer: a new changeset `010-queue-calculation-intake.xml` (only if T075 accepts S5-H1), `QueueCalculation` in the write repository, and the writes of T080. The first ranking is written by a job `application/allocationqueue/InitialRankingJob.java` (`SingleRunJobs`, `fixedDelay` as `ReviewDeadlineJob`, off in tests), which also writes `INTAKE_RANKED` with actor SYSTEM. Recalculation rows are written in the approving or upholding transaction after the decision.
 - [X] T086 [US3] Fill `queuePosition` in `backend/src/main/java/vn/edu/hust/dmhust/modules/application/api/response/OwnApplicationResponse.java` from the queue read (003-01).
 
 ## Phase 21: Claim (US-S2-F13-007)
@@ -475,7 +475,7 @@ S2 tests are partial evidence only. Those ACs change status when their handler t
 
 ## Phase 22: Upheld appeal and the queue (US-S2-F13-008)
 
-- [ ] T091 [US8] Extend `backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/AppealDecisionIT.java`: an appeal upheld while allocation is open puts the application in the queue at its recalculated position; upheld after `allocationClosesAt`, the record is corrected and the application is not listed (008-06).
+- [X] T091 [US8] Extend `backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/AppealDecisionIT.java`: an appeal upheld while allocation is open puts the application in the queue at its recalculated position; upheld after `allocationClosesAt`, the record is corrected and the application is not listed (008-06).
 
 ## Phase 23: Authorization (US-S2-F13-009)
 
@@ -483,9 +483,9 @@ S2 tests are partial evidence only. Those ACs change status when their handler t
 
 ## Phase 24: Close-out (S5)
 
-- [ ] T093 Update `docs/traceability/registry.json` code and test links for S5. Run `trace.py validate --source-prefix backend/docs/ --strict`.
-- [ ] T094 Run `./mvnw spotless:apply`, then `./mvnw verify` with Docker; record the counts in the PR. Report each check as PASS, BLOCKED or NOT TESTED.
-- [ ] T095 Update `spec.md` (G7 to G9 rows, OPEN-04 if closed) and `plan.md` (S5 row).
+- [X] T093 Update `docs/traceability/registry.json` code and test links for S5. Run `trace.py validate --source-prefix backend/docs/ --strict`.
+- [X] T094 Run `./mvnw spotless:apply`, then `./mvnw verify` with Docker; record the counts in the PR. Report each check as PASS, BLOCKED or NOT TESTED.
+- [X] T095 Update `spec.md` (G7 to G9 rows, OPEN-04 if closed) and `plan.md` (S5 row).
 
 ## Dependencies (S5)
 

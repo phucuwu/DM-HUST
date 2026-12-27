@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  queue_calculation.intake_id: the intake a calculation belongs to, and at most one first ranking
+  per intake (S5-H1, specs/013-s2-applications/approval-record.md, 2026-12-22).
+  Append only: never edit this file once applied; add a new changeset.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="application-010-calculation-intake" author="dms-application">
+    <addColumn tableName="queue_calculation">
+      <column name="intake_id" type="uuid">
+        <constraints foreignKeyName="fk_queue_calculation_intake" references="intake(id)"/>
+      </column>
+    </addColumn>
+  </changeSet>
+
+  <changeSet id="application-010-one-initial-ranking" author="dms-application">
+    <sql>
+      CREATE UNIQUE INDEX uq_queue_calculation_initial_ranking ON queue_calculation (intake_id)
+        WHERE trigger = 'INITIAL_RANKING';
+    </sql>
+    <rollback>
+      DROP INDEX uq_queue_calculation_initial_ranking;
+    </rollback>
+  </changeSet>
+
+</databaseChangeLog>

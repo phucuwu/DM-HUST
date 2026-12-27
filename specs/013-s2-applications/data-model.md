@@ -109,6 +109,7 @@ Retained calculation history (BR-S2-APP-01, AC-S2-F13-006-05).
 | `calculated_at` | timestamptz | |
 | `trigger` | varchar(30) | `INITIAL_RANKING`, `APPEAL_UPHELD`, `REVIEW_DECISION` |
 | `policy` | varchar(20) | `ranking_policy` used |
+| `intake_id` | uuid FK, null | The intake that was ranked (S5-H1); one `INITIAL_RANKING` row per intake |
 | `entries` | jsonb | Ordered `[{applicationId, revision, score, applicationTime, reference}]` |
 
 The live queue is derived on read from current rows (R-05). A row here records the inputs and order at the moments listed in `trigger`, so a past order can be shown and recomputed.

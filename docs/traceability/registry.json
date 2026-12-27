@@ -18230,7 +18230,7 @@
       "story_id": "US-S2-F13-006",
       "kind": "positive",
       "given_when_then": "Given an intake whose window has closed, when any timely application of it has no result and its review deadline has not been reached, then no initial ranking is produced. The first ranking is produced as soon as every timely application has a result, or at the review deadline, whichever comes first.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "specs/013-s2-applications/approval-record.md PO-F13-06 (\"Duyệt\", relayed 2026-12-09)",
@@ -18285,7 +18285,7 @@
       "story_id": "US-S2-F13-006",
       "kind": "positive",
       "given_when_then": "Given a ranking that was produced, when it is recalculated from its retained policy, scores, application times, references and evidence references, then it yields the same order.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "specs/013-s2-applications/approval-record.md PO-F13-01 (\"A\", relayed 2026-12-08)",
@@ -23099,6 +23099,27 @@
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
           "locator": "### 2.5 Submit and review a formal appeal"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F13-008-06",
+      "story_id": "US-S2-F13-008",
+      "kind": "edge",
+      "given_when_then": "Given a timely appeal decided after the intake's allocation closing instant, when it is upheld, then the record is corrected but the application does not enter the queue and no allocation reopens.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "specs/013-s2-applications/approval-record.md PO-F13-01 (\"A\", relayed 2026-12-08)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.5 Submit and review a formal appeal"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Rank and maintain the allocation queue"
         }
       ]
     },
@@ -31986,6 +32007,71 @@
       "ac_ids": [
         "AC-S2-F13-007-01",
         "AC-S2-F13-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-077",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/application/allocationqueue/ManageQueueCalculationHandler.java",
+      "symbol": "ManageQueueCalculationHandler#rankDue",
+      "ac_ids": [
+        "AC-S2-F13-006-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-078",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/application/allocationqueue/ManageQueueCalculationHandler.java",
+      "symbol": "ManageQueueCalculationHandler#recordDecision",
+      "ac_ids": [
+        "AC-S2-F13-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-079",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/application/allocationqueue/ManageQueueCalculationHandler.java",
+      "symbol": "ManageQueueCalculationHandler#recordDecision",
+      "ac_ids": [
+        "AC-S2-F13-008-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-080",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/application/allocationqueue/InitialRankingJob.java",
+      "symbol": "InitialRankingJob#run",
+      "ac_ids": [
+        "AC-S2-F13-006-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-081",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/domain/QueueCalculation.java",
+      "symbol": "QueueCalculation#of",
+      "ac_ids": [
+        "AC-S2-F13-006-02",
+        "AC-S2-F13-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-082",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/infrastructure/persistence/adapter/QueueCalculationWriteRepositoryAdapter.java",
+      "symbol": "QueueCalculationWriteRepositoryAdapter#dueForInitialRanking",
+      "ac_ids": [
+        "AC-S2-F13-006-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-083",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/infrastructure/persistence/adapter/QueueCalculationWriteRepositoryAdapter.java",
+      "symbol": "QueueCalculationWriteRepositoryAdapter#create",
+      "ac_ids": [
+        "AC-S2-F13-006-02",
+        "AC-S2-F13-006-05"
       ],
       "br_ids": []
     },
@@ -46872,6 +46958,66 @@
       "br_ids": []
     },
     {
+      "id": "TC-S2-F13-006-16",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/application/QueueCalculationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.application.QueueCalculationIT",
+      "method": "theFirstRankingIsRecordedOnceWhenTheLastResultIsIn",
+      "ac_ids": [
+        "AC-S2-F13-006-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-006-17",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/application/QueueCalculationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.application.QueueCalculationIT",
+      "method": "theFirstRankingIsRecordedAtTheReviewDeadlineAlsoWithoutCandidates",
+      "ac_ids": [
+        "AC-S2-F13-006-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-006-18",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/application/QueueCalculationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.application.QueueCalculationIT",
+      "method": "anOpenOrFullyClosedIntakeIsNotRanked",
+      "ac_ids": [
+        "AC-S2-F13-006-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-006-19",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/application/QueueCalculationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.application.QueueCalculationIT",
+      "method": "everyRetainedCalculationGivesItsOrderAgain",
+      "ac_ids": [
+        "AC-S2-F13-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-006-20",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/application/QueueCalculationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.application.QueueCalculationIT",
+      "method": "anApprovalBeforeTheFirstRankingRecordsNothing",
+      "ac_ids": [
+        "AC-S2-F13-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-006-21",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/infrastructure/persistence/ApplicationSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.infrastructure.persistence.ApplicationSchemaIT",
+      "method": "anIntakeHasOneFirstRankingAndAnyNumberOfRecalculations",
+      "ac_ids": [
+        "AC-S2-F13-006-02"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "TC-S2-F13-007-01",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/domain/ApplicationTest.java",
       "class_name": "vn.edu.hust.dmhust.modules.application.domain.ApplicationTest",
@@ -46981,6 +47127,26 @@
       "method": "aClaimThatWaitsPastTheClosingInstantIsRefused",
       "ac_ids": [
         "AC-S2-F13-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-008-20",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/AppealDecisionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.AppealDecisionIT",
+      "method": "anUpholdWhileAllocationIsOpenEntersTheQueueAtItsPlace",
+      "ac_ids": [
+        "AC-S2-F13-008-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-008-21",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/AppealDecisionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.AppealDecisionIT",
+      "method": "anUpholdAfterAllocationClosesStillCorrectsTheRecord",
+      "ac_ids": [
+        "AC-S2-F13-008-06"
       ],
       "br_ids": []
     },
@@ -49841,6 +50007,26 @@
       "kind": "liquibase-changeset",
       "ac_ids": [
         "AC-S2-F13-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F13-004",
+      "path": "backend/src/main/resources/db/changelog/application/010-queue-calculation-intake.xml",
+      "changeset": "application-010-calculation-intake",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F13-006-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F13-005",
+      "path": "backend/src/main/resources/db/changelog/application/010-queue-calculation-intake.xml",
+      "changeset": "application-010-one-initial-ranking",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F13-006-02"
       ],
       "br_ids": []
     },
