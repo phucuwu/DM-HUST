@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-20
 
-**Status**: Approved by the frontend lead (G4), 2026-12-20, the user's message "3. Duyệt". OPEN-FE-1 closed 2026-12-22 (lead). AC-S2-F18-006-04 and 006-05 added 2026-12-28 at the frontend lead's request: "Làm luôn phần chọn giấy tờ ở trang duyệt FE".
+**Status**: Approved by the frontend lead (G4), 2026-12-20, the user's message "3. Duyệt". OPEN-FE-1 closed 2026-12-22 (lead). AC-S2-F18-006-04 and 006-05 added 2026-12-28 at the frontend lead's request: "Làm luôn phần chọn giấy tờ ở trang duyệt FE". US-S2-F18-008, AC-S2-F18-004-03 and 007-03 added 2026-12-28 on the frontend lead's message "Thanh bảo tôi làm luôn / Architect cũng duyệt luôn rồi. Làm nốt đi"; their text was written after it, so the lead confirms it on the PR.
 
 **Input**: WBS 2.04 on the frontend (2.04 is "Fullstack"): students apply to an intake and follow their application; Accommodation Staff manage intakes, review applications and decide appeals.
 
@@ -12,7 +12,7 @@
 
 - Constitution 2.4.0, Principle X.
 - Contract consumed: `specs/013-s2-applications/contracts/http-api.md`. Student DTOs frozen 2026-12-19 (S3), staff DTOs frozen 2026-12-20 (S4). The S1 to S4 routes are `AGREED` (OPEN-FE-1, 2026-12-22).
-- Backend: S2-F13 slices S1 to S4, and S7 for the evidence routes (`specs/013-s2-applications/spec.md`).
+- Backend: S2-F13 slices S1 to S4, S7 for the evidence routes and S8 for the appeal files; S2-F12 slice S9 for `/api/me/profile/evidence-files` (`specs/013-s2-applications/spec.md`).
 - Grants: `ACCOMMODATION_INTAKE_MANAGE`, `ACCOMMODATION_APPLICATION_REVIEW`, `ACCOMMODATION_APPEAL_REVIEW` (Accommodation Staff), classification `STUDENT`.
 - Depends on S1-F06 (client, session, shell) and the shared form, dialog and table pieces of S1-F07 to S1-F09.
 
@@ -22,13 +22,14 @@ No new business rule. Each story names the backend story it shows.
 
 **In**: student intake list, application form, own applications, edit, withdraw and appeal; staff intake management, application list and detail, approve and reject, appeal list, uphold and dismiss.
 
-**Out**: the allocation queue page and the queue position value (S2-F13 S5, OPEN-FE-2); evidence upload (A's profile, S2-F12); appeal files (S2-F13 OPEN-07); notifications (2.08).
+**Out**: the allocation queue page and the queue position value (S2-F13 S5, OPEN-FE-2); the history of replaced documents (S2-F12); notifications (2.08).
 
 ## Access
 
 | Page | Who |
 | --- | --- |
 | "Đợt đăng ký" (open intakes), "Hồ sơ đăng ký của tôi" | `STUDENT` |
+| "Giấy tờ ưu tiên" | `STUDENT` |
 | "Quản lý đợt đăng ký" | roles with `ACCOMMODATION_INTAKE_MANAGE` |
 | "Xét duyệt hồ sơ" | roles with `ACCOMMODATION_APPLICATION_REVIEW` |
 | "Khiếu nại" | roles with `ACCOMMODATION_APPEAL_REVIEW` |
@@ -101,6 +102,10 @@ Shows US-S2-F13-008 (student side).
 
 **Given** the appeal deadline has passed or an appeal exists, **When** the page is shown, **Then** no appeal action is offered; if the backend answers `APPEAL_WINDOW_CLOSED` or `APPEAL_EXISTS`, the message is shown and the application reloads.
 
+##### AC-S2-F18-004-03 (positive)
+
+**Given** the appeal form, **When** the student adds up to 5 files (PDF, JPG or PNG, at most 5 MB each) and sends it, **Then** the reason and the files are sent together as a multipart form; without files the JSON form is sent as before. A sixth file, an empty or larger file or another type is refused with a message and nothing is sent.
+
 ### US-S2-F18-005 Manage intakes (P1)
 
 Shows US-S2-F13-001.
@@ -153,9 +158,26 @@ Shows US-S2-F13-008 (staff side).
 
 **Given** a refused decision, **When** the backend answers `APPEAL_DECIDED` or `STUDENT_NOT_STUDYING`, **Then** the message is shown and the list reloads.
 
+##### AC-S2-F18-007-03 (positive)
+
+**Given** staff with `ACCOMMODATION_APPEAL_REVIEW`, **When** they open the files of an appeal, **Then** `GET /api/appeals/{id}/files` lists them and each can be downloaded; an appeal without files says so.
+
+### US-S2-F18-008 Keep my priority documents (P1)
+
+Shows US-S2-F12-010 (2.03, student side) for the files that S2-F13 reads (S7-H1). Built in S2-F18 at A's request.
+
+##### AC-S2-F18-008-01 (positive)
+
+**Given** a student with an approved profile, **When** they open "Giấy tờ ưu tiên" from the profile or from a claimed category of the application form, **Then** the current files are listed per category, and they can add a file to a free slot of the category (`disability`, `hardship`, then `_2`, `_3`), replace one in its slot, download it, or remove it after confirming.
+
+##### AC-S2-F18-008-02 (negative)
+
+**Given** the same page, **When** the file is empty, larger than 5 MB or not a PDF, JPG or PNG, **Then** nothing is sent and a message says why; **When** the backend refuses it (`EVIDENCE_QUOTA_EXCEEDED` or another code), **Then** the message is shown and the list is unchanged.
+
 ### Edge cases
 
-- A claim without a profile file is refused on apply and edit (`EVIDENCE_REQUIRED`, S2-F13 002-08); the page says so. Uploading files belongs to the profile, not to S2-F18.
+- A claim without a profile file is refused on apply and edit (`EVIDENCE_REQUIRED`, S2-F13 002-08); the page says so and links to "Giấy tờ ưu tiên" (US-S2-F18-008).
+- Changing a document of an Approved application sends it back to review while the window is open (S2-F13 005-04); the documents page says so.
 - Every page shows loading, empty and error states and works at phone and desktop widths.
 - Times are shown in Vietnam time; dates are shown as dates (stay dates have no time).
 - All text is in `messages.vi.ts` and `messages.en.ts` (S1-F11).

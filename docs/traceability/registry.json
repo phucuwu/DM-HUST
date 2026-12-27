@@ -6590,6 +6590,28 @@
           "locator": "### 2.5 Submit and review a formal appeal"
         }
       ]
+    },
+    {
+      "id": "US-S2-F18-008",
+      "feature": "S2-F18",
+      "title": "Keep my priority documents",
+      "persona": "Student",
+      "wbs": [
+        "2.04"
+      ],
+      "spec_path": "specs/018-frontend-s2-applications/spec.md",
+      "status": "ready",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.04,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Submit, view, edit or withdraw an application"
+        }
+      ]
     }
   ],
   "acceptance_criteria": [
@@ -24793,6 +24815,23 @@
       ]
     },
     {
+      "id": "AC-S2-F18-004-03",
+      "story_id": "US-S2-F18-004",
+      "kind": "positive",
+      "given_when_then": "Given the appeal form, When the student adds up to 5 files (PDF, JPG or PNG, at most 5 MB each) and sends it, Then the reason and the files are sent together as a multipart form; without files the JSON form is sent as before. A sixth file, an empty or larger file or another type is refused with a message and nothing is sent.",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "specs/018-frontend-s2-applications/spec.md Status (frontend lead, 2026-12-28)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.5 Submit and review a formal appeal"
+        }
+      ]
+    },
+    {
       "id": "AC-S2-F18-005-01",
       "story_id": "US-S2-F18-005",
       "kind": "positive",
@@ -24999,6 +25038,57 @@
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
           "locator": "### 2.5 Submit and review a formal appeal"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F18-007-03",
+      "story_id": "US-S2-F18-007",
+      "kind": "positive",
+      "given_when_then": "Given staff with `ACCOMMODATION_APPEAL_REVIEW`, When they open the files of an appeal, Then `GET /api/appeals/{id}/files` lists them and each can be downloaded; an appeal without files says so.",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "specs/018-frontend-s2-applications/spec.md Status (frontend lead, 2026-12-28)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.5 Submit and review a formal appeal"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F18-008-01",
+      "story_id": "US-S2-F18-008",
+      "kind": "positive",
+      "given_when_then": "Given a student with an approved profile, When they open \"Giấy tờ ưu tiên\" from the profile or from a claimed category of the application form, Then the current files are listed per category, and they can add a file to a free slot of the category (`disability`, `hardship`, then `_2`, `_3`), replace one in its slot, download it, or remove it after confirming.",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "specs/018-frontend-s2-applications/spec.md Status (frontend lead, 2026-12-28)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Submit, view, edit or withdraw an application"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F18-008-02",
+      "story_id": "US-S2-F18-008",
+      "kind": "negative",
+      "given_when_then": "Given the same page, When the file is empty, larger than 5 MB or not a PDF, JPG or PNG, Then nothing is sent and a message says why; When the backend refuses it (`EVIDENCE_QUOTA_EXCEEDED` or another code), Then the message is shown and the list is unchanged.",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "specs/018-frontend-s2-applications/spec.md Status (frontend lead, 2026-12-28)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Submit, view, edit or withdraw an application"
         }
       ]
     }

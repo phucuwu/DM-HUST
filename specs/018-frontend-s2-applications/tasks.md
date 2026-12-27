@@ -63,6 +63,19 @@ Tests first, named with the AC ID. **Gate**: Phase 1 and later only after T001 t
 - [x] T027 [US6] [US7] Tests AC-S2-F18-006-04 and 006-05 in `frontend/src/features/applications/staff/evidence.test.tsx`; the file download in `frontend/src/api/client.test.ts`
 - [x] T028 [US6] [US7] File list and choice in `frontend/src/features/applications/staff/PointFields.tsx`, used by `DecisionDialog.tsx` and `AppealDecisionDialog.tsx` through `useDecision.ts`; `frontend/src/shared/ui/Dialog.tsx` scrolls when it is taller than the screen
 
+## Phase 11: Priority documents (2026-12-28, needs S2-F12 S9)
+
+- [ ] T029 Add US-S2-F18-008 and AC-S2-F18-008-01, 008-02, 004-03 and 007-03 to `docs/traceability/registry.json`; the `/api/me/profile/evidence-files` routes in `frontend/src/mocks/applicationHandlers.ts`; a multipart body in `frontend/src/api/client.ts`
+- [ ] T030 [US8] Tests AC-S2-F18-008-01 and 008-02 in `frontend/src/features/applications/documents.test.tsx`
+- [ ] T031 [US8] `frontend/src/features/applications/DocumentsPage.tsx`, its route, and the links from the profile and `ApplicationForm.tsx`
+
+## Phase 12: Appeal files (2026-12-28, needs S2-F13 S8)
+
+- [ ] T032 [US4] [US7] Tests AC-S2-F18-004-03 in `frontend/src/features/applications/appeal.test.tsx` and 007-03 in `frontend/src/features/applications/staff/appeals.test.tsx`
+- [ ] T033 [US4] Files in `frontend/src/features/applications/forms/AppealDialog.tsx`
+- [ ] T034 [US7] File list in `frontend/src/features/applications/staff/AppealsPage.tsx` and in the uphold dialog
+- [ ] T035 `npm run lint`, `npm run build`, `npm run test:ci`; both pages at 360 px and desktop with mocks
+
 ## Dependencies
 
 - T001 to T004 block everything. Phase 1 blocks Phases 2 to 8.
